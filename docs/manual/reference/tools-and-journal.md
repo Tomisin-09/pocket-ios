@@ -11,11 +11,13 @@ Reached from the `Metronome` card on Home, and it takes the whole screen. Proced
 
 **Top bar.** A back chevron on the left. The title in the middle. On the right, the 🔖
 `Save as exercise`, which saves the tempo on screen into Practice as a drill of whichever template
-you pick, playing that tempo and nothing else.
+you pick, playing that tempo and nothing else, in the meter and beat row on screen.
 
-**The beat dots** run across the top, one per beat in the bar. Accented beats are larger, and the
-dots dim in step with a withdrawn bar rather than carrying on. **The meter control** sits under
-them, showing the time signature and a note glyph when a subdivision is on.
+**The beat dots** run across the top, one per beat in the bar, each a button, *Beat 1 of 4* and so
+on, whose value is `Accent`, `Beat`, `Ghost` or `Off`. A tap moves it to the next. Size and outline
+show the state; a dashed ring is off. With a subdivision on, smaller dots sit between them. The dots
+dim in step with a withdrawn bar rather than carrying on. Under them, *Tap a beat to change it*.
+**The meter control** sits below that, showing the time signature and what has been changed from it.
 
 **The tempo readout** is the BPM number with its Italian marking under it. The caption changes to
 `Downbeats only` or `Click withdrawn` while the click is thinning out.
@@ -32,19 +34,25 @@ button `Record this session` sits on the other side of `Start`, and under them a
 recorded here, *3 takes on the metronome*, which opens them. While a take is recording, a red dot and
 its running time sit above the buttons.
 
-### The metronome settings sheet
+### The Time & feel sheet
 
-Opened from the meter control, and titled `Metronome`.
+Opened from the meter control, and titled `Time & feel`. Every option is a chip, four to a row.
 
 <!-- shot: reference/metronome-settings | role: screen
-     | alt: The top of the metronome settings sheet, showing the seven Time signature presets and the first Subdivision options; Click withdrawal follows below the fold
+     | alt: The top of the Time & feel sheet, showing the seven Time signature chips, the Subdivision chips and the Pattern chips; Swing and Click withdrawal follow below the fold
      | state: Metronome open, meter control tapped, scrolled to the top -->
 
-- **`Time signature`** — seven presets, each captioned with the music it belongs to.
+- **`Time signature`** — seven presets; the chosen one's music is named beside the heading.
+- **`Grouping`** — for 5/4 and 7/8 only, each grouping as a chip showing its shape, footnoted *The
+  first beat of each group is accented.*
 - **`Subdivision`** — `None`, `Eighths`, `Triplets`, `Sixteenths`, footnoted *Extra clicks between
   the beats, quieter than the beat itself.*
-- **`Click withdrawal`** — `Off`, `Gentle`, `Standard`, `Deep`, each with a line saying what it does
-  across the eight-bar cycle.
+- **`Pattern`** — `All`, `2 & 4`, `Downbeat`, `Offbeats`, with *Custom* beside the heading once a beat
+  has been tapped. `2 & 4` is dimmed outside 4/4, and `Offbeats` without a subdivision.
+- **`Swing`** — `Straight`, `Light`, `Medium`, `Hard`, dimmed unless the subdivision is `Eighths` or
+  `Sixteenths`.
+- **`Click withdrawal`** — `Off`, `Gentle`, `Standard`, `Deep`, with the chosen one's line saying what
+  it does across the eight-bar cycle, and what the cycle is for.
 
 Edits apply live. There is no commit step.
 

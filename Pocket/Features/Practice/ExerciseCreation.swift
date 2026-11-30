@@ -98,6 +98,11 @@ extension NewExercisePlan {
             exercise.includeReach = false
             exercise.includeBackoff = false
         }
+        // The metronome's beat row and grouping, when it carried them (ADR 0326 D7). Every other plan
+        // leaves the meter as the factory wrote it.
+        if beats != nil || grouping != nil {
+            exercise.setMeter(signature, beats: beats, grouping: grouping)
+        }
         if let strum { exercise.setStrumPattern(strum) }
         if let fretboard { exercise.setFretboardContent(fretboard) }
         if let chords { exercise.setChordProgression(chords) }

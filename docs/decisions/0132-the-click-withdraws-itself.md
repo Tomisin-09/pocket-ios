@@ -6,6 +6,9 @@
   built as written until §4's narrowing is revisited, and that wants user feedback rather than a
   second opinion from the same two hands. See *Slice 2 is out of v2* below.
 - **Date:** 2026-07-31
+- **Amended by:** ADR 0326 (2026-11-30) — a bar thinned to its downbeat plays the beat row's own
+  downbeat rather than always an accent, so a downbeat the player turned off stays off; §7's lit-dot
+  rule covers an off beat and the ticks between beats. The cycle, the tiers, §4 and §8 stand.
 - **Builds on:** ADR 0043 (the standalone metronome and its sample-clock grid) · ADR 0048/0052 (the
   count-in and its beat boundary) · ADR 0071 R5 (per-slot click voicing — `scheduledLevel` is the one
   place a click's level is decided) · ADR 0045/0046 (the command ramp and its plateaus) ·

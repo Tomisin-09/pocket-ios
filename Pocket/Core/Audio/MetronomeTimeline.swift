@@ -1,9 +1,10 @@
 import Foundation
 
 /// The shape and sound of one bar of the standalone metronome's click (ADR 0325): how many ticks make
-/// a beat, what each beat sounds as, and an armed strum pattern's slots. One value, so a change to it
-/// is either the **same shape** (a beat tap: it applies at once) or a **new shape** (a meter or a
-/// subdivision: it waits for the next downbeat). Nothing here reads the engine or `UserDefaults`.
+/// a beat, what each beat sounds as, how the beats group, the swing, and an armed strum pattern's
+/// slots. One value, so a change to it is either the **same shape** (a beat tap, a pattern, swing: it
+/// applies at once) or a **new shape** (a meter, a subdivision or a grouping: it waits for the next
+/// downbeat, ADR 0326 D3). Nothing here reads the engine or `UserDefaults`.
 struct ClickGrid: Equatable, Sendable {
     /// Sub-ticks per beat: the subdivision's, or an armed strum pattern's slot resolution.
     var ticksPerBeat: Int
@@ -11,14 +12,31 @@ struct ClickGrid: Equatable, Sendable {
     var beatLevels: [ClickLevel?]
     /// An armed strum pattern's per-slot levels (ADR 0071 R5), wrapping; empty when none is armed.
     var strumLevels: [ClickLevel?] = []
+    /// How the bar's beats group (ADR 0326). It sounds only through the row's accents, but it is part
+    /// of the bar's shape: the agreed rule is that a new grouping waits for the downbeat.
+    var grouping: [Int] = []
+    /// Where the second tick of each pair lands, as a fraction of the pair (ADR 0326); 0.5 is straight.
+    var swing = 0.5
 
     var beatsPerBar: Int { max(1, beatLevels.count) }
     var ticksPerBar: Int { max(1, ticksPerBeat) * beatsPerBar }
 
-    /// Whether `other` lays its ticks out the same way, so swapping one for the other mid-bar
-    /// can't move a downbeat.
+    /// Whether `other` lays its bar out the same way, so swapping one for the other mid-bar can't move
+    /// a downbeat or regroup a bar under way.
     func hasSameShape(as other: ClickGrid) -> Bool {
         max(1, ticksPerBeat) == max(1, other.ticksPerBeat) && beatsPerBar == other.beatsPerBar
+            && grouping == other.grouping
+    }
+
+    /// Whether ticks pair up for swing: an even number to a beat (Eighths, Sixteenths), swung, and no
+    /// strum pattern armed (a strum's slots are its own rhythm).
+    var swings: Bool { swing > 0.5 && strumLevels.isEmpty && max(1, ticksPerBeat) % 2 == 0 }
+
+    /// How far after its straight place tick `index` sounds, in ticks: the second of each pair moves
+    /// by `(swing − 0.5) × 2`, and the first stays on the grid, so every beat stays where it was.
+    func swingDelay(forTick index: Int) -> Double {
+        guard swings, index % 2 != 0 else { return 0 }
+        return (swing - 0.5) * 2
     }
 
     /// The plain 4/4 click: an accented downbeat, three beats.
@@ -52,6 +70,9 @@ struct MetronomeTimeline: Sendable {
         let beatInBar: Int
         /// The bar the withdrawal cycle is on (ADR 0132 §7), or `nil` with no cycle running.
         let drillBar: Int?
+        /// The tick's place in its beat (0 is the beat itself), so the dots between beats can light
+        /// when their tick sounds (ADR 0326). Read with swing, so a swung tick lights when it sounds.
+        let tickInBeat: Int
     }
 
     /// A stretch of grid with one shape. Ticks are counted from the segment's own tick 0, which is
@@ -150,7 +171,9 @@ struct MetronomeTimeline: Sendable {
         var events: [Event] = []
         while let origin = current.origin {
             let next = current.scheduledThrough + 1
-            let sample = origin + MetronomeGrid.frames(next, interval: current.framesPerTick(sampleRate: sampleRate))
+            let perTick = current.framesPerTick(sampleRate: sampleRate)
+            let sample = origin + MetronomeGrid.frames(next, interval: perTick)
+                + Int64((current.grid.swingDelay(forTick: next) * perTick).rounded())
             guard sample <= renderSample + horizonFrames else { break }
             if let pending = pendingGrid, next % current.grid.ticksPerBar == 0 {
                 beginSegment(grid: pending, atTick: next, sample: sample)
@@ -186,7 +209,12 @@ struct MetronomeTimeline: Sendable {
     mutating func level(forTick tick: Int, ticksPerBeat: Int) -> ClickLevel? {
         switch withdrawalVerdict(forTick: tick, ticksPerBeat: ticksPerBeat) {
         case .silent: return nil
-        case .downbeat: return .accent
+        // The row's own downbeat (ADR 0326 D5): withdrawal only ever takes clicks away, so a downbeat
+        // the player turned off stays off and a ghosted one stays soft. A row without one is the
+        // pre-0326 grid, an accent.
+        case .downbeat:
+            guard let downbeat = current.grid.beatLevels.first else { return .accent }
+            return downbeat
         case .unchanged: break
         }
         let strum = current.grid.strumLevels
@@ -246,6 +274,17 @@ struct MetronomeTimeline: Sendable {
                                      ticksPerBeat: ticksPerBeat, beatsPerBar: segment.grid.beatsPerBar)
         }
         return Heard(beat: segment.firstBeat + beat, beatInBar: beat % segment.grid.beatsPerBar,
-                     drillBar: drillBar)
+                     drillBar: drillBar,
+                     tickInBeat: tick(at: max(0, offset), perTick: perTick, grid: segment.grid) % ticksPerBeat)
+    }
+
+    /// The tick sounding `offset` frames into a segment. Swung, the second of each pair begins where
+    /// it sounds, not halfway through the pair.
+    private func tick(at offset: Double, perTick: Double, grid: ClickGrid) -> Int {
+        guard perTick > 0 else { return 0 }
+        guard grid.swings else { return Int(floor(offset / perTick + 1e-9)) }
+        let pair = floor(offset / (perTick * 2) + 1e-9)
+        let into = offset - pair * perTick * 2
+        return Int(pair) * 2 + (into + 1e-9 >= grid.swing * perTick * 2 ? 1 : 0)
     }
 }

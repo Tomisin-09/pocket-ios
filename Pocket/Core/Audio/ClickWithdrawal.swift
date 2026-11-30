@@ -72,7 +72,8 @@ enum ClickWithdrawal: String, CaseIterable, Identifiable {
     enum Level: String, CaseIterable, Equatable {
         /// Every tick, exactly as today — meter accents, subdivisions if armed.
         case full
-        /// Beat 1 of the bar, at `.accent`. Every other tick silent.
+        /// Beat 1 of the bar, as the beat row has it (an accent unless the player changed it, ADR 0326
+        /// D5). Every other tick silent.
         case downbeatOnly
         /// Nothing.
         case silent
@@ -137,7 +138,8 @@ enum ClickWithdrawal: String, CaseIterable, Identifiable {
         /// Withdrawal has nothing to say — the tick sounds as it otherwise would, from the strum
         /// pattern's slot or the meter's accent.
         case unchanged
-        /// A `downbeatOnly` bar's beat 1: it sounds, at `.accent`, whatever the meter would have said.
+        /// A `downbeatOnly` bar's beat 1: it sounds as the row's own downbeat (ADR 0326 D5), so an off
+        /// downbeat stays silent and withdrawal never adds a click.
         case downbeat
         /// Withdrawn. Schedule nothing — the grid keeps running and the phase never moves.
         case silent

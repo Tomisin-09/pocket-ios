@@ -100,7 +100,8 @@ struct ExerciseTempoSection: View {
     /// A short metronome audio preview of the command tempo — an audition, not a run.
     private var previewButton: some View {
         Button {
-            preview.toggle(bpm: command, signature: previewSignature)
+            preview.toggle(bpm: command, signature: previewSignature, beats: exercise.beatStates,
+                           grouping: exercise.beatGrouping)
             haptic(.light)
         } label: {
             Label(preview.isPlaying ? "Stop preview" : "Hear command tempo",

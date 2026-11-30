@@ -104,12 +104,14 @@ struct ExerciseBlockPreview: View {
                     PreviewAudioButton(isPlaying: strumPreview.isPlaying,
                                        idleTitle: "Hear the strum") {
                         strumPreview.toggle(pattern: strumPattern, signature: signature,
+                                            beats: exercise.beatStates, grouping: exercise.beatGrouping,
                                             bpm: exercise.command)
                     }
                 } else {
                     PreviewAudioButton(isPlaying: preview.isPlaying,
                                        idleTitle: "Hear command tempo") {
-                        preview.toggle(bpm: exercise.command, signature: signature)
+                        preview.toggle(bpm: exercise.command, signature: signature,
+                                       beats: exercise.beatStates, grouping: exercise.beatGrouping)
                     }
                 }
             }

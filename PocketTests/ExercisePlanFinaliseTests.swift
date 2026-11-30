@@ -119,6 +119,28 @@ final class ExercisePlanFinaliseTests: XCTestCase {
         XCTAssertTrue(try context.fetch(FetchDescriptor<Exercise>()).isEmpty)
     }
 
+    /// Save as exercise carries the metronome's beat row and grouping (ADR 0326 D7), and a plan that
+    /// carries none stores no setup, so Practice's `+` makes exactly what it made before.
+    func testTheMetronomesBeatRowReachesTheSavedDrill() throws {
+        let context = try makeContext()
+        let sevenEight = try XCTUnwrap(TimeSignature.presets.first { $0.name == "7/8" })
+        let row: [BeatState] = [.accent, .off, .accent, .ghost, .accent, .beat, .off]
+        var plan = NewExercisePlan(name: "Seven", command: 90, signature: sevenEight, template: .basic,
+                                   instrument: .guitar, strum: nil, fretboard: nil, chords: nil,
+                                   strumChords: nil, songs: [])
+        plan.beats = row
+        plan.grouping = [2, 2, 3]
+        let exercise = try XCTUnwrap(plan.finalise(in: context))
+        try context.save()
+
+        XCTAssertEqual(exercise.beatStates, row)
+        XCTAssertEqual(exercise.beatGrouping, [2, 2, 3])
+        XCTAssertEqual(exercise.accentBeats, [0, 2, 4], "older builds still hear the accents")
+
+        let plain = try XCTUnwrap(makePlan(name: "Plain").finalise(in: context))
+        XCTAssertNil(plain.metronomeSetupPayload)
+    }
+
     // MARK: - Helpers
 
     private func makePlan(name: String,

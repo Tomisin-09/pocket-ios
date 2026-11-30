@@ -34,17 +34,16 @@ final class ManualMetronomeShots: ManualShotCase {
                 assertingOnScreen: "Metronome",
                 alsoRequiring: ["Start"],
                 orBeginningWith: ["\(Self.figureBPM) beats per minute",
-                                  "Metronome settings. Time signature 4/4"],
+                                  "Time and feel. Time signature 4/4"],
                 alsoServing: ["reference/metronome", "metronome/tempo-controls"])
     }
 
-    /// `metronome/settings-sheet` · `reference/metronome-settings` — time signature, subdivision and
-    /// click withdrawal.
+    /// `metronome/settings-sheet` · `reference/metronome-settings` — *Time & feel* (ADR 0326): time
+    /// signature, grouping, subdivision, pattern, swing and click withdrawal.
     ///
-    /// ⚠️ The sheet's navigation title is **also** "Metronome", so `assertingOnScreen` cannot tell it
-    /// apart from the screen underneath it — a missed tap here would pass that check cleanly. `Done`
-    /// is what actually proves the sheet is up: it is the sheet's own dismiss control, and the screen
-    /// underneath carries no button by that name.
+    /// The sheet was titled "Metronome" until ADR 0326, the same as the screen underneath, so `Done`
+    /// was made the proof the sheet is up: it is the sheet's own dismiss control, and the screen
+    /// underneath carries no button by that name. It stays the proof; the title now differs too.
     ///
     /// The first attempt asserted the **click-withdrawal footer** instead, and failed: that is the
     /// third section of a `Form` holding seven time signatures above it, so it is far below the fold
@@ -58,14 +57,13 @@ final class ManualMetronomeShots: ManualShotCase {
         openMetronome(in: app)
 
         // The meter control is a button, not a menu: its label carries the current signature and
-        // subdivision after a fixed opening, so it is matched on that opening.
-        // Arrival is `Done`, not a navigation bar: the sheet's bar is titled "Metronome" too, so the
-        // usual gate cannot tell it from the screen underneath. `Done` is the sheet's own control.
-        tapRow(labelStartingWith: "Metronome settings.", in: app,
-               arrivingAt: app.buttons["Done"], called: "the settings sheet")
+        // what's changed from it after a fixed opening, so it is matched on that opening.
+        // Arrival is `Done`, the sheet's own control.
+        tapRow(labelStartingWith: "Time and feel.", in: app,
+               arrivingAt: app.buttons["Done"], called: "the Time & feel sheet")
 
         capture(app, slug: "metronome/settings-sheet",
-                assertingOnScreen: "Metronome",
+                assertingOnScreen: "Time & feel",
                 alsoRequiring: ["Done"],
                 alsoServing: ["reference/metronome-settings"])
     }

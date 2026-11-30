@@ -7,6 +7,8 @@
   *"opens the create sheet on a Basic drill"* is reversed: the template picker runs, as it does
   for the song player's tempo-carry. The rest of D1 (the bookmark, the tempo pinned at the tap,
   command-only, the plan wall, the fixed label) and D2–D4 stand.
+- **Amended by:** ADR 0326 (2026-11-30) — D1's pin at the tap carries the beat row and grouping
+  along with the tempo and meter, and the saved drill plays them. The rest of D1 stands.
 - **Amends:** ADR 0160 — the metronome's journal pencil is gone, so nothing writes a metronome note
   any more. The owner kind, the snapshot and how a stored note renders and filters all stand (D4).
 - **Amends:** ADR 0155 — §8's door on the metronome is closed. The metronome is no longer a way into

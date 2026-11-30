@@ -22,10 +22,13 @@ final class StrumPatternPreviewPlayer {
     var isPlaying: Bool { engine.transport == .playing }
 
     /// Toggle the audition: arm the pattern and play it at `bpm` in `signature` (auto-stopping after
-    /// `previewSeconds`), or stop one already sounding. Tapping again restarts cleanly.
-    func toggle(pattern: StrumPattern, signature: TimeSignature, bpm: Int) {
+    /// `previewSeconds`), or stop one already sounding. Tapping again restarts cleanly. The exercise's
+    /// row and grouping are loaded as a run loads them (ADR 0326 D7), though the strum's own slots are
+    /// what sounds.
+    func toggle(pattern: StrumPattern, signature: TimeSignature, beats: [BeatState], grouping: [Int],
+                bpm: Int) {
         if isPlaying { stop(); return }
-        engine.setTimeSignature(signature)
+        engine.setBar(signature, beats: beats, grouping: grouping)
         engine.setStrumPattern(pattern)
         engine.setBPM(bpm)
         engine.start()

@@ -28,9 +28,8 @@ The click keeps going on the lock screen, and that time counts too — come back
 the screen, and it is logged. The one sitting that isn't is one ended by closing Red Moon from the app
 switcher while the click is still running.
 
-Across the top, a **dot per beat in the bar** lights on the click you are hearing. Accented beats sit
-slightly larger and in the metronome's own colour, so you can see the shape of the bar as well as
-hear it.
+Across the top, a **dot per beat in the bar** lights on the click you are hearing. The dots are also
+how you change the bar: see [the beat row](#the-beat-row).
 
 The screen stays awake while the click runs, unless you have turned that off in Settings.
 
@@ -83,14 +82,40 @@ there to name the tempo, not to grade it.
 
 ## How the bar is filled
 
-The control under the beat dots shows the current time signature, plus a note glyph when a
-subdivision is on — **4/4 ♫**. Tap it and everything that shapes the bar is in one sheet.
+### The beat row
+
+The dots across the top are the bar, one per beat, and they are how you change it. **Tap a beat** to
+change what it sounds as. Each tap moves it one step round:
+
+| Dot | Sounds as |
+|---|---|
+| Large | **Accent**, the loudest click |
+| Medium | **Beat**, a plain click |
+| Small | **Ghost**, a soft click: the beat felt more than heard |
+| Dashed ring | **Off**: silent |
+
+Size and outline tell them apart, not colour. While the click runs, the beat you are hearing lights
+up with a ring round it and the rest sit back. A beat that's off never lights, because nothing
+sounded. A tap is heard from the next beat.
+
+With a subdivision on, small dots sit between the beats, one for each extra click, and light as they
+sound. They follow the subdivision, not the beat before them: turning a beat off silences that beat
+only.
+
+A bar too wide for the screen, such as 12/8, scrolls sideways and keeps the beat you are hearing in
+view.
+
+### Time & feel
+
+The control under the beat dots names the time signature and anything you've changed from its own:
+**4/4**, **7/8 · 2+2+3**, **4/4 · Custom · ♫ · Swing light**. Tap it and everything that shapes the
+bar is in one sheet, **Time & feel**.
 
 <!-- shot: metronome/settings-sheet | role: screen
-     | alt: The top of the Metronome settings sheet, showing the seven Time signature presets each captioned with the music it belongs to, and the first Subdivision options below them
+     | alt: The top of the Time & feel sheet: the seven Time signature presets as chips with the chosen one's music beside the heading, then the Subdivision and Pattern chips
      | state: Metronome open, meter control tapped, scrolled to the top -->
 
-**Time signature.** Seven, each with the music it belongs to:
+**Time signature.** Seven. The one chosen names the music it belongs to beside the heading:
 
 | | |
 |---|---|
@@ -102,12 +127,34 @@ subdivision is on — **4/4 ♫**. Tap it and everything that shapes the bar is 
 | **5/4** | Odd meter |
 | **7/8** | Odd meter |
 
+**Grouping.** For 5/4 and 7/8 only: how the beats fall into groups, with the first beat of each group
+accented. 5/4 is *3+2* or *2+3*; 7/8 is *4+3*, *2+2+3*, *3+2+2* or *2+3+2*. Each starts on its first,
+which is how it has always sounded. In the beat row, the groups sit a little apart.
+
 **Subdivision.** **None**, **Eighths**, **Triplets** or **Sixteenths** — in the app's words, *extra
 clicks between the beats, quieter than the beat itself*.
 
+**Pattern.** Fills the beat row in one go:
+
+| Pattern | The row |
+|---|---|
+| **All** | Every beat, the first of each group accented: the time signature's own. |
+| **2 & 4** | Beats 2 and 4 accented, 1 and 3 off. 4/4 only. |
+| **Downbeat** | Beat 1 only. |
+| **Offbeats** | Every beat off, so only the clicks between them sound. It needs a subdivision. |
+
+Tap a beat afterwards and the pattern reads **Custom**. Take the subdivision away from **Offbeats**
+and the row goes back to **All**, rather than leaving a metronome that makes no sound.
+
+**Swing.** **Straight**, **Light**, **Medium** or **Hard**: how late the second note of each pair
+lands, from an even 50 : 50 to 67 : 33, a triplet feel. With **Eighths** it moves each "and"; with
+**Sixteenths**, the second of each pair of sixteenths. It needs one of those two, and goes back to
+**Straight** without them.
+
 Everything here is live. There is no commit step, and changing the meter while the click is running
-is a normal thing to do: the bar you're in finishes, and the new time signature or subdivision starts
-on the next downbeat.
+is a normal thing to do: the bar you're in finishes, and a new time signature, grouping or
+subdivision starts on the next downbeat. A pattern, a tapped beat or a new swing is heard straight
+away.
 
 ### Click withdrawal
 
@@ -121,6 +168,9 @@ clicking is otherwise indistinguishable from one that has broken.
 | **Gentle** | The last bar of each eight keeps only its downbeat. |
 | **Standard** | Bars 5–6 keep only their downbeat; bars 7–8 fall silent. |
 | **Deep** | Bars 3–4 keep only their downbeat; bars 5–8 fall silent. |
+
+A bar that keeps only its downbeat plays it as your beat row has it, so a downbeat you've turned off
+stays off: withdrawal only ever takes clicks away.
 
 The cycle is always eight bars and always starts full, so the return lands in the same place every
 time and can be anticipated rather than ambushing you. While it is thinning, the caption under the
@@ -160,7 +210,7 @@ count-in turned on in Settings, it counts you in first so you can settle before 
 ### Keeping the tempo you found
 
 The **🔖** at the top right saves the tempo on screen as a new exercise in Practice, with the meter
-you were in. It is there whenever the metronome is open, whether the tempo came from a ramp, the
+you were in and its beat row and grouping. It is there whenever the metronome is open, whether the tempo came from a ramp, the
 slider or tapping. It keeps the tempo from the moment you tap it, so a ramp can carry on climbing
 while you name the drill.
 

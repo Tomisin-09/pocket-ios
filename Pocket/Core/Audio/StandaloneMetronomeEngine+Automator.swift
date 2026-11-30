@@ -260,16 +260,14 @@ extension StandaloneMetronomeEngine {
         if !enabled { stopAutomatorRun() }      // disarming ends any run (ADR 0048)
     }
 
-    /// Return to the **free-play launch defaults** — what you get on first open: 90 BPM, 4/4,
-    /// no subdivision, automator off, session stopped and zeroed. Lets you leave a loaded
+    /// Return to the **free-play launch defaults** — what you get on first open: 90 BPM, 4/4 with its
+    /// own beat row, no subdivision or swing, automator off, session stopped and zeroed. Lets you leave a loaded
     /// exercise without quitting the screen (ADR 0043, slice 7). Run while stopped so the
     /// config setters just write values (no re-anchor / re-engage).
     func reset() {
         stop()
         setBPM(Self.defaultBPM)
-        setTimeSignature(.standard)
-        setBeatStates(nil)          // already 4/4 leaves an edited row alone, so clear it too
-        setSubdivision(.none)
+        changeFeel { $0 = ClickFeel() }   // 4/4, its own row and grouping, no subdivision, straight
         setAutomatorEnabled(false)
         automatorStepBPM = 5
         automatorUnit = .bars
