@@ -133,8 +133,8 @@ extension ExerciseRunView {
         if routineContext == nil { armCompletionOffer() }
         // Meter → accents + count-in length (ADR 0052); a rhythm drill's click follows the strum
         // pattern (ADR 0071 R5) unless Settings opts out. Both set before `run(ramp:)` so the grid holds.
-        engine.setTimeSignature(signature)
-        engine.setBeatStates(exercise.beatStates)     // the row `persist()` just stored (ADR 0325)
+        // The row and grouping `persist()` just stored (ADR 0325, 0326).
+        engine.setBar(signature, beats: exercise.beatStates, grouping: exercise.beatGrouping)
         engine.setStrumPattern(runStrumPattern)
         // If a take is armed, arm the record session + start capture *before* the engine runs, so its
         // `configureSession()` (guarded) leaves `.playAndRecord` in place rather than flipping mid-run

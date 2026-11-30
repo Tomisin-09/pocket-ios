@@ -171,8 +171,7 @@ struct FreeformRunView: View {
     private func startClickIfWanted() {
         guard exercise.playsFreeformClick else { return }
         metronome.setBPM(exercise.clickBPM)
-        metronome.setTimeSignature(exercise.timeSignature)
-        metronome.setBeatStates(exercise.beatStates)
+        metronome.setBar(exercise.timeSignature, beats: exercise.beatStates, grouping: exercise.beatGrouping)
         metronome.start()
     }
 

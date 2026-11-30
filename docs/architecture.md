@@ -300,11 +300,19 @@ meter or subdivision change starts a new grid segment at the next downbeat. The 
 own 20 ms main-thread timer (common run-loop modes) drives only the session clock, the
 ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatStates`
 (`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
-exercise in `MetronomeSetup`. The same scheduler doubles as a **strum-rhythm preview**
+exercise in `MetronomeSetup`. **The bar is one value** (ADR 0326): `ClickFeel`
+(`Core/Models/`, pure) holds the meter, the beat row, its grouping, the subdivision and the
+swing, with the rules that keep them consistent (`BeatPattern` fills the row; a new grouping
+refills it; swing needs pairs). The engine writes it only through `changeFeel(_:)`, which
+hands the scheduler a `ClickGrid` carrying the grouping (part of the bar's shape, so a new one
+waits for the downbeat) and the swing ratio (`ClickGrid.swingDelay` moves the second tick of
+each pair; beats never move). An off beat silences only itself; a withdrawn bar's downbeat is
+the row's own. The same scheduler doubles as a **strum-rhythm preview**
 (`StandaloneMetronomeEngine+Strum`, ADR 0071 R5): armed with a `StrumSchedule` (built from the pure
 `StrumPattern.clickIntensities`), each sub-tick's click level comes from the pattern's slots (rests
-silent) instead of the meter — a rhythm reference, no pitch — driven by a thin `StrumPatternPreviewPlayer`. The on-screen **beat-flash indicator** reads
-`beatInBar`, derived from the render head shifted back by the output latency so the lit
+silent) instead of the meter — a rhythm reference, no pitch — driven by a thin `StrumPatternPreviewPlayer`. The on-screen **beat-flash indicator** (on the
+metronome, also the row's editor: `BeatIndicator(editable:)`, ADR 0326) reads
+`beatInBar` and `tickInBeat`, derived from the render head shifted back by the output latency so the lit
 dot lands on the *heard* click rather than leading it; `currentBeat` counts the whole play
 stretch and is not reset by an edit (ADR 0325). Meter is the pure `TimeSignature`
 (named presets — 4/4 pop, 3/4 waltz, 6/8, 12/8 slow blues, … — each carrying its accent

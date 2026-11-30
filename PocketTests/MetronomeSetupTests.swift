@@ -104,6 +104,47 @@ final class MetronomeSetupTests: XCTestCase {
         XCTAssertEqual(stored?["drone"], .object(["key": .integer(7)]), "…and the drone it doesn't is kept")
     }
 
+    // MARK: - The grouping (ADR 0326)
+
+    private let sevenEight = TimeSignature.presets.first { $0.name == "7/8" } ?? .standard
+
+    func testAGroupingIsStoredOnlyWhenItIsntTheMetersOwn() {
+        let exercise = Exercise(name: "Seven")
+        exercise.setMeter(sevenEight, beats: nil, grouping: [4, 3])
+        XCTAssertNil(exercise.metronomeSetupPayload, "4+3 is how 7/8 already sounds")
+
+        exercise.setMeter(sevenEight, beats: BeatPattern.all.row(grouping: [2, 2, 3]), grouping: [2, 2, 3])
+        XCTAssertEqual(object(exercise.metronomeSetupPayload)?["grouping"],
+                       .array([.integer(2), .integer(2), .integer(3)]))
+        XCTAssertEqual(exercise.beatGrouping, [2, 2, 3])
+        XCTAssertEqual(exercise.accentBeats, [0, 2, 4])
+    }
+
+    func testSavingTheSameMeterKeepsTheGrouping() {
+        let exercise = Exercise(name: "Seven")
+        exercise.setMeter(sevenEight, beats: nil, grouping: [3, 2, 2])
+        exercise.setMeter(sevenEight)          // what a run's Save does
+        XCTAssertEqual(exercise.beatGrouping, [3, 2, 2])
+
+        exercise.setMeter(threeFour)
+        XCTAssertEqual(exercise.beatGrouping, [3], "a new meter starts from its own")
+        XCTAssertNil(exercise.metronomeSetupPayload)
+    }
+
+    /// A build without the setup can change the meter's columns under it; the grouping is checked
+    /// against the meter, so 2+2+3 is not read into a bar of five.
+    func testAGroupingThatNoLongerFitsTheMeterIsNotUsed() {
+        let exercise = Exercise(name: "Five", beatsPerBar: 5, noteValue: 4)
+        exercise.metronomeSetupPayload = Data(#"{"grouping":[2,2,3]}"#.utf8)
+        XCTAssertEqual(exercise.beatGrouping, [3, 2])
+    }
+
+    func testAGroupingOfAnotherShapeLosesOnlyTheGrouping() {
+        let setup = MetronomeSetup.decoding(Data(#"{"beats":["accent","off","beat"],"grouping":"2+1"}"#.utf8))
+        XCTAssertEqual(setup?.beats, [.accent, .off, .beat], "the row survives")
+        XCTAssertNil(setup?.grouping)
+    }
+
     // MARK: - Where an exercise goes, its row goes
 
     func testADuplicateCarriesTheSetup() {

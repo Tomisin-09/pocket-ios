@@ -24,7 +24,21 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 
 ## [Unreleased]
 
+### Added
+- **The metronome's beat dots change the bar** (ADR 0326). Tap a beat to make it an accent, a plain
+  beat, a soft ghost or silent; its size shows which, and a dashed ring is off. The sheet under them is
+  now **Time & feel**, and it gains a **Pattern** (All, 2 & 4, Downbeat, or Offbeats, which turns every
+  beat off so only the subdivision's clicks sound), a **Grouping** for 5/4 and 7/8 (7/8 as 2+2+3,
+  3+2+2 or 2+3+2 as well as 4+3), and **Swing** for Eighths and Sixteenths, from Light to a Hard
+  triplet feel. The control under the dots says what you've changed: *7/8 · 2+2+3 · ♫ · Swing light*.
+  A bar too wide for the screen, such as 12/8, scrolls and follows the beat. The dots between the
+  beats now light as their clicks sound.
+- **Save as exercise keeps the beat row** (ADR 0326). A drill saved from the metronome plays the
+  accents, ghosts and silent beats you set, and its previews play them too.
+
 ### Changed
+- **Click withdrawal never brings back a beat you turned off** (ADR 0326). A bar thinned to its
+  downbeat plays the downbeat as your beat row has it, so under 2 & 4 those bars are silent.
 - **The metronome keeps its place when you change it** (ADR 0325). Changing the tempo while the click
   is running no longer restarts the bar, so dragging the slider no longer fires an accent at every
   step; the bar carries on at the new speed, the way a ramp step always has. A new time signature or

@@ -49,13 +49,17 @@ final class StandaloneMetronomeEngine {
     private(set) var transport: Transport = .stopped
     /// Working tempo (absolute BPM). Set only via `setBPM`/`adjustBPM` (clamped); observable.
     private(set) var bpm = defaultBPM
+    /// How the bar is counted and filled (ADR 0326): the meter, the beat row, grouping, subdivision and
+    /// swing, as one value whose rules are tested without audio. Written only through `changeFeel`;
+    /// read through the accessors below and the `+Feel` split.
+    private(set) var feel = ClickFeel()
     /// The current meter: its beats, note value and name.
-    private(set) var timeSignature: TimeSignature = .standard
+    var timeSignature: TimeSignature { feel.signature }
     /// What each beat of the bar sounds as, downbeat first (ADR 0325). Kept apart from the meter so an
     /// edited row doesn't change the meter's name; always as long as the meter has beats.
-    private(set) var beatStates: [BeatState] = BeatState.defaults(for: .standard)
+    var beatStates: [BeatState] { feel.beats }
     /// Sub-beat clicks per beat (ADR 0043, slice 5) — `.none`, eighths, triplets, sixteenths.
-    private(set) var subdivision: Subdivision = .none
+    var subdivision: Subdivision { feel.subdivision }
 
     // Automator (ADR 0043, slice 4) — an optional ramp that climbs the BPM over the
     // sitting. Config is observable for the controls; the live ramp math is the pure
@@ -102,6 +106,9 @@ final class StandaloneMetronomeEngine {
     /// the dots light (-1 before the first beat). Read this rather than `currentBeat % beats`, which
     /// stops being the bar position once a meter change has landed mid-stretch.
     private(set) var beatInBar = -1
+    /// The heard tick's place in its beat, 0 for the beat itself: what the dots between beats light
+    /// (ADR 0326).
+    private(set) var tickInBeat = 0
     /// The bar the withdrawal cycle is on at the heard beat (ADR 0132 §7), for `heardWithdrawalLevel`.
     private(set) var heardDrillBar: Int?
     /// Wall-clock seconds of active practice this sitting — accumulated across pause/resume,
@@ -249,6 +256,7 @@ final class StandaloneMetronomeEngine {
     private func clearHeard() {
         currentBeat = -1
         beatInBar = -1
+        tickInBeat = 0
         heardDrillBar = nil
     }
 
@@ -300,32 +308,18 @@ final class StandaloneMetronomeEngine {
         return true
     }
 
-    /// Set the meter. Playing, the bar under way finishes and the new meter starts on the next
-    /// downbeat (ADR 0325), which also restarts the withdrawal cycle full (ADR 0132 §8).
-    /// A new meter brings its own beat row.
-    func setTimeSignature(_ signature: TimeSignature) {
-        guard signature != timeSignature else { return }
-        timeSignature = signature
-        beatStates = BeatState.defaults(for: signature)
+    /// Change how the bar is counted and filled, by one of `ClickFeel`'s edits. Playing, what changes
+    /// the bar's shape (a meter, a subdivision, a grouping) starts on the next downbeat, which also
+    /// restarts the withdrawal cycle full (ADR 0132 §8); the rest reaches the next tick not yet queued
+    /// (ADR 0325 D3, 0326 D3). The setters in the `+Feel` split all come through here.
+    func changeFeel(_ edit: (inout ClickFeel) -> Void) {
+        var next = feel
+        edit(&next)
+        guard next != feel else { return }
+        let meterChanged = next.signature != feel.signature
+        feel = next
         syncTimeline()
-        pushNowPlaying()
-    }
-
-    /// Set what each beat sounds as. Playing, it reaches the next beat not yet queued (ADR 0325). `nil`,
-    /// or a row that doesn't fit the meter, plays the meter's own.
-    func setBeatStates(_ states: [BeatState]?) {
-        let fitted = MetronomeSetup(beats: states).beatStates(for: timeSignature)
-        guard fitted != beatStates else { return }
-        beatStates = fitted
-        syncTimeline()
-    }
-
-    /// Set the sub-beat division. Like a meter, it changes the grid's shape, so playing, it starts
-    /// on the next downbeat (ADR 0325).
-    func setSubdivision(_ value: Subdivision) {
-        guard value != subdivision else { return }
-        subdivision = value
-        syncTimeline()
+        if meterChanged { pushNowPlaying() }
     }
 
     // MARK: - Driving
@@ -364,6 +358,7 @@ final class StandaloneMetronomeEngine {
         guard let heard = scheduler.heard(latencyFrames: latencyFrames) else { return }
         if heard.beat != currentBeat { currentBeat = heard.beat }
         if heard.beatInBar != beatInBar { beatInBar = heard.beatInBar }
+        if heard.tickInBeat != tickInBeat { tickInBeat = heard.tickInBeat }
         if heard.drillBar != heardDrillBar { heardDrillBar = heard.drillBar }
     }
 }

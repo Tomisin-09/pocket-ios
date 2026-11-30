@@ -18,12 +18,13 @@ final class CommandTempoPreviewPlayer {
     /// Whether a preview is currently sounding — drives the play/stop button glyph.
     var isPlaying: Bool { engine.transport == .playing }
 
-    /// Toggle a preview at `bpm` in `signature`: start a fresh steady click (auto-stopping after
-    /// `previewSeconds`), or stop one already sounding. Tapping mid-preview stops it; tapping again
-    /// restarts cleanly at the current tempo.
-    func toggle(bpm: Int, signature: TimeSignature) {
+    /// Toggle a preview at `bpm` in `signature`, its beats sounding as the exercise's row and grouping
+    /// say (ADR 0326 D7): start a fresh steady click (auto-stopping after `previewSeconds`), or stop one
+    /// already sounding. Tapping mid-preview stops it; tapping again restarts cleanly at the current
+    /// tempo.
+    func toggle(bpm: Int, signature: TimeSignature, beats: [BeatState], grouping: [Int]) {
         if isPlaying { stop(); return }
-        engine.setTimeSignature(signature)
+        engine.setBar(signature, beats: beats, grouping: grouping)
         engine.setBPM(bpm)
         engine.start()
         stopTask = Task { [weak self] in

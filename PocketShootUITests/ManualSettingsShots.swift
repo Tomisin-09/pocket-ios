@@ -75,8 +75,8 @@ final class ManualSettingsShots: ManualShotCase {
     /// Home ▸ the gear. A push, not a sheet (ADR 0050).
     ///
     /// `.firstMatch` because "Settings" is a common label and the toolbar's is the one on screen at
-    /// launch; matched exactly rather than by prefix, since a prefix would also take the metronome's
-    /// *Metronome settings* control on any screen that carried one.
+    /// launch; matched exactly rather than by prefix, since a prefix would also have taken the
+    /// metronome's old *Metronome settings* control on any screen that carried one.
     ///
     /// The wait for the hub itself is not decoration. Without it the row query starts while the push
     /// is still animating, and on a loaded runner it can time out against a screen that is on its way

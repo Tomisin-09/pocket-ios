@@ -28,21 +28,25 @@ enum BeatState: String, CaseIterable, Sendable {
 /// **The metronome's setup, as one stored value** (ADR 0325): everything 1.7 adds to how the click
 /// sounds, kept on an exercise as one optional JSON payload rather than a column per setting.
 ///
-/// Slice 1 stores the **beat row**. The meter itself (`beatsPerBar`, `noteValue`) stays in its own
-/// columns, so its name survives any edit to the beats, and `accentBeats` keeps being written for
-/// builds that know nothing of this value. Later slices add grouping, swing, the drone, a groove and
-/// chords here, each field optional and decoded with `decodeIfPresent`: a missing key must never fail
-/// the decode, because a failed decode loses every setting at once.
+/// Slice 1 stores the **beat row** and slice 2 its **grouping** (ADR 0326). The meter itself
+/// (`beatsPerBar`, `noteValue`) stays in its own columns, so its name survives any edit to the beats,
+/// and `accentBeats` keeps being written for builds that know nothing of this value. Later slices add
+/// swing, the drone, a groove and chords here, each field optional and decoded with
+/// `decodeIfPresent`: a missing key must never fail the decode, because a failed decode loses every
+/// setting at once.
 struct MetronomeSetup: Equatable, Sendable {
     /// What each beat of the bar sounds as, downbeat first. `nil` plays the meter's own accents.
     var beats: [BeatState]?
+    /// How the bar's beats group (ADR 0326), e.g. `[2, 2, 3]`. `nil` is the meter's own grouping.
+    var grouping: [Int]?
 
-    init(beats: [BeatState]? = nil) {
+    init(beats: [BeatState]? = nil, grouping: [Int]? = nil) {
         self.beats = beats
+        self.grouping = grouping
     }
 
     /// Nothing set: the exercise plays exactly as one saved before ADR 0325.
-    var isEmpty: Bool { beats == nil }
+    var isEmpty: Bool { beats == nil && grouping == nil }
 
     /// The beats to play under `signature`: the stored row when it fits the meter, else the meter's
     /// own. A row of the wrong length (the meter's columns edited by a build that doesn't know this
@@ -52,10 +56,21 @@ struct MetronomeSetup: Equatable, Sendable {
         return beats
     }
 
-    /// The setup for a beat row played under `signature`: empty when the row is just the meter's own,
-    /// so an exercise that was never edited stores nothing.
-    static func storing(_ states: [BeatState], for signature: TimeSignature) -> MetronomeSetup {
-        MetronomeSetup(beats: states == BeatState.defaults(for: signature) ? nil : states)
+    /// The grouping to play under `signature`: the stored one when it divides the meter's bar, else
+    /// the meter's own. Checked against the meter, not the row, because a later build (or an older one
+    /// writing the meter's columns) may have changed the meter under it (ADR 0325 D7).
+    func grouping(for signature: TimeSignature) -> [Int] {
+        guard let grouping, signature.fits(grouping) else { return signature.defaultGrouping }
+        return grouping
+    }
+
+    /// The setup for a beat row and grouping played under `signature`: each left out when it's the
+    /// meter's own, so an exercise that was never edited stores nothing.
+    static func storing(_ states: [BeatState], grouping: [Int]? = nil,
+                        for signature: TimeSignature) -> MetronomeSetup {
+        let grouping = grouping.flatMap { signature.fits($0) ? $0 : nil }
+        return MetronomeSetup(beats: states == BeatState.defaults(for: signature) ? nil : states,
+                              grouping: grouping == signature.defaultGrouping ? nil : grouping)
     }
 
     /// The accented beats of a row, for the `accentBeats` column older builds read. Never empty: a row
@@ -68,17 +83,20 @@ struct MetronomeSetup: Equatable, Sendable {
 
 extension MetronomeSetup: Codable {
     enum CodingKeys: String, CodingKey, CaseIterable {
-        case beats
+        case beats, grouping
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         beats = try container.decodeIfPresent([String].self, forKey: .beats)?.map(BeatState.init(storage:))
+        // `try?`: a grouping a later build wrote in another shape loses only the grouping, not the row.
+        grouping = (try? container.decodeIfPresent([Int].self, forKey: .grouping)) ?? nil
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(beats?.map(\.rawValue), forKey: .beats)
+        try container.encodeIfPresent(grouping, forKey: .grouping)
     }
 }
 

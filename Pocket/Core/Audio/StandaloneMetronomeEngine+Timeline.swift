@@ -7,15 +7,14 @@ import Foundation
 extension StandaloneMetronomeEngine {
 
     /// What each beat of the bar sounds as: the beat row's states, `nil` for a beat that's off.
-    var beatLevels: [ClickLevel?] { beatStates.map(\.clickLevel) }
+    var beatLevels: [ClickLevel?] { feel.levels }
 
-    /// The grid the settings describe: an armed strum pattern's slots, else the subdivision's ticks.
+    /// The grid the settings describe: an armed strum pattern's slots, else the subdivision's ticks,
+    /// with the bar's grouping and swing (ADR 0326).
     var clickGrid: ClickGrid {
-        if let schedule = strumSchedule, !schedule.levels.isEmpty {
-            return ClickGrid(ticksPerBeat: currentTicksPerBeat, beatLevels: beatLevels,
-                             strumLevels: schedule.levels)
-        }
-        return ClickGrid(ticksPerBeat: currentTicksPerBeat, beatLevels: beatLevels)
+        let strum = strumSchedule.map(\.levels) ?? []
+        return ClickGrid(ticksPerBeat: currentTicksPerBeat, beatLevels: beatLevels, strumLevels: strum,
+                         grouping: feel.grouping, swing: feel.swing.ratio)
     }
 
     /// Hand the scheduler the grid and flags as they stand. Idempotent, and called on every

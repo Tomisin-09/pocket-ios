@@ -8,7 +8,9 @@ closes off an alternative) when it's time to act.
 
 Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1 is built: ADR 0325**
 (the click queued off the main thread; the beat row stored apart from the meter), on
-`pocket-494-engine-timing-meter-storage`. Slices 2–6 are not.
+`pocket-494-engine-timing-meter-storage`. **Slice 2 is built: ADR 0326** (the beat dots edit the row;
+patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. Slices 3–6
+are not.
 Mockup (private): `https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`, ten artboards: the metronome
 stopped and playing; the Time & feel, Drone, Groove and Chords sheets; an exercise's Backing section; a
 beat-row spec; and two screens of *Write a progression*. The recording brief for the collaborator is a
@@ -121,7 +123,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
     session with drums, guitar chords and a drone holds about 31 MB.
 - **Slices**, with the recordings gating only the last two:
   1. Engine timing and meter storage. **Built: ADR 0325.**
-  2. The beat row.
+  2. The beat row. **Built: ADR 0326**, on the metronome; an exercise's Click row moves to slice 4.
   3. The generator and chord types.
   4. A synthesised drone.
   5. Grooves.
@@ -145,12 +147,14 @@ and credit.
 
 ### Owed when it's built
 
-- **Slice 2 inherits from ADR 0325:** the previews (command tempo, strum, routine block) and *Save as
-  exercise* play or carry the meter's own row, not an edited one; whether an off beat's subdivision
-  ticks sound; tuning the ghost's level (0.4 of a beat) by ear.
+- **Slice 4 inherits from ADR 0326 (agreed 2026-11-30):** the exercise's **Click** row in its Backing
+  section, opening *Time & feel* for that exercise. That includes subdivision and swing on an exercise's
+  click, which has none today (ADR 0121), so it is a decision about the drill's rhythm too.
 
-- **The manual.** The Time & feel rename and the folded automator change backticked names that
-  `check-manual.py` C9 holds. Reshoot the metronome figures once, after every slice.
+- **The manual.** The Time & feel rename is in the prose (ADR 0326); the folded automator will change
+  backticked names that `check-manual.py` C9 holds. Reshoot the metronome figures once, after every
+  slice: `metronome/screen`, `metronome/settings-sheet`, `reference/metronome` and
+  `reference/metronome-settings` show the old dots and the old sheet now.
 - **UI tests and shoots.** Any that tap *By Bars* directly.
 - **Contrast.** Check the beat states (the ghost dot at 3 : 1, the halo, the lanes) in all sixteen
   theme and appearance looks. The mockup is Blood Moon dark only.

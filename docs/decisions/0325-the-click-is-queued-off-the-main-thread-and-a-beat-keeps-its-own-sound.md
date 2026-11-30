@@ -104,7 +104,8 @@ note value, name and context.
 
 `ClickLevel.ghost` is the beat's own voice at `ClickTimbre.ghostGain` (0.4), the same samples scaled,
 so it reads as a beat you feel rather than a different sound. Its amplitude sits below every timbre's
-subdivision tick. Slice 2 tunes it by ear.
+subdivision tick. Slice 2 tunes it by ear. (Heard on the phone on 2026-11-30 and kept at 0.4,
+ADR 0326.)
 
 ### D7. One stored value
 
@@ -134,12 +135,12 @@ writes no key, so its record is byte-identical to one an older build wrote.
 ## Not in this slice
 
 - **Nothing edits the row yet.** The beat row is slice 2. So is the meter sheet's rename to *Time &
-  feel*.
+  feel*. (Built: ADR 0326 D1, D3.)
 - **The previews play the meter's own row**: the command-tempo preview, the strum preview and the
-  routine block preview. Slice 2, when a row can differ.
+  routine block preview. Slice 2, when a row can differ. (Built: ADR 0326 D7.)
 - **Save as exercise** carries the metronome's meter and not its row. Slice 2, when the metronome's row
-  becomes editable.
-- **An off beat's subdivision ticks still sound.** Slice 2 decides.
+  becomes editable. (Built: ADR 0326 D7.)
+- **An off beat's subdivision ticks still sound.** Slice 2 decides. (Decided: they do, ADR 0326 D4.)
 - **The song player's click** (ADR 0026) is untouched; the backlog keeps the question open.
 
 ## Consequences

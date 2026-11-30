@@ -190,4 +190,88 @@ final class MetronomeTimelineTests: XCTestCase {
         XCTAssertNil(timeline.level(forTick: 0, ticksPerBeat: 2), "the pattern's own rest")
         XCTAssertEqual(timeline.level(forTick: 1, ticksPerBeat: 2), .beat)
     }
+
+    // MARK: - Swing and grouping (ADR 0326)
+
+    private let eighths = ClickGrid(ticksPerBeat: 2, beatLevels: [.accent, .beat, .beat, .beat])
+
+    /// Hard swing at 120 BPM: a beat is 24 000 frames and the "&" lands two thirds of the way through
+    /// it, 16 000 after the beat, instead of halfway. The beats themselves don't move.
+    func testSwingMovesTheSecondEighthOfEachBeat() {
+        var grid = eighths
+        grid.swing = 2.0 / 3.0
+        var timeline = timeline(grid)
+        let events = run(&timeline, to: 40_000)
+        XCTAssertEqual(events.map(\.sampleTime), [beat(0), beat(0) + 16_000, beat(1), beat(1) + 16_000])
+        XCTAssertEqual(events.map(\.level), [.accent, .subdivision, .beat, .subdivision])
+    }
+
+    /// Swung sixteenths: the second of each pair moves, by (0.6 − 0.5) × 2 of a 6 000-frame tick.
+    func testSwingMovesEverySecondSixteenth() {
+        var grid = ClickGrid(ticksPerBeat: 4, beatLevels: [.accent, .beat, .beat, .beat])
+        grid.swing = 0.6
+        var timeline = timeline(grid)
+        let events = run(&timeline, to: 24_000)
+        XCTAssertEqual(events.map(\.sampleTime),
+                       [beat(0), beat(0) + 7_200, beat(0) + 12_000, beat(0) + 19_200, beat(1)])
+    }
+
+    func testTripletsAndStrumPatternsDontSwing() {
+        let triplets = ClickGrid(ticksPerBeat: 3, beatLevels: [.accent], swing: 2.0 / 3.0)
+        XCTAssertFalse(triplets.swings)
+        XCTAssertEqual(triplets.swingDelay(forTick: 1), 0)
+        let strum = ClickGrid(ticksPerBeat: 2, beatLevels: [.accent], strumLevels: [.beat, .beat],
+                              swing: 2.0 / 3.0)
+        XCTAssertEqual(strum.swingDelay(forTick: 1), 0, "a strum's slots are its own rhythm")
+    }
+
+    /// The dot between the beats lights when its swung tick sounds, not halfway through the beat.
+    func testASwungTickLightsWhenItSounds() {
+        var grid = eighths
+        grid.swing = 2.0 / 3.0
+        var timeline = timeline(grid)
+        _ = run(&timeline, to: 40_000)
+        XCTAssertEqual(timeline.heard(renderSample: beat(0) + 14_000, latencyFrames: 0)?.tickInBeat, 0,
+                       "straight, this would already be the \"&\"")
+        XCTAssertEqual(timeline.heard(renderSample: beat(0) + 16_010, latencyFrames: 0)?.tickInBeat, 1)
+        XCTAssertEqual(timeline.heard(renderSample: beat(0) + 16_010, latencyFrames: 0)?.beat, 0)
+    }
+
+    /// A new grouping is a new shape: it waits for the downbeat like a meter (agreed 2026-11-30), so
+    /// the bar under way keeps its accents.
+    func testAGroupingChangeWaitsForTheNextDownbeat() {
+        let fourThree = ClickGrid(ticksPerBeat: 1, beatLevels: [.accent, .beat, .beat, .beat, .accent, .beat, .beat],
+                                  grouping: [4, 3])
+        let twoTwoThree = ClickGrid(ticksPerBeat: 1,
+                                    beatLevels: [.accent, .beat, .accent, .beat, .accent, .beat, .beat],
+                                    grouping: [2, 2, 3])
+        var timeline = timeline(fourThree)
+        _ = run(&timeline, to: 30_000)                      // beats 0 and 1 queued
+        timeline.setGrid(twoTwoThree, playing: true)
+        XCTAssertEqual(timeline.pendingGrid, twoTwoThree)
+
+        let events = run(&timeline, from: 30_480, to: 200_000)
+        XCTAssertEqual(events.map(\.level), [.beat, .beat, .accent, .beat, .beat, .accent, .beat],
+                       "beat 3 of the old bar stays a beat; 2+2+3 starts at the next downbeat")
+    }
+
+    /// Withdrawal only takes clicks away (ADR 0326 D5): a bar thinned to its downbeat plays the row's
+    /// own downbeat, so 2 & 4 stays silent there and a ghosted downbeat stays soft.
+    func testAWithdrawnBarKeepsTheRowsDownbeat() {
+        var twoAndFour = timeline(ClickGrid(ticksPerBeat: 1, beatLevels: [nil, .accent, nil, .accent]))
+        twoAndFour.withdrawal = .deep
+        XCTAssertNil(twoAndFour.level(forTick: 0, ticksPerBeat: 1), "bar 0 is full: the row's own off beat")
+        XCTAssertNil(twoAndFour.level(forTick: 8, ticksPerBeat: 1), "bar 2 keeps only a downbeat that is off")
+
+        var ghosted = timeline(ClickGrid(ticksPerBeat: 1, beatLevels: [.ghost, .beat, .beat, .beat]))
+        ghosted.withdrawal = .deep
+        _ = ghosted.level(forTick: 0, ticksPerBeat: 1)
+        XCTAssertEqual(ghosted.level(forTick: 8, ticksPerBeat: 1), .ghost)
+        XCTAssertNil(ghosted.level(forTick: 9, ticksPerBeat: 1))
+
+        var plain = timeline()
+        plain.withdrawal = .deep
+        _ = plain.level(forTick: 0, ticksPerBeat: 1)
+        XCTAssertEqual(plain.level(forTick: 8, ticksPerBeat: 1), .accent, "the meter's own: unchanged")
+    }
 }

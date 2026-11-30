@@ -21,7 +21,7 @@ struct MetronomeView: View {
     /// Wall-clock times of recent taps for tap-tempo (`TempoMath.bpm(fromTapTimes:)`).
     @State private var taps: [TimeInterval] = []
     @Environment(\.dismiss) private var dismiss
-    /// Whether the meter/withdrawal sheet is showing — everything that shapes how the bar is filled.
+    /// Whether the Time & feel sheet is showing — everything that shapes how the bar is filled.
     @State private var showingSettings = false
     /// The drill being saved, **carrying the tempo and meter as they stood at the tap** (ADR 0260).
     /// During a ramp the live tempo *is* the discovery, and the click keeps running under the sheet,
@@ -80,9 +80,15 @@ struct MetronomeView: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         // The dots and the meter read as one thing: how the bar is counted, and the
-                        // control that sets it.
+                        // control that sets it. The dots are the row's editor (ADR 0326).
                         VStack(spacing: 8) {
-                            BeatIndicator(engine: engine)
+                            VStack(spacing: 2) {
+                                BeatIndicator(engine: engine, editable: true)
+                                Text("Tap a beat to change it")
+                                    .font(.futura(.caption))
+                                    .foregroundStyle(PocketColor.textSecondary)
+                                    .accessibilityHidden(true)   // each beat's hint says it
+                            }
                             meterChip
                         }
                         tempoReadout
@@ -144,7 +150,7 @@ struct MetronomeView: View {
             keyboardUp = false
         }
         .sheet(isPresented: $showingSettings) {
-            MetronomeSettingsSheet(engine: engine)
+            TimeAndFeelSheet(engine: engine)
         }
         .sheet(isPresented: $showingTakes) {
             // The context is never read here: the sheet lists by query, and saves nothing.
@@ -161,6 +167,12 @@ struct MetronomeView: View {
                 // back-off around it. Through `finalise(in:)`, the one insert path (ADR 0046).
                 var flat = plan
                 flat.commandOnly = true
+                // The beat row and grouping go with the meter they were set in (ADR 0326 D7). Pick
+                // another meter in the sheet and the drill starts from that meter's own.
+                if plan.signature == pending.signature {
+                    flat.beats = pending.beats
+                    flat.grouping = pending.grouping
+                }
                 flat.finalise(in: modelContext)
             }
         }
@@ -177,7 +189,8 @@ struct MetronomeView: View {
     /// so the label stays fixed for VoiceOver's rotor and for UI tests to find.
     private var saveAsExerciseButton: some View {
         Button {
-            saving = PendingDrill(command: engine.bpm, signature: engine.timeSignature)
+            saving = PendingDrill(command: engine.bpm, signature: engine.timeSignature,
+                                  beats: engine.beatStates, grouping: engine.grouping)
             haptic(.medium)
         } label: {
             Image(systemName: "bookmark")
@@ -297,50 +310,51 @@ private struct PendingDrill: Identifiable {
     let id = UUID()
     let command: Int
     let signature: TimeSignature
+    /// The beat row and grouping as they stood at the tap (ADR 0326 D7).
+    let beats: [BeatState]
+    let grouping: [Int]
 }
 
-// MARK: - Meter (time signature + subdivision + click withdrawal)
+// MARK: - Time & feel (meter, beat row, subdivision, swing, click withdrawal)
 
 extension MetronomeView {
-    /// One control for everything that shapes **how the bar is filled** — time signature,
-    /// subdivision, and click withdrawal. The label shows the compact signature plus the subdivision
-    /// glyph in the accent colour when one is active ("4/4 ♫"). In a same-file extension so it doesn't
-    /// bloat the main view body (SwiftLint type_body_length).
+    /// One control for everything that shapes **how the bar is filled**, opening *Time & feel*
+    /// (ADR 0326, the sheet ADR 0043's meter menu became). The label is the meter's name and what's
+    /// been changed from its own: "7/8 · 2+2+3 · ♫ · Swing light". In a same-file extension so it
+    /// doesn't bloat the main view body (SwiftLint type_body_length).
     ///
     /// **Under the beat dots, not in the nav bar.** It sat at the bar's trailing edge beside what was
     /// then the journal pencil, and the pair was wider than the back button by enough that iOS could
-    /// not centre the title between them and slid it left — on a 402pt phone it missed by about 2pt,
-    /// on a 375pt one the two would have overlapped. Under the dots it also sits with the thing it changes: pick
+    /// not centre the title between them. Under the dots it also sits with the thing it changes: pick
     /// 3/4 and the row above it becomes three dots.
     ///
-    /// It **opens a sheet, not a menu.** As a menu this had reached fifteen rows across three groups:
-    /// it scrolled, so its first row was always clipped and you couldn't tell which group you were in;
-    /// the longer signatures wrapped onto two lines; and click withdrawal, added last, sat at the
-    /// bottom where you had to scroll blind to reach it. `MetronomeSettingsSheet` also has room for
-    /// the footers — which is how click withdrawal got back the explanation it lost on the way out of
-    /// Settings, and it is the one control here that can't do without one.
+    /// It **opens a sheet, not a menu.** As a menu this had reached fifteen rows across three groups,
+    /// and it scrolled, clipped and wrapped; the sheet also has room for the footers, which is how click
+    /// withdrawal got back its explanation.
     var meterChip: some View {
         Button { showingSettings = true } label: {
             HStack(spacing: 6) {
                 Text(engine.timeSignature.name)
                     .font(.pocketMono(.body))
                     .foregroundStyle(PocketColor.textPrimary)
-                if engine.subdivision != .none {
-                    Text(engine.subdivision.glyph)
+                let parts = engine.feel.summaryParts
+                if !parts.isEmpty {
+                    Text("· " + parts.joined(separator: " · "))
                         .font(.futura(.body))
-                        .foregroundStyle(PocketColor.metronome)
+                        .foregroundStyle(PocketColor.textPrimary)
                 }
                 Image(systemName: "chevron.down")
                     .font(.futura(.caption2))
                     .foregroundStyle(PocketColor.textSecondary)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
             .background(Capsule().fill(PocketColor.metronomeCardWash))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Metronome settings. Time signature \(engine.timeSignature.name), "
-                            + "subdivision \(engine.subdivision.label)")
+        .accessibilityLabel("Time and feel. \(engine.feel.spokenSummary)")
     }
 }
 
