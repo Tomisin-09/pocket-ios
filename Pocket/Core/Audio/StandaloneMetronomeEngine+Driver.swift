@@ -21,11 +21,16 @@ extension StandaloneMetronomeEngine {
             speed: 1))
     }
 
+    /// The main-thread driver: the session clock, the ramp and the dots. Added in the **common**
+    /// modes so it keeps running while a scroll view tracks a finger (`scheduledTimer` uses the
+    /// default mode only). The clicks don't depend on it (ADR 0325).
     func startTimer() {
         stopTimer()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.02, repeats: true) { [weak self] _ in
+        let timer = Timer(timeInterval: 0.02, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 
     func stopTimer() {

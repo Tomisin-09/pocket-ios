@@ -89,6 +89,8 @@ extension Exercise {
                             tags: tags,
                             notes: notes)
         copy.targetTempoOverride = targetTempoOverride
+        // How its bar sounds is shape too (ADR 0325): the beat row, and anything a later build added.
+        copy.metronomeSetupPayload = metronomeSetupPayload
         // The run's shape (ADR 0221) — the phase switches, the warm-up count and every hold.
         copy.includeWarmup = includeWarmup
         copy.includeReach = includeReach

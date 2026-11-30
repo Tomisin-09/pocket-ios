@@ -216,6 +216,7 @@ extension ArchiveRestoreWriter {
                                  notes: record.notes)
             drill.uid = record.uid
             drill.applyPhaseShape(from: record)
+            drill.metronomeSetupPayload = templateData(record.metronomeSetup)   // the beat row (ADR 0325)
             // `?? []` is the whole cost of the field being optional (ADR 0210 D8): an archive
             // written before folders existed says nothing about them, which is not the same as
             // saying "no folders" — but for a restore the two land identically, and the alternative

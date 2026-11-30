@@ -30,6 +30,7 @@ extension ArchiveBuilder {
             beatsPerBar: exercise.beatsPerBar,
             noteValue: exercise.noteValue,
             accentBeats: exercise.accentBeats,
+            metronomeSetup: JSONValue.decoding(exercise.metronomeSetupPayload),
             subdivisionRaw: exercise.subdivisionRaw,
             notesPerBeat: exercise.notesPerBeat,
             commandNotesPerBeat: exercise.commandNotesPerBeat,

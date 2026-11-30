@@ -1,0 +1,251 @@
+import Foundation
+
+/// The shape and sound of one bar of the standalone metronome's click (ADR 0325): how many ticks make
+/// a beat, what each beat sounds as, and an armed strum pattern's slots. One value, so a change to it
+/// is either the **same shape** (a beat tap: it applies at once) or a **new shape** (a meter or a
+/// subdivision: it waits for the next downbeat). Nothing here reads the engine or `UserDefaults`.
+struct ClickGrid: Equatable, Sendable {
+    /// Sub-ticks per beat: the subdivision's, or an armed strum pattern's slot resolution.
+    var ticksPerBeat: Int
+    /// What each beat of the bar sounds as, downbeat first; `nil` is a beat that doesn't sound.
+    var beatLevels: [ClickLevel?]
+    /// An armed strum pattern's per-slot levels (ADR 0071 R5), wrapping; empty when none is armed.
+    var strumLevels: [ClickLevel?] = []
+
+    var beatsPerBar: Int { max(1, beatLevels.count) }
+    var ticksPerBar: Int { max(1, ticksPerBeat) * beatsPerBar }
+
+    /// Whether `other` lays its ticks out the same way, so swapping one for the other mid-bar
+    /// can't move a downbeat.
+    func hasSameShape(as other: ClickGrid) -> Bool {
+        max(1, ticksPerBeat) == max(1, other.ticksPerBeat) && beatsPerBar == other.beatsPerBar
+    }
+
+    /// The plain 4/4 click: an accented downbeat, three beats.
+    static let standard = ClickGrid(ticksPerBeat: 1, beatLevels: [.accent, .beat, .beat, .beat])
+}
+
+/// The standalone metronome's **sample grid** (ADR 0325): where every tick sounds and how, as a pure
+/// value. The scheduler holds one behind a lock and fills it from its own thread; the engine writes
+/// tempo, grid and flags into it from the main thread. Everything that used to happen inside the
+/// engine's main-thread `tick()` to decide *when* and *how* a click sounds happens here, so it can run
+/// off the main thread and be unit-tested without audio.
+///
+/// **A change never takes back a queued click.** `AVAudioPlayerNode` can only cancel everything it
+/// holds, which would cut off a ringing cymbal or chord, so nothing here flushes. A tempo change
+/// splices at the last queued tick (`MetronomeGrid.reanchoredOrigin`, ADR 0047). A new grid shape
+/// starts a new **segment** at the next downbeat. Clicks already queued play as queued, so the
+/// look-ahead is kept short.
+struct MetronomeTimeline: Sendable {
+
+    /// One click to hand to the voice.
+    struct Event: Equatable, Sendable {
+        let sampleTime: Int64
+        let level: ClickLevel
+    }
+
+    /// Where the listener is: the render head minus the output latency, read against the grid.
+    struct Heard: Equatable, Sendable {
+        /// Beats since the play stretch began. Never reset by a tempo, meter or subdivision change.
+        let beat: Int
+        /// The beat's place in its bar (0 is the downbeat), in the meter that was sounding.
+        let beatInBar: Int
+        /// The bar the withdrawal cycle is on (ADR 0132 §7), or `nil` with no cycle running.
+        let drillBar: Int?
+    }
+
+    /// A stretch of grid with one shape. Ticks are counted from the segment's own tick 0, which is
+    /// always a downbeat, so every bar boundary is a multiple of `grid.ticksPerBar`.
+    private struct Segment: Sendable {
+        var grid: ClickGrid
+        var bpm: Int
+        /// Sample at which tick 0 sounds; `nil` until the node has rendered.
+        var origin: Int64?
+        /// Index of the last tick handed to the voice.
+        var scheduledThrough = -1
+        /// Beats since the play stretch began, at tick 0.
+        var firstBeat = 0
+        /// ADR 0132 §8's cycle origin, in this segment's ticks. A new segment starts without one, so
+        /// a meter or subdivision change restarts the cycle full, as a re-anchor always did.
+        var drillOriginTick: Int?
+
+        func framesPerTick(sampleRate: Double) -> Double {
+            60.0 / Double(max(1, bpm)) * sampleRate / Double(max(1, grid.ticksPerBeat))
+        }
+    }
+
+    let sampleRate: Double
+    private var current: Segment
+    /// The segment a boundary just closed, kept until the listener has heard past the boundary, so
+    /// the last beats of the old meter still light the right dot.
+    private var previous: Segment?
+    /// A new shape waiting for the next downbeat.
+    private(set) var pendingGrid: ClickGrid?
+    /// The withdrawal in force, exclusions applied (ADR 0132 §4).
+    var withdrawal: ClickWithdrawal = .off
+    /// A count-in is sounding: a strum pattern waits and the meter's pulse plays (ADR 0071 R5 · 0052).
+    var countingIn = false
+
+    init(sampleRate: Double, bpm: Int, grid: ClickGrid) {
+        self.sampleRate = sampleRate
+        current = Segment(grid: grid, bpm: bpm)
+    }
+
+    var bpm: Int { current.bpm }
+    var grid: ClickGrid { current.grid }
+    var origin: Int64? { current.origin }
+    var scheduledThrough: Int { current.scheduledThrough }
+    var drillOriginTick: Int? {
+        get { current.drillOriginTick }
+        set { current.drillOriginTick = newValue }
+    }
+
+    // MARK: - Writes from the engine
+
+    /// A fresh play stretch (start or resume): beat 0 is placed on the next fill, ahead of the render
+    /// head, and a waiting shape takes over now since there is no bar to finish.
+    mutating func restart() {
+        current = Segment(grid: pendingGrid ?? current.grid, bpm: current.bpm)
+        pendingGrid = nil
+        previous = nil
+    }
+
+    /// Change the tempo without moving the click being heard: the last queued tick keeps its sample
+    /// and the next one lands a new interval after it, so the bar carries on (ADR 0047).
+    mutating func setTempo(_ bpm: Int) {
+        let bpm = max(1, bpm)
+        guard bpm != current.bpm else { return }
+        let old = current.framesPerTick(sampleRate: sampleRate)
+        current.bpm = bpm
+        guard let origin = current.origin, current.scheduledThrough >= 0 else { return }
+        current.origin = MetronomeGrid.reanchoredOrigin(
+            origin: origin, scheduledThrough: current.scheduledThrough,
+            oldSubInterval: old, newSubInterval: current.framesPerTick(sampleRate: sampleRate))
+    }
+
+    /// Hand over the grid the engine's settings describe. While stopped or paused it applies now.
+    /// Playing, the same shape (a beat tap, a strum's levels) applies to the next unqueued tick and a
+    /// new shape waits for the next downbeat. Idempotent, so the engine can send it every tick.
+    mutating func setGrid(_ grid: ClickGrid, playing: Bool) {
+        guard playing else {
+            current.grid = grid
+            pendingGrid = nil
+            return
+        }
+        if grid.hasSameShape(as: current.grid) {
+            current.grid = grid
+            pendingGrid = nil
+        } else if grid != pendingGrid {
+            pendingGrid = grid
+        }
+    }
+
+    // MARK: - The scheduler's fill
+
+    /// Every tick whose sample falls inside the look-ahead, in order, with its level. A waiting shape
+    /// takes over at the first unqueued downbeat. The first fill after a restart places tick 0
+    /// `leadFrames` ahead of the render head.
+    mutating func fill(renderSample: Int64, horizonFrames: Int64, leadFrames: Int64) -> [Event] {
+        if current.origin == nil { current.origin = renderSample + leadFrames }
+        var events: [Event] = []
+        while let origin = current.origin {
+            let next = current.scheduledThrough + 1
+            let sample = origin + MetronomeGrid.frames(next, interval: current.framesPerTick(sampleRate: sampleRate))
+            guard sample <= renderSample + horizonFrames else { break }
+            if let pending = pendingGrid, next % current.grid.ticksPerBar == 0 {
+                beginSegment(grid: pending, atTick: next, sample: sample)
+                continue
+            }
+            if let level = level(forTick: next, ticksPerBeat: current.grid.ticksPerBeat) {
+                events.append(Event(sampleTime: sample, level: level))
+            }
+            current.scheduledThrough = next
+        }
+        return events
+    }
+
+    /// Close the current segment at `tick` (a downbeat) and open one with the new shape there.
+    private mutating func beginSegment(grid: ClickGrid, atTick tick: Int, sample: Int64) {
+        pendingGrid = nil
+        guard tick > 0 else {
+            current.grid = grid            // nothing queued yet: just take the new shape
+            return
+        }
+        previous = current
+        current = Segment(grid: grid, bpm: current.bpm, origin: sample,
+                          firstBeat: current.firstBeat + tick / max(1, current.grid.ticksPerBeat))
+    }
+
+    // MARK: - How a tick sounds
+
+    /// The level for a tick of the current segment, or `nil` to schedule nothing. The precedence is
+    /// `count-in > warning > withdrawal > strum pattern > meter` (ADR 0132 §4; the warning's audible
+    /// half is deferred). Withdrawal and a strum pattern are never both active (an armed pattern
+    /// excludes withdrawal), so that edge is exclusive rather than ordered. Captures the withdrawal
+    /// cycle's origin on the first eligible tick, and drops it the moment withdrawal stops applying.
+    mutating func level(forTick tick: Int, ticksPerBeat: Int) -> ClickLevel? {
+        switch withdrawalVerdict(forTick: tick, ticksPerBeat: ticksPerBeat) {
+        case .silent: return nil
+        case .downbeat: return .accent
+        case .unchanged: break
+        }
+        let strum = current.grid.strumLevels
+        if !strum.isEmpty, !countingIn {
+            return strum[((tick % strum.count) + strum.count) % strum.count]
+        }
+        let perBeat = max(1, ticksPerBeat)
+        guard tick % perBeat == 0 else { return .subdivision }
+        let beats = current.grid.beatLevels
+        guard !beats.isEmpty else { return .beat }
+        let beat = tick / perBeat
+        return beats[((beat % beats.count) + beats.count) % beats.count]
+    }
+
+    private mutating func withdrawalVerdict(forTick tick: Int,
+                                            ticksPerBeat: Int) -> ClickWithdrawal.TickVerdict {
+        guard withdrawal != .off else {
+            current.drillOriginTick = nil
+            return .unchanged
+        }
+        let origin = current.drillOriginTick ?? captureDrillOrigin(eligibleAt: tick, ticksPerBeat: ticksPerBeat)
+        return withdrawal.verdict(forTick: tick, originTick: origin, ticksPerBeat: ticksPerBeat,
+                                  beatsPerBar: current.grid.beatsPerBar)
+    }
+
+    /// Capture the tick the withdrawal cycle counts bar 0 from: the next downbeat at or after `tick`
+    /// (ADR 0132 §8).
+    @discardableResult
+    mutating func captureDrillOrigin(eligibleAt tick: Int, ticksPerBeat: Int) -> Int {
+        let origin = ClickWithdrawal.originTick(eligibleAt: tick, ticksPerBeat: ticksPerBeat,
+                                                beatsPerBar: current.grid.beatsPerBar)
+        current.drillOriginTick = origin
+        return origin
+    }
+
+    // MARK: - What the listener hears
+
+    /// The beat at the render head minus the output latency, so the lit dot lands on the click you
+    /// hear rather than leading it. `nil` before the first beat sounds. Reads the closed segment while
+    /// the listener hasn't yet reached the boundary the scheduler has already crossed.
+    func heard(renderSample: Int64, latencyFrames: Int64) -> Heard? {
+        let position = renderSample - latencyFrames
+        if let heard = heard(at: position, in: current) { return heard }
+        return previous.flatMap { heard(at: position, in: $0) }
+    }
+
+    private func heard(at position: Int64, in segment: Segment) -> Heard? {
+        guard let origin = segment.origin else { return nil }
+        let perTick = segment.framesPerTick(sampleRate: sampleRate)
+        let ticksPerBeat = max(1, segment.grid.ticksPerBeat)
+        let perBeat = perTick * Double(ticksPerBeat)
+        let offset = Double(position - origin)
+        guard perBeat > 0, offset >= -perBeat * 1e-6 else { return nil }
+        let beat = max(0, Int(floor(offset / perBeat + 1e-9)))
+        let drillBar = segment.drillOriginTick.map {
+            ClickWithdrawal.barIndex(forTick: beat * ticksPerBeat, originTick: $0,
+                                     ticksPerBeat: ticksPerBeat, beatsPerBar: segment.grid.beatsPerBar)
+        }
+        return Heard(beat: segment.firstBeat + beat, beatInBar: beat % segment.grid.beatsPerBar,
+                     drillBar: drillBar)
+    }
+}

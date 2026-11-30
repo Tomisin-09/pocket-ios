@@ -6,7 +6,9 @@ closes off an alternative) when it's time to act.
 
 ## 1.7: the metronome becomes a band, and new scales to play over it (planned 2026-11-28 to 30)
 
-Planned with Tomisin over three sessions. **Not built, and no ADRs yet**: each slice below gets its own.
+Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1 is built: ADR 0325**
+(the click queued off the main thread; the beat row stored apart from the meter), on
+`pocket-494-engine-timing-meter-storage`. Slices 2–6 are not.
 Mockup (private): `https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`, ten artboards: the metronome
 stopped and playing; the Time & feel, Drone, Groove and Chords sheets; an exercise's Backing section; a
 beat-row spec; and two screens of *Write a progression*. The recording brief for the collaborator is a
@@ -28,12 +30,23 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - harmonic minor: Phrygian dominant among its modes; 7♭9 and dim7;
    - the symmetric diminished scales: half-whole and whole-half; dim7, 7♭9 and 7♯9.
 
-   **Open:** where the five positions come from when the scale isn't a filtered major box.
+   **Positions (decided 2026-11-30):** the same five hand positions (E, D, C, A, G) as every scale
+   today, so a player can change scale without moving. Harmonic minor is the relative-major box with
+   the minor's 7th one fret up; all five boxes stay within five frets. Melodic minor is the major box
+   with the 3rd one fret down, and a moved note that would leave the box goes to the neighbouring
+   string, which keeps four boxes within five frets; the fifth's one stray sits below the lowest root,
+   where a run that starts on the root drops it. Their modes borrow the parent box from a new tonic
+   (ADR 0085 S1). Diminished fills each position's four-fret window with the scale's notes (two or three
+   a string, no stretch); positions 2 and 3, and 4 and 5, are the same shape three frets apart, which is
+   the scale. Arpeggios keep the parent box's chord tones. The seven-note scales get three-per-string
+   free; diminished stays box-only. Checked with a script over the `CAGEDShape` boxes in A.
 2. **Nine new chord types** from the same vocabulary: ø7, °7, m(maj7), m6, 13, 7♭9, 7♯9, 7♯5 and
    7alt. Each needs `ChordGrip` shapes (with the M7 property oracle), a `numeralSuffix`, an
    `isMinorFamily` case and a display name. An older build reads an unknown type as major
-   (ADR 0218 D2), and ADR 0313's guard stops an older editor saving over it. **Open:** 7alt is a chord
-   symbol rather than a fixed chord. The mockup voices it as R 3 ♯5 ♭7 ♯9.
+   (ADR 0218 D2), and ADR 0313's guard stops an older editor saving over it. **7alt (decided
+   2026-11-30):** voiced as 7♯5♯9, R 3 ♭7 ♯9 ♯5 (in C, x-3-2-3-4-4), named "7alt" with "♯5 ♯9" shown.
+   Every note is in the altered scale, and the ♯5 keeps it apart from 7♯9. The ♭9 and ♭5 versions can
+   come later as their own types.
 3. **The beat row.**
    - **The beat dots become the editor.** A tap cycles Accent → Beat → Ghost → Off. The dots are
      22, 16 and 9 pt filled, plus a 16 pt dashed ring; shape carries the state, not colour.
@@ -73,8 +86,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
      does, in ADR 0308 D7's colours.
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
 9. **Withdrawal thins only the click and drums**; the chords and drone play on. The count-in is the
-   click and drums, with the chords and drone coming in on bar 1. That's a reading of Tomisin's answer,
-   still to confirm.
+   click and drums, with the chords and drone coming in on bar 1 (confirmed by Tomisin, 2026-11-30).
 10. **Recording a take with backing on turns the backing down.** ADR 0287's mic-only take stands.
 11. **Engineering, agreed with Tomisin:**
     - **The scheduler moves off the main thread.** Today it's a 20 ms `Timer` on the main run loop
@@ -82,18 +94,20 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
       player node to apply a change: `AVAudioPlayerNode` can't cancel one scheduled buffer, only all
       of them, which would cut off a ringing cymbal or chord. `StandaloneMetronomeEngine.swift` is at
       398 of 400 lines, so new voices go in their own files.
-    - **The meter is stored apart from its accents.** `TimeSignature` rebuilds a saved exercise's
-      meter by matching beats, note value *and* accents against a preset (`TimeSignature.swift:51`).
-      Once grouping and the beat row edit the accents, every edited exercise would fall back to a
-      generic name. `Exercise.accentBeats` only records accented or not; ghost and off need a new field.
+    - **The meter is stored apart from its accents.** `Exercise.accentBeats` only records accented or
+      not; ghost and off need a new field. (Correction, found building ADR 0325: `forStored` matches on
+      beats and note value only and returns the *preset's* accents, so an edited row would have been
+      discarded rather than cost the meter its name. Same conclusion.) **Built: ADR 0325 D5–D8.**
+
+12. **One stored value** (agreed 2026-11-30). The setup is one optional `Codable` value on `Exercise`,
+    with every field `decodeIfPresent`: `MetronomeSetup`, built in ADR 0325 D7, which also keeps keys
+    a build doesn't know when it writes.
+13. **When changes land** (agreed 2026-11-30). A beat tap applies at once. A new meter, grouping, groove
+    or progression waits for the next downbeat. ADR 0325 D3 adds tempo (spliced at once) and
+    subdivision (the next downbeat) as readings of the same rule.
 
 ### Proposed, not yet agreed
 
-- **One stored value.** The backing setup is one optional `Codable` value on `Exercise`, with every
-  field `decodeIfPresent`. A missing key breaks the whole decode, and an enum attribute has crashed a
-  migration here before.
-- **When changes land.** A beat tap applies at once. A new meter, grouping, groove or progression waits
-  for the next downbeat.
 - **Turn the backing down only when sound comes out of the speaker.** With headphones in, the mic
   can't hear it.
 - **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro.
@@ -106,7 +120,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
   - Load on demand: the drone one key at a time (about 3 MB with its fifth), keys only when chosen. A
     session with drums, guitar chords and a drone holds about 31 MB.
 - **Slices**, with the recordings gating only the last two:
-  1. Engine timing and meter storage.
+  1. Engine timing and meter storage. **Built: ADR 0325.**
   2. The beat row.
   3. The generator and chord types.
   4. A synthesised drone.
@@ -130,6 +144,10 @@ credit and fee. The brief's placeholders still to fill: the guitar, the drone in
 and credit.
 
 ### Owed when it's built
+
+- **Slice 2 inherits from ADR 0325:** the previews (command tempo, strum, routine block) and *Save as
+  exercise* play or carry the meter's own row, not an edited one; whether an off beat's subdivision
+  ticks sound; tuning the ghost's level (0.4 of a beat) by ear.
 
 - **The manual.** The Time & feel rename and the folded automator change backticked names that
   `check-manual.py` C9 holds. Reshoot the metronome figures once, after every slice.

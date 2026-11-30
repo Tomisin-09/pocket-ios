@@ -59,16 +59,17 @@ final class Exercise {
     /// up to it (a reach must stay above command). Read through `reachTempo`, never directly.
     var targetTempoOverride: Int?
 
-    // Time signature: beats per bar (the click count and downbeat grouping) and the note
-    // value (denominator — 4, 8, …). The standalone beat generator (slice 1) needs only
-    // `beatsPerBar`; `noteValue` is carried so the signature round-trips and reads right.
+    // The meter: beats per bar (the click count) and the note value (the denominator). How each beat
+    // sounds is kept apart from it (ADR 0325), so an edited beat row never costs the meter its name.
     var beatsPerBar: Int = 4
     var noteValue: Int = 4
 
-    /// Which beats accent, as 0-based indices within the bar. Default `[0]` — downbeat
-    /// only. A scalar `[Int]` stays CloudKit-clean and migrates additively (declaration
-    /// default, the CoreData 134110 rule), like `Loop.tags`.
+    /// Which beats accent, 0-based within the bar; default `[0]`. A scalar `[Int]`, additive (CoreData
+    /// 134110), like `Loop.tags`. Since ADR 0325 written from the beat row, for builds without it.
     var accentBeats: [Int] = [0]
+    /// The metronome setup (ADR 0325): one JSON `MetronomeSetup`, read through `metronomeSetup`.
+    /// Optional with no declaration default, so additive; `nil` plays exactly as before 0325.
+    var metronomeSetupPayload: Data?
 
     /// **Vestigial** (ADR 0121): historically "how many clicks sound per beat", but it was never
     /// wired — `StandaloneMetronomeEngine.setSubdivision` is only ever called from the standalone

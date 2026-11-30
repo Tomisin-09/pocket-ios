@@ -288,15 +288,25 @@ A **standalone metronome** (ADR 0043, `Features/Metronome/`) reuses the same pie
 without a song. `StandaloneMetronomeEngine` (`Core/Audio/`) owns its **own**
 `AVAudioEngine` + `ClickVoice` and *generates* its grid with the pure `MetronomeBeats`
 (BPM + beats-per-bar → ascending `(time, isDownbeat)` pairs). **Steadiness comes from the
-sample clock:** every click is scheduled at an *absolute* sample position
-(`phaseOrigin + index · framesPerBeat`) via `ClickVoice.schedule(atSampleTime:)`, so the
-tempo is locked to the audio hardware and can't wander with `Timer` jitter — the timer
-only tops up the look-ahead. The same scheduler doubles as a **strum-rhythm preview**
+sample clock:** every click is scheduled at an *absolute* sample position on the click
+node's timeline, so the tempo is locked to the audio hardware and can't wander with timer
+jitter. **The look-ahead is filled off the main thread** (ADR 0325): `MetronomeScheduler`
+runs a 10 ms `DispatchSourceTimer` on its own `.userInteractive` queue, queuing 100 ms ahead
+through a `ClickVoice.Handle`, and the decision of what each tick sounds as is the pure
+`MetronomeTimeline`, a value behind a lock that the main thread writes tempo, grid and flags
+into. Nothing queued is ever flushed to apply an edit, since a node can only cancel all it
+holds: a tempo change splices at the last queued tick (`MetronomeGrid`, ADR 0047), and a
+meter or subdivision change starts a new grid segment at the next downbeat. The engine's
+own 20 ms main-thread timer (common run-loop modes) drives only the session clock, the
+ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatStates`
+(`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
+exercise in `MetronomeSetup`. The same scheduler doubles as a **strum-rhythm preview**
 (`StandaloneMetronomeEngine+Strum`, ADR 0071 R5): armed with a `StrumSchedule` (built from the pure
 `StrumPattern.clickIntensities`), each sub-tick's click level comes from the pattern's slots (rests
-silent) instead of the meter — a rhythm reference, no pitch — driven by a thin `StrumPatternPreviewPlayer`. The on-screen **beat-flash indicator** reads the same
-`currentBeat`, derived from the render head shifted back by the output latency so the lit
-dot lands on the *heard* click rather than leading it. Meter is the pure `TimeSignature`
+silent) instead of the meter — a rhythm reference, no pitch — driven by a thin `StrumPatternPreviewPlayer`. The on-screen **beat-flash indicator** reads
+`beatInBar`, derived from the render head shifted back by the output latency so the lit
+dot lands on the *heard* click rather than leading it; `currentBeat` counts the whole play
+stretch and is not reset by an edit (ADR 0325). Meter is the pure `TimeSignature`
 (named presets — 4/4 pop, 3/4 waltz, 6/8, 12/8 slow blues, … — each carrying its accent
 pattern); BPM is the click rate and the accent pattern picks the strong clicks. A
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with

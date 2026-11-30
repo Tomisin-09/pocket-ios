@@ -9,18 +9,18 @@ import QuartzCore
 /// time signature and sounds it on the audio hardware clock.
 ///
 /// **Steadiness comes from the sample clock.** Every click is scheduled at an *absolute*
-/// sample position — `phaseOrigin + index · framesPerBeat` — so the tempo is locked to the
-/// audio hardware and can't wander with `Timer` jitter (the timer only tops up the
-/// look-ahead; it never decides *when* a beat sounds). The on-screen **flash** is derived
-/// from the same render clock, shifted back by the output latency so the lit dot lands on
-/// the click you actually hear rather than leading it.
+/// sample position on the click node's timeline (`MetronomeTimeline`), so the tempo is locked to
+/// the audio hardware and can't wander with timer jitter. The look-ahead is filled by
+/// `MetronomeScheduler` on its own thread (ADR 0325), so a busy or scrolling main thread can't
+/// starve it. The on-screen **flash** is derived from the same render clock, shifted back by the
+/// output latency so the lit dot lands on the click you actually hear rather than leading it.
 ///
 /// Three transport states, two clocks. **Stopped → playing → paused**: pausing freezes the
 /// session and silences the click but keeps it resumable; stopping zeroes everything. A
 /// **wall-clock** session timer (`elapsed`, accumulated across pause/resume) is the ephemeral
-/// tracker and a tempo change never resets it; the **sample-clock** `phaseOrigin` drives the beat
-/// grid and *is* re-anchored on a tempo/signature change (or a resume) so the next downbeat lands
-/// cleanly. Lock-screen / Control Center play-pause is wired through the shared
+/// tracker and a tempo change never resets it. The **sample-clock** grid starts fresh on a start or
+/// a resume; a tempo change splices into it and a meter change waits for the next downbeat, so
+/// nothing already queued is ever taken back (ADR 0325). Lock-screen / Control Center play-pause is wired through the shared
 /// `NowPlayingController`, and the `audio` background mode (ADR 0025) keeps the click sounding while
 /// locked. The beat math is the unit-tested `MetronomeBeats` / `TimeSignature`.
 @MainActor
@@ -49,8 +49,11 @@ final class StandaloneMetronomeEngine {
     private(set) var transport: Transport = .stopped
     /// Working tempo (absolute BPM). Set only via `setBPM`/`adjustBPM` (clamped); observable.
     private(set) var bpm = defaultBPM
-    /// The current meter and its accent pattern.
+    /// The current meter: its beats, note value and name.
     private(set) var timeSignature: TimeSignature = .standard
+    /// What each beat of the bar sounds as, downbeat first (ADR 0325). Kept apart from the meter so an
+    /// edited row doesn't change the meter's name; always as long as the meter has beats.
+    private(set) var beatStates: [BeatState] = BeatState.defaults(for: .standard)
     /// Sub-beat clicks per beat (ADR 0043, slice 5) — `.none`, eighths, triplets, sixteenths.
     private(set) var subdivision: Subdivision = .none
 
@@ -91,10 +94,16 @@ final class StandaloneMetronomeEngine {
     var countInStartBeat = -1
     var countInTarget = 0
 
-    /// Index since the current phase anchor of the most recently *heard* beat (-1 before
-    /// the first). The flash lights `currentBeat % timeSignature.beats`; the meter's accent
-    /// pattern decides which dots read strong.
+    /// The most recently *heard* beat, counted from the start of the play stretch (-1 before the
+    /// first). A tempo, meter or subdivision change no longer restarts it (ADR 0325), so a drill
+    /// reading it keeps its place.
     private(set) var currentBeat = -1
+    /// The heard beat's place in its bar, 0 for the downbeat, in the meter that was sounding: what
+    /// the dots light (-1 before the first beat). Read this rather than `currentBeat % beats`, which
+    /// stops being the bar position once a meter change has landed mid-stretch.
+    private(set) var beatInBar = -1
+    /// The bar the withdrawal cycle is on at the heard beat (ADR 0132 §7), for `heardWithdrawalLevel`.
+    private(set) var heardDrillBar: Int?
     /// Wall-clock seconds of active practice this sitting — accumulated across pause/resume,
     /// frozen while paused, zeroed on stop (ADR 0043). Survives tempo changes. Not persisted.
     private(set) var elapsed: TimeInterval = 0
@@ -105,7 +114,10 @@ final class StandaloneMetronomeEngine {
     // The AVAudioEngine / now-playing / timer plumbing is driven from the `+Driver` split, so these
     // handles are internal (not private), like the automator state. `clickVoice` stays private.
     let engine = AVAudioEngine()
-    private let clickVoice = ClickVoice()
+    private let clickVoice: ClickVoice
+    /// Fills the click's look-ahead off the main thread (ADR 0325). The `+Timeline` split hands it
+    /// the grid; the main-thread `timer` below only drives the session clock, the ramp and the dots.
+    let scheduler: MetronomeScheduler
     let nowPlaying = NowPlayingController()
     var timer: Timer?
     /// When set (a strum-pattern audio preview, ADR 0071 R5), the click follows this pattern's slots
@@ -115,7 +127,6 @@ final class StandaloneMetronomeEngine {
     // free-play metronome tool sets it, so no other screen inherits this by sharing the type — and the
     // tick the cycle counts bar 0 from, re-captured and never carried across a phase re-anchor.
     var allowsClickWithdrawal = false
-    var drillOriginTick: Int?
     /// Pauses the click when a call or another app's audio stops it (ADR 0323): the `+Interruption` split.
     @ObservationIgnored var interruptions: AudioInterruptionObserver?
     @ObservationIgnored var sessionNeedsReassert = false
@@ -124,11 +135,6 @@ final class StandaloneMetronomeEngine {
     private var accumulatedSession: TimeInterval = 0
     /// Wall-clock anchor for the *current* play stretch; `elapsed = accumulated + (now − this)`.
     private var sessionStart: CFTimeInterval = 0
-    /// Sample-clock anchor for the beat grid (sample at which beat 0 sounds), `nil` until the node
-    /// has rendered. Re-set on tempo/signature/resume.
-    private var phaseOrigin: AVAudioFramePosition?
-    /// Index of the last beat handed to `ClickVoice`, so each schedules exactly once.
-    private var scheduledThrough = -1
     /// Output latency (frames) speaker vs render — the flash is shifted back by this to track it.
     private var latencyFrames: AVAudioFramePosition = 0
 
@@ -140,14 +146,11 @@ final class StandaloneMetronomeEngine {
     private(set) var automatorSecondsElapsed = 0.0
     private var lastTickTime: CFTimeInterval = 0
 
-    /// How far ahead (real seconds) clicks are queued each tick. Comfortably larger than the
-    /// tick interval so every beat is pinned to its sample well before it sounds.
-    private let horizon: TimeInterval = 0.3
-    /// Lead before beat 0 when (re)anchoring, so the first click is scheduled just ahead of
-    /// the render head rather than in the past.
-    private let leadSeconds: TimeInterval = 0.06
-
     init() {
+        let voice = ClickVoice()
+        clickVoice = voice
+        scheduler = MetronomeScheduler(sampleRate: voice.clockSampleRate, bpm: Self.defaultBPM,
+                                       grid: .standard)
         clickVoice.attach(to: engine)
         interruptions = AudioInterruptionObserver { [weak self] in self?.wasInterrupted() }
     }
@@ -190,9 +193,7 @@ final class StandaloneMetronomeEngine {
         accumulatedSession += CACurrentMediaTime() - sessionStart
         elapsed = accumulatedSession
         transport = .paused
-        stopTimer()
-        clickVoice.stopAll()
-        currentBeat = -1
+        silence()
         pushNowPlaying()
     }
 
@@ -210,8 +211,7 @@ final class StandaloneMetronomeEngine {
     func stop() {
         guard transport != .stopped else { return }
         transport = .stopped
-        stopTimer()
-        clickVoice.stopAll()
+        silence()
         engine.stop()
         nowPlaying.teardown()
         trainingRamp = nil          // a training run ends with the session (ADR 0046)
@@ -220,21 +220,36 @@ final class StandaloneMetronomeEngine {
         automatorCountingIn = false
         accumulatedSession = 0
         elapsed = 0
-        currentBeat = -1
         AudioPlumbing.releaseSession(label: "metronome")
     }
 
-    /// Enter (or re-enter) the playing state: anchor a fresh play stretch and beat phase and
-    /// start the driver.
+    /// Enter (or re-enter) the playing state: a fresh play stretch and beat grid, then both drivers.
+    /// The grid is synced before the scheduler starts, because its first fill runs at once on its own
+    /// thread; the restart drops the withdrawal cycle's origin, which re-origins with the phase
+    /// (ADR 0132 §8).
     private func beginPlayStretch() {
         transport = .playing
         sessionStart = CACurrentMediaTime()
         lastTickTime = sessionStart
-        phaseOrigin = nil               // placed on the first tick once the node has rendered
-        scheduledThrough = -1
-        currentBeat = -1
-        drillOriginTick = nil           // the cycle re-origins with the phase (ADR 0132 §8)
+        clearHeard()
+        syncTimeline()
+        scheduler.start(voice: clickVoice.handle)
         startTimer()
+    }
+
+    /// Stop both drivers and flush the click. The scheduler is stopped first and waits out any fill in
+    /// flight, so nothing is queued on the node after it is flushed.
+    private func silence() {
+        stopTimer()
+        scheduler.stop()
+        clickVoice.stopAll()
+        clearHeard()
+    }
+
+    private func clearHeard() {
+        currentBeat = -1
+        beatInBar = -1
+        heardDrillBar = nil
     }
 
     /// Engage the ramp: capture the **current tempo as the floor** and reset the bar/second
@@ -260,78 +275,64 @@ final class StandaloneMetronomeEngine {
         pushNowPlaying()
     }
 
-    /// Apply a tempo and re-anchor the beat phase, clamped — the shared mechanism for a
-    /// **manual** change (steppers / slider / tap) and a ramp restart. Returns whether the
-    /// tempo actually changed. The hard re-anchor (`reanchorPhase`) is right here: a manual
-    /// change should snap to a fresh, clean downbeat now.
+    /// Apply a **manual** tempo (steppers / slider / tap), clamped. Returns whether it changed.
+    ///
+    /// Spliced, not restarted (ADR 0325): until then a manual change flushed the queued clicks and
+    /// snapped to a fresh accented beat 0, which can't be done to a ringing chord or cymbal without
+    /// cutting it off. Now the bar carries on at the new spacing, as an automator step always has
+    /// (ADR 0047). It still restarts the withdrawal cycle full: after a manual disruption you
+    /// re-establish the pulse before it withdraws again (ADR 0132 §8).
     @discardableResult
     private func applyTempo(_ value: Int) -> Bool {
-        let clamped = min(Self.bpmRange.upperBound, max(Self.bpmRange.lowerBound, value))
-        guard clamped != bpm else { return false }
-        bpm = clamped
-        reanchorPhase()
+        guard applyAutomatorTempo(value) else { return false }
+        scheduler.withTimeline { $0.drillOriginTick = nil }
         return true
     }
 
-    /// Apply an **automator step** phase-continuously (ADR 0047). Unlike `applyTempo`, this
-    /// never flushes the queued clicks or resets to a fresh accented beat 0 — that hard
-    /// re-anchor is what made each step lurch (worst on the first step, where the wall-clock
-    /// bar accrual leads the sample grid by the scheduling lead). Instead it keeps the tick
-    /// counter and re-origins the grid so the heard click splices seamlessly at the new
-    /// spacing and the downbeat stays a downbeat. Falls back to `applyTempo` before the grid
-    /// exists (the first tick, where the tempo hasn't moved off the floor anyway).
+    /// Apply an **automator step** phase-continuously (ADR 0047): the last queued tick keeps its
+    /// sample and the next lands a new interval after it, so the downbeat stays a downbeat.
     @discardableResult
     private func applyAutomatorTempo(_ value: Int) -> Bool {
         let clamped = min(Self.bpmRange.upperBound, max(Self.bpmRange.lowerBound, value))
         guard clamped != bpm else { return false }
-        guard transport == .playing, let origin = phaseOrigin, scheduledThrough >= 0 else {
-            return applyTempo(value)
-        }
-        let ticksPerBeat = Double(max(1, subdivision.ticksPerBeat))
-        let oldSubInterval = framesPerBeat / ticksPerBeat   // spacing at the current (old) tempo
         bpm = clamped
-        let newSubInterval = framesPerBeat / ticksPerBeat   // spacing at the new tempo
-        phaseOrigin = MetronomeGrid.reanchoredOrigin(
-            origin: origin, scheduledThrough: scheduledThrough,
-            oldSubInterval: oldSubInterval, newSubInterval: newSubInterval)
+        scheduler.withTimeline { $0.setTempo(clamped) }
         return true
     }
 
+    /// Set the meter. Playing, the bar under way finishes and the new meter starts on the next
+    /// downbeat (ADR 0325), which also restarts the withdrawal cycle full (ADR 0132 §8).
+    /// A new meter brings its own beat row.
     func setTimeSignature(_ signature: TimeSignature) {
         guard signature != timeSignature else { return }
         timeSignature = signature
-        reanchorPhase()
+        beatStates = BeatState.defaults(for: signature)
+        syncTimeline()
         pushNowPlaying()
     }
 
-    /// Set the sub-beat division. Re-anchors so the finer click grid restarts cleanly on the
-    /// downbeat (and the per-tick schedule index, which counts sub-ticks, resets).
+    /// Set what each beat sounds as. Playing, it reaches the next beat not yet queued (ADR 0325). `nil`,
+    /// or a row that doesn't fit the meter, plays the meter's own.
+    func setBeatStates(_ states: [BeatState]?) {
+        let fitted = MetronomeSetup(beats: states).beatStates(for: timeSignature)
+        guard fitted != beatStates else { return }
+        beatStates = fitted
+        syncTimeline()
+    }
+
+    /// Set the sub-beat division. Like a meter, it changes the grid's shape, so playing, it starts
+    /// on the next downbeat (ADR 0325).
     func setSubdivision(_ value: Subdivision) {
         guard value != subdivision else { return }
         subdivision = value
-        reanchorPhase()
+        syncTimeline()
     }
 
     // MARK: - Driving
 
-    /// Drop the current beat grid and re-anchor it at the next tick: flush queued clicks
-    /// (timed against the old phase/tempo) and refill from a fresh origin. Leaves the
-    /// session tracker untouched. No-op unless actively playing.
-    private func reanchorPhase() {
-        guard transport == .playing else { return }
-        clickVoice.stopAll()
-        clickVoice.start()
-        phaseOrigin = nil
-        scheduledThrough = -1
-        currentBeat = -1
-        drillOriginTick = nil           // a manual disruption restarts the cycle full (ADR 0132 §8)
-    }
-
-    private var framesPerBeat: Double { 60.0 / Double(bpm) * clickVoice.clockSampleRate }
-
-    /// One driver step (~every 20 ms while playing): advance the session clock, pin any
-    /// beats now inside the look-ahead window to absolute sample positions, and flip the
-    /// flash to the most recent *heard* beat.
+    /// One main-thread step (~every 20 ms while playing): advance the session clock and the ramp,
+    /// hand the scheduler the grid as it now stands, and light the most recent *heard* beat. The
+    /// clicks themselves are queued by the scheduler's own thread (ADR 0325).
     func tick() {
         let now = CACurrentMediaTime()
         elapsed = accumulatedSession + max(0, now - sessionStart)
@@ -356,43 +357,13 @@ final class StandaloneMetronomeEngine {
             }
         }
         lastTickTime = now
+        syncTimeline()
 
-        guard let renderSample = clickVoice.renderSampleTime() else { return }
-        let perBeat = framesPerBeat
-        guard perBeat > 0 else { return }
-
-        // Anchor beat 0 just ahead of the render head the first tick after (re)start.
-        let origin: AVAudioFramePosition
-        if let existing = phaseOrigin {
-            origin = existing
-        } else {
-            origin = renderSample + AVAudioFramePosition(leadSeconds * clickVoice.clockSampleRate)
-            phaseOrigin = origin
-        }
-
-        // Audio: schedule every *sub-tick* whose sample falls within the look-ahead window, locked to
-        // the sample grid so the spacing never drifts. `scheduledLevel` picks the click — a withdrawn
-        // bar (ADR 0132), a strum pattern's slots, or the meter's accents. `nil` schedules nothing.
-        let ticksPerBeat = currentTicksPerBeat
-        let subInterval = perBeat / Double(ticksPerBeat)
-        let horizonFrames = AVAudioFramePosition(horizon * clickVoice.clockSampleRate)
-        var tickIndex = scheduledThrough + 1
-        while origin + MetronomeGrid.frames(tickIndex, interval: subInterval)
-                <= renderSample + horizonFrames {
-            if let level = scheduledLevel(forTick: tickIndex, ticksPerBeat: ticksPerBeat) {
-                clickVoice.schedule(atSampleTime: origin + MetronomeGrid.frames(
-                    tickIndex, interval: subInterval), level: level)
-            }
-            scheduledThrough = tickIndex
-            tickIndex += 1
-        }
-
-        // Visual: the most recent beat the listener has actually heard (render head minus
-        // output latency), so the lit dot lands on the click rather than leading it.
-        let heard = Double(renderSample - latencyFrames - origin)
-        if heard >= -perBeat * 1e-6 {
-            let reached = max(0, Int(floor(heard / perBeat + 1e-9)))
-            if reached != currentBeat { currentBeat = reached }
-        }
+        // The most recent beat the listener has actually heard (render head minus output latency),
+        // so the lit dot lands on the click rather than leading it.
+        guard let heard = scheduler.heard(latencyFrames: latencyFrames) else { return }
+        if heard.beat != currentBeat { currentBeat = heard.beat }
+        if heard.beatInBar != beatInBar { beatInBar = heard.beatInBar }
+        if heard.drillBar != heardDrillBar { heardDrillBar = heard.drillBar }
     }
 }

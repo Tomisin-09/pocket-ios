@@ -80,15 +80,9 @@ struct FreeformMetronomeSection: View {
                                  onStep: { setBPM(exercise.clickBPM + $0) },
                                  onType: { setBPM($0) })
                 Picker("Time signature", selection: Binding(
-                    get: {
-                        TimeSignature.forStored(beats: exercise.beatsPerBar,
-                                                noteValue: exercise.noteValue,
-                                                accentBeats: exercise.accentBeats)
-                    },
+                    get: { exercise.timeSignature },
                     set: { signature in
-                        exercise.beatsPerBar = signature.beats
-                        exercise.noteValue = signature.noteValue
-                        exercise.accentBeats = signature.accentBeats
+                        exercise.setMeter(signature)
                         modelContext.saveOrLog()
                     })) {
                         ForEach(TimeSignature.presets) { preset in

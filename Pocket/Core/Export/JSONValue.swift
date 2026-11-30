@@ -2,8 +2,9 @@ import Foundation
 
 /// A faithful, schema-free representation of any JSON value.
 ///
-/// Three of the app's models keep already-encoded JSON in an opaque column — `Exercise.templatePayload`
-/// and `SavedChord.voicingData` as `Data`, `JournalEntry.practisedUnitsRaw` as a `String`. Emitting
+/// Three of the app's models keep already-encoded JSON in an opaque column — `Exercise.templatePayload`,
+/// `Exercise.metronomeSetupPayload` (ADR 0325) and `SavedChord.voicingData` as `Data`,
+/// `JournalEntry.practisedUnitsRaw` as a `String`. Emitting
 /// those as base64 would make the archive unreadable for exactly the fields a person opening it is
 /// most likely to want to read, so each one is decoded into this and nested as real JSON.
 ///

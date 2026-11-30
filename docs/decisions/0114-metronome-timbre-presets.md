@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-07-24 (`pocket-192-metronome-sound-presets`)
+- **Amended by:** ADR 0325 (2026-11-30) — a timbre voices a fourth level, the **ghost**: the beat's
+  own samples at `ClickTimbre.ghostGain` (0.4), derived rather than voiced per timbre. The three
+  existing levels, and `.click`'s byte-for-byte guard, are unchanged.
 - **Builds on:** ADR 0043 (standalone metronome + the three click levels — accent / beat / subdivision). ADR 0026 (`ClickVoice` shared by the in-song click and the standalone tool). ADR 0050 (Settings V1 — `@AppStorage` on an `AppSettings.Key`). ADR 0112 (freemium; free = quality-of-life, Pro = author/curate). ADR 0070 (a preview is an audition, never a graded backing track).
 
 ## Context

@@ -69,18 +69,21 @@ extension StandaloneMetronomeEngine {
     /// (so you can settle in). No-op unless armed.
     func startAutomatorRun() {
         guard automatorEnabled else { return }
-        if transport == .stopped { start() }
+        let wasStopped = transport == .stopped
         engageAutomator()                       // floor = current tempo, progress zeroed
         // The count-in's first beat is the **next** beat to be heard, not the current one:
         // `currentBeat` is the pre-start -1 here (or the beat already sounding mid-play), so + 1 is
         // the first count-in beat. Without this the count-in ended a beat early, engaging on the
         // last beat of the bar instead of the downbeat (ADR 0052).
-        countInStartBeat = currentBeat + 1
+        countInStartBeat = (wasStopped ? -1 : currentBeat) + 1
         // Count-in length is configurable in whole bars (Settings V1, ADR 0050).
         countInTarget = max(1, timeSignature.beats * AppSettings.countInBars)
         // Count-in is opt-out — off ⇒ engage the climb immediately.
         automatorCountingIn = AppSettings.countInEnabled
         automatorRunning = true
+        // Started after the flags are set: the scheduler fills its first look-ahead the moment it
+        // starts, on its own thread, so it must already know it's counting in (ADR 0325).
+        if wasStopped { start() }
         pushNowPlaying()
     }
 
@@ -187,12 +190,13 @@ extension StandaloneMetronomeEngine {
         if transport != .stopped { stop() }
         trainingRamp = ramp
         setBPM(ramp.working)
-        start()
-        // First count-in beat is the next one heard (`start()` left `currentBeat` at the pre-start
-        // -1), so + 1 makes a whole-bar count-in engage on the downbeat, not a beat early (ADR 0052).
+        // First count-in beat is the next one heard (stopped, `currentBeat` is the pre-start -1), so
+        // + 1 makes a whole-bar count-in engage on the downbeat, not a beat early (ADR 0052). Set
+        // before `start()`, whose scheduler fills its first look-ahead at once (ADR 0325).
         countInStartBeat = currentBeat + 1
         countInTarget = max(1, timeSignature.beats * AppSettings.countInBars)
         automatorCountingIn = AppSettings.countInEnabled
+        start()
     }
 
     /// Total steps from floor to ceiling — for the linear staircase graphic and the controls.
@@ -264,6 +268,7 @@ extension StandaloneMetronomeEngine {
         stop()
         setBPM(Self.defaultBPM)
         setTimeSignature(.standard)
+        setBeatStates(nil)          // already 4/4 leaves an edited row alone, so clear it too
         setSubdivision(.none)
         setAutomatorEnabled(false)
         automatorStepBPM = 5
