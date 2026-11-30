@@ -51,7 +51,13 @@ final class SampleVoiceRenderTests: XCTestCase {
         // A quiet held note first, under the threshold and after the click has died away, so the hit we
         // watch takes a second node without the held note moving where either crosses the threshold.
         let held = [Float](repeating: 0.01, count: Int(rate))
-        let hitSamples: [Float] = (0..<2_000).map { 0.8 * Float(exp(-Double($0) / 200)) * ($0 % 2 == 0 ? 1 : -1) }
+        // A loop with typed parts: as one `map` closure, Xcode 16's compiler timed out type-checking it.
+        var hitSamples = [Float](repeating: 0, count: 2_000)
+        for index in hitSamples.indices {
+            let decay = Float(exp(-Double(index) / 200))
+            let sign: Float = index % 2 == 0 ? 1 : -1
+            hitSamples[index] = 0.8 * decay * sign
+        }
         let buffers = try ["held": XCTUnwrap(SampleVoice.buffer(from: held, sampleRate: rate)),
                            "hit": XCTUnwrap(SampleVoice.buffer(from: hitSamples, sampleRate: rate))]
         let clock = click.handle

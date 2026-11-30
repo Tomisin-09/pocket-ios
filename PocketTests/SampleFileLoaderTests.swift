@@ -20,12 +20,17 @@ final class SampleFileLoaderTests: XCTestCase {
 
     /// A decaying hit at full `peak` on its first sample, after `leading` seconds of silence.
     private func hit(rate: Double, leading: Double = 0, seconds: Double = 0.4) -> [Float] {
+        // A loop with typed parts: as one `map` closure, Xcode 16's compiler timed out type-checking it.
         let silent = Int(leading * rate)
-        return (0..<Int(seconds * rate)).map { index in
-            guard index >= silent else { return 0 }
+        let count = Int(seconds * rate)
+        var samples = [Float](repeating: 0, count: count)
+        for index in min(silent, count)..<count {
             let time = Double(index - silent) / rate
-            return 0.5 * Float(exp(-time / 0.04)) * Float(sin(2 * .pi * 180 * time + .pi / 2))
+            let envelope = Float(exp(-time / 0.04))
+            let phase: Double = 2 * Double.pi * 180 * time + Double.pi / 2
+            samples[index] = 0.5 * envelope * Float(sin(phase))
         }
+        return samples
     }
 
     private func write(_ samples: [Float], rate: Double, channels: AVAudioChannelCount = 1, name: String,
