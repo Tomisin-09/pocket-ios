@@ -4,6 +4,177 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## 1.7: the metronome becomes a band, and new scales to play over it (planned 2026-11-28 to 30)
+
+Planned with Tomisin over three sessions. **Not built, and no ADRs yet**: each slice below gets its own.
+Mockup (private): `https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`, ten artboards: the metronome
+stopped and playing; the Time & feel, Drone, Groove and Chords sheets; an exercise's Backing section; a
+beat-row spec; and two screens of *Write a progression*. The recording brief for the collaborator is a
+Claude Doc, private until shared: `https://claude.ai/artifact/Qtq2U4NwgKw6HEq7CSJZek`.
+
+**Where it came from.** Tomisin's list of 2026-11-28, and a web metronome they liked
+(`metronome-app-eta.vercel.app`). The rule for what to take from it, which Tomisin asked to have
+stated: a feature gets in if a guitarist uses it while practising a part, Red Moon doesn't already have
+it under another name, and it doesn't grade (ADR 0070). Out by that rule: textures, loop effects,
+probability and "human feel", polyrhythm layers, and the web app's time-feel score.
+
+### Decided
+
+1. **A new scale and arpeggio generator.** Diminished, half-diminished, altered, melodic minor and
+   harmonic minor, as scales and as arpeggios. None of them sits inside a major scale.
+   `ArpeggioRun.relativeMajorSemitones` borrows a major box, which is why ADR 0085 put off the
+   diminished scales. Three parent scales hold the whole list:
+   - melodic minor: altered and Locrian ♮2 among its modes; m(maj7), m7♭5, 7♯5 and 7♭5;
+   - harmonic minor: Phrygian dominant among its modes; 7♭9 and dim7;
+   - the symmetric diminished scales: half-whole and whole-half; dim7, 7♭9 and 7♯9.
+
+   **Open:** where the five positions come from when the scale isn't a filtered major box.
+2. **Nine new chord types** from the same vocabulary: ø7, °7, m(maj7), m6, 13, 7♭9, 7♯9, 7♯5 and
+   7alt. Each needs `ChordGrip` shapes (with the M7 property oracle), a `numeralSuffix`, an
+   `isMinorFamily` case and a display name. An older build reads an unknown type as major
+   (ADR 0218 D2), and ADR 0313's guard stops an older editor saving over it. **Open:** 7alt is a chord
+   symbol rather than a fixed chord. The mockup voices it as R 3 ♯5 ♭7 ♯9.
+3. **The beat row.**
+   - **The beat dots become the editor.** A tap cycles Accent → Beat → Ghost → Off. The dots are
+     22, 16 and 9 pt filled, plus a 16 pt dashed ring; shape carries the state, not colour.
+   - **A pattern fills the row** rather than being a second setting: All, 2 & 4, Downbeat, Offbeats.
+     An edited row reads *Custom*.
+   - **Grouping** for 5/4 and 7/8. **7/8 keeps 4+3 as its default** (today's `accentBeats: [0, 4]`;
+     Tomisin, 2026-11-30), with 2+2+3, 3+2+2 and 2+3+2 offered.
+   - **Swing:** Straight, Light, Medium or Hard (50 : 50 up to 67 : 33). Only with Eighths or Sixteenths.
+   - **The meter sheet is renamed Time & feel.**
+   - **A meter wider than the row becomes a single rolling lane.** 12/8 needs twelve 44 pt targets,
+     528 pt against about 342.
+4. **A drone** in a key, or in the exercise's key, voiced as Root, Root + 5th or + Octave, with a level.
+   It fills the `AccompanimentStyle.drone` slot in `ExerciseAudio.swift` that ADR 0077 §5 kept. It's
+   synthesised first, and a recording replaces it only if the synth sounds cheap.
+5. **Drum grooves**, picked rather than edited, with the click under them set to Full, Downbeat or
+   Off. Built from single recorded hits on the metronome's clock, with the patterns stored as data, so
+   tempo, swing, grouping and withdrawal all reach the drums. **The drum lanes are not animated.**
+   Which meters get grooves, in order:
+   - 4/4: six grooves.
+   - 12/8: two. A groove written on a triplet grid also serves a hard-swung 4/4.
+   - 6/8: one or two.
+   - 3/4: one.
+   - 2/4, 5/4 and 7/8 come later and show *none yet*.
+6. **Chord loops**: a progression from My progressions, in a key or the exercise's key, with a rhythm,
+   a sound and a level. **The chord strip is the one thing animated while playing.**
+   - **Rhythm:** Comp (On 1, Two-feel, Charleston or Push, 4/4 first) or Strum (the existing patterns).
+   - **Sound:** guitar, or keys if they're recorded.
+   - **In *Write a progression*:** a chord's length steps in beats below a bar and in bars above one
+     (`ProgressionStep.bars` becomes beats), a bar strip shows where each chord falls, and the
+     chord-type menu becomes a visible grid of all 23 types.
+7. **Where it lives.**
+   - **Metronome:** a Backing card with Drone, Groove and Chords. Tapping a row opens its sheet; the
+     switch turns it on. The automator folds to one line while it's Off, to make room.
+   - **Exercises:** a Backing section, edited in the library and played as saved in a routine
+     (ADR 0077).
+   - **While a drill runs:** the exercise shows only the current chord, as *Watch it on the neck*
+     does, in ADR 0308 D7's colours.
+8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
+9. **Withdrawal thins only the click and drums**; the chords and drone play on. The count-in is the
+   click and drums, with the chords and drone coming in on bar 1. That's a reading of Tomisin's answer,
+   still to confirm.
+10. **Recording a take with backing on turns the backing down.** ADR 0287's mic-only take stands.
+11. **Engineering, agreed with Tomisin:**
+    - **The scheduler moves off the main thread.** Today it's a 20 ms `Timer` on the main run loop
+      (`StandaloneMetronomeEngine+Driver.swift:26`). It looks only a short way ahead and never stops a
+      player node to apply a change: `AVAudioPlayerNode` can't cancel one scheduled buffer, only all
+      of them, which would cut off a ringing cymbal or chord. `StandaloneMetronomeEngine.swift` is at
+      398 of 400 lines, so new voices go in their own files.
+    - **The meter is stored apart from its accents.** `TimeSignature` rebuilds a saved exercise's
+      meter by matching beats, note value *and* accents against a preset (`TimeSignature.swift:51`).
+      Once grouping and the beat row edit the accents, every edited exercise would fall back to a
+      generic name. `Exercise.accentBeats` only records accented or not; ghost and off need a new field.
+
+### Proposed, not yet agreed
+
+- **One stored value.** The backing setup is one optional `Codable` value on `Exercise`, with every
+  field `decodeIfPresent`. A missing key breaks the whole decode, and an enum attribute has crashed a
+  migration here before.
+- **When changes land.** A beat tap applies at once. A new meter, grouping, groove or progression waits
+  for the next downbeat.
+- **Turn the backing down only when sound comes out of the speaker.** With headphones in, the mic
+  can't hear it.
+- **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro.
+- **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
+- **Sounds:**
+  - Lossless compression for drums, because AAC adds about 50 ms of silence at the start. Check that a
+    converted hit lands on the beat.
+  - AAC for held sounds, trimmed: guitar notes to about 2.5 s, the drone to an 8 s loop.
+  - About 68 MB as WAV becomes about 7 MB.
+  - Load on demand: the drone one key at a time (about 3 MB with its fifth), keys only when chosen. A
+    session with drums, guitar chords and a drone holds about 31 MB.
+- **Slices**, with the recordings gating only the last two:
+  1. Engine timing and meter storage.
+  2. The beat row.
+  3. The generator and chord types.
+  4. A synthesised drone.
+  5. Grooves.
+  6. Chord loops.
+
+### Recordings
+
+Tomisin may record drums and guitar with a collaborator. The brief above holds the list:
+
+- **Drums, 50 files:** nine pieces, three loudness levels, alternate takes.
+- **Guitar, 46 files:** 14 notes a minor third apart from E2 to G5, each soft, normal and hard, plus
+  four muted strums. That's the 2026-08-20 bank in *Real guitar audio for chords and strums*, plus a
+  soft pass.
+- **Keys, 51 files:** optional.
+- **Drone, 12 files:** optional.
+
+A five-file test batch goes first, listened to in the app on a phone. A written agreement comes before
+the session: ownership or licence, use on any platform and in marketing, the performer's consent,
+credit and fee. The brief's placeholders still to fill: the guitar, the drone instrument, dates, fee
+and credit.
+
+### Owed when it's built
+
+- **The manual.** The Time & feel rename and the folded automator change backticked names that
+  `check-manual.py` C9 holds. Reshoot the metronome figures once, after every slice.
+- **UI tests and shoots.** Any that tap *By Bars* directly.
+- **Contrast.** Check the beat states (the ghost dot at 3 : 1, the halo, the lanes) in all sixteen
+  theme and appearance looks. The mockup is Blood Moon dark only.
+- **A device timing pass.** Time a groove, chords and the automator together on the oldest supported
+  phone before polishing.
+- **iPhone SE (375 × 667).** The Backing card scrolls under a pinned transport. Accepted as a con, but
+  it must scroll.
+- **A decision on the song player's own click** (ADR 0026): does it get patterns and accents too?
+
+### Not in 1.7
+
+- **The looper**: record bars in time, loop them, play over them. Tomisin liked it. Its core passes the
+  rule and its effects don't. It also fills the backing-track gap ADR 0135 left: a beginner with no
+  suitable section. It gets its own ADR.
+- **Takes with the backing mixed in.** That needs an input tap plus latency compensation, which was
+  turned down for 1.4.
+
+## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
+
+- **iPhone Duo** is Apple's foldable, announced in September 2026, with a 5.4-inch outer display and a
+  7.6-inch inner one ([Apple](https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/)).
+  - Red Moon is iPhone-only (`TARGETED_DEVICE_FAMILY: "1"`), so it already runs there. Built with the
+    iOS 26 SDK, it draws iPhone-shaped on the inner display.
+  - The iOS 27 SDK fills most of the inner display; iOS 27.1 runs edge to edge. The inner display is
+    regular in both size classes and ignores supported orientations
+    ([Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)).
+  - So the Duo's inner screen is **the same layout work as iPad**, building on ADR 0105's groundwork.
+    The SDK move it needs is owed anyway: from April 2027, uploads must be built with the iOS 27 SDK.
+  - Nothing reads `UIScreen.main`, which Apple says it will deprecate. Nine idiom, orientation or
+    size-class checks need reviewing.
+- **The Duo needs no sync.** It's one device with a big screen. An iPad without sync opens an empty
+  library. So the Duo is the cheaper road to a large-screen Red Moon, and CloudKit stays tied to iPad.
+- **CloudKit's value**, as weighed on 2026-11-28: about what a second device is worth, plus insurance
+  against delete-and-reinstall. The costs are permanent: song, take and reference files live outside
+  SwiftData (ADR 0148), and a production CloudKit schema can only grow. App Store Connect's device split
+  after launch would size the iPad demand. Not decided.
+- **A reference beside the exercise** (an image or PDF while playing) would reverse ADR 0167's "not on
+  run screens". That ADR's second reason, leaving the app, doesn't apply to an in-app image. It suits the
+  Duo's inner display or an iPad. Not decided.
+- **Android: not before 2028** (Tomisin, 2026-11-28). `docs/directions-2026-09.md` §4 holds the
+  analysis; re-evaluate Skip Fuse then.
+
 ## What a freeform block's time should be (parked 2026-11-26, from ADR 0321 and ADR 0324)
 
 A freeform block (*Your own practice*: sight-reading, a teacher's assignment) logs from opening the block
