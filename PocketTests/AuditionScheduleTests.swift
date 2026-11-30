@@ -55,7 +55,9 @@ final class AuditionScheduleTests: XCTestCase {
         var schedule = AuditionSchedule(sampleRate: rate, bpm: 120, rhythm: .backbeat, kit: snare, clickOn: true)
         let hits = run(&schedule, seconds: 1.9)
         XCTAssertEqual(clicks(hits).count, 4)
-        XCTAssertEqual(sounds(hits), [2_646 + 22_050, 2_646 + 3 * 22_050])
+        // Typed apart: Xcode 16's compiler can't infer Int64 for arithmetic inside the literal.
+        let twoAndFour: [Int64] = [2_646 + 22_050, 2_646 + 3 * 22_050]
+        XCTAssertEqual(sounds(hits), twoAndFour)
     }
 
     func testWithTheClickOffOnlyTheRecordingIsQueued() {
@@ -74,7 +76,8 @@ final class AuditionScheduleTests: XCTestCase {
             hits += schedule.fill(renderSample: render, horizonFrames: horizon, leadFrames: lead)
             render += 441
         }
-        XCTAssertEqual(clicks(hits), [2_646 + 2 * 22_050])
+        let beatThree: [Int64] = [2_646 + 2 * 22_050]
+        XCTAssertEqual(clicks(hits), beatThree)
     }
 
     /// Played once: the file on the first tick, no click, and nothing after however long it runs.
