@@ -25,6 +25,15 @@ struct DeveloperSettingsView: View {
             // A/B the stretcher-latency correction (ADR 0140 §3).
             DebugAudioSection()
 
+            // Hear the recording session's files against the click (ADR 0327).
+            Section {
+                NavigationLink("Audition recordings") { SampleAuditionView() }
+                    .accessibilityIdentifier("developer.audition")
+            } footer: {
+                Text("The recording brief's files, played in time on the metronome's clock, with each "
+                     + "file's start, level, length and pitch measured.")
+            }
+
             Section {
                 Button("Reset naming prompt", role: .destructive, action: resetNamingPrompt)
                 Button("Reset first-launch intake", role: .destructive, action: resetIntake)

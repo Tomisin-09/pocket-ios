@@ -74,6 +74,18 @@ from the sandbox instead.
 First launch needs a one-time Trust: Settings → General → VPN & Device
 Management → Developer App → Trust.
 
+### Hearing recordings before they're built in
+
+A Debug build has **Settings ▸ Developer ▸ Audition recordings** (ADR 0327): AirDrop
+recordings to the phone, add them from Files, and hear them in time against the
+metronome's click, with each file's start, level, length and pitch measured. To
+rehearse it, or to check the measurements, make stand-ins whose right answers are
+known:
+
+```sh
+scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
+```
+
 ### Refreshing the brand artwork
 
 The designer ships one SVG lockup per appearance; the app needs three different
