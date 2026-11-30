@@ -317,6 +317,19 @@ dot lands on the *heard* click rather than leading it; `currentBeat` counts the 
 stretch and is not reset by an edit (ADR 0325). Meter is the pure `TimeSignature`
 (named presets — 4/4 pop, 3/4 waltz, 6/8, 12/8 slow blues, … — each carrying its accent
 pattern); BPM is the click rate and the accent pattern picks the strong clicks. A
+**Recorded one-shots on the click's clock** (ADR 0327, Debug only so far). 1.7's grooves and chords
+will be built from recordings, and the first piece of that is built early for the recording session's
+test batch: `SampleVoice` (`Core/Audio/`) is a pool of 16 `AVAudioPlayerNode`s on the main mixer, so
+ringing hits overlap. A hit is handed over at a sample on the **click node's** timeline and converted
+through node time to its pool node's own, so it lands on its click's sample however each node was
+started; a hit takes a node whose last hit has ended, or cuts the oldest ring. `SampleFileLoader`
+decodes a file with `AVAudioFile` to mono 44.1 kHz and trims nothing, and the pure `SampleAnalysis`
+measures those same samples (onset, peak, body, ring, tail, clipping, pitch against `SampleName`, the
+brief's file names). The Developer screen *Audition recordings* plays them through a
+`SampleAuditionPlayer` with its own engine and driver thread, whose `AuditionSchedule` lays a
+`SampleKit` (layers and takes) on the metronome's own `MetronomeTimeline`. All of it is inside
+`#if DEBUG` until slice 5 plays a sample in a shipping path.
+
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with
 `ticksPerBeat` evenly-spaced ticks: the on-beat one keeps the accent/beat level, the
 in-between ones sound the quieter subdivision level (the on-screen flash stays on main

@@ -10,7 +10,9 @@ Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1
 (the click queued off the main thread; the beat row stored apart from the meter), on
 `pocket-494-engine-timing-meter-storage`. **Slice 2 is built: ADR 0326** (the beat dots edit the row;
 patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. Slices 3–6
-are not.
+are not. **The audition path is built: ADR 0327** (the recording session's files heard in time on the
+metronome's clock, on a Debug-only screen), on `pocket-496-sample-audition`: slice 5's voice, built
+early for the test batch.
 Mockup (private): `https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`, ten artboards: the metronome
 stopped and playing; the Time & feel, Drone, Groove and Chords sheets; an exercise's Backing section; a
 beat-row spec; and two screens of *Write a progression*. The recording brief for the collaborator is a
@@ -116,7 +118,12 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
 - **Sounds:**
   - Lossless compression for drums, because AAC adds about 50 ms of silence at the start. Check that a
-    converted hit lands on the beat.
+    converted hit lands on the beat. **Checked (ADR 0327, 2026-11-30):** a hit converted by `afconvert`
+    (2 112 priming frames recorded in the file) starts at 0.0 ms once `AVAudioFile` decodes it, on the
+    simulator, and again on the iPhone the same day, so the priming is not a reason to avoid AAC for
+    drums. The phone also showed the AAC copy peaking 0.4 dB above the WAV (−5.6 against −6.0), so an
+    AAC drum needs a little headroom below full scale. Still to hear: whether AAC smears a hit's
+    attack.
   - AAC for held sounds, trimmed: guitar notes to about 2.5 s, the drone to an 8 s loop.
   - About 68 MB as WAV becomes about 7 MB.
   - Load on demand: the drone one key at a time (about 3 MB with its fifth), keys only when chosen. A
@@ -140,10 +147,20 @@ Tomisin may record drums and guitar with a collaborator. The brief above holds t
 - **Keys, 51 files:** optional.
 - **Drone, 12 files:** optional.
 
-A five-file test batch goes first, listened to in the app on a phone. A written agreement comes before
-the session: ownership or licence, use on any platform and in marketing, the performer's consent,
-credit and fee. The brief's placeholders still to fill: the guitar, the drone instrument, dates, fee
-and credit.
+A five-file test batch goes first, listened to in the app on a phone: Settings ▸ Developer ▸ *Audition
+recordings* (ADR 0327) in a Debug build. `scripts/make-audition-standins.py` makes stand-ins with known
+answers to rehearse it with. **Decided 2026-11-30:** the batch is the session's first half hour, with
+Tomisin there to check it, and its snare is `snare_h_1` (the gain is set for the loudest hits). A
+written agreement comes before the session: ownership or licence, use on any platform and in
+marketing, the performer's consent, credit and fee.
+
+**The instruments (2026-11-30).** The artist probably has only keys and an electric guitar: no drum
+kit, no acoustic. The guitar is recorded **electric, through a clean amp simulator** (decided). The
+drums are open: acoustic, or an electronic kit after a talk with the producer. An electronic kit, a
+keyboard or a plug-in plays its maker's recorded sounds, so their licence has to allow shipping them
+in an app before any are recorded. The same goes for the keys if they're digital. These are proposed
+in the brief, which now also shows three mockup screens. Placeholders still to fill: the drum kit,
+the drone instrument, dates, fee and credit.
 
 ### Owed when it's built
 

@@ -47,6 +47,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **The click no longer stutters while the screen is busy** (ADR 0325). It's now queued on its own
   thread, so scrolling, or a sheet opening, can't hold it up.
 
+### Internal
+- **Recordings can be heard on the metronome's clock before they're built in** (ADR 0327). Debug
+  builds only: Settings ▸ Developer ▸ *Audition recordings* takes the recording session's files from
+  Files, groups them by drum or note from the brief's names, and plays a group in time against the
+  click (every beat, beat 1, 2 & 4, eighths, or hard-medium-soft) or a file alone. Each file shows when
+  its sound starts, its peak and body level, how long it rings, whether it clips or stops while still
+  sounding, a note's pitch in cents from its name, and how its format and name differ from the
+  brief's. `scripts/make-audition-standins.py` writes stand-ins with known answers. None of it is in a
+  release build.
+
 ## [1.6.1] — build 15, cut 2026-11-26
 
 ### Changed
