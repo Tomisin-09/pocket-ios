@@ -25,50 +25,36 @@ extension StandaloneMetronomeEngine {
                                 rampRunning: isRampActive, strumArmed: strumSchedule != nil)
     }
 
-    /// What the withdrawal says about a tick that is about to be scheduled, capturing — or dropping —
-    /// the cycle's origin as eligibility changes.
-    ///
-    /// Capture is lazy rather than a separate step in `tick()` because this is called for exactly the
-    /// ticks that need it, already holding the grid resolution the origin must be measured in. Dropping
-    /// it the moment withdrawal stops applying is what makes a suspended cycle restart cleanly: arm the
-    /// automator and the click goes full for the climb, stop it and the cycle begins again from the
-    /// next downbeat, at bars 1–2 full.
-    func withdrawalVerdict(forTick tick: Int, ticksPerBeat: Int) -> ClickWithdrawal.TickVerdict {
-        let withdrawal = activeWithdrawal
-        guard withdrawal != .off else {
-            resetDrillOrigin()
-            return .unchanged
-        }
-        let origin = drillOriginTick ?? captureDrillOrigin(eligibleAt: tick, ticksPerBeat: ticksPerBeat)
-        return withdrawal.verdict(forTick: tick, originTick: origin,
-                                  ticksPerBeat: ticksPerBeat,
-                                  beatsPerBar: timeSignature.beats)
+    // The verdict for a tick about to be scheduled, and the lazy capture of the cycle's origin, live in
+    // `MetronomeTimeline` (ADR 0325) so the scheduler's thread can make them. Capture stays lazy: the
+    // decision is made for exactly the ticks that need it, already holding the grid resolution the
+    // origin must be measured in, and the origin is dropped the moment withdrawal stops applying, so a
+    // suspended cycle restarts from the next downbeat at bars 1–2 full.
+
+    /// The tick the cycle counts bar 0 from, in the current grid segment's ticks; `nil` when no cycle
+    /// is running. Held by the scheduler's timeline.
+    var drillOriginTick: Int? {
+        get { scheduler.withTimeline { $0.drillOriginTick } }
+        set { scheduler.withTimeline { $0.drillOriginTick = newValue } }
     }
 
     /// Capture and return the tick the cycle counts bar 0 from — the next bar downbeat at or after the
-    /// tick withdrawal became eligible on (§8).
-    ///
-    /// The engine could not previously express that position at all: `tickIndex` counts sub-ticks from
-    /// `phaseOrigin`, and nothing recorded where a drill's own bars began. Rounding to a downbeat is
-    /// what keeps the cycle aligned to the meter when eligibility begins mid-bar, which it does
-    /// whenever the tier is switched on mid-run or a ramp that suspended it stops.
+    /// tick withdrawal became eligible on (§8). Rounding to a downbeat keeps the cycle aligned to the
+    /// meter when eligibility begins mid-bar, as it does whenever the tier is switched on mid-run or a
+    /// ramp that suspended it stops.
     @discardableResult
     func captureDrillOrigin(eligibleAt tick: Int, ticksPerBeat: Int) -> Int {
-        let origin = ClickWithdrawal.originTick(eligibleAt: tick, ticksPerBeat: ticksPerBeat,
-                                                beatsPerBar: timeSignature.beats)
-        drillOriginTick = origin
-        return origin
+        syncTimeline()
+        return scheduler.withTimeline { $0.captureDrillOrigin(eligibleAt: tick, ticksPerBeat: ticksPerBeat) }
     }
 
     /// Drop the captured origin so the next eligible tick re-captures it — the invalidation §8 calls
     /// the edge case to test.
     ///
-    /// **Re-captured, never carried.** `reanchorPhase()` — a manual tempo change, a meter change, a
-    /// subdivision change — restarts `tickIndex` at 0, so a carried origin would silently place every
-    /// subsequent silent bar in the wrong place: the kind of defect that reads as "the feature feels
-    /// wrong" rather than as a bug. Re-capturing restarts the cycle at bars 1–2 full, which is also
-    /// the right behaviour — after a manual disruption you re-establish the pulse before withdrawing
-    /// it again.
+    /// **Re-captured, never carried.** A manual tempo change drops it, and a meter or subdivision
+    /// change starts a new grid segment without one (ADR 0325). Re-capturing restarts the cycle at
+    /// bars 1–2 full, which is the right behaviour: after a manual disruption you re-establish the
+    /// pulse before withdrawing it again.
     func resetDrillOrigin() { drillOriginTick = nil }
 
     /// The level the click was voiced at on the bar **currently being heard** (§7) — what
@@ -80,12 +66,7 @@ extension StandaloneMetronomeEngine {
     /// reason. The indicator describes the present, the scheduler the near future, and neither should
     /// be made to follow the other.
     var heardWithdrawalLevel: ClickWithdrawal.Level {
-        guard transport == .playing, currentBeat >= 0,
-              let origin = drillOriginTick else { return .full }
-        let ticksPerBeat = currentTicksPerBeat
-        let bar = ClickWithdrawal.barIndex(forTick: currentBeat * ticksPerBeat, originTick: origin,
-                                           ticksPerBeat: ticksPerBeat,
-                                           beatsPerBar: timeSignature.beats)
+        guard transport == .playing, currentBeat >= 0, let bar = heardDrillBar else { return .full }
         return activeWithdrawal.level(atBar: bar)
     }
 }

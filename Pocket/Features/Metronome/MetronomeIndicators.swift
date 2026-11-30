@@ -24,9 +24,9 @@ struct BeatIndicator: View {
         HStack(spacing: 10) {
             ForEach(0..<engine.timeSignature.beats, id: \.self) { index in
                 let isCurrent = engine.isPlaying
-                    && engine.currentBeat % engine.timeSignature.beats == index
+                    && engine.beatInBar == index
                     && sounds(beatInBar: index, under: withdrawal)
-                let isAccent = engine.timeSignature.isAccented(beatInBar: index)
+                let isAccent = engine.beatStates.indices.contains(index) && engine.beatStates[index] == .accent
                 Circle()
                     .fill(dotColor(isCurrent: isCurrent, isAccent: isAccent))
                     .frame(width: isAccent ? 18 : 14, height: isAccent ? 18 : 14)

@@ -332,6 +332,8 @@ enum ReceivedRoutineBuilder {
         drill.targetTempoOverride = record.targetTempoOverride
         // The run's shape crosses with it (ADR 0221): which phases play and how long each holds.
         drill.applyPhaseShape(from: record)
+        // So does how its bar sounds (ADR 0325): the beat row, and whatever a later build added there.
+        drill.metronomeSetupPayload = templateData(record.metronomeSetup)
         // The freeform block's own settings (ADR 0136 F3/O6): a declared "no instrument needed" and
         // an optional plain click. Part of the drill's shape, and `clickBPM` is explicitly not a
         // command tempo, which is what makes carrying it safe.

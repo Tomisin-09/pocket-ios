@@ -43,6 +43,11 @@ struct ExerciseRecord: Codable, Equatable, Sendable {
     var beatsPerBar: Int
     var noteValue: Int
     var accentBeats: [Int]
+    /// `Exercise.metronomeSetupPayload` (ADR 0325), decoded and nested like `template`: the beat row
+    /// today, and later the drone, groove and chords. Untyped, so fields this build doesn't know
+    /// travel through untouched. `Optional`, for `folders`' reason: an archive written before 0325
+    /// has no key.
+    var metronomeSetup: JSONValue?
     var subdivisionRaw: String
     var notesPerBeat: Int?
     var commandNotesPerBeat: Int?

@@ -2,6 +2,10 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-25
+- **Amended by:** ADR 0325 (2026-11-30) — the click is queued by its own thread, not a main-thread
+  `Timer`, with a 100 ms look-ahead, and nothing queued is flushed to apply an edit: a meter or
+  subdivision change waits for the next downbeat, and a manual tempo change splices instead of
+  restarting on a fresh beat 0. The sample-clock grid, the transport and the tracker stand.
 
 ## Context
 

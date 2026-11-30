@@ -2,6 +2,10 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-30
+- **Amended by:** ADR 0325 (2026-11-30) — the Decision's first line, *manual changes keep the hard
+  re-anchor*, no longer holds: a manual tempo change now splices at the last queued tick exactly as a
+  ramp step does, because a flush would cut off a ringing chord or cymbal. The splice and
+  `MetronomeGrid.reanchoredOrigin` stand unchanged.
 
 ## Context
 

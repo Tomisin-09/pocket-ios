@@ -3,7 +3,7 @@ import AVFoundation
 /// One metronome "voice": an `AVAudioPlayerNode` wired straight to a host engine's
 /// main mixer — deliberately **not** through the time-pitch unit, so clicks always
 /// sound at real-time pitch and rate no matter the song's playback speed — plus two
-/// short synthesized click buffers (an accented downbeat and a plain beat) built once
+/// short synthesized click buffers (one per `ClickLevel`) built once
 /// and reused. Shared by the in-song metronome (`PracticeAudioEngine`) and the
 /// standalone tool (ADR 0026). The pure timing math lives in `MetronomeSchedule`; this
 /// is only the audio plumbing.
@@ -18,11 +18,12 @@ final class ClickVoice {
 
     private let player = AVAudioPlayerNode()
     private let sampleRate: Double
-    /// The voiced timbre the three buffers were built from (ADR 0114). Reloaded at playback start so
+    /// The voiced timbre the click buffers were built from (ADR 0114). Reloaded at playback start so
     /// a Settings change takes effect the next time the click sounds.
     private var timbre: ClickTimbre = .default
     private var accent: AVAudioPCMBuffer?
     private var beat: AVAudioPCMBuffer?
+    private var ghost: AVAudioPCMBuffer?
     private var subdivision: AVAudioPCMBuffer?
 
     init(sampleRate: Double = 44_100) {
@@ -39,7 +40,7 @@ final class ClickVoice {
         loadTimbre(AppSettings.clickTimbre)
     }
 
-    /// (Re)build the three click buffers for `newTimbre` (ADR 0114). Cheap — three ~20–50 ms buffers —
+    /// (Re)build the click buffers for `newTimbre` (ADR 0114). Cheap — four ~20–50 ms buffers —
     /// so callers invoke it at playback start (passing `AppSettings.clickTimbre`) to pick up a Settings
     /// change on the next play. No-op when the timbre is unchanged and the buffers already exist, so
     /// re-arming mid-play never rebuilds. The two hosting engines each own a `ClickVoice`, so routing
@@ -49,6 +50,7 @@ final class ClickVoice {
         timbre = newTimbre
         accent = Self.buffer(from: newTimbre.samples(for: .accent, sampleRate: sampleRate), sampleRate: sampleRate)
         beat = Self.buffer(from: newTimbre.samples(for: .beat, sampleRate: sampleRate), sampleRate: sampleRate)
+        ghost = Self.buffer(from: newTimbre.samples(for: .ghost, sampleRate: sampleRate), sampleRate: sampleRate)
         subdivision = Self.buffer(from: newTimbre.samples(for: .subdivision, sampleRate: sampleRate),
                                   sampleRate: sampleRate)
     }
@@ -57,6 +59,7 @@ final class ClickVoice {
         switch level {
         case .accent: return accent
         case .beat: return beat
+        case .ghost: return ghost
         case .subdivision: return subdivision
         }
     }
@@ -77,23 +80,42 @@ final class ClickVoice {
     /// The voice's sample rate — the conversion factor for absolute-time scheduling.
     var clockSampleRate: Double { sampleRate }
 
-    /// The player's current render position in frames on its own timeline, or `nil` before
-    /// it has rendered. The anchor the standalone metronome locks its beat grid to, so
-    /// every click lands at an exact sample position and the tempo can't wander (ADR 0043).
-    func renderSampleTime() -> AVAudioFramePosition? {
-        guard let nodeTime = player.lastRenderTime,
-              let playerTime = player.playerTime(forNodeTime: nodeTime) else { return nil }
-        return playerTime.sampleTime
+    /// What the standalone metronome's scheduler thread holds (ADR 0325): the player node and the
+    /// click buffers as they are now. Taken at each start, so a timbre change made in Settings reaches
+    /// the next play, as it always did.
+    var handle: Handle {
+        var buffers: [ClickLevel: AVAudioPCMBuffer] = [:]
+        for level in ClickLevel.allCases { buffers[level] = buffer(for: level) }
+        return Handle(player: player, buffers: buffers, sampleRate: sampleRate)
     }
 
-    /// Queue a click at an **absolute** sample position on the player's timeline. Unlike
-    /// `schedule(delay:)` (which re-reads "now" each call and is right for the song-locked
-    /// click), this pins every beat to a fixed sample grid, so a song-less metronome stays
-    /// dead steady regardless of timer jitter.
-    func schedule(atSampleTime sampleTime: AVAudioFramePosition, level: ClickLevel) {
-        guard let buffer = buffer(for: level) else { return }
-        player.scheduleBuffer(buffer, at: AVAudioTime(sampleTime: sampleTime, atRate: sampleRate),
-                              options: [], completionHandler: nil)
+    /// A voice as seen from the standalone metronome's scheduler thread (ADR 0325).
+    ///
+    /// `@unchecked Sendable` because the player node and the buffers aren't marked `Sendable`. It is
+    /// safe as used: the buffers are built once and never written after `handle` hands them over, and
+    /// `AVAudioPlayerNode`'s scheduling and render-time calls may be made from any thread.
+    struct Handle: @unchecked Sendable {
+        let player: AVAudioPlayerNode
+        let buffers: [ClickLevel: AVAudioPCMBuffer]
+        let sampleRate: Double
+
+        /// The player's render position in frames on its own timeline, or `nil` before it has
+        /// rendered. The anchor the beat grid is locked to, so every click lands at an exact sample
+        /// and the tempo can't wander (ADR 0043).
+        func renderSampleTime() -> AVAudioFramePosition? {
+            guard let nodeTime = player.lastRenderTime,
+                  let playerTime = player.playerTime(forNodeTime: nodeTime) else { return nil }
+            return playerTime.sampleTime
+        }
+
+        /// Queue a click at an **absolute** sample on the player's timeline. Unlike
+        /// `schedule(delay:)`, which re-reads "now" and suits the song-locked click, this pins every
+        /// beat to a fixed grid, so a song-less metronome stays steady whatever the timer does.
+        func schedule(atSampleTime sampleTime: AVAudioFramePosition, level: ClickLevel) {
+            guard let buffer = buffers[level] else { return }
+            player.scheduleBuffer(buffer, at: AVAudioTime(sampleTime: sampleTime, atRate: sampleRate),
+                                  options: [], completionHandler: nil)
+        }
     }
 
     /// Cancel every queued click and silence the voice (pause / seek / rate change /

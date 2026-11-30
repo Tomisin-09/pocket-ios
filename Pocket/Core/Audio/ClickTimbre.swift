@@ -1,10 +1,11 @@
 import Foundation
 
-/// The three metronome "click levels" (ADR 0043 §5): the accented bar downbeat, a plain beat,
-/// and a quieter subdivision tick that sits *under* the beats rather than competing with them.
-/// Moved here from `ClickVoice` so the pure timbre synthesis can name a level without pulling in
+/// The metronome's "click levels" (ADR 0043 §5): the accented bar downbeat, a plain beat, a quieter
+/// subdivision tick that sits *under* the beats rather than competing with them, and a **ghost**
+/// beat (ADR 0325), the beat's own voice played softly, for a beat the player feels rather than leans
+/// on. Moved here from `ClickVoice` so the pure timbre synthesis can name a level without pulling in
 /// the audio plumbing.
-enum ClickLevel: Equatable, CaseIterable { case accent, beat, subdivision }
+enum ClickLevel: Equatable, CaseIterable { case accent, beat, ghost, subdivision }
 
 /// A selectable metronome **timbre** (ADR 0114). The metronome's sound is fully *synthesized* PCM —
 /// there are no sample assets — so a timbre is just a recipe for the three per-level click buffers
@@ -72,6 +73,10 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
 
     // MARK: - Voicing
 
+    /// How loud a ghost beat is against a plain one (ADR 0325). Below every timbre's subdivision tick
+    /// once applied, so a ghost never competes with the beats around it.
+    static let ghostGain = 0.4
+
     /// The synthesis recipe for one level of one timbre.
     private struct ClickSpec {
         var frequency: Double
@@ -86,6 +91,12 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
     /// One `switch self` dispatch to a per-timbre voicing (kept small so it stays under the
     /// cyclomatic-complexity cap and each voice reads on its own).
     private func spec(for level: ClickLevel) -> ClickSpec {
+        // A ghost is the beat, softly (ADR 0325): the same voice, so it reads as a beat.
+        if level == .ghost {
+            var ghost = spec(for: .beat)
+            ghost.amplitude *= Self.ghostGain
+            return ghost
+        }
         switch self {
         case .click: return Self.clickSpec(level)
         case .woodBlock: return Self.woodBlockSpec(level)
@@ -100,8 +111,8 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
         switch level {
         case .accent: return ClickSpec(frequency: 1_200, amplitude: 0.6,
                                        duration: 0.025, decay: 90, waveform: .sine, noiseMix: 0)
-        case .beat: return ClickSpec(frequency: 900, amplitude: 0.6,
-                                     duration: 0.025, decay: 90, waveform: .sine, noiseMix: 0)
+        case .beat, .ghost: return ClickSpec(frequency: 900, amplitude: 0.6,
+                                             duration: 0.025, decay: 90, waveform: .sine, noiseMix: 0)
         case .subdivision: return ClickSpec(frequency: 700, amplitude: 0.28,
                                             duration: 0.025, decay: 90, waveform: .sine, noiseMix: 0)
         }
@@ -112,8 +123,8 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
         switch level {
         case .accent: return ClickSpec(frequency: 1_050, amplitude: 0.62,
                                        duration: 0.04, decay: 60, waveform: .sine, noiseMix: 0.05)
-        case .beat: return ClickSpec(frequency: 820, amplitude: 0.6,
-                                     duration: 0.04, decay: 60, waveform: .sine, noiseMix: 0.05)
+        case .beat, .ghost: return ClickSpec(frequency: 820, amplitude: 0.6,
+                                             duration: 0.04, decay: 60, waveform: .sine, noiseMix: 0.05)
         case .subdivision: return ClickSpec(frequency: 620, amplitude: 0.28,
                                             duration: 0.035, decay: 70, waveform: .sine, noiseMix: 0.05)
         }
@@ -124,8 +135,8 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
         switch level {
         case .accent: return ClickSpec(frequency: 1_900, amplitude: 0.7,
                                        duration: 0.02, decay: 150, waveform: .sine, noiseMix: 0.5)
-        case .beat: return ClickSpec(frequency: 1_700, amplitude: 0.6,
-                                     duration: 0.02, decay: 150, waveform: .sine, noiseMix: 0.55)
+        case .beat, .ghost: return ClickSpec(frequency: 1_700, amplitude: 0.6,
+                                             duration: 0.02, decay: 150, waveform: .sine, noiseMix: 0.55)
         case .subdivision: return ClickSpec(frequency: 1_500, amplitude: 0.3,
                                             duration: 0.018, decay: 170, waveform: .sine, noiseMix: 0.6)
         }
@@ -136,8 +147,8 @@ enum ClickTimbre: String, CaseIterable, Identifiable {
         switch level {
         case .accent: return ClickSpec(frequency: 1_320, amplitude: 0.45,
                                        duration: 0.05, decay: 38, waveform: .square, noiseMix: 0)
-        case .beat: return ClickSpec(frequency: 990, amplitude: 0.45,
-                                     duration: 0.05, decay: 38, waveform: .square, noiseMix: 0)
+        case .beat, .ghost: return ClickSpec(frequency: 990, amplitude: 0.45,
+                                             duration: 0.05, decay: 38, waveform: .square, noiseMix: 0)
         case .subdivision: return ClickSpec(frequency: 780, amplitude: 0.24,
                                             duration: 0.045, decay: 45, waveform: .square, noiseMix: 0)
         }

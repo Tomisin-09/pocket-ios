@@ -24,6 +24,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 
 ## [Unreleased]
 
+### Changed
+- **The metronome keeps its place when you change it** (ADR 0325). Changing the tempo while the click
+  is running no longer restarts the bar, so dragging the slider no longer fires an accent at every
+  step; the bar carries on at the new speed, the way a ramp step always has. A new time signature or
+  subdivision now starts on the next downbeat, so the bar you're in finishes first. A drill on the
+  neck or the strum lane keeps its place through a tempo change instead of jumping.
+- **The click no longer stutters while the screen is busy** (ADR 0325). It's now queued on its own
+  thread, so scrolling, or a sheet opening, can't hold it up.
+
 ## [1.6.1] — build 15, cut 2026-11-26
 
 ### Changed

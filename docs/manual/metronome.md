@@ -106,7 +106,8 @@ subdivision is on — **4/4 ♫**. Tap it and everything that shapes the bar is 
 clicks between the beats, quieter than the beat itself*.
 
 Everything here is live. There is no commit step, and changing the meter while the click is running
-is a normal thing to do.
+is a normal thing to do: the bar you're in finishes, and the new time signature or subdivision starts
+on the next downbeat.
 
 ### Click withdrawal
 
