@@ -69,7 +69,17 @@ final class ChordGripTests: XCTestCase {
         .sixth: .init(triad: false, required: [4, 7, 9]),
         .dom9: .init(triad: false, required: [4, 10, 2]),
         .maj9: .init(triad: false, required: [4, 11, 2]),
-        .min9: .init(triad: false, required: [3, 10, 2], forbidden: [4])
+        .min9: .init(triad: false, required: [3, 10, 2], forbidden: [4]),
+        // ADR 0329's Tier 3: each chord's altered tone must sound, and the tone it replaces must not.
+        .min7flat5: .init(triad: false, required: [3, 6, 10], forbidden: [4, 7, 9]),
+        .dim7: .init(triad: false, required: [3, 6, 9], forbidden: [4, 7, 10]),
+        .minMaj7: .init(triad: false, required: [3, 7, 11], forbidden: [4, 10]),
+        .min6: .init(triad: false, required: [3, 7, 9], forbidden: [4, 10]),
+        .dom13: .init(triad: false, required: [4, 10, 9], forbidden: [3, 11]),
+        .dom7flat9: .init(triad: false, required: [4, 10, 1], forbidden: [2, 3]),
+        .dom7sharp9: .init(triad: false, required: [4, 10, 3], forbidden: [1, 2]),
+        .dom7sharp5: .init(triad: false, required: [4, 8, 10], forbidden: [7, 3]),
+        .dom7alt: .init(triad: false, required: [4, 10, 3, 8], forbidden: [7, 1])
     ]
 
     /// The grip's quality must show up in the generated voicing's actual pitch content.
@@ -108,8 +118,8 @@ final class ChordGripTests: XCTestCase {
         XCTAssertTrue(aShapeQualities.contains(.sus2), "A-shape sus2 is offered")
     }
 
-    func testCuratedIsTier1PlusTier2() {
-        XCTAssertEqual(ChordGrip.curated.count, ChordGrip.tier1.count + ChordGrip.tier2.count)
+    func testCuratedIsTiersOneTwoAndThree() {
+        XCTAssertEqual(ChordGrip.curated, ChordGrip.tier1 + ChordGrip.tier2 + ChordGrip.tier3)
     }
 
     // MARK: - "As actually played" voicings (2026-07-13 device review)

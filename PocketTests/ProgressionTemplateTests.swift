@@ -34,7 +34,9 @@ final class ProgressionTemplateTests: XCTestCase {
     /// A progression saved by a newer build must still open: an unknown quality keeps the chord's place
     /// and length and reads as major, and a missing length is one bar.
     func testAnUnknownQualityOrAMissingLengthDoesNotFailTheDecode() throws {
-        let json = Data(#"[{"semitones":7,"quality":"dom13","bars":3},{"semitones":5,"quality":"minor"}]"#.utf8)
+        // "dom13" was this test's unknown quality until ADR 0329 made it a real one.
+        let json = Data((#"[{"semitones":7,"quality":"aChordFromAFutureBuild","bars":3},"#
+                         + #"{"semitones":5,"quality":"minor"}]"#).utf8)
         let decoded = try JSONDecoder().decode([ProgressionStep].self, from: json)
         XCTAssertEqual(decoded, [ProgressionStep(7, .major, bars: 3), ProgressionStep(5, .minor)])
     }

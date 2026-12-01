@@ -16,8 +16,9 @@ struct ChordQuality: Equatable {
     /// The common-practice vocabulary (ADR 0093 N3) — everything the curated grips (ADR 0084 tiers 1–2)
     /// and the custom placer can idiomatically produce. Ordered by `rarity`. The 9ths (ADR 0101) are
     /// listed in both their full 5-note form and the drop-5 4-note form guitar actually voices, so a
-    /// slid 9th grip names correctly in the preview. Higher extensions (11/13, altered dominants) remain
-    /// out of scope for v1; this table extends additively.
+    /// slid 9th grip names correctly in the preview. The 13th and the altered dominants (ADR 0329) are
+    /// listed in the forms their grips and a guitar voice them, so those name correctly too. The 11ths
+    /// remain out of scope; this table extends additively.
     static let catalog: [ChordQuality] = [
         ChordQuality(suffix: "", intervals: [0, 4, 7], rarity: 0), // major triad
         ChordQuality(suffix: "m", intervals: [0, 3, 7], rarity: 1), // minor triad
@@ -43,10 +44,20 @@ struct ChordQuality: Equatable {
         ChordQuality(suffix: "9", intervals: [0, 4, 10, 2], rarity: 20), // dominant 9th, no 5th
         ChordQuality(suffix: "m9", intervals: [0, 3, 10, 2], rarity: 21), // minor 9th, no 5th
         ChordQuality(suffix: "maj9", intervals: [0, 4, 11, 2], rarity: 22), // major 9th, no 5th
+        // The 13th and the altered dominants (ADR 0329), each with and without the 5th a guitar drops.
+        ChordQuality(suffix: "13", intervals: [0, 4, 10, 9], rarity: 23), // 13th: R 3 ♭7 13
+        ChordQuality(suffix: "13", intervals: [0, 4, 7, 10, 9], rarity: 24), // 13th with its 5th
+        ChordQuality(suffix: "13", intervals: [0, 4, 10, 2, 9], rarity: 25), // 13th with its 9th
+        ChordQuality(suffix: "7♭9", intervals: [0, 4, 7, 10, 1], rarity: 26), // dominant 7♭9
+        ChordQuality(suffix: "7♭9", intervals: [0, 4, 10, 1], rarity: 27), // dominant 7♭9, no 5th
+        ChordQuality(suffix: "7♯9", intervals: [0, 4, 7, 10, 3], rarity: 28), // dominant 7♯9
+        ChordQuality(suffix: "7♯9", intervals: [0, 4, 10, 3], rarity: 29), // dominant 7♯9, no 5th
+        ChordQuality(suffix: "7♯5", intervals: [0, 4, 8, 10], rarity: 30), // dominant 7♯5
+        ChordQuality(suffix: "7alt", intervals: [0, 4, 8, 10, 3], rarity: 31), // altered: 7♯5♯9
         // The power chord (ADR 0106) — just root + 5th, no 3rd. A two-note quality, so it can only ever
         // match a bare dyad (a three-note set has three intervals and never equals `[0, 7]`). Ranked last
         // so it never shadows a fuller reading. (ADR 0093 amend: a root-and-5th is a named chord, "X5".)
-        ChordQuality(suffix: "5", intervals: [0, 7], rarity: 23) // power chord
+        ChordQuality(suffix: "5", intervals: [0, 7], rarity: 32) // power chord
     ]
 }
 

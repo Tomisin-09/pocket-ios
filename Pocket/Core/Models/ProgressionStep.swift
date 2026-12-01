@@ -69,11 +69,12 @@ extension ProgressionStep {
     var letterStep: Int { Self.letterSteps[semitones] }
 
     /// A minor-family chord — its numeral is lowercase. Diminished is one: it has a minor third, and vii°
-    /// is written lower case (ADR 0313 D1).
+    /// is written lower case (ADR 0313 D1). So is every Tier-3 chord with a minor third (ADR 0329).
     var isMinorFamily: Bool {
         switch quality {
-        case .minor, .min7, .min9, .diminished: true
+        case .minor, .min7, .min9, .diminished, .min7flat5, .dim7, .minMaj7, .min6: true
         case .major, .augmented, .dom7, .maj7, .fifth, .sus2, .sus4, .sixth, .dom9, .maj9: false
+        case .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt: false
         }
     }
 
@@ -82,13 +83,13 @@ extension ProgressionStep {
     /// alike, which is the convention players use for borrowed chords, and it means a step's numeral never
     /// depends on a mode.
     var numeral: String {
-        RomanNumeral.label(rootPitchClass: semitones, keyRoot: 0, keyIsMinor: false,
-                           isMinorChord: isMinorFamily, isDiminished: quality == .diminished) + numeralSuffix
+        RomanNumeral.label(rootPitchClass: semitones, keyRoot: 0, keyIsMinor: false, isMinorChord: isMinorFamily,
+                           isDiminished: quality == .diminished || quality == .dim7) + numeralSuffix
     }
 
     /// What follows the numeral. A minor chord's case already says "minor", so "m" is never repeated:
-    /// ii7, not iim7. A diminished chord's ° comes from `RomanNumeral`; an augmented one takes a +, as
-    /// `ChordNumeral` writes it.
+    /// ii7, not iim7. A diminished chord's ° comes from `RomanNumeral`; an augmented one takes a +, and a
+    /// half-diminished one ø7, as `ChordNumeral` writes them (ADR 0329: viiø7, vii°7, V7♭9).
     private var numeralSuffix: String {
         switch quality {
         case .major, .minor, .diminished: return ""
@@ -101,8 +102,28 @@ extension ProgressionStep {
         case .sixth: return "6"
         case .dom9, .min9: return "9"
         case .maj9: return "maj9"
+        case .min7flat5: return "ø7"
+        case .dim7: return "7"
+        case .minMaj7: return "maj7"
+        case .min6: return "6"
+        case .dom13: return "13"
+        case .dom7flat9: return "7♭9"
+        case .dom7sharp9: return "7♯9"
+        case .dom7sharp5: return "7♯5"
+        case .dom7alt: return "7alt"
         }
     }
+}
+
+extension ChordGrip.Quality {
+    /// The builder's *Chord type* menu, in sections (ADR 0329): twenty-three types is too many for one flat
+    /// list, as nineteen scales were (ADR 0328 D8). Display only; `allCases` keeps the stored order.
+    static let pickerSections: [PickerSection<ChordGrip.Quality>] = [
+        PickerSection("Triads and power chord", [.major, .minor, .diminished, .augmented, .sus2, .sus4, .fifth]),
+        PickerSection("Sevenths", [.dom7, .min7, .maj7, .min7flat5, .dim7, .minMaj7]),
+        PickerSection("Sixths and extensions", [.sixth, .min6, .dom9, .maj9, .min9, .dom13]),
+        PickerSection("Altered dominants", [.dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt])
+    ]
 }
 
 extension Array where Element == ProgressionStep {

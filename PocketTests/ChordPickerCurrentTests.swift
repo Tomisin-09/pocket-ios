@@ -28,6 +28,7 @@ final class ChordPickerCurrentTests: XCTestCase {
     func testThePlaceableSetIsEveryGripTheInsertGridPlaces() {
         // A grip added to Insert but not here would be a chip a swap can never mark.
         let inserted = ChordPicker.insertMovableGrips + ChordPicker.insertTriadGrips + ChordPicker.insertTier2Grips
+            + ChordPicker.insertTier3Grips
         XCTAssertEqual(ChordPicker.placeableGrips.count, inserted.count)
         for grip in inserted {
             XCTAssertTrue(ChordPicker.placeableGrips.contains(grip))

@@ -129,13 +129,15 @@ enum TriadShapes {
 extension ChordGrip.Quality {
     /// The triad this quality plays as (D5). A 7th, maj7, 6th or 9th plays its major or minor triad; sus2
     /// and sus4 have three notes, so they play as written, as do diminished and augmented. A power chord
-    /// has no third, so it has no triad: `nil`.
+    /// has no third, so it has no triad: `nil`. A Tier-3 chord (ADR 0329) plays the triad under it: the
+    /// half-diminished and dim7 their diminished triad, the 7♯5 and 7alt their augmented one.
     var triadQuality: ChordGrip.Quality? {
         switch self {
         case .major, .dom7, .maj7, .sixth, .dom9, .maj9: return .major
-        case .minor, .min7, .min9: return .minor
-        case .diminished: return .diminished
-        case .augmented: return .augmented
+        case .dom13, .dom7flat9, .dom7sharp9: return .major
+        case .minor, .min7, .min9, .minMaj7, .min6: return .minor
+        case .diminished, .min7flat5, .dim7: return .diminished
+        case .augmented, .dom7sharp5, .dom7alt: return .augmented
         case .sus2: return .sus2
         case .sus4: return .sus4
         case .fifth: return nil
@@ -152,6 +154,8 @@ extension ChordGrip.Quality {
         case .sus2?: return [0, 2, 7]
         case .sus4?: return [0, 5, 7]
         case .dom7?, .min7?, .maj7?, .fifth?, .sixth?, .dom9?, .maj9?, .min9?, nil: return nil
+        case .min7flat5?, .dim7?, .minMaj7?, .min6?, .dom13?, .dom7flat9?, .dom7sharp9?, .dom7sharp5?, .dom7alt?:
+            return nil
         }
     }
 }

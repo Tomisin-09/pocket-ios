@@ -31,6 +31,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   and 7♯9. Each comes in the same five positions as the scales you already play, so you can change
   scale without moving your hand, and on bass too. The seven-note scales also come as 3 notes per
   string. The scale and arpeggio menus are now grouped so the longer lists are easy to scan.
+- **Nine new chord types** (ADR 0329): m7♭5, dim7, mMaj7, m6, 13, 7♭9, 7♯9, 7♯5 and 7alt (7♯5♯9).
+  Each is the shape a chord chart prints, on the A string and, for all but 7♯9 and 7alt, the low E,
+  and frets at every root. They're in the chord picker under **Jazz & altered**, which starts
+  folded, and in a progression's **Any chord**, where the chord types are now grouped. A progression
+  numbers them the way your songs' chord badges do (viiø7, V7♭9), plays their triad in Triads, and
+  states their third on bass.
 - **The metronome's beat dots change the bar** (ADR 0326). Tap a beat to make it an accent, a plain
   beat, a soft ghost or silent; its size shows which, and a dashed ring is off. The sheet under them is
   now **Time & feel**, and it gains a **Pattern** (All, 2 & 4, Downbeat, or Offbeats, which turns every
@@ -43,6 +49,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Chord charts draw open and muted strings smaller** (ADR 0329 D10). The ○ and × above the nut now
+  scale with the chart, so on the chord picker's small charts they no longer run into each other.
 - **Click withdrawal never brings back a beat you turned off** (ADR 0326). A bar thinned to its
   downbeat plays the downbeat as your beat row has it, so under 2 & 4 those bars are silent.
 - **The metronome keeps its place when you change it** (ADR 0325). Changing the tempo while the click
