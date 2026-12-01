@@ -14,7 +14,7 @@
 - **Relates to:** 0093 (`ChordNamer`, D2) · 0101 (the 9ths' octave bump, which several grips use) ·
   0103 and 0122 (the Insert grid's sections, D8) · 0164 (bass shapes, D6) · 0308 (`ChordNumeral`, D4) ·
   0313 (diminished and augmented came in the same way; its overwrite guard, D9) · 0328 (the arpeggios
-  of the same names, and grouped menus)
+  of the same names, and grouped menus) · 0227 (*By ear*'s chord names, D11)
 - **Schema:** none. New `ChordGrip.Quality` cases stored as the words they are inside a saved
   progression's steps blob (`SavedProgression.stepsData`). No migration.
 
@@ -139,6 +139,14 @@ shape's marks ran into each other (EmMaj7 at E, x-0-1-0-0-x, ○ × ○ ○ crow
 drawn as a ring and a cross sized to the string spacing, as the dots already are, and capped near the
 old glyph's size, so a large chart (the run screen, My Chords) looks much as it did. `ChordDiagramView`
 draws every chord chart in the app, so every chart gets this.
+
+### D11. By ear names them too
+
+*Kept by Tomisin, 2026-12-01.* *By ear* in Name the notes (ADR 0227 D6) offers a button for each name in
+`ChordNamer`'s list, once per name, so the names D2 adds reached it as well. Its *Four or more* row gains
+13, 7♭9, 7♯9, 7♯5 and 7alt; m7♭5, dim7 and mMaj7 were already there. Nobody planned this: it was found
+after the slice was pushed, and kept, because these are chords a player can hear in a song. The row
+already scrolls sideways, so it has room for five more.
 
 ## Not in this slice
 
