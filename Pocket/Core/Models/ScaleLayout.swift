@@ -54,6 +54,13 @@ extension GuitarScale {
         // major and natural minor they sit between.
         case .major, .naturalMinor, .dorian, .phrygian, .lydian, .mixolydian, .locrian:
             return [.box, .threePerString]
+        // The seven-note scales outside the major scale climb three a string the same way (ADR 0328 D5):
+        // the layout reads only the formula.
+        case .harmonicMinor, .phrygianDominant, .melodicMinor, .locrianNatural2, .altered:
+            return [.box, .threePerString]
+        // The diminished scales stay in their box, as agreed for 1.7: eight notes don't split evenly into
+        // threes, and the symmetric shape is the thing to learn.
+        case .diminishedHalfWhole, .diminishedWholeHalf: return [.box]
         // The blues and bebop scales carry a chromatic passing tone the neck-spanning generators don't
         // model (and whose semitone steps don't climb the two-per-string diagonal) — box only.
         case .blues, .bebopMajor, .bebopDominant: return [.box]

@@ -9,8 +9,10 @@ closes off an alternative) when it's time to act.
 Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1 is built: ADR 0325**
 (the click queued off the main thread; the beat row stored apart from the meter), on
 `pocket-494-engine-timing-meter-storage`. **Slice 2 is built: ADR 0326** (the beat dots edit the row;
-patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. Slices 3–6
-are not. **The audition path is built: ADR 0327** (the recording session's files heard in time on the
+patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. **Slice
+3's first half is built: ADR 0328** (seven scales and seven arpeggios on three new box families), on
+`pocket-497-scale-generator`; its second half, the nine chord types, is not. Slices 4–6 are not. **The
+audition path is built: ADR 0327** (the recording session's files heard in time on the
 metronome's clock, on a Debug-only screen), on `pocket-496-sample-audition`: slice 5's voice, built
 early for the test batch.
 Mockup (private): `https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`, ten artboards: the metronome
@@ -44,6 +46,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    a string, no stretch); positions 2 and 3, and 4 and 5, are the same shape three frets apart, which is
    the scale. Arpeggios keep the parent box's chord tones. The seven-note scales get three-per-string
    free; diminished stays box-only. Checked with a script over the `CAGEDShape` boxes in A.
+   **Built: ADR 0328, with two corrections** found by re-running the check over all twelve keys and
+   also asking whether a run skips a scale note: the diminished window is **five** frets (four left the
+   semitone between strings a 4th apart uncovered, so every run skipped two or three notes), and
+   melodic minor's low-E stray is **left out** of the box (in C it would sit at fret −1). Diminished 7,
+   7♭9 and 7♯9 all take the diminished box; the half-diminished takes the major box (D6).
 2. **Nine new chord types** from the same vocabulary: ø7, °7, m(maj7), m6, 13, 7♭9, 7♯9, 7♯5 and
    7alt. Each needs `ChordGrip` shapes (with the M7 property oracle), a `numeralSuffix`, an
    `isMinorFamily` case and a display name. An older build reads an unknown type as major
@@ -131,7 +138,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **Slices**, with the recordings gating only the last two:
   1. Engine timing and meter storage. **Built: ADR 0325.**
   2. The beat row. **Built: ADR 0326**, on the metronome; an exercise's Click row moves to slice 4.
-  3. The generator and chord types.
+  3. The generator and chord types. **The generator is built: ADR 0328.** The chord types follow as
+     their own ADR and PR.
   4. A synthesised drone.
   5. Grooves.
   6. Chord loops.
@@ -188,6 +196,18 @@ the drone instrument, dates, fee and credit.
   suitable section. It gets its own ADR.
 - **Takes with the backing mixed in.** That needs an input tap plus latency compensation, which was
   turned down for 1.4.
+
+## The A-shape box skips its top 4th (found 2026-11-30, building ADR 0328; shipped this way)
+
+Position 4's major box (`CAGEDShape.position4`, the A shape) leaves out the major's 4th at the top: in
+A, the high e has E and F♯ and the B string B and C♯, so the D between them is in neither. Reaching it
+means fret 10 on the high e or 15 on the B, a stretch past the box. So every seven-note scale in
+position 4, and the dominant 7 arpeggio there, plays one gap near the top: in all twelve keys, the
+major, its modes, and every box ADR 0328 built on it (harmonic and melodic minor and their modes, the
+half-diminished and 7♭5 arpeggios). `BoxFamilyTests.testMinorBoxesSkipOnlyWhatTheirMajorBoxSkips` holds the
+new boxes to exactly this gap and no other. Not changed in 0328 because it would change shipped runs.
+**Options, none chosen:** add the note at the stretch, or leave it and say so in the manual. Tomisin's
+call.
 
 ## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
 

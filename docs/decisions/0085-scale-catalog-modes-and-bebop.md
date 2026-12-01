@@ -2,6 +2,10 @@
 
 - **Status:** Accepted (2026-07-12)
 - **Date:** 2026-07-12
+- **Amended by:** ADR 0328 (2026-11-30) — S3's deferred generator is built: the diminished scales get a
+  box of their own (a five-fret window in each position), and harmonic and melodic minor and their modes
+  get boxes that move one note of the major box. S1's rule (a mode borrows its parent's box from a new
+  tonic) now covers those modes too. Whole tone is still deferred. S2 and S4 stand.
 - **Builds on:** ADR 0065 (exercise content templates; the `ScaleRun` generative-authoring model —
   a scale is an *interval formula* placed on the shared `CAGEDShape` boxes and filtered) and
   ADR 0083 (the `ScaleLayout` axis: box / extended / 3-notes-per-string).

@@ -155,9 +155,7 @@ extension ScaleRun {
     /// (position 5 for the minor pentatonic, not 1; ADR 0091). Computed per scale, so it tracks the
     /// famous box whatever the CAGED offset.
     var flagshipPosition: Int {
-        CAGEDShape.flagshipPosition(root: rootPitchClass,
-                                    relativeMajorSemitones: scale.relativeMajorSemitones,
-                                    degrees: scale.degrees)
+        CAGEDShape.flagshipPosition(root: rootPitchClass, source: scale.boxSource, degrees: scale.degrees)
     }
 
     /// Whether the current position is the flagship **most-common** box — drives the "Most common"
@@ -197,8 +195,7 @@ extension ScaleRun {
     /// the bebop ♯5/♮7 — is threaded in afterwards, one fret above its anchor degree.
     var boxNotes: [FretNote] {
         var notes = CAGEDShape.filteredBox(position: position, root: rootPitchClass,
-                                           relativeMajorSemitones: scale.relativeMajorSemitones,
-                                           degrees: scale.degrees)
+                                           source: scale.boxSource, degrees: scale.degrees)
         if let anchor = scale.passingToneAnchorDegree {
             notes = Self.insertingPassingTone(into: notes, root: rootPitchClass, afterDegree: anchor)
         }
@@ -365,7 +362,7 @@ extension ScaleRun {
         scale: .minorPentatonic, rootPitchClass: 9,
         position: CAGEDShape.flagshipPosition(
             root: 9,
-            relativeMajorSemitones: GuitarScale.minorPentatonic.relativeMajorSemitones,
+            source: GuitarScale.minorPentatonic.boxSource,
             degrees: GuitarScale.minorPentatonic.degrees),
         octaves: 2)
 
