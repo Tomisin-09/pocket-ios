@@ -52,6 +52,9 @@
   while its song is raised or lowered keeps its frets and records its open strings as the player's
   tuning moved the other way (*Standard* at +1 saves as *Half step down*), so a piece always describes
   the recording. Names made at an Active listening shift are not saved. The rest of D9 stands.
+- **Amended by:** ADR 0330 (Shells, 2026-12-01) — **D4**: the chord namer reads a seventh's shell (root,
+  3rd, 7th) as that chord, and a three-note shape that spells a chord with no fifth is called a chord,
+  not a triad (*Read from your chord on the neck: C7*). The rest of D4 stands.
 - **Relates to:** 0094 T2b (the call-and-response this takes out of Name the notes) · 0097 (Hear, the
   synth withdrawn here, and D4.3, the route back) · 0093 (the chord namer that names a shape) · 0095
   (My chords, whose one-note-per-string rule the Chords switch follows) · 0065 (exercise templates, whose scales editor

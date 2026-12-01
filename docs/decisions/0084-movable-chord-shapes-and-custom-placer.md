@@ -13,7 +13,9 @@
   emits a plain `ChordVoicing` — holds. ADR 0329 (1.7's chord types, 2026-12-01) — M3 no longer keeps
   all of Tier 3 behind the placer: nine types (m7♭5, dim7, mMaj7, m6, 13, 7♭9, 7♯9, 7♯5, 7alt) are
   curated grips, sixteen shapes in their own Insert section. The 11ths and other shells stay with the
-  placer (M4); M1 and M5 stand.
+  placer (M4); M1 and M5 stand. ADR 0330 (shells, 2026-12-01) — M3's Tier-3 *shells (root-3-7)*: the
+  maj7, 7 and m7 shells, rooted on the low E, the A and (two ways) the D string, are a voicing family in
+  the picker, twelve grips kept out of `curated` so a progression still places full chords. Other shells and the 11ths stay with the placer.
 
 ## Context
 

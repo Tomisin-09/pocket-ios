@@ -12,7 +12,8 @@ Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1
 patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. **Slice
 3's first half is built: ADR 0328** (seven scales and seven arpeggios on three new box families), on
 `pocket-497-scale-generator`; **its second half is built: ADR 0329** (the nine chord types as curated
-grips), on `pocket-498-chord-types`. Slices 4–6 are not. **The
+grips), on `pocket-498-chord-types`; **shells, which followed it, are built: ADR 0330**, on
+`pocket-499-chord-shells`. Slices 4–6 are not. **The
 audition path is built: ADR 0327** (the recording session's files heard in time on the
 metronome's clock, on a Debug-only screen), on `pocket-496-sample-audition`: slice 5's voice, built
 early for the test batch.
@@ -64,6 +65,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    chart shapes, 7♯9 and 7alt on the A string only, in their own collapsed *Jazz & altered* section.
    Building it found three more places a type has to be taught: what counts as the chord in a
    progression (a ♯9 is a minor third's pitch), the triad it plays in Triads, and its bass shape.
+   **Then shells, built: ADR 0330** (asked for by Tomisin on 2026-12-01 as "the missing piece"). Not
+   new types: the maj7, 7 and m7 as root, 3rd and 7th, rooted on the low E, the A and (from Tomisin's
+   chart) the D string two ways, in their own *Shells* section and kept out of the shapes a progression
+   places. Playing a progression as shells, each
+   nearest the last, is still to decide.
 3. **The beat row.**
    - **The beat dots become the editor.** A tap cycles Accent → Beat → Ghost → Off. The dots are
      22, 16 and 9 pt filled, plus a 16 pt dashed ring; shape carries the state, not colour.
@@ -145,7 +151,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
   1. Engine timing and meter storage. **Built: ADR 0325.**
   2. The beat row. **Built: ADR 0326**, on the metronome; an exercise's Click row moves to slice 4.
   3. The generator and chord types. **Built: ADR 0328** (the generator) **and ADR 0329** (the chord
-     types), as two PRs.
+     types), as two PRs, then shells (**ADR 0330**) as a third.
   4. A synthesised drone.
   5. Grooves.
   6. Chord loops.

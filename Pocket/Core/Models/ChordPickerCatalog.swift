@@ -79,6 +79,18 @@ enum ChordPicker {
         return leading(placedName) + "\(grip.quality.displayName) triad \(grip.name)\(inversion)"
     }
 
+    /// The **shells** as Insert chips (ADR 0330): maj7, 7 and m7 as their root, 3rd and 7th, rooted on the
+    /// low E, the A and (two ways) the D string. Their own section after Triads, the other set of small
+    /// shapes. Kept out of `curated`, so they're here and not among the movable shapes.
+    static let insertShellGrips: [ChordGrip] = ChordGrip.shells
+
+    /// The text a shell chip matches search against: its quality, "shell" and its name, so "shell",
+    /// "dominant", "root on d" and "1 7 3" filter it and "barre" doesn't. Its subtitle is the name alone
+    /// ("Root on D · 1 7 3"), under a section header that already says *Shells*.
+    static func shellSearchText(_ grip: ChordGrip, placedName: String? = nil) -> String {
+        leading(placedName) + "\(grip.quality.displayName) shell \(grip.name)"
+    }
+
     /// A placed chip's chord name, ahead of the words that describe its shape.
     private static func leading(_ placedName: String?) -> String {
         placedName.map { "\($0) " } ?? ""

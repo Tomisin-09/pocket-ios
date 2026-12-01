@@ -54,10 +54,15 @@ struct ChordQuality: Equatable {
         ChordQuality(suffix: "7♯9", intervals: [0, 4, 10, 3], rarity: 29), // dominant 7♯9, no 5th
         ChordQuality(suffix: "7♯5", intervals: [0, 4, 8, 10], rarity: 30), // dominant 7♯5
         ChordQuality(suffix: "7alt", intervals: [0, 4, 8, 10, 3], rarity: 31), // altered: 7♯5♯9
+        // The shells (ADR 0330): a seventh's root, 3rd and 7th, with the 5th left out. Each set reads only
+        // one way, whichever note is taken as the root, so no other chord's name changes.
+        ChordQuality(suffix: "7", intervals: [0, 4, 10], rarity: 32), // dominant 7th shell
+        ChordQuality(suffix: "m7", intervals: [0, 3, 10], rarity: 33), // minor 7th shell
+        ChordQuality(suffix: "maj7", intervals: [0, 4, 11], rarity: 34), // major 7th shell
         // The power chord (ADR 0106) — just root + 5th, no 3rd. A two-note quality, so it can only ever
         // match a bare dyad (a three-note set has three intervals and never equals `[0, 7]`). Ranked last
         // so it never shadows a fuller reading. (ADR 0093 amend: a root-and-5th is a named chord, "X5".)
-        ChordQuality(suffix: "5", intervals: [0, 7], rarity: 32) // power chord
+        ChordQuality(suffix: "5", intervals: [0, 7], rarity: 35) // power chord
     ]
 }
 

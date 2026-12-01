@@ -151,7 +151,7 @@ already scrolls sideways, so it has room for five more.
 ## Not in this slice
 
 - **The ♭9 and ♭5 versions of 7alt**, and an E-shape 7♯9 or 7alt: their own types if asked for.
-- **Shells (root, 3rd, 7th)**: next, on their own branch and ADR, *agreed with Tomisin 2026-12-01*. Not
+- **Shells (root, 3rd, 7th)**: built next, in ADR 0330, *agreed with Tomisin 2026-12-01*. Not
   new types, because a C7 shell is a C7. They're the maj7, 7 and m7 voiced on three strings from each root
   string, in their own picker section, as triads are (ADR 0313), and kept out of the grips a progression
   picks from, so *Use a progression* inserts what it does today. Playing a whole progression as shells

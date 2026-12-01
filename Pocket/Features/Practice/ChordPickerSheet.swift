@@ -143,6 +143,12 @@ struct ChordPickerSheet: View {
             ChordPicker.matches(query: query, in: ChordPicker.triadSearchText($0, placedName: placed($0)?.name))
         }
     }
+    private var filteredShells: [ChordGrip] {
+        guard instrument == .guitar else { return [] }
+        return ChordPicker.insertShellGrips.filter {
+            ChordPicker.matches(query: query, in: ChordPicker.shellSearchText($0, placedName: placed($0)?.name))
+        }
+    }
     var filteredOpen: [ChordVoicing] {
         guard instrument == .guitar else { return [] }
         return ChordVoicing.library.filter {
@@ -150,7 +156,7 @@ struct ChordPickerSheet: View {
         }
     }
     private var insertIsEmpty: Bool {
-        filteredSaved.isEmpty && filteredMovable.isEmpty && filteredTriads.isEmpty
+        filteredSaved.isEmpty && filteredMovable.isEmpty && filteredTriads.isEmpty && filteredShells.isEmpty
             && filteredOpen.isEmpty && filteredTier2.isEmpty && filteredTier3.isEmpty && filteredBass.isEmpty
     }
 
@@ -282,6 +288,13 @@ extension ChordPickerSheet {
                 group(title: "Triads", count: filteredTriads.count, slide: true) {
                     ForEach(Array(filteredTriads.enumerated()), id: \.offset) { _, grip in
                         triadChip(grip)
+                    }
+                }
+            }
+            if !filteredShells.isEmpty {
+                group(title: "Shells", count: filteredShells.count, slide: true) {
+                    ForEach(Array(filteredShells.enumerated()), id: \.offset) { _, grip in
+                        shellChip(grip)
                     }
                 }
             }

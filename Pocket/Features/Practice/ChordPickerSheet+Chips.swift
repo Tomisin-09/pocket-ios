@@ -126,6 +126,15 @@ extension ChordPickerSheet {
                  accessibility: "\(grip.quality.displayName) triad on \(grip.name), choose a root")
     }
 
+    /// A shell's chip (ADR 0330) — the same two behaviours as a movable shape; the subtitle is its name,
+    /// which says the root string and the notes low to high ("Root on D · 1 7 3"). Spoken, it says it's a
+    /// shell, and the dot becomes a pause.
+    func shellChip(_ grip: ChordGrip) -> some View {
+        let spoken = "shell, " + grip.name.replacingOccurrences(of: " · ", with: ", ")
+        return gripChip(grip, subtitle: grip.name, placedDescription: spoken,
+                        accessibility: "\(grip.quality.displayName) \(spoken), choose a root")
+    }
+
     /// Any `ChordGrip` chip.
     ///
     /// - **A root chosen** (ADR 0297): the chip *is* the chord the grip makes there — its real name
