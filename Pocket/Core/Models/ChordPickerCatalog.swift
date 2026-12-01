@@ -24,11 +24,13 @@ enum ChordPicker {
     }
 
     /// Whether a movable grip is held as a barre. A power chord is two or three fingers, and the
-    /// diminished and augmented grips (ADR 0313) are four-string shapes with no finger laid across.
+    /// diminished and augmented grips (ADR 0313) are four-string shapes with no finger laid across. The
+    /// Tier-3 shapes (ADR 0329) are fingered four- and five-string shapes too, named by their root string.
     private static func isBarre(_ grip: ChordGrip) -> Bool {
         switch grip.quality {
         case .fifth, .diminished, .augmented: false
         case .major, .minor, .dom7, .min7, .maj7, .sus2, .sus4, .sixth, .dom9, .maj9, .min9: true
+        case .min7flat5, .dim7, .minMaj7, .min6, .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt: false
         }
     }
 
@@ -51,6 +53,11 @@ enum ChordPicker {
     /// **collapsed** (`ChordPickerSheet.initiallyCollapsed`): it's the advanced end of the vocabulary, and
     /// a live search force-expands it anyway, so nothing hides behind the chevron.
     static let insertTier2Grips: [ChordGrip] = ChordGrip.tier2
+
+    /// **Tier 3** as Insert chips (ADR 0329): half-diminished, diminished 7, minor-major 7, minor 6, the
+    /// 13th and the altered dominants. Their own section after Tier 2's, starting collapsed like it
+    /// (decided by Tomisin, 2026-12-01), so the advanced end of the grid doesn't double in size.
+    static let insertTier3Grips: [ChordGrip] = ChordGrip.tier3
 
     /// The **triad** grips offered as Insert chips (ADR 0109, ADR 0313) — major, minor, diminished and
     /// augmented on the three upper string sets (G-B-e, D-G-B, A-D-G), in their inversions. Small

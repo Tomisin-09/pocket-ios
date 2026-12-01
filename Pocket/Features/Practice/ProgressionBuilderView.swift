@@ -199,7 +199,11 @@ struct ProgressionBuilderView: View {
     private var anyChordSection: some View {
         Section {
             Picker("Chord type", selection: $quality) {
-                ForEach(ChordGrip.Quality.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                ForEach(ChordGrip.Quality.pickerSections) { section in
+                    Section(section.title) {
+                        ForEach(section.items, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                 ForEach(0..<12, id: \.self) { semitones in

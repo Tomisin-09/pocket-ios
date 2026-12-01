@@ -14,7 +14,8 @@ struct ChordGrip: Equatable {
 
     /// The chord quality a grip sounds. Names the generated voicing (`root` + suffix) and is the
     /// property test's oracle (M7). Tier 1 (ADR 0084 M3) is the triads + 7ths; Tier 2 adds the
-    /// suspensions and sixths.
+    /// suspensions and sixths; Tier 3 (ADR 0329) the half-diminished, diminished 7, minor-major 7,
+    /// minor 6, the 13th and the altered dominants.
     ///
     /// The raw values are what a saved progression stores (`ProgressionStep`), so they never change. A
     /// build that doesn't know one reads it as major (ADR 0218 D2).
@@ -25,6 +26,8 @@ struct ChordGrip: Equatable {
         case fifth                            // Tier 1 — the power chord (root + 5th, ADR 0106)
         case sus2, sus4, sixth                // Tier 2
         case dom9, maj9, min9                 // Tier 2 — the 9ths (ADR 0101)
+        case min7flat5, dim7, minMaj7, min6   // Tier 3 (ADR 0329), added at the end: no raw value moves
+        case dom13, dom7flat9, dom7sharp9, dom7sharp5, dom7alt
 
         /// The suffix appended to the root note to name the voicing — "F", "Fm7", "Fsus4", "F5".
         var nameSuffix: String {
@@ -43,6 +46,15 @@ struct ChordGrip: Equatable {
             case .dom9: return "9"
             case .maj9: return "maj9"
             case .min9: return "m9"
+            case .min7flat5: return "m7♭5"
+            case .dim7: return "dim7"
+            case .minMaj7: return "mMaj7"
+            case .min6: return "m6"
+            case .dom13: return "13"
+            case .dom7flat9: return "7♭9"
+            case .dom7sharp9: return "7♯9"
+            case .dom7sharp5: return "7♯5"
+            case .dom7alt: return "7alt"
             }
         }
 
@@ -63,6 +75,15 @@ struct ChordGrip: Equatable {
             case .dom9: return "Dominant 9"
             case .maj9: return "Major 9"
             case .min9: return "Minor 9"
+            case .min7flat5: return "Half-diminished 7"
+            case .dim7: return "Diminished 7"
+            case .minMaj7: return "Minor-major 7"
+            case .min6: return "Minor 6"
+            case .dom13: return "Dominant 13"
+            case .dom7flat9: return "Dominant 7♭9"
+            case .dom7sharp9: return "Dominant 7♯9"
+            case .dom7sharp5: return "Dominant 7♯5"
+            case .dom7alt: return "Altered 7 (♯5 ♯9)"
             }
         }
     }
@@ -259,9 +280,9 @@ extension ChordGrip {
         .eShapeDiminished, .aShapeDiminished, .eShapeAugmented, .aShapeAugmented
     ]
 
-    /// The **curated** movable set the authoring sheet offers — Tier 1–2 (ADR 0084 M3). Tier 3
-    /// (shells / extensions / altered) lives behind the custom placer, not here.
-    static let curated: [ChordGrip] = tier1 + tier2
+    /// The **curated** movable set the authoring sheet offers — Tier 1–3. ADR 0329 curates the nine Tier-3
+    /// chords 1.7 asked for (`ChordGrip+Tier3.swift`); other shells and extensions stay with the placer.
+    static let curated: [ChordGrip] = tier1 + tier2 + tier3
 }
 
 // MARK: - Triad shapes (ADR 0109 — major/minor on three string sets, all three inversions; ADR 0313 adds

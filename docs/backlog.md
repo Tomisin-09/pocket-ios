@@ -11,7 +11,8 @@ Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1
 `pocket-494-engine-timing-meter-storage`. **Slice 2 is built: ADR 0326** (the beat dots edit the row;
 patterns, grouping, swing; *Time & feel*), on `pocket-495-beat-row`, for the metronome only. **Slice
 3's first half is built: ADR 0328** (seven scales and seven arpeggios on three new box families), on
-`pocket-497-scale-generator`; its second half, the nine chord types, is not. Slices 4–6 are not. **The
+`pocket-497-scale-generator`; **its second half is built: ADR 0329** (the nine chord types as curated
+grips), on `pocket-498-chord-types`. Slices 4–6 are not. **The
 audition path is built: ADR 0327** (the recording session's files heard in time on the
 metronome's clock, on a Debug-only screen), on `pocket-496-sample-audition`: slice 5's voice, built
 early for the test batch.
@@ -58,6 +59,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    2026-11-30):** voiced as 7♯5♯9, R 3 ♭7 ♯9 ♯5 (in C, x-3-2-3-4-4), named "7alt" with "♯5 ♯9" shown.
    Every note is in the altered scale, and the ♯5 keeps it apart from 7♯9. The ♭9 and ♭5 versions can
    come later as their own types.
+   **Built: ADR 0329.** Named as `ChordNamer` already names these notes (Tomisin, 2026-12-01): m7♭5,
+   dim7 and mMaj7 rather than ø7, °7 and m(maj7), so a placed shape and its caption agree. Sixteen
+   chart shapes, 7♯9 and 7alt on the A string only, in their own collapsed *Jazz & altered* section.
+   Building it found three more places a type has to be taught: what counts as the chord in a
+   progression (a ♯9 is a minor third's pitch), the triad it plays in Triads, and its bass shape.
 3. **The beat row.**
    - **The beat dots become the editor.** A tap cycles Accent → Beat → Ghost → Off. The dots are
      22, 16 and 9 pt filled, plus a 16 pt dashed ring; shape carries the state, not colour.
@@ -138,8 +144,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **Slices**, with the recordings gating only the last two:
   1. Engine timing and meter storage. **Built: ADR 0325.**
   2. The beat row. **Built: ADR 0326**, on the metronome; an exercise's Click row moves to slice 4.
-  3. The generator and chord types. **The generator is built: ADR 0328.** The chord types follow as
-     their own ADR and PR.
+  3. The generator and chord types. **Built: ADR 0328** (the generator) **and ADR 0329** (the chord
+     types), as two PRs.
   4. A synthesised drone.
   5. Grooves.
   6. Chord loops.

@@ -55,7 +55,8 @@ enum ProgressionResolver {
     private static func third(of quality: ChordGrip.Quality) -> Int? {
         switch quality {
         case .major, .augmented, .dom7, .maj7, .sixth, .dom9, .maj9: return 4
-        case .minor, .diminished, .min7, .min9: return 3
+        case .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt: return 4
+        case .minor, .diminished, .min7, .min9, .min7flat5, .dim7, .minMaj7, .min6: return 3
         case .fifth, .sus2, .sus4: return nil
         }
     }
@@ -63,34 +64,59 @@ enum ProgressionResolver {
     /// The seventh — flat (10), major (11), or none.
     private static func seventh(of quality: ChordGrip.Quality) -> Int? {
         switch quality {
-        case .dom7, .min7, .dom9, .min9: return 10
-        case .maj7, .maj9: return 11
-        case .major, .minor, .diminished, .augmented, .fifth, .sus2, .sus4, .sixth: return nil
+        case .dom7, .min7, .dom9, .min9, .min7flat5: return 10
+        case .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt: return 10
+        case .maj7, .maj9, .minMaj7: return 11
+        case .major, .minor, .diminished, .augmented, .fifth, .sus2, .sus4, .sixth, .dim7, .min6: return nil
         }
     }
 
-    /// The tones that make the quality what it is beyond its third and seventh. Diminished and augmented
-    /// are made by their altered fifth, so it must sound: without it they're a minor or major chord.
+    /// The tones that make the quality what it is beyond its third and seventh: the fifth it can't do
+    /// without, and any other tone it needs. A ♯9 is a minor third's pitch, which is why `fits` sets these
+    /// aside before reading the third (ADR 0329).
     private static func defining(of quality: ChordGrip.Quality) -> Set<Int> {
+        definingFifth(of: quality).union(definingAddedTones(of: quality))
+    }
+
+    /// A power chord's fifth, and the altered fifth that makes a chord diminished or augmented: without it
+    /// they're a minor or major chord. The same holds for the half-diminished, dim7, 7♯5 and 7alt.
+    private static func definingFifth(of quality: ChordGrip.Quality) -> Set<Int> {
         switch quality {
         case .fifth: return [7]
-        case .diminished: return [6]
-        case .augmented: return [8]
+        case .diminished, .min7flat5, .dim7: return [6]
+        case .augmented, .dom7sharp5, .dom7alt: return [8]
+        case .major, .minor, .dom7, .min7, .maj7, .sus2, .sus4, .sixth, .dom9, .maj9, .min9: return []
+        case .minMaj7, .min6, .dom13, .dom7flat9, .dom7sharp9: return []
+        }
+    }
+
+    /// The other tones a quality needs: a sus chord's 2nd or 4th, a 9th chord's 9th, a 6th or 13th, a dim7's
+    /// 𝄫7, and an altered dominant's ♭9 or ♯9 (ADR 0329).
+    private static func definingAddedTones(of quality: ChordGrip.Quality) -> Set<Int> {
+        switch quality {
         case .sus2, .dom9, .maj9, .min9: return [2]
         case .sus4: return [5]
-        case .sixth: return [9]
-        case .major, .minor, .dom7, .min7, .maj7: return []
+        case .sixth, .min6, .dom13, .dim7: return [9]
+        case .dom7flat9: return [1]
+        case .dom7sharp9, .dom7alt: return [3]
+        case .major, .minor, .fifth, .diminished, .augmented, .dom7, .min7, .maj7: return []
+        case .minMaj7, .min7flat5, .dom7sharp5: return []
         }
     }
 
     /// The tones that may sound but needn't: the perfect fifth, which guitar voicings drop, and a 9th or
     /// 6th that colours the chord. None for a power chord, which is nothing but its fifth (a defining
     /// tone), and none for diminished or augmented: their fifth is altered, so a perfect one clashes with
-    /// it, and a 6th over a diminished chord makes a dim7, another chord.
+    /// it, and a 6th over a diminished chord makes a dim7, another chord. The same goes for every Tier-3
+    /// chord with an altered fifth (ADR 0329). A 7♭9 or 7♯9 may drop its fifth but takes no other 9th or
+    /// 6th, which would make another chord; a 13 may add the 9th.
     private static func optional(of quality: ChordGrip.Quality) -> Set<Int> {
         switch quality {
-        case .fifth, .diminished, .augmented: return []
+        case .fifth, .diminished, .augmented, .min7flat5, .dim7, .dom7sharp5, .dom7alt: return []
         case .major, .minor, .dom7, .min7, .maj7, .sus2, .sus4, .sixth, .dom9, .maj9, .min9: return [7, 2, 9]
+        case .minMaj7, .min6: return [7, 2, 9]
+        case .dom13: return [7, 2]
+        case .dom7flat9, .dom7sharp9: return [7]
         }
     }
 
@@ -109,8 +135,10 @@ enum ProgressionResolver {
         let sevenths: Set<Int> = Self.seventh(of: quality).map { [$0] } ?? []
         let definingTones = Self.defining(of: quality)
 
-        guard intervals.intersection([3, 4]) == thirds,
-              intervals.intersection([10, 11]) == sevenths,
+        // A defining tone isn't read as a third or seventh: a 7♯9's ♯9 is a minor third's pitch (ADR 0329).
+        let chordTones = intervals.subtracting(definingTones)
+        guard chordTones.intersection([3, 4]) == thirds,
+              chordTones.intersection([10, 11]) == sevenths,
               definingTones.isSubset(of: intervals) else { return false }
 
         let allowed = Set([0]).union(thirds).union(sevenths).union(definingTones).union(Self.optional(of: quality))
@@ -143,8 +171,8 @@ enum ProgressionResolver {
     private static func bassVoicing(root: Int, quality: ChordGrip.Quality) -> ChordVoicing {
         let preferred: BassChordShape
         switch quality {
-        case .minor, .diminished, .min7, .min9: preferred = .minorTenth
-        case .dom7, .dom9: preferred = .seventhTenthShell
+        case .minor, .diminished, .min7, .min9, .min7flat5, .dim7, .minMaj7, .min6: preferred = .minorTenth
+        case .dom7, .dom9, .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt: preferred = .seventhTenthShell
         case .major, .augmented, .maj7, .maj9, .sixth: preferred = .majorTenth
         case .fifth, .sus2, .sus4: preferred = .fifth
         }

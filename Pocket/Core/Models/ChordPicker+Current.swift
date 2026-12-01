@@ -39,6 +39,7 @@ struct ChordPickerCurrent: Equatable {
 extension ChordPicker {
     /// Every grip the Insert grid can place at a root — the ones a swap can recognise and mark.
     static let placeableGrips: [ChordGrip] = insertMovableGrips + insertTriadGrips + insertTier2Grips
+        + insertTier3Grips
 
     /// The grip and root a guitar voicing was placed from, or `nil` if it isn't one of them.
     ///

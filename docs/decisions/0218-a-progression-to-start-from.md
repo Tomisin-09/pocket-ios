@@ -11,7 +11,11 @@
   both necks, still holds: the two qualities get curated grips, and on bass they play their tenths.
   *Alternatives considered*'s "Offer vii°" is answered by that. **D2**: a step's quality gains the two
   values, and a build from before reads either as major by the tolerant decode here. **D10**: a saved
-  progression gains *Practice as triads* in My progressions. The rest stands.
+  progression gains *Practice as triads* in My progressions. The rest stands. ADR 0329 (2026-12-01) —
+  **D4**: `fits` sets a chord's defining tones aside before it reads the third and seventh, so a
+  7♯9's ♯9 isn't read as a minor third; no earlier quality reads differently. **D5**: *Any chord* gains
+  nine types (m7♭5 to 7alt), each with curated grips, so the rule still holds. **D2**: an older
+  build reads any of them as major.
 - **Builds on:** ADR 0065 (`ChordProgression` / `ChordChange`), ADR 0084 (`ChordGrip`, the movable
   vocabulary every step resolves through), ADR 0095 (`SavedChord`, the pattern `SavedProgression`
   copies), ADR 0164 (`BassChordShape`)

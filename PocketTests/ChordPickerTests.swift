@@ -54,11 +54,20 @@ final class ChordPickerTests: XCTestCase {
                        "ADR 0313 adds the four-string diminished and augmented grips")
     }
 
+    func testInsertCarriesTierThreeAsItsOwnSet() {
+        // ADR 0329: the nine 1.7 chord types get their own collapsed section after Tier 2's.
+        XCTAssertEqual(ChordPicker.insertTier3Grips, ChordGrip.tier3)
+        XCTAssertEqual(Set(ChordPicker.insertTier3Grips.map(\.quality)),
+                       [.min7flat5, .dim7, .minMaj7, .min6, .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt])
+        XCTAssertTrue(ChordPicker.insertTier3Grips.allSatisfy(ChordPicker.placeableGrips.contains),
+                      "a swapped Tier-3 chord is recognised and marked")
+    }
+
     func testInsertNowOffersTheWholeCuratedMovableVocabulary() {
-        // Tier 1 + Tier 2 = `ChordGrip.curated`, so nothing a player could reach through the old Build
-        // pane is unreachable now. This is the test that would fail if a future grip were added to
+        // Tier 1 + Tier 2 + Tier 3 = `ChordGrip.curated`, so nothing a player could reach through the old
+        // Build pane is unreachable now. This is the test that would fail if a future grip were added to
         // `curated` without a home in the picker.
-        let offered = ChordPicker.insertMovableGrips + ChordPicker.insertTier2Grips
+        let offered = ChordPicker.insertMovableGrips + ChordPicker.insertTier2Grips + ChordPicker.insertTier3Grips
         XCTAssertEqual(Set(offered.map { "\($0.name)-\($0.quality)" }),
                        Set(ChordGrip.curated.map { "\($0.name)-\($0.quality)" }))
     }

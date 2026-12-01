@@ -133,27 +133,34 @@ struct ChordDiagramView: View {
         }
     }
 
-    /// × for a muted string and ○ for an open one, above the nut.
+    /// × for a muted string and ○ for an open one, above the nut. Drawn as shapes sized to the string
+    /// spacing, as the dots are, not as text: a glyph keeps its point size however small the chart is, so
+    /// on a picker chip's chart, strings about 8 pt apart, open and muted marks ran into each other
+    /// (2026-12-01, on device). Capped near the old size, so a large chart looks as it did.
     private func stringMarkers(origin: CGPoint, width: CGFloat, topInset: CGFloat) -> some View {
-        ForEach(displayStrings.indices, id: \.self) { column in
+        let spacing = width / CGFloat(max(1, stringCount - 1))
+        let size = min(spacing * 0.55, topInset * 0.6, Self.largestMarker)
+        let line = max(1, size * 0.15)
+        return ForEach(displayStrings.indices, id: \.self) { column in
             let stringIndex = displayStrings[column]
-            let symbol = marker(forString: stringIndex)
-            if let symbol {
-                Text(symbol)
-                    .font(.futura(.caption2, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .position(x: columnX(column, origin: origin, width: width), y: topInset * 0.42)
+            Group {
+                switch voicing.frets[stringIndex] {
+                case .none:
+                    MutedMark()
+                        .stroke(PocketColor.textSecondary, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                        .padding(line / 2)
+                case .some(0):
+                    Circle().inset(by: line / 2).stroke(PocketColor.textSecondary, lineWidth: line)
+                default: EmptyView()
+                }
             }
+            .frame(width: size, height: size)
+            .position(x: columnX(column, origin: origin, width: width), y: topInset * 0.42)
         }
     }
 
-    private func marker(forString stringIndex: Int) -> String? {
-        switch voicing.frets[stringIndex] {
-        case .none: return "✕"
-        case .some(0): return "○"
-        default: return nil
-        }
-    }
+    /// The biggest an open or muted mark gets, about the old caption-sized glyph's.
+    private static let largestMarker: CGFloat = 9
 
     /// A plain filled dot for each fretted string. Finger numbers are intentionally not drawn — at
     /// diagram scale they read as noise; the shape alone is what the player follows.
@@ -188,6 +195,18 @@ struct ChordDiagramView: View {
         let highName = FretboardGrid.stringName(0, of: stringCount)
         let lowName = FretboardGrid.stringName(stringCount - 1, of: stringCount)
         return "\(voicing.name) chord: \(highName) \(highest), \(lowest) \(lowName)"
+    }
+}
+
+/// The muted-string ×: two diagonals corner to corner.
+private struct MutedMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return path
     }
 }
 

@@ -43,10 +43,13 @@ struct ChordPickerSheet: View {
         let found = current.map(ChordPickerCurrent.init)
         self.current = found
         _root = State(initialValue: found?.rootPitchClass)
-        // The Tier-2 section starts folded (ADR 0122) — unless the chord being swapped is in it, which
-        // would hide the very chip the sheet opened to show.
-        let swapsATier2Shape = found?.grip.map { ChordGrip.tier2.contains($0) } ?? false
-        _collapsedSections = State(initialValue: swapsATier2Shape ? [] : [Self.tier2Title])
+        // The Tier-2 and Tier-3 sections start folded (ADR 0122, ADR 0329) — unless the chord being
+        // swapped is in one, which would hide the very chip the sheet opened to show.
+        let swapped = found?.grip
+        let folded = [(Self.tier2Title, ChordGrip.tier2), (Self.tier3Title, ChordGrip.tier3)]
+            .filter { _, grips in !(swapped.map(grips.contains) ?? false) }
+            .map(\.0)
+        _collapsedSections = State(initialValue: Set(folded))
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -72,6 +75,8 @@ struct ChordPickerSheet: View {
 
     /// The Tier-2 section's title — needed as a constant because it seeds `collapsedSections`.
     private static let tier2Title = "Sus, 6ths, 9ths, dim & aug"
+    /// The Tier-3 section's title (ADR 0329), for the same reason.
+    private static let tier3Title = "Jazz & altered"
     /// The one chip the sheet scrolls to — the swapped chord's (see `currentChip`).
     nonisolated static let currentChipID = "chordPicker.current"
 
@@ -126,6 +131,12 @@ struct ChordPickerSheet: View {
             ChordPicker.matches(query: query, in: ChordPicker.movableSearchText($0, placedName: placed($0)?.name))
         }
     }
+    private var filteredTier3: [ChordGrip] {
+        guard instrument == .guitar else { return [] }
+        return ChordPicker.insertTier3Grips.filter {
+            ChordPicker.matches(query: query, in: ChordPicker.movableSearchText($0, placedName: placed($0)?.name))
+        }
+    }
     private var filteredTriads: [ChordGrip] {
         guard instrument == .guitar else { return [] }
         return ChordPicker.insertTriadGrips.filter {
@@ -140,7 +151,7 @@ struct ChordPickerSheet: View {
     }
     private var insertIsEmpty: Bool {
         filteredSaved.isEmpty && filteredMovable.isEmpty && filteredTriads.isEmpty
-            && filteredOpen.isEmpty && filteredTier2.isEmpty && filteredBass.isEmpty
+            && filteredOpen.isEmpty && filteredTier2.isEmpty && filteredTier3.isEmpty && filteredBass.isEmpty
     }
 
     /// A grip as the chord it makes at the chosen root — `nil` on **Any**.
@@ -282,6 +293,13 @@ extension ChordPickerSheet {
             if !filteredTier2.isEmpty {
                 group(title: Self.tier2Title, count: filteredTier2.count, slide: true) {
                     ForEach(Array(filteredTier2.enumerated()), id: \.offset) { _, grip in
+                        movableChip(grip)
+                    }
+                }
+            }
+            if !filteredTier3.isEmpty {
+                group(title: Self.tier3Title, count: filteredTier3.count, slide: true) {
+                    ForEach(Array(filteredTier3.enumerated()), id: \.offset) { _, grip in
                         movableChip(grip)
                     }
                 }
