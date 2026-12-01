@@ -49,7 +49,11 @@ enum NeckShape {
             classes.append(PieceLabel.normalised(midi))
         }
         let best = ChordNamer.candidates(pitchClasses: Set(classes), bassPitchClass: bass).first
-        let word = notes.count == 2 ? "Double-stop" : notes.count == 3 && classes.count == 3 ? "Triad" : "Chord"
+        // Three notes are a triad unless they spell a chord with no fifth: a seventh's shell is a chord
+        // (ADR 0330).
+        let isShell = best.map { $0.quality.intervals.isDisjoint(with: [6, 7, 8]) } ?? false
+        let isTriad = notes.count == 3 && classes.count == 3 && !isShell
+        let word = notes.count == 2 ? "Double-stop" : isTriad ? "Triad" : "Chord"
         // A power chord upside down, its 5th under its root, is a 4th, not "A5/E".
         if let best, !(best.quality.suffix == "5" && best.rootPitchClass != bass) {
             return ShapeReading(word: best.quality.suffix == "5" ? "Power chord" : word,

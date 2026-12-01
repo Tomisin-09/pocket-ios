@@ -29,6 +29,19 @@ final class NeckShapeTests: XCTestCase {
         XCTAssertEqual(triad.word, "Triad")
     }
 
+    /// Three notes with no fifth aren't a triad: a seventh's shell reads as its chord (ADR 0330).
+    func testASeventhsShellIsAChordNotATriad() throws {
+        let rootOnA = try XCTUnwrap(read([4: 3, 3: 2, 2: 3]))   // C, E, B♭: x-3-2-3-x-x
+        XCTAssertEqual(rootOnA.name(spelling: .flats), "C7")
+        XCTAssertEqual(rootOnA.word, "Chord")
+        let rootOnE = try XCTUnwrap(read([5: 8, 3: 9, 2: 9]))   // C, B, E: 8-x-9-9-x-x
+        XCTAssertEqual(rootOnE.name(spelling: .sharps), "Cmaj7")
+        XCTAssertEqual(rootOnE.word, "Chord")
+        let thirdBelow = try XCTUnwrap(read([3: 1, 2: 3, 1: 1]))   // E♭, B♭, C: Cm7 over its 3rd
+        XCTAssertEqual(thirdBelow.name(spelling: .flats), "Cm7/E♭")
+        XCTAssertEqual(thirdBelow.word, "Chord")
+    }
+
     func testRootAndFifthIsAPowerChordButUpsideDownIsAFourth() throws {
         let power = try XCTUnwrap(read([5: 0, 4: 2]))   // E and the B above it
         XCTAssertEqual(power.name(spelling: .sharps), "E5")

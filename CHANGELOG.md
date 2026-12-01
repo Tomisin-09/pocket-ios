@@ -38,6 +38,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   notes, **By ear** can name a chord 13, 7♭9, 7♯9, 7♯5 or 7alt too. A progression
   numbers them the way your songs' chord badges do (viiø7, V7♭9), plays their triad in Triads, and
   states their third on bass.
+- **Shells** (ADR 0330): the maj7, 7 and m7 as just their root, 3rd and 7th, the three-string shapes
+  jazz players comp with, rooted on the low E, the A, or the D string (as 1 3 7 and as 1 7 3). They're
+  in the chord picker under **Shells**, after Triads, each labelled with its root string and its notes
+  low to high, and slide to any root like the other shapes. A progression still places
+  the full chords. A shell you build yourself, or place on the neck in Name the notes, is now named
+  too ("C7"), and on the neck it's called a chord, not a triad.
 - **The metronome's beat dots change the bar** (ADR 0326). Tap a beat to make it an accent, a plain
   beat, a soft ghost or silent; its size shows which, and a dashed ring is off. The sheet under them is
   now **Time & feel**, and it gains a **Pattern** (All, 2 & 4, Downbeat, or Offbeats, which turns every
