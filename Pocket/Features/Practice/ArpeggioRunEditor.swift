@@ -112,7 +112,7 @@ struct ArpeggioRunEditor: View {
                 .font(.futura(.headline, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
             Text(instrument == .guitar
-                 ? "CAGED \(run.shapeLetter) shape · from fret \(run.anchorFret)"
+                 ? "\(run.quality.boxSource.shapeCaption(position: run.position)) · from fret \(run.anchorFret)"
                  : "2 octaves · from fret \(run.anchorFret(for: instrument))")
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
@@ -123,7 +123,11 @@ struct ArpeggioRunEditor: View {
 
     private var qualityPicker: some View {
         Picker("Arpeggio", selection: qualityBinding) {
-            ForEach(ArpeggioQuality.allCases) { quality in Text(quality.displayName).tag(quality) }
+            ForEach(ArpeggioQuality.pickerSections) { section in
+                Section(section.title) {
+                    ForEach(section.items) { quality in Text(quality.displayName).tag(quality) }
+                }
+            }
         }
         .pickerStyle(.menu)
         .labelsHidden()

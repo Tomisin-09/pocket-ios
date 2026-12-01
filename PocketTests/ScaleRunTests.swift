@@ -263,7 +263,9 @@ final class ScaleRunTests: XCTestCase {
     }
 
     func testUnknownScaleRawFallsBackToMinorPentatonic() {
-        XCTAssertEqual(GuitarScale(storage: "phrygianDominant"), .minorPentatonic)
+        XCTAssertEqual(GuitarScale(storage: "aScaleFromAFutureBuild"), .minorPentatonic)
+        // This was the example of an unknown scale until ADR 0328 added it.
+        XCTAssertEqual(GuitarScale(storage: "phrygianDominant"), .phrygianDominant)
     }
 
     func testNewRunCarriesCurrentVersion() {

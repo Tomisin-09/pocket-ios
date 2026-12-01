@@ -11,7 +11,8 @@ final class ScaleReferenceTests: XCTestCase {
     func testCatalogIncludesSymmetricScalesAndEveryGuitarScale() {
         let names = ScaleReference.all.map(\.name)
         XCTAssertEqual(names.count, Set(names).count, "duplicate reference names")
-        // The three symmetric scales the canvas exists for.
+        // The three symmetric scales the canvas exists for: whole tone its own, the two diminished from
+        // the generator since ADR 0328 D9, so each is listed exactly once (the duplicate check above).
         for symmetric in ["Whole Tone", "Diminished (whole–half)", "Diminished (half–whole)"] {
             XCTAssertTrue(names.contains(symmetric), "missing symmetric scale \(symmetric)")
         }
@@ -60,8 +61,10 @@ final class ScaleReferenceTests: XCTestCase {
     }
 
     func testDiminishedRepeatsEveryMinorThird() {
-        let dim = ScaleReference.symmetric[1]   // whole–half
-        XCTAssertEqual(dim.pitchClasses(root: 0), dim.pitchClasses(root: 3),
+        // Now from `GuitarScale` (ADR 0328 D9), found by name like any reused scale.
+        let dim = ScaleReference.all.first { $0.name == GuitarScale.diminishedWholeHalf.displayName }
+        XCTAssertNotNil(dim)
+        XCTAssertEqual(dim?.pitchClasses(root: 0), dim?.pitchClasses(root: 3),
                        "a diminished scale is the same eight notes a minor third up")
     }
 

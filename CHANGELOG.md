@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Seven new scales and seven new arpeggios** (ADR 0328). Scales: Harmonic Minor, Phrygian
+  Dominant, Melodic Minor, Locrian ♮2, Altered, and the two Diminished scales (half–whole and
+  whole–half). Arpeggios: Minor-major 7, Half-diminished 7, Diminished 7, and Dominant 7♭5, 7♯5, 7♭9
+  and 7♯9. Each comes in the same five positions as the scales you already play, so you can change
+  scale without moving your hand, and on bass too. The seven-note scales also come as 3 notes per
+  string. The scale and arpeggio menus are now grouped so the longer lists are easy to scan.
 - **The metronome's beat dots change the bar** (ADR 0326). Tap a beat to make it an accent, a plain
   beat, a soft ghost or silent; its size shows which, and a dashed ring is off. The sheet under them is
   now **Time & feel**, and it gains a **Pattern** (All, 2 & 4, Downbeat, or Offbeats, which turns every

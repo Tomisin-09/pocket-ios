@@ -98,14 +98,13 @@ extension CAGEDShape {
     /// on the ♭7 below it), so "begins on" — the first note played — is what picks the shape a player
     /// recognises. Falls back to the lowest low-E root, then position 1, for scales whose 6th-string box
     /// doesn't open on the tonic. Drives the default and the "Most common" badge.
-    static func flagshipPosition(root: Int, relativeMajorSemitones: Int, degrees: Set<Int>) -> Int {
+    static func flagshipPosition(root: Int, source: BoxSource, degrees: Set<Int>) -> Int {
         let lowE = 5
         var opensOnRoot: (fret: Int, position: Int)?
         var lowestLowERoot: (fret: Int, position: Int)?
         for position in 1...allCases.count {
             // `filteredBox` returns the box ascending by pitch, so `first` is the note the run opens on.
-            let box = filteredBox(position: position, root: root,
-                                  relativeMajorSemitones: relativeMajorSemitones, degrees: degrees)
+            let box = filteredBox(position: position, root: root, source: source, degrees: degrees)
             if let start = box.first, start.string == lowE, degree(of: start, root: root) == 0,
                start.fret < (opensOnRoot?.fret ?? Int.max) {
                 opensOnRoot = (start.fret, position)
@@ -138,18 +137,14 @@ extension CAGEDShape {
             : "Root on \(stringName(anchor.string)) · Fret \(anchor.fret)"
     }
 
-    /// Place the `position` box for a run whose tonic is `root`, borrowing the CAGED boxes of the
-    /// relative major `relativeMajorSemitones` above it, and keep the notes whose interval above the
-    /// tonic is in `degrees` — a scale, a pentatonic, or an arpeggio, all the same box filtered
-    /// differently. Ascending, with G–B-boundary unisons de-duped (thinner string kept) so a run
-    /// never repeats a pitch.
-    static func filteredBox(position: Int, root: Int,
-                            relativeMajorSemitones: Int, degrees: Set<Int>) -> [FretNote] {
-        let majorRoot = (((root + relativeMajorSemitones) % 12) + 12) % 12
-        let delta = (((majorRoot - referenceRoot) % 12) + 12) % 12
-        let placed = CAGEDShape(clampedPosition: position).referenceNotes
-            .map { FretNote(string: $0.string, fret: $0.fret + delta) }
-        let inScale = dropToPlayableRegion(placed)
+    /// Place the `position` box for a run whose tonic is `root`, borrowing the box `source` names (the
+    /// CAGED box of a major `source.semitones` above it, or one of the ADR 0328 families), and keep the
+    /// notes whose interval above the tonic is in `degrees` — a scale, a pentatonic, or an arpeggio, all
+    /// the same box filtered differently. Ascending, with G–B-boundary unisons de-duped (thinner string
+    /// kept) so a run never repeats a pitch.
+    static func filteredBox(position: Int, root: Int, source: BoxSource, degrees: Set<Int>) -> [FretNote] {
+        let familyRoot = (((root + source.semitones) % 12) + 12) % 12
+        let inScale = familyBox(source.family, position: position, familyRoot: familyRoot)
             .filter { degrees.contains(degree(of: $0, root: root)) }
             .sorted { lhs, rhs in
                 midi(lhs) != midi(rhs) ? midi(lhs) < midi(rhs) : lhs.string < rhs.string
@@ -171,6 +166,15 @@ extension CAGEDShape {
     static func startingAtLowestRoot(_ notes: [FretNote], root: Int) -> [FretNote] {
         guard let start = notes.firstIndex(where: { degree(of: $0, root: root) == 0 }) else { return notes }
         return Array(notes[start...])
+    }
+
+    /// The `position` major box in the key of `majorRoot`, placed on the neck — the box every family
+    /// starts from (ADR 0328), unfiltered and in authored order.
+    static func placedMajorBox(position: Int, majorRoot: Int) -> [FretNote] {
+        let delta = (((majorRoot - referenceRoot) % 12) + 12) % 12
+        let placed = CAGEDShape(clampedPosition: position).referenceNotes
+            .map { FretNote(string: $0.string, fret: $0.fret + delta) }
+        return dropToPlayableRegion(placed)
     }
 
     /// Slide a transposed box down whole octaves until its lowest note sits within the first twelve

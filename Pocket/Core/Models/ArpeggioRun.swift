@@ -11,6 +11,14 @@ enum ArpeggioQuality: String, CaseIterable, Identifiable, Codable {
     case majorSeventh
     case minorSeventh
     case dominantSeventh
+    // ADR 0328 D6: the chords of harmonic minor, melodic minor and the diminished scale, each on one box.
+    case minorMajorSeventh
+    case halfDiminished
+    case dominantSeventhFlatFive
+    case dominantSeventhSharpFive
+    case diminishedSeventh
+    case dominantSeventhFlatNine
+    case dominantSeventhSharpNine
 
     var id: String { rawValue }
 
@@ -25,10 +33,18 @@ enum ArpeggioQuality: String, CaseIterable, Identifiable, Codable {
         case .majorSeventh: return "Major 7"
         case .minorSeventh: return "Minor 7"
         case .dominantSeventh: return "Dominant 7"
+        case .minorMajorSeventh: return "Minor-major 7"
+        case .halfDiminished: return "Half-diminished 7"
+        case .dominantSeventhFlatFive: return "Dominant 7♭5"
+        case .dominantSeventhSharpFive: return "Dominant 7♯5"
+        case .diminishedSeventh: return "Diminished 7"
+        case .dominantSeventhFlatNine: return "Dominant 7♭9"
+        case .dominantSeventhSharpNine: return "Dominant 7♯9"
         }
     }
 
-    /// The chord tones as semitones from the root — the arpeggio's formula.
+    /// The chord tones as semitones from the root — the arpeggio's formula. Within one octave, because a
+    /// box is filtered by the interval above the nearest root below: a 9th is written as its 2nd.
     var intervals: [Int] {
         switch self {
         case .major: return [0, 4, 7]              // R 3 5
@@ -36,23 +52,60 @@ enum ArpeggioQuality: String, CaseIterable, Identifiable, Codable {
         case .majorSeventh: return [0, 4, 7, 11]   // R 3 5 7
         case .minorSeventh: return [0, 3, 7, 10]   // R ♭3 5 ♭7
         case .dominantSeventh: return [0, 4, 7, 10] // R 3 5 ♭7
+        case .minorMajorSeventh: return [0, 3, 7, 11]         // R ♭3 5 7
+        case .halfDiminished: return [0, 3, 6, 10]            // R ♭3 ♭5 ♭7
+        case .dominantSeventhFlatFive: return [0, 4, 6, 10]   // R 3 ♭5 ♭7
+        case .dominantSeventhSharpFive: return [0, 4, 8, 10]  // R 3 ♯5 ♭7
+        case .diminishedSeventh: return [0, 3, 6, 9]          // R ♭3 ♭5 𝄫7
+        case .dominantSeventhFlatNine: return [0, 1, 4, 7, 10]  // R ♭9 3 5 ♭7
+        case .dominantSeventhSharpNine: return [0, 3, 4, 7, 10] // R ♯9 3 5 ♭7
         }
     }
 
     /// The chord tones as a degree set — what a CAGED box is filtered to.
     var degrees: Set<Int> { Set(intervals) }
 
-    /// Semitones from the root **up to the relative major** whose CAGED boxes this quality borrows,
-    /// chosen so every chord tone is diatonic to that major: a major-third chord is its own major (0);
-    /// a minor-third chord sits a minor third below its relative major (3); a dominant seventh belongs
-    /// to the major a fourth up — it is that key's V7 (5).
-    var relativeMajorSemitones: Int {
+    /// Where the arpeggio's five boxes come from (ADR 0328 D1, D6). The chords inside a major scale borrow
+    /// its CAGED box, chosen so every chord tone is diatonic to that major: a major-third chord is its own
+    /// major (0); a minor-third chord sits a minor third below its relative major (3); a dominant seventh
+    /// belongs to the major a fourth up — it is that key's V7 (5); a half-diminished is the major's 7th
+    /// chord, a semitone below it (1), the ii of the minor key. The rest take one parent each: the
+    /// minor-major 7 is melodic minor's tonic chord; the 7♭5 and 7♯5 sit in the altered scale, melodic
+    /// minor a semitone up; the diminished 7, 7♭9 and 7♯9 are all in the diminished window.
+    var boxSource: BoxSource {
         switch self {
-        case .major, .majorSeventh: return 0
-        case .minor, .minorSeventh: return 3
-        case .dominantSeventh: return 5
+        case .major, .majorSeventh: return .major(0)
+        case .minor, .minorSeventh: return .major(3)
+        case .dominantSeventh: return .major(5)
+        case .halfDiminished: return .major(1)
+        case .minorMajorSeventh: return BoxSource(family: .melodicMinor, semitones: 0)
+        case .dominantSeventhFlatFive, .dominantSeventhSharpFive:
+            return BoxSource(family: .melodicMinor, semitones: 1)
+        case .diminishedSeventh, .dominantSeventhFlatNine, .dominantSeventhSharpNine:
+            return BoxSource(family: .diminished, semitones: 0)
         }
     }
+
+    /// Semitones from the root up to the major key that spells the arpeggio (ADR 0123, ADR 0328 D7).
+    var relativeMajorSemitones: Int { boxSource.majorKeySemitones }
+
+    /// Whether the chord's 3rd is minor — what a triad run carries over as its key (ADR 0328 D10). The
+    /// 7♯9's ♯9 is enharmonically a minor 3rd, but it sits above a major 3rd, so it isn't.
+    var hasMinorThird: Bool {
+        switch self {
+        case .minor, .minorSeventh, .minorMajorSeventh, .halfDiminished, .diminishedSeventh: return true
+        case .major, .majorSeventh, .dominantSeventh, .dominantSeventhFlatFive, .dominantSeventhSharpFive,
+             .dominantSeventhFlatNine, .dominantSeventhSharpNine: return false
+        }
+    }
+
+    /// The sections the arpeggio picker lists qualities under (ADR 0328 D8). Display only.
+    static let pickerSections: [PickerSection<ArpeggioQuality>] = [
+        PickerSection("Triads and sevenths", [.major, .minor, .majorSeventh, .minorSeventh, .dominantSeventh]),
+        PickerSection("Altered and diminished",
+                      [.minorMajorSeventh, .halfDiminished, .diminishedSeventh, .dominantSeventhFlatFive,
+                       .dominantSeventhSharpFive, .dominantSeventhFlatNine, .dominantSeventhSharpNine])
+    ]
 }
 
 /// A **generated arpeggio run** (ADR 0065 build 2, Slice 3) — the arpeggio sibling of `ScaleRun`,
@@ -165,9 +218,7 @@ extension ArpeggioRun {
     /// The flagship box for this quality/key — the root-position 6th-string box a player learns first
     /// (ADR 0091), computed per quality so it tracks the famous box whatever the CAGED offset.
     var flagshipPosition: Int {
-        CAGEDShape.flagshipPosition(root: rootPitchClass,
-                                    relativeMajorSemitones: quality.relativeMajorSemitones,
-                                    degrees: quality.degrees)
+        CAGEDShape.flagshipPosition(root: rootPitchClass, source: quality.boxSource, degrees: quality.degrees)
     }
 
     /// Whether the current position is the flagship **most-common** box — drives the "Most common" badge.
@@ -180,8 +231,7 @@ extension ArpeggioRun {
     /// The chosen CAGED box, placed in this run's key and filtered to the chord tones.
     var boxNotes: [FretNote] {
         CAGEDShape.filteredBox(position: position, root: rootPitchClass,
-                               relativeMajorSemitones: quality.relativeMajorSemitones,
-                               degrees: quality.degrees)
+                               source: quality.boxSource, degrees: quality.degrees)
     }
 
     /// The ascending run: the full box for two octaves, or its lower octave for one — begun on the box's
@@ -282,7 +332,7 @@ extension ArpeggioRun {
         quality: .minorSeventh, rootPitchClass: 9,
         position: CAGEDShape.flagshipPosition(
             root: 9,
-            relativeMajorSemitones: ArpeggioQuality.minorSeventh.relativeMajorSemitones,
+            source: ArpeggioQuality.minorSeventh.boxSource,
             degrees: ArpeggioQuality.minorSeventh.degrees),
         octaves: 2)
 

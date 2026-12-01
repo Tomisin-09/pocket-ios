@@ -163,7 +163,7 @@ extension TriadRun {
     func carryingKey(from box: ArpeggioRun) -> TriadRun {
         var run = self
         run.tonic = box.rootPitchClass
-        run.isMinor = box.quality == .minor || box.quality == .minorSeventh
+        run.isMinor = box.quality.hasMinorThird
         return run
     }
 }

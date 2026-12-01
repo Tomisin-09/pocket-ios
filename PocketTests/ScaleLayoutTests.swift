@@ -28,6 +28,13 @@ final class ScaleLayoutTests: XCTestCase {
         for scale in [GuitarScale.blues, .bebopMajor, .bebopDominant] {
             XCTAssertEqual(scale.supportedLayouts, [.box], "\(scale) is box-only")
         }
+        // ADR 0328 D5: the seven-note scales outside the major scale take 3-NPS too; diminished doesn't.
+        for scale in GuitarScale.sevenNoteNonMajor {
+            XCTAssertEqual(scale.supportedLayouts, [.box, .threePerString], "\(scale) climbs three a string")
+        }
+        for scale in [GuitarScale.diminishedHalfWhole, .diminishedWholeHalf] {
+            XCTAssertEqual(scale.supportedLayouts, [.box], "\(scale) is box-only")
+        }
     }
 
     func testUnsupportedLayoutCoercesToBox() {
@@ -100,7 +107,8 @@ final class ScaleLayoutTests: XCTestCase {
     /// 3-NPS crosses to a new string every three notes — no note is ever a slide, and each string
     /// carries exactly three tones.
     func testThreePerStringCrossesStringsWithNoSlides() {
-        for scale in [GuitarScale.major, .naturalMinor, .dorian, .phrygian, .lydian, .mixolydian, .locrian] {
+        let diatonic = [GuitarScale.major, .naturalMinor, .dorian, .phrygian, .lydian, .mixolydian, .locrian]
+        for scale in diatonic + GuitarScale.sevenNoteNonMajor {
             for root in everyRoot {
                 for position in 1...scale.positionCount {
                     let notes = ScaleRun(scale: scale, rootPitchClass: root,
@@ -274,4 +282,10 @@ final class ScaleLayoutTests: XCTestCase {
                        ScaleRun(scale: .minorPentatonic, rootPitchClass: 9, position: 1, octaves: 2,
                                 startsFromLowestRoot: false).ascendingNotes)
     }
+}
+
+extension GuitarScale {
+    /// The seven-note scales ADR 0328 added: harmonic and melodic minor and their modes.
+    static let sevenNoteNonMajor: [GuitarScale] = [.harmonicMinor, .phrygianDominant, .melodicMinor,
+                                                   .locrianNatural2, .altered]
 }

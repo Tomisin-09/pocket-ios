@@ -138,7 +138,7 @@ struct ScaleRunEditor: View {
         }
         switch run.layout {
         case .box:
-            return "CAGED \(run.shapeLetter) shape · from fret \(run.anchorFret)"
+            return "\(run.scale.boxSource.shapeCaption(position: run.position)) · from fret \(run.anchorFret)"
         case .extended, .threePerString:
             return "\(run.layout.displayName) · from fret \(run.anchorFret)"
         }
@@ -160,7 +160,12 @@ struct ScaleRunEditor: View {
 
     private var scalePicker: some View {
         Picker("Scale", selection: scaleBinding) {
-            ForEach(GuitarScale.allCases) { scale in Text(scale.displayName).tag(scale) }
+            // Grouped (ADR 0328 D8): nineteen scales is too long for one flat menu.
+            ForEach(GuitarScale.pickerSections) { section in
+                Section(section.title) {
+                    ForEach(section.items) { scale in Text(scale.displayName).tag(scale) }
+                }
+            }
         }
         .pickerStyle(.menu)
         .labelsHidden()

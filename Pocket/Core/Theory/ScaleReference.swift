@@ -4,8 +4,9 @@ import Foundation
 /// custom-scale canvas (`FretboardDrillEditor`'s guide overlay), so a player can trace and tap a scale
 /// they want to drill rather than hand-recall every note. Deliberately **not** a `GuitarScale`: it
 /// carries only a name + interval formula (→ pitch classes), never a CAGED box, so it can express the
-/// *symmetric* scales the box generator can't (whole-tone, diminished — they aren't subsets of a major
-/// scale) without touching the generative scale engine at all.
+/// *symmetric* scales the box generator can't (whole tone — not a subset of a major scale, and with no
+/// box family of its own; the diminished scales got one in ADR 0328) without touching the generative
+/// scale engine at all.
 ///
 /// SwiftUI/SwiftData-free so the catalog and its pitch-class math are unit-tested (the repo's
 /// pure-logic rule). Informational only — a drawing aid, never a grade (ADR 0070).
@@ -26,14 +27,11 @@ struct ScaleReference: Identifiable, Equatable {
 }
 
 extension ScaleReference {
-    /// The **symmetric** scales that motivated the custom canvas — they repeat on a fixed interval and
-    /// are not subsets of any single major scale, so the CAGED box generator can't place them, but as a
-    /// pitch-class formula they ghost onto the board like any other scale. Whole-tone repeats every whole
-    /// step; the two diminished modes every minor third (whole–half vs half–whole).
+    /// The **symmetric** scales the generator has no box for, ghosted as a pitch-class formula like any
+    /// other scale. Whole tone repeats every whole step. The two diminished scales were here too until
+    /// ADR 0328 gave the generator a box for them (D9); they now come in through `GuitarScale` below.
     static let symmetric: [ScaleReference] = [
-        .init(name: "Whole Tone", intervals: [0, 2, 4, 6, 8, 10]),
-        .init(name: "Diminished (whole–half)", intervals: [0, 2, 3, 5, 6, 8, 9, 11]),
-        .init(name: "Diminished (half–whole)", intervals: [0, 1, 3, 4, 6, 7, 9, 10])
+        .init(name: "Whole Tone", intervals: [0, 2, 4, 6, 8, 10])
     ]
 
     /// The full **scale** guide catalog: every `GuitarScale` (reusing its own formula, so the two never
