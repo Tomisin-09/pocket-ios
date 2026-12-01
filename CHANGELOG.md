@@ -34,7 +34,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Nine new chord types** (ADR 0329): m7♭5, dim7, mMaj7, m6, 13, 7♭9, 7♯9, 7♯5 and 7alt (7♯5♯9).
   Each is the shape a chord chart prints, on the A string and, for all but 7♯9 and 7alt, the low E,
   and frets at every root. They're in the chord picker under **Jazz & altered**, which starts
-  folded, and in a progression's **Any chord**, where the chord types are now grouped. A progression
+  folded, and in a progression's **Any chord**, where the chord types are now grouped. In Name the
+  notes, **By ear** can name a chord 13, 7♭9, 7♯9, 7♯5 or 7alt too. A progression
   numbers them the way your songs' chord badges do (viiø7, V7♭9), plays their triad in Triads, and
   states their third on bass.
 - **The metronome's beat dots change the bar** (ADR 0326). Tap a beat to make it an accent, a plain
