@@ -42,10 +42,20 @@ extension Exercise {
         hasMeasuredCommand ? workingTempo : TempoStretch.warmupFloorBPM(forCommand: command)
     }
 
-    /// The reach derived from the current `command` (ADR 0045): proportional + clamped. The
-    /// **auto** value, kept pure so a reset-to-auto affordance can fall back to it. Read
-    /// `reachTempo` for the effective reach.
-    var derivedTarget: Int { TempoStretch.targetBPM(forCommand: command) }
+    /// The reach derived from the current `command` (ADR 0045): proportional + clamped, the step
+    /// sized by how fast the notes go (ADR 0332 D2). The **auto** value, kept pure so a reset-to-auto
+    /// affordance can fall back to it. Read `reachTempo` for the effective reach.
+    var derivedTarget: Int { autoReach(forCommand: command) }
+
+    /// The auto reach above `tempo` in this drill's rhythm (ADR 0332 D2). A run screen holding an
+    /// unsaved command asks with that command, so the reach it shows is the one a save would derive.
+    func autoReach(forCommand tempo: Int) -> Int {
+        TempoStretch.targetBPM(forCommand: tempo, notesPerBeat: reachNotesPerBeat)
+    }
+
+    /// The notes a beat the reach step is sized by: the drill's own rhythm, or one a beat when it
+    /// states none (a chord drill), the same count `notesPerMinute(atBPM:)` makes.
+    var reachNotesPerBeat: Int { (noteRate ?? .quarters).perBeat }
 
     /// The **effective** reach (BPM): the pinned `targetTempoOverride` when set, else the auto
     /// `derivedTarget` (ADR 0075). Every surface that renders "the goal" reads this so a pin
@@ -142,18 +152,38 @@ extension Exercise {
         if let pinned = targetTempoOverride, pinned <= command { targetTempoOverride = nil }
     }
 
+    /// The tempos a warm-up that follows command is worked out from (ADR 0332 D1): the floor the
+    /// ramp actually climbs from, and command. `rampFloor`, not `workingTempo`: on an un-measured drill
+    /// the stored working *is* command, and the run climbs from a derived floor below it (ADR 0129).
+    var warmupAnchor: WarmupAnchor { WarmupAnchor(working: rampFloor, command: command) }
+
+    /// **Move command and carry the warm-up with it, in proportion** (ADR 0332 D1): `promoteCommand`,
+    /// then the floor at the same fraction of the new command as it was of the old.
+    ///
+    /// `anchor` is where a run of step-by-step edits began, held by the screen making them, so the
+    /// floor doesn't drift into a fixed gap by re-rounding at every step (`WarmupAnchor`). `nil`
+    /// anchors at the tempos as they stand, which is right for a one-off move like the Done screen's
+    /// raise. Not used by the run screen's `persist()`, which writes a floor its own steppers have
+    /// already carried.
+    func promoteCommandCarryingWarmup(to tempo: Int, from anchor: WarmupAnchor? = nil) {
+        let floor = (anchor ?? warmupAnchor)
+            .floor(forCommand: tempo, lowest: StandaloneMetronomeEngine.bpmRange.lowerBound)
+        promoteCommand(to: tempo)
+        workingTempo = floor
+    }
+
     /// **Settle** command down to a tempo the player owns cleanly (ADR 0134) — the mirror of
     /// `promoteCommand`, and the reason both live on the model rather than at a call site.
     ///
     /// Three things have to happen alongside the assignment, and each fails *silently* if a caller
     /// forgets it:
     ///
-    /// 1. **The warm-up floor comes down too.** `rampFloor` returns `workingTempo` raw once a command
-    ///    is measured, and `CommandRamp.plateaus` emits a warm-up only while `command > working`. A
-    ///    command settled to at or below working therefore yields a ramp that opens *at* command with
-    ///    no climb at all — the exact opposite of what the player just asked for, and no error. So the
-    ///    floor is re-derived below the new command. (`Loop` needs no such step: its `rampFloor`
-    ///    forces its own gap and cannot invert.)
+    /// 1. **The warm-up floor comes down too, in proportion** (ADR 0332 D1, which widened ADR 0134's
+    ///    rule). `rampFloor` returns `workingTempo` raw once a command is measured, and
+    ///    `CommandRamp.plateaus` emits a warm-up only while `command > working`, so a floor left where
+    ///    it was could sit at or above the settled command and the ramp would open *at* command with
+    ///    no climb, and no error. Carrying it in proportion keeps it below. (`Loop` needs no such
+    ///    step: its `rampFloor` forces its own gap and cannot invert.)
     /// 2. **A caught-up backoff pin is cleared.** `plateaus` appends the tail only while
     ///    `backoff < command`, so a pin at or above the new command deletes the backoff outright.
     ///    Clearing reverts to the derived value — the same shape, and the same reason, as
@@ -164,13 +194,17 @@ extension Exercise {
     ///
     /// A pinned **reach** is deliberately left alone: it was above the old command and is still above
     /// the new one, so the invariant holds and clearing it would throw away a goal the player set.
-    /// The two invariant steps are `CommandOffer`'s, not this method's: the run screens hold their
-    /// setup in `@State` and commit through `persist()` (ADR 0057), so they cannot route a settle
-    /// through here — they apply the same two rules to their local state instead. Sharing the pure
-    /// helpers is what keeps the two paths from drifting.
+    /// The two invariant rules are pure and shared, not this method's (`WarmupAnchor`, and
+    /// `CommandOffer.survivingBackoffPin`): the run screens hold their setup in `@State` and commit
+    /// through `persist()` (ADR 0057), so they cannot route a settle through here — they apply the
+    /// same two rules to their local state instead. Sharing the pure helpers is what keeps the two
+    /// paths from drifting.
     func settleCommand(to tempo: Int) {
+        // Worked out before the move: the anchor is the floor and command as they stood.
+        let floor = warmupAnchor.floor(forCommand: tempo,
+                                       lowest: StandaloneMetronomeEngine.bpmRange.lowerBound)
         moveCommand(to: tempo)   // sets aside a rating the move leaves behind (ADR 0250)
-        workingTempo = CommandOffer.settledFloor(command: tempo, working: workingTempo)
+        workingTempo = floor
         backoffTempoOverride = CommandOffer.survivingBackoffPin(backoffTempoOverride, command: tempo)
         commandNotesPerBeat = noteRate?.perBeat
     }

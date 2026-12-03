@@ -15,6 +15,10 @@
   ADR held all but the dwell for one interval. The warm-up is stored and built as a **rung count**,
   spaced evenly like the reach and backoff, no longer as a `stepBPM` stride; stepping the stride
   added and dropped rungs through rounding. The three tempos, the stretch and promotion stand.
+- **Amended by:** ADR 0332 (2026-12-03) — an exercise's reach step is no longer a flat 6%: it is 10%
+  while the drill's notes go at one a second or slower, easing to 6% by two a second (D2). The
+  warm-up floor now follows command in proportion whenever command moves (D1). Loops, the +3…+15
+  BPM clamps, the backoff mirroring the reach, and promotion stand.
 
 ## Context
 

@@ -24,7 +24,8 @@ final class PracticePresetsTests: XCTestCase {
             // Working is the warm-up floor below command; reach derives via TempoStretch — exactly
             // as a user-created drill would (the single creation path).
             XCTAssertLessThanOrEqual(exercise.workingTempo, spec.command)
-            XCTAssertEqual(exercise.targetTempo, TempoStretch.targetBPM(forCommand: spec.command))
+            XCTAssertEqual(exercise.targetTempo, TempoStretch.targetBPM(forCommand: spec.command,
+                                                                     notesPerBeat: spec.noteRate ?? 1))
             XCTAssertEqual(exercise.notesPerBeat, spec.noteRate)
             XCTAssertEqual(exercise.tags, spec.tags)
             XCTAssertFalse(exercise.notes.isEmpty, "\(spec.name) should ship with a how-to note")

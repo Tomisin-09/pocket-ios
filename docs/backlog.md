@@ -7,7 +7,10 @@ closes off an alternative) when it's time to act.
 ## From the 12-02 phone notes (decided 2026-12-03)
 
 Tomisin's notes from using the app, reviewed against the code on 2026-12-02 and decided on 12-03. Zoom
-and the PDF fix were built straight away (ADR 0331). The rest is below.
+and the PDF fix were built straight away (ADR 0331). **The tempo note is built too, as ADR 0332:** the
+warm-up follows command in proportion wherever command moves, and the reach step goes by note speed
+(10% at a note a second or slower, easing to 6% by two a second). Tomisin chose that as the rule, not
+a setting. The rest is below.
 
 ### Agreed, not built
 
@@ -29,12 +32,6 @@ and the PDF fix were built straight away (ADR 0331). The rest is below.
   arrows. Search shows one list grouped by page. Swap opens on the page of the chord it replaces.
   The folded Tier 2 and Tier 3 sections go. Amends ADR 0109 and 0122's folding. Mockup:
   https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
-- **The warm-up follows the command tempo, in proportion** (Tomisin, 12-03). Today, changing command
-  moves the reach but leaves the warm-up where it was, unless command drops below it
-  (`CommandOffer.settledFloor`), so raising command lengthens the warm-up climb. The fix: a command
-  change scales the warm-up by the same ratio, wherever command is changed (run screen, exercise
-  sheet, the Done screen's offer). **The reach step as a setting** (today +6%, clamped +3 to +15 BPM,
-  or a bigger step at slow tempos) is my reading of "a settings tweak", not yet confirmed.
 - **Suggested exercise names.** The name fills itself from the options (*A minor pentatonic ·
   position 2 · in thirds*) and follows them until the player types over it. Today the field is
   required and its placeholder is a fixed example. Later, with its own ADR: a key finder from Name the

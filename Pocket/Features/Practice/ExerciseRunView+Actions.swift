@@ -214,17 +214,16 @@ extension ExerciseRunView {
         _ = JournalWriter.add(to: .exercise(exercise), text: note, kind: kind, into: modelContext)
         switch revision {
         case .raise(let tempo):
-            command = tempo
-            clearOverrideIfCaughtUp()
+            carryCommand(to: tempo)                   // the warm-up rises with it (ADR 0332 D1)
         case .settle(let tempo):
             // Through the **local** setup state, not `exercise.settleCommand`: `persist()` rewrites
             // `workingTempo` and re-promotes from these `@State` values (ADR 0057), so a direct model
             // write would be clobbered a line later. The two invariant rules are the shared pure ones
-            // either way (ADR 0134 §6) — the floor comes down with command, and a caught-up backoff
-            // pin drops, or `CommandRamp` silently loses its warm-up and its tail.
-            working = CommandOffer.settledFloor(command: tempo, working: working)
-            command = tempo
-            backoffOverride = CommandOffer.survivingBackoffPin(backoffOverride, command: tempo)
+            // either way (ADR 0134 §6) — the floor comes down with command, in proportion (ADR 0332
+            // D1), and a caught-up backoff pin drops, or `CommandRamp` silently loses its warm-up and
+            // its tail.
+            carryCommand(to: tempo)
+            backoffOverride = CommandOffer.survivingBackoffPin(backoffOverride, command: command)
         case .none:
             break
         }
@@ -242,13 +241,23 @@ extension ExerciseRunView {
 
     // Steps are pure (`StepperButton` owns the ±/hold-repeat haptics); the typed setters keep their
     // own single haptic. Both clamp through the shared helpers below.
-    func adjustWorking(by delta: Int) { working = clampWorking(working + delta) }
-    func adjustCommand(by delta: Int) {
-        command = clampCommand(command + delta); clearOverrideIfCaughtUp()
+    func adjustWorking(by delta: Int) { working = clampWorking(working + delta); warmupAnchor = nil }
+    func adjustCommand(by delta: Int) { carryCommand(to: command + delta) }
+    func setWorking(_ value: Int) {
+        working = clampWorking(value); warmupAnchor = nil; haptic(.light)
     }
-    func setWorking(_ value: Int) { working = clampWorking(value); haptic(.light) }
-    func setCommand(_ value: Int) {
-        command = clampCommand(value); clearOverrideIfCaughtUp(); haptic(.light)
+    func setCommand(_ value: Int) { carryCommand(to: value); haptic(.light) }
+
+    /// Move the held command and carry the warm-up with it in proportion (ADR 0332 D1), worked out
+    /// from where this run of edits began (`warmupAnchor`), so stepping doesn't drift into a fixed
+    /// gap. The one path every command edit on this screen takes, the Done screen's included.
+    func carryCommand(to value: Int) {
+        let anchor = warmupAnchor ?? WarmupAnchor(working: working, command: command)
+        warmupAnchor = anchor
+        command = clampCommand(value)
+        working = anchor.floor(forCommand: command,
+                               lowest: StandaloneMetronomeEngine.bpmRange.lowerBound)
+        clearOverrideIfCaughtUp()
     }
 
     /// Pin the reach to a nudged value (no haptic — `StepperButton` owns it). Clamped **above**
@@ -294,9 +303,11 @@ extension ExerciseRunView {
         min(command, max(StandaloneMetronomeEngine.bpmRange.lowerBound, value))
     }
 
-    /// Command stays in range and never below working; the reach re-derives automatically.
+    /// Command stays in range; the reach re-derives automatically. It no longer stops at the warm-up,
+    /// because the warm-up follows it down (ADR 0332 D1).
     func clampCommand(_ value: Int) -> Int {
-        min(StandaloneMetronomeEngine.bpmRange.upperBound, max(working, value))
+        let range = StandaloneMetronomeEngine.bpmRange
+        return min(range.upperBound, max(range.lowerBound, value))
     }
 }
 

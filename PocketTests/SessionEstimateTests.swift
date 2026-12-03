@@ -105,8 +105,9 @@ final class SessionEstimateTests: XCTestCase {
 
     // MARK: - Fitting a ramp to a block (ADR 0129)
 
-    /// The staircase a default, never-promoted exercise now runs: floor 68 → command 80, reach 85,
-    /// backoff 75, stepping every 4 bars in 4/4. Its warm-up is one intermediate stop — the count its
+    /// The staircase a default, never-promoted exercise in eighths runs: floor 68 → command 80, reach
+    /// 85, backoff 75, stepping every 4 bars in 4/4. Eighths, because 80 in quarters is slow enough
+    /// for the bigger reach step (87, ADR 0332 D2), and these prices were worked out at 85. Its warm-up is one intermediate stop — the count its
     /// default 5-BPM stride seeds (ADR 0221 D4) — so the rungs are 68 and 74. Priced per plateau at
     /// 960/bpm seconds an interval: 14.118 + 12.973 + [12.0 per dwell interval] + 11.294 + 12.8 — so
     /// everything that isn't dwell costs **51.185s**, and one dwell interval costs **12.0s**.
@@ -116,7 +117,7 @@ final class SessionEstimateTests: XCTestCase {
     }
 
     func testFreshRampIsTheDefaultExercisesRamp() {
-        XCTAssertEqual(freshRamp(), Exercise(currentTempo: 80).ramp)
+        XCTAssertEqual(freshRamp(), Exercise(currentTempo: 80, notesPerBeat: 2).ramp)
         XCTAssertEqual(freshRamp().plateaus.map(\.bpm), [68, 74, 80, 85, 75])
     }
 

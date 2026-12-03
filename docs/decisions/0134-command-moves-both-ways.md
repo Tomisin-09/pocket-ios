@@ -20,6 +20,10 @@
 - **Amended by:** ADR 0221 — when a run had Reach switched off, the raise half of the offer is
   absent (its target is command itself, so `canRaise` is false). The settle half, §2's unrated
   default and the rest stand.
+- **Amended by:** ADR 0332 (2026-12-03) — §6's floor rule is widened: every settle now carries the
+  warm-up floor down in proportion, not only one that passes it, and a raise carries it up. §6's
+  guarantee that a settled ramp still warms up stands, through `TempoStretch.followingFloorBPM`, which
+  replaces `CommandOffer.settledFloor`. The backoff-pin rule and §10 stand.
 
 ## Context
 

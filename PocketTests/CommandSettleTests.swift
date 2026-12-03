@@ -15,22 +15,30 @@ import XCTest
 final class CommandSettleTests: XCTestCase {
 
     // MARK: - The pure floor rule
+    //
+    // Since ADR 0332 D1 the floor follows every command move in proportion, a settle included; the
+    // rule's own cases are in `WarmupFollowsCommandTests`. What a settle needs from it is pinned here.
 
-    func testFloorIsUntouchedWhenTheSettleStaysAboveIt() {
-        XCTAssertEqual(CommandOffer.settledFloor(command: 90, working: 80), 80)
+    private func settledFloor(working: Int, from command: Int, to settled: Int) -> Int {
+        TempoStretch.followingFloorBPM(working: working, from: command, to: settled,
+                                       lowest: StandaloneMetronomeEngine.bpmRange.lowerBound)
     }
 
-    func testFloorComesDownWhenTheSettleLandsOnIt() {
+    func testFloorComesDownInProportionWhenTheSettleStaysAboveIt() {
+        XCTAssertEqual(settledFloor(working: 80, from: 100, to: 90), 72)
+    }
+
+    func testFloorComesDownWhenThereWasNoGapToKeep() {
         // Equal is not safe: `CommandRamp` needs `command > working` to emit a warm-up at all.
-        let floor = CommandOffer.settledFloor(command: 80, working: 80)
+        let floor = settledFloor(working: 80, from: 80, to: 80)
         XCTAssertLessThan(floor, 80)
         XCTAssertEqual(floor, TempoStretch.warmupFloorBPM(forCommand: 80))
     }
 
-    func testFloorComesDownWhenTheSettleGoesWellBelowIt() {
-        let floor = CommandOffer.settledFloor(command: 60, working: 80)
+    func testFloorComesDownWhenTheSettleGoesWellBelowTheOldFloor() {
+        let floor = settledFloor(working: 80, from: 100, to: 60)
         XCTAssertLessThan(floor, 60)
-        XCTAssertEqual(floor, TempoStretch.warmupFloorBPM(forCommand: 60))
+        XCTAssertEqual(floor, 48)
     }
 
     // MARK: - The pure backoff-pin rule
@@ -71,10 +79,12 @@ final class CommandSettleTests: XCTestCase {
         XCTAssertEqual(exercise.command, 88)
     }
 
-    func testSettleAboveTheFloorLeavesTheFloorAlone() {
+    /// Before ADR 0332 a settle that stayed above the floor left it where it was; now it carries it
+    /// down in proportion, 80 under 100 to 72 under 90.
+    func testSettleAboveTheFloorCarriesTheFloorDownInProportion() {
         let exercise = measuredExercise(working: 80, command: 100)
         exercise.settleCommand(to: 90)
-        XCTAssertEqual(exercise.workingTempo, 80)
+        XCTAssertEqual(exercise.workingTempo, 72)
     }
 
     func testSettleOntoTheFloorPullsTheFloorDown() {

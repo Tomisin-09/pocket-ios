@@ -193,7 +193,7 @@ final class ExerciseTests: XCTestCase {
         let ramp = exercise.ramp
         XCTAssertEqual(ramp.working, 70)
         XCTAssertEqual(ramp.command, 100)
-        XCTAssertEqual(ramp.target, TempoStretch.targetBPM(forCommand: 100))
+        XCTAssertEqual(ramp.target, TempoStretch.targetBPM(forCommand: 100, notesPerBeat: 1))
         // A stored 8-BPM stride over 70 → 100 seeds 3 intermediate stops (ADR 0221 D4).
         XCTAssertEqual(ramp.warmupSteps, 3)
         XCTAssertEqual(ramp.intervalCount, 4)
@@ -224,7 +224,7 @@ final class ExerciseTests: XCTestCase {
         let exercise = Exercise(currentTempo: 90)   // commandTempo nil
         let ramp = exercise.ramp
         XCTAssertEqual(ramp.command, 90)
-        XCTAssertEqual(ramp.target, TempoStretch.targetBPM(forCommand: 90))
+        XCTAssertEqual(ramp.target, TempoStretch.targetBPM(forCommand: 90, notesPerBeat: 1))
         // 15% of 90 = 13.5 → 14, inside the 5…20 clamp ⇒ floor 76, strictly below command.
         XCTAssertEqual(ramp.working, 76)
         XCTAssertLessThan(ramp.working, ramp.command)

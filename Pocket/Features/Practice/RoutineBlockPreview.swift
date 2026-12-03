@@ -61,6 +61,9 @@ struct ExerciseBlockPreview: View {
     /// The reference picture being looked at (ADR 0167 phase 2). This screen reads references and
     /// does not edit them, so it hosts the viewer alone — no pickers, no editor.
     @State private var referenceAttachments: ReferenceAttachmentPresentation?
+    /// Where the current run of command edits began, so the warm-up follows command in proportion
+    /// without drifting (ADR 0332 D1). Cleared when the warm-up is set by hand.
+    @State private var warmupAnchor: WarmupAnchor?
 
     /// The strum pattern to audition, if this is a strumming or strum-&-chords drill (R5). Other
     /// templates have no strum rhythm, so they fall back to the plain command-tempo click.
@@ -182,12 +185,21 @@ struct ExerciseBlockPreview: View {
     private func moveFloor(to value: Int) {
         if !exercise.hasMeasuredCommand { exercise.promoteCommand(to: exercise.command) }
         exercise.workingTempo = clampWorking(value)
+        warmupAnchor = nil
     }
     private func stepCommand(by delta: Int) {
-        commit { exercise.promoteCommand(to: clampCommand(exercise.command + delta)) }
+        commit { carryCommand(to: exercise.command + delta) }
     }
     private func setCommand(_ value: Int) {
-        commit { exercise.promoteCommand(to: clampCommand(value)) }; haptic(.light)
+        commit { carryCommand(to: value) }; haptic(.light)
+    }
+    /// Command moves and the warm-up follows in proportion, from where this run of edits began (ADR
+    /// 0332 D1). Each step saves, so without the anchor the floor would be re-rounded from the last
+    /// saved step and drift into a fixed gap.
+    private func carryCommand(to value: Int) {
+        let anchor = warmupAnchor ?? exercise.warmupAnchor
+        warmupAnchor = anchor
+        exercise.promoteCommandCarryingWarmup(to: clampCommand(value), from: anchor)
     }
     private func stepReach(by delta: Int) { commit { pinReach(exercise.reachTempo + delta) } }
     private func setReach(_ value: Int) { commit { pinReach(value) }; haptic(.light) }
@@ -202,10 +214,11 @@ struct ExerciseBlockPreview: View {
         min(exercise.command, max(StandaloneMetronomeEngine.bpmRange.lowerBound, value))
     }
 
-    /// Command stays in range and never below the working floor; a reach the new command has caught up
-    /// to is dropped inside `promoteCommand` (ADR 0075).
+    /// Command stays in range — the warm-up follows it down, so it no longer stops there (ADR 0332
+    /// D1); a reach the new command has caught up to is dropped inside `promoteCommand` (ADR 0075).
     private func clampCommand(_ value: Int) -> Int {
-        min(StandaloneMetronomeEngine.bpmRange.upperBound, max(exercise.workingTempo, value))
+        let range = StandaloneMetronomeEngine.bpmRange
+        return min(range.upperBound, max(range.lowerBound, value))
     }
 
     // MARK: - The tempo controls — built outside `body`

@@ -166,23 +166,10 @@ enum CommandOffer {
     }
 
     // MARK: - The invariants a settle has to carry with it (ADR 0134 §6)
-
-    /// The warm-up floor a settle to `command` implies.
-    ///
-    /// `Exercise.rampFloor` returns `workingTempo` **raw** once a command is measured, and
-    /// `CommandRamp.plateaus` emits a warm-up only while `command > working`. A command settled to at
-    /// or below working therefore yields a ramp that opens *at* command with no climb — the exact
-    /// opposite of what the player asked for, and no error anywhere. Re-derive the floor beneath it.
-    ///
-    /// Pure and shared rather than written twice: the run screens hold their setup in `@State` and
-    /// commit through `persist()` (ADR 0057), while the routine player writes the model directly, so
-    /// **both** paths need this rule and neither can own it.
-    ///
-    /// Loops need no equivalent — `Loop.rampFloor` is `min(command - measuredWarmupGap, speed)`, so it
-    /// forces its own gap and cannot invert.
-    static func settledFloor(command: Int, working: Int) -> Int {
-        command <= working ? TempoStretch.warmupFloorBPM(forCommand: command) : working
-    }
+    //
+    // The first of the two, the warm-up floor, is no longer a settle's alone: every command move
+    // carries the floor in proportion now (ADR 0332 D1), through `TempoStretch.followingFloorBPM`,
+    // which keeps this rule's one guarantee, that a settle never leaves a ramp with no warm-up.
 
     /// The backoff pin that survives a settle to `command` — `nil` once the pin has been caught up.
     ///

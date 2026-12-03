@@ -8,36 +8,79 @@ import XCTest
 final class TempoStretchTests: XCTestCase {
 
     // MARK: - Proportional BPM target
+    //
+    // These pick a rhythm fast enough for the standard 6% (two notes a second or more), so they pin
+    // the clamps and the rounding; the note-speed step itself is pinned in the section after.
 
     func testProportionalInTheUnclampedMiddle() {
-        // 100 BPM × 1.06 = 106; 6 BPM increase is within [3, 15].
-        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 100), 106)
+        // 100 BPM in eighths is 3.3 notes a second → 6%: 106; a 6 BPM increase is within [3, 15].
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 100, notesPerBeat: 2), 106)
     }
 
     func testMidRangeRoundsToWholeBPM() {
-        // 90 × 0.06 = 5.4 → 95.4 → 95.
-        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 90), 95)
+        // 90 in eighths → 6%: 90 × 0.06 = 5.4 → 95.4 → 95.
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 90, notesPerBeat: 2), 95)
     }
 
     func testClampsUpToMinimumIncreaseAtSlowTempos() {
-        // 40 × 0.06 = 2.4 BPM, below the +3 floor → 43.
-        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 40), 43)
+        // 40 in sixteenths is 2.7 notes a second → 6%: 2.4 BPM, below the +3 floor → 43.
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 40, notesPerBeat: 4), 43)
     }
 
     func testClampsDownToMaximumIncreaseAtFastTempos() {
         // 300 × 0.06 = 18 BPM, above the +15 ceiling → 315.
-        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 300), 315)
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 300, notesPerBeat: 1), 315)
     }
 
     func testTargetAlwaysExceedsCommand() {
-        for command in stride(from: 30, through: 320, by: 1) {
-            XCTAssertGreaterThan(TempoStretch.targetBPM(forCommand: command), command,
-                                 "target must reach past command at \(command) BPM")
+        for perBeat in 1...4 {
+            for command in stride(from: 30, through: 320, by: 1) {
+                XCTAssertGreaterThan(TempoStretch.targetBPM(forCommand: command, notesPerBeat: perBeat),
+                                     command, "target must reach past command at \(command) × \(perBeat)")
+            }
         }
     }
 
     func testNonPositiveCommandReturnedUnchanged() {
-        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 0), 0)
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 0, notesPerBeat: 1), 0)
+    }
+
+    // MARK: - The step follows note speed (ADR 0332 D2)
+
+    func testTheSlowStepAppliesAtOneNoteASecondOrSlower() {
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 0.5), 0.10, accuracy: 1e-12)
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 1.0), 0.10, accuracy: 1e-12)
+    }
+
+    func testTheStandardStepAppliesFromTwoNotesASecond() {
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 2.0), 0.06, accuracy: 1e-12)
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 8.0), 0.06, accuracy: 1e-12)
+    }
+
+    func testTheStepEasesInAStraightLineBetween() {
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 1.5), 0.08, accuracy: 1e-12)
+        XCTAssertEqual(TempoStretch.reachProportion(notesPerSecond: 1.25), 0.09, accuracy: 1e-12)
+    }
+
+    /// The table the rule was chosen from (2026-12-03), in quarters: 40 → 44, 60 → 66, 80 → 87, and unchanged
+    /// from 120 up.
+    func testASlowQuarterNoteDrillGetsTheBiggerStep() {
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 40, notesPerBeat: 1), 44)   // 10% of 40
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 60, notesPerBeat: 1), 66)   // 10% of 60
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 80, notesPerBeat: 1), 87)   // 8.67% → 6.9
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 120, notesPerBeat: 1), 127) // 6%, as before
+    }
+
+    /// The point of measuring notes rather than beats: 60 BPM in sixteenths is four notes a second,
+    /// not slow, so it keeps the step it had.
+    func testTheSameBPMInSixteenthsKeepsTheStandardStep() {
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 60, notesPerBeat: 4), 64)
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 80, notesPerBeat: 2), 85)
+    }
+
+    func testARhythmBelowOneNoteABeatCountsAsOne() {
+        XCTAssertEqual(TempoStretch.targetBPM(forCommand: 60, notesPerBeat: 0),
+                       TempoStretch.targetBPM(forCommand: 60, notesPerBeat: 1))
     }
 
     // MARK: - Unit-generic core (the loop-fraction reuse path, ADR 0046)
