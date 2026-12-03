@@ -49,9 +49,10 @@ final class RampFloorTests: XCTestCase {
         let exercise = Exercise(currentTempo: 80)
         // Floor 68; the default 5-BPM stride seeds one intermediate stop (ADR 0221 D4) ⇒ warm-up
         // 68 · 74 — the "1" the run screen always showed, where the stride walk used to play three
-        // rungs (68 · 73 · 78). Dwell at 80; reach = 80 + clamp(4.8, 3…15) ⇒ 85; backoff =
-        // max(68, 80 − 5) = 75, which now sits below command so the tail survives.
-        XCTAssertEqual(exercise.ramp.plateaus.map(\.bpm), [68, 74, 80, 85, 75])
+        // rungs (68 · 73 · 78). Dwell at 80. No rhythm stated counts as quarters, 1.33 notes a second,
+        // so the reach step is 8.67% (ADR 0332 D2): 80 + 6.9 ⇒ 87; backoff = max(68, 80 − 7) = 73,
+        // which sits below command so the tail survives.
+        XCTAssertEqual(exercise.ramp.plateaus.map(\.bpm), [68, 74, 80, 87, 73])
         XCTAssertEqual(exercise.ramp.plateaus.map(\.intervals), [1, 1, 4, 1, 1])
     }
 
@@ -67,7 +68,8 @@ final class RampFloorTests: XCTestCase {
     func testDerivedBackoffAgreesWithTheRampItPlays() {
         let exercise = Exercise(currentTempo: 80)
         // The displayed backoff and the played one must not disagree — both take `rampFloor`.
-        XCTAssertEqual(exercise.derivedBackoff, 75)
+        // 80 − (87 − 80) = 73: the reach step for a quarter-note drill at 80 (ADR 0332 D2).
+        XCTAssertEqual(exercise.derivedBackoff, 73)
         XCTAssertEqual(exercise.ramp.plateaus.last?.bpm, exercise.derivedBackoff)
     }
 

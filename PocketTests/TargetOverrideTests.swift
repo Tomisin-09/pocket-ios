@@ -23,7 +23,7 @@ final class TargetOverrideTests: XCTestCase {
         XCTAssertTrue(exercise.hasTargetOverride)
         XCTAssertEqual(exercise.reachTempo, 140)
         // The pure auto value is untouched, so reset-to-auto can fall back to it.
-        XCTAssertEqual(exercise.derivedTarget, TempoStretch.targetBPM(forCommand: 100))
+        XCTAssertEqual(exercise.derivedTarget, TempoStretch.targetBPM(forCommand: 100, notesPerBeat: 1))
     }
 
     // MARK: - Exercise: promoteCommand auto-clear
@@ -71,7 +71,7 @@ final class TargetOverrideTests: XCTestCase {
 
     func testExerciseRampSummitsAtAutoWhenUnpinned() {
         let exercise = Exercise(currentTempo: 70, commandTempo: 100)
-        XCTAssertEqual(exercise.ramp.target, TempoStretch.targetBPM(forCommand: 100))
+        XCTAssertEqual(exercise.ramp.target, TempoStretch.targetBPM(forCommand: 100, notesPerBeat: 1))
     }
 
     // MARK: - Loop: effective reach falls through / returns the pin

@@ -56,6 +56,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The warm-up moves with your command tempo** (ADR 0332). Change Command on the run screen, the
+  routine's block preview or the Done screen, and the warm-up keeps the same share of it: a warm-up
+  of 68 under a command of 80 becomes 85 when command goes to 100, where before it stayed at 68 and
+  the climb grew. Lowering command lowers the warm-up the same way, and Command can now go below the
+  old warm-up, which it couldn't before.
+- **A slow drill reaches further** (ADR 0332). The reach above command is 10% while a drill plays a
+  note a second or slower, easing to the usual 6% by two a second. It goes by how fast the notes
+  come, not BPM alone, so a 60 BPM drill in quarters now reaches 66, and the same tempo in
+  sixteenths still reaches 64. A reach you've set yourself doesn't change.
 - **Chord charts draw open and muted strings smaller** (ADR 0329 D10). The ○ and × above the nut now
   scale with the chart, so on the chord picker's small charts they no longer run into each other.
 - **Click withdrawal never brings back a beat you turned off** (ADR 0326). A bar thinned to its

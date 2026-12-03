@@ -24,7 +24,7 @@ struct ExerciseTempoSection: View {
     @State private var preview = CommandTempoPreviewPlayer()
 
     /// The **auto** reach derived from the held command — the reset-to-auto fallback (ADR 0075).
-    private var autoReach: Int { TempoStretch.targetBPM(forCommand: command) }
+    private var autoReach: Int { exercise.autoReach(forCommand: command) }
     /// The **effective** reach: a pin when set, else the auto derivation.
     private var reach: Int { reachOverride ?? autoReach }
     private var reachIsCustom: Bool { reachOverride != nil }

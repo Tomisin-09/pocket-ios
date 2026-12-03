@@ -99,12 +99,15 @@ against this drill.
 onto one row per phase, in the order they play. Each row says what its phase will do; tap it to open
 its controls, one row at a time.
 
-- **Warm-up** — the climb up to command. **Start at** is the floor it climbs from.
+- **Warm-up** — the climb up to command. **Start at** is the floor it climbs from. It moves with
+  command: change Command and Start at keeps the same share of it.
 - **Command** — the fastest you own it. This is the anchor everything else derives from, and it is
   defined in [the app's own words](terms.md). Its **Hold** is how long the run stays there, which
   is where the reps count.
 - **Reach** — a brief touch above command. Worked out from your command tempo unless you set your
-  own, in which case a **Reset to auto** appears to hand it back.
+  own, in which case a **Reset to auto** appears to hand it back. The worked-out step is bigger for
+  a slow drill: 10% above command while the notes come a second apart or slower, easing to 6% by
+  two a second.
 - **Back off** — easing down after the top, so you finish on control rather than at the edge.
   **Settle at** is where it ends, worked out or pinned the same way as the reach.
 

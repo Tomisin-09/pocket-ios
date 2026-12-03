@@ -23,6 +23,10 @@ struct ExerciseRunView: View {
     // Local edit state — seeded from the exercise on appear, committed only on Start.
     @State var working = 0
     @State var command = 0
+    /// Where the current run of command edits began, so the warm-up follows command in proportion
+    /// without drifting (ADR 0332 D1). `nil` until command is first moved; cleared when the player
+    /// sets the warm-up by hand, which starts a new proportion.
+    @State var warmupAnchor: WarmupAnchor?
     /// The run's shape — which phases play, their rungs and their holds (ADR 0221). Seeded from the
     /// exercise, committed on Start / Save like the tempos.
     @State var shape = RunShape()
@@ -78,9 +82,9 @@ struct ExerciseRunView: View {
     /// True when the setup has unsaved edits — drives the Save Changes button.
     private var isDirty: Bool { baseline.map { $0 != current } ?? false }
 
-    /// The **auto** reach derived from the (local) command — proportional + clamped (ADR 0045); the
-    /// fallback for reset-to-auto.
-    var autoReach: Int { TempoStretch.targetBPM(forCommand: command) }
+    /// The **auto** reach derived from the (local) command — proportional + clamped (ADR 0045), the
+    /// step sized by the drill's note speed (ADR 0332 D2); the fallback for reset-to-auto.
+    var autoReach: Int { exercise.autoReach(forCommand: command) }
 
     /// The **effective** reach: a pinned override when set, else the auto reach (ADR 0075). Read by
     /// the run-setup extension to snapshot the reach for the post-run promote offer (ADR 0079).

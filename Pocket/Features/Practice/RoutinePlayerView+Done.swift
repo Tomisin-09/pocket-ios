@@ -50,10 +50,11 @@ extension RoutinePlayerView {
         switch owner {
         case .exercise(let exercise):
             // The chosen value is already clamped by the Done screen's stepper. Both setters carry
-            // their own invariants — `promoteCommand` drops a caught-up reach pin, `settleCommand`
-            // pulls the warm-up floor down and drops a caught-up backoff pin (ADR 0134 §6).
+            // their own invariants — a raise lifts the warm-up in proportion (ADR 0332 D1) and drops
+            // a caught-up reach pin; `settleCommand` lowers the warm-up in proportion and drops a
+            // caught-up backoff pin (ADR 0134 §6).
             switch revision {
-            case .raise(let tempo): exercise.promoteCommand(to: tempo)
+            case .raise(let tempo): exercise.promoteCommandCarryingWarmup(to: tempo)
             case .settle(let tempo): exercise.settleCommand(to: tempo)
             case .none: break
             }

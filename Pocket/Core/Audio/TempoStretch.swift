@@ -13,12 +13,31 @@ import Foundation
 /// passes a fraction of original tempo (`×`) with `×`-unit clamps — reusing this
 /// math unchanged rather than forking it.
 ///
+/// **An exercise's step depends on how fast its notes go** (ADR 0332 D2), not on BPM alone: 60 BPM
+/// in quarters is one note a second and 60 in sixteenths is four, and only the first is slow. So an
+/// exercise's reach is 10% above command while its notes go at one a second or slower, easing to
+/// the standard 6% by two a second. Loops keep 6%: a song has no note rate.
+///
+/// **And the warm-up follows command** (ADR 0332 D1): when command moves, the warm-up floor moves
+/// in proportion, so the climb to command stays the same share of it.
+///
 /// Kept free of SwiftUI/AVFoundation so the clamping/rounding boundaries (the kind
 /// of tempo math that breaks silently) are exhaustively unit-tested per AGENTS.md.
 enum TempoStretch {
 
-    /// Default proportional reach above the command tempo (6%).
+    /// Default proportional reach above the command tempo (6%): every loop's, and an exercise's once
+    /// its notes go at `settledNotesPerSecond` or faster.
     static let defaultProportion = 0.06
+
+    /// An exercise's reach while its notes go at `slowNotesPerSecond` or slower (ADR 0332 D2). At a
+    /// note a second a 6% step is a few BPM, too small a stretch to feel.
+    static let slowReachProportion = 0.10
+
+    /// The note speeds the exercise step eases between (ADR 0332 D2): the whole slow step at or
+    /// below one note a second, the standard 6% from two a second up, and a straight line between.
+    /// In quarters that is 60 and 120 BPM; in sixteenths, 15 and 30.
+    static let slowNotesPerSecond = 1.0
+    static let settledNotesPerSecond = 2.0
 
     /// Absolute BPM clamps on the exercise stretch: never less than +3 BPM (so the
     /// reach is real at slow tempos) and never more than +15 BPM (so it stays
@@ -61,11 +80,25 @@ enum TempoStretch {
         return command + increase
     }
 
-    /// Exercise convenience: the absolute-BPM target a whole-number command climbs
-    /// toward, proportional and clamped to `+3…+15` BPM, rounded to whole BPM.
-    static func targetBPM(forCommand command: Int,
-                          proportion: Double = defaultProportion) -> Int {
-        let reach = target(forCommand: Double(command), proportion: proportion,
+    /// The reach proportion for an exercise whose notes go at `notesPerSecond` (ADR 0332 D2):
+    /// `slowReachProportion` at or below `slowNotesPerSecond`, `defaultProportion` at or above
+    /// `settledNotesPerSecond`, and a straight line between.
+    static func reachProportion(notesPerSecond: Double) -> Double {
+        let span = settledNotesPerSecond - slowNotesPerSecond
+        let progress = ((notesPerSecond - slowNotesPerSecond) / span).clamped(to: 0...1)
+        return slowReachProportion + (defaultProportion - slowReachProportion) * progress
+    }
+
+    /// Exercise convenience: the absolute-BPM target a whole-number command climbs toward, its
+    /// proportion set by how fast the notes go at command (ADR 0332 D2), the increase clamped to
+    /// `+3…+15` BPM, rounded to whole BPM.
+    ///
+    /// `notesPerBeat` has no default on purpose: a caller that forgot the rhythm would get a step
+    /// sized for quarters, wrong by up to four times, and nothing would fail.
+    static func targetBPM(forCommand command: Int, notesPerBeat: Int) -> Int {
+        let notesPerSecond = Double(max(0, command) * max(1, notesPerBeat)) / 60
+        let reach = target(forCommand: Double(command),
+                           proportion: reachProportion(notesPerSecond: notesPerSecond),
                            minIncrease: bpmMinIncrease, maxIncrease: bpmMaxIncrease)
         return Int(reach.rounded())
     }
@@ -105,5 +138,45 @@ enum TempoStretch {
     /// (the working tempo) so it never undershoots the warm-up.
     static func backoffBPM(command: Int, target: Int, floor: Int) -> Int {
         max(floor, command - (target - command))
+    }
+
+    /// The warm-up floor once command moves from `oldCommand` to `newCommand` (ADR 0332 D1): the
+    /// same fraction of command it was before, so 68 under 80 becomes 85 under 100 and 60 under 70.
+    ///
+    /// - With **no gap to keep** (`working` at or above the old command), it takes the default floor
+    ///   below the new command, `warmupFloorBPM`. A ramp needs `command > working` to warm up at all,
+    ///   and this is the rule a settle already followed for that case (ADR 0134 §6).
+    /// - A gap that rounding would close is held open at 1 BPM, so a warm-up never vanishes by
+    ///   arithmetic.
+    /// - Never below `lowest` (the instrument's floor) and never above `newCommand`, so a command
+    ///   at the very bottom of the range gets no warm-up rather than an inverted one.
+    static func followingFloorBPM(working: Int, from oldCommand: Int, to newCommand: Int,
+                                  lowest: Int) -> Int {
+        let floor: Int
+        if oldCommand > 0, working < oldCommand {
+            let scaled = (Double(working) * Double(newCommand) / Double(oldCommand)).rounded()
+            floor = min(newCommand - 1, Int(scaled))
+        } else {
+            floor = warmupFloorBPM(forCommand: newCommand)
+        }
+        return min(newCommand, max(lowest, floor))
+    }
+}
+
+/// Where a run of command edits began (ADR 0332 D1): the warm-up and command as they stood before
+/// the first step.
+///
+/// The warm-up is always worked out from here, never from the previous step. Stepping command one
+/// BPM at a time and re-rounding at every step would move a floor of 68 under 80 by a whole BPM per
+/// step (68 × 81/80 = 68.85, rounded to 69), which is a fixed gap again: 88 under 100 instead of 85.
+/// A screen that edits command step by step holds one of these until the player touches the warm-up
+/// itself; a one-off move uses the tempos as they are.
+struct WarmupAnchor: Equatable {
+    let working: Int
+    let command: Int
+
+    /// The warm-up floor for `newCommand`, in proportion to this anchor.
+    func floor(forCommand newCommand: Int, lowest: Int) -> Int {
+        TempoStretch.followingFloorBPM(working: working, from: command, to: newCommand, lowest: lowest)
     }
 }
