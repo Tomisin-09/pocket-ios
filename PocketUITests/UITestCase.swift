@@ -129,6 +129,48 @@ class UITestCase: XCTestCase {
         return destination.exists
     }
 
+    // MARK: - Text fields
+
+    /// Empty a text field: select what's in it, delete, and repeat until it is actually empty.
+    ///
+    /// The obvious one-liner — tap, then one delete per character — is wrong three ways, and each has
+    /// failed on CI while passing locally.
+    ///
+    /// An empty SwiftUI `TextField` reports its **placeholder** as its `value`, so the count has to
+    /// come from a value that is really text.
+    ///
+    /// **A tap doesn't reliably put the caret anywhere.** A plain `tap()` lands it mid-string, at the
+    /// edge of the word under the touch. And on iOS 18 a tap in the empty space past the end of a
+    /// `TextField`'s text doesn't move the caret at all (XCUI reports the field there as its whole form
+    /// row, 362×44, where iOS 26 reports the field itself, 338×22). On CI's iOS 18.5 that is how
+    /// *New exercise*'s name test failed (ADR 0334): the tap that focused the field put the caret in
+    /// front of "fret 5", the tap meant to move it to the end left it there, so the deletes cleared
+    /// "A minor pentatonic · " and the typed "My box" went in front of the rest: "My boxfret 5". A
+    /// **triple tap** selects everything in a single-line field on both iOS 18.5 and 26.5 (measured),
+    /// and the first delete takes the selection; in a multi-line field it takes the paragraph.
+    ///
+    /// **A single burst of N deletes does not reliably delete N characters.** A fresh install seeds
+    /// Morning Routine with ADR 0177's description, about 130 characters; on CI's slower runner one
+    /// burst left 17 characters behind on the first attempt and 58 on the retry.
+    ///
+    /// So the value is re-read and the select and delete repeated until the field is empty, which
+    /// converges whatever a round left behind. The bound keeps a field that genuinely will not clear
+    /// from spinning: it fails, naming what is still in there.
+    @MainActor
+    func clear(_ field: XCUIElement, called name: String = "the field", rounds: Int = 10,
+               file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<rounds {
+            guard let value = field.value as? String,
+                  !value.isEmpty, value != field.placeholderValue else { return }
+            field.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count + 2))
+        }
+        let left = field.value as? String ?? ""
+        XCTAssertTrue(left.isEmpty || left == field.placeholderValue,
+                      "\(name) would not clear in \(rounds) rounds — it still reads “\(left)”",
+                      file: file, line: line)
+    }
+
     // MARK: - The share sheet (ADR 0236)
 
     /// The suite's other long wait, for the same reason: the work is genuinely variable, and it isn't
