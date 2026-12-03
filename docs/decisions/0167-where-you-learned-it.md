@@ -9,6 +9,10 @@
   collector* stops holding once that lands. The 2026-08-19 revision's *Delete* on an owner's row
   becomes *Remove*, which sends a source used nowhere else to *Not filed* (0264 D11). http/https only,
   no fetching or thumbnails, the `PasteButton` and nothing on run screens all stand.
+  ADR 0331 (2026-12-03) — phase 2's *"The picture viewer does not zoom; the PDF viewer does"* is
+  reversed for pictures: a picture pinches and double-taps to zoom. The 2048 px cap stands. It also
+  records that a PDF was being stored as a picture of page one, against *"stored whole"*; that is
+  fixed, and the rule stands.
 - **Relates to:** ADR 0001 (local files — the material is the player's own), ADR 0066 R4
   (typed optional owners over a generic `ownerKind + ownerID`), ADR 0070 (never grades the
   player), ADR 0077 (the run screen carries no authoring or review), ADR 0151 (a take

@@ -26,9 +26,9 @@ enum ReferenceAttachmentStore {
     ///
     /// A phone screenshot (1290×2796 on the master device) lands essentially native, which is the
     /// case this feature exists for; a photo taken with the camera app is cut by roughly an order of
-    /// magnitude in bytes. Above this, nothing on a phone screen is resolving the extra detail — and
-    /// these are read at card size, not pinch-zoomed into a tab reader (that would be the OCR feature
-    /// `docs/research/feasibility-tab-to-fretboard.md` explicitly does not plan).
+    /// magnitude in bytes. A picture pinches to zoom (ADR 0331 D2), and this cap stays where it was:
+    /// a phone screenshot is held at its own size, which is as sharp as a zoom into it can be. A page
+    /// that has to stay sharp at any zoom belongs in a PDF, which is stored whole.
     static let maxPixelSize = 2048
 
     /// JPEG quality for the image re-encode. High enough that screenshot text stays crisp at the
@@ -148,13 +148,20 @@ enum ReferenceAttachmentStore {
     /// is testable on bytes with no container, no picker and no device.
     static func resolve(_ data: Data,
                         contentType: UTType?) throws -> (bytes: Data, kind: ReferenceLinkKind) {
+        // **A PDF is asked about before an image, and the order is the whole point** (ADR 0331 D1).
+        // ImageIO reads PDFs too: handed one, it draws page one at 72 dpi and calls it a picture, so
+        // asking the image question first stored every real PDF as a 595 × 842 JPEG of its first
+        // page. Only a PDF with no pages escaped, which is what the old test fixture was.
+        if isPDF(data) {
+            guard data.count <= maxDocumentBytes else { throw ImportError.tooLarge }
+            return (data, .pdf)
+        }
+
         if let jpeg = try? downscaledJPEG(data) { return (jpeg, .image) }
 
         // Not an image. The only other things we store are documents, and both are size-capped
         // because neither is re-encoded.
         guard data.count <= maxDocumentBytes else { throw ImportError.tooLarge }
-
-        if isPDF(data) { return (data, .pdf) }
 
         // Text of some sort. **The claim chooses the encoding ladder; the bytes decide whether there
         // is any text at all.**
@@ -179,11 +186,17 @@ enum ReferenceAttachmentStore {
         return (data, .text)
     }
 
-    /// `%PDF-` at the head. The format's own magic number, checked rather than trusting an extension:
-    /// PDFKit will happily hand back an empty document for something that merely claims to be one.
+    /// `%PDF-` near the head. The format's own magic number, checked rather than trusting an
+    /// extension: PDFKit will happily hand back an empty document for something that merely claims to
+    /// be one. **Within the first 1,024 bytes, not only at byte 0**, because that is where PDF readers
+    /// look: some writers put a few bytes first, and a PDF missed here would go on to the image
+    /// question and come back as a picture of page one (ADR 0331 D1).
     static func isPDF(_ data: Data) -> Bool {
-        data.prefix(5).elementsEqual(Data("%PDF-".utf8))
+        data.prefix(pdfHeaderWindow).range(of: Data("%PDF-".utf8)) != nil
     }
+
+    /// How far into a file its `%PDF-` header may sit and still count.
+    static let pdfHeaderWindow = 1024
 
     /// The image re-encode. ImageIO rather than `UIImage`, for three reasons that all bite here:
     /// - it reads HEIC, which is what the camera roll actually hands over;

@@ -63,7 +63,7 @@ Four kinds go in, and each is shown the way it is meant to be read:
 
 | What you attach | How it opens |
 |---|---|
-| **A picture** — screenshot, photo of a page | Full width, at a size a phone can show |
+| **A picture** — screenshot, photo of a page | Full width. Pinch or double-tap to zoom in |
 | **A PDF** — the tab you downloaded | All of it, pageable and zoomable. Nothing is flattened or dropped |
 | **A `.txt`** — ASCII tab | Fixed-width and **not** wrapped, scrolling sideways, because that is the only way the strings line up |
 | **A `.md`** — your own written notes | Wrapped like prose, with **bold** and *italic* shown as formatting rather than asterisks |

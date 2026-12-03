@@ -1,4 +1,5 @@
 import ImageIO
+import UIKit
 import UniformTypeIdentifiers
 import XCTest
 @testable import Pocket
@@ -155,6 +156,45 @@ final class ReferenceAttachmentStoreTests: XCTestCase {
                        "a document is never re-encoded")
     }
 
+    /// The bug ADR 0331 D1 fixes, pinned on the PDF that exposed it: a real page, which ImageIO **can**
+    /// draw. Asked the image question first, it came back as a 595 × 842 JPEG of page one, and the old
+    /// fixture, a PDF with no pages, was the one kind ImageIO couldn't draw, so the test above passed
+    /// while every PDF a player attached was flattened.
+    func testARealPDFIsKeptAsAPDFNotAPictureOfItsFirstPage() throws {
+        let pdf = pdfFixture()
+        XCTAssertNoThrow(try ReferenceAttachmentStore.downscaledJPEG(pdf),
+                         "the fixture must be a PDF ImageIO can draw, or this test can't fail")
+
+        let stored = try ReferenceAttachmentStore.resolve(pdf, contentType: nil)
+
+        XCTAssertEqual(stored.kind, .pdf)
+        XCTAssertEqual(stored.bytes, pdf, "both pages, byte for byte")
+    }
+
+    /// A share or a picker can claim a PDF is an image. The bytes decide, so it is still a PDF.
+    func testAPDFClaimedAsAnImageIsStillAPDF() throws {
+        XCTAssertEqual(try ReferenceAttachmentStore.resolve(pdfFixture(), contentType: .jpeg).kind, .pdf)
+    }
+
+    /// Readers find `%PDF-` anywhere in the first 1,024 bytes, so this does too; further in, it isn't a
+    /// PDF header.
+    func testAPDFHeaderCountsWithinTheFirstKilobyte() {
+        let lead = Data(repeating: 0x20, count: 100)
+        XCTAssertTrue(ReferenceAttachmentStore.isPDF(lead + pdfFixture()))
+
+        let tooFar = Data(repeating: 0x20, count: ReferenceAttachmentStore.pdfHeaderWindow)
+        XCTAssertFalse(ReferenceAttachmentStore.isPDF(tooFar + pdfFixture()))
+    }
+
+    /// A PDF too big to keep whole is refused by the PDF branch, before ImageIO is ever asked.
+    func testAnOversizePDFIsRefusedAsTooLarge() {
+        let huge = Data("%PDF-1.7\n".utf8) + Data(repeating: 0x20, count: ReferenceAttachmentStore.maxDocumentBytes)
+
+        XCTAssertThrowsError(try ReferenceAttachmentStore.resolve(huge, contentType: .pdf)) { error in
+            XCTAssertEqual(error as? ReferenceAttachmentStore.ImportError, .tooLarge)
+        }
+    }
+
     /// The magic number decides, not the extension: PDFKit hands back an empty document for something
     /// that merely claims to be one, and a row saying *PDF* about that is a dead end.
     func testPDFIsRecognisedByItsHeaderNotItsClaimedType() throws {
@@ -276,10 +316,18 @@ final class ReferenceAttachmentStoreTests: XCTestCase {
 
     // MARK: - Fixtures
 
-    /// The smallest thing that is really a PDF: the header the format is identified by, plus enough
-    /// body that nothing downstream chokes on emptiness.
+    /// A real two-page A4 PDF with text on each page, the shape of the tab page that exposed ADR 0331
+    /// D1. It has to be real: a PDF with no pages is the one kind ImageIO can't draw, so a fake one
+    /// hides the bug this fixture exists to catch.
     private func pdfFixture() -> Data {
-        Data("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n".utf8)
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842)
+        return UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+            for number in 1...2 {
+                context.beginPage()
+                ("Formation \(number)" as NSString).draw(at: CGPoint(x: 72, y: 72),
+                                                         withAttributes: [.font: UIFont.systemFont(ofSize: 24)])
+            }
+        }
     }
 
     /// A real PNG of the requested size, so the downscale is measured against encoded bytes rather
