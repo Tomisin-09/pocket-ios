@@ -95,13 +95,18 @@ enum BassNeckLayout {
     /// anchor, since the two share the same position-label slot (2026-07-28).
     static func rootAnchor(in notes: [FretNote], root: Int, openMidi: [Int]) -> String {
         let count = openMidi.count
-        guard let anchor = notes.filter({ degree(of: $0, root: root, openMidi: openMidi) == 0 })
-            .min(by: { midi($0, openMidi: openMidi) < midi($1, openMidi: openMidi) }) else {
+        guard let anchor = rootAnchorNote(in: notes, root: root, openMidi: openMidi) else {
             let fret = notes.map(\.fret).filter { $0 > 0 }.min() ?? notes.map(\.fret).min() ?? 1
             return "From fret \(fret)"
         }
         return anchor.fret == 0
             ? "Root: open \(stringName(anchor.string, of: count))"
             : "Root on \(stringName(anchor.string, of: count)) · Fret \(anchor.fret)"
+    }
+
+    /// The note `rootAnchor` names: the box's lowest root, or `nil` when it holds none (ADR 0334 D2).
+    static func rootAnchorNote(in notes: [FretNote], root: Int, openMidi: [Int]) -> FretNote? {
+        notes.filter { degree(of: $0, root: root, openMidi: openMidi) == 0 }
+            .min { midi($0, openMidi: openMidi) < midi($1, openMidi: openMidi) }
     }
 }

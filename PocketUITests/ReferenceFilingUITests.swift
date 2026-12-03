@@ -169,7 +169,7 @@ final class ReferenceFilingUITests: UITestCase {
     @MainActor
     private func createDrill(named name: String, in app: XCUIApplication) {
         chooseTemplate("basic", in: app)
-        let field = app.textFields["e.g. Spider"]
+        let field = app.textFields[UITestHooks.exerciseNameField]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "the configure step has no name field")
         field.tap()
         field.typeText(name)

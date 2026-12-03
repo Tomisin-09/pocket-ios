@@ -96,7 +96,8 @@ final class AppStoreShots: ManualShotCase {
     /// The drill is **made here, through New exercise**, the way a player makes one: a fresh install
     /// seeds seven exercises and no arpeggio (`PracticePresets.firstRunSlugs`), so the catalog's
     /// *A Minor 7 Arpeggio* is in no library a new player has. The form opens on A minor 7 for guitar
-    /// (`ConfigureExerciseForm.seededArpeggio`), so the name says what is drawn. Create opens the new
+    /// (`ConfigureExerciseForm.seededArpeggio`), so the name says what is drawn. The form suggests its
+    /// own name for it now (ADR 0334); the shot types over it to keep the frame as it was. Create opens the new
     /// drill's run screen (`NewExerciseFlow`). Waiting for `Counting in` to go is the same gate
     /// `ManualExerciseShots.testRunLive` uses, for its reason: a capture on arrival is a clean
     /// photograph of a screen counting down.
@@ -114,7 +115,7 @@ final class AppStoreShots: ManualShotCase {
         scrollIntoFrame(arpeggios, called: "the Arpeggios template", in: app)
         tap(arpeggios, labelled: "the Arpeggios template",
             revealing: app.navigationBars["New arpeggios"], called: "the New arpeggios form")
-        let name = app.textFields["e.g. A minor 7 arpeggio"]
+        let name = app.textFields[UITestHooks.exerciseNameField]
         XCTAssertTrue(name.waitForExistence(timeout: Self.shootTimeout),
                       "the New arpeggios form has no name field.\n\(stepLog)")
         // A tap doesn't always give the field focus, and typing without it fails outright ("Neither
@@ -126,6 +127,12 @@ final class AppStoreShots: ManualShotCase {
             let wait = expectation(for: focused, evaluatedWith: name)
             if XCTWaiter().wait(for: [wait], timeout: Self.tapProbeTimeout) == .completed { break }
             note("tap \(attempt) on the name field didn't give it focus")
+        }
+        // The form fills the name in from the options (ADR 0334), *A minor 7 arpeggio · fret 5*. The shot
+        // keeps the catalog's name it has always shown, so clear the suggestion before typing it.
+        if let filled = name.value as? String, !filled.isEmpty, filled != name.placeholderValue {
+            name.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: filled.count + 2))
         }
         name.typeText("A Minor 7 Arpeggio")
         note("named the drill 'A Minor 7 Arpeggio'")

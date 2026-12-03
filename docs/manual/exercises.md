@@ -218,8 +218,11 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
      | alt: The New warm-up configure step showing the Name field and the fretboard run editor with its Generate and Draw your own control
      | state: New exercise sheet, Warm-up template chosen, top of the configure step -->
 
-- **Name** — required, and **Create** stays unavailable until you give it one. The field suggests
-  something appropriate to the template.
+- **Name** — filled in from what you choose below it, such as *A minor pentatonic · fret 5* or
+  *G–C–D changes*, and it keeps up as you change those choices. Type over it and it stays as you typed
+  it. Clear it and the suggestion comes back. Basic, Rhythm, Ear training, Theory, Your own practice
+  and a drill you draw yourself have nothing to name it from, so they start empty, and **Create** waits
+  for a name.
 - **The shape** — if your template has an editor, it opens here, seeded so there is always something
   to run. Scales, Arpeggios and the warm-up family offer **Generate** or **Draw your own**: generate
   and you set a finger pattern, where on the neck it starts, how far across it travels and whether

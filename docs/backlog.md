@@ -32,10 +32,11 @@ a setting. The rest is below.
   arrows. Search shows one list grouped by page. Swap opens on the page of the chord it replaces.
   The folded Tier 2 and Tier 3 sections go. Amends ADR 0109 and 0122's folding. Mockup:
   https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
-- **Suggested exercise names.** The name fills itself from the options (*A minor pentatonic ·
-  position 2 · in thirds*) and follows them until the player types over it. Today the field is
-  required and its placeholder is a fixed example. Later, with its own ADR: a key finder from Name the
-  notes, offering a loop's key and never applying it, since ADR 0225 keeps every label the player's.
+- **Suggested exercise names.** **Built: ADR 0334** (12-03, on `pocket-503`). The name fills itself
+  from the options (*A minor pentatonic · fret 5 · in 3rds*) and follows them until the player types
+  over it; templates with nothing to read keep a required field. Still open, with its own ADR: a key
+  finder from Name the notes, offering a loop's key and never applying it, since ADR 0225 keeps every
+  label the player's.
 
 ### Parked
 

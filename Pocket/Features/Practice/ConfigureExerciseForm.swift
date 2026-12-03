@@ -110,13 +110,13 @@ struct ConfigureExerciseForm: View {
     @Query var plannerGoals: [Goal]
 
     /// `initialName` and `initialTriads` come from a door that knows the exercise (`NewExerciseSeed`,
-    /// ADR 0313 D9): the form opens named, and an Arpeggios form on Triads with that run.
+    /// ADR 0313 D9): the form opens named, and an Arpeggios form on Triads with that run. With no name
+    /// given, the form opens on the one its options suggest (ADR 0334).
     init(template: ExerciseTemplate, initialCommand: Int, initialSignature: TimeSignature,
          initialInstrument: Instrument = .guitar, initialSongs: [Song] = [],
          initialSkillIDs: [String] = [], initialName: String = "", initialTriads: TriadRun? = nil,
          create: @escaping (NewExercisePlan) -> Void) {
         self.template = template
-        _name = State(initialValue: initialName)
         if let initialTriads {
             _triads = State(initialValue: initialTriads)
             _arpeggioShape = State(initialValue: .triads)
@@ -131,9 +131,7 @@ struct ConfigureExerciseForm: View {
         _command = State(initialValue: initialCommand)
         _signature = State(initialValue: initialSignature)
         let bars = initialSignature.beats
-        let strumSeed = template.defaultStrumPattern ?? .downstrokes(beatsPerBar: bars)
-        _strum = State(initialValue: strumSeed.resized(slotsPerBeat: strumSeed.slotsPerBeat,
-                                                       beatsPerBar: bars))
+        _strum = State(initialValue: Self.seededStrum(template: template, beatsPerBar: bars))
         _run = State(initialValue: Self.seededRun(template: template, instrument: initialInstrument))
         _scale = State(initialValue: Self.seededScale(template: template, instrument: initialInstrument))
         _arpeggio = State(initialValue: Self.seededArpeggio(template: template,
@@ -157,17 +155,20 @@ struct ConfigureExerciseForm: View {
         _customDrill = State(initialValue: drillSeed.resized(notesPerBeat: drillSeed.notesPerBeat,
                                                              beatsPerBar: bars))
         _chords = State(initialValue: template.defaultChordProgression ?? .empty)
-        let sheetSeed = template.defaultStrumChordSheet ?? .empty
-        _strumChords = State(initialValue: StrumChordSheet(
-            strumPattern: sheetSeed.strumPattern.resized(
-                slotsPerBeat: sheetSeed.strumPattern.slotsPerBeat, beatsPerBar: bars),
-            chordProgression: sheetSeed.chordProgression))
+        _strumChords = State(initialValue: Self.seededSheet(template: template, beatsPerBar: bars))
+        _name = State(initialValue: initialName.isEmpty
+            ? Self.openingName(template: template, instrument: initialInstrument, triads: initialTriads,
+                               beatsPerBar: bars)
+            : initialName)
     }
 
     var body: some View {
         Form {
             Section("Name") {
-                TextField(namePlaceholder, text: $name)
+                // The suggestion is the placeholder only while the field is empty; filled, the field
+                // keeps the example as its label, so VoiceOver doesn't read the name twice (ADR 0334).
+                TextField(name.isEmpty ? suggestedName ?? namePlaceholder : namePlaceholder, text: $name)
+                    .accessibilityIdentifier(UITestHooks.exerciseNameField)
             }
             switch template.bespokeEditor {
             case .strumming?: strumSection
@@ -191,6 +192,9 @@ struct ConfigureExerciseForm: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle("New \(template.displayName.lowercased())")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: suggestedName) { old, new in
+            name = SuggestedExerciseName.follow(name, from: old, to: new)
+        }
         .onChange(of: signature) { _, meter in
             strum = strum.resized(slotsPerBeat: strum.slotsPerBeat, beatsPerBar: meter.beats)
             customDrill = customDrill.resized(notesPerBeat: customDrill.notesPerBeat,
@@ -274,9 +278,12 @@ private extension ConfigureExerciseForm {
 
 // MARK: - Derived state
 
-private extension ConfigureExerciseForm {
+extension ConfigureExerciseForm {
+    /// The name Create saves: what the field holds, or the suggestion when the player has cleared it
+    /// (ADR 0334 D4).
     var trimmedName: String {
-        name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return typed.isEmpty ? (suggestedName ?? "") : typed
     }
 
     var trimmedInstructions: String {
@@ -351,17 +358,6 @@ private extension ConfigureExerciseForm {
             return arpeggioShape == .triads && instrument == .guitar ? .triads(triads) : .arpeggio(arpeggio)
         case .fretboardGrid: return .custom(customDrill)
         case .strumming, .chords, .strumChords, .freeform, .none: return nil
-        }
-    }
-
-    var namePlaceholder: String {
-        switch template {
-        case .strumming: return "e.g. Folk strum"
-        case .scales: return "e.g. A minor pentatonic"
-        case .arpeggios: return "e.g. A minor 7 arpeggio"
-        case .chords: return "e.g. G–C–D changes"
-        case .strumChords: return "e.g. Verse groove"
-        default: return "e.g. Spider"
         }
     }
 }
