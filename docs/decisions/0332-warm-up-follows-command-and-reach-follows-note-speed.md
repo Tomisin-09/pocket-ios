@@ -8,6 +8,9 @@
 - **Amends:** ADR 0134 — §6 moved the floor on a settle only when the new command had passed it.
   D1 moves it on every settle, in proportion, and keeps §6's guarantee that a settled ramp still
   warms up. §6's backoff-pin rule and §10's split between the model and the run screens stand.
+- **Amended by:** ADR 0333 (2026-12-03) — *Leaves unchanged: loops* below is reversed. Loops take
+  D1's warm-up rule, held at their 5-point gap, and a reach step sized by the song's beat through
+  D2's curve, 6% where the song's tempo is unknown. Everything here for exercises stands.
 - **Leaves unchanged:** loops. A loop's reach stays 6% in `×` units, since a song has no note rate,
   and its `rampFloor` already keeps its own gap below command.
 - **Schema:** none. The reach is derived, never stored, and the floor is the existing

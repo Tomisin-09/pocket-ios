@@ -152,57 +152,71 @@ extension LoopRunView {
 
     /// Commit the post-run completion screen (ADR 0082) — the same `RoutineBlockDoneView` a routine
     /// block finishes on, reused for a standalone loop run: an optional mastery self-rating, an
-    /// optional journal note, and the opt-in promote, committed together in the one Finish. Each may
-    /// be a no-op (unchanged rating, empty note, toggle off). When on, `promoteTo` is the chosen
-    /// (possibly custom) command percent — already clamped by the screen's stepper — so command moves
-    /// there and a caught-up reach pin drops. Everything lands through the single write path
-    /// (`persist`, ADR 0057); there's no following Start, so this *is* the commit.
-    func commitCompletion(mastery: Int?, note: String, kind: EntryKind,
-                          revision: CommandOffer.Revision?) {
+    /// optional journal note, and the opt-in tempo card, committed together in the one Finish. Each
+    /// may be a no-op (unchanged rating, empty note, card off). When on, `change` carries the chosen
+    /// command, warm-up and reach (ADR 0333 D3) — already clamped by the screen's steppers — so command
+    /// moves there carrying the warm-up, and a caught-up reach pin drops. Everything lands through the
+    /// single write path (`persist`, ADR 0057); there's no following Start, so this *is* the commit.
+    func commitCompletion(mastery: Int?, note: String, kind: EntryKind, change: TempoChange?) {
         // Stamped before the revision, as on the exercise screen (ADR 0169).
         loop.rateMastery(mastery)
         _ = JournalWriter.add(to: .loop(loop), text: note, kind: kind, into: modelContext)
-        switch revision {
+        switch change?.revision {
         case .raise(let percent):
-            command = percent
-            clearOverrideIfCaughtUp()
-        case .settle(let percent):
             // Through the local setup state, as on the exercise screen: `persist()` re-derives the
-            // model from these `@State` percents (ADR 0057). A loop needs no floor pull-down —
-            // `Loop.rampFloor` forces its own gap below command — but `working` is held here as a raw
-            // percent that `adjustWorking` keeps at or below command, so it comes down with it.
-            working = min(working, percent)
-            command = percent
+            // model from these `@State` percents (ADR 0057). The warm-up rises with command, in
+            // proportion (ADR 0333 D1).
+            carryCommand(to: percent)
+        case .settle(let percent):
+            // The warm-up comes down with command, in proportion, and a caught-up backoff pin drops,
+            // or the tail would vanish (ADR 0134 §6).
+            carryCommand(to: percent)
             backoffOverride = CommandOffer.survivingBackoffPin(backoffOverride, command: percent)
         case .none:
             break
         }
+        // Then the card's own rows (ADR 0333 D3): a warm-up it showed, and a reach set by hand.
+        if let warmup = change?.warmup { working = clampWorking(warmup); warmupAnchor = nil }
+        if let reach = change?.reach { pinReach(reach) }
         persist()
         haptic(.light)
         completion = nil
     }
 
     // Pure clamps — `StepperButton` owns the ±/hold-repeat haptics, so these must not fire their own.
-    func adjustWorking(by delta: Int) {
-        working = min(command, max(Self.percentRange.lowerBound, working + delta))
-    }
-    func adjustCommand(by delta: Int) {
-        command = min(Self.percentRange.upperBound, max(working, command + delta))
-        clearOverrideIfCaughtUp()
-    }
+    func adjustWorking(by delta: Int) { working = clampWorking(working + delta); warmupAnchor = nil }
+    func adjustCommand(by delta: Int) { carryCommand(to: command + delta) }
 
-    /// Working stays in range and never above command (the floor sits below the owned speed).
+    /// Working stays in range and never above command (the floor sits below the owned speed). Setting
+    /// it by hand starts a new proportion for command to carry.
     func setWorking(_ value: Int) {
-        working = min(command, max(Self.percentRange.lowerBound, value))
+        working = clampWorking(value)
+        warmupAnchor = nil
         haptic(.light)
     }
 
-    /// Command stays in range and never below working; a pinned reach that command has caught up to
+    /// Command stays in range and the warm-up follows it; a pinned reach that command has caught up to
     /// is dropped (the reach re-derives above the new command), mirroring the model auto-clear.
     func setCommand(_ value: Int) {
-        command = min(Self.percentRange.upperBound, max(working, value))
-        clearOverrideIfCaughtUp()
+        carryCommand(to: value)
         haptic(.light)
+    }
+
+    /// Move the held command and carry the warm-up with it in proportion (ADR 0333 D1), worked out
+    /// from where this run of edits began (`warmupAnchor`), so stepping doesn't drift into a fixed gap.
+    /// Command no longer stops at the warm-up, because the warm-up follows it down. The one path every
+    /// command edit on this screen takes, the Done screen's included.
+    func carryCommand(to value: Int) {
+        let anchor = warmupAnchor ?? WarmupAnchor(working: working, command: command)
+        warmupAnchor = anchor
+        command = clampPercent(value)
+        working = loop.followingFloorPercent(forCommand: command, from: anchor)
+        clearOverrideIfCaughtUp()
+    }
+
+    /// Working stays in range and never above command.
+    func clampWorking(_ value: Int) -> Int {
+        min(command, max(Self.percentRange.lowerBound, value))
     }
 
     /// Pin the reach to a nudged value (no haptic — `StepperButton` owns it). Clamped **above**

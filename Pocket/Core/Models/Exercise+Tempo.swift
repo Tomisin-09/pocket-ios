@@ -209,6 +209,49 @@ extension Exercise {
         commandNotesPerBeat = noteRate?.perBeat
     }
 
+    /// **Land the Done screen's tempo card** (ADR 0333 D3): command first, through the setter its
+    /// direction needs, then the card's warm-up and a reach set by hand.
+    ///
+    /// Both command setters carry their own invariants — a raise lifts the warm-up in proportion (ADR
+    /// 0332 D1) and drops a caught-up reach pin; a settle lowers the warm-up in proportion and drops a
+    /// caught-up backoff pin (ADR 0134 §6). The card's warm-up then overwrites the carried one, which
+    /// it equals unless the player set it. The routine player lands through here; the standalone run
+    /// screen applies the same steps to its own `@State` (ADR 0057).
+    func apply(_ change: TempoChange) {
+        switch change.revision {
+        case .raise(let tempo): promoteCommandCarryingWarmup(to: tempo)
+        case .settle(let tempo): settleCommand(to: tempo)
+        case .none: break
+        }
+        if let warmup = change.warmup { setWarmup(warmup) }
+        if let reach = change.reach { setReach(reach) }
+    }
+
+    /// Set the warm-up floor by hand (ADR 0333 D3). On an un-measured exercise `workingTempo` aliases
+    /// command, so command is pinned where it reads first, or writing the floor would drag it down too
+    /// — the block preview's rule.
+    func setWarmup(_ tempo: Int) {
+        if !hasMeasuredCommand { promoteCommand(to: command) }
+        workingTempo = tempo
+    }
+
+    /// Set the reach by hand (ADR 0333 D3): a pin, kept above command, or no pin when it lands on the
+    /// auto reach, as the run screen's reach row does (ADR 0075).
+    func setReach(_ tempo: Int) {
+        let value = max(command + 1, tempo)
+        targetTempoOverride = value == derivedTarget ? nil : value
+    }
+
+    /// The Done screen's warm-up and reach for this exercise (ADR 0333 D3). A row hides for a phase the
+    /// run doesn't play.
+    var doneCompanions: CompanionTempos {
+        CompanionTempos(warmup: includeWarmup ? rampFloor : nil,
+                        reach: includeReach ? reachTempo : nil,
+                        reachPin: targetTempoOverride,
+                        reachRule: .notesPerBeat(reachNotesPerBeat),
+                        warmupGap: 0)
+    }
+
     /// Whether the routine steps every N **bars** or every N **seconds** — typed view over
     /// `rampIntervalUnitRaw`.
     var rampIntervalUnit: MetronomeIntervalUnit {

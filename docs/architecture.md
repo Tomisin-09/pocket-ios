@@ -1139,8 +1139,9 @@ hook). Each run screen keeps its own per-unit engine (`StandaloneMetronomeEngine
 (one command-ramp pass) through additive `onRampFinished` / `onFinished` / `onReachedEnd` engine
 callbacks; the conductor itself plays only the fixed rest countdown. On completion a unit lands on a
 **Done screen** (`RoutineBlockDoneView` — completion beat + optional mastery tap + optional inline note +
-an optional **Move command to {value}** promote toggle for a summited exercise (opt-in, exercises-only,
-target defaults to the reach but is **editable** for a custom command — ADR 0079 §7) + an **Up next**
+an optional **command revision** card for an exercise or a loop (opt-in; ADR 0079 §7, ADR 0134 — and
+since ADR 0333 D3 **Warm-up · Command · Reach** rows that follow command until stepped by hand, pure
+in `CompanionTempos`, landed as a `TempoChange` through `Exercise.apply(_:)` / `Loop.apply(_:)`) + an **Up next**
 preview of the next unit, committed together on Continue/Finish; a top-left chevron exits the routine
 from here) — **manual advance the default** (ADR 0071 R4); the `routineAutoAdvance` setting (default off)
 advances straight through instead (skipping the Done screen and so any promote), Skip bypasses the gate. A block authored to **repeat** (`RoutineItem.reps`, ADR

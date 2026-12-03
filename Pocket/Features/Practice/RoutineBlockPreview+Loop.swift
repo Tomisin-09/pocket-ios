@@ -31,6 +31,9 @@ struct LoopBlockPreview: View {
     @State private var showSettings = false
     /// The open phase row (ADR 0221 D1), whose bars the staircase lights.
     @State private var openPhase: RampPhase? = .command
+    /// Where the current run of command edits began, so the warm-up follows command in proportion
+    /// without drifting (ADR 0333 D1). Cleared when the warm-up is set by hand.
+    @State private var warmupAnchor: WarmupAnchor?
 
     init(loop: Loop, plannedMinutes: Int? = nil, usesAuthoredLength: Binding<Bool>,
          recordsTake: Binding<Bool>) {
@@ -190,14 +193,21 @@ struct LoopBlockPreview: View {
         commit {
             if !loop.hasMeasuredCommand { loop.promoteCommand(to: loop.command) }
             loop.speed = Double(clampPercent(min(command, value))) / 100
+            warmupAnchor = nil   // a warm-up set by hand starts a new proportion
         }
         haptic(.light)
     }
 
-    /// Command stays in range and never below the floor; a reach the new command has caught up to is
+    /// Command stays in range and the warm-up follows it in proportion, from where this run of edits
+    /// began (ADR 0333 D1). Each step saves, so without the anchor the floor would be re-rounded from
+    /// the last saved step and drift into a fixed gap. A reach the new command has caught up to is
     /// dropped inside `promoteCommand` (ADR 0075).
     private func setCommand(_ value: Int) {
-        commit { loop.promoteCommand(to: Double(clampPercent(max(working, value))) / 100) }
+        commit {
+            let anchor = warmupAnchor ?? loop.warmupAnchor
+            warmupAnchor = anchor
+            loop.promoteCommandCarryingWarmup(to: Double(clampPercent(value)) / 100, from: anchor)
+        }
         haptic(.light)
     }
 

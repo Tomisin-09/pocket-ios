@@ -176,6 +176,12 @@ the reach you just played. A run with **Reach** off never went above command, so
 up. Moving your command tempo starts the rating again at the new tempo, and the drill's **Progress**
 section shows the old one as *Last rated 5 at 70 BPM*.
 
+Switch the offer on and it shows three rows, **Warm-up**, **Command** and **Reach**, each as where
+it was and where it's going: *60 → 66*. The warm-up and the reach move with command as you step it,
+by the same rules as on the run screen, until you step one of them yourself. A row is left out when
+the run had that phase switched off. Nothing changes unless you switch the offer on, and switching it
+on without moving anything changes nothing either.
+
 A run you stop by hand does not land there and does not log. The practice log records runs that
 finished, because a run cut short has no honest length to claim.
 

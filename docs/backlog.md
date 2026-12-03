@@ -10,7 +10,8 @@ Tomisin's notes from using the app, reviewed against the code on 2026-12-02 and 
 and the PDF fix were built straight away (ADR 0331). **The tempo note is built too, as ADR 0332:** the
 warm-up follows command in proportion wherever command moves, and the reach step goes by note speed
 (10% at a note a second or slower, easing to 6% by two a second). Tomisin chose that as the rule, not
-a setting. The rest is below.
+a setting. **ADR 0333 followed the same day:** loops take both rules (the reach by the song's beat),
+and the Done screen's card sets the warm-up and the reach beside command. The rest is below.
 
 ### Agreed, not built
 

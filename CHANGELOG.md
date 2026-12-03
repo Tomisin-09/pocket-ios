@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **The Done screen can set the warm-up and the reach** (ADR 0333). Switch on *Change the command
+  tempo* after a run and it now shows three rows, **Warm-up**, **Command** and **Reach**, each with
+  where it was and where it's going. The warm-up and reach move with command as you step it, the same
+  way they do on the run screen, until you step one yourself. It works for loops too, in percent. A
+  row is left out when the run had that phase switched off.
 - **Seven new scales and seven new arpeggios** (ADR 0328). Scales: Harmonic Minor, Phrygian
   Dominant, Melodic Minor, Locrian ♮2, Altered, and the two Diminished scales (half–whole and
   whole–half). Arpeggios: Minor-major 7, Half-diminished 7, Diminished 7, and Dominant 7♭5, 7♯5, 7♭9
@@ -56,6 +61,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Loops follow their command tempo too** (ADR 0333). Change a loop's command on its run screen,
+  the routine's block preview or the Done screen and its warm-up keeps the same share of it, as a
+  drill's does: 80% under 90% becomes 89% when command goes to 100%, and comes down with it on a
+  settle. A loop's reach now goes by the song's beat where the song has a tempo: 10% above command
+  while the loop plays a beat a second or slower, easing to the usual 6% by two a second, so a
+  120 BPM song slowed to 50% reaches 55%. A song with no tempo keeps 6%, and a reach you've set
+  yourself doesn't change.
 - **The warm-up moves with your command tempo** (ADR 0332). Change Command on the run screen, the
   routine's block preview or the Done screen, and the warm-up keeps the same share of it: a warm-up
   of 68 under a command of 80 becomes 85 when command goes to 100, where before it stayed at 68 and

@@ -16,10 +16,11 @@ import Foundation
 /// **An exercise's step depends on how fast its notes go** (ADR 0332 D2), not on BPM alone: 60 BPM
 /// in quarters is one note a second and 60 in sixteenths is four, and only the first is slow. So an
 /// exercise's reach is 10% above command while its notes go at one a second or slower, easing to
-/// the standard 6% by two a second. Loops keep 6%: a song has no note rate.
+/// the standard 6% by two a second. A loop counts the song's **beats** instead (ADR 0333 D2), since
+/// a recording has no note rate of its own, and keeps 6% when the song's tempo isn't known.
 ///
-/// **And the warm-up follows command** (ADR 0332 D1): when command moves, the warm-up floor moves
-/// in proportion, so the climb to command stays the same share of it.
+/// **And the warm-up follows command** (ADR 0332 D1, loops by ADR 0333 D1): when command moves, the
+/// warm-up floor moves in proportion, so the climb to command stays the same share of it.
 ///
 /// Kept free of SwiftUI/AVFoundation so the clamping/rounding boundaries (the kind
 /// of tempo math that breaks silently) are exhaustively unit-tested per AGENTS.md.
@@ -103,6 +104,24 @@ enum TempoStretch {
         return Int(reach.rounded())
     }
 
+    /// A loop's reach above `command` (×), its step sized by the **song's beats a second** at that
+    /// speed (ADR 0333 D2): `songBPM × command / 60` through the same curve an exercise's notes take
+    /// (ADR 0332 D2), so a 120 BPM song at 50% is one beat a second and reaches +10%. A song whose
+    /// tempo isn't known keeps the standard 6%.
+    ///
+    /// `songBPM` has no default on purpose, as `targetBPM`'s rhythm has none: a caller that forgot it
+    /// would get 6% everywhere and nothing would fail.
+    static func loopTargetSpeed(forCommand command: Double, songBPM: Double?) -> Double {
+        targetSpeed(forCommand: command, proportion: loopReachProportion(songBPM: songBPM, command: command))
+    }
+
+    /// The reach proportion for a loop of a `songBPM` song played at `command` (×): the beats a second
+    /// it plays, through `reachProportion`, or `defaultProportion` when the tempo is unknown.
+    static func loopReachProportion(songBPM: Double?, command: Double) -> Double {
+        guard let songBPM, songBPM > 0, command > 0 else { return defaultProportion }
+        return reachProportion(notesPerSecond: songBPM * command / 60)
+    }
+
     /// Loop convenience (ADR 0046/0059, Phase B): the `×`-of-original target a measured loop
     /// climbs toward — proportional and clamped to `+0.02…+0.10×`, then **capped at 100% (the
     /// song's real tempo) until the player owns full tempo** so the reach reads as a milestone on
@@ -146,16 +165,17 @@ enum TempoStretch {
     /// - With **no gap to keep** (`working` at or above the old command), it takes the default floor
     ///   below the new command, `warmupFloorBPM`. A ramp needs `command > working` to warm up at all,
     ///   and this is the rule a settle already followed for that case (ADR 0134 §6).
-    /// - A gap that rounding would close is held open at 1 BPM, so a warm-up never vanishes by
-    ///   arithmetic.
+    /// - A gap that rounding would close is held open at `minGap`, so a warm-up never vanishes by
+    ///   arithmetic: 1 BPM for an exercise, and 5 points for a loop, whose model plays its floor at
+    ///   least that far below command anyway (`Loop.measuredWarmupGap`, ADR 0333 D1).
     /// - Never below `lowest` (the instrument's floor) and never above `newCommand`, so a command
     ///   at the very bottom of the range gets no warm-up rather than an inverted one.
     static func followingFloorBPM(working: Int, from oldCommand: Int, to newCommand: Int,
-                                  lowest: Int) -> Int {
+                                  lowest: Int, minGap: Int = 1) -> Int {
         let floor: Int
         if oldCommand > 0, working < oldCommand {
             let scaled = (Double(working) * Double(newCommand) / Double(oldCommand)).rounded()
-            floor = min(newCommand - 1, Int(scaled))
+            floor = min(newCommand - max(1, minGap), Int(scaled))
         } else {
             floor = warmupFloorBPM(forCommand: newCommand)
         }
@@ -175,8 +195,10 @@ struct WarmupAnchor: Equatable {
     let working: Int
     let command: Int
 
-    /// The warm-up floor for `newCommand`, in proportion to this anchor.
-    func floor(forCommand newCommand: Int, lowest: Int) -> Int {
-        TempoStretch.followingFloorBPM(working: working, from: command, to: newCommand, lowest: lowest)
+    /// The warm-up floor for `newCommand`, in proportion to this anchor, at least `minGap` below it
+    /// (`TempoStretch.followingFloorBPM`).
+    func floor(forCommand newCommand: Int, lowest: Int, minGap: Int = 1) -> Int {
+        TempoStretch.followingFloorBPM(working: working, from: command, to: newCommand, lowest: lowest,
+                                       minGap: minGap)
     }
 }

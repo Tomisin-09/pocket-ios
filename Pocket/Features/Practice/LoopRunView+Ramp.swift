@@ -9,9 +9,10 @@ import SwiftUI
 extension LoopRunView {
 
     /// The **auto** reach (% of original) derived from the (local) command — proportional + clamped
-    /// via the `×`-unit `TempoStretch`, mapped back to percent. The fallback for reset-to-auto.
+    /// via the `×`-unit `TempoStretch`, its step sized by the song's beat (ADR 0333 D2), mapped back
+    /// to percent. The fallback for reset-to-auto.
     var autoReach: Int {
-        LoopCommandRamp.percent(TempoStretch.targetSpeed(forCommand: Double(command) / 100))
+        LoopCommandRamp.percent(loop.autoReach(forCommand: Double(command) / 100))
     }
 
     /// The **effective** reach (% of original): a pinned override when set, else the auto reach

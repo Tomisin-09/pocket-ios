@@ -49,6 +49,9 @@ struct RoutineBlockDoneView: View {
     /// *how the offer leans* does: the player chooses the lean by tapping the mastery dots on this
     /// screen, after it was built. `CommandOffer.bounds(for:anchors:)` turns a lean into a range.
     let anchors: CommandOffer.Anchors?
+    /// The warm-up and reach either side of command, which the card shows and lets the player set
+    /// (ADR 0333 D3), or `nil` for the command row alone.
+    let companions: CompanionTempos?
     /// How the revision value reads — bare BPM for an exercise, `%` for a loop (ADR 0082).
     let unit: TempoUnit
     /// Whether this is the last block — the primary reads **Finish** (→ end-of-routine summary)
@@ -66,11 +69,12 @@ struct RoutineBlockDoneView: View {
     /// only it knows the owner.
     var onPlayTake: (() -> Void)?
     /// Commit the optional mastery (unchanged ⇒ pass through), the optional note **and its kind tag**
-    /// (🎯/⚡️/🧗/📝/🎬 — defaults to `.note`, ADR 0100), and the accepted command revision — `nil`
-    /// when the toggle is off, else a `.raise`/`.settle` carrying the chosen (possibly custom) value
-    /// (ADR 0079 §7, ADR 0134) — then advance.
+    /// (🎯/⚡️/🧗/📝/🎬 — defaults to `.note`, ADR 0100), and the accepted tempo change — `nil` when
+    /// the toggle is off or the card changes nothing, else the command move (a `.raise`/`.settle`
+    /// carrying the chosen value, ADR 0079 §7, ADR 0134) with the warm-up and reach (ADR 0333 D3) —
+    /// then advance.
     let onContinue: (_ mastery: Int?, _ note: String, _ kind: EntryKind,
-                     _ revision: CommandOffer.Revision?) -> Void
+                     _ change: TempoChange?) -> Void
 
     /// A plain descriptor of the upcoming unit — kept value-only so this view stays SwiftData-free
     /// (the host builds it from the next stage).
@@ -96,16 +100,22 @@ struct RoutineBlockDoneView: View {
     @State var revisionOn = false
     /// The command value to revise to — the active config's default, editable within its bounds.
     @State var revisionValue: Int
+    /// The warm-up and reach the player has stepped by hand, or `nil` while each follows command
+    /// (ADR 0333 D3).
+    @State var warmupByHand: Int?
+    @State var reachByHand: Int?
 
     init(title: String, initialMastery: Int?,
-         anchors: CommandOffer.Anchors? = nil, unit: TempoUnit = .bpm,
+         anchors: CommandOffer.Anchors? = nil, companions: CompanionTempos? = nil,
+         unit: TempoUnit = .bpm,
          isLast: Bool, upNext: UpNext?,
          savedTake: SavedTake? = nil, onPlayTake: (() -> Void)? = nil,
          onContinue: @escaping (_ mastery: Int?, _ note: String, _ kind: EntryKind,
-                                _ revision: CommandOffer.Revision?) -> Void) {
+                                _ change: TempoChange?) -> Void) {
         self.title = title
         self.initialMastery = initialMastery
         self.anchors = anchors
+        self.companions = companions
         self.unit = unit
         self.isLast = isLast
         self.upNext = upNext
@@ -144,6 +154,8 @@ struct RoutineBlockDoneView: View {
         // the toggle off with it means a re-lean is never committed unseen.
         .onChange(of: activeBounds) { _, updated in
             revisionValue = updated?.defaultTarget ?? 0
+            warmupByHand = nil
+            reachByHand = nil
             revisionOn = false
         }
         .animation(.easeInOut(duration: 0.2), value: activeStance)
@@ -283,7 +295,7 @@ struct RoutineBlockDoneView: View {
 
     private var continueBar: some View {
         Button {
-            onContinue(mastery, note, kind, acceptedRevision)
+            onContinue(mastery, note, kind, acceptedChange)
         } label: {
             Label(isLast ? "Finish" : "Continue",
                   systemImage: isLast ? "flag.checkered" : "arrow.right")
@@ -295,6 +307,10 @@ struct RoutineBlockDoneView: View {
     }
 }
 
+/// An eighth-note drill at command 100: the warm-up starts at 85 and the reach derives to 106.
+private let previewCompanions = CompanionTempos(warmup: 85, reach: 106, reachPin: nil,
+                                                reachRule: .notesPerBeat(2), warmupGap: 0)
+
 /// Both offers, on a drill rated 4 — the row opens on the **raise**. Tapping down to 2 flips it to
 /// the settle in place, which is the interaction worth watching in the canvas (ADR 0134 §2).
 /// An exercise at command 100 with plenty of room either way. Rated 4, so the row opens leaning
@@ -305,6 +321,7 @@ struct RoutineBlockDoneView: View {
                          initialMastery: 4,
                          anchors: .init(command: 100, floor: 30, ceiling: 300,
                                         raiseTarget: 106, settleTarget: 94),
+                         companions: previewCompanions,
                          isLast: false,
                          upNext: .init(title: "A Minor Pentatonic",
                                        detail: "Command 92 → 98 BPM",
@@ -317,6 +334,7 @@ struct RoutineBlockDoneView: View {
                          initialMastery: 2,
                          anchors: .init(command: 100, floor: 30, ceiling: 300,
                                         raiseTarget: 106, settleTarget: 94),
+                         companions: previewCompanions,
                          isLast: true,
                          upNext: nil) { _, _, _, _ in }
 }
@@ -328,6 +346,7 @@ struct RoutineBlockDoneView: View {
                          initialMastery: nil,
                          anchors: .init(command: 100, floor: 30, ceiling: 300,
                                         raiseTarget: 106, settleTarget: 94),
+                         companions: previewCompanions,
                          isLast: true,
                          upNext: nil) { _, _, _, _ in }
 }
@@ -338,6 +357,8 @@ struct RoutineBlockDoneView: View {
                          initialMastery: 1,
                          anchors: .init(command: 85, floor: 25, ceiling: 150,
                                         raiseTarget: 90, settleTarget: 80),
+                         companions: .init(warmup: 72, reach: 90, reachPin: nil,
+                                           reachRule: .songBeat(songBPM: 120), warmupGap: 5),
                          unit: .percent,
                          isLast: true,
                          upNext: nil) { _, _, _, _ in }
