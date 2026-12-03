@@ -24,8 +24,9 @@ final class SuggestedExerciseNameUITests: UITestCase {
                       "Generate didn't bring the name back: “\(text(of: field))”")
 
         focus(field)
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: text(of: field).count + 2))
+        // Not a tap at the end and a burst of deletes: on iOS 18 that tap doesn't move the caret, which
+        // the focusing tap had left in front of "fret 5", and the name read "My boxfret 5".
+        clear(field, called: "the name field")
         field.typeText("My box")
         draw.tap()
         // Give a wrong follow its chance to land before reading the field.
