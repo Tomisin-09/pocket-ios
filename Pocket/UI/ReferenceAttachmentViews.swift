@@ -126,20 +126,15 @@ struct ReferenceAttachmentViewer: View {
     private var content: some View {
         switch payload {
         case .image(let image):
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        // The title *is* the alt text (ADR 0167 phase 2 decision 4). It is not
-                        // required, so an unnamed picture reads as the word `displayTitle` falls
-                        // back to.
-                        .accessibilityLabel(link.displayTitle)
-                    note
+            // Laid out as the PDF is, note on top, because the picture now takes the whole height to
+            // zoom in (ADR 0331 D2). The title *is* the alt text (ADR 0167 phase 2 decision 4). It is
+            // not required, so an unnamed picture reads as the word `displayTitle` falls back to.
+            VStack(alignment: .leading, spacing: 0) {
+                if link.displayNote != nil {
+                    note.padding(20)
+                    Divider()
                 }
-                .padding(20)
+                ZoomableImageView(image: image, accessibilityLabel: link.displayTitle)
             }
 
         case .pdf(let document):

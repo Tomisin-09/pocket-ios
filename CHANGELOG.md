@@ -67,6 +67,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   neck or the strum lane keeps its place through a tempo change instead of jumping.
 - **The click no longer stutters while the screen is busy** (ADR 0325). It's now queued on its own
   thread, so scrolling, or a sheet opening, can't hold it up.
+- **Pictures in your references zoom** (ADR 0331). Pinch, or double-tap to go in and out, the way a
+  PDF already does. Any note you wrote now sits above the picture.
+
+### Fixed
+- **A PDF you attach stays a PDF** (ADR 0331). It was being saved as a picture of its first page, so
+  a tab of several pages kept only page one, at a size too small to read. PDFs attached before this
+  update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
 - **Recordings can be heard on the metronome's clock before they're built in** (ADR 0327). Debug

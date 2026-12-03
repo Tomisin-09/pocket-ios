@@ -4,6 +4,66 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## From the 12-02 phone notes (decided 2026-12-03)
+
+Tomisin's notes from using the app, reviewed against the code on 2026-12-02 and decided on 12-03. Zoom
+and the PDF fix were built straight away (ADR 0331). The rest is below.
+
+### Agreed, not built
+
+- **One neck editor for Draw your own, Name the notes and Write a tab, on a redesigned neck.** Name the
+  notes and the tab writer already share `NeckNoteEditor` (ADR 0235 D3). Draw your own
+  (`FretboardDrillEditor`) moves onto it and gains its row: one line that keeps the current note in the
+  middle, the 3 notes before and after numbered on the neck (`NeckNeighbours`), and a + at the end, so
+  the 8-bar cap (`maxBars`) goes. Techniques (Into it, Bend, Vibrato) come too. The neck becomes a
+  guitar neck for all three (11-19's look, reopened), with note names as a switch. **The guide stays as
+  it is: every note of the chosen scale or arpeggio across the neck, not a position box** (Tomisin,
+  12-03). Mockup: https://claude.ai/artifact/XqpL8uPYqC3T1QR5jpU6ZU. Owed to the ADR: does changing the
+  subdivision keep the notes or the timing; do drawn joins replace the Legato template's automatic
+  ones (ADR 0251); techniques are new stored data on `FretboardDrill`, and the run screen and Hear
+  have to show and play them. Found while reviewing: Tomisin was copying a five-bar tab of eighths
+  into Draw your own as Quarters, which is about 40 notes, more than the 32 that 8 bars of quarters
+  holds.
+- **The chord picker as pages** (Tomisin liked it, 12-03). One page per set (My chords, Movable,
+  Triads, Shells, Open, Sus & 6ths, Jazz & altered), changed by swiping, by a row of named tabs or by
+  arrows. Search shows one list grouped by page. Swap opens on the page of the chord it replaces.
+  The folded Tier 2 and Tier 3 sections go. Amends ADR 0109 and 0122's folding. Mockup:
+  https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
+- **The warm-up follows the command tempo, in proportion** (Tomisin, 12-03). Today, changing command
+  moves the reach but leaves the warm-up where it was, unless command drops below it
+  (`CommandOffer.settledFloor`), so raising command lengthens the warm-up climb. The fix: a command
+  change scales the warm-up by the same ratio, wherever command is changed (run screen, exercise
+  sheet, the Done screen's offer). **The reach step as a setting** (today +6%, clamped +3 to +15 BPM,
+  or a bigger step at slow tempos) is my reading of "a settings tweak", not yet confirmed.
+- **Suggested exercise names.** The name fills itself from the options (*A minor pentatonic ·
+  position 2 · in thirds*) and follows them until the player types over it. Today the field is
+  required and its placeholder is a fixed example. Later, with its own ADR: a key finder from Name the
+  notes, offering a loop's key and never applying it, since ADR 0225 keeps every label the player's.
+
+### Parked
+
+- **A click or pop when a routine starts**, just before the tune-up question. No audio code runs on
+  that path. The Start button's medium haptic is the suspect. Test with System Haptics off first.
+- **Combining chord and scale practice**: a chord, then 2–3 notes of its scale, then the next chord.
+  It grew out of "finish on a chord after a scale shape" and needs thinking through.
+- **Quizzes (interval and chord-progression ear training).** Tomisin is happy to change the site's
+  *"The app will never tell you you're wrong"*, but the feature needs more thought, and our own
+  recorded sounds first, so it's for a future update. The rule to amend then is ADR 0094 T2c and T3,
+  not ADR 0070, which is already about playing only. Change the site's line when the feature ships,
+  not before.
+- **Seeing the next note while playing an exercise** (Tomisin, 12-03; parked the same day). On the
+  run screen the neck would ring the next note or two, on or off per exercise. Mocked up as the
+  RunNext artboard in the neck-editor mockup. Parked because it helps at slow tempos and is not
+  needed as the tempo rises, because making mistakes without it is part of learning, and because the
+  app's own recorded sounds, when they arrive, will be feedback enough. Unsolved if it returns: a
+  repeated note (the same string and fret twice) has nowhere to put its ring, since the ring would
+  sit on the lit dot.
+- **Making an exercise from a photo of a tab** (Tomisin, 12-03), if the Oracle returns. Not decided
+  here. Notes in this session's review: a Claude vision model reads typeset tab, and a PDF can be sent
+  as a PDF. The result would open in Draw your own for the player to check, which reverses ADR 0235
+  D1's "never detected" for that path. Pictures and PDFs would leave the device, which needs ADR 0092
+  and the privacy texts.
+
 ## 1.7: the metronome becomes a band, and new scales to play over it (planned 2026-11-28 to 30)
 
 Planned with Tomisin over three sessions. Each slice gets its own ADR. **Slice 1 is built: ADR 0325**
