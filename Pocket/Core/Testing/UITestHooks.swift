@@ -159,6 +159,10 @@ enum UITestHooks {
     /// do with wording.
     static let routineDescriptionField = "routine.descriptionField"
 
+    /// The New exercise form's **Name** field. Its placeholder shows the suggested name when the options
+    /// suggest one (ADR 0334), so it changes as the options do and can't be what a test finds it by.
+    static let exerciseNameField = "exercise.nameField"
+
     /// The control that opens a take's own screen (ADR 0174) — the title half of a take row, which
     /// is a separate button from the play glyph beside it.
     ///

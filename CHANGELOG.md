@@ -56,6 +56,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A new exercise names itself** (ADR 0334). The Name field fills in from what you choose below it,
+  *A minor pentatonic · fret 5*, *1-3-2-4 · fret 5*, *G–C–D changes*, and keeps up as you change
+  them. Type over it and it's yours. Clear it and the suggestion comes back. Basic, Rhythm, Ear
+  training, Theory, Your own practice and a drill you draw yourself still need a name typed.
 - **The warm-up moves with your command tempo** (ADR 0332). Change Command on the run screen, the
   routine's block preview or the Done screen, and the warm-up keeps the same share of it: a warm-up
   of 68 under a command of 80 becomes 85 when command goes to 100, where before it stayed at 68 and

@@ -59,7 +59,7 @@ final class PracticeAsTriadsUITests: UITestCase {
                                       file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(app.navigationBars["New arpeggios"].waitForExistence(timeout: Self.uiTimeout),
                       "the New exercise form did not open on Arpeggios", file: file, line: line)
-        let nameField = app.textFields["e.g. A minor 7 arpeggio"]
+        let nameField = app.textFields[UITestHooks.exerciseNameField]
         XCTAssertTrue(nameField.waitForExistence(timeout: Self.uiTimeout), "the form has no name field",
                       file: file, line: line)
         XCTAssertEqual(nameField.value as? String, "\(name) as triads", file: file, line: line)
