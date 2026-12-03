@@ -48,10 +48,12 @@ extension ConfigureExerciseForm {
     }
 
     /// The payload a template's name is read from: the one its editor authors, as `plan` carries it.
-    /// A drill drawn by hand reaches here as `.custom` and reads as nothing.
-    static func nameSource(editor: ExerciseTemplate.BespokeEditor?, fretboard: FretboardContent?,
-                           strum: StrumPattern, chords: ChordProgression,
-                           sheet: StrumChordSheet) -> SuggestedExerciseName.Source? {
+    /// A drill drawn by hand reaches here as `.custom` and reads as nothing. `nonisolated` because it
+    /// touches no view state and a unit test calls it; on a `View` it would otherwise be main-actor
+    /// isolated, which CI's Swift 6 toolchain refuses from XCTest's nonisolated context.
+    nonisolated static func nameSource(editor: ExerciseTemplate.BespokeEditor?, fretboard: FretboardContent?,
+                                       strum: StrumPattern, chords: ChordProgression,
+                                       sheet: StrumChordSheet) -> SuggestedExerciseName.Source? {
         switch editor {
         case .strumming?: return .strum(strum)
         case .chords?: return .chords(chords)
