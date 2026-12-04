@@ -115,6 +115,8 @@ enum AppSettings {
         /// `AppSettings+ChordPicker`.
         static let chordPickerPageGuitar = "chordPickerPageGuitar"
         static let chordPickerPageBass = "chordPickerPageBass"
+        /// Whether the editors' neck names its empty spots (ADR 0336 D7), in `AppSettings+NeckEditor`.
+        static let neckShowsNames = "neckShowsNames"
         #if DEBUG
         /// DEBUG-only A/B for ADR 0140 §3. Never read in Release, which always compensates.
         static let compensateStretchLatency = "compensateStretchLatency"

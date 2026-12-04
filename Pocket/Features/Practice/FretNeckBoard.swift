@@ -19,6 +19,12 @@ enum NeckGeometry {
     }
 }
 
+/// How the board is drawn (ADR 0336 D7): the dot grid, every spot a ringed dot, which *Watch it on the neck*
+/// draws; or a guitar's neck (`NeckWood`), which the editors draw, their empty spots the wood showing through.
+enum NeckLook {
+    case grid, guitar
+}
+
 /// A fret as a scroll target, typed apart from every other integer id on the board.
 private struct FretAnchor: Hashable {
     let fret: Int
@@ -41,6 +47,9 @@ private struct FretAnchor: Hashable {
 /// `pinned`, when `showsPinned`, is a spot per string in a column between the names and the board that
 /// doesn't scroll, so it's in reach at any fret: the ✕ a string is struck dead with (ADR 0262 D2). The
 /// exercise editor's board has none.
+///
+/// `look` is the dot grid unless the caller asks for a guitar's neck (ADR 0336 D7): then the wood, wires and
+/// strings are drawn under the rows, and the inlays go onto the wood from the row under it.
 struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View {
     /// One name per string, thinnest first, the order the rows are drawn in.
     let stringNames: [String]
@@ -48,6 +57,7 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
     var scrollTarget: Int?
     var headroom: CGFloat = 0
     var showsPinned = false
+    var look = NeckLook.grid
     @ViewBuilder let cell: (_ string: Int, _ fret: Int) -> Cell
     @ViewBuilder let marks: () -> Marks
     @ViewBuilder let beneath: () -> Beneath
@@ -66,14 +76,14 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                         .foregroundStyle(PocketColor.textSecondary)
                         .frame(height: 30)
                 }
-                Color.clear.frame(width: 1, height: 26)   // aligns labels against the inlay + number rows
+                Color.clear.frame(width: 1, height: footerHeight)   // aligns labels against the rows under the board
             }
             .padding(.top, headroom)
             .frame(width: NeckGeometry.namesWidth)   // fixed gutter — matches FretboardGrid so the two boards line up
             if showsPinned {
                 VStack(spacing: 4) {
                     ForEach(stringNames.indices, id: \.self) { row in pinned(row) }
-                    Color.clear.frame(width: 1, height: 26)   // as the names: the inlay + number rows
+                    Color.clear.frame(width: 1, height: footerHeight)   // as the names: the rows under the board
                 }
                 .padding(.top, headroom)
                 .frame(width: NeckGeometry.cellSize)
@@ -94,10 +104,15 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                         .background(alignment: .topLeading) {
                             beneath().allowsHitTesting(false)
                         }
+                        .background {
+                            if look == .guitar {
+                                NeckWood(stringCount: stringNames.count, maxFret: maxFret, headroom: headroom)
+                            }
+                        }
                         .overlay(alignment: .topLeading) {
                             marks().allowsHitTesting(false)
                         }
-                        inlayRow
+                        if look == .grid { inlayRow }
                         fretNumbers
                     }
                 }
@@ -111,6 +126,10 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
             }
         }
     }
+
+    /// What's under the rows, beside the names: the inlay row and the ruler on the grid, and only the ruler on
+    /// a guitar's neck, whose inlays are on the wood.
+    private var footerHeight: CGFloat { look == .grid ? 26 : 16 }
 
     /// Neck inlays under the board — the same frets a real neck marks, read from `FretboardGrid` so the
     /// authoring board and the practice board can't drift apart. Earns its keep at 24 frets, where

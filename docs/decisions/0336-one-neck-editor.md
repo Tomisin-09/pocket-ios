@@ -2,7 +2,8 @@
 
 - **Status:** Accepted. Decided with Tomisin on 2026-12-03 (one editor, techniques, the guide as it is,
   the guitar neck reopened) and 2026-12-04 (D4, D5, D6 and the three slices). From his phone notes of
-  2026-12-02. Building on `pocket-506-one-neck-editor`, slice 1 first.
+  2026-12-02. Built in three slices: `pocket-506-one-neck-editor`, `pocket-507-drill-bends-and-vibrato`
+  and `pocket-508-guitar-neck-and-names`, each stacked on the one before.
 - **Date:** 2026-12-04
 - **Amends:** ADR 0251 — its rejected *"Name the notes' Into it control in the drill editor"* is taken
   (D5 here). **D2**'s *"never stored"* now covers only the automatic joins: a join the player draws is
@@ -86,7 +87,9 @@ Each slice is its own branch and PR, and each adds an *As built* note here.
   run of an odd length already does, and which moves the downbeat on each pass. Slice 1 builds the
   proposal unless Tomisin chooses otherwise.
 - **The Names switch's default and scope** (slice 3). Proposed: one switch shared by the three editors,
-  on by default, so Name the notes reads as it does now.
+  on by default, so Name the notes reads as it does now. **Built as proposed, Tomisin to confirm**
+  (2026-12-04): each is one constant, `AppSettings.neckShowsNamesDefault` and `neckNamesShared`, so either
+  changes in a line. Unshared, each editor keeps its own under its voice's id.
 - ~~**Whether a drill's payload version goes to 2** (slice 2).~~ Closed 2026-12-04: it stays at 1. See
   *As built*, slice 2.
 
@@ -148,6 +151,34 @@ Each slice is its own branch and PR, and each adds an *As built* note here.
   and new `DrillDraftTests`. Hosted-window shots of the run board on a held bend, a release with
   vibrato, vibrato alone and a pre-bend, and of the editor. Owed: a device pass, and a store written by
   an older build opened in this one.
+
+**Slice 3** (2026-12-04, `pocket-508-guitar-neck-and-names`, stacked on slice 2's):
+
+- **The look** (D7). `FretNeckBoard` takes a `look`: the dot grid, which *Watch it on the neck* keeps
+  (0254 stays parked), or a guitar's neck, which `NeckNoteEditor` asks for, so all three editors change
+  together. `NeckWood` draws it under the spots in the board's own coordinates: the board from the nut on,
+  its far end rounded; a wire in the gap between each two frets, so a spot sits between its wire and the
+  one before, as a fretted note does; the inlays on the wood at the frets `FretboardGrid` marks (one
+  between the G and D strings, two at 12 and 24), which take the place of the inlay row under the board;
+  and the strings, 1 to 2½ points, thicker towards the low one, a bass taking the thick end. Colours are
+  ink at an opacity, as the surface roles are, so it reads on both canvases and in every theme.
+- **What sits on the wood.** An empty spot is no dot, only its name. Two things changed from the
+  2026-12-03 mockup, both seen in the first shots: a string ran through every name and read as a strike
+  through it, so the board is drawn opaque and a name sits on a patch of the same wood that hides the
+  string under its letters; and the strings start at the nut, so the open column, off the wood, keeps the
+  grid's faint ring (an open string's *o*) rather than reading as a second column of string names beside
+  the letters. A placed note or a guide's dot sits on a disc of wood, so a see-through fill doesn't show a
+  string through it.
+- **Names** (D7). A pill at the right of the instrument row, *Names on* or *Names off*, toggles every empty
+  spot's name; a placed note always says its name, and VoiceOver says every spot's either way. The editor
+  reads the setting for itself (`NeckNamesSetting`), so the three owners pass nothing new; Draw your own
+  gains the instrument row, with only the pill in it. A `-uiTesting` launch clears it, as it does the
+  chord picker's page.
+- **Checked:** `NeckWoodTests` (string widths, a spot between its wires, the inlays' frets and places, the
+  default and the shared key), five mutants caught by the tests aimed at them; a UI test that the pill
+  turns names off and they stay off when the sheet opens again. Hosted-window shots of the three editors
+  before and after, names on and off, dark and light. Owed: a device pass, and the editors' manual figures
+  (on the reshoot list, not shot here).
 
 ## Consequences
 

@@ -53,6 +53,9 @@ struct PocketApp: App {
             // And the chord picker's remembered page (ADR 0335): a test that picks a shell would open
             // every later test's *Add* on Shells.
             AppSettings.resetChordPickerPages()
+            // And the editors' Names switch (ADR 0336 D7): a test that turns names off would leave every
+            // later test's neck, and the editors' figures, without them.
+            AppSettings.resetNeckNames()
             // And the moon theme (ADR 0311) and the icon choice (ADR 0314): the manual's figures are
             // Blood Moon's, and so is the suite.
             AppSettings.resetMoonTheme()

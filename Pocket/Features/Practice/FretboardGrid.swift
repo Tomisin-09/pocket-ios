@@ -129,8 +129,9 @@ struct FretboardGrid: View {
     /// fall within the visible fret window — a faint orientation cue, same as the wood inlays on a
     /// real neck, so "which position is this" reads at a glance without counting fret lines. Internal
     /// so the authoring boards mark the same frets from the same list rather than a second copy of it.
-    static let singleInlayFrets: Set<Int> = [3, 5, 7, 9, 15, 17, 19, 21]
-    static let doubleInlayFrets: Set<Int> = [12, 24]
+    /// `nonisolated` so the nonisolated `NeckWood.inlays` can read them on CI's Swift 6.0 (ADR 0336).
+    nonisolated static let singleInlayFrets: Set<Int> = [3, 5, 7, 9, 15, 17, 19, 21]
+    nonisolated static let doubleInlayFrets: Set<Int> = [12, 24]
 
     private func inlayDots(width: CGFloat, height: CGFloat) -> some View {
         let visible = lowestFret..<(lowestFret + span)

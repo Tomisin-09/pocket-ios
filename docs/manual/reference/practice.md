@@ -256,7 +256,9 @@ Then say what it was on one of two sheets (the ⓘ beside `Chords` and `Into it`
 you heard. Fret & string is the neck: tap where you played the note, and it moves straight on to the
 next one without playing anything; only tapping a note in the strip plays. The marks below stay on the
 note you just placed, and the line above them says which, until you place the next. With `Chords` on it
-stays put, since a chord is several taps. Every spot carries its note name faintly. The three notes
+stays put, since a chord is several taps. The neck is a guitar's, and with `Names on` over it every
+empty spot carries its note name on the wood; tap it for `Names off` to see only the neck and what's
+placed. It's one switch with the tab writer and Draw your own. The three notes
 before the one you're naming are filled and the three after it ringed, fading the further they are, each
 with its number, so a lick reads in order even where it comes back to the same fret; the rest of the
 pass sits faintly behind them. The row over the neck, *Guitar · Standard* until you change it, sets

@@ -19,8 +19,9 @@ a setting. The rest is below.
   editor, then Bend and Vibrato, then the guitar neck. Tomisin chose: a new subdivision keeps the notes;
   Legato's automatic joins stay and a drawn one overrides; when Hear returns (ADR 0253), it plays a bent
   note where it lands. Open: how a part-full last bar plays (built as a whole bar, to confirm); whether
-  Draw your own wants the release join between two taps (left out: see 0336 D6). **Slice 1 built** on
-  `pocket-506` (PR #494); **slice 2 built** on `pocket-507`. Name the
+  Draw your own wants the release join between two taps (left out: see 0336 D6); the Names switch's
+  default and scope (built as proposed, one switch on by default, to confirm). **Slice 1 built** on
+  `pocket-506` (PR #494); **slice 2 built** on `pocket-507`; **slice 3 built** on `pocket-508`. Name the
   notes and the tab writer already share `NeckNoteEditor` (ADR 0235 D3). Draw your own
   (`FretboardDrillEditor`) moves onto it and gains its row: one line that keeps the current note in the
   middle, the 3 notes before and after numbered on the neck (`NeckNeighbours`), and a + at the end, so

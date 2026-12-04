@@ -35,6 +35,33 @@ final class NameTheNotesUITests: UITestCase {
         app.navigationBars["Name the notes"].buttons["Cancel"].tap()
     }
 
+    /// *Names* over the neck (ADR 0336 D7) starts on, turns off with a tap, and is still off when the sheet
+    /// opens again; with it off a spot still says its note to VoiceOver. Its default and scope are
+    /// `NeckWoodTests`'; this is the wiring from the pill to the setting.
+    @MainActor
+    func testNamesTurnOffAndStayOffWhenTheSheetOpensAgain() {
+        let app = openNameTheNotes()
+        let names = app.descendants(matching: .any)["neck.names"]
+        XCTAssertTrue(names.waitForExistence(timeout: Self.uiTimeout), "no Names pill over the neck")
+        XCTAssertEqual(names.value as? String, "On", "names should start on")
+        names.tap()
+        XCTAssertTrue(waitForValue("Off", on: names),
+                      "the pill didn't turn names off: \(String(describing: names.value))")
+        XCTAssertTrue(neckSpot("G string, fret 2, A", in: app).exists, "a spot should still say its note")
+        attach(app, named: "naming-names-off")
+
+        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        let name = app.buttons["count.saved.name"]
+        XCTAssertTrue(reveal(name, in: app), "the saved piece's button went")
+        name.tap()
+        let again = app.descendants(matching: .any)["neck.names"]
+        XCTAssertTrue(again.waitForExistence(timeout: Self.uiTimeout), "no Names pill on opening again")
+        XCTAssertEqual(again.value as? String, "Off", "names should stay off")
+        again.tap()
+        XCTAssertTrue(waitForValue("On", on: again), "the pill didn't turn names back on")
+        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+    }
+
     /// A ✕ beside a string names the note muted and moves on, as placing does; *Muted* on By ear does too
     /// (ADR 0262 D2, D3). The chips say it aloud as muted, never "multiplication x".
     @MainActor
@@ -169,6 +196,13 @@ final class NameTheNotesUITests: UITestCase {
         original.tap()
         XCTAssertTrue(waitForLabel("G minor, as recorded", on: line), "Original key didn't go back: \(line.label)")
         XCTAssertFalse(app.descendants(matching: .any)["count.saved.hidden"].exists, "the names should be back")
+    }
+
+    /// Wait for `element` to carry `value`, as `waitForLabel` waits for a label.
+    @MainActor
+    private func waitForValue(_ value: String, on element: XCUIElement) -> Bool {
+        let settled = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: element)
+        return XCTWaiter().wait(for: [settled], timeout: Self.uiTimeout) == .completed
     }
 
     // MARK: - The way in
