@@ -81,6 +81,22 @@ struct NeckEditorParts: Equatable, Sendable {
                                          releaseJoins: false)
 }
 
+/// Which part of the editor one `NeckNoteEditor` draws (ADR 0337 D5). Name the notes and the writer draw it
+/// whole. Draw your own draws it twice, the neck and then the marks, with its row between them, so a tap on
+/// the neck shows up just under it and the marks sit under the note they change. The editor holds no state of
+/// its own, so its two halves can't disagree.
+enum NeckEditorPiece: Equatable, Sendable {
+    /// The neck and everything under it.
+    case whole
+    /// The instrument row and the board, and what's said about the note in hand.
+    case neck
+    /// *Into it*, *Bend* and *Vibrato*, on their own.
+    case marks
+
+    var drawsNeck: Bool { self != .marks }
+    var drawsMarks: Bool { self != .neck }
+}
+
 /// What the ⓘ beside *Into it* says in Draw your own (ADR 0336 D5).
 enum DrawingInfo {
     static let into =

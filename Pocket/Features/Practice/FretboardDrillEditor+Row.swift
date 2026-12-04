@@ -176,7 +176,9 @@ extension FretboardDrillEditor {
 
     // MARK: - The line under the row
 
-    /// For a picked note: *Insert before N* and *Take note N out* (ADR 0235 D3, reused).
+    /// For a picked note: *Insert before N* and *Take note N out* (ADR 0235 D3, reused). Otherwise what a tap
+    /// on the neck will do, in the writer's words (ADR 0337 D5): one line, under the row it fills, where a
+    /// paragraph at the foot of the editor said it before.
     @ViewBuilder private var rowLine: some View {
         if let note = draft.selected {
             HStack(spacing: 18) {
@@ -186,23 +188,28 @@ extension FretboardDrillEditor {
                     .accessibilityIdentifier("drill.takeOut")
             }
         } else if draft.slot < draft.count {
-            Text("Adding before note \(draft.slot + 1).")
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
+            NamingControls.hint("Each tap adds a note before \(draft.slot + 1).")
+                .accessibilityIdentifier("drill.hint")
+        } else {
+            NamingControls.hint(draft.isEmpty ? "Tap the neck for the first note."
+                                                 : "Tap the neck for note \(draft.count + 1).")
+                .accessibilityIdentifier("drill.hint")
         }
     }
 
     // MARK: - Controls
 
-    /// ↶ ↷, *Rest*, and *Clear*, which is one step ↶ brings back.
+    /// ↶ ↷, *Rest*, and *Clear*, which is one step ↶ brings back. ↶ ↷ are the tab writer's bordered buttons
+    /// (ADR 0337 D3), without its ⌘Z: here they share a form with the exercise's name field, whose own ⌘Z
+    /// a shortcut would take.
     var controlsRow: some View {
         HStack(spacing: 18) {
-            Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }
-                .disabled(!history.canUndo)
-                .accessibilityLabel("Undo")
-            Button { redo() } label: { Image(systemName: "arrow.uturn.forward") }
-                .disabled(!history.canRedo)
-                .accessibilityLabel("Redo")
+            HStack(spacing: 10) {
+                EditHistoryButton.undo(enabled: history.canUndo, action: undo)
+                    .accessibilityIdentifier("drill.undo")
+                EditHistoryButton.redo(enabled: history.canRedo, action: redo)
+                    .accessibilityIdentifier("drill.redo")
+            }
             Spacer()
             Button("Rest") { change { $0.rest() } }
                 .accessibilityIdentifier("drill.rest")

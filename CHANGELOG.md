@@ -25,6 +25,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Watch it on the neck on a guitar neck** (ADR 0337). Watch now draws the same neck the editors do:
+  the board, its frets and inlays, and strings thickening towards the low one, with the lick's notes on
+  the wood and the empty spots left bare.
 - **A guitar neck to place notes on** (ADR 0336, the last of three parts). Name the notes, the tab
   writer and Draw your own now draw the neck as a guitar's: the board from the nut, its frets, the
   inlays on the wood and the strings thickening towards the low one, with each note you place sitting
@@ -68,6 +71,19 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Draw your own opens on the neck** (ADR 0337). The neck you tap now comes straight under
+  *Generate · Draw your own*, with the row of notes right under it, so each note you tap shows up just
+  below your finger. Under the row are ↶ ↷, *Rest* and *Clear*, then *Into it*, *Bend* and *Vibrato* for
+  the note you just placed, then the subdivision, and the preview of the run last, so the neck is on
+  screen when you open the editor instead of below it. One line under the row says what a tap does,
+  *Tap the neck for note 3.*, as in Write a tab. **Guide** sits on the neck's own row beside **Names**,
+  and one sheet picks its key and its scale together; the pill says what it marks, *A Minor Pentatonic*,
+  and the next drawing opens on the guide you last picked. ↶ ↷ are bigger, bordered buttons, as in
+  Write a tab.
+- **The neck's inlays stay out from under your notes** (ADR 0337). An inlay with a note on the string
+  beside it is left off while the note is there, so it no longer looks like a second, smaller note
+  under the G string at frets 5 and 7. In Name the notes, Write a tab, Draw your own and Watch it on
+  the neck.
 - **Draw your own is on the same neck as Name the notes and Write a tab** (ADR 0336, the first of three
   parts). The notes sit in a row that keeps the one you're on in the middle, with bar lines drawn from the
   time signature, and the three notes either side are numbered on the neck. The **+** at the end grows the

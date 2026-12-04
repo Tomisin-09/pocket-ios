@@ -16,6 +16,13 @@
   *"Name the notes drawn as a guitar neck"* is reopened for all three editors, with note names as a switch
   for what the dot grid did better (D7, slice 3). ADR 0227 — **D3**'s board, the draw-your-own dot grid,
   becomes that guitar neck in slice 3. The rest of D3 stands.
+- **Amended by:** ADR 0337 (Draw your own puts the neck first, 2026-12-04) — **D7**'s parked Watch neck
+  is taken for its look: *Watch it on the neck* draws the same guitar neck, with bare empty spots, and the
+  strings that move stay parked. **D8**'s order changes: the neck comes first and the preview last, still
+  alone in its row, and Draw your own's row sits straight under the neck with the marks under it, **D1**'s
+  one editor drawn in two pieces for it. **D2**'s ↶ ↷ become the writer's bordered buttons. The guide moves
+  onto the neck's row, with its key and scale on one sheet. **D7**'s inlays are left out beside a dot. The
+  rest stands.
 - **Relates to:** 0107 (the guide, kept exactly as it is) · 0234 D3, D4 (the numbered notes either side,
   reused) · 0230 (Into it, reused without its lead-ins) · 0231 (*Take note N out*, the writer's form of
   it reused) · 0288 (bend releases and pre-bends, slice 2) · 0293 (the stutter: D8 removes Draw your

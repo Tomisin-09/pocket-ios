@@ -801,6 +801,15 @@ each note you hear, then name them. The pieces, from the audio up:
     and spots on it drawn by `NeckSpotDot`'s `surface` (`.wood`: a bare name on a patch of wood, a dot on
     a disc of it; `.open`: the grid's ring). *Names* is an `@AppStorage` Bool read by `NeckNamesSetting`
     under `AppSettings.neckShowsNamesKey(for:)`, one key for all three voices while `neckNamesShared`.
+  - Since **ADR 0337** the wood is the only look: `PieceNeckView` draws it too, with `showsName: false`, so
+    `FretNeckBoard`'s `look` and the grid's inlay row are gone (`NeckSpotSurface.grid` is left to the ✕
+    column's ring). `NeckNoteEditor` has a `leading` slot on its top row, which Draw your own fills with its
+    guide pill; the guide's key and scale are one sheet (`NeckGuideSheet`: key chips over an
+    `OptionListSection`), presented from the neck's form row. `FretboardDrillEditor` lays out neck first and
+    preview last, drawing `NeckNoteEditor` twice (`piece: .neck`, then `.marks`) with its row between them;
+    the guide it opens on is `@AppStorage` (`AppSettings.drawGuideKey(arpeggios:)`, `drawGuideRoot`).
+    ↶ ↷ are one view, `EditHistoryButton`, shared with the tab writer. `FretNeckBoard` passes the owner's
+    `dots` to `NeckWood`, which leaves out an inlay beside one (`shownInlays`).
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and
@@ -811,7 +820,7 @@ each note you hear, then name them. The pieces, from the audio up:
   audio plays: a viewing sheet, not a `LoopRunMode`, so it has no routine block, no log and no takes. It
   holds its own `ContinuousLoopPlayer` (starting at `loop.ramp.command`) and the same one clock leaf as
   the strip (`HeardTapTracker` over `NamingStrip.heard`). `PieceNeckView` is a read-only
-  `FretNeckBoard`: every spot the piece uses in ink (`PieceNeck.spots`) and the heard tap's solid
+  `FretNeckBoard`, on the wood since ADR 0337 with the empty spots bare: every spot the piece uses in ink (`PieceNeck.spots`) and the heard tap's solid
   (`heardSpots`), drawn with the editor's `NeckSpotDot`, plus `NeckMarksLayer` and `HeardGlows` for
   the heard tap only. Under it, a read-only row of `PieceChip`s (the strip's chip face, with
   `NamingStrip.chipText` and `.heardRing`), then a `LoopPlayButton` at 52 points beside a smaller

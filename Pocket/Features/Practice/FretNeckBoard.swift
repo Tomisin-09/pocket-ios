@@ -19,12 +19,6 @@ enum NeckGeometry {
     }
 }
 
-/// How the board is drawn (ADR 0336 D7): the dot grid, every spot a ringed dot, which *Watch it on the neck*
-/// draws; or a guitar's neck (`NeckWood`), which the editors draw, their empty spots the wood showing through.
-enum NeckLook {
-    case grid, guitar
-}
-
 /// A fret as a scroll target, typed apart from every other integer id on the board.
 private struct FretAnchor: Hashable {
     let fret: Int
@@ -48,8 +42,10 @@ private struct FretAnchor: Hashable {
 /// doesn't scroll, so it's in reach at any fret: the ✕ a string is struck dead with (ADR 0262 D2). The
 /// exercise editor's board has none.
 ///
-/// `look` is the dot grid unless the caller asks for a guitar's neck (ADR 0336 D7): then the wood, wires and
-/// strings are drawn under the rows, and the inlays go onto the wood from the row under it.
+/// The board is a guitar's neck (ADR 0336 D7, and for *Watch it on the neck* too since ADR 0337 D4): the wood,
+/// wires and strings are drawn under the rows (`NeckWood`), with the inlays on the wood, less any beside one of
+/// the caller's `dots`. The dot grid it drew before, with an inlay row under it, went when Watch, its last
+/// board, moved onto the wood.
 struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View {
     /// One name per string, thinnest first, the order the rows are drawn in.
     let stringNames: [String]
@@ -57,7 +53,8 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
     var scrollTarget: Int?
     var headroom: CGFloat = 0
     var showsPinned = false
-    var look = NeckLook.grid
+    /// The spots the caller draws a dot on, so the wood leaves out an inlay beside one (ADR 0337 D7).
+    var dots: Set<NeckSpot> = []
     @ViewBuilder let cell: (_ string: Int, _ fret: Int) -> Cell
     @ViewBuilder let marks: () -> Marks
     @ViewBuilder let beneath: () -> Beneath
@@ -105,14 +102,11 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                             beneath().allowsHitTesting(false)
                         }
                         .background {
-                            if look == .guitar {
-                                NeckWood(stringCount: stringNames.count, maxFret: maxFret, headroom: headroom)
-                            }
+                            NeckWood(stringCount: stringNames.count, maxFret: maxFret, headroom: headroom, dots: dots)
                         }
                         .overlay(alignment: .topLeading) {
                             marks().allowsHitTesting(false)
                         }
-                        if look == .grid { inlayRow }
                         fretNumbers
                     }
                 }
@@ -127,34 +121,8 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
         }
     }
 
-    /// What's under the rows, beside the names: the inlay row and the ruler on the grid, and only the ruler on
-    /// a guitar's neck, whose inlays are on the wood.
-    private var footerHeight: CGFloat { look == .grid ? 26 : 16 }
-
-    /// Neck inlays under the board — the same frets a real neck marks, read from `FretboardGrid` so the
-    /// authoring board and the practice board can't drift apart. Earns its keep at 24 frets, where
-    /// counting fret lines from the nut stops being viable.
-    private var inlayRow: some View {
-        HStack(spacing: 4) {
-            ForEach(0...maxFret, id: \.self) { fret in
-                Group {
-                    if FretboardGrid.doubleInlayFrets.contains(fret) {
-                        HStack(spacing: 3) { inlayDot; inlayDot }
-                    } else if FretboardGrid.singleInlayFrets.contains(fret) {
-                        inlayDot
-                    } else {
-                        Color.clear
-                    }
-                }
-                .frame(width: 30, height: 6)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var inlayDot: some View {
-        Circle().fill(PocketColor.gridLine).frame(width: 5, height: 5)
-    }
+    /// What's under the rows, beside the names: the ruler, since the inlays are on the wood.
+    private var footerHeight: CGFloat { 16 }
 
     /// The fret-number ruler under the board — one label per fret across the full neck. Each carries its
     /// fret as a scroll `.id` so the `ScrollViewReader` can bring a fret into view. The id is a

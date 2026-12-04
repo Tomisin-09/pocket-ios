@@ -47,4 +47,10 @@ extension ScaleReference {
     /// than a parent scale. Reuses `ArpeggioQuality`'s own interval formula, so the two never drift.
     static let arpeggios: [ScaleReference] =
         ArpeggioQuality.allCases.map { ScaleReference(name: $0.displayName, intervals: $0.intervals) }
+
+    /// Whether a guide catalog is the arpeggios' (ADR 0337): what its sheet calls its list, and which of the
+    /// two remembered guides it opens on.
+    static func isArpeggios(_ catalog: [ScaleReference]) -> Bool {
+        !catalog.isEmpty && catalog.allSatisfy { arpeggios.contains($0) }
+    }
 }
