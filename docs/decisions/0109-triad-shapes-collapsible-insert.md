@@ -6,6 +6,10 @@
   augmented triad is one shape in every inversion). Triads stay out of the curated movable set, as the
   test here holds; the two qualities get curated four-string grips of their own instead. The other
   out-of-scope items stand.
+- **Amended by:** ADR 0335 (The chord picker is pages, 2026-12-03) — **D2** is superseded: there are no
+  sections to fold. Each set of shapes is a page of its own, reached by swiping, by a row of named tabs
+  or by arrows, and a search is one list grouped by page instead of unfolding everything. D1, the
+  triads, stands; they are the Triads page.
 - **Date:** 2026-07-23 (`pocket-178-triads`)
 - **Builds on:** ADR 0084 (movable `ChordGrip` — relative geometry placed at a root), ADR 0103 (the
   search-first chord picker and its Insert grid grouped My chords → Movable → Open), ADR 0106 (power

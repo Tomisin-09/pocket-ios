@@ -9,6 +9,10 @@
 - **Amends:** ADR 0122 — **§3**: the *Sus, 6ths & 9ths* section still starts folded, except when the
   chord being swapped is one of its shapes. Then it opens expanded, so the marked chip isn't hidden
   (D7 here). The rest of §3 stands.
+- **Amended by:** ADR 0335 (The chord picker is pages, 2026-12-03) — **D7** is superseded: nothing
+  folds, because each set is a page. **D6**'s last sentence changes: each page marks and scrolls to its
+  own chip, and a swap opens on the page of the chord it replaces, the shape's page where a chord is
+  both a shape and an open chord. D1–D5 stand, and *Add* still opens on Any.
 - **Relates to:** 0084 M2 (a grip placed at a root is deterministic, which is what lets D2 read it back)
   · 0093 (`ChordNamer`, the fallback root) · 0164 (bass shapes, which get the same treatment) · 0218
   (*Use a progression*, whose key row the root row copies, and whose preview swaps get D1 too)

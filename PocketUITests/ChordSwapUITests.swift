@@ -1,11 +1,13 @@
 import XCTest
 
-/// **A swap opens on the chord it replaces** (ADR 0297).
+/// **A swap opens on the chord it replaces** (ADR 0297), **on its page** (ADR 0335).
 ///
-/// Which shape and root a chord reads back as is unit-tested (`ChordPickerCurrentTests`). What only a UI
-/// test can see is that the editor hands the chord over: the picker opens with the root row on its root
-/// and its shape marked, a chip under a chosen root inserts the chord it shows, and the two moves a swap
-/// is for — another shape at the same root, the same shape at another root — each land in the row.
+/// Which shape and root a chord reads back as, and which page that is, are unit-tested
+/// (`ChordPickerCurrentTests`, `ChordPickerPageTests`). What only a UI test can see is that the editor
+/// hands the chord over: the picker opens with the root row on its root, on its page, with its shape
+/// marked; a chip under a chosen root inserts the chord it shows; the two moves a swap is for — another
+/// shape at the same root, the same shape at another root — each land in the row; and the pages swipe,
+/// remember where *Add* was last used, give way to one list for a search, and say why when empty.
 final class ChordSwapUITests: UITestCase {
 
     @MainActor
@@ -15,12 +17,7 @@ final class ChordSwapUITests: UITestCase {
         chooseTemplate("chords", in: app)
 
         // Add opens on Any, where a movable chip is a shape over a root menu — the picker as it was.
-        let addChord = app.buttons["Add chord"].firstMatch
-        XCTAssertTrue(addChord.waitForExistence(timeout: Self.uiTimeout), "Add chord missing from the editor")
-        XCTAssertTrue(scrollIntoView(addChord, in: app), "Add chord not reachable by scrolling")
-        addChord.tap()
-        XCTAssertTrue(app.navigationBars["Add a chord"].waitForExistence(timeout: Self.uiTimeout),
-                      "the chord picker did not open")
+        openAdd(in: app)
         XCTAssertTrue(app.buttons["chordPicker.root.any"].isSelected, "Add should open on Any")
         let minorShape = app.buttons["Minor E-shape barre, choose a root"].firstMatch
         XCTAssertTrue(minorShape.waitForExistence(timeout: Self.uiTimeout), "E-shape minor chip missing")
@@ -44,9 +41,7 @@ final class ChordSwapUITests: UITestCase {
 
         // Same shape, another root: the root, then the marked chip.
         swap("Am7", in: app)
-        let rootG = app.buttons["chordPicker.root.7"]
-        XCTAssertTrue(rootG.waitForExistence(timeout: Self.uiTimeout), "the root row is missing")
-        rootG.tap()
+        app.buttons["chordPicker.root.7"].tap()
         let slid = app.buttons["Insert Gm7, E-shape barre"]
         XCTAssertTrue(slid.waitForExistence(timeout: Self.uiTimeout), "the shape did not redraw at G")
         XCTAssertEqual(slid.value as? String, "Current shape", "the mark didn't follow the shape to G")
@@ -55,20 +50,89 @@ final class ChordSwapUITests: UITestCase {
         XCTAssertTrue(app.buttons["Swap chord Gm7"].waitForExistence(timeout: Self.uiTimeout),
                       "the same shape at another root did not land")
 
-        // A chord far down the grid: open C sits under twelve movable shapes and eighteen triads. The
-        // swap has to open scrolled to it, or the mark is there and nobody sees it.
+        // A chord on another page: open C is on Open, not Movable (ADR 0335). The swap has to open
+        // there, or the mark is there and nobody sees it.
         swap("Gm7", in: app)
         app.buttons["chordPicker.root.0"].tap()
-        let openC = app.buttons["Insert C"]
-        XCTAssertTrue(swipeUntilHittable(openC, in: app), "open C not reachable under the root C")
+        tapTab("open", in: app)
         tapChip("Insert C", in: app)
         swap("C", in: app)
+        XCTAssertTrue(app.buttons["chordPicker.page.open"].isSelected, "the swap should open on Open")
         let markedC = app.buttons["Insert C"]
         XCTAssertTrue(markedC.waitForExistence(timeout: Self.uiTimeout),
-                      "the open C chip isn't in the tree — the sheet did not scroll to it")
+                      "the open C chip isn't in the tree — the sheet did not open on its page")
         XCTAssertTrue(markedC.isHittable, "the open C chip is off screen when the swap opens")
         XCTAssertEqual(markedC.value as? String, "Current chord")
-        attachScreenshot(of: app, named: "swap-opens-scrolled-to-an-open-shape")
+        attachScreenshot(of: app, named: "swap-opens-on-the-open-page")
+    }
+
+    /// The pages themselves (ADR 0335): a swipe and a tab change them, an empty page says why, a search
+    /// leaves them for one grouped list and comes back to the same page, and *Add* reopens where the
+    /// last chord was picked.
+    @MainActor
+    func testThePagesSwipeSearchAndRemember() throws {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        chooseTemplate("chords", in: app)
+        openAdd(in: app)
+        XCTAssertTrue(app.buttons["chordPicker.page.movable"].isSelected,
+                      "a first Add should open on the movable shapes")
+        attachScreenshot(of: app, named: "add-opens-on-movable")
+
+        // The pages swipe, and a tab brings one back.
+        let minorShape = app.buttons["Minor E-shape barre, choose a root"].firstMatch
+        XCTAssertTrue(minorShape.waitForExistence(timeout: Self.uiTimeout), "E-shape minor chip missing")
+        minorShape.swipeLeft()
+        XCTAssertTrue(waitForSelection(of: app.buttons["chordPicker.page.triads"]),
+                      "a swipe left from Movable should land on Triads")
+        attachScreenshot(of: app, named: "swiped-to-triads")
+        tapTab("movable", in: app)
+
+        // An empty page stays and says why: no open shape has its root on C♯.
+        tapTab("open", in: app)
+        app.buttons["chordPicker.root.1"].tap()
+        XCTAssertTrue(app.staticTexts["Choose Any to see every open shape."].waitForExistence(
+            timeout: Self.uiTimeout), "an empty Open page should say why")
+        XCTAssertTrue(app.buttons["chordPicker.page.open"].isSelected, "the page should stay put")
+        attachScreenshot(of: app, named: "empty-open-page")
+
+        // A search leaves the pages for one list grouped by page; clearing it brings them back.
+        app.buttons["chordPicker.root.0"].tap()
+        let search = app.textFields["Search chords…"]
+        XCTAssertTrue(search.waitForExistence(timeout: Self.uiTimeout), "the search field is missing")
+        search.tap()
+        search.typeText("m7")
+        XCTAssertTrue(waitForDisappearance(of: app.buttons["chordPicker.page.open"]),
+                      "the tab row should step aside for a search")
+        let shells = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Shells, '")).firstMatch
+        XCTAssertTrue(shells.waitForExistence(timeout: Self.uiTimeout), "no Shells group in the search")
+        attachScreenshot(of: app, named: "search-grouped-by-page")
+        app.buttons["Clear search"].tap()
+        // The pager came back on Open, not on its first page: open C is an Open chip.
+        let openC = app.buttons["Insert C"]
+        XCTAssertTrue(openC.waitForExistence(timeout: Self.uiTimeout), "the pages came back somewhere else")
+        XCTAssertTrue(openC.isHittable, "the open C chip is off screen after the search")
+
+        // Add opens where the last chord was picked: open C, from Open.
+        openC.tap()
+        XCTAssertTrue(waitForDisappearance(of: app.navigationBars["Add a chord"]), "the picker did not close")
+        openAdd(in: app)
+        XCTAssertTrue(app.buttons["chordPicker.page.open"].isSelected,
+                      "Add should open on the page the last chord was picked from")
+        // One tab selected, not all: without this, a tab row that marked every tab would pass.
+        XCTAssertFalse(app.buttons["chordPicker.page.movable"].isSelected, "Movable is selected as well")
+        attachScreenshot(of: app, named: "add-remembers-open")
+    }
+
+    @MainActor
+    private func openAdd(in app: XCUIApplication) {
+        let addChord = app.buttons["Add chord"].firstMatch
+        XCTAssertTrue(addChord.waitForExistence(timeout: Self.uiTimeout), "Add chord missing from the editor")
+        XCTAssertTrue(scrollIntoView(addChord, in: app), "Add chord not reachable by scrolling")
+        addChord.tap()
+        XCTAssertTrue(app.navigationBars["Add a chord"].waitForExistence(timeout: Self.uiTimeout),
+                      "the chord picker did not open")
     }
 
     @MainActor
@@ -90,15 +154,27 @@ final class ChordSwapUITests: UITestCase {
                       "the picker did not close on insert")
     }
 
-    /// Swipe the picker up until a chip is on screen. Not `scrollIntoView`, which gives up on an element
-    /// that doesn't exist yet: a chip in a lazy grid below the fold isn't in the tree until it nears it.
+    /// Tap a page's tab, swiping the tab row along first if it is off the edge: seven tabs don't fit
+    /// across a phone, and XCUI won't scroll a horizontal row to reach one.
     @MainActor
-    private func swipeUntilHittable(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<8 {
-            if element.exists && element.isHittable { return true }
-            app.swipeUp()
+    private func tapTab(_ page: String, in app: XCUIApplication) {
+        let tab = app.buttons["chordPicker.page.\(page)"]
+        XCTAssertTrue(tab.waitForExistence(timeout: Self.uiTimeout), "no \(page) tab")
+        // By frame, not `isHittable`: asked of an element off the edge, that throws rather than says no.
+        let window = app.windows.firstMatch.frame
+        for _ in 0..<3 where !window.contains(tab.frame) {
+            app.scrollViews["chordPicker.tabs"].swipeLeft()
         }
-        return element.exists && element.isHittable
+        tab.tap()
+        XCTAssertTrue(waitForSelection(of: tab), "the \(page) tab did not select")
+    }
+
+    /// Wait for a tab to be the selected one: a page change animates, and the tab follows it.
+    @MainActor
+    private func waitForSelection(of tab: XCUIElement) -> Bool {
+        let selected = NSPredicate(format: "isSelected == true")
+        return XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: selected, object: tab)],
+                                timeout: Self.uiTimeout) == .completed
     }
 
     /// Kept always: a green run can't see a clipped chip or a crowded row, and this is a changed screen.
