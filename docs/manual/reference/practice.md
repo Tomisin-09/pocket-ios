@@ -346,7 +346,8 @@ an earlier version.
 ### `Watch it on the neck`
 
 Once a piece has a note placed on the neck, `Watch it on the neck` plays the loop and shows you the lick
-on the neck as it goes. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
+on the neck as it goes. It's the guitar neck the editors draw, with the lick's notes on the wood and the
+rest of the neck bare. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
 after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, and on the
 piece in the journal. It doesn't show for a piece named only by ear, which has nothing to light, or for a
 song whose audio can't play on this phone.

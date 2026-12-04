@@ -87,8 +87,8 @@ extension TabWriterView {
     private func noteChip(_ index: Int) -> some View {
         let lit = draft.selected == index
         let label = draft.content.labels[index]
-        let text = label?.isOnTheNeck == true ? NeckNoteEditor<EmptyView>.fretText(label, openMidi: tuning.openMidi)
-            : nil
+        let text = label?.isOnTheNeck == true
+            ? NeckNoteEditor<EmptyView, EmptyView>.fretText(label, openMidi: tuning.openMidi) : nil
         return chipShape(lit: lit, marked: draft.marked == index && !lit) {
             VStack(spacing: 0) {
                 Text("\(index + 1)")
@@ -208,10 +208,10 @@ extension TabWriterView {
         let position = draft.position
         let sectionHere = draft.content.section(startingAt: position)
         return HStack(spacing: 10) {
-            historyButton("arrow.uturn.backward", label: "Undo", enabled: history.canUndo, action: undoLast)
+            EditHistoryButton.undo(enabled: history.canUndo, action: undoLast)
                 .keyboardShortcut("z", modifiers: .command)
                 .accessibilityIdentifier("tab.undo")
-            historyButton("arrow.uturn.forward", label: "Redo", enabled: history.canRedo, action: redoLast)
+            EditHistoryButton.redo(enabled: history.canRedo, action: redoLast)
                 .keyboardShortcut("z", modifiers: [.command, .shift])
                 .accessibilityIdentifier("tab.redo")
             Spacer(minLength: 0)
@@ -245,18 +245,6 @@ extension TabWriterView {
     private func redoLast() {
         guard let step = history.redo(from: step) else { return }
         restore(step)
-    }
-
-    private func historyButton(_ symbol: String, label: String, enabled: Bool,
-                               action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .frame(minWidth: 24, minHeight: 24)
-        }
-        .buttonStyle(.bordered)
-        .disabled(!enabled)
-        .accessibilityLabel(label)
     }
 
     private func toggle(_ title: String, isOn: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {

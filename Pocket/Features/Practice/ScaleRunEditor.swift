@@ -83,13 +83,16 @@ struct ScaleRunEditor: View {
     @ViewBuilder private var advancedRows: some View {
         RhythmRow(notesPerBeat: subdivisionBinding, accessibilityLabel: "Scale rhythm", tint: tint)
         if run.layout.usesOctaves { octavesRow }
+        // Which octave of the box one octave plays (ADR 0338).
+        if run.layout.usesOctaves, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
         sequenceRow
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
         // Box-only: the diagonal and 3-notes-per-string patterns are defined by their string-by-string
-        // fingering, so starting one part-way through would break the pattern being taught.
-        if run.layout == .box { lowestRootToggle }
+        // fingering, so starting one part-way through would break the pattern being taught. Nor under
+        // Upper, which is measured from the box's top (ADR 0338).
+        if run.layout == .box, !run.playsUpperOctave { lowestRootToggle }
     }
 
     private var lowestRootToggle: some View {
@@ -109,10 +112,12 @@ struct ScaleRunEditor: View {
     /// `EditorDisclosureHeader` spells out the first couple and counts the rest, so this can grow safely.
     private var advancedSummary: [String] {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
-        if run.layout.usesOctaves, run.octaves == 1 { parts.append("1 octave") }
+        if run.layout.usesOctaves, run.octaves == 1 {
+            parts.append(run.oneOctave == .upper ? "Upper octave" : "1 octave")
+        }
         if run.sequencePattern != .straight { parts.append(run.sequencePattern.displayName) }
         if !run.roundTrip { parts.append("One way") }
-        if run.layout == .box, !run.startsFromLowestRoot { parts.append("From lowest note") }
+        if run.layout == .box, !run.playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
 
@@ -220,6 +225,7 @@ struct ScaleRunEditor: View {
             .pickerStyle(.segmented)
             .frame(width: 120)
             .labelsHidden()
+            .accessibilityIdentifier("editor.octaves")
         }
     }
 
@@ -233,7 +239,7 @@ struct ScaleRunEditor: View {
                          position: Int? = nil, octaves: Int? = nil,
                          roundTrip: Bool? = nil, notesPerBeat: Int? = nil,
                          layout: ScaleLayout? = nil, sequence: SequencePattern? = nil,
-                         startsFromLowestRoot: Bool? = nil) -> ScaleRun {
+                         startsFromLowestRoot: Bool? = nil, oneOctave: BoxOctave? = nil) -> ScaleRun {
         ScaleRun(scale: scale ?? run.scale,
                  rootPitchClass: rootPitchClass ?? run.rootPitchClass,
                  position: position ?? run.position,
@@ -242,7 +248,8 @@ struct ScaleRunEditor: View {
                  notesPerBeat: notesPerBeat ?? run.notesPerBeat,
                  layout: layout ?? run.layout,
                  sequence: sequence ?? run.sequencePattern,
-                 startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot)
+                 startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
+                 oneOctave: oneOctave ?? run.oneOctave)
     }
 
     private var lowestRootBinding: Binding<Bool> {
@@ -268,6 +275,10 @@ struct ScaleRunEditor: View {
 
     private var octavesBinding: Binding<Int> {
         Binding(get: { run.octaves }, set: { run = rebuilt(octaves: $0) })
+    }
+
+    private var oneOctaveBinding: Binding<BoxOctave> {
+        Binding(get: { run.oneOctave }, set: { run = rebuilt(oneOctave: $0) })
     }
 
     private var roundTripBinding: Binding<Bool> {

@@ -16,6 +16,8 @@ struct NeckWood: View {
     let maxFret: Int
     /// The space above the top string, as the board's.
     let headroom: CGFloat
+    /// The spots a dot is drawn on: an inlay beside one is left out (`shownInlays`, ADR 0337 D7).
+    var dots: Set<NeckSpot> = []
 
     var body: some View {
         Canvas { context, size in
@@ -30,7 +32,7 @@ struct NeckWood: View {
                 let wire = CGRect(x: Self.wireX(before: fret) - 1, y: top, width: 2, height: bottom - top)
                 context.fill(Path(wire), with: .color(ink.opacity(0.24)))
             }
-            for inlay in Self.inlays(stringCount: stringCount, maxFret: maxFret, headroom: headroom) {
+            for inlay in Self.shownInlays(stringCount: stringCount, maxFret: maxFret, headroom: headroom, dots: dots) {
                 context.fill(Path(ellipseIn: CGRect(x: inlay.x - 4.5, y: inlay.y - 4.5, width: 9, height: 9)),
                              with: .color(ink.opacity(0.1)))
             }
@@ -94,6 +96,23 @@ extension NeckWood {
                         CGPoint(x: spotX, y: middle + NeckGeometry.pitch)]
             }
             return FretboardGrid.singleInlayFrets.contains(fret) ? [CGPoint(x: spotX, y: middle)] : []
+        }
+    }
+
+    /// The inlays to draw: all of them, less any with a dot on a string either side of it at its fret (ADR 0337
+    /// D7). An inlay is a 9-point circle half a pitch from the strings beside it, so it touched a dot there and
+    /// read as a second, smaller note under it, the G string's at 5 and 7 most of all. A real one goes under the
+    /// finger that frets the note; here it goes while the dot is there.
+    nonisolated static func shownInlays(stringCount: Int, maxFret: Int, headroom: CGFloat,
+                                        dots: Set<NeckSpot>) -> [CGPoint] {
+        let all = inlays(stringCount: stringCount, maxFret: maxFret, headroom: headroom)
+        guard !dots.isEmpty else { return all }
+        return all.filter { inlay in
+            let fret = Int(((inlay.x - NeckGeometry.cellSize / 2) / NeckGeometry.pitch).rounded())
+            // Where it sits down the board, in strings: 2.5 between the G and the D, 2 on a string itself.
+            let row = (inlay.y - headroom - NeckGeometry.cellSize / 2) / NeckGeometry.pitch
+            let beside = [Int(row.rounded(.down)), Int(row.rounded(.up))]
+            return !beside.contains { dots.contains(NeckSpot(string: $0, fret: fret)) }
         }
     }
 }

@@ -3,7 +3,8 @@
 - **Status:** Accepted on 2026-11-23. **All four slices built** the same day (`pocket-464-dim-aug-vii`,
   `pocket-465-triad-finder`, `pocket-466-triads-together`, `pocket-467-practice-as-triads`): see *What
   building slice 1 settled*, *What building slice 2 settled*, *What the phone showed*, which brings part
-  of D8 into slice 2, *What building slice 3 settled* and *What building slice 4 settled*. Which release
+  of D8 into slice 2, *What building slice 3 settled* and *What building slice 4 settled*. On 2026-12-04
+  (`pocket-510-upper-octave-triad-preview`) a broken triad's preview was slowed: *The preview's pace*. Which release
   any of it goes in is not decided here. Its shape was settled with Tomisin the same day over a mockup
   (`https://claude.ai/artifact/NFrDaPL1oE5XAT3hyk8PkB`, private), and the calls they made are marked
   *Decided by Tomisin*. The calls this ADR added while turning the mockup into code are marked
@@ -491,6 +492,41 @@ tried both doors on the phone the same day and was happy with it.
   frets 3 to 7) and `PracticeAsTriadsUITests`, which opens the form from both doors and reads its name,
   Triads, Generate and the progression chosen, then deletes the progression it wrote. The progression
   menu gained the identifier `triads.progression`, since the Chords row has a *Progression* segment too.
+
+## The preview's pace
+
+*Decided by Tomisin on 2026-12-04: "The preview moves too fast for the broken mode, let's make it slower
+maybe 30bpm?"* Every fretboard preview walks on its own clock at 60 BPM (ADR 0065), and a
+Triads run opens in triplets (ADR 0317), so a broken triad lit three notes a second and the eye couldn't
+follow one shape into the next.
+
+- **A broken triad previews at 30 BPM.** `FretboardDrillPreview.bpm(for:)` reads it off the drill: a
+  board with chords that sounds no companions is a broken triad. It holds wherever the board previews,
+  the editor, the run screen before Start and a routine's block, and for *Watch*, whose one pass takes
+  twice as long. A progression of four one-bar chords in 4/4 now takes 32 seconds to go round, not 16.
+- **Together keeps 60.** It holds each shape still for its slots, so nothing walks inside a chord. That
+  means *Play as* changes the preview's pace, not the run's length, which D7 still holds.
+- **Playing it is unchanged.** The run screen's board is driven by the click at the exercise's tempo.
+- Pinned by `TriadsTogetherTests.testABrokenTriadPreviewsAtHalfTheOtherBoardsPace`.
+
+**Every board says its pace.** *Decided by Tomisin on 2026-12-04, from the phone:* a player would take the
+walk for the exercise's tempo. A line under every preview board reads *Preview at 60 BPM, whatever the
+exercise's tempo.*, or 30 for a broken triad, read off the same `bpm(for:)`. It shows while the board
+walks and is hidden, keeping its space, while it stands still, so a *Play once* doesn't move the rows
+under it. It sits outside the board's `TimelineView`, so it isn't redrawn every frame. Two ways to make the
+line unnecessary were turned down:
+
+- **The preview at the exercise's tempo.** A run has no one tempo to match: it starts at the warm-up,
+  climbs to the command and goes on to the reach. At real tempos it is also the speed the 30 above was
+  asked for to get away from: a broken triad at a command of 75 lights 3.75 notes a second. The click
+  plays the tempo once Start is pressed; the board is for seeing the shape.
+- **A new drill's command tempo starting at the board's pace** (built, then taken out the same day).
+  It would move the level defaults (ADR 0113 S2) to one figure: a beginner's 50 up to 60, a seasoned
+  player's 90 down to 60. A broken triad at 30 sits on the engine's floor, so it would have no warm-up.
+  And the command is *the fastest you own*, the player's own measure, not a teaching pace.
+
+Pinned by `TriadsTogetherTests.testTheBoardSaysItsPreviewPace` and, on the board,
+`PracticeAsTriadsUITests`.
 
 ## Consequences
 

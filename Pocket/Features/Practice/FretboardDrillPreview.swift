@@ -1,19 +1,39 @@
 import SwiftUI
 
 /// A **self-driving preview** of a drill (ADR 0065 build 2, generative authoring): walks the board on
-/// its own internal clock at a fixed `bpm`, with no metronome engine — so an authoring editor can show
-/// "watch it before you save" the moment the shape changes. A thin skin over `FretboardGrid`, reading
-/// a continuous beat position measured from **this view's own appearance**, not raw wall-clock time —
-/// reading `Date.timeIntervalSinceReferenceDate` directly would enter the free-running walk at
-/// whichever phase the absolute clock happened to be at, sometimes mid-shape on the high e instead of
-/// note 0, the low E root. Anchoring to appearance guarantees the walk always visibly starts there,
-/// the same guarantee the one-shot `playOnceOrigin` path already gave.
+/// its own internal clock at a fixed preview pace (`bpm(for:)`), with no metronome engine — so an
+/// authoring editor can show "watch it before you save" the moment the shape changes. A thin skin over
+/// `FretboardGrid`, reading a continuous beat position measured from **this view's own appearance**, not
+/// raw wall-clock time — reading `Date.timeIntervalSinceReferenceDate` directly would enter the
+/// free-running walk at whichever phase the absolute clock happened to be at, sometimes mid-shape on the
+/// high e instead of note 0, the low E root. Anchoring to appearance guarantees the walk always visibly
+/// starts there, the same guarantee the one-shot `playOnceOrigin` path already gave.
 struct FretboardDrillPreview: View {
     let drill: FretboardDrill
     /// A gentle **preview tempo** — slower than any real practice pace so the shape is easy to follow
     /// at a glance. The live practice board is engine-driven and plays at the actual exercise tempo.
-    static let previewBPM = 60
-    var bpm: Int = FretboardDrillPreview.previewBPM
+    nonisolated static let previewBPM = 60
+    /// **A broken triad walks at half that** (ADR 0313, *The preview's pace*). Its notes come three to a
+    /// beat by default, so at 60 the board lights three a second, too quick to follow one shape into the
+    /// next. Together holds each shape still, so it keeps 60.
+    nonisolated static let brokenTriadPreviewBPM = 30
+    /// A pace to preview at instead of the drill's own (`bpm(for:)`); `nil` takes the drill's.
+    var bpm: Int?
+
+    /// The pace `drill` previews at: a broken triad's, or everything else's. Only a Triads run carries
+    /// `chords`, and Together is the one that sounds companions. `nonisolated` so a unit test reaches it
+    /// under CI's Swift 6, as `FretboardPlayOnceButton.shouldShow` does.
+    nonisolated static func bpm(for drill: FretboardDrill) -> Int {
+        drill.chords != nil && !drill.playsTogether ? brokenTriadPreviewBPM : previewBPM
+    }
+
+    private var pace: Double { Double(max(1, bpm ?? Self.bpm(for: drill))) }
+
+    /// The line under the board saying how fast it walks (ADR 0313, *The preview's pace*), so its pace isn't
+    /// taken for the exercise's. True whether or not the two happen to match.
+    nonisolated static func paceNote(bpm: Int) -> String {
+        "Preview at \(bpm) BPM, whatever the exercise's tempo."
+    }
     var tint: Color = PocketColor.practice
     var labelMode: FretLabelMode = .none
     /// Set (to a fresh `Date()`) by a `FretboardPlayOnceButton` to request a single walk-through,
@@ -36,21 +56,31 @@ struct FretboardDrillPreview: View {
     private var isAnimating: Bool { (animates && !reduceMotion) || isPlayingOnce }
 
     var body: some View {
-        Group {
-            if isAnimating {
-                TimelineView(.animation) { context in
-                    board(activeIndex: activeIndex(at: context.date))
+        VStack(alignment: .leading, spacing: 8) {
+            Group {
+                if isAnimating {
+                    TimelineView(.animation) { context in
+                        board(activeIndex: activeIndex(at: context.date))
+                    }
+                } else {
+                    board(activeIndex: nil)
                 }
-            } else {
-                board(activeIndex: nil)
             }
+            // Outside the timeline, so it isn't redrawn every frame. Hidden, not removed, while the board
+            // stands still, so a Play once doesn't push the rows under it down and back.
+            Text(Self.paceNote(bpm: Int(pace)))
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .opacity(isAnimating ? 1 : 0)
+                .accessibilityHidden(!isAnimating)
+                .accessibilityIdentifier("fretboard.previewPace")
         }
         .onAppear { if appearedAt == nil { appearedAt = .now } }
         .task(id: playOnceToken) {
             guard let playOnceToken else { return }
             playOnceOrigin = playOnceToken
             isPlayingOnce = true
-            let seconds = drill.lengthInBeats * 60.0 / Double(max(1, bpm))
+            let seconds = drill.lengthInBeats * 60.0 / pace
             try? await Task.sleep(for: .seconds(max(0.1, seconds)))
             isPlayingOnce = false
         }
@@ -79,11 +109,11 @@ struct FretboardDrillPreview: View {
     private func activeIndex(at now: Date) -> Int? {
         guard drill.noteCount > 0 else { return nil }
         if isPlayingOnce, let playOnceOrigin {
-            let beats = now.timeIntervalSince(playOnceOrigin) * Double(max(1, bpm)) / 60.0
+            let beats = now.timeIntervalSince(playOnceOrigin) * pace / 60.0
             return drill.activeNoteIndex(atBeat: beats)
         }
         let origin = appearedAt ?? now
-        let beats = now.timeIntervalSince(origin) * Double(max(1, bpm)) / 60.0
+        let beats = now.timeIntervalSince(origin) * pace / 60.0
         return drill.activeNoteIndex(atBeat: beats)
     }
 }

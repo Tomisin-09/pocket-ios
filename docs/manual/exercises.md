@@ -226,19 +226,23 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
 - **The shape** — if your template has an editor, it opens here, seeded so there is always something
   to run. Scales, Arpeggios and the warm-up family offer **Generate** or **Draw your own**: generate
   and you set a finger pattern, where on the neck it starts, how far across it travels and whether
-  it moves; draw and you place the notes yourself, on the same guitar neck Name the notes uses, with
+  it moves; draw and the neck comes first, the same guitar neck Name the notes uses, with
   **Names on** over it to show each spot's note name, or **Names off** to hide them. Tap the neck
-  and the note goes in at the **+**, which moves on; the row above keeps the note you're on in the
-  middle, draws a bar line at the end of each bar, and grows as you go, with no limit. Tap a note in the
-  row to change it; the line under the row offers **Insert before** it and **Take** it **out**.
-  **Rest** writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
-  each one just longer or shorter. **Into it** under the neck joins a note to the one before it on the
+  and the note goes in at the **+**, which moves on; the row straight under the neck keeps the note you're
+  on in the middle, draws a bar line at the end of each bar, and grows as you go, with no limit. The line
+  under the row says what a tap will do. Tap a note in the row to change it; the line then offers
+  **Insert before** it and **Take** it **out**. **Rest**, beside ↶ ↷ under the row, writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
+  each one just longer or shorter. **Into it**, under ↶ ↷, joins a note to the one before it on the
   same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with **Pre-bend** and
   **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row writes them after
   the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the note being played.
-  The bend is shown, not heard: nothing here sounds the notes. Turn on **Guide** to mark a scale's or arpeggio's notes
-  across the neck, roots ringed. Either way the board above walks it through, or,
-  with **Animate exercises** off, **Watch** walks it once. Each jump from one note to the next shows
+  The subdivision is under them.
+  The bend is shown, not heard: nothing here sounds the notes. Tap **Guide**, beside **Names**, to pick a
+  key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
+  next drawing opens on the guide you last picked. Either way
+  the board walks it through, above the editor when you generate and at the bottom when you draw, or,
+  with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
+  walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is
@@ -268,6 +272,12 @@ inversion and its frets, and lights the one being played. **Advanced** holds **P
 plays each chord a note at a time, and **Together** lights all three at once and holds them for the same
 time. It also holds the rhythm, **Up and back**, and, when the key's seven climbs the neck,
 **Climb in**: the inversion it climbs in.
+
+A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
+At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
+**Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
+does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
+has the choice: a bass arpeggio always plays its two octaves.
 
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down

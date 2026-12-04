@@ -66,6 +66,51 @@ final class NeckWoodTests: XCTestCase {
         XCTAssertEqual(NeckWood.inlays(stringCount: 4, maxFret: 22, headroom: 0).count, 10)
     }
 
+    // MARK: - An inlay beside a dot is left out (ADR 0337 D7)
+
+    private func frets(_ inlays: [CGPoint]) -> [Int] {
+        inlays.map { Int(($0.x - NeckGeometry.cellSize / 2) / NeckGeometry.pitch) }
+    }
+
+    private func shown(_ dots: Set<NeckSpot>, strings: Int = 6) -> [CGPoint] {
+        NeckWood.shownInlays(stringCount: strings, maxFret: 24, headroom: 16, dots: dots)
+    }
+
+    func testWithNoDotsEveryInlayIsDrawn() {
+        XCTAssertEqual(shown([]), NeckWood.inlays(stringCount: 6, maxFret: 24, headroom: 16))
+    }
+
+    func testANoteOnTheGOrTheDTakesItsFretsInlayAndNoOther() {
+        for string in [2, 3] {
+            XCTAssertEqual(frets(shown([NeckSpot(string: string, fret: 5)])),
+                           [3, 7, 9, 12, 12, 15, 17, 19, 21, 24, 24], "string \(string) at 5")
+        }
+    }
+
+    func testANoteAwayFromTheInlayLeavesIt() {
+        let all = NeckWood.inlays(stringCount: 6, maxFret: 24, headroom: 16)
+        for string in [0, 1, 4, 5] {
+            XCTAssertEqual(shown([NeckSpot(string: string, fret: 5)]), all, "string \(string) at 5")
+        }
+        XCTAssertEqual(shown([NeckSpot(string: 2, fret: 6)]), all, "the G at 6, beside no inlay")
+    }
+
+    func testTheTwelfthsTwoGoOneAtATime() {
+        let both = NeckWood.inlays(stringCount: 6, maxFret: 24, headroom: 16).filter { frets([$0]) == [12] }
+        XCTAssertEqual(shown([NeckSpot(string: 1, fret: 12)]).filter { frets([$0]) == [12] }, [both[1]],
+                       "the B at 12 takes the one between the B and the G")
+        XCTAssertEqual(shown([NeckSpot(string: 4, fret: 12)]).filter { frets([$0]) == [12] }, [both[0]],
+                       "the A at 12 takes the one between the D and the A")
+        XCTAssertEqual(shown([NeckSpot(string: 2, fret: 12), NeckSpot(string: 3, fret: 12)])
+            .filter { frets([$0]) == [12] }, [], "the G and the D at 12 take both")
+    }
+
+    func testOnABassTheInlayGoesWithTheDOrTheA() {
+        XCTAssertFalse(frets(shown([NeckSpot(string: 1, fret: 7)], strings: 4)).contains(7), "the D at 7")
+        XCTAssertFalse(frets(shown([NeckSpot(string: 2, fret: 7)], strings: 4)).contains(7), "the A at 7")
+        XCTAssertTrue(frets(shown([NeckSpot(string: 0, fret: 7)], strings: 4)).contains(7), "the G at 7")
+    }
+
     // MARK: - The Names switch (built as proposed, for Tomisin to confirm)
 
     func testNamesAreOnUntilTurnedOff() {
