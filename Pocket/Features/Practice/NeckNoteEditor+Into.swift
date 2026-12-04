@@ -18,7 +18,10 @@ extension NeckNoteEditor {
                 InfoPopoverButton(subject: "Into it", info: voice.intoInfo)
                     .padding(.vertical, -8)
             }
-            let options = IntoChoice.offered(into: marked, of: labels).map(intoOption)
+            // Draw your own has no release join to offer, so it doesn't show one (ADR 0336 D6).
+            let options = IntoChoice.offered(into: marked, of: labels)
+                .filter { $0 != .release || parts.releaseJoins }
+                .map(intoOption)
             // Five don't fit one row on the smallest phone or at the larger text sizes: Release goes under
             // the four, which stay one row as they always were.
             ViewThatFits(in: .horizontal) {
@@ -40,12 +43,12 @@ extension NeckNoteEditor {
     }
 
     /// Whether a way in can be taken here: not where it can't be played, and in Draw your own, never a start
-    /// inside the note or a release, which a drill note has no room for (ADR 0336 D1, D5).
+    /// inside the note or a release join, which a drill note has no room for (ADR 0336 D1, D5, D6).
     private func offers(_ route: NeckJoin.Route) -> Bool {
         switch route {
         case .unavailable: return false
         case .inside: return parts.leadIns
-        case .release: return parts.bends
+        case .release: return parts.releaseJoins
         case .clear, .fromBefore: return true
         }
     }
@@ -123,7 +126,7 @@ extension NeckNoteEditor {
         if labels[marked]?.isMuted == true { return "A muted note has no way in." }
         guard let notes = labels[marked]?.frettedNotes, !notes.isEmpty else {
             // Release places the note itself (ADR 0296 D3), so it's the other way to start one here.
-            return NeckJoin.canRelease(into: marked, of: labels)
+            return parts.releaseJoins && NeckJoin.canRelease(into: marked, of: labels)
                 ? "Place the note first, or choose Release if note \(marked)’s bend comes down here."
                 : "Place the note first."
         }
@@ -155,15 +158,15 @@ extension NeckNoteEditor {
         case .notPlaced: return "Place the note first."
         case .muted: return "A muted note has no way in."
         case .first: reason = "The first note has nothing before it."
-        case .previousUnnamed: reason = "\(before) isn’t named yet."
+        case .previousUnnamed: reason = "\(before) \(voice.emptyBefore)."
         case .previousMuted: reason = "\(before) is muted, so there’s no fret to come from."
         case .previousByEar: reason = "\(before) was named by ear, so it isn’t on the neck."
         case .otherStrings:
             reason = notes.count > 1 ? "\(before) isn’t on the same strings."
                 : "\(before) (\(placedBefore)) is on another string."
         case .sameFret:
-            // Bent, it may be this note's bend coming down (ADR 0296 D2).
-            if NeckJoin.canRelease(into: marked, of: labels) {
+            // Bent, it may be this note's bend coming down (ADR 0296 D2), where a release join can be written.
+            if parts.releaseJoins, NeckJoin.canRelease(into: marked, of: labels) {
                 return "\(before) (\(placedBefore)) is on the same fret. If its bend comes down here, choose Release."
             }
             reason = "\(before) (\(placedBefore)) is on the same fret."

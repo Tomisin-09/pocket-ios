@@ -11,7 +11,7 @@ extension NeckNoteEditor {
         return VStack(alignment: .leading, spacing: 8) {
             if let placedNote { markedLine(placedNote) }
             intoControls
-            // Draw your own's notes can't carry a bend or vibrato yet (ADR 0336 slice 2).
+            // Every owner offers them now; Draw your own's since ADR 0336 D6.
             if parts.bends {
                 // Vibrato sits beside the bends when the row has room for both, and under them when it doesn't.
                 ViewThatFits(in: .horizontal) {

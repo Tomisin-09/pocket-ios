@@ -18,10 +18,12 @@
 - **Relates to:** 0107 (the guide, kept exactly as it is) · 0234 D3, D4 (the numbered notes either side,
   reused) · 0230 (Into it, reused without its lead-ins) · 0231 (*Take note N out*, the writer's form of
   it reused) · 0288 (bend releases and pre-bends, slice 2) · 0293 (the stutter: D8 removes Draw your
-  own's half) · 0254 (Watch's own guitar neck, still parked) · 0070 (nothing here grades)
+  own's half) · 0254 (Watch's own guitar neck, still parked) · 0070 (nothing here grades) · 0253 (no
+  Hear in the exercise editors until real guitar audio; D6's Hear rule waits for it) · 0189 (an additive
+  optional key is ordinary work, so slice 2 keeps payload version 1)
 - **Schema:** none in slice 1: a drawn join goes in `FretNote.technique`, encoded since 0065 build 2.
-  Slice 2 adds optional keys to `FretNote` inside the exercise's payload blob (D6). No SwiftData change in
-  any slice.
+  Slice 2 adds four optional keys to `FretNote` inside the exercise's payload blob (D6), and the payload
+  stays at version 1 (see *As built*). No SwiftData change in any slice.
 
 ## Context
 
@@ -50,7 +52,7 @@ He also asked for the next note on the run screen and parked it the same day (ba
 | **D3** | **The + grows the run, so the cap goes.** The Bars stepper, `maxBars` and `DrillPlacement`'s grow-a-bar rule are removed. The run is as long as its notes. **It plays in whole bars** (proposed, to confirm; see *Open*): a last bar left part-full is finished with rests when it plays, so every pass starts on beat 1, as a drawn run does today. Those rests are not written into the row. Drills saved before this are whole bars already and play as they did. |
 | **D4** | **Changing the subdivision keeps the notes** (Tomisin, 2026-12-04). The same notes in the same order, each with the new length; the bar lines are drawn again. Nothing is dropped. This replaces re-gridding by beat position, which put rests between the notes when going finer and dropped the off-beat notes when going coarser. |
 | **D5** | **Drawn joins, with Legato's automatic ones as the default** (Tomisin, 2026-12-04). *Into it* sets how a note is reached from the note before it: a hammer-on or pull-off (the frets decide which, by 0227 D5's rule), a slide, or *Picked*. It is stored in `FretNote.technique`, which has carried `.hammerOn`, `.pullOff`, `.slide` and `.pick` since 0065 build 2 and which the run screen already draws (`LegatoCue`). A join needs the note before on the same string at another fret; otherwise *Into it* says why and offers nothing. In a Legato drill the automatic joins (0251 D1) show as the starting point, a drawn join overrides one, and *Picked* breaks one. `withLegatoJoins` already leaves a note with a technique alone, so Legato drills saved before this play as they did. |
-| **D6** | **Bend and Vibrato in Draw your own** (slice 2). A drill note gains a bend (½, whole or 1½ steps, with 0288's release and pre-bend) and vibrato, as optional keys on `FretNote`: an older payload decodes unchanged, and an older build ignores them and plays the fret. The run screen draws them on the step being played (the 2026-07-28 rule), with the marks Name the notes draws, and the row shows them on the chip. **Hear plays a bent note as the pitch it lands on** (a release lands back on its fret), and **vibrato isn't heard** (Tomisin, 2026-12-04): the synth can't bend a note, and a stepped glide would sound like two. |
+| **D6** | **Bend and Vibrato in Draw your own** (slice 2). A drill note gains a bend (½, whole or 1½ steps, with 0288's release and pre-bend) and vibrato, as optional keys on `FretNote`: an older payload decodes unchanged, and an older build ignores them and plays the fret. The run screen draws them on the step being played (the 2026-07-28 rule), with the marks Name the notes draws, and the row shows them on the chip. **When Hear returns, it plays a bent note as the pitch it lands on** (a release lands back on its fret), and **vibrato isn't heard** (Tomisin, 2026-12-04): the synth can't bend a note, and a stepped glide would sound like two. *Corrected 2026-12-04:* this decision was asked as if Draw your own had a Hear. It hasn't since ADR 0253 D1 took Hear out of the exercise editors, and 0253 D3 brings it back only with real guitar audio. Nothing in an exercise sounds today, so slice 2 builds no Hear; the rule stands for that day, and `FrettedNote.sounding` already follows it. **Not covered: a release join** between two taps (ADR 0296). Stored, it would need a new `FretTechnique` case, which an older build can't decode, failing the whole drill: an enum value an older reader doesn't know, the class of failure 0189 D4 names for SwiftData's columns. The bent note's own *Release* (`7b9r7`, 0288) covers the same playing. |
 | **D7** | **A guitar neck for all three editors** (slice 3). The board, fret wires, strings that thicken towards the low E, inlays on the wood: the look from 2026-11-19's mockup that 0308 turned down for naming. **Note names become a switch** for what the dot grid did better. Name the notes, the writer and Draw your own change together, since they share the view. Watch's own neck (0254, strings that move) stays parked. |
 | **D8** | **The editor is Form rows** (0293 D1). The preview, the subdivision, the row, the guide, the neck and the controls each sit in a row of their own, so a row that changes height no longer re-measures one tall cell that holds the preview, which redraws every frame. Draw your own's half of 0293's stutter goes; the chord drill editor's half stays its own branch. |
 
@@ -58,7 +60,8 @@ He also asked for the next note on the run screen and parked it the same day (ba
 
 1. **Draw your own on the shared editor** (D1 to D5, D8): the row, the + with no cap, the subdivision
    that keeps the notes, drawn joins. No stored change.
-2. **Bend and Vibrato** (D6): the new `FretNote` keys, the marks on the run screen and the row, Hear.
+2. **Bend and Vibrato** (D6): the new `FretNote` keys, the marks on the run screen and the row. (No Hear:
+   see D6's correction.)
 3. **The guitar neck** (D7), with the Names switch, for all three editors.
 
 Each slice is its own branch and PR, and each adds an *As built* note here.
@@ -84,7 +87,8 @@ Each slice is its own branch and PR, and each adds an *As built* note here.
   proposal unless Tomisin chooses otherwise.
 - **The Names switch's default and scope** (slice 3). Proposed: one switch shared by the three editors,
   on by default, so Name the notes reads as it does now.
-- **Whether a drill's payload version goes to 2** (slice 2). The new keys are optional either way.
+- ~~**Whether a drill's payload version goes to 2** (slice 2).~~ Closed 2026-12-04: it stays at 1. See
+  *As built*, slice 2.
 
 ## As built
 
@@ -113,6 +117,37 @@ Each slice is its own branch and PR, and each adds an *As built* note here.
   (Legato's `.pick`, the padding trim, the subdivision) each caught. Hosted-window shots of a Scales
   drill, a Legato drill (its automatic pull-offs show as *p* between chips, with *Pull-off* lit), an empty
   drill and the guide on G natural minor. Owed: a device pass.
+
+**Slice 2** (2026-12-04, `pocket-507-drill-bends-and-vibrato`, stacked on slice 1's PR):
+
+- **The keys.** `FretNote` gains `bend`, `release`, `preBend` and `vibrato`, all optional and encoded only
+  when set, under the names `FrettedNote` writes (0288 D3), so a bent note reads the same in a drill's
+  payload as in a piece's. A plain note encodes byte for byte as before. `FretNote.fretted` reads them as
+  `FrettedNote`'s decoder does (`bend` first, a size outside ½ to 1½ steps as none), and
+  `marked(like:)` writes them back.
+- **The payload stays at version 1.** Nothing reads `FretboardDrill.version` on decode, a missing optional
+  key decodes as `nil`, and an older build's synthesized decoder ignores keys it doesn't know. Per ADR 0189
+  an additive optional field is ordinary work, not a schema event, so a bump would buy nothing. **The one
+  cost:** an older build that saves a bent drill writes it back without the bends. That only bites on a
+  downgrade, since nothing syncs a drill between devices yet.
+- **The editor** offers *Bend*, *Pre-bend*, *Release* and *Vibrato* in Draw your own
+  (`NeckEditorParts.drawing.bends`) and leaves out the release join (`releaseJoins`), its fifth *Into it*
+  choice and the hints that name it. A rest before a note is called a rest (`NeckEditorVoice.emptyBefore`),
+  where Name the notes says "isn't named yet".
+- **The row** writes the marks after the fret as tab does (`b9`, `b9r`, `pb9`, `~`), chips widening to fit,
+  and says them in full to VoiceOver.
+- **The run screen** draws the bend's ghost, arc and arrows and the vibrato wave over the note being
+  played (`BendCue`), and the static board widens to keep a bend's landing fret in view. The editor's
+  drawing moved into `BendMarks`, which both use; the editor renders pixel for pixel as before (eleven
+  shapes compared against a baseline taken first, and failing when the ghost's size was changed).
+- **Fixed on the way:** `plottedPositions` keyed a dot by the whole `FretNote`, technique included, so a
+  Legato fret hammered once and picked once drew two translucent dots on top of each other. It keys by
+  string and fret now, and so do the dashed rings where the fingers just were.
+- **Checked:** `FretNoteMarksTests` (a literal pre-slice-2 drill decodes unchanged and writes back key for
+  key, every bend shape round-trips, one dot per fret), an archive export and restore keeping the bends,
+  and new `DrillDraftTests`. Hosted-window shots of the run board on a held bend, a release with
+  vibrato, vibrato alone and a pre-bend, and of the editor. Owed: a device pass, and a store written by
+  an older build opened in this one.
 
 ## Consequences
 

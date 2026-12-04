@@ -61,11 +61,15 @@ extension FretboardDrill {
     }
 
     /// The positions a chord sounds, each once, in the order it first plays them. Empty for a chord that
-    /// rests.
+    /// rests. A position is its string and fret (`plottedPositions`), and the note kept for it is the first
+    /// played there, so the spoken summary still says how it's played.
     func notes(ofChord index: Int) -> [FretNote] {
         guard let chords, chords.indices.contains(index) else { return [] }
         var seen: [FretNote] = []
-        for note in chords[index].slots.flatMap({ sounding(at: $0) }) where !seen.contains(note) { seen.append(note) }
+        for note in chords[index].slots.flatMap({ sounding(at: $0) })
+        where !seen.contains(where: { $0.position == note.position }) {
+            seen.append(note)
+        }
         return seen
     }
 
@@ -77,10 +81,11 @@ extension FretboardDrill {
     /// chord playing rests.
     func notesJustLeft(chord index: Int?) -> Set<FretNote> {
         guard let index, chords?.indices.contains(index) == true else { return [] }
-        let current = Set(notes(ofChord: index))
+        // Positions, as the board's dots are (`plottedPositions`), so a ring always finds its dot.
+        let current = Set(notes(ofChord: index).map(\.position))
         guard !current.isEmpty else { return [] }
         for earlier in stride(from: index - 1, through: 0, by: -1) {
-            let before = notes(ofChord: earlier)
+            let before = notes(ofChord: earlier).map(\.position)
             if !before.isEmpty { return Set(before).subtracting(current) }
         }
         return []

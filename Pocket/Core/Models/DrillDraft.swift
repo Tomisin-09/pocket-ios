@@ -8,7 +8,7 @@ typealias DrillDraft = NoteRowDraft<DrillContent>
 /// What a drawn drill holds while it's written (ADR 0336 D1–D5): its notes in order as the shared editor
 /// reads them, a rest as `nil`, and how many go to a beat. One note a slot, since a drill plays one at a
 /// time (0065 T4): the shared editor's chords, ✕s and lead-ins have nowhere to go in a `FretNote`, so the
-/// rules here keep them out.
+/// rules here keep them out. A bend and vibrato do (D6, `FretNote+Marks`).
 ///
 /// It's the editor's side of a `FretboardDrill`. `init(drill:legato:beatsPerBar:)` reads one in and
 /// `FretboardDrill.drawn(_:legato:beatsPerBar:)` writes one back. Pure and SwiftUI-free.
@@ -48,8 +48,8 @@ struct DrillContent: NoteRowContent {
         return copy.normalised
     }
 
-    /// A slot as a drill can hold it: one note on the neck, with no ✕s and no lead-in, keeping its join; or a
-    /// rest. A name given by ear has no string and fret, so it's a rest here.
+    /// A slot as a drill can hold it: one note on the neck, with its bend and vibrato but no ✕s and no
+    /// lead-in, keeping its join; or a rest. A name given by ear has no string and fret, so it's a rest here.
     private static func oneNote(_ label: PieceLabel?) -> PieceLabel? {
         guard case .fretted(let notes, _, let into) = label, var note = notes.first else { return nil }
         note.leadIn = nil
@@ -124,12 +124,13 @@ extension DrillContent {
     /// - **Joins become `Into it`'s.** A hammer-on or pull-off is a legato join, a slide a slide, and a
     ///   note picked on purpose has none. In a Legato drill the automatic joins (0251 D1) are read in too,
     ///   so they show as the starting point.
+    /// - **A bend and vibrato come with the note** (D6), as `FretNote.fretted` reads them.
     init(drill: FretboardDrill, legato: Bool, beatsPerBar: Int) {
         let played = legato ? drill.withLegatoJoins() : drill
         let notes = Self.trimmingPadding(played.notes, perBar: max(1, drill.notesPerBeat) * max(1, beatsPerBar))
         let labels: [PieceLabel?] = notes.map { slot in
             slot.map { note in
-                .fretted([FrettedNote(string: note.string, fret: note.fret)], into: Self.join(for: note.technique))
+                .fretted([note.fretted], into: Self.join(for: note.technique))
             }
         }
         self.init(labels: labels, notesPerBeat: drill.notesPerBeat)
@@ -139,6 +140,9 @@ extension DrillContent {
     /// coming down, worked out again from the frets on every write so it can't disagree with them. In a
     /// Legato drill a join the automatic rule would make anyway is stored as none, so the rule keeps it,
     /// and a note it would join but the player picked is stored as `.pick`, which the rule leaves alone.
+    /// A bend and vibrato are written as keys of their own (D6), only when the note has them. A release
+    /// *join* has nowhere to go in a drill and isn't offered (`NeckEditorParts.releaseJoins`); a bend let
+    /// down is the bent note's own `release`.
     func notes(legato: Bool) -> [FretNote?] {
         let plain: [PieceLabel?] = labels.map { label in
             label.map { .fretted($0.frettedNotes, into: nil) }
@@ -157,7 +161,7 @@ extension DrillContent {
             case .release?, nil:
                 technique = automatic ? .pick : nil
             }
-            return FretNote(string: note.string, fret: note.fret, technique: technique)
+            return FretNote(string: note.string, fret: note.fret, technique: technique).marked(like: note)
         }
     }
 

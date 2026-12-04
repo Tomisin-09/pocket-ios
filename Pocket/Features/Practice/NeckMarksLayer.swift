@@ -5,6 +5,7 @@ import SwiftUI
 /// under the string marked *h* or *p*, a slide as an arrow marked `/` or `\`. A lead-in draws the same
 /// curve or arrow from a ring where it started, or, from nowhere, a short arrow in. A bend let down on a tap
 /// of its own is drawn coming down from where it was bent, marked *r* (ADR 0296 D7). Only the current note's.
+/// The bend and the wave are `BendMarks`', which the run screen's board draws a drill's with (ADR 0336 D6).
 struct NeckMarksLayer: View {
     let notes: [FrettedNote]
     /// The tap before's notes, where a join starts.
@@ -26,13 +27,12 @@ struct NeckMarksLayer: View {
     var body: some View {
         Canvas { context, _ in
             let ink = GraphicsContext.Shading.color(accent)
-            let line = StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round)
             drawShapeLinks(in: context, ink: ink)
             // A shape's lead-ins are one move: one pill, on the top string that moves. In a chord where one
             // note is hammered and the rest held (ADR 0252 D1), that's the moving note's own string.
             let top = notes.filter { $0.leadIn != nil }.map(\.string).min()
             for note in notes {
-                drawNoteMarks(note, in: context, ink: ink, line: line)
+                drawNoteMarks(note, in: context)
                 drawLeadIn(note, labelled: note.string == top, in: context)
             }
             if let join { drawJoin(join, in: context) }
@@ -62,65 +62,24 @@ struct NeckMarksLayer: View {
         }
     }
 
-    private func drawNoteMarks(_ note: FrettedNote, in context: GraphicsContext, ink: GraphicsContext.Shading,
-                               line: StrokeStyle) {
+    private func drawNoteMarks(_ note: FrettedNote, in context: GraphicsContext) {
         let from = center(note.string, note.fret)
         let shape = note.bentFret <= maxFret ? note.bendShape : nil
         if let shape {
-            drawBend(shape, from: from, to: center(note.string, note.bentFret),
-                     lift: notesNumbered ? Self.numberLift : 0, in: context)
+            painter.drawBend(shape, from: from, to: center(note.string, note.bentFret),
+                             lift: notesNumbered ? Self.numberLift : 0, in: context)
         }
         if note.vibrato {
             // Over where the note ends up: the bent pitch, unless it's let back down to the fret.
             let held = shape != nil && !note.releases
             let over = held ? center(note.string, note.bentFret) : from
-            var wave = Path()
-            let left = over.x + vibratoOffset(held: held, bent: shape != nil)
-            wave.move(to: CGPoint(x: left, y: over.y - 17))
-            for step in 0..<4 {
-                let start = left + CGFloat(step) * 4.5
-                wave.addQuadCurve(to: CGPoint(x: start + 4.5, y: over.y - 17),
-                                  control: CGPoint(x: start + 2.25, y: over.y - 17 + (step.isMultiple(of: 2) ? -3 : 3)))
-            }
-            context.stroke(wave, with: ink, style: line)
+            let offset = BendMarks.vibratoOffset(held: held, bent: shape != nil, numbered: notesNumbered)
+            painter.drawVibrato(from: over.x + offset, noteY: over.y, in: context)
         }
     }
 
-    /// Where vibrato's wave starts, from the centre of the note it's over. Clear of the arc: right of a held
-    /// bend's arrowhead, left of a released one's. Over an unbent note it's centred, unless the note carries
-    /// its number, top right, which the wave's end ran into until 1.5: then it sits left, ending short of it.
-    private func vibratoOffset(held: Bool, bent: Bool) -> CGFloat {
-        if held { return 3 }
-        if bent { return -21 }
-        return notesNumbered ? -15 : -9
-    }
-
-    /// A bend: a dashed ghost where it lands, and an arc from the note to it with the arrow the way the pitch
-    /// is heard to move (ADR 0288). Up for a bend, up and back for a release, down for a pre-bend let down. A
-    /// pre-bend held has its arc dashed, since the string was pushed before anything sounded.
-    /// `lift` raises the note's end of the arc, and leaves its height: a release from the tap before lands
-    /// its arrowhead above the note's number, which a note the editor has moved past carries at its top right.
-    /// Every other shape takes the same lift when its note is numbered (`notesNumbered`), since the arc's start,
-    /// or a release's arrowhead, sat under that number until 1.5.
-    private func drawBend(_ shape: FrettedNote.BendShape, from: CGPoint, to ghost: CGPoint, lift: CGFloat = 0,
-                          in context: GraphicsContext) {
-        let ink = GraphicsContext.Shading.color(accent)
-        var style = StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round)
-        context.stroke(Path(ellipseIn: CGRect(x: ghost.x - 12, y: ghost.y - 12, width: 24, height: 24)),
-                       with: ink, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2.5]))
-        let start = CGPoint(x: from.x + 4 - lift / 2, y: from.y - 12 - lift)
-        let control = CGPoint(x: (from.x + ghost.x) / 2 + 2, y: from.y - 34)
-        let end = CGPoint(x: ghost.x - 3, y: ghost.y - 13)
-        var arc = Path()
-        arc.move(to: start)
-        arc.addQuadCurve(to: end, control: control)
-        if shape == .preBend { style.dash = [3, 3] }
-        context.stroke(arc, with: ink, style: style)
-        if shape != .preBendAndRelease { context.fill(arrowhead(at: end, from: control), with: ink) }
-        if shape == .bendAndRelease || shape == .preBendAndRelease {
-            context.fill(arrowhead(at: start, from: control), with: ink)
-        }
-    }
+    /// The bend and vibrato painter, shared with the run screen's board (ADR 0336 D6), at the editor's size.
+    private var painter: BendMarks { BendMarks(metrics: .editor, accent: accent) }
 
     private func drawJoin(_ join: String, in context: GraphicsContext) {
         if join == NeckJoin.releaseMark { return drawRelease(in: context) }
@@ -141,7 +100,7 @@ struct NeckMarksLayer: View {
             guard let before = previous.first(where: { $0.string == note.string }) else { continue }
             let end = center(note.string, note.fret)
             let ghost = center(note.string, before.bentFret)
-            drawBend(.preBendAndRelease, from: end, to: ghost, lift: Self.numberLift, in: context)
+            painter.drawBend(.preBendAndRelease, from: end, to: ghost, lift: Self.numberLift, in: context)
             // Between the frets, under the string, where *h* and *p* sit: under the note itself it would cover
             // the next string's dot.
             if position == 0 {
@@ -187,22 +146,9 @@ struct NeckMarksLayer: View {
             arrow.move(to: tail)
             arrow.addLine(to: tip)
             context.stroke(arrow, with: ink, style: line)
-            context.fill(arrowhead(at: tip, from: tail), with: ink)
+            context.fill(BendMarks.arrowhead(at: tip, from: tail), with: ink)
             if labelled { pill(join, at: CGPoint(x: middle, y: end.y + 17), in: context) }
         }
-    }
-
-    /// A small filled triangle at `tip`, pointing away from `from`.
-    private func arrowhead(at tip: CGPoint, from: CGPoint) -> Path {
-        let angle = atan2(tip.y - from.y, tip.x - from.x)
-        let back = CGPoint(x: tip.x - 6 * cos(angle), y: tip.y - 6 * sin(angle))
-        let side = CGPoint(x: -sin(angle) * 3.5, y: cos(angle) * 3.5)
-        var head = Path()
-        head.move(to: tip)
-        head.addLine(to: CGPoint(x: back.x + side.x, y: back.y + side.y))
-        head.addLine(to: CGPoint(x: back.x - side.x, y: back.y - side.y))
-        head.closeSubpath()
-        return head
     }
 
     private func pill(_ text: String, at point: CGPoint, in context: GraphicsContext) {

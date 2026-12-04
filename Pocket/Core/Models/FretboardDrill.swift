@@ -38,6 +38,15 @@ struct FretNote: Codable, Equatable, Hashable {
     var fret: Int
     /// How the note is sounded; `nil` reads as an ordinary picked note.
     var technique: FretTechnique?
+    /// A bend drawn in Draw your own (ADR 0336 D6), in semitones (1…3), under the keys `FrettedNote` writes
+    /// (ADR 0288 D3): `bend` for a bend held, `release` for one let back down to the fret, and `preBend` when
+    /// the string was bent before the pick. `vibrato` is `true` or absent. All four are **optional and
+    /// written only when set**, so a plain note encodes exactly as before, a payload from before them decodes
+    /// unchanged, and an older build ignores them and plays the fret. Read them through `fretted`.
+    var bend: Int?
+    var release: Int?
+    var preBend: Bool?
+    var vibrato: Bool?
 
     init(string: Int, fret: Int, technique: FretTechnique? = nil) {
         self.string = string
@@ -235,11 +244,16 @@ extension FretboardDrill {
     ///
     /// A **companion** plays its slot as much as the slot's own note does (ADR 0313 D8), so its slots are
     /// paired with it too: a chord played Together lights, colours and focuses all three notes at once.
+    ///
+    /// **Keyed by string and fret alone** (`FretNote.position`), so how a note is played never splits a
+    /// position in two: a fret hammered once and picked once, or bent once and played straight, is one dot
+    /// (ADR 0336 D6). Until then a Legato drill could stack two dots on one fret. The walk's cues read the
+    /// played note itself (`notes[activeIndex]`), so they keep its technique and bend.
     var plottedPositions: [(note: FretNote, indices: [Int])] {
         var order: [FretNote] = []
         var indicesByNote: [FretNote: [Int]] = [:]
         for index in notes.indices {
-            for note in sounding(at: index) where indicesByNote[note]?.last != index {
+            for note in sounding(at: index).map(\.position) where indicesByNote[note]?.last != index {
                 if indicesByNote[note] == nil { order.append(note) }
                 indicesByNote[note, default: []].append(index)
             }

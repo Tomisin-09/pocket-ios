@@ -232,7 +232,10 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   row to change it; the line under the row offers **Insert before** it and **Take** it **out**.
   **Rest** writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
   each one just longer or shorter. **Into it** under the neck joins a note to the one before it on the
-  same string: a hammer-on, pull-off or slide. Turn on **Guide** to mark a scale's or arpeggio's notes
+  same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with **Pre-bend** and
+  **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row writes them after
+  the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the note being played.
+  The bend is shown, not heard: nothing here sounds the notes. Turn on **Guide** to mark a scale's or arpeggio's notes
   across the neck, roots ringed. Either way the board above walks it through, or,
   with **Animate exercises** off, **Watch** walks it once. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
