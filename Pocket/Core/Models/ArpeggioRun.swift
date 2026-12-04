@@ -137,9 +137,19 @@ struct ArpeggioRun: Codable, Equatable {
     /// never read at render time, with split defaults: `true` for a run created now, decode-defaulting
     /// to `false` so nothing already saved reorders itself. Mirrors `ScaleRun.startsFromLowestRoot`.
     var startsFromLowestRoot: Bool
+    /// **Which octave a one-octave box plays** (ADR 0338), String-backed (ADR 0036) — read via
+    /// `oneOctave`. Mirrors `ScaleRun.oneOctaveRaw`: decode-defaulting to the lower, kept at two octaves.
+    var oneOctaveRaw: String
 
     /// The decoded quality — unknown raw falls back to the minor seventh.
     var quality: ArpeggioQuality { ArpeggioQuality(storage: qualityRaw) }
+
+    /// The decoded octave choice — unknown raw falls back to the lower (ADR 0338).
+    var oneOctave: BoxOctave { BoxOctave(storage: oneOctaveRaw) }
+
+    /// Whether a guitar run plays the box's **upper** octave: one octave, Upper chosen (ADR 0338). A bass
+    /// arpeggio always plays its two-octave box, so it plays neither.
+    var playsUpperOctave: Bool { octaves == 1 && oneOctave == .upper }
 
     init(quality: ArpeggioQuality,
          rootPitchClass: Int,
@@ -148,8 +158,10 @@ struct ArpeggioRun: Codable, Equatable {
          roundTrip: Bool = true,
          notesPerBeat: Int = 1,
          startsFromLowestRoot: Bool = true,
+         oneOctave: BoxOctave = .lower,
          version: Int = ArpeggioRun.currentVersion) {
         self.version = version
+        self.oneOctaveRaw = oneOctave.rawValue
         self.qualityRaw = quality.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         self.position = min(max(1, position), CAGEDShape.allCases.count)
@@ -161,7 +173,7 @@ struct ArpeggioRun: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case version, qualityRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat
-        case startsFromLowestRoot
+        case startsFromLowestRoot, oneOctaveRaw
     }
 
     /// Custom decode so `startsFromLowestRoot` defaults when absent (T4 — decode-time default, no store
@@ -176,6 +188,7 @@ struct ArpeggioRun: Codable, Equatable {
         roundTrip = try container.decode(Bool.self, forKey: .roundTrip)
         notesPerBeat = max(1, try container.decode(Int.self, forKey: .notesPerBeat))
         startsFromLowestRoot = try container.decodeIfPresent(Bool.self, forKey: .startsFromLowestRoot) ?? false
+        oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
     }
 }
 
@@ -236,13 +249,18 @@ extension ArpeggioRun {
 
     /// The ascending run: the full box for two octaves, or its lower octave for one — begun on the box's
     /// lowest root when the run asks for it. Aligned *before* the octave trim, so a one-octave run spans a
-    /// true root-to-root octave instead of a partial one above a dropped low chord tone.
+    /// true root-to-root octave instead of a partial one above a dropped low chord tone. **The upper
+    /// octave** (ADR 0338) is measured down from the box's highest note, so it doesn't align.
     var ascendingNotes: [FretNote] {
-        let placed = startsFromLowestRoot
+        let placed = appliesLowestRootStart
             ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
             : boxNotes
-        return CAGEDShape.trimmed(placed, toOctaves: octaves)
+        return CAGEDShape.trimmed(placed, toOctaves: octaves, keeping: oneOctave)
     }
+
+    /// Whether the run begins on the box's lowest root: asked for, and not under Upper, which the editor
+    /// hides the toggle for (ADR 0338).
+    var appliesLowestRootStart: Bool { startsFromLowestRoot && !playsUpperOctave }
 
     /// One cycle of notes: the ascending run, then (when `roundTrip`) a descent that omits the shared
     /// peak and start so a looping cycle never double-hits a note.

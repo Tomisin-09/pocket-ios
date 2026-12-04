@@ -288,6 +288,14 @@ new boxes to exactly this gap and no other. Not changed in 0328 because it would
 **Options, none chosen:** add the note at the stretch, or leave it and say so in the manual. Tomisin's
 call.
 
+## A bass arpeggio's Octaves row does nothing (found 2026-12-04, building ADR 0338)
+
+`ArpeggioRunEditor` shows **Octaves** on a bass drill, but `ArpeggioRun.bassSequence` plays the two-octave
+`BassNeckLayout` box whatever it says (ADR 0116 folded octaves into the box), so 1 and 2 play the same.
+ADR 0338 left it alone and kept *Which octave* off bass arpeggios for the same reason. **Options, none
+chosen:** hide Octaves on a bass arpeggio, or make it trim the box as a bass scale's does (which would
+change saved bass arpeggios set to 1). Tomisin's call.
+
 ## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
 
 - **iPhone Duo** is Apple's foldable, announced in September 2026, with a 5.4-inch outer display and a

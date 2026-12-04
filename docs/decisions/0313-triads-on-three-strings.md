@@ -3,7 +3,8 @@
 - **Status:** Accepted on 2026-11-23. **All four slices built** the same day (`pocket-464-dim-aug-vii`,
   `pocket-465-triad-finder`, `pocket-466-triads-together`, `pocket-467-practice-as-triads`): see *What
   building slice 1 settled*, *What building slice 2 settled*, *What the phone showed*, which brings part
-  of D8 into slice 2, *What building slice 3 settled* and *What building slice 4 settled*. Which release
+  of D8 into slice 2, *What building slice 3 settled* and *What building slice 4 settled*. On 2026-12-04
+  (`pocket-510-upper-octave-triad-preview`) a broken triad's preview was slowed: *The preview's pace*. Which release
   any of it goes in is not decided here. Its shape was settled with Tomisin the same day over a mockup
   (`https://claude.ai/artifact/NFrDaPL1oE5XAT3hyk8PkB`, private), and the calls they made are marked
   *Decided by Tomisin*. The calls this ADR added while turning the mockup into code are marked
@@ -491,6 +492,22 @@ tried both doors on the phone the same day and was happy with it.
   frets 3 to 7) and `PracticeAsTriadsUITests`, which opens the form from both doors and reads its name,
   Triads, Generate and the progression chosen, then deletes the progression it wrote. The progression
   menu gained the identifier `triads.progression`, since the Chords row has a *Progression* segment too.
+
+## The preview's pace
+
+*Decided by Tomisin on 2026-12-04: "The preview moves too fast for the broken mode, let's make it slower
+maybe 30bpm?"* Every fretboard preview walks on its own clock at 60 BPM (ADR 0065), and a
+Triads run opens in triplets (ADR 0317), so a broken triad lit three notes a second and the eye couldn't
+follow one shape into the next.
+
+- **A broken triad previews at 30 BPM.** `FretboardDrillPreview.bpm(for:)` reads it off the drill: a
+  board with chords that sounds no companions is a broken triad. It holds wherever the board previews,
+  the editor, the run screen before Start and a routine's block, and for *Watch*, whose one pass takes
+  twice as long. A progression of four one-bar chords in 4/4 now takes 32 seconds to go round, not 16.
+- **Together keeps 60.** It holds each shape still for its slots, so nothing walks inside a chord. That
+  means *Play as* changes the preview's pace, not the run's length, which D7 still holds.
+- **Playing it is unchanged.** The run screen's board is driven by the click at the exercise's tempo.
+- Pinned by `TriadsTogetherTests.testABrokenTriadPreviewsAtHalfTheOtherBoardsPace`.
 
 ## Consequences
 

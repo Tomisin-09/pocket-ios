@@ -77,10 +77,14 @@ struct ArpeggioRunEditor: View {
     @ViewBuilder private var advancedRows: some View {
         RhythmRow(notesPerBeat: subdivisionBinding, accessibilityLabel: "Arpeggio rhythm", tint: tint)
         octavesRow
+        // Which octave of the box one octave plays (ADR 0338). A bass arpeggio plays its two-octave box
+        // whatever Octaves says, so it has no octave to choose.
+        if instrument == .guitar, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
-        lowestRootToggle
+        // Not under Upper, which is measured from the box's top (ADR 0338).
+        if !playsUpperOctave { lowestRootToggle }
     }
 
     private var lowestRootToggle: some View {
@@ -98,9 +102,9 @@ struct ArpeggioRunEditor: View {
     /// The rhythm, then only what differs from the defaults — see `ScaleRunEditor.advancedSummary`.
     private var advancedSummary: [String] {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
-        if run.octaves == 1 { parts.append("1 octave") }
+        if run.octaves == 1 { parts.append(playsUpperOctave ? "Upper octave" : "1 octave") }
         if !run.roundTrip { parts.append("One way") }
-        if !run.startsFromLowestRoot { parts.append("From lowest note") }
+        if !playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
 
@@ -165,6 +169,7 @@ struct ArpeggioRunEditor: View {
             .pickerStyle(.segmented)
             .frame(width: 120)
             .labelsHidden()
+            .accessibilityIdentifier("editor.octaves")
         }
     }
 
@@ -173,14 +178,15 @@ struct ArpeggioRunEditor: View {
     private func rebuilt(quality: ArpeggioQuality? = nil, rootPitchClass: Int? = nil,
                          position: Int? = nil, octaves: Int? = nil,
                          roundTrip: Bool? = nil, notesPerBeat: Int? = nil,
-                         startsFromLowestRoot: Bool? = nil) -> ArpeggioRun {
+                         startsFromLowestRoot: Bool? = nil, oneOctave: BoxOctave? = nil) -> ArpeggioRun {
         ArpeggioRun(quality: quality ?? run.quality,
                     rootPitchClass: rootPitchClass ?? run.rootPitchClass,
                     position: position ?? run.position,
                     octaves: octaves ?? run.octaves,
                     roundTrip: roundTrip ?? run.roundTrip,
                     notesPerBeat: notesPerBeat ?? run.notesPerBeat,
-                    startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot)
+                    startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
+                    oneOctave: oneOctave ?? run.oneOctave)
     }
 
     private var lowestRootBinding: Binding<Bool> {
@@ -199,6 +205,13 @@ struct ArpeggioRunEditor: View {
     private var octavesBinding: Binding<Int> {
         Binding(get: { run.octaves }, set: { run = rebuilt(octaves: $0) })
     }
+
+    private var oneOctaveBinding: Binding<BoxOctave> {
+        Binding(get: { run.oneOctave }, set: { run = rebuilt(oneOctave: $0) })
+    }
+
+    /// Whether the board plays the box's upper octave: only a guitar arpeggio does (ADR 0338).
+    private var playsUpperOctave: Bool { instrument == .guitar && run.playsUpperOctave }
 
     private var roundTripBinding: Binding<Bool> {
         Binding(get: { run.roundTrip }, set: { run = rebuilt(roundTrip: $0) })

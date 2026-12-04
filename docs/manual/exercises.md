@@ -269,6 +269,12 @@ plays each chord a note at a time, and **Together** lights all three at once and
 time. It also holds the rhythm, **Up and back**, and, when the key's seven climbs the neck,
 **Climb in**: the inversion it climbs in.
 
+A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
+At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
+**Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
+does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
+has the choice: a bass arpeggio always plays its two octaves.
+
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down
 arrows move it along the progression. So an order you got wrong is a couple of taps to fix rather

@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **One octave can be the top of the box** (ADR 0338). In a generated scale or arpeggio, **Octaves** at 1
+  now offers **Which octave**: **Lower**, which is what one octave has always played, or **Upper**, the
+  box's top octave, measured down from its highest note. On the 5th-fret A minor pentatonic that's C to C
+  on the top three strings. Upper starts where that octave starts, so *Start from the lowest root note*
+  steps aside while it's chosen. The position and the suggested name still name the box. Guitar and bass
+  scales and guitar arpeggios; a bass arpeggio always plays its two octaves. Saved drills are unchanged.
 - **A guitar neck to place notes on** (ADR 0336, the last of three parts). Name the notes, the tab
   writer and Draw your own now draw the neck as a guitar's: the board from the nut, its frets, the
   inlays on the wood and the strings thickening towards the low one, with each note you place sitting
@@ -68,6 +74,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A broken triad's preview walks at half the pace** (ADR 0313). The board over the Triads rows, and the
+  one on the exercise's screen before you press Start, now play a broken triad at 30 BPM instead of 60,
+  so you can follow one shape into the next. Together keeps 60, and playing the exercise is unchanged.
 - **Draw your own is on the same neck as Name the notes and Write a tab** (ADR 0336, the first of three
   parts). The notes sit in a row that keeps the one you're on in the middle, with bar lines drawn from the
   time signature, and the three notes either side are numbered on the neck. The **+** at the end grows the

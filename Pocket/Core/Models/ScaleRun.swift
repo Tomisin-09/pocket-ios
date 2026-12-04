@@ -44,6 +44,10 @@ struct ScaleRun: Codable, Equatable {
     /// but decode-defaulting to `false`, so nothing already in the store silently reorders itself.
     /// Box-only, like `octaves`: the neck-spanning layouts define their own start.
     var startsFromLowestRoot: Bool
+    /// **Which octave a one-octave box plays** (ADR 0338), String-backed (ADR 0036) — read via
+    /// `oneOctave`. Additive, decode-time-defaulting to the lower, so a run saved before it plays as it did.
+    /// Kept at two octaves, so going back to one finds the octave chosen.
+    var oneOctaveRaw: String
 
     /// The decoded scale — unknown raw falls back to the minor pentatonic.
     var scale: GuitarScale { GuitarScale(storage: scaleRaw) }
@@ -58,6 +62,12 @@ struct ScaleRun: Codable, Equatable {
     /// The decoded sequence pattern — unknown raw falls back to straight (ADR 0108).
     var sequencePattern: SequencePattern { SequencePattern(storage: sequenceRaw) }
 
+    /// The decoded octave choice — unknown raw falls back to the lower (ADR 0338).
+    var oneOctave: BoxOctave { BoxOctave(storage: oneOctaveRaw) }
+
+    /// Whether the run plays the box's **upper** octave: a box, one octave, Upper chosen (ADR 0338).
+    var playsUpperOctave: Bool { layout.usesOctaves && octaves == 1 && oneOctave == .upper }
+
     init(scale: GuitarScale,
          rootPitchClass: Int,
          position: Int = 1,
@@ -67,8 +77,10 @@ struct ScaleRun: Codable, Equatable {
          layout: ScaleLayout = .box,
          sequence: SequencePattern = .straight,
          startsFromLowestRoot: Bool = true,
+         oneOctave: BoxOctave = .lower,
          version: Int = ScaleRun.currentVersion) {
         self.version = version
+        self.oneOctaveRaw = oneOctave.rawValue
         self.scaleRaw = scale.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         let resolvedLayout = scale.supports(layout) ? layout : .box
@@ -83,7 +95,7 @@ struct ScaleRun: Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case version, scaleRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat, layoutRaw
-        case sequenceRaw, startsFromLowestRoot
+        case sequenceRaw, startsFromLowestRoot, oneOctaveRaw
     }
 
     /// Custom decode so the ADR 0083 `layoutRaw` defaults when absent (T4 — decode-time default, no
@@ -101,6 +113,8 @@ struct ScaleRun: Codable, Equatable {
         // Absent means "authored before the axis existed" — those runs keep starting on the box's
         // lowest note, so an already-saved exercise never reorders itself under the player.
         startsFromLowestRoot = try container.decodeIfPresent(Bool.self, forKey: .startsFromLowestRoot) ?? false
+        // Absent means "saved before Lower | Upper existed" — every one-octave run then played the lower.
+        oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
         let decodedLayout = decodedScale.supports(ScaleLayout(storage: decodedRaw))
             ? ScaleLayout(storage: decodedRaw) : .box
         position = min(max(1, try container.decode(Int.self, forKey: .position)),
@@ -134,7 +148,8 @@ extension ScaleRun {
 
     /// The notes a **position label** describes: the box as the hand covers it, before `startsFromLowestRoot`
     /// picks a starting note within it. The neck-spanning layouts have no separate shape, so they report
-    /// their run directly.
+    /// their run directly. **Upper doesn't move it** (ADR 0338): the label names the box, measured from its
+    /// bottom, and Upper chooses which octave of that box plays, so the label and a suggested name keep.
     var positionNotes: [FretNote] {
         layout == .box ? CAGEDShape.trimmed(boxNotes, toOctaves: octaves) : ascendingLayout.notes
     }
@@ -207,18 +222,20 @@ extension ScaleRun {
     /// — every note belongs to the scale and the run climbs strictly, in every layout.
     /// **Box-only**, like `octaves`: the diagonal and 3-notes-per-string layouts are defined by their
     /// string-by-string fingering, so starting one part-way through would break the pattern being taught.
-    /// The editor hides the toggle for them on the same condition.
-    var appliesLowestRootStart: Bool { startsFromLowestRoot && layout == .box }
+    /// The editor hides the toggle for them on the same condition. **Nor under Upper** (ADR 0338): the
+    /// upper octave is measured down from the box's top, so where the box starts plays no part in it.
+    var appliesLowestRootStart: Bool { startsFromLowestRoot && layout == .box && !playsUpperOctave }
 
     var ascendingLayout: (notes: [FretNote], groups: [Int]?) {
         switch layout {
         case .box:
             // Align *before* the octave trim, so a one-octave run measures its octave from the root it
-            // starts on rather than keeping a partial octave above a dropped low note.
+            // starts on rather than keeping a partial octave above a dropped low note. The upper octave
+            // is measured from the box's top, so it doesn't align (ADR 0338).
             let placed = appliesLowestRootStart
                 ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
                 : boxNotes
-            return (CAGEDShape.trimmed(placed, toOctaves: octaves), nil)
+            return (CAGEDShape.trimmed(placed, toOctaves: octaves, keeping: oneOctave), nil)
         case .threePerString:
             return (ScaleNeckLayout.threePerString(scale: scale, root: rootPitchClass, position: position), nil)
         case .extended:
@@ -227,7 +244,7 @@ extension ScaleRun {
         }
     }
 
-    /// The ascending run: the full box for two octaves, or its lower octave for one (box layout); the
+    /// The ascending run: the full box for two octaves, or its lower or upper octave for one (box layout); the
     /// diagonal or 3-notes-per-string climb otherwise. Correct by construction — every note belongs to
     /// the scale, and the run climbs strictly.
     var ascendingNotes: [FretNote] { ascendingLayout.notes }
@@ -276,79 +293,6 @@ extension ScaleRun {
                               rootPitchClass: rootPitchClass,
                               noteGroups: groups,
                               keySpelling: keySpelling)
-    }
-}
-
-// MARK: - Bass generation + instrument-aware accessors (ADR 0116 Slice 3)
-
-extension ScaleRun {
-    /// The rendered drill for a given **instrument** — the single seam the run screen and previews call
-    /// once bass exists (ADR 0116). Guitar routes to the untouched `expanded()` above (byte-identical, the
-    /// golden path); bass lays a 2-octave `BassNeckLayout` box on the instrument's four strings. The stored
-    /// recipe is unchanged — instrument comes from the owning `Exercise`, not the payload.
-    func expanded(instrument: Instrument) -> FretboardDrill {
-        guard instrument != .guitar else { return expanded() }
-        return FretboardDrill(notesPerBeat: notesPerBeat,
-                              notes: bassSequence(openMidi: instrument.engineOpenMidi).map { Optional($0) },
-                              stringCount: instrument.stringCount,
-                              rootPitchClass: rootPitchClass,
-                              openMidi: instrument.engineOpenMidi,
-                              keySpelling: keySpelling)
-    }
-
-    /// The bass 2-octave box for this run's scale + key on `openMidi`, box layout only (bass declares the
-    /// diagonal / 3-notes-per-string layouts guitar-only). Blues/bebop passing tones need no special
-    /// handling here: they already live in `scale.intervals`, so the tone ladder includes them.
-    func bassBoxNotes(openMidi: [Int]) -> [FretNote] {
-        BassNeckLayout.box(offsets: ScaleNeckLayout.toneOffsets(scale),
-                           root: rootPitchClass, openMidi: openMidi)
-    }
-
-    /// One played cycle on bass — the box trimmed to `octaves`, reordered by the sequence pattern, then an
-    /// up-and-back descent that omits the shared peak/start (mirrors the guitar `sequenceWithGroups`, minus
-    /// the box-focus groups a bass box doesn't carry).
-    func bassSequence(openMidi: [Int]) -> [FretNote] {
-        let box = bassTrimmed(bassBoxNotes(openMidi: openMidi), toOctaves: octaves, openMidi: openMidi)
-        let (ascent, _) = sequencePattern.apply(to: box, groups: nil)
-        guard roundTrip, ascent.count > 2 else { return ascent }
-        let descent = Array(ascent.indices.dropFirst().dropLast().reversed()).map { ascent[$0] }
-        return ascent + descent
-    }
-
-    /// Keep a bass run to `octaves` octaves — the whole box for two, its lower octave for one — measured
-    /// with the bass string layout (the guitar `CAGEDShape.trimmed` measures with guitar open MIDI).
-    private func bassTrimmed(_ notes: [FretNote], toOctaves octaves: Int, openMidi: [Int]) -> [FretNote] {
-        guard octaves < 2, let low = notes.first.map({ BassNeckLayout.midi($0, openMidi: openMidi) }) else {
-            return notes
-        }
-        return notes.filter { BassNeckLayout.midi($0, openMidi: openMidi) <= low + 12 }
-    }
-
-    /// How many neck positions the editor offers for `instrument` — the guitar layout's count, or bass's
-    /// single canonical box (ADR 0116). Drives the position stepper's range.
-    func positionCount(for instrument: Instrument) -> Int {
-        instrument == .guitar ? positionCount : BassNeckLayout.positionCount
-    }
-
-    /// The player-facing position label for `instrument` — the guitar `positionLabel`, or the bass box's
-    /// root anchor ("root: open E").
-    func positionLabel(for instrument: Instrument) -> String {
-        guard instrument != .guitar else { return positionLabel }
-        let openMidi = instrument.engineOpenMidi
-        return BassNeckLayout.rootAnchor(in: bassBoxNotes(openMidi: openMidi),
-                                         root: rootPitchClass, openMidi: openMidi)
-    }
-
-    /// Whether the current position is the flagship "most-common" box for `instrument` — the single bass
-    /// box always is.
-    func isMostCommon(for instrument: Instrument) -> Bool {
-        instrument == .guitar ? isMostCommon : true
-    }
-
-    /// The lowest fretted fret of the run for `instrument` — shown as "from fret N" in the subtitle.
-    func anchorFret(for instrument: Instrument) -> Int {
-        guard instrument != .guitar else { return anchorFret }
-        return bassBoxNotes(openMidi: instrument.engineOpenMidi).map(\.fret).filter { $0 > 0 }.min() ?? 1
     }
 }
 

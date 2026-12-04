@@ -192,4 +192,22 @@ final class TriadsTogetherTests: XCTestCase {
         XCTAssertEqual(chips[4].pass, 1)
         XCTAssertTrue(chips[8].spoken.hasPrefix("Pass 3, C, I, "))
     }
+
+    // MARK: - The preview's pace
+
+    /// A broken triad previews at 30, half every other board's 60, so the eye can follow one shape into the
+    /// next (*The preview's pace*). Together holds each shape still and keeps 60. The run screen plays at the
+    /// exercise's own tempo, not this.
+    func testABrokenTriadPreviewsAtHalfTheOtherBoardsPace() {
+        let broken = [TriadRun.starter, loop(), loop(placement: .upTheNeck),
+                      TriadRun(tonic: 0, source: .oneChord, placement: .upTheNeck)]
+        for run in broken {
+            XCTAssertEqual(FretboardDrillPreview.bpm(for: run.expanded(beatsPerBar: 4)), 30)
+            var together = run
+            together.playAs = .together
+            XCTAssertEqual(FretboardDrillPreview.bpm(for: together.expanded(beatsPerBar: 4)), 60)
+        }
+        let others = [ArpeggioRun.aMinorSeventh.expanded(), ScaleRun.aMinorPentatonic.expanded(), .spiderWalk]
+        XCTAssertEqual(others.map(FretboardDrillPreview.bpm(for:)), [60, 60, 60])
+    }
 }
