@@ -130,8 +130,8 @@ final class DrawYourOwnLayoutUITests: UITestCase {
     /// picker, whose *Cancel* closes the sheet, and *New exercise* again.
     @MainActor
     private func checkTheGuideIsKeptForTheNextDrawing(in app: XCUIApplication) {
-        let back = app.buttons.matching(NSPredicate(format: "identifier == %@ AND label == %@", "BackButton",
-                                                    "New exercise")).firstMatch
+        // By its bar and label: iOS 26 gives the back button a "BackButton" identifier, iOS 18 none.
+        let back = app.navigationBars["New scales"].buttons["New exercise"]
         XCTAssertTrue(back.waitForExistence(timeout: Self.uiTimeout), "the form has no way back to the picker")
         back.tap()
         let cancel = app.buttons["Cancel"]
