@@ -5,6 +5,10 @@
 - **Builds on:** ADR 0065 (the generative scale engine — `GuitarScale` × `CAGEDShape`, and the
   `FretboardDrillEditor` custom escape hatch), ADR 0084 (the custom-**chord** placer, whose "draw it
   yourself" model this mirrors for scales), ADR 0091 (root-anchor box labels).
+- **Amended by:** ADR 0337 (Draw your own puts the neck first, 2026-12-04) — the guide's two menus, a
+  reference and then a key, become one pill on the neck's top row and one sheet with the keys and the
+  scales together, and the last one picked is kept on the phone for the next drawing (not on the drill).
+  What it marks, roots ringed, and that nothing snaps are unchanged.
 
 ## Context
 

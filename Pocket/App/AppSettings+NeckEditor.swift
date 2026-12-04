@@ -26,4 +26,19 @@ extension AppSettings {
             store.removeObject(forKey: "\(Key.neckShowsNames).\(voice.id)")
         }
     }
+
+    /// Where Draw your own keeps the guide it opens on (ADR 0337 D6): the scales' canvas and the arpeggios'
+    /// each keep their own, since each lists its own, so tracing a Minor 7 arpeggio doesn't turn the scales'
+    /// Minor Pentatonic off. `""` is off.
+    static func drawGuideKey(arpeggios: Bool) -> String {
+        arpeggios ? Key.drawGuideArpeggio : Key.drawGuideScale
+    }
+
+    /// Clear the guides and their key, for the Names switch's reason: called once at launch under `-uiTesting`
+    /// and nowhere else, so a test that picks a guide doesn't open every later test's Draw your own on it.
+    static func resetDrawGuide(store: UserDefaults = .standard) {
+        for key in [Key.drawGuideScale, Key.drawGuideArpeggio, Key.drawGuideRoot] {
+            store.removeObject(forKey: key)
+        }
+    }
 }

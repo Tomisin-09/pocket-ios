@@ -825,16 +825,16 @@ build it then. ADR 0315 amends 0232 D14 and D18, and 0308 D2. Seen right on the 
   lights for a repeat. The loop's own audio is unchanged: it still plays the region drawn on the waveform.
 - **Until then:** a loop drawn to exactly a whole number of bars repeats in time.
 
-## Watch it on the neck as a guitar neck, with strings that move (logged 2026-11-19, from ADR 0308's mockup)
+## Watch it on the neck: strings that move (logged 2026-11-19, from ADR 0308's mockup)
 
-Not in 1.5; when is not decided here. It needs its own ADR, amending 0254's look and extending 0234 D5.
+**The look is built** (ADR 0337 D4, 2026-12-04): Watch draws the editors' guitar neck, empty spots bare.
+What's left is the strings that move. When is not decided here. It needs its own ADR, extending 0234 D5.
 
-- **The look.** Watch draws a real neck: the board, fret wires, strings that thicken towards the low E,
-  and the inlays on the wood rather than in a row under it. Empty spots have no faint names, and the
-  lick's notes sit on the strings. Tomisin, 2026-11-19: *"the as-is looks better for naming but the to-be
-  looks better for showing"*. So Name the notes keeps its dot grid, as do the tab writer (0235) and the
-  exercise editor, which are also for writing notes in. All four share `FretNeckBoard` today, so Watch
-  needs its own look on the same `NeckGeometry`, which keeps the marks and the glow lined up.
+- **The look (built).** The board, fret wires, strings that thicken towards the low E, and the inlays on
+  the wood. Tomisin, 2026-11-19: *"the as-is looks better for naming but the to-be looks better for
+  showing"*; ADR 0336 D7 then gave the editors the same neck, with names as a switch, and ADR 0337 D4 gave
+  it to Watch with the empty spots bare. All share `FretNeckBoard` and `NeckGeometry`, so the strings below
+  can be drawn in the board's own coordinates.
 - **Strings that move.** A bend bows the string at the fret and the note rides it: thin strings pushed
   towards the thick ones, the low strings pulled the other way, a whole step most of the way to the next
   string. Vibrato shakes the string while the note sounds. Both run on the clock the glow already keeps

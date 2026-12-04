@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **Draw your own** (ADR 0065 build 2, rebuilt on the shared neck by ADR 0336): a run placed note by note
-/// on the neck Name the notes and the tab writer use (`NeckNoteEditor`). The row above it keeps the note in
+/// on the neck Name the notes and the tab writer use (`NeckNoteEditor`). The row under it keeps the note in
 /// hand in the middle, with bar lines drawn from the meter and the subdivision; the three notes either side
 /// are numbered on the neck; and the **+** at the end grows the run, so there's no bar limit (D3). Pick a
 /// note to change it, put one in before it or take it out; *Rest* writes a rest. A new subdivision keeps the
@@ -35,9 +35,13 @@ struct FretboardDrillEditor: View {
     /// is told apart from its own.
     @State private var lastWritten: FretboardDrill
     @State private var playOnceToken: Date?
-    /// The guide's scale (`nil` = off) and key. Non-private for `+Guide.swift`.
-    @State var referenceScale: ScaleReference?
-    @State var referenceRoot = 0
+    /// The guide's scale by name (`""` is off) and its key, kept on the phone rather than on the drill, so the
+    /// next drawing opens on the last guide (ADR 0337 D6); the scales' canvas and the arpeggios' keep their own
+    /// (`AppSettings.drawGuideKey`). Read through `referenceScale`. Non-private for `+Guide.swift`.
+    @AppStorage private var storedGuide: String
+    @AppStorage(AppSettings.Key.drawGuideRoot) var referenceRoot = 0
+    /// The guide's sheet, where its key and its scale are picked together (ADR 0337 D2).
+    @State var showingGuide = false
     @AppStorage(AppSettings.Key.accidentalPreference)
     var accidentalRaw = NoteSpelling.default.rawValue
     @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
@@ -54,6 +58,8 @@ struct FretboardDrillEditor: View {
         self.referenceEnabled = referenceEnabled
         self.guideCatalog = guideCatalog
         self.template = template
+        _storedGuide = AppStorage(wrappedValue: "",
+                                  AppSettings.drawGuideKey(arpeggios: ScaleReference.isArpeggios(guideCatalog)))
         let draft = DrillDraft(content: DrillContent(drill: drill.wrappedValue, legato: template == .legato,
                                                      beatsPerBar: beatsPerBar))
         _draft = State(initialValue: draft)
@@ -66,6 +72,11 @@ struct FretboardDrillEditor: View {
     /// How the guide's key menu spells its roots: the preference, since a bare formula names no key.
     var guideSpelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
     var referenceActive: Bool { referenceEnabled && referenceScale != nil }
+    /// The guide's scale, or `nil` while it's off: the stored name, read against this canvas's list.
+    var referenceScale: ScaleReference? {
+        get { guideCatalog.first { $0.name == storedGuide } }
+        nonmutating set { storedGuide = newValue?.name ?? "" }
+    }
     private var guide: NeckGuide? {
         guard referenceActive, let referenceScale else { return nil }
         return NeckGuide(pitchClasses: referenceScale.pitchClasses(root: referenceRoot), root: referenceRoot)
@@ -77,19 +88,20 @@ struct FretboardDrillEditor: View {
 
     var body: some View {
         Group {
-            previewRow
+            // The neck you tap comes first, under *Generate | Draw your own*, so it's on screen when the editor
+            // opens, and the row it fills straight under it, so a tap shows up under the finger; then ↶ ↷, the
+            // marks for the note just placed, and the subdivision. The preview, which only watches, goes last
+            // (ADR 0337 D1, D5).
             Group {
-                subdivisionRow
+                neckEditor(.neck)
+                    .sheet(isPresented: $showingGuide) { guideSheet }
                 rowSection
                 controlsRow
-                if referenceEnabled { guideControls }
-                neck
-                Text("Tap the neck to place a note and move on. Tap a note in the row to change it, or Rest for "
-                     + "a rest. The row grows as you go, so there’s no bar limit.")
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
+                neckEditor(.marks)
+                subdivisionRow
             }
             .editorRowInsets()
+            previewRow
         }
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -99,7 +111,7 @@ struct FretboardDrillEditor: View {
 
     // MARK: - Rows
 
-    /// Watch · Display over the walking preview, alone in its row (ADR 0293 D1).
+    /// Watch · Display over the walking preview, alone in its row (ADR 0293 D1), and last (ADR 0337 D1).
     private var previewRow: some View {
         VStack(alignment: .leading, spacing: 14) {
             FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: drill.rootPitchClass != nil)
@@ -120,14 +132,17 @@ struct FretboardDrillEditor: View {
         .accessibilityLabel("Fretboard subdivision")
     }
 
-    /// The shared neck, with only what a drill can hold (ADR 0336 D1): no Chords, no ✕s, no lead-ins.
-    private var neck: some View {
+    /// The shared neck, with only what a drill can hold (ADR 0336 D1): no Chords, no ✕s, no lead-ins. Drawn in
+    /// two pieces, the neck and then *Into it*, *Bend* and *Vibrato*, with the row between them (ADR 0337 D5).
+    /// *Guide* sits on the neck's top row with *Names* (D2), and the guide's sheet hangs off that row: picking a
+    /// guide redraws the spots and never adds or takes away a row, so the row it's presented from stays put.
+    private func neckEditor(_ piece: NeckEditorPiece) -> some View {
         NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
                        noun: "note", voice: .drawing, scrollTarget: neckTarget,
                        write: { labels in change { $0.write(editorLabels: labels) } },
                        onPlace: { string, fret in change { $0.place(string: string, fret: fret) } },
-                       onMute: { _ in }, onInstrument: nil, trailing: EmptyView(),
-                       parts: .drawing, maxFret: Self.maxFret, guide: guide)
+                       onMute: { _ in }, onInstrument: nil, leading: guideSlot, trailing: EmptyView(),
+                       parts: .drawing, maxFret: Self.maxFret, guide: guide, piece: piece)
             .environment(\.neckAccent, tint)
     }
 

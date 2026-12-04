@@ -15,7 +15,8 @@ extension NameTheNotesSheet {
                            write: { labels = $0 },
                            onPlace: { string, fret in place(string: string, fret: fret) },
                            onMute: { string in mute(string: string) },
-                           onInstrument: { showingInstrument = true }, trailing: historyButtons)
+                           onInstrument: { showingInstrument = true }, leading: EmptyView(),
+                           trailing: historyButtons)
         }
     }
 
@@ -51,7 +52,7 @@ extension NameTheNotesSheet {
 
     /// Where a placed note sits from the one being named, said after the spot: ", note 11, 1 before".
     nonisolated static func neighbourWords(_ mark: NeckNeighbours.Mark?, noun: String) -> String {
-        NeckNoteEditor<EmptyView>.neighbourWords(mark, noun: noun)
+        NeckNoteEditor<EmptyView, EmptyView>.neighbourWords(mark, noun: noun)
     }
 }
 

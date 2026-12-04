@@ -24,11 +24,11 @@ struct NeckSpotDot: View {
     var guide: NeckGuide.Mark?
     /// The guide is on, so a spot outside it recedes.
     var guideIsOn = false
-    /// What the spot sits on: the dot grid, or the editors' guitar neck (ADR 0336 D7), where an empty spot is
+    /// What the spot sits on: the ✕ column's ring, or the guitar neck (ADR 0336 D7), where an empty spot is
     /// no dot, only its name.
     var surface = NeckSpotSurface.grid
-    /// Whether an empty spot says its note name: the editors' **Names** switch (D7). A placed note always
-    /// does, since it's the answer.
+    /// Whether an empty spot says its note name: the editors' **Names** switch (D7), and never on *Watch it
+    /// on the neck* (ADR 0337 D4). A placed note always does, since it's the answer.
     var showsName = true
     @Environment(\.neckAccent) private var accent
 
@@ -69,8 +69,9 @@ struct NeckSpotDot: View {
     }
 }
 
-/// Where a spot sits (ADR 0336 D7): on the dot grid, *Watch it on the neck*'s; on the editors' guitar neck, in
-/// the open column left of the nut, off the wood, where it keeps the grid's ring; or on the wood.
+/// Where a spot sits (ADR 0336 D7): off the board, as a string's ✕ in the column pinned beside the names
+/// (`grid`, a ringed dot); in the open column left of the nut, off the wood, where it keeps that ring; or on the
+/// wood. Every board is a guitar's neck since ADR 0337 D4, *Watch it on the neck*'s included.
 enum NeckSpotSurface {
     case grid, open, wood
 }

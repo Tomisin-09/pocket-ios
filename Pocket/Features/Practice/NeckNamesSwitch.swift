@@ -25,8 +25,10 @@ struct NeckNamesPill: View {
         Button {
             isOn.toggle()
         } label: {
+            // Never wrapped or cut: a long guide beside it in Draw your own (ADR 0337 D2) is what gives way.
             Text(isOn ? "Names on" : "Names off")
                 .font(.futura(.caption, weight: .semibold))
+                .fixedSize()
                 .foregroundStyle(isOn ? PocketColor.textPrimary : PocketColor.textSecondary)
                 .padding(.horizontal, 12)
                 .frame(height: 32)

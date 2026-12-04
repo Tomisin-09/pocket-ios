@@ -83,7 +83,7 @@ extension NamingStrip {
                 return (label.name(openMidi: openMidi, spelling: spelling), false)
             }
             if label.isOnTheNeck {
-                return (NeckNoteEditor<EmptyView>.fretText(label, openMidi: openMidi), false)
+                return (NeckNoteEditor<EmptyView, EmptyView>.fretText(label, openMidi: openMidi), false)
             }
             return (label.name(openMidi: openMidi, spelling: spelling), true)
         }

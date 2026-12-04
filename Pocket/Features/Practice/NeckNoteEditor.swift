@@ -10,9 +10,11 @@ import SwiftUI
 /// the owner's history each; where the neck is comes in as `cursor`; and a tap on the neck goes to `onPlace`,
 /// since placing means something different to each owner: Name the notes names the note it's on, the writer
 /// fills its + with a new note. The rules themselves are `NeckEditing`'s. What it says that differs between
-/// hearing and writing is `voice`. The instrument row's right-hand end is the owner's (`trailing`), after the
-/// *Names* pill, whose setting the editor reads for itself (`NeckNamesSetting`), so the owners pass nothing.
-struct NeckNoteEditor<Trailing: View>: View {
+/// hearing and writing is `voice`. The instrument row's ends are the owner's (`leading`, `trailing`), either side
+/// of the *Names* pill, whose setting the editor reads for itself (`NeckNamesSetting`), so the owners pass nothing.
+/// Draw your own draws it in two pieces, the neck and then the marks, with its row between them (`piece`,
+/// ADR 0337 D5).
+struct NeckNoteEditor<Leading: View, Trailing: View>: View {
     /// One per note, `nil` where there's none. For the writer, its + is an empty note here.
     let answers: [PieceLabel?]
     @Binding var cursor: NeckCursor
@@ -40,6 +42,9 @@ struct NeckNoteEditor<Trailing: View>: View {
     /// *Guitar · Standard ›* tapped: the owner opens its instrument sheet. `nil` where the instrument is
     /// chosen elsewhere, as Draw your own's is, with the rest of the exercise (ADR 0336 D1).
     let onInstrument: (() -> Void)?
+    /// What the owner puts at the left of the instrument row, where an instrument it doesn't choose here would
+    /// be: Draw your own's *Guide* (ADR 0337 D2), so the guide and *Names* share one row over the neck.
+    let leading: Leading
     /// What the owner puts at the right of the instrument row: Name the notes' ↶ ↷ (ADR 0252 D3). The tab
     /// writer's sit above the neck already, so it passes nothing.
     let trailing: Trailing
@@ -49,6 +54,8 @@ struct NeckNoteEditor<Trailing: View>: View {
     var maxFret: Int = PieceLabel.maxFret
     /// Draw your own's guide (ADR 0107, 0336 D1), marked on the empty spots; `nil` when it's off.
     var guide: NeckGuide?
+    /// All of it, or for Draw your own, which puts its row between them, the neck or the marks (ADR 0337 D5).
+    var piece: NeckEditorPiece = .whole
     /// Name the notes' practice terracotta, unless the owner sets another (`neckAccent`).
     @Environment(\.neckAccent) var accent
 
@@ -59,47 +66,69 @@ struct NeckNoteEditor<Trailing: View>: View {
     }
 
     private func editor(showsNames: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if piece.drawsNeck { neck(showsNames: showsNames) }
+            if piece.drawsMarks {
+                marksControls
+                    .padding(.top, piece == .whole ? 4 : 0)
+            }
+        }
+    }
+
+    /// The instrument row, the board, and the lines that say what the note in hand is.
+    @ViewBuilder private func neck(showsNames: Binding<Bool>) -> some View {
         let neighbours = NeckNeighbours.marks(labels, active: active)
         let mutes = NeckNeighbours.mutes(labels, active: active)
-        return VStack(alignment: .leading, spacing: 10) {
-            instrumentRow(showsNames: showsNames)
-            FretNeckBoard(stringNames: stringNames, maxFret: maxFret, scrollTarget: scrollTarget,
-                          headroom: Self.marksHeadroom, showsPinned: parts.mutes, look: .guitar) { string, fret in
-                neckSpot(string: string, fret: fret, mark: neighbours[NeckSpot(string: string, fret: fret)],
-                         showsName: showsNames.wrappedValue)
-            } marks: {
-                // The marks are drawn on the note they go on, which after a placement is the one just placed.
-                NeckMarksLayer(notes: labels[marked]?.frettedNotes ?? [],
-                               previous: marked > 0 ? labels[marked - 1]?.frettedNotes ?? [] : [],
-                               join: NeckJoin.symbol(into: marked, of: labels),
-                               stringCount: tuning.openMidi.count, maxFret: maxFret,
-                               headroom: Self.marksHeadroom,
-                               notesNumbered: cursor.marksNoteIsNumbered(count: labels.count))
-            } beneath: {
-                // While the loop or a phrase plays, the note being heard glows, moving the way it was played.
-                HeardGlows(motions: hearing.map { HaloMotion.motions(into: $0, of: labels) } ?? [], token: hearing,
-                           headroom: Self.marksHeadroom)
-            } pinned: { string in
-                muteSpot(string: string, mark: mutes[string])
-            }
-            if let footnote {
-                Text(footnote)
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("naming.direction.line")
-            }
-            byEarLine
-            if let shape = NeckShape.read(labels[active]?.frettedNotes ?? [], openMidi: tuning.openMidi) {
-                let name = Text(shape.name(spelling: spelling)).bold().foregroundStyle(accent)
-                Text("\(shape.word) · \(name)")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            if parts.chords { chordsControls }
-            marksControls
-                .padding(.top, 4)
+        instrumentRow(showsNames: showsNames)
+        FretNeckBoard(stringNames: stringNames, maxFret: maxFret, scrollTarget: scrollTarget,
+                      headroom: Self.marksHeadroom, showsPinned: parts.mutes,
+                      dots: dots(neighbours)) { string, fret in
+            neckSpot(string: string, fret: fret, mark: neighbours[NeckSpot(string: string, fret: fret)],
+                     showsName: showsNames.wrappedValue)
+        } marks: {
+            // The marks are drawn on the note they go on, which after a placement is the one just placed.
+            NeckMarksLayer(notes: labels[marked]?.frettedNotes ?? [],
+                           previous: marked > 0 ? labels[marked - 1]?.frettedNotes ?? [] : [],
+                           join: NeckJoin.symbol(into: marked, of: labels),
+                           stringCount: tuning.openMidi.count, maxFret: maxFret,
+                           headroom: Self.marksHeadroom,
+                           notesNumbered: cursor.marksNoteIsNumbered(count: labels.count))
+        } beneath: {
+            // While the loop or a phrase plays, the note being heard glows, moving the way it was played.
+            HeardGlows(motions: hearing.map { HaloMotion.motions(into: $0, of: labels) } ?? [], token: hearing,
+                       headroom: Self.marksHeadroom)
+        } pinned: { string in
+            muteSpot(string: string, mark: mutes[string])
         }
+        if let footnote {
+            Text(footnote)
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("naming.direction.line")
+        }
+        byEarLine
+        if let shape = NeckShape.read(labels[active]?.frettedNotes ?? [], openMidi: tuning.openMidi) {
+            let name = Text(shape.name(spelling: spelling)).bold().foregroundStyle(accent)
+            Text("\(shape.word) · \(name)")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+        if parts.chords { chordsControls }
+    }
+
+    /// The spots drawn as a dot, so the wood leaves out an inlay beside one, where it read as a second, smaller
+    /// note (ADR 0337 D7): every placed note, and with the guide on, the guide's.
+    private func dots(_ neighbours: [NeckSpot: NeckNeighbours.Mark]) -> Set<NeckSpot> {
+        var spots = Set(neighbours.keys)
+        guard let guide else { return spots }
+        for string in tuning.openMidi.indices {
+            for fret in 0...maxFret {
+                let pitchClass = ((tuning.openMidi[string] + fret) % 12 + 12) % 12
+                if guide.mark(pitchClass: pitchClass) != nil { spots.insert(NeckSpot(string: string, fret: fret)) }
+            }
+        }
+        return spots
     }
 
     /// What the note in hand is when it was named by ear, with no place on the neck: muted, or a name.
@@ -133,6 +162,7 @@ struct NeckNoteEditor<Trailing: View>: View {
                 .tint(accent)
                 .accessibilityLabel("Instrument and tuning, \(tuning.label)")
             }
+            leading
             Spacer(minLength: 8)
             NeckNamesPill(isOn: showsNames)
             trailing

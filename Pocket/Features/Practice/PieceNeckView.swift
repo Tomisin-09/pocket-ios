@@ -2,7 +2,8 @@ import SwiftUI
 
 /// **The neck *Watch it on the neck* draws** (ADR 0254 D4): read only. Every spot the piece uses is in ink,
 /// as a map of the lick, and the tap being heard turns solid, with its marks over it and its glow under it
-/// moving the way it was played. Stopped, the map stays.
+/// moving the way it was played. Stopped, the map stays. Since ADR 0337 D4 it's the editors' guitar neck
+/// (ADR 0336 D7), with no names on the empty spots: the strings that move with a bend stay parked.
 ///
 /// The board, the dots, the marks and the glow are Name the notes' own (`FretNeckBoard`, `NeckSpotDot`,
 /// `NeckMarksLayer`, `HeardGlows`), so a lick reads here as it was placed there. Nothing on it is tapped,
@@ -28,9 +29,12 @@ struct PieceNeckView: View {
         let muted = PieceNeck.mutedStrings(of: labels)
         let heardMutes = PieceNeck.heardMutes(heard, of: labels)
         FretNeckBoard(stringNames: stringNames, maxFret: PieceLabel.maxFret, scrollTarget: centre,
-                      headroom: Self.headroom, showsPinned: !muted.isEmpty) { string, fret in
+                      headroom: Self.headroom, showsPinned: !muted.isEmpty, dots: lick) { string, fret in
+            // On the wood, as the editors draw it (ADR 0337 D4); an empty spot is bare wood, and only the lick
+            // says its names.
             NeckSpotDot(name: name(string: string, fret: fret), tier: tier(string: string, fret: fret, lit: lit),
-                        isTinted: tinted.contains(NeckSpot(string: string, fret: fret)))
+                        isTinted: tinted.contains(NeckSpot(string: string, fret: fret)),
+                        surface: fret == 0 ? .open : .wood, showsName: false)
         } marks: {
             // The marks of the tap being heard only, as Name the notes draws the note being named's.
             if let heard, labels.indices.contains(heard) {
@@ -61,7 +65,7 @@ struct PieceNeckView: View {
         spelling.name(pitchClass: openMidi.indices.contains(string) ? openMidi[string] + fret : fret)
     }
 
-    /// Solid for the tap being heard, ink for the rest of the lick, faint for a spot the piece never uses.
+    /// Solid for the tap being heard, ink for the rest of the lick, bare wood for a spot the piece never uses.
     private func tier(string: Int, fret: Int, lit: Set<NeckSpot>) -> NeckNeighbours.Tier? {
         let spot = NeckSpot(string: string, fret: fret)
         if lit.contains(spot) { return .current }
