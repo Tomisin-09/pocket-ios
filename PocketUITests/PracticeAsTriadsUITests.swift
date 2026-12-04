@@ -69,6 +69,11 @@ final class PracticeAsTriadsUITests: UITestCase {
         XCTAssertTrue(triads.isSelected, "the form opened on Box, not Triads", file: file, line: line)
         XCTAssertTrue(app.segmentedControls.buttons["Generate"].isSelected, "the form opened on Draw your own",
                       file: file, line: line)
+        // A broken triad's board walks at half the others' pace, and says so (ADR 0313, The preview's pace).
+        let pace = app.staticTexts["fretboard.previewPace"]
+        XCTAssertTrue(pace.waitForExistence(timeout: Self.uiTimeout), "the board doesn't say its pace",
+                      file: file, line: line)
+        XCTAssertEqual(pace.label, "Preview at 30 BPM, whatever the exercise's tempo.", file: file, line: line)
         attachScreenshot(of: app, named: shot)
         // The Progression row is below the fold.
         let progression = app.buttons["triads.progression"]

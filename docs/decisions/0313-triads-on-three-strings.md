@@ -509,6 +509,25 @@ follow one shape into the next.
 - **Playing it is unchanged.** The run screen's board is driven by the click at the exercise's tempo.
 - Pinned by `TriadsTogetherTests.testABrokenTriadPreviewsAtHalfTheOtherBoardsPace`.
 
+**Every board says its pace.** *Decided by Tomisin on 2026-12-04, from the phone:* a player would take the
+walk for the exercise's tempo. A line under every preview board reads *Preview at 60 BPM, whatever the
+exercise's tempo.*, or 30 for a broken triad, read off the same `bpm(for:)`. It shows while the board
+walks and is hidden, keeping its space, while it stands still, so a *Play once* doesn't move the rows
+under it. It sits outside the board's `TimelineView`, so it isn't redrawn every frame. Two ways to make the
+line unnecessary were turned down:
+
+- **The preview at the exercise's tempo.** A run has no one tempo to match: it starts at the warm-up,
+  climbs to the command and goes on to the reach. At real tempos it is also the speed the 30 above was
+  asked for to get away from: a broken triad at a command of 75 lights 3.75 notes a second. The click
+  plays the tempo once Start is pressed; the board is for seeing the shape.
+- **A new drill's command tempo starting at the board's pace** (built, then taken out the same day).
+  It would move the level defaults (ADR 0113 S2) to one figure: a beginner's 50 up to 60, a seasoned
+  player's 90 down to 60. A broken triad at 30 sits on the engine's floor, so it would have no warm-up.
+  And the command is *the fastest you own*, the player's own measure, not a teaching pace.
+
+Pinned by `TriadsTogetherTests.testTheBoardSaysItsPreviewPace` and, on the board,
+`PracticeAsTriadsUITests`.
+
 ## Consequences
 
 - Diminished and augmented reach the chord picker and the progression builder in slice 1, before any of

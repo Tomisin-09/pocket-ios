@@ -241,7 +241,8 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
   next drawing opens on the guide you last picked. Either way
   the board walks it through, above the editor when you generate and at the bottom when you draw, or,
-  with **Animate exercises** off, **Watch** walks it once. Each jump from one note to the next shows
+  with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
+  walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is

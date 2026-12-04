@@ -210,4 +210,14 @@ final class TriadsTogetherTests: XCTestCase {
         let others = [ArpeggioRun.aMinorSeventh.expanded(), ScaleRun.aMinorPentatonic.expanded(), .spiderWalk]
         XCTAssertEqual(others.map(FretboardDrillPreview.bpm(for:)), [60, 60, 60])
     }
+
+    /// The board says how fast it walks, so its pace isn't taken for the exercise's: the pace it plays at,
+    /// whichever that is.
+    func testTheBoardSaysItsPreviewPace() {
+        let broken = TriadRun.starter.expanded(beatsPerBar: 4)
+        XCTAssertEqual(FretboardDrillPreview.paceNote(bpm: FretboardDrillPreview.bpm(for: broken)),
+                       "Preview at 30 BPM, whatever the exercise's tempo.")
+        XCTAssertEqual(FretboardDrillPreview.paceNote(bpm: FretboardDrillPreview.bpm(for: .spiderWalk)),
+                       "Preview at 60 BPM, whatever the exercise's tempo.")
+    }
 }

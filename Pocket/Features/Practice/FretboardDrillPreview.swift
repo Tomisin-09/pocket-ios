@@ -28,6 +28,12 @@ struct FretboardDrillPreview: View {
     }
 
     private var pace: Double { Double(max(1, bpm ?? Self.bpm(for: drill))) }
+
+    /// The line under the board saying how fast it walks (ADR 0313, *The preview's pace*), so its pace isn't
+    /// taken for the exercise's. True whether or not the two happen to match.
+    nonisolated static func paceNote(bpm: Int) -> String {
+        "Preview at \(bpm) BPM, whatever the exercise's tempo."
+    }
     var tint: Color = PocketColor.practice
     var labelMode: FretLabelMode = .none
     /// Set (to a fresh `Date()`) by a `FretboardPlayOnceButton` to request a single walk-through,
@@ -50,14 +56,24 @@ struct FretboardDrillPreview: View {
     private var isAnimating: Bool { (animates && !reduceMotion) || isPlayingOnce }
 
     var body: some View {
-        Group {
-            if isAnimating {
-                TimelineView(.animation) { context in
-                    board(activeIndex: activeIndex(at: context.date))
+        VStack(alignment: .leading, spacing: 8) {
+            Group {
+                if isAnimating {
+                    TimelineView(.animation) { context in
+                        board(activeIndex: activeIndex(at: context.date))
+                    }
+                } else {
+                    board(activeIndex: nil)
                 }
-            } else {
-                board(activeIndex: nil)
             }
+            // Outside the timeline, so it isn't redrawn every frame. Hidden, not removed, while the board
+            // stands still, so a Play once doesn't push the rows under it down and back.
+            Text(Self.paceNote(bpm: Int(pace)))
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .opacity(isAnimating ? 1 : 0)
+                .accessibilityHidden(!isAnimating)
+                .accessibilityIdentifier("fretboard.previewPace")
         }
         .onAppear { if appearedAt == nil { appearedAt = .now } }
         .task(id: playOnceToken) {

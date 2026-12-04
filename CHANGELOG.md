@@ -80,6 +80,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **A broken triad's preview walks at half the pace** (ADR 0313). The board over the Triads rows, and the
   one on the exercise's screen before you press Start, now play a broken triad at 30 BPM instead of 60,
   so you can follow one shape into the next. Together keeps 60, and playing the exercise is unchanged.
+  Every preview board now says its pace underneath, *Preview at 60 BPM, whatever the exercise's
+  tempo.*, so the walk isn't taken for the speed you'll practise at.
 - **Draw your own opens on the neck** (ADR 0337). The neck you tap now comes straight under
   *Generate · Draw your own*, with the row of notes right under it, so each note you tap shows up just
   below your finger. Under the row are ↶ ↷, *Rest* and *Clear*, then *Into it*, *Bend* and *Vibrato* for
