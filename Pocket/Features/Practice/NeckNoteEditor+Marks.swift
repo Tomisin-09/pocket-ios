@@ -11,20 +11,23 @@ extension NeckNoteEditor {
         return VStack(alignment: .leading, spacing: 8) {
             if let placedNote { markedLine(placedNote) }
             intoControls
-            // Vibrato sits beside the bends when the row has room for both, and under them when it doesn't.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    bendRow(note)
-                    Spacer(minLength: 0)
-                    vibratoButton(note)
+            // Draw your own's notes can't carry a bend or vibrato yet (ADR 0336 slice 2).
+            if parts.bends {
+                // Vibrato sits beside the bends when the row has room for both, and under them when it doesn't.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        bendRow(note)
+                        Spacer(minLength: 0)
+                        vibratoButton(note)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        bendRow(note)
+                        vibratoButton(note)
+                            .padding(.leading, 52)
+                    }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    bendRow(note)
-                    vibratoButton(note)
-                        .padding(.leading, 52)
-                }
+                if let note, note.bend > 0 { bendShapeRow(note) }
             }
-            if let note, note.bend > 0 { bendShapeRow(note) }
         }
     }
 

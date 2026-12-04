@@ -19,10 +19,16 @@ struct NeckSpotDot: View {
     /// A spot of the lick played over the same chord as the note being heard, tinted with the chord's colour
     /// (ADR 0308 D4). Only an `.other` spot takes it.
     var isTinted = false
+    /// An empty spot in Draw your own's guide (ADR 0107, 0336 D1): a note of the scale or arpeggio being
+    /// traced, or its root. `nil` with the guide off, or for a spot outside it.
+    var guide: NeckGuide.Mark?
+    /// The guide is on, so a spot outside it recedes.
+    var guideIsOn = false
     @Environment(\.neckAccent) private var accent
 
     var body: some View {
-        let style = SpotStyle(tier, accent: accent, tinted: isTinted)
+        let style = tier == nil && guideIsOn ? SpotStyle(guide: guide, accent: accent)
+            : SpotStyle(tier, accent: accent, tinted: isTinted)
         Text(name)
             .font(.futura(size: tier == .current ? 10 : 9, weight: tier == nil ? .regular : .bold))
             .lineLimit(1)
@@ -75,6 +81,22 @@ private struct SpotStyle {
         case nil:
             self.init(fill: PocketColor.surfaceSubtle.opacity(0.5), ink: PocketColor.textSecondary.opacity(0.55),
                       ring: PocketColor.surfaceBorder, ringWidth: 1, numbered: false)
+        }
+    }
+
+    /// An empty spot with the guide on: its notes tinted, its root ringed in the running board's root amber
+    /// (`FretboardGrid.rootRing`), and every other spot fading back, since the shape is what's traced.
+    init(guide: NeckGuide.Mark?, accent: Color) {
+        switch guide {
+        case .root?:
+            self.init(fill: PocketColor.marker.opacity(0.4), ink: PocketColor.textPrimary, ring: PocketColor.marker,
+                      ringWidth: 1.5, numbered: false)
+        case .tone?:
+            self.init(fill: accent.opacity(0.16), ink: PocketColor.textPrimary.opacity(0.8), ring: .clear,
+                      ringWidth: 1, numbered: false)
+        case nil:
+            self.init(fill: PocketColor.surfaceSubtle.opacity(0.18), ink: PocketColor.textSecondary.opacity(0.3),
+                      ring: PocketColor.surfaceBorder.opacity(0.5), ringWidth: 1, numbered: false)
         }
     }
 

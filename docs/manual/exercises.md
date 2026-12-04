@@ -226,13 +226,21 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
 - **The shape** — if your template has an editor, it opens here, seeded so there is always something
   to run. Scales, Arpeggios and the warm-up family offer **Generate** or **Draw your own**: generate
   and you set a finger pattern, where on the neck it starts, how far across it travels and whether
-  it moves; draw and you place the notes yourself. Either way the board above walks it through, or,
+  it moves; draw and you place the notes yourself, on the same neck Name the notes uses. Tap the neck
+  and the note goes in at the **+**, which moves on; the row above keeps the note you're on in the
+  middle, draws a bar line at the end of each bar, and grows as you go, with no limit. Tap a note in the
+  row to change it; the line under the row offers **Insert before** it and **Take** it **out**.
+  **Rest** writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
+  each one just longer or shorter. **Into it** under the neck joins a note to the one before it on the
+  same string: a hammer-on, pull-off or slide. Turn on **Guide** to mark a scale's or arpeggio's notes
+  across the neck, roots ringed. Either way the board above walks it through, or,
   with **Animate exercises** off, **Watch** walks it once. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is
   picked, and every note after it on that string is hammered on going up or pulled off coming down.
-  As the board walks, each one is drawn as a curve under the string marked *h* or *p*.
+  As the board walks, each one is drawn as a curve under the string marked *h* or *p*. Drawing your
+  own, the joins show in the row; change one with **Into it**, or choose **Picked** to pick that note.
 - **Your command tempo** — the fastest you can play it cleanly right now. Everything else in the
   staircase derives from it, which is why it is the number the form asks for.
 - **Time signature** — sets the run's accents and count-in length. Defaults to 4/4.

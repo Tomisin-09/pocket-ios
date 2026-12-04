@@ -36,11 +36,18 @@ struct NeckNoteEditor<Trailing: View>: View {
     let onPlace: (_ string: Int, _ fret: Int) -> Void
     /// A tap on a string's ✕, pinned beside the letters (ADR 0262 D2).
     let onMute: (_ string: Int) -> Void
-    /// *Guitar · Standard ›* tapped: the owner opens its instrument sheet.
-    let onInstrument: () -> Void
+    /// *Guitar · Standard ›* tapped: the owner opens its instrument sheet. `nil` where the instrument is
+    /// chosen elsewhere, as Draw your own's is, with the rest of the exercise (ADR 0336 D1).
+    let onInstrument: (() -> Void)?
     /// What the owner puts at the right of the instrument row: Name the notes' ↶ ↷ (ADR 0252 D3). The tab
     /// writer's sit above the neck already, so it passes nothing.
     let trailing: Trailing
+    /// What this owner's neck offers under it (ADR 0336 D1): everything for Name the notes and the writer.
+    var parts: NeckEditorParts = .all
+    /// The highest fret the board draws: a piece's 22, or a drill's 24 (ADR 0336 D1).
+    var maxFret: Int = PieceLabel.maxFret
+    /// Draw your own's guide (ADR 0107, 0336 D1), marked on the empty spots; `nil` when it's off.
+    var guide: NeckGuide?
     /// Name the notes' practice terracotta, unless the owner sets another (`neckAccent`).
     @Environment(\.neckAccent) var accent
 
@@ -50,27 +57,31 @@ struct NeckNoteEditor<Trailing: View>: View {
         return VStack(alignment: .leading, spacing: 10) {
             // The instrument on the left, the owner's on the right. The question over it went (0252 D3):
             // the row says what the strings are, and the neck under it is where you place.
-            HStack(spacing: 8) {
-                Button {
-                    onInstrument()
-                } label: {
-                    Text("\(tuning.label) \(Image(systemName: "chevron.right"))")
-                        .font(.futura(.caption))
+            if onInstrument != nil || !(trailing is EmptyView) {
+                HStack(spacing: 8) {
+                    if let onInstrument {
+                        Button {
+                            onInstrument()
+                        } label: {
+                            Text("\(tuning.label) \(Image(systemName: "chevron.right"))")
+                                .font(.futura(.caption))
+                        }
+                        .tint(accent)
+                        .accessibilityLabel("Instrument and tuning, \(tuning.label)")
+                    }
+                    Spacer(minLength: 8)
+                    trailing
                 }
-                .tint(accent)
-                .accessibilityLabel("Instrument and tuning, \(tuning.label)")
-                Spacer(minLength: 8)
-                trailing
             }
-            FretNeckBoard(stringNames: stringNames, maxFret: PieceLabel.maxFret, scrollTarget: scrollTarget,
-                          headroom: Self.marksHeadroom, showsPinned: true) { string, fret in
+            FretNeckBoard(stringNames: stringNames, maxFret: maxFret, scrollTarget: scrollTarget,
+                          headroom: Self.marksHeadroom, showsPinned: parts.mutes) { string, fret in
                 neckSpot(string: string, fret: fret, mark: neighbours[NeckSpot(string: string, fret: fret)])
             } marks: {
                 // The marks are drawn on the note they go on, which after a placement is the one just placed.
                 NeckMarksLayer(notes: labels[marked]?.frettedNotes ?? [],
                                previous: marked > 0 ? labels[marked - 1]?.frettedNotes ?? [] : [],
                                join: NeckJoin.symbol(into: marked, of: labels),
-                               stringCount: tuning.openMidi.count, maxFret: PieceLabel.maxFret,
+                               stringCount: tuning.openMidi.count, maxFret: maxFret,
                                headroom: Self.marksHeadroom,
                                notesNumbered: cursor.marksNoteIsNumbered(count: labels.count))
             } beneath: {
@@ -106,7 +117,7 @@ struct NeckNoteEditor<Trailing: View>: View {
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
-            chordsControls
+            if parts.chords { chordsControls }
             marksControls
                 .padding(.top, 4)
         }
@@ -130,7 +141,9 @@ struct NeckNoteEditor<Trailing: View>: View {
         let markedNotes = labels[marked]?.frettedNotes ?? []
         let isRinged = markedNotes.count > 1 && string == ringed
             && markedNotes.contains { $0.string == string && $0.fret == fret }
-        let name = spelling.name(pitchClass: ((tuning.openMidi[string] + fret) % 12 + 12) % 12)
+        let pitchClass = ((tuning.openMidi[string] + fret) % 12 + 12) % 12
+        let name = spelling.name(pitchClass: pitchClass)
+        let guideMark = guide?.mark(pitchClass: pitchClass)
         // While *Into it* waits for a start, only the frets it could have come from stay bright; otherwise a
         // lit arrow dims the spots the note can't be (ADR 0301 D3, D8). Dimmed, never locked.
         let dimmed = awaitingStart.map { request in
@@ -141,11 +154,12 @@ struct NeckNoteEditor<Trailing: View>: View {
             onPlace(string, fret)
         } label: {
             NeckSpotDot(name: name, tier: mark?.tier, number: mark.map { $0.note + 1 }, isRinged: isRinged,
-                        isDimmed: dimmed)
+                        isDimmed: dimmed, guide: guideMark, guideIsOn: guide != nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(stringNames[string]) string, \(fret == 0 ? "open" : "fret \(fret)"), \(name)"
-                            + Self.neighbourWords(mark, noun: noun) + (dimmed ? ", dimmed" : ""))
+                            + Self.guideWords(guideMark) + Self.neighbourWords(mark, noun: noun)
+                            + (dimmed ? ", dimmed" : ""))
         .accessibilityAddTraits(isPlaced ? .isSelected : [])
         .accessibilityHint(isRinged ? "Ringed. Tap again to take it out." : "")
     }
@@ -273,6 +287,15 @@ extension NeckNoteEditor {
 // MARK: - The notes around the one being named (ADR 0234 D4)
 
 extension NeckNoteEditor {
+    /// What the guide says of a spot: ", in the guide", or ", the guide's root".
+    nonisolated static func guideWords(_ mark: NeckGuide.Mark?) -> String {
+        switch mark {
+        case .root?: return ", the guide's root"
+        case .tone?: return ", in the guide"
+        case nil: return ""
+        }
+    }
+
     /// Where a placed note sits from the one being named, said after the spot: ", note 11, 1 before".
     nonisolated static func neighbourWords(_ mark: NeckNeighbours.Mark?, noun: String) -> String {
         guard let mark else { return "" }

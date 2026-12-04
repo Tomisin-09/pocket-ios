@@ -17,7 +17,7 @@ extension FretboardDrill {
     /// that note is played, and a legato reading doesn't overrule it. Idempotent.
     ///
     /// Copies `self` and replaces only `notes`, so the transient render fields — `noteGroups` (pass focus),
-    /// `openMidi`, `keySpelling` — survive; `replacingNote` rebuilds the drill and would drop some.
+    /// `openMidi`, `keySpelling` — survive; rebuilding the drill through `init` would drop them.
     func withLegatoJoins() -> FretboardDrill {
         let labels: [PieceLabel?] = notes.map { slot in slot.map { .fretted(string: $0.string, fret: $0.fret) } }
         var joined = self

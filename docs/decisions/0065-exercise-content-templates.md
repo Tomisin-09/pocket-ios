@@ -15,6 +15,10 @@
   the warm-up / picking / legato editor no longer has the "Advanced" disclosure build 2 demoted the
   subdivision into: Rhythm is a plain row, and Up and back moved into Movement. The editor is laid out
   as several Form rows. The scale and arpeggio editors keep their Advanced.
+- **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — build 2's authoring editor (the slot strip in
+  beat groups, the Bars stepper, re-gridding by beat position) gives way to the shared neck editor's
+  row: the + grows the run with no cap, and a new subdivision keeps the notes. T4's evenly gridded drill
+  stands; `FretNote` gains bends and vibrato in 0336's slice 2.
 
 ## Context
 
