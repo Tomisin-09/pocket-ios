@@ -24,18 +24,40 @@ struct NeckSpotDot: View {
     var guide: NeckGuide.Mark?
     /// The guide is on, so a spot outside it recedes.
     var guideIsOn = false
+    /// What the spot sits on: the dot grid, or the editors' guitar neck (ADR 0336 D7), where an empty spot is
+    /// no dot, only its name.
+    var surface = NeckSpotSurface.grid
+    /// Whether an empty spot says its note name: the editors' **Names** switch (D7). A placed note always
+    /// does, since it's the answer.
+    var showsName = true
     @Environment(\.neckAccent) private var accent
 
     var body: some View {
-        let style = tier == nil && guideIsOn ? SpotStyle(guide: guide, accent: accent)
-            : SpotStyle(tier, accent: accent, tinted: isTinted)
+        // The open column keeps the grid's faint ring, an open string's *o*, so it reads as somewhere to tap
+        // and not as a second column of string names.
+        let onNeck = surface == .wood
+        let style = tier == nil && guideIsOn ? SpotStyle(guide: guide, accent: accent, onNeck: onNeck)
+            : SpotStyle(tier, accent: accent, tinted: isTinted, onNeck: onNeck)
+        // On the wood, a dot (a placed note, a guide's) is opaque over the string, and a bare name sits on a
+        // patch of wood that hides the string under its letters (`NeckWood.Patch`).
+        let isDot = tier != nil || (guideIsOn && guide != nil)
+        let nameShows = tier != nil || showsName
         Text(name)
             .font(.futura(size: tier == .current ? 10 : 9, weight: tier == nil ? .regular : .bold))
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .foregroundStyle(style.ink)
+            .foregroundStyle(nameShows ? style.ink : .clear)
+            .background {
+                if surface == .wood && !isDot && nameShows {
+                    NeckWood.Patch().clipShape(RoundedRectangle(cornerRadius: 3))
+                        .padding(.horizontal, -2).padding(.vertical, -1)
+                }
+            }
             .frame(width: 24, height: 24)
             .background(Circle().fill(style.fill))
+            .background {
+                if surface == .wood && isDot { NeckWood.Patch().clipShape(Circle()) }
+            }
             .overlay(Circle().inset(by: style.ringWidth / 2).stroke(style.ring, lineWidth: style.ringWidth))
             .overlay(Circle().inset(by: -3.5).stroke(isRinged ? accent : .clear, lineWidth: 1.5))
             .overlay(alignment: .topTrailing) {
@@ -47,9 +69,16 @@ struct NeckSpotDot: View {
     }
 }
 
+/// Where a spot sits (ADR 0336 D7): on the dot grid, *Watch it on the neck*'s; on the editors' guitar neck, in
+/// the open column left of the nut, off the wood, where it keeps the grid's ring; or on the wood.
+enum NeckSpotSurface {
+    case grid, open, wood
+}
+
 /// How a spot is drawn for its tier. The note being named is solid; the three before are **filled** and
 /// the three after **ringed**, both fading with distance, so they differ in shape as well as colour and
-/// read with colour filters on; any other placed note is in ink (0227 D3); an empty spot is faint.
+/// read with colour filters on; any other placed note is in ink (0227 D3); an empty spot is faint, and on
+/// the guitar neck (0336 D7) only its name, on the wood.
 private struct SpotStyle {
     let fill: Color
     let ink: Color
@@ -61,7 +90,7 @@ private struct SpotStyle {
     private static let fades: [Double] = [0.64, 0.38, 0.2]
     private static let rings: [Double] = [0.95, 0.6, 0.32]
 
-    init(_ tier: NeckNeighbours.Tier?, accent: Color, tinted: Bool = false) {
+    init(_ tier: NeckNeighbours.Tier?, accent: Color, tinted: Bool = false, onNeck: Bool = false) {
         switch tier {
         case .current?:
             self.init(fill: accent, ink: PocketColor.background, ring: .clear, ringWidth: 1,
@@ -78,6 +107,8 @@ private struct SpotStyle {
         case .other?:
             self.init(fill: tinted ? accent.opacity(0.4) : PocketColor.textPrimary.opacity(0.18),
                       ink: PocketColor.textPrimary, ring: .clear, ringWidth: 1, numbered: false)
+        case nil where onNeck:
+            self.init(fill: .clear, ink: PocketColor.textSecondary, ring: .clear, ringWidth: 1, numbered: false)
         case nil:
             self.init(fill: PocketColor.surfaceSubtle.opacity(0.5), ink: PocketColor.textSecondary.opacity(0.55),
                       ring: PocketColor.surfaceBorder, ringWidth: 1, numbered: false)
@@ -86,7 +117,7 @@ private struct SpotStyle {
 
     /// An empty spot with the guide on: its notes tinted, its root ringed in the running board's root amber
     /// (`FretboardGrid.rootRing`), and every other spot fading back, since the shape is what's traced.
-    init(guide: NeckGuide.Mark?, accent: Color) {
+    init(guide: NeckGuide.Mark?, accent: Color, onNeck: Bool = false) {
         switch guide {
         case .root?:
             self.init(fill: PocketColor.marker.opacity(0.4), ink: PocketColor.textPrimary, ring: PocketColor.marker,
@@ -94,6 +125,9 @@ private struct SpotStyle {
         case .tone?:
             self.init(fill: accent.opacity(0.16), ink: PocketColor.textPrimary.opacity(0.8), ring: .clear,
                       ringWidth: 1, numbered: false)
+        case nil where onNeck:
+            self.init(fill: .clear, ink: PocketColor.textSecondary.opacity(0.45), ring: .clear, ringWidth: 1,
+                      numbered: false)
         case nil:
             self.init(fill: PocketColor.surfaceSubtle.opacity(0.18), ink: PocketColor.textSecondary.opacity(0.3),
                       ring: PocketColor.surfaceBorder.opacity(0.5), ringWidth: 1, numbered: false)

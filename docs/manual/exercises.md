@@ -226,7 +226,8 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
 - **The shape** — if your template has an editor, it opens here, seeded so there is always something
   to run. Scales, Arpeggios and the warm-up family offer **Generate** or **Draw your own**: generate
   and you set a finger pattern, where on the neck it starts, how far across it travels and whether
-  it moves; draw and you place the notes yourself, on the same neck Name the notes uses. Tap the neck
+  it moves; draw and you place the notes yourself, on the same guitar neck Name the notes uses, with
+  **Names on** over it to show each spot's note name, or **Names off** to hide them. Tap the neck
   and the note goes in at the **+**, which moves on; the row above keeps the note you're on in the
   middle, draws a bar line at the end of each bar, and grows as you go, with no limit. Tap a note in the
   row to change it; the line under the row offers **Insert before** it and **Take** it **out**.

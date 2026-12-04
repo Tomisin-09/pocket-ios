@@ -4,6 +4,9 @@ import Foundation
 /// note is what you **heard**, or writing a tab, where it's what you **play**. Everything else it says is
 /// the same for both. Name the notes' words are kept byte for byte (`NeckEditorVoiceTests`).
 struct NeckEditorVoice: Equatable, Sendable {
+    /// Which editor speaks this way, never shown: what keeps the Names switch apart per editor, if it ever is
+    /// (`AppSettings.neckNamesShared`, ADR 0336 D7).
+    let id: String
     /// A note that started inside itself: *Started at fret 5, heard as one note.*
     let asOneNote: String
     /// A join from the note before: *From note 3 (G5), heard as two notes.*
@@ -23,6 +26,7 @@ struct NeckEditorVoice: Equatable, Sendable {
     var emptyBefore = "isn’t named yet"
 
     static let naming = NeckEditorVoice(
+        id: "naming",
         asOneNote: "heard as one note",
         asTwoNotes: "heard as two notes",
         oneNoteOffer: "Heard as one note?",
@@ -32,6 +36,7 @@ struct NeckEditorVoice: Equatable, Sendable {
         chordsInfo: NamingInfo.chords)
 
     static let writing = NeckEditorVoice(
+        id: "writing",
         asOneNote: "as one note",
         asTwoNotes: "as two notes",
         oneNoteOffer: "Write it as one note?",
@@ -43,6 +48,7 @@ struct NeckEditorVoice: Equatable, Sendable {
     /// Draw your own (ADR 0336 D1): a join comes only from the note before, since a drill has no lead-ins,
     /// so there's no "starts elsewhere" to offer.
     static let drawing = NeckEditorVoice(
+        id: "drawing",
         asOneNote: "as one note",
         asTwoNotes: "as two notes",
         oneNoteOffer: "",

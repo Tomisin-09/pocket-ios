@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A guitar neck to place notes on** (ADR 0336, the last of three parts). Name the notes, the tab
+  writer and Draw your own now draw the neck as a guitar's: the board from the nut, its frets, the
+  inlays on the wood and the strings thickening towards the low one, with each note you place sitting
+  between two frets as it does under your fingers. **Names on** over the neck puts every empty spot's
+  note name on the wood; tap it for **Names off** to see only the neck and your notes. It's one switch
+  for all three. The open strings sit left of the nut, as faint rings.
 - **Bends and vibrato in Draw your own** (ADR 0336, the second of three parts). A note you draw can
   be bent a half, whole or step and a half, with **Pre-bend** and **Release**, and given **Vibrato**,
   the same marks Name the notes has. The row writes them after the fret as tab does, *7b9*, *7b9r~*,

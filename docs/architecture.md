@@ -796,6 +796,11 @@ each note you hear, then name them. The pieces, from the audio up:
     A drawn bend and vibrato are optional `FretNote` keys (`FretNote+Marks`, read through `fretted`); the
     walking board draws them on the note being played (`BendCue`), with the painter the editors' neck
     uses (`BendMarks`), and plots one dot per string and fret (`plottedPositions` keys by `position`).
+  - Since slice 3 the editor asks `FretNeckBoard` for its `.guitar` look: `NeckWood`, a `Canvas` under
+    the rows in the board's coordinates (opaque board from the nut, wires, inlays, strings by thickness),
+    and spots on it drawn by `NeckSpotDot`'s `surface` (`.wood`: a bare name on a patch of wood, a dot on
+    a disc of it; `.open`: the grid's ring). *Names* is an `@AppStorage` Bool read by `NeckNamesSetting`
+    under `AppSettings.neckShowsNamesKey(for:)`, one key for all three voices while `neckNamesShared`.
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and

@@ -1,16 +1,17 @@
 import SwiftUI
 
 /// **The neck you place notes on** (ADR 0227 D3–D5, 0230, 0234 D3–D4), shared by *Name the notes* and the
-/// tab writer (ADR 0235 D9) so the two can't drift apart. The draw-your-own board with every spot carrying
-/// its note name faintly, the note being worked on bold on the practice tint, the three notes before it
-/// filled and the three after it ringed, each numbered, and the other placed notes in ink; then *Chords*,
-/// *Into it*, *Bend* and *Vibrato* under it.
+/// tab writer (ADR 0235 D9) so the two can't drift apart. A guitar's neck since ADR 0336 D7,
+/// every empty spot carrying its note name while *Names* is on, the note being worked on bold on the
+/// practice tint, the three notes before it filled and the three after it ringed, each numbered, and the
+/// other placed notes in ink; then *Chords*, *Into it*, *Bend* and *Vibrato* under it.
 ///
 /// It holds no state of its own. The answers come in as `labels` and go back through `write`, one step of
 /// the owner's history each; where the neck is comes in as `cursor`; and a tap on the neck goes to `onPlace`,
 /// since placing means something different to each owner: Name the notes names the note it's on, the writer
 /// fills its + with a new note. The rules themselves are `NeckEditing`'s. What it says that differs between
-/// hearing and writing is `voice`. The instrument row's right-hand end is the owner's (`trailing`).
+/// hearing and writing is `voice`. The instrument row's right-hand end is the owner's (`trailing`), after the
+/// *Names* pill, whose setting the editor reads for itself (`NeckNamesSetting`), so the owners pass nothing.
 struct NeckNoteEditor<Trailing: View>: View {
     /// One per note, `nil` where there's none. For the writer, its + is an empty note here.
     let answers: [PieceLabel?]
@@ -52,30 +53,20 @@ struct NeckNoteEditor<Trailing: View>: View {
     @Environment(\.neckAccent) var accent
 
     var body: some View {
+        NeckNamesSetting(voice: voice) { showsNames in
+            editor(showsNames: showsNames)
+        }
+    }
+
+    private func editor(showsNames: Binding<Bool>) -> some View {
         let neighbours = NeckNeighbours.marks(labels, active: active)
         let mutes = NeckNeighbours.mutes(labels, active: active)
         return VStack(alignment: .leading, spacing: 10) {
-            // The instrument on the left, the owner's on the right. The question over it went (0252 D3):
-            // the row says what the strings are, and the neck under it is where you place.
-            if onInstrument != nil || !(trailing is EmptyView) {
-                HStack(spacing: 8) {
-                    if let onInstrument {
-                        Button {
-                            onInstrument()
-                        } label: {
-                            Text("\(tuning.label) \(Image(systemName: "chevron.right"))")
-                                .font(.futura(.caption))
-                        }
-                        .tint(accent)
-                        .accessibilityLabel("Instrument and tuning, \(tuning.label)")
-                    }
-                    Spacer(minLength: 8)
-                    trailing
-                }
-            }
+            instrumentRow(showsNames: showsNames)
             FretNeckBoard(stringNames: stringNames, maxFret: maxFret, scrollTarget: scrollTarget,
-                          headroom: Self.marksHeadroom, showsPinned: parts.mutes) { string, fret in
-                neckSpot(string: string, fret: fret, mark: neighbours[NeckSpot(string: string, fret: fret)])
+                          headroom: Self.marksHeadroom, showsPinned: parts.mutes, look: .guitar) { string, fret in
+                neckSpot(string: string, fret: fret, mark: neighbours[NeckSpot(string: string, fret: fret)],
+                         showsName: showsNames.wrappedValue)
             } marks: {
                 // The marks are drawn on the note they go on, which after a placement is the one just placed.
                 NeckMarksLayer(notes: labels[marked]?.frettedNotes ?? [],
@@ -98,19 +89,7 @@ struct NeckNoteEditor<Trailing: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("naming.direction.line")
             }
-            if labels[active] == .muted {
-                Text("Named by ear as \(Text("muted").bold()), with no string. Tap a ✕ to say which, or place a "
-                     + "note to replace it.")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if let byEar = labels[active], !byEar.isOnTheNeck,
-               let name = byEar.name(openMidi: tuning.openMidi, spelling: spelling) {
-                Text("Named by ear as \(Text(name).bold()). It can’t be drawn here; placing a note replaces it.")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            byEarLine
             if let shape = NeckShape.read(labels[active]?.frettedNotes ?? [], openMidi: tuning.openMidi) {
                 let name = Text(shape.name(spelling: spelling)).bold().foregroundStyle(accent)
                 Text("\(shape.word) · \(name)")
@@ -120,6 +99,43 @@ struct NeckNoteEditor<Trailing: View>: View {
             if parts.chords { chordsControls }
             marksControls
                 .padding(.top, 4)
+        }
+    }
+
+    /// What the note in hand is when it was named by ear, with no place on the neck: muted, or a name.
+    @ViewBuilder private var byEarLine: some View {
+        if labels[active] == .muted {
+            Text("Named by ear as \(Text("muted").bold()), with no string. Tap a ✕ to say which, or place a "
+                 + "note to replace it.")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if let byEar = labels[active], !byEar.isOnTheNeck,
+           let name = byEar.name(openMidi: tuning.openMidi, spelling: spelling) {
+            Text("Named by ear as \(Text(name).bold()). It can’t be drawn here; placing a note replaces it.")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The instrument on the left; *Names* and the owner's on the right. The question over it went (0252 D3):
+    /// the row says what the strings are, and the neck under it is where you place.
+    private func instrumentRow(showsNames: Binding<Bool>) -> some View {
+        HStack(spacing: 8) {
+            if let onInstrument {
+                Button {
+                    onInstrument()
+                } label: {
+                    Text("\(tuning.label) \(Image(systemName: "chevron.right"))")
+                        .font(.futura(.caption))
+                }
+                .tint(accent)
+                .accessibilityLabel("Instrument and tuning, \(tuning.label)")
+            }
+            Spacer(minLength: 8)
+            NeckNamesPill(isOn: showsNames)
+            trailing
         }
     }
 
@@ -134,8 +150,9 @@ struct NeckNoteEditor<Trailing: View>: View {
     /// A dot with its note name, spelled for the key (ADR 0123): `NeckSpotDot`, which *Watch it on the neck*
     /// draws too (ADR 0254). **A faint name is a map, not a hint:** it reads the same whatever you heard, so
     /// it can't point at the answer. A placed note is drawn by where it sits in the pass from the note being
-    /// named (`NeckNeighbours`).
-    private func neckSpot(string: Int, fret: Int, mark: NeckNeighbours.Mark?) -> some View {
+    /// named (`NeckNeighbours`). An empty spot is the wood, its name there while `showsName` (ADR 0336 D7);
+    /// VoiceOver says the name either way, since the switch is about what the neck looks like.
+    private func neckSpot(string: Int, fret: Int, mark: NeckNeighbours.Mark?, showsName: Bool) -> some View {
         let isPlaced = mark?.tier == .current
         // In a shape, the ringed note is the one bend and vibrato go on.
         let markedNotes = labels[marked]?.frettedNotes ?? []
@@ -154,7 +171,8 @@ struct NeckNoteEditor<Trailing: View>: View {
             onPlace(string, fret)
         } label: {
             NeckSpotDot(name: name, tier: mark?.tier, number: mark.map { $0.note + 1 }, isRinged: isRinged,
-                        isDimmed: dimmed, guide: guideMark, guideIsOn: guide != nil)
+                        isDimmed: dimmed, guide: guideMark, guideIsOn: guide != nil,
+                        surface: fret == 0 ? .open : .wood, showsName: showsName)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(stringNames[string]) string, \(fret == 0 ? "open" : "fret \(fret)"), \(name)"
