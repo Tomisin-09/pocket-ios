@@ -33,8 +33,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   string. The scale and arpeggio menus are now grouped so the longer lists are easy to scan.
 - **Nine new chord types** (ADR 0329): m7♭5, dim7, mMaj7, m6, 13, 7♭9, 7♯9, 7♯5 and 7alt (7♯5♯9).
   Each is the shape a chord chart prints, on the A string and, for all but 7♯9 and 7alt, the low E,
-  and frets at every root. They're in the chord picker under **Jazz & altered**, which starts
-  folded, and in a progression's **Any chord**, where the chord types are now grouped. In Name the
+  and frets at every root. They're in the chord picker on its own **Jazz & altered** page,
+  and in a progression's **Any chord**, where the chord types are now grouped. In Name the
   notes, **By ear** can name a chord 13, 7♭9, 7♯9, 7♯5 or 7alt too. A progression
   numbers them the way your songs' chord badges do (viiø7, V7♭9), plays their triad in Triads, and
   states their third on bass.
@@ -65,6 +65,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   hammer-on, pull-off or slide; in a Legato drill the joins worked out for you show first, and you can
   change one or choose **Picked**. The guide still marks every note of the scale or arpeggio across the
   neck, roots ringed. Undo and redo cover every change.
+- **The chord picker is pages** (ADR 0335). Each set of shapes has a page of its own: My chords,
+  Movable, Triads, Shells, Open, Sus & 6ths and Jazz & altered (on bass, My chords and Bass shapes).
+  Swipe between them, tap a name in the row of tabs, or use the arrows beside the page's name, so a
+  set no longer hides under the others or behind a folded heading. **Add chord** opens on the page you
+  last picked a chord from, and swapping a chord opens on that chord's page. A search looks through
+  every page at once and groups what it finds by page. A page with nothing at the chosen root says so
+  instead of disappearing.
 - **A new exercise names itself** (ADR 0334). The Name field fills in from what you choose below it,
   *A minor pentatonic · fret 5*, *1-3-2-4 · fret 5*, *G–C–D changes*, and keeps up as you change
   them. Type over it and it's yours. Clear it and the suggestion comes back. Basic, Rhythm, Ear

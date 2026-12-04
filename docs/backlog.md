@@ -31,10 +31,12 @@ a setting. The rest is below.
   have to show and play them. Found while reviewing: Tomisin was copying a five-bar tab of eighths
   into Draw your own as Quarters, which is about 40 notes, more than the 32 that 8 bars of quarters
   holds.
-- **The chord picker as pages** (Tomisin liked it, 12-03). One page per set (My chords, Movable,
-  Triads, Shells, Open, Sus & 6ths, Jazz & altered), changed by swiping, by a row of named tabs or by
-  arrows. Search shows one list grouped by page. Swap opens on the page of the chord it replaces.
-  The folded Tier 2 and Tier 3 sections go. Amends ADR 0109 and 0122's folding. Mockup:
+- **The chord picker as pages.** **Built: ADR 0335** (12-03, on `pocket-504`). One page per set (My
+  chords, Movable, Triads, Shells, Open, Sus & 6ths, Jazz & altered; on bass My chords and Bass
+  shapes), changed by swiping, by a row of named tabs or by arrows. Search shows one list grouped by
+  page. Swap opens on the page of the chord it replaces; *Add* on the page last picked from (Tomisin,
+  12-03); an empty page stays and says why (Tomisin, 12-03). The folded sections are gone. Owed: a
+  device pass, and the ADR 0293 stutter, still its own branch. Mockup:
   https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
 - **Suggested exercise names.** **Built: ADR 0334** (12-03, on `pocket-503`). The name fills itself
   from the options (*A minor pentatonic · fret 5 · in 3rds*) and follows them until the player types

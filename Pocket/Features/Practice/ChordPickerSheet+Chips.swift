@@ -59,25 +59,10 @@ extension ChordPickerSheet {
 
 // MARK: - The swapped chord's chip (ADR 0297)
 
-extension ChordPickerSheet {
-    /// Which chip a swap marks as the target it scrolls to. Only one, because a scroll target has to be
-    /// unique, and a movable shape wins: it is marked at every root, where a fixed chip is only marked
-    /// where it already sits. (An F barre is both the E-shape at F and an open-library chord; both are
-    /// marked, and the grip is the one scrolled to.)
-    enum CurrentChip { case grip, bass, saved, open }
-
-    var currentChip: CurrentChip? {
-        guard let current else { return nil }
-        if current.grip != nil { return .grip }
-        if current.bassShape != nil { return .bass }
-        if filteredSaved.contains(where: { current.isCurrent(frets: $0.voicing.frets) }) { return .saved }
-        if filteredOpen.contains(where: { current.isCurrent(frets: $0.frets) }) { return .open }
-        return nil
-    }
-}
-
 private extension View {
-    /// The id the insert pane scrolls to, on the one chip that carries it.
+    /// The id a page scrolls to, on the swapped chord's chip. Each page is its own scroll view (ADR 0335),
+    /// so each marks and scrolls to its own: an F barre is both the E-shape at F and an open shape, and
+    /// Movable and Open each open on theirs.
     @ViewBuilder
     func pickerScrollTarget(_ isTarget: Bool) -> some View {
         if isTarget { id(ChordPickerSheet.currentChipID) } else { self }
@@ -89,19 +74,20 @@ private extension View {
 extension ChordPickerSheet {
     func savedChip(_ saved: SavedChord) -> some View {
         let isCurrent = current?.isCurrent(frets: saved.voicing.frets) ?? false
-        return fixedChip(voicing: saved.voicing, title: saved.name, saved: true, isCurrent: isCurrent)
-            .pickerScrollTarget(isCurrent && currentChip == .saved)
+        return fixedChip(voicing: saved.voicing, title: saved.name, page: .myChords, isCurrent: isCurrent)
+            .pickerScrollTarget(isCurrent)
     }
 
     func openChip(_ voicing: ChordVoicing) -> some View {
         let isCurrent = current?.isCurrent(frets: voicing.frets) ?? false
-        return fixedChip(voicing: voicing, title: voicing.name, saved: false, isCurrent: isCurrent)
-            .pickerScrollTarget(isCurrent && currentChip == .open)
+        return fixedChip(voicing: voicing, title: voicing.name, page: .open, isCurrent: isCurrent)
+            .pickerScrollTarget(isCurrent)
     }
 
-    private func fixedChip(voicing: ChordVoicing, title: String, saved: Bool,
+    private func fixedChip(voicing: ChordVoicing, title: String, page: ChordPickerPage,
                            isCurrent: Bool) -> some View {
-        Button { insert(voicing) } label: {
+        let saved = page == .myChords
+        return Button { insert(voicing, from: page) } label: {
             chipBody(voicing: voicing, title: title, subtitle: nil, saved: saved, isCurrent: isCurrent)
         }
         .buttonStyle(.plain)
@@ -109,18 +95,19 @@ extension ChordPickerSheet {
         .accessibilityValue(isCurrent ? "Current chord" : "")
     }
 
-    /// A movable grip's chip. The subtitle is the shape family ("E-shape barre") at every root; what the
-    /// title and picture show depends on the root row (see `gripChip`).
-    func movableChip(_ grip: ChordGrip) -> some View {
+    /// A movable grip's chip, on Movable, Sus & 6ths or Jazz & altered. The subtitle is the shape family
+    /// ("E-shape barre") at every root; what the title and picture show depends on the root row (see
+    /// `gripChip`).
+    func movableChip(_ grip: ChordGrip, on page: ChordPickerPage) -> some View {
         let subtitle = ChordPicker.movableSubtitle(grip)
-        return gripChip(grip, subtitle: subtitle, placedDescription: subtitle,
+        return gripChip(grip, on: page, subtitle: subtitle, placedDescription: subtitle,
                         accessibility: "\(grip.quality.displayName) \(subtitle), choose a root")
     }
 
     /// A triad grip's chip (ADR 0109) — the same two behaviours as a movable shape; the subtitle is the
     /// string set it voices and its inversion.
     func triadChip(_ grip: ChordGrip) -> some View {
-        gripChip(grip, subtitle: ChordPicker.triadSubtitle(grip),
+        gripChip(grip, on: .triads, subtitle: ChordPicker.triadSubtitle(grip),
                  placedDescription: grip.namesInversion ? "triad on \(grip.name), \(grip.inversionName)"
                     : "triad on \(grip.name)",
                  accessibility: "\(grip.quality.displayName) triad on \(grip.name), choose a root")
@@ -131,7 +118,7 @@ extension ChordPickerSheet {
     /// shell, and the dot becomes a pause.
     func shellChip(_ grip: ChordGrip) -> some View {
         let spoken = "shell, " + grip.name.replacingOccurrences(of: " · ", with: ", ")
-        return gripChip(grip, subtitle: grip.name, placedDescription: spoken,
+        return gripChip(grip, on: .shells, subtitle: grip.name, placedDescription: spoken,
                         accessibility: "\(grip.quality.displayName) \(spoken), choose a root")
     }
 
@@ -144,12 +131,12 @@ extension ChordPickerSheet {
     ///
     /// The swapped chord's grip is marked either way — the same shape, wherever it is drawn.
     @ViewBuilder
-    func gripChip(_ grip: ChordGrip, subtitle: String, placedDescription: String,
+    func gripChip(_ grip: ChordGrip, on page: ChordPickerPage, subtitle: String, placedDescription: String,
                   accessibility: String) -> some View {
         let isCurrent = current?.grip == grip
         Group {
             if let voicing = placed(grip) {
-                Button { insert(voicing) } label: {
+                Button { insert(voicing, from: page) } label: {
                     chipBody(voicing: voicing, title: voicing.name, subtitle: subtitle, saved: false,
                              isCurrent: isCurrent)
                 }
@@ -159,7 +146,7 @@ extension ChordPickerSheet {
                 Menu {
                     ForEach(rootNames.indices, id: \.self) { pitchClass in
                         Button(rootNames[pitchClass]) {
-                            insert(grip.voicing(rootPitchClass: pitchClass, spelling: spelling))
+                            insert(grip.voicing(rootPitchClass: pitchClass, spelling: spelling), from: page)
                         }
                     }
                 } label: {
@@ -186,7 +173,7 @@ extension ChordPickerSheet {
         let isCurrent = current?.bassShape == shape
         Group {
             if let voicing = placedBass(shape) {
-                Button { insert(voicing) } label: {
+                Button { insert(voicing, from: .bass) } label: {
                     chipBody(voicing: voicing, title: voicing.name, subtitle: shape.name, saved: false,
                              isCurrent: isCurrent)
                 }
@@ -206,7 +193,7 @@ extension ChordPickerSheet {
         return Menu {
             ForEach(rootNames.indices, id: \.self) { pitchClass in
                 if let voicing = shape.voicing(rootPitchClass: pitchClass, spelling: spelling) {
-                    Button(rootNames[pitchClass]) { insert(voicing) }
+                    Button(rootNames[pitchClass]) { insert(voicing, from: .bass) }
                 }
             }
         } label: {

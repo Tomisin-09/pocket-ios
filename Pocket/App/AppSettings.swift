@@ -111,6 +111,10 @@ enum AppSettings {
         /// The References library's grouping and its folded sections (ADR 0275), in `AppSettings+References`.
         static let referencesGrouping = "referencesGrouping"
         static let referencesCollapsedSections = "referencesCollapsedSections"
+        /// The chord picker page a chord was last picked from, one per neck (ADR 0335 D3), in
+        /// `AppSettings+ChordPicker`.
+        static let chordPickerPageGuitar = "chordPickerPageGuitar"
+        static let chordPickerPageBass = "chordPickerPageBass"
         #if DEBUG
         /// DEBUG-only A/B for ADR 0140 §3. Never read in Release, which always compensates.
         static let compensateStretchLatency = "compensateStretchLatency"
