@@ -64,17 +64,20 @@ extension NeckWood {
         }
     }
 
+    // The geometry below is `nonisolated`: CI's Swift 6.0 makes a View's statics main-actor, and
+    // `NeckWoodTests` calls them from XCTest's nonisolated context (as #491's `nameSource`).
+
     /// The nut's middle: in the gap between the open column and fret 1's.
-    static var nutX: CGFloat { wireX(before: 1) }
+    nonisolated static var nutX: CGFloat { wireX(before: 1) }
 
     /// The middle of the gap before `fret`'s column, where its wire is: the fret a note is played behind.
-    static func wireX(before fret: Int) -> CGFloat {
+    nonisolated static func wireX(before fret: Int) -> CGFloat {
         CGFloat(fret) * NeckGeometry.pitch - (NeckGeometry.pitch - NeckGeometry.cellSize) / 2
     }
 
     /// How thick a string is drawn, thinnest first as the rows are: a guitar's six from 1 to 2.5 points,
     /// and fewer strings take the thick end, since a bass's four are its low four.
-    static func stringWidth(_ string: Int, of count: Int) -> CGFloat {
+    nonisolated static func stringWidth(_ string: Int, of count: Int) -> CGFloat {
         let widths: [CGFloat] = [1, 1, 1.5, 1.5, 2, 2.5]
         let index = widths.count - (count - string)
         return widths[min(max(index, 0), widths.count - 1)]
@@ -82,7 +85,7 @@ extension NeckWood {
 
     /// The inlays on the wood: one at 3, 5, 7, 9, 15, 17, 19 and 21, centred across the strings, and two at
     /// 12 and 24, a string's pitch either side of the centre. The frets `FretboardGrid` marks.
-    static func inlays(stringCount: Int, maxFret: Int, headroom: CGFloat) -> [CGPoint] {
+    nonisolated static func inlays(stringCount: Int, maxFret: Int, headroom: CGFloat) -> [CGPoint] {
         let middle = headroom + CGFloat(stringCount - 1) / 2 * NeckGeometry.pitch + NeckGeometry.cellSize / 2
         return (1...max(maxFret, 1)).flatMap { fret -> [CGPoint] in
             let spotX = NeckGeometry.center(string: 0, fret: fret, headroom: 0).x
