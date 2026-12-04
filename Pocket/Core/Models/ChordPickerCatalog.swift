@@ -10,9 +10,8 @@ enum ChordPicker {
     /// strings. The first cut showed six of these twelve on a "keep the grid small" argument, which read
     /// on device as a vocabulary gap rather than a curation — the shapes already existed, so a player who
     /// wanted a movable **m7** had to leave Insert for Build → Movable shape to reach one that was
-    /// sitting right there. The section is collapsible (ADR 0109), so the taller grid costs nothing when
-    /// it isn't wanted. `ChordGrip.tier1`'s own order (family, then quality) lays each family out on
-    /// exactly two rows of the three-column grid. Tier 2 (sus / 6 / 9) still stays in **Build**.
+    /// sitting right there. They are the **Movable** page (ADR 0335). `ChordGrip.tier1`'s own order
+    /// (family, then quality) lays each family out on exactly two rows of the three-column grid.
     static let insertMovableGrips: [ChordGrip] = ChordGrip.tier1
 
     /// The player-facing subtitle for a movable Insert chip — the shape family it belongs to ("E-shape
@@ -49,20 +48,17 @@ enum ChordPicker {
     /// diminished and augmented grips. These were the whole
     /// reason `MovableChordSheet` existed; with them here, browsing a chip and picking a root reaches the
     /// same voicing in two taps instead of four (family → quality → root → confirm), so the sheet was
-    /// retired rather than left as a second, slower door to the same shapes. Placed **last** and starting
-    /// **collapsed** (`ChordPickerSheet.initiallyCollapsed`): it's the advanced end of the vocabulary, and
-    /// a live search force-expands it anyway, so nothing hides behind the chevron.
+    /// retired rather than left as a second, slower door to the same shapes. The **Sus & 6ths** page,
+    /// after Open (ADR 0335). It started folded while the picker was one scroll; a page needs no fold.
     static let insertTier2Grips: [ChordGrip] = ChordGrip.tier2
 
     /// **Tier 3** as Insert chips (ADR 0329): half-diminished, diminished 7, minor-major 7, minor 6, the
-    /// 13th and the altered dominants. Their own section after Tier 2's, starting collapsed like it
-    /// (decided by Tomisin, 2026-12-01), so the advanced end of the grid doesn't double in size.
+    /// 13th and the altered dominants. The **Jazz & altered** page, the last (ADR 0329 D8, ADR 0335).
     static let insertTier3Grips: [ChordGrip] = ChordGrip.tier3
 
     /// The **triad** grips offered as Insert chips (ADR 0109, ADR 0313) — major, minor, diminished and
     /// augmented on the three upper string sets (G-B-e, D-G-B, A-D-G), in their inversions. Small
-    /// three-note shapes, slid to any root like the movable barres; browsed in their own collapsible
-    /// Insert section.
+    /// three-note shapes, slid to any root like the movable barres, on the **Triads** page (ADR 0335).
     static let insertTriadGrips: [ChordGrip] = ChordGrip.triads
 
     /// A triad chip's subtitle — the **string set** and **inversion** it voices ("G-B-e · 1st inv"), or
@@ -80,13 +76,13 @@ enum ChordPicker {
     }
 
     /// The **shells** as Insert chips (ADR 0330): maj7, 7 and m7 as their root, 3rd and 7th, rooted on the
-    /// low E, the A and (two ways) the D string. Their own section after Triads, the other set of small
+    /// low E, the A and (two ways) the D string. The **Shells** page, after Triads, the other set of small
     /// shapes. Kept out of `curated`, so they're here and not among the movable shapes.
     static let insertShellGrips: [ChordGrip] = ChordGrip.shells
 
     /// The text a shell chip matches search against: its quality, "shell" and its name, so "shell",
     /// "dominant", "root on d" and "1 7 3" filter it and "barre" doesn't. Its subtitle is the name alone
-    /// ("Root on D · 1 7 3"), under a section header that already says *Shells*.
+    /// ("Root on D · 1 7 3"), on a page, or under a search group, that already says *Shells*.
     static func shellSearchText(_ grip: ChordGrip, placedName: String? = nil) -> String {
         leading(placedName) + "\(grip.quality.displayName) shell \(grip.name)"
     }
