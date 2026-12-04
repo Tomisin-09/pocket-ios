@@ -788,6 +788,11 @@ each note you hear, then name them. The pieces, from the audio up:
     change to it through `write`, so a change is still one `commit`; the rules are the pure
     `NeckEditing`. The `.naming` voice keeps every string, and `neckAccent` (practice teal by default)
     is the only colour it takes.
+  - Since ADR 0336 Draw your own (`FretboardDrillEditor`) uses the same neck in the `.drawing` voice with
+    `NeckEditorParts.drawing` (no *Chords*, ✕s or lead-ins; Bend and Vibrato from slice 2), a 24-fret
+    board and its guide (`NeckGuide`, marked on the empty spots). Its row is `FretboardDrillEditor+Row`,
+    its rules the pure `DrillDraft` = `NoteRowDraft<DrillContent>`; a drawn join is stored in
+    `FretNote.technique`, and in a Legato drill one the automatic rule would make is left to the rule.
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and
@@ -1627,7 +1632,8 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   copied in. Gated by the sheet's own `PlanGated(.newDrill)`.
 - **My tabs** (`MyTabsView`, ADR 0235) lists `WrittenTab`s, last changed first; hold or swipe to rename
   or delete. A row opens `WrittenTabView` to read, with **Edit** into `TabWriterView`: a title, a strip
-  of the notes with one **+** slot (`TabDraft`), *Bar line* and *Section* (`TabSectionNamer`), the shared
+  of the notes with one **+** slot (`TabDraft`, which since ADR 0336 is `NoteRowDraft<TabContent>`, the
+  slot rules Draw your own shares), *Bar line* and *Section* (`TabSectionNamer`), the shared
   `NeckNoteEditor` in the `.writing` voice with `neckAccent` set to the Toolkit's colour, ↶ ↷ for the visit
   (`EditHistory<TabStep>`), and the tab drawn a section at a time (`PieceDrawing(notes:)`). Silent, and
   never typed or imported. It saves as it goes: the tab is made on its first note or letter of title, and

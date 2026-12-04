@@ -34,8 +34,19 @@ extension NeckNoteEditor {
 
     private func intoOption(_ choice: IntoChoice) -> MarkSegments.Option {
         let route = NeckJoin.route(choice, into: marked, of: labels)
-        return MarkSegments.Option(title: choice.title, isOn: isLit(choice), isEnabled: route != .unavailable) {
+        return MarkSegments.Option(title: choice.title, isOn: isLit(choice), isEnabled: offers(route)) {
             apply(NeckEditing.choose(choice, labels: labels, cursor: cursor))
+        }
+    }
+
+    /// Whether a way in can be taken here: not where it can't be played, and in Draw your own, never a start
+    /// inside the note or a release, which a drill note has no room for (ADR 0336 D1, D5).
+    private func offers(_ route: NeckJoin.Route) -> Bool {
+        switch route {
+        case .unavailable: return false
+        case .inside: return parts.leadIns
+        case .release: return parts.bends
+        case .clear, .fromBefore: return true
         }
     }
 
@@ -192,7 +203,7 @@ extension NeckNoteEditor {
     /// What to do from here: move a lead-in's start, and for one note of a chord hammered or pulled, say
     /// the whole chord moved (0252 D2); or say a join from the tap before was really heard as one note.
     private var intoOffers: [Offer] {
-        guard case .fretted(let notes, _, let into) = labels[marked], !notes.isEmpty else { return [] }
+        guard parts.leadIns, case .fretted(let notes, _, let into) = labels[marked], !notes.isEmpty else { return [] }
         if let moving = notes.first(where: { $0.leadIn != nil }), let leadIn = moving.leadIn {
             let way = leadIn.join == .legato ? leadIn.direction(into: moving.fret) : nil
             // A shape moving as one moves again as one; one note moving picks its note again.

@@ -23,6 +23,10 @@
   you play it?* title goes with Name the notes', since the neck is shared. The writer's ↶ ↷ stay above
   the neck. The neck's other change, one note moving inside a chord, reaches the writer the same way.
   The rest of D3 stands.
+- **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — **D9**: one editor, three users. Draw your
+  own moves onto `NeckNoteEditor`, with its rules in a pure `DrillDraft` beside `TabDraft`, and its bar
+  lines drawn from the meter rather than placed. D3 and D4 stand for the writer; in slice 3 the shared
+  neck becomes a guitar neck.
 - **Relates to:** 0193 D4 (the two ways into a Home choice, reused, not changed) · 0163 (a hold beside
   a Settings row that stays findable) · 0162 (Settings ▸ Practice, which gains a card) · 0187 (the
   Oracle, left out: D7) · 0232 D10 and D12 (the map's tab stays drawn from pieces; no share

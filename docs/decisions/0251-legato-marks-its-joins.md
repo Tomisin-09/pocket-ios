@@ -6,6 +6,10 @@
   chromatic warm-up at creation"*: Legato now opens on a hammer-on / pull-off figure of its own, and
   plays every drill with its joins worked out. The shared run editor, the generate-or-draw split and
   the other three templates are unchanged.
+- **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — the rejected *Into it in the drill editor*
+  is taken: Draw your own sets a note's join from the note before, stored in `FretNote.technique`.
+  **D2**'s *never stored* now covers only the automatic joins. **D1** stands as the default in a Legato
+  drill, which a drawn join overrides and *Picked* breaks. D3 to D5 stand.
 - **Relates to:** 0227 D5 (the join rule, reused as it stands) · 0083 and the 2026-07-28 walk-trail
   rule (a technique is drawn on the step being played) · 0107 (the draw-your-own escape hatch, which
   gains the joins too) · 0121 (a payload states its own rate) · 0070 (nothing here grades)

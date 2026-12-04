@@ -56,6 +56,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Draw your own is on the same neck as Name the notes and Write a tab** (ADR 0336, the first of three
+  parts). The notes sit in a row that keeps the one you're on in the middle, with bar lines drawn from the
+  time signature, and the three notes either side are numbered on the neck. The **+** at the end grows the
+  run, so the 8-bar limit is gone; pick a note to change it, put one in before it or take it out, and
+  **Rest** writes a rest. Changing the subdivision keeps every note in order instead of moving them onto
+  their old beats, and a new time signature keeps them too. **Into it** joins a note to the one before as a
+  hammer-on, pull-off or slide; in a Legato drill the joins worked out for you show first, and you can
+  change one or choose **Picked**. The guide still marks every note of the scale or arpeggio across the
+  neck, roots ringed. Undo and redo cover every change.
 - **A new exercise names itself** (ADR 0334). The Name field fills in from what you choose below it,
   *A minor pentatonic · fret 5*, *1-3-2-4 · fret 5*, *G–C–D changes*, and keeps up as you change
   them. Type over it and it's yours. Clear it and the suggestion comes back. Basic, Rhythm, Ear

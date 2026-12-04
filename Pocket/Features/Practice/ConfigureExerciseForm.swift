@@ -152,8 +152,7 @@ struct ConfigureExerciseForm: View {
             drillSeed = template.defaultFretboardContent?.customValue
                 ?? (drawStartsEmpty ? .emptyBar(beatsPerBar: bars) : .spiderWalk)
         }
-        _customDrill = State(initialValue: drillSeed.resized(notesPerBeat: drillSeed.notesPerBeat,
-                                                             beatsPerBar: bars))
+        _customDrill = State(initialValue: drillSeed.paddedToWholeBars(beatsPerBar: bars))
         _chords = State(initialValue: template.defaultChordProgression ?? .empty)
         _strumChords = State(initialValue: Self.seededSheet(template: template, beatsPerBar: bars))
         _name = State(initialValue: initialName.isEmpty
@@ -195,10 +194,10 @@ struct ConfigureExerciseForm: View {
         .onChange(of: suggestedName) { old, new in
             name = SuggestedExerciseName.follow(name, from: old, to: new)
         }
-        .onChange(of: signature) { _, meter in
+        .onChange(of: signature) { old, meter in
             strum = strum.resized(slotsPerBeat: strum.slotsPerBeat, beatsPerBar: meter.beats)
-            customDrill = customDrill.resized(notesPerBeat: customDrill.notesPerBeat,
-                                              beatsPerBar: meter.beats)
+            // A new meter keeps the drawn notes and re-pads the last bar (ADR 0336 D4).
+            customDrill = customDrill.rebarred(from: old.beats, to: meter.beats)
             strumChords.strumPattern = strumChords.strumPattern.resized(
                 slotsPerBeat: strumChords.strumPattern.slotsPerBeat, beatsPerBar: meter.beats)
         }

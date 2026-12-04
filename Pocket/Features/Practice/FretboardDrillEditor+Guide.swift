@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// The **opt-in tracing guide** for `FretboardDrillEditor` (ADR 0107) — split into its own file so the
-/// editor stays under the file-length ceiling. A reference + key picker ghosts a `ScaleReference`'s notes
-/// on the placement board so a player traces and taps them: scales on the Scales canvas (incl. the
+/// The **opt-in tracing guide** for `FretboardDrillEditor` (ADR 0107, kept as it is by ADR 0336 D1) — split
+/// into its own file so the editor stays under the file-length ceiling. A reference + key picker marks a
+/// `ScaleReference`'s notes across the whole shared neck (`NeckGuide`), roots ringed, so a player traces
+/// and taps them: scales on the Scales canvas (incl. the
 /// symmetric ones the box generator can't produce), or chord tones on the Arpeggios canvas, per the
 /// editor's `guideCatalog`. Purely a drawing aid: nothing snaps, the player still places each note by hand.
 extension FretboardDrillEditor {
     /// A reference picker (Off + the editor's `guideCatalog` — scales, or the arpeggio chord-tone shapes)
-    /// and, once one is chosen, a key picker. Setting them ghosts the reference's notes on the board below.
+    /// and, once one is chosen, a key picker. Setting them marks the reference's notes on the neck below.
     var guideControls: some View {
         HStack(spacing: 10) {
             Text("Guide")

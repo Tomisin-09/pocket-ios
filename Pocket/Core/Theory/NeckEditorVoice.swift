@@ -36,6 +36,43 @@ struct NeckEditorVoice: Equatable, Sendable {
         shapeStartedElsewhere: " Do any of its notes start elsewhere? Pick how.",
         intoInfo: WritingInfo.into,
         chordsInfo: WritingInfo.chords)
+
+    /// Draw your own (ADR 0336 D1): a join comes only from the note before, since a drill has no lead-ins,
+    /// so there's no "starts elsewhere" to offer.
+    static let drawing = NeckEditorVoice(
+        asOneNote: "as one note",
+        asTwoNotes: "as two notes",
+        oneNoteOffer: "",
+        startedElsewhere: "",
+        shapeStartedElsewhere: "",
+        intoInfo: DrawingInfo.into,
+        chordsInfo: "")
+}
+
+/// What each owner's neck offers under it (ADR 0336 D1). Name the notes and the tab writer offer all of it;
+/// Draw your own plays one note a slot, so it leaves out *Chords*, the ✕s and lead-ins inside a note, and
+/// until its notes can carry them (0336 slice 2), *Bend* and *Vibrato*.
+struct NeckEditorParts: Equatable, Sendable {
+    /// *Chords*, more than one note a tap.
+    var chords = true
+    /// The ✕ beside each string, a muted note.
+    var mutes = true
+    /// A start inside a note, heard or written as one: a grace note, a slide from nowhere.
+    var leadIns = true
+    /// *Bend* and *Vibrato*, and a join's *Release*.
+    var bends = true
+
+    static let all = NeckEditorParts()
+    static let drawing = NeckEditorParts(chords: false, mutes: false, leadIns: false, bends: false)
+}
+
+/// What the ⓘ beside *Into it* says in Draw your own (ADR 0336 D5).
+enum DrawingInfo {
+    static let into =
+        "How you get to this note from the note before: picked, a hammer-on or pull-off (fretted from a "
+        + "lower or higher fret on the same string, without picking it), or a slide. The note before has to "
+        + "be on the same string at another fret.\n\nIn a Legato drill the hammer-ons and pull-offs are "
+        + "worked out for you. Change one here, or choose Picked to pick that note."
 }
 
 /// What the ⓘ beside *Chords* and *Into it* say in the tab writer: Name the notes' words, less what's about
