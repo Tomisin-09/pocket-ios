@@ -106,9 +106,15 @@ extension FretboardDrillEditor {
                 Text("\(index + 1)")
                     .font(.futura(.caption2))
                     .monospacedDigit()
-                Text(note.map { "\($0.fret)" } ?? "–")
-                    .font(.futura(.headline, weight: .bold))
-                    .monospacedDigit()
+                // A bend and vibrato after the fret, as tab writes them (ADR 0336 D6): 7b9, 7b9r, 7pb9, 7~.
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(note.map { "\($0.fret)" } ?? "–")
+                        .font(.futura(.headline, weight: .bold))
+                    if let marks = note.map(Self.chipMarks), !marks.isEmpty {
+                        Text(marks).font(.futura(.caption2, weight: .bold))
+                    }
+                }
+                .monospacedDigit()
                 Text(note.map { stringName($0.string) } ?? "rest")
                     .font(.futura(.caption2))
             }
@@ -121,11 +127,20 @@ extension FretboardDrillEditor {
         .accessibilityIdentifier("drill.chip.\(index)")
     }
 
+    /// A bend and vibrato, short enough for a chip: `b9`, `b9r` (let down), `pb9` (pre-bent), and `~`. The
+    /// bent pitch is named as a fret, as tab names it; the chip's spoken label says it in words.
+    nonisolated static func chipMarks(_ note: FrettedNote) -> String {
+        let bend = note.bend > 0 ? (note.preBent ? "pb" : "b") + "\(note.bentFret)" + (note.releases ? "r" : "") : ""
+        return bend + (note.vibrato ? "~" : "")
+    }
+
     /// A chip's box: lit in the accent while it's the one the neck acts on, ringed while the marks are on it.
+    /// As wide as a marked note needs, 40 points at least.
     private func chipShape(lit: Bool, marked: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         content()
             .foregroundStyle(lit ? PocketColor.background : PocketColor.textPrimary)
-            .frame(width: 40, height: 52)
+            .padding(.horizontal, 4)
+            .frame(minWidth: 40, minHeight: 52, maxHeight: 52)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(lit ? tint : PocketColor.surfaceSubtle))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -155,7 +170,8 @@ extension FretboardDrillEditor {
 
     private func spoken(_ note: FrettedNote) -> String {
         let name = stringName(note.string)
-        return note.fret == 0 ? "\(name) open" : "\(name) fret \(note.fret)"
+        return (note.fret == 0 ? "\(name) open" : "\(name) fret \(note.fret)")
+            + (note.bendWords.map { ", \($0)" } ?? "") + (note.vibrato ? ", with vibrato" : "")
     }
 
     // MARK: - The line under the row

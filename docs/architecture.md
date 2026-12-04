@@ -789,10 +789,13 @@ each note you hear, then name them. The pieces, from the audio up:
     `NeckEditing`. The `.naming` voice keeps every string, and `neckAccent` (practice teal by default)
     is the only colour it takes.
   - Since ADR 0336 Draw your own (`FretboardDrillEditor`) uses the same neck in the `.drawing` voice with
-    `NeckEditorParts.drawing` (no *Chords*, ✕s or lead-ins; Bend and Vibrato from slice 2), a 24-fret
+    `NeckEditorParts.drawing` (no *Chords*, ✕s, lead-ins or release join; Bend and Vibrato since slice 2), a 24-fret
     board and its guide (`NeckGuide`, marked on the empty spots). Its row is `FretboardDrillEditor+Row`,
     its rules the pure `DrillDraft` = `NoteRowDraft<DrillContent>`; a drawn join is stored in
     `FretNote.technique`, and in a Legato drill one the automatic rule would make is left to the rule.
+    A drawn bend and vibrato are optional `FretNote` keys (`FretNote+Marks`, read through `fretted`); the
+    walking board draws them on the note being played (`BendCue`), with the painter the editors' neck
+    uses (`BendMarks`), and plots one dot per string and fret (`plottedPositions` keys by `position`).
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and

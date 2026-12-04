@@ -120,6 +120,7 @@ struct FretboardGrid: View {
                 inlayDots(width: width, height: height)
                 walkTrail(width: width, height: height)
                 notes(width: width, height: height)
+                bendCue(width: width, height: height)
             }
         }
     }
@@ -163,7 +164,7 @@ struct FretboardGrid: View {
         if let activeIndex, activeIndex > 0, !drill.playsTogether,
            drill.notes.indices.contains(activeIndex),
            let to = drill.notes[activeIndex], let from = drill.notes[activeIndex - 1],
-           from != to, isVisible(from), isVisible(to) {
+           from.position != to.position, isVisible(from), isVisible(to) {
             let fromPoint = CGPoint(x: noteX(from.fret, in: width), y: rowY(from.string, in: height))
             let toPoint = CGPoint(x: noteX(to.fret, in: width), y: rowY(to.string, in: height))
             // A slide is a real move along one string, so it keeps its arrowhead and reads brighter;
@@ -187,6 +188,21 @@ struct FretboardGrid: View {
                 }
             }
             .allowsHitTesting(false)
+        }
+    }
+
+    /// The note being played's **bend and vibrato** (ADR 0336 D6), over the dots, and like the joins only on
+    /// the step being played. The ghost goes where the bend lands, when that fret is on the board.
+    @ViewBuilder
+    private func bendCue(width: CGFloat, height: CGFloat) -> some View {
+        if let activeIndex, drill.notes.indices.contains(activeIndex), let played = drill.notes[activeIndex],
+           isVisible(played), played.bentFret != nil || played.vibrato == true {
+            let note = played.fretted
+            let landing = FretNote(string: note.string, fret: note.bentFret)
+            let row = rowY(note.string, in: height)
+            let ghost = note.bend > 0 && isVisible(landing) ? CGPoint(x: noteX(landing.fret, in: width), y: row) : nil
+            BendCue(note: note, center: CGPoint(x: noteX(note.fret, in: width), y: row), ghost: ghost,
+                    dot: dotDiameter(isActive: true, isRoot: isRoot(played)), tint: tint)
         }
     }
 

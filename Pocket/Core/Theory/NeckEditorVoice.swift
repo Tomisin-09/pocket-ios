@@ -18,6 +18,9 @@ struct NeckEditorVoice: Equatable, Sendable {
     let intoInfo: String
     /// The ⓘ beside *Chords*.
     let chordsInfo: String
+    /// What the tap before is when nothing's there: *Note 6 isn't named yet*, or in a drill, where an empty
+    /// slot is a rest written on purpose, *Note 6 is a rest* (ADR 0336 D2).
+    var emptyBefore = "isn’t named yet"
 
     static let naming = NeckEditorVoice(
         asOneNote: "heard as one note",
@@ -46,12 +49,13 @@ struct NeckEditorVoice: Equatable, Sendable {
         startedElsewhere: "",
         shapeStartedElsewhere: "",
         intoInfo: DrawingInfo.into,
-        chordsInfo: "")
+        chordsInfo: "",
+        emptyBefore: "is a rest")
 }
 
 /// What each owner's neck offers under it (ADR 0336 D1). Name the notes and the tab writer offer all of it;
-/// Draw your own plays one note a slot, so it leaves out *Chords*, the ✕s and lead-ins inside a note, and
-/// until its notes can carry them (0336 slice 2), *Bend* and *Vibrato*.
+/// Draw your own plays one note a slot, so it leaves out *Chords*, the ✕s and lead-ins inside a note, and a
+/// release join; its notes carry *Bend* and *Vibrato* (D6).
 struct NeckEditorParts: Equatable, Sendable {
     /// *Chords*, more than one note a tap.
     var chords = true
@@ -59,11 +63,16 @@ struct NeckEditorParts: Equatable, Sendable {
     var mutes = true
     /// A start inside a note, heard or written as one: a grace note, a slide from nowhere.
     var leadIns = true
-    /// *Bend* and *Vibrato*, and a join's *Release*.
+    /// *Bend* and *Vibrato*, with a bend's *Pre-bend* and *Release* (ADR 0288).
     var bends = true
+    /// *Into it*'s *Release*: a bend held on the tap before, let down on this one (ADR 0296).
+    var releaseJoins = true
 
     static let all = NeckEditorParts()
-    static let drawing = NeckEditorParts(chords: false, mutes: false, leadIns: false, bends: false)
+    /// Draw your own (ADR 0336 D1, D6): one note a slot, so no chords, ✕s or lead-ins, and no release join,
+    /// which a stored drill note has no field for. A bend let down is the bent note's own *Release*.
+    static let drawing = NeckEditorParts(chords: false, mutes: false, leadIns: false, bends: true,
+                                         releaseJoins: false)
 }
 
 /// What the ⓘ beside *Into it* says in Draw your own (ADR 0336 D5).

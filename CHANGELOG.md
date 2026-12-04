@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Bends and vibrato in Draw your own** (ADR 0336, the second of three parts). A note you draw can
+  be bent a half, whole or step and a half, with **Pre-bend** and **Release**, and given **Vibrato**,
+  the same marks Name the notes has. The row writes them after the fret as tab does, *7b9*, *7b9r~*,
+  and the board draws the bend and the wave on the note being played, as the editors draw them.
+  Nothing in an exercise makes a sound, so a bend is shown, not heard. A drill with bends opened on an
+  older version plays the frets and loses the bends if it's saved there.
 - **Seven new scales and seven new arpeggios** (ADR 0328). Scales: Harmonic Minor, Phrygian
   Dominant, Melodic Minor, Locrian ♮2, Altered, and the two Diminished scales (half–whole and
   whole–half). Arpeggios: Minor-major 7, Half-diminished 7, Diminished 7, and Dominant 7♭5, 7♯5, 7♭9
@@ -100,6 +106,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **One dot per fret on a Legato board.** Where a run hammered onto a fret and later picked it, the
+  board drew two faint dots there, one over the other, so that fret looked brighter than the rest. It
+  draws one now, however a note on it is played.
+- **Draw your own calls a rest a rest.** *Into it* said a rest before a note "isn't named yet", the
+  wording from Name the notes.
 - **A PDF you attach stays a PDF** (ADR 0331). It was being saved as a picture of its first page, so
   a tab of several pages kept only page one, at a size too small to read. PDFs attached before this
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.

@@ -172,6 +172,55 @@ final class DrillDraftTests: XCTestCase {
                        [fret(5, 3), fret(5, 5, .hammerOn), fret(5, 7), fret(5, 8, .slide)])
     }
 
+    // MARK: - Bend and vibrato (D6)
+
+    private func bentSeven(releases: Bool = false, vibrato: Bool = false) -> FrettedNote {
+        var note = FrettedNote(string: 2, fret: 7)
+        note.bend = 2
+        note.releases = releases
+        note.vibrato = vibrato
+        return note
+    }
+
+    func testABendAndVibratoComeInAndGoBackOutWithTheJoin() {
+        let marks = bentSeven(releases: true, vibrato: true)
+        let drill = FretboardDrill(notesPerBeat: 1, notes: [fret(2, 5), FretNote(string: 2, fret: 7, technique: .slide)
+            .marked(like: marks), nil, nil])
+        let content = DrillContent(drill: drill, legato: false, beatsPerBar: 4)
+        XCTAssertEqual(content.labels, [note(2, 5), .fretted([marks], into: .slide)])
+        XCTAssertEqual(drill.drawn(content, legato: false, beatsPerBar: 4), drill, "opening still changes nothing")
+    }
+
+    func testAMarkedNoteWritesItsKeysAndAPlainOneNone() {
+        let content = DrillContent(labels: [.fretted([bentSeven()], into: nil), note(2, 9)])
+        XCTAssertEqual(content.notes(legato: false),
+                       [FretNote(string: 2, fret: 7).marked(like: bentSeven()), fret(2, 9)])
+        XCTAssertEqual(content.notes(legato: false)[0]?.bend, 2)
+        XCTAssertNil(content.notes(legato: false)[1]?.bend)
+    }
+
+    func testAReleaseJoinHasNowhereToGoInADrill() {
+        XCTAssertTrue(NeckEditorParts.drawing.bends, "Bend and Vibrato are offered")
+        XCTAssertFalse(NeckEditorParts.drawing.releaseJoins, "a release join has no field in a FretNote")
+        let content = DrillContent(labels: [.fretted([bentSeven()], into: nil), note(2, 7, into: .release)])
+        XCTAssertEqual(content.notes(legato: false)[1], fret(2, 7), "written as a plain note, never a new technique")
+    }
+
+    func testARestBeforeANoteIsCalledARest() {
+        XCTAssertEqual(NeckEditorVoice.drawing.emptyBefore, "is a rest")
+        XCTAssertEqual(NeckEditorVoice.naming.emptyBefore, "isn’t named yet", "Name the notes says what it always said")
+        XCTAssertEqual(NeckEditorVoice.writing.emptyBefore, NeckEditorVoice.naming.emptyBefore)
+    }
+
+    func testAChipWritesTheMarksAsTabDoes() {
+        XCTAssertEqual(FretboardDrillEditor.chipMarks(bentSeven()), "b9")
+        XCTAssertEqual(FretboardDrillEditor.chipMarks(bentSeven(releases: true, vibrato: true)), "b9r~")
+        var preBent = bentSeven()
+        preBent.preBent = true
+        XCTAssertEqual(FretboardDrillEditor.chipMarks(preBent), "pb9")
+        XCTAssertEqual(FretboardDrillEditor.chipMarks(FrettedNote(string: 2, fret: 7)), "")
+    }
+
     func testALegatoDrillRoundTripsUnchanged() {
         let drill = FretboardDrill(notesPerBeat: 1, notes: [fret(5, 3), fret(5, 5), fret(5, 7, .pick), fret(4, 3)])
         let content = DrillContent(drill: drill, legato: true, beatsPerBar: 4)

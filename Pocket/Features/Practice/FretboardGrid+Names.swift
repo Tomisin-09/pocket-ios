@@ -33,12 +33,15 @@ extension FretboardGrid {
         }.joined(separator: "; ")
     }
 
-    /// One note: its string, its fret, and whether it's the root it's read against.
+    /// One note: its string, its fret, whether it's the root it's read against, and how it's played.
     private func spoken(_ note: FretNote, root: Int?) -> String {
         let name = Self.stringName(note.string, of: stringCount)
         let position = note.fret == 0 ? "open" : "fret \(note.fret)"
         let how = note.technique.map { ", \($0.label)" } ?? ""
+        // A drawn bend and vibrato (ADR 0336 D6), said as the editors say them: "bent a whole step".
+        let marks = note.fretted
+        let shaped = (marks.bendWords.map { ", \($0)" } ?? "") + (marks.vibrato ? ", with vibrato" : "")
         let isRoot = root.map { drill.pitchClass(of: note) == $0 } ?? false
-        return "\(name) \(position)\(isRoot ? ", root" : "")\(how)"
+        return "\(name) \(position)\(isRoot ? ", root" : "")\(how)\(shaped)"
     }
 }
