@@ -150,4 +150,79 @@ final class PracticeAudioEngineTests: XCTestCase {
         XCTAssertNotNil(engine.loopRegion, "a skip is a seek, never a disarm")
         XCTAssertTrue(engine.isPlaying)
     }
+
+    // MARK: - A loop changed while paused (device report 2026-12-05)
+    //
+    // Set an A/B span, pause, drag B in, press the transport's ▶: the song played on past the new
+    // B, to the old one. `pause()` leaves the old loop buffer queued on the player, and `play()`
+    // only primes when nothing is queued — so a `setLoop` made while paused, which wrote the new
+    // region and returned, never reached the player. `loopAnchorFrame` / `loopBufferFrames` are
+    // written only when a buffer is built, so after `play()` they say which region the player has.
+
+    /// The reported gesture: narrow while paused, then resume. The player must get the new span.
+    @MainActor
+    func testNarrowingALoopWhilePausedPlaysTheNewBoundsOnResume() async throws {
+        let engine = try await loadedEngine(seconds: 4)
+        defer { engine.stop() }
+
+        engine.setLoop(start: 1, end: 3)
+        engine.play()
+        engine.pause()
+        engine.setLoop(start: 1, end: 2, keepingPlayhead: true)   // B dragged in, released
+        engine.play()
+
+        let builtSeconds = Double(engine.loopBufferFrames) / engine.sampleRate
+        XCTAssertEqual(builtSeconds, 1 - engine.crossfadeSeconds, accuracy: 0.01,
+                       "resuming must loop the 1–2 s span, not the 1–3 s one it was paused on")
+        XCTAssertEqual(engine.loopAnchorFrame, Int(engine.sampleRate), "anchored at A")
+    }
+
+    /// Paused past the new B (the screenshot: paused at 1:59, B pulled in to 1:58). There is no
+    /// place inside the span to resume from, so the playhead goes to A and says so before ▶.
+    @MainActor
+    func testNarrowingPastAPausedPlayheadMovesItToTheLoopStart() async throws {
+        let engine = try await loadedEngine(seconds: 4)
+        defer { engine.stop() }
+
+        engine.setLoop(start: 1, end: 3)
+        engine.seek(toSeconds: 2.5)
+        engine.setLoop(start: 1, end: 2, keepingPlayhead: true)
+
+        XCTAssertEqual(engine.currentTime, 1, accuracy: 0.001, "outside the new span → back to A")
+        XCTAssertFalse(engine.isPlaying, "a resize while paused stays paused")
+    }
+
+    /// The control for the one above: a paused playhead still inside the new span stays put, so
+    /// the fix can't be satisfied by a `setLoop` that always rewinds to A.
+    @MainActor
+    func testResizingAroundAPausedPlayheadKeepsItsPosition() async throws {
+        let engine = try await loadedEngine(seconds: 4)
+        defer { engine.stop() }
+
+        engine.setLoop(start: 1, end: 3)
+        engine.seek(toSeconds: 1.5)
+        engine.setLoop(start: 1, end: 2, keepingPlayhead: true)
+
+        XCTAssertEqual(engine.currentTime, 1.5, accuracy: 0.001)
+        XCTAssertFalse(engine.isPlaying)
+    }
+
+    /// ✕ on the A/B strip while paused takes the same road through `clearLoop`: the old `.loops`
+    /// buffer stayed queued, so ▶ went on looping a span that was no longer shown. Played through
+    /// instead, a short file reaches its natural end — a loop never does.
+    @MainActor
+    func testClearingALoopWhilePausedPlaysStraightThroughOnResume() async throws {
+        let engine = try await loadedEngine(seconds: 0.6)
+        defer { engine.stop() }
+        let reachedEnd = expectation(description: "played through to the end, not looping")
+        engine.onReachedEnd = { reachedEnd.fulfill() }
+
+        engine.setLoop(start: 0.1, end: 0.5)
+        engine.play()
+        engine.pause()
+        engine.clearLoop()
+        engine.play()
+
+        await fulfillment(of: [reachedEnd], timeout: 10)
+    }
 }
