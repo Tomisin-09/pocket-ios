@@ -153,7 +153,7 @@ The screen stays awake while you play, unless you have turned that off in Settin
 While the run plays, the **quick note** button in the toolbar keeps a thought before it goes. It is
 not there when you are stopped, because the **Journal** bar under the staircase writes notes too.
 The **ⓘ** is reachable at any point, including mid-run, and opens the drill's reference
-sheet — its template, description, linked songs, meter and rhythm, and under **Works on** the skills
+sheet, **Exercise details** — its name, template, description, linked songs, meter and rhythm, and under **Works on** the skills
 it works on, so the goals that can bring it into a session. Each skill has its own **ⓘ**.
 
 Its template sets where **Works on** starts. **Change skills** narrows that to what this drill is
@@ -335,7 +335,11 @@ one move.
 
 The shape is editable after the fact: open the drill, and **Edit shape** sits in the header of its
 preview card. The name, description and song links live on the **ⓘ** detail sheet. Only the template
-is fixed. A drill made in a newer version of Red Moon (one that came in an archive or a shared
+is fixed.
+
+**Renaming.** The name is the first line of **About** on the **ⓘ** sheet. Change it and tap **Done**.
+Routines that use the drill show the new name; journal entries keep the name it had when you
+practised it. A drill always has a name, so if you clear the line and tap **Done**, it keeps the old one. A drill made in a newer version of Red Moon (one that came in an archive or a shared
 routine) plays with the click alone, and **Edit shape** says so rather than changing it.
 
 That sheet also holds **Where you learned it** — links out to the lesson or tab page the drill came
@@ -357,7 +361,7 @@ sheet and tap the share control in the toolbar: Red Moon writes the drill into o
 hands it to the share sheet, so you send it however you send anything else.
 
 The shape is what crosses — the drill, its meter and subdivision, its tempo plan and ramp, its tags,
-and the description you wrote. If you have just typed into that description and not yet tapped **Done**, the
+and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
 words on screen are the ones that travel.
 
 **Where you keep it does not cross.** Your folders are your filing, and a drill arrives in the other

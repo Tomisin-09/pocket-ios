@@ -4,6 +4,78 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## From the 12-05 phone notes (decided 2026-12-05)
+
+Tomisin's notes after using ADR 0336–0338, with a pivot exercise (*2b 3+2+1*) whose last bar is
+♩ ♪♪ ♪♪ ♩ with a tie, and a screenshot of an exercise's details sheet. Mockup, five boards:
+https://claude.ai/artifact/JuhSp5ahjyUyRj4Vd4z3ab. Build order, each on its own branch: rename, the
+Techniques button, rhythm and ties, chords.
+
+### Built
+
+- **Rename an exercise.** **ADR 0339**, on `pocket-513-exercise-rename`. The name is About's first row
+  on the ⓘ sheet, kept on Done; the bar says *Exercise details*, centred, Share on the left. Tomisin
+  left the title's form to "whatever's easiest", which was the mockup's (board 3).
+
+### Agreed, not built
+
+- **Techniques behind a button in Draw your own.** *Into it*, *Bend* and *Vibrato* fold under one
+  **Techniques** row that says what's on the note in hand (*None on this note*). Shut by default, open
+  in the Legato template, where they're the point. Board 1 (shut), board 2 (open in Legato).
+- **A length per note, and ties, in Draw your own.** The Subdivision picker becomes **Length** of the
+  note in hand (♩ ♪ 3 ♬), under the row: it sets a picked note and sticks for the next ones; *All
+  notes* keeps today's whole-run change (ADR 0336 D4). Beams under the chips; bar lines where the
+  lengths add up. **Tie** sits beside Rest (Tomisin, 12-05: ties come in the first pass): on a picked
+  note it ties to the one before when they share a string and fret; at the + it holds the last note on
+  for the length in hand. Drawn as an arc and *(3)*; on the run board the dot stays lit with no new
+  strike. Stored as optional per-note keys on `FretNote` (a length in twelfths of a beat, and `tied`),
+  **not** a `FretTechnique` case, which an older build would fail to decode. `notesPerBeat` becomes the
+  **fastest** note, the one the command tempo is counted in (ADR 0121's note rate). An older build plays
+  a mixed drill evenly at its fastest length and picks a tied note again. Dotted lengths were the
+  rejected alternative. Owed to the ADR: how a part-full last bar plays, and what Hear does with a tie.
+- **Rhythm in Write a tab, optional per tab** (Tomisin, 12-05). Board 5. A **Rhythm** row under the
+  title opens a sheet: **None** (today's tab, the bar lines you place) or one of
+  `TimeSignature.presets`, and *The first note falls on* (a stepper in eighths, for a pickup). With a
+  time signature: bar lines come from the lengths, so *| Bar line* gives way to **Rest** and **Tie**;
+  the Length control as in Draw your own; the header says *bar 4, beat 4*; *The tab so far* and the
+  reading view (board 4) space notes by length, with stems, beams and ties under the tab staff, and
+  wrap by whole bars. Hand-placed bars are kept while rhythm is on and come back with None. Notes
+  written before rhythm was on start as eighths. A tie stays drawn with None (it still means "don't
+  pick it again"). **No key is needed**: a key only matters for a staff of note heads, which the app
+  doesn't draw and won't (a notation engraver is out of scope). The PDF export can draw the rhythm;
+  plain-text tab can't, and stays as it is. A change of meter partway through a tab is not in this pass:
+  such a tab stays on None. Schema: optional fields on `WrittenTabPayload` (meter, pickup, a length per
+  note, tied, rests), which an older build ignores.
+- **Chords in Draw your own, with muted strings** (Tomisin, 12-05: "add the muted strings, probably
+  doesn't cost too much"). The *Chords* switch and its caption as on Name the notes' *Fret & string*
+  sheet, ✕ mutes included. Board 2. Amends ADR 0336 D1, which turned chords, mutes and lead-ins off for
+  drawing (`NeckEditorParts.drawing`). The run board already lights several notes at once
+  (`companions`, ADR 0313 D8), but those are made on the fly; storing a chord on a drill note is the new
+  part, and what a muted string does on the run board and in Hear is owed to the ADR.
+
+### Found while building
+
+- **A library delete waits for SwiftData's autosave** (found 2026-12-05 on `pocket-513`). The rows'
+  Delete (`PocketRowDelete`, `ExerciseLibraryView` and the other libraries on `.pocketRowActions`) calls
+  `context.delete` when its Undo window closes and never saves, so the delete is only on disk once
+  autosave runs. A UI test that deleted a drill and left the screen found it still in the store
+  afterwards. In use autosave comes a moment later, but a delete followed straight away by quitting
+  the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
+  0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
+  branch, to keep it to the rename.
+
+### Parked
+
+- **A full-screen fretboard for the interactive neck screens** (Tomisin, 12-05: "we'd need to plan out
+  how the other elements would come into it though"). Draw your own, Name the notes' *Fret & string*
+  and Write a tab all put `NeckNoteEditor` in a scrolling form beside the row, the controls and the
+  preview, so the neck gets the width of a phone and a few frets at a time. A full-screen mode (likely
+  landscape, as the song player rotates, ADR 0042) would show more of the neck at a usable size. The
+  open question is the rest of the screen: where the row of notes, ↶ ↷, Length, Rest/Tie, Chords and
+  Techniques go when the neck has the screen, and how you get back. Needs a mockup before an ADR.
+  Don't start before the rhythm and chords work above has landed, since both add controls the
+  full-screen layout would have to hold.
+
 ## From the 12-02 phone notes (decided 2026-12-03)
 
 Tomisin's notes from using the app, reviewed against the code on 2026-12-02 and decided on 12-03. Zoom

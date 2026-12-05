@@ -44,8 +44,8 @@ final class ReceivedExerciseTests: XCTestCase {
         return exercise
     }
 
-    private func shared(_ exercise: Exercise, notes: String? = nil) -> SharedPractice {
-        SharedPracticeBuilder.exercise(exercise, appVersion: "1.2 (7)", notes: notes,
+    private func shared(_ exercise: Exercise, name: String? = nil, notes: String? = nil) -> SharedPractice {
+        SharedPracticeBuilder.exercise(exercise, appVersion: "1.2 (7)", name: name, notes: notes,
                                        exportedAt: Self.fixedDate)
     }
 
@@ -114,6 +114,16 @@ final class ReceivedExerciseTests: XCTestCase {
     func testWithNoOverrideTheModelsDescriptionCrosses() throws {
         let record = try XCTUnwrap(shared(drill()).exercises.first)
 
+        XCTAssertEqual(record.notes, "One finger per fret.")
+        XCTAssertEqual(record.name, "Spider Walk")
+    }
+
+    /// The name is `@State` on the sheet until Done too (ADR 0339 D3): a drill shared mid-rename crosses
+    /// under the name on screen, and the description is untouched by it.
+    func testAnUncommittedNameIsWhatCrosses() throws {
+        let record = try XCTUnwrap(shared(drill(), name: "Spider Walk, 3 strings").exercises.first)
+
+        XCTAssertEqual(record.name, "Spider Walk, 3 strings")
         XCTAssertEqual(record.notes, "One finger per fret.")
     }
 
