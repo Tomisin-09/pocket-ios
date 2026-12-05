@@ -35,6 +35,8 @@ struct FretboardDrillEditor: View {
     /// is told apart from its own.
     @State private var lastWritten: FretboardDrill
     @State private var playOnceToken: Date?
+    /// *Techniques* open: shut by default, open in a Legato drill, where the joins are the point (ADR 0340).
+    @State private var showsTechniques: Bool
     /// The guide's scale by name (`""` is off) and its key, kept on the phone rather than on the drill, so the
     /// next drawing opens on the last guide (ADR 0337 D6); the scales' canvas and the arpeggios' keep their own
     /// (`AppSettings.drawGuideKey`). Read through `referenceScale`. Non-private for `+Guide.swift`.
@@ -64,6 +66,7 @@ struct FretboardDrillEditor: View {
                                                      beatsPerBar: beatsPerBar))
         _draft = State(initialValue: draft)
         _lastWritten = State(initialValue: drill.wrappedValue)
+        _showsTechniques = State(initialValue: template == .legato)
         _neckTarget = State(initialValue: draft.marked.flatMap { NameTheNotesSheet.fret(of: draft.content.labels[$0]) })
     }
 
@@ -90,14 +93,15 @@ struct FretboardDrillEditor: View {
         Group {
             // The neck you tap comes first, under *Generate | Draw your own*, so it's on screen when the editor
             // opens, and the row it fills straight under it, so a tap shows up under the finger; then ↶ ↷, the
-            // marks for the note just placed, and the subdivision. The preview, which only watches, goes last
-            // (ADR 0337 D1, D5).
+            // marks for the note just placed behind *Techniques*, and the subdivision. The preview, which only
+            // watches, goes last (ADR 0337 D1, D5; ADR 0340).
             Group {
                 neckEditor(.neck)
                     .sheet(isPresented: $showingGuide) { guideSheet }
                 rowSection
                 controlsRow
-                neckEditor(.marks)
+                techniquesHeader
+                if showsTechniques { neckEditor(.marks) }
                 subdivisionRow
             }
             .editorRowInsets()
@@ -118,6 +122,16 @@ struct FretboardDrillEditor: View {
             FretboardDrillPreview(drill: template.articulating(drill), tint: tint, labelMode: labelMode,
                                   playOnceToken: playOnceToken)
         }
+    }
+
+    /// *Techniques* (ADR 0340): *Into it*, *Bend* and *Vibrato* folded under one row that says what's on the
+    /// note they go on, so a run of plain picked notes isn't drawn under a block of controls it never uses.
+    /// The rows come and go as rows of the form (ADR 0293 D1), as Generate's *Advanced* do.
+    private var techniquesHeader: some View {
+        EditorDisclosureHeader(title: "Techniques", isExpanded: $showsTechniques,
+                               summaryParts: NeckTechniques.summary(labels: draft.editorLabels, cursor: draft.cursor),
+                               tint: tint)
+            .accessibilityIdentifier("drill.techniques")
     }
 
     /// The subdivision: a new one keeps every note in order (ADR 0336 D4).

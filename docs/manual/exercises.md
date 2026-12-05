@@ -232,11 +232,13 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   on in the middle, draws a bar line at the end of each bar, and grows as you go, with no limit. The line
   under the row says what a tap will do. Tap a note in the row to change it; the line then offers
   **Insert before** it and **Take** it **out**. **Rest**, beside ↶ ↷ under the row, writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
-  each one just longer or shorter. **Into it**, under ↶ ↷, joins a note to the one before it on the
-  same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with **Pre-bend** and
-  **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row writes them after
-  the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the note being played.
-  The subdivision is under them.
+  each one just longer or shorter. **Techniques**, under ↶ ↷, opens on **Into it**, **Bend** and
+  **Vibrato**; shut, it says what's on the note, *None on this note* or *Hammer-on · Vibrato*. It starts
+  shut, except in a Legato drill, where the joins are the point. **Into it** joins a note to the one
+  before it on the same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with
+  **Pre-bend** and **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row
+  writes them after the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the
+  note being played. The subdivision is under them.
   The bend is shown, not heard: nothing here sounds the notes. Tap **Guide**, beside **Names**, to pick a
   key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
   next drawing opens on the guide you last picked. Either way

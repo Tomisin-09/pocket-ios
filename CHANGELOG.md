@@ -83,6 +83,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Draw your own keeps its techniques behind one row** (ADR 0340). *Into it*, *Bend* and *Vibrato* now
+  sit under **Techniques**, under ↶ ↷, which says what's on the note while it's shut (*None on this note*,
+  *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut, so a run of picked
+  notes isn't written over a block of controls it never uses, and open in a Legato drill, where the
+  hammer-ons and pull-offs are the point.
 - **A broken triad's preview walks at half the pace** (ADR 0313). The board over the Triads rows, and the
   one on the exercise's screen before you press Start, now play a broken triad at 30 BPM instead of 60,
   so you can follow one shape into the next. Together keeps 60, and playing the exercise is unchanged.
