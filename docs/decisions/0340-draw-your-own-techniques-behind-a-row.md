@@ -4,7 +4,8 @@
   0336–0338: *Into it*, *Bend* and *Vibrato* behind a **Techniques** button that says what's on the note,
   shut by default and open in Legato (mockup boards 1 and 2,
   https://claude.ai/artifact/JuhSp5ahjyUyRj4Vd4z3ab). The second of four builds from those notes, each on its
-  own branch: rename, techniques, rhythm and ties, chords. Built on `pocket-514-techniques-button`.
+  own branch: rename, techniques, rhythm and ties, chords. Built on `pocket-514-techniques-button`, then
+  put on `pocket-513-exercise-rename` to go out with the rename (ADR 0339), which hadn't been pushed.
 - **Date:** 2026-12-05
 - **Amends:** ADR 0337 — **D5**'s *"then Into it, Bend and Vibrato"* under ↶ ↷: they're still there, under
   the row and above the subdivision, but behind *Techniques* (D1 here), shut unless the drill is Legato (D3
@@ -57,7 +58,7 @@ drill, where the joins are what the drill is for.
 
 ## As built
 
-`pocket-514-techniques-button`. Hosted in the app on the iPhone 17 simulator (iOS 26.5), New scales ▸ Draw
+`pocket-514-techniques-button`, shipped on `pocket-513-exercise-rename`. Hosted in the app on the iPhone 17 simulator (iOS 26.5), New scales ▸ Draw
 your own with one note placed: *Techniques · None on note 1 ›* with the subdivision straight under it;
 opened, *Note 1 · E1 until you place 2*, *Into it*, *Bend* and *Vibrato* as before; shut again over vibrato,
 *Techniques · Vibrato*. New legato ▸ Draw your own: *Techniques · Place a note first* with the marks open

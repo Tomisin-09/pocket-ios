@@ -16,12 +16,14 @@ Techniques button, rhythm and ties, chords.
 - **Rename an exercise.** **ADR 0339**, on `pocket-513-exercise-rename`. The name is About's first row
   on the ⓘ sheet, kept on Done; the bar says *Exercise details*, centred, Share on the left. Tomisin
   left the title's form to "whatever's easiest", which was the mockup's (board 3).
+- **Techniques behind a button in Draw your own.** **ADR 0340**, on the same branch (Tomisin, 12-05:
+  the rename and this go out together). *Into it*, *Bend* and *Vibrato* fold under one **Techniques**
+  row that says what's on the note (*None on this note*); shut, and open in a Legato drill. The row is
+  Generate's *Advanced* header rather than the mockup's filled button, so both halves of the editor
+  fold alike.
 
 ### Agreed, not built
 
-- **Techniques behind a button in Draw your own.** *Into it*, *Bend* and *Vibrato* fold under one
-  **Techniques** row that says what's on the note in hand (*None on this note*). Shut by default, open
-  in the Legato template, where they're the point. Board 1 (shut), board 2 (open in Legato).
 - **A length per note, and ties, in Draw your own.** The Subdivision picker becomes **Length** of the
   note in hand (♩ ♪ 3 ♬), under the row: it sets a picked note and sticks for the next ones; *All
   notes* keeps today's whole-run change (ADR 0336 D4). Beams under the chips; bar lines where the
