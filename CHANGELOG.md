@@ -139,6 +139,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
+  press play: the song played on past the new end, out to where the span used to stop. It loops the
+  span you see now, from where you paused if that's still inside it, else from its start. ✕ while
+  paused had the same fault: play went on looping the cleared span. It plays on through now.
 - **One dot per fret on a Legato board.** Where a run hammered onto a fret and later picked it, the
   board drew two faint dots there, one over the other, so that fret looked brighter than the rest. It
   draws one now, however a note on it is played.
