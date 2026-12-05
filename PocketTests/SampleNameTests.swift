@@ -25,11 +25,55 @@ final class SampleNameTests: XCTestCase {
     }
 
     func testEveryPieceTheBriefListsIsKnownInItsOrder() {
-        XCTAssertEqual(SampleName.drumOrder.count, 9)
+        XCTAssertEqual(SampleName.drumOrder.count, 11)
         XCTAssertEqual(Set(SampleName.drumOrder), Set(SampleName.drumPieces.keys))
         for piece in SampleName.drumOrder {
             XCTAssertEqual(SampleName(fileName: "\(piece)_h_1.wav").kind, .drum(piece), piece)
         }
+    }
+
+    /// The 2026-12-05 brief adds a clap and a shaker for the Afrobeats groove.
+    func testTheClapAndTheShakerAreKitPieces() {
+        let clap = SampleName(fileName: "clap_h_2.wav")
+        XCTAssertEqual(clap.kind, .drum("clap"))
+        XCTAssertEqual(clap.layer, .hard)
+        XCTAssertEqual(clap.take, 2)
+        XCTAssertEqual(clap.title, "Clap")
+        let shaker = SampleName(fileName: "shaker_s_3.wav")
+        XCTAssertEqual(shaker.kind, .drum("shaker"))
+        XCTAssertEqual(shaker.layer, .soft)
+        XCTAssertEqual(shaker.take, 3)
+        XCTAssertEqual(shaker.title, "Shaker")
+    }
+
+    /// The brief's keys table, C2 to C6 a minor third apart: `eb` is E♭ and `fs` is F♯.
+    func testTheBriefsSeventeenKeysNotesReadAsTheirMIDINumbers() {
+        let stems = ["c2", "eb2", "fs2", "a2", "c3", "eb3", "fs3", "a3", "c4", "eb4", "fs4", "a4", "c5", "eb5", "fs5",
+                     "a5", "c6"]
+        let notes = ["C2", "E♭2", "F♯2", "A2", "C3", "E♭3", "F♯3", "A3", "C4", "E♭4", "F♯4", "A4", "C5", "E♭5", "F♯5",
+                     "A5", "C6"]
+        for (index, (stem, note)) in zip(stems, notes).enumerated() {
+            let midi = 36 + 3 * index
+            let name = SampleName(fileName: "keys_\(stem)_h.wav")
+            XCTAssertEqual(name.kind, .keys(midi), stem)
+            XCTAssertEqual(name.layer, .hard, stem)
+            XCTAssertNil(name.take, stem)
+            XCTAssertEqual(name.title, "Keys, \(note)", stem)
+            XCTAssertTrue(name.isBriefName, stem)
+        }
+    }
+
+    /// A keys note is its own sound: it never joins the guitar note at the same pitch, and its pitch is
+    /// still checked against its name.
+    func testAKeysNoteIsNotTheGuitarNoteAtItsPitch() throws {
+        let keys = SampleName(fileName: "keys_e4_m.wav")
+        let guitar = SampleName(fileName: "e4_m.wav")
+        XCTAssertEqual(keys.kind, .keys(64))
+        XCTAssertEqual(guitar.kind, .note(64))
+        XCTAssertNotEqual(keys.piece, guitar.piece)
+        XCTAssertEqual(keys.piece, SampleName(fileName: "keys_e4_s.wav").piece)
+        XCTAssertEqual(try XCTUnwrap(SampleName(fileName: "keys_a4_m.wav").expectedFrequency), 440, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(SampleName(fileName: "keys_c2_s.wav").expectedFrequency), 65.41, accuracy: 0.01)
     }
 
     /// The brief's table, E2 to G5 a minor third apart: `bb` is B♭ and `cs` is C♯.
@@ -63,12 +107,15 @@ final class SampleNameTests: XCTestCase {
     func testCaseAndExtensionDoNotMatter() {
         XCTAssertEqual(SampleName(fileName: "KICK_M_1.WAV").kind, .drum("kick"))
         XCTAssertEqual(SampleName(fileName: "g3_m.m4a").kind, .note(55))
+        XCTAssertEqual(SampleName(fileName: "KEYS_C4_M.WAV").kind, .keys(60))
     }
 
     /// A name the brief doesn't use is said to be one, and stands alone rather than joining a piece.
     func testNamesTheBriefDoesNotUseAreUnknown() {
         for file in ["Kick M 1.wav", "kick_x_1.wav", "kick_m.wav", "kick_m_0.wav", "tom_m_1.wav", "h3_m.wav",
-                     "g3.wav", "g3_m_1.wav", "gx3_m.wav", "mute_side_1.wav", "g10_m.wav"] {
+                     "g3.wav", "g3_m_1.wav", "gx3_m.wav", "mute_side_1.wav", "g10_m.wav", "keys_c4.wav",
+                     "keys_c4_m_1.wav", "keys_h4_m.wav", "keys_c4_x.wav", "keys_m.wav", "piano_c4_m.wav",
+                     "clap_m.wav", "shaker_1.wav"] {
             let name = SampleName(fileName: file)
             XCTAssertEqual(name.kind, .unknown, file)
             XCTAssertFalse(name.isBriefName, file)

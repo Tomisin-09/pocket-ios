@@ -105,7 +105,7 @@ The measurements are checks on a file, the way a level meter is. None of them gr
 | **Tail** | the last 10 ms's peak against the file's | above −40 dB: *ends while still sounding, fade the last 0.1 s* |
 | **Pitch** | a file named as a note: `PitchDetector` (ADR 0115) over 8 192 samples from 250 ms in, held to four semitones either side of the name so a harmonic can't read as the octave | beyond ±10 cents, or no clear reading |
 | **Format** | read off the file | anything but WAV, 44.1 kHz, 16-bit, mono (the brief's delivery format) |
-| **Name** | `SampleName` reads the brief's forms: `kick_m_2`, `hat_closed_s_3`, `bb2_s`, `cs4_h`, `mute_up_1` | a name the brief doesn't use |
+| **Name** | `SampleName` reads the brief's forms: `kick_m_2`, `hat_closed_s_3`, `bb2_s`, `cs4_h`, `mute_up_1`, and since 2026-12-05 `keys_fs3_h`, `clap_m_1`, `shaker_s_1` | a name the brief doesn't use |
 
 ### D7. Levels, takes and rhythms
 
@@ -242,3 +242,13 @@ One change came out of the pass. The screenshots showed the misnamed file's head
 (*kick m 2*), because the title was taken from the stem the parser lower-cases. An unknown name's
 heading is now the name as written (*Kick M 2*), so it can be matched to the file, while its grouping
 still ignores case. `SampleNameTests` and `SampleKitTests` hold both.
+
+**2026-12-05: the second brief's names.** The session recorded the guitar, the keys and some of the
+kit, and the drums were left for a second brief, which adds a clap and a shaker for an Afrobeats
+groove. The screen read neither the keys' `keys_c2_m` form nor those two pieces, so it would have
+flagged every keys file as *Not a name the brief uses*. `SampleName` now reads a keys note as its own
+kind, `keys`, so a keys E4 and a guitar E4 stay two groups, and its pitch is checked against its name
+the same way. Keys list after the guitar and the muted strums, low to high. The kit order gains `clap`
+and `shaker` after the crash. The second brief drops the ride bell and the crash, but the screen keeps
+reading them in case the producer's patterns bring them back. `SampleNameTests` and `SampleKitTests`
+hold all of it.
