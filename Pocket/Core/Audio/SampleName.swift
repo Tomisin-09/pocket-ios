@@ -4,7 +4,8 @@ import Foundation
 /// A recording's file name, read the way the recording brief writes it (ADR 0327).
 ///
 /// The brief names every file it asks for: `kick_m_2.wav` is the second medium kick, `bb2_s.wav` the
-/// soft B♭2, `mute_up_1.wav` the first muted up-strum. The name is the only thing that says which
+/// soft B♭2, `mute_up_1.wav` the first muted up-strum, `keys_fs3_h.wav` the hard F♯3 on keys. The
+/// 2026-12-05 brief added the clap and the shaker to the kit. The name is the only thing that says which
 /// note or drum a file is, so a wrong one puts a note out of tune or a hit on the wrong drum. Reading
 /// it here, and saying when a name isn't one of the brief's, is how the audition path checks that
 /// before a session's worth of files is built on it.
@@ -37,10 +38,13 @@ struct SampleName: Equatable, Sendable {
 
     /// What the file is.
     enum Kind: Equatable, Sendable {
-        /// One of the brief's nine kit pieces, by its name in the brief (`hat_closed`).
+        /// One of the brief's kit pieces, by its name in the brief (`hat_closed`).
         case drum(String)
-        /// A single guitar or keys note, as a MIDI note number (`g3` is 55).
+        /// A single guitar note, as a MIDI note number (`g3` is 55).
         case note(Int)
+        /// A single keys note, as a MIDI note number (`keys_c4` is 60). Its own kind, so a keys note
+        /// and a guitar note at the same pitch are two sounds, not one.
+        case keys(Int)
         /// A muted strum, `down` or `up`.
         case mute(String)
         /// Not a name the brief uses.
@@ -49,7 +53,7 @@ struct SampleName: Equatable, Sendable {
 
     /// The kit pieces in the brief's order, which is the order the audition lists them in.
     static let drumOrder = ["kick", "snare", "xstick", "hat_closed", "hat_open", "hat_foot", "ride", "ride_bell",
-                            "crash"]
+                            "crash", "clap", "shaker"]
 
     /// The kit pieces the brief asks for, by the name its files carry.
     static let drumPieces: [String: String] = [
@@ -61,7 +65,9 @@ struct SampleName: Equatable, Sendable {
         "hat_foot": "Hi-hat, foot",
         "ride": "Ride",
         "ride_bell": "Ride bell",
-        "crash": "Crash"
+        "crash": "Crash",
+        "clap": "Clap",
+        "shaker": "Shaker"
     ]
 
     /// The file name without its extension, lower-cased.
@@ -80,7 +86,7 @@ struct SampleName: Equatable, Sendable {
         let stem = writtenStem.lowercased()
         self.stem = stem
         let parts = stem.split(separator: "_", omittingEmptySubsequences: false).map(String.init)
-        let parsed = Self.note(parts) ?? Self.drum(parts) ?? Self.mute(parts)
+        let parsed = Self.note(parts) ?? Self.keys(parts) ?? Self.drum(parts) ?? Self.mute(parts)
         kind = parsed?.kind ?? .unknown
         layer = parsed?.layer
         take = parsed?.take
@@ -92,16 +98,18 @@ struct SampleName: Equatable, Sendable {
         switch kind {
         case .drum(let name): name
         case .note(let midi): "note-\(midi)"
+        case .keys(let midi): "keys-\(midi)"
         case .mute(let direction): "mute_\(direction)"
         case .unknown: stem
         }
     }
 
-    /// The piece as a person reads it: *Hi-hat, closed*, *B♭2*, *Muted strum, up*.
+    /// The piece as a person reads it: *Hi-hat, closed*, *B♭2*, *Keys, F♯3*, *Muted strum, up*.
     var title: String {
         switch kind {
         case .drum(let name): Self.drumPieces[name] ?? name
         case .note(let midi): Self.noteName(midi)
+        case .keys(let midi): "Keys, \(Self.noteName(midi))"
         case .mute(let direction): "Muted strum, \(direction)"
         case .unknown: writtenStem
         }
@@ -109,8 +117,10 @@ struct SampleName: Equatable, Sendable {
 
     /// The note's frequency at A = 440, or `nil` for anything that isn't a note.
     var expectedFrequency: Double? {
-        guard case .note(let midi) = kind else { return nil }
-        return 440 * pow(2, Double(midi - 69) / 12)
+        switch kind {
+        case .note(let midi), .keys(let midi): 440 * pow(2, Double(midi - 69) / 12)
+        case .drum, .mute, .unknown: nil
+        }
     }
 
     var isBriefName: Bool { kind != .unknown }
@@ -128,6 +138,13 @@ struct SampleName: Equatable, Sendable {
         guard parts.count == 2, let layer = Layer(rawValue: parts[1]),
               let midi = midiNumber(parts[0]) else { return nil }
         return Parsed(kind: .note(midi), layer: layer, take: nil)
+    }
+
+    /// `keys_c2_m`, `keys_fs3_h`: `keys`, a note, then its layer.
+    private static func keys(_ parts: [String]) -> Parsed? {
+        guard parts.count == 3, parts[0] == "keys", let layer = Layer(rawValue: parts[2]),
+              let midi = midiNumber(parts[1]) else { return nil }
+        return Parsed(kind: .keys(midi), layer: layer, take: nil)
     }
 
     /// `kick_m_1`, `hat_closed_s_3`: a kit piece, its layer, its take.

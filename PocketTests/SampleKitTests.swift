@@ -106,6 +106,16 @@ final class SampleKitTests: XCTestCase {
                                                     "crash_m_1.wav"])
         XCTAssertEqual(groups.map(\.title), ["Crash", "E2", "G5", "Muted strum, up", "Kick M 2"])
     }
+
+    /// Keys follow the guitar, low to high, and a keys note never joins the guitar note at its pitch.
+    func testKeysComeAfterTheGuitarLowToHighAndBeforeUnknownNames() {
+        let groups = SampleGroup.groups(fileNames: ["Kick M 2.wav", "keys_a4_h.wav", "mute_up_1.wav", "e4_m.wav",
+                                                    "keys_c2_m.wav", "shaker_s_1.wav", "keys_e4_m.wav", "clap_m_1.wav",
+                                                    "keys_a4_s.wav"])
+        XCTAssertEqual(groups.map(\.title), ["Clap", "Shaker", "E4", "Muted strum, up", "Keys, C2", "Keys, E4",
+                                             "Keys, A4", "Kick M 2"])
+        XCTAssertEqual(groups.first { $0.title == "Keys, A4" }?.files, ["keys_a4_s.wav", "keys_a4_h.wav"])
+    }
 }
 
 /// The readout's numbers (ADR 0327): a true minus, and no minus on a number that rounds to zero.

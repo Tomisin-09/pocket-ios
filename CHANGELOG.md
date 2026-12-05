@@ -161,6 +161,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   sounding, a note's pitch in cents from its name, and how its format and name differ from the
   brief's. `scripts/make-audition-standins.py` writes stand-ins with known answers. None of it is in a
   release build.
+- **The audition screen reads keys and the new drum names** (ADR 0327). Keys files named
+  `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
+  `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
+  doesn't use. Debug builds only.
 
 ## [1.6.1] — build 15, cut 2026-11-26
 
