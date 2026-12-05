@@ -176,12 +176,15 @@ final class SkillsYouShapeUITests: UITestCase {
         XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "the Practice tap never landed")
         openPracticeLibrary("Exercises", in: app)
         let drill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no \(name) drill in the library")
+        // Swiped to, not waited for: a grouped library can put it below the fold, where it doesn't exist.
+        XCTAssertTrue(reveal(drill, in: app), "no \(name) drill in the library")
         drill.tap()
         let info = app.buttons["Exercise details"]
         XCTAssertTrue(info.waitForExistence(timeout: Self.uiTimeout), "the run screen never opened")
         info.tap()
-        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: Self.uiTimeout), "the ⓘ sheet never opened")
+        // The sheet's bar says *Exercise details*, not the drill's name (ADR 0339 D1).
+        XCTAssertTrue(app.navigationBars["Exercise details"].waitForExistence(timeout: Self.uiTimeout),
+                      "the ⓘ sheet never opened")
     }
 
     /// Swipes until the element is on screen. A `Form` builds its rows lazily, so a row below the fold

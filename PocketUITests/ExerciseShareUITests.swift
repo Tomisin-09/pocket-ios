@@ -18,8 +18,11 @@ final class ExerciseShareUITests: UITestCase {
 
         // "Alternate Picking" is in `PracticePresets.firstRunSlugs`, so a clean install has it, and it
         // collides with no section header — the same row `RowUndoUITests` leans on, for that reason.
+        // Swiped to, not waited for: the library is grouped, and a row below the fold doesn't exist to
+        // XCUI until it's on screen, so drills other runs left in an earlier group hid this one.
         let drill = app.cells.containing(.staticText, identifier: "Alternate Picking").firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no seeded exercise to open")
+        for _ in 0..<8 where !(drill.exists && drill.isHittable) { app.swipeUp() }
+        XCTAssertTrue(drill.exists, "no seeded exercise to open")
         XCTAssertTrue(scrollIntoView(drill, in: app), "the seeded drill was not reachable")
 
         drill.press(forDuration: 1.0)
@@ -29,12 +32,15 @@ final class ExerciseShareUITests: UITestCase {
 
         // The sheet's own gate first, so a failure below reads as "no share control" rather than
         // "the sheet never opened" — the two are indistinguishable from a bare button query.
-        XCTAssertTrue(app.navigationBars["Alternate Picking"].waitForExistence(timeout: Self.uiTimeout),
-                      "the detail sheet did not open")
+        // The bar says *Exercise details* and the drill's name is in the name row (ADR 0339 D1, D2).
+        let bar = app.navigationBars["Exercise details"]
+        XCTAssertTrue(bar.waitForExistence(timeout: Self.uiTimeout), "the detail sheet did not open")
+        XCTAssertEqual(app.textFields["Exercise name"].value as? String, "Alternate Picking",
+                       "the name row doesn't hold the drill's name")
 
         // `ShareLink` exposes itself as a button labelled Share; the glyph is what is drawn, and the
         // label is the system's, which is why this asks the toolbar for it rather than for an icon.
-        let share = app.navigationBars["Alternate Picking"].buttons["Share"]
+        let share = bar.buttons["Share"]
         XCTAssertTrue(share.waitForExistence(timeout: Self.uiTimeout),
                       "the detail sheet's toolbar carries no share control")
     }

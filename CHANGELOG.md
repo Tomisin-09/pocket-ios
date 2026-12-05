@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise can be renamed** (ADR 0339). Its name is now the first line of **About** on its ⓘ
+  sheet: change it and tap **Done**. Routines that use the drill show the new name; journal entries keep
+  the one it had when you practised. Clearing the line keeps the old name, since a drill always has one.
+  The sheet's bar now says **Exercise details**, centred, with the share control on the left: with the
+  name in the bar and both buttons on the right, a long name slid off-centre. A drill shared mid-rename
+  goes under the name on screen, as its description already did.
 - **One octave can be the top of the box** (ADR 0338). In a generated scale or arpeggio, **Octaves** at 1
   now offers **Which octave**: **Lower**, which is what one octave has always played, or **Upper**, the
   box's top octave, measured down from its highest note. On the 5th-fret A minor pentatonic that's C to C
@@ -77,6 +83,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Draw your own keeps its techniques behind one row** (ADR 0340). *Into it*, *Bend* and *Vibrato* now
+  sit under **Techniques**, under ↶ ↷, which says what's on the note while it's shut (*None on this note*,
+  *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut, so a run of picked
+  notes isn't written over a block of controls it never uses, and open in a Legato drill, where the
+  hammer-ons and pull-offs are the point.
 - **A broken triad's preview walks at half the pace** (ADR 0313). The board over the Triads rows, and the
   one on the exercise's screen before you press Start, now play a broken triad at 30 BPM instead of 60,
   so you can follow one shape into the next. Together keeps 60, and playing the exercise is unchanged.

@@ -153,7 +153,7 @@ The screen stays awake while you play, unless you have turned that off in Settin
 While the run plays, the **quick note** button in the toolbar keeps a thought before it goes. It is
 not there when you are stopped, because the **Journal** bar under the staircase writes notes too.
 The **ⓘ** is reachable at any point, including mid-run, and opens the drill's reference
-sheet — its template, description, linked songs, meter and rhythm, and under **Works on** the skills
+sheet, **Exercise details** — its name, template, description, linked songs, meter and rhythm, and under **Works on** the skills
 it works on, so the goals that can bring it into a session. Each skill has its own **ⓘ**.
 
 Its template sets where **Works on** starts. **Change skills** narrows that to what this drill is
@@ -232,11 +232,13 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   on in the middle, draws a bar line at the end of each bar, and grows as you go, with no limit. The line
   under the row says what a tap will do. Tap a note in the row to change it; the line then offers
   **Insert before** it and **Take** it **out**. **Rest**, beside ↶ ↷ under the row, writes a rest. The three notes either side of yours are numbered on the neck. Changing the subdivision keeps every note in order,
-  each one just longer or shorter. **Into it**, under ↶ ↷, joins a note to the one before it on the
-  same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with **Pre-bend** and
-  **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row writes them after
-  the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the note being played.
-  The subdivision is under them.
+  each one just longer or shorter. **Techniques**, under ↶ ↷, opens on **Into it**, **Bend** and
+  **Vibrato**; shut, it says what's on the note, *None on this note* or *Hammer-on · Vibrato*. It starts
+  shut, except in a Legato drill, where the joins are the point. **Into it** joins a note to the one
+  before it on the same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with
+  **Pre-bend** and **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row
+  writes them after the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the
+  note being played. The subdivision is under them.
   The bend is shown, not heard: nothing here sounds the notes. Tap **Guide**, beside **Names**, to pick a
   key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
   next drawing opens on the guide you last picked. Either way
@@ -335,7 +337,11 @@ one move.
 
 The shape is editable after the fact: open the drill, and **Edit shape** sits in the header of its
 preview card. The name, description and song links live on the **ⓘ** detail sheet. Only the template
-is fixed. A drill made in a newer version of Red Moon (one that came in an archive or a shared
+is fixed.
+
+**Renaming.** The name is the first line of **About** on the **ⓘ** sheet. Change it and tap **Done**.
+Routines that use the drill show the new name; journal entries keep the name it had when you
+practised it. A drill always has a name, so if you clear the line and tap **Done**, it keeps the old one. A drill made in a newer version of Red Moon (one that came in an archive or a shared
 routine) plays with the click alone, and **Edit shape** says so rather than changing it.
 
 That sheet also holds **Where you learned it** — links out to the lesson or tab page the drill came
@@ -357,7 +363,7 @@ sheet and tap the share control in the toolbar: Red Moon writes the drill into o
 hands it to the share sheet, so you send it however you send anything else.
 
 The shape is what crosses — the drill, its meter and subdivision, its tempo plan and ramp, its tags,
-and the description you wrote. If you have just typed into that description and not yet tapped **Done**, the
+and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
 words on screen are the ones that travel.
 
 **Where you keep it does not cross.** Your folders are your filing, and a drill arrives in the other

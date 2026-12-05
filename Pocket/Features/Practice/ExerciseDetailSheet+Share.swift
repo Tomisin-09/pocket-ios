@@ -25,7 +25,8 @@ extension ExerciseDetailSheet {
     /// description, which `handover` reads rather than ignores.
     @ToolbarContentBuilder
     var shareToolbarItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        // Leading, so the bar's title can centre between it and Done (ADR 0339 D1).
+        ToolbarItem(placement: .topBarLeading) {
             ShareLink(item: handover, preview: SharePreview(shareTitle)) {
                 Image(systemName: "square.and.arrow.up")
             }
@@ -33,20 +34,25 @@ extension ExerciseDetailSheet {
         }
     }
 
-    /// What the share sheet calls it. Falls back rather than showing an empty preview title — a drill
-    /// can legitimately be saved unnamed, the same way a routine can.
+    /// What the share sheet calls it: the name **on screen** (ADR 0339 D3). Falls back rather than
+    /// showing an empty preview title — a drill can legitimately be saved unnamed, the same way a
+    /// routine can.
     var shareTitle: String {
-        let name = exercise.name.trimmingCharacters(in: .whitespaces)
-        return name.isEmpty ? "Practice exercise" : name
+        let title = sharedName.trimmingCharacters(in: .whitespaces)
+        return title.isEmpty ? "Practice exercise" : title
     }
+
+    /// The name as the sheet shows it: the field, or the stored name while the field is empty, which is
+    /// what Done would keep.
+    var sharedName: String { ExerciseRename.onScreen(typed: name, stored: exercise.name) }
 
     /// The file, built from the drill as it stands **on screen**.
     ///
-    /// `notes:` is the point of this line. The description is `@State` until Done (see
-    /// `ExerciseDetailSheet.notes`), so building the payload from the model alone would hand over a
-    /// drill whose description is the one the sender just replaced — silently, with no way to tell
-    /// from the file. Mastery is the sheet's other uncommitted field and needs no such care: a share
-    /// drops it either way (ADR 0188 D5).
+    /// `name:` and `notes:` are the point of this line. The name and the description are `@State` until
+    /// Done (see `ExerciseDetailSheet.notes`), so building the payload from the model alone would hand
+    /// over a drill whose description, or name (ADR 0339 D3), is the one the sender just replaced —
+    /// silently, with no way to tell from the file. Mastery is the sheet's other uncommitted field and
+    /// needs no such care: a share drops it either way (ADR 0188 D5).
     ///
     /// Rebuilt on every pass of the view's body, which is why `SharedPracticeFile` holds the payload
     /// rather than encoded bytes: this maps one drill and stops. The JSON is written once, later,
@@ -56,7 +62,8 @@ extension ExerciseDetailSheet {
             payload: SharedPracticeBuilder.exercise(
                 exercise,
                 appVersion: SupportDiagnostics.currentAppVersion(bundle: Bundle.main),
+                name: sharedName,
                 notes: notes),
-            fileName: SharedPracticeFile.fileName(for: exercise.name, fallback: "exercise"))
+            fileName: SharedPracticeFile.fileName(for: sharedName, fallback: "exercise"))
     }
 }
