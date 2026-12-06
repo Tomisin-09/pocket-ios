@@ -9,6 +9,9 @@
 - **Amended by:** ADR 0270 — on an exercise the **1…12** range becomes **1…250 intervals**, which is
   1,000 bars; nothing here said why twelve, and 48 bars was too short to play a song through. The
   storage, the floor of one interval and the four-bar step stand.
+- **Amended by:** ADR 0344 — on an exercise the step is **one bar**, not one four-bar interval, so the
+  dwell is any count from 1 to 1,000 bars. Its storage and its floor stand; a dwell stored in fours is
+  multiplied out on read and saved in bars.
 
 ## Context
 

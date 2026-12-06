@@ -2,6 +2,9 @@
 
 - **Status:** Accepted. Built on `pocket-385-longer-exercise-holds`.
 - **Date:** 2026-10-22
+- **Amended by:** ADR 0344 — D1's *"250 intervals of four bars"* and *"the step stays one interval
+  (four bars)"* become **1…1,000 bars, stepped by one** (`exerciseHoldCeiling` is 1,000). The 1,000-bar
+  ceiling, D2 and D3 stand; the hold-repeat now takes about 45 seconds end to end, not eleven.
 - **Amends:** ADR 0078 — the dwell's **1…12** range becomes **1…250 intervals** on an exercise,
   which is 1,000 bars. Its storage, its floor of one interval and the four-bar step all stand.
 - **Amends:** ADR 0221 D3 — every phase's hold on an exercise ranges over 1…250 intervals, not 1…12.

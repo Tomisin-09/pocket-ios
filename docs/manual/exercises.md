@@ -115,7 +115,8 @@ Every phase but Command has a switch on its row. Turn all three off and the run 
 one tempo held for its **Hold**. A phase you switch off keeps its tempo for when you switch it back.
 
 Inside a row, **Steps** is how many rungs that phase climbs or descends in, and the number is the
-number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars.
+number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, from
+1 to 1,000, and the **−** and **+** move it one bar at a time. Hold either one to move faster.
 
 <!-- shot: exercises/practice-settings | role: panel
      | alt: The Practice Settings panel expanded into four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold

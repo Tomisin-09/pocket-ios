@@ -100,6 +100,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A hold can be any number of bars** (ADR 0344). **Each step** and **Hold** in an exercise's
+  Practice Settings now move one bar at a time, from 1 to 1,000, where before they went in fours. A
+  phrase of three, five or seven bars can be held for its own length. Your drills play exactly what
+  they did before, and a routine's length is unchanged.
 - **Leaving work you haven't saved asks first** (ADR 0343). Cancel on Name the notes, a new exercise,
   Edit shape, a custom chord, a progression, a note, a snag's line, a message to support, a reference
   link, a skill, a song's or a loop's details, or a goal, with something changed, asks *Leave without

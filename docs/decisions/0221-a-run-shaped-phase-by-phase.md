@@ -8,6 +8,9 @@
   stands.
 - **Amended by:** ADR 0270 — an **exercise's** holds range over 1…250 intervals (1,000 bars), not
   D3's 1…12. Still one range shared by all four phases; the defaults and the four-bar step stand.
+- **Amended by:** ADR 0344 — D3's *"four bars on an exercise"* becomes **one bar**: every hold on an
+  exercise steps by one bar. Stored four-bar holds are folded on read and retired on save, as D8 did
+  for a loop's reps per step. The one shared range and the defaults stand.
 - **Amends:** ADR 0045 — the four-phase profile stands, but only **command** is mandatory: the
   warm-up and the summit become optional, as the back-off already is (D2), and every phase gets a
   hold of its own where 0045 held all but command for one interval (D3). The warm-up is stored as a

@@ -100,18 +100,29 @@ extension Exercise {
 
     /// The run's shape as stored (ADR 0221) — which phases play, how many rungs each draws, how long
     /// each holds. What the run setup seeds from and what `applyRunShape(_:)` writes back.
+    ///
+    /// Every hold is in **bars** (ADR 0344). An exercise not yet saved since then stores its holds in
+    /// intervals of `rampIntervalCount` bars — four, on every drill — so they are multiplied out here:
+    /// a dwell of 4 reads as 16 bars, a rung of 1 as 4. The drill plays exactly what it played before
+    /// and shows it in bars. After `applyRunShape(_:)` the multiplier is `1` and this is the identity —
+    /// the loop's fold (ADR 0221 D8), made for an exercise.
     var runShape: RunShape {
-        RunShape(includeWarmup: includeWarmup, includeReach: includeReach,
-                  includeBackoff: includeBackoff,
-                  warmupSteps: warmupSteps, reachSteps: max(0, rampReachSteps),
-                  backoffSteps: max(0, rampBackoffSteps),
-                  warmupHold: max(1, rampWarmupHold), dwell: max(1, dwellIntervals),
-                  reachHold: max(1, rampReachHold), backoffHold: max(1, rampBackoffHold))
+        let bars = max(1, rampIntervalCount)
+        return RunShape(includeWarmup: includeWarmup, includeReach: includeReach,
+                        includeBackoff: includeBackoff,
+                        warmupSteps: warmupSteps, reachSteps: max(0, rampReachSteps),
+                        backoffSteps: max(0, rampBackoffSteps),
+                        warmupHold: max(1, rampWarmupHold) * bars,
+                        dwell: max(1, dwellIntervals) * bars,
+                        reachHold: max(1, rampReachHold) * bars,
+                        backoffHold: max(1, rampBackoffHold) * bars)
     }
 
     /// Store a run's shape — the one write path for the run screen's Save and Start (ADR 0057) and the
     /// block preview's live edits. Writing the warm-up **count** is what retires the old stride: from
     /// here on `warmupSteps` reads the count, and `rampStepBPM` is never read again (ADR 0221 D4).
+    /// Writing the holds in bars with `rampIntervalCount` as `1` retires the four-bar interval the
+    /// same way: from here on nothing multiplies them (ADR 0344 D2).
     func applyRunShape(_ shape: RunShape) {
         includeWarmup = shape.includeWarmup
         includeReach = shape.includeReach
@@ -123,6 +134,7 @@ extension Exercise {
         dwellIntervals = max(1, shape.dwell)
         rampReachHold = max(1, shape.reachHold)
         rampBackoffHold = max(1, shape.backoffHold)
+        rampIntervalCount = 1
     }
 
     /// The command-anchored **training routine** this exercise prescribes (ADR 0045/0046):
@@ -131,12 +143,13 @@ extension Exercise {
     /// 0221). The single pure seam Practice launches a run from — `engine.run(ramp:)` drives this
     /// `CommandRamp` directly instead of routing through the automator setters. Built entirely from
     /// the saved **native** recipe. Pure and UI-free, so the plateau math stays unit-tested per
-    /// AGENTS.md.
+    /// AGENTS.md. An interval of **one**, because `runShape` has already multiplied the stored holds
+    /// out to bars (ADR 0344 D2).
     var ramp: CommandRamp {
         CommandRamp(tempos: RampTempos(working: rampFloor, command: command, reach: reachTempo,
                                        backoff: backoffTempo),
                     shape: runShape, backoffOverride: backoffTempoOverride,
-                    intervalCount: max(1, rampIntervalCount), unit: rampIntervalUnit)
+                    intervalCount: 1, unit: rampIntervalUnit)
     }
 
     /// Promote a newly-owned tempo to `command` (ADR 0045 / 0075). The auto reach is derived, so
