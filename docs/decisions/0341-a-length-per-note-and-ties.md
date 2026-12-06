@@ -71,12 +71,11 @@ a tab can still be written without one.
 - **Length and Tie in Name the notes.** Its notes are taps on a recording, each at its moment in the
   song: the timing is the audio's, not a length set by hand. Not asked; not decided here.
 
-### Open, not decided here
+### Settled after the build
 
-- **0121's question for one faster note** (D6). Adding a single sixteenth to a run of eighths with a
-  measured command now offers *Keep note speed*, which halves the command, or *Re-measure*. Both are honest
-  under the fastest-note rate, but neither may be what a player adding one fast note expects. Built as
-  0121 already asks; Tomisin to confirm.
+- **0121's question for one faster note** (D6): **kept as it is** (Tomisin, 2026-12-06, after the phone
+  pass). Adding a single sixteenth to a run of eighths with a measured command offers *Keep note speed*,
+  which halves the command, or *Re-measure*, as any change of the note rate does.
 
 ## Consequences
 

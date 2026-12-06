@@ -62,7 +62,7 @@ Techniques button, rhythm and ties, chords.
   branch, to keep it to the rename.
 - **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
   on the phone with #501: "even on the first note there's still a chance you can slide into it, it
-  shouldn't be none right?"). **Not decided.** Two things are tangled in that question:
+  shouldn't be none right?"). **Decided 12-06, below.** Two things are tangled in that question:
   - *None on note 1* says what **is** on the note, not what's allowed: a bend or vibrato can still go
     on note 1, and the row then says so. If it reads as "nothing possible", a rewording (*Nothing on
     note 1 yet*) is a one-line change to `NeckTechniques`.
@@ -80,8 +80,9 @@ Techniques button, rhythm and ties, chords.
     returns `nil` for a legato start from `.below` or `.above` on purpose, since a lead-in moves from
     one pitch to another and a hammer-on from nowhere has no first pitch. So it needs its own call,
     most likely a mark on the note (as `tied` will be) rather than a lead-in.
-  Recommended as its own branch after rhythm and ties, with its own ADR. Both open questions (reword
-  the shut line? build the slide, the hammer-on, or both?) are Tomisin's.
+  **Decided (Tomisin, 12-06): reword the shut line, and build both**, the slide in from below or above
+  and the hammer-on from nowhere. Its own branch and ADR (amending 0336 D1), after Write a tab's rhythm
+  (ADR 0341 slice 2).
 
 ### Parked
 
