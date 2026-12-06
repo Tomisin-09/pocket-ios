@@ -204,7 +204,7 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                         isDimmed: dimmed, guide: guideMark, guideIsOn: guide != nil,
                         surface: fret == 0 ? .open : .wood, showsName: showsName)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NeckSpotButtonStyle())
         .accessibilityLabel("\(stringNames[string]) string, \(fret == 0 ? "open" : "fret \(fret)"), \(name)"
                             + Self.guideWords(guideMark) + Self.neighbourWords(mark, noun: noun)
                             + (dimmed ? ", dimmed" : ""))
@@ -229,7 +229,7 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                     if isHeard { Circle().fill(accent.opacity(0.42)).frame(width: 36, height: 36) }
                 }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(NeckSpotButtonStyle())
         .disabled(awaitingStart != nil)
         .accessibilityLabel("\(stringNames[string]) string, muted" + Self.neighbourWords(mark, noun: noun)
                             + (dimmed ? ", dimmed" : ""))
