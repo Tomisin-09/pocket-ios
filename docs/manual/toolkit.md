@@ -174,8 +174,9 @@ The writer is the same neck as Name the notes, in the Toolkit's colour.
   **Section** starts a section there: pick *Intro*, *Verse*, *Chorus* or another, or type a name. Tap a heading in the strip to
   rename it, or **Take the heading off**; its bar line stays.
 - **↶** and **↷** undo and redo everything since you opened it, bar lines and sections included.
-- **The tab so far** draws it under the neck as you go. It saves as you go, a moment after you stop
-  tapping, and **Done** saves and goes back.
+- **The tab so far** draws it under the neck as you go.
+- **Done** keeps the tab and goes back. Nothing is kept until you tap it: **Back** with something written
+  asks *Leave without saving?*, and **Leave** goes without it.
 - A new instrument asks first, since it clears the frets. **↶** brings them back.
 
 A tab with sections is drawn a section at a time, each under its heading, with its bar lines, and rows

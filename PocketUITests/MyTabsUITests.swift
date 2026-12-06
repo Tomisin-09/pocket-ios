@@ -2,7 +2,7 @@ import XCTest
 
 /// **My tabs and the writer**, driven (ADR 0235). The rules are unit-tested (`TabDraftTests`,
 /// `TabContentTests`); what only a driven run shows is the wiring: a tap on the shared neck filling the +,
-/// the strip saying so and keeping the + in sight, the tab kept on its first note, and the list it lands in.
+/// the strip saying so and keeping the + in sight, the tab kept on *Done*, and the list it lands in.
 ///
 /// The simulator keeps its store between runs, so this asserts a **delta** (a row more than before), and
 /// takes its tab back out at the end.

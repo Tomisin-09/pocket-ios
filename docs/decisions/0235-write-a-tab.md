@@ -34,11 +34,12 @@
   through a bar. **D5**: a tab with a time signature is drawn spaced by length, with its rhythm under the
   strings, and a bar too long for a row is squeezed onto it rather than broken. The rest of D1, D4 and D5
   stands, all of it for a tab on *None*.
-- **Amended by:** ADR 0342 (The writer folds its techniques and saves after a pause, 2026-12-06) — **D2**: it
-  still saves as you go, once the taps pause, and at once on *Done*, on leaving and when the app leaves the
-  foreground; saving every tap redrew My tabs, and the writer with it, under every tap. **D3**: the shared
-  neck is drawn as the neck, with *Chords*, then *Into it*, *Bend* and *Vibrato* behind a *Techniques* row.
-  The rest of D2 and D3 stands.
+- **Amended by:** ADR 0342 (The writer folds its techniques and keeps a tab only on Done, 2026-12-06) —
+  **D2**: it no longer saves as you go. A tab is kept on *Done*, made then if it has a note or a title, and
+  *Back* with work unkept asks *Leave without saving?* first; saving as the player wrote redrew My tabs, and
+  the writer with it, under the taps. **D3**: the shared neck is drawn as the neck, with *Chords*, then *Into
+  it*, *Bend* and *Vibrato* behind a *Techniques* row. The rest of D2 and D3 stands: a tab with no notes and
+  no title is never kept.
 - **Relates to:** 0193 D4 (the two ways into a Home choice, reused, not changed) · 0163 (a hold beside
   a Settings row that stays findable) · 0162 (Settings ▸ Practice, which gains a card) · 0187 (the
   Oracle, left out: D7) · 0232 D10 and D12 (the map's tab stays drawn from pieces; no share

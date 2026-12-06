@@ -171,10 +171,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
-- **Tapping the neck in the tab writer no longer stutters.** Every tap saved the tab, which made My tabs,
-  underneath, read every tab you've kept and draw the writer twice more, so the delay grew with your
-  tabs. It now saves a moment after you stop tapping, and at once on **Done**, on leaving, or when you
-  leave the app.
+- **Tapping the neck in the tab writer no longer stutters** (ADR 0342). Saving the tab as you wrote made My
+  tabs, underneath, read every tab you've kept and draw the writer again, so the delay grew with your tabs.
+  The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with
+  something written asks *Leave without saving?* first, and a tab you open and close unchanged no longer
+  moves to the top of My tabs.
 - **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
   press play: the song played on past the new end, out to where the span used to stop. It loops the
   span you see now, from where you paused if that's still inside it, else from its start. ✕ while

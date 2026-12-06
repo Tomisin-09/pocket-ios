@@ -1675,10 +1675,11 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   `PieceDrawing` hands a piece with rhythm to `TabStaffView`, which draws the marks `PieceStaff.staff` lays
   out (`PieceStaff+Rhythm`: lines, beams, ties and text, whole bars per row, each note centred where it
   falls). Since **ADR 0342** the neck is drawn in two pieces (`.neck`, then `.marks` behind a *Techniques*
-  row, `EditorDisclosureHeader`), and it saves once the taps pause (`saveSoon`, 0.6 s, a restarted `Task`;
-  `saveNow` on *Done*, `onDisappear` and leaving the foreground): a save on every tap redrew My tabs under
-  the writer, which decodes every tab, and the writer with it. It saves as it goes: the tab is made on its
-  first note or letter of title, and one the visit made and emptied is deleted on close.
+  row, `EditorDisclosureHeader`), and it writes the tab only in `done()` (`saveOrLog`, `saveFailedAlert`):
+  a save as you wrote redrew My tabs under the writer, which decodes every tab, and the writer with it. A new
+  tab is made on *Done* if it has a note or a title; `hasUnkeptWork` compares against `opened`, and while it
+  holds, `leaveWarningBack` (`Pocket/UI/LeaveWarning.swift`) swaps the system Back for one that asks
+  *Leave without saving?*. My tabs saves a delete as it happens.
 - **References** (`ReferencesLibraryView`, ADR 0264) is every `ReferenceLink` in the store, read by one
   unfiltered `@Query` and grouped by the pure `ReferenceLibrary` (`Core/Models/ReferenceLibrary.swift`):
   rows sharing a normalised `urlString` are **one source** (D3), as are rows naming one stored file

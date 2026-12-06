@@ -35,9 +35,9 @@ Techniques button, rhythm and ties, chords.
   is still not in this pass.
 - **The writer's techniques behind one row, and no stutter on a tap.** **ADR 0342**, on the same branch
   (Tomisin, 12-06, from slice 2's phone pass). *Techniques* under the neck and *Chords*, shut as it opens.
-  A tap no longer saves at once: it saves 0.6 s after the taps pause, and on *Done*, leaving or
-  backgrounding, so My tabs underneath stops redrawing (and redrawing the writer) on every tap. Name the
-  notes keeps its marks open (not decided here).
+  A tap no longer saves: the tab is kept on *Done*, and *Back* with work unkept asks *Leave without
+  saving?* (D2, revised from a save 0.6 s after the taps pause, which still lagged on the phone), so My tabs
+  underneath never redraws while you write. Name the notes keeps its marks open (not decided here).
 
 ### Agreed, not built
 
