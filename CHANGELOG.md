@@ -100,6 +100,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The tab writer keeps its techniques behind one row too** (ADR 0342). *Into it*, *Bend* and *Vibrato*
+  sit under **Techniques**, under the neck and **Chords**, which says what's on the note while it's shut
+  (*None on note 3*, *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut.
+  Name the notes is unchanged.
 - **Draw your own keeps its techniques behind one row** (ADR 0340). *Into it*, *Bend* and *Vibrato* now
   sit under **Techniques**, under ↶ ↷, which says what's on the note while it's shut (*None on this note*,
   *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut, so a run of picked
@@ -167,6 +171,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **Tapping the neck in the tab writer no longer stutters.** Every tap saved the tab, which made My tabs,
+  underneath, read every tab you've kept and draw the writer twice more, so the delay grew with your
+  tabs. It now saves a moment after you stop tapping, and at once on **Done**, on leaving, or when you
+  leave the app.
 - **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
   press play: the song played on past the new end, out to where the span used to stop. It loops the
   span you see now, from where you paused if that's still inside it, else from its start. ✕ while

@@ -6,12 +6,13 @@ import SwiftUI
 /// neck fills the + with a new note and moves on, silently; pick a note to change it, put one in before it,
 /// or take it out. Every change is one step of ↶ ↷, bar lines and sections included, for the visit.
 ///
-/// **It saves as you go.** The tab is made on its first note or first letter of title, so a tab left with
-/// nothing in it is never kept (D2); a tab this visit made and emptied again goes when the writer closes.
-/// **Done** goes back.
+/// **It saves as you go**, once the taps pause, and at once on *Done*, on leaving, or when the app goes to the
+/// background (ADR 0342 D2). The tab is made on its first note or first letter of title, so a tab left with
+/// nothing in it is never kept (0235 D2); a tab this visit made and emptied again goes when the writer closes.
 struct TabWriterView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
 
     /// The tab being written, `nil` until there's something to keep.
@@ -31,6 +32,10 @@ struct TabWriterView: View {
     /// The length the next note placed gets, with a time signature (ADR 0341 D9).
     @State var lengthInHand: Int
     @State var showingRhythm = false
+    /// *Techniques* open: shut as it opens, as Draw your own's is (ADR 0342 D1).
+    @State var showsTechniques = false
+    /// The save waiting for the taps to pause (ADR 0342 D2).
+    @State private var pendingSave: Task<Void, Never>?
 
     init(tab: WrittenTab?) {
         let payload = tab?.payload
@@ -69,19 +74,9 @@ struct TabWriterView: View {
                                     onRemove: { change { $0.setSection(nil) }; naming = false },
                                     onCancel: { naming = false })
                 }
-                NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
-                               noun: "note", voice: .writing, scrollTarget: neckTarget,
-                               write: { labels in
-                                   change { $0.adding(length: newLength) { $0.write(editorLabels: labels) } }
-                               },
-                               onPlace: { string, fret in
-                                   change { $0.adding(length: newLength) { $0.place(string: string, fret: fret) } }
-                               },
-                               onMute: { string in
-                                   change { $0.adding(length: newLength) { $0.mute(string: string) } }
-                               },
-                               onInstrument: { showingInstrument = true }, leading: EmptyView(), trailing: EmptyView())
-                    .environment(\.neckAccent, PocketColor.toolkit)
+                neckEditor(.neck)
+                techniquesHeader
+                if showsTechniques { neckEditor(.marks) }
                 soFar
             }
             .padding(20)
@@ -93,7 +88,7 @@ struct TabWriterView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                Button("Done") { saveNow(); dismiss() }
                     .fontWeight(.semibold)
             }
         }
@@ -108,8 +103,38 @@ struct TabWriterView: View {
                 retune(to: next)
             }
         }
-        .onChange(of: title) { persist() }
-        .onDisappear { finish() }
+        .onChange(of: title) { saveSoon() }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { saveNow() } }
+        .onDisappear { saveNow(); finish() }
+    }
+
+    /// Name the notes' neck in the Toolkit's colour, drawn in two pieces as Draw your own draws it: the neck, with
+    /// *Chords* under it, then *Into it*, *Bend* and *Vibrato* behind *Techniques* (ADR 0342 D1).
+    private func neckEditor(_ piece: NeckEditorPiece) -> some View {
+        NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
+                       noun: "note", voice: .writing, scrollTarget: neckTarget,
+                       write: { labels in
+                           change { $0.adding(length: newLength) { $0.write(editorLabels: labels) } }
+                       },
+                       onPlace: { string, fret in
+                           change { $0.adding(length: newLength) { $0.place(string: string, fret: fret) } }
+                       },
+                       onMute: { string in
+                           change { $0.adding(length: newLength) { $0.mute(string: string) } }
+                       },
+                       onInstrument: { showingInstrument = true }, leading: EmptyView(), trailing: EmptyView(),
+                       piece: piece)
+            .environment(\.neckAccent, PocketColor.toolkit)
+    }
+
+    /// *Techniques* (ADR 0342 D1, from 0340): the marks folded under one row that says what's on the note they
+    /// go on, *None on this note* or *Hammer-on · Vibrato*, so a run of picked notes isn't written over a block
+    /// of controls it never uses.
+    private var techniquesHeader: some View {
+        EditorDisclosureHeader(title: "Techniques", isExpanded: $showsTechniques,
+                               summaryParts: NeckTechniques.summary(labels: draft.editorLabels, cursor: draft.cursor),
+                               tint: PocketColor.toolkit)
+            .accessibilityIdentifier("tab.techniques")
     }
 
     /// The editor's cursor: read from the draft, and only its ringed string, *Chords* and *Into it* written
@@ -144,12 +169,12 @@ struct TabWriterView: View {
 
     // MARK: - Changes, history and saving
 
-    /// Every change goes through here: one step of the history, then saved.
+    /// Every change goes through here: one step of the history, then saved once the taps pause.
     func change(_ edit: (inout TabDraft) -> Void) {
         let before = step
         edit(&draft)
         history.record(before, now: step)
-        persist()
+        saveSoon()
     }
 
     /// The writer as a step: the draft's, with the strings.
@@ -164,7 +189,7 @@ struct TabWriterView: View {
         draft.restore(step)
         if !step.openMidi.isEmpty { tuning = NamingTuning(openMidi: step.openMidi, label: step.tuningLabel) }
         naming = false
-        persist()
+        saveSoon()
     }
 
     /// New strings: a new tuning keeps the frets, a new instrument clears them, as one step ↶ brings back.
@@ -173,8 +198,30 @@ struct TabWriterView: View {
         draft.retune(tuning.carrying(draft.content.labels, to: next))
         tuning = next
         history.record(before, now: step)
+        saveSoon()
+    }
+
+    /// The save, once the taps pause. Saving on every tap re-drew My tabs underneath, which reads every tab to
+    /// say what's in it, and that drew the writer twice more: 60–200 ms of each tap, where Draw your own takes 5
+    /// (ADR 0342 D2). A change a moment later starts the wait again.
+    private func saveSoon() {
+        pendingSave?.cancel()
+        pendingSave = Task {
+            try? await Task.sleep(for: Self.savePause)
+            guard !Task.isCancelled else { return }
+            persist()
+        }
+    }
+
+    /// The save, now: on *Done*, on leaving, and when the app leaves the foreground.
+    private func saveNow() {
+        pendingSave?.cancel()
+        pendingSave = nil
         persist()
     }
+
+    /// How long the taps pause before the tab is saved.
+    static let savePause: Duration = .milliseconds(600)
 
     /// Write the tab as it stands, making it on its first note or letter of title.
     private func persist() {

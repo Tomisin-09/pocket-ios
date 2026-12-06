@@ -10,6 +10,9 @@
 - **Amends:** ADR 0337 — **D5**'s *"then Into it, Bend and Vibrato"* under ↶ ↷: they're still there, under
   the row and above the subdivision, but behind *Techniques* (D1 here), shut unless the drill is Legato (D3
   here). The rest of 0337 stands.
+- **Amended by:** ADR 0342 (The writer folds its techniques, 2026-12-06) — **D4**: the tab writer takes the
+  same *Techniques* row, shut as it opens, after the phone pass of rhythm in Write a tab. Name the notes still
+  draws its marks whole and open. D1–D3 stand.
 - **Relates to:** 0336 D5, D6 (Draw your own's *Into it*, and its bends and vibrato, which this folds and
   doesn't change) · 0293 D1 (the rows open as rows of the form, so the preview under them isn't
   re-measured) · 0251 (Legato's worked-out joins, which are why Legato opens open) · the run editors'

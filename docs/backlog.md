@@ -33,6 +33,11 @@ Techniques button, rhythm and ties, chords.
   and the PDF spaced by length (`PieceStaff.staff`, `TabStaffView`). Plain text stays in order. Stored as
   optional `lengths`, `ties` and `meter` on `WrittenTabPayload`. A meter change partway through a tab
   is still not in this pass.
+- **The writer's techniques behind one row, and no stutter on a tap.** **ADR 0342**, on the same branch
+  (Tomisin, 12-06, from slice 2's phone pass). *Techniques* under the neck and *Chords*, shut as it opens.
+  A tap no longer saves at once: it saves 0.6 s after the taps pause, and on *Done*, leaving or
+  backgrounding, so My tabs underneath stops redrawing (and redrawing the writer) on every tap. Name the
+  notes keeps its marks open (not decided here).
 
 ### Agreed, not built
 

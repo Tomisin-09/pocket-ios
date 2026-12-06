@@ -1674,8 +1674,11 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   bars placed by hand kept for *None*. The strip lays `DrillRowRhythmMarks` over its chips, and
   `PieceDrawing` hands a piece with rhythm to `TabStaffView`, which draws the marks `PieceStaff.staff` lays
   out (`PieceStaff+Rhythm`: lines, beams, ties and text, whole bars per row, each note centred where it
-  falls). It saves as it goes: the tab is made on its first note or letter of title, and
-  one the visit made and emptied is deleted on close.
+  falls). Since **ADR 0342** the neck is drawn in two pieces (`.neck`, then `.marks` behind a *Techniques*
+  row, `EditorDisclosureHeader`), and it saves once the taps pause (`saveSoon`, 0.6 s, a restarted `Task`;
+  `saveNow` on *Done*, `onDisappear` and leaving the foreground): a save on every tap redrew My tabs under
+  the writer, which decodes every tab, and the writer with it. It saves as it goes: the tab is made on its
+  first note or letter of title, and one the visit made and emptied is deleted on close.
 - **References** (`ReferencesLibraryView`, ADR 0264) is every `ReferenceLink` in the store, read by one
   unfiltered `@Query` and grouped by the pure `ReferenceLibrary` (`Core/Models/ReferenceLibrary.swift`):
   rows sharing a normalised `urlString` are **one source** (D3), as are rows naming one stored file
