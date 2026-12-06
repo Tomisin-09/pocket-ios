@@ -59,6 +59,11 @@ struct CustomChordSheet: View {
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var voicing: ChordVoicing { ChordVoicing(trimmedName, frets: frets) }
+
+    /// A shape or a name not yet inserted, and not kept in My chords either: what Cancel would lose (ADR 0343).
+    private var hasUnkeptShape: Bool {
+        (frets.contains { $0 != nil } || !trimmedName.isEmpty) && lastSaved != voicing
+    }
     private var canInsert: Bool { voicing.isValid && !trimmedName.isEmpty }
 
     /// The caption for each string under the current Display mode; `nil` hides that string's label.
@@ -82,11 +87,12 @@ struct CustomChordSheet: View {
                 Spacer(minLength: 0)
             }
             .padding()
+            .interactiveDismissDisabled(hasUnkeptShape)
             .navigationTitle("Custom chord")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: hasUnkeptShape, losing: LeaveWarning.new("chord")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(confirmTitle) {

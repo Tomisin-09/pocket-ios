@@ -28,6 +28,10 @@ struct ProgressionBuilderView: View {
     @State private var confirmingDelete = false
     /// *Practice as triads* is opening the New exercise form.
     @State private var practisingAsTriads = false
+    /// The draft as the builder opened, to tell what leaving would lose (ADR 0343).
+    @State private var opened: ProgressionDraft?
+    private var progressionChanged: Bool { opened.map { $0 != draft } ?? false }
+    private var losing: String { progression == nil ? LeaveWarning.new("progression") : LeaveWarning.changes }
 
     init(progression: SavedProgression? = nil, tint: Color = PocketColor.practice, showsCancel: Bool = false,
          onSaved: @escaping (SavedProgression) -> Void = { _ in }) {
@@ -64,7 +68,7 @@ struct ProgressionBuilderView: View {
         .toolbar {
             if showsCancel {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: progressionChanged, losing: losing) { dismiss() }
                 }
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -74,6 +78,10 @@ struct ProgressionBuilderView: View {
             }
         }
         .tint(tint)
+        // A sheet asks on Cancel and holds its swipe; pushed, Back asks (ADR 0343).
+        .interactiveDismissDisabled(showsCancel && progressionChanged)
+        .leaveWarningBack(unsaved: !showsCancel && progressionChanged, losing: losing, leave: { dismiss() })
+        .onAppear { if opened == nil { opened = draft } }
         // At the screen, never on the section's row: a sheet raised from a row loses its write on iOS 18.
         .newExerciseFlow(isPresented: $practisingAsTriads, seed: triadsSeed)
     }

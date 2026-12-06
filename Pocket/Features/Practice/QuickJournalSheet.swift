@@ -27,6 +27,8 @@ struct QuickJournalSheet: View {
     /// note a second time. The field and tags lock then, so what's on screen is what was written
     /// (ADR 0318).
     @State private var written = false
+    /// Words in the field: what Cancel would lose (ADR 0343).
+    private var hasWords: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     @State private var saveFailed = false
     @FocusState private var textFocused: Bool
 
@@ -55,11 +57,12 @@ struct QuickJournalSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(PocketColor.background.ignoresSafeArea())
+            .interactiveDismissDisabled(hasWords)
             .navigationTitle("Quick note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: hasWords, losing: LeaveWarning.writing) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save).disabled(!canSave)

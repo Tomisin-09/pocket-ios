@@ -48,6 +48,9 @@ struct ContactSupportSheet: View {
         SupportRequest(message: message, replyAddress: replyAddress, diagnostics: diagnostics)
     }
 
+    /// A message not yet sent: what Cancel would lose (ADR 0343).
+    private var hasMessage: Bool { !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -98,7 +101,7 @@ struct ContactSupportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: hasMessage, losing: LeaveWarning.writing) { dismiss() }
                         .disabled(state.isSending)
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -112,7 +115,7 @@ struct ContactSupportSheet: View {
             }
             .onAppear { focus = .message }
         }
-        .interactiveDismissDisabled(state.isSending)
+        .interactiveDismissDisabled(state.isSending || hasMessage)
     }
 
     /// Sends, and on failure **keeps the sheet open with every character intact**. Losing a written

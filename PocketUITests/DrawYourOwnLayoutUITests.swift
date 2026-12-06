@@ -145,7 +145,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
     private static let rowGapUnderTheNeck: CGFloat = 110
 
     @MainActor
-    private func openDrawYourOwn(in app: XCUIApplication, template: String = "scales") {
+    func openDrawYourOwn(in app: XCUIApplication, template: String = "scales") {
         chooseTemplateRow(template, in: app)
         let draw = app.segmentedControls.buttons["Draw your own"]
         XCTAssertTrue(draw.waitForExistence(timeout: Self.uiTimeout), "New \(template) has no Draw your own")
@@ -167,7 +167,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
     }
 
     @MainActor
-    private func lowEString(in app: XCUIApplication) -> XCUIElement {
+    func lowEString(in app: XCUIApplication) -> XCUIElement {
         let lowString = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "E string, fret 1,"))
             .firstMatch
         XCTAssertTrue(lowString.waitForExistence(timeout: Self.uiTimeout), "the neck has no low E string")
@@ -321,7 +321,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
     }
 
     @MainActor
-    private func attach(_ app: XCUIApplication, named name: String) {
+    func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways

@@ -14,6 +14,8 @@ struct CustomSkillEditor: View {
 
     /// The skill being edited, or `nil` to make a new one.
     let existing: CustomSkill?
+    /// The name and words as it opened, to tell what Cancel would lose (ADR 0343).
+    private let opened: FormFields
     /// Called with a **new** skill's id once it is saved, so the picker that asked for it can keep it
     /// straight away rather than making the player find and tap it.
     let onCreate: (String) -> Void
@@ -30,6 +32,7 @@ struct CustomSkillEditor: View {
         self.onCreate = onCreate
         _name = State(initialValue: existing?.name ?? initialName)
         _info = State(initialValue: existing?.info ?? "")
+        opened = FormFields(existing?.name ?? initialName, existing?.info ?? "")
     }
 
     /// Why the name can't be saved, or `nil`. The skill being renamed doesn't clash with itself.
@@ -40,6 +43,8 @@ struct CustomSkillEditor: View {
         let taken = customSkills.filter { $0.uid != editing }.map(\.name) + TechniqueTaxonomy.all.map(\.name)
         return CustomSkill.nameProblem(name, takenNames: taken)
     }
+
+    private var losing: String { existing == nil ? LeaveWarning.new("skill") : LeaveWarning.changes }
 
     var body: some View {
         NavigationStack {
@@ -62,11 +67,13 @@ struct CustomSkillEditor: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
+            .interactiveDismissDisabled(FormFields(name, info) != opened)
             .navigationTitle(existing == nil ? "New skill" : "Edit skill")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }.tint(PocketColor.textSecondary)
+                    LeaveButton("Cancel", unsaved: FormFields(name, info) != opened, losing: losing) { dismiss() }
+                        .tint(PocketColor.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }

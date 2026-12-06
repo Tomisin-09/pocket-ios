@@ -152,6 +152,7 @@ struct ReferenceLinkEditor: View {
                 }
             }
             .disabled(written)
+            .interactiveDismissDisabled(linkChanged)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .tint(accent)
@@ -162,7 +163,9 @@ struct ReferenceLinkEditor: View {
                     // declines is the describing, and both fields below already say it is optional.
                     // A file picked by mistake goes the way every other row goes: hold, Remove, and
                     // then from References if it should go for good (ADR 0264 D11).
-                    Button(isNaming ? "Skip" : "Cancel") { dismiss() }
+                    LeaveButton(isNaming ? "Skip" : "Cancel", unsaved: linkChanged, losing: LeaveWarning.writing) {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     // A file is already saved — its bytes were written when it was picked, and this
@@ -268,6 +271,12 @@ struct ReferenceLinkEditor: View {
 
     /// Whether this is the second half of *adding* a file, rather than a later correction. Only the
     /// way out differs — see `ReferenceLinkDraft.naming`.
+    /// Whether Cancel would lose what's typed (ADR 0343). Never while naming a file: that's already kept,
+    /// and *Skip* only declines describing it.
+    private var linkChanged: Bool {
+        !isNaming && (title != draft.title || urlString != draft.urlString || note != draft.note)
+    }
+
     private var isNaming: Bool {
         if case .naming = draft { return true }
         return false

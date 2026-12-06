@@ -38,6 +38,11 @@ Techniques button, rhythm and ties, chords.
   A tap no longer saves: the tab is kept on *Done*, and *Back* with work unkept asks *Leave without
   saving?* (D2, revised from a save 0.6 s after the taps pause, which still lagged on the phone), so My tabs
   underneath never redraws while you write. Name the notes keeps its marks open (not decided here).
+- **Leaving unsaved work asks first, app-wide.** **ADR 0343**, `pocket-517-leave-warnings`, stacked on
+  pocket-516 (Tomisin, 12-06: *"add the warnings where it might be generally good practice"*). Cancel or
+  Back asks *Leave without saving?* on every screen that keeps work only on Done/Save/Create, when
+  something has changed; the swipe is held meanwhile. Edit shape gains Cancel. Pickers and settings
+  sheets don't ask; the list is in D1, to check on the phone.
 
 ### Agreed, not built
 

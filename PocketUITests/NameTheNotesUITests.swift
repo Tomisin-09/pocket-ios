@@ -32,7 +32,9 @@ final class NameTheNotesUITests: UITestCase {
         app.buttons["naming.undo"].tap()
         XCTAssertTrue(waitForLabel("Note 1, not named", on: first), "↶ didn't take the note back: \(first.label)")
 
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        // Every change undone, there's nothing to lose, so Cancel doesn't ask (ADR 0343).
+        XCTAssertFalse(leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app),
+                       "Cancel asked with every change undone")
     }
 
     /// *Names* over the neck (ADR 0336 D7) starts on, turns off with a tap, and is still off when the sheet
@@ -50,7 +52,7 @@ final class NameTheNotesUITests: UITestCase {
         XCTAssertTrue(neckSpot("G string, fret 2, A", in: app).exists, "a spot should still say its note")
         attach(app, named: "naming-names-off")
 
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
         let name = app.buttons["count.saved.name"]
         XCTAssertTrue(reveal(name, in: app), "the saved piece's button went")
         name.tap()
@@ -59,7 +61,7 @@ final class NameTheNotesUITests: UITestCase {
         XCTAssertEqual(again.value as? String, "Off", "names should stay off")
         again.tap()
         XCTAssertTrue(waitForValue("On", on: again), "the pill didn't turn names back on")
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
     /// A ✕ beside a string names the note muted and moves on, as placing does; *Muted* on By ear does too
@@ -85,7 +87,7 @@ final class NameTheNotesUITests: UITestCase {
         XCTAssertTrue(waitForLabel("Note 2, muted", on: second), "Muted didn't name the note: \(second.label)")
         attach(app, named: "naming-muted-by-ear")
 
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
     /// A tap on a chip never snags it; a hold does, and a second hold takes it off (0234 D7). A Button with
@@ -107,7 +109,7 @@ final class NameTheNotesUITests: UITestCase {
         chip.press(forDuration: 1.0)
         XCTAssertTrue(waitForLabel("Note 3, not named", on: chip), "a second hold didn't take it off: \(chip.label)")
 
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
     /// *Higher* dims the spots the note can't be, a dimmed spot still takes a tap, and placing takes the arrow
@@ -154,7 +156,7 @@ final class NameTheNotesUITests: UITestCase {
         XCTAssertFalse(neckSpot("G string, fret 3,", in: app).label.contains("dimmed"), "nothing should dim yet")
         attach(app, named: "naming-direction-waiting")
 
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
     /// **Another key** (ADR 0305 D3, D5): the stepper moves the key and the line says where to; shifted, the
@@ -180,7 +182,7 @@ final class NameTheNotesUITests: UITestCase {
         XCTAssertTrue(app.navigationBars["Name the notes"].waitForExistence(timeout: Self.uiTimeout))
         XCTAssertTrue(app.staticTexts["naming.shifted.line"].waitForExistence(timeout: Self.uiTimeout),
                       "naming at a shift should say its names aren't kept")
-        app.navigationBars["Name the notes"].buttons["Cancel"].tap()
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
 
         // Back up the Form: the key's row is above the saved piece, and `reveal` only drags one way. The drag
         // runs down the Form's left margin, outside every card: down the middle it starts on Count the notes'

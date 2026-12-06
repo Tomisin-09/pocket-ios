@@ -47,6 +47,13 @@ struct LongTermGoalEditorView: View {
     /// rather than a sentinel template, because `template` is also what supplies the fallback title,
     /// and a blank start deliberately has none.
     @State private var startedBlank = false
+    /// The fields once loaded, to tell what Cancel would lose (ADR 0343): picking a template is a change.
+    @State private var opened: FormFields?
+    private var fields: FormFields {
+        FormFields(template?.id, title, keptSkillIDs, targetSong, setSongIDs, holdsSet, isMet)
+    }
+    private var goalChanged: Bool { opened.map { $0 != fields } ?? false }
+    private var losing: String { existing == nil ? LeaveWarning.new("goal") : LeaveWarning.changes }
     /// The goal a first Save made, so Save after a failed save edits it rather than adding a second
     /// (ADR 0318).
     @State private var created: LongTermGoal?
@@ -76,11 +83,13 @@ struct LongTermGoalEditorView: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
+            .interactiveDismissDisabled(goalChanged)
             .navigationTitle(existing == nil ? "New long-term goal" : "Edit long-term goal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }.tint(PocketColor.textSecondary)
+                    LeaveButton("Cancel", unsaved: goalChanged, losing: losing) { dismiss() }
+                        .tint(PocketColor.textSecondary)
                 }
                 if !isPickingTemplate {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -92,7 +101,10 @@ struct LongTermGoalEditorView: View {
                 }
             }
         }
-        .onAppear(perform: loadExisting)
+        .onAppear {
+            loadExisting()
+            if opened == nil { opened = fields }
+        }
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 

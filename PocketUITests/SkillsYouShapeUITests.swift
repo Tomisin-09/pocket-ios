@@ -65,7 +65,7 @@ final class SkillsYouShapeUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: listed), "the deleted skill is still listed")
         app.navigationBars["Add skills"].buttons["Done"].tap()
         XCTAssertFalse(app.buttons[name].exists, "the goal still offers a deleted skill")
-        app.buttons["Cancel"].tap()
+        leave(by: app.buttons["Cancel"], in: app)
     }
 
     @MainActor

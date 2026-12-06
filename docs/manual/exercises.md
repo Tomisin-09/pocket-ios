@@ -344,8 +344,9 @@ one move.
 ### Changing it later
 
 The shape is editable after the fact: open the drill, and **Edit shape** sits in the header of its
-preview card. The name, description and song links live on the **ⓘ** detail sheet. Only the template
-is fixed.
+preview card. **Done** keeps the change; **Cancel** leaves it as it was, and asks first if you've
+changed anything. The name, description and song links live on the **ⓘ** detail sheet. Only the
+template is fixed.
 
 **Renaming.** The name is the first line of **About** on the **ⓘ** sheet. Change it and tap **Done**.
 Routines that use the drill show the new name; journal entries keep the name it had when you

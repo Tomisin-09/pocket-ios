@@ -38,7 +38,7 @@ final class GoalSkillReachUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: explanation), "the explanation didn't close")
         XCTAssertTrue(skill.isSelected, "tapping the ⓘ dropped the skill — the two taps are nested")
 
-        app.buttons["Cancel"].tap()
+        leave(by: app.buttons["Cancel"], in: app)
     }
 
     // MARK: - Steps

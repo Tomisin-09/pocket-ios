@@ -100,6 +100,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Leaving work you haven't saved asks first** (ADR 0343). Cancel on Name the notes, a new exercise,
+  Edit shape, a custom chord, a progression, a note, a snag's line, a message to support, a reference
+  link, a skill, a song's or a loop's details, or a goal, with something changed, asks *Leave without
+  saving?* and says what would be lost. **Back** does the same where a screen was pushed, a new
+  exercise's form among them. While there's something to lose the sheet won't swipe away. Nothing
+  changed, or changed back, and it closes as before. **Edit shape** gains a **Cancel**.
 - **The tab writer keeps its techniques behind one row too** (ADR 0342). *Into it*, *Bend* and *Vibrato*
   sit under **Techniques**, under the neck and **Chords**, which says what's on the note while it's shut
   (*None on note 3*, *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut.
