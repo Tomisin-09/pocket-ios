@@ -96,8 +96,7 @@ extension ExerciseRunView {
         // command here, so it survives — or clear it when reset to auto (ADR 0075).
         exercise.targetTempoOverride = targetOverride
         exercise.rampIntervalUnit = .bars
-        exercise.rampIntervalCount = StandaloneMetronomeEngine.automatorDefaultBars
-        exercise.applyRunShape(shape)
+        exercise.applyRunShape(shape)                 // holds in bars, the interval as one (ADR 0344)
         exercise.backoffTempoOverride = backoffOverride
         exercise.setMeter(signature)                  // keeps the beat row unless the meter changed
         modelContext.saveOrLog()

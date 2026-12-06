@@ -196,10 +196,11 @@ final class ExerciseTests: XCTestCase {
         XCTAssertEqual(ramp.target, TempoStretch.targetBPM(forCommand: 100, notesPerBeat: 1))
         // A stored 8-BPM stride over 70 → 100 seeds 3 intermediate stops (ADR 0221 D4).
         XCTAssertEqual(ramp.warmupSteps, 3)
-        XCTAssertEqual(ramp.intervalCount, 4)
+        // The stored dwell of 6 four-bar intervals plays as 24 one-bar intervals (ADR 0344 D2).
+        XCTAssertEqual(ramp.intervalCount, 1)
         XCTAssertEqual(ramp.unit, .bars)
         // dwell + backoff now come from native storage, not a fixed routine shape.
-        XCTAssertEqual(ramp.dwellIntervals, 6)
+        XCTAssertEqual(ramp.dwellIntervals, 24)
         XCTAssertFalse(ramp.includeBackoff)
     }
 

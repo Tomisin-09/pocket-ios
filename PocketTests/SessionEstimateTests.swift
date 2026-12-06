@@ -116,8 +116,11 @@ final class SessionEstimateTests: XCTestCase {
                     unit: .bars, dwellIntervals: 4, includeBackoff: true)
     }
 
+    /// The same staircase, bar for bar. The helper counts in four-bar intervals, which the prices
+    /// below are worked out in; the exercise's ramp counts in one-bar intervals (ADR 0344 D2).
     func testFreshRampIsTheDefaultExercisesRamp() {
-        XCTAssertEqual(freshRamp(), Exercise(currentTempo: 80, notesPerBeat: 2).ramp)
+        let bars = { (ramp: CommandRamp) in ramp.plateaus.map { [$0.bpm, $0.intervals * ramp.intervalCount] } }
+        XCTAssertEqual(bars(freshRamp()), bars(Exercise(currentTempo: 80, notesPerBeat: 2).ramp))
         XCTAssertEqual(freshRamp().plateaus.map(\.bpm), [68, 74, 80, 85, 75])
     }
 

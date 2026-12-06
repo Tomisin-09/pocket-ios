@@ -37,7 +37,7 @@ enum RampPhase: CaseIterable, Identifiable {
 /// Rung counts are stored as **intermediate stops** (`warmupSteps == 0` ⇒ one warm-up rung, the
 /// floor), the unit the stored reach and back-off counts always used. The Steps control shows the
 /// rungs *drawn*, which `CommandRamp.rungs(steps:from:to:)` works out (D4). Holds are in intervals:
-/// four bars on an exercise, one pass on a loop.
+/// one bar on an exercise (ADR 0344; four until then), one pass on a loop.
 struct RunShape: Equatable {
     var includeWarmup = true
     var includeReach = true
@@ -55,11 +55,12 @@ struct RunShape: Equatable {
     /// sets `loopHoldCeiling`, and everything else takes the exercise's.
     var holdCeiling = RunShape.exerciseHoldCeiling
 
-    /// An exercise's holds: 1…250 intervals of four bars, so **up to 1,000 bars**, shared by every phase
-    /// (ADR 0221 D3). Was 0078's 1…12 — 48 bars, under two minutes at 100 BPM — until ADR 0270 asked
-    /// for twenty minutes. It is bars, not time: 1,000 bars is twenty minutes at 200 BPM in 4/4 and
-    /// longer below it, and the length line under the staircase says what the hold costs.
-    static let exerciseHoldCeiling = 250
+    /// An exercise's holds: **1…1,000 bars**, stepped by one, shared by every phase (ADR 0221 D3). Was
+    /// 0078's 1…12 intervals of four bars — 48 bars, under two minutes at 100 BPM — until ADR 0270
+    /// asked for twenty minutes (250 intervals), and counted in fours until ADR 0344 made the interval
+    /// one bar, so a hold can be 3, 5 or 7 bars. It is bars, not time: 1,000 bars is twenty minutes at
+    /// 200 BPM in 4/4 and longer below it, and the length line under the staircase says what it costs.
+    static let exerciseHoldCeiling = 1000
     /// A loop's holds: 1…32 **passes** (ADR 0226 D3). An interval on a loop is one pass, and a short
     /// loop — a one-bar lick — wants far more than twelve of them; the controls it replaced reached 96.
     static let loopHoldCeiling = 32

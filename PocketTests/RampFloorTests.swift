@@ -53,7 +53,8 @@ final class RampFloorTests: XCTestCase {
         // so the reach step is 8.67% (ADR 0332 D2): 80 + 6.9 ⇒ 87; backoff = max(68, 80 − 7) = 73,
         // which sits below command so the tail survives.
         XCTAssertEqual(exercise.ramp.plateaus.map(\.bpm), [68, 74, 80, 87, 73])
-        XCTAssertEqual(exercise.ramp.plateaus.map(\.intervals), [1, 1, 4, 1, 1])
+        // In bars (ADR 0344): one four-bar interval a rung, four for the dwell.
+        XCTAssertEqual(exercise.ramp.plateaus.map(\.intervals), [4, 4, 16, 4, 4])
     }
 
     func testUnmeasuredExerciseUsedToHaveNeitherWarmUpNorBackoff() {

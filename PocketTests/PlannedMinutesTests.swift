@@ -137,12 +137,13 @@ final class PlannedMinutesTests: XCTestCase {
     }
 
     /// The device-pass finding: an authored 4-interval dwell given a 5-minute block was stretched to
-    /// ~19 intervals — five times the recipe, and enough to crush the staircase's other bars.
+    /// ~19 intervals — five times the recipe, and enough to crush the staircase's other bars. Counted
+    /// in bars since ADR 0344: the 16-bar dwell stops at 40, the same 2.5× it stopped at in fours.
     func testTheFitCannotRunAwayWithTheAuthoredDwell() {
         let exercise = Exercise(currentTempo: 80)
         let fitted = SessionEstimate.fitted(exercise.ramp, toMinutes: 5,
                                             beatsPerBar: exercise.beatsPerBar)
-        XCTAssertEqual(exercise.ramp.dwellIntervals, 4)
-        XCTAssertEqual(fitted.dwellIntervals, 10)   // 2.5 × 4, not the 19 the raw arithmetic wanted
+        XCTAssertEqual(exercise.ramp.dwellIntervals, 16)
+        XCTAssertEqual(fitted.dwellIntervals, 40)   // 2.5 × 16, not the ~5× the raw arithmetic wanted
     }
 }
