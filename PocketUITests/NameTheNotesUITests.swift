@@ -279,19 +279,6 @@ final class NameTheNotesUITests: UITestCase {
         return inReach(element, in: app)
     }
 
-    /// Whole on screen and clear of the home indicator. `isHittable` alone isn't enough: iOS 18 calls a
-    /// button hittable with 11 points of it showing at the foot of the screen, and the tap there goes to
-    /// the system, so *Name the notes* never opened on CI while it did on iOS 26.
-    @MainActor
-    private func inReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        guard element.exists, element.isHittable else { return false }
-        let window = app.windows.firstMatch.frame
-        return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - homeIndicatorClearance
-    }
-
-    /// The strip at the foot of the screen a touch can't reach an app through.
-    private let homeIndicatorClearance: CGFloat = 40
-
     @MainActor
     private func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())

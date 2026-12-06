@@ -35,8 +35,7 @@ final class RowUndoUITests: UITestCase {
         // "Alternate Picking" is in `PracticePresets.firstRunSlugs`, so a clean install has it, and it
         // collides with no section header (unlike "Legato", which is also a template section).
         let drill = app.cells.containing(.staticText, identifier: "Alternate Picking").firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no seeded exercise to delete")
-        scrollIntoView(drill, in: app)
+        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded exercise to delete")
 
         drill.swipeLeft()
         let deleteButton = app.buttons["Delete Alternate Picking"]

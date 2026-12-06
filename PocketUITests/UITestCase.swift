@@ -74,25 +74,55 @@ class UITestCase: XCTestCase {
     /// element's own frame instead makes the stop condition a fact about the app rather than a guess
     /// about how many swipes a layout needs.
     ///
-    /// Returns whether it ended up hittable, so callers can assert with their own message.
+    /// It stops when the element is `inReach`, not merely `isHittable`: iOS 18 calls a row hittable with a
+    /// few points of it showing under the home indicator, and the tap there goes to the system. A leftover
+    /// drill one row long put *Alternate Picking* there on CI, and four tests tapped nothing.
+    ///
+    /// Returns whether it ended up in reach, or, once the view stops moving, whether it's hittable where it
+    /// rests (a control pinned to the foot of the screen can't be scrolled any higher), so callers can
+    /// assert with their own message.
     @MainActor
     @discardableResult
     func scrollIntoView(_ element: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 10) -> Bool {
         guard element.exists else { return false }
-        if element.isHittable { return true }
+        if inReach(element, in: app) { return true }
 
         var lastFrame = element.frame
         for _ in 0..<maxSwipes {
             app.swipeUp()
             guard element.exists else { return false }
-            if element.isHittable { return true }
+            if inReach(element, in: app) { return true }
             // The frame not moving means the scroll view is already at its limit; more swipes would
             // only rubber-band. Bail rather than spend the rest of the budget on a foregone result.
-            if element.frame == lastFrame { return false }
+            if element.frame == lastFrame { return element.isHittable }
             lastFrame = element.frame
         }
-        return element.exists && element.isHittable
+        return inReach(element, in: app)
     }
+
+    /// Swipe until `element` is drawn, then into reach with `scrollIntoView`. A List or Form draws only the
+    /// rows near the screen, so a seeded drill pushed down by a few leftover drills isn't in the tree at
+    /// all: waiting for it fails, and `scrollIntoView` gives up on it before its first swipe. A short wait
+    /// comes first, so a screen still filling in isn't swiped past.
+    @MainActor
+    func findByScrolling(_ element: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
+        if !element.waitForExistence(timeout: 3) {
+            for _ in 0..<maxSwipes where !element.exists { app.swipeUp() }
+        }
+        return scrollIntoView(element, in: app, maxSwipes: maxSwipes)
+    }
+
+    /// Whole on screen and clear of the home indicator, so a tap lands on it. `isHittable` alone isn't
+    /// enough: iOS 18 says it of a button with 11 points showing at the foot of the screen.
+    @MainActor
+    func inReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        let window = app.windows.firstMatch.frame
+        return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - Self.homeIndicatorClearance
+    }
+
+    /// The strip at the foot of the screen a touch can't reach an app through.
+    static let homeIndicatorClearance: CGFloat = 40
 
     /// Wait for `element` to go away — the mirror of `waitForExistence`, which XCTest doesn't ship.
     @MainActor
@@ -222,18 +252,13 @@ class UITestCase: XCTestCase {
     /// `isHittable`, which on iOS 18 is true of a few points showing under the home indicator.
     @MainActor
     func scrollIntoReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        func inReach() -> Bool {
-            guard element.exists, element.isHittable else { return false }
-            let window = app.windows.firstMatch.frame
-            return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - 40
-        }
-        for _ in 0..<8 where !inReach() {
+        for _ in 0..<8 where !inReach(element, in: app) {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
                 .press(forDuration: 0.05,
                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
                        withVelocity: .default, thenHoldForDuration: 0.3)
         }
-        return inReach()
+        return inReach(element, in: app)
     }
 
     // MARK: - The create flow (shared by the instrument and progression tests)
