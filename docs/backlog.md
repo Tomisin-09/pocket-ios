@@ -66,6 +66,29 @@ Techniques button, rhythm and ties, chords.
   0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
   branch, to keep it to the rename.
 
+- **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
+  on the phone with #501: "even on the first note there's still a chance you can slide into it, it
+  shouldn't be none right?"). **Not decided.** Two things are tangled in that question:
+  - *None on note 1* says what **is** on the note, not what's allowed: a bend or vibrato can still go
+    on note 1, and the row then says so. If it reads as "nothing possible", a rewording (*Nothing on
+    note 1 yet*) is a one-line change to `NeckTechniques`.
+  - **The real gap:** on the first note, *Into it ▸ Slide* is greyed out (*The first note has nothing
+    before it*). A drill stores a slide as "slid here from the note before", so note 1 has nothing to
+    slide from; and Name the notes' slide in **from nowhere** (`LeadIn.Start.below` / `.above`, tab
+    `/7`, `\7`) is one of the lead-ins ADR 0336 D1 turned off for drawing (`parts.leadIns`). Adding
+    it: *Into it ▸ Slide* on any note with nothing before it, offering *From below* and *From above*;
+    stored as a **new optional key** on the drill's note (an older build ignores it and plays the note
+    picked), not a new `FretTechnique` case, which would fail the whole drill's decode on an older
+    build; written in the row as tab writes it, and drawn on the run board as Name the notes already
+    draws a lead-in. Needs an ADR amending 0336 D1.
+  - **A hammer-on from nowhere** (the note sounded by the fretting hand alone, no pick) goes with it in
+    legato playing. Unlike the slide it is **new to Name the notes too**: `LeadIn.direction(into:)`
+    returns `nil` for a legato start from `.below` or `.above` on purpose, since a lead-in moves from
+    one pitch to another and a hammer-on from nowhere has no first pitch. So it needs its own call,
+    most likely a mark on the note (as `tied` will be) rather than a lead-in.
+  Recommended as its own branch after rhythm and ties, with its own ADR. Both open questions (reword
+  the shut line? build the slide, the hammer-on, or both?) are Tomisin's.
+
 ### Parked
 
 - **A full-screen fretboard for the interactive neck screens** (Tomisin, 12-05: "we'd need to plan out
