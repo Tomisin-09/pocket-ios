@@ -34,8 +34,7 @@ final class PracticeRunUITests: UITestCase {
         // install no longer seeds), and its name collides with no section header, unlike "Legato",
         // which is both a drill and its own template section.
         let drillCell = app.cells.containing(.staticText, identifier: "Alternate Picking").firstMatch
-        XCTAssertTrue(drillCell.waitForExistence(timeout: Self.uiTimeout), "no seeded exercise to tap")
-        scrollIntoView(drillCell, in: app)
+        XCTAssertTrue(findByScrolling(drillCell, in: app), "no seeded exercise to tap")
         drillCell.tap()
 
         let start = app.buttons["Start training routine"]

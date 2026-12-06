@@ -28,6 +28,12 @@ struct SongEditSheet: View {
     @State private var collections: [String]
     @State private var comment: String
     @State private var newCollection = ""
+    /// The fields as the sheet opened, to tell what Cancel would lose (ADR 0343).
+    @State private var opened: FormFields?
+    private var fields: FormFields {
+        FormFields(title, artist, album, genre, year, key, pitchShift, bpm, downbeat, collections, comment)
+    }
+    private var songChanged: Bool { opened.map { $0 != fields } ?? false }
 
     init(song: Song) {
         self.song = song
@@ -60,13 +66,15 @@ struct SongEditSheet: View {
                 notesSection
                 statsSection
             }
+            .interactiveDismissDisabled(songChanged)
+            .onAppear { if opened == nil { opened = fields } }
             .navigationTitle("Edit song")
             .navigationBarTitleDisplayMode(.inline)
             // After the first frame, not during presentation — see `collectionPool`.
             .task { collectionPool = LibraryPools.songCollections(in: modelContext) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: songChanged, losing: LeaveWarning.changes) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", action: save)

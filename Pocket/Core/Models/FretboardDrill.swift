@@ -47,6 +47,10 @@ struct FretNote: Codable, Equatable, Hashable {
     var release: Int?
     var preBend: Bool?
     var vibrato: Bool?
+    /// **Held on from the note before**, not sounded again (ADR 0341 D4): a tie, drawn as `(7)` with an arc.
+    /// Only on a note at the same string and fret as the slot before it. `true` or absent, like `vibrato`, so
+    /// an untied note encodes as before and an older build ignores it and picks the note again.
+    var tied: Bool?
 
     init(string: Int, fret: Int, technique: FretTechnique? = nil) {
         self.string = string
@@ -83,6 +87,13 @@ struct FretboardDrill: Codable, Equatable {
     /// One cycle of notes, in order. `nil` is a rest — the hand keeps time but nothing sounds — so
     /// the grid can carry gaps like `StrumPattern`'s rests.
     var notes: [FretNote?]
+    /// How long each slot lasts, rests included, in twelfths of a beat (ADR 0341 D5), parallel to `notes`:
+    /// a drawn run with a length per note. **Written only when the run is uneven**: `nil` is the even grid
+    /// above, one slot every `1 / notesPerBeat` of a beat, so every drill from before this encodes and plays
+    /// exactly as it did. With lengths, `notesPerBeat` is the **fastest** note's rate, the one the command
+    /// tempo is counted in (ADR 0121), and an older build, which ignores this key, plays every slot at that
+    /// rate. Read it through `unevenLengths`, which turns away a list that doesn't fit the notes.
+    var lengths: [Int]?
     /// How many strings the board draws (6 for standard guitar). Stored so a future 7-string or bass
     /// drill round-trips; clamped to at least 1.
     var stringCount: Int
@@ -137,10 +148,12 @@ struct FretboardDrill: Codable, Equatable {
          shadedFrets: ClosedRange<Int>? = nil,
          chords: [DrillChord]? = nil,
          companions: [[FretNote]]? = nil,
+         lengths: [Int]? = nil,
          version: Int = FretboardDrill.currentVersion) {
         self.version = version
         self.notesPerBeat = max(1, notesPerBeat)
         self.notes = notes
+        self.lengths = Self.storedLengths(lengths, count: notes.count, notesPerBeat: max(1, notesPerBeat))
         self.stringCount = max(1, stringCount)
         self.rootPitchClass = rootPitchClass.map { (($0 % 12) + 12) % 12 }
         self.noteGroups = noteGroups
@@ -156,7 +169,7 @@ struct FretboardDrill: Codable, Equatable {
     /// codes and decodes exactly as the synthesized conformance did before; the transients decode to
     /// their `nil` default.
     private enum CodingKeys: String, CodingKey {
-        case version, notesPerBeat, notes, stringCount, rootPitchClass
+        case version, notesPerBeat, notes, stringCount, rootPitchClass, lengths
     }
 
     /// Guitar standard open MIDI, highest-first — the default tuning labels resolve against when
@@ -190,22 +203,30 @@ extension FretboardDrill {
     var noteCount: Int { notes.count }
 
     /// Length of one cycle in beats — `noteCount / notesPerBeat`. An eight-note eighths run is four
-    /// beats (one 4/4 bar).
+    /// beats (one 4/4 bar). A run with a length per note (ADR 0341) is as long as its lengths add up to.
     var lengthInBeats: Double {
-        noteCount > 0 ? Double(noteCount) / Double(max(1, notesPerBeat)) : 0
+        if let lengths = unevenLengths { return Double(lengths.reduce(0, +)) / Double(NoteLength.twelfthsPerBeat) }
+        return noteCount > 0 ? Double(noteCount) / Double(max(1, notesPerBeat)) : 0
     }
 
-    /// The beat offset (from the start of the cycle) at which a note begins.
+    /// The beat offset (from the start of the cycle) at which a note begins. Past the cycle it counts on
+    /// through the next pass, as the even grid always has.
     func beatOffset(ofNote index: Int) -> Double {
-        Double(index) / Double(max(1, notesPerBeat))
+        guard let lengths = unevenLengths else { return Double(index) / Double(max(1, notesPerBeat)) }
+        let total = lengths.reduce(0, +)
+        let passes = index >= 0 ? index / lengths.count : -((lengths.count - 1 - index) / lengths.count)
+        let within = index - passes * lengths.count
+        return Double(passes * total + lengths.prefix(within).reduce(0, +)) / Double(NoteLength.twelfthsPerBeat)
     }
 
     /// Which note index is sounding at a continuous beat position — beats elapsed since the run's
     /// beat anchor. The cycle **wraps**: position `lengthInBeats` returns to note 0. A negative
     /// position (the count-in, before beat 0) and an empty drill both return `nil` — nothing lit.
-    /// Pure and total, so it is exhaustively unit-tested and the view only draws its result.
+    /// Pure and total, so it is exhaustively unit-tested and the view only draws its result. A run with a
+    /// length per note (ADR 0341) walks its lengths; an even run keeps the grid arithmetic it always had.
     func activeNoteIndex(atBeat beatPosition: Double) -> Int? {
         guard noteCount > 0, beatPosition >= 0, beatPosition.isFinite else { return nil }
+        if let lengths = unevenLengths { return Self.slot(atBeat: beatPosition, lengths: lengths) }
         let absolute = Int((beatPosition * Double(max(1, notesPerBeat))).rounded(.down))
         return absolute % noteCount
     }

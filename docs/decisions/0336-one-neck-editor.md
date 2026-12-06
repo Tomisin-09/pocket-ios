@@ -16,6 +16,11 @@
   *"Name the notes drawn as a guitar neck"* is reopened for all three editors, with note names as a switch
   for what the dot grid did better (D7, slice 3). ADR 0227 — **D3**'s board, the draw-your-own dot grid,
   becomes that guitar neck in slice 3. The rest of D3 stands.
+- **Amended by:** ADR 0341 (A length per note, and ties, 2026-12-05) — **D2**'s bar lines are drawn where
+  the notes' lengths add up, not from the meter and one subdivision. **D4**'s subdivision that keeps the
+  notes becomes *All notes* beside a *Length* that sets one note at a time; it still keeps the notes.
+  **D3**'s whole bars, open under *Open* below, stay, finished in twelfths of a beat. A tie joins *Rest*.
+  The rest of 0336 stands.
 - **Amended by:** ADR 0337 (Draw your own puts the neck first, 2026-12-04) — **D7**'s parked Watch neck
   is taken for its look: *Watch it on the neck* draws the same guitar neck, with bare empty spots, and the
   strings that move stay parked. **D8**'s order changes: the neck comes first and the preview last, still
@@ -89,7 +94,7 @@ Each slice is its own branch and PR, and each adds an *As built* note here.
 
 ### Open, not decided here
 
-- **A part-full last bar** (D3). Proposed: it plays as a whole bar, the missing slots silent, so the
+- **A part-full last bar** (D3). *Closed 2026-12-05 by 0341 D7: it stays a whole bar.* Proposed: it plays as a whole bar, the missing slots silent, so the
   loop keeps beat 1 on the click. The other way is a loop exactly as long as its notes, which a generated
   run of an odd length already does, and which moves the downbeat on each pass. Slice 1 builds the
   proposal unless Tomisin chooses otherwise.

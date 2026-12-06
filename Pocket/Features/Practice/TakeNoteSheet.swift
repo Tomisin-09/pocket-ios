@@ -43,11 +43,12 @@ struct TakeNoteSheet: ViewModifier {
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(PocketColor.background.ignoresSafeArea())
+        .interactiveDismissDisabled(noteChanged(ref))
         .navigationTitle(ref.value.hasNote ? "Edit note" : "Add a note")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { take = nil }
+                LeaveButton("Cancel", unsaved: noteChanged(ref), losing: LeaveWarning.writing) { take = nil }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { save(ref) }
@@ -56,6 +57,12 @@ struct TakeNoteSheet: ViewModifier {
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
         // Seed from the take being edited, not from the last one edited.
         .onAppear { draft = ref.value.note ?? "" }
+    }
+
+    /// Whether Cancel would lose words: the field isn't the take's note (ADR 0343).
+    private func noteChanged(_ ref: StableRef<Recording>) -> Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            != (ref.value.note ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// `setNote` trims and stores `nil` for an empty result, so a cleared editor removes the note rather

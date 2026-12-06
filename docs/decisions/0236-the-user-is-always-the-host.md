@@ -8,6 +8,11 @@
 - **Amended by:** ADR 0307 (2026-11-18) — **D2**: a take with no name of the player's exports as its
   caption and its number, then the date: `Slow Bend · Chorus · Take 3 · 1 Oct 2026.m4a`. A take the
   player named exports as before. The rest of D2 stands.
+- **Amended by:** ADR 0341 (A length per note, and ties, 2026-12-06) — **D9**: a written tab with a time
+  signature has lengths, so its PDF is drawn spaced by length, with stems, beams and ties under the
+  strings. Its plain text stays in order and evenly spaced, with the bar lines the lengths make, and its
+  last line says plain text can't show how long each note lasts. A tab on *None*, and a song's tab, export
+  as before. MusicXML, Guitar Pro and MIDI stay out.
 - **Supersedes:** ADR 0150 — its parked proposal is decided. Export is accepted on the tool-not-host frame
   (D1), without the legal review it waited on. Its proposed points 1 (export only, hosting closed),
   2 (a share action on the take rows), 4 (one take at a time) and 5 (mic-only) are taken as written.

@@ -149,7 +149,7 @@ struct NewExerciseSheet: View {
                                           initialSignature: initialSignature,
                                           initialInstrument: instrument, initialSongs: initialSongs,
                                           initialSkillIDs: statedSkillIDs, initialName: seed?.name ?? "",
-                                          initialTriads: seed?.triads, create: create)
+                                          initialTriads: seed?.triads, leavesByCancel: true, create: create)
                 } else {
                     ExerciseTemplatePicker(instrument: $instrument) { template, instrument in
                         chosen = TemplateChoice(template: template, instrument: instrument)
@@ -164,8 +164,12 @@ struct NewExerciseSheet: View {
             }
             .tint(PocketColor.practice)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                // A form opened on its own asks before it lets go of an exercise (ADR 0343); the picker has
+                // nothing to lose.
+                if fixedTemplate == nil {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
                 }
             }
         }

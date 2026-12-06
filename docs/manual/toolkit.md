@@ -148,23 +148,41 @@ The writer is the same neck as Name the notes, in the Toolkit's colour.
      | state: Toolkit ▸ My tabs ▸ +, fifteen notes written in two sections -->
 
 - Name it at the top, or leave it: an unnamed tab is called *Untitled tab*.
+- **Rhythm**, under the name, opens a sheet. **None** keeps the tab as notes in order, with the bar
+  lines you place. Pick a time signature instead (*4/4*, *3/4*, *6/8* and the rest) and every note has a
+  length, and the bar lines come from the lengths; **The first note falls on** moves the first note later
+  in its bar, for a tab that starts on a pickup. Go back to **None** and the bar lines you placed come
+  back.
 - The strip shows your notes as chips, with a **+** where the next one goes. **Tap the neck** and the
   note fills the **+**, which moves on. Nothing plays. **Names on** over the neck shows every spot's
   note name; tap it for **Names off**, here and in Name the notes and Draw your own.
+- Turn on **Chords**, under the neck, to put a double-stop or a chord on one chip, a note per string.
 - Bends (with pre-bends and releases), vibrato, hammer-ons, pull-offs and slides go on the note you
-  just placed, as they do in Name the notes. Turn on **Chords** to put a double-stop or a chord on one chip, a note per string.
+  just placed, behind **Techniques** under the neck. Shut, it says what's on that note, *None on note 3*
+  or *Hammer-on · Vibrato*; tap it to open **Into it**, **Bend** and **Vibrato**, as in Draw your own.
 - **Tap a note** to change it. The line under the strip then offers **Insert before** it, after which
   each tap adds a note there, and **Take** it **out**. Tap another note, or **Back to the end**, to go
   back to writing at the end.
-- **Bar line** puts a bar line before the lit chip, or takes it away. **Section** starts a section
-  there: pick *Intro*, *Verse*, *Chorus* or another, or type a name. Tap a heading in the strip to
+- With a time signature, **Length**, under the strip, is how long a note lasts: a quarter, an eighth, a
+  triplet or a sixteenth. It sets the note you've picked, and every note you place after it; **All
+  notes** gives the whole tab that length. **Rest** writes a rest, and **Tie** holds a note on: on a note
+  you've picked, it ties it to the one before when that's the same strings and frets, and at the **+** it
+  holds the last note on for the length you've chosen. A tied note is written *(7)* under an arc. The
+  strip draws the rhythm under the notes, and the line over it says where the next note falls, *bar 2,
+  the and of 3*, and how short the last bar is.
+- With no time signature, **Bar line** puts a bar line before the lit chip, or takes it away.
+  **Section** starts a section there: pick *Intro*, *Verse*, *Chorus* or another, or type a name. Tap a heading in the strip to
   rename it, or **Take the heading off**; its bar line stays.
 - **↶** and **↷** undo and redo everything since you opened it, bar lines and sections included.
-- **The tab so far** draws it under the neck as you go. It saves as you go, and **Done** goes back.
+- **The tab so far** draws it under the neck as you go.
+- **Done** keeps the tab and goes back. Nothing is kept until you tap it: **Back** with something written
+  asks *Leave without saving?*, and **Leave** goes without it.
 - A new instrument asks first, since it clears the frets. **↶** brings them back.
 
 A tab with sections is drawn a section at a time, each under its heading, with its bar lines, and rows
-that keep whole bars together.
+that keep whole bars together. A tab with a time signature is drawn spaced by how long each note lasts,
+with its rhythm under the strings, and its PDF prints it the same way. Plain text can't show a length:
+it keeps the notes in order, with the bar lines the lengths make.
 
 <!-- shot: toolkit/tab-read | role: screen
      | alt: Pentatonic run open to read, drawn as tab under its Intro and Verse headings with bar lines, and Edit at the top

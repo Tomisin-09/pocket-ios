@@ -60,6 +60,14 @@ struct ExerciseShapeSheet: View {
     /// answer. While it's non-`nil` nothing has been written.
     @State private var pendingRhythmChange: RhythmChangePrompt?
     @State private var saveFailed = false
+    /// The shape as the sheet opened, to tell what Cancel would lose (ADR 0343): a mode switched is a change,
+    /// since Done would keep the other mode's content.
+    @State private var opened: FormFields?
+    private var shapeFields: FormFields {
+        FormFields(strum, run, scale, arpeggio, customDrill, chords, strumChords, scaleMode, runMode, arpeggioMode,
+                   arpeggioShape, triads)
+    }
+    private var shapeChanged: Bool { opened.map { $0 != shapeFields } ?? false }
     /// The stored content was written by a newer version and this one can't read it (ADR 0313 D4). The
     /// sheet then says so in place of an editor, and Done writes nothing.
     private let contentIsUnreadable: Bool
@@ -117,10 +125,15 @@ struct ExerciseShapeSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .interactiveDismissDisabled(shapeChanged)
+            .onAppear { if opened == nil { opened = shapeFields } }
             .navigationTitle("Edit shape")
             .navigationBarTitleDisplayMode(.inline)
             .tint(PocketColor.practice)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    LeaveButton("Cancel", unsaved: shapeChanged, losing: LeaveWarning.changes) { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { done() }
                         .disabled(!canCommit)

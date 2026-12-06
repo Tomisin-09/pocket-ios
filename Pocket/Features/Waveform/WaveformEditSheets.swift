@@ -72,6 +72,13 @@ struct LoopEditSheet: View {
     @State private var isFavorite: Bool
     // The backing-track flag (ADR 0135) — a local copy like every other field, written on Done.
     @State var isBackingTrack: Bool
+    /// The fields as the sheet opened, to tell what Cancel would lose (ADR 0343).
+    @State private var opened: FormFields?
+    private var fields: FormFields {
+        FormFields(name, colorChoice, mastery, focus, commandTempo, loopType, tags, skillIDs, isFavorite,
+                   isBackingTrack)
+    }
+    private var loopChanged: Bool { opened.map { $0 != fields } ?? false }
     // The loop's journal now lives here in settings (read-only), off the waveform row (ADR 0067).
     @State var showingJournal = false
     // "Active listening" ear-training mode on this loop (ADR 0104) — ears-only playback + journal capture.
@@ -212,13 +219,15 @@ struct LoopEditSheet: View {
             // The backing-track hint's pointer (ADR 0220 D4): the toggle sits below the medium
             // detent's fold, so the sheet brings it into view rather than asking for a scroll.
             .modifier(ScrollsIntoView(id: Self.backingTrackRowID, when: pointsAtBackingTrack))
+            .interactiveDismissDisabled(loopChanged)
+            .onAppear { if opened == nil { opened = fields } }
             .navigationTitle("Edit loop")
             .navigationBarTitleDisplayMode(.inline)
             // After the first frame, not during presentation — see `tagPool`.
             .task { tagPool = LibraryPools.loopTags(in: modelContext) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: loopChanged, losing: LeaveWarning.changes) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {

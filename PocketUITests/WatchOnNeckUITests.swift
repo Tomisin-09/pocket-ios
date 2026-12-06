@@ -210,15 +210,6 @@ final class WatchOnNeckUITests: UITestCase {
         return inReach(element, in: app)
     }
 
-    /// Whole on screen and 40 points clear of the home indicator: iOS 18 calls a button hittable with 11
-    /// points of it showing at the foot of the screen, and a tap there goes to the system.
-    @MainActor
-    private func inReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        guard element.exists, element.isHittable else { return false }
-        let window = app.windows.firstMatch.frame
-        return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - 40
-    }
-
     @MainActor
     private func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())

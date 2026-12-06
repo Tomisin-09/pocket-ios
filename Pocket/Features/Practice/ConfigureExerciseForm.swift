@@ -24,7 +24,12 @@ struct ConfigureExerciseForm: View {
     let initialSongs: [Song]
     let create: (NewExercisePlan) -> Void
 
+    @Environment(\.dismiss) var dismiss
     @State var name = ""
+    /// What the form authored as it opened, to tell what leaving would lose (ADR 0343).
+    @State var opened: FormFields?
+    /// Opened on its own, with Cancel; pushed from the template picker, it has Back.
+    let leavesByCancel: Bool
     @State var command: Int
     @State var signature: TimeSignature
     /// The authored strum pattern for a strumming template — seeded from the template default and
@@ -115,13 +120,14 @@ struct ConfigureExerciseForm: View {
     init(template: ExerciseTemplate, initialCommand: Int, initialSignature: TimeSignature,
          initialInstrument: Instrument = .guitar, initialSongs: [Song] = [],
          initialSkillIDs: [String] = [], initialName: String = "", initialTriads: TriadRun? = nil,
-         create: @escaping (NewExercisePlan) -> Void) {
+         leavesByCancel: Bool = false, create: @escaping (NewExercisePlan) -> Void) {
         self.template = template
         if let initialTriads {
             _triads = State(initialValue: initialTriads)
             _arpeggioShape = State(initialValue: .triads)
         }
         self.initialCommand = initialCommand
+        self.leavesByCancel = leavesByCancel
         self.initialSignature = initialSignature
         self.initialInstrument = initialInstrument
         self.initialSongs = initialSongs
@@ -218,11 +224,22 @@ struct ConfigureExerciseForm: View {
             SkillPickerSheet(offeredSkillIDs: $skillOffered, keptSkillIDs: $skillKept, title: "Works on")
         }
         .toolbar {
+            if leavesByCancel {
+                ToolbarItem(placement: .cancellationAction) {
+                    LeaveButton("Cancel", unsaved: hasUnkeptWork, losing: LeaveWarning.new("exercise")) { dismiss() }
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Create") { create(plan) }
                     .disabled(!canCreate)
             }
         }
+        // A form opened on its own asks on Cancel; pushed from the picker, on Back. Either way the sheet holds
+        // its swipe while there's work in it (ADR 0343).
+        .interactiveDismissDisabled(hasUnkeptWork)
+        .leaveWarningBack(unsaved: !leavesByCancel && hasUnkeptWork, losing: LeaveWarning.new("exercise"),
+                          leave: { dismiss() })
+        .onAppear { if opened == nil { opened = authoredFields } }
     }
 }
 

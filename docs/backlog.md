@@ -21,33 +21,31 @@ Techniques button, rhythm and ties, chords.
   row that says what's on the note (*None on this note*); shut, and open in a Legato drill. The row is
   Generate's *Advanced* header rather than the mockup's filled button, so both halves of the editor
   fold alike.
+- **A length per note, and ties, in Draw your own.** **ADR 0341**, slice 1, on `pocket-515-rhythm-and-ties`
+  (from `pocket-513`, #501). *Length* (♩ ♪ 3 ♬) under the row with *All notes*, *Tie* beside *Rest*, the
+  rhythm drawn under the chips, bar lines where the lengths add up. Stored as `FretboardDrill.lengths`
+  (twelfths, a list beside the notes since a rest has a length too) and `FretNote.tied`. 0121's *Keep
+  note speed / Re-measure* question for one faster note: kept as it is (Tomisin, 12-06).
+- **Rhythm in Write a tab, optional per tab.** **ADR 0341 D9**, slice 2, on `pocket-516-tab-rhythm`
+  (stacked on slice 1, #502). Board 5. A **Rhythm** row under the title and its sheet (**None** or a
+  preset, *The first note falls on* for a pickup); with a time signature *Length*, *Rest* and *Tie* in
+  place of *| Bar line*, the header's *bar 4, beat 4* and a tally, and the reading view, *The tab so far*
+  and the PDF spaced by length (`PieceStaff.staff`, `TabStaffView`). Plain text stays in order. Stored as
+  optional `lengths`, `ties` and `meter` on `WrittenTabPayload`. A meter change partway through a tab
+  is still not in this pass.
+- **The writer's techniques behind one row, and no stutter on a tap.** **ADR 0342**, on the same branch
+  (Tomisin, 12-06, from slice 2's phone pass). *Techniques* under the neck and *Chords*, shut as it opens.
+  A tap no longer saves: the tab is kept on *Done*, and *Back* with work unkept asks *Leave without
+  saving?* (D2, revised from a save 0.6 s after the taps pause, which still lagged on the phone), so My tabs
+  underneath never redraws while you write. Name the notes keeps its marks open (not decided here).
+- **Leaving unsaved work asks first, app-wide.** **ADR 0343**, `pocket-517-leave-warnings`, stacked on
+  pocket-516 (Tomisin, 12-06: *"add the warnings where it might be generally good practice"*). Cancel or
+  Back asks *Leave without saving?* on every screen that keeps work only on Done/Save/Create, when
+  something has changed; the swipe is held meanwhile. Edit shape gains Cancel. Pickers and settings
+  sheets don't ask; the list is in D1, to check on the phone.
 
 ### Agreed, not built
 
-- **A length per note, and ties, in Draw your own.** The Subdivision picker becomes **Length** of the
-  note in hand (♩ ♪ 3 ♬), under the row: it sets a picked note and sticks for the next ones; *All
-  notes* keeps today's whole-run change (ADR 0336 D4). Beams under the chips; bar lines where the
-  lengths add up. **Tie** sits beside Rest (Tomisin, 12-05: ties come in the first pass): on a picked
-  note it ties to the one before when they share a string and fret; at the + it holds the last note on
-  for the length in hand. Drawn as an arc and *(3)*; on the run board the dot stays lit with no new
-  strike. Stored as optional per-note keys on `FretNote` (a length in twelfths of a beat, and `tied`),
-  **not** a `FretTechnique` case, which an older build would fail to decode. `notesPerBeat` becomes the
-  **fastest** note, the one the command tempo is counted in (ADR 0121's note rate). An older build plays
-  a mixed drill evenly at its fastest length and picks a tied note again. Dotted lengths were the
-  rejected alternative. Owed to the ADR: how a part-full last bar plays, and what Hear does with a tie.
-- **Rhythm in Write a tab, optional per tab** (Tomisin, 12-05). Board 5. A **Rhythm** row under the
-  title opens a sheet: **None** (today's tab, the bar lines you place) or one of
-  `TimeSignature.presets`, and *The first note falls on* (a stepper in eighths, for a pickup). With a
-  time signature: bar lines come from the lengths, so *| Bar line* gives way to **Rest** and **Tie**;
-  the Length control as in Draw your own; the header says *bar 4, beat 4*; *The tab so far* and the
-  reading view (board 4) space notes by length, with stems, beams and ties under the tab staff, and
-  wrap by whole bars. Hand-placed bars are kept while rhythm is on and come back with None. Notes
-  written before rhythm was on start as eighths. A tie stays drawn with None (it still means "don't
-  pick it again"). **No key is needed**: a key only matters for a staff of note heads, which the app
-  doesn't draw and won't (a notation engraver is out of scope). The PDF export can draw the rhythm;
-  plain-text tab can't, and stays as it is. A change of meter partway through a tab is not in this pass:
-  such a tab stays on None. Schema: optional fields on `WrittenTabPayload` (meter, pickup, a length per
-  note, tied, rests), which an older build ignores.
 - **Chords in Draw your own, with muted strings** (Tomisin, 12-05: "add the muted strings, probably
   doesn't cost too much"). The *Chords* switch and its caption as on Name the notes' *Fret & string*
   sheet, ✕ mutes included. Board 2. Amends ADR 0336 D1, which turned chords, mutes and lead-ins off for
@@ -65,6 +63,29 @@ Techniques button, rhythm and ties, chords.
   the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
   0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
   branch, to keep it to the rename.
+- **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
+  on the phone with #501: "even on the first note there's still a chance you can slide into it, it
+  shouldn't be none right?"). **Decided 12-06, below.** Two things are tangled in that question:
+  - *None on note 1* says what **is** on the note, not what's allowed: a bend or vibrato can still go
+    on note 1, and the row then says so. If it reads as "nothing possible", a rewording (*Nothing on
+    note 1 yet*) is a one-line change to `NeckTechniques`.
+  - **The real gap:** on the first note, *Into it ▸ Slide* is greyed out (*The first note has nothing
+    before it*). A drill stores a slide as "slid here from the note before", so note 1 has nothing to
+    slide from; and Name the notes' slide in **from nowhere** (`LeadIn.Start.below` / `.above`, tab
+    `/7`, `\7`) is one of the lead-ins ADR 0336 D1 turned off for drawing (`parts.leadIns`). Adding
+    it: *Into it ▸ Slide* on any note with nothing before it, offering *From below* and *From above*;
+    stored as a **new optional key** on the drill's note (an older build ignores it and plays the note
+    picked), not a new `FretTechnique` case, which would fail the whole drill's decode on an older
+    build; written in the row as tab writes it, and drawn on the run board as Name the notes already
+    draws a lead-in. Needs an ADR amending 0336 D1.
+  - **A hammer-on from nowhere** (the note sounded by the fretting hand alone, no pick) goes with it in
+    legato playing. Unlike the slide it is **new to Name the notes too**: `LeadIn.direction(into:)`
+    returns `nil` for a legato start from `.below` or `.above` on purpose, since a lead-in moves from
+    one pitch to another and a hammer-on from nowhere has no first pitch. So it needs its own call,
+    most likely a mark on the note (as `tied` will be) rather than a lead-in.
+  **Decided (Tomisin, 12-06): reword the shut line, and build both**, the slide in from below or above
+  and the hammer-on from nowhere. Its own branch and ADR (amending 0336 D1), after Write a tab's rhythm
+  (ADR 0341 slice 2).
 
 ### Parked
 

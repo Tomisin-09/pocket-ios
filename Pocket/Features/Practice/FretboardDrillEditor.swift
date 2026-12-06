@@ -2,9 +2,10 @@ import SwiftUI
 
 /// **Draw your own** (ADR 0065 build 2, rebuilt on the shared neck by ADR 0336): a run placed note by note
 /// on the neck Name the notes and the tab writer use (`NeckNoteEditor`). The row under it keeps the note in
-/// hand in the middle, with bar lines drawn from the meter and the subdivision; the three notes either side
-/// are numbered on the neck; and the **+** at the end grows the run, so there's no bar limit (D3). Pick a
-/// note to change it, put one in before it or take it out; *Rest* writes a rest. A new subdivision keeps the
+/// hand in the middle, with bar lines where the notes' lengths add up (ADR 0341 D2); the three notes either
+/// side are numbered on the neck; and the **+** at the end grows the run, so there's no bar limit (D3). Pick a
+/// note to change it, put one in before it or take it out; *Rest* writes a rest and *Tie* holds a note on
+/// (0341 D4). *Length* sets the picked note's length and the next ones' (0341 D1); *All notes* keeps the
 /// notes (D4). *Into it* joins a note to the one before (D5); in a Legato drill the joins the template works
 /// out show first, and a drawn one overrides them.
 ///
@@ -37,6 +38,9 @@ struct FretboardDrillEditor: View {
     @State private var playOnceToken: Date?
     /// *Techniques* open: shut by default, open in a Legato drill, where the joins are the point (ADR 0340).
     @State private var showsTechniques: Bool
+    /// The length, in twelfths of a beat, each note placed at the + gets (ADR 0341 D1): set by *Length*, and
+    /// it sticks. Opens at the last slot's length, so a run goes on as it was going.
+    @State var lengthInHand: Int
     /// The guide's scale by name (`""` is off) and its key, kept on the phone rather than on the drill, so the
     /// next drawing opens on the last guide (ADR 0337 D6); the scales' canvas and the arpeggios' keep their own
     /// (`AppSettings.drawGuideKey`). Read through `referenceScale`. Non-private for `+Guide.swift`.
@@ -67,6 +71,7 @@ struct FretboardDrillEditor: View {
         _draft = State(initialValue: draft)
         _lastWritten = State(initialValue: drill.wrappedValue)
         _showsTechniques = State(initialValue: template == .legato)
+        _lengthInHand = State(initialValue: Self.openingLength(draft.content))
         _neckTarget = State(initialValue: draft.marked.flatMap { NameTheNotesSheet.fret(of: draft.content.labels[$0]) })
     }
 
@@ -92,17 +97,17 @@ struct FretboardDrillEditor: View {
     var body: some View {
         Group {
             // The neck you tap comes first, under *Generate | Draw your own*, so it's on screen when the editor
-            // opens, and the row it fills straight under it, so a tap shows up under the finger; then ↶ ↷, the
-            // marks for the note just placed behind *Techniques*, and the subdivision. The preview, which only
-            // watches, goes last (ADR 0337 D1, D5; ADR 0340).
+            // opens, and the row it fills straight under it, so a tap shows up under the finger; then the length
+            // of the note in hand, ↶ ↷ with *Rest* and *Tie*, and the marks for the note just placed behind
+            // *Techniques*. The preview, which only watches, goes last (ADR 0337 D1, D5; ADR 0340; ADR 0341).
             Group {
                 neckEditor(.neck)
                     .sheet(isPresented: $showingGuide) { guideSheet }
                 rowSection
+                lengthRow
                 controlsRow
                 techniquesHeader
                 if showsTechniques { neckEditor(.marks) }
-                subdivisionRow
             }
             .editorRowInsets()
             previewRow
@@ -134,18 +139,6 @@ struct FretboardDrillEditor: View {
             .accessibilityIdentifier("drill.techniques")
     }
 
-    /// The subdivision: a new one keeps every note in order (ADR 0336 D4).
-    private var subdivisionRow: some View {
-        Picker("Subdivision", selection: Binding(get: { draft.content.notesPerBeat },
-                                                 set: { perBeat in change { $0.setNotesPerBeat(perBeat) } })) {
-            ForEach(FretboardSubdivisions.options, id: \.perBeat) { option in
-                Text(option.label).tag(option.perBeat)
-            }
-        }
-        .pickerStyle(.segmented)
-        .accessibilityLabel("Fretboard subdivision")
-    }
-
     /// The shared neck, with only what a drill can hold (ADR 0336 D1): no Chords, no ✕s, no lead-ins. Drawn in
     /// two pieces, the neck and then *Into it*, *Bend* and *Vibrato*, with the row between them (ADR 0337 D5).
     /// *Guide* sits on the neck's top row with *Names* (D2), and the guide's sheet hangs off that row: picking a
@@ -153,8 +146,12 @@ struct FretboardDrillEditor: View {
     private func neckEditor(_ piece: NeckEditorPiece) -> some View {
         NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
                        noun: "note", voice: .drawing, scrollTarget: neckTarget,
-                       write: { labels in change { $0.write(editorLabels: labels) } },
-                       onPlace: { string, fret in change { $0.place(string: string, fret: fret) } },
+                       write: { labels in
+                           change { $0.adding(length: lengthInHand) { $0.write(editorLabels: labels) } }
+                       },
+                       onPlace: { string, fret in
+                           change { $0.adding(length: lengthInHand) { $0.place(string: string, fret: fret) } }
+                       },
                        onMute: { _ in }, onInstrument: nil, leading: guideSlot, trailing: EmptyView(),
                        parts: .drawing, maxFret: Self.maxFret, guide: guide, piece: piece)
             .environment(\.neckAccent, tint)

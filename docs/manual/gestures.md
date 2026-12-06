@@ -133,6 +133,11 @@ a **block inside a routine** it is **Record** — marking that block to capture 
 Deleting is not final straight away. A toast appears with an **Undo**, and the row only really goes
 when the toast does.
 
+**Swiping a sheet down** closes it, except while it holds work you haven't saved: notes you've placed, a
+chord or progression you've built, words you've written, or fields you've changed. Then it stays put, and
+**Cancel** (or **Back**) asks *Leave without saving?* first. **Leave** goes without it; tap outside the
+question to keep editing. Change something back and there's nothing to ask about.
+
 ## On the waveform
 
 The waveform is the one place where dragging means several things depending on where you start.

@@ -21,7 +21,7 @@ extension PieceStaff {
     static func systems(of notes: PieceNotes, spelling: NoteSpelling, fitting characters: Int,
                         gap: Int = 2) -> [System] {
         let columns = columns(of: notes, spelling: spelling)
-        let bars = Set(notes.bars)
+        let bars = Set(notes.drawnBars)
         return sectionRanges(of: notes).map { range in
             let inSection = columns.filter { range.notes.contains($0.note) }
             // A new bar where a bar line stands before a column, except at the section's start: the heading

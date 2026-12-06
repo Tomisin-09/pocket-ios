@@ -16,18 +16,42 @@ struct PieceNotes: Equatable, Sendable {
     /// A written tab's bar lines and sections (ADR 0235 D4), between its notes. A loop's piece has neither.
     var bars: [Int]
     var sections: [TabSection]
+    /// A written tab's rhythm (ADR 0341 D9): each note's length in twelfths of a beat, which notes are held
+    /// on from the one before, and its time signature. A loop's piece has none of them, and a tab on *None*
+    /// has no meter, so it's drawn in order.
+    var lengths: [Int]
+    var ties: [Bool]
+    var meter: TabMeter?
 
     init(labels: [PieceLabel?], openMidi: [Int]? = nil, tuningLabel: String? = nil, bars: [Int] = [],
-         sections: [TabSection] = []) {
+         sections: [TabSection] = [], lengths: [Int] = [], ties: [Bool] = [], meter: TabMeter? = nil) {
         self.labels = labels
         self.openMidi = openMidi
         self.tuningLabel = tuningLabel
         self.bars = bars
         self.sections = sections
+        self.lengths = lengths
+        self.ties = ties
+        self.meter = meter
     }
 
-    /// Whether it has bar lines or sections to draw, which only a written tab can.
-    var hasStructure: Bool { !bars.isEmpty || !sections.isEmpty }
+    /// Whether it has bar lines, sections or a rhythm to draw, which only a written tab can.
+    var hasStructure: Bool { !drawnBars.isEmpty || !sections.isEmpty || rhythm != nil }
+
+    /// Its rhythm, when it has a time signature and a length for every note: what the staff spaces it by.
+    var rhythm: DrillRowRhythm? {
+        guard let meter, !labels.isEmpty, lengths.count == labels.count else { return nil }
+        return DrillRowRhythm(lengths: lengths, isNote: labels.map { $0 != nil }, meter: meter)
+    }
+
+    /// The bar lines drawn: from the lengths with a time signature, else the ones placed by hand.
+    var drawnBars: [Int] {
+        guard let rhythm else { return bars }
+        return (1..<max(1, count)).filter { rhythm.barLine(before: $0) }
+    }
+
+    /// Whether note `index` is held on from the one before: written `(7)`.
+    func isTied(_ index: Int) -> Bool { ties.indices.contains(index) && ties[index] }
 
     /// The sections with a note in them: a heading waiting for the next note written isn't one yet.
     var sectionsWithNotes: [TabSection] { sections.filter { $0.start < count } }

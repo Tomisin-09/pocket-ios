@@ -88,7 +88,10 @@ struct PieceDrawing: View {
     }
 
     @ViewBuilder private var drawing: some View {
-        if piece.hasFrettedLabels && piece.hasStructure {
+        if piece.hasFrettedLabels && piece.rhythm != nil {
+            // A written tab with a time signature, spaced by length (ADR 0341 D9).
+            TabStaffView(piece: piece, spelling: spelling)
+        } else if piece.hasFrettedLabels && piece.hasStructure {
             // A written tab with bar lines or sections (ADR 0235 D5). A loop's piece has neither, and takes
             // the path below, unchanged.
             sectionedStaff

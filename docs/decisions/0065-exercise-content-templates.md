@@ -19,6 +19,10 @@
   beat groups, the Bars stepper, re-gridding by beat position) gives way to the shared neck editor's
   row: the + grows the run with no cap, and a new subdivision keeps the notes. T4's evenly gridded drill
   stands; `FretNote` gains bends and vibrato in 0336's slice 2.
+- **Amended by:** ADR 0341 (A length per note, and ties, 2026-12-05) — build 2's **grid narrowing**: a
+  drawn drill can carry a length per slot, in twelfths of a beat, and its notes' beats are worked out from
+  them; a note can be tied to the one before. An even run is still the grid and is stored as before; beats
+  stored per note stay deferred. T4's value blob stands, at version 1.
 
 ## Context
 

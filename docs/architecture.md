@@ -813,6 +813,15 @@ each note you hear, then name them. The pieces, from the audio up:
   - Since **ADR 0340** Draw your own's `.marks` piece is drawn only while its *Techniques* row is open: an
     `EditorDisclosureHeader`, the run editors' *Advanced*, whose shut line is the pure `NeckTechniques`.
     Open or shut is `@State`, opening open for `ExerciseTemplate.legato`.
+  - Since **ADR 0341** a drawn drill can have a **length per slot**: `FretboardDrill.lengths`, twelfths of
+    a beat parallel to `notes` (rests included), encoded only when uneven, and `FretNote.tied` (`true` or
+    absent). `NoteLength` (`FretboardDrill+Lengths`) names the four lengths; `activeNoteIndex`,
+    `lengthInBeats`, `paddedToWholeBars` and `rebarred` read `unevenLengths` and keep the grid arithmetic
+    when it's `nil`. `notesPerBeat` is the fastest note's rate (rests excluded), which 0121's binding and
+    0332's reach step read. `DrillContent` carries `lengths` and `ties` beside `labels`; *Length*, *All notes*
+    and *Tie* are `DrillDraft+Rhythm`, and a note placed at the + takes the editor's length in hand through
+    `adding(length:_:)`. The row's bar lines, beams and triplet marks are the pure `DrillRowRhythm`, drawn by
+    `DrillRowRhythmMarks` in one overlay over the strip from each chip's bounds (`DrillChipBoundsKey`).
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and
@@ -1391,7 +1400,9 @@ libraries all adopt it, and every parameter is optional so a list declines what 
 `\.rowDeletion` environment seam into a screen-scoped `RowDeletionCoordinator`, installed by
 `.pocketRowUndoHost()`: the row is **hidden and the delete deferred** behind a 4-second
 `UndoToastView`, committing when the timer expires, a second delete arrives, the screen disappears or
-the app backgrounds. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
+the app backgrounds. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
+it to autosave: the window often closes as the app leaves the foreground, and a closed app had brought
+the row back on its next launch. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
 0019) and deliberately so — restoring an `Exercise` or `Song` would have to rebuild routine-block
 links and song links that the real delete nullifies, whereas deferring destroys nothing. (Journal
 entries and takes are no longer among them — ADR 0151 made both outlive their unit.) The coordinator is **screen-owned** (`@State`, passed into
@@ -1656,8 +1667,21 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   slot rules Draw your own shares), *Bar line* and *Section* (`TabSectionNamer`), the shared
   `NeckNoteEditor` in the `.writing` voice with `neckAccent` set to the Toolkit's colour, ↶ ↷ for the visit
   (`EditHistory<TabStep>`), and the tab drawn a section at a time (`PieceDrawing(notes:)`). Silent, and
-  never typed or imported. It saves as it goes: the tab is made on its first note or letter of title, and
-  one the visit made and emptied is deleted on close.
+  never typed or imported. Since **ADR 0341** D9 a tab can have a time signature: the **Rhythm** row
+  opens `TabRhythmSheet`, which sets `TabContent.meter` (a `TabMeter`: beats, 4 or 8, and where the first
+  note falls, for a pickup, all in twelfths of a quarter). With one, `TabContent.lengths` and `ties` are
+  edited as Draw your own's are (both contents are `RhythmicRowContent`, whose rules live once in
+  `NoteRowDraft+Rhythm`); *Length* is `NoteLengthControl`, *Rest* and *Tie* replace *Bar line*, and
+  `shownBars` comes from the lengths (`DrillRowRhythm`, given the pickup and the meter's beat groups), the
+  bars placed by hand kept for *None*. The strip lays `DrillRowRhythmMarks` over its chips, and
+  `PieceDrawing` hands a piece with rhythm to `TabStaffView`, which draws the marks `PieceStaff.staff` lays
+  out (`PieceStaff+Rhythm`: lines, beams, ties and text, whole bars per row, each note centred where it
+  falls). Since **ADR 0342** the neck is drawn in two pieces (`.neck`, then `.marks` behind a *Techniques*
+  row, `EditorDisclosureHeader`), and it writes the tab only in `done()` (`saveOrLog`, `saveFailedAlert`):
+  a save as you wrote redrew My tabs under the writer, which decodes every tab, and the writer with it. A new
+  tab is made on *Done* if it has a note or a title; `hasUnkeptWork` compares against `opened`, and while it
+  holds, `leaveWarningBack` (`Pocket/UI/LeaveWarning.swift`) swaps the system Back for one that asks
+  *Leave without saving?*. My tabs saves a delete as it happens.
 - **References** (`ReferencesLibraryView`, ADR 0264) is every `ReferenceLink` in the store, read by one
   unfiltered `@Query` and grouped by the pure `ReferenceLibrary` (`Core/Models/ReferenceLibrary.swift`):
   rows sharing a normalised `urlString` are **one source** (D3), as are rows naming one stored file
@@ -1804,8 +1828,11 @@ empty, because that line was Home's only word about adding a first song.
   *Use a progression* sheet's **Your progressions**, and managed in the Toolkit's `MyProgressionsView`.
 - **`WrittenTab`** (ADR 0235 D8) is the same pattern for a tab the player writes on the neck: `uid`,
   `title`, `createdAt`, `changedAt` and `tabData`, a `WrittenTabPayload` blob (`version`, the labels, the
-  bar lines, the sections, the open strings and the tuning's name). Each label decodes through a lenient
-  wrapper, so a kind this build doesn't know is an unnamed note rather than a lost tab. Declaration
+  bar lines, the sections, the open strings and the tuning's name; since ADR 0341 optional `lengths`,
+  written only when a note isn't an eighth, `ties` as the tied notes' positions, and `meter`, each read
+  with `try?`: lengths that don't fit the notes read as eighths, ties out of range are dropped, and a
+  meter is held to `TabMeter`'s own rules). Each label
+  decodes through a lenient wrapper, so a kind this build doesn't know is an unnamed note rather than a lost tab. Declaration
   defaults and no stored enum, so registering it is additive. No relationships and no Journal line: My
   tabs is its only home.
 - **Folders** (ADR 0210, S1) group exercises and routines, and are modelled on **S3 key prefixes,
@@ -2603,6 +2630,9 @@ true (ADR 0150 §118-121).
   lines, one block per row of tab, kept together on a PDF page: a written tab from
   `PieceStaff.systems`, a song's from `SongTab`, columns placed by `SongTabLayout.spread` (rounded down,
   which keeps its gaps) and one string-name gutter per song so bar numbers stay in their columns.
+  A written tab with a time signature (ADR 0341) also carries a `TabDocument.Staff`; `TabPDF` then draws
+  `PieceStaff.staff`'s marks, the ones `TabStaffView` draws on screen, in place of the lines, and the plain
+  text keeps the notes in order with the lengths' bar lines and says it can't show a length.
   `TabPDF` (`Pocket/UI/`, UIKit) draws those lines on A4 or Letter by locale, chords in indigo (`#4B3F94`) and
   names in terracotta (`#B0391B`), fixed values, so a moon theme never reaches a printed page (0311 D2). `ExportedTabFile` carries a `TabDocument.Source`, not the
   laid-out document, and lays out and writes (`ExportStaging.write`) only in its `FileRepresentation`.

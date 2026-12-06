@@ -25,6 +25,23 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A written tab can have rhythm** (ADR 0341). **Rhythm**, under a tab's name in My tabs, opens a
+  sheet: **None** keeps the tab as notes in order with the bar lines you place, or pick a time signature
+  and say where the first note falls, for a tab that starts on a pickup. With a time signature, every
+  note has a length: **Length** under the strip, **Rest** and **Tie** in place of **Bar line**, and the
+  bar lines come from the lengths. The line over the strip says where the next note falls (*bar 2, the
+  and of 3*) and how short the last bar is. Reading the tab, *The tab so far* and the PDF space the notes
+  by length, with stems, beams, ties and rests under the strings. Plain text keeps the notes in order and
+  says it can't show how long each lasts. **None** brings back the bar lines you placed. An older version
+  of the app reads such a tab in order, without its rhythm, and shows a rest as an unnamed note.
+- **Draw your own has a length per note, and ties** (ADR 0341). **Length**, under the row, sets a note
+  to a quarter, an eighth, a triplet or a sixteenth, and every note placed after it takes the same, so
+  ♩ ♪♪ ♪♪ ♩ can be drawn as it's written. **All notes** gives the whole run one length, as the
+  subdivision did. The row draws the rhythm under the notes (stems, beams, a triplet's 3), puts a bar
+  line wherever the lengths fill a bar, and says how short the last bar is. **Tie**, beside **Rest**,
+  holds a note on from the one before at the same string and fret: written *(7)* under an arc, and not
+  picked again. The tempo is counted in the run's fastest note, and the line under **Length** says
+  which. An older version of the app plays such a drill evenly, at its fastest note.
 - **An exercise can be renamed** (ADR 0339). Its name is now the first line of **About** on its ⓘ
   sheet: change it and tap **Done**. Routines that use the drill show the new name; journal entries keep
   the one it had when you practised. Clearing the line keeps the old name, since a drill always has one.
@@ -83,6 +100,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Leaving work you haven't saved asks first** (ADR 0343). Cancel on Name the notes, a new exercise,
+  Edit shape, a custom chord, a progression, a note, a snag's line, a message to support, a reference
+  link, a skill, a song's or a loop's details, or a goal, with something changed, asks *Leave without
+  saving?* and says what would be lost. **Back** does the same where a screen was pushed, a new
+  exercise's form among them. While there's something to lose the sheet won't swipe away. Nothing
+  changed, or changed back, and it closes as before. **Edit shape** gains a **Cancel**.
+- **The tab writer keeps its techniques behind one row too** (ADR 0342). *Into it*, *Bend* and *Vibrato*
+  sit under **Techniques**, under the neck and **Chords**, which says what's on the note while it's shut
+  (*None on note 3*, *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut.
+  Name the notes is unchanged.
 - **Draw your own keeps its techniques behind one row** (ADR 0340). *Into it*, *Bend* and *Vibrato* now
   sit under **Techniques**, under ↶ ↷, which says what's on the note while it's shut (*None on this note*,
   *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut, so a run of picked
@@ -150,6 +177,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **Tapping the neck in the tab writer no longer stutters** (ADR 0342). Saving the tab as you wrote made My
+  tabs, underneath, read every tab you've kept and draw the writer again, so the delay grew with your tabs.
+  The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with
+  something written asks *Leave without saving?* first, and a tab you open and close unchanged no longer
+  moves to the top of My tabs.
+- **Something you delete stays deleted when Red Moon closes straight after.** A drill, routine, song or
+  take deleted from its list, or a progression from its page, could come back the next time the app
+  opened, if it was closed in the moment after the delete. Each delete is saved as it's made now.
 - **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
   press play: the song played on past the new end, out to where the span used to stop. It loops the
   span you see now, from where you paused if that's still inside it, else from its start. ✕ while
