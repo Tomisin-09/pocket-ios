@@ -94,7 +94,7 @@ final class RoutineLibraryUITests: UITestCase {
                        "Cancel kept the description — the sandbox was not rebuilt")
 
         // Save keeps, and the read-only section draws it.
-        clear(reopened)
+        clear(reopened, called: "the Description field")
         reopened.tap()
         reopened.typeText(token)
         save(in: app)
@@ -274,43 +274,9 @@ final class RoutineLibraryUITests: UITestCase {
     private func setDescription(_ text: String, in app: XCUIApplication) throws {
         tapWhenHittable(app.navigationBars.buttons["Edit"], called: "Edit")
         let field = try descriptionField(in: app)
-        clear(field)
+        clear(field, called: "the Description field")
         field.tap()
         if !text.isEmpty { field.typeText(text) }
-    }
-
-    /// Empty a text field, putting the caret at the end and deleting until it is actually empty.
-    ///
-    /// Three things make the obvious one-liner wrong, and the third only shows up on CI.
-    ///
-    /// An empty SwiftUI `TextField` reports its **placeholder** as its `value`, so the count has to
-    /// come from a value that is really text. A plain `tap()` lands the caret wherever it hit —
-    /// mid-string on a populated field — so the backspaces eat the middle and the following
-    /// `typeText` inserts into the wreckage.
-    ///
-    /// And **a single burst of N deletes does not reliably delete N characters.** A fresh install
-    /// seeds Morning Routine with ADR 0177's description, about 130 characters; on CI's slower
-    /// runner one burst left 17 characters behind on the first attempt and 58 on the retry. So the
-    /// value is re-read and the delete repeated until the field is empty, which converges regardless
-    /// of how many keystrokes a given runner drops. The bound is what keeps a field that genuinely
-    /// will not clear from spinning: it fails, naming what is still in there.
-    ///
-    /// **This is also the failure that says the local simulator is not the environment.** Its
-    /// routine was seeded before ADR 0177 and carried no description at all, so the clear had
-    /// nothing to do and the test passed for a reason that only held on one machine.
-    @MainActor
-    private func clear(_ field: XCUIElement, rounds: Int = 10,
-                       file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<rounds {
-            guard let value = field.value as? String,
-                  !value.isEmpty, value != field.placeholderValue else { return }
-            field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.9)).tap()
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: value.count + 2))
-        }
-        let left = field.value as? String ?? ""
-        XCTAssertTrue(left.isEmpty || left == field.placeholderValue,
-                      "the Description field would not clear in \(rounds) rounds — it still reads “\(left)”",
-                      file: file, line: line)
     }
 
     /// The Description field, matched on the identifier the app sets

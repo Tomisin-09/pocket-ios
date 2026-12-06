@@ -38,6 +38,19 @@ struct FretNote: Codable, Equatable, Hashable {
     var fret: Int
     /// How the note is sounded; `nil` reads as an ordinary picked note.
     var technique: FretTechnique?
+    /// A bend drawn in Draw your own (ADR 0336 D6), in semitones (1…3), under the keys `FrettedNote` writes
+    /// (ADR 0288 D3): `bend` for a bend held, `release` for one let back down to the fret, and `preBend` when
+    /// the string was bent before the pick. `vibrato` is `true` or absent. All four are **optional and
+    /// written only when set**, so a plain note encodes exactly as before, a payload from before them decodes
+    /// unchanged, and an older build ignores them and plays the fret. Read them through `fretted`.
+    var bend: Int?
+    var release: Int?
+    var preBend: Bool?
+    var vibrato: Bool?
+    /// **Held on from the note before**, not sounded again (ADR 0341 D4): a tie, drawn as `(7)` with an arc.
+    /// Only on a note at the same string and fret as the slot before it. `true` or absent, like `vibrato`, so
+    /// an untied note encodes as before and an older build ignores it and picks the note again.
+    var tied: Bool?
 
     init(string: Int, fret: Int, technique: FretTechnique? = nil) {
         self.string = string
@@ -74,6 +87,13 @@ struct FretboardDrill: Codable, Equatable {
     /// One cycle of notes, in order. `nil` is a rest — the hand keeps time but nothing sounds — so
     /// the grid can carry gaps like `StrumPattern`'s rests.
     var notes: [FretNote?]
+    /// How long each slot lasts, rests included, in twelfths of a beat (ADR 0341 D5), parallel to `notes`:
+    /// a drawn run with a length per note. **Written only when the run is uneven**: `nil` is the even grid
+    /// above, one slot every `1 / notesPerBeat` of a beat, so every drill from before this encodes and plays
+    /// exactly as it did. With lengths, `notesPerBeat` is the **fastest** note's rate, the one the command
+    /// tempo is counted in (ADR 0121), and an older build, which ignores this key, plays every slot at that
+    /// rate. Read it through `unevenLengths`, which turns away a list that doesn't fit the notes.
+    var lengths: [Int]?
     /// How many strings the board draws (6 for standard guitar). Stored so a future 7-string or bass
     /// drill round-trips; clamped to at least 1.
     var stringCount: Int
@@ -128,10 +148,12 @@ struct FretboardDrill: Codable, Equatable {
          shadedFrets: ClosedRange<Int>? = nil,
          chords: [DrillChord]? = nil,
          companions: [[FretNote]]? = nil,
+         lengths: [Int]? = nil,
          version: Int = FretboardDrill.currentVersion) {
         self.version = version
         self.notesPerBeat = max(1, notesPerBeat)
         self.notes = notes
+        self.lengths = Self.storedLengths(lengths, count: notes.count, notesPerBeat: max(1, notesPerBeat))
         self.stringCount = max(1, stringCount)
         self.rootPitchClass = rootPitchClass.map { (($0 % 12) + 12) % 12 }
         self.noteGroups = noteGroups
@@ -147,7 +169,7 @@ struct FretboardDrill: Codable, Equatable {
     /// codes and decodes exactly as the synthesized conformance did before; the transients decode to
     /// their `nil` default.
     private enum CodingKeys: String, CodingKey {
-        case version, notesPerBeat, notes, stringCount, rootPitchClass
+        case version, notesPerBeat, notes, stringCount, rootPitchClass, lengths
     }
 
     /// Guitar standard open MIDI, highest-first — the default tuning labels resolve against when
@@ -181,22 +203,30 @@ extension FretboardDrill {
     var noteCount: Int { notes.count }
 
     /// Length of one cycle in beats — `noteCount / notesPerBeat`. An eight-note eighths run is four
-    /// beats (one 4/4 bar).
+    /// beats (one 4/4 bar). A run with a length per note (ADR 0341) is as long as its lengths add up to.
     var lengthInBeats: Double {
-        noteCount > 0 ? Double(noteCount) / Double(max(1, notesPerBeat)) : 0
+        if let lengths = unevenLengths { return Double(lengths.reduce(0, +)) / Double(NoteLength.twelfthsPerBeat) }
+        return noteCount > 0 ? Double(noteCount) / Double(max(1, notesPerBeat)) : 0
     }
 
-    /// The beat offset (from the start of the cycle) at which a note begins.
+    /// The beat offset (from the start of the cycle) at which a note begins. Past the cycle it counts on
+    /// through the next pass, as the even grid always has.
     func beatOffset(ofNote index: Int) -> Double {
-        Double(index) / Double(max(1, notesPerBeat))
+        guard let lengths = unevenLengths else { return Double(index) / Double(max(1, notesPerBeat)) }
+        let total = lengths.reduce(0, +)
+        let passes = index >= 0 ? index / lengths.count : -((lengths.count - 1 - index) / lengths.count)
+        let within = index - passes * lengths.count
+        return Double(passes * total + lengths.prefix(within).reduce(0, +)) / Double(NoteLength.twelfthsPerBeat)
     }
 
     /// Which note index is sounding at a continuous beat position — beats elapsed since the run's
     /// beat anchor. The cycle **wraps**: position `lengthInBeats` returns to note 0. A negative
     /// position (the count-in, before beat 0) and an empty drill both return `nil` — nothing lit.
-    /// Pure and total, so it is exhaustively unit-tested and the view only draws its result.
+    /// Pure and total, so it is exhaustively unit-tested and the view only draws its result. A run with a
+    /// length per note (ADR 0341) walks its lengths; an even run keeps the grid arithmetic it always had.
     func activeNoteIndex(atBeat beatPosition: Double) -> Int? {
         guard noteCount > 0, beatPosition >= 0, beatPosition.isFinite else { return nil }
+        if let lengths = unevenLengths { return Self.slot(atBeat: beatPosition, lengths: lengths) }
         let absolute = Int((beatPosition * Double(max(1, notesPerBeat))).rounded(.down))
         return absolute % noteCount
     }
@@ -235,94 +265,21 @@ extension FretboardDrill {
     ///
     /// A **companion** plays its slot as much as the slot's own note does (ADR 0313 D8), so its slots are
     /// paired with it too: a chord played Together lights, colours and focuses all three notes at once.
+    ///
+    /// **Keyed by string and fret alone** (`FretNote.position`), so how a note is played never splits a
+    /// position in two: a fret hammered once and picked once, or bent once and played straight, is one dot
+    /// (ADR 0336 D6). Until then a Legato drill could stack two dots on one fret. The walk's cues read the
+    /// played note itself (`notes[activeIndex]`), so they keep its technique and bend.
     var plottedPositions: [(note: FretNote, indices: [Int])] {
         var order: [FretNote] = []
         var indicesByNote: [FretNote: [Int]] = [:]
         for index in notes.indices {
-            for note in sounding(at: index) where indicesByNote[note]?.last != index {
+            for note in sounding(at: index).map(\.position) where indicesByNote[note]?.last != index {
                 if indicesByNote[note] == nil { order.append(note) }
                 indicesByNote[note, default: []].append(index)
             }
         }
         return order.map { ($0, indicesByNote[$0] ?? []) }
-    }
-}
-
-// MARK: - Editing (pure — the authoring editor is a thin skin over these, T5; mirrors StrumPattern)
-
-extension FretboardDrill {
-    /// The drill with the slot at `index` set to `note` (a `FretNote` to place one, `nil` to clear it
-    /// to a rest). Out-of-range indices return the drill unchanged. Pure, so the editor just maps a
-    /// tap to this and redraws.
-    func replacingNote(at index: Int, with note: FretNote?) -> FretboardDrill {
-        guard notes.indices.contains(index) else { return self }
-        var updated = notes
-        updated[index] = note
-        return FretboardDrill(notesPerBeat: notesPerBeat, notes: updated,
-                              stringCount: stringCount, rootPitchClass: rootPitchClass,
-                              openMidi: openMidi, version: version)
-    }
-
-    /// Every slot reset to a rest, **preserving the grid** — subdivision, length, string count, and root
-    /// are untouched, only the placed notes clear. Backs the editor's "Clear taps": it wipes what the
-    /// player tapped without disturbing the drill's shape or any overlaid scale guide (device feedback,
-    /// 2026-07-23).
-    func cleared() -> FretboardDrill {
-        FretboardDrill(notesPerBeat: notesPerBeat,
-                       notes: Array(repeating: nil, count: notes.count),
-                       stringCount: stringCount, rootPitchClass: rootPitchClass,
-                       openMidi: openMidi, version: version)
-    }
-
-    /// True when no slot holds a note (every slot is a rest) — the editor disables Clear/Undo when there's
-    /// nothing to remove.
-    var hasNoNotes: Bool { notes.allSatisfy { $0 == nil } }
-
-    /// How many whole bars the placed notes span, given the exercise meter — `notes.count ÷ (beats ×
-    /// subdivision)`, at least one. Backs the editor's Bars stepper and keeps a subdivision change from
-    /// silently collapsing a multi-bar drill to one bar.
-    func barCount(beatsPerBar: Int) -> Int {
-        let perBar = max(1, notesPerBeat) * max(1, beatsPerBar)
-        return max(1, notes.count / perBar)
-    }
-
-    /// The drill re-gridded to a new resolution over `beatsPerBar`, **preserving its bar count** —
-    /// remapping existing notes **by beat position**, not by raw array index (the same fix
-    /// `StrumPattern.resized` carries). Each new slot inherits the old note that fell on the *same*
-    /// beat offset; positions between old notes become rests. Refining keeps notes on their beats;
-    /// coarsening keeps the on-beat notes and drops the sub-beat ones (an inherent, deliberate
-    /// downsample), so visiting a coarser resolution and returning never wipes the tail. A one-bar drill
-    /// stays one bar; an N-bar drill stays N bars.
-    func resized(notesPerBeat newNotesPerBeat: Int, beatsPerBar: Int) -> FretboardDrill {
-        let perBeat = max(1, newNotesPerBeat)
-        let oldPerBeat = max(1, notesPerBeat)
-        let bars = barCount(beatsPerBar: beatsPerBar)
-        let count = max(1, beatsPerBar) * perBeat * bars
-        var resizedNotes: [FretNote?] = Array(repeating: nil, count: count)
-        for newIndex in 0..<count {
-            let oldPosition = Double(newIndex) * Double(oldPerBeat) / Double(perBeat)
-            let rounded = oldPosition.rounded()
-            guard abs(oldPosition - rounded) < 0.0001 else { continue }
-            let oldIndex = Int(rounded)
-            if notes.indices.contains(oldIndex) { resizedNotes[newIndex] = notes[oldIndex] }
-        }
-        return FretboardDrill(notesPerBeat: perBeat, notes: resizedNotes,
-                              stringCount: stringCount, rootPitchClass: rootPitchClass,
-                              openMidi: openMidi, version: version)
-    }
-
-    /// The drill grown or shrunk to `bars` whole bars at the current subdivision, **preserving placed
-    /// notes by index** — growing appends rests, shrinking drops the trailing slots. Backs the editor's
-    /// Bars stepper (device feedback 2026-07-23: the custom-scale canvas was capped at one bar). Bars is
-    /// clamped to at least one.
-    func withBarCount(_ bars: Int, beatsPerBar: Int) -> FretboardDrill {
-        let perBar = max(1, notesPerBeat) * max(1, beatsPerBar)
-        let count = max(1, bars) * perBar
-        var updated = Array(notes.prefix(count))
-        if updated.count < count { updated.append(contentsOf: Array(repeating: nil, count: count - updated.count)) }
-        return FretboardDrill(notesPerBeat: notesPerBeat, notes: updated,
-                              stringCount: stringCount, rootPitchClass: rootPitchClass,
-                              openMidi: openMidi, version: version)
     }
 }
 

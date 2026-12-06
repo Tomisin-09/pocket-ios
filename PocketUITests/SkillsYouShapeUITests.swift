@@ -21,7 +21,7 @@ final class SkillsYouShapeUITests: UITestCase {
         let description = "Layering parts with a pedal"
 
         let addSkills = app.buttons["Add skills"]
-        XCTAssertTrue(reveal(addSkills, in: app), "the goal editor has no Add skills")
+        XCTAssertTrue(findByScrolling(addSkills, in: app), "the goal editor has no Add skills")
         addSkills.tap()
         let newSkill = app.buttons["New skill"]
         XCTAssertTrue(newSkill.waitForExistence(timeout: Self.uiTimeout), "the picker offers no way to make a skill")
@@ -44,7 +44,7 @@ final class SkillsYouShapeUITests: UITestCase {
         app.navigationBars["Add skills"].buttons["Done"].tap()
 
         let row = app.buttons[name]
-        XCTAssertTrue(reveal(row, in: app), "the new skill isn't a row in the goal")
+        XCTAssertTrue(findByScrolling(row, in: app), "the new skill isn't a row in the goal")
         app.buttons["About \(name)"].tap()
         let words = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", description)).firstMatch
         XCTAssertTrue(words.waitForExistence(timeout: Self.uiTimeout), "the ⓘ doesn't show the player's words")
@@ -53,7 +53,7 @@ final class SkillsYouShapeUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: words), "the explanation didn't close")
 
         // Leave the store as it was: delete the skill where it was made.
-        XCTAssertTrue(reveal(addSkills, in: app), "Add skills went missing")
+        XCTAssertTrue(findByScrolling(addSkills, in: app), "Add skills went missing")
         addSkills.tap()
         let listed = pickerList.buttons[name]
         XCTAssertTrue(listed.waitForExistence(timeout: Self.uiTimeout), "the skill isn't under Your own")
@@ -65,7 +65,7 @@ final class SkillsYouShapeUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: listed), "the deleted skill is still listed")
         app.navigationBars["Add skills"].buttons["Done"].tap()
         XCTAssertFalse(app.buttons[name].exists, "the goal still offers a deleted skill")
-        app.buttons["Cancel"].tap()
+        leave(by: app.buttons["Cancel"], in: app)
     }
 
     @MainActor
@@ -74,11 +74,11 @@ final class SkillsYouShapeUITests: UITestCase {
         openExerciseDetail(named: "Alternate Picking", in: app)
         // Works on is one tap down since ADR 0258, on Feel & skills; the row's label carries its value.
         let feel = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Feel & skills")).firstMatch
-        XCTAssertTrue(reveal(feel, in: app), "the ⓘ sheet has no Feel & skills row")
+        XCTAssertTrue(findByScrolling(feel, in: app), "the ⓘ sheet has no Feel & skills row")
         XCTAssertTrue(tap(feel, until: app.navigationBars["Feel & skills"], in: app), "Feel & skills didn't open")
 
         let change = app.buttons["Change skills"]
-        XCTAssertTrue(reveal(change, in: app), "no Works on section on a Picking drill")
+        XCTAssertTrue(findByScrolling(change, in: app), "no Works on section on a Picking drill")
         change.tap()
 
         let picker = app.navigationBars["Works on"]
@@ -91,9 +91,9 @@ final class SkillsYouShapeUITests: UITestCase {
         picker.buttons["Done"].tap()
 
         let setByYou = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Set by you.")).firstMatch
-        XCTAssertTrue(reveal(setByYou, in: app), "a narrowed drill doesn't say it was set by the player")
+        XCTAssertTrue(findByScrolling(setByYou, in: app), "a narrowed drill doesn't say it was set by the player")
         let reset = app.buttons["Use its type’s skills"]
-        XCTAssertTrue(reveal(reset, in: app), "a narrowed drill offers no way back to its type")
+        XCTAssertTrue(findByScrolling(reset, in: app), "a narrowed drill offers no way back to its type")
         reset.tap()
 
         let fromType = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "From its type")).firstMatch
@@ -114,23 +114,23 @@ final class SkillsYouShapeUITests: UITestCase {
         // Last in the template list, so it isn't in the tree until the list is scrolled to it; the shared
         // `chooseTemplate` asks for the row before it scrolls, which only works for rows near the top.
         let freeform = app.buttons["template.freeform"]
-        XCTAssertTrue(reveal(freeform, in: app), "Your own practice isn't in the template list")
+        XCTAssertTrue(findByScrolling(freeform, in: app), "Your own practice isn't in the template list")
         freeform.tap()
 
         let addSkills = app.buttons["Add skills"]
-        XCTAssertTrue(reveal(addSkills, in: app), "making Your own practice offers no Works on")
+        XCTAssertTrue(findByScrolling(addSkills, in: app), "making Your own practice offers no Works on")
         addSkills.tap()
         let picker = app.navigationBars["Works on"]
         XCTAssertTrue(picker.waitForExistence(timeout: Self.uiTimeout), "Add skills opened no picker")
         let skill = app.buttons["Alternate picking"]
-        XCTAssertTrue(reveal(skill, in: app), "Alternate picking isn't in the picker")
+        XCTAssertTrue(findByScrolling(skill, in: app), "Alternate picking isn't in the picker")
         skill.tap()
         XCTAssertTrue(skill.isSelected, "the tap didn't pick the skill")
         picker.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: picker), "the picker didn't close on Done")
 
         let row = app.staticTexts["Alternate picking"]
-        XCTAssertTrue(reveal(row, in: app), "the picked skill didn't land in Works on")
+        XCTAssertTrue(findByScrolling(row, in: app), "the picked skill didn't land in Works on")
         XCTAssertTrue(app.buttons["Change skills"].exists, "Works on still offers Add rather than Change")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "create-form-works-on"
@@ -176,24 +176,15 @@ final class SkillsYouShapeUITests: UITestCase {
         XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "the Practice tap never landed")
         openPracticeLibrary("Exercises", in: app)
         let drill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no \(name) drill in the library")
+        // Swiped to, not waited for: a grouped library can put it below the fold, where it doesn't exist.
+        XCTAssertTrue(findByScrolling(drill, in: app), "no \(name) drill in the library")
         drill.tap()
         let info = app.buttons["Exercise details"]
         XCTAssertTrue(info.waitForExistence(timeout: Self.uiTimeout), "the run screen never opened")
         info.tap()
-        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: Self.uiTimeout), "the ⓘ sheet never opened")
-    }
-
-    /// Swipes until the element is on screen. A `Form` builds its rows lazily, so a row below the fold
-    /// isn't in the tree until it is scrolled to — and `scrollIntoView` gives up on an element that
-    /// doesn't exist yet before its first swipe.
-    @MainActor
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
-        for _ in 0..<maxSwipes {
-            if element.exists && element.isHittable { return true }
-            app.swipeUp()
-        }
-        return element.exists && element.isHittable
+        // The sheet's bar says *Exercise details*, not the drill's name (ADR 0339 D1).
+        XCTAssertTrue(app.navigationBars["Exercise details"].waitForExistence(timeout: Self.uiTimeout),
+                      "the ⓘ sheet never opened")
     }
 
     /// A text field or, for a multi-line one, a text view — SwiftUI's `axis: .vertical` field is

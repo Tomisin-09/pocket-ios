@@ -182,17 +182,19 @@ final class PracticeAudioEngine {
         flushMetronome()
     }
 
-    /// Loop a region (seconds). When playing, the crossfaded loop buffer is rebuilt
-    /// and swapped in immediately (`.interrupts`) so the change is heard at once
-    /// with no overlap; when paused it takes effect on the next `play`.
+    /// Loop a region (seconds). When playing, the crossfaded loop buffer is rebuilt and swapped in
+    /// immediately (`.interrupts`) so the change is heard at once with no overlap. When paused, a seek
+    /// drops the old region's buffer, still queued on the player, so the next `play` primes the new one
+    /// (else ▶ resumed the old bounds); a playhead the new region no longer holds waits at its start.
     /// When `keepingPlayhead` is true and the live playhead still falls inside the new region,
     /// playback continues from there (plays out to the new end, then loops) instead of restarting
     /// from the start (ADR 0067) — a loop-edge resize shouldn't yank the audition to the top.
     func setLoop(start: TimeInterval, end: TimeInterval, keepingPlayhead: Bool = false) {
         loopRegion = (start: start, end: end)
         flushMetronome()
-        guard isPlaying else { return }
-        if keepingPlayhead, AudioMath.playheadInsideLoop(currentTime, start: start, end: end) {
+        let inside = AudioMath.playheadInsideLoop(currentTime, start: start, end: end)
+        guard isPlaying else { seek(toSeconds: inside ? currentTime : start); return }
+        if keepingPlayhead, inside {
             seek(toSeconds: currentTime)    // resume within the new region from here (no restart)
             return
         }
@@ -200,13 +202,14 @@ final class PracticeAudioEngine {
         if scheduleLoopBuffer() { scheduled = true }
     }
 
-    /// Stop looping; if playing, resume straight through from the current position.
+    /// Stop looping and carry on straight through from here — at once if playing, else from the next
+    /// `play`. Paused, the seek is what drops the old loop buffer that `play()` would otherwise resume.
     func clearLoop() {
         loopRegion = nil
         loopBufferFrames = 0
         loopIteration = 0
         flushMetronome()
-        if isPlaying { seek(toSeconds: currentTime) }
+        seek(toSeconds: currentTime)
     }
 
     // MARK: - Private

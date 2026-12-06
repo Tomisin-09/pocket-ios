@@ -44,10 +44,15 @@ extension FretboardDrill {
     /// slots' companions included (ADR 0313 D8), so a chord played Together is all in view. The lowest and
     /// highest fretted (non-open) frets, and whether any slot is an **open string** (fret 0) — common on
     /// bass, where the flagship box is rooted on an open E/A/D/G (ADR 0116 S5). One pass with no arrays
-    /// built: the window is worked out every frame a board walks.
+    /// built: the window is worked out every frame a board walks. A bend reaches the fret it's bent to,
+    /// where the board draws its ghost (ADR 0336 D6), so that's in view too.
     private var reach: NeckReach {
         var reach = NeckReach()
-        for note in notes { if let note { reach.take(note.fret) } }
+        for note in notes {
+            guard let note else { continue }
+            reach.take(note.fret)
+            if let bent = note.bentFret { reach.take(bent) }
+        }
         for group in companions ?? [] { for note in group { reach.take(note.fret) } }
         return reach
     }

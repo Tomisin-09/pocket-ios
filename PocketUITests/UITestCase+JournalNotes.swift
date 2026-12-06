@@ -22,8 +22,7 @@ extension UITestCase {
         try openExercisesFromHome(in: app)
 
         let drill = app.cells.containing(.staticText, identifier: "Alternate Picking").firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no seeded exercise to write a note against")
-        scrollIntoView(drill, in: app)
+        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded exercise to write a note against")
         drill.tap()
 
         let start = app.buttons["Start training routine"]

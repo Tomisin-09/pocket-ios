@@ -56,7 +56,10 @@ struct MyTabsView: View {
                                       tint: PocketColor.toolkit,
                                       menu: [PocketRowMenuItem("Rename", systemImage: "pencil") { startRename(tab) }],
                                       delete: PocketRowDelete(id: tab.uid, name: tab.displayTitle) {
+                                          // Saved now, as the writer's Done is (ADR 0342 D2), not left to
+                                          // autosave: an app closed first would bring the tab back.
                                           modelContext.delete(tab)
+                                          modelContext.saveOrLog()
                                       })
             }
         }

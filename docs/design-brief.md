@@ -255,6 +255,11 @@ Elsewhere, don't reach for a literal hex in views; go through
   neck fills the three notes before the current one and rings the three after it, fading with distance,
   and each carries its note number, so *Differentiate Without Color* holds and a lick that comes back to
   a fret still reads in order.
+- **The editors' neck is a guitar's, and a name never has a line through it** (ADR 0336 D7). The three
+  note editors draw the board, wires, inlays and strings (thicker towards the low one) in ink at an
+  opacity, so the wood reads on both canvases. An empty spot is only its name, on a patch of the wood
+  that hides the string under its letters; a placed note sits on a disc of it. The **Names** pill (*Names
+  on* filled, *Names off* outlined, its state in words) is one switch for all three editors.
 - **A long structured thing on a feed folds to one line** (ADR 0234 D8): a Journal piece is *98 notes ·
   Guitar · Standard · 6 unnamed* until *See the notes*. Where it's the subject of the screen (*Saved on
   this loop*) it's drawn in full, as tab in rows that fit, never a line that scrolls sideways.

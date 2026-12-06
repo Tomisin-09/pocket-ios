@@ -55,6 +55,9 @@
 - **Amended by:** ADR 0330 (Shells, 2026-12-01) — **D4**: the chord namer reads a seventh's shell (root,
   3rd, 7th) as that chord, and a three-note shape that spells a chord with no fifth is called a chord,
   not a triad (*Read from your chord on the neck: C7*). The rest of D4 stands.
+- **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — **D3**: the board, the draw-your-own dot
+  grid, becomes a guitar neck in 0336's slice 3, with the faint names as a switch. Draw your own shares
+  this neck from slice 1. The rest of D3 stands.
 - **Relates to:** 0094 T2b (the call-and-response this takes out of Name the notes) · 0097 (Hear, the
   synth withdrawn here, and D4.3, the route back) · 0093 (the chord namer that names a shape) · 0095
   (My chords, whose one-note-per-string rule the Chords switch follows) · 0065 (exercise templates, whose scales editor

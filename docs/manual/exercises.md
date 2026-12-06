@@ -153,7 +153,7 @@ The screen stays awake while you play, unless you have turned that off in Settin
 While the run plays, the **quick note** button in the toolbar keeps a thought before it goes. It is
 not there when you are stopped, because the **Journal** bar under the staircase writes notes too.
 The **ⓘ** is reachable at any point, including mid-run, and opens the drill's reference
-sheet — its template, description, linked songs, meter and rhythm, and under **Works on** the skills
+sheet, **Exercise details** — its name, template, description, linked songs, meter and rhythm, and under **Works on** the skills
 it works on, so the goals that can bring it into a session. Each skill has its own **ⓘ**.
 
 Its template sets where **Works on** starts. **Change skills** narrows that to what this drill is
@@ -224,18 +224,47 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
      | alt: The New warm-up configure step showing the Name field and the fretboard run editor with its Generate and Draw your own control
      | state: New exercise sheet, Warm-up template chosen, top of the configure step -->
 
-- **Name** — required, and **Create** stays unavailable until you give it one. The field suggests
-  something appropriate to the template.
+- **Name** — filled in from what you choose below it, such as *A minor pentatonic · fret 5* or
+  *G–C–D changes*, and it keeps up as you change those choices. Type over it and it stays as you typed
+  it. Clear it and the suggestion comes back. Basic, Rhythm, Ear training, Theory, Your own practice
+  and a drill you draw yourself have nothing to name it from, so they start empty, and **Create** waits
+  for a name.
 - **The shape** — if your template has an editor, it opens here, seeded so there is always something
   to run. Scales, Arpeggios and the warm-up family offer **Generate** or **Draw your own**: generate
   and you set a finger pattern, where on the neck it starts, how far across it travels and whether
-  it moves; draw and you place the notes yourself. Either way the board above walks it through, or,
-  with **Animate exercises** off, **Watch** walks it once. Each jump from one note to the next shows
+  it moves; draw and the neck comes first, the same guitar neck Name the notes uses, with
+  **Names on** over it to show each spot's note name, or **Names off** to hide them. Tap the neck
+  and the note goes in at the **+**, which moves on; the row straight under the neck keeps the note you're
+  on in the middle, draws a bar line at the end of each bar, and grows as you go, with no limit. The line
+  under the row says what a tap will do. Tap a note in the row to change it; the line then offers
+  **Insert before** it and **Take** it **out**. The three notes either side of yours are numbered on the
+  neck. **Length**, under the row, is how long a note lasts: a quarter, an eighth, a triplet or a
+  sixteenth. It sets the note you've picked, and every note you place after it, so a run of eighths stays
+  eighths; **All notes** gives the whole run that length, keeping every note in order. The row draws the
+  rhythm under the notes, beams and all, and a bar line wherever the lengths fill a bar; the line over it
+  says how short the last bar is. The tempo is counted in the fastest note, and the line under **Length**
+  says which. **Rest**, beside ↶ ↷, writes a rest, and **Tie** holds a note on: on a note you've picked,
+  it ties it to the one before when that's the same string and fret, and at the **+** it holds the last
+  note on for the length you've chosen. A tied note is written *(7)* under an arc, and isn't picked again.
+  **Techniques**, under ↶ ↷, opens on **Into it**, **Bend** and
+  **Vibrato**; shut, it says what's on the note, *None on this note* or *Hammer-on · Vibrato*. It starts
+  shut, except in a Legato drill, where the joins are the point. **Into it** joins a note to the one
+  before it on the same string: a hammer-on, pull-off or slide. **Bend** (½, whole or 1½ steps, with
+  **Pre-bend** and **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row
+  writes them after the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the
+  note being played.
+  The bend is shown, not heard: nothing here sounds the notes. Tap **Guide**, beside **Names**, to pick a
+  key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
+  next drawing opens on the guide you last picked. Either way
+  the board walks it through, above the editor when you generate and at the bottom when you draw, or,
+  with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
+  walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is
   picked, and every note after it on that string is hammered on going up or pulled off coming down.
-  As the board walks, each one is drawn as a curve under the string marked *h* or *p*.
+  As the board walks, each one is drawn as a curve under the string marked *h* or *p*. Drawing your
+  own, the joins show in the row; change one with **Into it**, or choose **Picked** to pick that note.
 - **Your command tempo** — the fastest you can play it cleanly right now. Everything else in the
   staircase derives from it, which is why it is the number the form asks for.
 - **Time signature** — sets the run's accents and count-in length. Defaults to 4/4.
@@ -260,17 +289,30 @@ plays each chord a note at a time, and **Together** lights all three at once and
 time. It also holds the rhythm, **Up and back**, and, when the key's seven climbs the neck,
 **Climb in**: the inversion it climbs in.
 
+A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
+At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
+**Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
+does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
+has the choice: a bass arpeggio always plays its two octaves.
+
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down
 arrows move it along the progression. So an order you got wrong is a couple of taps to fix rather
 than a chord to delete and rebuild. The arrows appear once there are two chords to order.
 
+The chord picker shows one set of shapes at a time: **My chords**, **Movable**, **Triads**,
+**Shells**, **Open**, **Sus & 6ths** and **Jazz & altered**, or on bass **My chords** and **Bass
+shapes**. Swipe sideways, tap a name in the row of tabs, or use the arrows either side of the page's
+name. **Add chord** opens on the page you last picked a chord from. A search looks through every page
+at once and lists what it finds under each page's name. A page with nothing at the chosen root stays
+and says so.
+
 The picker has a **Root** row above the chords. Choose a root and every movable shape is drawn as the
 chord it makes there, *Cm7* at its real fret, so one tap puts that chord in. Your chords and the open
 shapes narrow to that root. **Any** shows everything, and a shape then asks for its root when you tap
-it. **Add chord** opens on **Any**. Swapping opens on the root of the chord you're changing, with its
-shape marked: another shape at the same root is one tap, and the same shape somewhere else is two, the
-root and then the marked shape.
+it. **Add chord** opens on **Any**. Swapping opens on the root of the chord you're changing and on its
+page, with its shape marked: another shape at the same root is one tap, and the same shape somewhere
+else is two, the root and then the marked shape.
 
 **Use a progression**, under **Add chord**, fills the drill for you instead. Nothing is added until you
 ask — a chord drill still starts empty.
@@ -308,8 +350,13 @@ one move.
 ### Changing it later
 
 The shape is editable after the fact: open the drill, and **Edit shape** sits in the header of its
-preview card. The name, description and song links live on the **ⓘ** detail sheet. Only the template
-is fixed. A drill made in a newer version of Red Moon (one that came in an archive or a shared
+preview card. **Done** keeps the change; **Cancel** leaves it as it was, and asks first if you've
+changed anything. The name, description and song links live on the **ⓘ** detail sheet. Only the
+template is fixed.
+
+**Renaming.** The name is the first line of **About** on the **ⓘ** sheet. Change it and tap **Done**.
+Routines that use the drill show the new name; journal entries keep the name it had when you
+practised it. A drill always has a name, so if you clear the line and tap **Done**, it keeps the old one. A drill made in a newer version of Red Moon (one that came in an archive or a shared
 routine) plays with the click alone, and **Edit shape** says so rather than changing it.
 
 That sheet also holds **Where you learned it** — links out to the lesson or tab page the drill came
@@ -331,7 +378,7 @@ sheet and tap the share control in the toolbar: Red Moon writes the drill into o
 hands it to the share sheet, so you send it however you send anything else.
 
 The shape is what crosses — the drill, its meter and subdivision, its tempo plan and ramp, its tags,
-and the description you wrote. If you have just typed into that description and not yet tapped **Done**, the
+and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
 words on screen are the ones that travel.
 
 **Where you keep it does not cross.** Your folders are your filing, and a drill arrives in the other

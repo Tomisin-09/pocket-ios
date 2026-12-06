@@ -11,6 +11,9 @@
   mid-session; ADR 0075 §3 (the reach editor *on the detail sheet*); ADR 0065's Watch rule
   (always-visible, motion-agnostic) and its "Sound soon" `SoundPreviewButton` (removed; the
   `ExerciseAudioEngine` seam is kept). R4b pre-start block previews are **extended**, not reversed.
+- **Amended by:** ADR 0339 (2026-12-05) — the ⓘ sheet edits the drill's **name** as well as its
+  description and mastery, committed on Done the same way, and its bar says *Exercise details*. It
+  still edits neither tempo nor content; everything else here stands.
 - **Scope:** **exercises only.** Loops keep their current presentation (see §6).
 
 ## Context

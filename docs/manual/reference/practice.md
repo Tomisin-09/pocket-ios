@@ -162,8 +162,8 @@ Opened by tapping a drill.
 - **A `Journal` and `Takes` bar** holds what you have already written and recorded against this
   drill.
 - **`Start training`** commits and runs. Beside it, the **record** control arms a take.
-- **`Exercise details`** — the ⓘ — opens the drill's reference sheet: its description under
-  `About`, then a row each for `Progress`, `Songs`, `References` (a `Where you learned it` section
+- **`Exercise details`** — the ⓘ — opens the drill's reference sheet, with the share control at the
+  top left: its name (kept when you tap `Done`) and description under `About`, then a row each for `Progress`, `Songs`, `References` (a `Where you learned it` section
   with an `Add a link` button), `Folders` and `Feel & skills` (the feel, what it works on, and the
   template chip). Each row says what is behind it.
 - **The ✏️** writes a [journal note](tools-and-journal.md#journal) without touching the run. It
@@ -256,7 +256,9 @@ Then say what it was on one of two sheets (the ⓘ beside `Chords` and `Into it`
 you heard. Fret & string is the neck: tap where you played the note, and it moves straight on to the
 next one without playing anything; only tapping a note in the strip plays. The marks below stay on the
 note you just placed, and the line above them says which, until you place the next. With `Chords` on it
-stays put, since a chord is several taps. Every spot carries its note name faintly. The three notes
+stays put, since a chord is several taps. The neck is a guitar's, and with `Names on` over it every
+empty spot carries its note name on the wood; tap it for `Names off` to see only the neck and what's
+placed. It's one switch with the tab writer and Draw your own. The three notes
 before the one you're naming are filled and the three after it ringed, fading the further they are, each
 with its number, so a lick reads in order even where it comes back to the same fret; the rest of the
 pass sits faintly behind them. The row over the neck, *Guitar · Standard* until you change it, sets
@@ -344,7 +346,8 @@ an earlier version.
 ### `Watch it on the neck`
 
 Once a piece has a note placed on the neck, `Watch it on the neck` plays the loop and shows you the lick
-on the neck as it goes. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
+on the neck as it goes. It's the guitar neck the editors draw, with the lick's notes on the wood and the
+rest of the neck bare. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
 after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, and on the
 piece in the journal. It doesn't show for a piece named only by ear, which has nothing to light, or for a
 song whose audio can't play on this phone.

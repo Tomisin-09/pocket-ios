@@ -97,12 +97,13 @@ enum SharedPracticeBuilder {
     /// own is the same drill under the same argument. Any subtraction added here and not there would
     /// mean the same file said two different things depending on how it was sent.
     ///
-    /// `notes` is a parameter rather than read off the model because the sheet that sends a drill
-    /// keeps its description in `@State` until Done (ADR 0209 D3). `nil` — the default, and what a
-    /// test or any other caller passes — takes the model's own.
-    static func exercise(_ exercise: Exercise, appVersion: String,
+    /// `notes` and `name` are parameters rather than read off the model because the sheet that sends a
+    /// drill keeps its description and its name in `@State` until Done (ADR 0209 D3, ADR 0339 D3).
+    /// `nil` — the default, and what a test or any other caller passes — takes the model's own.
+    static func exercise(_ exercise: Exercise, appVersion: String, name: String? = nil,
                          notes: String? = nil, exportedAt: Date = .now) -> SharedPractice {
         var record = shareable(exercise)
+        if let name { record.name = name }
         if let notes { record.notes = notes }
         return SharedPractice(kindRaw: SharedPracticeKind.exercise.rawValue,
                               exportedAt: exportedAt,

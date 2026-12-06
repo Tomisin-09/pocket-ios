@@ -33,6 +33,12 @@ struct SnagLineSheet: View {
         _draft = State(initialValue: line?.text ?? "")
     }
 
+    /// Whether Cancel would lose words (ADR 0343).
+    private var lineChanged: Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            != (line?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// The loop whose Journal holds the line, or will.
     private var journalLoop: Loop? { line?.loop ?? home }
 
@@ -59,11 +65,12 @@ struct SnagLineSheet: View {
                     }
                 }
             }
+            .interactiveDismissDisabled(lineChanged)
             .navigationTitle("Snag at \(timecode(snag.seconds))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: lineChanged, losing: LeaveWarning.writing) { dismiss() }
                 }
                 if journalLoop != nil {
                     ToolbarItem(placement: .confirmationAction) {

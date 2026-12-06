@@ -8,6 +8,9 @@
 - **Amended by:** ADR 0309 (2026-11-21) — **D4**, Song details: the linked drills and *Link exercises*
   leave the sheet for an **Exercises** row (*4 linked*), since that list grows. Map the song and Build a
   routine for this song stay in Practise. The other sheets, and D1–D3, stand.
+  ADR 0339 (2026-12-05) — **D4**, Exercise ⓘ: **About** starts with the drill's name, a field kept on
+  Done, as Edit loop's About starts with the loop's; a freeform drill gets an About holding only its
+  name. The bar says *Exercise details*. The categories and the rows behind them are unchanged.
 - **Amends:** ADR 0152 §1–§2 — the **Audio** section leaves the sheet for *Song details › Audio
   file*, a screen one tap down. It is still the per-song inspector's door, now a hold and a tap from
   where a wrong track is heard, and its rows and words are unchanged. ADR 0236 D3 and D4 — *Export

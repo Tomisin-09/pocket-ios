@@ -10,6 +10,9 @@
 - **Amended by:** ADR 0297 (A swap opens on the chord it replaces, 2026-11-14) — **§3**: the Tier-2
   section still starts folded, except when the chord being swapped is one of its shapes. Then it opens
   expanded so the marked chip isn't hidden. The rest of §3 stands.
+- **Amended by:** ADR 0335 (The chord picker is pages, 2026-12-03) — **§3**'s fold is gone, and with it
+  the swap's exception to it: Tier 2 is the *Sus & 6ths* page, and a page needs no fold. The rest of §3
+  (Tier 2 in the picker, `MovableChordSheet` retired) stands, as do §1, §2 and §4.
 - **Number note:** 0120 is reserved for the analytics/privacy ADR in `docs/backlog.md` Slice 8.
 
 ## Context

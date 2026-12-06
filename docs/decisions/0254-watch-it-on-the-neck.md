@@ -6,6 +6,10 @@
   screenshots at 375 and 402 points in light and dark. On Tomisin's iPhone the light keeps time with the
   audio and every door is in reach (2026-10-04).
 - **Date:** 2026-10-04
+- **Amended by:** ADR 0337 (Draw your own puts the neck first, 2026-12-04) — **D4**'s neck is drawn on the
+  wood, as the editors' is since 0336 D7: board, wires, strings and inlays, the lick's notes as dots and the
+  empty spots bare, with no faint names, and no inlay beside one of the lick's notes. What lights, the glow,
+  the marks and following are unchanged. The strings that move with a bend stay parked.
 - **Relates to:** 0227 D2 (Name the notes' neck never scrolls under a finger; this one is free to, and
   that rule stands) · 0225, 0227 and 0235 (the app never plays an answer back; it still doesn't) · 0234 D5
   (the glow that moves the way a note was played, drawn here unchanged) · 0138 (the loop modes and their

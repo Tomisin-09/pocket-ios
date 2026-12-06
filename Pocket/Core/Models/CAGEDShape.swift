@@ -127,14 +127,19 @@ extension CAGEDShape {
     /// The string names stay as they are read — "low E", "high e" — so the case still carries the
     /// thick-string/thin-string distinction a player relies on.
     static func rootAnchor(in notes: [FretNote], root: Int) -> String {
-        guard let anchor = notes.filter({ degree(of: $0, root: root) == 0 })
-            .min(by: { midi($0) < midi($1) }) else {
+        guard let anchor = rootAnchorNote(in: notes, root: root) else {
             let fret = notes.map(\.fret).filter { $0 > 0 }.min() ?? notes.map(\.fret).min() ?? 1
             return "From fret \(fret)"
         }
         return anchor.fret == 0
             ? "Root: open \(stringName(anchor.string))"
             : "Root on \(stringName(anchor.string)) · Fret \(anchor.fret)"
+    }
+
+    /// The note `rootAnchor` names: the box's lowest root, or `nil` when it holds none. A suggested
+    /// exercise name reads its fret (ADR 0334 D2).
+    static func rootAnchorNote(in notes: [FretNote], root: Int) -> FretNote? {
+        notes.filter { degree(of: $0, root: root) == 0 }.min { midi($0) < midi($1) }
     }
 
     /// Place the `position` box for a run whose tonic is `root`, borrowing the box `source` names (the
@@ -152,10 +157,11 @@ extension CAGEDShape {
         return dedupingUnisons(inScale)
     }
 
-    /// Keep the run to `octaves` octaves: the whole box for two, its lower octave for one.
-    static func trimmed(_ notes: [FretNote], toOctaves octaves: Int) -> [FretNote] {
-        guard octaves < 2, let low = notes.first.map(midi) else { return notes }
-        return notes.filter { midi($0) <= low + 12 }
+    /// Keep the run to `octaves` octaves: the whole box for two; for one, its lower octave, or its upper
+    /// when the run asks for it (ADR 0338). Measured on the guitar's strings.
+    static func trimmed(_ notes: [FretNote], toOctaves octaves: Int,
+                        keeping octave: BoxOctave = .lower) -> [FretNote] {
+        BoxOctave.trimmed(notes, toOctaves: octaves, keeping: octave, pitch: midi)
     }
 
     /// Drop the notes below a run's **lowest root**, so an ascent begins on the tonic rather than on

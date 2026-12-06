@@ -5,29 +5,45 @@ import SwiftUI
 // *Section* act. Split out for file length.
 extension TabWriterView {
 
-    /// *Note 31, new · Chorus*, or *Note 9 of 30 · Verse*.
+    /// *Note 31, new · Chorus*, or *Note 9 of 30 · Verse*. With a time signature (ADR 0341 D9), where the note
+    /// falls instead, *Note 31, new · bar 4, beat 4*, over the tally: *Chorus · 4 bars · 30 notes · ½ beat
+    /// short*.
     var stripHeader: some View {
         let position = draft.position
         let whereText = draft.selected.map { "Note \($0 + 1) of \(draft.count)" } ?? "Note \(draft.slot + 1), new"
-        return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(whereText)
-                .font(.futura(.subheadline, weight: .semibold))
-                .monospacedDigit()
-            if let section = draft.content.section(of: position) {
-                Text("· \(section.name)")
-                    .font(.futura(.subheadline))
+        let meter = draft.content.meter
+        let section = draft.content.section(of: position)
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(whereText)
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .monospacedDigit()
+                if let after = meter.map({ $0.whereIs(draft.content.position(of: position)) }) ?? section?.name {
+                    Text("· \(after)")
+                        .font(.futura(.subheadline))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .monospacedDigit()
+                }
+            }
+            .accessibilityElement(children: .combine)
+            if meter != nil {
+                Text(([section?.name].compactMap { $0 } + [tally]).joined(separator: " · "))
+                    .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .monospacedDigit()
+                    .accessibilityIdentifier("tab.tally")
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
     var strip: some View {
-        ScrollViewReader { proxy in
+        let rhythm = draft.content.rhythm
+        let hasTies = draft.content.ties.contains(true)
+        return ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(Array(0...draft.count), id: \.self) { index in
-                        anchor(at: index)
+                        anchor(at: index, rhythm: rhythm)
                         if index == draft.slot { slotChip }
                         if index < draft.count { noteChip(index) }
                     }
@@ -42,7 +58,15 @@ extension TabWriterView {
                             .accessibilityIdentifier("tab.end")
                     }
                 }
-                .padding(.vertical, 4)
+                // Room over the chips for a tie's arc, and under them, with a time signature, for stems, beams
+                // and a triplet's 3 (ADR 0341 D9). On *None* only the ties are drawn.
+                .padding(.top, rhythm != nil || hasTies ? 14 : 4)
+                .padding(.bottom, rhythm != nil ? DrillRowRhythmMarks.stem + 16 : 4)
+                .overlayPreferenceValue(DrillChipBoundsKey.self) { chips in
+                    DrillRowRhythmMarks(rhythm: rhythm ?? DrillRowRhythm(lengths: [], isNote: [], beatsPerBar: 4),
+                                        ties: draft.content.ties, chips: chips, tint: PocketColor.toolkit,
+                                        showsRhythm: rhythm != nil)
+                }
             }
             .onAppear { proxy.scrollTo(litID, anchor: .center) }
             // On every edit, not only when the lit chip changes: writing keeps the + lit while moving it
@@ -60,10 +84,18 @@ extension TabWriterView {
 
     private var litID: StripID { draft.selected.map(StripID.note) ?? .slot }
 
-    /// What stands before note `index`: its section's heading, or a bar line.
-    @ViewBuilder private func anchor(at index: Int) -> some View {
+    /// What stands before note `index`: its section's heading, or a bar line. With a time signature the bar
+    /// lines are where the lengths put them, and can't be picked: they move only as the lengths do.
+    @ViewBuilder private func anchor(at index: Int, rhythm: DrillRowRhythm?) -> some View {
         if let section = draft.content.section(startingAt: index) {
             sectionChip(section, at: index)
+        } else if let rhythm {
+            if rhythm.barLine(before: index), index < draft.count || index == draft.slot {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(PocketColor.textSecondary.opacity(0.6))
+                    .frame(width: 2, height: 40)
+                    .accessibilityHidden(true)
+            }
         } else if draft.content.hasBar(at: index) {
             barChip(at: index)
         }
@@ -71,10 +103,15 @@ extension TabWriterView {
 
     private var slotChip: some View {
         let lit = draft.selected == nil
-        let label = draft.slot < draft.count ? "Add a note before note \(draft.slot + 1)"
-                                             : "Add note \(draft.count + 1)"
+        // With a time signature, the length the note placed here gets (ADR 0341 D9).
+        let length = draft.content.meter == nil ? nil : NoteLength(rawValue: lengthInHand)
+        let label = (draft.slot < draft.count ? "Add a note before note \(draft.slot + 1)"
+                                              : "Add note \(draft.count + 1)") + (length.map { ", \($0.spoken)" } ?? "")
         return chipShape(lit: lit) {
-            Text("+").font(.futura(.headline))
+            VStack(spacing: 0) {
+                Text("+").font(.futura(.headline))
+                if let length { Text(length.glyph).font(.futura(.caption2, weight: .semibold)) }
+            }
         }
         .onTapGesture { draft.slot == draft.count ? draft.pickEnd() : draft.lightSlot() }
         .accessibilityElement(children: .ignore)
@@ -87,24 +124,41 @@ extension TabWriterView {
     private func noteChip(_ index: Int) -> some View {
         let lit = draft.selected == index
         let label = draft.content.labels[index]
-        let text = label?.isOnTheNeck == true ? NeckNoteEditor<EmptyView>.fretText(label, openMidi: tuning.openMidi)
-            : nil
+        let text = label?.isOnTheNeck == true
+            ? NeckNoteEditor<EmptyView, EmptyView>.fretText(label, openMidi: tuning.openMidi) : nil
+        let tied = draft.content.ties[index]
+        // With a time signature an empty note is a rest, as in Draw your own (ADR 0341 D9).
+        let rest = draft.content.meter != nil && label == nil
         return chipShape(lit: lit, marked: draft.marked == index && !lit) {
             VStack(spacing: 0) {
                 Text("\(index + 1)")
                     .font(.futura(.caption2))
                     .monospacedDigit()
-                Text(text ?? "?")
+                // A tied note in brackets, as tab writes one held on: (7).
+                Text(text.map { tied ? "(\($0))" : $0 } ?? (rest ? "–" : "?"))
                     .font(.futura(.subheadline, weight: text == nil ? nil : .bold))
                     .lineLimit(1)
             }
         }
+        .anchorPreference(key: DrillChipBoundsKey.self, value: .bounds) { [index: $0] }
         .onTapGesture { pick(index) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Note \(index + 1), \(text.map(PieceLabel.spoken) ?? "not placed")")
+        .accessibilityLabel(chipWords(index, text: text, rest: rest, tied: tied))
         .accessibilityAddTraits(lit ? [.isButton, .isSelected] : .isButton)
         .id(StripID.note(index))
         .accessibilityIdentifier("tab.chip.\(index)")
+    }
+
+    /// *Note 4, A7*; with a time signature its length too, *Note 4, A7, an eighth*, or *Note 5, an eighth
+    /// rest*; and *tied to note 3* when it's held on.
+    private func chipWords(_ index: Int, text: String?, rest: Bool, tied: Bool) -> String {
+        let twelfths = draft.content.lengths[index]
+        let length = draft.content.meter.map { _ in
+            NoteLength(rawValue: twelfths)?.spoken ?? DrillRowRhythm.beats(twelfths)
+        }
+        if rest { return "Note \(index + 1), \(length ?? "a") rest" }
+        return "Note \(index + 1), \(text.map(PieceLabel.spoken) ?? "not placed")" + (length.map { ", \($0)" } ?? "")
+            + (tied ? ", tied to note \(index)" : "")
     }
 
     private func sectionChip(_ section: TabSection, at index: Int) -> some View {
@@ -208,20 +262,38 @@ extension TabWriterView {
         let position = draft.position
         let sectionHere = draft.content.section(startingAt: position)
         return HStack(spacing: 10) {
-            historyButton("arrow.uturn.backward", label: "Undo", enabled: history.canUndo, action: undoLast)
+            EditHistoryButton.undo(enabled: history.canUndo, action: undoLast)
                 .keyboardShortcut("z", modifiers: .command)
                 .accessibilityIdentifier("tab.undo")
-            historyButton("arrow.uturn.forward", label: "Redo", enabled: history.canRedo, action: redoLast)
+            EditHistoryButton.redo(enabled: history.canRedo, action: redoLast)
                 .keyboardShortcut("z", modifiers: [.command, .shift])
                 .accessibilityIdentifier("tab.redo")
             Spacer(minLength: 0)
-            toggle("| Bar line", isOn: draft.content.hasBar(at: position),
-                   enabled: position > 0 && sectionHere == nil) {
-                naming = false
-                change { $0.toggleBar() }
+            if draft.content.meter != nil {
+                // With a time signature the bar lines come from the lengths: *Rest* and *Tie* in their place
+                // (ADR 0341 D9). A rest or a held note written at the + takes the length in hand.
+                toggle("Rest", isOn: false, enabled: true) {
+                    naming = false
+                    change { $0.adding(length: lengthInHand) { $0.rest() } }
+                }
+                .accessibilityIdentifier("tab.rest")
+                toggle("Tie", isOn: draft.isTied, enabled: draft.canTie) {
+                    naming = false
+                    change { $0.tie(length: lengthInHand) }
+                }
+                .accessibilityValue(draft.isTied ? "On" : "")
+                .accessibilityHint(draft.selected == nil ? "Holds the note before on"
+                                                         : "Holds this note on from the one before")
+                .accessibilityIdentifier("tab.tie")
+            } else {
+                toggle("| Bar line", isOn: draft.content.hasBar(at: position),
+                       enabled: position > 0 && sectionHere == nil) {
+                    naming = false
+                    change { $0.toggleBar() }
+                }
+                .accessibilityLabel("Bar line")
+                .accessibilityIdentifier("tab.barLine")
             }
-            .accessibilityLabel("Bar line")
-            .accessibilityIdentifier("tab.barLine")
             toggle("§ Section", isOn: sectionHere != nil || naming, enabled: true) { naming.toggle() }
                 .accessibilityLabel("Section")
                 .accessibilityIdentifier("tab.section")
@@ -245,18 +317,6 @@ extension TabWriterView {
     private func redoLast() {
         guard let step = history.redo(from: step) else { return }
         restore(step)
-    }
-
-    private func historyButton(_ symbol: String, label: String, enabled: Bool,
-                               action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .semibold))
-                .frame(minWidth: 24, minHeight: 24)
-        }
-        .buttonStyle(.bordered)
-        .disabled(!enabled)
-        .accessibilityLabel(label)
     }
 
     private func toggle(_ title: String, isOn: Bool, enabled: Bool, action: @escaping () -> Void) -> some View {

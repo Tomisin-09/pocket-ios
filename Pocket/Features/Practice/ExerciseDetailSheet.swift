@@ -12,9 +12,13 @@ import SwiftUI
 /// preview was dropped as redundant (device feedback 2026-07-11) — the staircase already lives on the
 /// run screen where you tune it.
 ///
-/// Editable: **only** description and mastery — each committed on Done / dismiss (a no-op when
-/// unchanged) so a quick open-and-close never writes. Tempo, routine shape, and the drill's content
-/// are tuned elsewhere.
+/// Editable: the **name** (ADR 0339), the description and mastery — each committed on Done (a no-op
+/// when unchanged) so a quick open-and-close never writes. Tempo, routine shape, and the drill's
+/// content are tuned elsewhere.
+///
+/// The bar says *Exercise details*, centred, as *Song details* does, with the share control on the
+/// leading side and Done on the trailing (ADR 0339 D1). The drill's own name stood there before, and
+/// with Share and Done both trailing it could not centre: a long name slid to the left.
 ///
 /// Grouped in the categories every detail sheet shares (ADR 0258): **About** — the description — stays
 /// on the sheet, and Progress, Songs, References, Folders and Feel & skills are rows that each say what
@@ -45,6 +49,9 @@ struct ExerciseDetailSheet: View {
     /// control reads it: a drill handed over while a description sits uncommitted must carry the
     /// words on screen, not the ones in the store (ADR 0209 D3). See `ExerciseDetailSheet+Share`.
     @State var notes: String
+    /// The name, held locally and committed on Done (ADR 0339 D2). **Not `private`**: the share control
+    /// titles the file with the name on screen, as it carries the description on screen.
+    @State var name: String
     /// The exercise's self-rated mastery (0–5, `nil` = unrated), held locally and committed on
     /// Done — the planner's dueScore *need* signal (V2 planner Slice 1, ADR 0070: self-set, never
     /// measured). Mirrors the loop editor's mastery dots. Internal, not private: Progress
@@ -59,6 +66,7 @@ struct ExerciseDetailSheet: View {
         self.exercise = exercise
         self.onOpenSong = onOpenSong
         _notes = State(initialValue: exercise.notes)
+        _name = State(initialValue: exercise.name)
         _mastery = State(initialValue: exercise.mastery)
     }
 
@@ -71,6 +79,7 @@ struct ExerciseDetailSheet: View {
                     // rhythm it doesn't have. Shared with the routine editor's block surface so the
                     // two can't drift.
                     if isFreeform {
+                        freeformNameSection
                         FreeformInstructionsSection(exercise: exercise)
                         FreeformMetronomeSection(exercise: exercise)
                     } else {
@@ -80,13 +89,13 @@ struct ExerciseDetailSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(exercise.name.isEmpty ? "Exercise" : exercise.name)
+            .navigationTitle("Exercise details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 shareToolbarItem
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        commitNotes(); commitMastery()
+                        commitName(); commitNotes(); commitMastery()
                         dismiss()
                     }
                 }
@@ -102,10 +111,45 @@ struct ExerciseDetailSheet: View {
     /// identical; what changes is what it means to the player, and what belongs beside it.
     var isFreeform: Bool { exercise.template == .freeform }
 
+    // MARK: - Name (editable)
+
+    /// The drill's name, the first row of **About** (ADR 0339 D2), as a loop's is on Edit loop (ADR 0258
+    /// D4). Routines read the drill itself rather than a copy of its name, so they show the new one; a
+    /// journal entry keeps the name it was written under (ADR 0038), since that's what the drill was
+    /// called that day.
+    private var nameField: some View {
+        ClearableTextField("Exercise name", text: $name)
+            .submitLabel(.done)
+    }
+
+    /// While a rename is in hand, what Done will do with it; `nil` otherwise, so About keeps its own
+    /// footer.
+    private var renameFooter: String? {
+        guard name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return ExerciseRename.committed(typed: name, stored: exercise.name) == nil
+                ? nil : "The new name is saved when you tap Done. Routines that use this drill show it too."
+        }
+        guard !exercise.name.isEmpty else { return "Done leaves it unnamed." }
+        return "A drill needs a name: Done keeps “\(exercise.name)”."
+    }
+
+    /// A freeform drill's Instructions and click stand where About would (ADR 0258 D4), so its name gets
+    /// an About of its own, above them.
+    private var freeformNameSection: some View {
+        Section {
+            nameField
+        } header: {
+            Text("About")
+        } footer: {
+            if let renameFooter { Text(renameFooter) }
+        }
+    }
+
     // MARK: - Description (editable) + tags
 
     private var descriptionSection: some View {
         Section {
+            nameField
             TextField("Technique cues, target feel, where it's from…", text: $notes, axis: .vertical)
                 .lineLimit(3...8)
             // Still here. ADR 0210's first cut took these out, on the grounds that its backfill had
@@ -127,11 +171,18 @@ struct ExerciseDetailSheet: View {
         } header: {
             Text("About")
         } footer: {
-            Text("A note to yourself about the drill — saved with the exercise.")
+            Text(renameFooter ?? "A note to yourself about the drill — saved with the exercise.")
         }
     }
 
     // MARK: - Helpers
+
+    /// Persist a new name on Done: trimmed, and never empty (`ExerciseRename`). A no-op when unchanged.
+    func commitName() {
+        guard let renamed = ExerciseRename.committed(typed: name, stored: exercise.name) else { return }
+        exercise.name = renamed
+        modelContext.saveOrLog()
+    }
 
     /// Persist an edited description, trimmed. A no-op when unchanged, so opening and closing the
     /// sheet without touching the field never writes to the store.

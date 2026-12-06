@@ -14,6 +14,9 @@
   folders shares exactly what it did before. Everything else here stands: the same
   `shareable(_ exercise:)` still answers the question for both doors, and D4's generalised
   `PracticeReceiveHost` is what 0210's S3 will receive a whole folder through.
+  ADR 0339 (2026-12-05) — D3's rule now covers the **name** too: the ⓘ sheet can rename a drill, holds
+  the name until Done, and a drill shared mid-rename carries the name on screen (the builder takes
+  `name:` beside `notes:`). Sending stays ungated.
 - **Relates to:** ADR 0077 (the read-only detail sheet this sends from), ADR 0112 / 0144 (the
   authoring gate the receiving side asks), ADR 0070 (never grading — the reason a drill's numbers do
   not cross), ADR 0148 (Red Moon owns its song copies, so no audio and no song links travel),

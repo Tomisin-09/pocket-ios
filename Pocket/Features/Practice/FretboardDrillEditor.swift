@@ -1,388 +1,224 @@
 import SwiftUI
 
-/// The **fretboard template's authoring editor** (ADR 0065 build 2). The "steps lane + tap-to-place"
-/// model: a segmented control sets the subdivision, a **slot strip** shows the bar's note slots (tap to
-/// select one), and an interactive **fretboard** places a note into the selected slot (tap advances;
-/// tapping a slot's own note clears it). A fret-**position** control scrolls the visible window up the
-/// neck, so a drill can sit anywhere. **Undo/Clear** step back or wipe the taps.
+/// **Draw your own** (ADR 0065 build 2, rebuilt on the shared neck by ADR 0336): a run placed note by note
+/// on the neck Name the notes and the tab writer use (`NeckNoteEditor`). The row under it keeps the note in
+/// hand in the middle, with bar lines where the notes' lengths add up (ADR 0341 D2); the three notes either
+/// side are numbered on the neck; and the **+** at the end grows the run, so there's no bar limit (D3). Pick a
+/// note to change it, put one in before it or take it out; *Rest* writes a rest and *Tie* holds a note on
+/// (0341 D4). *Length* sets the picked note's length and the next ones' (0341 D1); *All notes* keeps the
+/// notes (D4). *Into it* joins a note to the one before (D5); in a Legato drill the joins the template works
+/// out show first, and a drawn one overrides them.
 ///
-/// A thin skin over `FretboardDrill`'s pure ops (`replacingNote`, `resized`, `cleared`) — the view maps
-/// taps to those and draws the result, holding no timing logic of its own (T5). Colours are semantic
-/// `PocketColor` roles (T10). A `FretboardDrillPreview` sits above the board — board shows *where*, the
-/// preview *when* — so "watch it before you save" works for a hand-placed drill too.
+/// The rules are pure (`DrillDraft`, `DrillContent`); this view maps taps to them and writes the drill back on
+/// every change, one step of ↶ ↷ each. It's a run of Form rows (D8, ADR 0293 D1), so a row that changes height
+/// never re-measures the preview, which redraws every frame.
 struct FretboardDrillEditor: View {
-    /// Beats per bar (the exercise's meter) — fixes how many slots each subdivision produces.
+    /// Beats per bar (the exercise's meter): where the row's bar lines fall, and the whole bars a run is
+    /// stored in.
     let beatsPerBar: Int
     @Binding var drill: FretboardDrill
     var tint: Color = PocketColor.practice
-    /// When set, shows the **guide** — a reference + key picker whose notes are ghosted on the board so
-    /// a player can trace and tap them. Off for plain custom drills; the "draw your own" surfaces turn it
-    /// on. Purely a drawing aid — nothing snaps.
+    /// When set, shows the **guide**: a scale or arpeggio whose notes are marked across the neck to trace
+    /// (ADR 0107). A drawing aid only; nothing snaps.
     var referenceEnabled: Bool = false
-    /// The catalog the guide lists — the **scale** references by default (the custom-scale canvas, incl.
-    /// the symmetric scales the box generator can't produce), or the **arpeggio** chord-tone shapes for
-    /// the Arpeggios "draw your own" surface. Only consulted when `referenceEnabled`.
+    /// What the guide lists: the scale references by default, or the arpeggio chord-tone shapes.
     var guideCatalog: [ScaleReference] = ScaleReference.all
-    /// The drill's template, so the preview plays the hand-placed run the way the drill will (ADR 0251):
-    /// a drawn Legato run walks with its hammer-ons and pull-offs. Only the preview reads it — the
-    /// placement board and slot strip show *where*, and a join is about *how*.
+    /// The drill's template: a Legato drill's joins are worked out from the frets (ADR 0251), and a drawn
+    /// join overrides one (ADR 0336 D5). The preview plays it the way the run will.
     var template: ExerciseTemplate = .basic
 
-    /// The slot the next placed note lands in — highlighted in the strip and reflected on the board.
-    /// Non-private so the board half of this editor (`+Board.swift`) can read it.
-    @State var selectedSlot = 0
-    /// The fret the horizontally-scrollable neck should scroll into view — set when a placed slot is
-    /// selected so its note comes into view, consumed by the board's `ScrollViewReader`.
-    @State var scrollTargetFret: Int?
-    /// The board cell currently **pulsing** — set when a slot carrying that note is selected, cleared
-    /// shortly after, so the eye is led from the strip to the dot (2026-07-28). `pulseToken` retriggers
-    /// the clear-after task when the *same* cell is tapped twice, which `pulsingCell` alone wouldn't.
-    @State var pulsingCell: FretNote?
-    @State private var pulseToken = 0
-    /// The global note-caption preference — shown on the preview strip above (not on the placement
-    /// board below, which stays focused on *where*, not *what*). Shared with every other fretboard
-    /// editor and the live practice run (ADR 0065 T10).
-    @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
-    /// A hand-placed drill usually names no root, so an Interval mode inherited from a scale editor
-    /// resolves to Off here rather than silently drawing no captions at all (2026-07-28).
-    private var labelMode: FretLabelMode {
-        (FretLabelMode(rawValue: storedLabelMode) ?? .none).resolved(hasRoot: hasRoot)
-    }
-    /// Whether this drill names a tonal centre — a hand-drawn board doesn't; one promoted from a
-    /// generated run can.
-    private var hasRoot: Bool { drill.rootPitchClass != nil }
-    /// A one-shot "watch it" request (ADR 0065) — set by `FretboardPlayOnceButton`, read by the
-    /// preview below. The walking-highlight preference itself lives only in Settings ("Animate
-    /// exercises") now; Watch covers "see it move once" here without a redundant local toggle.
+    @State var draft: DrillDraft
+    @State var history = EditHistory<DrillStep>()
+    /// The fret the neck scrolls to: set when a note is picked, never on a tap, so placing a note never
+    /// slides the board out from under the finger (0227 D2).
+    @State var neckTarget: Int?
+    /// The drill as this editor last wrote it, so a change made elsewhere (a new meter, a new instrument)
+    /// is told apart from its own.
+    @State private var lastWritten: FretboardDrill
     @State private var playOnceToken: Date?
-    /// The scale being ghosted as a tracing guide (`nil` = off), and its key (root pitch class). Only
-    /// consulted when `referenceEnabled` — the guide overlay on the placement board. Non-private so the
-    /// guide controls in `FretboardDrillEditor+Guide.swift` can bind them (same-module split).
-    @State var referenceScale: ScaleReference?
-    @State var referenceRoot = 0   // C
-    /// A guide reference is a bare formula — the symmetric scales that motivated the canvas belong to no
-    /// key signature at all — so its key menu spells by the accidental preference (ADR 0123). Non-private
-    /// for the same-module split, like the guide bindings above.
+    /// *Techniques* open: shut by default, open in a Legato drill, where the joins are the point (ADR 0340).
+    @State private var showsTechniques: Bool
+    /// The length, in twelfths of a beat, each note placed at the + gets (ADR 0341 D1): set by *Length*, and
+    /// it sticks. Opens at the last slot's length, so a run goes on as it was going.
+    @State var lengthInHand: Int
+    /// The guide's scale by name (`""` is off) and its key, kept on the phone rather than on the drill, so the
+    /// next drawing opens on the last guide (ADR 0337 D6); the scales' canvas and the arpeggios' keep their own
+    /// (`AppSettings.drawGuideKey`). Read through `referenceScale`. Non-private for `+Guide.swift`.
+    @AppStorage private var storedGuide: String
+    @AppStorage(AppSettings.Key.drawGuideRoot) var referenceRoot = 0
+    /// The guide's sheet, where its key and its scale are picked together (ADR 0337 D2).
+    @State var showingGuide = false
     @AppStorage(AppSettings.Key.accidentalPreference)
     var accidentalRaw = NoteSpelling.default.rawValue
-    /// Undo stack of drill snapshots — one per note edit, so **Undo** steps back a tap and **Clear** is
-    /// reversible (2026-07-23). Holds only the *drill*, never the guide; capped to stay bounded.
-    @State private var history: [FretboardDrill] = []
-    private static let maxHistory = 100
+    @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
 
-    /// How the guide's key menu spells its roots — the preference, since a bare formula names no key.
-    var guideSpelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
+    /// The full neck: frets 0…24, so the octave double-inlay at 12 has its partner (2026-07-28).
+    static let maxFret = 24
 
-    /// Whether the guide is on and a scale is chosen.
-    var referenceActive: Bool { referenceEnabled && referenceScale != nil }
-    /// The pitch classes the guide ghosts, for the chosen scale + key.
-    var referencePitchClasses: Set<Int> {
-        referenceScale?.pitchClasses(root: referenceRoot) ?? []
+    init(beatsPerBar: Int, drill: Binding<FretboardDrill>, tint: Color = PocketColor.practice,
+         referenceEnabled: Bool = false, guideCatalog: [ScaleReference] = ScaleReference.all,
+         template: ExerciseTemplate = .basic) {
+        self.beatsPerBar = beatsPerBar
+        _drill = drill
+        self.tint = tint
+        self.referenceEnabled = referenceEnabled
+        self.guideCatalog = guideCatalog
+        self.template = template
+        _storedGuide = AppStorage(wrappedValue: "",
+                                  AppSettings.drawGuideKey(arpeggios: ScaleReference.isArpeggios(guideCatalog)))
+        let draft = DrillDraft(content: DrillContent(drill: drill.wrappedValue, legato: template == .legato,
+                                                     beatsPerBar: beatsPerBar))
+        _draft = State(initialValue: draft)
+        _lastWritten = State(initialValue: drill.wrappedValue)
+        _showsTechniques = State(initialValue: template == .legato)
+        _lengthInHand = State(initialValue: Self.openingLength(draft.content))
+        _neckTarget = State(initialValue: draft.marked.flatMap { NameTheNotesSheet.fret(of: draft.content.labels[$0]) })
     }
 
-    /// The full neck the scrollable board draws — frets 0…`maxFret`. Wide enough for any hand position;
-    /// the board scrolls horizontally rather than paging a 5-fret window (device feedback 2026-07-23).
-    /// **24, not 22** (2026-07-28): `FretboardDrill` already accepted the full range and only this editor
-    /// capped it, and 24 gives the octave double-inlay at 12 the partner that tells the two apart.
-    static let maxFret = 24
-    /// Ceiling on the Bars stepper — a custom drill can span up to this many bars of the exercise meter.
-    private static let maxBars = 8
-    private var barCount: Int { drill.barCount(beatsPerBar: beatsPerBar) }
+    var legato: Bool { template == .legato }
+    var spelling: NoteSpelling { drill.spelling(preference: guideSpelling) }
+    /// How the guide's key menu spells its roots: the preference, since a bare formula names no key.
+    var guideSpelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
+    var referenceActive: Bool { referenceEnabled && referenceScale != nil }
+    /// The guide's scale, or `nil` while it's off: the stored name, read against this canvas's list.
+    var referenceScale: ScaleReference? {
+        get { guideCatalog.first { $0.name == storedGuide } }
+        nonmutating set { storedGuide = newValue?.name ?? "" }
+    }
+    private var guide: NeckGuide? {
+        guard referenceActive, let referenceScale else { return nil }
+        return NeckGuide(pitchClasses: referenceScale.pitchClasses(root: referenceRoot), root: referenceRoot)
+    }
+    /// A hand-placed drill usually names no root, so an Interval caption resolves to Off here (2026-07-28).
+    private var labelMode: FretLabelMode {
+        (FretLabelMode(rawValue: storedLabelMode) ?? .none).resolved(hasRoot: drill.rootPitchClass != nil)
+    }
 
     var body: some View {
+        Group {
+            // The neck you tap comes first, under *Generate | Draw your own*, so it's on screen when the editor
+            // opens, and the row it fills straight under it, so a tap shows up under the finger; then the length
+            // of the note in hand, ↶ ↷ with *Rest* and *Tie*, and the marks for the note just placed behind
+            // *Techniques*. The preview, which only watches, goes last (ADR 0337 D1, D5; ADR 0340; ADR 0341).
+            Group {
+                neckEditor(.neck)
+                    .sheet(isPresented: $showingGuide) { guideSheet }
+                rowSection
+                lengthRow
+                controlsRow
+                techniquesHeader
+                if showsTechniques { neckEditor(.marks) }
+            }
+            .editorRowInsets()
+            previewRow
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .onChange(of: drill) { _, changed in reload(changed) }
+        .onChange(of: beatsPerBar) { write() }
+    }
+
+    // MARK: - Rows
+
+    /// Watch · Display over the walking preview, alone in its row (ADR 0293 D1), and last (ADR 0337 D1).
+    private var previewRow: some View {
         VStack(alignment: .leading, spacing: 14) {
-            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: hasRoot)
+            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: drill.rootPitchClass != nil)
             FretboardDrillPreview(drill: template.articulating(drill), tint: tint, labelMode: labelMode,
                                   playOnceToken: playOnceToken)
-            resolutionPicker
-            barsStepper
-            slotStrip
-            if referenceEnabled { guideControls }
-            board
-            editControls
-            Text("Pick a slot, then tap a fret to place a note. Tap a placed note to clear it. "
-                 + "Swipe the neck to reach any fret; filling the last slot adds a bar.")
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
-        }
-        .task(id: pulseToken) {
-            guard pulsingCell != nil else { return }
-            try? await Task.sleep(for: .seconds(Self.pulseSeconds))
-            pulsingCell = nil
         }
     }
 
-    // MARK: - Subdivision
-
-    /// A segmented resolution picker (shown inline, not under an Advanced disclosure like the generative
-    /// editors) — changing it re-grids the drill, so it stays a primary control.
-    private var resolutionPicker: some View {
-        Picker("Subdivision", selection: resolutionBinding) {
-            ForEach(FretboardSubdivisions.options, id: \.perBeat) { resolution in
-                Text(resolution.label).tag(resolution.perBeat)
-            }
-        }
-        .pickerStyle(.segmented)
-        .accessibilityLabel("Fretboard subdivision")
+    /// *Techniques* (ADR 0340): *Into it*, *Bend* and *Vibrato* folded under one row that says what's on the
+    /// note they go on, so a run of plain picked notes isn't drawn under a block of controls it never uses.
+    /// The rows come and go as rows of the form (ADR 0293 D1), as Generate's *Advanced* do.
+    private var techniquesHeader: some View {
+        EditorDisclosureHeader(title: "Techniques", isExpanded: $showsTechniques,
+                               summaryParts: NeckTechniques.summary(labels: draft.editorLabels, cursor: draft.cursor),
+                               tint: tint)
+            .accessibilityIdentifier("drill.techniques")
     }
 
-    /// Re-grids the drill when the subdivision changes, preserving notes by beat (pure `resized`), and
-    /// keeps the selection in range so a coarser grid can't strand it past the end.
-    private var resolutionBinding: Binding<Int> {
-        Binding(
-            get: { drill.notesPerBeat },
-            set: { newPerBeat in
-                mutate { $0.resized(notesPerBeat: newPerBeat, beatsPerBar: beatsPerBar) }
-                selectedSlot = min(selectedSlot, max(0, drill.notes.count - 1))
-                haptic(.light)
-            })
+    /// The shared neck, with only what a drill can hold (ADR 0336 D1): no Chords, no ✕s, no lead-ins. Drawn in
+    /// two pieces, the neck and then *Into it*, *Bend* and *Vibrato*, with the row between them (ADR 0337 D5).
+    /// *Guide* sits on the neck's top row with *Names* (D2), and the guide's sheet hangs off that row: picking a
+    /// guide redraws the spots and never adds or takes away a row, so the row it's presented from stays put.
+    private func neckEditor(_ piece: NeckEditorPiece) -> some View {
+        NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
+                       noun: "note", voice: .drawing, scrollTarget: neckTarget,
+                       write: { labels in
+                           change { $0.adding(length: lengthInHand) { $0.write(editorLabels: labels) } }
+                       },
+                       onPlace: { string, fret in
+                           change { $0.adding(length: lengthInHand) { $0.place(string: string, fret: fret) } }
+                       },
+                       onMute: { _ in }, onInstrument: nil, leading: guideSlot, trailing: EmptyView(),
+                       parts: .drawing, maxFret: Self.maxFret, guide: guide, piece: piece)
+            .environment(\.neckAccent, tint)
     }
 
-    // MARK: - Bars
-
-    /// A stepper for how many bars the run spans (1…`maxBars`) — growing appends empty bars, shrinking
-    /// drops the trailing ones (pure `withBarCount`). Slots-per-bar follow the meter × subdivision, so a
-    /// longer run in a wider time signature naturally holds more slots.
-    private var barsStepper: some View {
-        Stepper(value: barsBinding, in: 1...Self.maxBars) {
-            Text("Bars: \(barCount)")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-        }
-        .tint(PocketColor.practice)
-        .accessibilityLabel("Bars")
-        .accessibilityValue("\(barCount)")
+    /// The editor's cursor: read from the draft, and only *Into it* waiting written back.
+    private var cursor: Binding<NeckCursor> {
+        Binding(get: { draft.cursor }, set: { draft.adopt($0) })
     }
 
-    private var barsBinding: Binding<Int> {
-        Binding(
-            get: { barCount },
-            set: { newBars in
-                mutate { $0.withBarCount(newBars, beatsPerBar: beatsPerBar) }
-                selectedSlot = min(selectedSlot, max(0, drill.notes.count - 1))
-                haptic(.light)
-            })
+    /// The strings the neck draws: the drill's own tuning (ADR 0116 S5).
+    private var tuning: NamingTuning {
+        NamingTuning(openMidi: drill.editorOpenMidi, label: "")
     }
 
-    // MARK: - Slot strip
+    // MARK: - Changes and history
 
-    /// The slots, grouped by beat, with a drawn **bar line** between bars — the way a stave reads, so
-    /// which slot belongs to which bar is visible without counting (device feedback 2026-07-29).
-    ///
-    /// Beat groups stay the wrapping unit rather than whole bars: a bar of sixteenths is 16 cells and
-    /// would overflow the screen as one unsplittable item, where a beat always fits. The gap is tuned
-    /// so **two bars of quarters land on one row** — the common case for a short run — which the old
-    /// 12pt spacing missed by a single cell.
-    private var slotStrip: some View {
-        FlowLayout(spacing: Self.groupSpacing) {
-            ForEach(Array(stripItems.enumerated()), id: \.offset) { _, item in
-                switch item {
-                case .beat(let group):
-                    HStack(spacing: 2) {
-                        ForEach(group, id: \.self) { index in slotCell(index) }
-                    }
-                case .barLine:
-                    barLine
-                }
-            }
-        }
+    /// Every change goes through here: one step of the history, then the drill written back.
+    func change(_ edit: (inout DrillDraft) -> Void) {
+        let before = draft.step
+        edit(&draft)
+        history.record(before, now: draft.step)
+        write()
     }
 
-    /// Gap between beat groups (and around a bar line). Deliberately tight: eight quarter-note cells
-    /// plus a bar line have to clear one row on the narrowest phone.
-    private static let groupSpacing: CGFloat = 4
-
-    /// One entry in the strip — a beat's worth of slots, or the line that closes a bar.
-    private enum StripItem {
-        case beat([Int])
-        case barLine
+    func undo() {
+        guard let step = history.undo(from: draft.step) else { return }
+        draft.restore(step)
+        follow()
+        write()
     }
 
-    /// The strip's items in order: each bar's beat groups, separated by a bar line. The final bar gets
-    /// no trailing line — a run ends, it isn't closed off.
-    private var stripItems: [StripItem] {
-        let perBeat = max(1, drill.notesPerBeat)
-        let perBar = perBeat * max(1, beatsPerBar)
-        var items: [StripItem] = []
-        for barStart in stride(from: 0, to: drill.notes.count, by: perBar) {
-            if barStart > 0 { items.append(.barLine) }
-            let barEnd = min(barStart + perBar, drill.notes.count)
-            for beatStart in stride(from: barStart, to: barEnd, by: perBeat) {
-                items.append(.beat(Array(beatStart..<min(beatStart + perBeat, barEnd))))
-            }
-        }
-        return items
+    func redo() {
+        guard let step = history.redo(from: draft.step) else { return }
+        draft.restore(step)
+        follow()
+        write()
     }
 
-    /// The bar line itself — drawn rather than a literal "|" glyph so it keeps its weight and height
-    /// against the slot cells at any Dynamic Type size.
-    private var barLine: some View {
-        RoundedRectangle(cornerRadius: 1)
-            .fill(PocketColor.textSecondary.opacity(0.55))
-            .frame(width: 2, height: 34)
-            .accessibilityHidden(true)
+    /// Pick a note in the row: the neck scrolls to it.
+    func pick(_ note: Int) {
+        draft.pick(note)
+        follow()
     }
 
-    private func slotCell(_ index: Int) -> some View {
-        let note = drill.notes.indices.contains(index) ? drill.notes[index] : nil
-        let isSelected = index == selectedSlot
-        return Button {
-            select(index, note: note)
-        } label: {
-            ZStack {
-                RoundedRectangle(cornerRadius: 7)
-                    .fill(PocketColor.surfaceSubtle)
-                    .frame(width: 32, height: 42)
-                RoundedRectangle(cornerRadius: 7)
-                    .stroke(isSelected ? tint : .clear, lineWidth: 2)
-                    .frame(width: 32, height: 42)
-                slotGlyph(note)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Slot \(index + 1): \(slotAccessibility(note))")
-        .accessibilityHint("Tap to select")
-    }
-
-    /// Select a slot and **link it to the board**: scroll its note into view (as before) and pulse the
-    /// dot itself (2026-07-28). Sequenced runs reuse the same frets at several steps, and the strip
-    /// used to leave you hunting for which dot the selected step meant — scrolling alone didn't say
-    /// *which* of the dots now on screen it was. Dot sizes stay as they are; only the link is new.
-    private func select(_ index: Int, note: FretNote?) {
-        selectedSlot = index
-        if let note {
-            scrollTargetFret = note.fret
-            pulsingCell = note
-            pulseToken += 1
-        }
-        haptic(.light)
-    }
-
-    /// How long a tapped dot stays enlarged before easing back.
-    private static let pulseSeconds: Double = 0.45
-
-    @ViewBuilder
-    private func slotGlyph(_ note: FretNote?) -> some View {
-        if let note {
-            VStack(spacing: 0) {
-                Text(FretboardGrid.stringName(note.string, of: drill.stringCount))
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary)
-                Text("\(note.fret)")
-                    .font(.futura(.headline, weight: .semibold))
-                    .foregroundStyle(tint)
-            }
-        } else {
-            Image(systemName: "circle.fill")
-                .font(.system(size: 5))
-                .foregroundStyle(PocketColor.textSecondary.opacity(0.5))
+    /// Scroll the neck to the note in hand, when it's a note.
+    private func follow() {
+        if let fret = draft.selected.flatMap({ NameTheNotesSheet.fret(of: draft.content.labels[$0]) }) {
+            neckTarget = fret
         }
     }
 
-    // MARK: - Edits (map a tap to a pure op)
-
-    /// Place `cell` into the selected slot and advance; tapping the slot's own note (or "Rest" with
-    /// `nil`) clears it instead. Non-private so the board half of this editor (`+Board.swift`) can
-    /// call it.
-    ///
-    /// **Filling the last slot appends a bar** rather than wrapping the cursor back to slot 1 (device
-    /// feedback 2026-07-29). Nothing on the board tells you you've reached the end of the run, so the
-    /// wrap silently overwrote the notes you'd just tapped — the drill quietly stayed the same length
-    /// while your run got shorter. Growing is the recoverable direction: an unwanted empty bar is
-    /// visible in the strip and one tap of the stepper away, where an overwritten note is gone.
-    ///
-    /// The growth happens **inside the same `mutate`** as the placement, so both are one undo step —
-    /// taking back the note takes back the bar it grew. A stronger haptic marks the new bar. At
-    /// `maxBars` the cursor holds on the final slot instead of wrapping: still no silent overwrite,
-    /// and the stuck cursor reads as "this run is full".
-    func placeOrClear(_ cell: FretNote?) {
-        if let cell, drill.note(at: selectedSlot) != cell {
-            let advance = DrillPlacement.advance(fromSlot: selectedSlot,
-                                                 slotCount: drill.notes.count,
-                                                 barCount: barCount, maxBars: Self.maxBars)
-            mutate {
-                let placed = $0.replacingNote(at: selectedSlot, with: cell)
-                guard let bars = advance.growToBars else { return placed }
-                return placed.withBarCount(bars, beatsPerBar: beatsPerBar)
-            }
-            selectedSlot = min(advance.cursor, max(0, drill.notes.count - 1))
-            haptic(advance.growToBars == nil ? .light : .medium)
-        } else {
-            mutate { $0.replacingNote(at: selectedSlot, with: nil) }
-            haptic(.light)
-        }
+    /// The drill as the draft now stands, in whole bars (ADR 0336 D3).
+    private func write() {
+        let next = drill.drawn(draft.content, legato: legato, beatsPerBar: beatsPerBar)
+        lastWritten = next
+        if next != drill { drill = next }
     }
 
-    /// Apply a pure edit, snapshotting the prior drill onto the undo stack first — but only when the edit
-    /// changes something (a no-op tap leaves no dead undo step). The guide isn't captured, so undo never
-    /// disturbs it.
-    private func mutate(_ transform: (FretboardDrill) -> FretboardDrill) {
-        let before = drill
-        let after = transform(before)
-        guard after != before else { return }
-        history.append(before)
-        if history.count > Self.maxHistory { history.removeFirst(history.count - Self.maxHistory) }
-        drill = after
-    }
-
-    /// Step back one edit — pop the last snapshot, then **move the cursor to the slot that changed**
-    /// (2026-07-28). Placing a note auto-advances, so an undo used to restore the note while leaving the
-    /// cursor a box to its right, and the next tap landed in the wrong slot. Selecting the changed slot
-    /// puts it back where the eye already is, which for the common case (undo the last placement) is the
-    /// box to the left. Falls back to clamping when the edit changed the grid rather than one note.
-    private func undo() {
-        guard let previous = history.popLast() else { return }
-        let changed = firstDifferingSlot(from: drill, to: previous)
-        drill = previous
-        selectedSlot = min(changed ?? selectedSlot, max(0, drill.notes.count - 1))
-        haptic(.light)
-    }
-
-    /// The first slot whose note differs between two drills, or `nil` when they're the same length and
-    /// content or the change was structural (a re-grid / bar count change moves every slot).
-    private func firstDifferingSlot(from current: FretboardDrill, to restored: FretboardDrill) -> Int? {
-        guard current.notes.count == restored.notes.count else { return nil }
-        return current.notes.indices.first { current.notes[$0] != restored.notes[$0] }
-    }
-
-    /// Wipe every placed note via `cleared()` — grid, subdivision, and guide stay put — and reset the
-    /// cursor. Undoable.
-    private func clearTaps() {
-        mutate { $0.cleared() }
-        selectedSlot = 0
-        haptic(.medium)
-    }
-
-    private func slotAccessibility(_ note: FretNote?) -> String {
-        guard let note else { return "rest" }
-        let name = FretboardGrid.stringName(note.string, of: drill.stringCount)
-        return note.fret == 0 ? "\(name) open" : "\(name) fret \(note.fret)"
-    }
-}
-
-// MARK: - Undo / clear controls
-
-private extension FretboardDrillEditor {
-    /// **Undo** the last tap, **Clear** every placed note, and set the selected slot to a **Rest**. Undo
-    /// and Clear leave a scale guide untouched (it isn't in the undo snapshot). Undo disables on an empty
-    /// history; Clear disables on an empty board.
-    ///
-    /// Undo wears the **⌫ backspace glyph** rather than the u-turn arrow (2026-07-28): what it does here
-    /// is take back the last thing you typed onto the board, and the finger-pattern field above already
-    /// uses `delete.left` for exactly that gesture. The u-turn read as "revert everything".
-    var editControls: some View {
-        HStack(spacing: 20) {
-            Button { undo() } label: { Label("Undo", systemImage: "delete.left") }
-                .disabled(history.isEmpty)
-            Button(role: .destructive) { clearTaps() } label: {
-                Label("Clear taps", systemImage: "xmark.circle")
-            }
-            .disabled(drill.hasNoNotes)
-            Spacer()
-            Button("Rest") { placeOrClear(nil) }
-        }
-        .font(.futura(.caption, weight: .semibold))
-        .buttonStyle(.borderless)
-        .tint(PocketColor.practice)
+    /// A drill changed elsewhere (a new meter re-padded it, a new instrument replaced it) is read in again.
+    /// The same notes keep the history; different ones start a fresh one.
+    private func reload(_ changed: FretboardDrill) {
+        guard changed != lastWritten else { return }
+        lastWritten = changed
+        let content = DrillContent(drill: changed, legato: legato, beatsPerBar: beatsPerBar)
+        guard content != draft.content else { return }
+        draft = DrillDraft(content: content)
+        history = EditHistory()
     }
 }

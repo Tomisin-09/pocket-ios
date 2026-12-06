@@ -247,7 +247,7 @@ struct NameTheNotesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    LeaveButton("Cancel", unsaved: taps != request.taps, losing: LeaveWarning.changes) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
@@ -365,7 +365,7 @@ extension NameTheNotesSheet {
     /// Asked only when By ear would overwrite neck work (0227 D7). Every other change is one tap to redo.
     private func replacePrompt(_ label: PieceLabel) -> some View {
         let current = labels[active]
-        let placed = NeckNoteEditor<EmptyView>.fretText(current, openMidi: tuning.openMidi)
+        let placed = NeckNoteEditor<EmptyView, EmptyView>.fretText(current, openMidi: tuning.openMidi)
         let named = label.isMuted ? "Muted" : label.name(openMidi: tuning.openMidi, spelling: spelling) ?? ""
         let what = current?.isMuted == true ? "✕" : (current?.frettedNotes.count ?? 0) > 1 ? "shape" : "note"
         return VStack(alignment: .leading, spacing: 10) {

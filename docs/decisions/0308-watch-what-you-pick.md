@@ -22,6 +22,9 @@
 - **Amended by:** ADR 0310 (2026-11-21) — **D1**: a section's name carries a visible eye that watches
   that section, and the map's toolbar a **Pick** button that starts picking with nothing picked. Picking,
   the section's hold menu, and the whole-song eye staying gone all stand.
+- **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — the rejected *Name the notes drawn as a
+  guitar neck* is reopened (Tomisin, 2026-12-03): the three neck editors take the guitar neck in 0336's
+  slice 3, with note names as a switch for what the dot grid did better. Watch's own neck stays parked.
 - **Relates to:** 0254 (watching one loop, which this leaves as it is) · 0225 (the piece, and a chord
   named by ear) · 0227 D7 (what makes a label a chord) · 0123 (key-first spelling) · 0305 (a song's key
   describes the recording) · 0234 D5 (motion that stands for playing) · 0111 (a routine is reviewed before

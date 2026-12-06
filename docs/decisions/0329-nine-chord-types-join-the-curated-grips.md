@@ -11,6 +11,9 @@
   ADR 0218 — D4's fit rule sets a chord's defining tones aside before it reads the third and seventh,
   so a 7♯9's ♯9 isn't taken for a minor third (D5). D5's rule, every quality the builder offers frets at
   every root on both necks, holds for the nine. The rest stands.
+- **Amended by:** ADR 0335 (The chord picker is pages, 2026-12-03) — **D8**: *Jazz & altered* is the
+  last of the picker's pages rather than a section that starts collapsed. D8's grouped builder menu
+  stands.
 - **Relates to:** 0093 (`ChordNamer`, D2) · 0101 (the 9ths' octave bump, which several grips use) ·
   0103 and 0122 (the Insert grid's sections, D8) · 0164 (bass shapes, D6) · 0308 (`ChordNumeral`, D4) ·
   0313 (diminished and augmented came in the same way; its overwrite guard, D9) · 0328 (the arpeggios

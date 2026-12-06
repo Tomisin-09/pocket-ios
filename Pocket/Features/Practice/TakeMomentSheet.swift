@@ -89,11 +89,12 @@ struct TakeMomentSheet: ViewModifier {
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(PocketColor.background.ignoresSafeArea())
+        .interactiveDismissDisabled(momentChanged(item))
         .navigationTitle(item.noteUID == nil ? "Note at \(timecode(item.time))" : "Edit note")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { draft = nil }
+                LeaveButton("Cancel", unsaved: momentChanged(item), losing: LeaveWarning.writing) { draft = nil }
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Save") { save(item) }
@@ -101,6 +102,12 @@ struct TakeMomentSheet: ViewModifier {
             }
         }
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
+    }
+
+    /// Whether Cancel would lose words: the field isn't the moment it edits, or isn't empty (ADR 0343).
+    private func momentChanged(_ item: TakeMomentDraft) -> Bool {
+        item.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            != (existing(item)?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Edits land back on the presented draft, so the Save button's enablement tracks what is

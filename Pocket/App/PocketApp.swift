@@ -50,6 +50,14 @@ struct PocketApp: App {
             // And the References library's grouping (ADR 0275): a test that groups it by site would
             // leave every later test, and the library's figure, reading other sections.
             AppSettings.resetReferencesLayout()
+            // And the chord picker's remembered page (ADR 0335): a test that picks a shell would open
+            // every later test's *Add* on Shells.
+            AppSettings.resetChordPickerPages()
+            // And the editors' Names switch (ADR 0336 D7): a test that turns names off would leave every
+            // later test's neck, and the editors' figures, without them.
+            AppSettings.resetNeckNames()
+            // And Draw your own's guide (ADR 0337 D6), for the same reason: it opens on the last one picked.
+            AppSettings.resetDrawGuide()
             // And the moon theme (ADR 0311) and the icon choice (ADR 0314): the manual's figures are
             // Blood Moon's, and so is the suite.
             AppSettings.resetMoonTheme()

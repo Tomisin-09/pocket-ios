@@ -55,7 +55,7 @@ final class ChordPickerTests: XCTestCase {
     }
 
     func testInsertCarriesTierThreeAsItsOwnSet() {
-        // ADR 0329: the nine 1.7 chord types get their own collapsed section after Tier 2's.
+        // ADR 0329: the nine 1.7 chord types get their own page after Tier 2's (ADR 0335).
         XCTAssertEqual(ChordPicker.insertTier3Grips, ChordGrip.tier3)
         XCTAssertEqual(Set(ChordPicker.insertTier3Grips.map(\.quality)),
                        [.min7flat5, .dim7, .minMaj7, .min6, .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt])

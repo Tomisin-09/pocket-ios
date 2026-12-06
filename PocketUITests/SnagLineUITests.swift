@@ -114,15 +114,6 @@ final class SnagLineUITests: UITestCase {
         return inReach(element, in: app)
     }
 
-    /// Whole on screen and clear of the home indicator: iOS 18 calls an element hittable with a sliver of
-    /// it showing there, and the touch goes to the system (`NameTheNotesUITests.inReach`).
-    @MainActor
-    private func inReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        guard element.exists, element.isHittable else { return false }
-        let window = app.windows.firstMatch.frame
-        return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - 40
-    }
-
     @MainActor
     private func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())

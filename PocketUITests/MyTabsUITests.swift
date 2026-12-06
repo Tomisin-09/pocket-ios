@@ -2,7 +2,7 @@ import XCTest
 
 /// **My tabs and the writer**, driven (ADR 0235). The rules are unit-tested (`TabDraftTests`,
 /// `TabContentTests`); what only a driven run shows is the wiring: a tap on the shared neck filling the +,
-/// the strip saying so and keeping the + in sight, the tab kept on its first note, and the list it lands in.
+/// the strip saying so and keeping the + in sight, the tab kept on *Done*, and the list it lands in.
 ///
 /// The simulator keeps its store between runs, so this asserts a **delta** (a row more than before), and
 /// takes its tab back out at the end.
@@ -91,7 +91,7 @@ final class MyTabsUITests: UITestCase {
     // MARK: - The way in
 
     @MainActor
-    private func openMyTabs(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    func openMyTabs(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let toolkit = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Toolkit,")).firstMatch
         XCTAssertTrue(toolkit.waitForExistence(timeout: Self.uiTimeout), "no Toolkit on Home", file: file, line: line)
         XCTAssertTrue(tap(toolkit, until: app.navigationBars["Toolkit"], in: app), "the Toolkit didn't open",
@@ -104,7 +104,7 @@ final class MyTabsUITests: UITestCase {
     }
 
     @MainActor
-    private func spot(_ prefix: String, in app: XCUIApplication) -> XCUIElement {
+    func spot(_ prefix: String, in app: XCUIApplication) -> XCUIElement {
         let spot = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(spot.waitForExistence(timeout: Self.uiTimeout), "no \(prefix) on the neck")
         return spot
@@ -114,8 +114,8 @@ final class MyTabsUITests: UITestCase {
     /// chip doesn't exist: a tap as the writer arrived filled nothing, once in each test (2026-10-03). A slow
     /// first tap that lands after the second makes two notes, and the next call's label check fails on it.
     @MainActor
-    private func write(_ prefix: String, as label: String, at index: Int, in app: XCUIApplication,
-                       file: StaticString = #filePath, line: UInt = #line) {
+    func write(_ prefix: String, as label: String, at index: Int, in app: XCUIApplication,
+               file: StaticString = #filePath, line: UInt = #line) {
         let filled = chip(index, in: app)
         for _ in 0..<2 where !filled.exists {
             spot(prefix, in: app).tap()
@@ -125,12 +125,12 @@ final class MyTabsUITests: UITestCase {
     }
 
     @MainActor
-    private func chip(_ index: Int, in app: XCUIApplication) -> XCUIElement {
+    func chip(_ index: Int, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["tab.chip.\(index)"]
     }
 
     @MainActor
-    private func attach(_ app: XCUIApplication, named name: String) {
+    func attach(_ app: XCUIApplication, named name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways

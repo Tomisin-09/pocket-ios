@@ -4,6 +4,9 @@ import Foundation
 /// note is what you **heard**, or writing a tab, where it's what you **play**. Everything else it says is
 /// the same for both. Name the notes' words are kept byte for byte (`NeckEditorVoiceTests`).
 struct NeckEditorVoice: Equatable, Sendable {
+    /// Which editor speaks this way, never shown: what keeps the Names switch apart per editor, if it ever is
+    /// (`AppSettings.neckNamesShared`, ADR 0336 D7).
+    let id: String
     /// A note that started inside itself: *Started at fret 5, heard as one note.*
     let asOneNote: String
     /// A join from the note before: *From note 3 (G5), heard as two notes.*
@@ -18,8 +21,12 @@ struct NeckEditorVoice: Equatable, Sendable {
     let intoInfo: String
     /// The ⓘ beside *Chords*.
     let chordsInfo: String
+    /// What the tap before is when nothing's there: *Note 6 isn't named yet*, or in a drill, where an empty
+    /// slot is a rest written on purpose, *Note 6 is a rest* (ADR 0336 D2).
+    var emptyBefore = "isn’t named yet"
 
     static let naming = NeckEditorVoice(
+        id: "naming",
         asOneNote: "heard as one note",
         asTwoNotes: "heard as two notes",
         oneNoteOffer: "Heard as one note?",
@@ -29,6 +36,7 @@ struct NeckEditorVoice: Equatable, Sendable {
         chordsInfo: NamingInfo.chords)
 
     static let writing = NeckEditorVoice(
+        id: "writing",
         asOneNote: "as one note",
         asTwoNotes: "as two notes",
         oneNoteOffer: "Write it as one note?",
@@ -36,6 +44,66 @@ struct NeckEditorVoice: Equatable, Sendable {
         shapeStartedElsewhere: " Do any of its notes start elsewhere? Pick how.",
         intoInfo: WritingInfo.into,
         chordsInfo: WritingInfo.chords)
+
+    /// Draw your own (ADR 0336 D1): a join comes only from the note before, since a drill has no lead-ins,
+    /// so there's no "starts elsewhere" to offer.
+    static let drawing = NeckEditorVoice(
+        id: "drawing",
+        asOneNote: "as one note",
+        asTwoNotes: "as two notes",
+        oneNoteOffer: "",
+        startedElsewhere: "",
+        shapeStartedElsewhere: "",
+        intoInfo: DrawingInfo.into,
+        chordsInfo: "",
+        emptyBefore: "is a rest")
+}
+
+/// What each owner's neck offers under it (ADR 0336 D1). Name the notes and the tab writer offer all of it;
+/// Draw your own plays one note a slot, so it leaves out *Chords*, the ✕s and lead-ins inside a note, and a
+/// release join; its notes carry *Bend* and *Vibrato* (D6).
+struct NeckEditorParts: Equatable, Sendable {
+    /// *Chords*, more than one note a tap.
+    var chords = true
+    /// The ✕ beside each string, a muted note.
+    var mutes = true
+    /// A start inside a note, heard or written as one: a grace note, a slide from nowhere.
+    var leadIns = true
+    /// *Bend* and *Vibrato*, with a bend's *Pre-bend* and *Release* (ADR 0288).
+    var bends = true
+    /// *Into it*'s *Release*: a bend held on the tap before, let down on this one (ADR 0296).
+    var releaseJoins = true
+
+    static let all = NeckEditorParts()
+    /// Draw your own (ADR 0336 D1, D6): one note a slot, so no chords, ✕s or lead-ins, and no release join,
+    /// which a stored drill note has no field for. A bend let down is the bent note's own *Release*.
+    static let drawing = NeckEditorParts(chords: false, mutes: false, leadIns: false, bends: true,
+                                         releaseJoins: false)
+}
+
+/// Which part of the editor one `NeckNoteEditor` draws (ADR 0337 D5). Name the notes and the writer draw it
+/// whole. Draw your own draws it twice, the neck and then the marks, with its row between them, so a tap on
+/// the neck shows up just under it and the marks sit under the note they change. The editor holds no state of
+/// its own, so its two halves can't disagree.
+enum NeckEditorPiece: Equatable, Sendable {
+    /// The neck and everything under it.
+    case whole
+    /// The instrument row and the board, and what's said about the note in hand.
+    case neck
+    /// *Into it*, *Bend* and *Vibrato*, on their own.
+    case marks
+
+    var drawsNeck: Bool { self != .marks }
+    var drawsMarks: Bool { self != .neck }
+}
+
+/// What the ⓘ beside *Into it* says in Draw your own (ADR 0336 D5).
+enum DrawingInfo {
+    static let into =
+        "How you get to this note from the note before: picked, a hammer-on or pull-off (fretted from a "
+        + "lower or higher fret on the same string, without picking it), or a slide. The note before has to "
+        + "be on the same string at another fret.\n\nIn a Legato drill the hammer-ons and pull-offs are "
+        + "worked out for you. Change one here, or choose Picked to pick that note."
 }
 
 /// What the ⓘ beside *Chords* and *Into it* say in the tab writer: Name the notes' words, less what's about

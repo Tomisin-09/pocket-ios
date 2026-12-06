@@ -2,22 +2,25 @@ import SwiftData
 import SwiftUI
 
 /// The **chord picker** (ADR 0103) — a search-first sheet that replaced the flat insert `Menu` in
-/// `ChordProgressionEditor`. A live search field filters an **Insert** grid of mini chord diagrams,
-/// grouped **My chords → Movable shapes → Triads → Open shapes → Sus, 6ths, 9ths, dim & aug**; the **Build**
-/// segment is a single action that opens `CustomChordSheet` directly (ADR 0122 — every movable shape is
-/// now browsable under Insert, so the old two-card Build pane had one card left). Additive over the shipped substrates —
-/// it reads `ChordVoicing.library`, the `SavedChord` `@Query`, and generated `ChordGrip`s (browse
-/// pictures via `ChordGrip.browseVoicing`); no new model, renderer untouched.
+/// `ChordProgressionEditor`. The **Insert** side is a set of **pages**, one per set of shapes (ADR 0335):
+/// My chords · Movable · Triads · Shells · Open · Sus & 6ths · Jazz & altered on guitar, My chords · Bass
+/// shapes on bass. They are changed by swiping, by a row of named tabs, or by the arrows either side of the
+/// page's name; a search leaves the pages for one list grouped by page. The **Build** segment is a single
+/// action that opens `CustomChordSheet` directly (ADR 0122). Additive over the shipped substrates — it
+/// reads `ChordVoicing.library`, the `SavedChord` `@Query`, and generated `ChordGrip`s (browse pictures
+/// via `ChordGrip.browseVoicing`); no new model, renderer untouched.
 ///
-/// A **root row** sits over the grid (ADR 0297). With a root chosen, every movable chip is drawn *as the
+/// A **root row** sits over the pages (ADR 0297). With a root chosen, every movable chip is drawn *as the
 /// chord it makes there* — "Cm7" at its real frets — and a tap inserts it; the fixed chips (My chords,
 /// open shapes) narrow to that root. With **Any**, the movable chips are root-agnostic pictures of a
-/// shape again, and tapping one opens a compact root menu (ADR 0103 D4). *Add* opens on Any. A **swap**
-/// opens on the root of the chord it replaces, with that chord's shape marked and scrolled to, so
-/// another shape at the same root is one tap and the same shape at another root is two.
+/// shape again, and tapping one opens a compact root menu (ADR 0103 D4). *Add* opens on Any, on the page a
+/// chord was last picked from. A **swap** opens on the root of the chord it replaces and on its page, with
+/// that chord's shape marked and scrolled to, so another shape at the same root is one tap and the same
+/// shape at another root is two.
 ///
 /// Picking any chip inserts and dismisses; managing saved chords lives in the Toolkit hub, not here
-/// (ADR 0103 D5). The chips themselves are in `ChordPickerSheet+Chips.swift`.
+/// (ADR 0103 D5). The chips are in `ChordPickerSheet+Chips.swift`, the pages and the search list in
+/// `ChordPickerSheet+Pages.swift`.
 struct ChordPickerSheet: View {
     /// Called with the chosen / generated voicing. The caller routes it to the add or swap slot.
     let onInsert: (ChordVoicing) -> Void
@@ -31,25 +34,35 @@ struct ChordPickerSheet: View {
     let instrument: Instrument
     /// What a swap is replacing (ADR 0297) — its root and the shape to mark. `nil` on *Add*.
     let current: ChordPickerCurrent?
+    /// The swapped chord's name and the page it is on, for the line under that page's name ("4 of 7 ·
+    /// swapping Cm7"). `nil` on *Add*.
+    let swapping: (name: String, page: ChordPickerPage)?
+    /// This neck's pages, in order (ADR 0335).
+    let pages: [ChordPickerPage]
 
-    /// - Parameter current: the chord a swap replaces. The sheet opens on its root, with its shape
-    ///   marked; leave it out for *Add*, which opens on **Any**.
+    /// - Parameter current: the chord a swap replaces. The sheet opens on its root and its page, with its
+    ///   shape marked; leave it out for *Add*, which opens on **Any**, on the page last picked from.
     init(onInsert: @escaping (ChordVoicing) -> Void, onSave: @escaping (ChordVoicing) -> Void,
          title: String = "Add a chord", instrument: Instrument = .guitar, current: ChordVoicing? = nil) {
         self.onInsert = onInsert
         self.onSave = onSave
         self.title = title
         self.instrument = instrument
+        self.pages = ChordPickerPage.pages(for: instrument)
         let found = current.map(ChordPickerCurrent.init)
         self.current = found
         _root = State(initialValue: found?.rootPitchClass)
-        // The Tier-2 and Tier-3 sections start folded (ADR 0122, ADR 0329) — unless the chord being
-        // swapped is in one, which would hide the very chip the sheet opened to show.
-        let swapped = found?.grip
-        let folded = [(Self.tier2Title, ChordGrip.tier2), (Self.tier3Title, ChordGrip.tier3)]
-            .filter { _, grips in !(swapped.map(grips.contains) ?? false) }
-            .map(\.0)
-        _collapsedSections = State(initialValue: Set(folded))
+        let key = AppSettings.chordPickerPageKey(for: instrument)
+        _rememberedPage = AppStorage(wrappedValue: "", key)
+        if let found, let current {
+            let page = ChordPickerPage.swapping(found, instrument: instrument)
+            swapping = (current.name, page)
+            _page = State(initialValue: page)
+        } else {
+            swapping = nil
+            let remembered = UserDefaults.standard.string(forKey: key) ?? ""
+            _page = State(initialValue: ChordPickerPage.opening(remembered: remembered, instrument: instrument))
+        }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -59,11 +72,13 @@ struct ChordPickerSheet: View {
 
     @State private var query = ""
     @State var showCustomBuilder = false
-    /// Insert section headers the player has collapsed (ADR 0109) — tapping a header toggles it. Ignored
-    /// while searching (a query force-expands every section so a match can't hide in a collapsed one).
-    @State private var collapsedSections: Set<String>
     /// The root the grid is drawn at (ADR 0297), or `nil` for **Any**.
     @State var root: Int?
+    /// The page showing (ADR 0335). Optional because it is the pager's scroll position, which is `nil`
+    /// only before the pager has settled anywhere; read it through `shownPage`.
+    @State var page: ChordPickerPage?
+    /// The page a chord was last picked from on this neck — where *Add* opens next time (ADR 0335 D3).
+    @AppStorage private var rememberedPage: String
 
     /// The segmented control's two positions. **Insert** is the only state the sheet ever rests in;
     /// **Build** is a spring-loaded action (see `modeSelection`), which is why nothing stores a `Mode`.
@@ -73,11 +88,7 @@ struct ChordPickerSheet: View {
         var label: String { self == .insert ? "Insert" : "Build a chord" }
     }
 
-    /// The Tier-2 section's title — needed as a constant because it seeds `collapsedSections`.
-    private static let tier2Title = "Sus, 6ths, 9ths, dim & aug"
-    /// The Tier-3 section's title (ADR 0329), for the same reason.
-    private static let tier3Title = "Jazz & altered"
-    /// The one chip the sheet scrolls to — the swapped chord's (see `currentChip`).
+    /// The id a page scrolls to: the swapped chord's chip, on whichever page shows it.
     nonisolated static let currentChipID = "chordPicker.current"
 
     /// **Build** is an action, not a tab (ADR 0122): selecting it opens the custom placer and leaves the
@@ -97,7 +108,17 @@ struct ChordPickerSheet: View {
     /// Root order C … B (pitch class 0 … 11), the way a key is spoken.
     var rootNames: [String] { (0..<12).map { spelling.name(pitchClass: $0) } }
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 9), count: 3)
+    let columns = Array(repeating: GridItem(.flexible(), spacing: 9), count: 3)
+
+    /// The page showing, settled or not.
+    var shownPage: ChordPickerPage { page ?? pages[0] }
+
+    /// Whether a search is on: the pages give way to one list (ADR 0335 D2). Whitespace alone isn't a
+    /// search, as it isn't to `ChordPicker.matches`.
+    var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Whether the player has saved any chord for this neck — what an empty My chords says turns on it.
+    var hasSavedChords: Bool { savedChords.contains { $0.voicing.isBass == (instrument == .bass) } }
 
     // MARK: - Filtered groups
 
@@ -120,34 +141,19 @@ struct ChordPickerSheet: View {
         }
     }
     private var filteredMovable: [ChordGrip] {
-        guard instrument == .guitar else { return [] }
-        return ChordPicker.insertMovableGrips.filter {
-            ChordPicker.matches(query: query, in: ChordPicker.movableSearchText($0, placedName: placed($0)?.name))
-        }
+        searched(ChordPicker.insertMovableGrips, text: ChordPicker.movableSearchText)
     }
     private var filteredTier2: [ChordGrip] {
-        guard instrument == .guitar else { return [] }
-        return ChordPicker.insertTier2Grips.filter {
-            ChordPicker.matches(query: query, in: ChordPicker.movableSearchText($0, placedName: placed($0)?.name))
-        }
+        searched(ChordPicker.insertTier2Grips, text: ChordPicker.movableSearchText)
     }
     private var filteredTier3: [ChordGrip] {
-        guard instrument == .guitar else { return [] }
-        return ChordPicker.insertTier3Grips.filter {
-            ChordPicker.matches(query: query, in: ChordPicker.movableSearchText($0, placedName: placed($0)?.name))
-        }
+        searched(ChordPicker.insertTier3Grips, text: ChordPicker.movableSearchText)
     }
     private var filteredTriads: [ChordGrip] {
-        guard instrument == .guitar else { return [] }
-        return ChordPicker.insertTriadGrips.filter {
-            ChordPicker.matches(query: query, in: ChordPicker.triadSearchText($0, placedName: placed($0)?.name))
-        }
+        searched(ChordPicker.insertTriadGrips, text: ChordPicker.triadSearchText)
     }
     private var filteredShells: [ChordGrip] {
-        guard instrument == .guitar else { return [] }
-        return ChordPicker.insertShellGrips.filter {
-            ChordPicker.matches(query: query, in: ChordPicker.shellSearchText($0, placedName: placed($0)?.name))
-        }
+        searched(ChordPicker.insertShellGrips, text: ChordPicker.shellSearchText)
     }
     var filteredOpen: [ChordVoicing] {
         guard instrument == .guitar else { return [] }
@@ -155,9 +161,50 @@ struct ChordPickerSheet: View {
             ChordPicker.matches(query: query, in: $0.name) && ChordPicker.fixedChord($0, isAt: root)
         }
     }
-    private var insertIsEmpty: Bool {
-        filteredSaved.isEmpty && filteredMovable.isEmpty && filteredTriads.isEmpty && filteredShells.isEmpty
-            && filteredOpen.isEmpty && filteredTier2.isEmpty && filteredTier3.isEmpty && filteredBass.isEmpty
+
+    /// Guitar grips narrowed by the search. With no search every grip stays, and none is placed at the
+    /// root to build its search text: that work bought nothing, and a root tap redraws the page.
+    private func searched(_ grips: [ChordGrip],
+                          text: (ChordGrip, String?) -> String) -> [ChordGrip] {
+        guard instrument == .guitar else { return [] }
+        guard isSearching else { return grips }
+        return grips.filter { ChordPicker.matches(query: query, in: text($0, placed($0)?.name)) }
+    }
+
+    /// How many chips a page shows, at the chosen root and under the search.
+    func count(on page: ChordPickerPage) -> Int {
+        switch page {
+        case .myChords: filteredSaved.count
+        case .movable: filteredMovable.count
+        case .triads: filteredTriads.count
+        case .shells: filteredShells.count
+        case .open: filteredOpen.count
+        case .susSixths: filteredTier2.count
+        case .jazz: filteredTier3.count
+        case .bass: filteredBass.count
+        }
+    }
+
+    /// A page's chips, for its grid and for its group in a search. Each chip is told its page, which is
+    /// what *Add* remembers when it is picked.
+    @ViewBuilder
+    func chips(on page: ChordPickerPage) -> some View {
+        switch page {
+        case .myChords: ForEach(filteredSaved) { savedChip($0) }
+        case .movable: gripChips(filteredMovable) { movableChip($0, on: .movable) }
+        case .triads: gripChips(filteredTriads) { triadChip($0) }
+        case .shells: gripChips(filteredShells) { shellChip($0) }
+        case .open: ForEach(filteredOpen) { openChip($0) }
+        case .susSixths: gripChips(filteredTier2) { movableChip($0, on: .susSixths) }
+        case .jazz: gripChips(filteredTier3) { movableChip($0, on: .jazz) }
+        case .bass: ForEach(filteredBass) { bassChip($0) }
+        }
+    }
+
+    /// Grips by position: `ChordGrip` isn't `Identifiable`, and a page never holds the same grip twice.
+    private func gripChips<Chip: View>(_ grips: [ChordGrip],
+                                       chip: @escaping (ChordGrip) -> Chip) -> some View {
+        ForEach(Array(grips.enumerated()), id: \.offset) { _, grip in chip(grip) }
     }
 
     /// A grip as the chord it makes at the chosen root — `nil` on **Any**.
@@ -178,8 +225,16 @@ struct ChordPickerSheet: View {
                 searchField
                 modePicker
                 rootRow
-                Divider().overlay(PocketColor.surfaceBorder)
-                insertPane
+                if isSearching {
+                    searchSummary
+                    Divider().overlay(PocketColor.surfaceBorder)
+                    searchList
+                } else {
+                    tabRow
+                    pageHeader
+                    Divider().overlay(PocketColor.surfaceBorder)
+                    pager
+                }
             }
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle(title)
@@ -193,19 +248,22 @@ struct ChordPickerSheet: View {
         .tint(PocketColor.practice)
         .presentationDetents([.large])
         .fullScreenCover(isPresented: $showCustomBuilder) {
-            CustomChordSheet(onInsert: { insert($0) }, onSave: onSave, instrument: instrument)
+            CustomChordSheet(onInsert: { insert($0, from: nil) }, onSave: onSave, instrument: instrument)
         }
     }
 
-    /// Route a chosen voicing to the caller and close — picking a chip is the whole interaction.
-    func insert(_ voicing: ChordVoicing) {
+    /// Route a chosen voicing to the caller and close — picking a chip is the whole interaction. A chip
+    /// says which page it was on, and *Add* opens there next time (ADR 0335 D3); a chord built in the
+    /// placer comes from no page and leaves the remembered one alone.
+    func insert(_ voicing: ChordVoicing, from page: ChordPickerPage?) {
+        if let page { rememberedPage = page.rawValue }
         onInsert(voicing)
         dismiss()
     }
 
 }
 
-// MARK: - Search, mode and the insert pane
+// MARK: - Search and mode
 
 extension ChordPickerSheet {
 
@@ -244,144 +302,5 @@ extension ChordPickerSheet {
         .pickerStyle(.segmented)
         .padding(.horizontal, 16)
         .padding(.bottom, 12)
-    }
-
-    // MARK: - Insert pane
-
-    private var insertPane: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                insertGroups.padding(16)
-            }
-            // A swap opens scrolled to the chord it replaces, and keeps it in view as the root changes —
-            // the marked chip is where *the same shape, another root* is tapped.
-            .onAppear { scrollToCurrent(proxy) }
-            .onChange(of: root) { withAnimation { scrollToCurrent(proxy) } }
-        }
-    }
-
-    private func scrollToCurrent(_ proxy: ScrollViewProxy) {
-        guard currentChip != nil else { return }
-        proxy.scrollTo(Self.currentChipID, anchor: .center)
-    }
-
-    private var insertGroups: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            if !filteredSaved.isEmpty {
-                group(title: "My chords", count: filteredSaved.count, slide: false) {
-                    ForEach(filteredSaved) { savedChip($0) }
-                }
-            }
-            if !filteredBass.isEmpty {
-                group(title: "Bass shapes", count: filteredBass.count, slide: true) {
-                    ForEach(filteredBass) { bassChip($0) }
-                }
-            }
-            if !filteredMovable.isEmpty {
-                group(title: "Movable shapes", count: filteredMovable.count, slide: true) {
-                    ForEach(Array(filteredMovable.enumerated()), id: \.offset) { _, grip in
-                        movableChip(grip)
-                    }
-                }
-            }
-            if !filteredTriads.isEmpty {
-                group(title: "Triads", count: filteredTriads.count, slide: true) {
-                    ForEach(Array(filteredTriads.enumerated()), id: \.offset) { _, grip in
-                        triadChip(grip)
-                    }
-                }
-            }
-            if !filteredShells.isEmpty {
-                group(title: "Shells", count: filteredShells.count, slide: true) {
-                    ForEach(Array(filteredShells.enumerated()), id: \.offset) { _, grip in
-                        shellChip(grip)
-                    }
-                }
-            }
-            if !filteredOpen.isEmpty {
-                group(title: "Open shapes", count: filteredOpen.count, slide: false) {
-                    ForEach(filteredOpen) { openChip($0) }
-                }
-            }
-            if !filteredTier2.isEmpty {
-                group(title: Self.tier2Title, count: filteredTier2.count, slide: true) {
-                    ForEach(Array(filteredTier2.enumerated()), id: \.offset) { _, grip in
-                        movableChip(grip)
-                    }
-                }
-            }
-            if !filteredTier3.isEmpty {
-                group(title: Self.tier3Title, count: filteredTier3.count, slide: true) {
-                    ForEach(Array(filteredTier3.enumerated()), id: \.offset) { _, grip in
-                        movableChip(grip)
-                    }
-                }
-            }
-            if insertIsEmpty { emptyState }
-        }
-    }
-
-    /// A collapsible Insert section (ADR 0109): the header toggles the grid open/closed so a picker with
-    /// four categories isn't a wall of diagrams. A live search force-expands (see `isCollapsed`).
-    @ViewBuilder
-    private func group<Content: View>(title: String, count: Int, slide: Bool,
-                                      @ViewBuilder content: () -> Content) -> some View {
-        let isCollapsed = collapsedSections.contains(title) && query.isEmpty
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                if collapsedSections.contains(title) {
-                    collapsedSections.remove(title)
-                } else {
-                    collapsedSections.insert(title)
-                }
-                haptic(.light)
-            } label: {
-                groupHeader(title: title, count: count, slide: slide, collapsed: isCollapsed)
-            }
-            .buttonStyle(.plain)
-            if !isCollapsed {
-                LazyVGrid(columns: columns, spacing: 9) { content() }
-            }
-        }
-    }
-
-    private func groupHeader(title: String, count: Int, slide: Bool, collapsed: Bool) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: collapsed ? "chevron.right" : "chevron.down")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-            Text(title.uppercased())
-                .font(.futura(.caption2, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-            if slide {
-                Text("slide to any root")
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.practice)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Capsule().fill(PocketColor.practiceCardWash))
-            }
-            Spacer(minLength: 0)
-            Text("\(count)")
-                .font(.futura(.caption2))
-                .foregroundStyle(PocketColor.textSecondary)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title), \(count) chords")
-        .accessibilityHint(collapsed ? "Collapsed. Tap to expand." : "Expanded. Tap to collapse.")
-    }
-
-    private var emptyState: some View {
-        VStack(spacing: 10) {
-            Text("No chords match")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-            Button("Build one instead") { showCustomBuilder = true }
-                .font(.futura(.subheadline, weight: .semibold))
-                .tint(PocketColor.practice)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 44)
     }
 }

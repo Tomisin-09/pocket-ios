@@ -4,6 +4,101 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## From the 12-05 phone notes (decided 2026-12-05)
+
+Tomisin's notes after using ADR 0336–0338, with a pivot exercise (*2b 3+2+1*) whose last bar is
+♩ ♪♪ ♪♪ ♩ with a tie, and a screenshot of an exercise's details sheet. Mockup, five boards:
+https://claude.ai/artifact/JuhSp5ahjyUyRj4Vd4z3ab. Build order, each on its own branch: rename, the
+Techniques button, rhythm and ties, chords.
+
+### Built
+
+- **Rename an exercise.** **ADR 0339**, on `pocket-513-exercise-rename`. The name is About's first row
+  on the ⓘ sheet, kept on Done; the bar says *Exercise details*, centred, Share on the left. Tomisin
+  left the title's form to "whatever's easiest", which was the mockup's (board 3).
+- **Techniques behind a button in Draw your own.** **ADR 0340**, on the same branch (Tomisin, 12-05:
+  the rename and this go out together). *Into it*, *Bend* and *Vibrato* fold under one **Techniques**
+  row that says what's on the note (*None on this note*); shut, and open in a Legato drill. The row is
+  Generate's *Advanced* header rather than the mockup's filled button, so both halves of the editor
+  fold alike.
+- **A length per note, and ties, in Draw your own.** **ADR 0341**, slice 1, on `pocket-515-rhythm-and-ties`
+  (from `pocket-513`, #501). *Length* (♩ ♪ 3 ♬) under the row with *All notes*, *Tie* beside *Rest*, the
+  rhythm drawn under the chips, bar lines where the lengths add up. Stored as `FretboardDrill.lengths`
+  (twelfths, a list beside the notes since a rest has a length too) and `FretNote.tied`. 0121's *Keep
+  note speed / Re-measure* question for one faster note: kept as it is (Tomisin, 12-06).
+- **Rhythm in Write a tab, optional per tab.** **ADR 0341 D9**, slice 2, on `pocket-516-tab-rhythm`
+  (stacked on slice 1, #502). Board 5. A **Rhythm** row under the title and its sheet (**None** or a
+  preset, *The first note falls on* for a pickup); with a time signature *Length*, *Rest* and *Tie* in
+  place of *| Bar line*, the header's *bar 4, beat 4* and a tally, and the reading view, *The tab so far*
+  and the PDF spaced by length (`PieceStaff.staff`, `TabStaffView`). Plain text stays in order. Stored as
+  optional `lengths`, `ties` and `meter` on `WrittenTabPayload`. A meter change partway through a tab
+  is still not in this pass.
+- **The writer's techniques behind one row, and no stutter on a tap.** **ADR 0342**, on the same branch
+  (Tomisin, 12-06, from slice 2's phone pass). *Techniques* under the neck and *Chords*, shut as it opens.
+  A tap no longer saves: the tab is kept on *Done*, and *Back* with work unkept asks *Leave without
+  saving?* (D2, revised from a save 0.6 s after the taps pause, which still lagged on the phone), so My tabs
+  underneath never redraws while you write. Name the notes keeps its marks open (not decided here).
+- **Leaving unsaved work asks first, app-wide.** **ADR 0343**, `pocket-517-leave-warnings`, stacked on
+  pocket-516 (Tomisin, 12-06: *"add the warnings where it might be generally good practice"*). Cancel or
+  Back asks *Leave without saving?* on every screen that keeps work only on Done/Save/Create, when
+  something has changed; the swipe is held meanwhile. Edit shape gains Cancel. Pickers and settings
+  sheets don't ask; the list is in D1, to check on the phone.
+
+### Agreed, not built
+
+- **Chords in Draw your own, with muted strings** (Tomisin, 12-05: "add the muted strings, probably
+  doesn't cost too much"). The *Chords* switch and its caption as on Name the notes' *Fret & string*
+  sheet, ✕ mutes included. Board 2. Amends ADR 0336 D1, which turned chords, mutes and lead-ins off for
+  drawing (`NeckEditorParts.drawing`). The run board already lights several notes at once
+  (`companions`, ADR 0313 D8), but those are made on the fly; storing a chord on a drill note is the new
+  part, and what a muted string does on the run board and in Hear is owed to the ADR.
+
+### Found while building
+
+- **A library delete waits for SwiftData's autosave** (found 2026-12-05 on `pocket-513`). The rows'
+  Delete (`PocketRowDelete`, `ExerciseLibraryView` and the other libraries on `.pocketRowActions`) calls
+  `context.delete` when its Undo window closes and never saves, so the delete is only on disk once
+  autosave runs. A UI test that deleted a drill and left the screen found it still in the store
+  afterwards. In use autosave comes a moment later, but a delete followed straight away by quitting
+  the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
+  0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
+  branch, to keep it to the rename.
+- **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
+  on the phone with #501: "even on the first note there's still a chance you can slide into it, it
+  shouldn't be none right?"). **Decided 12-06, below.** Two things are tangled in that question:
+  - *None on note 1* says what **is** on the note, not what's allowed: a bend or vibrato can still go
+    on note 1, and the row then says so. If it reads as "nothing possible", a rewording (*Nothing on
+    note 1 yet*) is a one-line change to `NeckTechniques`.
+  - **The real gap:** on the first note, *Into it ▸ Slide* is greyed out (*The first note has nothing
+    before it*). A drill stores a slide as "slid here from the note before", so note 1 has nothing to
+    slide from; and Name the notes' slide in **from nowhere** (`LeadIn.Start.below` / `.above`, tab
+    `/7`, `\7`) is one of the lead-ins ADR 0336 D1 turned off for drawing (`parts.leadIns`). Adding
+    it: *Into it ▸ Slide* on any note with nothing before it, offering *From below* and *From above*;
+    stored as a **new optional key** on the drill's note (an older build ignores it and plays the note
+    picked), not a new `FretTechnique` case, which would fail the whole drill's decode on an older
+    build; written in the row as tab writes it, and drawn on the run board as Name the notes already
+    draws a lead-in. Needs an ADR amending 0336 D1.
+  - **A hammer-on from nowhere** (the note sounded by the fretting hand alone, no pick) goes with it in
+    legato playing. Unlike the slide it is **new to Name the notes too**: `LeadIn.direction(into:)`
+    returns `nil` for a legato start from `.below` or `.above` on purpose, since a lead-in moves from
+    one pitch to another and a hammer-on from nowhere has no first pitch. So it needs its own call,
+    most likely a mark on the note (as `tied` will be) rather than a lead-in.
+  **Decided (Tomisin, 12-06): reword the shut line, and build both**, the slide in from below or above
+  and the hammer-on from nowhere. Its own branch and ADR (amending 0336 D1), after Write a tab's rhythm
+  (ADR 0341 slice 2).
+
+### Parked
+
+- **A full-screen fretboard for the interactive neck screens** (Tomisin, 12-05: "we'd need to plan out
+  how the other elements would come into it though"). Draw your own, Name the notes' *Fret & string*
+  and Write a tab all put `NeckNoteEditor` in a scrolling form beside the row, the controls and the
+  preview, so the neck gets the width of a phone and a few frets at a time. A full-screen mode (likely
+  landscape, as the song player rotates, ADR 0042) would show more of the neck at a usable size. The
+  open question is the rest of the screen: where the row of notes, ↶ ↷, Length, Rest/Tie, Chords and
+  Techniques go when the neck has the screen, and how you get back. Needs a mockup before an ADR.
+  Don't start before the rhythm and chords work above has landed, since both add controls the
+  full-screen layout would have to hold.
+
 ## From the 12-02 phone notes (decided 2026-12-03)
 
 Tomisin's notes from using the app, reviewed against the code on 2026-12-02 and decided on 12-03. Zoom
@@ -15,7 +110,14 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
 
 ### Agreed, not built
 
-- **One neck editor for Draw your own, Name the notes and Write a tab, on a redesigned neck.** Name the
+- **One neck editor for Draw your own, Name the notes and Write a tab, on a redesigned neck.**
+  **Decided: ADR 0336** (2026-12-04, on `pocket-506`), in three slices: Draw your own on the shared
+  editor, then Bend and Vibrato, then the guitar neck. Tomisin chose: a new subdivision keeps the notes;
+  Legato's automatic joins stay and a drawn one overrides; when Hear returns (ADR 0253), it plays a bent
+  note where it lands. Open: how a part-full last bar plays (built as a whole bar, to confirm); whether
+  Draw your own wants the release join between two taps (left out: see 0336 D6); the Names switch's
+  default and scope (built as proposed, one switch on by default, to confirm). **Slice 1 built** on
+  `pocket-506` (PR #494); **slice 2 built** on `pocket-507`; **slice 3 built** on `pocket-508`. Name the
   notes and the tab writer already share `NeckNoteEditor` (ADR 0235 D3). Draw your own
   (`FretboardDrillEditor`) moves onto it and gains its row: one line that keeps the current note in the
   middle, the 3 notes before and after numbered on the neck (`NeckNeighbours`), and a + at the end, so
@@ -28,15 +130,18 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   have to show and play them. Found while reviewing: Tomisin was copying a five-bar tab of eighths
   into Draw your own as Quarters, which is about 40 notes, more than the 32 that 8 bars of quarters
   holds.
-- **The chord picker as pages** (Tomisin liked it, 12-03). One page per set (My chords, Movable,
-  Triads, Shells, Open, Sus & 6ths, Jazz & altered), changed by swiping, by a row of named tabs or by
-  arrows. Search shows one list grouped by page. Swap opens on the page of the chord it replaces.
-  The folded Tier 2 and Tier 3 sections go. Amends ADR 0109 and 0122's folding. Mockup:
+- **The chord picker as pages.** **Built: ADR 0335** (12-03, on `pocket-504`). One page per set (My
+  chords, Movable, Triads, Shells, Open, Sus & 6ths, Jazz & altered; on bass My chords and Bass
+  shapes), changed by swiping, by a row of named tabs or by arrows. Search shows one list grouped by
+  page. Swap opens on the page of the chord it replaces; *Add* on the page last picked from (Tomisin,
+  12-03); an empty page stays and says why (Tomisin, 12-03). The folded sections are gone. Owed: a
+  device pass, and the ADR 0293 stutter, still its own branch. Mockup:
   https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
-- **Suggested exercise names.** The name fills itself from the options (*A minor pentatonic ·
-  position 2 · in thirds*) and follows them until the player types over it. Today the field is
-  required and its placeholder is a fixed example. Later, with its own ADR: a key finder from Name the
-  notes, offering a loop's key and never applying it, since ADR 0225 keeps every label the player's.
+- **Suggested exercise names.** **Built: ADR 0334** (12-03, on `pocket-503`). The name fills itself
+  from the options (*A minor pentatonic · fret 5 · in 3rds*) and follows them until the player types
+  over it; templates with nothing to read keep a required field. Still open, with its own ADR: a key
+  finder from Name the notes, offering a loop's key and never applying it, since ADR 0225 keeps every
+  label the player's.
 
 ### Parked
 
@@ -278,6 +383,14 @@ half-diminished and 7♭5 arpeggios). `BoxFamilyTests.testMinorBoxesSkipOnlyWhat
 new boxes to exactly this gap and no other. Not changed in 0328 because it would change shipped runs.
 **Options, none chosen:** add the note at the stretch, or leave it and say so in the manual. Tomisin's
 call.
+
+## A bass arpeggio's Octaves row does nothing (found 2026-12-04, building ADR 0338)
+
+`ArpeggioRunEditor` shows **Octaves** on a bass drill, but `ArpeggioRun.bassSequence` plays the two-octave
+`BassNeckLayout` box whatever it says (ADR 0116 folded octaves into the box), so 1 and 2 play the same.
+ADR 0338 left it alone and kept *Which octave* off bass arpeggios for the same reason. **Options, none
+chosen:** hide Octaves on a bass arpeggio, or make it trim the box as a bass scale's does (which would
+change saved bass arpeggios set to 1). Tomisin's call.
 
 ## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
 
@@ -808,16 +921,16 @@ build it then. ADR 0315 amends 0232 D14 and D18, and 0308 D2. Seen right on the 
   lights for a repeat. The loop's own audio is unchanged: it still plays the region drawn on the waveform.
 - **Until then:** a loop drawn to exactly a whole number of bars repeats in time.
 
-## Watch it on the neck as a guitar neck, with strings that move (logged 2026-11-19, from ADR 0308's mockup)
+## Watch it on the neck: strings that move (logged 2026-11-19, from ADR 0308's mockup)
 
-Not in 1.5; when is not decided here. It needs its own ADR, amending 0254's look and extending 0234 D5.
+**The look is built** (ADR 0337 D4, 2026-12-04): Watch draws the editors' guitar neck, empty spots bare.
+What's left is the strings that move. When is not decided here. It needs its own ADR, extending 0234 D5.
 
-- **The look.** Watch draws a real neck: the board, fret wires, strings that thicken towards the low E,
-  and the inlays on the wood rather than in a row under it. Empty spots have no faint names, and the
-  lick's notes sit on the strings. Tomisin, 2026-11-19: *"the as-is looks better for naming but the to-be
-  looks better for showing"*. So Name the notes keeps its dot grid, as do the tab writer (0235) and the
-  exercise editor, which are also for writing notes in. All four share `FretNeckBoard` today, so Watch
-  needs its own look on the same `NeckGeometry`, which keeps the marks and the glow lined up.
+- **The look (built).** The board, fret wires, strings that thicken towards the low E, and the inlays on
+  the wood. Tomisin, 2026-11-19: *"the as-is looks better for naming but the to-be looks better for
+  showing"*; ADR 0336 D7 then gave the editors the same neck, with names as a switch, and ADR 0337 D4 gave
+  it to Watch with the empty spots bare. All share `FretNeckBoard` and `NeckGeometry`, so the strings below
+  can be drawn in the board's own coordinates.
 - **Strings that move.** A bend bows the string at the fret and the note rides it: thin strings pushed
   towards the thick ones, the low strings pulled the other way, a whole step most of the way to the next
   string. Vibrato shakes the string while the note sounds. Both run on the clock the glow already keeps

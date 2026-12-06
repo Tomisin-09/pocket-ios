@@ -124,8 +124,8 @@ struct SampleGroup: Equatable, Sendable, Identifiable {
     let files: [String]
     let kit: SampleKit
 
-    /// Group `fileNames` in the brief's order: the kit, then the notes low to high, the muted strums,
-    /// and any name the brief doesn't use last.
+    /// Group `fileNames` in the brief's order: the kit, then the guitar notes low to high, the muted
+    /// strums, the keys notes low to high, and any name the brief doesn't use last.
     static func groups(fileNames: [String]) -> [SampleGroup] {
         let named = fileNames.map { (file: $0, name: SampleName(fileName: $0), container: container(of: $0)) }
         let byKey = Dictionary(grouping: named) { "\($0.name.piece)|\($0.container)" }
@@ -159,13 +159,15 @@ struct SampleGroup: Equatable, Sendable, Identifiable {
         return SampleName.Layer.allCases.firstIndex(of: layer) ?? 3
     }
 
-    /// Drums in the brief's order, then notes by pitch, then muted strums, then the rest.
+    /// Drums in the brief's order, then guitar notes by pitch, the muted strums, keys notes by pitch,
+    /// then the rest.
     private static func order(of name: SampleName) -> Int {
         switch name.kind {
         case .drum(let piece): SampleName.drumOrder.firstIndex(of: piece) ?? 0
         case .note(let midi): 100 + midi
         case .mute(let direction): direction == "down" ? 300 : 301
-        case .unknown: 400
+        case .keys(let midi): 400 + midi
+        case .unknown: 600
         }
     }
 }

@@ -30,6 +30,50 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   where it was and where it's going. The warm-up and reach move with command as you step it, the same
   way they do on the run screen, until you step one yourself. It works for loops too, in percent. A
   row is left out when the run had that phase switched off.
+- **A written tab can have rhythm** (ADR 0341). **Rhythm**, under a tab's name in My tabs, opens a
+  sheet: **None** keeps the tab as notes in order with the bar lines you place, or pick a time signature
+  and say where the first note falls, for a tab that starts on a pickup. With a time signature, every
+  note has a length: **Length** under the strip, **Rest** and **Tie** in place of **Bar line**, and the
+  bar lines come from the lengths. The line over the strip says where the next note falls (*bar 2, the
+  and of 3*) and how short the last bar is. Reading the tab, *The tab so far* and the PDF space the notes
+  by length, with stems, beams, ties and rests under the strings. Plain text keeps the notes in order and
+  says it can't show how long each lasts. **None** brings back the bar lines you placed. An older version
+  of the app reads such a tab in order, without its rhythm, and shows a rest as an unnamed note.
+- **Draw your own has a length per note, and ties** (ADR 0341). **Length**, under the row, sets a note
+  to a quarter, an eighth, a triplet or a sixteenth, and every note placed after it takes the same, so
+  ♩ ♪♪ ♪♪ ♩ can be drawn as it's written. **All notes** gives the whole run one length, as the
+  subdivision did. The row draws the rhythm under the notes (stems, beams, a triplet's 3), puts a bar
+  line wherever the lengths fill a bar, and says how short the last bar is. **Tie**, beside **Rest**,
+  holds a note on from the one before at the same string and fret: written *(7)* under an arc, and not
+  picked again. The tempo is counted in the run's fastest note, and the line under **Length** says
+  which. An older version of the app plays such a drill evenly, at its fastest note.
+- **An exercise can be renamed** (ADR 0339). Its name is now the first line of **About** on its ⓘ
+  sheet: change it and tap **Done**. Routines that use the drill show the new name; journal entries keep
+  the one it had when you practised. Clearing the line keeps the old name, since a drill always has one.
+  The sheet's bar now says **Exercise details**, centred, with the share control on the left: with the
+  name in the bar and both buttons on the right, a long name slid off-centre. A drill shared mid-rename
+  goes under the name on screen, as its description already did.
+- **One octave can be the top of the box** (ADR 0338). In a generated scale or arpeggio, **Octaves** at 1
+  now offers **Which octave**: **Lower**, which is what one octave has always played, or **Upper**, the
+  box's top octave, measured down from its highest note. On the 5th-fret A minor pentatonic that's C to C
+  on the top three strings. Upper starts where that octave starts, so *Start from the lowest root note*
+  steps aside while it's chosen. The position and the suggested name still name the box. Guitar and bass
+  scales and guitar arpeggios; a bass arpeggio always plays its two octaves. Saved drills are unchanged.
+- **Watch it on the neck on a guitar neck** (ADR 0337). Watch now draws the same neck the editors do:
+  the board, its frets and inlays, and strings thickening towards the low one, with the lick's notes on
+  the wood and the empty spots left bare.
+- **A guitar neck to place notes on** (ADR 0336, the last of three parts). Name the notes, the tab
+  writer and Draw your own now draw the neck as a guitar's: the board from the nut, its frets, the
+  inlays on the wood and the strings thickening towards the low one, with each note you place sitting
+  between two frets as it does under your fingers. **Names on** over the neck puts every empty spot's
+  note name on the wood; tap it for **Names off** to see only the neck and your notes. It's one switch
+  for all three. The open strings sit left of the nut, as faint rings.
+- **Bends and vibrato in Draw your own** (ADR 0336, the second of three parts). A note you draw can
+  be bent a half, whole or step and a half, with **Pre-bend** and **Release**, and given **Vibrato**,
+  the same marks Name the notes has. The row writes them after the fret as tab does, *7b9*, *7b9r~*,
+  and the board draws the bend and the wave on the note being played, as the editors draw them.
+  Nothing in an exercise makes a sound, so a bend is shown, not heard. A drill with bends opened on an
+  older version plays the frets and loses the bends if it's saved there.
 - **Seven new scales and seven new arpeggios** (ADR 0328). Scales: Harmonic Minor, Phrygian
   Dominant, Melodic Minor, Locrian ♮2, Altered, and the two Diminished scales (half–whole and
   whole–half). Arpeggios: Minor-major 7, Half-diminished 7, Diminished 7, and Dominant 7♭5, 7♯5, 7♭9
@@ -38,8 +82,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   string. The scale and arpeggio menus are now grouped so the longer lists are easy to scan.
 - **Nine new chord types** (ADR 0329): m7♭5, dim7, mMaj7, m6, 13, 7♭9, 7♯9, 7♯5 and 7alt (7♯5♯9).
   Each is the shape a chord chart prints, on the A string and, for all but 7♯9 and 7alt, the low E,
-  and frets at every root. They're in the chord picker under **Jazz & altered**, which starts
-  folded, and in a progression's **Any chord**, where the chord types are now grouped. In Name the
+  and frets at every root. They're in the chord picker on its own **Jazz & altered** page,
+  and in a progression's **Any chord**, where the chord types are now grouped. In Name the
   notes, **By ear** can name a chord 13, 7♭9, 7♯9, 7♯5 or 7alt too. A progression
   numbers them the way your songs' chord badges do (viiø7, V7♭9), plays their triad in Triads, and
   states their third on bass.
@@ -68,6 +112,59 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   while the loop plays a beat a second or slower, easing to the usual 6% by two a second, so a
   120 BPM song slowed to 50% reaches 55%. A song with no tempo keeps 6%, and a reach you've set
   yourself doesn't change.
+- **Leaving work you haven't saved asks first** (ADR 0343). Cancel on Name the notes, a new exercise,
+  Edit shape, a custom chord, a progression, a note, a snag's line, a message to support, a reference
+  link, a skill, a song's or a loop's details, or a goal, with something changed, asks *Leave without
+  saving?* and says what would be lost. **Back** does the same where a screen was pushed, a new
+  exercise's form among them. While there's something to lose the sheet won't swipe away. Nothing
+  changed, or changed back, and it closes as before. **Edit shape** gains a **Cancel**.
+- **The tab writer keeps its techniques behind one row too** (ADR 0342). *Into it*, *Bend* and *Vibrato*
+  sit under **Techniques**, under the neck and **Chords**, which says what's on the note while it's shut
+  (*None on note 3*, *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut.
+  Name the notes is unchanged.
+- **Draw your own keeps its techniques behind one row** (ADR 0340). *Into it*, *Bend* and *Vibrato* now
+  sit under **Techniques**, under ↶ ↷, which says what's on the note while it's shut (*None on this note*,
+  *Hammer-on · Vibrato*) and opens on the same controls as before. It starts shut, so a run of picked
+  notes isn't written over a block of controls it never uses, and open in a Legato drill, where the
+  hammer-ons and pull-offs are the point.
+- **A broken triad's preview walks at half the pace** (ADR 0313). The board over the Triads rows, and the
+  one on the exercise's screen before you press Start, now play a broken triad at 30 BPM instead of 60,
+  so you can follow one shape into the next. Together keeps 60, and playing the exercise is unchanged.
+  Every preview board now says its pace underneath, *Preview at 60 BPM, whatever the exercise's
+  tempo.*, so the walk isn't taken for the speed you'll practise at.
+- **Draw your own opens on the neck** (ADR 0337). The neck you tap now comes straight under
+  *Generate · Draw your own*, with the row of notes right under it, so each note you tap shows up just
+  below your finger. Under the row are ↶ ↷, *Rest* and *Clear*, then *Into it*, *Bend* and *Vibrato* for
+  the note you just placed, then the subdivision, and the preview of the run last, so the neck is on
+  screen when you open the editor instead of below it. One line under the row says what a tap does,
+  *Tap the neck for note 3.*, as in Write a tab. **Guide** sits on the neck's own row beside **Names**,
+  and one sheet picks its key and its scale together; the pill says what it marks, *A Minor Pentatonic*,
+  and the next drawing opens on the guide you last picked. ↶ ↷ are bigger, bordered buttons, as in
+  Write a tab.
+- **The neck's inlays stay out from under your notes** (ADR 0337). An inlay with a note on the string
+  beside it is left off while the note is there, so it no longer looks like a second, smaller note
+  under the G string at frets 5 and 7. In Name the notes, Write a tab, Draw your own and Watch it on
+  the neck.
+- **Draw your own is on the same neck as Name the notes and Write a tab** (ADR 0336, the first of three
+  parts). The notes sit in a row that keeps the one you're on in the middle, with bar lines drawn from the
+  time signature, and the three notes either side are numbered on the neck. The **+** at the end grows the
+  run, so the 8-bar limit is gone; pick a note to change it, put one in before it or take it out, and
+  **Rest** writes a rest. Changing the subdivision keeps every note in order instead of moving them onto
+  their old beats, and a new time signature keeps them too. **Into it** joins a note to the one before as a
+  hammer-on, pull-off or slide; in a Legato drill the joins worked out for you show first, and you can
+  change one or choose **Picked**. The guide still marks every note of the scale or arpeggio across the
+  neck, roots ringed. Undo and redo cover every change.
+- **The chord picker is pages** (ADR 0335). Each set of shapes has a page of its own: My chords,
+  Movable, Triads, Shells, Open, Sus & 6ths and Jazz & altered (on bass, My chords and Bass shapes).
+  Swipe between them, tap a name in the row of tabs, or use the arrows beside the page's name, so a
+  set no longer hides under the others or behind a folded heading. **Add chord** opens on the page you
+  last picked a chord from, and swapping a chord opens on that chord's page. A search looks through
+  every page at once and groups what it finds by page. A page with nothing at the chosen root says so
+  instead of disappearing.
+- **A new exercise names itself** (ADR 0334). The Name field fills in from what you choose below it,
+  *A minor pentatonic · fret 5*, *1-3-2-4 · fret 5*, *G–C–D changes*, and keeps up as you change
+  them. Type over it and it's yours. Clear it and the suggestion comes back. Basic, Rhythm, Ear
+  training, Theory, Your own practice and a drill you draw yourself still need a name typed.
 - **The warm-up moves with your command tempo** (ADR 0332). Change Command on the run screen, the
   routine's block preview or the Done screen, and the warm-up keeps the same share of it: a warm-up
   of 68 under a command of 80 becomes 85 when command goes to 100, where before it stayed at 68 and
@@ -92,6 +189,27 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **Tapping the neck in the tab writer no longer stutters** (ADR 0342). Saving the tab as you wrote made My
+  tabs, underneath, read every tab you've kept and draw the writer again, so the delay grew with your tabs.
+  The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with
+  something written asks *Leave without saving?* first, and a tab you open and close unchanged no longer
+  moves to the top of My tabs.
+- **A note you tap on the neck appears at once** (pocket-517). The spot you tapped eased back from being
+  pressed, and the note it placed faded in with it over half a second, behind the strip that had already
+  moved on. That was the lag still left in the tab writer after saving moved to **Done**, and Name the notes
+  and Draw your own, on the same neck, had it too. A spot no longer dims while you press it.
+- **Something you delete stays deleted when Red Moon closes straight after.** A drill, routine, song or
+  take deleted from its list, or a progression from its page, could come back the next time the app
+  opened, if it was closed in the moment after the delete. Each delete is saved as it's made now.
+- **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
+  press play: the song played on past the new end, out to where the span used to stop. It loops the
+  span you see now, from where you paused if that's still inside it, else from its start. ✕ while
+  paused had the same fault: play went on looping the cleared span. It plays on through now.
+- **One dot per fret on a Legato board.** Where a run hammered onto a fret and later picked it, the
+  board drew two faint dots there, one over the other, so that fret looked brighter than the rest. It
+  draws one now, however a note on it is played.
+- **Draw your own calls a rest a rest.** *Into it* said a rest before a note "isn't named yet", the
+  wording from Name the notes.
 - **A PDF you attach stays a PDF** (ADR 0331). It was being saved as a picture of its first page, so
   a tab of several pages kept only page one, at a size too small to read. PDFs attached before this
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
@@ -105,6 +223,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   sounding, a note's pitch in cents from its name, and how its format and name differ from the
   brief's. `scripts/make-audition-standins.py` writes stand-ins with known answers. None of it is in a
   release build.
+- **The audition screen reads keys and the new drum names** (ADR 0327). Keys files named
+  `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
+  `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
+  doesn't use. Debug builds only.
 
 ## [1.6.1] — build 15, cut 2026-11-26
 
