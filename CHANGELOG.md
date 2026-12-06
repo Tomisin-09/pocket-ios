@@ -182,6 +182,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with
   something written asks *Leave without saving?* first, and a tab you open and close unchanged no longer
   moves to the top of My tabs.
+- **A note you tap on the neck appears at once** (pocket-517). The spot you tapped eased back from being
+  pressed, and the note it placed faded in with it over half a second, behind the strip that had already
+  moved on. That was the lag still left in the tab writer after saving moved to **Done**, and Name the notes
+  and Draw your own, on the same neck, had it too. A spot no longer dims while you press it.
 - **Something you delete stays deleted when Red Moon closes straight after.** A drill, routine, song or
   take deleted from its list, or a progression from its page, could come back the next time the app
   opened, if it was closed in the moment after the delete. Each delete is saved as it's made now.

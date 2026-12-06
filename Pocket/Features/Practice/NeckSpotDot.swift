@@ -76,6 +76,18 @@ enum NeckSpotSurface {
     case grid, open, wood
 }
 
+/// **A spot you tap on the neck editor**: a button with no pressed look, whose dot is drawn at once. Under
+/// `.plain`, lifting the finger eased the button's label back from its pressed look over 0.47 s, and the note
+/// the tap placed was drawn inside that ease, so it faded in over half a second while the strip above it had
+/// already moved on: the lag felt in Write a tab, and the same in Name the notes and Draw your own, which share
+/// this neck (pocket-517). The dot a tap places is the tap's answer, so nothing in it eases in.
+struct NeckSpotButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .transaction { $0.animation = nil }
+    }
+}
+
 /// How a spot is drawn for its tier. The note being named is solid; the three before are **filled** and
 /// the three after **ringed**, both fading with distance, so they differ in shape as well as colour and
 /// read with colour filters on; any other placed note is in ink (0227 D3); an empty spot is faint, and on

@@ -86,3 +86,12 @@ writer's body once and My tabs not at all, over 9–12 ms. The revised D2 wasn't
 writing, so My tabs has nothing to redraw for. The phone is the test of how it feels. `MyTabsUITests` ran 5 of
 5; two broken builds, Back never asking and *Leave* keeping the tab, each failed the leaving test at the line
 that checks it. The warning was seen in the run's screenshot, a popover from Back on iOS 26.
+
+**The lag left after D2 wasn't the save** (pocket-517, 2026-12-06). On the phone, a tapped note still came
+in late, and slowed down it *faded* in over about half a second while the strip had already moved on. Each
+spot is a `Button` styled `.plain`, which eases its label back from the pressed look over 0.47 s as the finger
+lifts, and the note the tap placed was drawn inside that ease. Logged on the simulator with a throwaway
+`.transaction` logger: all 8 taps redrew the tapped dot in a 0.47 s animation, its neighbours in none. The spots
+now take `NeckSpotButtonStyle`, with no pressed look and nothing in the dot eased in, and the neck changes in
+one frame per tap. Name the notes and Draw your own share the neck, so they had the same fade and the same fix.
+D2 stands: the saves it removed were a cost of their own, measured above.
