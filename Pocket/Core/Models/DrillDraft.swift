@@ -1,8 +1,8 @@
 import Foundation
 
 /// A drawn drill being written on the shared neck (ADR 0336 D1): the row draft over a drill's content. What
-/// only a drill does, a rest and a new subdivision, is below; the slot, the neck and the strip are
-/// `NoteRowDraft`'s, the same rules the tab writer uses.
+/// only a drill does, a new subdivision, is below; the slot, the neck and the strip are `NoteRowDraft`'s,
+/// and lengths, ties and rests `NoteRowDraft+Rhythm`'s, the same rules the tab writer uses.
 typealias DrillDraft = NoteRowDraft<DrillContent>
 
 /// What a drawn drill holds while it's written (ADR 0336 D1–D5): its notes in order as the shared editor
@@ -13,7 +13,7 @@ typealias DrillDraft = NoteRowDraft<DrillContent>
 ///
 /// It's the editor's side of a `FretboardDrill`. `init(drill:legato:beatsPerBar:)` reads one in and
 /// `FretboardDrill.drawn(_:legato:beatsPerBar:)` writes one back. Pure and SwiftUI-free.
-struct DrillContent: NoteRowContent {
+struct DrillContent: RhythmicRowContent {
     var labels: [PieceLabel?]
     /// Each slot's length in twelfths of a beat (ADR 0341 D1), rests included, parallel to `labels`.
     var lengths: [Int]
@@ -65,6 +65,19 @@ struct DrillContent: NoteRowContent {
         return note.string == before.string && note.fret == before.fret
     }
 
+    /// The note `label` is, as a plain note at its string and fret: what *Tie* at the + holds on.
+    static func held(_ label: PieceLabel?) -> PieceLabel? {
+        label?.singleNote.map { .fretted(string: $0.string, fret: $0.fret) }
+    }
+
+    /// Every slot at `twelfths`, and the rate with it, so an empty drawing starts at that rate.
+    func withAllLengths(_ twelfths: Int) -> DrillContent {
+        var changed = self
+        changed.lengths = Array(repeating: max(1, twelfths), count: count)
+        changed.notesPerBeat = NoteLength(rawValue: twelfths)?.perBeat ?? notesPerBeat
+        return changed
+    }
+
     /// A new slot takes the length of the one before it, or the even length; the editor gives a note placed
     /// at the + the length in hand straight after (`NoteRowDraft.adding(length:_:)`).
     func inserting(_ label: PieceLabel?, at index: Int) -> DrillContent {
@@ -109,16 +122,6 @@ struct DrillContent: NoteRowContent {
 // MARK: - What only a drill does
 
 extension NoteRowDraft where Content == DrillContent {
-    /// *Rest*: a rest at the +, or over the picked note, moving on as placing does (ADR 0336 D2).
-    mutating func rest() {
-        awaitingStart = nil
-        if let note = selected {
-            replace(note, with: nil)
-        } else {
-            insert(nil)
-        }
-    }
-
     /// A new subdivision **keeps the notes** (ADR 0336 D4): the same notes in the same order, each with the
     /// new length. Where the writer is stays put. *All notes* at the length for `perBeat` (ADR 0341 D1).
     mutating func setNotesPerBeat(_ perBeat: Int) {

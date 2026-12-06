@@ -24,25 +24,18 @@ Techniques button, rhythm and ties, chords.
 - **A length per note, and ties, in Draw your own.** **ADR 0341**, slice 1, on `pocket-515-rhythm-and-ties`
   (from `pocket-513`, #501). *Length* (♩ ♪ 3 ♬) under the row with *All notes*, *Tie* beside *Rest*, the
   rhythm drawn under the chips, bar lines where the lengths add up. Stored as `FretboardDrill.lengths`
-  (twelfths, a list beside the notes since a rest has a length too) and `FretNote.tied`. Open in the ADR:
-  whether 0121's *Keep note speed / Re-measure* question suits one faster note added to a run.
+  (twelfths, a list beside the notes since a rest has a length too) and `FretNote.tied`. 0121's *Keep
+  note speed / Re-measure* question for one faster note: kept as it is (Tomisin, 12-06).
+- **Rhythm in Write a tab, optional per tab.** **ADR 0341 D9**, slice 2, on `pocket-516-tab-rhythm`
+  (stacked on slice 1, #502). Board 5. A **Rhythm** row under the title and its sheet (**None** or a
+  preset, *The first note falls on* for a pickup); with a time signature *Length*, *Rest* and *Tie* in
+  place of *| Bar line*, the header's *bar 4, beat 4* and a tally, and the reading view, *The tab so far*
+  and the PDF spaced by length (`PieceStaff.staff`, `TabStaffView`). Plain text stays in order. Stored as
+  optional `lengths`, `ties` and `meter` on `WrittenTabPayload`. A meter change partway through a tab
+  is still not in this pass.
 
 ### Agreed, not built
 
-- **Rhythm in Write a tab, optional per tab** (Tomisin, 12-05). Board 5. **ADR 0341 D9, slice 2**, on
-  a branch of its own after slice 1. A **Rhythm** row under the
-  title opens a sheet: **None** (today's tab, the bar lines you place) or one of
-  `TimeSignature.presets`, and *The first note falls on* (a stepper in eighths, for a pickup). With a
-  time signature: bar lines come from the lengths, so *| Bar line* gives way to **Rest** and **Tie**;
-  the Length control as in Draw your own; the header says *bar 4, beat 4*; *The tab so far* and the
-  reading view (board 4) space notes by length, with stems, beams and ties under the tab staff, and
-  wrap by whole bars. Hand-placed bars are kept while rhythm is on and come back with None. Notes
-  written before rhythm was on start as eighths. A tie stays drawn with None (it still means "don't
-  pick it again"). **No key is needed**: a key only matters for a staff of note heads, which the app
-  doesn't draw and won't (a notation engraver is out of scope). The PDF export can draw the rhythm;
-  plain-text tab can't, and stays as it is. A change of meter partway through a tab is not in this pass:
-  such a tab stays on None. Schema: optional fields on `WrittenTabPayload` (meter, pickup, a length per
-  note, tied, rests), which an older build ignores.
 - **Chords in Draw your own, with muted strings** (Tomisin, 12-05: "add the muted strings, probably
   doesn't cost too much"). The *Chords* switch and its caption as on Name the notes' *Fret & string*
   sheet, ✕ mutes included. Board 2. Amends ADR 0336 D1, which turned chords, mutes and lead-ins off for

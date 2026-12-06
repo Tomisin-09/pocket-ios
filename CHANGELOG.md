@@ -25,6 +25,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A written tab can have rhythm** (ADR 0341). **Rhythm**, under a tab's name in My tabs, opens a
+  sheet: **None** keeps the tab as notes in order with the bar lines you place, or pick a time signature
+  and say where the first note falls, for a tab that starts on a pickup. With a time signature, every
+  note has a length: **Length** under the strip, **Rest** and **Tie** in place of **Bar line**, and the
+  bar lines come from the lengths. The line over the strip says where the next note falls (*bar 2, the
+  and of 3*) and how short the last bar is. Reading the tab, *The tab so far* and the PDF space the notes
+  by length, with stems, beams, ties and rests under the strings. Plain text keeps the notes in order and
+  says it can't show how long each lasts. **None** brings back the bar lines you placed. An older version
+  of the app reads such a tab in order, without its rhythm, and shows a rest as an unnamed note.
 - **Draw your own has a length per note, and ties** (ADR 0341). **Length**, under the row, sets a note
   to a quarter, an eighth, a triplet or a sixteenth, and every note placed after it takes the same, so
   ♩ ♪♪ ♪♪ ♩ can be drawn as it's written. **All notes** gives the whole run one length, as the

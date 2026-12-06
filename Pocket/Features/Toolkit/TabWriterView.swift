@@ -28,6 +28,9 @@ struct TabWriterView: View {
     @State var neckTarget: Int?
     /// *Section* open under the strip.
     @State var naming = false
+    /// The length the next note placed gets, with a time signature (ADR 0341 D9).
+    @State var lengthInHand: Int
+    @State var showingRhythm = false
 
     init(tab: WrittenTab?) {
         let payload = tab?.payload
@@ -40,6 +43,7 @@ struct TabWriterView: View {
         _tuning = State(initialValue: NamingTuning(openMidi: payload?.openMidi ?? tuner.openMidi,
                                                    label: payload?.tuningLabel ?? tuner.label))
         _neckTarget = State(initialValue: draft.marked.flatMap { NameTheNotesSheet.fret(of: draft.content.labels[$0]) })
+        _lengthInHand = State(initialValue: Self.openingLength(draft.content))
     }
 
     var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
@@ -52,9 +56,11 @@ struct TabWriterView: View {
                     .submitLabel(.done)
                     .accessibilityIdentifier("tab.title")
                 Divider()
+                rhythmRow
                 stripHeader
                 strip
                 stripLine
+                if draft.content.meter != nil { lengthRow }
                 controls
                 if naming {
                     TabSectionNamer(position: draft.position, count: draft.count,
@@ -65,9 +71,15 @@ struct TabWriterView: View {
                 }
                 NeckNoteEditor(answers: draft.editorLabels, cursor: cursor, tuning: tuning, spelling: spelling,
                                noun: "note", voice: .writing, scrollTarget: neckTarget,
-                               write: { labels in change { $0.write(editorLabels: labels) } },
-                               onPlace: { string, fret in change { $0.place(string: string, fret: fret) } },
-                               onMute: { string in change { $0.mute(string: string) } },
+                               write: { labels in
+                                   change { $0.adding(length: newLength) { $0.write(editorLabels: labels) } }
+                               },
+                               onPlace: { string, fret in
+                                   change { $0.adding(length: newLength) { $0.place(string: string, fret: fret) } }
+                               },
+                               onMute: { string in
+                                   change { $0.adding(length: newLength) { $0.mute(string: string) } }
+                               },
                                onInstrument: { showingInstrument = true }, leading: EmptyView(), trailing: EmptyView())
                     .environment(\.neckAccent, PocketColor.toolkit)
                 soFar
@@ -86,6 +98,11 @@ struct TabWriterView: View {
             }
         }
         .tint(PocketColor.toolkit)
+        .sheet(isPresented: $showingRhythm) {
+            TabRhythmSheet(meter: draft.content.meter) { next in
+                change { $0.change { $0.settingMeter(next) } }
+            }
+        }
         .sheet(isPresented: $showingInstrument) {
             NamingInstrumentSheet(current: tuning, placed: NamingTuning.placed(in: draft.content.labels)) { next in
                 retune(to: next)
@@ -121,7 +138,8 @@ struct TabWriterView: View {
     /// What's written, ready to draw and to keep.
     var notes: PieceNotes {
         PieceNotes(labels: draft.content.labels, openMidi: tuning.openMidi, tuningLabel: tuning.label,
-                   bars: draft.content.bars, sections: draft.content.sections)
+                   bars: draft.content.bars, sections: draft.content.sections, lengths: draft.content.lengths,
+                   ties: draft.content.ties, meter: draft.content.meter)
     }
 
     // MARK: - Changes, history and saving

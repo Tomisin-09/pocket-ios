@@ -6,36 +6,12 @@ extension FretboardDrillEditor {
 
     /// *Length*, what it acts on, and *All notes*; the four lengths; and what the tempo is counted in.
     var lengthRow: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Length")
-                    .font(.futura(.subheadline, weight: .semibold))
-                Text(lengthCaption)
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 8)
-                Button("All notes") { change { $0.setAllLengths(lengthInHand) } }
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .buttonStyle(.borderless)
-                    .tint(tint)
-                    .disabled(draft.isEmpty)
-                    .accessibilityHint("Gives every note and rest this length")
-                    .accessibilityIdentifier("drill.allLengths")
-            }
-            Picker("Note length", selection: lengthBinding) {
-                ForEach(NoteLength.allCases) { length in
-                    Text("\(length.glyph) \(length.label)").tag(length.twelfths)
-                }
-            }
-            .pickerStyle(.segmented)
-            .accessibilityLabel("Note length")
-            Text(rateLine)
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
-                .accessibilityIdentifier("drill.rate")
-        }
+        let resting = draft.selected.map { draft.content.labels[$0] == nil } ?? false
+        return NoteLengthControl(twelfths: lengthBinding,
+                                 caption: NoteLengthControl.caption(selected: draft.selected, isRest: resting),
+                                 canApplyToAll: !draft.isEmpty,
+                                 applyToAll: { change { $0.setAllLengths(lengthInHand) } },
+                                 footnote: rateLine, prefix: "drill", tint: tint)
     }
 
     /// The length shown, the picked slot's or the one in hand. Set, it changes the picked slot and becomes
@@ -50,13 +26,6 @@ extension FretboardDrillEditor {
                         change { $0.setAllLengths(twelfths) }
                     }
                 })
-    }
-
-    /// What *Length* acts on: the picked note and the next, or the next alone.
-    private var lengthCaption: String {
-        guard let note = draft.selected else { return "of the next note you place" }
-        let what = draft.content.labels[note] == nil ? "rest" : "note"
-        return "of \(what) \(note + 1), and the next you place"
     }
 
     /// What the tempo is counted in: the fastest note's rate (ADR 0341 D6, ADR 0121).

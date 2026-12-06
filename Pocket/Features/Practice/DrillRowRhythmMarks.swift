@@ -15,11 +15,16 @@ struct DrillChipBoundsKey: PreferenceKey {
 /// note it's held from. Drawn in one layer over the strip from the chips' bounds (`DrillChipBoundsKey`), so
 /// chips of any width, the joins and the bar lines between them all line up. What to draw is
 /// `DrillRowRhythm`'s; this only places it. Hidden from VoiceOver: each chip says its length and its tie.
+///
+/// The tab writer's strip draws it too (D9): all of it with a time signature, and only the ties on *None*,
+/// where a tie still means "don't pick it again".
 struct DrillRowRhythmMarks: View {
     let rhythm: DrillRowRhythm
     let ties: [Bool]
     let chips: [Int: Anchor<CGRect>]
     var tint: Color = PocketColor.practice
+    /// Stems, beams and captions as well as the ties: off for a tab on *None*.
+    var showsRhythm = true
 
     /// From the foot of a chip to the end of its stem, where the beam sits.
     static let stem: CGFloat = 12
@@ -31,10 +36,12 @@ struct DrillRowRhythmMarks: View {
         GeometryReader { proxy in
             let rects = chips.mapValues { proxy[$0] }
             ZStack(alignment: .topLeading) {
-                stems(rects).stroke(PocketColor.textSecondary, lineWidth: 1.5)
-                beams(rects).fill(PocketColor.textSecondary)
+                if showsRhythm {
+                    stems(rects).stroke(PocketColor.textSecondary, lineWidth: 1.5)
+                    beams(rects).fill(PocketColor.textSecondary)
+                }
                 tieArcs(rects).stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                ForEach(captions(rects), id: \.slot) { caption in
+                ForEach(showsRhythm ? captions(rects) : [], id: \.slot) { caption in
                     Text(caption.text)
                         .font(.futura(.caption2, weight: caption.isTriplet ? .semibold : .regular))
                         .italic(caption.isTriplet)
@@ -57,33 +64,11 @@ struct DrillRowRhythmMarks: View {
         }
     }
 
-    /// The first beam at the stem's end, a sixteenth's second just above it. A note beamed to neither side
-    /// gets a short flag; a sixteenth beamed only by the first beam gets a short second one, towards the note
-    /// it's beamed to.
+    /// The beams and flags, as `DrillRowRhythm.beamRects` lays them out under the stems' ends.
     private func beams(_ rects: [Int: CGRect]) -> Path {
-        Path { path in
-            for (slot, rect) in rects where rhythm.stemmed(slot) {
-                let end = rect.maxY + Self.stem
-                let second = end - Self.beam - Self.beamGap
-                let sixteenth = rhythm.lengths[slot] == NoteLength.sixteenth.twelfths
-                if rhythm.beamed(slot), let next = rects[slot + 1] {
-                    let span = next.midX - rect.midX
-                    path.addRect(CGRect(x: rect.midX, y: end - Self.beam, width: span, height: Self.beam))
-                    if rhythm.doubleBeamed(slot) {
-                        path.addRect(CGRect(x: rect.midX, y: second - Self.beam, width: span, height: Self.beam))
-                    }
-                }
-                if rhythm.flagged(slot) {
-                    path.addRect(CGRect(x: rect.midX, y: end - Self.beam, width: Self.flag, height: Self.beam))
-                    if sixteenth {
-                        path.addRect(CGRect(x: rect.midX, y: second - Self.beam, width: Self.flag, height: Self.beam))
-                    }
-                } else if sixteenth, !rhythm.doubleBeamed(slot), !rhythm.doubleBeamed(slot - 1) {
-                    let towards: CGFloat = rhythm.beamed(slot) ? 1 : -1
-                    let left = towards > 0 ? rect.midX : rect.midX - Self.flag
-                    path.addRect(CGRect(x: left, y: second - Self.beam, width: Self.flag, height: Self.beam))
-                }
-            }
+        let ends = rects.mapValues { CGPoint(x: $0.midX, y: $0.maxY + Self.stem) }
+        return Path { path in
+            path.addRects(rhythm.beamRects(ends: ends, beam: Self.beam, gap: Self.beamGap, flag: Self.flag))
         }
     }
 

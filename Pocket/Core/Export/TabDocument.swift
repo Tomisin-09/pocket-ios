@@ -5,8 +5,9 @@ import Foundation
 ///
 /// Built from the layouts the screens already draw, so the file reads like the screen: a written tab
 /// (ADR 0235) from `PieceStaff.systems` (sections, whole bars on a row, bar lines), and a song's tab
-/// (ADR 0232 D10) from `SongTab`, its columns spaced by `SongTabLayout.spread`. **Order only** (0235 D9):
-/// nothing here has a length, so a written tab's notes are evenly spaced and a song's sit where they play.
+/// (ADR 0232 D10) from `SongTab`, its columns spaced by `SongTabLayout.spread`. **Order only** (0235 D9) in
+/// the lines: a written tab's notes are evenly spaced and a song's sit where they play. A written tab with a
+/// time signature (ADR 0341 D9) also carries a `Staff`, which the PDF draws by length instead.
 ///
 /// Pure and SwiftUI-free (AGENTS.md).
 struct TabDocument: Equatable, Sendable {
@@ -47,10 +48,20 @@ struct TabDocument: Equatable, Sendable {
         }
     }
 
+    /// A written tab with a time signature (ADR 0341 D9): the PDF draws it spaced by length, with its stems,
+    /// beams and ties (`PieceStaff.staff`), in place of the lines. Plain text can't, and keeps the lines.
+    struct Staff: Equatable, Sendable {
+        let notes: PieceNotes
+        let spelling: NoteSpelling
+        /// The PDF's footer: the lengths are drawn, so it doesn't say they aren't.
+        let footer: String
+    }
+
     var title: String
     var subtitle: String?
     var blocks: [Block]
     var footer: String
+    var staff: Staff?
 
     /// Characters a row is laid out in, after the string names. A text file is read at about this width,
     /// and an A4 page fits it at 10 pt.
@@ -72,11 +83,12 @@ struct TabDocument: Equatable, Sendable {
         return out.joined(separator: "\n") + "\n"
     }
 
-    init(title: String, subtitle: String?, blocks: [Block], footer: String) {
+    init(title: String, subtitle: String?, blocks: [Block], footer: String, staff: Staff? = nil) {
         self.title = title
         self.subtitle = subtitle
         self.blocks = blocks
         self.footer = footer
+        self.staff = staff
     }
 
     init(_ source: Source, width: Int = TabDocument.width) {
@@ -109,6 +121,16 @@ struct TabDocument: Equatable, Sendable {
                 group.map { "\($0.note + 1) \($0.name ?? "–")" }.joined(separator: "   ")
             }
             blocks.append(Block(heading: nil, lines: groups.map { Line(kind: .names, text: $0) }))
+        }
+        // With a time signature the bar lines are the lengths' (`PieceStaff.systems` reads `drawnBars`), and the
+        // PDF spaces the notes by length; the text says what it can't (ADR 0341 D9).
+        if notes.hasFrettedLabels, notes.rhythm != nil, let meter = notes.meter {
+            return TabDocument(title: named(title, or: "Untitled tab"), subtitle: PieceStaff.meta(of: notes),
+                               blocks: blocks,
+                               footer: "Written in Red Moon, in \(meter.name). The notes are in order; plain text "
+                                   + "can't show how long each lasts.",
+                               staff: Staff(notes: notes, spelling: spelling,
+                                            footer: "Written in Red Moon, in \(meter.name)."))
         }
         return TabDocument(title: named(title, or: "Untitled tab"), subtitle: PieceStaff.meta(of: notes),
                            blocks: blocks,

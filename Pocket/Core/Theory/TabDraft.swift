@@ -4,8 +4,6 @@ import Foundation
 /// its bar lines and sections, is below; the slot, the neck and the strip are `NoteRowDraft`'s.
 typealias TabDraft = NoteRowDraft<TabContent>
 
-extension TabContent: NoteRowContent {}
-
 extension NoteRowDraft where Content == TabContent {
     /// *Bar line* at the lit chip. Refused before the first note and where a section starts.
     mutating func toggleBar() {
@@ -44,14 +42,24 @@ struct TabStep: EditStep {
 
     func changes(_ other: TabStep) -> Bool { content != other.content || openMidi != other.openMidi }
 
-    /// The first note that differs, so what changed is in front of the player; where it was when only a bar
-    /// line or a heading did, the + at the end included.
+    /// The first note that differs, by its note, its length or its tie (ADR 0341 D9), so what changed is in
+    /// front of the player; where it was when only a bar line, a heading or the time signature did, the + at
+    /// the end included.
     func landing(from current: TabStep) -> Int {
-        let now = current.content.labels
-        let then = content.labels
+        let now = current.content
+        let then = content
         let shared = min(now.count, then.count)
-        let differing = (0..<shared).first { now[$0] != then[$0] } ?? (now.count == then.count ? nil : shared)
+        let differing = (0..<shared).first { now.differs(from: then, at: $0) }
+            ?? (now.count == then.count ? nil : shared)
         if let differing, differing < then.count { return differing }
         return min(active, then.count)
+    }
+}
+
+extension TabContent {
+    /// Whether note `index` is written differently in `other`: another note, length or tie.
+    func differs(from other: TabContent, at index: Int) -> Bool {
+        labels[index] != other.labels[index] || lengths[index] != other.lengths[index]
+            || ties[index] != other.ties[index]
     }
 }

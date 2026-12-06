@@ -16,9 +16,21 @@
   and are finished in twelfths of a beat (D7 here). The rest of 0336 stands. ADR 0337 — **D5**'s order:
   *Length*, where the subdivision was, moves from under the marks to between the row and ↶ ↷ (D1 here). The
   rest of D5 stands.
+- **Amends:** ADR 0235 — **D1**'s *order only, no durations* now holds for a tab on *None*; a tab with a
+  time signature has a length per note (D9 here). **D4**: with a time signature the bar lines come from the
+  lengths and *\| Bar line* gives way to *Rest* and *Tie*; the bars placed by hand are kept and come back
+  with *None*. A section still starts at a note, and with a time signature that can be partway through a
+  bar. **D5**: a tab with a time signature is drawn spaced by length, with stems, beams and ties under the
+  strings; a bar too long for a row has the row to itself, squeezed, rather than breaking at the edge.
+  D5's rows by section, whole bars and captions stand, and so does all of D4 for a tab on *None*.
+- **Amends:** ADR 0236 — **D9**: a tab with a time signature has lengths, so its PDF draws it spaced by
+  length with its rhythm under the strings. Its plain text stays in order and evenly spaced, takes its bar
+  lines from the lengths, and says it can't show how long each note lasts. MusicXML, Guitar Pro and MIDI
+  stay out (not decided here); a tab on *None* exports as before.
 - **Relates to:** 0121 (the note rate a command tempo is bound to: here the fastest note's, D6) · 0332 (the
   reach step sized by note speed, which reads that rate) · 0340 (its *Techniques* row stays last of the
-  editing rows) · 0253 (no Hear in the editors, D8) · 0189 D4 (why a tie isn't a `FretTechnique` case)
+  editing rows) · 0253 (no Hear in the editors, D8) · 0189 D4 (why a tie isn't a `FretTechnique` case) ·
+  0225 D10 (*order only* stands for a piece and a song's tab: D9 is for a written tab)
 - **Schema:** two optional keys in the `templatePayload` blob, no store change. `FretboardDrill.lengths`, an
   array of twelfths of a beat, one per slot, written only when the run is uneven; `FretNote.tied`, `true` or
   absent. The payload's `version` stays 1, as it did for 0336's bends.
@@ -51,7 +63,8 @@ a tab can still be written without one.
 ### The slices
 
 1. **Draw your own** (D1–D8): `pocket-515-rhythm-and-ties`, stacked on `pocket-513-exercise-rename` (#501).
-2. **Write a tab** (D9): its own branch, on the lengths and ties D1–D5 built.
+2. **Write a tab** (D9): `pocket-516-tab-rhythm`, stacked on slice 1 (#502), on the lengths and ties D1–D5
+   built.
 
 ### Not chosen
 
@@ -93,7 +106,24 @@ a tab can still be written without one.
   shut *Techniques*, and writes ♩ ♪ ♪ (♪) ♬ ♬ with a tie and reads it back from the row.
 - The manual's Draw your own paragraph says *Length*, *All notes* and *Tie*. Its figures join the reshoot
   owed for 0336–0340.
-- Slice 2 reuses `NoteLength`, `DrillRowRhythm` and the marks layer for the writer.
+- Slice 2 reuses `NoteLength`, `DrillRowRhythm` and the marks layer for the writer. The draft's *Length*,
+  *All notes*, *Rest* and *Tie* move from `DrillDraft` onto any `RhythmicRowContent`
+  (`NoteRowDraft+Rhythm`), which `DrillContent` and `TabContent` both are; `NoteLengthControl` is the one
+  *Length* row both editors draw. `TabMeter` is a tab's time signature and pickup, counted in twelfths;
+  `DrillRowRhythm` takes a pickup and the x/8 beat groups from it. `TabContent` keeps `lengths`, `ties` and
+  `meter` beside its labels, bars and sections, and `WrittenTabPayload` stores them as optional keys,
+  written only when a note isn't an eighth, a note is tied, or a meter is set.
+- The writer gains the *Rhythm* row and `TabRhythmSheet`, *Length* under the strip, *Rest* and *Tie* in
+  place of *\| Bar line*, the header's *bar 4, beat 4* and a tally (`TabWriterView+Rhythm`). The strip draws
+  the marks layer over its chips. `PieceStaff.staff` lays a tab with a time signature out by length, as
+  lines, beams, ties and text: `TabStaffView` draws them in the reading view and *The tab so far*, and
+  `TabPDF` draws the same marks on the page. `TabDocument` carries the staff for the PDF and its plain
+  text says what it can't show.
+- `TabRhythmTests` covers the meter's arithmetic, the content's lengths and ties through every edit, the
+  payload read both ways, the staff's spacing, wrapping, ties and rests, and the export.
+  `MyTabsUITests+Rhythm` picks 4/4, writes ♩ ♪ (♪) and a rest, and reads the tab back in the list and the
+  reading view.
+- The manual's My tabs passage says *Rhythm*, *Length*, *Rest* and *Tie*; its figures join the reshoot.
 
 ## As built
 
@@ -114,3 +144,26 @@ failed *a sixteenth rest moved the rate*; a tie allowed onto another fret on the
 tie tests. Device pass by Tomisin on 2026-12-06, on the phone build of this branch: *"I love it! I feel
 like it fits perfect!"* Not verified: an older build opening a drill with lengths (it should ignore both
 keys, as it does 0336's bends); CI's iOS 18 run; the manual's figures, which join the reshoot.
+
+**Slice 2**, `pocket-516-tab-rhythm` (stacked on slice 1, #502). Driven on the iPhone 17 simulator (iOS
+26.5), Toolkit ▸ My tabs ▸ +: *Rhythm* reads *None*; the sheet lists *None* and the seven meters, and 4/4
+brings *The first note falls on · Beat 1*. Back in the writer, *| Bar line* gives way to *Rest* and *Tie*,
+and *Length* sits under the strip. ♩ G2, ♪ G4, *Tie*, *Rest* gives the chips *G2*, *G4*, *(G4)* under an
+arc and a rest, a stem on the quarter, the two eighths beamed, *½* under the rest, the header *Note 5, new ·
+bar 1, the and of 3* and the tally *1 bar · 3 notes, 1 rest · 1½ beats short*. The list row says *3 notes,
+1 rest · 4/4*; the reading view draws the bar spaced by length with the 1½ beats left open. A busier tab,
+hosted in a throwaway test (a pickup, a triplet, sixteenths, two ties, a rest, a *Chorus*),
+drew the pickup as a short bar, whole bars to a row and the section on a new one, the same on screen and
+in the PDF. That pass found a tied *(5)* sat a character late, centred as three characters from where
+the note falls; every note is now centred where it falls, and a bar opening on a wide cell gets the
+room for it, as a tie across a bar line needs (`testATiedNoteSitsWhereItFallsAndOpensABarClearOfItsLine`).
+
+Verified: lint `--strict` clean; the strict-concurrency build clean; PocketLogic 5,224/0 with the 24
+`TabRhythmTests`; `MyTabsUITests` 3/3 with the new `testATimeSignatureGivesATabLengthsAndTies`, and slice 1's `DrawYourOwnLayoutUITests` 3/3 on the shared *Length* control (`testWritingATabAddsItToMyTabs` failed once locally on eleven tabs earlier runs had left on the simulator, its row count stopping at the screen's ten, and passed with them gone); check-manual green, C16 on the new edges in 0235 and 0236 (taking
+0236's out failed C16 on it). Mutants, each caught on the assertion written for it: a tied cell centred
+from its left edge, and no extra lead before it, failed the tied-note test; the staff ignoring the
+lengths failed *a quarter takes twice an eighth's room*; hand-placed bars shown with a meter on failed
+the bar-line test; the payload dropping the meter failed the round trip; a tie allowed onto another fret
+failed *a tie holds the same places only*. Not verified: the device pass (owed); an older build reading
+a tab with rhythm (it should ignore the three keys and show a rest as an unnamed note); CI's iOS 18 run;
+the figures, which join the reshoot.

@@ -60,7 +60,6 @@ enum PieceStaff {
     /// The columns of a piece's notes, in order (ADR 0235 D9: a written tab has no seconds).
     static func columns(of notes: PieceNotes, spelling: NoteSpelling) -> [Column] {
         let labels = notes.labels
-        let openMidi = notes.openMidi ?? []
         var columns: [Column] = []
         var index = 0
         while index < labels.count {
@@ -76,23 +75,32 @@ enum PieceStaff {
                 index = end
                 continue
             }
-            let join = NeckJoin.symbol(into: index, of: labels) ?? ""
-            let fretted = label.frettedNotes
-                .filter { openMidi.indices.contains($0.string) && $0.fret >= 0 }
-                .map { Cell(string: $0.string, text: join + TabLine.cell($0)) }
-            // A muted string is an `x` on its line, and a join never lands on one (ADR 0262 D4).
-            let muted = label.mutedStrings.filter { openMidi.indices.contains($0) }
-                .map { Cell(string: $0, text: PieceLabel.mutedTab) }
-            let cells = (fretted + muted).sorted { $0.string < $1.string }
-            // A shape of four notes or more is also named above it, the way its chip is. A dead note named
-            // by ear has no string, so its `x` goes above, where a name given by ear does.
-            let named = cells.isEmpty && label.isMuted ? PieceLabel.mutedTab
-                : cells.isEmpty || fretted.count > 3 ? label.name(openMidi: openMidi, spelling: spelling) : nil
-            columns.append(Column(note: index, span: 1, above: named ?? (cells.isEmpty ? "?" : nil), cells: cells,
-                                  isQuiet: named == nil && cells.isEmpty))
+            columns.append(column(label, at: index, of: notes, spelling: spelling))
             index += 1
         }
         return columns
+    }
+
+    /// The column note `index`, `label`, is drawn as: its cells on the strings, and what the strings can't
+    /// say above them.
+    static func column(_ label: PieceLabel, at index: Int, of notes: PieceNotes, spelling: NoteSpelling) -> Column {
+        let openMidi = notes.openMidi ?? []
+        let join = NeckJoin.symbol(into: index, of: notes.labels) ?? ""
+        // A note held on from the one before in brackets, as tab writes it (ADR 0341 D9): (7).
+        let tied = notes.isTied(index)
+        let fretted = label.frettedNotes
+            .filter { openMidi.indices.contains($0.string) && $0.fret >= 0 }
+            .map { Cell(string: $0.string, text: tied ? "(\(TabLine.cell($0)))" : join + TabLine.cell($0)) }
+        // A muted string is an `x` on its line, and a join never lands on one (ADR 0262 D4).
+        let muted = label.mutedStrings.filter { openMidi.indices.contains($0) }
+            .map { Cell(string: $0, text: PieceLabel.mutedTab) }
+        let cells = (fretted + muted).sorted { $0.string < $1.string }
+        // A shape of four notes or more is also named above it, the way its chip is. A dead note named by ear
+        // has no string, so its `x` goes above, where a name given by ear does.
+        let named = cells.isEmpty && label.isMuted ? PieceLabel.mutedTab
+            : cells.isEmpty || fretted.count > 3 ? label.name(openMidi: openMidi, spelling: spelling) : nil
+        return Column(note: index, span: 1, above: named ?? (cells.isEmpty ? "?" : nil), cells: cells,
+                      isQuiet: named == nil && cells.isEmpty)
     }
 
     /// The columns in rows no wider than `characters`, with `gap` between columns. A column never splits,
@@ -134,9 +142,17 @@ enum PieceStaff {
     static func meta(of notes: PieceNotes) -> String {
         let named = notes.labels.compactMap { $0 }
         let noun = notes.countsChords ? "chord" : "note"
+        let unnamed = notes.count - named.count
+        // With a time signature an empty note is a rest, said as one, and the meter comes after the count
+        // (ADR 0341 D9): "28 notes, 2 rests · 4/4 · Guitar · Standard".
+        if notes.rhythm != nil, let meter = notes.meter {
+            var parts = ["\(named.count) \(noun)\(named.count == 1 ? "" : "s")"
+                         + (unnamed > 0 ? ", \(unnamed) rest\(unnamed == 1 ? "" : "s")" : ""), meter.name]
+            if notes.hasFrettedLabels, let tuning = notes.tuningLabel { parts.append(tuning) }
+            return parts.joined(separator: " · ")
+        }
         var parts = ["\(notes.count) \(noun)\(notes.count == 1 ? "" : "s")"]
         if notes.hasFrettedLabels, let tuning = notes.tuningLabel { parts.append(tuning) }
-        let unnamed = notes.count - named.count
         if named.isEmpty {
             parts.append("none named yet")
         } else if unnamed > 0 {
