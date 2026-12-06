@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **The Done screen can set the warm-up and the reach** (ADR 0333). Switch on *Change the command
+  tempo* after a run and it now shows three rows, **Warm-up**, **Command** and **Reach**, each with
+  where it was and where it's going. The warm-up and reach move with command as you step it, the same
+  way they do on the run screen, until you step one yourself. It works for loops too, in percent. A
+  row is left out when the run had that phase switched off.
 - **A written tab can have rhythm** (ADR 0341). **Rhythm**, under a tab's name in My tabs, opens a
   sheet: **None** keeps the tab as notes in order with the bar lines you place, or pick a time signature
   and say where the first note falls, for a tab that starts on a pickup. With a time signature, every
@@ -100,6 +105,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Loops follow their command tempo too** (ADR 0333). Change a loop's command on its run screen,
+  the routine's block preview or the Done screen and its warm-up keeps the same share of it, as a
+  drill's does: 80% under 90% becomes 89% when command goes to 100%, and comes down with it on a
+  settle. A loop's reach now goes by the song's beat where the song has a tempo: 10% above command
+  while the loop plays a beat a second or slower, easing to the usual 6% by two a second, so a
+  120 BPM song slowed to 50% reaches 55%. A song with no tempo keeps 6%, and a reach you've set
+  yourself doesn't change.
+- **A hold can be any number of bars** (ADR 0344). **Each step** and **Hold** in an exercise's
+  Practice Settings now move one bar at a time, from 1 to 1,000, where before they went in fours. A
+  phrase of three, five or seven bars can be held for its own length. Your drills play exactly what
+  they did before, and a routine's length is unchanged.
 - **Leaving work you haven't saved asks first** (ADR 0343). Cancel on Name the notes, a new exercise,
   Edit shape, a custom chord, a progression, a note, a snag's line, a message to support, a reference
   link, a skill, a song's or a loop's details, or a goal, with something changed, asks *Leave without

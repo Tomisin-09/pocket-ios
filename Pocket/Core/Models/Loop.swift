@@ -338,10 +338,11 @@ final class Loop {
     /// loop duration estimate (`LoopEstimate`). Zero when the region is empty or the song unresolved.
     var regionSeconds: TimeInterval { max(0, endSeconds - startSeconds) }
 
-    /// The reach (×) derived from the current `command` — proportional + clamped to `+0.02…+0.10×`
-    /// (pure `TempoStretch`). The loop analogue of `Exercise.derivedTarget`; the **auto** value, kept
-    /// pure so a reset-to-auto affordance can fall back to it. Read `targetSpeed` for the effective reach.
-    var derivedTargetSpeed: Double { TempoStretch.targetSpeed(forCommand: command) }
+    /// The reach (×) derived from the current `command` — proportional + clamped to `+0.02…+0.10×`,
+    /// the step sized by the song's beat (ADR 0333 D2, `autoReach`). The loop analogue of
+    /// `Exercise.derivedTarget`; the **auto** value, kept pure so a reset-to-auto affordance can fall
+    /// back to it. Read `targetSpeed` for the effective reach.
+    var derivedTargetSpeed: Double { autoReach(forCommand: command) }
 
     /// The **effective** reach (×): the pinned `targetSpeedOverride` when set, else the auto
     /// `derivedTargetSpeed` (ADR 0075). Every surface that renders "the goal" reads this so a pin
@@ -377,22 +378,5 @@ final class Loop {
         return TempoStretch.backoffBPM(command: LoopCommandRamp.percent(command),
                                        target: LoopCommandRamp.percent(targetSpeed),
                                        floor: LoopCommandRamp.percent(rampFloor))
-    }
-
-    /// **Settle** command down to a speed the player owns cleanly (ADR 0134) — the mirror of
-    /// `promoteCommand`.
-    ///
-    /// Shorter than `Exercise.settleCommand` by two steps, both for structural reasons rather than
-    /// oversight: `rampFloor` is `min(command - measuredWarmupGap, speed)`, so it *forces* a gap below
-    /// command and the warm-up can never invert the way an exercise's can; and a loop carries no
-    /// rhythm binding to re-bind — `commandNotesPerBeat` is exercise-only (ADR 0121), because a loop's
-    /// tempo is a percent of a recording whose rhythm is whatever the recording plays.
-    ///
-    /// What remains is the **backoff pin**: `CommandRamp.plateaus` appends the tail only while
-    /// `backoff < command`, so a pin at or above the settled command deletes it outright. A pinned
-    /// *reach* is left alone — still above command, so the invariant holds.
-    func settleCommand(to speed: Double) {
-        moveCommand(to: speed)   // sets aside a rating the move leaves behind (ADR 0250)
-        backoffSpeedOverride = CommandOffer.survivingBackoffPin(backoffSpeedOverride, command: speed)
     }
 }

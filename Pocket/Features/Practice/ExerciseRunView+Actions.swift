@@ -96,8 +96,7 @@ extension ExerciseRunView {
         // command here, so it survives — or clear it when reset to auto (ADR 0075).
         exercise.targetTempoOverride = targetOverride
         exercise.rampIntervalUnit = .bars
-        exercise.rampIntervalCount = StandaloneMetronomeEngine.automatorDefaultBars
-        exercise.applyRunShape(shape)
+        exercise.applyRunShape(shape)                 // holds in bars, the interval as one (ADR 0344)
         exercise.backoffTempoOverride = backoffOverride
         exercise.setMeter(signature)                  // keeps the beat row unless the meter changed
         modelContext.saveOrLog()
@@ -200,19 +199,18 @@ extension ExerciseRunView {
 
     /// Commit the post-run completion screen (ADR 0079, ADR 0134) — the same `RoutineBlockDoneView` a
     /// routine block finishes on, reused for a standalone run: an optional mastery self-rating, an
-    /// optional journal note, and the opt-in command revision, committed together in the one Finish.
-    /// Each may be a no-op (unchanged rating, empty note, toggle off). When accepted, `revision`
-    /// carries the chosen (possibly custom) command *and* its direction — already clamped by the
-    /// screen's stepper — so the write lands through the matching model setter; everything goes through
-    /// the single write path (`persist`, ADR 0057) — there's no following Start, so this *is* the commit.
-    func commitCompletion(mastery: Int?, note: String, kind: EntryKind,
-                          revision: CommandOffer.Revision?) {
+    /// optional journal note, and the opt-in tempo card, committed together in the one Finish. Each
+    /// may be a no-op (unchanged rating, empty note, card off). When accepted, `change` carries the
+    /// chosen command *and* its direction, and the warm-up and reach the card showed (ADR 0333 D3) —
+    /// already clamped by the screen's steppers; everything goes through the single write path
+    /// (`persist`, ADR 0057) — there's no following Start, so this *is* the commit.
+    func commitCompletion(mastery: Int?, note: String, kind: EntryKind, change: TempoChange?) {
         // Stamped before the revision lands: `commitAndStart` already persisted this run's command,
         // so the rating records the tempo actually played, and the `persist()` below moves the
         // command off it when a raise was accepted (ADR 0169).
         exercise.rateMastery(mastery)
         _ = JournalWriter.add(to: .exercise(exercise), text: note, kind: kind, into: modelContext)
-        switch revision {
+        switch change?.revision {
         case .raise(let tempo):
             carryCommand(to: tempo)                   // the warm-up rises with it (ADR 0332 D1)
         case .settle(let tempo):
@@ -227,6 +225,10 @@ extension ExerciseRunView {
         case .none:
             break
         }
+        // Then the card's own rows (ADR 0333 D3): the warm-up it showed, which is the carried one
+        // unless the player set it, and a reach set by hand.
+        if let warmup = change?.warmup { working = clampWorking(warmup); warmupAnchor = nil }
+        if let reach = change?.reach { pinReach(reach) }
         persist()
         haptic(.light)
         completion = nil

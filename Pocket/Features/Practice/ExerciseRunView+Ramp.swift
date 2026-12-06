@@ -48,8 +48,7 @@ extension ExerciseRunView {
         let authored = CommandRamp(tempos: RampTempos(working: working, command: command,
                                                       reach: reach, backoff: backoff),
                                    shape: shape, backoffOverride: backoffOverride,
-                                   intervalCount: StandaloneMetronomeEngine.automatorDefaultBars,
-                                   unit: .bars)
+                                   intervalCount: 1, unit: .bars)   // holds are in bars (ADR 0344)
         guard let planned = routineContext?.plannedMinutes else { return authored }
         return SessionEstimate.fitted(authored, toMinutes: planned, beatsPerBar: signature.beats)
     }

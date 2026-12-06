@@ -155,14 +155,14 @@ final class Exercise {
     /// BPM added at each warm-up step — the stride the warm-up was built from before ADR 0221 D4. Now
     /// only seeds `warmupSteps` while `rampWarmupSteps` is `nil`; kept, as dropping it is destructive.
     @Attribute(originalName: "automatorStepBPM") var rampStepBPM: Int = 5
-    /// How many intervals between steps (e.g. every 4 *bars* or every 30 *seconds*).
+    /// Bars per stored hold interval: 4 until a save writes `1` (ADR 0344 D2). Read via `runShape`.
     @Attribute(originalName: "automatorIntervalCount") var rampIntervalCount: Int = 4
     /// Backing storage for `rampIntervalUnit` — a plain `String` (the enum-attribute migration
     /// rule, ADR 0036). Empty/unknown reads as `.bars`.
     @Attribute(originalName: "automatorIntervalUnitRaw")
     var rampIntervalUnitRaw: String = MetronomeIntervalUnit.bars.rawValue
     /// How many intervals the command plateau holds — the **dwell** (ADR 0045/0046), where the
-    /// bulk of the reps land. Stored natively now (was the fixed `4` the routine assumed).
+    /// bulk of the reps land. Stored natively, in intervals of `rampIntervalCount` bars (ADR 0344 D2).
     var dwellIntervals: Int = 4
     /// Whether the routine **backs off** below command after the summit, so you finish on clean
     /// control rather than the edge (ADR 0045). Stored natively now (was a fixed `true`).
@@ -188,7 +188,7 @@ final class Exercise {
     /// Intermediate warm-up stops, counted like `rampReachSteps` (D4). `nil` on every exercise saved
     /// before 0221: read through `warmupSteps`, which derives it from `rampStepBPM` until a save.
     var rampWarmupSteps: Int?
-    /// Intervals each warm-up, reach and back-off rung holds (D3) — `1` is the old fixed hold.
+    /// Intervals each warm-up, reach and back-off rung holds (D3), counted like `dwellIntervals`.
     var rampWarmupHold: Int = 1
     var rampReachHold: Int = 1
     var rampBackoffHold: Int = 1

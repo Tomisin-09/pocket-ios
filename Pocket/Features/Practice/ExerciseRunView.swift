@@ -202,8 +202,9 @@ struct ExerciseRunView: View {
             RoutineBlockDoneView(title: exercise.name.isEmpty ? "Exercise" : exercise.name,
                                  initialMastery: exercise.mastery,
                                  anchors: completionAnchors(finished),
-                                 isLast: true, upNext: nil) { mastery, note, kind, revision in
-                commitCompletion(mastery: mastery, note: note, kind: kind, revision: revision)
+                                 companions: exercise.doneCompanions,
+                                 isLast: true, upNext: nil) { mastery, note, kind, change in
+                commitCompletion(mastery: mastery, note: note, kind: kind, change: change)
             }
         }
     }

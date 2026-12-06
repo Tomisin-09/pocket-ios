@@ -37,9 +37,9 @@ struct PendingTempoChange: Equatable {
     /// The half-plateau clamp is what stops the feature being visibly broken at the low end. The
     /// shortest possible plateau is one interval, so on a bar-unit ramp with `intervalCount == 1` an
     /// unclamped one-bar window covers the plateau *entirely* — the indicator never turns off, and a
-    /// warning that is always on is a readout, not a warning. The defaults hide this
-    /// (`automatorDefaultBars` is 4, so the window is a quarter of the plateau), which is exactly why
-    /// it would otherwise reach the device.
+    /// warning that is always on is a readout, not a warning. The defaults hide this (a default rung
+    /// holds 4 bars, so the window is a quarter of the plateau), but an exercise's rung can hold one
+    /// bar since ADR 0344, so it is an ordinary case, not only an edge.
     func window(bpm: Int, beatsPerBar: Int) -> Double {
         let oneBar: Double
         switch unit {

@@ -167,7 +167,8 @@ the block with **›** or **✕** first.
 
 Finish a block and you land on its own completion screen: **Nice work**, an optional mastery rating,
 an optional tagged note, and — for an exercise or a loop — the offer to move its command tempo up to
-what you just played, or settle it down to something you own. **Up next** names what follows.
+what you just played, or settle it down to something you own, with its warm-up and reach beside it.
+**Up next** names what follows.
 **Continue** moves on; the last block says **Finish** instead.
 
 If the block was set to record, the completion screen says **Take saved** with its length, and

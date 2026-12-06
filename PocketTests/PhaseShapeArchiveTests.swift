@@ -73,8 +73,9 @@ final class PhaseShapeArchiveTests: XCTestCase {
 
     // MARK: - Restore and receive
 
-    /// An older backup restores as today's shape: every phase on, one interval a rung, and the
-    /// warm-up count derived from the stride the file does carry.
+    /// An older backup restores as today's shape: every phase on, one interval a rung — read in bars
+    /// (ADR 0344 D2), so the fixture's two-bar interval reads as 2 — and the warm-up count derived from
+    /// the stride the file does carry.
     @MainActor
     func testAnOldBackupRestoresTodaysShape() throws {
         // The fixture sets none of the 0221 fields, so it is a record from before them.
@@ -83,7 +84,7 @@ final class PhaseShapeArchiveTests: XCTestCase {
         let drill = try XCTUnwrap(landing.exercises.first)
         let shape = drill.runShape
         XCTAssertTrue(shape.includeWarmup && shape.includeReach && shape.includeBackoff)
-        XCTAssertEqual([shape.warmupHold, shape.reachHold, shape.backoffHold], [1, 1, 1])
+        XCTAssertEqual([shape.warmupHold, shape.reachHold, shape.backoffHold], [2, 2, 2])
         XCTAssertNil(drill.rampWarmupSteps)
         // 97 → 104 at the fixture's 4-BPM stride ⇒ round(7 / 4) − 1 = 1 intermediate stop.
         XCTAssertEqual(drill.warmupSteps, 1)

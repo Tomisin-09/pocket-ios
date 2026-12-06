@@ -115,7 +115,8 @@ Every phase but Command has a switch on its row. Turn all three off and the run 
 one tempo held for its **Hold**. A phase you switch off keeps its tempo for when you switch it back.
 
 Inside a row, **Steps** is how many rungs that phase climbs or descends in, and the number is the
-number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars.
+number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, from
+1 to 1,000, and the **−** and **+** move it one bar at a time. Hold either one to move faster.
 
 <!-- shot: exercises/practice-settings | role: panel
      | alt: The Practice Settings panel expanded into four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
@@ -175,6 +176,12 @@ then an optional mastery rating, an optional note, and the offer to move your co
 the reach you just played. A run with **Reach** off never went above command, so it offers no move
 up. Moving your command tempo starts the rating again at the new tempo, and the drill's **Progress**
 section shows the old one as *Last rated 5 at 70 BPM*.
+
+Switch the offer on and it shows three rows, **Warm-up**, **Command** and **Reach**, each as where
+it was and where it's going: *60 → 66*. The warm-up and the reach move with command as you step it,
+by the same rules as on the run screen, until you step one of them yourself. A row is left out when
+the run had that phase switched off. Nothing changes unless you switch the offer on, and switching it
+on without moving anything changes nothing either.
 
 A run you stop by hand does not land there and does not log. The practice log records runs that
 finished, because a run cut short has no honest length to claim.

@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The Done screen's **command revision** row (ADR 0079 §7, widened by ADR 0134) — how the offer
-/// leans, the copy each lean carries, and the editable value it commits.
+/// The Done screen's **command revision** card (ADR 0079 §7, widened by ADR 0134) — how the offer
+/// leans, the copy each lean carries, and the tempos it commits: command, and the warm-up and reach
+/// either side of it (ADR 0333 D3).
 ///
 /// Split out of `RoutineBlockDoneView.swift` when the row gained more than one lean and the host hit
 /// the 400-line / 250-line-body caps CI's `--strict` lint enforces. The seam is the whole revision
-/// offer: nothing else on the completion screen reads `revisionOn` / `revisionValue`.
+/// offer: nothing else on the completion screen reads `revisionOn` / `revisionValue` or the two
+/// hand-set tempos.
 extension RoutineBlockDoneView {
 
     /// The lean the current rating asks for, or `nil` for no row — recomputed as the player taps the
@@ -22,13 +24,30 @@ extension RoutineBlockDoneView {
         return CommandOffer.bounds(for: activeStance, anchors: anchors)
     }
 
-    /// What Continue commits: `nil` when there's no row, the toggle is off, or the chosen value *is*
-    /// the current command — which an `open` offer makes reachable and which must write nothing.
-    /// Deriving the direction from where the value landed is what lets a neutral offer commit either
-    /// way without the copy having promised one.
-    var acceptedRevision: CommandOffer.Revision? {
+    /// What Continue commits: `nil` when there's no card, the toggle is off, or the card changes
+    /// nothing — command left where it is (which an `open` offer makes reachable), the warm-up where it
+    /// was and the reach following. Deriving the direction from where the value landed is what lets a
+    /// neutral offer commit either way without the copy having promised one.
+    var acceptedChange: TempoChange? {
         guard revisionOn, let anchors, activeStance != nil else { return nil }
-        return CommandOffer.revision(value: revisionValue, command: anchors.command)
+        guard let companions else {
+            return CommandOffer.revision(value: revisionValue, command: anchors.command)
+                .map { TempoChange(revision: $0, warmup: nil, reach: nil) }
+        }
+        return companions.change(command: revisionValue, warmupByHand: warmupByHand,
+                                 reachByHand: reachByHand, anchors: anchors)
+    }
+
+    /// The warm-up the card shows at the chosen command, or `nil` for no row.
+    var shownWarmup: Int? {
+        guard let anchors else { return nil }
+        return companions?.shownWarmup(atCommand: revisionValue, byHand: warmupByHand, anchors: anchors)
+    }
+
+    /// The reach the card shows at the chosen command, or `nil` for no row.
+    var shownReach: Int? {
+        guard let anchors else { return nil }
+        return companions?.shownReach(atCommand: revisionValue, byHand: reachByHand, anchors: anchors)
     }
 
     /// The opt-in **command revision** row — leaning whichever way the mastery tap asks for, or
@@ -48,7 +67,7 @@ extension RoutineBlockDoneView {
                 }
             }
             .tint(PocketColor.practice)
-            if revisionOn { revisionStepper(bounds) }
+            if revisionOn { tempoRows(bounds) }
         }
         .padding(12)
         .background(PocketColor.surfaceStandard, in: RoundedRectangle(cornerRadius: 12))
@@ -80,43 +99,84 @@ extension RoutineBlockDoneView {
         }
     }
 
-    /// The command adjuster shown once the revision is on — nudge the target within the stance's
-    /// range. `StepperButton` owns its own press/hold haptics, so the clamp closures stay pure.
+    /// The tempos shown once the revision is on: **Warm-up, Command and Reach**, in the order a run
+    /// plays them, each `from → to`. The warm-up and reach follow command as it moves, by the run
+    /// screens' rules, until the player steps one (ADR 0333 D3); a row is left out for a phase the run
+    /// doesn't play. `StepperButton` owns its own press/hold haptics, so the clamp closures stay pure.
     ///
     /// Renders the **move**, not just its destination: `100 → 94`, the old value dimmed. A lone
     /// number is only meaningful to someone who already remembers what the drill sits at, and on a
-    /// settle that is precisely the thing being reconsidered. Both sides read through `unit`, so a
-    /// loop's row is `85% → 80%` and never borrows BPM's bare digits (ADR 0082).
-    func revisionStepper(_ bounds: CommandOffer.Bounds) -> some View {
-        HStack(spacing: 16) {
-            Text("New command")
+    /// settle that is precisely the thing being reconsidered. Every side reads through `unit`, so a
+    /// loop's card is `85% → 80%` and never borrows BPM's bare digits (ADR 0082).
+    func tempoRows(_ bounds: CommandOffer.Bounds) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                if let from = companions?.warmup, let shownWarmup {
+                    tempoRow(.warmup, from: from, to: shownWarmup,
+                             lower: { stepWarmup(by: -1) }, raise: { stepWarmup(by: 1) })
+                }
+                if let anchors {
+                    tempoRow(.command, from: anchors.command, to: revisionValue,
+                             lower: { revisionValue = max(bounds.minValue, revisionValue - 1) },
+                             raise: { revisionValue = min(bounds.maxValue, revisionValue + 1) })
+                }
+                if let from = companions?.reach, let shownReach {
+                    tempoRow(.reach, from: from, to: shownReach,
+                             lower: { stepReach(by: -1) }, raise: { stepReach(by: 1) })
+                }
+            }
+            if shownWarmup != nil || shownReach != nil {
+                Text("Warm-up and reach follow command until you change them.")
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        }
+        .transition(.opacity.combined(with: .move(edge: .top)))
+    }
+
+    /// Step the warm-up by hand, inside the bounds the chosen command allows. Read at call time, not
+    /// captured with the row: a held stepper calls this over and over between redraws.
+    private func stepWarmup(by delta: Int) {
+        guard let anchors, let companions, let current = shownWarmup else { return }
+        let range = companions.warmupBounds(atCommand: revisionValue, anchors: anchors)
+        warmupByHand = min(range.upperBound, max(range.lowerBound, current + delta))
+    }
+
+    /// Step the reach by hand, kept above the chosen command — as `stepWarmup`.
+    private func stepReach(by delta: Int) {
+        guard let anchors, let companions, let current = shownReach else { return }
+        let range = companions.reachBounds(atCommand: revisionValue, anchors: anchors)
+        reachByHand = min(range.upperBound, max(range.lowerBound, current + delta))
+    }
+
+    /// One row of the card: the phase's name, then `− from → to +`.
+    private func tempoRow(_ phase: RampPhase, from: Int, to: Int,
+                          lower: @escaping () -> Void, raise: @escaping () -> Void) -> some View {
+        GridRow {
+            Text(phase.title)
                 .font(.futura(.footnote, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
-            Spacer()
-            StepperButton(symbol: "minus", label: "Lower new command", tint: PocketColor.practice) {
-                revisionValue = max(bounds.minValue, revisionValue - 1)
-            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            StepperButton(symbol: "minus", label: "Lower \(phase.caption)", tint: PocketColor.practice,
+                          step: lower)
             HStack(spacing: 6) {
-                if let anchors {
-                    Text(unit.inline(anchors.command))
-                        .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
-                    Image(systemName: "arrow.right")
-                        .font(.futura(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
-                }
-                Text(unit.inline(revisionValue))
+                Text(unit.inline(from))
+                    .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
+                Image(systemName: "arrow.right")
+                    .font(.futura(.caption2))
+                    .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
+                Text(unit.inline(to))
                     .foregroundStyle(PocketColor.textPrimary)
                     .contentTransition(.numericText())
             }
             .font(.pocketMono(.title3))
+            .lineLimit(1)
+            .fixedSize()
+            .gridColumnAlignment(.center)
             .accessibilityElement(children: .combine)
-            .accessibilityLabel(anchors.map {
-                "New command \(unit.signpost(revisionValue)), from \(unit.signpost($0.command))"
-            } ?? "New command \(unit.signpost(revisionValue))")
-            StepperButton(symbol: "plus", label: "Raise new command", tint: PocketColor.practice) {
-                revisionValue = min(bounds.maxValue, revisionValue + 1)
-            }
+            .accessibilityLabel("\(phase.title) \(unit.signpost(to)), from \(unit.signpost(from))")
+            StepperButton(symbol: "plus", label: "Raise \(phase.caption)", tint: PocketColor.practice,
+                          step: raise)
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }

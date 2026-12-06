@@ -100,18 +100,29 @@ extension Exercise {
 
     /// The run's shape as stored (ADR 0221) — which phases play, how many rungs each draws, how long
     /// each holds. What the run setup seeds from and what `applyRunShape(_:)` writes back.
+    ///
+    /// Every hold is in **bars** (ADR 0344). An exercise not yet saved since then stores its holds in
+    /// intervals of `rampIntervalCount` bars — four, on every drill — so they are multiplied out here:
+    /// a dwell of 4 reads as 16 bars, a rung of 1 as 4. The drill plays exactly what it played before
+    /// and shows it in bars. After `applyRunShape(_:)` the multiplier is `1` and this is the identity —
+    /// the loop's fold (ADR 0221 D8), made for an exercise.
     var runShape: RunShape {
-        RunShape(includeWarmup: includeWarmup, includeReach: includeReach,
-                  includeBackoff: includeBackoff,
-                  warmupSteps: warmupSteps, reachSteps: max(0, rampReachSteps),
-                  backoffSteps: max(0, rampBackoffSteps),
-                  warmupHold: max(1, rampWarmupHold), dwell: max(1, dwellIntervals),
-                  reachHold: max(1, rampReachHold), backoffHold: max(1, rampBackoffHold))
+        let bars = max(1, rampIntervalCount)
+        return RunShape(includeWarmup: includeWarmup, includeReach: includeReach,
+                        includeBackoff: includeBackoff,
+                        warmupSteps: warmupSteps, reachSteps: max(0, rampReachSteps),
+                        backoffSteps: max(0, rampBackoffSteps),
+                        warmupHold: max(1, rampWarmupHold) * bars,
+                        dwell: max(1, dwellIntervals) * bars,
+                        reachHold: max(1, rampReachHold) * bars,
+                        backoffHold: max(1, rampBackoffHold) * bars)
     }
 
     /// Store a run's shape — the one write path for the run screen's Save and Start (ADR 0057) and the
     /// block preview's live edits. Writing the warm-up **count** is what retires the old stride: from
     /// here on `warmupSteps` reads the count, and `rampStepBPM` is never read again (ADR 0221 D4).
+    /// Writing the holds in bars with `rampIntervalCount` as `1` retires the four-bar interval the
+    /// same way: from here on nothing multiplies them (ADR 0344 D2).
     func applyRunShape(_ shape: RunShape) {
         includeWarmup = shape.includeWarmup
         includeReach = shape.includeReach
@@ -123,6 +134,7 @@ extension Exercise {
         dwellIntervals = max(1, shape.dwell)
         rampReachHold = max(1, shape.reachHold)
         rampBackoffHold = max(1, shape.backoffHold)
+        rampIntervalCount = 1
     }
 
     /// The command-anchored **training routine** this exercise prescribes (ADR 0045/0046):
@@ -131,12 +143,13 @@ extension Exercise {
     /// 0221). The single pure seam Practice launches a run from — `engine.run(ramp:)` drives this
     /// `CommandRamp` directly instead of routing through the automator setters. Built entirely from
     /// the saved **native** recipe. Pure and UI-free, so the plateau math stays unit-tested per
-    /// AGENTS.md.
+    /// AGENTS.md. An interval of **one**, because `runShape` has already multiplied the stored holds
+    /// out to bars (ADR 0344 D2).
     var ramp: CommandRamp {
         CommandRamp(tempos: RampTempos(working: rampFloor, command: command, reach: reachTempo,
                                        backoff: backoffTempo),
                     shape: runShape, backoffOverride: backoffTempoOverride,
-                    intervalCount: max(1, rampIntervalCount), unit: rampIntervalUnit)
+                    intervalCount: 1, unit: rampIntervalUnit)
     }
 
     /// Promote a newly-owned tempo to `command` (ADR 0045 / 0075). The auto reach is derived, so
@@ -207,6 +220,49 @@ extension Exercise {
         workingTempo = floor
         backoffTempoOverride = CommandOffer.survivingBackoffPin(backoffTempoOverride, command: tempo)
         commandNotesPerBeat = noteRate?.perBeat
+    }
+
+    /// **Land the Done screen's tempo card** (ADR 0333 D3): command first, through the setter its
+    /// direction needs, then the card's warm-up and a reach set by hand.
+    ///
+    /// Both command setters carry their own invariants — a raise lifts the warm-up in proportion (ADR
+    /// 0332 D1) and drops a caught-up reach pin; a settle lowers the warm-up in proportion and drops a
+    /// caught-up backoff pin (ADR 0134 §6). The card's warm-up then overwrites the carried one, which
+    /// it equals unless the player set it. The routine player lands through here; the standalone run
+    /// screen applies the same steps to its own `@State` (ADR 0057).
+    func apply(_ change: TempoChange) {
+        switch change.revision {
+        case .raise(let tempo): promoteCommandCarryingWarmup(to: tempo)
+        case .settle(let tempo): settleCommand(to: tempo)
+        case .none: break
+        }
+        if let warmup = change.warmup { setWarmup(warmup) }
+        if let reach = change.reach { setReach(reach) }
+    }
+
+    /// Set the warm-up floor by hand (ADR 0333 D3). On an un-measured exercise `workingTempo` aliases
+    /// command, so command is pinned where it reads first, or writing the floor would drag it down too
+    /// — the block preview's rule.
+    func setWarmup(_ tempo: Int) {
+        if !hasMeasuredCommand { promoteCommand(to: command) }
+        workingTempo = tempo
+    }
+
+    /// Set the reach by hand (ADR 0333 D3): a pin, kept above command, or no pin when it lands on the
+    /// auto reach, as the run screen's reach row does (ADR 0075).
+    func setReach(_ tempo: Int) {
+        let value = max(command + 1, tempo)
+        targetTempoOverride = value == derivedTarget ? nil : value
+    }
+
+    /// The Done screen's warm-up and reach for this exercise (ADR 0333 D3). A row hides for a phase the
+    /// run doesn't play.
+    var doneCompanions: CompanionTempos {
+        CompanionTempos(warmup: includeWarmup ? rampFloor : nil,
+                        reach: includeReach ? reachTempo : nil,
+                        reachPin: targetTempoOverride,
+                        reachRule: .notesPerBeat(reachNotesPerBeat),
+                        warmupGap: 0)
     }
 
     /// Whether the routine steps every N **bars** or every N **seconds** — typed view over

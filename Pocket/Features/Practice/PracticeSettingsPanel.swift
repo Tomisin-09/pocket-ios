@@ -36,7 +36,8 @@ struct PracticeSettingsPanel: View {
     var playedDwell: Int?
     var tempoUnit: TempoUnit = .bpm
     var holdUnit: RunLength.Unit = .bars
-    var unitsPerInterval = StandaloneMetronomeEngine.automatorDefaultBars
+    /// Bars or passes in one hold interval — one on an exercise since ADR 0344, one pass on a loop.
+    var unitsPerInterval = 1
     let tint: Color
     /// Fired on the disclosure and the row taps so the host plays a haptic.
     let onToggle: () -> Void

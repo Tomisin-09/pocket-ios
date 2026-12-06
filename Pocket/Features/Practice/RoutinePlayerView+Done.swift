@@ -16,7 +16,7 @@ extension RoutinePlayerView {
     /// backoff. Each may be a no-op — an unchanged rating, an empty note, and an un-flipped toggle all
     /// commit nothing.
     func commitDone(_ stage: RoutineStage, mastery: Int?, note: String, kind: EntryKind,
-                    revision: CommandOffer.Revision?) {
+                    change: TempoChange?) {
         if let owner = owner(for: stage) {
             // Three steps, in this order. The rating first, stamped at the command the block just ran
             // at (ADR 0169); an untouched row writes nothing (`rateMastery`'s own guard, ADR 0250).
@@ -28,7 +28,7 @@ extension RoutinePlayerView {
             _ = JournalWriter.add(to: owner, text: note, kind: kind, into: modelContext)
             // The revision last. An accepted raise moves the command off the rating just given, which
             // sets it aside: the drill reads unrated at its new tempo, "Last rated…" at the old one.
-            revise(owner, with: revision)
+            revise(owner, with: change)
             modelContext.saveOrLog()
         }
         doneStage = nil
@@ -45,33 +45,20 @@ extension RoutinePlayerView {
         }
     }
 
-    /// Land an accepted revision through the model's own setter.
-    private func revise(_ owner: JournalOwner, with revision: CommandOffer.Revision?) {
+    /// Land an accepted change through the model's own setters: command first, then the card's
+    /// warm-up and a reach set by hand (ADR 0333 D3).
+    private func revise(_ owner: JournalOwner, with change: TempoChange?) {
+        guard let change else { return }
         switch owner {
         case .exercise(let exercise):
-            // The chosen value is already clamped by the Done screen's stepper. Both setters carry
-            // their own invariants — a raise lifts the warm-up in proportion (ADR 0332 D1) and drops
-            // a caught-up reach pin; `settleCommand` lowers the warm-up in proportion and drops a
-            // caught-up backoff pin (ADR 0134 §6).
-            switch revision {
-            case .raise(let tempo): exercise.promoteCommandCarryingWarmup(to: tempo)
-            case .settle(let tempo): exercise.settleCommand(to: tempo)
-            case .none: break
-            }
+            // The chosen values are already clamped by the Done screen's steppers; the model lands
+            // command, then the card's warm-up and reach, each through its own setter.
+            exercise.apply(change)
         case .loop(let loop):
             // Loops by symmetry (ADR 0134 §8), differing only in unit: the screen works in whole
-            // percent and the model in `×`, the same conversion the standalone screen makes.
-            //
-            // **No `speed` pull-down on a settle**, unlike the exercise floor. `LoopRunView`
-            // lowers its local `working` because that is `@State` its own steppers keep at or
-            // below command; the *model* needs nothing, because `Loop.rampFloor` is
-            // `min(command - measuredWarmupGap, speed)` and so forces its own gap. A loop's
-            // warm-up cannot invert the way an exercise's can (ADR 0134 §8, `Loop.settleCommand`).
-            switch revision {
-            case .raise(let percent): loop.promoteCommand(to: Double(percent) / 100)
-            case .settle(let percent): loop.settleCommand(to: Double(percent) / 100)
-            case .none: break
-            }
+            // percent and the model in `×`. The warm-up follows command as an exercise's does (ADR
+            // 0333 D1).
+            loop.apply(change)
         case .session, .standalone, .metronome:
             // All three unreachable: `owner(for:)` only ever builds a unit owner from a stage. A
             // session owner belongs to the whole sitting and is written from the summary screen
@@ -95,14 +82,15 @@ extension RoutinePlayerView {
         let take = takeFromThisBlock(stage)
         RoutineBlockDoneView(title: stage.title,
                              initialMastery: mastery(for: stage),
-                             anchors: offer?.anchors, unit: offer?.unit ?? .bpm,
+                             anchors: offer?.anchors, companions: offer?.companions,
+                             unit: offer?.unit ?? .bpm,
                              isLast: player.upNext == nil,
                              upNext: upNextDescriptor(),
                              savedTake: take.map { .init(durationLabel: $0.durationLabel) },
                              onPlayTake: take == nil ? nil : { showingTakes = true },
-                             onContinue: { mastery, note, kind, revision in
+                             onContinue: { mastery, note, kind, change in
                                  commitDone(stage, mastery: mastery, note: note,
-                                            kind: kind, revision: revision)
+                                            kind: kind, change: change)
                              })
         // Presented by a plain `Bool`, never `.sheet(item:)` on a model — that self-dismisses when
         // the identity churns (ADR 0090). The stage is already in hand from the enclosing view.
@@ -161,10 +149,11 @@ extension RoutinePlayerView {
         modelContext.saveOrLog()
     }
 
-    /// The tempo anchors the Done screen sizes its revision offer from **and the unit they read in**
-    /// (ADR 0079 §7, ADR 0134), or `nil` for a unit that carries no offer at all.
+    /// The tempo anchors the Done screen sizes its revision offer from, the warm-up and reach either
+    /// side of command (ADR 0333 D3), **and the unit they read in** (ADR 0079 §7, ADR 0134), or `nil`
+    /// for a unit that carries no offer at all.
     ///
-    /// One function returning both because they cannot be allowed to disagree: anchors in percent
+    /// One function returning all three because they cannot be allowed to disagree: anchors in percent
     /// rendered as BPM would offer to move a loop to "85", which is a number from a different axis.
     ///
     /// Read live from the model rather than snapshotted: unlike a standalone run there is no
@@ -174,19 +163,19 @@ extension RoutinePlayerView {
     /// the loop for ear and improvise blocks too, and neither has a command tempo to move: they are
     /// ramp-less, a jam is not run at a speed you own. `finishedBlock` already keeps them off this
     /// screen via `kind.isRampLess`, but naming them here means the rule survives that gate moving.
-    func revisionOffer(for stage: RoutineStage)
-        -> (anchors: CommandOffer.Anchors, unit: TempoUnit)? {
+    func revisionOffer(for stage: RoutineStage) -> RevisionOffer? {
         switch stage.payload {
         case .exercise(let exercise):
             let range = StandaloneMetronomeEngine.bpmRange
-            return (.init(command: exercise.command,
-                          floor: range.lowerBound, ceiling: range.upperBound,
-                          // The summit, not the reach: a block run with Reach off never went
-                          // above command, so there is nothing to raise to (ADR 0221 D6).
-                          raiseTarget: CommandOffer.raisedCommand(reach: exercise.summitTempo,
-                                                                  ceiling: range.upperBound),
-                          settleTarget: exercise.derivedBackoff),
-                    .bpm)
+            return RevisionOffer(
+                anchors: .init(command: exercise.command,
+                               floor: range.lowerBound, ceiling: range.upperBound,
+                               // The summit, not the reach: a block run with Reach off never went
+                               // above command, so there is nothing to raise to (ADR 0221 D6).
+                               raiseTarget: CommandOffer.raisedCommand(reach: exercise.summitTempo,
+                                                                       ceiling: range.upperBound),
+                               settleTarget: exercise.derivedBackoff),
+                companions: exercise.doneCompanions, unit: .bpm)
         case .loop(let loop):
             // Percent-of-original throughout (ADR 0082). `backoffPercent` is already derived in the
             // integer-percent domain `CommandRamp` computes the tail in, so the offer and the ramp
@@ -195,14 +184,24 @@ extension RoutinePlayerView {
             // there is nothing to raise to (ADR 0221 D6).
             let range = TempoMath.percentRange
             let reach = LoopCommandRamp.percent(loop.summitSpeed)
-            return (.init(command: LoopCommandRamp.percent(loop.command),
-                          floor: range.lowerBound, ceiling: range.upperBound,
-                          raiseTarget: CommandOffer.raisedCommand(reach: reach,
-                                                                  ceiling: range.upperBound),
-                          settleTarget: loop.backoffPercent),
-                    .percent)
+            return RevisionOffer(
+                anchors: .init(command: LoopCommandRamp.percent(loop.command),
+                               floor: range.lowerBound, ceiling: range.upperBound,
+                               raiseTarget: CommandOffer.raisedCommand(reach: reach,
+                                                                       ceiling: range.upperBound),
+                               settleTarget: loop.backoffPercent),
+                companions: loop.doneCompanions, unit: .percent)
         case .earLoop, .improviseLoop, .song, .rest:
             return nil
         }
     }
+}
+
+/// What a routine block's Done screen offers (ADR 0079 §7, ADR 0134, ADR 0333 D3): the anchors the
+/// command revision is sized from, the warm-up and reach either side of it, and the unit all of them
+/// read in. One value so the three can't be built apart and disagree.
+struct RevisionOffer {
+    let anchors: CommandOffer.Anchors
+    let companions: CompanionTempos
+    let unit: TempoUnit
 }

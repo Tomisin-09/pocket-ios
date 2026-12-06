@@ -1173,8 +1173,9 @@ hook). Each run screen keeps its own per-unit engine (`StandaloneMetronomeEngine
 (one command-ramp pass) through additive `onRampFinished` / `onFinished` / `onReachedEnd` engine
 callbacks; the conductor itself plays only the fixed rest countdown. On completion a unit lands on a
 **Done screen** (`RoutineBlockDoneView` — completion beat + optional mastery tap + optional inline note +
-an optional **Move command to {value}** promote toggle for a summited exercise (opt-in, exercises-only,
-target defaults to the reach but is **editable** for a custom command — ADR 0079 §7) + an **Up next**
+an optional **command revision** card for an exercise or a loop (opt-in; ADR 0079 §7, ADR 0134 — and
+since ADR 0333 D3 **Warm-up · Command · Reach** rows that follow command until stepped by hand, pure
+in `CompanionTempos`, landed as a `TempoChange` through `Exercise.apply(_:)` / `Loop.apply(_:)`) + an **Up next**
 preview of the next unit, committed together on Continue/Finish; a top-left chevron exits the routine
 from here) — **manual advance the default** (ADR 0071 R4); the `routineAutoAdvance` setting (default off)
 advances straight through instead (skipping the Done screen and so any promote), Skip bypasses the gate. A block authored to **repeat** (`RoutineItem.reps`, ADR
@@ -1486,8 +1487,11 @@ The ramp advances by **loop repetitions, not seconds** — one pass through the 
 and every hold is a number of passes (`LoopCommandRamp.passesPerInterval`, ADR 0221 D8; the command
 dwell is `rampDwellIntervals`, ADR 0078). Before 0221 a player-set **reps per step** multiplied every
 hold; it is folded in on read by `Loop.runShape` and retired (`rampRepsPerStep` written as 1) by the
-first save through `Loop.applyRunShape(_:)`, so no stored loop changes what it plays. A loop's holds
-range over 1…32 passes, an exercise's over 1…250 intervals of four bars (1,000 bars, ADR 0270): the ceiling rides on the shape
+first save through `Loop.applyRunShape(_:)`, so no stored loop changes what it plays. An exercise
+does the same with its four-bar interval (ADR 0344): `Exercise.runShape` multiplies the stored holds
+by `rampIntervalCount` (4 on every drill saved before), `Exercise.applyRunShape(_:)` writes them in
+bars with `rampIntervalCount` as 1, and `Exercise.ramp` plays the shape at an interval of one bar. A loop's holds
+range over 1…32 passes, an exercise's over 1…1,000 bars (ADR 0270), stepped by one since ADR 0344: the ceiling rides on the shape
 (`RunShape.holdCeiling`, which `Loop.runShape` sets — ADR 0226 D3), so no host passes it. A folded
 hold can still exceed it, and `RunShape.setHold` walks such a value down rather than snapping it. The ramp
 reuses `CommandRamp`'s `.bars` interval mechanism with "bars" reinterpreted as loop passes, and

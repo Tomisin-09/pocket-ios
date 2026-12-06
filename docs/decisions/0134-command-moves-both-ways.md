@@ -24,6 +24,10 @@
   warm-up floor down in proportion, not only one that passes it, and a raise carries it up. §6's
   guarantee that a settled ramp still warms up stands, through `TempoStretch.followingFloorBPM`, which
   replaces `CommandOffer.settledFloor`. The backoff-pin rule and §10 stand.
+- **Amended by:** ADR 0333 (2026-12-03) — §8's "no floor pull-down" for a loop goes: a loop's floor
+  is carried in proportion on every settle and raise, held at its 5-point gap. The revision card
+  gains Warm-up and Reach rows beside Command, under the same toggle; the leans, the copy, §2's
+  unrated default and the rating-3 dead band stand.
 
 ## Context
 

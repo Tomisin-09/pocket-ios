@@ -26,6 +26,10 @@ struct LoopRunView: View {
     // Local edit state (percent of original), seeded on appear, committed only on Start.
     @State var working = 0
     @State var command = 0
+    /// Where the current run of command edits began, so the warm-up follows command in proportion
+    /// without drifting (ADR 0333 D1, ADR 0332 D1's rule). `nil` until command is first moved; cleared
+    /// when the player sets the warm-up by hand, which starts a new proportion.
+    @State var warmupAnchor: WarmupAnchor?
     /// The run's shape — which phases play, their rungs and their holds in passes (ADR 0221 D8).
     /// Seeded from the loop, committed on Start / Save like the tempos.
     @State var shape = RunShape()
@@ -173,9 +177,10 @@ struct LoopRunView: View {
             // directions are passed; the mastery tap picks between them (ADR 0134).
             RoutineBlockDoneView(title: title,
                                  initialMastery: loop.mastery,
-                                 anchors: completionAnchors(finished), unit: .percent,
-                                 isLast: true, upNext: nil) { mastery, note, kind, revision in
-                commitCompletion(mastery: mastery, note: note, kind: kind, revision: revision)
+                                 anchors: completionAnchors(finished),
+                                 companions: loop.doneCompanions, unit: .percent,
+                                 isLast: true, upNext: nil) { mastery, note, kind, change in
+                commitCompletion(mastery: mastery, note: note, kind: kind, change: change)
             }
         }
     }
