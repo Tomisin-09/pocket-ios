@@ -98,7 +98,8 @@ a tab can still be written without one.
 
 ## As built
 
-**Slice 1**, `pocket-515-rhythm-and-ties` (branched from `pocket-513-exercise-rename` at 8b96bac). Hosted in
+**Slice 1**, `pocket-515-rhythm-and-ties` (branched from `pocket-513-exercise-rename`, moved onto main at
+92aca2b once #501 merged). Hosted in
 the app on the iPhone 17 simulator (iOS 26.5), New scales ▸ Draw your own: ♩ on E3, ♪ on A5 and A7, *Tie*
 at the +, then ♬ on A5 and A7. The row reads a stem on the quarter, the two eighths beamed, the held `(7)`
 beamed with the two sixteenths under a second beam, the tie's arc over 3 → 4, and *1 bar · 6 notes · 1 beat
@@ -111,5 +112,6 @@ Verified: lint `--strict` clean; PocketLogic 5,200/0 with the 27 new `DrillLengt
 the back edges in 0065, 0336 and 0337). Mutants, each caught on the assertion written for it: the walk
 reading the even grid whatever the lengths failed the walk's four steps; rests counted in the rate
 failed *a sixteenth rest moved the rate*; a tie allowed onto another fret on the same string failed both
-tie tests. Not verified: an older build opening a drill with lengths (it should ignore both keys, as it
-does 0336's bends); a device pass; CI's iOS 18 run; the manual's figures, which join the reshoot.
+tie tests. Device pass by Tomisin on 2026-12-06, on the phone build of this branch: *"I love it! I feel
+like it fits perfect!"* Not verified: an older build opening a drill with lengths (it should ignore both
+keys, as it does 0336's bends); CI's iOS 18 run; the manual's figures, which join the reshoot.
