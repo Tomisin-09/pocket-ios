@@ -267,6 +267,8 @@ struct ProgressionBuilderView: View {
     private func delete() {
         guard let progression else { return }
         modelContext.delete(progression)
+        // Saved now, not left to autosave: an app closed straight after would bring it back.
+        modelContext.saveOrLog()
         dismiss()
     }
 }

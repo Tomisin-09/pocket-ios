@@ -1400,7 +1400,9 @@ libraries all adopt it, and every parameter is optional so a list declines what 
 `\.rowDeletion` environment seam into a screen-scoped `RowDeletionCoordinator`, installed by
 `.pocketRowUndoHost()`: the row is **hidden and the delete deferred** behind a 4-second
 `UndoToastView`, committing when the timer expires, a second delete arrives, the screen disappears or
-the app backgrounds. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
+the app backgrounds. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
+it to autosave: the window often closes as the app leaves the foreground, and a closed app had brought
+the row back on its next launch. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
 0019) and deliberately so — restoring an `Exercise` or `Song` would have to rebuild routine-block
 links and song links that the real delete nullifies, whereas deferring destroys nothing. (Journal
 entries and takes are no longer among them — ADR 0151 made both outlive their unit.) The coordinator is **screen-owned** (`@State`, passed into

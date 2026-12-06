@@ -4,9 +4,9 @@ import XCTest
 /// and the run screen behind the sheet takes it.
 ///
 /// It renames a drill it makes itself, never a seeded one: `Alternate Picking` and the rest are what
-/// other classes find their rows by. The drill stays behind (the simulator keeps its store, and the
-/// library's delete waits for SwiftData's autosave, which a test ends before), so the classes that look
-/// for a seeded drill swipe to it rather than expect it on the first screen.
+/// other classes find their rows by. Then it deletes it, and relaunches to find it gone: the library's
+/// delete is saved as the undo window closes, not left to autosave, which an app closed straight after
+/// never ran. Before that, this drill stayed behind in every run and pushed the seeded drills down.
 final class ExerciseRenameUITests: UITestCase {
 
     @MainActor
@@ -50,5 +50,25 @@ final class ExerciseRenameUITests: UITestCase {
         runScreen.buttons.element(boundBy: 0).tap()
         let row = app.cells.containing(.staticText, identifier: after).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the library doesn't list the new name")
+
+        // Delete it and leave at once, which closes the undo window, then close the app: the delete holds.
+        XCTAssertTrue(scrollIntoView(row, in: app), "the renamed drill isn't in reach")
+        row.swipeLeft()
+        let delete = app.buttons["Delete \(after)"]
+        XCTAssertTrue(delete.waitForExistence(timeout: Self.uiTimeout), "the trailing swipe offered no Delete")
+        delete.tap()
+        app.navigationBars["Exercises"].buttons["Practice"].tap()
+        XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: Self.uiTimeout),
+                      "leaving the library didn't go back to Practice")
+
+        let relaunched = launchApp()
+        try openExercisesFromHome(in: relaunched)
+        let search = relaunched.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: Self.uiTimeout), "the library has no search")
+        search.tap()
+        search.typeText(after)
+        let noMatch = relaunched.staticTexts["No exercises match “\(after)”."]
+        XCTAssertTrue(noMatch.waitForExistence(timeout: Self.uiTimeout),
+                      "the deleted drill came back when the app was closed straight after")
     }
 }

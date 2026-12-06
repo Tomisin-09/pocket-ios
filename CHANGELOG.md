@@ -182,6 +182,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with
   something written asks *Leave without saving?* first, and a tab you open and close unchanged no longer
   moves to the top of My tabs.
+- **Something you delete stays deleted when Red Moon closes straight after.** A drill, routine, song or
+  take deleted from its list, or a progression from its page, could come back the next time the app
+  opened, if it was closed in the moment after the delete. Each delete is saved as it's made now.
 - **A loop you resize while paused plays its new bounds.** Set an A/B span, pause, drag an edge in,
   press play: the song played on past the new end, out to where the span used to stop. It loops the
   span you see now, from where you paused if that's still inside it, else from its start. ✕ while

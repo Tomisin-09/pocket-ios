@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// One row's pending deletion: what to remove, what to call it in the toast, and the closure
@@ -152,11 +153,12 @@ extension View {
 private struct PocketRowUndoHost: ViewModifier {
     let coordinator: RowDeletionCoordinator
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
 
     func body(content: Content) -> some View {
         content
             .environment(\.rowDeletion,
-                          RowDeletionSeam(request: { coordinator.request($0) },
+                          RowDeletionSeam(request: { coordinator.request(savedOnCommit($0)) },
                                           isPending: { coordinator.isPending($0) }))
             .overlay(alignment: .bottom) {
                 if let toast = coordinator.toast {
@@ -175,5 +177,15 @@ private struct PocketRowUndoHost: ViewModifier {
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { coordinator.commitPending() }
             }
+    }
+
+    /// The delete, saved as it's made rather than left to autosave. The window often closes as the app
+    /// leaves the foreground, and an app closed before autosave ran brought the row back on its next
+    /// launch: a drill or a progression left by one UI test turned up in the next.
+    private func savedOnCommit(_ deletion: PocketRowDelete) -> PocketRowDelete {
+        PocketRowDelete(id: deletion.id, name: deletion.name, detail: deletion.detail) {
+            deletion.perform()
+            modelContext.saveOrLog()
+        }
     }
 }
