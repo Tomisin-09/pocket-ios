@@ -3,7 +3,8 @@ import XCTest
 /// ADR 0337: Draw your own opens with the neck you tap on screen and the row it fills straight under it, its
 /// guide's key and scale are picked on one sheet and kept for the next drawing, ↶ ↷ are bordered buttons a
 /// thumb can hit, and *Into it*, *Bend* and *Vibrato* sit under the row, behind *Techniques* (ADR 0340), shut
-/// but open in a Legato drill. Nothing is created: the form is left unsaved.
+/// but open in a Legato drill. *Length* sits between the row and ↶, and a run of mixed lengths with a tie reads
+/// back from the row (ADR 0341). Nothing is created: the form is left unsaved.
 final class DrawYourOwnLayoutUITests: UITestCase {
     /// The neck first (D1) and the row under it (D5): its low E string, the bottom row of the board, is on
     /// screen before any scroll, the row's **+** comes straight after it, and the line under the row says what
@@ -62,7 +63,79 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         attach(app, named: "Draw your own in a Legato drill, Techniques open")
     }
 
+    /// A length per note and a tie (ADR 0341): ♩, two ♪, the second held on with *Tie*, then two ♬. Each chip
+    /// says its length, the held one says it's tied, the header says how short the bar is, and the line under
+    /// *Length* says the tempo is counted in sixteenths. *All notes* at ♩ keeps the six and the tie.
+    @MainActor
+    func testALengthPerNoteAndATie() {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        openDrawYourOwn(in: app)
+        _ = lowEString(in: app)
+
+        pickLength("Quarter", in: app)
+        neckSpot("E", fret: 3, in: app).tap()
+        pickLength("Eighth", in: app)
+        neckSpot("A", fret: 5, in: app).tap()
+        neckSpot("A", fret: 7, in: app).tap()
+        let tie = app.buttons["drill.tie"]
+        XCTAssertTrue(scrollDown(to: tie, in: app), "Tie isn't reachable by scrolling")
+        XCTAssertTrue(tie.isEnabled, "Tie is off at the + after a note")
+        tie.tap()
+        pickLength("16th", in: app)
+        scrollUp(to: neckSpot("A", fret: 5, in: app), in: app)
+        neckSpot("A", fret: 5, in: app).tap()
+        neckSpot("A", fret: 7, in: app).tap()
+
+        XCTAssertTrue(chip(0, in: app).label.hasSuffix("a quarter"), "chip 1 says “\(chip(0, in: app).label)”")
+        XCTAssertTrue(chip(3, in: app).label.hasSuffix("an eighth, tied to note 3"),
+                      "the held note says “\(chip(3, in: app).label)”")
+        XCTAssertTrue(chip(5, in: app).label.hasSuffix("a sixteenth"), "chip 6 says “\(chip(5, in: app).label)”")
+        XCTAssertTrue(app.staticTexts["1 bar · 6 notes · 1 beat short"].exists,
+                      "the header doesn't say the bar is a beat short")
+        let rate = app.staticTexts["drill.rate"]
+        XCTAssertTrue(scrollDown(to: rate, in: app), "the rate line isn't reachable by scrolling")
+        XCTAssertEqual(rate.label, "Tempo is counted in sixteenths, the fastest note in the run.")
+        attach(app, named: "Draw your own, ♩ ♪ ♪ (♪) ♬ ♬")
+
+        chip(3, in: app).tap()
+        XCTAssertEqual(tie.value as? String, "On", "Tie isn't lit on the held note")
+        pickLength("Quarter", in: app)
+        app.buttons["drill.allLengths"].tap()
+        XCTAssertTrue(app.staticTexts["2 bars · 6 notes · 2 beats short"].exists, "All notes didn't make six quarters")
+        XCTAssertTrue(chip(3, in: app).label.hasSuffix("a quarter, tied to note 3"), "All notes lost the tie")
+        XCTAssertEqual(rate.label, "Tempo is counted in quarters, the fastest note in the run.")
+        attach(app, named: "Draw your own, all quarters, the tie kept")
+    }
+
     // MARK: - Steps
+
+    @MainActor
+    private func pickLength(_ label: String, in app: XCUIApplication) {
+        let segment = app.segmentedControls["Note length"].buttons
+            .matching(NSPredicate(format: "label ENDSWITH %@", label)).firstMatch
+        XCTAssertTrue(scrollDown(to: segment, in: app), "Length has no \(label)")
+        segment.tap()
+    }
+
+    @MainActor
+    private func neckSpot(_ string: String, fret: Int, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(string) string, fret \(fret),")).firstMatch
+    }
+
+    @MainActor
+    private func chip(_ index: Int, in app: XCUIApplication) -> XCUIElement { app.buttons["drill.chip.\(index)"] }
+
+    /// Back up to the neck, dragging in the margin as `scrollDown` does.
+    @MainActor
+    private func scrollUp(to element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<5 where !(element.exists && element.isHittable) {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.3))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.75))
+            from.press(forDuration: 0.05, thenDragTo: to)
+        }
+        XCTAssertTrue(element.isHittable, "the neck isn't reachable by scrolling back")
+    }
 
     /// The shortest screen the app runs on: iPhone SE (2nd and 3rd generation), iOS 17.
     private static let smallestPhoneHeight: CGFloat = 667
@@ -186,14 +259,15 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         attach(app, named: "Draw your own, a new form, the guide kept")
     }
 
-    /// The furthest the subdivision can start below a shut *Techniques*: the space between two rows of the
-    /// form. *Into it* and *Bend* between them put it past 100.
-    private static let rowGapUnderShutTechniques: CGFloat = 60
+    /// The furthest the preview's *Display* menu can start below a shut *Techniques*: the space between two
+    /// rows of the form and the preview's own top. *Into it*, *Bend* and *Vibrato* between them put it past
+    /// 150.
+    private static let rowGapUnderShutTechniques: CGFloat = 80
 
-    /// A note placed: the line under the row moves on, ↶ is the writer's bordered button, not a bare glyph,
-    /// and under ↶'s row *Techniques* is shut, the subdivision straight under it, saying the note just placed
-    /// has none (ADR 0340). Opened, *Vibrato*, which waits for a note, is lit under it; put on, and the row
-    /// shut again, it says so.
+    /// A note placed: the line under the row moves on, *Length* is between the row and ↶ (ADR 0341), ↶ is the
+    /// writer's bordered button, not a bare glyph, and under ↶'s row *Techniques* is shut, the preview straight
+    /// under it, saying the note just placed has none (ADR 0340). Opened, *Vibrato*, which waits for a note, is
+    /// lit under it; put on, and the row shut again, it says so.
     @MainActor
     private func checkANotePlacedLightsUndoAndTheMarks(in app: XCUIApplication) {
         lowEString(in: app).tap()
@@ -204,17 +278,21 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         XCTAssertTrue(scrollDown(to: undo, in: app), "↶ isn't reachable by scrolling")
         XCTAssertTrue(undo.isEnabled, "↶ is off after a note was placed")
         XCTAssertGreaterThanOrEqual(undo.frame.height, 30, "↶ is drawn \(undo.frame.height) points tall")
+        let length = app.segmentedControls["Note length"]
+        XCTAssertTrue(length.exists, "Draw your own has no Length")
+        XCTAssertGreaterThan(length.frame.minY, app.buttons["drill.slot"].frame.maxY, "Length isn't under the row")
+        XCTAssertLessThan(length.frame.maxY, undo.frame.minY, "Length isn't above ↶")
 
         let techniques = app.buttons["drill.techniques"]
         XCTAssertTrue(scrollDown(to: techniques, in: app, clearOfTheFoot: true),
                       "Techniques isn't reachable by scrolling")
         XCTAssertGreaterThan(techniques.frame.minY, undo.frame.maxY, "Techniques isn't under the row and ↶")
         XCTAssertEqual(techniques.value as? String, "None on note 1", "the shut row misreads the note just placed")
-        let subdivision = app.segmentedControls["Fretboard subdivision"]
-        XCTAssertTrue(scrollDown(to: subdivision, in: app), "the subdivision isn't reachable by scrolling")
-        let gap = subdivision.frame.minY - techniques.frame.maxY
+        let display = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Display options")).firstMatch
+        XCTAssertTrue(scrollDown(to: display, in: app), "the preview's Display isn't reachable by scrolling")
+        let gap = display.frame.minY - techniques.frame.maxY
         XCTAssertLessThanOrEqual(gap, Self.rowGapUnderShutTechniques,
-                                 "the subdivision starts \(gap) points under Techniques, so it didn't open shut")
+                                 "the preview starts \(gap) points under Techniques, so it didn't open shut")
         attach(app, named: "Draw your own, a note placed, Techniques shut")
 
         techniques.tap()

@@ -447,7 +447,8 @@ own surface in place of the dots: `kind` selects the renderer (`.metronome` defa
 **accentable**) driven by the pure `StrumPattern` timing math; `.fretboard` → `FretboardView`,
 notes walking a string × fret grid driven by the pure
 `FretboardDrill` timing math — the shared surface for Scales/Picking/Legato/Fingerstyle/Warm-up,
-ADR 0065 build 2; `.chords` → `ChordChangeView`, the current chord's diagram large with the next
+ADR 0065 build 2, with a length per note and ties in a drawn drill since ADR 0341 (optional
+`lengths` and `FretNote.tied` keys in the payload, written only when used); `.chords` → `ChordChangeView`, the current chord's diagram large with the next
 previewed, swapping on the beat, driven by the pure `ChordProgression` timing over a shared
 `ChordVoicing`/`ChordDiagramView` — triads are just three-note voicings, so they fold in here;
 `.strumChords` → `StrumChordsView`, the chord surface stacked over the strum lane, both reading one

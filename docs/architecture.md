@@ -813,6 +813,15 @@ each note you hear, then name them. The pieces, from the audio up:
   - Since **ADR 0340** Draw your own's `.marks` piece is drawn only while its *Techniques* row is open: an
     `EditorDisclosureHeader`, the run editors' *Advanced*, whose shut line is the pure `NeckTechniques`.
     Open or shut is `@State`, opening open for `ExerciseTemplate.legato`.
+  - Since **ADR 0341** a drawn drill can have a **length per slot**: `FretboardDrill.lengths`, twelfths of
+    a beat parallel to `notes` (rests included), encoded only when uneven, and `FretNote.tied` (`true` or
+    absent). `NoteLength` (`FretboardDrill+Lengths`) names the four lengths; `activeNoteIndex`,
+    `lengthInBeats`, `paddedToWholeBars` and `rebarred` read `unevenLengths` and keep the grid arithmetic
+    when it's `nil`. `notesPerBeat` is the fastest note's rate (rests excluded), which 0121's binding and
+    0332's reach step read. `DrillContent` carries `lengths` and `ties` beside `labels`; *Length*, *All notes*
+    and *Tie* are `DrillDraft+Rhythm`, and a note placed at the + takes the editor's length in hand through
+    `adding(length:_:)`. The row's bar lines, beams and triplet marks are the pure `DrillRowRhythm`, drawn by
+    `DrillRowRhythmMarks` in one overlay over the strip from each chip's bounds (`DrillChipBoundsKey`).
   - Since ADR 0301, a row over the neck (`NameTheNotesSheet+Direction`) holds *Higher*, *Same* and
     *Lower*. The arrows live in the sheet's `arrows`, keyed by tap time, and are never saved.
     `PitchDirection` (`Core/Theory`, pure) reads the note before (`Before`) at its landing pitch, and

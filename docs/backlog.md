@@ -21,21 +21,16 @@ Techniques button, rhythm and ties, chords.
   row that says what's on the note (*None on this note*); shut, and open in a Legato drill. The row is
   Generate's *Advanced* header rather than the mockup's filled button, so both halves of the editor
   fold alike.
+- **A length per note, and ties, in Draw your own.** **ADR 0341**, slice 1, on `pocket-515-rhythm-and-ties`
+  (from `pocket-513`, #501). *Length* (♩ ♪ 3 ♬) under the row with *All notes*, *Tie* beside *Rest*, the
+  rhythm drawn under the chips, bar lines where the lengths add up. Stored as `FretboardDrill.lengths`
+  (twelfths, a list beside the notes since a rest has a length too) and `FretNote.tied`. Open in the ADR:
+  whether 0121's *Keep note speed / Re-measure* question suits one faster note added to a run.
 
 ### Agreed, not built
 
-- **A length per note, and ties, in Draw your own.** The Subdivision picker becomes **Length** of the
-  note in hand (♩ ♪ 3 ♬), under the row: it sets a picked note and sticks for the next ones; *All
-  notes* keeps today's whole-run change (ADR 0336 D4). Beams under the chips; bar lines where the
-  lengths add up. **Tie** sits beside Rest (Tomisin, 12-05: ties come in the first pass): on a picked
-  note it ties to the one before when they share a string and fret; at the + it holds the last note on
-  for the length in hand. Drawn as an arc and *(3)*; on the run board the dot stays lit with no new
-  strike. Stored as optional per-note keys on `FretNote` (a length in twelfths of a beat, and `tied`),
-  **not** a `FretTechnique` case, which an older build would fail to decode. `notesPerBeat` becomes the
-  **fastest** note, the one the command tempo is counted in (ADR 0121's note rate). An older build plays
-  a mixed drill evenly at its fastest length and picks a tied note again. Dotted lengths were the
-  rejected alternative. Owed to the ADR: how a part-full last bar plays, and what Hear does with a tie.
-- **Rhythm in Write a tab, optional per tab** (Tomisin, 12-05). Board 5. A **Rhythm** row under the
+- **Rhythm in Write a tab, optional per tab** (Tomisin, 12-05). Board 5. **ADR 0341 D9, slice 2**, on
+  a branch of its own after slice 1. A **Rhythm** row under the
   title opens a sheet: **None** (today's tab, the bar lines you place) or one of
   `TimeSignature.presets`, and *The first note falls on* (a stepper in eighths, for a pickup). With a
   time signature: bar lines come from the lengths, so *| Bar line* gives way to **Rest** and **Tie**;
@@ -65,7 +60,6 @@ Techniques button, rhythm and ties, chords.
   the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
   0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
   branch, to keep it to the rename.
-
 - **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
   on the phone with #501: "even on the first note there's still a chance you can slide into it, it
   shouldn't be none right?"). **Not decided.** Two things are tangled in that question:

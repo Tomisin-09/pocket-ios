@@ -25,6 +25,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Draw your own has a length per note, and ties** (ADR 0341). **Length**, under the row, sets a note
+  to a quarter, an eighth, a triplet or a sixteenth, and every note placed after it takes the same, so
+  ♩ ♪♪ ♪♪ ♩ can be drawn as it's written. **All notes** gives the whole run one length, as the
+  subdivision did. The row draws the rhythm under the notes (stems, beams, a triplet's 3), puts a bar
+  line wherever the lengths fill a bar, and says how short the last bar is. **Tie**, beside **Rest**,
+  holds a note on from the one before at the same string and fret: written *(7)* under an arc, and not
+  picked again. The tempo is counted in the run's fastest note, and the line under **Length** says
+  which. An older version of the app plays such a drill evenly, at its fastest note.
 - **An exercise can be renamed** (ADR 0339). Its name is now the first line of **About** on its ⓘ
   sheet: change it and tap **Done**. Routines that use the drill show the new name; journal entries keep
   the one it had when you practised. Clearing the line keeps the old name, since a drill always has one.

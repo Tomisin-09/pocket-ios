@@ -37,7 +37,8 @@ extension FretboardGrid {
     private func spoken(_ note: FretNote, root: Int?) -> String {
         let name = Self.stringName(note.string, of: stringCount)
         let position = note.fret == 0 ? "open" : "fret \(note.fret)"
-        let how = note.technique.map { ", \($0.label)" } ?? ""
+        // A tied note is held on, not played again (ADR 0341 D4).
+        let how = note.tied == true ? ", held" : (note.technique.map { ", \($0.label)" } ?? "")
         // A drawn bend and vibrato (ADR 0336 D6), said as the editors say them: "bent a whole step".
         let marks = note.fretted
         let shaped = (marks.bendWords.map { ", \($0)" } ?? "") + (marks.vibrato ? ", with vibrato" : "")
