@@ -23,6 +23,10 @@
   now `click.decooperations.pocket.plan.monthly2`, in a new group, *Red Moon*. The original
   `…plan.monthly` was created in the old group by mistake, deleted, and can never be reused. The
   free week, *Pay once* and the rest of D1 stand.
+  **ADR 0345** (2026-12-06) — **D2**: the metronome's presets are free, for good. Saving,
+  loading, updating, renaming and deleting a **Basic** drill as a metronome preset move to the free
+  side; *Save as exercise* (the template picker) and running any drill stay on the plan. It fits
+  the amended rule (keeping is free) and is recorded because the thing kept is a drill. D8 stands.
 - **Supersedes:** ADR 0237 — **D1** (the app is free, with no in-app purchase) and **D7** (Settings
   loses its plan row): Red Moon has one plan again (D1 here), and Settings shows it (D10). **D3**'s
   promise that nothing free may ever move behind a price is replaced, before anyone held the free
@@ -108,6 +112,9 @@ lifetime?", and not *Own it*, because Red Moon sells control, not ownership.
 > **Amended by 0263 (2026-10-20):** the Journal, the Practice log and the Toolkit's three *My* rows
 > moved to the free side before anything was sold, and the rule below became *a feature that plays or
 > keeps is free; a feature that practises is the plan*. What follows is the line as it was drawn.
+>
+> **Amended by 0345 (2026-12-06):** a **Basic** drill saved, loaded or updated as a metronome preset
+> is free. *Save as exercise* below, which runs the template picker, stays on the plan.
 
 **Free, for good:**
 

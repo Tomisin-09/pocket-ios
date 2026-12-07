@@ -4,6 +4,23 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## A UI flake: *Spider Walk isn't in the picker* (logged 2026-12-06, to fix)
+
+`SongExercisesUITests.testTheExercisesRowOpensTheListLinksADrillAndCountsIt`
+(`PocketUITests/SongExercisesUITests.swift:35`) failed its first attempt and passed on retry in the
+full UI run on PR #504's branch, CI run 47704506743 (2026-12-06). It failed at:
+`XCTAssertTrue failed - Spider Walk isn't in the picker`, right after *Link exercises* opened. The
+branch didn't touch the picker or any UI test, so it's a flake, not a regression. The same test passed
+first time in main's full UI run on the merged commit (47715203164, 95 tests, no retries).
+
+**Suspect, not confirmed:** the picker is a lazy list. Earlier classes leave drills in the store, and
+the sim keeps it between runs, so *Spider Walk* can sit below the fold, where XCUI can't see it.
+**Before changing the test,** download the run's `UITestResults` artifact and read the failed
+attempt's UI tree and recording (`xcresulttool export attachments --test-id
+'SongExercisesUITests/testTheExercisesRowOpensTheListLinksADrillAndCountsIt()'`). The tree shows
+which rows were on screen. If it is the fold, scroll or search the picker for the drill, rather than
+waiting longer. Check other non-PR runs' *Report retried tests* step for this test, to get a rate.
+
 ## From the 12-05 phone notes (decided 2026-12-05)
 
 Tomisin's notes after using ADR 0336–0338, with a pivot exercise (*2b 3+2+1*) whose last bar is
