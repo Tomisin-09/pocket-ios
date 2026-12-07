@@ -15,6 +15,10 @@
   automator's header to the metronome's toolbar as *Save as exercise*, visible whether or not the
   automator is armed, and the drill it saves is command-only: no warm-up, reach or back-off. It is
   still one-directional and still goes through `NewExercisePlan.finalise(in:)`.
+- **Amended by:** ADR 0345 (a metronome preset is a Basic drill, 2026-12-06) — §4's seam goes
+  both ways: a **Basic** drill can be loaded back into the metronome as a preset and updated from
+  there. The metronome still owns no exercise: a preset is a drill, stored once, at home in
+  Practice. The automator still writes nothing into a drill's staircase. §1–§3, §5 and §6 stand.
 
 ## Context
 
