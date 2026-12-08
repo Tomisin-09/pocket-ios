@@ -13,7 +13,7 @@ final class GoalReachTests: XCTestCase {
                       audible: Bool = false) -> PlannerLoop {
         PlannerLoop(uid: UUID(), songUID: song, mastery: nil, lastPracticed: nil, estimatedMinutes: 4,
                     templates: templates,
-                    modeFacts: LoopModeAccess.Facts(hasCommandTempo: false, audioResolves: audible))
+                    modeFacts: LoopModeAccess.Facts(audioResolves: audible))
     }
 
     func testCountsWhatEachSkillPulls() {

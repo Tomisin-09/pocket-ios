@@ -100,15 +100,14 @@ extension PracticeView {
     // MARK: - Loops (D6)
 
     var loopsShelf: some View {
-        let measured = measuredLoops
-        let groups = PracticeHubShelves.songGroups(measured, song: \.song, id: \.persistentModelID,
+        let loops = practiceLoops
+        let groups = PracticeHubShelves.songGroups(loops, song: \.song, id: \.persistentModelID,
                                                    title: \.title, lastPractised: \.lastPracticed)
         return VStack(alignment: .leading, spacing: 12) {
-            // The link shows even with nothing measured, as on every shelf: the library's *Show all
-            // loops* is the way to an unmeasured one (ADR 0138), so it must be reachable before
-            // anything is measured.
-            ShelfHeader(title: "Loops", linkText: allLinkText(measured.count),
-                        linkAccessibilityLabel: "Loops, \(measured.count)") {
+            // The link shows even with nothing to practise, as on every shelf: the library's
+            // backing-tracks shelf and its empty state are still worth reaching.
+            ShelfHeader(title: "Loops", linkText: allLinkText(loops.count),
+                        linkAccessibilityLabel: "Loops, \(loops.count)") {
                 LoopLibraryView()
             }
             if groups.isEmpty {
@@ -131,7 +130,8 @@ extension PracticeView {
     }
 
     /// What the Loops shelf says before it has a tile: where loops come from, or — with loops drawn
-    /// but none measured — what makes one land here.
+    /// but none that can play — why they aren't here. A loop goes with its song, so those are loops on
+    /// an Apple Music song (ADR 0001). Before ADR 0347 the second line asked for a command tempo.
     private var loopsEmptyNote: some View {
         HStack(spacing: 12) {
             Image(systemName: "music.note")
@@ -141,7 +141,7 @@ extension PracticeView {
                 .background(Circle().fill(PocketColor.libraryCircleWash))
                 .accessibilityHidden(true)
             Text(allLoops.isEmpty ? "Loops you make in your songs land here."
-                                  : "Set a loop's command tempo in its song and it lands here to train.")
+                                  : "Loops on an Apple Music song can't be played here.")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

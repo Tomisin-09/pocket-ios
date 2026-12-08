@@ -98,6 +98,18 @@ enum CommandOffer {
         return wanted
     }
 
+    /// The stance the card **shows**: the one it was switched on with, for as long as it stays on, else
+    /// the one the rating asks for (ADR 0348).
+    ///
+    /// The rating leans the card only until the player opens it. After that the tempos on it are the
+    /// player's, and a rating tapped later used to re-lean the card, which re-seeded command, dropped
+    /// a warm-up or reach set by hand, and switched it off: the tempo they had chosen was gone, and a
+    /// rating of 3 took the card away entirely. Held, the rating and the card are two answers the
+    /// player gives separately. Switching the card off lets go, and it follows the rating again.
+    static func cardStance(mastery: Int?, anchors: Anchors, held: Stance?) -> Stance? {
+        held ?? stance(mastery: mastery, anchors: anchors)
+    }
+
     /// The range and starting value a stance implies, or `nil` when it has nowhere to go.
     ///
     /// - `.open` spans the whole instrument and **opens on `command` itself**, so a player who toggles

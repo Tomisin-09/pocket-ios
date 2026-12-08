@@ -78,16 +78,15 @@ final class AddToRoutineTests: XCTestCase {
         let loop = Loop(name: "Riff", start: 0.1, end: 0.2, speed: 1, repeats: 4)
         loop.song = song
 
-        XCTAssertEqual(labels(AddToRoutineRequest.loop(loop, named: "Riff")), ["Listen"],
-                       "unmeasured and unflagged: ear training only")
+        XCTAssertEqual(labels(AddToRoutineRequest.loop(loop, named: "Riff")), ["Practice", "Listen"],
+                       "unmeasured and unflagged: the ramp runs from its own speed (ADR 0347)")
 
         loop.commandTempo = 0.8
         loop.isBackingTrack = true
         XCTAssertEqual(labels(AddToRoutineRequest.loop(loop, named: "Riff")),
                        ["Practice", "Listen", "Improv"])
 
-        // Unmeasured, with no audio to hear: no mode qualifies. (A *measured* songless loop still
-        // qualifies for the trainer — its gate is the command tempo alone, `LoopModeAccess`.)
+        // No audio to hear or stretch: no mode qualifies, measured or not (ADR 0347).
         let songless = Loop(name: "Stray", start: 0.1, end: 0.2, speed: 1, repeats: 4)
         XCTAssertNil(AddToRoutineRequest.loop(songless, named: "Stray"),
                      "no mode to run, so no Add to routine…")

@@ -12,7 +12,7 @@ import SwiftUI
 /// - **Routines** — up to three saved routines, favourites first, then New routine (`+Shelves`).
 ///   Second, so the sessions you built aren't overshadowed by the units they're built from.
 /// - **Exercises** — the picker's categories you have drills in, as two rows of tiles.
-/// - **Loops** — the measured loops, grouped by song.
+/// - **Loops** — every loop that can play, grouped by song (ADR 0347; measured ones only before it).
 ///
 /// Anything past a shelf's width is a sideways swipe. The rules for what goes on each live in the
 /// pure `PracticeHubShelves`; this view only draws them.
@@ -87,9 +87,10 @@ struct PracticeView: View {
     /// Saved routines only (ADR 0243 D2): the shelf and its count are about what you keep.
     var savedRoutines: [Routine] { Routine.saved(routines) }
 
-    /// The loops the Loops library lists by default — the measured ones (ADR 0138's trainer gate) — so
-    /// a tile's count and **All N** both match what the library shows when it opens.
-    var measuredLoops: [Loop] { allLoops.filter { LoopModeAccess.allows(.trainer, $0) } }
+    /// The loops the Loops library lists by default — every one the trainer can run, which since
+    /// ADR 0347 is every loop that can play — so a tile's count and **All N** both match what the
+    /// library shows when it opens.
+    var practiceLoops: [Loop] { allLoops.filter { LoopModeAccess.allows(.trainer, $0) } }
 
     /// Each routine's sittings and last-practised date, in one pass over the log.
     var routineHistory: (counts: [UUID: Int], dates: [UUID: Date]) {

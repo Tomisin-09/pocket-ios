@@ -98,6 +98,9 @@ struct RoutineBlockDoneView: View {
     @FocusState private var noteFocused: Bool
     /// Whether to commit the revision on Continue — opt-in, default off (ADR 0079 §7, ADR 0134 §5).
     @State var revisionOn = false
+    /// The lean the card was switched on with, held while it stays on so a later rating can't move it
+    /// (ADR 0348). Read only through `activeStance`, which ignores it while the card is off.
+    @State var heldStance: CommandOffer.Stance?
     /// The command value to revise to — the active config's default, editable within its bounds.
     @State var revisionValue: Int
     /// The warm-up and reach the player has stepped by hand, or `nil` while each follows command
@@ -150,8 +153,10 @@ struct RoutineBlockDoneView: View {
             }
         }
         // A rating tap can re-lean the row (ADR 0134 §2), so the editable value has to be re-seeded —
-        // otherwise a player who taps 5 and then 2 carries a raise target into a settle row. Flipping
-        // the toggle off with it means a re-lean is never committed unseen.
+        // otherwise a player who taps 5 and then 2 carries a raise target into a settle row. It only
+        // happens while the card is off: switched on, it holds its lean (ADR 0348), so nothing here
+        // can throw away a tempo the player set. The toggle is already off whenever this fires; it
+        // stays in as the guarantee that a re-lean is never committed unseen.
         .onChange(of: activeBounds) { _, updated in
             revisionValue = updated?.defaultTarget ?? 0
             warmupByHand = nil

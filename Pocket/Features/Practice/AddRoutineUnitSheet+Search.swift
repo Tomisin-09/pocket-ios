@@ -26,8 +26,7 @@ extension AddRoutineUnitSheet {
 
     private var matchingExercises: [Exercise] { exercises.filter { matches($0.name) } }
     /// Search narrows each mode's own population (ADR 0138), so a result section can never offer a
-    /// block that mode can't run — the Ear section can surface an unmeasured loop the Loops section
-    /// correctly withholds.
+    /// block that mode can't run.
     private func matchingLoops(in source: [Loop]) -> [Loop] {
         source.filter { matches($0.name) || matches($0.song?.title) }
     }
@@ -48,8 +47,7 @@ extension AddRoutineUnitSheet {
         } else {
             resultSection("Exercises", rows: matchingExercises.map { exerciseRow($0) })
             resultSection("Loops", rows: matchingTrainerLoops.map(loopRow))
-            // Loops appear again as ear-training picks — the same units, a different block (ADR 0104),
-            // and a wider set of them (ADR 0138): ear needs audio, not a measured tempo.
+            // Loops appear again as ear-training picks — the same units, a different block (ADR 0104).
             resultSection("Active listening", rows: matchingEarLoops.map(earLoopRow))
             // And a third time as improvise picks — the narrowest of the three sections, since only
             // flagged backing tracks qualify (ADR 0135).

@@ -294,11 +294,24 @@ private struct JournalEntryEditor: View {
                                                        notesPerBeat: entry.commandNotesPerBeatAtEntry))
                                 .font(.pocketMono(.body))
                         }
+                        // The move its Done screen made as it was written (ADR 0348).
+                        if let moved = entry.commandBpmMovedTo {
+                            LabeledContent("Moved command to") {
+                                Text(JournalSheet.bpmLabel(moved, notesPerBeat: entry.commandNotesPerBeatAtEntry))
+                                    .font(.pocketMono(.body))
+                            }
+                        }
                     case .loop:
                         LabeledContent("Mastery") { MasteryReadout(mastery: entry.masteryAtEntry) }
                         LabeledContent("Command tempo") {
                             Text(LoopProgressFormat.percentLabel(entry.commandTempoAtEntry))
                                 .font(.pocketMono(.body))
+                        }
+                        if entry.commandTempoMovedTo != nil {
+                            LabeledContent("Moved command to") {
+                                Text(LoopProgressFormat.percentLabel(entry.commandTempoMovedTo))
+                                    .font(.pocketMono(.body))
+                            }
                         }
                     case .session:
                         // A session spans several units at several tempos, so there is no one number

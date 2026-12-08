@@ -1,21 +1,20 @@
 import XCTest
 @testable import Pocket
 
-/// **Each mode gates on what it needs** (ADR 0138).
+/// **Each mode gates on what it needs** (ADR 0138), and since ADR 0347 the trainer needs only audio.
 ///
 /// One test — `commandTempo != nil` — was written for the trainer and then inherited by every mode
 /// that came after it. That put **ear training** behind a measurement you can only make by playing
-/// the passage on your instrument, which is the one thing ear training exists not to require.
+/// the passage on your instrument, which is the one thing ear training exists not to require. ADR 0347
+/// then took it off the trainer too: an unmeasured loop runs from its own speed, and Start measures it.
 ///
 /// These preconditions fail *silently* in both directions: too strict and a mode that would run is
 /// hidden, too loose and a row offers a block that can't play. Neither throws, so they are asserted
 /// here rather than eyeballed on the add sheet.
 final class LoopModeAccessTests: XCTestCase {
 
-    private func facts(measured: Bool, audible: Bool,
-                       backing: Bool = false) -> LoopModeAccess.Facts {
-        LoopModeAccess.Facts(hasCommandTempo: measured, audioResolves: audible,
-                             isBackingTrack: backing)
+    private func facts(audible: Bool, backing: Bool = false) -> LoopModeAccess.Facts {
+        LoopModeAccess.Facts(audioResolves: audible, isBackingTrack: backing)
     }
 
     private func makeLoop(measured: Bool, source: SongRef.Source? = .localFile,
@@ -30,13 +29,29 @@ final class LoopModeAccessTests: XCTestCase {
         return loop
     }
 
-    // MARK: - The trainer is unchanged
+    // MARK: - The trainer needs a sound, not a measurement (ADR 0347)
 
-    func testTrainerRequiresACommandTempo() {
-        // The ramp is anchored on it — nothing to build a staircase around without one. This rule is
-        // the one thing ADR 0138 does *not* change.
-        XCTAssertTrue(LoopModeAccess.allows(.trainer, facts(measured: true, audible: true)))
-        XCTAssertFalse(LoopModeAccess.allows(.trainer, facts(measured: false, audible: true)))
+    func testTrainerRunsAnyLoopItCanPlay() {
+        // The ramp is built around `Loop.command`, which falls back to the loop's own speed until a
+        // command tempo is set, so a loop no longer has to be measured before it can be practised.
+        XCTAssertTrue(LoopModeAccess.allows(.trainer, makeLoop(measured: false)))
+        XCTAssertTrue(LoopModeAccess.allows(.trainer, makeLoop(measured: true)))
+    }
+
+    func testTrainerRequiresAudioItCanActuallyPlay() {
+        // The ramp time-stretches the loop's audio. A measured loop over Apple Music, or with no song,
+        // has none, and the old gate offered it anyway because it read only the tempo.
+        XCTAssertFalse(LoopModeAccess.allows(.trainer, facts(audible: false)))
+        XCTAssertFalse(LoopModeAccess.allows(.trainer, makeLoop(measured: true, source: .appleMusic)))
+        XCTAssertFalse(LoopModeAccess.allows(.trainer, makeLoop(measured: true, source: nil)))
+    }
+
+    func testMeasuringALoopChangesNothingItOffers() {
+        // The command tempo is a fact about how well a loop is owned, not a key to a mode.
+        for backing in [false, true] {
+            XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: false, backing: backing)),
+                           LoopModeAccess.modes(for: makeLoop(measured: true, backing: backing)))
+        }
     }
 
     // MARK: - Ear training, which is the fix
@@ -44,12 +59,12 @@ final class LoopModeAccessTests: XCTestCase {
     func testEarTrainingDoesNotRequireACommandTempo() {
         // The inversion this ADR exists to undo: the mode you can do with no instrument in hand was
         // gated behind having already played the passage on your instrument.
-        XCTAssertTrue(LoopModeAccess.allows(.ear, facts(measured: false, audible: true)))
+        XCTAssertTrue(LoopModeAccess.allows(.ear, makeLoop(measured: false)))
     }
 
     func testEarTrainingRequiresAudioItCanActuallyPlay() {
         // If it can be heard it can be sung back — and if it can't, there is nothing to sing back.
-        XCTAssertFalse(LoopModeAccess.allows(.ear, facts(measured: true, audible: false)))
+        XCTAssertFalse(LoopModeAccess.allows(.ear, facts(audible: false)))
     }
 
     func testALoopWithNoSongResolvesNoAudio() {
@@ -70,10 +85,8 @@ final class LoopModeAccessTests: XCTestCase {
         // The flag *is* the requirement (ADR 0135 B1). An unflagged loop is perfectly playable and
         // still doesn't qualify: the mode is offered where the player said a bed exists, not
         // wherever audio happens to resolve.
-        XCTAssertTrue(LoopModeAccess.allows(.improvise, facts(measured: false, audible: true,
-                                                             backing: true)))
-        XCTAssertFalse(LoopModeAccess.allows(.improvise, facts(measured: true, audible: true,
-                                                              backing: false)))
+        XCTAssertTrue(LoopModeAccess.allows(.improvise, facts(audible: true, backing: true)))
+        XCTAssertFalse(LoopModeAccess.allows(.improvise, facts(audible: true, backing: false)))
     }
 
     func testImprovisingDoesNotRequireACommandTempo() {
@@ -85,8 +98,7 @@ final class LoopModeAccessTests: XCTestCase {
     func testImprovisingStillRequiresAudioItCanActuallyPlay() {
         // The flag is a claim about *suitability*; a claim over audio that doesn't resolve leaves
         // nothing to solo over. Both halves of the precondition, not just the interesting one.
-        XCTAssertFalse(LoopModeAccess.allows(.improvise, facts(measured: true, audible: false,
-                                                              backing: true)))
+        XCTAssertFalse(LoopModeAccess.allows(.improvise, facts(audible: false, backing: true)))
         XCTAssertFalse(LoopModeAccess.allows(.improvise,
                                              makeLoop(measured: true, source: .appleMusic,
                                                       backing: true)))
@@ -98,39 +110,31 @@ final class LoopModeAccessTests: XCTestCase {
     }
 
     func testTheFlagDoesNotWidenTheOtherTwoModes() {
-        // B1's line held in code: the flag drives resurfacing, and must not become a second way past
-        // the trainer's measurement gate.
-        let flagged = facts(measured: false, audible: true, backing: true)
+        // B1's line held in code: the flag drives resurfacing, and must not become a way past the
+        // audio the other two modes need.
+        let flagged = facts(audible: false, backing: true)
         XCTAssertFalse(LoopModeAccess.allows(.trainer, flagged))
-        XCTAssertTrue(LoopModeAccess.allows(.ear, flagged))   // audible, as it already was
+        XCTAssertFalse(LoopModeAccess.allows(.ear, flagged))
     }
 
     // MARK: - What a row offers
 
-    func testAMeasuredLocalLoopOffersTheTwoUnflaggedModes() {
+    func testALocalLoopOffersTheTwoUnflaggedModesMeasuredOrNot() {
         XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: true)), [.trainer, .ear])
+        // Before ADR 0347 this was `[.ear]`: the loop was in the library only behind Show all loops.
+        XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: false)), [.trainer, .ear])
     }
 
-    func testAnUnmeasuredLocalLoopOffersEarTrainingOnly() {
-        // The whole point: this loop is reachable and useful, where before it was hidden entirely.
-        XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: false)), [.ear])
-    }
-
-    func testAFlaggedMeasuredLoopOffersAllThree() {
+    func testAFlaggedLoopOffersAllThreeMeasuredOrNot() {
         XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: true, backing: true)),
+                       [.trainer, .ear, .improvise])
+        XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: false, backing: true)),
                        [.trainer, .ear, .improvise])
     }
 
-    func testAFlaggedUnmeasuredLoopOffersEarAndImprovise() {
-        // The row this ADR exists to produce: a section flagged as a bed, never measured, and
-        // reachable in both ramp-less modes.
-        XCTAssertEqual(LoopModeAccess.modes(for: makeLoop(measured: false, backing: true)),
-                       [.ear, .improvise])
-    }
-
-    func testALoopWithNoSongAndNoTempoOffersNothing() {
-        let loop = makeLoop(measured: false, source: nil)
-        XCTAssertTrue(LoopModeAccess.modes(for: loop).isEmpty)
+    func testALoopWithNoSongOffersNothing() {
+        XCTAssertTrue(LoopModeAccess.modes(for: makeLoop(measured: false, source: nil)).isEmpty)
+        XCTAssertTrue(LoopModeAccess.modes(for: makeLoop(measured: true, source: nil)).isEmpty)
     }
 
     func testEveryModeIsGatedOnSomething() {
@@ -138,10 +142,10 @@ final class LoopModeAccessTests: XCTestCase {
         // would pass every loop. `allows` is exhaustive over `LoopRunMode` with no `default`, so a
         // new case can't compile without stating its precondition — this asserts the same property
         // for the cases that exist.
-        let nothing = facts(measured: false, audible: false)
+        let nothing = facts(audible: false)
         for mode in LoopRunMode.allCases {
             XCTAssertFalse(LoopModeAccess.allows(mode, nothing),
-                           "\(mode) admits a loop with no tempo and no audio")
+                           "\(mode) admits a loop with no audio")
         }
     }
 
@@ -158,7 +162,7 @@ final class LoopModeAccessTests: XCTestCase {
     func testALostModeFallsBackToTheFirstAllowed() {
         // Improvise after the backing-track flag came off.
         XCTAssertEqual(LoopModeAccess.mode(preferring: .improvise, among: [.trainer, .ear]), .trainer)
-        // The trainer after the command tempo was cleared.
+        // A mode list without the trainer, whatever took it away.
         XCTAssertEqual(LoopModeAccess.mode(preferring: .trainer, among: [.ear]), .ear)
     }
 

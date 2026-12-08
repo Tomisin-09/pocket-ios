@@ -971,6 +971,11 @@ and "measured"), and `LoopLibraryView` keeps the trainer gate as its default lis
 **widening** "Show all loops" filter to `LibraryOptionsMenu` (Favourites narrows; this widens) with
 per-row affordances built from `modes(for:)`, so an unmeasured row offers Ear and has no trainer target
 at all rather than a tap into a ramp with nothing to anchor.
+**ADR 0347 widened the trainer's gate to audio**: `Facts.hasCommandTempo` is gone and the trainer reads
+`audioResolves`, because an unmeasured loop already had a ramp to run (`Loop.command` falls back to its
+`speed`, `rampFloor` to 15 points below) and the planner already ran such loops as trainer blocks. The
+library's default listing is therefore every loop that can play, the widening filter is removed from
+`LibraryOptionsMenu`, and an unmeasured row says *No command tempo yet*; Start measures it.
 
 **A loop can be a backing track** (ADR 0135, Slice 1). A section of the player's own song, looping with
 no vocal over it, *is* a backing track — what was missing was classification and resurfacing, not
@@ -1091,7 +1096,7 @@ from the metronome at the product level. `PracticeView` is a **hub** of four she
 Today's session card (pushes `PlannerView`, carries the long-term goal chips and the one unsaved
 temporary session), then Routines, Exercises and Loops shelves, each a fixed-height sideways row
 with an **All N ›** link to its library — `RoutineLibraryView`, `ExerciseLibraryView` (command-anchored
-click drills) and `LoopLibraryView` (measured song `Loop`s). A category tile opens
+click drills) and `LoopLibraryView` (every song `Loop` that can play, measured or not — ADR 0347). A category tile opens
 `ExerciseLibraryView(category:)` and a song tile `LoopLibraryView(song:)`, the same screens narrowed.
 What goes on each shelf, and in what order, is the pure `PracticeHubShelves` (routine order from the
 practice log, category tiles in `ExerciseTemplate.displayOrder`, song groups by recency, a card's
@@ -1175,7 +1180,10 @@ callbacks; the conductor itself plays only the fixed rest countdown. On completi
 **Done screen** (`RoutineBlockDoneView` — completion beat + optional mastery tap + optional inline note +
 an optional **command revision** card for an exercise or a loop (opt-in; ADR 0079 §7, ADR 0134 — and
 since ADR 0333 D3 **Warm-up · Command · Reach** rows that follow command until stepped by hand, pure
-in `CompanionTempos`, landed as a `TempoChange` through `Exercise.apply(_:)` / `Loop.apply(_:)`) + an **Up next**
+in `CompanionTempos`, landed as a `TempoChange` through `Exercise.apply(_:)` / `Loop.apply(_:)`; since
+ADR 0348 the rating leans the card only while it is off — switched on it holds its lean,
+`CommandOffer.cardStance`, and a note committed with a move records it in `JournalEntry.commandBpmMovedTo`
+/ `commandTempoMovedTo`) + an **Up next**
 preview of the next unit, committed together on Continue/Finish; a top-left chevron exits the routine
 from here) — **manual advance the default** (ADR 0071 R4); the `routineAutoAdvance` setting (default off)
 advances straight through instead (skipping the Done screen and so any promote), Skip bypasses the gate. A block authored to **repeat** (`RoutineItem.reps`, ADR

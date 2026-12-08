@@ -36,16 +36,16 @@ extension LoopEditSheet {
     /// switch beside Improvise, whose shelf it puts the loop on.
     var practiseSection: some View {
         Section {
-            // "Practice now" (ADR 0082): appears once a command tempo is set — the same gate that
-            // surfaces a loop into Practice → Loops — so setting a command tempo both makes the loop a
-            // practice item and reveals the launch. Commits edits (writeEdits) so the just-set value
-            // takes, then the parent runs it full-screen after the sheet dismisses.
-            if commandTempo != nil {
+            // "Practice now" (ADR 0082): the trainer, gated as Practice → Loops is. That gate was a
+            // command tempo, and since ADR 0347 it is audio that plays, so an unmeasured loop runs from
+            // its own speed. Commits edits (writeEdits) so a just-set value takes, then the parent runs
+            // it full-screen after the sheet dismisses.
+            if LoopModeAccess.allows(.trainer, loop) {
                 practiceNowButton
             }
-            // "Active listening" (ADR 0104): ears-only playback of this loop to internalise by ear —
-            // ungated by command tempo (unlike Practice now), since ear training needs only audio,
-            // not a measured practice target. Opens in place (not a staged full-screen run).
+            // "Active listening" (ADR 0104): ears-only playback of this loop to internalise by ear,
+            // needing only audio, not a measured practice target. Opens in place (not a staged
+            // full-screen run).
             earTrainingButton
             // "Watch it on the neck" (ADR 0254): the piece named on the neck, lit as the loop plays. Shown
             // only when there's something to watch: a note on the neck, and audio that plays here (D2).

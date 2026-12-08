@@ -24,8 +24,8 @@ A card and three shelves. Each shelf is one row; swipe it sideways for more, and
   list, with `New exercise` at the end. A tile opens that kind alone: a card with its one-line
   description and `New`, which starts a drill of that kind without asking which kind, then the
   drills themselves.
-- **`Loops`** — a tile for each song with measured loops, the song you practised most recently
-  first. A tile opens the loops library for that song alone.
+- **`Loops`** — a tile for each song with loops, the song you practised most recently first. A
+  tile opens the loops library for that song alone.
 
 <!-- not-in-source: "Not saved yet" — the line is assembled with the session's length and when it
      was started, so it is never one literal. -->
@@ -176,19 +176,21 @@ screen; one you stop by hand does not log.
 ## `Loops`
 
 <!-- shot: reference/loops-library | role: screen
-     | alt: The Loops library grouped by song, with Binta's Chords and Feels' Chorus lift, each showing its command tempo and the next step up, and an Ear button
-     | state: seeded library, two loops measured, Practice ▸ Loops -->
+     | alt: The Loops library grouped by song, a measured loop showing its command tempo and the next step up, the others saying No command tempo yet, each with a Listen button
+     | state: seeded library, some loops measured and some not, Practice ▸ Loops -->
 
-Every loop you have measured, across all your songs, in one list — the practice-side view of what the
-[song player](song-player.md) creates. A loop is measured once it has a command tempo.
-`Show all loops`, in the `List options` menu, adds the rest, for `Active listening`, which needs no
-tempo. A search field above the list prompts `Loops and songs`.
+Every loop across all your songs, in one list — the practice-side view of what the
+[song player](song-player.md) creates. A loop with a command tempo shows it and the next step up. One
+without says `No command tempo yet`, and tapping it still opens its run, starting from the loop's own
+speed; starting the run gives it a command tempo. A search field above the list prompts
+`Loops and songs`.
 
 Hold a row for the ways it can run, `Watch it on the neck` once its piece has a note on the neck,
 `Add to routine…` and **Favourite**. There is **no delete here**: a loop belongs to its song, and is
 removed from the song player.
 
-Empty, it explains that loops appear once you have set one on a song.
+Empty, it explains that loops appear once you have drawn one on a song. A loop on an Apple Music
+song is not listed, because its audio can't be played here.
 
 ## The other run modes
 

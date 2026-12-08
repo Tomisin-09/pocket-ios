@@ -188,6 +188,29 @@ final class ArchiveRestoreHydrationTests: XCTestCase {
         XCTAssertEqual(landing.takes.first?.0.isPinned, false)
     }
 
+    // MARK: - ADR 0348, the move a note was written with
+
+    func testACommandMoveComesBackOnItsNote() {
+        let landing = landed(archive {
+            var entry = Fixture.journalEntry(uid: UUID())
+            entry.commandBpmMovedTo = 94
+            entry.commandTempoMovedTo = 0.85
+            $0.journal = [entry]
+        })
+
+        XCTAssertEqual(landing.journal.first?.commandBpmMovedTo, 94)
+        XCTAssertEqual(landing.journal.first?.commandTempoMovedTo, 0.85)
+    }
+
+    /// An archive written before ADR 0348 has neither field, which decodes as `nil`: a note whose
+    /// command didn't move, which is all an older note can honestly say.
+    func testAnArchiveWrittenBeforeMovesRestoresNoteWithoutOne() {
+        let landing = landed(archive { $0.journal = [Fixture.journalEntry(uid: UUID())] })
+
+        XCTAssertNil(landing.journal.first?.commandBpmMovedTo)
+        XCTAssertNil(landing.journal.first?.commandTempoMovedTo)
+    }
+
     // MARK: - ADR 0224, a take recorded against nothing
 
     /// Without the flag travelling, a restored standalone take would come back reading as an

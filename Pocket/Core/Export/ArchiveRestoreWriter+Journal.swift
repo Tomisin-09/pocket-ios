@@ -34,6 +34,8 @@ extension ArchiveRestoreWriter {
                                      commandNotesPerBeatAtEntry: record.commandNotesPerBeatAtEntry,
                                      createdAt: record.createdAt)
             entry.uid = record.uid
+            entry.commandBpmMovedTo = record.commandBpmMovedTo
+            entry.commandTempoMovedTo = record.commandTempoMovedTo
             // `EntryKind` does have an `init(raw:)`, and the raw column is still what is written: the
             // initialiser above takes a typed kind, so a value this build does not recognise would be
             // resolved and written back normalised. `.note` is a placeholder overwritten on the next

@@ -368,11 +368,12 @@ in the song-details sheet (hold the title). The app opens to a **home hub** (`Ho
 for the most-recently-practised song, a blue **Song library** nav strip, and — below the metronome —
 a **Practice** card pushing the top-level **Practice
 space** (`PracticeView`, ADR 0046 — a **hub** over two unit libraries: `ExerciseLibraryView`
-(command drills) and `LoopLibraryView` (measured song **loops** by default, widened to every loop by
-the **Show all loops** filter and narrowed to the flagged shelf by **Backing tracks only** — ADR
+(command drills) and `LoopLibraryView` (every song **loop** whose audio can play — since ADR 0347,
+measured or not, an unmeasured row reading *No command tempo yet* and running from its own speed; the
+**Show all loops** filter went with it — narrowed to the flagged shelf by **Backing tracks only** — ADR
 0138: the gate belongs to the *mode*, so the pure `LoopModeAccess` now answers it per mode (trainer
-needs a command tempo, ear needs only playable audio, ADR 0135's improvise needs `isBackingTrack`
-*and* playable audio) and each row offers exactly the modes that loop qualifies for — a trailing
+and ear need only playable audio — the trainer needed a command tempo until ADR 0347 — ADR 0135's
+improvise needs `isBackingTrack` *and* playable audio) and each row offers exactly the modes that loop qualifies for — a trailing
 **Ear** button on anything audible, **Improv** only on a flagged backing track, with the buttons, the
 long-press menu and the pushed destination all built from `LoopModeAccess.modes(for:)` so a mode
 added later reaches all three at once),
@@ -579,7 +580,11 @@ owners, and would have rendered every session entry as a loop. So exercises get 
 moment the drill's rhythm moves; entries written before it show a bare BPM rather than being
 back-stamped, since the snapshot is immutable) and has no mastery, kept a distinct field from the
 loop's song-fraction `commandTempoAtEntry` so a BPM is never stored as a fraction; the shared
-`JournalWriter` builds each via the `forLoop`/`forExercise` factories. Songs get free-text
+`JournalWriter` builds each via the `forLoop`/`forExercise` factories. A note written on a Done screen
+that also moves the command keeps the move beside its snapshot (ADR 0348): `commandBpmMovedTo` for an
+exercise, `commandTempoMovedTo` (a song fraction) for a loop, both additive optionals with no default,
+written by `JournalWriter.add(…commandMove:)` and carried by the archive's `JournalEntryRecord`; the
+snapshot itself stays the run as played, and rows read `96 → 102 BPM` / `90% → 85%`. Songs get free-text
 **notes** rather than a journal, and markers get neither.
 Those song notes (`Song.comment`) live in a **Notes** section directly under the
 title/artist/album header in the **song details sheet** — **editable inline behind a

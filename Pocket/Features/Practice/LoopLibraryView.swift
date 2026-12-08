@@ -1,10 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// The **Loops** library inside Practice (ADR 0046 Phase B): the focused list of song loops you've
-/// **measured** (a command tempo set), pushed from the Practice hub. A measured loop is a trainable
-/// unit — tapping a row opens its `LoopRunView` to train the same warm-up → dwell → reach → back-off
-/// staircase as an exercise, against the loop's time-stretched audio. Each row also carries a button
+/// The **Loops** library inside Practice (ADR 0046 Phase B): every song loop that can play, pushed from
+/// the Practice hub. Tapping a row opens its `LoopRunView` to train the same warm-up → dwell → reach →
+/// back-off staircase as an exercise, against the loop's time-stretched audio. It used to list only
+/// loops with a command tempo set; since ADR 0347 an unmeasured loop is here too, and runs from its own
+/// speed until a run or its Done screen sets one. Each row also carries a button
 /// per **other** mode that loop qualifies for (ADR 0138 G4) — **Ear** (ADR 0104) on anything that
 /// makes a sound, **Improv** (ADR 0135) on a section flagged as a backing track — so every practice
 /// mode is reachable here, not just the ramp.
@@ -42,10 +43,6 @@ struct LoopLibraryView: View {
     @AppStorage("loopLibraryCollapsedSections") private var collapsedSections = ""
     /// Whether the list is narrowed to favourited passages (ADR 0119) — a session toggle, not persisted.
     @State private var favoritesOnly = false
-    /// Whether the list is **widened** past the trainer gate to every loop (ADR 0138 G4) — the way to
-    /// reach an unmeasured loop and train your ear with it. A session toggle like Favourites: the
-    /// default listing is the measured one, and this is a deliberate look elsewhere, not a preference.
-    @State private var showAllLoops = false
     /// Whether the list is the **backing-tracks shelf** (ADR 0135 B4) — every section flagged as a bed
     /// to solo over, across every song. This is the payoff of the flag: the per-song browse can't show
     /// you what you can jam over, because the answer spans songs.
@@ -69,17 +66,12 @@ struct LoopLibraryView: View {
         var id: String { "\(mode.rawValue)-\(loop.uid)" }
     }
 
-    /// The loops in scope before search and favourites narrow them. Three listings, in priority order:
-    ///
-    /// - **Backing tracks** — the flagged shelf, and it must stand on its own. A backing track needs no
-    ///   command tempo (ADR 0135 B2), so filtering the *measured* list by the flag would hide exactly
-    ///   the loops a player flags and never measures: the shelf reads from every loop.
-    /// - **All loops** — the deliberate widening past the trainer gate (ADR 0138 G4).
-    /// - The default: the **trainer** gate, because this list *is* the practice library and admitting
-    ///   every scratch region a player ever dragged would drown it.
+    /// The loops in scope before search and favourites narrow them: the **backing-tracks** shelf when
+    /// it's on (ADR 0135 B4), else every loop the trainer can run, which since ADR 0347 is every loop
+    /// whose audio plays. ADR 0138 G4's *Show all loops* went with that: the only loops it could still
+    /// add are ones on an Apple Music song, which qualify for no mode at all.
     private var loopsInScope: [Loop] {
-        if backingOnly { return allLoops.filter { LoopModeAccess.allows(.improvise, $0) } }
-        return showAllLoops ? allLoops : allLoops.filter { LoopModeAccess.allows(.trainer, $0) }
+        allLoops.filter { LoopModeAccess.allows(backingOnly ? .improvise : .trainer, $0) }
     }
 
     /// The in-scope loops narrowed by search and ordered by the current sort. The flat list still
@@ -101,24 +93,20 @@ struct LoopLibraryView: View {
                                          ascending: sortAscending, fields: fields(for:))
     }
 
-    /// Are there measured loops at all, before search narrows them? Distinguishes the "none yet"
+    /// Are there loops to practise at all, before search narrows them? Distinguishes the "none yet"
     /// empty state from the "no search matches" one.
-    private var hasMeasuredLoops: Bool { allLoops.contains { LoopModeAccess.allows(.trainer, $0) } }
+    private var hasPracticeLoops: Bool { allLoops.contains { LoopModeAccess.allows(.trainer, $0) } }
 
-    /// Whether the options menu is offered. Deliberately **any** loop, not just a measured one: the
-    /// "Show all loops" filter lives in that menu, so gating the menu on the very thing the filter
-    /// exists to bypass would make an unmeasured-only library unreachable by design.
+    /// Whether the options menu is offered: whenever there are loops, so the backing-tracks shelf in
+    /// it stays reachable.
     private var hasAnyLoops: Bool { !allLoops.isEmpty }
 
-    /// The "nothing to train" copy. It used to name setting a command tempo as though that were the
-    /// only way in; with ear training no longer behind that gate (ADR 0138), it has to admit the
-    /// other route — but only when there are unmeasured loops for the filter to reveal, so a genuinely
-    /// empty library isn't offered a filter that would show it the same nothing.
+    /// The "nothing to train" copy. A loop goes when its song does, so loops that can't be practised
+    /// are loops on an Apple Music song (ADR 0001), whose audio can't be played here.
     private var emptyStateMessage: String {
         hasAnyLoops
-            ? "No measured loops yet. Set a loop's command tempo on the waveform and it'll show up "
-              + "here to train — or show all loops from the options menu to run any of them in "
-              + "Active listening, no tempo needed."
+            ? "Loops on an Apple Music song can't be played here. A loop on a song from your files "
+              + "shows up here to practise."
             : "No loops yet. Open a song, draw a loop on the waveform, and it'll show up here."
     }
 
@@ -150,7 +138,7 @@ struct LoopLibraryView: View {
         List {
             if backingOnly && visibleLoops.isEmpty && searchText.isEmpty && !favoritesOnly {
                 emptyRow(emptyShelfMessage)
-            } else if !hasMeasuredLoops && !showAllLoops && !backingOnly {
+            } else if !hasPracticeLoops && !backingOnly {
                 emptyRow(emptyStateMessage)
             } else if visibleLoops.isEmpty {
                 emptyRow(favoritesOnly
@@ -187,8 +175,6 @@ struct LoopLibraryView: View {
             if hasAnyLoops {
                 ToolbarItem(placement: .topBarTrailing) {
                     LibraryOptionsMenu(favoritesOnly: $favoritesOnly,
-                                       widenFilter: $showAllLoops,
-                                       widenFilterLabel: "Show all loops",
                                        narrowFilter: $backingOnly,
                                        sortControls: {
                         LibrarySortPickers(sortKey: $sortKey, ascending: $sortAscending)
@@ -231,10 +217,8 @@ struct LoopLibraryView: View {
     /// asymmetry is the flag's payoff, and a row that isn't a backing track shouldn't offer an
     /// affordance that leads to a bad bed.
     ///
-    /// With "Show all loops" on, an unmeasured loop appears with **no trainer target** — its summary
-    /// is inert text stating what it's missing, and only the mode buttons are live. Offering a tap
-    /// that opens a ramp with nothing to anchor it would be the same category of mistake ADR 0138
-    /// fixes, one screen further along.
+    /// Every listed loop qualifies for the trainer now (ADR 0347), so the inert branch is a guard
+    /// rather than a state a player sees: a row never offers a tap into a mode its loop can't run.
     @ViewBuilder
     private func loopRow(_ loop: Loop) -> some View {
         HStack(spacing: 12) {
@@ -278,17 +262,14 @@ struct LoopLibraryView: View {
         .accessibilityLabel("\(mode.label) — \(displayName(loop))")
     }
 
-    /// The row's unit summary. An unmeasured loop has no command range to state, so it says what it
-    /// needs — and what it can still do — instead of rendering "Command 0% → 0%", which would read as
-    /// a measurement. The "still do" half is built from the modes it qualifies for, so a flagged
-    /// backing track doesn't get told it's for ear training only.
+    /// The row's unit summary. An unmeasured loop has no command to state, so it says so, rather than
+    /// showing the speed it falls back to as `Command 100% → 106%`, which would read as a measurement.
     private func summary(_ loop: Loop) -> some View {
         HStack {
             PracticeUnitRow(title: displayName(loop),
                             context: loop.song?.title,
-                            progress: LoopModeAccess.allows(.trainer, loop)
-                                ? commandSummary(loop)
-                                : unmeasuredSummary(loop),
+                            progress: loop.hasMeasuredCommand ? commandSummary(loop)
+                                                              : Self.unmeasuredSummary,
                             isFavorite: loop.isFavorite)
             Spacer(minLength: 0)
         }
@@ -302,11 +283,9 @@ struct LoopLibraryView: View {
         return "\(command) → \(LoopCommandRamp.percent(loop.targetSpeed))%"
     }
 
-    private func unmeasuredSummary(_ loop: Loop) -> String {
-        let modes = secondaryModes(for: loop).map { $0.label.lowercased() }
-        guard !modes.isEmpty else { return "No command tempo yet" }
-        return "No command tempo yet — \(modes.formatted(.list(type: .and)))"
-    }
+    /// What an unmeasured loop's row says (ADR 0347). Its run opens at the loop's own speed, and Start
+    /// or its Done screen gives it a command tempo.
+    static let unmeasuredSummary = "No command tempo yet"
 
     private func displayName(_ loop: Loop) -> String {
         loop.name.isEmpty ? "Untitled loop" : loop.name

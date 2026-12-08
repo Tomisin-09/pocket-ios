@@ -24,8 +24,9 @@ extension RoutinePlayerView {
             // Then the note, **before** the revision, so its snapshot is the run as played — the
             // rating just given and the tempo it was given at — not the tempo an accepted raise moves
             // to, by which point the rating has been set aside (ADR 0250). The standalone run
-            // screens already commit in this order.
-            _ = JournalWriter.add(to: owner, text: note, kind: kind, into: modelContext)
+            // screens already commit in this order. The move is kept on the note beside it (ADR 0348).
+            _ = JournalWriter.add(to: owner, text: note, kind: kind, commandMove: change?.revision,
+                                  into: modelContext)
             // The revision last. An accepted raise moves the command off the rating just given, which
             // sets it aside: the drill reads unrated at its new tempo, "Last rated…" at the old one.
             revise(owner, with: change)

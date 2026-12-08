@@ -180,8 +180,14 @@ enum JournalWriter {
     ///
     /// `snagUID` makes a loop note **the line of a snag** (ADR 0234 D7): written from a snag on a note in
     /// Name the notes, and shown there when the player comes back to that note.
+    ///
+    /// `commandMove` is the command move a Done screen is committing with this note (ADR 0348), in the
+    /// screen's unit: BPM for an exercise, whole percent for a loop. The note is written **before** the
+    /// move lands, so its snapshot is the run as played, and the move is kept beside it. Ignored for an
+    /// owner with no command.
     @discardableResult
     static func add(to owner: JournalOwner, text: String, kind: EntryKind, snagUID: UUID? = nil,
+                    commandMove: CommandOffer.Revision? = nil,
                     into context: ModelContext) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
@@ -193,6 +199,7 @@ enum JournalWriter {
             context.insert(entry)
             entry.loop = loop
             entry.snagUID = snagUID
+            entry.commandTempoMovedTo = commandMove.map { Double($0.value) / 100 }
             // Snapshot the caption beside the relationship (ADR 0151): the link nullifies when the
             // loop is deleted, and an unattributed note is a worse record than none.
             entry.ownerLabelAtEntry = JournalTimeline.ownerLabel(loop: loop, exercise: nil, song: nil)
@@ -210,6 +217,7 @@ enum JournalWriter {
                                                  masteryAtEntry: exercise.mastery)
             context.insert(entry)
             entry.exercise = exercise
+            entry.commandBpmMovedTo = commandMove?.value
             entry.ownerLabelAtEntry = JournalTimeline.ownerLabel(loop: nil, exercise: exercise,
                                                                  song: nil)
         case .session(let session):

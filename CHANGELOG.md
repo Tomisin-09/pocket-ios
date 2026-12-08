@@ -25,6 +25,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A note keeps the command tempo change made with it** (ADR 0348). Write a note on the screen at the
+  end of a run and move the command tempo there, and the note now shows the move beside the tempo you
+  played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as
+  **Moved command to**. Older notes are unchanged, and your exported copy carries the move.
 - **Metronome presets** (ADR 0346). The metronome's bookmark now opens **Presets**: save the tempo and
   meter on screen under a name of up to 24 characters, and load it back with a tap, beat row and
   grouping included. With a preset loaded its name sits under the meter, and when you change the tempo
@@ -111,6 +115,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Every loop shows up in Practice** (ADR 0347). Loops no longer need a command tempo before they
+  appear on the Practice screen and in the Loops library. A loop without one says *No command tempo
+  yet*, and tapping it opens its run, starting from the loop's own speed; starting the run gives it a
+  command tempo, and the Done screen can move it after. **Practice now** on a loop's settings shows on
+  every loop, and *Show all loops* has gone from the Loops library's options, since there is nothing
+  left for it to add. A loop on an Apple Music song still isn't listed, because its audio can't play.
 - **Loops follow their command tempo too** (ADR 0333). Change a loop's command on its run screen,
   the routine's block preview or the Done screen and its warm-up keeps the same share of it, as a
   drill's does: 80% under 90% becomes 89% when command goes to 100%, and comes down with it on a
@@ -199,6 +209,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **Rating a run no longer throws away the tempo you just set** (ADR 0348). On the Done screen, switching
+  on *Change the command tempo*, stepping the tempo and then tapping *How clean did that feel?* reset
+  the card and switched it off, so nothing changed when you finished, and a rating of 3 hid the card
+  altogether. Once switched on, the card now keeps what you set whatever you rate. Switch it off to let
+  the rating lean it again.
 - **Tapping the neck in the tab writer no longer stutters** (ADR 0342). Saving the tab as you wrote made My
   tabs, underneath, read every tab you've kept and draw the writer again, so the delay grew with your tabs.
   The writer now keeps a tab when you tap **Done**, as Name the notes and Draw your own do. **Back** with

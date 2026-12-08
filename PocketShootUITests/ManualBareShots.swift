@@ -9,9 +9,9 @@ import XCTest
 ///
 /// **This used to be a list of two and is now a list of one plus an unrelated one.**
 /// `reference/loops-library` was grouped here as "the second figure needing a bare device" and does
-/// not belong: `LoopLibraryView` draws one empty state when the library holds unmeasured loops and a
-/// different one when it holds none at all, and the marker's alt text quotes the first. A bare device
-/// produces the second. It is shot on the seeded device by `ManualPracticeShots` instead.
+/// not belong: the figure is the Loops library with loops in it, which a bare device can't produce.
+/// (Its empty states are for no loops at all and, since ADR 0347, for loops only on Apple Music songs.)
+/// It is shot on the seeded device by `ManualPracticeShots` instead.
 final class ManualBareShots: ManualShotCase {
 
     /// `songs/empty-library` — the library with no songs in it.

@@ -10,12 +10,24 @@ import SwiftUI
 /// hand-set tempos.
 extension RoutineBlockDoneView {
 
-    /// The lean the current rating asks for, or `nil` for no row — recomputed as the player taps the
-    /// mastery dots. The rating→stance table lives in `CommandOffer` (pure, tested); this only feeds
-    /// it the anchors the host supplied.
+    /// The lean the card shows, or `nil` for no row: while the card is off, the one the current rating
+    /// asks for, recomputed as the player taps the mastery dots; while it's on, the one it was switched
+    /// on with (ADR 0348). The rules live in `CommandOffer` (pure, tested); this only feeds it the
+    /// anchors the host supplied.
     var activeStance: CommandOffer.Stance? {
         guard let anchors else { return nil }
-        return CommandOffer.stance(mastery: mastery, anchors: anchors)
+        return CommandOffer.cardStance(mastery: mastery, anchors: anchors,
+                                       held: revisionOn ? heldStance : nil)
+    }
+
+    /// The toggle's binding. Switching the card on holds the lean it opened with, so a rating tapped
+    /// afterwards can't re-seed, reset or hide what the player sets on it (ADR 0348); switching it off
+    /// lets go, and the card follows the rating again.
+    private func revisionToggle(_ stance: CommandOffer.Stance) -> Binding<Bool> {
+        Binding(get: { revisionOn }, set: { isOn in
+            heldStance = isOn ? stance : nil
+            revisionOn = isOn
+        })
     }
 
     /// The range and starting value that lean implies.
@@ -51,12 +63,12 @@ extension RoutineBlockDoneView {
     }
 
     /// The opt-in **command revision** row — leaning whichever way the mastery tap asks for, or
-    /// neutral when it hasn't been tapped. Default off; flipping it on commits the move atomically
-    /// with Continue, so the single primary stays the only action (no competing CTA). An offer, never
-    /// a verdict (ADR 0070).
+    /// neutral when it hasn't been tapped, until it's switched on (ADR 0348). Default off; flipping it
+    /// on commits the move atomically with Continue, so the single primary stays the only action (no
+    /// competing CTA). An offer, never a verdict (ADR 0070).
     func revisionRow(_ stance: CommandOffer.Stance, _ bounds: CommandOffer.Bounds) -> some View {
         VStack(spacing: 12) {
-            Toggle(isOn: $revisionOn) {
+            Toggle(isOn: revisionToggle(stance)) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(headline(stance))
                         .font(.futura(.body))

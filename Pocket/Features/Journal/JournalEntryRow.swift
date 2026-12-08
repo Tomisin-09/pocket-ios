@@ -105,8 +105,9 @@ struct JournalEntryRow: View {
         switch entry.ownerKind {
         case .exercise:
             HStack(spacing: 8) {
-                Text(JournalSheet.bpmLabel(entry.commandBpmAtEntry,
-                                           notesPerBeat: entry.commandNotesPerBeatAtEntry))
+                // With the move its Done screen made, when it made one (ADR 0348): `96 → 102 BPM`.
+                Text(LoopProgressFormat.bpmLabel(entry.commandBpmAtEntry, movedTo: entry.commandBpmMovedTo,
+                                                 notesPerBeat: entry.commandNotesPerBeatAtEntry))
                     .font(.pocketMono(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
                 // An exercise entry has snapshotted its mastery since ADR 0169 and the feed has
@@ -119,10 +120,13 @@ struct JournalEntryRow: View {
                 }
             }
         case .loop:
-            if entry.masteryAtEntry != nil || entry.commandTempoAtEntry != nil {
+            if entry.masteryAtEntry != nil || entry.commandTempoAtEntry != nil
+                || entry.commandTempoMovedTo != nil {
                 HStack(spacing: 8) {
                     MasteryReadout(mastery: entry.masteryAtEntry)
-                    Text("· \(LoopProgressFormat.percentLabel(entry.commandTempoAtEntry))")
+                    // With the move its Done screen made, when it made one (ADR 0348): `85% → 90%`.
+                    Text("· " + LoopProgressFormat.percentLabel(entry.commandTempoAtEntry,
+                                                                movedTo: entry.commandTempoMovedTo))
                         .font(.pocketMono(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
                 }

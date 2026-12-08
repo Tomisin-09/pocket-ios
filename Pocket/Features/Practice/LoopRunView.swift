@@ -2,10 +2,11 @@ import SwiftData
 import SwiftUI
 
 /// A **training run** on one song loop (ADR 0046, Phase B): the loop counterpart of
-/// `ExerciseRunView`. A measured loop trains the same command-anchored staircase as an exercise —
+/// `ExerciseRunView`. A loop trains the same command-anchored staircase as an exercise —
 /// warm up → dwell → reach → back off — but against its **time-stretched audio**, so the tempos
 /// are percent-of-original (`×`) rather than absolute BPM. It owns a `LoopRunModel` (and through it
 /// a private `PracticeAudioEngine`), so a Practice loop run is independent of the waveform screen.
+/// An unmeasured loop opens with command at its own speed, and Start writes it (ADR 0347).
 ///
 /// Two modes on one screen, mirroring the exercise run:
 /// - **Set up** (stopped): shape the run phase by phase — warm-up, command, reach, back off (ADR

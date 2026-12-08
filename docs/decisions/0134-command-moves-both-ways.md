@@ -28,6 +28,10 @@
   is carried in proportion on every settle and raise, held at its 5-point gap. The revision card
   gains Warm-up and Reach rows beside Command, under the same toggle; the leans, the copy, §2's
   unrated default and the rating-3 dead band stand.
+- **Amended by:** ADR 0348 (2026-12-08) — §2's live re-lean applies only while the card is off.
+  Switched on, the card holds the lean it opened with: a later rating no longer re-seeds, resets,
+  switches off or (at 3) hides it. Switched off, it follows the rating again. §2's table, the unrated
+  default and the dead band stand for a card that is off.
 
 ## Context
 

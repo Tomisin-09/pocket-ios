@@ -20,6 +20,11 @@ struct JournalEntryRecord: Codable, Equatable, Sendable {
     var commandTempoAtEntry: Double?
     var commandBpmAtEntry: Int?
     var commandNotesPerBeatAtEntry: Int?
+    /// Where a Done screen moved the command as the note was written (ADR 0348), BPM or song fraction
+    /// as the two columns above. **Optional**, like `isPinned` below: an archive written before them
+    /// decodes as `nil`, a note whose command didn't move.
+    var commandBpmMovedTo: Int?
+    var commandTempoMovedTo: Double?
 
     var loopUID: UUID?
     var exerciseUID: UUID?

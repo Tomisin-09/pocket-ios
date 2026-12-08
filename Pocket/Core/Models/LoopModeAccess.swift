@@ -9,6 +9,10 @@ import Foundation
 /// instrument in hand — behind a measurement you can only make **by playing the passage on your
 /// instrument**.
 ///
+/// Since ADR 0347 the trainer asks no more of a loop than ear training does: it has to make a sound.
+/// A loop's `command` falls back to its own speed until one is set, and Start writes whatever the run
+/// screen shows, so a loop is measured by being practised rather than before it may be.
+///
 /// Pure and value-based so each precondition can be unit-tested without a store or a screen: these
 /// are exactly the predicates that break *silently*, by offering a mode that can't run or hiding one
 /// that could.
@@ -17,8 +21,6 @@ enum LoopModeAccess {
     /// The facts a precondition is decided from — deliberately a small value rather than the `Loop`,
     /// so the rules are testable without SwiftData and can't quietly start reading something else.
     struct Facts: Equatable {
-        /// A command tempo has been set: the loop has been *measured* (ADR 0082/0039).
-        var hasCommandTempo: Bool
         /// The loop's audio can actually be played — it has a song, and that song isn't an Apple
         /// Music catalog item (ADR 0001: catalog audio is browse/metadata only). The same condition
         /// `AddRoutineUnitSheet.playableSongs` already applies to the Songs bucket.
@@ -37,8 +39,10 @@ enum LoopModeAccess {
     /// which is precisely how the trainer's gate ended up on ear training.
     static func allows(_ mode: LoopRunMode, _ facts: Facts) -> Bool {
         switch mode {
-        // The ramp is built around the command tempo; without one there is no staircase to run.
-        case .trainer: facts.hasCommandTempo
+        // The ramp is built around command, and an unmeasured loop's command is its own speed
+        // (`Loop.command`), so all the trainer needs is audio to stretch (ADR 0347). It used to need a
+        // measured command tempo, which kept every loop out of Practice until it had one.
+        case .trainer: facts.audioResolves
         // No tempo, no flag. If it can be heard, it can be sung back.
         case .ear: facts.audioResolves
         // The flag *is* the requirement (ADR 0135 B1) — no measured tempo, because a bed is not a
@@ -53,8 +57,7 @@ extension LoopModeAccess.Facts {
     /// Read the facts off a live loop. A loop with **no song** has no audio to play, so it qualifies
     /// for no mode that needs sound — correct, and the reason this isn't just a `song != nil` check.
     init(_ loop: Loop) {
-        self.init(hasCommandTempo: loop.commandTempo != nil,
-                  audioResolves: loop.song.map(Self.audioResolves) ?? false,
+        self.init(audioResolves: loop.song.map(Self.audioResolves) ?? false,
                   isBackingTrack: loop.isBackingTrack)
     }
 
