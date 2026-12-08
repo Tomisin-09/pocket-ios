@@ -88,6 +88,9 @@ struct NewExerciseSheet: View {
     /// What a door that knows the exercise opens the form on (ADR 0313 D9): its name and content. It
     /// skips the picker for its template, on its instrument.
     var seed: NewExerciseSeed?
+    /// Pre-fills the name on whichever form follows: a metronome preset's, when one is made into an
+    /// exercise (ADR 0346 D4). Unlike `seed` it leaves the template picker in place.
+    var initialName = ""
     /// Called with the assembled plan when the user confirms. The caller inserts the model.
     let onCreate: (NewExercisePlan) -> Void
 
@@ -123,6 +126,7 @@ struct NewExerciseSheet: View {
          initialSongs: [Song] = [],
          statedSkillIDs: [String] = [],
          seed: NewExerciseSeed? = nil,
+         initialName: String = "",
          onCreate: @escaping (NewExercisePlan) -> Void) {
         self.initialCommand = initialCommand
         self.initialSignature = initialSignature
@@ -131,6 +135,7 @@ struct NewExerciseSheet: View {
         self.initialSongs = initialSongs
         self.statedSkillIDs = statedSkillIDs
         self.seed = seed
+        self.initialName = seed?.name ?? initialName
         self.onCreate = onCreate
         _instrument = State(initialValue: seed?.instrument ?? defaultInstrument)
     }
@@ -148,7 +153,7 @@ struct NewExerciseSheet: View {
                     ConfigureExerciseForm(template: fixedTemplate, initialCommand: initialCommand,
                                           initialSignature: initialSignature,
                                           initialInstrument: instrument, initialSongs: initialSongs,
-                                          initialSkillIDs: statedSkillIDs, initialName: seed?.name ?? "",
+                                          initialSkillIDs: statedSkillIDs, initialName: initialName,
                                           initialTriads: seed?.triads, leavesByCancel: true, create: create)
                 } else {
                     ExerciseTemplatePicker(instrument: $instrument) { template, instrument in
@@ -160,7 +165,8 @@ struct NewExerciseSheet: View {
                 ConfigureExerciseForm(template: choice.template, initialCommand: initialCommand,
                                       initialSignature: initialSignature,
                                       initialInstrument: choice.instrument, initialSongs: initialSongs,
-                                      initialSkillIDs: statedSkillIDs, create: create)
+                                      initialSkillIDs: statedSkillIDs, initialName: initialName,
+                                      create: create)
             }
             .tint(PocketColor.practice)
             .toolbar {

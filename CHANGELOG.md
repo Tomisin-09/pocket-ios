@@ -25,6 +25,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Metronome presets** (ADR 0346). The metronome's bookmark now opens **Presets**: save the tempo and
+  meter on screen under a name of up to 24 characters, and load it back with a tap, beat row and
+  grouping included. With a preset loaded its name sits under the meter, and when you change the tempo
+  or the bar an **Update** button says what it will change. **Make exercise…** on a preset copies it
+  into Practice (part of Red Moon's plan). Presets are free, and your exported copy carries them.
+  *Save as exercise…* is on the same sheet.
 - **The Done screen can set the warm-up and the reach** (ADR 0333). Switch on *Change the command
   tempo* after a run and it now shows three rows, **Warm-up**, **Command** and **Reach**, each with
   where it was and where it's going. The warm-up and reach move with command as you step it, the same

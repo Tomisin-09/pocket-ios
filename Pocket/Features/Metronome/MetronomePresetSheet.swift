@@ -1,0 +1,247 @@
+import SwiftData
+import SwiftUI
+
+/// The tempo and bar **as they stood when the bookmark was tapped** (ADR 0260), which is what either
+/// save keeps. The identity is the presentation, not the tempo, so `.sheet(item:)` presents once.
+struct MetronomeSnapshot: Identifiable {
+    let id = UUID()
+    let setting: MetronomePresetSetting
+}
+
+/// A *Save as exercise* that has been asked for: what goes into the new drill, and the name the form
+/// opens on (a preset's, or none).
+private struct ExerciseDraftRequest: Identifiable {
+    let id = UUID()
+    let setting: MetronomePresetSetting
+    var name = ""
+}
+
+/// **Presets** (ADR 0346 D5): the two ways of saving what's on the click, and the presets to load
+/// back onto it. Everything here is free except the two doors into Practice, which gate themselves.
+struct MetronomePresetSheet: View {
+    let snapshot: MetronomeSnapshot
+    let defaultInstrument: Instrument
+    /// The preset on the click, ticked in the list.
+    let loadedUID: UUID?
+    let onLoad: (MetronomePreset) -> Void
+    /// Called before a preset is deleted, so the metronome can let go of it.
+    let onDelete: (MetronomePreset) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Query(sort: \MetronomePreset.createdAt, order: .reverse) private var presets: [MetronomePreset]
+
+    @State private var namingNew = false
+    @State private var makingExercise: ExerciseDraftRequest?
+    @State private var renaming: MetronomePreset?
+    @State private var deleting: MetronomePreset?
+    @State private var typedName = ""
+    @State private var saveFailed = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                saveSection
+                presetSection
+            }
+            .scrollContentBackground(.hidden)
+            .background(PocketColor.background.ignoresSafeArea())
+            .navigationTitle("Presets")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .font(.futura(.body, weight: .bold))
+                        .tint(PocketColor.metronome)
+                }
+            }
+        }
+        // The template picker (ADR 0261), behind the plan: `NewExerciseSheet` gates itself.
+        .sheet(item: $makingExercise) { exerciseSheet($0) }
+        .alert("Save as a preset", isPresented: $namingNew) {
+            nameField
+            Button("Save", action: savePreset)
+                .disabled(committedName.isEmpty)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(snapshot.setting.summary)
+        }
+        .alert("Rename preset", isPresented: presenting($renaming)) {
+            nameField
+            Button("Rename", action: rename)
+                .disabled(committedName.isEmpty)
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Delete \(displayName(deleting))?", isPresented: presenting($deleting)) {
+            Button("Delete", role: .destructive, action: delete)
+            Button("Cancel", role: .cancel) {}
+        }
+        .saveFailedAlert(isPresented: $saveFailed) { saveFailed = !context.saveOrLog() }
+    }
+
+    /// Stops at the limit as it is typed (ADR 0346 D2).
+    private var nameField: some View {
+        TextField("Name", text: $typedName)
+            .onChange(of: typedName) { _, name in
+                if name.count > MetronomePreset.nameLimit {
+                    typedName = String(name.prefix(MetronomePreset.nameLimit))
+                }
+            }
+    }
+
+    private var saveSection: some View {
+        Section {
+            Button {
+                typedName = ""
+                namingNew = true
+            } label: {
+                Label("Save as a preset", systemImage: "bookmark")
+            }
+            Button { makingExercise = ExerciseDraftRequest(setting: snapshot.setting) } label: {
+                Label("Save as exercise…", systemImage: "plus.square.on.square")
+            }
+        } footer: {
+            Text("A preset keeps the tempo and meter on screen.")
+                .font(.futura(.footnote))
+        }
+        .font(.futura(.body))
+        .tint(PocketColor.metronome)
+        .foregroundStyle(PocketColor.textPrimary)
+    }
+
+    @ViewBuilder
+    private var presetSection: some View {
+        if !presets.isEmpty {
+            Section {
+                ForEach(presets, id: \.uid) { preset in
+                    row(preset)
+                }
+            } header: {
+                Text("Your presets")
+                    .font(.futura(.footnote))
+            }
+        }
+    }
+
+    private func row(_ preset: MetronomePreset) -> some View {
+        let isLoaded = preset.uid == loadedUID
+        return HStack(spacing: 8) {
+            Button {
+                onLoad(preset)
+                haptic(.light)
+                dismiss()
+            } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(displayName(preset))
+                            .font(.futura(.body))
+                            .foregroundStyle(PocketColor.textPrimary)
+                        Text(preset.setting.summary)
+                            .font(.futura(.caption))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
+                    Spacer()
+                    if isLoaded {
+                        Image(systemName: "checkmark")
+                            .foregroundStyle(PocketColor.metronome)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isLoaded ? .isSelected : [])
+            rowMenu(preset)
+        }
+        // No full swipe, and not `role: .destructive`: delete asks first, and that role takes the row
+        // off the list before the answer.
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete") { deleting = preset }
+                .tint(.red)
+            Button("Rename") { startRenaming(preset) }
+                .tint(PocketColor.metronome)
+        }
+    }
+
+    /// A visible way to everything a preset can do, *Make exercise…* above all, which a swipe
+    /// would hide.
+    private func rowMenu(_ preset: MetronomePreset) -> some View {
+        Menu {
+            Button {
+                makingExercise = ExerciseDraftRequest(setting: preset.setting, name: preset.name)
+            } label: {
+                Label("Make exercise…", systemImage: "plus.square.on.square")
+            }
+            Button { startRenaming(preset) } label: { Label("Rename", systemImage: "pencil") }
+            Button(role: .destructive) { deleting = preset } label: { Label("Delete", systemImage: "trash") }
+        } label: {
+            Image(systemName: "ellipsis")
+                .foregroundStyle(PocketColor.metronome)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Options for \(displayName(preset))")
+    }
+
+    private func exerciseSheet(_ request: ExerciseDraftRequest) -> some View {
+        let setting = request.setting
+        return NewExerciseSheet(initialCommand: setting.bpm, initialSignature: setting.signature,
+                                defaultInstrument: defaultInstrument, initialName: request.name) { plan in
+            // **Command only** (ADR 0260 D1): the tempo, with no warm-up, reach or back-off around
+            // it. Through `finalise(in:)`, the one insert path (ADR 0046).
+            var flat = plan
+            flat.commandOnly = true
+            // The beat row and grouping go with the meter they were set in (ADR 0326 D7). Pick another
+            // meter in the sheet and the drill starts from that meter's own.
+            if plan.signature == setting.signature {
+                flat.beats = setting.beats
+                flat.grouping = setting.grouping
+            }
+            flat.finalise(in: context)
+        }
+    }
+
+    // MARK: - Writes
+
+    private var committedName: String { MetronomePreset.committedName(typedName) }
+
+    /// Keep what was on screen at the tap, then put it on the click as the loaded preset.
+    private func savePreset() {
+        let preset = MetronomePreset(name: typedName, setting: snapshot.setting)
+        context.insert(preset)
+        saveFailed = !context.saveOrLog()
+        onLoad(preset)
+        haptic(.medium)
+    }
+
+    private func startRenaming(_ preset: MetronomePreset) {
+        typedName = preset.name
+        renaming = preset
+    }
+
+    private func rename() {
+        guard let renaming, !committedName.isEmpty else { return }
+        renaming.name = committedName
+        saveFailed = !context.saveOrLog()
+    }
+
+    private func delete() {
+        guard let preset = deleting else { return }
+        deleting = nil
+        onDelete(preset)
+        context.delete(preset)
+        saveFailed = !context.saveOrLog()
+    }
+
+    // MARK: - Helpers
+
+    private func displayName(_ preset: MetronomePreset?) -> String {
+        guard let name = preset?.name, !name.isEmpty else { return "Untitled" }
+        return name
+    }
+
+    private func presenting(_ item: Binding<MetronomePreset?>) -> Binding<Bool> {
+        Binding(get: { item.wrappedValue != nil }, set: { if !$0 { item.wrappedValue = nil } })
+    }
+}

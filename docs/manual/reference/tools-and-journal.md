@@ -10,14 +10,15 @@ Reached from the `Metronome` card on Home, and it takes the whole screen. Proced
      | state: Metronome open, stopped -->
 
 **Top bar.** A back chevron on the left. The title in the middle. On the right, the 🔖
-`Save as exercise`, which saves the tempo on screen into Practice as a drill of whichever template
-you pick, playing that tempo and nothing else, in the meter and beat row on screen.
+`Presets`, which opens the sheet below.
 
 **The beat dots** run across the top, one per beat in the bar, each a button, *Beat 1 of 4* and so
 on, whose value is `Accent`, `Beat`, `Ghost` or `Off`. A tap moves it to the next. Size and outline
 show the state; a dashed ring is off. With a subdivision on, smaller dots sit between them. The dots
 dim in step with a withdrawn bar rather than carrying on. Under them, *Tap a beat to change it*.
 **The meter control** sits below that, showing the time signature and what has been changed from it.
+With a preset loaded, its name sits under the meter with `Unload preset` (✕), and an **Update** button
+under that while the screen differs from it.
 
 **The tempo readout** is the BPM number with its Italian marking under it. The caption changes to
 `Downbeats only` or `Click withdrawn` while the click is thinning out.
@@ -33,6 +34,13 @@ slider sits between two `Tap to set tempo` buttons, one under each thumb.
 button `Record this session` sits on the other side of `Start`, and under them a line counts the takes
 recorded here, *3 takes on the metronome*, which opens them. While a take is recording, a red dot and
 its running time sit above the buttons.
+
+### The Presets sheet
+
+Opened from the bookmark, and titled `Presets`. `Save as a preset` asks for a name.
+`Save as exercise…` opens the New exercise sheet on its template step. Under *Your presets*, newest
+first, each with its tempo and meter and a ⋯ menu (`Make exercise…` · `Rename` · `Delete`); the loaded
+one is ticked. Tap to load. Swipe left for `Rename` and `Delete`.
 
 ### The Time & feel sheet
 

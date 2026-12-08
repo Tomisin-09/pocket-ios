@@ -13,9 +13,9 @@ import UIKit
 ///
 /// A pure **free-play tool** (ADR 0046): exercises and command-anchored training routines now
 /// live in the top-level **Practice** space, not here. The automator's role is *discovery* —
-/// ramp until your hands break down — and the toolbar's **Save as exercise** (ADR 0260) hands
-/// whatever tempo is on screen into Practice's create flow, as a drill that plays that tempo and
-/// nothing else. The metronome feeds Practice; it never owns an exercise.
+/// ramp until your hands break down — and the toolbar's bookmark opens **Presets** (ADR 0346): saved
+/// tempos and bars to load back, and the two ways of saving the one on screen. The metronome feeds
+/// Practice; it never owns an exercise.
 struct MetronomeView: View {
     @State var engine: StandaloneMetronomeEngine
     /// Wall-clock times of recent taps for tap-tempo (`TempoMath.bpm(fromTapTimes:)`).
@@ -23,15 +23,18 @@ struct MetronomeView: View {
     @Environment(\.dismiss) private var dismiss
     /// Whether the Time & feel sheet is showing — everything that shapes how the bar is filled.
     @State private var showingSettings = false
-    /// The drill being saved, **carrying the tempo and meter as they stood at the tap** (ADR 0260).
-    /// During a ramp the live tempo *is* the discovery, and the click keeps running under the sheet,
-    /// so the tempo can move while it is open.
+    /// The Presets sheet, **carrying the tempo and bar as they stood at the tap** (ADR 0260). During
+    /// a ramp the live tempo *is* the discovery, and the click keeps running under the sheet, so the
+    /// tempo can move while it is open.
     ///
     /// Held in `@State` and presented by item rather than read in the sheet's content closure: that
     /// closure re-runs on every body pass, and this body reads `engine.bpm`, so a tempo read there
-    /// would be whichever one the last re-render saw — neither the moment the player reached for the
-    /// bookmark nor the moment they saved. The same reasoning ADR 0160 §5 gave the metronome's note.
-    @State private var saving: PendingDrill?
+    /// would be whichever one the last re-render saw.
+    @State private var browsing: MetronomeSnapshot?
+    /// The preset on the click, or `nil` (ADR 0346).
+    @State var loadedPreset: MetronomePreset?
+    /// Whether an *Update* failed to save (ADR 0318).
+    @State var updateFailed = false
     /// The local profile (ADR 0113 S2), read for the same reason the exercise library reads it: a
     /// drill saved from here should open on the instrument you actually play.
     @Query private var profiles: [Profile]
@@ -90,6 +93,7 @@ struct MetronomeView: View {
                                     .accessibilityHidden(true)   // each beat's hint says it
                             }
                             meterChip
+                            loadedPresetControls
                         }
                         tempoReadout
                         tempoControls
@@ -126,11 +130,10 @@ struct MetronomeView: View {
                         .foregroundStyle(PocketColor.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                 }
-                // **Save as exercise** (ADR 0260) — the journal pencil's old slot. It used to sit in
-                // the automator's header and showed only while the automator was armed, but a tempo
-                // worth keeping is as often found with the slider or by tapping as by a ramp.
+                // **Presets** (ADR 0346 D5) — the journal pencil's old slot, then *Save as exercise*'s
+                // (ADR 0260), which is now a row in the sheet.
                 ToolbarItem(placement: .topBarTrailing) {
-                    saveAsExerciseButton
+                    presetsButton
                 }
             }
         }
@@ -156,26 +159,12 @@ struct MetronomeView: View {
             // The context is never read here: the sheet lists by query, and saves nothing.
             TakesSheet(owner: .metronome(engine.journalContext), onDelete: deleteTake)
         }
-        .sheet(item: $saving) { pending in
-            // The template picker runs (ADR 0261): a tempo found here can seed any kind of drill, as
-            // one carried out of the song player can (ADR 0170). Behind the plan, like every way
-            // into the create sheet: `NewExerciseSheet` gates itself (ADR 0256 D3).
-            NewExerciseSheet(initialCommand: pending.command,
-                             initialSignature: pending.signature,
-                             defaultInstrument: defaultInstrument) { plan in
-                // **Command only** (ADR 0260 D1): the tempo you found, with no warm-up, reach or
-                // back-off around it. Through `finalise(in:)`, the one insert path (ADR 0046).
-                var flat = plan
-                flat.commandOnly = true
-                // The beat row and grouping go with the meter they were set in (ADR 0326 D7). Pick
-                // another meter in the sheet and the drill starts from that meter's own.
-                if plan.signature == pending.signature {
-                    flat.beats = pending.beats
-                    flat.grouping = pending.grouping
-                }
-                flat.finalise(in: modelContext)
-            }
+        .sheet(item: $browsing) { snapshot in
+            MetronomePresetSheet(snapshot: snapshot, defaultInstrument: defaultInstrument,
+                                 loadedUID: loadedPreset?.uid, onLoad: load,
+                                 onDelete: unloadIfLoaded)
         }
+        .saveFailedAlert(isPresented: $updateFailed) { updateFailed = !modelContext.saveOrLog() }
     }
 
     /// The instrument a drill saved from here picks up (ADR 0116) — the profile's preferred
@@ -185,18 +174,17 @@ struct MetronomeView: View {
         profiles.first?.preferredInstrument ?? .guitar
     }
 
-    /// The bookmark: "keep this tempo as a drill". The tempo goes in the **value**, not the label,
-    /// so the label stays fixed for VoiceOver's rotor and for UI tests to find.
-    private var saveAsExerciseButton: some View {
+    /// The bookmark. The tempo goes in the **value**, not the label, so the label stays fixed for
+    /// VoiceOver's rotor and for UI tests to find (ADR 0260 D1).
+    private var presetsButton: some View {
         Button {
-            saving = PendingDrill(command: engine.bpm, signature: engine.timeSignature,
-                                  beats: engine.beatStates, grouping: engine.grouping)
+            browsing = MetronomeSnapshot(setting: screenSetting)
             haptic(.medium)
         } label: {
             Image(systemName: "bookmark")
         }
         .tint(PocketColor.metronome)
-        .accessibilityLabel("Save as exercise")
+        .accessibilityLabel("Presets")
         .accessibilityValue("\(engine.bpm) beats per minute")
     }
 
@@ -300,19 +288,6 @@ struct MetronomeView: View {
             engine.setBPM(Int(bpm.rounded()))
         }
     }
-}
-
-/// A save that has been started, holding the tempo and meter as they stood at the tap (ADR 0260).
-///
-/// The identity is the *presentation*, not the tempo — a fresh `UUID` per tap — so `.sheet(item:)`
-/// presents once and never re-presents itself when the same tempo is saved twice.
-private struct PendingDrill: Identifiable {
-    let id = UUID()
-    let command: Int
-    let signature: TimeSignature
-    /// The beat row and grouping as they stood at the tap (ADR 0326 D7).
-    let beats: [BeatState]
-    let grouping: [Int]
 }
 
 // MARK: - Time & feel (meter, beat row, subdivision, swing, click withdrawal)
