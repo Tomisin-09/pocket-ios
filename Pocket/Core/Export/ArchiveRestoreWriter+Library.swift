@@ -284,6 +284,23 @@ extension ArchiveRestoreWriter {
         }
     }
 
+    /// Metronome presets (ADR 0346 D6), skipped by uid as every row is (ADR 0188 D6).
+    static func addMetronomePresets(_ records: [MetronomePresetRecord],
+                                    existing: RestoreExistingKeys,
+                                    into landing: inout RestoredLibrary) {
+        var seen = Set<UUID>()
+        for record in records where !existing.metronomePresetUIDs.contains(record.uid) {
+            guard seen.insert(record.uid).inserted else { continue }
+            let preset = MetronomePreset(uid: record.uid, name: record.name, createdAt: record.createdAt)
+            preset.bpm = record.bpm
+            preset.beatsPerBar = record.beatsPerBar
+            preset.noteValue = record.noteValue
+            preset.accentBeats = record.accentBeats
+            preset.metronomeSetupPayload = templateData(record.metronomeSetup)
+            landing.metronomePresets.append(preset)
+        }
+    }
+
     /// Written tabs (ADR 0235 D8), on the saved progressions' rule: the notes are the whole of the row, so
     /// one whose payload won't read as a tab is skipped rather than landed empty. A note of a kind this
     /// build can't read still lands, as an unnamed note (`WrittenTabPayload`).

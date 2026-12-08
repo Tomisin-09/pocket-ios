@@ -88,6 +88,23 @@ struct PracticeArchive: Codable, Equatable, Sendable {
     /// owner that was deleted. Every other reference nests under its owner. `Optional`, so an archive
     /// written before 0264 still decodes, and additive, so `currentSchemaVersion` doesn't move.
     var unfiledReferences: [ReferenceLinkRecord]?
+
+    /// The metronome's presets (ADR 0346 D6). `Optional`, so an archive written before 0346 still
+    /// decodes.
+    var metronomePresets: [MetronomePresetRecord]?
+}
+
+/// A metronome preset (ADR 0346): its name and what it puts on the click.
+struct MetronomePresetRecord: Codable, Equatable, Sendable {
+    var uid: UUID
+    var name: String
+    var createdAt: Date
+    var bpm: Int
+    var beatsPerBar: Int
+    var noteValue: Int
+    var accentBeats: [Int]
+    /// The beat row and grouping, nested as stored, as an exercise's are (ADR 0325).
+    var metronomeSetup: JSONValue?
 }
 
 /// A skill the player made (ADR 0216 D7) — its name and the description behind its ⓘ.

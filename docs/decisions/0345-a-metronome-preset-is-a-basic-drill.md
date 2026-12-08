@@ -5,6 +5,9 @@
   same day. The details filled in while writing this (D3's listing and recency, the subdivision,
   rename and delete) were confirmed on 2026-12-07. **Not built yet:** the build gets its own
   branch. D6's layout is a proposal until it has been looked at on the simulator.
+- **Superseded by:** ADR 0346 (2026-12-08) — all of it. Built on a branch, then replaced before
+  merging: a preset is its own small thing, not a Basic drill. The amendments declared below never
+  took effect; what 0346 changes in those records is stated there.
 - **Date:** 2026-12-06
 - **Amends:** ADR 0046 — §4's seam goes both ways. A Basic drill can be loaded back into the
   metronome as a preset and updated from there (D2, D4). The metronome still owns no exercise: a

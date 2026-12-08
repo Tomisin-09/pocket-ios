@@ -2465,6 +2465,11 @@ true (ADR 0150 §118-121).
     so a newer build's label kinds survive), oldest first. Restore skips a uid already present, a
     repeated uid and a payload that won't read, and adds a *Written tabs* line to `RestorePlan`. Not in a
     `.redmoonpractice` file: a written tab leaves on its own only as text or a PDF (ADR 0236 D9).
+  - **And one optional presets field** (ADR 0346 D6): `PracticeArchive.metronomePresets`
+    (`[MetronomePresetRecord]?` — `uid`, `name`, `createdAt`, the BPM, the meter's columns and the
+    `MetronomeSetup` as a nested `JSONValue`), oldest first. Restore skips a uid already present or
+    repeated, counts each in `rowCount`, and adds a *Metronome presets* line to `RestorePlan`. Not in a
+    `.redmoonpractice` file.
   - **A loop or song block arrives named, not dropped.** A `loopUID` is meaningless without the song
     that owns it, so those ids are nulled and a `SharedBlockPlaceholder` carries the label instead —
     the block lands as the orphan the app already draws (`RoutineItem.isOrphaned`). Dropping it

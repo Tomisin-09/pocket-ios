@@ -62,6 +62,7 @@ struct RestoredLibrary {
     var savedChords: [SavedChord] = []
     var savedProgressions: [SavedProgression] = []
     var writtenTabs: [WrittenTab] = []
+    var metronomePresets: [MetronomePreset] = []
     var routines: [(routine: Routine, items: [RoutineItem])] = []
     var goals: [Goal] = []
     var longTermGoals: [LongTermGoal] = []
@@ -94,7 +95,7 @@ struct RestoredLibrary {
     var rowCount: Int {
         songs.count + exercises.count + savedChords.count + savedProgressions.count + writtenTabs.count
             + routines.count + goals.count + longTermGoals.count + runs.count + journal.count + takes.count
-            + (profile == nil ? 0 : 1)
+            + metronomePresets.count + (profile == nil ? 0 : 1)
     }
 
     /// Write the graph into `context`, in the one order that works.
@@ -128,6 +129,7 @@ struct RestoredLibrary {
         savedChords.forEach(context.insert)
         savedProgressions.forEach(context.insert)
         writtenTabs.forEach(context.insert)
+        metronomePresets.forEach(context.insert)
         for (routine, items) in routines {
             let references = routine.references
             context.insert(routine)
@@ -182,6 +184,7 @@ enum ArchiveRestoreWriter {
         keys.savedChordUIDs = Set(((try? context.fetch(FetchDescriptor<SavedChord>())) ?? []).map(\.uid))
         keys.savedProgressionUIDs = Set(((try? context.fetch(FetchDescriptor<SavedProgression>())) ?? []).map(\.uid))
         keys.writtenTabUIDs = Set(((try? context.fetch(FetchDescriptor<WrittenTab>())) ?? []).map(\.uid))
+        keys.metronomePresetUIDs = Set(((try? context.fetch(FetchDescriptor<MetronomePreset>())) ?? []).map(\.uid))
         keys.routineUIDs = Set(((try? context.fetch(FetchDescriptor<Routine>())) ?? []).map(\.uid))
         keys.goalUIDs = Set(((try? context.fetch(FetchDescriptor<Goal>())) ?? []).map(\.uid))
         keys.longTermGoalUIDs = Set(((try? context.fetch(FetchDescriptor<LongTermGoal>())) ?? []).map(\.uid))
@@ -230,6 +233,7 @@ enum ArchiveRestoreWriter {
         addSavedChords(archive.savedChords, existing: existing, into: &landing)
         addSavedProgressions(archive.savedProgressions ?? [], existing: existing, into: &landing)
         addWrittenTabs(archive.writtenTabs ?? [], existing: existing, into: &landing)
+        addMetronomePresets(archive.metronomePresets ?? [], existing: existing, into: &landing)
         addRoutines(archive.routines, existing: existing, into: &landing, resolver: resolver)
         addGoals(archive, existing: existing, into: &landing, resolver: resolver)
         addRuns(archive.practiceRuns, existing: existing, into: &landing)

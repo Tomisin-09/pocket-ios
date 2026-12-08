@@ -71,6 +71,13 @@ extension ArchiveBuilder {
                          voicing: JSONValue.decoding(chord.voicingData))
     }
 
+    static func metronomePresetRecord(_ preset: MetronomePreset) -> MetronomePresetRecord {
+        MetronomePresetRecord(uid: preset.uid, name: preset.name, createdAt: preset.createdAt,
+                              bpm: preset.bpm, beatsPerBar: preset.beatsPerBar, noteValue: preset.noteValue,
+                              accentBeats: preset.accentBeats,
+                              metronomeSetup: JSONValue.decoding(preset.metronomeSetupPayload))
+    }
+
     static func savedProgressionRecord(_ progression: SavedProgression) -> SavedProgressionRecord {
         SavedProgressionRecord(uid: progression.uid,
                                name: progression.name,

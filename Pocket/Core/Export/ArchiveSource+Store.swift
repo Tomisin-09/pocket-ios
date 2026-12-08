@@ -35,6 +35,7 @@ extension ArchiveSource {
         source.customSkills = try context.fetch(FetchDescriptor<CustomSkill>())
         source.savedProgressions = try context.fetch(FetchDescriptor<SavedProgression>())
         source.writtenTabs = try context.fetch(FetchDescriptor<WrittenTab>())
+        source.metronomePresets = try context.fetch(FetchDescriptor<MetronomePreset>())
         // Every row, filtered in memory by the builder: never a `#Predicate` on an owner relationship
         // (`docs/swiftdata-gotchas.md`). Only the unfiled ones are written from this list (ADR 0264 D7).
         source.references = try context.fetch(FetchDescriptor<ReferenceLink>())

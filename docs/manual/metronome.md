@@ -1,6 +1,6 @@
 # The metronome
 
-A click, on its own, with somewhere to put a tempo you discover. No song, no drill, no plan — this is
+A click, on its own, with somewhere to put a tempo you discover. No song, no plan — this is
 the screen for tuning up a pulse, working out how fast you can actually play something, and pushing
 it.
 
@@ -207,22 +207,41 @@ count-in turned on in Settings, it counts you in first so you can settle before 
 
 **See Help & FAQs: "What is a ramp?"**
 
-### Keeping the tempo you found
+## Presets
 
-The **🔖** at the top right saves the tempo on screen as a new exercise in Practice, with the meter
-you were in and its beat row and grouping. It is there whenever the metronome is open, whether the tempo came from a ramp, the
-slider or tapping. It keeps the tempo from the moment you tap it, so a ramp can carry on climbing
-while you name the drill.
+The **🔖** at the top right opens **Presets**: the settings you've saved, and the two ways of saving
+the one on screen. Whichever you use, it keeps the tempo from the moment you tapped the bookmark, so a
+ramp can carry on climbing while you type a name.
 
-It opens the create sheet the Exercises library uses, on its first step, so you choose what kind of
-drill the tempo is for: a basic drill on the click, a scale, a chord change, any template. The tempo
-and meter are already filled in on the next step. The drill you get is an ordinary one — see
+**Save as a preset** asks for a name, up to 24 characters. It keeps the tempo, the meter and its beat
+row and grouping, and loads it. The subdivision isn't part of a preset.
+
+**Tap a preset** to load it. The click takes its tempo and its bar. A running ramp stops, and the
+automator's settings are left as they are.
+
+With a preset loaded, its name sits under the meter, with **✕** to take it off. Change the tempo or
+the bar and an **Update** button appears, saying what it will write: *Update: 90 → 98 BPM, 7/8*.
+Nothing is saved to the preset until you tap it.
+
+Each preset's **⋯** has **Make exercise…**, **Rename** and **Delete**, and swiping it left also
+renames or deletes.
+
+**A preset is not an exercise.** It has no command tempo, ramp or history, and time with one loaded is
+**Metronome** time like any other. **Make exercise…** copies it into [Practice](exercises.md) as a new
+drill, with its name filled in, and keeps the preset. Changing one afterwards doesn't change the
+other. Making an exercise needs Red Moon's plan; presets themselves are free, and an
+[exported copy](reference/settings.md#restore) carries them.
+
+### Keeping the tempo you found as another kind of drill
+
+**Save as exercise…**, on the same sheet, takes what's on screen. It opens the create sheet the Exercises library uses, on its
+first step, so you choose what kind of drill the tempo is for: a basic drill on the click, a scale, a
+chord change, any template. The tempo and meter are already filled in on the next step, and the beat
+row and grouping come along. The drill you get is an ordinary one — see
 [Exercises](exercises.md#step-one--the-kind-of-drill). One thing is different: it plays **that
 tempo and nothing else**, with **Warm-up**, **Reach** and **Back off** all switched off. Switch them
-on in the drill's **Practice Settings** if you want the full climb. Like every new drill, it needs
-Red Moon's plan.
-
-That is a one-way seam. The metronome hands a tempo to Practice; it never owns a drill.
+on in the drill's **Practice Settings** if you want the full climb. Like every new drill made this way,
+it needs Red Moon's plan.
 
 ## Next
 

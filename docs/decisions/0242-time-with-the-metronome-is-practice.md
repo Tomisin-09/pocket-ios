@@ -5,9 +5,8 @@
 - **Amended by:** ADR 0322 (2026-11-26) — *What stays out*: the song library is no longer untimed.
   The song player logs the time its audio sounded, by D2's rule here applied to the song, with D4's
   30-second floor and D6's reason for no tempo. The tuner and the library's list of songs stay out.
-- **Amended by:** ADR 0345 (2026-12-06) — **D6**: with a preset (a Basic drill) loaded, a sitting
-  carries that drill's `unitUID`, and still no tempo. **D7**: such a sitting is listed under its
-  drill; the one *Metronome* row keeps every sitting with no preset loaded. D1–D5 and D8 stand.
+- **Unchanged by:** ADR 0345, whose amendment of D6 and D7 was superseded by 0346 before it was
+  built into the app: a sitting is *Metronome*, with no unit, preset or not.
 - **Amends:** ADR 0241 — its *What stays out* left metronome-only time **"not decided here"**, for
   want of an honest length. Decided: it counts (D1), and its length is the time the click sounded
   (D2). *What you played* gains a sixth kind, **Metronome** (D7). 0241's refusal to time parts of the
@@ -103,9 +102,6 @@ The log has no way to remove a row, so a forgotten click stays in it. That is ac
 out to matter, the answer is a way to remove a run, not a ceiling on one.
 
 ### D6 — Its own kind, with no unit and no tempo
-
-> **Amended by 0345 (2026-12-06):** a sitting with a metronome preset loaded carries the preset's
-> drill as its unit, and is listed under that drill. With no preset loaded, what follows stands.
 
 `PracticeRunKind.metronome`, labelled **Metronome**. Not `.other`, which already means *a row from a
 newer build* and claims nothing about what it was.
