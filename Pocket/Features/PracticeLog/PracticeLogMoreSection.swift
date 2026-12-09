@@ -9,6 +9,9 @@ import SwiftUI
 /// above, the same as *What you played* just over it, so the month section reads as one part with two
 /// sub-headings. Under a heading like the month's own it read as a fourth period.
 ///
+/// - **‹Month›, in full** (D1, D2), once the month is over: *3 new tempos · 6 takes · 11 notes*. The
+///   card opens the same recap in the first week of the next month; this row is the way in after it
+///   (Tomisin, 2026-12-09).
 /// - **When you play** (D5): *Evenings, mostly · 24 min a sitting*.
 /// - **Goals** (D6, D7): *8 h 45 min on goals · 22 h 55 min free play*, once a long-term goal exists,
 ///   the rule *By goal* is offered by (0298 D6).
@@ -19,6 +22,9 @@ struct PracticeLogMoreSection: View {
     /// Its name as the month section's heading gives it: "November", with the year when it isn't this one.
     let monthName: String
     let names: PracticeBreakdown.Names
+    /// When takes and notes were made, for the recap's line.
+    var moments = MonthRecap.Moments()
+    var now: Date = .now
     var calendar: Calendar = .current
 
     var body: some View {
@@ -31,6 +37,17 @@ struct PracticeLogMoreSection: View {
                     .frame(minHeight: 30)
                     .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
+                    if let recap = recapSummary {
+                        NavigationLink {
+                            MonthRecapView(records: records, names: names, month: month, monthName: monthName,
+                                           moments: moments, calendar: calendar)
+                        } label: {
+                            MoreRow(icon: "photo", title: "\(monthName), in full", value: recap.holds)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(UITestHooks.practiceLogRecap)
+                        divider
+                    }
                     NavigationLink {
                         WhenYouPlayView(records: records, month: month, monthTitle: monthName, calendar: calendar)
                     } label: {
@@ -39,10 +56,7 @@ struct PracticeLogMoreSection: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(UITestHooks.practiceLogWhenYouPlay)
                     if let goals = goalsSummary(in: month) {
-                        Rectangle()
-                            .fill(PocketColor.surfaceSubtle)
-                            .frame(height: 1)
-                            .padding(.leading, 58)
+                        divider
                         NavigationLink {
                             PracticeLogGoalsView(records: records, names: names, month: month,
                                                  monthTitle: monthName, calendar: calendar)
@@ -62,6 +76,19 @@ struct PracticeLogMoreSection: View {
                     .frame(height: 1)
             }
         }
+    }
+
+    /// A finished month's recap, for its row; `nil` while the month is still going.
+    private var recapSummary: MonthRecap.Summary? {
+        guard MonthRecap.hasEnded(month, now: now) else { return nil }
+        return MonthRecap.summary(records, month: month, names: names, moments: moments)
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .fill(PocketColor.surfaceSubtle)
+            .frame(height: 1)
+            .padding(.leading, 58)
     }
 
     /// The Goals row's answer, or `nil` when there are no long-term goals to count toward.

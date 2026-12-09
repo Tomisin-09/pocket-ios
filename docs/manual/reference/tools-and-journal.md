@@ -153,10 +153,12 @@ been practised, so neither is the way in.
   names*) opening onto the songs it went on. A goal with no time reads *0 min*. Tap a practised bar
   or day to narrow it to that day, and the date beside the title to widen it again.
 - **More about** ‹month› — at the foot of the month section, following its pager, and absent for a month with nothing
-  in it. `When you play` shows the month's minutes by `Time of day` or by `Day`, or its sittings by
+  in it. A month that is over has its recap first (in the first week of the next month, a card
+  above This week opens it too): `Tempos` lists the drills that reached a new tempo and the songs
+  played most, `Month` the month's grid, and `Share this picture` sends the picture. `When you play` shows the month's minutes by `Time of day` or by `Day`, or its sittings by
   `Length`. `Goals`, once you have a long-term goal, lists your goals in rank order with their time
   and when each was last practised, then `Free play`, then `Time most days`: `You chose` and
-  `A middle day you played`. Both rows show their answer before you open them.
+  `A middle day you played`. Each row shows its answer before you open it.
 - **`All-time`** — time played and sessions with the date you started, and
   **`What you've built`**: counts of `Exercises`, `Loops`, `Mastered` and `Notes`.
 

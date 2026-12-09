@@ -1159,6 +1159,10 @@ it. This block covers only what's different for build 10.
       just sits there, downloadable by no one, with no warning anywhere in ASC.
       Pricing and Availability ▸ App Availability ▸ Manage ▸ re-select the territories
 - [x] "Dont" → "Don't" in the seeded library — already fixed (no `Dont` remains in the source)
+- [ ] **Photos, add-only (ADR 0351 D2, 2026-12-09):** `NSPhotoLibraryAddUsageDescription` added so a
+      month's recap picture can be saved with *Save Image*. The app still has no key to **read** the
+      library. The live privacy policy's "the microphone is the only system permission" is now wrong:
+      owed a `site` PR. Mention it in the review notes for the release that ships it.
 - [x] Permission audit: the app now requests **one** permission, the microphone.
       `NSAppleMusicUsageDescription` was removed (no MusicKit, no `MPMediaLibrary`;
       `SongRef.appleMusic` is test-only), and the mic string was rewritten to say

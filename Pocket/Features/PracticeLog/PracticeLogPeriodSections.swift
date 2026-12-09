@@ -113,6 +113,8 @@ struct PracticeLogMonthSection: View {
     let names: PracticeBreakdown.Names
     @Binding var position: Date?
     @Binding var selectedDay: Date?
+    /// When takes and notes were made, for a finished month's recap row (ADR 0351 D1).
+    var moments = MonthRecap.Moments()
     var now: Date = .now
     var calendar: Calendar = .current
 
@@ -145,7 +147,7 @@ struct PracticeLogMonthSection: View {
                 // Inside the month, under a sub-heading like *What you played*'s, so it reads as part
                 // of this month rather than as a fourth period (ADR 0351 D10).
                 PracticeLogMoreSection(records: records, month: month.interval, monthName: name,
-                                       names: names, calendar: calendar)
+                                       names: names, moments: moments, now: now, calendar: calendar)
             }
         }
         .onChange(of: position) { selectedDay = nil }

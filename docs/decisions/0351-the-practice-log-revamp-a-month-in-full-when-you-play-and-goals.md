@@ -1,8 +1,9 @@
 # ADR 0351 — The Practice log revamp: a month in full, When you play, and Goals
 
 - **Status:** Proposed. Tomisin chose on 2026-12-09: both recap pictures (D2), *What you played*
-  inline (D3), Goals opening the By goal rows with the time line (D6, D7), and headings for the
-  three periods (D10). The rest follows the
+  inline (D3), Goals opening the By goal rows with the time line (D6, D7), headings for the three
+  periods (D10), and the recap card in the first week plus a row for every finished month (D1). The
+  rest follows the
   canvas and is drafted for review. The design is the canvas *Red Moon — Building on the practice log*, page *Lighter*
   (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). To be built in slices (below) on
   `pocket-523-practice-log-revamp`.
@@ -58,6 +59,19 @@ the next: *November, in full*, over a line of what it holds (*3 new tempos · 6 
 each part only when it isn't zero). It opens the recap screen. After the seventh day the card goes;
 nothing counts down to it or marks it missed, and it is not a notification.
 
+**And a row for every finished month** (Tomisin, 2026-12-09). Asked whether a recap should be
+reachable once its week has passed, Tomisin chose the card *and* a row: *More about* a month that
+is over carries *‹Month›, in full* as its first row, with the card's line as its value (D4). So a
+recap missed in its first week is never gone, and the card is a way in, not the only one.
+
+As built (slice 3):
+
+- The card sits above *This week*, since it is about a month that page no longer shows.
+- A month with no new tempos, takes or notes reads its time on the line (*6 h 45 min*), so the
+  line is never empty and never says *0*.
+- The card's month is named by the month section's rule, so the first week of January reads
+  *December 2026, in full*.
+
 ### D2 — Two pictures, and the player picks one to share
 
 The recap screen shows one of two pictures behind a switch, **Tempos** or **Month**, and *Share
@@ -73,6 +87,35 @@ player shares it.
 - **Month**: the month's grid, shaded against the month's own typical day (ADR 0268), with the same
   time, takes and notes.
 
+As built (slice 3):
+
+- **One line per drill and rhythm**, from the best it had before the month's first new tempo to the
+  month's last, however many times the month raised it. The count on the card stays every new
+  tempo, the month section's figure.
+- **Ordered by the month's minutes on the drill**, then by when it first rose: never by the size of
+  the jump, which would turn the list into a table of bests. The rhythm is named (*Spider Walk ·
+  16ths*) only when one drill has lines at two rhythms (ADR 0121). A deleted drill keeps the name it
+  was logged under, as in *What you played*.
+- **Played most** counts as *By song* does (ADR 0295) and names only songs still in the library: a
+  picture to send names what the player still has, and *Song not recorded* isn't a song.
+- **Takes** are the month's recordings (`Recording`), **notes** its journal entries, as *All-time*
+  counts notes.
+- **The instrument** is Settings ▸ You's answer: *on guitar*, *on keys*, *singing*, *producing*;
+  nothing for *something else* or no answer, rather than a guess.
+- **The picture is fixed**: 360 × 480 points, drawn at 3× (1080 × 1440), always dark, in point
+  sizes rather than text styles, so it looks the same whoever opens it. The mark and the accent
+  follow the player's moon theme. It closes on *Made in Red Moon, a practice studio*, as the canvas's
+  picture does. `RecapPicture` draws it on screen and `ImageRenderer` (new to the app) draws the
+  same view into the image, so what is shown is what is sent.
+- **The lockup, not a typed name** (Tomisin, 2026-12-09, on the phone): the theme's own cut of the
+  mark beside the wordmark, in `SettingsBrandHeader`'s proportions.
+- **Shared as an image, not a file** (the same day). The first build handed the share sheet a PNG
+  file through `ShareLink`: WhatsApp opened it as a blank screen, and the sheet offered no *Save
+  Image*. It now goes through `SharePresenter.present(image:title:)` as the image itself, which
+  every app that takes a photo accepts, with link metadata so the sheet still shows the title and a
+  preview. *Save Image* also needs `NSPhotoLibraryAddUsageDescription`, the add-only Photos key,
+  asked for the first time the player saves, never at launch.
+
 What answers ADR 0186: nothing compares the month with another, there is no *best*, no streak and
 no day count on the Tempos picture, and no word that judges. The empty days appear only on the
 Month picture, which the player picks; its shading is against their own month, so it compares them
@@ -85,8 +128,10 @@ still narrows it in place. ADR 0241 and 0269 are unchanged.
 
 ### D4 — *More about ‹Month›*: rows that say their value
 
-Under the month section, two rows in the shape of ADR 0258, each showing its answer:
+At the foot of the month section, rows in the shape of ADR 0258, each showing its answer:
 
+- **‹Month›, in full**, once the month is over: the card's line, *3 new tempos · 6 takes · 11 notes*
+  (D1, added 2026-12-09).
 - **When you play**: *Evenings, mostly · 24 min a sitting* (D5).
 - **Goals**: *8 h 45 min on goals · 22 h 55 min free play* (D6), offered once a long-term goal
   exists, as By goal is (0298 D6).
@@ -189,7 +234,8 @@ Home's, not a part of a long screen.
    Built 2026-12-09 (`PracticeGoals`, `PracticeLogGoalsView`).
    **Headings** (D10), asked for once slice 2 was on the phone. Built 2026-12-09.
 3. **The recap**: the card, the screen, both pictures and sharing. `ImageRenderer` is new to the
-   app; a hosted-window snapshot checks the picture.
+   app; a hosted-window snapshot checks the picture. Built 2026-12-09 (`MonthRecap`,
+   `MonthRecapView`, `RecapPicture`), with the row for every finished month (D1).
 4. **Export as spreadsheet**, if D8 is confirmed.
 
 The CI UI-tests job timeout (90 → 120 minutes) rides on this branch; it is not part of this
@@ -198,7 +244,12 @@ decision. Why is in `ci.yml`.
 ## Consequences
 
 - **Privacy:** nothing new leaves the phone except a picture or a file the player shares
-  themselves. The manifest and the App Store label don't change.
+  themselves. The privacy manifest and the App Store label don't change: saving to Photos collects
+  nothing. **Info.plist gains `NSPhotoLibraryAddUsageDescription`** (add-only; the app still carries
+  no key to read the library), so the microphone and notifications are no longer the only
+  permissions. The live privacy policy on the `site` branch says the microphone is the only one, and
+  is owed its own PR there; `docs/manual/privacy.md` and the review notes in
+  `docs/app-store-listing-copy.md` change with this one.
 - **Docs, per slice:** `docs/manual/journal-and-practice-log.md`, `PROJECT.md` (screens),
   `docs/design-brief.md` (screen inventory), `CHANGELOG.md`. Practice log figures in the manual go
   stale; add them to the reshoot notes.

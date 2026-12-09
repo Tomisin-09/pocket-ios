@@ -463,6 +463,27 @@ song played too, so a song block left paused doesn't add up while you're away. A
 deleted keeps its minutes and is marked *Deleted*. Play-alongs from before Red Moon
 started noting which song they were are listed together as *Song not recorded*.
 
+### A month, in full
+
+In the first week of a month, a card at the top of the Practice log opens a recap of the month just
+ended: *November, in full*, over what the month holds, such as *3 new tempos · 6 takes · 11 notes*.
+After that week the card goes, and the same recap is the first row of **More about** for any month
+that is over, so you can open it whenever you like.
+
+The recap is a picture of the month, in two versions behind a switch:
+
+- **Tempos** lists the drills that reached a tempo they had never been logged at before that
+  month, each from where the month found it to where it left it (*84 → 96*), then the songs you
+  played most. A month with no new tempos simply leaves that part out.
+- **Month** shows the month's grid, shaded the same way as the one in the log.
+
+Both carry your artist name if you have set one, what you play (from **Settings ▸ You**), and the
+month's time, takes and notes. **Share this picture** sends it as an image through the share sheet,
+to WhatsApp, Messages or anywhere else that takes a photo, and **Save Image** there puts it in
+Photos. The first time you save one, iOS asks whether Red Moon may add to your Photos: it can only
+add, never see what's already there. Nothing leaves your phone unless you share it, and the picture
+never compares the month with another.
+
 ### When you play
 
 At the foot of the month, **More about** that month has a **When you play** row. It shows its answer before

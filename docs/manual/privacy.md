@@ -49,18 +49,21 @@ full. And a take recorded next to a playing song may have picked that song up th
 
 See [Settings ▸ Your data](reference/settings.md#your-data).
 
-A single take, a song's audio, a song sent with its loops, a routine sent with its songs, or a tab can
-leave the same way, each from its own screen: the file is made on your device and handed to the share
+A single take, a song's audio, a song sent with its loops, a routine sent with its songs, a tab, or
+a [month's recap picture](journal-and-practice-log.md#a-month-in-full) can leave the same way, each from its own screen: the file is made on your device and handed to the share
 sheet, and nothing is uploaded. A song or a routine you **send** carries your artist name, if you've
 set one, so the person who opens it knows who it's from. **Send this song** and **Send this routine**
 show the name before anything is sent.
 
 ## The microphone
 
-The app asks for two system permissions. One is notifications, and only when you switch on
-**Remind me** on a routine ([Reminding yourself](routines.md#reminding-yourself)): the reminder is
-scheduled on the phone, and nothing about it reaches us. The other is the microphone, used in exactly
-two places:
+The app asks for three system permissions, each only when you first use the thing that needs it.
+One is notifications, and only when you switch on **Remind me** on a routine ([Reminding
+yourself](routines.md#reminding-yourself)): the reminder is scheduled on the phone, and nothing about
+it reaches us. Another is adding to Photos, the first time you choose **Save Image** for a [month's
+recap picture](journal-and-practice-log.md#a-month-in-full): it lets Red Moon add that picture and
+nothing more, and it can't see or change anything already in your library. The third is the
+microphone, used in exactly two places:
 
 - **The [tuner](toolkit.md)**, which listens to a played string while you are on that screen.
 - **A [take](journal-and-practice-log.md)** you start yourself, which is saved to the device as a file.

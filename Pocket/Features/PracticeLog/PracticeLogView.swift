@@ -40,6 +40,8 @@ struct PracticeLogView: View {
     @Query private var songs: [Song]
     @Query private var journalEntries: [JournalEntry]
     @Query private var longTermGoals: [LongTermGoal]
+    /// Takes, counted by month for the recap (ADR 0351 D1, D2).
+    @Query private var recordings: [Recording]
 
     /// Where each section's pager has settled, by the period's start (ADR 0241). `nil` until it has
     /// settled anywhere, which reads as the current period — the screen always opens on now.
@@ -103,6 +105,9 @@ struct PracticeLogView: View {
                     noHistoryYet
                 } else {
                     let library = self.names
+                    let moments = MonthRecap.Moments(takes: recordings.map(\.createdAt),
+                                                     notes: journalEntries.map(\.createdAt))
+                    recapCard(records: records, names: library, moments: moments, now: now)
                     PracticeLogWeekSection(records: records,
                                            starts: PracticeLogPages.weekStarts(since: since, now: now),
                                            names: library,
@@ -116,6 +121,7 @@ struct PracticeLogView: View {
                                             names: library,
                                             position: $monthPosition,
                                             selectedDay: $monthDay,
+                                            moments: moments,
                                             now: now)
                     allTimeSection(allTime)
                 }
@@ -128,6 +134,26 @@ struct PracticeLogView: View {
         .navigationTitle("Practice log")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())
+    }
+
+    // MARK: - ‹Month›, in full
+
+    /// The card that leads the log in the first week of a month, for the month just ended, when it had
+    /// any practice (ADR 0351 D1). Above This week, because it is about a month that page no longer shows.
+    @ViewBuilder
+    private func recapCard(records: [SessionRecord], names: PracticeBreakdown.Names,
+                           moments: MonthRecap.Moments, now: Date) -> some View {
+        if let month = MonthRecap.cardMonth(records, now: now),
+           let summary = MonthRecap.summary(records, month: month, names: names, moments: moments) {
+            let name = PracticeLogMonthSection.title(month, now: now, calendar: .current)
+            NavigationLink {
+                MonthRecapView(records: records, names: names, month: month, monthName: name, moments: moments)
+            } label: {
+                MonthRecapCard(monthName: name, holds: summary.holds)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(UITestHooks.practiceLogRecapCard)
+        }
     }
 
     // MARK: - Nothing logged yet

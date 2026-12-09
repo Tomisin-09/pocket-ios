@@ -214,4 +214,10 @@ enum UITestHooks {
     /// reason: both labels carry the month's minutes.
     static let practiceLogGoals = "practiceLog.goals"
     static let practiceGoalsRow = "practiceGoals.row"
+    /// ‹Month›, in full (ADR 0351 D1): the card that leads the log in a month's first week, the row
+    /// under *More about* a finished month, and on the recap screen its picture switch and share.
+    static let practiceLogRecapCard = "practiceLog.recapCard"
+    static let practiceLogRecap = "practiceLog.recap"
+    static let monthRecapPicture = "monthRecap.picture"
+    static let monthRecapShare = "monthRecap.share"
 }
