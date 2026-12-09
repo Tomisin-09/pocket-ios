@@ -8,7 +8,7 @@
  * The id on §2 is load-bearing: the shipped 1.4 app and App Store Connect link to
  * decooperations.co.uk/privacy#red-moon-practice, and that page keeps a stub with the same id.
  */
-export const RED_MOON_POLICY_UPDATED = '16 November 2026'
+export const RED_MOON_POLICY_UPDATED = '9 December 2026'
 
 export default function RedMoonPrivacyBody() {
   return (
@@ -89,9 +89,10 @@ export default function RedMoonPrivacyBody() {
           <p>
             You can take things out of the app as files: a backup of everything (Settings ▸ Your data ▸
             Export), a single recording, a song’s audio, a song with its loops and markers for someone else’s
-            copy of Red Moon, an exercise, a routine with the songs it plays, or a tab as text or a PDF. Each
-            file is made on your device and handed to the iOS share sheet, and you choose where it goes:
-            AirDrop, Messages, Mail, Files or another app. The app does not upload it, we keep no copy of it,
+            copy of Red Moon, an exercise, a routine with the songs it plays, a tab as text or a PDF, a picture
+            of a month’s practice, or your practice log as a spreadsheet. Each file is made on your device and
+            handed to the iOS share sheet, and you choose where it goes: AirDrop, Messages, Mail, Files, Photos
+            or another app. The app does not upload it, we keep no copy of it,
             and the app never learns where it went.
           </p>
           <p>
@@ -208,8 +209,8 @@ export default function RedMoonPrivacyBody() {
         <section className="privacy-section">
           <h2>8. Device permissions</h2>
           <p>
-            The app asks for two system permissions, each only when you use the feature that needs it, and both
-            used only on your device:
+            The app asks for three system permissions, each only when you use the feature that needs it, and
+            all used only on your device:
           </p>
           <ul>
             <li>
@@ -223,6 +224,12 @@ export default function RedMoonPrivacyBody() {
               permission to notify you, at that moment and not before. The reminder is scheduled on your
               device, and iOS delivers it on the days you chose. There is no push service, so nothing about
               your reminders, or about whether you practised, reaches us.
+            </li>
+            <li>
+              <strong>Adding to Photos</strong>: if you choose Save Image for a picture of a month’s practice,
+              iOS asks whether the app may add to your Photos, at that moment and not before. This permission
+              can only add pictures: the app cannot see, read or change anything already in your library, and
+              it asks for no other access to Photos.
             </li>
           </ul>
           <p>
