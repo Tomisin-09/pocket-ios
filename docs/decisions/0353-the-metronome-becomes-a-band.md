@@ -166,5 +166,6 @@ redesign, widening ADR 0346).
   this ADR's first draft of D5 said it didn't.
 - **On the phone (2026-12-09).** Tomisin installed the slice on an iPhone 16 Pro (iOS 26.6), tried it
   and was happy with it: the first time the drone was heard in the metronome itself rather than on the
-  Debug screen. The pass was by hand, with no readings taken, so it is the ear's verdict, not a
-  measurement of the lock screen or a Bluetooth stop.
+  Debug screen. Tomisin then tried it with the phone locked, and it played on as normal, and with
+  Bluetooth disconnecting, and it paused, as expected. All of it was by hand and by ear, with no
+  readings taken.
