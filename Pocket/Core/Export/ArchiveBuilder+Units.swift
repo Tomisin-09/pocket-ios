@@ -179,6 +179,8 @@ extension ArchiveBuilder {
             commandTempoAtEntry: entry.commandTempoAtEntry,
             commandBpmAtEntry: entry.commandBpmAtEntry,
             commandNotesPerBeatAtEntry: entry.commandNotesPerBeatAtEntry,
+            commandBpmMovedTo: entry.commandBpmMovedTo,
+            commandTempoMovedTo: entry.commandTempoMovedTo,
             loopUID: entry.loop?.uid,
             exerciseUID: entry.exercise?.uid,
             // A loose id with a snapshotted name beside it, not a relationship (ADR 0143) — both

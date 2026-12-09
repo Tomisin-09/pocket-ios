@@ -19,6 +19,9 @@
   name, a tempo and a bar). They are not exercises, and §4's seam into Practice still runs one way:
   *Make exercise* copies one out. (ADR 0345, which would have made the seam two-way, was superseded
   before it was merged.)
+- **Amended by:** ADR 0347 (2026-12-08) — Phase B's measured gate goes. Every loop that can play
+  is in Practice, measured or not, and an unmeasured one runs from its own speed. The rest of
+  Phase B stands.
 
 ## Context
 

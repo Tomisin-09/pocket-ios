@@ -8,7 +8,7 @@ final class GoalAttributionTests: XCTestCase {
     private func loop(uid: UUID = UUID(), songUID: UUID? = nil, audio: Bool = true, backing: Bool = false,
                       skills: [String] = []) -> PlannerLoop {
         PlannerLoop(uid: uid, songUID: songUID, mastery: nil, lastPracticed: nil, estimatedMinutes: 4,
-                    modeFacts: .init(hasCommandTempo: true, audioResolves: audio, isBackingTrack: backing),
+                    modeFacts: .init(audioResolves: audio, isBackingTrack: backing),
                     skillIDs: skills)
     }
 

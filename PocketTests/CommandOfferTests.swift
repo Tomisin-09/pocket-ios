@@ -39,6 +39,34 @@ final class CommandOfferTests: XCTestCase {
         XCTAssertNil(CommandOffer.stance(mastery: 3, anchors: anchors()))
     }
 
+    // MARK: - A card switched on holds its lean (ADR 0348)
+
+    func testACardThatIsOffFollowsTheRating() {
+        for rating in [nil, 1, 2, 3, 4, 5] as [Int?] {
+            XCTAssertEqual(CommandOffer.cardStance(mastery: rating, anchors: anchors(), held: nil),
+                           CommandOffer.stance(mastery: rating, anchors: anchors()),
+                           "off, mastery \(String(describing: rating)) should lean as the rating asks")
+        }
+    }
+
+    func testACardSwitchedOnKeepsItsLeanWhateverTheRatingDoes() {
+        // The bug: open the card unrated, step command, then rate the run. The rating re-leaned the
+        // card, which re-seeded the value and switched it off, and the tempo the player chose was gone.
+        for held in [CommandOffer.Stance.open, .raise, .settle] {
+            for rating in [nil, 1, 2, 3, 4, 5] as [Int?] {
+                XCTAssertEqual(CommandOffer.cardStance(mastery: rating, anchors: anchors(), held: held), held,
+                               "held \(held) moved on mastery \(String(describing: rating))")
+            }
+        }
+    }
+
+    func testARatingOfThreeCannotTakeAwayACardThatIsOn() {
+        // Off, 3 is the dead band and there is no card (§2). On, the card stays: the player answered
+        // the two questions separately.
+        XCTAssertNil(CommandOffer.cardStance(mastery: 3, anchors: anchors(), held: nil))
+        XCTAssertEqual(CommandOffer.cardStance(mastery: 3, anchors: anchors(), held: .open), .open)
+    }
+
     func testHighRatingsLeanRaise() {
         for rating in 4...5 {
             XCTAssertEqual(CommandOffer.stance(mastery: rating, anchors: anchors()), .raise,

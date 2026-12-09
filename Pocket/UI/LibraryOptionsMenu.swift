@@ -25,12 +25,6 @@ struct LibraryOptionsMenu<Actions: View, SortControls: View>: View {
     @Binding var favoritesOnly: Bool
     /// Hidden when the list has nothing to filter, matching the old per-screen gate.
     var showsFavoritesFilter = true
-    /// An optional filter that **widens** the list past its default gate, rather than narrowing it
-    /// like Favourites — the Loops library's "Show all loops" (ADR 0138 G4), the deliberate way to
-    /// reach an unmeasured loop. `nil` on libraries whose default list already shows everything, and
-    /// it sits beside Favourites because it is a filter, not one of the screen's actions.
-    var widenFilter: Binding<Bool>?
-    var widenFilterLabel = "Show all"
     /// A second **narrowing** filter, beside Favourites — the Loops library's "Backing tracks only"
     /// (ADR 0135 B4), the cross-song *jam over something* shelf the per-song browse can't give. `nil`
     /// on libraries with nothing but Favourites to narrow by.
@@ -49,13 +43,12 @@ struct LibraryOptionsMenu<Actions: View, SortControls: View>: View {
     /// filter is legible without the menu open, and without the icon changing width (the whole point
     /// of this control). Any filter counts: all of them change what the list is showing.
     private var isFiltered: Bool {
-        favoritesOnly || widenFilter?.wrappedValue == true || narrowFilter?.wrappedValue == true
+        favoritesOnly || narrowFilter?.wrappedValue == true
     }
 
     private var accessibilityLabel: String {
         if favoritesOnly { return "List options, showing favourites only" }
         if narrowFilter?.wrappedValue == true { return "List options, \(narrowFilterLabel.lowercased())" }
-        if widenFilter?.wrappedValue == true { return "List options, \(widenFilterLabel.lowercased())" }
         return "List options"
     }
 
@@ -76,13 +69,6 @@ struct LibraryOptionsMenu<Actions: View, SortControls: View>: View {
                                                                      : narrowFilterImage)
                     }
                 }
-                if let widenFilter {
-                    Toggle(isOn: widenFilter) {
-                        Label(widenFilterLabel,
-                              systemImage: widenFilter.wrappedValue ? "line.3.horizontal.decrease.circle.fill"
-                                                                    : "line.3.horizontal.decrease.circle")
-                    }
-                }
             }
         } label: {
             Image(systemName: isFiltered ? "ellipsis.circle.fill" : "ellipsis.circle")
@@ -96,15 +82,12 @@ extension LibraryOptionsMenu where Actions == EmptyView {
     /// A library whose menu holds only list options (Exercises, Loops).
     init(favoritesOnly: Binding<Bool>,
          showsFavoritesFilter: Bool = true,
-         widenFilter: Binding<Bool>? = nil,
-         widenFilterLabel: String = "Show all",
          narrowFilter: Binding<Bool>? = nil,
          narrowFilterLabel: String = "Backing tracks only",
          narrowFilterImage: String = "guitars",
          tint: Color = PocketColor.practice,
          @ViewBuilder sortControls: () -> SortControls) {
         self.init(favoritesOnly: favoritesOnly, showsFavoritesFilter: showsFavoritesFilter,
-                  widenFilter: widenFilter, widenFilterLabel: widenFilterLabel,
                   narrowFilter: narrowFilter, narrowFilterLabel: narrowFilterLabel,
                   narrowFilterImage: narrowFilterImage,
                   tint: tint, actions: { EmptyView() }, sortControls: sortControls)

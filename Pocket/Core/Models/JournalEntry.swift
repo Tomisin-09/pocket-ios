@@ -82,6 +82,19 @@ final class JournalEntry {
     /// snapshot is immutable, ADR 0038). Additive optional column.
     var commandNotesPerBeatAtEntry: Int?
 
+    /// Where the Done screen **moved** an exercise's command as this note was written, in BPM (ADR
+    /// 0348). `commandBpmAtEntry` stays the tempo the run was played at; this is the one the player
+    /// chose on the same screen, so the note says both. In `commandNotesPerBeatAtEntry`'s rhythm, since
+    /// the Done screen moves the tempo and never the rhythm. `nil` when the command didn't move, for a
+    /// note written anywhere but a Done screen, and for every note written before this existed: an
+    /// immutable snapshot (ADR 0038) is not back-filled. Additive optional with **no declaration
+    /// default** (CoreData 134110), ordinary work under ADR 0189.
+    var commandBpmMovedTo: Int?
+
+    /// The loop counterpart of `commandBpmMovedTo`: where the Done screen moved a loop's command, as a
+    /// song fraction like `commandTempoAtEntry` (ADR 0348). Same rules, same reasons.
+    var commandTempoMovedTo: Double?
+
     /// Backing storage for `kind` — a plain `String`, **not** the enum itself (the
     /// SwiftData enum-attribute migration rule; see `Loop.loopTypeRaw`). Empty/unknown
     /// reads as `.note`. Declaration default so the column always has a value.

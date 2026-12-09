@@ -58,7 +58,7 @@ struct PlannerLoop: Equatable {
     /// never schedule a mode a run screen would refuse, and a single shared predicate is the only way
     /// to guarantee that as a fourth mode arrives. Defaults to "nothing qualifies", so a caller that
     /// doesn't set it can only ever under-offer.
-    var modeFacts = LoopModeAccess.Facts(hasCommandTempo: false, audioResolves: false)
+    var modeFacts = LoopModeAccess.Facts(audioResolves: false)
 
     /// The skills the player **stated** for this loop in its editor (ADR 0216 D1), already stripped
     /// of ids that name nothing. Defaulted, so every existing construction site is unchanged.

@@ -13,8 +13,8 @@ import Foundation
 enum JournalOwnerRoute: Hashable {
     /// An exercise — including a freeform block, which `ExerciseRunScreen` routes onward (ADR 0136).
     case exercise(Exercise)
-    /// A loop, **in the mode it qualifies for**. A loop is not one screen: an unmeasured loop has no
-    /// ramp to open (ADR 0138), so the caption opens whichever mode `LoopModeAccess` allows, in the
+    /// A loop, **in the mode it qualifies for**. A loop is not one screen: a loop whose audio can't play
+    /// has nothing to open, so the caption opens whichever mode `LoopModeAccess` allows, in the
     /// established precedence — trainer, then ear, then improvise — unless the note was written in one
     /// mode and the loop still qualifies for it (ADR 0228): an ear or a transcribed note opens ear
     /// training, an improvise note opens improvise. A take opens the mode it was recorded in, on the

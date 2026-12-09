@@ -214,6 +214,25 @@ final class PracticeArchiveTests: XCTestCase {
                        "The model column is a non-optional Bool, so `false` is a recorded fact")
     }
 
+    // MARK: - The move a note was written with (ADR 0348)
+
+    func testACommandMoveCrossesIntoTheArchive() {
+        let drill = JournalEntry.forExercise(text: "Up to 102.", kind: .breakthrough, commandBpmAtEntry: 96)
+        drill.commandBpmMovedTo = 102
+        let loop = JournalEntry.forLoop(text: "Settled.", kind: .struggle, masteryAtEntry: 2,
+                                        commandTempoAtEntry: 0.9)
+        loop.commandTempoMovedTo = 0.85
+
+        let result = archive(ArchiveSource(journal: [drill, loop]))
+
+        // By uid: the archive orders entries its own way.
+        let byUID = Dictionary(uniqueKeysWithValues: result.journal.map { ($0.uid, $0) })
+        XCTAssertEqual(byUID[drill.uid]?.commandBpmMovedTo, 102)
+        XCTAssertNil(byUID[drill.uid]?.commandTempoMovedTo)
+        XCTAssertEqual(byUID[loop.uid]?.commandTempoMovedTo, 0.85)
+        XCTAssertNil(byUID[loop.uid]?.commandBpmMovedTo)
+    }
+
     /// A standalone take (ADR 0224) exports its flag; an owned one exports `nil`, the same absence an
     /// archive written before the flag existed carries.
     func testTheStandaloneFlagCrossesIntoTheArchive() {

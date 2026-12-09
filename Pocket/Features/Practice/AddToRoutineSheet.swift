@@ -21,8 +21,7 @@ struct AddToRoutineRequest: Identifiable {
 
     /// A loop: a choice per mode it qualifies for, in `LoopModeAccess.modes(for:)` order — the same
     /// list its row buttons and hold menu are built from, so the sheet can't offer a block the loop
-    /// can't run. `nil` when it qualifies for none — unmeasured, over audio that can't be played
-    /// (ADR 0001).
+    /// can't run. `nil` when it qualifies for none: its audio can't be played (ADR 0001).
     static func loop(_ loop: Loop, named name: String) -> AddToRoutineRequest? {
         let choices = LoopModeAccess.modes(for: loop).map { mode in
             AddToRoutineChoice(pick: .loop(loop, as: mode), label: mode.rowLabel)

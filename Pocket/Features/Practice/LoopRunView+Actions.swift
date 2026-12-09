@@ -160,7 +160,8 @@ extension LoopRunView {
     func commitCompletion(mastery: Int?, note: String, kind: EntryKind, change: TempoChange?) {
         // Stamped before the revision, as on the exercise screen (ADR 0169).
         loop.rateMastery(mastery)
-        _ = JournalWriter.add(to: .loop(loop), text: note, kind: kind, into: modelContext)
+        _ = JournalWriter.add(to: .loop(loop), text: note, kind: kind,
+                              commandMove: change?.revision, into: modelContext)
         switch change?.revision {
         case .raise(let percent):
             // Through the local setup state, as on the exercise screen: `persist()` re-derives the

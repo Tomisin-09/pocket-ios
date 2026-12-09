@@ -64,12 +64,13 @@ final class JournalOwnerRouteTests: XCTestCase {
         XCTAssertEqual(mode, .trainer)
     }
 
-    func testAnUnmeasuredLoopOpensEarTrainingRatherThanARampWithNoAnchor() {
-        // The note may well have been written *during* ear training (ADR 0138): a loop with no
-        // command tempo has no staircase, so the caption must not lead to one.
+    func testAnUnmeasuredLoopOpensTheTrainerToo() {
+        // Before ADR 0347 an unmeasured loop had no trainer and its caption opened ear training. Its
+        // ramp now runs from the loop's own speed, so the precedence puts the trainer first, as it
+        // does for a measured loop. A note written in ear training says so by its kind (ADR 0228).
         guard case .loop(_, let mode)? = JournalOwnerRoute.route(for: loopNote(on: makeLoop(measured: false)))
-        else { return XCTFail("an audible loop can always be sung back") }
-        XCTAssertEqual(mode, .ear)
+        else { return XCTFail("an audible loop has somewhere to open") }
+        XCTAssertEqual(mode, .trainer)
     }
 
     func testABackingTrackStillPrefersTheTrainerWhenMeasured() {
@@ -115,11 +116,13 @@ final class JournalOwnerRouteTests: XCTestCase {
                        "the flag came off: fall back rather than open a mode the loop can't run")
     }
 
-    func testAnEarNoteOnALoopThatCanNoLongerPlayFallsBackToThePrecedence() {
-        // No song, so no ear training; the ramp needs only the command tempo (ADR 0138).
-        XCTAssertEqual(mode(of: loopNote(on: makeLoop(measured: true, source: nil), kind: .transcribed)), .trainer)
+    func testANoteOnALoopThatCanNoLongerPlayHasNowhereToOpen() {
+        // No song, so nothing to sing back and nothing to stretch: the trainer needs audio too since
+        // ADR 0347, where before it needed only a command tempo and opened over silence.
+        XCTAssertNil(JournalOwnerRoute.route(for: loopNote(on: makeLoop(measured: true, source: nil),
+                                                            kind: .transcribed)))
         XCTAssertNil(JournalOwnerRoute.route(for: loopNote(on: makeLoop(measured: false, source: nil),
-                                                            kind: .transcribed)), "and nowhere at all unmeasured")
+                                                            kind: .transcribed)))
     }
 
     // MARK: - Takes follow the same rules, with one owner more
@@ -174,15 +177,22 @@ final class JournalOwnerRouteTests: XCTestCase {
 
     func testATakeWithNoModeKeepsThePrecedence() {
         XCTAssertEqual(mode(of: loopTake(on: makeLoop(measured: true), recordedIn: nil)), .trainer)
-        XCTAssertEqual(mode(of: loopTake(on: makeLoop(measured: false), recordedIn: nil)), .ear,
-                       "unmeasured: no ramp to open, so ear training (ADR 0138)")
+        XCTAssertEqual(mode(of: loopTake(on: makeLoop(measured: false), recordedIn: nil)), .trainer,
+                       "unmeasured: the ramp runs from the loop's own speed (ADR 0347)")
     }
 
     func testATakeWhoseStoredModeThisVersionDoesNotKnowKeepsThePrecedence() {
         let item = loopTake(on: makeLoop(measured: false), recordedIn: nil)
         guard case .take(let take) = item else { return XCTFail("built a take") }
         take.loopRunModeRaw = "metronome"
-        XCTAssertEqual(mode(of: item), .ear, "unknown reads as no mode, never as the trainer")
+        // Reads as no mode, so the precedence decides. Before ADR 0347 an unmeasured loop's precedence
+        // was ear training, which told "no mode" apart from "the trainer"; now both answer the trainer,
+        // so the backing-track flag is what tells them apart here.
+        XCTAssertEqual(mode(of: item), .trainer, "unknown reads as no mode: the precedence")
+        let flagged = loopTake(on: makeLoop(measured: false, backing: true), recordedIn: nil)
+        guard case .take(let flaggedTake) = flagged else { return XCTFail("built a take") }
+        flaggedTake.loopRunModeRaw = "improvise-v2"
+        XCTAssertEqual(mode(of: flagged), .trainer, "never improvise, though the loop allows it")
     }
 
     // MARK: - Identity is the stable uid
@@ -221,7 +231,7 @@ final class JournalOwnerRouteTests: XCTestCase {
     }
 
     func testASessionPillOpensTheModeItsLoopQualifiesFor() {
-        let loop = makeLoop(measured: false)   // unmeasured — no staircase to anchor (ADR 0138)
+        let loop = makeLoop(measured: false)   // unmeasured, which runs from its own speed (ADR 0347)
         let ref = SessionUnitRef(uid: loop.uid, title: "Verse riff", kind: .loop)
 
         let route = JournalOwnerRoute.route(for: ref, exercises: [], loops: [loop])

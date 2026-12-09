@@ -55,6 +55,56 @@ final class JournalWriterTests: XCTestCase {
         XCTAssertNil(exercise.journal.first?.commandBpmAtEntry)
     }
 
+    // MARK: - The move a Done screen commits with the note (ADR 0348)
+
+    func testAnExerciseNoteKeepsTheMoveBesideTheTempoItWasPlayedAt() throws {
+        let context = try makeContext()
+        let exercise = Exercise(name: "Spider", currentTempo: 90, commandTempo: 120)
+        context.insert(exercise)
+
+        XCTAssertTrue(JournalWriter.add(to: .exercise(exercise), text: "up we go", kind: .breakthrough,
+                                        commandMove: .raise(126), into: context))
+        let entry = try XCTUnwrap(exercise.journal.first)
+        XCTAssertEqual(entry.commandBpmAtEntry, 120, "the snapshot is still the run as played")
+        XCTAssertEqual(entry.commandBpmMovedTo, 126)
+        XCTAssertNil(entry.commandTempoMovedTo, "a BPM never lands in the song-fraction field")
+    }
+
+    func testALoopNoteKeepsTheMoveAsASongFraction() throws {
+        let context = try makeContext()
+        let loop = Loop(name: "Verse", start: 0, end: 0.2, speed: 0.8, repeats: 2)
+        loop.commandTempo = 0.9
+        context.insert(loop)
+
+        XCTAssertTrue(JournalWriter.add(to: .loop(loop), text: "too fast", kind: .struggle,
+                                        commandMove: .settle(85), into: context))
+        let entry = try XCTUnwrap(loop.journal.first)
+        XCTAssertEqual(entry.commandTempoAtEntry, 0.9)
+        XCTAssertEqual(try XCTUnwrap(entry.commandTempoMovedTo), 0.85, accuracy: 1e-9)
+        XCTAssertNil(entry.commandBpmMovedTo, "a loop entry never carries a BPM")
+    }
+
+    func testANoteWithNoMoveKeepsNone() throws {
+        let context = try makeContext()
+        let exercise = Exercise(name: "Spider", currentTempo: 90, commandTempo: 120)
+        context.insert(exercise)
+
+        XCTAssertTrue(JournalWriter.add(to: .exercise(exercise), text: "same again", kind: .note,
+                                        into: context))
+        XCTAssertNil(exercise.journal.first?.commandBpmMovedTo)
+    }
+
+    func testAMoveWithNoNoteWritesNoEntry() throws {
+        // The move is recorded on a note the player wrote, never as a note of its own.
+        let context = try makeContext()
+        let exercise = Exercise(name: "Spider", currentTempo: 90, commandTempo: 120)
+        context.insert(exercise)
+
+        XCTAssertFalse(JournalWriter.add(to: .exercise(exercise), text: "", kind: .note,
+                                         commandMove: .raise(126), into: context))
+        XCTAssertTrue(exercise.journal.isEmpty)
+    }
+
     func testAddIgnoresWhitespaceOnlyText() throws {
         let context = try makeContext()
         let loop = Loop(name: "Verse", start: 0, end: 0.2, speed: 0.9, repeats: 2)

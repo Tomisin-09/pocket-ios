@@ -181,7 +181,13 @@ Switch the offer on and it shows three rows, **Warm-up**, **Command** and **Reac
 it was and where it's going: *60 → 66*. The warm-up and the reach move with command as you step it,
 by the same rules as on the run screen, until you step one of them yourself. A row is left out when
 the run had that phase switched off. Nothing changes unless you switch the offer on, and switching it
-on without moving anything changes nothing either.
+on without moving anything changes nothing either. The rating leans the offer until you switch it
+on: rate a run highly and it offers to go up, low and it offers to settle down, and a 3 offers
+nothing. Once it is on, rating the run doesn't change it, so you can set the tempo first and rate
+afterwards. Switch it off to let the rating lean it again.
+
+If you write a note on the same screen and move the command tempo, the note keeps the move as well as
+the tempo you played at: *96 → 102 BPM*.
 
 A run you stop by hand does not land there and does not log. The practice log records runs that
 finished, because a run cut short has no honest length to claim.

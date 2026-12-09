@@ -19,12 +19,11 @@ final class PlannerRunModeTests: XCTestCase {
     /// A projected loop, described by what it can be *run as* rather than by what it is — the same
     /// facts `LoopModeAccess` gates the run screens on.
     private func loop(uid: UUID = UUID(), songUID: UUID? = nil, mastery: Int? = nil,
-                      lastPracticed: Date? = nil, tempo: Bool = true, audio: Bool = true,
+                      lastPracticed: Date? = nil, audio: Bool = true,
                       backing: Bool = false, templates: [ExerciseTemplate] = []) -> PlannerLoop {
         PlannerLoop(uid: uid, songUID: songUID, mastery: mastery, lastPracticed: lastPracticed,
                     estimatedMinutes: 4, templates: templates,
-                    modeFacts: .init(hasCommandTempo: tempo, audioResolves: audio,
-                                     isBackingTrack: backing))
+                    modeFacts: .init(audioResolves: audio, isBackingTrack: backing))
     }
 
     private func goal(weight: Double = 1.0, skills: [String], song: UUID? = nil) -> PlannerGoal {
@@ -124,7 +123,7 @@ final class PlannerRunModeTests: XCTestCase {
         // `SkillFamilyMap` maps the three `ear.*` skills to `ExerciseTemplate.earTraining`, which is
         // not in `creatable` — pulled when ear training shipped as a loop mode instead (ADR 0104).
         // Until this, all three resolved to zero candidates for every player, permanently.
-        let audible = loop(tempo: false)
+        let audible = loop()
         let library = PlannerLibrary(loops: [audible, loop(audio: false)])
         for skill in ["ear.relative-pitch", "ear.transcribe", "ear.active-listening"] {
             let candidates = CandidateDeriver.deriveCandidates(goals: [goal(skills: [skill])],
@@ -137,7 +136,7 @@ final class PlannerRunModeTests: XCTestCase {
     func testAnEarCandidateNeedsNoCommandTempo() {
         // The precondition ADR 0138 moved onto the mode: measuring a passage requires playing it on
         // your instrument, which is precisely what the off-guitar session doesn't have.
-        let library = PlannerLibrary(loops: [loop(tempo: false)])
+        let library = PlannerLibrary(loops: [loop()])
         XCTAssertFalse(CandidateDeriver.deriveCandidates(goals: [goal(skills: ["ear.transcribe"])],
                                                          library: library).isEmpty)
     }

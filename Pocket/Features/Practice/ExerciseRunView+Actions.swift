@@ -209,7 +209,9 @@ extension ExerciseRunView {
         // so the rating records the tempo actually played, and the `persist()` below moves the
         // command off it when a raise was accepted (ADR 0169).
         exercise.rateMastery(mastery)
-        _ = JournalWriter.add(to: .exercise(exercise), text: note, kind: kind, into: modelContext)
+        // The note keeps the move it was written with (ADR 0348), beside the tempo it was played at.
+        _ = JournalWriter.add(to: .exercise(exercise), text: note, kind: kind,
+                              commandMove: change?.revision, into: modelContext)
         switch change?.revision {
         case .raise(let tempo):
             carryCommand(to: tempo)                   // the warm-up rises with it (ADR 0332 D1)

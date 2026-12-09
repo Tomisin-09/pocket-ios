@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-24
+- **Amended by:** ADR 0348 (2026-12-08) — a note written on a Done screen also keeps where that
+  screen moved the command (`commandBpmMovedTo` / `commandTempoMovedTo`), beside a snapshot that is
+  unchanged: still fixed at writing, and still the run as played.
 
 ## Context
 

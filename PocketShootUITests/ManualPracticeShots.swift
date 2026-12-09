@@ -123,7 +123,8 @@ final class ManualPracticeShots: ManualShotCase {
                 orBeginningWith: ["Play Slow Bend end to end"])
     }
 
-    /// `reference/loops-library` — the Loops library listing the seed's measured loops.
+    /// `reference/loops-library` — the Loops library listing the seed's loops. Since ADR 0347 that is
+    /// every loop whose audio plays, measured or not; an unmeasured row reads *No command tempo yet*.
     ///
     /// **It was the empty state until ADR 0250.** The list holds measured loops by default, and the
     /// seed measured none, so the figure showed *"No measured loops yet."* ADR 0250's figures need a

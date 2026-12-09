@@ -9,6 +9,10 @@
   ear training does not use, and left it unresolved.
 - **Refines:** ADR 0135 §B9's single widened gate (`commandTempo != nil || isBackingTrack`) into a
   per-mode requirement. Same outcome for backing tracks, stated in terms that also answer ear.
+- **Amended by:** ADR 0347 (2026-12-08) — G2's trainer precondition is no longer a command tempo:
+  the trainer needs the loop's audio to resolve, as ear training does, because an unmeasured loop
+  runs from its own speed. G4's default listing becomes every loop that can play, and *Show all
+  loops* goes. G1, G3 and the ear and improvise preconditions stand.
 - **Builds on:** ADR 0104 (ear training as a mode on a loop — *"an exercise they can do without an
   instrument in hand"*), ADR 0082 (setting a command tempo is what promotes a loop into Practice →
   Loops), ADR 0039 (`commandTempo` is optional on purpose — `nil` means never measured), ADR 0126

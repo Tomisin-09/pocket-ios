@@ -39,9 +39,9 @@ struct AddRoutineUnitSheet: View {
     /// training buckets, which is why their counts always matched: the trainer's gate had been
     /// inherited by a mode that needs none of it.
     ///
-    /// The Ear count will usually **exceed** the Loops count, and that divergence is the point rather
-    /// than a defect to hide: ear training works on anything you've captured, the trainer on what
-    /// you've measured.
+    /// The two counts were meant to diverge, ear training working on anything you'd captured and the
+    /// trainer on what you'd measured. Since ADR 0347 the trainer needs only audio too, so they match:
+    /// still two lists, since each is a different block.
     var trainerLoops: [Loop] { loops.filter { LoopModeAccess.allows(.trainer, $0) } }
     var earLoops: [Loop] { loops.filter { LoopModeAccess.allows(.ear, $0) } }
     /// Only loops **flagged as backing tracks** (ADR 0135 B8). This count will usually be the

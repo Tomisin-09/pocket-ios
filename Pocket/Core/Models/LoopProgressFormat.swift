@@ -33,4 +33,21 @@ enum LoopProgressFormat {
         guard let notesPerBeat else { return "\(bpm) BPM" }
         return "\(bpm) BPM · \(NoteRate(perBeat: notesPerBeat).compactLabel)"
     }
+
+    /// A loop note's command and the move its Done screen made, `"85% → 90%"` (ADR 0348), or the plain
+    /// `percentLabel` when the command didn't move.
+    static func percentLabel(_ commandTempo: Double?, movedTo: Double?) -> String {
+        guard let moved = percent(movedTo) else { return percentLabel(commandTempo) }
+        return "\(percentLabel(commandTempo)) → \(moved)%"
+    }
+
+    /// An exercise note's command and the move its Done screen made, `"96 → 102 BPM · 16ths"` (ADR
+    /// 0348), or the plain `bpmLabel` when the command didn't move. One rhythm for both sides: the
+    /// Done screen moves the tempo, never the rhythm.
+    static func bpmLabel(_ bpm: Int?, movedTo: Int?, notesPerBeat: Int? = nil) -> String {
+        guard let movedTo else { return bpmLabel(bpm, notesPerBeat: notesPerBeat) }
+        let move = "\(bpm.map(String.init) ?? "—") → \(movedTo) BPM"
+        guard let notesPerBeat else { return move }
+        return "\(move) · \(NoteRate(perBeat: notesPerBeat).compactLabel)"
+    }
 }

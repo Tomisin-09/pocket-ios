@@ -73,6 +73,10 @@ The metronome has no **✏️** now: a tempo you find there is [kept as a drill]
 instead. Notes written there before still carry the click, and the **Metronome** filter still finds
 them.
 
+A note written on the screen at the end of a run also keeps any command tempo change you made there,
+shown as where it was and where it went: *96 → 102 BPM · 16ths*, or *90% → 85%* for a loop. The
+tempo before the arrow is the one you played at.
+
 That is the point of writing where you played. Six months later the note still says what the drill
 was like *then*, not what it is like now.
 

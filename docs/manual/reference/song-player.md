@@ -105,6 +105,8 @@ first, and `Save changes` is what commits it.
 The section shows the three most recent changes, with `Show all` when there are more. It only
 appears once a loop has a history.
 
+<!-- not-in-source: "Show all" — the button reads "Show all 5 changes", the count assembled at runtime -->
+
 ## The panels
 
 Three collapsible lists under the transport, each headed with its name and, when collapsed, a count.
@@ -169,7 +171,7 @@ starts collapsed.
 - **`About`** — the name, a `Favourite` star, `Type` (with its ⓘ) and **`Range`**, the span as
   times. Tap `Range` for `Adjust range on waveform`, to go back and drag it, and **`How it got here`**
   once the range has changed.
-- **`Practise`** — `Practice now` (once the loop has a command tempo), **`Active listening`**,
+- **`Practise`** — `Practice now`, **`Active listening`**,
   **`Watch it on the neck`** (once the loop's piece has a note on the neck: the lick on the neck,
   lit as the loop plays; see [practice](practice.md#watch-it-on-the-neck)), **`Improvise`**, and the
   **`Backing track`** switch, which marks the span as something to solo over.
