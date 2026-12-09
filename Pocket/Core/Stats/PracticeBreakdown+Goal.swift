@@ -52,6 +52,12 @@ extension PracticeBreakdown {
     /// The title of the row that holds practice no goal names.
     static let freePlayTitle = "Free play"
 
+    /// The id of *Free play*'s row, and of a goal's: what the Goals screen (ADR 0351 D6) finds these
+    /// rows by to put them back in the player's own order.
+    static let freePlayRowID = "free-play"
+
+    static func goalRowID(_ goal: UUID) -> String { "goal:\(goal.uuidString)" }
+
     /// **By goal** (ADR 0298): each long-term goal with the time that went toward it, and **Free
     /// play** for the rest, so what you set out to work on can be read against what you played.
     ///
@@ -85,7 +91,7 @@ extension PracticeBreakdown {
             let mine = counted[goal.id] ?? []
             if mine.isEmpty, !goal.isListedWithNoTime(during: records) { continue }
             let items = goal.isSet ? setItems(mine, goal: goal, names: names) : kindItems(mine, names: names)
-            ranked.append((Row(id: "goal:\(goal.id.uuidString)", title: goal.title,
+            ranked.append((Row(id: goalRowID(goal.id), title: goal.title,
                                detail: goal.isMet ? "Met" : nil, isUnnamed: false,
                                seconds: seconds(mine), items: items), rank))
         }
@@ -94,7 +100,7 @@ extension PracticeBreakdown {
                 Item(id: song.id, name: song.title, detail: song.detail, seconds: song.seconds,
                      isUnnamed: song.isUnnamed)
             }
-            ranked.append((Row(id: "free-play", title: freePlayTitle, detail: "Practice no goal names",
+            ranked.append((Row(id: freePlayRowID, title: freePlayTitle, detail: "Practice no goal names",
                                isUnnamed: false, seconds: seconds(freePlay), items: songs),
                            names.goals.count))
         }

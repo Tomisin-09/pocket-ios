@@ -117,13 +117,11 @@ struct PracticeLogView: View {
                                             selectedDay: $monthDay,
                                             now: now)
                     // The month's own follow-ups, for whichever month the pager shows (ADR 0351 D4).
+                    // Its Goals row replaced the read-only echo of the goal list that sat at the
+                    // bottom (ADR 0351 D6).
                     PracticeLogMoreSection(records: records, starts: monthStarts,
-                                           position: monthPosition, now: now)
+                                           position: monthPosition, names: library, now: now)
                     allTimeSection(allTime)
-                    // A read-only reflection of the Practice list (ADR 0171 D6) — no controls, so
-                    // this screen stays read-back-only per ADR 0117. Renders nothing when the
-                    // player has authored no long-term goals.
-                    LongTermGoalEchoSection()
                 }
             }
             .padding(.horizontal, 20)

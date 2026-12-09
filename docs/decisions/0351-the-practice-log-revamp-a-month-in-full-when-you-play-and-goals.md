@@ -113,7 +113,20 @@ rank order, met goals after, a goal with no time listed once there was practice 
 
 Each goal adds when something it counts was last played, read from the same claims over the whole
 log, or *not yet*. So one screen has one way of counting a goal. The skill count leaves (the goal's
-editor shows it). `LongTermGoalEchoSection` goes.
+editor shows it). `LongTermGoalEchoSection` goes, and with it `LongTermGoalEcho`, which nothing
+else read.
+
+As built (slice 2):
+
+- **A run two goals could claim dates the higher-ranked one only**, the rule By goal already
+  applies to its time (0298 D3). The echo derived each goal alone and credited both, which suited a
+  list with no time on it; beside a time figure it would put *No time in November* next to a *last
+  practised* that November's practice gave. The order is the player's ranking, not the minutes.
+- **The rank number is the goal's place among all unmet goals**, so it matches Practice ▸ Edit goals
+  even when a goal above isn't listed that month. A met goal shows a tick instead.
+- *Last practised* reads *today*, *yesterday* or *N days ago*, counted in calendar days, and past a
+  week the date, since *last month* names no day.
+- Each row opens in place, as *What you played* does. No bars (0171 D7).
 
 The screen stays read-only (0171 D6, 0298 *Adjusting stays where it was*): no Edit, no reorder. A
 footnote says where each thing is changed: a goal in Practice › Long-term goals, the time in
@@ -122,8 +135,9 @@ Settings › Your sound.
 ### D7 — Time most days, beside a middle day
 
 Under the goals, two figures: *You chose ~30 min* (the Your sound setting, `PracticeMinutes`) and
-*A middle day in November: 1 h 20 min*, the median of the days in that month **with** practice.
-Days without practice are not counted, so the line cannot report an absence.
+*A middle day you played: 1 h 20 min*, the median of the days in that month **with** practice (with
+an even count, the shorter of the two middle days, as the middle sitting in D5). Days without
+practice are not counted, so the line cannot report an absence.
 
 No ratio, colour, arrow or *on track*. With the setting not chosen, only the middle day shows;
 *It varies* shows as chosen.
@@ -146,7 +160,9 @@ It belongs to ADR 0349 and arrives with it, as a link on the recap screen.
 ## Slices
 
 1. **When you play**: the pure type, the screen, and *More about ‹Month›* with its first row.
+   Built 2026-12-09.
 2. **Goals**: the row, the screen, last practised from the claims, Time most days; the echo goes.
+   Built 2026-12-09 (`PracticeGoals`, `PracticeLogGoalsView`).
 3. **The recap**: the card, the screen, both pictures and sharing. `ImageRenderer` is new to the
    app; a hosted-window snapshot checks the picture.
 4. **Export as spreadsheet**, if D8 is confirmed.

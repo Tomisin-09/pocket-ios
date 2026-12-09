@@ -152,6 +152,11 @@ been practised, so neither is the way in.
   them: each goal with its time, opening onto kinds of work (a set onto its songs), and `Free play` (*Practice no goal
   names*) opening onto the songs it went on. A goal with no time reads *0 min*. Tap a practised bar
   or day to narrow it to that day, and the date beside the title to widen it again.
+- **More about** ‹month› — under the month, following its pager, and absent for a month with nothing
+  in it. `When you play` shows the month's minutes by `Time of day` or by `Day`, or its sittings by
+  `Length`. `Goals`, once you have a long-term goal, lists your goals in rank order with their time
+  and when each was last practised, then `Free play`, then `Time most days`: `You chose` and
+  `A middle day you played`. Both rows show their answer before you open them.
 - **`All-time`** — time played and sessions with the date you started, and
   **`What you've built`**: counts of `Exercises`, `Loops`, `Mastered` and `Notes`.
 

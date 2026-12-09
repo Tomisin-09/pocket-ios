@@ -30,6 +30,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   long a middle sitting ran (*Evenings, mostly · 22 min a sitting*). Open it to see that month's
   minutes by time of day or by day of the week, or its sittings by length. It follows the month
   you've paged to.
+- **Goals on the Practice log** (ADR 0351). Once you have a long-term goal, **More about** has a
+  **Goals** row: *8 h 45 min on goals · 22 h 55 min free play*. It opens your goals in the order you
+  ranked them, each with its time that month and when you last practised it, counted the same way
+  as *What you played › By goal*, and *Free play* for the rest. Under them, **Time most days** puts
+  the time you chose in Settings ▸ You beside a middle day you played. It replaces the list of
+  long-term goals at the bottom of the Practice log, which counted a goal differently.
 - **A note keeps the command tempo change made with it** (ADR 0348). Write a note on the screen at the
   end of a run and move the command tempo there, and the note now shows the move beside the tempo you
   played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as

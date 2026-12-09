@@ -27,6 +27,12 @@ enum PracticeHistorySeed {
 
     static let launchArgument = "-seedHistory"
 
+    /// The long-term goals alone, into a store with none, **whatever runs it holds**. For a UI test that
+    /// needs goals to exist (the Practice log's Goals row, ADR 0351 D6) on a simulator where earlier
+    /// tests have already logged runs, so `-seedHistory` writes nothing. The shoot doesn't need it:
+    /// it erases the simulator first.
+    static let goalsLaunchArgument = "-seedGoals"
+
     /// Which of the last six weeks were practised, as whole days back from today.
     ///
     /// Chosen rather than generated, to satisfy three markers at once: `journal/progress` wants
@@ -106,6 +112,14 @@ enum PracticeHistorySeed {
         seedLongTermGoals(songs: (try? context.fetch(FetchDescriptor<Song>())) ?? [], into: context)
         seedRoutines(exercises: exercises, loops: loops, into: context)
 
+        context.saveOrLog()
+    }
+
+    /// Write the two long-term goals if launched with `-seedGoals` and there are none.
+    @MainActor
+    static func seedGoalsIfAsked(into context: ModelContext) {
+        guard CommandLine.arguments.contains(goalsLaunchArgument) else { return }
+        seedLongTermGoals(songs: (try? context.fetch(FetchDescriptor<Song>())) ?? [], into: context)
         context.saveOrLog()
     }
 

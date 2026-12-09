@@ -5,12 +5,15 @@ import SwiftUI
 /// answers for itself, and the section is absent for a month with no practice, which has nothing
 /// more to say.
 ///
-/// *When you play* is the first row. *Goals* joins it in the revamp's next slice.
+/// - **When you play** (D5): *Evenings, mostly · 24 min a sitting*.
+/// - **Goals** (D6, D7): *8 h 45 min on goals · 22 h 55 min free play*, once a long-term goal exists,
+///   the rule *By goal* is offered by (0298 D6).
 struct PracticeLogMoreSection: View {
     let records: [SessionRecord]
     let starts: [Date]
     /// The month section's pager position (`nil` is the current month), read, never moved, from here.
     let position: Date?
+    let names: PracticeBreakdown.Names
     var now: Date = .now
     var calendar: Calendar = .current
 
@@ -29,10 +32,31 @@ struct PracticeLogMoreSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier(UITestHooks.practiceLogWhenYouPlay)
+                    if let goals = goalsSummary(in: month) {
+                        Rectangle()
+                            .fill(PocketColor.surfaceSubtle)
+                            .frame(height: 1)
+                            .padding(.leading, 58)
+                        NavigationLink {
+                            PracticeLogGoalsView(records: records, names: names, month: month,
+                                                 monthTitle: name, calendar: calendar)
+                        } label: {
+                            MoreRow(icon: "flag", title: "Goals", value: goals)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(UITestHooks.practiceLogGoals)
+                    }
                 }
                 .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.surfaceStandard))
             }
         }
+    }
+
+    /// The Goals row's answer, or `nil` when there are no long-term goals to count toward.
+    private func goalsSummary(in month: DateInterval) -> String? {
+        guard !names.goals.isEmpty else { return nil }
+        let monthRecords = PracticeLog.records(in: month, from: records)
+        return PracticeGoals.summary(PracticeGoals.lines(month: monthRecords, all: [], names: names))
     }
 
     /// "November", with the year when the month isn't in this one: the month section's own rule.
@@ -64,6 +88,7 @@ private struct MoreRow: View {
                 Text(value)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")

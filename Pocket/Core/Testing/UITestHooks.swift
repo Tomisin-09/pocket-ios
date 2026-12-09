@@ -210,4 +210,8 @@ enum UITestHooks {
     /// which changes with the seed's dates and the hour the test runs.
     static let practiceLogWhenYouPlay = "practiceLog.whenYouPlay"
     static let whenYouPlayAnswer = "whenYouPlay.answer"
+    /// The *Goals* row beside it, and each goal's row on the screen it opens (ADR 0351 D6). The same
+    /// reason: both labels carry the month's minutes.
+    static let practiceLogGoals = "practiceLog.goals"
+    static let practiceGoalsRow = "practiceGoals.row"
 }

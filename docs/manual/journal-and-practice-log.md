@@ -482,6 +482,23 @@ Open it for one answer at a time:
 The headline names the part with the most time. When two parts have the same time there is no
 headline, since neither one is *mostly*.
 
+### Goals
+
+Once you have a [long-term goal](sessions.md#long-term-goals), **More about** has a **Goals** row
+too. It says how the month's time divided, such as *8 h 45 min on goals · 22 h 55 min free play*.
+
+Open it to see your goals in the order you ranked them, each with its time that month and when you
+last practised it. They're counted the way **By goal** counts them: every minute once, toward the
+highest-ranked goal it fits, and **Free play** for the rest. A goal with nothing that month says *No
+time in* that month, and when you last did practise it. A goal you have marked met comes after the
+others, with a tick, when it had time that month. Tap a goal to see the kinds of work its time went
+on.
+
+Under the goals, **Time most days** puts the time you chose in Settings ▸ **You** beside a middle day
+you played that month. Only the days you played count, so a day off doesn't pull it down. Neither is
+a target, and the screen doesn't compare them. If they stop describing what you do, change the time
+in Settings and your goals in **Practice ▸ Edit goals**; nothing on this screen can be edited.
+
 ### All-time
 
 - **Time played and sessions**, with the date you started. Under an hour it reads in minutes; past

@@ -84,7 +84,7 @@ extension RoutineDetailView {
 /// value and is identical in both contexts, so nothing here can form a cross-context reference.
 ///
 /// The whole log is fetched and filtered in memory. That is the house pattern (`PlannerView`,
-/// `ExerciseDetailSheet`, `LongTermGoalEchoSection`) and it is not laziness: a `#Predicate` on the
+/// `ExerciseDetailSheet`, `PracticeLogView`) and it is not laziness: a `#Predicate` on the
 /// optional `routineUID` is the documented way to starve the main thread
 /// (`docs/swiftdata-gotchas.md`).
 struct RoutineHistoryRows: View {
@@ -114,8 +114,8 @@ struct RoutineHistoryRows: View {
         }
     }
 
-    /// "3 days ago", or **"Not yet"** — the neutral register `LongTermGoalEchoSection` established,
-    /// whose own note says in as many words that it is not a reproach.
+    /// "3 days ago", or **"Not yet"** — the neutral register the Practice log's goal echo established
+    /// (ADR 0171 D7; its Goals screen keeps it, ADR 0351 D6): a fact, not a reproach.
     private var lastPractisedText: String {
         guard let date = history.lastPracticed else { return "Not yet" }
         return date.formatted(.relative(presentation: .named))

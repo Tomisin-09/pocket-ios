@@ -58,6 +58,10 @@
 │              the hour a run started, and by weekday in the calendar's own week order; its sittings by length,
 │              bucketed on printed minutes, with the middle sitting the shorter of two middles. A headline
 │              names a part only when it is strictly the biggest on printed minutes, so a tie says nothing.
+│              It adds PracticeGoals (*Goals*): By goal's rows put back in rank order, met goals then Free
+│              play last, with last practised read under goalRows' own rule (a run two goals claim dates the
+│              higher-ranked one only), and the middle of the month's practised days. The goal echo it
+│              replaced (LongTermGoalEcho, ADR 0171 D7) is gone. PracticeLog.HoursFigure prints "1 h 20 min".
 │   Services — Persistence (SwiftData), Sync (CloudKit, planned), AIClient (→ proxy).
 │              MusicKit (browse) is PLANNED-ONLY and not shipped — no MusicKit import,
 │              no MPMediaLibrary, no NSAppleMusicUsageDescription
