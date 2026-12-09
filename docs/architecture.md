@@ -54,6 +54,10 @@
 │              ADR 0299 lets a goal be a set: GoalClaim.songSourceIDs holds every song of it, and goalRows opens a
 │              set onto its songs (the ones at nothing included) rather than kinds of work.
 │              ADR 0269 adds PracticeProgress.day: a chosen day's figures, read off the same bucket the chart draws.
+│              ADR 0351 adds PracticeRhythm (*When you play*): a month's minutes by part of the day, counted by
+│              the hour a run started, and by weekday in the calendar's own week order; its sittings by length,
+│              bucketed on printed minutes, with the middle sitting the shorter of two middles. A headline
+│              names a part only when it is strictly the biggest on printed minutes, so a tie says nothing.
 │   Services — Persistence (SwiftData), Sync (CloudKit, planned), AIClient (→ proxy).
 │              MusicKit (browse) is PLANNED-ONLY and not shipped — no MusicKit import,
 │              no MPMediaLibrary, no NSAppleMusicUsageDescription

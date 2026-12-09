@@ -463,6 +463,25 @@ song played too, so a song block left paused doesn't add up while you're away. A
 deleted keeps its minutes and is marked *Deleted*. Play-alongs from before Red Moon
 started noting which song they were are listed together as *Song not recorded*.
 
+### When you play
+
+Under the month, **More about** that month has a **When you play** row. It shows its answer before
+you open it: the part of the day you played most in, and how long a middle sitting ran, such as
+*Evenings, mostly · 22 min a sitting*. It follows the month you have paged to, and it isn't there for
+a month with nothing in it.
+
+Open it for one answer at a time:
+
+- **Time of day**: the month's minutes in the morning (5am–12), afternoon (12–5pm), evening (5–10pm)
+  and late (after 10pm). Each drill or loop counts in the part of the day you started it.
+- **Day**: the month's minutes on each day of the week, all its Mondays together, all its Tuesdays
+  together, and so on.
+- **Length**: how many sittings ran under 10 minutes, 10–20, 20–40, and 40 or more. A sitting is
+  practice with no gap longer than 30 minutes.
+
+The headline names the part with the most time. When two parts have the same time there is no
+headline, since neither one is *mostly*.
+
 ### All-time
 
 - **Time played and sessions**, with the date you started. Under an hour it reads in minutes; past

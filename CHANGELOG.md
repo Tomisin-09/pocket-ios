@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **When you play** (ADR 0351). The Practice log has a new **More about** section under the month,
+  with a **When you play** row that shows its answer: the part of the day you played most in, and how
+  long a middle sitting ran (*Evenings, mostly · 22 min a sitting*). Open it to see that month's
+  minutes by time of day or by day of the week, or its sittings by length. It follows the month
+  you've paged to.
 - **A note keeps the command tempo change made with it** (ADR 0348). Write a note on the screen at the
   end of a run and move the command tempo there, and the note now shows the move beside the tempo you
   played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as

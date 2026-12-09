@@ -103,6 +103,7 @@ struct PracticeLogView: View {
                     noHistoryYet
                 } else {
                     let library = self.names
+                    let monthStarts = PracticeLogPages.monthStarts(since: since, now: now)
                     PracticeLogWeekSection(records: records,
                                            starts: PracticeLogPages.weekStarts(since: since, now: now),
                                            names: library,
@@ -110,11 +111,14 @@ struct PracticeLogView: View {
                                            selectedDay: $weekDay,
                                            now: now)
                     PracticeLogMonthSection(records: records,
-                                            starts: PracticeLogPages.monthStarts(since: since, now: now),
+                                            starts: monthStarts,
                                             names: library,
                                             position: $monthPosition,
                                             selectedDay: $monthDay,
                                             now: now)
+                    // The month's own follow-ups, for whichever month the pager shows (ADR 0351 D4).
+                    PracticeLogMoreSection(records: records, starts: monthStarts,
+                                           position: monthPosition, now: now)
                     allTimeSection(allTime)
                     // A read-only reflection of the Practice list (ADR 0171 D6) — no controls, so
                     // this screen stays read-back-only per ADR 0117. Renders nothing when the

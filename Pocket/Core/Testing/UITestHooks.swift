@@ -205,4 +205,9 @@ enum UITestHooks {
     static let practiceLogKind = "practiceLog.kind"
     /// The *By kind* / *By song* switch over *What you played* (ADR 0295).
     static let practiceLogGrouping = "practiceLog.grouping"
+    /// The *When you play* row under the month, and the switch on the screen it opens (ADR 0351 D5).
+    /// An identifier because the row's label is its answer (*Evenings, mostly · 24 min a sitting*),
+    /// which changes with the seed's dates and the hour the test runs.
+    static let practiceLogWhenYouPlay = "practiceLog.whenYouPlay"
+    static let whenYouPlayAnswer = "whenYouPlay.answer"
 }
