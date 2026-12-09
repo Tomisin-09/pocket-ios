@@ -220,4 +220,6 @@ enum UITestHooks {
     static let practiceLogRecap = "practiceLog.recap"
     static let monthRecapPicture = "monthRecap.picture"
     static let monthRecapShare = "monthRecap.share"
+    /// The Practice log's ⋯ menu (ADR 0351 D8), which holds *Export spreadsheet…*.
+    static let practiceLogActions = "practiceLog.actions"
 }

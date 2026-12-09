@@ -29,6 +29,13 @@ struct RecapPicture: View {
             case .month: "Month"
             }
         }
+
+        /// The picture the recap opens on (D2): Tempos, unless the month reached no new tempo, when that
+        /// picture would be mostly empty and Month opens instead (Tomisin, 2026-12-09). Tempos stays on
+        /// the switch either way, with the songs played most.
+        static func opening(for summary: MonthRecap.Summary) -> Kind {
+            summary.tempos.isEmpty ? .month : .tempos
+        }
     }
 
     /// 3:4, at 3× a 1080 × 1440 image.

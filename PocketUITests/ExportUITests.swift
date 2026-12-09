@@ -268,6 +268,34 @@ final class ExportUITests: UITestCase {
         return false
     }
 
+    /// The Practice log's ⋯ menu offers **Export spreadsheet…** (ADR 0351 D8), and it reaches the
+    /// share sheet on a CSV. What the file holds is `PracticeLogSpreadsheetTests`'; this is the door.
+    @MainActor
+    func testThePracticeLogExportsAsASpreadsheet() {
+        let app = launchApp(extraArguments: ["-seedHistory"])
+        let door = app.buttons[UITestHooks.practiceLogDoor]
+        XCTAssertTrue(door.waitForExistence(timeout: Self.uiTimeout), "no This week strip on Home")
+        XCTAssertTrue(tapItem(door, revealing: app.navigationBars["Practice log"]),
+                      "the This week strip opened no Practice log")
+
+        // Tapped by coordinate, as Take actions is above: a toolbar `Menu` is never hittable on CI's iOS 18.
+        let actions = app.buttons[UITestHooks.practiceLogActions]
+        XCTAssertTrue(actions.waitForExistence(timeout: Self.uiTimeout), "the Practice log has no ⋯ menu")
+        actions.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+
+        let export = app.buttons["Export spreadsheet…"]
+        XCTAssertTrue(export.waitForExistence(timeout: Self.uiTimeout), "the ⋯ menu has no Export spreadsheet…")
+        export.tap()
+        // One run in nine (iOS 26.5, 2026-12-09) lost this tap: the recording showed the menu still open
+        // and the item untouched for the rest of the test. Tap again only when that is what happened, the
+        // menu still showing the item and no sheet, so an item that really does nothing still fails below.
+        if !app.otherElements["ActivityListView"].waitForExistence(timeout: 5), export.exists {
+            export.tap()
+        }
+
+        assertShareSheetOpens(showing: NSPredicate(format: "label ENDSWITH %@", ".csv"), in: app)
+    }
+
     /// Home → Journal → the seeded take's row, scrolled into reach.
     @MainActor
     private func openJournalTake(in app: XCUIApplication) throws -> XCUIElement {

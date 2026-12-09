@@ -21,8 +21,9 @@ struct MonthRecapView: View {
     @Query private var profiles: [Profile]
     @Environment(\.moonTheme) private var theme
 
-    /// Tempos is what it opens on (D2).
-    @State private var kind = RecapPicture.Kind.tempos
+    /// The picture the player chose on the switch, or `nil` until they choose one, which shows the one
+    /// the month opens on (`RecapPicture.Kind.opening(for:)`, D2).
+    @State private var chosen: RecapPicture.Kind?
     /// The picture showing, rendered for the share sheet. Redrawn when the other one is chosen.
     @State private var shared: UIImage?
 
@@ -30,10 +31,15 @@ struct MonthRecapView: View {
         MonthRecap.summary(records, month: month, names: names, moments: moments)
     }
 
+    /// The picture showing: the one chosen, or the one the month opens on.
+    private var kind: RecapPicture.Kind {
+        chosen ?? summary.map(RecapPicture.Kind.opening(for:)) ?? .tempos
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Picker("Picture", selection: $kind) {
+                Picker("Picture", selection: Binding(get: { kind }, set: { chosen = $0 })) {
                     ForEach(RecapPicture.Kind.allCases) { kind in
                         Text(kind.label).tag(kind)
                     }

@@ -94,17 +94,17 @@ struct PracticeLogView: View {
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
+        // Mapped once per pass and handed down: both sections, every page and the export read these.
+        let records = runs.map(\.record)
+        let library = records.isEmpty ? PracticeBreakdown.Names() : self.names
+        let now = Date.now
         ScrollView {
-            // Mapped once per pass and handed down: both sections and every page read this array.
-            let records = runs.map(\.record)
-            let now = Date.now
             let since = records.first?.startedAt
             let allTime = PracticeProgress.allTime(records: records, inventory: inventory)
             VStack(alignment: .leading, spacing: 30) {
                 if allTime.isEmpty {
                     noHistoryYet
                 } else {
-                    let library = self.names
                     let moments = MonthRecap.Moments(takes: recordings.map(\.createdAt),
                                                      notes: journalEntries.map(\.createdAt))
                     recapCard(records: records, names: library, moments: moments, now: now)
@@ -134,6 +134,14 @@ struct PracticeLogView: View {
         .navigationTitle("Practice log")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())
+        .toolbar {
+            if !records.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    PracticeLogActionsMenu(file: PracticeLogSpreadsheetFile(
+                        records: records, names: library, fileName: PracticeLogSpreadsheet.fileName(now: now)))
+                }
+            }
+        }
     }
 
     // MARK: - ‹Month›, in full

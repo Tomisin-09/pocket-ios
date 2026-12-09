@@ -474,7 +474,8 @@ The recap is a picture of the month, in two versions behind a switch:
 
 - **Tempos** lists the drills that reached a tempo they had never been logged at before that
   month, each from where the month found it to where it left it (*84 → 96*), then the songs you
-  played most. A month with no new tempos simply leaves that part out.
+  played most. A month with no new tempos simply leaves that part out, and its recap opens on
+  **Month** instead.
 - **Month** shows the month's grid, shaded the same way as the one in the log.
 
 Both carry your artist name if you have set one, what you play (from **Settings ▸ You**), and the
@@ -528,6 +529,19 @@ in Settings and your goals in **Practice ▸ Edit goals**; nothing on this scree
   as mastered when it is rated 5 **at full speed**: a 5 at a slower tempo is the cue to raise it.
   Deliberately at the bottom: it measures the size of your library rather than the work, and it can
   go *down* when you delete a drill.
+
+### The log as a spreadsheet
+
+The **⋯** button at the top right of the Practice log has **Export spreadsheet…**. It makes a CSV
+file of everything you have logged, one row for each drill, loop or song you played, oldest first:
+the date and time you started, the minutes, the kind of practice, its name as it is now, the song it
+counts under, and its tempo (a BPM and its rhythm for an exercise, a percentage of the original
+speed for a loop). The share sheet takes it from there: save it to Files, mail it to yourself, or
+open it in Numbers, Excel or Google Sheets.
+
+The file holds only what happened, with no totals and no scores; add your own if you want them. It
+is made on your phone and goes only where you send it. The button isn't there until you have logged
+something.
 
 ### What the practice log does not do
 

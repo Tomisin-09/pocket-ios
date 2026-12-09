@@ -25,15 +25,20 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Export as spreadsheet** (ADR 0351). The Practice log has a **⋯** button at the top right with
+  **Export spreadsheet…**, which makes a CSV file of everything you've logged: one row for each
+  drill, loop or song you played, with the date and time, the minutes, the kind, its name, the song
+  it counts under, and its tempo. Save it to Files, mail it, or open it in Numbers, Excel or Google
+  Sheets. It holds what happened and nothing else: no totals, no scores.
 - **‹Month›, in full** (ADR 0351). In the first week of a month, a card at the top of the Practice
   log opens a recap of the month just ended, and **More about** any finished month has a row that
   opens the same recap. It is a picture you can keep or send: **Tempos** lists the drills that
   reached a new tempo that month (*84 → 96*) and the songs you played most, and **Month** shows the
-  month's grid. Both carry the Red Moon moon and wordmark in your theme, your artist name, the
-  month, what you play, and the month's time, takes and notes. **Share this picture** sends it as an
-  image to WhatsApp, Messages and the rest, and **Save Image** puts it in Photos: the first time,
-  Red Moon asks to add to your Photos (it can't see what's already there). Nothing leaves your phone
-  unless you share it.
+  month's grid; a month with no new tempo opens on **Month**. Both carry the Red Moon moon and
+  wordmark in your theme, your artist name, the month, what you play, and the month's time, takes and
+  notes. **Share this picture** sends it as an image to WhatsApp, Messages and the rest, and **Save
+  Image** puts it in Photos: the first time, Red Moon asks to add to your Photos (it can't see what's
+  already there). Nothing leaves your phone unless you share it.
 - **When you play** (ADR 0351). The Practice log has a new **More about** section under the month,
   with a **When you play** row that shows its answer: the part of the day you played most in, and how
   long a middle sitting ran (*Evenings, mostly · 22 min a sitting*). Open it to see that month's

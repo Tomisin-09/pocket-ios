@@ -161,8 +161,10 @@ been practised, so neither is the way in.
   `A middle day you played`. Each row shows its answer before you open it.
 - **`All-time`** — time played and sessions with the date you started, and
   **`What you've built`**: counts of `Exercises`, `Loops`, `Mastered` and `Notes`.
+- **⋯** (top right) — `Export spreadsheet…`: every run as a row of a CSV file, through the share
+  sheet.
 
-With no finished runs it says `Nothing here yet` and describes what will fill it.
+With no finished runs it says `Nothing here yet` and describes what will fill it, and has no ⋯.
 
 Nothing on this screen is a grade, and there is no target anywhere on it.
 

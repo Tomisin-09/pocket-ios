@@ -134,6 +134,14 @@ final class MonthRecapTests: XCTestCase {
         XCTAssertEqual(recap.holds, "1 h 20 min")
     }
 
+    func testAMonthWithNoNewTempoOpensOnItsMonthPicture() throws {
+        let raised = try XCTUnwrap(summary([drill(spider, date(1), bpm: 80), drill(spider, date(2), bpm: 84)]))
+        XCTAssertEqual(RecapPicture.Kind.opening(for: raised), .tempos)
+        let flat = try XCTUnwrap(summary([song("bend", date(2), minutes: 30)]))
+        XCTAssertEqual(RecapPicture.Kind.opening(for: flat), .month,
+                       "a Tempos picture with no tempos on it is mostly empty")
+    }
+
     func testAMonthWithNoPracticeHasNoRecap() {
         XCTAssertNil(summary([song("bend", date(2, month: 10), minutes: 30)]))
     }

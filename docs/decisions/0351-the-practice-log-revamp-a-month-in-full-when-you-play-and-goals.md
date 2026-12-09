@@ -2,8 +2,8 @@
 
 - **Status:** Proposed. Tomisin chose on 2026-12-09: both recap pictures (D2), *What you played*
   inline (D3), Goals opening the By goal rows with the time line (D6, D7), headings for the three
-  periods (D10), and the recap card in the first week plus a row for every finished month (D1). The
-  rest follows the
+  periods (D10), the recap card in the first week plus a row for every finished month (D1), and
+  Export as spreadsheet (D8, confirmed by building it as slice 4). The rest follows the
   canvas and is drafted for review. The design is the canvas *Red Moon — Building on the practice log*, page *Lighter*
   (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). To be built in slices (below) on
   `pocket-523-practice-log-revamp`.
@@ -80,7 +80,9 @@ player shares it.
 
 - Both carry the Red Moon wordmark, the player's artist name if they set one, the month, and
   their instrument.
-- **Tempos** (what it opens on): the month's new tempos (`TempoRecord`: faster than that drill had
+- **Tempos** (what it opens on, unless the month reached no new tempo: then **Month** opens, since
+  the Tempos picture would be mostly empty, Tomisin 2026-12-09; `RecapPicture.Kind.opening(for:)`):
+  the month's new tempos (`TempoRecord`: faster than that drill had
   been logged at that rhythm), each as *from → to*, at most three, then *and N more*. Then *Played
   most*, the two songs with the most time. Then the month's time, takes and notes. A month with no
   new tempos has a picture without that section, never a line saying there were none.
@@ -195,11 +197,38 @@ of themselves, from *How long most days?*, and the planner already uses it to si
 beside what happened, it is something to correct, and correcting it changes the sessions the app
 builds. It is not per goal: 0298's refusal of a time target per goal stands.
 
-### D8 — Export as spreadsheet, from the ⋯ menu (proposed, not yet confirmed)
+### D8 — Export as spreadsheet, from the ⋯ menu
 
 The Practice log's ⋯ menu offers *Export as spreadsheet*: a CSV of every run (date, start, minutes,
 kind, name as it is now, song) handed to the share sheet, local like the other exports (ADR 0236).
-Built last.
+Built last. Confirmed by Tomisin on 2026-12-09, once the recap was on the phone.
+
+As built (slice 4):
+
+- **The menu.** `ellipsis.circle` at the top right of the Practice log, labelled *Practice log
+  actions*, holding one item, *Export spreadsheet…*: named as *Export take…* is, ellipsis and all,
+  because the share sheet comes next. *Export as spreadsheet…* was tried first and the menu broke it
+  as *spread-sheet*. Absent when nothing has been logged: a file of one header row says nothing.
+- **The columns** (`PracticeLogSpreadsheet.header`): Date, Start, Minutes, Kind, Name, Song,
+  Tempo (BPM), Rhythm, Speed (%). The last three are added to D8's list because the log holds them
+  and they are what a player charts. A loop's tempo is a percent of the original (ADR 0082) and an
+  exercise's a BPM, and a run never has both, so they are two numeric columns rather than one of
+  mixed text. The rhythm is given only beside a BPM, which is the only thing it qualifies (ADR 0121).
+- **Every run, oldest first**, one row each. No totals, no best, nothing that grades (ADR 0070): a
+  spreadsheet can add those, and the file does not.
+- **Names as *What you played* gives them** (`PracticeBreakdown.name(of:names:)`): the live name, or
+  the name a deleted unit was logged under. **Song** is the song the run counts under in *By song*
+  (ADR 0295), so a filter on it gathers a song's play-alongs, its loops, and any exercise linked to that song alone.
+- **Date and start in the phone's own calendar**, as `2026-11-03` and `07:30`, which every
+  spreadsheet reads as a date and a time. Minutes to one decimal, with a full stop whatever the
+  region, because the comma is the separator.
+- **Read back as written.** RFC 4180 quoting, CRLF line ends, and a UTF-8 byte-order mark so Excel
+  doesn't garble `·` and accented names. A text cell that starts with `=`, `+`, `-` or `@` is led
+  with an apostrophe so no spreadsheet runs it as a formula: a name can come from someone else, in a
+  routine or song they sent (ADR 0188).
+- **A file, not an image** (contrast D2): `PracticeLogSpreadsheetFile` is a `Transferable` CSV
+  through `ShareLink`, written into the outbox (ADR 0236) only once a destination is picked, and
+  named *Red Moon practice log · 9 Dec 2026.csv*.
 
 ### D9 — Send my summary is not in this build
 
@@ -236,14 +265,15 @@ Home's, not a part of a long screen.
 3. **The recap**: the card, the screen, both pictures and sharing. `ImageRenderer` is new to the
    app; a hosted-window snapshot checks the picture. Built 2026-12-09 (`MonthRecap`,
    `MonthRecapView`, `RecapPicture`), with the row for every finished month (D1).
-4. **Export as spreadsheet**, if D8 is confirmed.
+4. **Export as spreadsheet** (D8). Built 2026-12-09 (`PracticeLogSpreadsheet`,
+   `PracticeLogActionsMenu`).
 
 The CI UI-tests job timeout (90 → 120 minutes) rides on this branch; it is not part of this
 decision. Why is in `ci.yml`.
 
 ## Consequences
 
-- **Privacy:** nothing new leaves the phone except a picture or a file the player shares
+- **Privacy:** nothing new leaves the phone except a picture or a spreadsheet the player shares
   themselves. The privacy manifest and the App Store label don't change: saving to Photos collects
   nothing. **Info.plist gains `NSPhotoLibraryAddUsageDescription`** (add-only; the app still carries
   no key to read the library), so the microphone and notifications are no longer the only

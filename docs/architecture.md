@@ -68,6 +68,10 @@
 │              RecapPicture is drawn into an image by ImageRenderer, the app's first use of it, and shared
 │              as a UIImage with link metadata (SharePresenter); Save Image uses the add-only
 │              NSPhotoLibraryAddUsageDescription, the app's only Photos key.
+│              Core/Export/PracticeLogSpreadsheet (*Export as spreadsheet*, ADR 0351 D8): every run as a
+│              CSV row, oldest first, named as What you played names it; RFC 4180 quoting, CRLF, a UTF-8
+│              BOM, and an apostrophe before a cell that starts like a formula. Shared as a file through
+│              ShareLink (PracticeLogSpreadsheetFile), written into ExportStaging's outbox on demand.
 │   Services — Persistence (SwiftData), Sync (CloudKit, planned), AIClient (→ proxy).
 │              MusicKit (browse) is PLANNED-ONLY and not shipped — no MusicKit import,
 │              no MPMediaLibrary, no NSAppleMusicUsageDescription
