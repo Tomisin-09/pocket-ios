@@ -143,6 +143,12 @@ enum PracticeBreakdown {
         }
     }
 
+    /// What *What you played* names a run's row, for a list of runs outside it: the spreadsheet export
+    /// (ADR 0351 D8). The same name, so a run reads one way wherever it appears.
+    static func name(of record: SessionRecord, names: Names) -> String {
+        describe(record, names: names).name
+    }
+
     /// The live name first, so a rename shows here the moment it is made; the name the row was logged
     /// under for a unit that has since been deleted; and a plain placeholder when the log never knew.
     private static func describe(_ record: SessionRecord, names: Names) -> Described {

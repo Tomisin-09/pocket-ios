@@ -2,7 +2,8 @@ import SwiftData
 import XCTest
 @testable import Pocket
 
-/// The long-term goal model, its ordering store, and the read-only Progress echo (ADR 0171).
+/// The long-term goal model and its ordering store (ADR 0171). The echo on the Practice log these
+/// tests also covered was replaced by its Goals screen (ADR 0351 D6), tested in `PracticeGoalsTests`.
 ///
 /// `LongTermGoal` is a `@Model`, but every object here is **uninserted** — the XCTest host's
 /// container has its own traps (`docs/swiftdata-gotchas.md`) and none of this behaviour needs a
@@ -76,52 +77,5 @@ final class LongTermGoalTests: XCTestCase {
         let done = goal("Done", order: 1, isMet: true)
         let alsoLive = goal("Also live", order: 2)
         XCTAssertEqual(LongTermGoalStore.ranking([live, done, alsoLive]), [live.uid, alsoLive.uid])
-    }
-
-    // MARK: - The Progress echo
-
-    private func library(lastPracticed: Date?) -> PlannerLibrary {
-        PlannerLibrary(exercises: [PlannerExercise(uid: UUID(), template: .picking, mastery: 2,
-                                                   lastPracticed: lastPracticed, estimatedMinutes: 10)])
-    }
-
-    func testEchoReportsWhenSomethingServingTheGoalWasLastPractised() {
-        let served = Date(timeIntervalSince1970: 1_700_000_000)
-        let projection = goal("Build speed", order: 0, skills: ["pick.alternate"]).plannerProjection
-        let readings = LongTermGoalEcho.readings(for: [projection],
-                                                 library: library(lastPracticed: served))
-        XCTAssertEqual(readings.count, 1)
-        XCTAssertEqual(readings[0].lastServed, served)
-        XCTAssertEqual(readings[0].skillCount, 1)
-    }
-
-    func testEchoReportsNotYetWhenNothingServingTheGoalHasBeenPractised() {
-        let projection = goal("Build speed", order: 0, skills: ["pick.alternate"]).plannerProjection
-        let readings = LongTermGoalEcho.readings(for: [projection], library: library(lastPracticed: nil))
-        XCTAssertNil(readings[0].lastServed, "never practised reads as 'not yet', not as a zero")
-    }
-
-    /// The reason goals are derived one at a time. `deriveCandidates` keeps only the strongest claim
-    /// on a unit, so deriving the list in one pass would let the top-ranked goal take sole credit for
-    /// shared material — and the echo would say "not yet" about a goal the player served this morning.
-    func testTwoGoalsSharingMaterialAreBothCredited() {
-        let served = Date(timeIntervalSince1970: 1_700_000_000)
-        let projections = [goal("First", order: 0, skills: ["pick.alternate"]).plannerProjection,
-                           goal("Second", order: 1, skills: ["pick.economy"]).plannerProjection]
-        let readings = LongTermGoalEcho.readings(for: projections,
-                                                 library: library(lastPracticed: served))
-        XCTAssertEqual(readings.map(\.lastServed), [served, served])
-    }
-
-    /// The echo must never gain a denominator (ADR 0171 D7) — a skill **count** is a fact about the
-    /// goal; a count over a total would state a target, and a target is habit-pressure.
-    func testEchoCarriesNoTotalToDivideBy() {
-        let projection = goal("Broad", order: 0,
-                              skills: ["pick.alternate", "pick.economy", "fret.legato"]).plannerProjection
-        let reading = LongTermGoalEcho.readings(for: [projection], library: library(lastPracticed: nil))[0]
-        XCTAssertEqual(reading.skillCount, 3)
-        let fields = Mirror(reflecting: reading).children.compactMap(\.label)
-        XCTAssertEqual(Set(fields), ["goalUID", "skillCount", "lastServed"],
-                       "no covered/total/percentage may appear on a reading")
     }
 }

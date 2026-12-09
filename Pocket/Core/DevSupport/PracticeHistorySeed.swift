@@ -27,6 +27,17 @@ enum PracticeHistorySeed {
 
     static let launchArgument = "-seedHistory"
 
+    /// The long-term goals alone, into a store with none, **whatever runs it holds**. For a UI test that
+    /// needs goals to exist (the Practice log's Goals row, ADR 0351 D6) on a simulator where earlier
+    /// tests have already logged runs, so `-seedHistory` writes nothing. The shoot doesn't need it:
+    /// it erases the simulator first.
+    static let goalsLaunchArgument = "-seedGoals"
+
+    /// Practice in **last month**, when it has none, whatever else the store holds. For the UI test of a
+    /// finished month's recap row (ADR 0351 D1): `-seedHistory` writes nothing into a store earlier
+    /// tests have logged runs in, so last month may be empty on a simulator that started this month.
+    static let lastMonthLaunchArgument = "-seedLastMonth"
+
     /// Which of the last six weeks were practised, as whole days back from today.
     ///
     /// Chosen rather than generated, to satisfy three markers at once: `journal/progress` wants
@@ -106,6 +117,36 @@ enum PracticeHistorySeed {
         seedLongTermGoals(songs: (try? context.fetch(FetchDescriptor<Song>())) ?? [], into: context)
         seedRoutines(exercises: exercises, loops: loops, into: context)
 
+        context.saveOrLog()
+    }
+
+    /// Write the two long-term goals if launched with `-seedGoals` and there are none.
+    @MainActor
+    static func seedGoalsIfAsked(into context: ModelContext) {
+        guard CommandLine.arguments.contains(goalsLaunchArgument) else { return }
+        seedLongTermGoals(songs: (try? context.fetch(FetchDescriptor<Song>())) ?? [], into: context)
+        context.saveOrLog()
+    }
+
+    /// Write three runs of one exercise into last month if launched with `-seedLastMonth` and it has
+    /// none: 80, 84 and 88 BPM in eighths, so the month's recap has a tempo line as well as its row.
+    @MainActor
+    static func seedLastMonthIfAsked(into context: ModelContext, now: Date = .now) {
+        guard CommandLine.arguments.contains(lastMonthLaunchArgument) else { return }
+        let calendar = Calendar.current
+        let thisMonth = PracticeLog.monthInterval(containing: now, calendar: calendar)
+        guard let lastDay = calendar.date(byAdding: .day, value: -1, to: thisMonth.start) else { return }
+        let lastMonth = PracticeLog.monthInterval(containing: lastDay, calendar: calendar)
+        let runs = (try? context.fetch(FetchDescriptor<PracticeRun>())) ?? []
+        guard !runs.contains(where: { lastMonth.start <= $0.startedAt && $0.startedAt < lastMonth.end }) else { return }
+        let exercise = ((try? context.fetch(FetchDescriptor<Exercise>())) ?? []).first
+        for (day, bpm) in [(3, 80), (10, 84), (17, 88)] {
+            guard let date = calendar.date(byAdding: .day, value: day - 1, to: lastMonth.start),
+                  let start = calendar.date(bySettingHour: 19, minute: 0, second: 0, of: date) else { continue }
+            context.insert(PracticeRun(startedAt: start, durationSeconds: 20 * 60, kind: .exercise,
+                                       unitUID: exercise?.uid, tempoBPM: bpm, notesPerBeat: 2,
+                                       unitLabel: exercise?.name))
+        }
         context.saveOrLog()
     }
 

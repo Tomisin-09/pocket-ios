@@ -52,8 +52,8 @@ final class LongTermGoal {
     var setSongIDs: [String] = []
 
     /// Whether the player has marked this goal **met** (ADR 0015 S6, same semantics as `Goal`) — a
-    /// met goal contributes no candidates without being deleted, and still shows in the list and
-    /// the Progress echo.
+    /// met goal contributes no candidates without being deleted, and still shows in the list and,
+    /// when it had time, on the Practice log's Goals screen (ADR 0351 D6).
     var isMet: Bool = false
 
     /// When the goal was created. A record, **not a horizon** — nothing reads it to compute

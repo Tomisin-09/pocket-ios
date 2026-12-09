@@ -4,6 +4,10 @@
   checked on the simulator and on a device. Still owed: the Practice log figures in the reshoot
   (Consequences).
 - **Date:** 2026-10-02
+- **Amended by:** ADR 0351 (2026-12-09) — **D1**: the current month's header names the month alone
+  (*December*), not *This month · October*, and the week's, the month's and All-time's headers are
+  headings in large type (0351 D10). Past periods are named as D1 says; D2's arrows and its way back
+  to now are unchanged.
 - **Amended by:** ADR 0322 (2026-11-26) — **D3**: the song player now writes rows, for the time its
   audio sounded: a loop played there is listed under **Loops** with the trainer's runs, and the rest
   is a new kind, **Exploring**, on the song. D3's refusal to time parts of the app stands: these are

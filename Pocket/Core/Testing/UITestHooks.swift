@@ -205,4 +205,21 @@ enum UITestHooks {
     static let practiceLogKind = "practiceLog.kind"
     /// The *By kind* / *By song* switch over *What you played* (ADR 0295).
     static let practiceLogGrouping = "practiceLog.grouping"
+    /// The *When you play* row under the month, and the switch on the screen it opens (ADR 0351 D5).
+    /// An identifier because the row's label is its answer (*Evenings, mostly · 24 min a sitting*),
+    /// which changes with the seed's dates and the hour the test runs.
+    static let practiceLogWhenYouPlay = "practiceLog.whenYouPlay"
+    static let whenYouPlayAnswer = "whenYouPlay.answer"
+    /// The *Goals* row beside it, and each goal's row on the screen it opens (ADR 0351 D6). The same
+    /// reason: both labels carry the month's minutes.
+    static let practiceLogGoals = "practiceLog.goals"
+    static let practiceGoalsRow = "practiceGoals.row"
+    /// ‹Month›, in full (ADR 0351 D1): the card that leads the log in a month's first week, the row
+    /// under *More about* a finished month, and on the recap screen its picture switch and share.
+    static let practiceLogRecapCard = "practiceLog.recapCard"
+    static let practiceLogRecap = "practiceLog.recap"
+    static let monthRecapPicture = "monthRecap.picture"
+    static let monthRecapShare = "monthRecap.share"
+    /// The Practice log's ⋯ menu (ADR 0351 D8), which holds *Export spreadsheet…*.
+    static let practiceLogActions = "practiceLog.actions"
 }

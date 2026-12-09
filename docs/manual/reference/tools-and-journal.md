@@ -141,10 +141,10 @@ been practised, so neither is the way in.
 - **`This week`** — minutes and days, over a bar per day. **‹** and **›** beside the title step back
   and forward a week, as does swiping the chart; once you have gone back, `This week` in the header
   returns to now, and the title names the week instead.
-- **The month section** — its header names the month it is showing (*This month · August*), because
-  a calendar grid with no month on it is ambiguous once you have scrolled past the top. Minutes,
-  days, new tempos when there are any, the longest day once there are two days to compare, and a grid
-  shaded relative to that month's longest day, with a `Less` → `More` key. It pages like the week,
+- **The month section** — its heading names the month it is showing (*August*), because a calendar
+  grid with no month on it is ambiguous once you have scrolled past the top. Minutes, days, new
+  tempos when there are any, the longest day once there are two days to compare, and a grid shaded
+  against a typical day of that month, with a `Less` → `More` key. It pages like the week,
   with `This month` to return.
 - **`What you played`** — under both, the period's time by kind, largest first; tap a kind to open it
   onto the exercises, loops or songs. `By kind` and `By song` regroup it: by song, each song with its
@@ -152,10 +152,19 @@ been practised, so neither is the way in.
   them: each goal with its time, opening onto kinds of work (a set onto its songs), and `Free play` (*Practice no goal
   names*) opening onto the songs it went on. A goal with no time reads *0 min*. Tap a practised bar
   or day to narrow it to that day, and the date beside the title to widen it again.
+- **More about** ‹month› — at the foot of the month section, following its pager, and absent for a month with nothing
+  in it. A month that is over has its recap first (in the first week of the next month, a card
+  above This week opens it too): `Tempos` lists the drills that reached a new tempo and the songs
+  played most, `Month` the month's grid, and `Share this picture` sends the picture. `When you play` shows the month's minutes by `Time of day` or by `Day`, or its sittings by
+  `Length`. `Goals`, once you have a long-term goal, lists your goals in rank order with their time
+  and when each was last practised, then `Free play`, then `Time most days`: `You chose` and
+  `A middle day you played`. Each row shows its answer before you open it.
 - **`All-time`** — time played and sessions with the date you started, and
   **`What you've built`**: counts of `Exercises`, `Loops`, `Mastered` and `Notes`.
+- **⋯** (top right) — `Export spreadsheet…`: every run as a row of a CSV file, through the share
+  sheet.
 
-With no finished runs it says `Nothing here yet` and describes what will fill it.
+With no finished runs it says `Nothing here yet` and describes what will fill it, and has no ⋯.
 
 Nothing on this screen is a grade, and there is no target anywhere on it.
 

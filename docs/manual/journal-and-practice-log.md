@@ -463,6 +463,64 @@ song played too, so a song block left paused doesn't add up while you're away. A
 deleted keeps its minutes and is marked *Deleted*. Play-alongs from before Red Moon
 started noting which song they were are listed together as *Song not recorded*.
 
+### A month, in full
+
+In the first week of a month, a card at the top of the Practice log opens a recap of the month just
+ended: *November, in full*, over what the month holds, such as *3 new tempos · 6 takes · 11 notes*.
+After that week the card goes, and the same recap is the first row of **More about** for any month
+that is over, so you can open it whenever you like.
+
+The recap is a picture of the month, in two versions behind a switch:
+
+- **Tempos** lists the drills that reached a tempo they had never been logged at before that
+  month, each from where the month found it to where it left it (*84 → 96*), then the songs you
+  played most. A month with no new tempos simply leaves that part out, and its recap opens on
+  **Month** instead.
+- **Month** shows the month's grid, shaded the same way as the one in the log.
+
+Both carry your artist name if you have set one, what you play (from **Settings ▸ You**), and the
+month's time, takes and notes. **Share this picture** sends it as an image through the share sheet,
+to WhatsApp, Messages or anywhere else that takes a photo, and **Save Image** there puts it in
+Photos. The first time you save one, iOS asks whether Red Moon may add to your Photos: it can only
+add, never see what's already there. Nothing leaves your phone unless you share it, and the picture
+never compares the month with another.
+
+### When you play
+
+At the foot of the month, **More about** that month has a **When you play** row. It shows its answer before
+you open it: the part of the day you played most in, and how long a middle sitting ran, such as
+*Evenings, mostly · 22 min a sitting*. It follows the month you have paged to, and it isn't there for
+a month with nothing in it.
+
+Open it for one answer at a time:
+
+- **Time of day**: the month's minutes in the morning (5am–12), afternoon (12–5pm), evening (5–10pm)
+  and late (after 10pm). Each drill or loop counts in the part of the day you started it.
+- **Day**: the month's minutes on each day of the week, all its Mondays together, all its Tuesdays
+  together, and so on.
+- **Length**: how many sittings ran under 10 minutes, 10–20, 20–40, and 40 or more. A sitting is
+  practice with no gap longer than 30 minutes.
+
+The headline names the part with the most time. When two parts have the same time there is no
+headline, since neither one is *mostly*.
+
+### Goals
+
+Once you have a [long-term goal](sessions.md#long-term-goals), **More about** has a **Goals** row
+too. It says how the month's time divided, such as *8 h 45 min on goals · 22 h 55 min free play*.
+
+Open it to see your goals in the order you ranked them, each with its time that month and when you
+last practised it. They're counted the way **By goal** counts them: every minute once, toward the
+highest-ranked goal it fits, and **Free play** for the rest. A goal with nothing that month says *No
+time in* that month, and when you last did practise it. A goal you have marked met comes after the
+others, with a tick, when it had time that month. Tap a goal to see the kinds of work its time went
+on.
+
+Under the goals, **Time most days** puts the time you chose in Settings ▸ **You** beside a middle day
+you played that month. Only the days you played count, so a day off doesn't pull it down. Neither is
+a target, and the screen doesn't compare them. If they stop describing what you do, change the time
+in Settings and your goals in **Practice ▸ Edit goals**; nothing on this screen can be edited.
+
 ### All-time
 
 - **Time played and sessions**, with the date you started. Under an hour it reads in minutes; past
@@ -471,6 +529,19 @@ started noting which song they were are listed together as *Song not recorded*.
   as mastered when it is rated 5 **at full speed**: a 5 at a slower tempo is the cue to raise it.
   Deliberately at the bottom: it measures the size of your library rather than the work, and it can
   go *down* when you delete a drill.
+
+### The log as a spreadsheet
+
+The **⋯** button at the top right of the Practice log has **Export spreadsheet…**. It makes a CSV
+file of everything you have logged, one row for each drill, loop or song you played, oldest first:
+the date and time you started, the minutes, the kind of practice, its name as it is now, the song it
+counts under, and its tempo (a BPM and its rhythm for an exercise, a percentage of the original
+speed for a loop). The share sheet takes it from there: save it to Files, mail it to yourself, or
+open it in Numbers, Excel or Google Sheets.
+
+The file holds only what happened, with no totals and no scores; add your own if you want them. It
+is made on your phone and goes only where you send it. The button isn't there until you have logged
+something.
 
 ### What the practice log does not do
 

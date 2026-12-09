@@ -54,6 +54,24 @@
 │              ADR 0299 lets a goal be a set: GoalClaim.songSourceIDs holds every song of it, and goalRows opens a
 │              set onto its songs (the ones at nothing included) rather than kinds of work.
 │              ADR 0269 adds PracticeProgress.day: a chosen day's figures, read off the same bucket the chart draws.
+│              ADR 0351 adds PracticeRhythm (*When you play*): a month's minutes by part of the day, counted by
+│              the hour a run started, and by weekday in the calendar's own week order; its sittings by length,
+│              bucketed on printed minutes, with the middle sitting the shorter of two middles. A headline
+│              names a part only when it is strictly the biggest on printed minutes, so a tie says nothing.
+│              It adds PracticeGoals (*Goals*): By goal's rows put back in rank order, met goals then Free
+│              play last, with last practised read under goalRows' own rule (a run two goals claim dates the
+│              higher-ranked one only), and the middle of the month's practised days. The goal echo it
+│              replaced (LongTermGoalEcho, ADR 0171 D7) is gone. PracticeLog.HoursFigure prints "1 h 20 min".
+│              It adds MonthRecap (*‹Month›, in full*): one line per drill and rhythm that reached a new
+│              tempo (TempoRecord, over all of history), ordered by the month's minutes; the two library
+│              songs By song counts most; the month's takes and notes; and the first-week card's month.
+│              RecapPicture is drawn into an image by ImageRenderer, the app's first use of it, and shared
+│              as a UIImage with link metadata (SharePresenter); Save Image uses the add-only
+│              NSPhotoLibraryAddUsageDescription, the app's only Photos key.
+│              Core/Export/PracticeLogSpreadsheet (*Export as spreadsheet*, ADR 0351 D8): every run as a
+│              CSV row, oldest first, named as What you played names it; RFC 4180 quoting, CRLF, a UTF-8
+│              BOM, and an apostrophe before a cell that starts like a formula. Shared as a file through
+│              ShareLink (PracticeLogSpreadsheetFile), written into ExportStaging's outbox on demand.
 │   Services — Persistence (SwiftData), Sync (CloudKit, planned), AIClient (→ proxy).
 │              MusicKit (browse) is PLANNED-ONLY and not shipped — no MusicKit import,
 │              no MPMediaLibrary, no NSAppleMusicUsageDescription

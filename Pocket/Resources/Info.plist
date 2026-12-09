@@ -66,6 +66,15 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Red Moon uses the microphone to tune your guitar and to record your own playing as practice takes, so you can listen back to how you sounded. Audio is analysed and stored on your device, and is never uploaded.</string>
 
+	<!-- ADD-ONLY Photos access, exercised by one thing: Save Image on the share sheet
+	     for a month's recap picture (ADR 0351 D2, `SharePresenter.present(image:title:)`).
+	     Without this key iOS leaves Save Image off the sheet. It is asked for the first
+	     time the player taps Save Image, never at launch, and it cannot read the library
+	     (that would be NSPhotoLibraryUsageDescription, which the app does not carry).
+	     Says "Red Moon", never the target name. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Red Moon saves the pictures you choose to keep, such as a month's recap, to your Photos. It can only add pictures, never see or change the ones already there.</string>
+
 	<!-- The file a routine is handed over in (ADR 0188 D3). `UTType(exportedAs:)`
 	     in SharedPracticeFile.swift reads this declaration and traps at launch
 	     without it, so the two move together.

@@ -25,6 +25,31 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Export as spreadsheet** (ADR 0351). The Practice log has a **⋯** button at the top right with
+  **Export spreadsheet…**, which makes a CSV file of everything you've logged: one row for each
+  drill, loop or song you played, with the date and time, the minutes, the kind, its name, the song
+  it counts under, and its tempo. Save it to Files, mail it, or open it in Numbers, Excel or Google
+  Sheets. It holds what happened and nothing else: no totals, no scores.
+- **‹Month›, in full** (ADR 0351). In the first week of a month, a card at the top of the Practice
+  log opens a recap of the month just ended, and **More about** any finished month has a row that
+  opens the same recap. It is a picture you can keep or send: **Tempos** lists the drills that
+  reached a new tempo that month (*84 → 96*) and the songs you played most, and **Month** shows the
+  month's grid; a month with no new tempo opens on **Month**. Both carry the Red Moon moon and
+  wordmark in your theme, your artist name, the month, what you play, and the month's time, takes and
+  notes. **Share this picture** sends it as an image to WhatsApp, Messages and the rest, and **Save
+  Image** puts it in Photos: the first time, Red Moon asks to add to your Photos (it can't see what's
+  already there). Nothing leaves your phone unless you share it.
+- **When you play** (ADR 0351). The Practice log has a new **More about** section under the month,
+  with a **When you play** row that shows its answer: the part of the day you played most in, and how
+  long a middle sitting ran (*Evenings, mostly · 22 min a sitting*). Open it to see that month's
+  minutes by time of day or by day of the week, or its sittings by length. It follows the month
+  you've paged to.
+- **Goals on the Practice log** (ADR 0351). Once you have a long-term goal, **More about** has a
+  **Goals** row: *8 h 45 min on goals · 22 h 55 min free play*. It opens your goals in the order you
+  ranked them, each with its time that month and when you last practised it, counted the same way
+  as *What you played › By goal*, and *Free play* for the rest. Under them, **Time most days** puts
+  the time you chose in Settings ▸ You beside a middle day you played. It replaces the list of
+  long-term goals at the bottom of the Practice log, which counted a goal differently.
 - **A note keeps the command tempo change made with it** (ADR 0348). Write a note on the screen at the
   end of a run and move the command tempo there, and the note now shows the move beside the tempo you
   played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as
@@ -115,6 +140,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The Practice log's three parts have headings** (ADR 0351). **This week**, the month and
+  **All-time** now head their parts in large type, so it's clear where one period ends and the next
+  begins. The current month is headed with its name (*December*) rather than *This month · December*,
+  and **More about** now sits inside the month, under a small heading like *What you played*'s.
 - **Every loop shows up in Practice** (ADR 0347). Loops no longer need a command tempo before they
   appear on the Practice screen and in the Loops library. A loop without one says *No command tempo
   yet*, and tapping it opens its run, starting from the loop's own speed; starting the run gives it a

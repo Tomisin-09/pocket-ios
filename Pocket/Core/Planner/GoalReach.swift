@@ -4,7 +4,7 @@ import Foundation
 /// line under each skill in the goal editor.
 ///
 /// Counts, and nothing else. There is no "2 of 3 skills covered" and no bar: a count over a total is
-/// a score, and `LongTermGoalReading` already set this register for goals (ADR 0171 D7, ADR 0070).
+/// a score, and the Practice log's goal echo set this register for goals (ADR 0171 D7, ADR 0070).
 struct SkillReach: Equatable {
     var skillID: String
     var exercises: Int
@@ -20,8 +20,8 @@ struct SkillReach: Equatable {
 
 /// Builds the editor's reach lines. Pure and Foundation-only.
 ///
-/// **This asks `CandidateDeriver` rather than walking skill → unit itself**, for the reason
-/// `LongTermGoalEcho` gives: a second, hand-rolled walk would be a lookalike that drifts from the
+/// **This asks `CandidateDeriver` rather than walking skill → unit itself**, as `GoalAttribution`
+/// does for the Practice log (ADR 0298 D2): a second, hand-rolled walk would be a lookalike that drifts from the
 /// planner. Asking the deriver means the editor says exactly what Generate would draw on, by
 /// construction — including the routes a hand walk would forget (backing loops, ear-mode loops,
 /// tagged loops).

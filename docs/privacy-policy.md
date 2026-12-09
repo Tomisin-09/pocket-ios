@@ -1,6 +1,6 @@
 # Privacy Policy — Red Moon Practice
 
-_Last updated: 5 November 2026_
+_Last updated: 9 December 2026_
 
 Red Moon Practice ("the app") is a guitar and bass practice tool, free to download with one optional
 paid plan, published by **Deco
@@ -55,9 +55,9 @@ you gave us, and you can ask us to delete it. See *When you write to us*, below.
 You can take things out of the app as files: a backup of everything (Settings ▸
 Your data ▸ Export), a single recording, a song's audio, a song with its loops and
 markers for someone else's copy of Red Moon, an exercise, a routine with the songs it
-plays, or a tab as text or a PDF. Each file is made on your device and handed to the
-system share sheet, and you choose where it goes: AirDrop, Messages, Mail, Files or
-another app. The app does not upload it, we keep no copy of it, and the app never
+plays, a tab as text or a PDF, a picture of a month's practice, or your practice log as
+a spreadsheet. Each file is made on your device and handed to the system share sheet,
+and you choose where it goes: AirDrop, Messages, Mail, Files, Photos or another app. The app does not upload it, we keep no copy of it, and the app never
 learns where it went.
 
 **A song you send, or a routine that plays songs, carries your artist name**, if you
@@ -128,8 +128,8 @@ that screen and again in the form before you send.
 
 ## Device permissions
 
-The app asks for two system permissions, each only when you use the feature that
-needs it, and both used only on-device:
+The app asks for three system permissions, each only when you use the feature that
+needs it, and all used only on-device:
 
 - **Microphone** — for the tuner, which listens to a played string to work out its
   pitch, and for the practice takes you choose to record, which are saved locally.
@@ -140,6 +140,10 @@ needs it, and both used only on-device:
   reminder is scheduled on your device, and iOS delivers it on the days you chose.
   There is no push service, so nothing about your reminders, or about whether you
   practised, reaches us.
+- **Adding to Photos** — if you choose **Save Image** for a picture of a month's
+  practice, iOS asks whether the app may add to your Photos, at that moment and not
+  before. This permission can only add pictures: the app cannot see, read or change
+  anything already in your library, and it asks for no other access to Photos.
 
 The app does **not** ask for access to your music library. It practises against
 DRM-free audio files you import from Files or iCloud Drive, and cannot play Apple

@@ -40,6 +40,8 @@ struct PracticeLogView: View {
     @Query private var songs: [Song]
     @Query private var journalEntries: [JournalEntry]
     @Query private var longTermGoals: [LongTermGoal]
+    /// Takes, counted by month for the recap (ADR 0351 D1, D2).
+    @Query private var recordings: [Recording]
 
     /// Where each section's pager has settled, by the period's start (ADR 0241). `nil` until it has
     /// settled anywhere, which reads as the current period — the screen always opens on now.
@@ -92,34 +94,36 @@ struct PracticeLogView: View {
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
+        // Mapped once per pass and handed down: both sections, every page and the export read these.
+        let records = runs.map(\.record)
+        let library = records.isEmpty ? PracticeBreakdown.Names() : self.names
+        let now = Date.now
         ScrollView {
-            // Mapped once per pass and handed down: both sections and every page read this array.
-            let records = runs.map(\.record)
-            let now = Date.now
             let since = records.first?.startedAt
             let allTime = PracticeProgress.allTime(records: records, inventory: inventory)
             VStack(alignment: .leading, spacing: 30) {
                 if allTime.isEmpty {
                     noHistoryYet
                 } else {
-                    let library = self.names
+                    let moments = MonthRecap.Moments(takes: recordings.map(\.createdAt),
+                                                     notes: journalEntries.map(\.createdAt))
+                    recapCard(records: records, names: library, moments: moments, now: now)
                     PracticeLogWeekSection(records: records,
                                            starts: PracticeLogPages.weekStarts(since: since, now: now),
                                            names: library,
                                            position: $weekPosition,
                                            selectedDay: $weekDay,
                                            now: now)
+                    // Ends with *More about* the month, whose Goals row replaced the read-only echo of
+                    // the goal list that sat at the bottom of this screen (ADR 0351 D4, D6).
                     PracticeLogMonthSection(records: records,
                                             starts: PracticeLogPages.monthStarts(since: since, now: now),
                                             names: library,
                                             position: $monthPosition,
                                             selectedDay: $monthDay,
+                                            moments: moments,
                                             now: now)
                     allTimeSection(allTime)
-                    // A read-only reflection of the Practice list (ADR 0171 D6) — no controls, so
-                    // this screen stays read-back-only per ADR 0117. Renders nothing when the
-                    // player has authored no long-term goals.
-                    LongTermGoalEchoSection()
                 }
             }
             .padding(.horizontal, 20)
@@ -130,6 +134,34 @@ struct PracticeLogView: View {
         .navigationTitle("Practice log")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())
+        .toolbar {
+            if !records.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    PracticeLogActionsMenu(file: PracticeLogSpreadsheetFile(
+                        records: records, names: library, fileName: PracticeLogSpreadsheet.fileName(now: now)))
+                }
+            }
+        }
+    }
+
+    // MARK: - ‹Month›, in full
+
+    /// The card that leads the log in the first week of a month, for the month just ended, when it had
+    /// any practice (ADR 0351 D1). Above This week, because it is about a month that page no longer shows.
+    @ViewBuilder
+    private func recapCard(records: [SessionRecord], names: PracticeBreakdown.Names,
+                           moments: MonthRecap.Moments, now: Date) -> some View {
+        if let month = MonthRecap.cardMonth(records, now: now),
+           let summary = MonthRecap.summary(records, month: month, names: names, moments: moments) {
+            let name = PracticeLogMonthSection.title(month, now: now, calendar: .current)
+            NavigationLink {
+                MonthRecapView(records: records, names: names, month: month, monthName: name, moments: moments)
+            } label: {
+                MonthRecapCard(monthName: name, holds: summary.holds)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(UITestHooks.practiceLogRecapCard)
+        }
     }
 
     // MARK: - Nothing logged yet
@@ -154,8 +186,10 @@ struct PracticeLogView: View {
 
     // MARK: - All-time
 
+    /// Headed like the week and the month, as the screen's third part (ADR 0351 D10).
     private func allTimeSection(_ allTime: PracticeProgress.AllTime) -> some View {
-        HomeSection(title: "All-time") {
+        VStack(alignment: .leading, spacing: 10) {
+            PracticeLogHeading("All-time")
             VStack(alignment: .leading, spacing: 16) {
                 lifetimeLine(allTime.lifetime)
                 inventoryWall(allTime.inventory)

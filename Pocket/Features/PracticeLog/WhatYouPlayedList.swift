@@ -211,7 +211,7 @@ struct WhatYouPlayedList: View {
 /// Any time at all shows at least a dot, so a minute doesn't vanish beside an hour. **Nothing shows
 /// no fill**: a goal with no time (ADR 0298 D4) is an empty track, so "nothing" never reads as "a
 /// little", the rule the month grid keeps for an empty day.
-private struct ProportionBar: View {
+struct ProportionBar: View {
     let fraction: Double
     let height: CGFloat
     let emphasis: Double

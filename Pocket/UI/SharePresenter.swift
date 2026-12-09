@@ -1,3 +1,4 @@
+import LinkPresentation
 import UIKit
 
 /// Opens the system share sheet on a file, from a plain button (ADR 0236).
@@ -22,8 +23,22 @@ enum SharePresenter {
     /// Show the share sheet for `url`. Does nothing when there is no window to present from, which
     /// only happens with no scene in the foreground.
     static func present(_ url: URL) {
+        present(items: [url])
+    }
+
+    /// Show the share sheet for a picture (ADR 0351 D2), titled `title` in the sheet's header.
+    ///
+    /// The image itself, not a file holding it: an image is what WhatsApp, Messages and the other
+    /// photo-taking apps accept, and what *Save Image* saves (which also needs the add-only
+    /// `NSPhotoLibraryAddUsageDescription`). A bare image loses the sheet's preview, so it travels
+    /// with link metadata carrying the title and the picture.
+    static func present(image: UIImage, title: String) {
+        present(items: [SharedPicture(image: image, title: title)])
+    }
+
+    private static func present(items: [Any]) {
         guard let top = topViewController() else { return }
-        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = top.view
             popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
@@ -42,5 +57,39 @@ enum SharePresenter {
             top = presented
         }
         return top
+    }
+}
+
+/// A picture for the share sheet: the image for every app, with a title and a preview for the sheet's
+/// header and a subject for Mail.
+final class SharedPicture: NSObject, UIActivityItemSource {
+    let image: UIImage
+    let title: String
+
+    init(image: UIImage, title: String) {
+        self.image = image
+        self.title = title
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        image
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        image
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                subjectForActivityType activityType: UIActivity.ActivityType?) -> String {
+        title
+    }
+
+    func activityViewControllerLinkMetadata(_ activityViewController: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = title
+        metadata.imageProvider = NSItemProvider(object: image)
+        metadata.iconProvider = NSItemProvider(object: image)
+        return metadata
     }
 }

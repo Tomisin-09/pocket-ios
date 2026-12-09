@@ -194,9 +194,15 @@ jobs:
     # A backstop for a hung run, not a budget. Was 60, and main's run on 2026-11-16 (`2f4719f`)
     # hit it: 67 tests, 0 failures, cancelled in the runner's cleanup, which the release gate
     # (`scripts/main-ui-green.sh`) reads as not green. The suite took 46 minutes there (42 on
-    # 2026-11-15, 39 on 2026-11-11), and the build and simulator boot add about 14. 90 leaves
-    # room for the suite to grow and for a slow runner; a genuinely hung run still stops.
-    timeout-minutes: 90
+    # 2026-11-15, 39 on 2026-11-11), and the build and simulator boot add about 14.
+    # Was 90, and main's run on 2026-12-08 (`af81be1`) hit it the same way: no failure and no
+    # hang, a slow runner. Its build took 20 minutes (5 on the next run) and every test ran about
+    # 1.5 times slower, so it was still in the S classes at 90. The next run, 2026-12-09
+    # (`17c335b`, 97 tests), took 66 minutes: 59 of suite. At that runner's pace the whole job
+    # comes to about 115, so 120 covers it with little to spare: if a slow runner hits it
+    # again with no failure, raise it rather than read the run as red. A genuinely hung run
+    # still stops.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 

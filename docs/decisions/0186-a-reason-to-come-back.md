@@ -6,6 +6,12 @@
   reminder does not, and D8 says plainly that they ship second on cost alone.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
+- **Amended by:** ADR 0351 (2026-12-09) — the rejected alternative *a weekly or annual
+  summary* is taken up for one month at a time: a recap on the Practice log, opened by the player and
+  shared as a picture only if they choose. Tomisin reopened it. The objection is answered by what the
+  recap leaves out (no comparison with another month, no best, no day count on the Tempos picture),
+  and the empty days show only on the Month picture, which the player picks. The rest of this ADR
+  stands: the app never notices an absence, and the recap is not a notification.
 - **Relates to:** ADR 0070 (no performance feedback — this extends it one level up, from playing to
   habits), ADR 0144 D6 (`TrialReminder` / `TrialReminderPlan` — the pattern both halves copy, the
   app's only existing notification, and the shipped code D5 corrects), ADR 0144 D4 (the Pro wall the
@@ -393,6 +399,7 @@ would be the product arguing against its own positioning.
 **A weekly or annual summary — "your week in practice", a wrapped.** Rejected. ADR 0117 already
 deferred the journal year tier, and a summary is a verdict wearing statistics: it cannot be assembled
 without an implicit "good week / bad week" axis, and the interesting cell is always the empty one.
+*(Reopened for one month at a time by ADR 0351, 2026-12-09: see the header.)*
 
 **A badge count.** Rejected per D2. A badge is a running tally of things you have not done, displayed
 on the app icon, permanently. It is the absence frame with no copy to soften.

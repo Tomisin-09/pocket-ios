@@ -17,6 +17,11 @@
 - **Amended by:** ADR 0299 (2026-11-15) — a long-term goal can be a **set**: D2's fields gain
   `setSongIDs` (song ids, unordered), and D5's shared templates gain *Prepare a set*, which only this
   tier offers. D1 (no date), the ranking and the echo are unchanged.
+- **Amended by:** ADR 0351 (2026-12-09) — **D6**: the echo leaves the Practice log for a
+  Goals row that opens a read-only screen, so the echo gains a tap-through and still carries no
+  controls. **D7**: *last practised* is read from the same claims the By goal rows count, not from
+  `CandidateDeriver`, so the screen counts a goal one way; the skill count leaves it. The ban on a
+  denominator, a percentage or a bar stands.
 - **Relates to:** ADR 0015 (the planner's goal model — S1 "the goals are *not equal*", S5 weight,
   S6 met, S7 "one near-term goal"), ADR 0014 (the session layout the goals feed),
   ADR 0129 (the block model that cut Quick to three items and forced round-robin),
