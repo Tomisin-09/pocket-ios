@@ -1,0 +1,179 @@
+# ADR 0351 — The Practice log revamp: a month in full, When you play, and Goals
+
+- **Status:** Proposed. Tomisin chose on 2026-12-09: both recap pictures (D2), *What you played*
+  inline (D3), and Goals opening the By goal rows with the time line (D6, D7). The rest follows the
+  canvas and is drafted for review. The design is the canvas *Red Moon — Building on the practice log*, page *Lighter*
+  (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). To be built in slices (below) on
+  `pocket-523-practice-log-revamp`.
+- **Date:** 2026-12-09
+- **Amends:** ADR 0186 — its rejected alternative, *a weekly or annual summary*, is taken up for one
+  month at a time: a recap the player opens on a screen they chose, and may share as a picture (D1,
+  D2). The rest stands: the app still never notices an absence, and nothing here notifies.
+- **Amends:** ADR 0117 — the deferred *wrapped* card arrives at the scale of a month (D1, D2). The
+  year tier and a year in review stay deferred.
+- **Amends:** ADR 0171 — **D6**: the read-only echo on the Practice log is replaced by a Goals row
+  that opens a screen, so the echo gains a tap-through; the screen is still read-only (D6). **D7**:
+  *last practised* is read from the same claims the By goal rows count, not from `CandidateDeriver`
+  (D6). D7's ban on a denominator, a percentage or a bar stands.
+- **Relates to:** 0070 (never grades) · 0241 and 0269 (the week and month sections, their pagers and
+  tap-a-day, unchanged by D3) · 0268 (the grid the Month picture draws) · 0298 and 0299 (By goal,
+  which Goals opens) · 0258 (a row that says its value) · 0236 (local exports, D8) · 0349 (Send my
+  summary, not in this build, D9) · 0113 (account-free: everything here is derived on the phone) ·
+  `docs/design-brief.md` §3.5 (numbers shown, never judged).
+- **Schema:** none. Everything is derived from `PracticeRun`, `LongTermGoal`, `Profile` and the
+  library.
+
+## Context
+
+The Practice log today is This week (figures, bar chart, *What you played*), This month (figures,
+the grid of ADR 0268, *What you played*), All-time, and a read-only echo of the long-term goals
+(ADR 0171 D6). It answers *how much* and *on what*. Two questions it can't answer were raised on
+the canvas on 2026-12-08: *when* do I play, and is my practice going where I said it would.
+
+Three things on the canvas ran into earlier decisions, and Tomisin settled them on 2026-12-09:
+
+- **The recap** collides with ADR 0186, which rejected a weekly or annual summary because *"a
+  summary is a verdict wearing statistics… the interesting cell is always the empty one."* Offered
+  a recap of tempos alone (no grid, so no empty days in a shared picture), both pictures, or
+  nothing, Tomisin chose **both pictures**.
+- **Goals.** Per-goal minutes were rejected in ADR 0295, reopened by Tomisin on 2026-11-15 as
+  review-and-adjust, and built in ADR 0298 as *What you played › By goal*. The canvas drew a Goals
+  screen with its own count. Two counts of one goal is worse than one, and the echo already counts
+  differently from By goal: it re-derives skill → unit through `CandidateDeriver` (0171 D7), while By
+  goal counts what the planner would schedule, in the mode it would run it (0298 D2). Tomisin chose
+  **a Goals row that opens the By goal rows**, with the *Time most days* line.
+- **What you played.** The canvas drew it as one row under the month. Tapping a day narrows it in
+  place (ADR 0269), and behind a row that list is no longer in view. Tomisin chose to **keep it
+  inline**.
+
+## Decisions
+
+### D1 — *‹Month›, in full*: a card in the first week, then a screen
+
+When a month with any practice has ended, a card leads the Practice log for the first seven days of
+the next: *November, in full*, over a line of what it holds (*3 new tempos · 6 takes · 11 notes*,
+each part only when it isn't zero). It opens the recap screen. After the seventh day the card goes;
+nothing counts down to it or marks it missed, and it is not a notification.
+
+### D2 — Two pictures, and the player picks one to share
+
+The recap screen shows one of two pictures behind a switch, **Tempos** or **Month**, and *Share
+this picture* sends it through the share sheet as a 3:4 image. Nothing leaves the phone unless the
+player shares it.
+
+- Both carry the Red Moon wordmark, the player's artist name if they set one, the month, and
+  their instrument.
+- **Tempos** (what it opens on): the month's new tempos (`TempoRecord`: faster than that drill had
+  been logged at that rhythm), each as *from → to*, at most three, then *and N more*. Then *Played
+  most*, the two songs with the most time. Then the month's time, takes and notes. A month with no
+  new tempos has a picture without that section, never a line saying there were none.
+- **Month**: the month's grid, shaded against the month's own typical day (ADR 0268), with the same
+  time, takes and notes.
+
+What answers ADR 0186: nothing compares the month with another, there is no *best*, no streak and
+no day count on the Tempos picture, and no word that judges. The empty days appear only on the
+Month picture, which the player picks; its shading is against their own month, so it compares them
+with no one.
+
+### D3 — *What you played* stays where it is
+
+Under This week and under This month, with its By kind / By song / By goal switch, and tapping a day
+still narrows it in place. ADR 0241 and 0269 are unchanged.
+
+### D4 — *More about ‹Month›*: rows that say their value
+
+Under the month section, two rows in the shape of ADR 0258, each showing its answer:
+
+- **When you play**: *Evenings, mostly · 24 min a sitting* (D5).
+- **Goals**: *8 h 45 min on goals · 22 h 55 min free play* (D6), offered once a long-term goal
+  exists, as By goal is (0298 D6).
+
+They follow the month the pager shows, so a past month answers for itself.
+
+### D5 — When you play: one answer at a time
+
+A screen with a switch of three, for the month shown:
+
+- **Time of day**: minutes in the morning (5am–12), afternoon (12–5pm), evening (5–10pm) and late
+  (after 10pm). A run counts in the part of the day it started.
+- **Day**: minutes on each weekday, the month's Mondays together, its Tuesdays together, and so on.
+- **Length**: sittings by length: under 10 minutes, 10–20, 20–40, 40 or more. A sitting is the log's
+  own, runs with no gap longer than 30 minutes (`PracticeLog.sittingGap`); the canvas's 15 was a
+  drawing error.
+
+Each has a headline that states a fact: *Evenings, mostly* and *Sundays, mostly* name the part with
+the most minutes, and say nothing when two parts tie; *24 min, the middle sitting* is the median.
+Minutes and counts only, never a share. The arithmetic is a pure type in `Core/Stats`, unit-tested.
+
+### D6 — Goals opens the By goal rows, and replaces the echo
+
+The Goals row opens a screen showing the month's By goal rows exactly as ADR 0298 counts them: in
+rank order, met goals after, a goal with no time listed once there was practice it could have had,
+*Free play* last, and each row opening onto its kinds of work.
+
+Each goal adds when something it counts was last played, read from the same claims over the whole
+log, or *not yet*. So one screen has one way of counting a goal. The skill count leaves (the goal's
+editor shows it). `LongTermGoalEchoSection` goes.
+
+The screen stays read-only (0171 D6, 0298 *Adjusting stays where it was*): no Edit, no reorder. A
+footnote says where each thing is changed: a goal in Practice › Long-term goals, the time in
+Settings › Your sound.
+
+### D7 — Time most days, beside a middle day
+
+Under the goals, two figures: *You chose ~30 min* (the Your sound setting, `PracticeMinutes`) and
+*A middle day in November: 1 h 20 min*, the median of the days in that month **with** practice.
+Days without practice are not counted, so the line cannot report an absence.
+
+No ratio, colour, arrow or *on track*. With the setting not chosen, only the middle day shows;
+*It varies* shows as chosen.
+
+Why this isn't the target 0171 D7 and ADR 0070 rule out: the choice is the player's own description
+of themselves, from *How long most days?*, and the planner already uses it to size a session. Seen
+beside what happened, it is something to correct, and correcting it changes the sessions the app
+builds. It is not per goal: 0298's refusal of a time target per goal stands.
+
+### D8 — Export as spreadsheet, from the ⋯ menu (proposed, not yet confirmed)
+
+The Practice log's ⋯ menu offers *Export as spreadsheet*: a CSV of every run (date, start, minutes,
+kind, name as it is now, song) handed to the share sheet, local like the other exports (ADR 0236).
+Built last.
+
+### D9 — Send my summary is not in this build
+
+It belongs to ADR 0349 and arrives with it, as a link on the recap screen.
+
+## Slices
+
+1. **When you play**: the pure type, the screen, and *More about ‹Month›* with its first row.
+2. **Goals**: the row, the screen, last practised from the claims, Time most days; the echo goes.
+3. **The recap**: the card, the screen, both pictures and sharing. `ImageRenderer` is new to the
+   app; a hosted-window snapshot checks the picture.
+4. **Export as spreadsheet**, if D8 is confirmed.
+
+The CI UI-tests job timeout (90 → 120 minutes) rides on this branch; it is not part of this
+decision. Why is in `ci.yml`.
+
+## Consequences
+
+- **Privacy:** nothing new leaves the phone except a picture or a file the player shares
+  themselves. The manifest and the App Store label don't change.
+- **Docs, per slice:** `docs/manual/journal-and-practice-log.md`, `PROJECT.md` (screens),
+  `docs/design-brief.md` (screen inventory), `CHANGELOG.md`. Practice log figures in the manual go
+  stale; add them to the reshoot notes.
+- **Words:** the recap's copy is user-facing and goes through `check-manual.py` like the rest;
+  C7's banned words (streaks, *this year*) stay out.
+- **Tests:** the pure logic (parts of the day, weekdays, sitting lengths, the headlines and their
+  ties, the middle day, last practised from the claims, which new tempos make the picture) is
+  unit-tested. A UI test opens each row's screen and comes back.
+
+## Alternatives considered
+
+- **What you played as one row** (the canvas's first drawing). Rejected, D3: tapping a day would
+  narrow a list the player can't see.
+- **A Goals screen with its own count.** Rejected, D6: two ways of counting one goal on one screen.
+- **The Tempos picture alone.** Offered; Tomisin chose both.
+- **Leaving 0186 standing.** Offered; Tomisin chose to reopen it for a month at a time.
+- **Month by month, How a sitting starts.** Cut on the canvas on 2026-12-08: the month pager already
+  goes back, and the second answered nothing a player would change.
+- **A notification when a month ends.** No. That is the app noticing, which 0186 still rules out.

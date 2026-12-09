@@ -1,5 +1,9 @@
 # 0117 — Practice stats & the Progress screen: measure effort, never performance; streaks are opt-in
 
+> **Amended by ADR 0351 (2026-12-09, proposed).** The deferred **wrapped** card arrives at the scale
+> of a month: *‹Month›, in full*, a recap on the Practice log with two pictures to share, Tempos and
+> Month. The year tier and a year in review stay deferred, for the reason given below.
+
 > **Amended by ADR 0321 (2026-11-26).** Standalone **Active listening** and **Improvise** are logged,
 > and have been since #259 (2026-08-18), which no ADR recorded. *Two surfaces stay unlogged* below no
 > longer describes them. Their length, standalone and as a routine block, is the **time the loop
