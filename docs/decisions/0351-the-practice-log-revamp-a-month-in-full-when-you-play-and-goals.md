@@ -1,11 +1,12 @@
 # ADR 0351 — The Practice log revamp: a month in full, When you play, and Goals
 
-- **Status:** Proposed. Tomisin chose on 2026-12-09: both recap pictures (D2), *What you played*
-  inline (D3), Goals opening the By goal rows with the time line (D6, D7), headings for the three
-  periods (D10), the recap card in the first week plus a row for every finished month (D1), and
-  Export as spreadsheet (D8, confirmed by building it as slice 4). The rest follows the
-  canvas and is drafted for review. The design is the canvas *Red Moon — Building on the practice log*, page *Lighter*
-  (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). To be built in slices (below) on
+- **Status:** Accepted on 2026-12-09, once all four slices and the headings had been built and tried
+  on a phone (PR #509). Tomisin chose, that day: both recap pictures (D2), with Month first for a
+  month that reached no new tempo; *What you played* inline (D3); Goals opening the By goal rows
+  with the time line (D6, D7); headings for the three periods (D10); the recap card in the first
+  week plus a row for every finished month (D1); and Export as spreadsheet (D8). The rest follows
+  the design, the canvas *Red Moon — Building on the practice log*, page *Lighter*
+  (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). Built in slices (below) on
   `pocket-523-practice-log-revamp`.
 - **Date:** 2026-12-09
 - **Amends:** ADR 0186 — its rejected alternative, *a weekly or annual summary*, is taken up for one

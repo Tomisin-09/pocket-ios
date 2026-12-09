@@ -6,7 +6,7 @@
   reminder does not, and D8 says plainly that they ship second on cost alone.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
-- **Amended by:** ADR 0351 (2026-12-09, proposed) — the rejected alternative *a weekly or annual
+- **Amended by:** ADR 0351 (2026-12-09) — the rejected alternative *a weekly or annual
   summary* is taken up for one month at a time: a recap on the Practice log, opened by the player and
   shared as a picture only if they choose. Tomisin reopened it. The objection is answered by what the
   recap leaves out (no comparison with another month, no best, no day count on the Tempos picture),
