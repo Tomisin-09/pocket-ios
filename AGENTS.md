@@ -11,7 +11,8 @@ SwiftUI, SwiftData, MusicKit and AVFoundation change meaningfully between OS
 versions, and APIs may differ from training data. **SwiftData especially has a
 set of device-only footguns this project has already hit — read
 `docs/swiftdata-gotchas.md` before touching a `@Model`, `#Predicate`, or
-model-driven sheet.** Before writing against an
+model-driven sheet.** Audio has its own: read `docs/audio-gotchas.md` before
+scheduling, rendering or measuring sound. Before writing against an
 Apple framework, check the current API (Xcode docs / developer.apple.com) and
 heed deprecations. Pin the deployment target in `project.yml` and write to it.
 

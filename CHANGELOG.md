@@ -25,6 +25,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A drone at the metronome** (ADR 0352, 0353). Under the tempo, **The band** has a tile for each
+  part that plays with the click. The **Drone** tile plays a held note in any key, under the click
+  and in time with it: it comes in on the first downbeat, a change of key or sound crosses over at
+  the next one, and it plays on through a muted beat, a meter change, a ramp and a locked screen.
+  Three sounds (Organ, Reed, Pad), three voicings (Root, Root + 5th, + Octave) and two registers;
+  it starts on Organ, Root + 5th, Middle, in A, and off. Tap the tile to set it, or its power button
+  to turn it on and off. Free.
+- **The band sheet** (ADR 0353). One half-height sheet sets up the band, with the screen still live
+  above it: **Mix** has a fader and a power button for the click and the drone, **Click** chooses
+  the click's sound (the same setting as in Settings), and **Drone** sets the drone. The metronome
+  opens as you left it, except that the click is never muted when you come back.
 - **Export as spreadsheet** (ADR 0351). The Practice log has a **⋯** button at the top right with
   **Export spreadsheet…**, which makes a CSV file of everything you've logged: one row for each
   drill, loop or song you played, with the date and time, the minutes, the kind, its name, the song
@@ -140,6 +151,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The metronome sets its tempo on a tape** (ADR 0353). The slider and its two TAP buttons are
+  gone. Drag the ruler under the number, marked with the Italian tempo names, one tempo for every
+  small step; the number, **−** and **+** still work as before, and one **TAP** now sits beside
+  **Start**. The ramp has moved off the screen into its own sheet, opened from the **Ramp** tile,
+  which says what the ramp will do (*+5 every 4 bars, to 110*) and arms it with its power button;
+  **Start ramp** is pinned to the bottom of that sheet.
 - **The Practice log's three parts have headings** (ADR 0351). **This week**, the month and
   **All-time** now head their parts in large type, so it's clear where one period ends and the next
   begins. The current month is headed with its name (*December*) rather than *This month · December*,
@@ -277,6 +294,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   sounding, a note's pitch in cents from its name, and how its format and name differ from the
   brief's. `scripts/make-audition-standins.py` writes stand-ins with known answers. None of it is in a
   release build.
+- **The drone was heard on a Debug screen before it was built in** (ADR 0352). That screen, *Hear
+  the drone*, was never merged on its own: its synth, schedule and renderer moved into the
+  metronome (ADR 0353), and the lessons it taught are in `docs/audio-gotchas.md`. The metronome's
+  timeline now reports every downbeat, sounding or not, which is what the drone follows. The loop
+  has no seam, the fifth is an exact 3:2, and every key is within a hundredth of a cent.
 - **The audition screen reads keys and the new drum names** (ADR 0327). Keys files named
   `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief

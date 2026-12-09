@@ -30,6 +30,12 @@ final class ClickVoice {
         self.sampleRate = sampleRate
     }
 
+    /// The click's level in the mix, 0 to 1: full unless the metronome's Mix page sets it (ADR 0353 D5).
+    var volume: Float {
+        get { player.volume }
+        set { player.volume = newValue }
+    }
+
     /// Attach to `engine` and connect to the main mixer (bypassing any time-pitch).
     /// Builds the click buffers for the user's chosen timbre. Call once after the host engine is
     /// constructed.

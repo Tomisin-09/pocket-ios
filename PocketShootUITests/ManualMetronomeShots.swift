@@ -82,6 +82,12 @@ final class ManualMetronomeShots: ManualShotCase {
         // readout at different tempos with nothing in the prose to explain the change.
         raiseTempoToFigureBPM(in: app)
 
+        // The panel is in the ramp's own sheet since ADR 0353 D4, opened from the Ramp tile.
+        let rampTile = app.buttons["Ramp settings"]
+        XCTAssertTrue(rampTile.waitForExistence(timeout: Self.shootTimeout), "no Ramp tile. \(stepLog)")
+        rampTile.tap()
+        note("opened the ramp sheet")
+
         // A segmented `Picker` — its options are buttons inside the segmented control, not buttons on
         // the screen, the same shape as the Journal's All / Notes / Takes filter.
         let byBars = app.segmentedControls.buttons["By Bars"]

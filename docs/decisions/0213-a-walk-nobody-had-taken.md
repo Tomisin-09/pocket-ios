@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-10 (`pocket-314-accessibility-walk`)
+- **Amended by:** ADR 0353 (2026-12-09) — the metronome's two TAP buttons become one, beside Start,
+  so the hidden twin is gone. The rest of the walk stands.
 - **Relates to:** ADR 0208 (D5, the identifier that exists so a label can stay the numbers), ADR
   0192 (why the skip buttons need no custom action), ADR 0184 (a name answering in two registers),
   ADR 0030 (the labelled-glyph transport), ADR 0165 (the manual's shoot, whose harness this rides),

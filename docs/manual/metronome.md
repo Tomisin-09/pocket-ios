@@ -10,7 +10,7 @@ Reach it from the **Metronome** card on Home. It takes the whole screen; the **�
 brings you back.
 
 <!-- shot: metronome/screen | role: screen
-     | alt: The metronome screen with the beat dots, the BPM readout and marking, the slider flanked by two TAP buttons, the automator panel and the Start button
+     | alt: The metronome screen with the beat dots, the BPM readout and marking over the tempo tape, the Ramp and Drone tiles under The band, and TAP beside the Start button
      | state: Metronome open, 96 BPM, 4/4, stopped -->
 
 ## Starting and stopping
@@ -61,21 +61,21 @@ Four ways, all driving the same number:
   changes — and anything outside 30–300 snaps back to the nearest end of that range.
 - **− and +** either side of the readout nudge it by one. Hold either and it repeats, accelerating as
   you hold.
-- **The slider** covers 30 to 300 BPM. It is deliberately not a linear scale — its middle sits around
-  95 BPM, so the tempos most practice actually happens at fill the centre of the travel rather than
-  being crushed into the left third.
-- **TAP** sits on *both* sides of the slider, so you can tap with either thumb. Tap the beat four or
-  five times and the tempo follows. Leave it a couple of seconds and the next tap starts a fresh
-  measurement rather than averaging against a stale one.
+- **The tape** under the number is a ruler of tempos, 30 to 300, with the Italian names written where
+  each one starts. Drag it sideways and the tempo follows, one step at a time: drag left for faster,
+  as if pulling the faster tempos towards the middle line.
+- **TAP** sits beside **Start**, under your thumb. Tap the beat four or five times and the tempo
+  follows. Leave it a couple of seconds and the next tap starts a fresh measurement rather than
+  averaging against a stale one.
 
 There is also a fifth way the number can be set, which is not a control on this screen: **arrive
 already on it.** Hold the **BPM** readout in the song player and choose *To the metronome*, and this
 screen opens on the tempo you were practising that song at. See **Every hold, swipe and pinch**.
 
 <!-- shot: metronome/tempo-controls | role: band
-     | alt: The BPM readout with its Italian tempo marking, the minus and plus steppers, and the slider flanked by two TAP buttons
+     | alt: The BPM readout with its Italian tempo marking, the minus and plus steppers, and the tempo tape under them
      | state: Metronome open, 96 BPM
-     | crop: 0,730,1206,400 -->
+     | crop: 0,840,1206,530 -->
 
 Under the number sits its **Italian tempo marking** — *Andante*, *Allegro* and the rest — which is
 there to name the tempo, not to grade it.
@@ -181,24 +181,61 @@ to your eye and defeat the whole thing.
 **Nothing about this is measured or scored.** It is a technique, not a test. It applies to this
 metronome only — no drill or song player inherits it — and it pauses while a tempo ramp is climbing.
 
-## Climbing — the automator
+## The band
 
-The panel in the middle of the screen ramps the tempo for you. Its job is **discovery**: start where
-you are comfortable, let it climb, and the tempo your hands fall apart at is worth knowing.
+Under the tempo, **The band** has a tile for each part that can play with the click: **Ramp** and
+**Drone**. Each tile says what that part is set to, or *Off*, so a glance tells you what you will
+hear. The **power button** in a tile's corner turns that part on or off without opening anything;
+a tap anywhere else on the tile opens its settings.
+
+### The drone
+
+The drone is a held note under the click, in the key you choose: something to play scales, bends and
+long notes against, so you hear whether you are in tune. It comes in on the first downbeat after you
+start, and keeps time with the click: a new key or sound crosses over at the next downbeat, and it
+plays on through a muted beat, a bar where the click has withdrawn, a change of meter and a ramp. It
+keeps playing with the screen locked. **Pause** and **■** fade it out.
+
+Tap the **Drone** tile to open **The band**. It opens at half height without dimming the screen, so
+the beats and the tempo stay live above it; it covers **Start** and **TAP** until you tap **Done**.
+Pull it up for the whole screen. Its **Drone** page sets:
+
+- **Play a drone**, on or off, the same as the tile's power button.
+- **Key**, any of the twelve.
+- **Sound**: **Organ** (flute stops, steady), **Reed** (a shruti box, breathing) or **Pad** (a soft
+  synth pad, shimmering).
+- **Voice**: the **Root** alone, **Root + 5th**, or **+ Octave** on top of both.
+- **Register**: **Low** or **Middle**. A phone's speaker plays the low register quietly; headphones
+  bring it out.
+
+It starts on Organ, Root + 5th, Middle, in A, and off. Every change is heard at the next downbeat
+if the click is running, and kept for next time.
+
+The sheet's other pages are **Mix**, a fader and a power button for the click and the drone, to set
+one against the other (your phone's volume sets the whole band), and **Click**, the click's sound,
+the same choice as in Settings. The metronome opens as you left it, except that the click is never
+muted when you come back.
+
+## Climbing — the ramp
+
+The **Ramp** tile ramps the tempo for you. Its job is **discovery**: start where you are
+comfortable, let it climb, and the tempo your hands fall apart at is worth knowing. Its power button
+arms it, and the tile then says what it will do: *+5 every 4 bars, to 110*. Tap the tile to open the
+**Ramp** sheet and change it.
 
 <!-- shot: metronome/automator | role: panel
-     | alt: The automator panel set to By Bars, with the Increase by, Every and Up to fields, the No limit toggle and the ramp staircase, above the Start button pinned at the bottom
+     | alt: The Ramp sheet set to By Bars, with the Increase by, Every and Up to fields and the No limit toggle, and Start ramp pinned at its bottom edge
      | state: Metronome open, automator armed By Bars -->
 
 1. Set the tempo you want to **start** from on the main controls. That is the ramp's floor — there is
    no separate field for it.
-2. Choose **By Bars** or **By Time**. **Off** puts the panel away.
+2. Choose **By Bars** or **By Time**. **Off** disarms it, as the tile's power button does.
 3. Fill in the three fields: **Increase by** so many BPM, **Every** so many bars or seconds, **Up
    to** a ceiling. Tap a number to type it, or nudge it with **−** / **+**.
 4. **No limit** drops the ceiling and climbs to the top of the range instead. The **Up to** field
    disappears, since there is nothing left to choose.
-5. **Start ramp** runs it. It is a separate control from the transport at the bottom — that one
-   starts the plain click; this one starts the climb.
+5. **Start ramp**, pinned to the bottom of the sheet, runs it. It is a separate control from
+   **Start** on the screen: that one starts the plain click; this one starts the climb.
 
 The **staircase** appears as soon as you arm it, before you start anything — one bar per plateau,
 with **Step 1/5** underneath — so you can see the shape of the climb you have just described and
@@ -217,7 +254,7 @@ ramp can carry on climbing while you type a name.
 row and grouping, and loads it. The subdivision isn't part of a preset.
 
 **Tap a preset** to load it. The click takes its tempo and its bar. A running ramp stops, and the
-automator's settings are left as they are.
+ramp's settings are left as they are.
 
 With a preset loaded, its name sits under the meter, with **✕** to take it off. Change the tempo or
 the bar and an **Update** button appears, saying what it will write: *Update: 90 → 98 BPM, 7/8*.

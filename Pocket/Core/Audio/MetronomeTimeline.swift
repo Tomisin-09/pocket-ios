@@ -167,8 +167,22 @@ struct MetronomeTimeline: Sendable {
     /// takes over at the first unqueued downbeat. The first fill after a restart places tick 0
     /// `leadFrames` ahead of the render head.
     mutating func fill(renderSample: Int64, horizonFrames: Int64, leadFrames: Int64) -> [Event] {
+        fillBars(renderSample: renderSample, horizonFrames: horizonFrames, leadFrames: leadFrames).clicks
+    }
+
+    /// One look-ahead: the clicks to queue, and every downbeat passed.
+    struct Fill: Equatable, Sendable {
+        var clicks: [Event] = []
+        /// The sample of each downbeat, **whether or not it clicks**: a downbeat turned off in the beat
+        /// row, or dropped by click withdrawal, is still where the bar begins, and the band keeps to it
+        /// (ADR 0353 D6).
+        var downbeats: [Int64] = []
+    }
+
+    /// `fill`, with the downbeats as well as the clicks.
+    mutating func fillBars(renderSample: Int64, horizonFrames: Int64, leadFrames: Int64) -> Fill {
         if current.origin == nil { current.origin = renderSample + leadFrames }
-        var events: [Event] = []
+        var fill = Fill()
         while let origin = current.origin {
             let next = current.scheduledThrough + 1
             let perTick = current.framesPerTick(sampleRate: sampleRate)
@@ -179,12 +193,13 @@ struct MetronomeTimeline: Sendable {
                 beginSegment(grid: pending, atTick: next, sample: sample)
                 continue
             }
+            if next % current.grid.ticksPerBar == 0 { fill.downbeats.append(sample) }
             if let level = level(forTick: next, ticksPerBeat: current.grid.ticksPerBeat) {
-                events.append(Event(sampleTime: sample, level: level))
+                fill.clicks.append(Event(sampleTime: sample, level: level))
             }
             current.scheduledThrough = next
         }
-        return events
+        return fill
     }
 
     /// Close the current segment at `tick` (a downbeat) and open one with the new shape there.

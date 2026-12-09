@@ -118,13 +118,19 @@ final class StandaloneMetronomeEngine {
     /// Convenience for the views: the click is actively sounding.
     var isPlaying: Bool { transport == .playing }
 
-    // The AVAudioEngine / now-playing / timer plumbing is driven from the `+Driver` split, so these
-    // handles are internal (not private), like the automator state. `clickVoice` stays private.
+    // The AVAudioEngine / now-playing / timer plumbing is driven from the `+Driver` and `+Band` splits,
+    // so these handles are internal (not private), like the automator state.
     let engine = AVAudioEngine()
-    private let clickVoice: ClickVoice
+    let clickVoice: ClickVoice
     /// Fills the click's look-ahead off the main thread (ADR 0325). The `+Timeline` split hands it
     /// the grid; the main-thread `timer` below only drives the session clock, the ramp and the dots.
     let scheduler: MetronomeScheduler
+    /// The drone, for the one host that plays the band (ADR 0353 D6); `nil` for every other.
+    let drone: MetronomeDrone?
+    /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
+    var clickLevel: Float = 1
+    /// The click turned off on the Mix page, leaving the drone (D5). Not kept: the metronome opens clicking.
+    var clickMuted = false
     let nowPlaying = NowPlayingController()
     var timer: Timer?
     /// When set (a strum-pattern audio preview, ADR 0071 R5), the click follows this pattern's slots
@@ -153,12 +159,21 @@ final class StandaloneMetronomeEngine {
     private(set) var automatorSecondsElapsed = 0.0
     private var lastTickTime: CFTimeInterval = 0
 
-    init() {
+    /// `playsTheBand`: the free-play metronome's engine, with a drone and the Mix page's click level.
+    /// Every other host (an exercise's run, a strum preview) has the click alone, at full level.
+    init(playsTheBand: Bool = false) {
         let voice = ClickVoice()
         clickVoice = voice
-        scheduler = MetronomeScheduler(sampleRate: voice.clockSampleRate, bpm: Self.defaultBPM,
-                                       grid: .standard)
+        let scheduler = MetronomeScheduler(sampleRate: voice.clockSampleRate, bpm: Self.defaultBPM,
+                                           grid: .standard)
+        self.scheduler = scheduler
+        drone = playsTheBand ? MetronomeDrone(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
         clickVoice.attach(to: engine)
+        drone?.attach(to: engine)
+        if playsTheBand {
+            clickLevel = AppSettings.clickLevel
+            clickVoice.volume = clickLevel
+        }
         interruptions = AudioInterruptionObserver { [weak self] in self?.wasInterrupted() }
     }
 
@@ -219,7 +234,6 @@ final class StandaloneMetronomeEngine {
         guard transport != .stopped else { return }
         transport = .stopped
         silence()
-        engine.stop()
         nowPlaying.teardown()
         trainingRamp = nil          // a training run ends with the session (ADR 0046)
         strumSchedule = nil         // …and so does a strum-pattern preview (ADR 0071 R5)
@@ -227,7 +241,7 @@ final class StandaloneMetronomeEngine {
         automatorCountingIn = false
         accumulatedSession = 0
         elapsed = 0
-        AudioPlumbing.releaseSession(label: "metronome")
+        halt()      // the engine and the session, once a drone's fade has played (`+Band`)
     }
 
     /// Enter (or re-enter) the playing state: a fresh play stretch and beat grid, then both drivers.
@@ -240,14 +254,16 @@ final class StandaloneMetronomeEngine {
         lastTickTime = sessionStart
         clearHeard()
         syncTimeline()
-        scheduler.start(voice: clickVoice.handle)
+        scheduler.start(voice: clickVoice.handle, drone: drone?.stretchSchedule())
         startTimer()
     }
 
-    /// Stop both drivers and flush the click. The scheduler is stopped first and waits out any fill in
-    /// flight, so nothing is queued on the node after it is flushed.
+    /// Stop both drivers, flush the click and fade the drone. The drone's fade is handed over before
+    /// the scheduler stops, which waits out any fill in flight, so nothing is queued on the node after it
+    /// is flushed; the audio thread plays the fade out by itself.
     private func silence() {
         stopTimer()
+        drone?.fadeOut()
         scheduler.stop()
         clickVoice.stopAll()
         clearHeard()

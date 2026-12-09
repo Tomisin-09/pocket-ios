@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// `MetronomeView`'s pinned transport — Start / Pause / Resume, a secondary Stop once a session is
-/// live, and, while stopped, the take arm beside Start (ADR 0287).
+/// `MetronomeView`'s pinned transport — TAP (ADR 0353 D2), Start / Pause / Resume, a secondary Stop
+/// once a session is live, and, while stopped, the take arm beside Start (ADR 0287).
 ///
 /// Its own file, as `ExerciseRunView+Transport` is: `MetronomeView.swift` was at the 400-line cap, and
 /// the transport is a clean seam.
@@ -17,7 +17,8 @@ extension MetronomeView {
         VStack(spacing: 10) {
             RecordingStatusView(recorder: recorder,
                                 bleedNudge: "The click is in the take. Headphones record just your playing.")
-            HStack(spacing: 14) {
+            HStack(spacing: 10) {
+                tapButton
                 if engine.transport != .stopped {
                     Button { endSession(); haptic(.medium) } label: {
                         Image(systemName: "stop.fill")

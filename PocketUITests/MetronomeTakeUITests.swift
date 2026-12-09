@@ -7,7 +7,7 @@ import XCTest
 /// this pins is the grammar around it: the arm is offered before the click, is gone while the click
 /// runs (arming then would flip the audio session under it), and is back once it stops. It also checks
 /// that **Start ramp** still starts the click, now that it goes through the screen's own start rather
-/// than the engine's.
+/// than the engine's, and from the ramp's own sheet (ADR 0353 D4).
 final class MetronomeTakeUITests: UITestCase {
 
     @MainActor
@@ -45,7 +45,10 @@ final class MetronomeTakeUITests: UITestCase {
         let app = launchApp()
         openMetronome(in: app)
 
-        app.buttons["By Bars"].tap()
+        app.buttons["Ramp settings"].tap()
+        let byBars = app.buttons["By Bars"]
+        XCTAssertTrue(byBars.waitForExistence(timeout: Self.uiTimeout), "the ramp sheet did not open")
+        byBars.tap()
         let ramp = app.buttons["Start ramp"]
         XCTAssertTrue(ramp.waitForExistence(timeout: Self.uiTimeout), "the automator did not arm")
         XCTAssertTrue(scrollIntoView(ramp, in: app), "Start ramp not reachable by scrolling")
@@ -54,6 +57,9 @@ final class MetronomeTakeUITests: UITestCase {
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout),
                       "Start ramp did not start the click")
         XCTAssertTrue(app.buttons["Stop ramp"].exists, "the ramp did not start with the click")
-        app.buttons["Stop and reset"].tap()
+        app.buttons["Done"].tap()
+        let stop = app.buttons["Stop and reset"]
+        XCTAssertTrue(stop.waitForExistence(timeout: Self.uiTimeout))
+        stop.tap()
     }
 }

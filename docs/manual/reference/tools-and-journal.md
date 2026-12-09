@@ -6,7 +6,7 @@ Reached from the `Metronome` card on Home, and it takes the whole screen. Proced
 [the metronome](../metronome.md).
 
 <!-- shot: reference/metronome | role: screen
-     | alt: The metronome screen with the beat dots, the BPM readout, the tempo slider between two TAP buttons, the automator panel and Start
+     | alt: The metronome screen with the beat dots, the BPM readout over the tempo tape, the Ramp and Drone tiles under The band, and TAP, Start and record at the bottom
      | state: Metronome open, stopped -->
 
 **Top bar.** A back chevron on the left. The title in the middle. On the right, the 🔖
@@ -23,17 +23,37 @@ under that while the screen differs from it.
 **The tempo readout** is the BPM number with its Italian marking under it. The caption changes to
 `Downbeats only` or `Click withdrawn` while the click is thinning out.
 
-**The controls** — `Decrease tempo` and `Increase tempo` flank the readout; below them the `Tempo`
-slider sits between two `Tap to set tempo` buttons, one under each thumb.
+**The controls** — `Decrease tempo` and `Increase tempo` flank the readout; under it the `Tempo`
+tape, a ruler marked with the Italian tempo names that you drag sideways, left for faster.
 
-**`AUTOMATOR`** — `Off`, `By Bars` or `By Time`. Armed, it shows `Increase by`, `Every`, `Up to`, a
-`No limit` switch, the ramp staircase, and `Start ramp`.
+**`THE BAND`** — a tile for each part that plays with the click: `Ramp` and `Drone`. Each says what
+it is set to, or `Off`, and has a power button in its corner that turns it on or off where it is. A
+tap anywhere else on the tile opens its sheet.
 
-**The transport** is pinned at the bottom: `Start`, becoming `Pause` and then `Resume`, with
+**The transport** is pinned at the bottom: `Tap to set tempo` (*TAP*), then `Start`, becoming `Pause`
+and then `Resume`, with
 `Stop and reset` appearing beside it once anything is running. While the click is stopped, the record
 button `Record this session` sits on the other side of `Start`, and under them a line counts the takes
 recorded here, *3 takes on the metronome*, which opens them. While a take is recording, a red dot and
 its running time sit above the buttons.
+
+### The Ramp sheet
+
+Opened from the `Ramp` tile, titled `Ramp`, at half height with the screen still live above it.
+`Off`, `By Bars` or `By Time`. Armed, it shows `Increase by`, `Every`, `Up to`, a `No limit` switch,
+the ramp staircase, and `Start ramp` pinned to the bottom edge. `Done` closes it.
+
+### The band sheet
+
+Opened from the `Drone` tile, titled `The band`, at half height and not dimming the screen: the beat
+dots and the tempo stay live above it, and it covers the transport until `Done`. Pull it up for the
+full screen. Three pages:
+
+- **`Mix`** — a level for `Click` and for `Drone`, each a vertical fader with its percentage above
+  it and a power button under it.
+- **`Click`** — the click's sound, the same list as in Settings.
+- **`Drone`** — `Play a drone`; `Key`, twelve buttons from C to B; `Sound`, `Organ`, `Reed` or `Pad`;
+  `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or `Middle`.
 
 ### The Presets sheet
 
