@@ -1,32 +1,38 @@
 import SwiftUI
 
-/// **More about ‹Month›** (ADR 0351 D4): rows under the month section, each showing its answer before
-/// it is opened, in the shape of ADR 0258. They follow the month the pager shows, so a past month
-/// answers for itself, and the section is absent for a month with no practice, which has nothing
-/// more to say.
+/// **More about ‹Month›** (ADR 0351 D4): rows at the foot of the month section, each showing its
+/// answer before it is opened, in the shape of ADR 0258. They follow the month the pager shows, so a
+/// past month answers for itself, and the section is absent for a month with no practice, which has
+/// nothing more to say.
+///
+/// **Part of the month, not a period of its own** (D10). Its heading is small and grey with a rule
+/// above, the same as *What you played* just over it, so the month section reads as one part with two
+/// sub-headings. Under a heading like the month's own it read as a fourth period.
 ///
 /// - **When you play** (D5): *Evenings, mostly · 24 min a sitting*.
 /// - **Goals** (D6, D7): *8 h 45 min on goals · 22 h 55 min free play*, once a long-term goal exists,
 ///   the rule *By goal* is offered by (0298 D6).
 struct PracticeLogMoreSection: View {
     let records: [SessionRecord]
-    let starts: [Date]
-    /// The month section's pager position (`nil` is the current month), read, never moved, from here.
-    let position: Date?
+    /// The month the month section's pager shows.
+    let month: DateInterval
+    /// Its name as the month section's heading gives it: "November", with the year when it isn't this one.
+    let monthName: String
     let names: PracticeBreakdown.Names
-    var now: Date = .now
     var calendar: Calendar = .current
 
     var body: some View {
-        let paging = PracticeLogPages.Position(starts: starts, position: position)
-        let month = PracticeLog.monthInterval(containing: paging.shown ?? now, calendar: calendar)
         let rhythm = PracticeRhythm.month(records, in: month, calendar: calendar)
         if let summary = rhythm.summary {
-            let name = Self.monthName(month, now: now, calendar: calendar)
-            HomeSection(title: "More about \(name)") {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("More about \(monthName)")
+                    .font(.futura(.footnote, weight: .semibold))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .frame(minHeight: 30)
+                    .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
                     NavigationLink {
-                        WhenYouPlayView(records: records, month: month, monthTitle: name, calendar: calendar)
+                        WhenYouPlayView(records: records, month: month, monthTitle: monthName, calendar: calendar)
                     } label: {
                         MoreRow(icon: "clock", title: "When you play", value: summary)
                     }
@@ -39,7 +45,7 @@ struct PracticeLogMoreSection: View {
                             .padding(.leading, 58)
                         NavigationLink {
                             PracticeLogGoalsView(records: records, names: names, month: month,
-                                                 monthTitle: name, calendar: calendar)
+                                                 monthTitle: monthName, calendar: calendar)
                         } label: {
                             MoreRow(icon: "flag", title: "Goals", value: goals)
                         }
@@ -49,6 +55,12 @@ struct PracticeLogMoreSection: View {
                 }
                 .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.surfaceStandard))
             }
+            .padding(.top, 12)
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(PocketColor.surfaceSubtle)
+                    .frame(height: 1)
+            }
         }
     }
 
@@ -57,13 +69,6 @@ struct PracticeLogMoreSection: View {
         guard !names.goals.isEmpty else { return nil }
         let monthRecords = PracticeLog.records(in: month, from: records)
         return PracticeGoals.summary(PracticeGoals.lines(month: monthRecords, all: [], names: names))
-    }
-
-    /// "November", with the year when the month isn't in this one: the month section's own rule.
-    static func monthName(_ month: DateInterval, now: Date, calendar: Calendar) -> String {
-        calendar.isDate(month.start, equalTo: now, toGranularity: .year)
-            ? month.start.formatted(.dateTime.month(.wide))
-            : month.start.formatted(.dateTime.month(.wide).year())
     }
 }
 

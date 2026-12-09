@@ -103,24 +103,20 @@ struct PracticeLogView: View {
                     noHistoryYet
                 } else {
                     let library = self.names
-                    let monthStarts = PracticeLogPages.monthStarts(since: since, now: now)
                     PracticeLogWeekSection(records: records,
                                            starts: PracticeLogPages.weekStarts(since: since, now: now),
                                            names: library,
                                            position: $weekPosition,
                                            selectedDay: $weekDay,
                                            now: now)
+                    // Ends with *More about* the month, whose Goals row replaced the read-only echo of
+                    // the goal list that sat at the bottom of this screen (ADR 0351 D4, D6).
                     PracticeLogMonthSection(records: records,
-                                            starts: monthStarts,
+                                            starts: PracticeLogPages.monthStarts(since: since, now: now),
                                             names: library,
                                             position: $monthPosition,
                                             selectedDay: $monthDay,
                                             now: now)
-                    // The month's own follow-ups, for whichever month the pager shows (ADR 0351 D4).
-                    // Its Goals row replaced the read-only echo of the goal list that sat at the
-                    // bottom (ADR 0351 D6).
-                    PracticeLogMoreSection(records: records, starts: monthStarts,
-                                           position: monthPosition, names: library, now: now)
                     allTimeSection(allTime)
                 }
             }
@@ -156,8 +152,10 @@ struct PracticeLogView: View {
 
     // MARK: - All-time
 
+    /// Headed like the week and the month, as the screen's third part (ADR 0351 D10).
     private func allTimeSection(_ allTime: PracticeProgress.AllTime) -> some View {
-        HomeSection(title: "All-time") {
+        VStack(alignment: .leading, spacing: 10) {
+            PracticeLogHeading("All-time")
             VStack(alignment: .leading, spacing: 16) {
                 lifetimeLine(allTime.lifetime)
                 inventoryWall(allTime.inventory)

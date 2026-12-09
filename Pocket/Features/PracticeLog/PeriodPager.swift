@@ -40,8 +40,8 @@ struct PeriodPager<Page: View>: View {
 /// it, and the two step buttons.
 ///
 /// **Buttons as well as the swipe.** A swipe can't be seen, so nobody would find it without being
-/// told, and VoiceOver needs a control it can land on. The title is styled exactly as `HomeSection`'s,
-/// which these sections used before they could page — the header is the only part that changed.
+/// told, and VoiceOver needs a control it can land on. The title is a `PracticeLogHeading`, the one
+/// *All-time* has too, so the three periods read as the screen's three parts (ADR 0351 D10).
 struct PeriodHeader: View {
     let title: String
     /// What the buttons step through — "week" or "month" — for their spoken labels.
@@ -53,13 +53,7 @@ struct PeriodHeader: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text(title.uppercased())
-                .font(.futura(.caption, weight: .semibold))
-                .tracking(1.4)
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .accessibilityAddTraits(.isHeader)
+            PracticeLogHeading(title)
             Spacer(minLength: 8)
             if !position.isCurrent, let now = position.starts.last {
                 Button(returnLabel) { goTo(now) }
@@ -88,6 +82,29 @@ struct PeriodHeader: View {
         .disabled(target == nil)
         .opacity(target == nil ? 0.3 : 1)
         .accessibilityLabel(label)
+    }
+}
+
+/// **A period's heading** on the Practice log (ADR 0351 D10): *This week*, *December*, *All-time*.
+///
+/// Large and in the text colour, because the three periods are the screen's parts and each runs long:
+/// a chart, *What you played*, and under the month, *More about*. In the small grey capitals they had,
+/// they were the quietest text on the screen, quieter than *What you played* inside them, so the eye
+/// found the sub-heading and lost the period. The sub-headings inside a period stay small and grey.
+struct PracticeLogHeading: View {
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.futura(.title2, weight: .semibold))
+            .foregroundStyle(PocketColor.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

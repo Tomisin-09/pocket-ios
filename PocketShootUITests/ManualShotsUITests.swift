@@ -201,7 +201,7 @@ final class ManualShotsUITests: ManualShotCase {
         // already-captured frame that names it (ADR 0176).
         capture(app, slug: "journal/progress",
                 assertingOnScreen: "Practice log",
-                alsoRequiring: ["THIS WEEK", "What you played"],
+                alsoRequiring: ["This week", "What you played"],
                 alsoServing: ["reference/progress"])
 
         // The grid, scrolled to. Aimed at the key — the *last* thing the figure needs (see

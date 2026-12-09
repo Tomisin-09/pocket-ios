@@ -105,7 +105,8 @@ struct PracticeLogWeekSection: View {
 }
 
 /// **A month, any month** (ADR 0241) — the second section: its figures, its longest day once there is
-/// more than one, the shaded grid, and *What you played*. Pages the same way the week does.
+/// more than one, the shaded grid, *What you played*, and *More about* the month (ADR 0351 D4). Pages
+/// the same way the week does.
 struct PracticeLogMonthSection: View {
     let records: [SessionRecord]
     let starts: [Date]
@@ -118,9 +119,9 @@ struct PracticeLogMonthSection: View {
     var body: some View {
         let paging = PracticeLogPages.Position(starts: starts, position: position)
         let month = PracticeProgress.month(records: records, now: paging.shown ?? now, calendar: calendar)
+        let name = Self.title(month.interval, now: now, calendar: calendar)
         VStack(alignment: .leading, spacing: 10) {
-            PeriodHeader(title: title(month.interval, isCurrent: paging.isCurrent),
-                         unit: "month", position: paging, returnLabel: "This month", goTo: show)
+            PeriodHeader(title: name, unit: "month", position: paging, returnLabel: "This month", goTo: show)
             VStack(alignment: .leading, spacing: 14) {
                 figures(month, isCurrent: paging.isCurrent)
                 VStack(spacing: 6) {
@@ -141,6 +142,10 @@ struct PracticeLogMonthSection: View {
                                       wholePeriodLabel: "Whole month",
                                       selectedDay: selectedDay)
                 }
+                // Inside the month, under a sub-heading like *What you played*'s, so it reads as part
+                // of this month rather than as a fourth period (ADR 0351 D10).
+                PracticeLogMoreSection(records: records, month: month.interval, monthName: name,
+                                       names: names, calendar: calendar)
             }
         }
         .onChange(of: position) { selectedDay = nil }
@@ -199,15 +204,15 @@ struct PracticeLogMonthSection: View {
         }
     }
 
-    /// "This month · October" for now, which a heatmap needs once you've scrolled past the top of the
-    /// screen; just "September" for a month behind it, with the year when it isn't this one.
-    private func title(_ interval: DateInterval, isCurrent: Bool) -> String {
-        let name = interval.start.formatted(.dateTime.month(.wide))
-        if isCurrent { return "This month · \(name)" }
-        guard calendar.isDate(interval.start, equalTo: now, toGranularity: .year) else {
-            return interval.start.formatted(.dateTime.month(.wide).year())
-        }
-        return name
+    /// "December", with the year when the month isn't in this one. The name is what a grid needs once
+    /// you've scrolled past the top of the screen. The current month is named like any other, where
+    /// it used to read "This month · December" (ADR 0351 D10): as a heading the size of the period,
+    /// "This month ·" was a prefix to read past, and the way back to now, *This month*, is the button
+    /// beside it, shown once you have left.
+    static func title(_ interval: DateInterval, now: Date, calendar: Calendar) -> String {
+        calendar.isDate(interval.start, equalTo: now, toGranularity: .year)
+            ? interval.start.formatted(.dateTime.month(.wide))
+            : interval.start.formatted(.dateTime.month(.wide).year())
     }
 
     private func show(_ start: Date) {

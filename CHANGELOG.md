@@ -126,6 +126,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The Practice log's three parts have headings** (ADR 0351). **This week**, the month and
+  **All-time** now head their parts in large type, so it's clear where one period ends and the next
+  begins. The current month is headed with its name (*December*) rather than *This month · December*,
+  and **More about** now sits inside the month, under a small heading like *What you played*'s.
 - **Every loop shows up in Practice** (ADR 0347). Loops no longer need a command tempo before they
   appear on the Practice screen and in the Loops library. A loop without one says *No command tempo
   yet*, and tapping it opens its run, starting from the loop's own speed; starting the run gives it a

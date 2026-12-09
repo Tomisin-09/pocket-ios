@@ -465,7 +465,7 @@ started noting which song they were are listed together as *Song not recorded*.
 
 ### When you play
 
-Under the month, **More about** that month has a **When you play** row. It shows its answer before
+At the foot of the month, **More about** that month has a **When you play** row. It shows its answer before
 you open it: the part of the day you played most in, and how long a middle sitting ran, such as
 *Evenings, mostly · 22 min a sitting*. It follows the month you have paged to, and it isn't there for
 a month with nothing in it.

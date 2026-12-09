@@ -1,7 +1,8 @@
 # ADR 0351 — The Practice log revamp: a month in full, When you play, and Goals
 
 - **Status:** Proposed. Tomisin chose on 2026-12-09: both recap pictures (D2), *What you played*
-  inline (D3), and Goals opening the By goal rows with the time line (D6, D7). The rest follows the
+  inline (D3), Goals opening the By goal rows with the time line (D6, D7), and headings for the
+  three periods (D10). The rest follows the
   canvas and is drafted for review. The design is the canvas *Red Moon — Building on the practice log*, page *Lighter*
   (https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q). To be built in slices (below) on
   `pocket-523-practice-log-revamp`.
@@ -15,8 +16,10 @@
   that opens a screen, so the echo gains a tap-through; the screen is still read-only (D6). **D7**:
   *last practised* is read from the same claims the By goal rows count, not from `CandidateDeriver`
   (D6). D7's ban on a denominator, a percentage or a bar stands.
-- **Relates to:** 0070 (never grades) · 0241 and 0269 (the week and month sections, their pagers and
-  tap-a-day, unchanged by D3) · 0268 (the grid the Month picture draws) · 0298 and 0299 (By goal,
+- **Amends:** ADR 0241 — **D1**: the current month's header names the month alone (*December*), where
+  it read *This month · December*, and the section headers become headings in large type (D10). Past
+  periods are named as D1 says, and D2's arrows and its way back to now are unchanged.
+- **Relates to:** 0070 (never grades) · 0269 (tap-a-day, unchanged by D3) · 0268 (the grid the Month picture draws) · 0298 and 0299 (By goal,
   which Goals opens) · 0258 (a row that says its value) · 0236 (local exports, D8) · 0349 (Send my
   summary, not in this build, D9) · 0113 (account-free: everything here is derived on the phone) ·
   `docs/design-brief.md` §3.5 (numbers shown, never judged).
@@ -157,12 +160,34 @@ Built last.
 
 It belongs to ADR 0349 and arrives with it, as a link on the recap screen.
 
+### D10 — Headings for the three periods
+
+Asked for by Tomisin on 2026-12-09, with slice 2 on the phone: the week, the month and all-time ran
+together. Their headers were small grey capitals, the quietest text on the screen and quieter than
+*What you played* inside them, so the eye found the sub-heading and lost the period. And *More
+about ‹Month›* had a header just like the month's, so it read as a fourth period.
+
+- *This week*, the month and *All-time* are headings in large type, in the text colour
+  (`PracticeLogHeading`). A past period is named as before (*23–29 Nov*, *November*), with ‹ › and
+  the way back to now beside it.
+- The current month is named alone, *December*. At that size *This month ·* was a prefix to read
+  past. The name was the point of 0241 D1's header (a grid scrolled past the top of the screen
+  needs its month), and the name stays.
+- *More about ‹Month›* moves inside the month section, at its foot, under a small grey sub-heading
+  with a rule above it, as *What you played* has. It still follows the month's pager and is still
+  absent for an empty month.
+- No rule between the periods. Add one only if the headings turn out not to be enough.
+
+Home's *This week* strip keeps its small capitals (`HomeSection`): there it is one section among
+Home's, not a part of a long screen.
+
 ## Slices
 
 1. **When you play**: the pure type, the screen, and *More about ‹Month›* with its first row.
    Built 2026-12-09.
 2. **Goals**: the row, the screen, last practised from the claims, Time most days; the echo goes.
    Built 2026-12-09 (`PracticeGoals`, `PracticeLogGoalsView`).
+   **Headings** (D10), asked for once slice 2 was on the phone. Built 2026-12-09.
 3. **The recap**: the card, the screen, both pictures and sharing. `ImageRenderer` is new to the
    app; a hosted-window snapshot checks the picture.
 4. **Export as spreadsheet**, if D8 is confirmed.
@@ -193,3 +218,7 @@ decision. Why is in `ci.yml`.
 - **Month by month, How a sitting starts.** Cut on the canvas on 2026-12-08: the month pager already
   goes back, and the second answered nothing a player would change.
 - **A notification when a month ends.** No. That is the app noticing, which 0186 still rules out.
+- **Week, Month and All-time as tabs** (D10). Rejected: two thirds of the log would be hidden at
+  any time, and the scroll from this week down to all-time is the screen.
+- **A card around each period** (D10). Rejected: the grid, *What you played* and the More rows
+  already sit on surfaces, and cards inside cards get heavy.
