@@ -128,8 +128,9 @@ export default function RedMoonSupportPage() {
               Your playing never reaches us. There are no accounts, no ads and no third-party trackers, and
               the app never sends us your audio, your recordings, your journal notes, your song names or your
               artist name. It doesn&rsquo;t count what you do in it either: there is no analytics in the
-              app. If you export a recording, a song, a routine or a tab, the share sheet hands that
-              file to wherever you choose, and it goes there and nowhere else. One thing can reach us, and
+              app. If you export a recording, a song, a routine, a tab, a month&rsquo;s picture or your
+              practice log, the share sheet hands it to wherever you choose, and it goes there and nowhere
+              else. One thing can reach us, and
               only when you send it: a message you write
               yourself in Settings &#9656; Help &amp; About &#9656; Contact Support &mdash; sent only when you tap
               Send, carrying your email address, your message, and the app version, iOS version and device
