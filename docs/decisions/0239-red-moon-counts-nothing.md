@@ -3,6 +3,13 @@
 - **Status:** Accepted. Built on `pocket-349-remove-aptabase` (2026-10-02). Still owed: the App Store
   Connect privacy label and the `uk-site` privacy section, both outside the repo (Consequences), and
   the reshoot.
+- **Superseded in part by:** ADR 0349 (proposed 2026-12-08, before any public release). **D1** and
+  **D5**'s *"Red Moon doesn't count what you do in it"* go: the app sends a daily summary of the
+  practice log to Red Moon's own server, with consent in the EEA and Switzerland and after telling the
+  player everywhere else. **D2** is amended: *Settings ▸ Privacy*, a sheet after a first practice, a
+  note under the first-run questions and a ladder rung come back, rebuilt for summaries. The SDK, the
+  module, the send sites and Aptabase stay gone. **D4 stands**, and its four names are not reused.
+  Until 0349 is accepted, this ADR describes the app as it is.
 - **Date:** 2026-10-02
 - **Supersedes:** ADR 0120 — §2 to §7. Analytics, its consent and its withdrawal toggle, the closed
   event vocabulary and its lint rule, Aptabase as processor, and the write-only-key carve-out all go

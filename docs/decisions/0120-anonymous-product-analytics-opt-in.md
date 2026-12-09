@@ -6,6 +6,9 @@
   is no analytics in the app, no SDK, no consent, no vocabulary and no lint rule, and usage figures
   come from App Store Connect. **§1 is not superseded.** It is about attribution and advertising,
   and 0239 decides nothing about either.
+- **Revived in part by:** ADR 0349 (proposed 2026-12-08). §3's ask after a first practice and §4's
+  payload type that cannot carry text come back for a daily practice summary, not events. The data is
+  pseudonymous this time, with an install ID, so an erasure request has something to erase.
 - **Amended by:** ADR 0240 (2026-10-02) — §1's Tier 3 is split. **The IDFA, the ATT prompt and MMPs
   stay ruled out permanently. Ad SDKs do not:** there is none in the app, and adding one takes its
   own ADR first, which has to keep it inside the tracking ban and answer 0239's "counts nothing".
