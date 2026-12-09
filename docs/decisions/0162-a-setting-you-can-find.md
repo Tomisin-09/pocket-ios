@@ -10,6 +10,10 @@
   rule and D3 stand.
 - **Amended by:** ADR 0239 (2026-10-02) — **D2**'s *Privacy* row and its screen go with analytics,
   and **D7** with them. The hub has eight destinations.
+- **Amended by:** ADR 0349 (proposed 2026-12-08) — **D2**'s *Privacy* destination returns, for the
+  daily practice summaries: two switches, *What's sent* and *Delete what I've sent*. **D3** gives its
+  row a value, *Sending summaries* or *Off*. D7's argument, that a control two taps away is a simple,
+  free means of objecting, holds again.
 - **Amended by:** ADR 0316 (2026-11-24) — **D1**: the hub opens with Red Moon's lockup, the moon beside
   the wordmark, and its rows' icons wear the theme's Practice colour, for the look. The destinations, the
   grouping rule and D3 stand.

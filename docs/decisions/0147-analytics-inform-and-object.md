@@ -4,6 +4,9 @@
 - **Superseded by:** ADR 0239 — all of it. Red Moon no longer has analytics, so there is no default
   to split by region and nothing to disclose or object to. The legal reasoning below is where to
   start if analytics ever comes back (0239 D6).
+- **Revived in part by:** ADR 0349 (proposed 2026-12-08). §1–§4 come back for a daily practice
+  summary, not events: the region split (now read from the App Store storefront), the note under the
+  first-run questions, the sheet's two modes and declining at equal weight.
 - **Date:** 2026-08-06 (`pocket-238-analytics-inform-and-object`)
 - **Supersedes in part:** ADR 0120 §2 (opt-in, defaulting to off) and §3 (the ask comes after a first
   practice). **§1, §4, §5, §6 and §7 stand unchanged** — Tier 3 is still closed permanently, the

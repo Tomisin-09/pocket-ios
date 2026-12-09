@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.redmoonpracticestudio.co.uk/schemas/support-message/v1.json",
+  "title": "Red Moon support message, version 1 (ADR 0350)",
+  "description": "The body of POST /v1/support. The same fields the app sends to Formspree today (SupportRequest.formspreePayload), renamed, and nothing more: ADR 0161 D3 says the body carries nothing the sheet doesn't show. Never an install ID (ADR 0350 D3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["message", "replyAddress", "appVersion", "iosVersion", "deviceModel"],
+  "properties": {
+    "message": {
+      "description": "What the player typed, trimmed. Never logged.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "replyAddress": {
+      "description": "A shape check only, never a validator (ADR 0161 D2). No whitespace or line breaks, because it goes into the Reply-To header. Never a recipient.",
+      "type": "string",
+      "maxLength": 254,
+      "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+    },
+    "appVersion": {
+      "description": "Lenient on purpose: a support message must never be refused over the shape of a version. Bounded, one line.",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z .()_-]{1,32}$"
+    },
+    "iosVersion": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z .()_-]{1,32}$"
+    },
+    "deviceModel": {
+      "description": "A hardware identifier such as iPhone17,1, but on a Mac or a simulator it can be something else, so accept any short identifier-like value.",
+      "type": "string",
+      "pattern": "^[0-9A-Za-z,._-]{1,40}$"
+    },
+    "diagnostics": {
+      "description": "The optional crash and freeze line (ADR 0183), only when the player switched it on.",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^[^\\r\\n]*$"
+    }
+  },
+  "examples": [
+    {
+      "message": "The loop I made in Slow Bend won't play past the second chorus.",
+      "replyAddress": "player@example.com",
+      "appVersion": "1.7 (16)",
+      "iosVersion": "26.1",
+      "deviceModel": "iPhone17,1",
+      "diagnostics": "3 crashes since 12 Aug · EXC_BAD_ACCESS · iOS 18.2"
+    }
+  ]
+}

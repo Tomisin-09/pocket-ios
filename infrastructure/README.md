@@ -1,6 +1,12 @@
 # Infrastructure
 
-Pocket's only backend component is a **thin proxy for the Claude API** used by the
+> **Start here (2026-12-08):** the first backend to be built is **practice summaries** (ADR 0349),
+> with the in-app **support form** moving onto it (ADR 0350), not the proxy below. See
+> [`practice-summaries/README.md`](practice-summaries/README.md), the brief for the cloud engineer.
+> Nothing is built yet. The rest of this file describes the Claude API
+> proxy, which is parked (ADR 0211). It is kept for when the proxy comes back.
+
+Pocket's first planned backend component was a **thin proxy for the Claude API** used by the
 practice planner (Phase 4). The API key lives here, never in the app. See
 `docs/decisions/0002-ai-proxy-backend.md`.
 
