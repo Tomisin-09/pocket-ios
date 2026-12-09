@@ -7,6 +7,10 @@
   local and editable* waits for, for the artist name only. It travels in a file the player sends, and
   the send screen shows it before anything is sent (0236 D7). Sound, influences, goal and minutes
   still never leave the device.
+- **Amended by:** ADR 0349 (proposed 2026-12-08) — the same explicit, later decision, for **Your
+  sound**: what you play, experience, genres, dream and time most days can go in the daily practice
+  summary, behind a switch of their own that is off until the player turns it on, in every region.
+  The artist name and the long-term goals still never go.
 - **Amended by:** ADR 0246 (2026-10-03) — the intake gains a fifth card after the dream, *What are
   you working toward?*. Up to three picked goal templates become ranked long-term goals. It is
   skipped after *Just unwind*, so "3–4 questions" becomes "four, or five". The four questions below,
