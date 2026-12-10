@@ -161,6 +161,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   you add it, and **Open** on the confirmation shows the song with **Find the file**, to choose your
   own copy of the recording. A copy of a different length gets the warning that the loops may not line
   up. A *practice pack* from an older version still opens, and any audio inside it isn't used.
+- **A practice file from anyone is checked before you see it** (ADR 0356). Routines, drills and songs
+  someone sends you, or that you download, have every number held to what Red Moon's own screens
+  allow: a tempo of 400 arrives as 300, a loop that ends before it starts arrives the right way round.
+  Names and notes are cut to a sensible length and lose any hidden control characters, and a file far
+  larger than any practice file is refused with *This file is too large to be a Red Moon practice
+  file.* The preview now says *The sender gave their name as …* rather than *Sent by …*, since nothing
+  proves who wrote a file, and a file that names Red Moon itself as its sender shows no name.
 - **A song with no audio asks for its file instead of playing a made-up tune** (ADR 0355). The song
   player, a loop in a routine and a play-along used to play the generated demo arpeggio for any song
   with neither a copy nor a link to a file. Only the demo song plays it now; any other song without

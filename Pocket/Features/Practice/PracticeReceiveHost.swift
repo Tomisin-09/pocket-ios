@@ -122,7 +122,15 @@ private struct PracticeReceiveHost: ViewModifier {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         if url.pathExtension.lowercased() == PracticePack.fileExtension { return openPack(url) }
         if SharedAudio.isAudio(url) { return openAudio(url) }
-        guard let data = try? Data(contentsOf: url) else {
+        // Never read past the largest a practice file can be (ADR 0356): a stranger's file mustn't get
+        // to name the allocation.
+        let data: Data
+        do {
+            data = try ReceivedPracticeLimits.contents(of: url)
+        } catch let reason as ReceiveFailure {
+            failure = reason.message
+            return
+        } catch {
             failure = "That file couldn’t be read."
             return
         }

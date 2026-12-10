@@ -1,7 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Why a `.redmoonpractice` file could not be opened, in the four ways it can fail (ADR 0188 S2).
+/// Why a `.redmoonpractice` file could not be opened, in the five ways it can fail (ADR 0188 S2,
+/// ADR 0356).
 ///
 /// Each carries its own sentence, and that is the point. "Couldn't read the file" for a payload this
 /// build simply does not know about would be a lie about a file that is perfectly well formed, and
@@ -33,6 +34,10 @@ enum ReceiveFailure: Error, Equatable {
     /// message bought by a smaller diff.
     case incomplete(SharedPracticeKind)
 
+    /// Larger than any practice file is (ADR 0356): refused before it is read whole, since reading it
+    /// would be the allocation that gets the app killed.
+    case tooLarge
+
     /// What the player is told.
     var message: String {
         switch self {
@@ -51,6 +56,8 @@ enum ReceiveFailure: Error, Equatable {
             case .song:
                 return "This file says it holds a song, but the song is missing."
             }
+        case .tooLarge:
+            return "This file is too large to be a Red Moon practice file."
         }
     }
 }

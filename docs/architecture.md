@@ -2590,6 +2590,15 @@ true (ADR 0150 §118-121).
     `PracticeReceiveHost` and `\.receiveRoutineFile` became `\.receivePracticeFile`; both doors and
     both library pickers accept either kind, since the kind lives *inside* the file and the system
     filters on type.
+  - **Then every value is held to the app's own ranges** (ADR 0356, `ReceivedPracticeLimits.swift`
+    and `+Records`). `evaluate(_:)` passes the payload through `ReceivedPracticeLimits.applied(to:)`
+    before it switches on the kind, so the preview, the builders and a `.redmoonpack`'s payload all
+    read the held copy. Numbers are clamped to their editors' ranges (tempo `bpmRange`, speed
+    `TempoMath`, holds `RunShape`'s ceilings), not refused; lists and text are cut; a beat map or a
+    drill's opaque template content past its limits is dropped whole rather than cut. The host reads
+    a JSON file through `ReceivedPracticeLimits.contents(of:)`, which never reads past 16 MB
+    (`ReceiveFailure.tooLarge`). The preview's provenance line is `ReceivedProvenance.line`, which
+    gives the sender's name as their own word.
   - **A received routine or drill waits behind the plan** (ADR 0256 D2): the host wraps their
     preview sheets in `PlanGated`, so the file is still read and closing the wall discards it as
     closing the preview always has. A received song never waits. (0237 had removed the old Pro gate,

@@ -20,6 +20,10 @@
   now travels in a `.redmoonpractice`. **D4**: with *Include the songs* on, a routine's songs travel as
   records without audio and its blocks bind to them, so the reason given below, that audio never
   leaves the device, holds for this door again.
+- **Amended by:** ADR 0356 (A file from a stranger, 2026-12-10) — **D1**: the receive door's distrust
+  covers a file's values as well as its ids. Every number is held to the range its editor allows, and
+  every list and piece of text to a length, before the preview reads it, and no file is read past
+  16 MB. A value out of range is pulled back inside it, not refused. D2 to D9 stand.
 - **Amended by:** ADR 0273 (2026-10-22) — **D3**: the door opens a third type, and the first the app
   doesn't own: `public.audio`, at `Alternate` rank, which lands as a song. The zip stays out of the
   Open-with list for the reason given below; audio passes the same test because every audio file is

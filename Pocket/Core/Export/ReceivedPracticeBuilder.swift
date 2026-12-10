@@ -90,6 +90,7 @@ enum ReceivedPracticeBuilder {
     /// Read a file's bytes and decide whether there is anything to offer the player
     /// (ADR 0188 D2/D9, ADR 0209 D4).
     static func evaluate(data: Data) -> Result<ReceivedPractice, ReceiveFailure> {
+        guard data.count <= ReceivedPracticeLimits.largestFile else { return .failure(.tooLarge) }
         guard let payload = try? ArchiveCoding.decode(SharedPractice.self, from: data) else {
             return .failure(.corrupt)
         }
@@ -109,7 +110,11 @@ enum ReceivedPracticeBuilder {
     /// The kind is read **after** the version, so a file from a later build that also names a later
     /// payload is reported as being from the future rather than as an unknown kind. Both are true; the
     /// version is the one the player can do something about.
-    static func evaluate(_ payload: SharedPractice) -> Result<ReceivedPractice, ReceiveFailure> {
+    ///
+    /// **Every value is held to its range first** (ADR 0356), here, where both files meet: nothing the
+    /// preview shows and nothing Add builds reads the file's own numbers.
+    static func evaluate(_ sent: SharedPractice) -> Result<ReceivedPractice, ReceiveFailure> {
+        let payload = ReceivedPracticeLimits.applied(to: sent)
         switch payload.kind {
         case .routine:
             return ReceivedRoutineBuilder.received(payload).map(ReceivedPractice.routine)

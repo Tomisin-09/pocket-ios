@@ -115,12 +115,12 @@ struct ReceivedRoutinePreviewSheet: View {
         }
     }
 
-    /// *Sent by Tomisin from Red Moon 1.3 on …* (ADR 0236 D7), or *Sent from…* with no name in the file.
+    /// *Sent from Red Moon 1.3 on …. The sender gave their name as Tomisin.* (ADR 0236 D7, ADR 0356 D4):
+    /// the name is the file's word, not a fact, and reads as one.
     private var provenance: String {
-        let who = received.senderName.map { "Sent by \($0) from" } ?? "Sent from"
-        return "\(who) Red Moon \(received.appVersion) on "
-            + received.exportedAt.formatted(date: .abbreviated, time: .shortened)
-            + ". Adding it makes your own copy — nothing in your library is changed or replaced."
+        ReceivedProvenance.line(senderName: received.senderName, appVersion: received.appVersion,
+                                exportedAt: received.exportedAt)
+            + " Adding it makes your own copy — nothing in your library is changed or replaced."
     }
 
     /// One tally row — a count with its icon, right-aligned on tabular digits, matching

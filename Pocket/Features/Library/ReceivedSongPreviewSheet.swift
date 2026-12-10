@@ -70,12 +70,12 @@ struct ReceivedSongPreviewSheet: View {
         }
     }
 
-    /// *Sent by Tomisin from Red Moon 1.3 on …*: on this door, the only provenance there is (D7).
+    /// *Sent from Red Moon 1.3 on …. The sender gave their name as Tomisin.*: on this door, the only
+    /// provenance there is (D7). The name is the file's word, not a fact, and reads as one (ADR 0356 D4).
     private var provenance: String {
-        let who = received.senderName.map { "Sent by \($0) from" } ?? "Sent from"
-        return "\(who) Red Moon \(received.appVersion) on "
-            + received.exportedAt.formatted(date: .abbreviated, time: .shortened)
-            + ". Adding it makes your own copy — nothing in your library is changed or replaced."
+        ReceivedProvenance.line(senderName: received.senderName, appVersion: received.appVersion,
+                                exportedAt: received.exportedAt)
+            + " Adding it makes your own copy — nothing in your library is changed or replaced."
     }
 
     /// *92 BPM · 4/4*, when the song has a tempo.

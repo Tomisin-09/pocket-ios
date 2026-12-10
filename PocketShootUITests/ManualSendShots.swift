@@ -53,7 +53,7 @@ final class ManualSendShots: ManualShotCase {
         XCTAssertTrue(preview.waitForExistence(timeout: Self.shootTimeout),
                       "the pack didn't open on the receive door.\n\(stepLog)")
         capture(app, slug: "songs/receive-song", assertingOnScreen: "Add this song?",
-                orBeginningWith: ["Sent by Jack Trader"])
+                orBeginningWith: ["Sent from Red Moon"])
         preview.buttons["Cancel"].tap()
         note("cancelled")
     }

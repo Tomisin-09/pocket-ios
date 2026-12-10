@@ -58,8 +58,10 @@ final class RoutineSendUITests: UITestCase {
     private func receiveRoutine(in app: XCUIApplication) throws {
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
-        let sentBy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sent by Tester")).firstMatch
-        XCTAssertTrue(sentBy.exists, "the preview doesn't say who sent it")
+        // The name as the file gives it, said as the sender's word (ADR 0356 D4).
+        let sentBy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "their name as Tester"))
+            .firstMatch
+        XCTAssertTrue(sentBy.exists, "the preview doesn't give the name the sender gave")
         let song = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Pack test")).firstMatch
         XCTAssertTrue(song.exists, "the preview doesn't list the song coming with it")
 

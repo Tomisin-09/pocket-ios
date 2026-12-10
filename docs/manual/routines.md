@@ -393,10 +393,11 @@ loops lands in your library, and Red Moon says so.
 See [Handing one to somebody else](exercises.md#handing-one-to-somebody-else).
 
 Either way, the same thing happens next: Red Moon shows you **what is in the file before it lands** —
-its name, how many blocks and how many exercises, who sent it (when they have an artist name), the
-sender's version and the day they wrote it, a **Songs** list when songs came with it, and a **Won't
-come across** list if any block plays a song that wasn't sent. **Add** puts it in your library;
-**Cancel** leaves nothing behind.
+its name, how many blocks and how many exercises, the sender's version and the day they wrote it, the
+name the sender gave (when they have an artist name), a **Songs** list when songs came with it, and a
+**Won't come across** list if any block plays a song that wasn't sent. **Add** puts it in your library;
+**Cancel** leaves nothing behind. Red Moon can't check who wrote a file, so the name is the sender's
+own word, and every number in the file is held to what Red Moon's own screens allow before you see it.
 
 <!-- shot: routines/receive-routine | role: screen
      | alt: Add this routine? for Low Road, start to finish, sent by Jack Trader, with its blocks, the sender's version and day, and Low Road under Songs

@@ -19,6 +19,9 @@
   `.redmoonpractice`, and shows on every song, kept copy or not. **D6**: a routine's songs go the same
   way, and every song a block plays can go. **D8**: nothing writes a pack any more; one already sent
   opens for its practice and its audio is not read. D2, D3, D5, D7 and D9 stand.
+- **Amended by:** ADR 0356 (A file from a stranger, 2026-12-10) — **D7**: the receive preview gives the
+  sender's name as their own word, *The sender gave their name as Tomisin*, not *Sent by Tomisin*, and
+  a name that claims to be Red Moon is not shown. The rest of D7 stands.
 - **Supersedes:** ADR 0150 — its parked proposal is decided. Export is accepted on the tool-not-host frame
   (D1), without the legal review it waited on. Its proposed points 1 (export only, hosting closed),
   2 (a share action on the take rows), 4 (one take at a time) and 5 (mic-only) are taken as written.
@@ -177,7 +180,8 @@ The receive preview gains a **Songs** section, one row per arriving song under i
 The file carries `senderName`, the player's artist name (`Profile.artistName`, Settings › You), or
 nothing when they have none. The send screen shows it at the top, *Sent as Tomisin*, before anything
 is sent (0161 D3: show what gets sent, don't only disclose it). The receive preview says *Sent by
-Tomisin from Red Moon 1.3 on …*, and D5 names copies with it.
+Tomisin from Red Moon 1.3 on …*, and D5 names copies with it. *(Since ADR 0356 D4 the preview says
+the name is the sender's own word, and a name that claims to be Red Moon isn't shown.)*
 
 Only the artist name. Sound, influences, goal and minutes stay on the device (0113).
 

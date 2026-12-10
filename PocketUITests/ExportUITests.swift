@@ -169,8 +169,10 @@ final class ExportUITests: UITestCase {
         let app = launchApp(extraArguments: [UITestHooks.receivePackArgument])
         let preview = app.navigationBars["Add this song?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
-        let sentBy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sent by Tester")).firstMatch
-        XCTAssertTrue(sentBy.exists, "the preview doesn't say who sent it")
+        // The name as the file gives it, said as the sender's word (ADR 0356 D4).
+        let sentBy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "their name as Tester"))
+            .firstMatch
+        XCTAssertTrue(sentBy.exists, "the preview doesn't give the name the sender gave")
         let noAudio = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The audio doesn’t come"))
         XCTAssertTrue(noAudio.firstMatch.exists, "the preview doesn't say the audio stays with the sender")
 

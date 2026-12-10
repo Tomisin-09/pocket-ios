@@ -24,9 +24,10 @@ enum PracticePack {
     static let fileExtension = "redmoonpack"
     static let payloadName = "practice.json"
 
-    /// The largest `practice.json` a pack may hold. A routine with its songs' records is kilobytes; the
-    /// reader allocates whatever size the zip declares, so a stranger's file mustn't get to name it.
-    static let largestPayload = 16 * 1024 * 1024
+    /// The largest `practice.json` a pack may hold: the largest practice file (ADR 0356). A routine with
+    /// its songs' records is kilobytes; the reader allocates whatever size the zip declares, so a
+    /// stranger's file mustn't get to name it.
+    static let largestPayload = ReceivedPracticeLimits.largestFile
 
     /// Read a pack's payload, and only its payload. Throws a `ReceiveFailure` the receive door can say in
     /// words: `.corrupt` for something that isn't a pack, `.futureVersion` for one from a later build.

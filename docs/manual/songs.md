@@ -195,8 +195,10 @@ linked to a file elsewhere gets the first time it plays, so a song without one d
 ### Receiving a song
 
 Tap the file wherever it arrived, in Messages, Mail, Files or an AirDrop, and Red Moon opens it on
-**Add this song?**: who sent it and when, the artist, how many loops and markers, and the tempo.
-**Add** puts it in your library as a new song of your own, and **Cancel** leaves nothing behind.
+**Add this song?**: when it was sent and the name the sender gave, the artist, how many loops and
+markers, and the tempo. **Add** puts it in your library as a new song of your own, and **Cancel** leaves
+nothing behind. Red Moon can't check who wrote a file, so the name is the sender's own word, and every
+tempo, speed and position in the file is held to what Red Moon's own screens allow before you see it.
 
 The recording doesn't come with it. Once it's added, **Open** on the confirmation shows the song with
 **Find the file**: choose your own copy of the recording, and the loops and markers sit on it. If your
