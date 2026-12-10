@@ -1,7 +1,7 @@
 import XCTest
 
 /// The manual's **Today's session** figures (ADR 0165, Phase 5) — the goals that steer a session,
-/// the editor behind one of them, and the session Generate produces.
+/// the editor behind one of them, the question screen, and the session a length builds (ADR 0354).
 ///
 /// Its own pass, on its own erased device, because saving a goal is a one-way door.
 ///
@@ -20,18 +20,19 @@ import XCTest
 /// hardest ordering constraint, since every remaining figure has at least one goal in it.
 final class ManualSessionShots: ManualShotCase {
 
-    /// The four figures of the planner, in the order the states can exist.
+    /// The four figures of Today's session, in the order the states can exist (ADR 0354).
     ///
-    /// 1. `sessions/goals` — two saved, in the This session section
+    /// 1. `sessions/goals` — the Goals sheet, two goals saved on its Today tab
     /// 2. `sessions/goal-editor` — one of them reopened
-    /// 3. `sessions/planner` — the whole screen with them on it
-    /// 4. `sessions/review` — what Generate produced
+    /// 3. `sessions/planner` — the question screen, the sentence naming them
+    /// 4. `sessions/review` — what a length built
     @MainActor
     func testSessionPlanning() {
         let app = launchForShoot()
         openPlanner(in: app)
+        openGoals(in: app)
 
-        // 1. Two goals, and the section they land in.
+        // 1. Two goals for today, on the sheet's Today tab.
         //
         // **Every template row is reached by prefix, never by name.** `GoalAuthoringSections` builds
         // each one as a `Button` wrapping a title *and* a blurb, so SwiftUI combines the children and
@@ -42,67 +43,54 @@ final class ManualSessionShots: ManualShotCase {
 
         scrollIntoFrame(element(in: app, labelStartingWith: "Tighten your timing"),
                         called: "the second goal", in: app)
+        // The switch's label is its title and the line under it, combined, so it is taken by prefix.
         capture(app, slug: "sessions/goals",
-                assertingOnScreen: "Today's session",
-                orBeginningWith: ["This session", "Build speed", "Tighten your timing"])
+                assertingOnScreen: "Goals",
+                alsoRequiring: ["Add a goal for today"],
+                orBeginningWith: ["Use for this session", "Build speed", "Tighten your timing"])
 
         // 2. One of them **reopened**, which is a different screen from the one a template opens.
         //
-        // This used to shoot the editor on the way in, straight off a template, and the frame it
-        // produced was titled `New goal`. A reopened goal is titled `Edit goal` and carries two
-        // controls the new-goal form has not got — `Mark as met` and `Delete goal` — and those are
-        // what the page beside the figure spends its paragraphs on. So the figure is taken on the
-        // way back in, and the navigation bar is the assertion that proves which of the two screens
-        // is in the picture.
+        // A goal straight off a template is titled `New goal`. A reopened goal is titled `Edit goal`
+        // and carries `Mark as met` and `Delete goal`, which the page beside the figure spends its
+        // paragraphs on, so the navigation bar is the assertion that proves which screen is in the
+        // picture. The row is taken by its prefix: its *Make long-term* button starts `Make`.
         tap(element(in: app, labelStartingWith: "Tighten your timing"), labelled: "the saved goal",
             revealing: app.buttons["Normal"], called: "the goal editor")
 
-        // **`Delete goal` is not asserted here, and the marker no longer promises it.** Each skill row
-        // now carries what it would bring from the library, and a kept skill that brings nothing adds
-        // a fix line under that (ADR 0216) — on this erased device Tighten your timing's three skills
-        // all do, which is the state the page's Skills bullet describes. That pushes the last button
-        // below the fold. Corrected in the marker rather than answered with a `swipeUp`, the rule
-        // `routines/editor` states: a figure scrolled to satisfy its caption is of somewhere the
-        // reader never is.
+        // **`Delete goal` is not asserted here.** Each skill row carries what it would bring from the
+        // library, and on this erased device Tighten your timing's skills each add a fix line, which
+        // pushes the last button below the fold (ADR 0216). A figure scrolled to satisfy its caption
+        // is of somewhere the reader never is.
         capture(app, slug: "sessions/goal-editor",
                 assertingOnScreen: "Edit goal",
                 alsoRequiring: ["Priority", "Low", "Normal", "High", "Skills",
                                 "Nothing in your library yet", "Add skills", "Mark as met"])
 
-        // Cancel, not Save — the goal is already as this pass wants it, and a Save here would be a
-        // write made only to close a sheet.
+        // Cancel, not Save — the goal is already as this pass wants it.
         tap(app.buttons["Cancel"], labelled: "Cancel",
-            revealing: app.buttons["Add a goal for this session"], called: "the planner")
+            revealing: app.buttons["Add a goal for today"], called: "the Goals sheet")
 
-        // 3. The whole screen with both on it — the length control at the top through Generate at
-        // the bottom.
-        //
-        // Declared in `docs/manual-shoot-list.md` as *same frame as* `sessions/goals`, and on the
-        // hand shot it genuinely was: Today's session fits in one screen, so the scroll below
-        // changes nothing and the two captures come back byte-identical. That is why the pair is
-        // named there — an undeclared duplicate is the signature of a missed tap, and the check
-        // that looks for it has no way to tell this one apart.
-        scrollIntoFrame(app.staticTexts["How long do you have?"],
-                        called: "the length control", in: app)
+        // 3. The question screen, its sentence now naming the two goals.
+        tap(app.navigationBars["Goals"].buttons["Done"], labelled: "Done",
+            revealing: app.staticTexts["How long have you got?"], called: "the question screen")
         capture(app, slug: "sessions/planner",
                 assertingOnScreen: "Today's session",
-                alsoRequiring: ["How long do you have?", "Away from your instrument",
-                                "Generate today's session"],
-                orBeginningWith: ["Build speed"])
+                alsoRequiring: ["How long have you got?", "Edit goals"],
+                orBeginningWith: ["Quick, 15 minutes", "Full, 60 minutes", "Away from your instrument"])
 
-        // 4. Generate. The review screen is a provisional `RoutineDetailView` whose navigation title
-        // is the **dated draft name** — different every day — so there is no fixed title to gate on
-        // and this takes the chromeless path. `Save` in the toolbar is what makes it the review
-        // screen rather than a saved routine.
-        tap(app.buttons["Generate today's session"], labelled: "Generate today's session",
+        // 4. A length builds the session and opens it (ADR 0354 D1). Focused: a warm-up, two blocks
+        // and a play-through, which fill the frame. The review screen is a provisional
+        // `RoutineDetailView` titled with the **dated draft name** — different every day — so there
+        // is no fixed title to gate on and this takes the chromeless path. `Save` in the toolbar is
+        // what makes it the review screen rather than a saved routine.
+        tap(app.buttons["Focused, 30 minutes"], labelled: "Focused",
             revealing: app.buttons["Save"], called: "the review screen")
 
-        // **`Estimated length` is not asserted, for the reason `routines/editor` dropped it.** The
-        // review screen is the routine editor, so it took ADR 0258's layout with it: Name, About and
-        // Practise above the blocks, and the Add row straight after them. Four generated blocks fill
-        // the frame from there, and the Progress section the estimate lives in is below the fold —
-        // out of the tree, not merely out of sight. The marker's alt was corrected to match, rather
-        // than scrolling the figure to somewhere the reader never lands.
+        // **`Estimated length` is not asserted.** The review screen is the routine editor, laid out
+        // by ADR 0258: Name, About and Practise above the blocks, the Add row after them. The blocks
+        // fill the frame from there, and the Progress section the estimate lives in is below the
+        // fold — out of the tree, not merely out of sight.
         captureChromeless(app, slug: "sessions/review",
                           screen: "the generated session, under review",
                           ownedBy: ["Save"],
@@ -111,28 +99,23 @@ final class ManualSessionShots: ManualShotCase {
 
     // MARK: - Steps
 
-    /// Save whatever is open in the goal editor and wait for the planner to come back.
+    /// Save whatever is open in the goal editor and wait for the Goals sheet to come back.
     @MainActor
     private func saveGoal(in app: XCUIApplication) {
         tap(app.buttons["Save"], labelled: "Save",
-            revealing: app.buttons["Add a goal for this session"], called: "the planner")
+            revealing: app.buttons["Add a goal for today"], called: "the Goals sheet")
     }
 
-    /// Add a goal from a named template, start to finish.
+    /// Add a goal for today from a named template, start to finish.
     @MainActor
     private func addGoal(_ template: String, in app: XCUIApplication) {
         // **The gate is the navigation bar, not a row.** `Something else` is the last thing on the
-        // picker, under ten title-and-blurb rows, so it begins below the fold and therefore outside
-        // the tree — a gate that cannot resolve until the screen is scrolled reports an opened sheet
-        // as a sheet that never opened, which is exactly how this failed twice. The bar is sound
-        // despite also titling the form behind it, because the screen being left is the planner,
-        // whose bar says `Today's session`. The row itself is taken by prefix, per the note in
-        // `testSessionPlanning`.
-        tap(app.buttons["Add a goal for this session"], labelled: "Add a goal",
+        // picker, under ten title-and-blurb rows, so it begins below the fold and outside the tree —
+        // a gate on it reports an opened sheet as one that never opened. The bar is sound because the
+        // sheet being left is titled `Goals`. The row itself is taken by prefix.
+        tap(app.buttons["Add a goal for today"], labelled: "Add a goal for today",
             revealing: app.navigationBars["New goal"], called: "the goal template picker")
-        // Scrolled to before it is tapped: the templates are ten title-and-blurb rows, so which of
-        // them start on screen depends on the name, and a caller naming one near the bottom would
-        // otherwise fail as though the picker had not opened.
+        // Scrolled to before it is tapped: which templates start on screen depends on the name.
         let row = element(in: app, labelStartingWith: template)
         scrollIntoFrame(row, called: "the '\(template)' template", in: app)
         tap(row, labelled: template,
@@ -143,16 +126,18 @@ final class ManualSessionShots: ManualShotCase {
 
     // MARK: - Navigation
 
-    /// Home ▸ Practice ▸ `Today's session`.
+    /// Home ▸ `Start today's session`. From Home rather than Practice: Practice draws the same
+    /// button (ADR 0354 D7), and with Practice pushed, Home's can still be in the tree.
     @MainActor
     private func openPlanner(in app: XCUIApplication) {
-        let card = app.buttons
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Practice,")).firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: Self.shootTimeout),
-                      "no Practice card on Home.\n\(stepLog)")
-        tapHomeCard(card.label, in: app, arrivingAt: app.navigationBars["Practice"])
+        tapHomeCard("Start today's session", in: app,
+                    arrivingAt: app.staticTexts["How long have you got?"])
+    }
 
-        tapRow(labelStartingWith: "Today's session", in: app,
-               arrivingAt: app.navigationBars["Today's session"], called: "the planner")
+    /// The question screen's `Edit goals` ▸ the Goals sheet, on its Today tab.
+    @MainActor
+    private func openGoals(in app: XCUIApplication) {
+        tap(app.buttons["Edit goals"], labelled: "Edit goals",
+            revealing: app.navigationBars["Goals"], called: "the Goals sheet")
     }
 }

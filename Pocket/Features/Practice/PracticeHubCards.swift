@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The pieces the **Practice hub's shelves** are built from (ADR 0257): a shelf's header, the tile a
-/// category or a song is drawn as, the dashed tile that makes a new thing, a goal chip, and a routine
+/// category or a song is drawn as, the dashed tile that makes a new thing, and a routine
 /// card. Each is a plain view taking plain values, so `PracticeView` decides *what* is on a shelf and
 /// these decide only how one thing looks.
 
@@ -104,36 +104,6 @@ struct DashedNewTile: View {
 
     private var label: some View {
         Text(title).font(.futura(.subheadline))
-    }
-}
-
-/// One long-term goal on the Today's session card. A flag, never a score (ADR 0070).
-struct GoalChip: View {
-    let title: String
-    var isAdd = false
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: isAdd ? "plus" : "flag")
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-            Text(title)
-                .font(.futura(.subheadline))
-                .foregroundStyle(isAdd ? PocketColor.practice : PocketColor.textPrimary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background {
-            if isAdd {
-                Capsule().strokeBorder(PocketColor.practice.opacity(0.6),
-                                       style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-            } else {
-                Capsule().fill(PocketColor.surfaceStandard)
-            }
-        }
-        .frame(minHeight: 44)
-        .contentShape(Capsule())
     }
 }
 

@@ -145,4 +145,17 @@ enum LongTermGoalStore {
             LongTermGoal(title: template.title, skillIDs: template.skillIDs, order: existingCount + index)
         }
     }
+
+    /// Whether a list of `count` long-term goals has room for one more — the same cap the list's own
+    /// *Add* honours (`LongTermRank.maxGoals`), so *Make long-term* can't overfill it either.
+    static func hasRoom(forOneMoreAfter count: Int) -> Bool { count < LongTermRank.maxGoals }
+
+    /// **Make long-term** (ADR 0354 D6): the long-term goal a today's goal becomes, placed at the
+    /// bottom of the ranking. It keeps the name and every skill; its priority does not come across,
+    /// because a long-term goal's pull is its place in the ranking (ADR 0171 D3), which the player
+    /// then sets by dragging. Returned **uninserted** and without the target song, so the caller
+    /// inserts it first and links the song to a goal that is already in its context.
+    static func promoted(_ goal: Goal, below existingCount: Int) -> LongTermGoal {
+        LongTermGoal(title: goal.title, skillIDs: goal.skillIDs, order: existingCount)
+    }
 }

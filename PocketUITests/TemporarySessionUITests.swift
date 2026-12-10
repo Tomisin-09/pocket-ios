@@ -33,8 +33,8 @@ final class TemporarySessionUITests: UITestCase {
 
         openPractice(in: app)
         let before = try routineCount(in: app)
-        // A session's name on Practice: the Today's session card's unsaved line (ADR 0257 D2), or a
-        // card on the Routines shelf.
+        // A session's name on Practice: the unsaved line under Start today's session (ADR 0354 D7), or
+        // a card on the Routines shelf.
         let card = { (name: String) in
             app.buttons.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch
         }
@@ -53,9 +53,9 @@ final class TemporarySessionUITests: UITestCase {
         goBack(from: first, to: "Today's session", in: app)
         goBack(from: "Today's session", to: "Practice", in: app)
         XCTAssertEqual(try routineCount(in: app), before, "Routines counted a temporary session")
-        // ... and the Today's session card offers the way back to it, where Save is (ADR 0257 D2).
+        // ... and Practice offers the way back to it, where Save is (ADR 0257 D2, ADR 0354 D7).
         XCTAssertTrue(card(first).waitForExistence(timeout: Self.uiTimeout),
-                      "the unsaved session has no line on the Today's session card")
+                      "the unsaved session has no line under Start today's session")
 
         // 3. Run a second one, and save it from the finish screen (D4).
         runPlannerSession(named: second, in: app)
@@ -77,7 +77,7 @@ final class TemporarySessionUITests: UITestCase {
         goBack(from: "Today's session", to: "Practice", in: app)
         XCTAssertEqual(try routineCount(in: app), before + 1, "Save as a routine didn't put it in Routines")
 
-        // 4. The first was deleted by the second Start, not just hidden (D3). The Today's session card
+        // 4. The first was deleted by the second Start, not just hidden (D3). Practice's unsaved line
         //    offers any temporary session still in the store (ADR 0257 D2), and it offered the first
         //    in step 2, so its line still being there would mean it survived. (Not asserted on the
         //    Routines shelf: favourites left on a dirty simulator can fill its three cards.)
@@ -99,20 +99,15 @@ final class TemporarySessionUITests: UITestCase {
 
     // MARK: - Steps
 
-    /// Practice ▸ Today's session ▸ Quick ▸ Generate, name it, Start, past the tune-up question, and
-    /// skip every block to the finish screen.
+    /// Practice ▸ Start today's session ▸ Quick, name it, Start, past the tune-up question, and skip
+    /// every block to the finish screen. The length is the button that builds (ADR 0354 D2).
     @MainActor
     private func runPlannerSession(named name: String, in app: XCUIApplication) {
-        let planner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Today's session")).firstMatch
-        XCTAssertTrue(tap(planner, until: app.navigationBars["Today's session"], in: app),
-                      "the planner never opened")
-        // Quick: one block, so no rest to sit through. The length is seeded from the profile (S2).
-        let quick = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Quick")).firstMatch
+        openTodaysSession(in: app)
+        // Quick: one block, so no rest to sit through.
+        let quick = app.buttons["Quick, 15 minutes"]
         XCTAssertTrue(quick.waitForExistence(timeout: Self.uiTimeout), "no Quick length")
         quick.tap()
-        let generate = app.buttons["Generate today's session"]
-        XCTAssertTrue(generate.waitForExistence(timeout: Self.uiTimeout), "no Generate button")
-        generate.tap()
 
         let field = app.textFields["Routine name"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "the review screen never opened")

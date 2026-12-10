@@ -14,6 +14,10 @@
   row's history line and length, which the cards reuse) · 0068 and 0087 (the template order the
   category tiles follow) · 0070 (counts and tempos, never mastery) · 0090 (presentation by stable
   identity) · 0126 (nothing on a navigation bar varies in width) · 0165 (the manual quotes the app)
+- **Amended by:** ADR 0354 D7 (2026-12-10) — **D2**: the Today's session card becomes Home's
+  *Start today's session* button, one view in both places, subtitled *Choose how long you have*. The
+  goal chips and *Edit goals* leave it, and the unsaved session is a slim row under the button, there
+  only when one exists. The other three shelves stand.
 - **Schema:** none.
 
 ## Context

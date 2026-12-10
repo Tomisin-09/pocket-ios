@@ -1,115 +1,28 @@
 import SwiftUI
 
-/// The hub's **Today's session** card (ADR 0257 D2): the planner's door, the long-term goals that
-/// shape what it builds, and the session you started and didn't save.
+/// The hub's **Today's session** shelf (ADR 0257 D2, as amended by ADR 0354 D7): the same button Home
+/// has, and under it, only when there is one, the session you started and didn't save.
+///
+/// The goal chips that used to sit here went with ADR 0354: the goals are edited from the question
+/// screen's *Edit goals*, where the line under the lengths says which ones shape the session. A
+/// smaller card is also what lets the Loops shelf show without a scroll.
 extension PracticeView {
 
-    /// The goals that shape a session: ranked, and not yet met. A met goal no longer pulls on what
-    /// gets built (ADR 0015 S6), so it has no chip.
-    var activeGoals: [LongTermGoal] {
-        LongTermGoalStore.inRankOrder(longTermGoals).filter { !$0.isMet }
-    }
-
-    /// The temporary session the card offers a way back to (ADR 0243), or `nil`.
+    /// The temporary session the shelf offers a way back to (ADR 0243), or `nil`.
     var unsavedSession: Routine? {
         PracticeHubShelves.unsavedSession(routines, isTemporary: \.isTemporary,
                                           startedAt: { $0.lastPracticed ?? $0.dateAdded })
     }
 
     var todayCard: some View {
-        VStack(spacing: 0) {
-            plannerLink
-            divider
-            goalsBlock
-            if let session = unsavedSession {
-                divider
-                unsavedLine(session)
-            }
+        VStack(spacing: 10) {
+            TodaySessionButton()
+            if let session = unsavedSession { unsavedLine(session) }
         }
-        .background(RoundedRectangle(cornerRadius: 20).fill(PocketColor.practiceCardWash))
     }
 
-    private var divider: some View {
-        Rectangle()
-            .fill(PocketColor.textPrimary.opacity(0.12))
-            .frame(height: 1)
-            .padding(.horizontal, 16)
-    }
-
-    /// The planner, as the row was: the label UI tests and the shoot look for starts `Today's session`.
-    private var plannerLink: some View {
-        NavigationLink { PlannerView() } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "sparkles")
-                    .font(.futura(.title2))
-                    .foregroundStyle(PocketColor.practice)
-                    .frame(width: 48, height: 48)
-                    .background(Circle().fill(PocketColor.practiceCircleWash))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Today's session")
-                        .font(.futura(.title3, weight: .bold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                    Text("Choose how long you have")
-                        .font(.futura(.subheadline))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right")
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            .padding(EdgeInsets(top: 18, leading: 16, bottom: 16, trailing: 16))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Today's session")
-        .accessibilityHint("Choose how long you have")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    /// The goals as chips (ADR 0257 D2). A chip opens that goal's editor; *Edit goals* opens the
-    /// ranked list, which stays the only place that shows the order (ADR 0171 D6, as amended).
-    private var goalsBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Shaped by your goals")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                Spacer(minLength: 8)
-                if !activeGoals.isEmpty || !longTermGoals.isEmpty {
-                    NavigationLink { LongTermGoalListView() } label: {
-                        Text("Edit goals")
-                            .font(.futura(.footnote))
-                            .foregroundStyle(PocketColor.practice)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    // The old row's label (D8): what opens, and what the shoot finds it by.
-                    .accessibilityLabel("Long-term goals, \(longTermGoals.count)")
-                }
-            }
-            FlowLayout(spacing: 8) {
-                if activeGoals.isEmpty {
-                    Button { addingGoal = true; haptic(.light) } label: {
-                        GoalChip(title: "Add your first goal", isAdd: true)
-                    }
-                    .buttonStyle(.plain)
-                }
-                ForEach(activeGoals, id: \.uid) { goal in
-                    Button { editingGoal = StableRef(value: goal); haptic(.light) } label: {
-                        GoalChip(title: goal.displayTitle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Edits this goal")
-                }
-            }
-        }
-        .padding(EdgeInsets(top: 6, leading: 16, bottom: 14, trailing: 16))
-    }
-
-    /// The way back to the session you started and didn't save (ADR 0243 D4, "any time later"). It
-    /// opens the session's own screen, where **Save** already is.
+    /// The way back to the session you started and didn't save (ADR 0243 D4, "any time later"): a slim
+    /// row under the button. It opens the session's own screen, where **Save** already is.
     private func unsavedLine(_ session: Routine) -> some View {
         let caption = PracticeHubShelves.unsavedCaption(
             minutes: PracticePlanner.estimatedMinutes(forRoutine: session),
@@ -138,8 +51,9 @@ extension PracticeView {
                     .font(.futura(.caption, weight: .semibold))
                     .foregroundStyle(PocketColor.textSecondary)
             }
-            .padding(EdgeInsets(top: 12, leading: 16, bottom: 14, trailing: 16))
-            .contentShape(Rectangle())
+            .padding(EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
+            .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.practiceCardWash))
+            .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

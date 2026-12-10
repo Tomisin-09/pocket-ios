@@ -151,6 +151,23 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Today's session asks one question: how long have you got?** (ADR 0354). Three buttons, Quick,
+  Focused and Full, each saying what it is built as; tap one and the session is built and opened,
+  ready to start or change. There is no Generate any more. The length you said you usually play is
+  marked **Your usual**, and **Away from your instrument** is a switch under the lengths.
+- **Goals live on one sheet** (ADR 0354). **Edit goals**, at the bottom of Today's session, opens
+  **Goals**, with a **Today** tab and a **Long-term** tab, each with a **Use for this session**
+  switch. The switches replace *Build from*, and a sentence on Today's session says which goals the
+  session will follow. The long-term list is ranked, added to and edited here; its own screen is
+  gone.
+- **Today's goals clear themselves overnight** (ADR 0354). A goal on the Today tab steers the day it
+  was set, so *Clear* is gone. **Make long-term** moves one to the bottom of your long-term list to
+  keep it. Goals for this session set before this update stop steering sessions; they are still in
+  your backup.
+- **Practice has Home's button** (ADR 0354). The Today's session card on Practice is now the same
+  **Start today's session** button as Home's, subtitled *Choose how long you have* on both. The goal
+  chips are gone, and a session you didn't save is a slim row under the button. The smaller card
+  lets the Loops shelf show without a scroll.
 - **The metronome sets its tempo on a tape** (ADR 0353). The slider and its two TAP buttons are
   gone. Drag the ruler under the number, marked with the Italian tempo names, one tempo for every
   small step; the number, **−** and **+** still work as before, and one **TAP** now sits beside

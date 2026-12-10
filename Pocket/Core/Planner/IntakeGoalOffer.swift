@@ -7,7 +7,7 @@ import Foundation
 ///
 /// The card exists because the dream, on its own, only tilted the planner by `dreamLift` (×1.3) and
 /// nothing on screen ever showed it. The goals it creates are ordinary `LongTermGoal`s, so they
-/// appear in Today's session, the Practice log's echo and Practice ▸ Long-term goals the moment the
+/// appear in Today's session, the Practice log's echo and the Goals sheet's Long-term tab the moment the
 /// intake closes.
 enum IntakeGoalOffer {
 

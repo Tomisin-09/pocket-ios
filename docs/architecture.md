@@ -1130,7 +1130,7 @@ pinned loop still has to qualify for the pinned mode. The warm-up is dropped wit
 constraint too, because *"fifteen minutes and no guitar"* is not a situation that waits for you to
 have written a goal. Off-guitar is a property of the **mode**, never the material (§O1), which is why
 a flagged backing loop is not off-guitar material as a jam but *is* as ear work. In the UI it is a
-toggle on `PlannerView`, unpersisted (a fact about this afternoon, not a preference), and it is never
+switch under the lengths on `PlannerView` (ADR 0354 D2), unpersisted (a fact about this afternoon, not a preference), and it is never
 called "off-guitar" — ADR 0116 made this a multi-instrument app (§O5). The result names itself a
 **Listening Session**, and the empty notice points at loops rather than exercises, since a session
 built only from loops is exactly as good as the loop library and a brand-new player has none.
@@ -1138,8 +1138,8 @@ built only from loops is exactly as good as the loop library and a brand-new pla
 The **Practice space** (`Features/Practice/`, ADR 0046) is a top-level destination pushed from
 the home hub's Practice card — the first-class home for trainable units, decoupling exercises
 from the metronome at the product level. `PracticeView` is a **hub** of four shelves (ADR 0257): the
-Today's session card (pushes `PlannerView`, carries the long-term goal chips and the one unsaved
-temporary session), then Routines, Exercises and Loops shelves, each a fixed-height sideways row
+Today's session door, which since ADR 0354 D7 is `TodaySessionButton` (the view Home draws too,
+pushing `PlannerView`) with a slim row under it for the one unsaved temporary session, then Routines, Exercises and Loops shelves, each a fixed-height sideways row
 with an **All N ›** link to its library — `RoutineLibraryView`, `ExerciseLibraryView` (command-anchored
 click drills) and `LoopLibraryView` (every song `Loop` that can play, measured or not — ADR 0347). A category tile opens
 `ExerciseLibraryView(category:)` and a song tile `LoopLibraryView(song:)`, the same screens narrowed.
@@ -1382,9 +1382,13 @@ The impure `PracticePlanner` (`@MainActor`) projects `Exercise`/`Loop`/`Song` in
 (`planQuickSession`/`planGoalSession(…, profile:)` — the latter builds the emphasis from the profile)
 and materialises the blocks into a persisted `Routine`
 (exercises by `uid`, loops by `uid`, songs by a deterministic `PlannerID` since `Song` has no stored
-`uid`). The **UI** (ADR 0015/0073, V2 Slice 3) is `Features/Practice/PlannerView` — a duration
-selector (`SessionLength`), a list of `Goal`s, and **Generate** → a provisional `Routine` reviewed in
-`RoutineDetailView` before Start (no active goals ⇒ the Quick-session fallback). **Start does not keep a
+`uid`). The **UI** (ADR 0015/0073, V2 Slice 3; one question since ADR 0354) is
+`Features/Practice/PlannerView` — *How long have you got?*, one button per `SessionLength`, each
+building a provisional `Routine` reviewed in `RoutineDetailView` before Start. Which goals feed it is
+`SessionGoalUse`: two switches, one per tier, on the `SessionGoalsSheet` behind *Edit goals*, and a
+sentence (`SessionGoalSummary`) says the result; nothing in use ⇒ the Quick-session fallback. Only
+**today's** `Goal`s count (`Goal.todays`, ADR 0354 D5): a short-term goal set on an earlier calendar
+day is kept in the store but read by no planner, editor or Oracle path. **Start does not keep a
 planner session (ADR 0243).** `RoutineDetailView` is told what Start does by its `startsAs:
 ProvisionalStart` — `.temporary` from `PlannerView` and the library's Quick session, `.saved` from the
 three song-side producers — and a temporary one is inserted with **`Routine.isTemporary = true`** (an
@@ -1394,7 +1398,7 @@ the main context instead unlinked every block the two sessions shared (`Routine.
 `Routine.saved(_:)` (`Routine+Temporary`) is the filter every *what you keep* surface reads — the library's
 `presentRoutines`, Practice's count, Add to routine, the archive (`ArchiveBuilder`), name de-duplication
 — while Jump back in and a session note's link read every routine as before, and the Practice hub's
-Today's session card offers the one temporary session (ADR 0257 retired Home's Recent routines rail). On
+row under Start today's session offers the one temporary session (ADR 0257 retired Home's Recent routines rail). On
 the routine screen `existsInStore` still means in the store and `isSaved` gates reminder, references and
 share; *Save as a routine* on the finish screen writes the main context, so the screen under the
 player rebuilds its sandbox on the cover's dismiss. Runs and notes already hold the routine by a loose
@@ -2309,8 +2313,8 @@ empty, because that line was Home's only word about adding a first song.
   (`ExerciseLibraryView`, and `MetronomeAutomatorPanel` since ADR 0128) saw the guitar fallback
   unconditionally. Two more consumers exist, both pure and both *defaults only*:
   `ArtistExperience.defaultCommandTempo` seeds a new exercise's command tempo (`ExerciseLibraryView`
-  → `NewExerciseSheet.initialCommand`), and `PracticeMinutes.preferredSessionLength` seeds the
-  planner's initial `SessionLength` (`PlannerView`). A third consumer lands with **Slice 3** (ADR 0113,
+  → `NewExerciseSheet.initialCommand`), and `PracticeMinutes.usualSessionLength` marks one of the
+  planner's lengths **Your usual** (`PlannerView`, ADR 0354 D2; none for *It varies*). A third consumer lands with **Slice 3** (ADR 0113,
   the planner emphasis mix): `genres` + `dream` build a pure `PracticeEmphasis` that lifts matching
   candidates' priority in `CandidateDeriver` — genres via the curated `GenreSkillMap`
   (`MusicGenre → [SkillID]`), the dream via a single `MusicalDream.emphasisedMode` tilt. Lift-only and

@@ -12,7 +12,7 @@ import SwiftUI
 /// name is asked — that is earned after a first session. On finish (or skip) it writes
 /// `Profile.setCuration` and `Profile.setPlays` and adds the picked **long-term goals** (ADR 0246); the
 /// parent sets `artistIntakeSeen` so it never returns, and seeds the first run from the answers (ADR
-/// 0248). The curation stays editable in Settings ▸ You, and the goals in Practice ▸ Long-term goals.
+/// 0248). The curation stays editable in Settings ▸ You, and the goals in Today's session ▸ Edit goals.
 struct ArtistIntakeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -153,7 +153,7 @@ struct ArtistIntakeView: View {
     private var goalsStep: some View {
         questionScroll(title: "What are you working toward?",
                        subtitle: "Pick up to \(IntakeGoalOffer.maxPicks), most important first. "
-                           + "Change them any time in Practice ▸ Long-term goals.") {
+                           + "Change them any time in Today's session ▸ Edit goals.") {
             ForEach(IntakeGoalOffer.templates(for: dream)) { template in
                 goalRow(template)
             }

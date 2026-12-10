@@ -1,7 +1,8 @@
 import XCTest
 
 /// The manual's **Practice-side library** figures (ADR 0165, Phase 5) — the hub, the two libraries
-/// that hang off it, the long-term goal list, and the routine detail screen's history.
+/// that hang off it, the long-term goal list on the Goals sheet, and the routine detail screen's
+/// history.
 ///
 /// Every capture here is a navigate-and-shoot: the screens are read-only lists, and nothing in this
 /// class authors anything. That is deliberate and it is a constraint of the shoot rather than a
@@ -18,18 +19,19 @@ import XCTest
 /// its seed ship together.
 final class ManualPracticeShots: ManualShotCase {
 
-    /// `reference/practice-hub` — five rows in two sections, each carrying a count.
+    /// `reference/practice-hub` — the Start today's session button, then three shelves.
     ///
-    /// The required label is the **Long-term goals** row with its count, which is doing two jobs: it
-    /// proves the goal seed landed, and it is the row most recently added to this screen (ADR 0171),
-    /// so it is the one a stale build would be missing.
+    /// The Loops shelf's link is asserted **in the frame**: the card above it shrank to Home's button
+    /// so that Loops would show without a scroll (ADR 0354 D7), and a figure of the hub is where that
+    /// claim is either true or visibly not.
     @MainActor
     func testPracticeHub() {
         let app = launchForShoot()
         openPractice(in: app)
         capture(app, slug: "reference/practice-hub",
                 assertingOnScreen: "Practice",
-                orBeginningWith: ["Long-term goals, 2"])
+                alsoRequiring: ["Start today's session"],
+                orBeginningWith: ["Routines, ", "Loops, "])
     }
 
     /// `reference/exercises-library` · `exercises/library` — drills grouped into collapsible
@@ -106,20 +108,29 @@ final class ManualPracticeShots: ManualShotCase {
                 orBeginningWith: ["Practised"])
     }
 
-    /// `reference/long-term-goals` — the ranked list, each row with its skill count.
+    /// `reference/long-term-goals` — the ranked list, each row with its skill count, on the Goals
+    /// sheet's Long-term tab (ADR 0354 D7: the list's own screen is gone).
     ///
     /// The second goal is the one asserted. It is the Path-B shape (ADR 0171) — the one carrying a
     /// target song after its skill count — so a seed that wrote only the simpler shape, or a build
     /// where the song link stopped resolving, fails here rather than photographing a list that looks
-    /// complete.
+    /// complete. Reached from Home's button, which is the same as Practice's: with Practice pushed,
+    /// Home's can still be in the tree.
     @MainActor
     func testLongTermGoals() {
         let app = launchForShoot()
-        openPractice(in: app)
-        tapRow(labelStartingWith: "Long-term goals,", in: app,
-               arrivingAt: app.navigationBars["Long-term goals"], called: "the long-term goal list")
+        tapHomeCard("Start today's session", in: app,
+                    arrivingAt: app.staticTexts["How long have you got?"])
+        tap(app.buttons["Edit goals"], labelled: "Edit goals",
+            revealing: app.navigationBars["Goals"], called: "the Goals sheet")
+        let tab = app.segmentedControls.buttons
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Long-term")).firstMatch
+        tap(tab, labelled: "Long-term",
+            revealing: element(in: app, labelStartingWith: "Play Slow Bend end to end"),
+            called: "the Long-term tab")
         capture(app, slug: "reference/long-term-goals",
-                assertingOnScreen: "Long-term goals",
+                assertingOnScreen: "Goals",
+                alsoRequiring: ["Add a long-term goal"],
                 orBeginningWith: ["Play Slow Bend end to end"])
     }
 

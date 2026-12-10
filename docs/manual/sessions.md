@@ -1,41 +1,42 @@
 # Today's session
 
 Everything else in Red Moon asks you to decide what to practise. This is the part that decides for
-you: tell it how long you have, tell it what you are working towards, and it builds a session out of
-what is already in your library.
+you: tell it how long you have, and it builds a session out of what is already in your library,
+steered by what you are working towards.
 
 What it produces is an ordinary [routine](routines.md) — the same blocks, the same player. The one
 thing that differs is whether it stays: a session you start is yours for today, and joins your
 routines only if you save it ([below](#keeping-one)).
 
-Reach it from **Start today's session** on Home, or from **Today's session** at the top of
-**Practice**.
+Reach it from **Start today's session**, on Home or at the top of **Practice**. It is the same
+button in both places.
 
-## The three questions
+## How long have you got?
 
 <!-- shot: sessions/planner | role: screen
-     | alt: The Today's session screen with the length control, the away-from-your-instrument toggle, a list of goals and the Generate button
-     | state: seeded library, Today's session, two active goals -->
+     | alt: The Today's session screen asking How long have you got?, with Quick, Focused and Full as three buttons, the Away from your instrument switch, and the Shaped by card with Edit goals at the bottom
+     | state: seeded library, Today's session, two goals for today -->
 
-### How long do you have?
+That is the whole question. **Quick** is 15 minutes, **Focused** 30 and **Full** 60, and each says
+what it is built as: a Quick sitting is *a warm-up and three blocks*, a Focused one *a warm-up, six
+blocks and a play-through*, a Full one the same with twelve blocks. Tap one and the session is built and
+opened, ready to start.
 
-**Quick**, **Focused** or **Full**, each showing roughly how long the whole sitting runs. The
-estimate covers the lot — the drills, the rests and the play-through at the end — rather than just
-the focused minutes, so it is a number you can hold against the clock.
+If you told the app how long you usually practise when you first opened it, the matching length is
+marked **Your usual**. If you said it varies, none is.
 
-If you told the app how long you usually practise when you first opened it, this starts on the
-matching option. Change it freely; it is a starting point, not a preference.
-
-A Quick sitting is the one preset that schedules no play-through. Ten minutes of playing a song
-through would be most of it again, and the preset chosen because time is short would end up reading
-as the longest.
+A Quick sitting is the one length that schedules no play-through. Ten minutes of playing a song
+through would be most of it again, and the length chosen because time is short would end up the
+longest.
 
 **See Help & FAQs: "How long is a practice session?"**
 
-### Where are you?
+### Away from your instrument
 
-**Away from your instrument** builds the session for a commute or a quiet room instead — listening
-work, drawn from your own loops, with nothing to hold and nothing to plug in.
+The switch under the lengths builds the session for a commute or a quiet room instead: listening
+work, drawn from your own loops, with nothing to hold and nothing to plug in. With it on, each length
+says how many blocks of listening work it builds, since there is no warm-up and no play-through away
+from the instrument.
 
 It is a fact about this afternoon rather than a setting, so it is off again next time you come here.
 
@@ -43,26 +44,54 @@ Because that session is built from loops, it needs loops: if you have not marked
 says so rather than building something empty. A **Your own practice** exercise ticked as needing no
 instrument can turn up in one too — see [Exercises](exercises.md).
 
-### What are you working towards?
+## What steers it: your goals
 
-Goals are what steer the session, and there are **two kinds**. A **goal for this session** is what
-you want out of this sitting; a **long-term goal** is a standing outcome you are working toward,
-and it keeps steering sessions until you say otherwise. They differ in what they are about, not in
-how long they last.
+At the bottom of the screen, **Shaped by** says in a sentence which goals the session will follow,
+for example *First today's goal, Build speed. Then your long-term goals, in order.* **Edit goals**
+beside it opens the **Goals** sheet.
 
-Without either, **Generate** still works — you get a quick session built from whichever of your
-drills are most due — but it has nothing to aim at.
+There are **two kinds** of goal. A **goal for today** is what you want out of today's playing, and
+it clears itself overnight. A **long-term goal** is a standing outcome you are working toward, and it
+keeps steering sessions until you mark it met.
 
-<!-- shot: sessions/goals | role: panel
-     | alt: The This session section listing two goals, each with its skill count and priority, above Add a goal for this session and Clear this session's goals
-     | state: seeded library, Today's session, goals present -->
+Without either, every length still works: you get a quick session built from whichever of your
+drills are most due, and the sentence says so. It just has nothing to aim at.
 
-Each goal under **This session** shows how many skills it covers, its target song when it has one,
-and its priority. Tap one to edit it; swipe it to delete it.
+### The Goals sheet
 
-## Goals for this session
+<!-- shot: sessions/goals | role: screen
+     | alt: The Goals sheet on its Today tab, with the Use for this session switch, two goals for today each with Make long-term, and Add a goal for today below
+     | state: seeded library, Today's session ▸ Edit goals, two goals for today -->
 
-**Add a goal for this session** opens the editor, which asks two things in turn.
+The sheet has two tabs, **Today** and **Long-term**. Each has one switch at the top, **Use for this
+session**:
+
+| Today | Long-term | What the session uses |
+|---|---|---|
+| on | on | Today's goals first, then your long-term goals in your ranking. Both start on. |
+| on | off | Only today's goals. |
+| off | on | Only your long-term goals. |
+| off | off | No goals: a quick session from what is due. |
+
+Looking at a tab changes nothing; only the switches do. Like **Away from your instrument**, they are
+back on each time you come to Today's session: which goals suit this sitting is a decision about this
+afternoon, not a setting.
+
+If a list that is switched on has nothing in it, it is simply not used, and if nothing is left the
+session is the quick, due-based one rather than a refusal.
+
+## Goals for today
+
+**Add a goal for today**, on the Today tab, opens the editor, which asks two things in turn.
+
+Each goal on the tab shows how many skills it covers and its target song when it has one. Tap one to
+edit it; swipe it to delete it.
+
+**Today's goals clear themselves overnight.** From midnight a goal you set today no longer shapes a
+session and is no longer on the tab, so there is nothing to clear by hand. To keep one, tap **Make
+long-term** on its row: it moves to the bottom of your long-term list, with its name, skills and
+song, and you rank it from there. A goal's priority does not come with it, because in the long-term
+list its place does that job.
 
 ### Start from a goal
 
@@ -97,7 +126,7 @@ all of them.
 
 <!-- shot: sessions/goal-editor | role: screen
      | alt: The Edit goal form with the name, the Low / Normal / High priority control, and the skills list, each skill saying what it would bring from your library and how to fill one that brings nothing, down to Mark as met
-     | state: seeded library, Today's session, an existing goal reopened -->
+     | state: seeded library, Today's session ▸ Edit goals, an existing goal reopened -->
 
 - **Name** — what you would call it out loud.
 - **Priority** — **Low**, **Normal** or **High**. This is how hard the goal pulls its skills into
@@ -119,26 +148,19 @@ all of them.
 
 Reopening a goal you have already made goes straight to this form.
 
-**Mark as met** retires a goal without deleting it: it stays in your history and stops shaping new
-sessions. Met goals collect in their own section, and you can bring one back the same way.
-
-### Starting over
-
-Once you have set at least one, **Clear this session's goals** appears below the add button and
-removes them in one go, after asking. It clears only the goals you set for *this* session — your
-long-term goals are untouched, so are any you have marked met, and so is everything you have
-practised. Swiping a single goal away is still there when you only want to drop one.
+**Mark as met** retires a goal without deleting it: it stops shaping new sessions, and you can bring
+it back the same way. A met long-term goal collects in its own section.
 
 ## Long-term goals
 
 A **long-term goal** is something you are working toward over months — playing a particular song end
-to end, getting your picking faster, building a vocabulary to improvise with. Unlike the goals on
-Today's session, it stays put: you set it once and it keeps steering sessions until you mark it met.
+to end, getting your picking faster, building a vocabulary to improvise with. Unlike a goal for
+today, it stays put: you set it once and it keeps steering sessions until you mark it met.
 
 The ones you pick on the [first run](getting-started.md#the-first-run) start this list. They live
-in their own list, in **Practice ▸ Edit goals**, and they are authored exactly like
-the goals above — same starting points, same skill trimming, same target song, same **Mark as
-met**. What they do not have is a priority control, and what they do not have is a deadline.
+on the Goals sheet's **Long-term** tab, and they are authored exactly like the goals above — same
+starting points, same skill trimming, same target song, same **Mark as met**. What they do not have
+is a priority control, and what they do not have is a deadline.
 
 ### Preparing a set
 
@@ -157,56 +179,33 @@ and change its songs instead. A met set comes back if you turn **Mark as met** o
 turns red, and nothing tells you a goal is overdue. That is deliberate: a goal you set for yourself
 should not become something the app can hold over you.
 
-### Choosing which goals build a session
-
-Once you have at least one long-term goal, Today's session grows a **Build from** control and shows
-your ranked list underneath, read-only.
-
-| Build from | What Generate uses |
-|---|---|
-| **Both** | Goals for this session first, then your long-term goals in your ranking. The default. |
-| **This session** | Only the goals you added on Today's session. |
-| **Long-term** | Only your ranked standing list. |
-
-Whichever you pick, the other list **disappears from the screen** — the control above already says
-which one you are using, so leaving a greyed-out copy on screen would only be something to scroll
-past. Editing the long-term list still happens on the Practice hub — **Edit goals**, or a goal's
-chip on its Today's session card; the copy in the planner is there to be read, not changed.
-
-Like **Away from your instrument**, this resets each time. It is a decision about this afternoon,
-not a setting.
-
-If whatever you pick has nothing in it, **Generate** still works — you get a quick, due-based
-session rather than a refusal.
-
 ### Ranking is how you say what matters
 
-The list is numbered, and the order is yours. Tap **Reorder goals** in the toolbar, then drag.
+The list is numbered, and the order is yours. Tap **Reorder** beside the list's heading, then drag.
 
 The rank does real work. The higher a goal sits, the harder it pulls when a session is built — and
 because a short session only has room for a few things, the ones near the top are the ones that
 actually get scheduled. Moving a goal up is how you change what you are handed tomorrow.
 
-Goals for **this session** come first when a session is built, then your long-term goals in your
-order. So naming something for today does not throw away the ranking; it takes priority for that
-sitting.
+Goals for **today** come first when a session is built, then your long-term goals in your order. So
+naming something for today does not throw away the ranking; it takes priority for that day.
 
 You can keep **ten**. That is enough to hold what you are actually working on and few enough that
-ranking them still means something.
+ranking them still means something. With ten, **Make long-term** waits until you mark one met or
+delete one.
 
-## Generating and reviewing
+## The session it builds
 
-**Generate today's session** does the work and hands you the result to look at before anything is
-committed.
+Tapping a length does the work and hands you the result to look at before anything is committed.
 
 <!-- shot: sessions/review | role: screen
-     | alt: A generated session on the review screen, with its dated name, its blocks and Save in the toolbar
-     | state: seeded library, Today's session, Generate tapped, result showing -->
+     | alt: A built session on the review screen, with its dated name, its blocks and Save in the toolbar
+     | state: seeded library, Today's session, Focused tapped, result showing -->
 
 What you get is a provisional routine: a dated name you can change on the spot, the blocks it picked,
 and, below them, the estimated length against the time you asked for. Nothing is in your library yet.
 
-- **Start** plays it for today. It does not join your routines, so using the planner every day
+- **Start** plays it for today. It does not join your routines, so using Today's session every day
   doesn't fill them with a dated session a day.
 - **Save** keeps it without playing it, and it becomes a routine like any other.
 - Backing out keeps nothing.
@@ -216,7 +215,7 @@ log, what you played, your note about it and any takes. Saving keeps the plan.
 
 ### Keeping one
 
-A session you started stays at the bottom of the **Today's session** card in Practice, under its
+A session you started stays in a slim row under **Start today's session** in Practice, under its
 name and *Not saved yet* — and on Home in **Jump back in** while it is the last thing you played —
 until you start the next one, which takes its place. You can run it
 again from there as often as you like. To keep it for good, save it at either of two moments:
@@ -229,9 +228,9 @@ It keeps its name, its history and your note's link to it. Until it is saved its
 read-only: no **Edit**, no reminder, no links and no sharing, because the next session would take
 them with it.
 
-The review screen is the routine editor, because what you are looking at is a routine. **Edit** and
-the blocks are yours to change before you start: reorder them, drop the one you are not in the mood
-for, add something the planner did not think of.
+The review screen is the routine editor, because what you are looking at is a routine. The blocks
+are yours to change before you start: reorder them, drop the one you are not in the mood for, add
+something the session did not think of, or put a rest between two.
 
 ### Block length
 
