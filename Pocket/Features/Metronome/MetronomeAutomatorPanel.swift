@@ -1,26 +1,23 @@
 import SwiftUI
 
-/// The inline tempo-automator panel on the standalone metronome screen (ADR 0043, slice 4),
-/// modelled on Tempo's automator: a single **Off / By Bars / By Time** segmented control,
-/// then tap-to-type (validated) fields for the increase, interval, and ceiling, and the
-/// **ramp staircase** as a live progress tracker. The floor is always the current metronome
-/// tempo (set it on the main controls, then arm); the live ramp runs in the engine.
+/// The tempo ramp's settings (ADR 0043, slice 4), in the Ramp sheet since ADR 0353 D4: a single
+/// **Off / By Bars / By Time** segmented control, then tap-to-type (validated) fields for the
+/// increase, interval, and ceiling, and the **ramp staircase** as a live progress tracker. The
+/// floor is always the current metronome tempo (set it on the main controls, then arm); the live
+/// ramp runs in the engine. The sheet names it, so the panel has no heading of its own, and the
+/// sheet pins **Start ramp** to its bottom edge (`RampStartButton`).
 ///
 /// The automator's stated job (ADR 0046) is **command-tempo discovery** — ramp until your hands
 /// break down, and that tempo *is* your command. Keeping it is the screen's toolbar bookmark,
-/// **Save as exercise** (ADR 0260), not a control in here: it used to sit in this header and showed
+/// **Save as exercise** (ADR 0260), not a control in here: it used to sit in the panel's heading and showed
 /// only while the automator was armed, and one door that is always visible replaced it.
 struct MetronomeAutomatorPanel: View {
     let engine: StandaloneMetronomeEngine
-    /// What **Start ramp** does: the screen's own, so a ramp that starts the click also begins an
-    /// armed take **before** the click sounds (ADR 0287), exactly as the main Start does.
-    let startRamp: () -> Void
 
     private typealias Mode = StandaloneMetronomeEngine.AutomatorMode
 
     var body: some View {
         VStack(spacing: 12) {
-            header
             Picker("Automate tempo", selection: Binding(get: { engine.automatorMode },
                                                         set: { engine.setAutomatorMode($0) })) {
                 Text("Off").tag(Mode.off)
@@ -33,36 +30,10 @@ struct MetronomeAutomatorPanel: View {
                 fields
                 noLimitToggle
                 progress
-                startStopButton
             }
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
-    }
-
-    /// The explicit **Start / Stop** for the climb (ADR 0048) — arming the segmented control
-    /// only configures the ramp; this runs it. Mirrors the main transport so the automator has
-    /// its own run gesture rather than climbing silently the moment you arm it.
-    private var startStopButton: some View {
-        Button {
-            if engine.automatorRunning { engine.stopAutomatorRun() } else { startRamp() }
-            haptic(.medium)
-        } label: {
-            // **"ramp", not bare "Start"** — with the automator on, the screen carried two controls
-            // both reading ▶ Start: this one, and the plain click's transport pinned at the bottom.
-            // They do different things, and the app already knew it: the `accessibilityLabel` below
-            // has always said "Start ramp". The visible label was the only place the distinction was
-            // dropped, so a VoiceOver user never had this problem and a sighted user always did.
-            Label(engine.automatorRunning ? "Stop ramp" : "Start ramp",
-                  systemImage: engine.automatorRunning ? "stop.fill" : "play.fill")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 11)
-                .background(Capsule().fill(PocketColor.metronome))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(engine.automatorRunning ? "Stop ramp" : "Start ramp")
     }
 
     /// **Infinite** mode (ADR 0048): drop the target and let the ramp climb to the system max.
@@ -103,15 +74,6 @@ struct MetronomeAutomatorPanel: View {
         } else {
             MetronomeRampTracker(engine: engine)
         }
-    }
-
-    /// Names the feature.
-    private var header: some View {
-        Text("AUTOMATOR")
-            .font(.futura(.caption2, weight: .semibold))
-            .tracking(1.5)
-            .foregroundStyle(PocketColor.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var fields: some View {
@@ -281,5 +243,39 @@ private struct MetronomeRampTracker: View {
                 .foregroundStyle(PocketColor.metronome)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// **Start ramp** / **Stop ramp**, pinned to the bottom of the Ramp sheet (ADR 0353 D4) so a
+/// half-height sheet still shows it.
+struct RampStartButton: View {
+    let engine: StandaloneMetronomeEngine
+    /// What **Start ramp** does: the screen's own, so a ramp that starts the click also begins an
+    /// armed take **before** the click sounds (ADR 0287), exactly as the main Start does.
+    let startRamp: () -> Void
+
+    /// The explicit **Start / Stop** for the climb (ADR 0048) — arming the segmented control
+    /// only configures the ramp; this runs it. Mirrors the main transport so the automator has
+    /// its own run gesture rather than climbing silently the moment you arm it.
+    var body: some View {
+        Button {
+            if engine.automatorRunning { engine.stopAutomatorRun() } else { startRamp() }
+            haptic(.medium)
+        } label: {
+            // **"ramp", not bare "Start"** — with the automator on, the screen carried two controls
+            // both reading ▶ Start: this one, and the plain click's transport pinned at the bottom.
+            // They do different things, and the app already knew it: the `accessibilityLabel` below
+            // has always said "Start ramp". The visible label was the only place the distinction was
+            // dropped, so a VoiceOver user never had this problem and a sighted user always did.
+            Label(engine.automatorRunning ? "Stop ramp" : "Start ramp",
+                  systemImage: engine.automatorRunning ? "stop.fill" : "play.fill")
+                .font(.futura(.subheadline, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 11)
+                .background(Capsule().fill(PocketColor.metronome))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(engine.automatorRunning ? "Stop ramp" : "Start ramp")
     }
 }

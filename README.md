@@ -86,6 +86,12 @@ known:
 scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
 ```
 
+### Working on sound
+
+The drone was first heard on a Debug screen (ADR 0352) and now plays in the metronome
+(ADR 0353). What that taught about scheduling, rendering and measuring sound on a phone
+is in [`docs/audio-gotchas.md`](docs/audio-gotchas.md): read it before touching audio.
+
 ### Refreshing the brand artwork
 
 The designer ships one SVG lockup per appearance; the app needs three different

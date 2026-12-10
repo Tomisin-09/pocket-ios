@@ -6,6 +6,9 @@
   `Timer`, with a 100 ms look-ahead, and nothing queued is flushed to apply an edit: a meter or
   subdivision change waits for the next downbeat, and a manual tempo change splices instead of
   restarting on a fresh beat 0. The sample-clock grid, the transport and the tracker stand.
+- **Amended by:** ADR 0353 (2026-12-09) — the tempo slider and its log scale give way to a tempo tape,
+  one TAP sits beside Start, and the ramp panel moves into a sheet of its own. The engine, the
+  automator and the tempo range stand.
 
 ## Context
 

@@ -42,6 +42,13 @@ enum TempoMarking: String, CaseIterable, Equatable {
         (.presto, 200)
     ]
 
+    /// Where each marking begins, in BPM, slowest first: what the tempo tape writes on its ruler
+    /// (ADR 0353 D2). Each band begins where the one below it ends; larghissimo, from zero, has none.
+    static let starts: [(marking: TempoMarking, from: Double)] = {
+        let followers = upperBounds.dropFirst().map(\.marking) + [.prestissimo]
+        return zip(followers, upperBounds.map(\.below)).map { (marking: $0, from: $1) }
+    }()
+
     /// The marking for a given BPM. A non-positive BPM clamps to the slowest band
     /// (`larghissimo`) rather than returning `nil` — the lookup always names a tempo so
     /// the UI never has a blank. The first band whose exclusive upper bound the BPM

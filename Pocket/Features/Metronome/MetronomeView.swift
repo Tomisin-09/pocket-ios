@@ -5,11 +5,10 @@ import QuartzCore
 import UIKit
 #endif
 
-/// The standalone metronome screen (ADR 0043, slice 3): play/stop, a tempo control
-/// (steppers, slider, and reused tap-tempo), a named **time-signature** picker, the
-/// Italian tempo marking, a **beat-flash indicator** that
-/// reads the same generated grid as the audio so the two stay in step, and the free-play
-/// **tempo automator** for ad-hoc ramps.
+/// The standalone metronome screen (ADR 0043, slice 3; laid out as ADR 0353's A since 1.7): the beat
+/// row and Time & feel up top, the tempo large with − / + either side and the **tempo tape** under it,
+/// then **the band** as tiles (Ramp and Drone), and at the bottom, in reach of a thumb, TAP · Start ·
+/// the take arm. The beat row reads the same generated grid as the audio so the two stay in step.
 ///
 /// A pure **free-play tool** (ADR 0046): exercises and command-anchored training routines now
 /// live in the top-level **Practice** space, not here. The automator's role is *discovery* —
@@ -46,6 +45,10 @@ struct MetronomeView: View {
     /// When the click started, so that ending it can log the time as practice (ADR 0242). See
     /// `endSession()`.
     @State var runLog = MetronomeRunLog()
+    /// The band sheet, open at a page (ADR 0353 D5), or `nil`.
+    @State var bandPage: MetronomeBandSheet.Page?
+    /// The ramp's own sheet (ADR 0353 D4).
+    @State var showingRamp = false
     /// The take recorder (ADR 0287): armed beside Start, begun before the click sounds, ended with it.
     @State var recorder = RecordingController()
     /// The click as it stood when the rolling take began — what the take is saved with. See
@@ -69,7 +72,7 @@ struct MetronomeView: View {
     /// Its two side effects are both `transport`-guarded and this engine is `.stopped`: there is no
     /// phase to re-anchor and nothing to publish to Now Playing.
     init(initialBPM: Int? = nil) {
-        let engine = StandaloneMetronomeEngine()
+        let engine = StandaloneMetronomeEngine(playsTheBand: true)
         if let initialBPM { engine.setBPM(initialBPM) }
         _engine = State(initialValue: engine)
     }
@@ -95,9 +98,11 @@ struct MetronomeView: View {
                             meterChip
                             loadedPresetControls
                         }
-                        tempoReadout
-                        tempoControls
-                        MetronomeAutomatorPanel(engine: engine) { startClick(engine.startAutomatorRun) }
+                        VStack(spacing: 4) {
+                            tempoReadout
+                            TempoTape(engine: engine)
+                        }
+                        bandSection
                     }
                     .padding(24)
                 }
@@ -159,6 +164,12 @@ struct MetronomeView: View {
             // The context is never read here: the sheet lists by query, and saves nothing.
             TakesSheet(owner: .metronome(engine.journalContext), onDelete: deleteTake)
         }
+        .sheet(item: $bandPage) { page in
+            if let drone = engine.drone { MetronomeBandSheet(engine: engine, drone: drone, page: page) }
+        }
+        .sheet(isPresented: $showingRamp) {
+            MetronomeRampSheet(engine: engine) { startClick(engine.startAutomatorRun) }
+        }
         .sheet(item: $browsing) { snapshot in
             MetronomePresetSheet(snapshot: snapshot, defaultInstrument: defaultInstrument,
                                  loadedUID: loadedPreset?.uid, onLoad: load,
@@ -190,80 +201,43 @@ struct MetronomeView: View {
 
     // MARK: - Tempo readout
 
-    /// The BPM number + marking, flanked by the − / + steppers (moved here so the slider row
-    /// can hold the tap buttons instead of a separate full-width Tap row). The number itself is
-    /// **typable** — see `TypableTempo`.
+    /// The tempo, large, with − and + hugging a box sized for three digits, so the buttons never move
+    /// as the tempo crosses 99 (ADR 0353 D1). The number is **typable** (`TypableTempo`).
     private var tempoReadout: some View {
-        HStack {
-            tempoStepper(symbol: "minus", label: "Decrease tempo", delta: -1)
-            Spacer()
-            VStack(spacing: 2) {
-                TypableTempo(engine: engine)
-                // Free play is where the click withdrawal lands hardest (ADR 0132 §7a) — the eyes are
-                // on the hands and the click is the only reference — so the caption carries its word
-                // here too. Its own view, so the per-tick read doesn't rebuild these controls.
-                RunTempoCaption(engine: engine, fallback: "BPM · \(engine.tempoMarking.name)",
-                                tint: PocketColor.metronome)
+        VStack(spacing: 2) {
+            HStack(spacing: 10) {
+                tempoStepper(symbol: "minus", label: "Decrease tempo", delta: -1)
+                TypableTempo(engine: engine, font: .system(size: 76, design: .monospaced), width: 172)
+                tempoStepper(symbol: "plus", label: "Increase tempo", delta: 1)
             }
-            Spacer()
-            tempoStepper(symbol: "plus", label: "Increase tempo", delta: 1)
+            // Free play is where the click withdrawal lands hardest (ADR 0132 §7a) — the eyes are on the
+            // hands and the click is the only reference — so the caption carries its word here too. Its
+            // own view, so the per-tick read doesn't rebuild these controls.
+            RunTempoCaption(engine: engine, fallback: "BPM · \(engine.tempoMarking.name)",
+                            tint: PocketColor.metronome)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(engine.bpm) beats per minute, \(engine.tempoMarking.name)")
     }
 
-    // MARK: - Tempo controls
+    // MARK: - Tap tempo
 
-    /// The slider flanked by a **TAP** button on each side — tap to the beat with either
-    /// thumb. The steppers live with the readout above. The slider rides a **perceptual
-    /// (log) scale** (`TempoSliderScale`) so its midpoint is ~95 BPM and typical 60–120
-    /// tempos fill the centre, rather than the linear midpoint of ~165 making 90 BPM look slow.
-    private var tempoControls: some View {
-        HStack(spacing: 12) {
-            tapButton(spoken: true)
-            Slider(
-                value: Binding(
-                    get: {
-                        TempoSliderScale.position(forBPM: engine.bpm,
-                                                  in: StandaloneMetronomeEngine.bpmRange)
-                    },
-                    set: {
-                        engine.setBPM(TempoSliderScale.bpm(forPosition: $0,
-                                                           in: StandaloneMetronomeEngine.bpmRange))
-                    }
-                ),
-                in: 0...1
-            )
-            .tint(PocketColor.metronome)
-            .accessibilityLabel("Tempo")
-            tapButton(spoken: false)
-        }
-    }
-
-    /// One of the two **TAP** buttons flanking the slider.
-    ///
-    /// - Parameter spoken: whether VoiceOver meets this one. **Exactly one of the pair says yes**
-    ///   (ADR 0213). The two exist so either thumb can reach one — an ergonomic reason that does not
-    ///   survive into VoiceOver, where the pair is one action announced twice with nothing to choose
-    ///   between them. The audit found it as two buttons sharing a label; the fix is not to invent a
-    ///   second name for the same thing, it is to stop offering the duplicate.
-    private func tapButton(spoken: Bool) -> some View {
+    /// **TAP**, beside Start (ADR 0353 D2): one button, in reach of the thumb that starts the click. It
+    /// replaced the pair either side of the slider, one of which VoiceOver never met (ADR 0213).
+    var tapButton: some View {
         Button { recordTap() } label: {
             Text("TAP")
-                .font(.futura(.caption, weight: .bold))
+                .font(.futura(.headline, weight: .bold))
+                .tracking(1)
                 .foregroundStyle(PocketColor.textPrimary)
-                // `minWidth`, not `width` — the width twin of D6, and found the same way D6's row
-                // was: by looking. At an accessibility text size a hard 56pt truncated the word to
-                // a bare "…", so the two controls either side of the tempo slider became a pair of
-                // unreadable ellipses. A fixed height clips a row; a fixed width eats the label.
-                .frame(minWidth: 56, minHeight: 44)
+                // `minWidth`, not `width`: at an accessibility text size a hard width truncated the word
+                // to a bare "…".
+                .frame(minWidth: 76, minHeight: 56)
                 .padding(.horizontal, 4)
-                .background(RoundedRectangle(cornerRadius: 12)
-                    .fill(PocketColor.metronomeCardWash))
+                .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Tap to set tempo")
-        .accessibilityHidden(!spoken)
     }
 
     /// The tempo −/+ steppers: a single tap nudges ±1 BPM; holding auto-repeats and accelerates
@@ -271,14 +245,13 @@ struct MetronomeView: View {
     /// step closure stays pure and `StepperButton` owns the hold-repeat haptics.
     private func tempoStepper(symbol: String, label: String, delta: Int) -> some View {
         StepperButton(symbol: symbol, label: label, tint: PocketColor.metronome,
-                      fill: PocketColor.metronomeCircleWash, diameter: 44,
+                      fill: PocketColor.metronomeCircleWash, diameter: 56,
                       glyphFont: .futura(.title3, weight: .semibold)) {
             engine.adjustBPM(by: delta)
         }
     }
 
-    // MARK: - Tap tempo (reuses TempoMath, ADR 0024 / 0043)
-
+    /// Reuses TempoMath (ADR 0024 / 0043).
     private func recordTap() {
         let now = CACurrentMediaTime()
         if let last = taps.last, now - last > tapResetGap { taps.removeAll() }

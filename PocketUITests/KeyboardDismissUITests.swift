@@ -55,8 +55,12 @@ final class KeyboardDismissUITests: UITestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [committed], timeout: Self.uiTimeout), .completed,
                        "dismissing did not commit the typed tempo — the field reads \(String(describing: tempo.value))")
 
-        // The automator's fields: three of them, and the old accessory drew a checkmark for each.
-        app.buttons["By Bars"].tap()
+        // The automator's fields: three of them, and the old accessory drew a checkmark for each. They're
+        // in the ramp's own sheet since ADR 0353 D4.
+        app.buttons["Ramp settings"].tap()
+        let byBars = app.buttons["By Bars"]
+        XCTAssertTrue(byBars.waitForExistence(timeout: Self.uiTimeout), "the ramp sheet did not open")
+        byBars.tap()
         let interval = app.textFields["Interval"]
         XCTAssertTrue(interval.waitForExistence(timeout: Self.uiTimeout), "the automator did not arm")
         interval.tap()

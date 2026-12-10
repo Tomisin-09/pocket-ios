@@ -274,4 +274,44 @@ final class MetronomeTimelineTests: XCTestCase {
         _ = plain.level(forTick: 0, ticksPerBeat: 1)
         XCTAssertEqual(plain.level(forTick: 8, ticksPerBeat: 1), .accent, "the meter's own: unchanged")
     }
+
+    // MARK: - Downbeats, for the band (ADR 0353 D6)
+
+    /// Fill like `run`, collecting the downbeats instead of the clicks.
+    private func downbeats(_ timeline: inout MetronomeTimeline, from: Int64 = 0, to: Int64) -> [Int64] {
+        var found: [Int64] = []
+        var render = from
+        while render <= to {
+            found += timeline.fillBars(renderSample: render, horizonFrames: horizon, leadFrames: lead).downbeats
+            render += 480
+        }
+        return found
+    }
+
+    func testEveryDownbeatIsReportedOnceWithItsClick() {
+        var timeline = timeline()
+        XCTAssertEqual(downbeats(&timeline, to: 200_000), [beat(0), beat(4), beat(8)])
+    }
+
+    /// The band keeps to the bar, not the click: a downbeat the player turned off, or one click
+    /// withdrawal drops, is still where the bar begins.
+    func testADownbeatThatDoesNotClickIsStillReported() {
+        var timeline = timeline(ClickGrid(ticksPerBeat: 1, beatLevels: [nil, .beat, .beat, .beat]))
+        let fill = timeline.fillBars(renderSample: 0, horizonFrames: horizon, leadFrames: lead)
+        XCTAssertEqual(fill.clicks, [], "the downbeat is off in the beat row")
+        XCTAssertEqual(fill.downbeats, [beat(0)])
+    }
+
+    func testSubdivisionsAreNotDownbeats() {
+        var timeline = timeline(ClickGrid(ticksPerBeat: 4, beatLevels: [.accent, .beat, .beat, .beat]))
+        XCTAssertEqual(downbeats(&timeline, to: 200_000), [beat(0), beat(4), beat(8)])
+    }
+
+    func testAfterANewMeterTheDownbeatsFollowIt() {
+        var timeline = timeline()
+        XCTAssertEqual(downbeats(&timeline, to: 30_000), [beat(0)])
+        timeline.setGrid(threeFour, playing: true)
+        XCTAssertEqual(downbeats(&timeline, from: 30_480, to: 200_000), [beat(4), beat(7)],
+                       "the 4/4 bar finishes, then a bar of three")
+    }
 }

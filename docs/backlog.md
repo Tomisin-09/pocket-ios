@@ -336,6 +336,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 13. **When changes land** (agreed 2026-11-30). A beat tap applies at once. A new meter, grouping, groove
     or progression waits for the next downbeat. ADR 0325 D3 adds tempo (spliced at once) and
     subdivision (the next downbeat) as readings of the same rule.
+14. **A preset saves the whole band** (agreed 2026-12-09): a metronome preset keeps every band
+    setting, not only the tempo and the bar, which widens ADR 0346. The screen's ADR records it.
 
 ### Proposed, not yet agreed
 
@@ -360,7 +362,10 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
   2. The beat row. **Built: ADR 0326**, on the metronome; an exercise's Click row moves to slice 4.
   3. The generator and chord types. **Built: ADR 0328** (the generator) **and ADR 0329** (the chord
      types), as two PRs, then shells (**ADR 0330**) as a third.
-  4. A synthesised drone.
+  4. A synthesised drone. **Started: ADR 0352** (2026-12-09), the synth and its schedule, heard first
+     on a Debug-only screen. **Accepted 2026-12-09:** all three sounds, voicings and registers ship (D9);
+     the metronome screen redesign builds on it. **Built: ADR 0353** slice 1, the drone in the metronome
+     with its own page in the band sheet. The playing view (its slice 2) waits for the keys files.
   5. Grooves.
   6. Chord loops.
 

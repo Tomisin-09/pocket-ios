@@ -21,6 +21,9 @@ import SwiftUI
 /// `TextField` has no such transition — which is the one thing typing takes away here.
 struct TypableTempo: View {
     let engine: StandaloneMetronomeEngine
+    /// The metronome's stopped screen draws it large (ADR 0353 D1); elsewhere it's a title.
+    var font: Font = .pocketMono(.largeTitle)
+    var width: CGFloat = 132
 
     @State private var draft = ""
     @FocusState private var typing: Bool
@@ -29,12 +32,12 @@ struct TypableTempo: View {
         TextField("", text: $draft, prompt: Text("\(engine.bpm)"))
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
-            .font(.pocketMono(.largeTitle))
+            .font(font)
             .foregroundStyle(PocketColor.textPrimary)
             // Fixed width, not intrinsic: a TextField is greedy and would push the steppers to the
             // screen edges, and a width that tracked the digit count would make the whole readout
             // jump as the tempo crossed 99.
-            .frame(width: 132)
+            .frame(width: width)
             .focused($typing)
             .accessibilityLabel("Tempo in beats per minute")
             .accessibilityValue("\(engine.bpm)")

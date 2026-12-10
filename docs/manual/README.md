@@ -396,7 +396,7 @@ anything unticked either written or added to the parked list above with a reason
 | Routines — building, playing, between blocks, the end | `reference/practice` · `routines` |
 | Exercises, the ten creatable templates, the shape editors | `reference/practice` · `exercises` |
 | Loops library, and the three ways to run a loop | `reference/practice` · `looping` |
-| Metronome, its settings sheet, the automator | `reference/tools-and-journal` · `metronome` |
+| Metronome, its settings sheet, the band and the ramp | `reference/tools-and-journal` · `metronome` |
 | Journal, Quick note, takes | `reference/tools-and-journal` · `journal-and-practice-log` |
 | Practice log | `reference/tools-and-journal` · `journal-and-practice-log` |
 | Toolkit ×4 | `reference/tools-and-journal` · `toolkit` |
