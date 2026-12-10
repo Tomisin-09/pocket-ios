@@ -9,7 +9,7 @@ import SwiftUI
 /// disclosure indents its children and re-styles them as its content, which would take the library
 /// rows out of the row grammar every other list uses (`.pocketRowActions` swipes, full-width tap
 /// targets, `listRowBackground`). The header keeps its list style's own typography — this adds a
-/// chevron and a count to it, nothing else.
+/// chevron and a count to it, and sets the title in the primary ink.
 ///
 /// The **count is always shown**, not only when collapsed: the design brief's rule is that a
 /// collapsed panel never leaves you wondering what's hidden (`docs/design-brief.md`), and a header
@@ -48,9 +48,12 @@ struct CollapsibleLibrarySection<Content: View>: View {
                             .frame(width: 26, height: 26)   // fixed, so titles line up whatever the glyph
                             .background(Circle().fill(PocketColor.practiceCircleWash))
                     }
+                    // Always the primary ink; the chevron and the count keep the header's grey. It
+                    // was `.secondary` without an icon, inside a header already secondary, so the
+                    // title came out fainter than its own count, and a library with every section
+                    // shut read as a disabled list.
                     Text(title)
-                        .foregroundStyle(icon == nil ? AnyShapeStyle(.secondary)
-                                                     : AnyShapeStyle(PocketColor.textPrimary))
+                        .foregroundStyle(PocketColor.textPrimary)
                     Spacer(minLength: 8)
                     Text("\(count)")
                         .font(.pocketMono(.caption))

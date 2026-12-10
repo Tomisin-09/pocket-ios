@@ -272,6 +272,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **Section headings no longer look greyed out.** On Practice ▸ Loops each song heading was set in a
+  faint grey, fainter than the number of loops beside it, so a list with every song closed read as
+  switched off, in light and dark. The song library's headings (the letters, and the Mastery and
+  Recently Added groups) and References sorted by Site or Where it's used had the same grey. Every
+  section heading is now in the full-strength text colour, as the template headings on Exercises
+  already were; the arrow and the count stay grey.
 - **Rating a run no longer throws away the tempo you just set** (ADR 0348). On the Done screen, switching
   on *Change the command tempo*, stepping the tempo and then tapping *How clean did that feel?* reset
   the card and switched it off, so nothing changed when you finished, and a rating of 3 hid the card
