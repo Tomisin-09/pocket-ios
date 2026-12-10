@@ -248,6 +248,29 @@ class UITestCase: XCTestCase {
         XCTAssertTrue(tap(link, until: app.navigationBars[name], in: app), "the \(name) library didn't open")
     }
 
+    // MARK: - Today's session (ADR 0354)
+
+    /// **Start today's session** on the screen in front → the question screen.
+    ///
+    /// Home and Practice draw the same button (D7), and a screen under a pushed one can stay in the
+    /// tree, so with Practice open there may be two. The one taken is the one that can be tapped.
+    @MainActor
+    func openTodaysSession(in app: XCUIApplication) {
+        let doors = app.buttons.matching(identifier: "Start today's session")
+        XCTAssertTrue(doors.firstMatch.waitForExistence(timeout: Self.uiTimeout), "no Start today's session")
+        let door = doors.allElementsBoundByIndex.first(where: \.isHittable) ?? doors.firstMatch
+        XCTAssertTrue(tap(door, until: app.staticTexts["How long have you got?"], in: app),
+                      "the question screen never opened")
+    }
+
+    /// The question screen's **Edit goals** → the Goals sheet, on its Today tab.
+    @MainActor
+    func openGoalsSheet(in app: XCUIApplication) {
+        let edit = app.buttons["Edit goals"]
+        XCTAssertTrue(edit.waitForExistence(timeout: Self.uiTimeout), "no Edit goals under the question")
+        XCTAssertTrue(tap(edit, until: app.navigationBars["Goals"], in: app), "the Goals sheet never opened")
+    }
+
     /// Scroll until `element` is wholly on screen and at least 40 pt above the bottom — not merely
     /// `isHittable`, which on iOS 18 is true of a few points showing under the home indicator.
     @MainActor

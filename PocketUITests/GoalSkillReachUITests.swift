@@ -43,19 +43,18 @@ final class GoalSkillReachUITests: UITestCase {
 
     // MARK: - Steps
 
-    /// Home → Practice → Today's session → Add a goal → the named template, stopping on the editor.
+    /// Home → Practice → Start today's session → Edit goals → Add a goal for today → the named
+    /// template, stopping on the editor.
     @MainActor
     private func openNewGoalEditor(from template: String, in app: XCUIApplication) {
         let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice,")).firstMatch
         XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "no Practice card on Home")
         XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "the Practice tap never landed")
+        openTodaysSession(in: app)
+        openGoalsSheet(in: app)
 
-        let planner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Today's session")).firstMatch
-        XCTAssertTrue(planner.waitForExistence(timeout: Self.uiTimeout), "no Today's session row")
-        planner.tap()
-
-        let add = app.buttons["Add a goal for this session"]
-        XCTAssertTrue(add.waitForExistence(timeout: Self.uiTimeout), "the planner never opened")
+        let add = app.buttons["Add a goal for today"]
+        XCTAssertTrue(add.waitForExistence(timeout: Self.uiTimeout), "no Add a goal for today on the Goals sheet")
         add.tap()
 
         // Template rows combine title and blurb into one label, so they are matched by prefix.

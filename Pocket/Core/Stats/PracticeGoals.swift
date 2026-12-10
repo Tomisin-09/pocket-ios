@@ -20,7 +20,7 @@ enum PracticeGoals {
     struct Line: Identifiable, Equatable, Sendable {
         let row: PracticeBreakdown.Row
         /// The goal's place in the player's list, 1 first, counted over every unmet goal so it matches
-        /// the numbers in Practice ▸ Edit goals even when a goal above isn't listed this month. `nil`
+        /// the numbers on the Goals sheet's Long-term tab even when a goal above isn't listed this month. `nil`
         /// for a met goal and for *Free play*.
         let rank: Int?
         let isMet: Bool

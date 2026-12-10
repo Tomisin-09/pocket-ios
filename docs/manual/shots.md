@@ -57,7 +57,7 @@ marker grammar in [README.md](README.md).
 | `reference/home` | `screen` | `home-and-library` | seeded library, Home, one song recently practised |  |
 | `reference/journal` | `screen` | `tools-and-journal` | seeded library, Journal, notes and a take across two days |  |
 | `reference/library` | `screen` | `home-and-library` | seeded library, Library, sorted by title |  |
-| `reference/long-term-goals` | `screen` | `practice` | seeded library, Practice ▸ Long-term goals, two goals ranked |  |
+| `reference/long-term-goals` | `screen` | `practice` | seeded library, Today's session ▸ Edit goals ▸ Long-term, two goals ranked |  |
 | `reference/loop-automator` | `screen` | `song-player` | seeded library, Binta, automator opened on "Chords" |  |
 | `reference/loop-edit` | `screen` | `song-player` | seeded library, Binta, loop "Chords" held, Edit loop, top of the sheet |  |
 | `reference/loops-library` | `screen` | `practice` | seeded library, some loops measured and some not, Practice ▸ Loops |  |
@@ -67,7 +67,7 @@ marker grammar in [README.md](README.md).
 | `reference/name-by-ear` | `screen` | `practice` | map seed, the same sheet switched to By ear |  |
 | `reference/name-the-notes` | `screen` | `practice` | map seed, Slow Bend ▸ Verse riff ▸ Active listening ▸ Name the notes |  |
 | `reference/player` | `screen` | `song-player` | seeded library, Binta, idle, Loops panel expanded |  |
-| `reference/practice-hub` | `screen` | `practice` | seeded library, Practice hub, goals and routines present |  |
+| `reference/practice-hub` | `screen` | `practice` | seeded library, Practice hub, routines present |  |
 | `reference/progress` | `screen` | `tools-and-journal` | seeded library, Home, This week strip tapped, several weeks of history |  |
 | `reference/quick-note` | `screen` | `tools-and-journal` | an exercise run screen, quick note tapped |  |
 | `reference/routines-library` | `screen` | `practice` | seeded library, Practice ▸ Routines, at least one routine run before |  |
@@ -98,10 +98,10 @@ marker grammar in [README.md](README.md).
 | `routines/rest-insert` | `panel` | `routines` | routine editor, Insert rest held |  |
 | `routines/send-routine` | `screen` | `routines` | seeded library, the received routine Low Road, start to finish added, its share control |  |
 | `routines/session-complete` | `screen` | `routines` | seeded library, a routine played to the end |  |
-| `sessions/goal-editor` | `screen` | `sessions` | seeded library, Today's session, an existing goal reopened |  |
-| `sessions/goals` | `panel` | `sessions` | seeded library, Today's session, goals present |  |
-| `sessions/planner` | `screen` | `sessions` | seeded library, Today's session, two active goals |  |
-| `sessions/review` | `screen` | `sessions` | seeded library, Today's session, Generate tapped, result showing |  |
+| `sessions/goal-editor` | `screen` | `sessions` | seeded library, Today's session ▸ Edit goals, an existing goal reopened |  |
+| `sessions/goals` | `screen` | `sessions` | seeded library, Today's session ▸ Edit goals, two goals for today |  |
+| `sessions/planner` | `screen` | `sessions` | seeded library, Today's session, two goals for today |  |
+| `sessions/review` | `screen` | `sessions` | seeded library, Today's session, Focused tapped, result showing |  |
 | `song-player/landscape` | `band` | `looping` | seeded library, Binta, landscape, drawer open | iPhone — the simulator does not render this layout honestly |
 | `song-player/portrait-idle` | `screen` | `looping` | seeded library, Binta, idle at full speed, no loop active |  |
 | `songs/empty-library` | `screen` | `songs` | fresh install, Song library, no songs |  |

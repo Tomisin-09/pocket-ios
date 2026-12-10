@@ -439,7 +439,8 @@ to work on. Tap **Free play** to see the songs it went on instead, which is ofte
 goal is. A goal you have practised nothing toward still
 has a row, at 0 minutes, so a gap is in the list rather than missing from it. It's a fact, not a
 mark against you: the list never says how much is enough. A goal you have marked met only appears
-when it had time. Changing a goal happens where goals live, in **Practice ▸ Edit goals**.
+when it had time. Changing a goal happens where goals live, in **Practice ▸ Start today's
+session ▸ Edit goals**.
 
 Tap a day — a bar in the week, a cell in the month — and the section turns to that day. The figures
 above the chart become the day's: its minutes, and in the month any new tempo. A chip with the day's
@@ -519,7 +520,8 @@ on.
 Under the goals, **Time most days** puts the time you chose in Settings ▸ **You** beside a middle day
 you played that month. Only the days you played count, so a day off doesn't pull it down. Neither is
 a target, and the screen doesn't compare them. If they stop describing what you do, change the time
-in Settings and your goals in **Practice ▸ Edit goals**; nothing on this screen can be edited.
+in Settings and your goals in **Practice ▸ Start today's session ▸ Edit goals**; nothing on this
+screen can be edited.
 
 ### All-time
 

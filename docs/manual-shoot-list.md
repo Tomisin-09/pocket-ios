@@ -217,8 +217,6 @@ meant to be identical rather than loosen the check.
 - `journal/record-arm` — a glyph *same frame as `exercises/run-setup`*, `crop: 967,2306,160,160`
 - `songs/library-row` — the "Feels" row, *same frame as `reference/library`*, `crop: 0,1140,1206,330`
 - `reference/quick-note` — *same frame as `journal/quick-note`*; one sheet, wanted by both halves
-- `sessions/planner` — *same frame as `sessions/goals`*; Today's session fits in one screen, so the
-  planner figure and the goals figure are the same photograph
 - `journal/take-moments` — *same frame as `journal/take-detail`*; the strip, its pins, the note and
   the Moments list all fit above the fold, so scrolling to Moments photographs the screen already taken
 - `reference/tuner` — *same frame as `toolkit/tuner`*; one tuner listening to one string. The

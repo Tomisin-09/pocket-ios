@@ -41,9 +41,6 @@ enum PracticeViewPreviewData {
         let drills = seedDrills(populated: populated, in: context)
         seedRoutines(drills: drills, populated: populated, in: context)
         guard populated else { return container }
-        for (order, title) in ["Clean up your chord changes", "Build speed", "Tighten your timing"].enumerated() {
-            context.insert(LongTermGoal(title: title, order: order))
-        }
         seedLoops(in: context)
         return container
     }

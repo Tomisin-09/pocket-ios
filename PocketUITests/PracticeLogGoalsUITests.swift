@@ -44,8 +44,8 @@ final class PracticeLogGoalsUITests: UITestCase {
         let middleDay = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH %@", "A middle day you played, ")).firstMatch
         XCTAssertTrue(findByScrolling(middleDay, in: app), "Time most days shows no middle day")
-        let footnote = app.staticTexts.containing(
-            NSPredicate(format: "label CONTAINS %@", "change your goals in Practice ▸ Edit goals"))
+        let footnote = app.staticTexts.containing(NSPredicate(
+            format: "label CONTAINS %@", "change your goals in Practice ▸ Start today's session ▸ Edit goals"))
         XCTAssertTrue(footnote.firstMatch.exists, "no footnote saying where goals are changed")
 
         let shot = XCTAttachment(screenshot: app.screenshot())

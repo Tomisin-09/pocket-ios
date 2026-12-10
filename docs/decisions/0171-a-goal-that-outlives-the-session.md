@@ -22,6 +22,12 @@
   controls. **D7**: *last practised* is read from the same claims the By goal rows count, not from
   `CandidateDeriver`, so the screen counts a goal one way; the skill count leaves it. The ban on a
   denominator, a percentage or a bar stands.
+- **Amended by:** ADR 0354 (2026-12-10) — **D6**: the list's own screen is gone and its one
+  editable surface is the Goals sheet's *Long-term* tab, opened from Today's session's *Edit goals*;
+  still one surface, moved. **D8**: *This session* is the *Today* tab. **D10**: *Build from* and the
+  read-only long-term section give way to a *Use for this session* switch on each tab and a sentence
+  saying what is in use. **D11**: *Clear* is gone, because a short-term goal now counts only on the
+  day it was set. The two tiers, D1's no-date rule, the ranking (D3) and the cap (D4) stand.
 - **Relates to:** ADR 0015 (the planner's goal model — S1 "the goals are *not equal*", S5 weight,
   S6 met, S7 "one near-term goal"), ADR 0014 (the session layout the goals feed),
   ADR 0129 (the block model that cut Quick to three items and forced round-robin),

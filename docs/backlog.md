@@ -4,6 +4,20 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## Today's session, after ADR 0354 (built 2026-12-10)
+
+ADR 0354 made Today's session one question and put the goals on one sheet. Left open, for Tomisin:
+
+- **Review the details decided in the build** (marked so in the ADR): the review screen kept as it
+  was, with no *About N min* header; the away switch's ⓘ and long caption dropped; *Reorder* moved
+  to the head of the ranked list.
+- **A single unsaved *focus* pick in place of today's goals.** Raised on 2026-12-09 as an
+  alternative and not decided. Worth counting first how many short-term goals the phone's store
+  holds, and how many sessions are saved against left temporary.
+- **Owed:** a device pass, and the manual's figures: `sessions/planner`, `sessions/goals`,
+  `sessions/goal-editor`, `sessions/review`, `reference/practice-hub`, `reference/long-term-goals`,
+  and `getting-started/goals-card` (its subtitle now names *Today's session ▸ Edit goals*).
+
 ## The Practice log revamp, then daily practice summaries (decided 2026-12-08, ADR 0349)
 
 Tomisin's order: start once PR #507 (`pocket-521`) merges, which it did on 2026-12-09. Mockups are on the canvas's *Lighter*
