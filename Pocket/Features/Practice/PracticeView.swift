@@ -7,8 +7,8 @@ import SwiftUI
 /// Since ADR 0257 it is **four shelves**, each one fixed-height row with an **All N ›** link to its
 /// library, top to bottom:
 ///
-/// - **Today's session** — the planner's door, carrying the long-term goals that shape it and the
-///   one session you started and didn't save (`+Today`).
+/// - **Today's session** — the planner's door, the same button Home has, and the one session you
+///   started and didn't save (`+Today`, ADR 0354 D7).
 /// - **Routines** — up to three saved routines, favourites first, then New routine (`+Shelves`).
 ///   Second, so the sessions you built aren't overshadowed by the units they're built from.
 /// - **Exercises** — the picker's categories you have drills in, as two rows of tiles.
@@ -27,9 +27,6 @@ struct PracticeView: View {
     @Query var exercises: [Exercise]
     @Query var allLoops: [Loop]
     @Query var routines: [Routine]
-    @Query var longTermGoals: [LongTermGoal]
-    /// For the goal editor's target-song picker.
-    @Query var songs: [Song]
     /// The practice log, reduced once per redraw into each routine's history — the same reduction
     /// the Routines library makes, so a card and its library row say the same thing.
     @Query var runs: [PracticeRun]
@@ -41,9 +38,6 @@ struct PracticeView: View {
     @State var playing: Routine?
     /// The New exercise tile's create sheet (`NewExerciseFlow`).
     @State var creatingExercise = false
-    /// A goal chip's editor. Presented by stable identity, never `PersistentIdentifier` (ADR 0090).
-    @State var editingGoal: StableRef<LongTermGoal>?
-    @State var addingGoal = false
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
     /// until the plan is on.
@@ -74,12 +68,6 @@ struct PracticeView: View {
         // trap where a presentation on a row loses its write).
         .fullScreenCover(item: $playing) { RoutinePlayerView(routine: $0) }
         .newExerciseFlow(isPresented: $creatingExercise)
-        .sheet(isPresented: $addingGoal) {
-            LongTermGoalEditorView(existing: nil, songs: songs, newGoalOrder: longTermGoals.count)
-        }
-        .sheet(item: $editingGoal) { ref in
-            LongTermGoalEditorView(existing: ref.value, songs: songs)
-        }
     }
 
     // MARK: - Derived

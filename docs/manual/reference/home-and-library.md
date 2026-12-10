@@ -14,8 +14,10 @@ on the right is `Add a song` and opens the file picker.
 **The greeting** changes with the time of day and, once you have given one, carries your artist name.
 Under it, `Ready to practice?`.
 
-**`Start today's session`** is the filled card in Practice's colour (red, in Blood Moon), and the primary action. It builds a session from
-your goals.
+**`Start today's session`** is the filled card in Practice's colour (red, in Blood Moon), and the
+primary action. Under it, `Choose how long you have`: it opens a screen asking just that, and builds
+the session from your goals. The same button is at the top of Practice. See
+[Today's session](../sessions.md).
 
 **`JUMP BACK IN`** appears once you have practised anything, and carries the last thing you
 practised — a song with its artist and mastery, a routine with its block count, an exercise with

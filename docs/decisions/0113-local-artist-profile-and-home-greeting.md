@@ -11,6 +11,9 @@
   sound**: what you play, experience, genres, dream and time most days can go in the daily practice
   summary, behind a switch of their own that is off until the player turns it on, in every region.
   The artist name and the long-term goals still never go.
+- **Amended by:** ADR 0354 D2 (2026-12-10) — the *session length* that *How long most days?* seeds
+  (Slice 2's *session defaults*): the planner has no selected length any more, because each length
+  is a button, so the answer marks the one it points at **Your usual** instead. *It varies* marks none.
 - **Amended by:** ADR 0246 (2026-10-03) — the intake gains a fifth card after the dream, *What are
   you working toward?*. Up to three picked goal templates become ranked long-term goals. It is
   skipped after *Just unwind*, so "3–4 questions" becomes "four, or five". The four questions below,

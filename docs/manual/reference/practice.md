@@ -5,17 +5,16 @@ Reached from the `Practice` card on Home.
 ## The hub
 
 <!-- shot: reference/practice-hub | role: screen
-     | alt: The Practice hub with the Today's session card holding goal chips, then the Routines, Exercises and Loops shelves, each with an All link
-     | state: seeded library, Practice hub, goals and routines present -->
+     | alt: The Practice hub with the Start today's session button, then the Routines, Exercises and Loops shelves, each with an All link
+     | state: seeded library, Practice hub, routines present -->
 
-A card and three shelves. Each shelf is one row; swipe it sideways for more, and its `All` link
+A button and three shelves. Each shelf is one row; swipe it sideways for more, and its `All` link
 (with the count beside it) opens the whole library.
 
-- **`Today's session`**, subtitled `Choose how long you have`, opens the planner. Under it,
-  `Shaped by your goals` shows your long-term goals as chips: tap one to edit it, or `Edit goals`
-  for the ranked list. With none, a single `Add your first goal`. When you have started a session
-  and not saved it, it has a line at the bottom of the card — its name over `Not saved yet` — which
-  opens it, with `Save` in its toolbar.
+- **`Start today's session`**, subtitled `Choose how long you have`, opens Today's session. It is
+  the same button as Home's. When you have started a session and not saved it, a slim row under the
+  button carries its name over `Not saved yet`, and opens it, with `Save` in its toolbar. With no
+  such session there is no row.
 - **`Routines`** — up to three of your saved routines, favourites first, then the ones you played
   most recently, then `New routine`. The **play** button starts one; the rest of the card opens
   it. Each shows its blocks and length, then its next reminder if one is on, otherwise how many
@@ -30,54 +29,56 @@ A card and three shelves. Each shelf is one row; swipe it sideways for more, and
 <!-- not-in-source: "Not saved yet" — the line is assembled with the session's length and when it
      was started, so it is never one literal. -->
 
-## `Today` — the planner
+## `Today's session`
 
-- **`How long do you have?`** — `Quick`, `Focused` and `Full`, each captioned with roughly how long
-  the whole sitting runs.
-- **`Away from your instrument`** — a toggle. Its **ⓘ** explains it in the app's own words:
-  *Listening work built from your own loops, for a commute or a quiet room. Nothing to hold,
-  nothing to plug in.* It resets each time.
-- **`Build from`** — `Both`, `This session`, `Long-term`. **Only present once you have a long-term
-  goal**; before that there is nothing to choose between. Its **ⓘ** carries the rule: *Goals for
-  this session are dealt first; long-term goals follow in your ranking.* A footer appears **only**
-  when the selection has nothing to contribute — *Nothing selected has anything to contribute yet,
-  so Generate will build a quick, due-based session from your exercises.*
-- **`This session`** — what steers this sitting in particular, with
-  `Add a goal for this session`, and, once there is at least one,
-  `Clear this session's goals`. **Hidden entirely when `Build from` is `Long-term`.** With none, and no long-term goals either, it says *No goals yet —
-  Generate builds a quick, due-based session from your exercises. Add a goal to steer what you
-  practise.* With a long-term goal standing it says *Nothing extra for today — Generate will follow
-  your long-term goals. Add one here to steer this session in particular.*
-- **`Long-term goals`** — a read-only copy of the ranked list, present only when you have one and
-  **hidden entirely when `Build from` is `This session`**. It carries no controls except
-  `Edit long-term goals`, which opens the list in Practice, and no footer — the `Build from` ⓘ
-  already states the order.
-- **`Generate today's session`** at the bottom.
+- **`How long have you got?`** — three buttons, `Quick`, `Focused` and `Full`, each with its
+  minutes and what it is built as, such as *A warm-up, six blocks and a play-through*. Tapping one
+  builds the session and opens it on the review screen. The one matching how long you said you
+  practise most days carries `Your usual`.
+- **`Away from your instrument`** — a switch, with `Listening work built from your own loops` under
+  it. With it on, each length says how many blocks of listening work it builds. It resets each time.
+- **`Shaped by`**, pinned at the bottom — a sentence saying which goals the session will follow, and
+  `Edit goals`, which opens the Goals sheet.
 
-The goal editor, the review screen and what happens when nothing resolves are all in
-[Today's session](../sessions.md).
+The review screen and what happens when nothing resolves are in [Today's session](../sessions.md).
 
-## `Long-term goals`
+## `Goals`
 
 <!-- shot: reference/long-term-goals | role: screen
-     | alt: The Long-term goals screen with a numbered list of goals, each showing its skill count, and Add a long-term goal below
-     | state: seeded library, Practice ▸ Long-term goals, two goals ranked -->
+     | alt: The Goals sheet on its Long-term tab, with the Use for this session switch, a numbered list of goals each showing its skill count, and Add a long-term goal below
+     | state: seeded library, Today's session ▸ Edit goals ▸ Long-term, two goals ranked -->
 
-A numbered list under `Ranked`, each row carrying the goal's name and its skill count — plus its
-target song when it has one, or for a set how many songs it holds. Below them, `Add a long-term goal`.
-Its starting points add `Prepare a set` to the shared list. A set's editor has a `Songs` section
-instead of a target song, with `Choose songs` to tick several at once.
+A sheet with two tabs, **Today** and **Long-term**, each showing how many goals it holds, and `Done`
+in its toolbar. At the top of each tab is one switch, `Use for this session`, with a line under it
+saying what that list does: today's goals are *Dealt first, before your long-term goals*, the
+long-term ones *Dealt in this order, after today's goals*. Switched off, the line says the session
+leaves that list out. The tab you are looking at decides nothing; the switches do.
 
-The toolbar carries one control, `Reorder goals`, which is off until there are two to reorder.
+<!-- not-in-source: 'Long-term' — the tab reads Long-term with its count after it, so it is never one
+     literal. The same goes for Today. -->
 
-With none, the section reads *Nothing here yet. A long-term goal is something you're working toward
-with no deadline attached — the higher it sits, the harder it pulls when you build a session.* The
-footer below the list says *Order them however you like. The top of the list pulls hardest when a
-session is built.*
+**Today** lists the goals you set today, newest first, each row with `Make long-term`, and
+`Add a goal for today` below them. Swipe a goal to delete it. With none, it reads *Nothing set for
+today. A goal here steers just today's sessions, then clears itself overnight.* The footer says
+*Today's goals clear themselves overnight. Make one long-term to keep it.*
 
-There is a ceiling of ten. On reaching it the `Add a long-term goal` row goes away and the footer
-says *That's 10 — the most a ranking stays meaningful at. Mark one met or delete one to add
-another.*
+**Long-term** is the ranked list: a numbered list under `Ranked`, each row carrying the goal's name
+and its skill count, plus its target song when it has one, or for a set how many songs it holds.
+Below them, `Add a long-term goal`. Its starting points add `Prepare a set` to the shared list. A
+set's editor has a `Songs` section instead of a target song, with `Choose songs` to tick several at
+once.
+
+Beside `Ranked` is `Reorder`, which is off until there are two goals to reorder; while you drag it
+reads `Done reordering`.
+
+With none, the tab reads *Nothing here yet. A long-term goal is something you're working toward with
+no deadline attached. The higher it sits, the harder it pulls when a session is built.* The footer
+below the list says *Order them however you like. The top of the list pulls hardest when a session is
+built.*
+
+There is a ceiling of ten. On reaching it the `Add a long-term goal` row goes away, `Make long-term`
+on the Today tab is unavailable, and the footer says *That's 10, the most a ranking stays meaningful
+at. Mark one met or delete one to add another.*
 
 Goals you have marked met collect under `Met`, footed *Kept here, and no longer shaping new
 sessions.* Procedure is in [Today's session](../sessions.md).

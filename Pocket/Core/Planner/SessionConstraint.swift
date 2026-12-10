@@ -32,14 +32,13 @@ enum SessionConstraint: String, CaseIterable, Identifiable, Equatable {
         }
     }
 
-    /// The one line under the option — what the player gets, and honestly what it is built from.
-    var caption: String {
+    /// The line under the switch on the question screen (ADR 0354 D2): what the player gets, and
+    /// honestly what it is built from. It replaced a two-sentence caption behind an ⓘ: the switch
+    /// sits under the lengths, and one line is what fits there without pushing them up.
+    var subtitle: String {
         switch self {
-        case .none:
-            return "The usual session — drills, loops and a play-through."
-        case .offGuitar:
-            return "Listening work built from your own loops, for a commute or a quiet room. "
-                 + "Nothing to hold, nothing to plug in."
+        case .none: return "Drills, loops and a play-through"
+        case .offGuitar: return "Listening work built from your own loops"
         }
     }
 

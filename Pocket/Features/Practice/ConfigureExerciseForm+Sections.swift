@@ -306,13 +306,14 @@ extension ConfigureExerciseForm {
     }
 
     /// What a skill does for the drill, then the goals it serves now, read from both goal tiers: long-term
-    /// goals in their rank, then the planner's.
+    /// goals in their rank, then today's (only today's: an earlier day's shape nothing, ADR 0354 D5).
     private var worksOnFooter: String {
         let what = "Optional — what this drill is for. A goal on any of these skills can bring it into a "
             + "session. You can change them later."
         let pool = longTermGoals.sorted { $0.order < $1.order }
             .map { DrillServes.Goal(title: $0.displayTitle, skillIDs: $0.skillIDs, isMet: $0.isMet) }
-            + plannerGoals.map { DrillServes.Goal(title: $0.displayTitle, skillIDs: $0.skillIDs, isMet: $0.isMet) }
+            + Goal.todays(plannerGoals)
+            .map { DrillServes.Goal(title: $0.displayTitle, skillIDs: $0.skillIDs, isMet: $0.isMet) }
         guard let serves = DrillServes.line(DrillServes.goals(for: pickedSkillIDs, among: pool)) else {
             return what
         }

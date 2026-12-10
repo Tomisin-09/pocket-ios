@@ -38,7 +38,7 @@ struct PracticeLogGoalsView: View {
                 goalList(lines)
                 timeMostDays(monthRecords)
                 Text("Nothing here is a target. When it stops describing what you do, change your goals "
-                     + "in Practice ▸ Edit goals and your time in Settings ▸ You.")
+                     + "in Practice ▸ Start today's session ▸ Edit goals and your time in Settings ▸ You.")
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

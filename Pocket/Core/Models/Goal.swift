@@ -72,4 +72,17 @@ extension Goal {
     /// The name to show: *Play Sunday Morning* for a goal still carrying the song template's
     /// placeholder, otherwise the name as typed (`GoalTitle`, ADR 0298 D1).
     var displayTitle: String { GoalTitle.display(title, songTitle: targetSong?.title) }
+
+    /// Whether this is one of **today's** goals (ADR 0354 D5): set on the current calendar day. A
+    /// goal from an earlier day stays in the store but shapes nothing, so every reader that asks
+    /// "which short-term goals count?" goes through `todays(_:now:calendar:)` rather than reading
+    /// all of them.
+    func isTodays(now: Date = .now, calendar: Calendar = .current) -> Bool {
+        TodaysGoals.isToday(dateAdded, now: now, calendar: calendar)
+    }
+
+    /// The goals among `goals` that are today's, in the order given.
+    static func todays(_ goals: [Goal], now: Date = .now, calendar: Calendar = .current) -> [Goal] {
+        goals.filter { $0.isTodays(now: now, calendar: calendar) }
+    }
 }

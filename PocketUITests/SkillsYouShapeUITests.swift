@@ -149,18 +149,17 @@ final class SkillsYouShapeUITests: UITestCase {
 
     // MARK: - Steps
 
-    /// Home → Practice → Today's session → Add a goal → the template whose row label starts with
-    /// `prefix`, stopping on the editor.
+    /// Home → Practice → Start today's session → Edit goals → Add a goal for today → the template
+    /// whose row label starts with `prefix`, stopping on the editor.
     @MainActor
     private func openNewGoalEditor(from prefix: String, in app: XCUIApplication) {
         let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice,")).firstMatch
         XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "no Practice card on Home")
         XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "the Practice tap never landed")
-        let planner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Today's session")).firstMatch
-        XCTAssertTrue(planner.waitForExistence(timeout: Self.uiTimeout), "no Today's session row")
-        planner.tap()
-        let add = app.buttons["Add a goal for this session"]
-        XCTAssertTrue(add.waitForExistence(timeout: Self.uiTimeout), "the planner never opened")
+        openTodaysSession(in: app)
+        openGoalsSheet(in: app)
+        let add = app.buttons["Add a goal for today"]
+        XCTAssertTrue(add.waitForExistence(timeout: Self.uiTimeout), "no Add a goal for today on the Goals sheet")
         add.tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the template picker never opened")

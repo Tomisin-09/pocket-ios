@@ -10,6 +10,9 @@
   leaves the table; Jump back in and the new Today's session card on Practice show a temporary
   session. **D4**: *any time later* now reaches the session's screen from a line on that card (its
   name over *Not saved yet · ~N min · when*) instead of from the rail. The rest stands.
+- **Amended by:** ADR 0354 D7 (2026-12-10) — **D4**: that line is now a slim row under Practice's
+  *Start today's session* button, saying the same thing. The review screen (D1) is unchanged; since
+  0354 D1 a length on Today's session opens it directly, with no Generate between.
 - **Amends:** ADR 0072 — its *First surface* has the Quick session materialise "a real `Routine`" and
   hand it to the player. It still does, but that routine is now **temporary** (D2) and reaches
   Routines only if it is saved (D4). The same now holds for Today's session, which came after 0072

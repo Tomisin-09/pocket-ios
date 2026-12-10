@@ -6,6 +6,9 @@
   taxonomy"* is no longer the whole vocabulary: a player may create a **custom skill**, with their
   own description, that a goal can name and a drill or loop can state. The taxonomy remains the
   controlled vocabulary for everything the app itself authors; S1 and S3–S7 stand.
+- **Amended by:** ADR 0354 D5 (2026-12-10) — a short-term goal now counts only on the calendar day
+  it was set: from midnight it shapes no session and leaves the planner's list, though it stays in
+  the store. Weight (S5) and *met* (S6) are unchanged for the day it counts.
 
 ## Context
 

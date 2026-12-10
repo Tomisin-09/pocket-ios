@@ -244,4 +244,11 @@ enum PracticeMinutes: String, CaseIterable, Identifiable {
         case .varies: return .default
         }
     }
+
+    /// The length the question screen marks **Your usual** (ADR 0354 D2), or `nil` for *It varies*:
+    /// that answer seeds the planner's default only because something has to, and calling the default
+    /// the player's usual would claim a habit they told us they don't have.
+    var usualSessionLength: SessionLength? {
+        self == .varies ? nil : preferredSessionLength
+    }
 }

@@ -19,38 +19,9 @@ extension HomeView {
         .accessibilityLabel("Add a song")
     }
 
-    /// The **primary** home action (planner, ADR 0046/0015): a filled terracotta CTA that pushes
-    /// `PlannerView`, where goals (set once) drive a freshly-generated, goal-adaptive session each
-    /// run. In its own extension so `HomeView`'s body stays within `type_body_length`.
+    /// The **primary** home action (planner, ADR 0046/0015): the filled CTA that pushes the question
+    /// screen. The same view Practice draws (`TodaySessionButton`, ADR 0354 D7), with the plan's lock.
     var startTodaySessionCard: some View {
-        NavigationLink { PlannerView() } label: { startTodaySessionLabel }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Start today's session")
-        .planLockedValue(plan.showsPlanLocks)
-        .accessibilityHint("A fresh session generated from your goals and practice history")
-    }
-
-    var startTodaySessionLabel: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "sparkles")
-                .font(.futura(.title2))
-                .foregroundStyle(PocketColor.background)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Start today's session")
-                    .font(.futura(.headline))
-                    .foregroundStyle(PocketColor.background)
-                Text("A fresh session from your goals and history")
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.background.opacity(0.85))
-            }
-            Spacer(minLength: 8)
-            // The chevron says "goes somewhere"; the lock says where it goes is the plan's (ADR 0256 D3).
-            Image(systemName: plan.showsPlanLocks ? "lock.fill" : "chevron.right")
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.background.opacity(0.85))
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.practiceCTA))
+        TodaySessionButton(showsLock: plan.showsPlanLocks)
     }
 }

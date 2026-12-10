@@ -29,7 +29,9 @@ extension OracleContextSource {
         source.loops = try context.fetch(FetchDescriptor<Song>()).flatMap(\.loops)
         source.journal = try context.fetch(FetchDescriptor<JournalEntry>())
         source.takes = try context.fetch(FetchDescriptor<Recording>())
-        source.goals = try context.fetch(FetchDescriptor<Goal>())
+        // Today's only (ADR 0354 D5): an earlier day's goal has cleared itself, and a reading that
+        // named it would be about a goal the player can no longer see.
+        source.goals = Goal.todays(try context.fetch(FetchDescriptor<Goal>()))
         source.longTermGoals = try context.fetch(FetchDescriptor<LongTermGoal>())
         source.records = try context.fetch(FetchDescriptor<PracticeRun>()).map(\.record)
         return source
