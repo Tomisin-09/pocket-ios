@@ -13,9 +13,10 @@ import XCTest
 final class PlayAlongSoundedTimeTests: XCTestCase {
 
     private func loadedModel() async throws -> SongPlayAlongModel {
-        // No imported audio, so the model renders the demo sample (`SampleToneGenerator`).
+        // The demo song's id and no imported audio, so the model renders the demo sample
+        // (`SampleToneGenerator`). Any other song with no audio asks for its file instead (ADR 0355 D4).
         let song = Song(title: "Binta", duration: 20,
-                        ref: SongRef(id: "play-along-\(UUID().uuidString)", source: .localFile, bookmark: nil))
+                        ref: SongRef(id: Song.sampleSourceID, source: .localFile, bookmark: nil))
         let model = SongPlayAlongModel(song: song)
         await model.loadIfNeeded()
         XCTAssertFalse(model.loadFailed, "the demo sample didn't render")
