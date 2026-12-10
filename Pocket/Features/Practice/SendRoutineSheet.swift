@@ -2,8 +2,9 @@ import SwiftData
 import SwiftUI
 
 /// **Send this routine** (ADR 0236 D6, D7): who it's from, whether its songs go with it, what goes and
-/// what stays, shown before anything is sent. *Send…*, in the bar, writes the file and opens the share
-/// sheet: a `.redmoonpack` with the songs, a `.redmoonpractice` without them.
+/// what stays, shown before anything is sent. *Send…*, in the bar, writes a `.redmoonpractice` and opens
+/// the share sheet. With *Include the songs* on, each song goes with its loops and markers and **without
+/// its audio** (ADR 0355 D3), which heads *Stays with you*.
 ///
 /// Only for a routine with a song or loop block; one without goes straight to the share sheet, as it
 /// always has (`RoutineDetailView+Share`). The words are about handing your own work to someone (D1): a
@@ -56,7 +57,7 @@ struct SendRoutineSheet: View {
                 }
 
                 Section {
-                    ForEach(SendSongSheet.staying, id: \.self) { line in
+                    ForEach(Self.staying, id: \.self) { line in
                         Text(line)
                             .font(.futura(.body))
                             .foregroundStyle(PocketColor.textPrimary)
@@ -65,8 +66,8 @@ struct SendRoutineSheet: View {
                 } header: {
                     Text("Stays with you")
                 } footer: {
-                    note("Send opens the share sheet, for AirDrop, Messages, Mail or Files. They open it in "
-                         + "Red Moon.")
+                    note("Send opens the share sheet, for AirDrop, Messages, Mail or Files, and they open it "
+                         + "in Red Moon.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -97,62 +98,40 @@ struct SendRoutineSheet: View {
 
     // MARK: - The songs
 
-    /// One song the routine plays, and the audio Red Moon keeps for it, when it keeps any.
-    private struct PlayedSong: Identifiable {
-        let song: Song
-        let file: ExportedAudioFile?
-        var id: String { song.sourceID }
-        var bytes: Int64? { song.audioFileName.flatMap { SongFileStore.fileSize(fileName: $0) } }
-    }
+    /// What stays with the sender: every song's audio first (ADR 0355 D3), then their own practice.
+    static let staying = ["The songs’ audio files"] + SendSongSheet.practiceStaying
 
-    /// Every song a block plays, in the order the sitting reaches them.
-    private var played: [PlayedSong] {
-        SharedPracticeBuilder.songsPlayed(by: routine).map { PlayedSong(song: $0, file: $0.exportedAudioFile()) }
-    }
-
-    /// The songs that can go: the ones Red Moon holds a copy of (ADR 0148, 0236 D3). An Apple Music song,
-    /// or one whose file is missing, has nothing to send, and its blocks go as placeholders.
-    private var travelling: [PlayedSong] { played.filter { $0.file != nil } }
+    /// Every song a block plays, in the order the sitting reaches them. All of them go when the switch is
+    /// on: a song goes as its record, so none needs Red Moon's copy of its audio (ADR 0355 D3).
+    private var played: [Song] { SharedPracticeBuilder.songsPlayed(by: routine) }
 
     @ViewBuilder
     private var songsSection: some View {
-        let songs = played
         Section {
-            ForEach(songs) { entry in
+            ForEach(played, id: \.sourceID) { song in
                 LabeledContent {
-                    Text(entry.file == nil ? "Can’t go" : entry.bytes.map { StorageUsage.formatted(bytes: $0) } ?? "")
+                    Text(song.loops.count == 1 ? "1 loop" : "\(song.loops.count) loops")
                         .font(.pocketMono(.body))
                         .foregroundStyle(PocketColor.textSecondary)
                 } label: {
-                    Text(entry.song.title.isEmpty ? "Untitled song" : entry.song.title)
+                    Text(song.title.isEmpty ? "Untitled song" : song.title)
                         .font(.futura(.body))
-                        .foregroundStyle(entry.file == nil ? PocketColor.textSecondary : PocketColor.textPrimary)
+                        .foregroundStyle(PocketColor.textPrimary)
                 }
                 .listRowBackground(PocketColor.background)
             }
         } header: {
             Text("Songs")
-        } footer: {
-            if songs.contains(where: { $0.file == nil }) {
-                note("Red Moon doesn’t keep a copy of a song marked Can’t go, so its blocks arrive named, in "
-                     + "their place, for them to point at their own.")
-            }
         }
     }
 
-    /// What the switch does, in a line: how much the songs add, or what happens to their blocks.
+    /// What the switch does, in a line: what goes with each song, or what happens to their blocks.
     private var switchNote: String {
         guard includeSongs else {
             return "Its song and loop blocks arrive named, in their place, for them to point at their own songs."
         }
-        let going = travelling
-        guard !going.isEmpty else {
-            return "None of its songs can go: Red Moon doesn’t keep a copy of their audio."
-        }
-        let total = going.compactMap(\.bytes).reduce(0, +)
-        let count = going.count == 1 ? "1 song" : "\(going.count) songs"
-        return "Adds \(count), \(StorageUsage.formatted(bytes: total)). Each comes with all its loops and "
-            + "markers, ready to practise."
+        return "Each song goes with its loops and markers, ready to practise, and without its audio: they "
+            + "add their own copy of each recording."
     }
 
     // MARK: - Rows
@@ -184,26 +163,19 @@ struct SendRoutineSheet: View {
 
     // MARK: - Sending
 
-    /// Write the file off the main actor, then open the share sheet on it: a pack when songs go (a hard
-    /// link per song and a zip), the routine's JSON when none do.
+    /// Write the file off the main actor, then open the share sheet on it: the routine's JSON, with its
+    /// songs' records when they go, and no audio either way (ADR 0355 D3).
     private func send() {
-        let going = includeSongs ? travelling : []
         let payload = SharedPracticeBuilder.routine(
             routine, appVersion: SupportDiagnostics.currentAppVersion(bundle: Bundle.main),
-            senderName: senderName, songs: going.map(\.song))
-        let audio = Dictionary(going.compactMap { entry in
-            entry.song.audioFileName.flatMap { leaf in entry.file.map { (leaf, $0.source) } }
-        }, uniquingKeysWith: { first, _ in first })
-        let stem = title
+            senderName: senderName, songs: includeSongs ? played : [])
         let fileName = SharedPracticeFile.fileName(for: routine.name)
         preparing = true
         Task {
             defer { preparing = false }
             do {
                 let url = try await Task.detached {
-                    audio.isEmpty
-                        ? try ExportStaging.write(try ArchiveCoding.encode(payload), as: fileName)
-                        : try PracticePack.write(payload, audio: audio, named: stem)
+                    try ExportStaging.write(try ArchiveCoding.encode(payload), as: fileName)
                 }.value
                 SharePresenter.present(url)
                 sent = true

@@ -142,8 +142,9 @@ it.
 ## When a song loses its audio
 
 A song can end up with no audio behind it — most often a library imported by an older version of the
-app and carried through a reinstall or a restore from a backup. The library row looks normal; you
-find out when you open the song, and the player says what happened rather than failing silently.
+app and carried through a reinstall or a restore from a backup. A song someone sends you has none
+either, until you add your own copy (see [Receiving a song](#receiving-a-song)). The library row looks
+normal; you find out when you open the song, and the player says why rather than failing silently.
 
 <!-- shot: songs/missing-audio | role: panel
      | alt: A song's player showing the audio-unavailable notice, offering Find the file and Not now
@@ -164,34 +165,44 @@ song you expected. Check the audio is what you think it is afterwards.
 
 ## Taking a song somewhere else
 
-**Song details** ▸ **Audio file** has two ways out. Both need Red Moon's own copy of the song, which an
-older song linked to a file elsewhere gets the first time it plays.
+**Song details** ▸ **Audio file** has two ways out, and they carry opposite halves of the song.
 
 **Send this song…** is for someone else with Red Moon: a teacher, a bandmate, your other phone. It
-opens a screen that says what goes and what stays before anything is sent:
+sends your work on the song and **never the recording**: they add their own copy of it. It opens a
+screen that says what goes and what stays before anything is sent:
 
-- **Goes with it:** the audio file, every loop with its speed, repeats and ramp, every marker and
-  section, and the tempo and beat grid, so the bars line up the same.
-- **Stays with you:** your pieces and the song's tab, your mastery and the speeds you've reached,
-  takes and journal notes, your notes, collections and links, and when you last practised.
+- **Goes with it:** every loop with its speed, repeats and ramp, every marker and section, and the
+  tempo and beat grid, so the bars line up the same once they have the recording.
+- **Stays with you:** the audio file, your pieces and the song's tab, your mastery and the speeds
+  you've reached, takes and journal notes, your notes, collections and links, and when you last
+  practised.
 - **Sent as** shows your artist name from **Settings ▸ You**, which goes with the song. With no name
   set, none is sent.
+
+Any song can be sent this way, including one whose audio is missing, since the audio doesn't go.
 
 <!-- shot: songs/send-song | role: screen
      | alt: Send this song for Feels, listing what goes with it and what stays with you, with Send in the top corner
      | state: seeded library, Feels played once, Song details ▸ Audio file ▸ Send this song… -->
 
-**Send…** in the top corner opens the share sheet on one file, a *Red Moon practice pack*.
+**Send…** in the top corner opens the share sheet on one small file, a *Red Moon practice* file.
 
 **Export audio file only…** opens the share sheet on the song's audio file, as you imported it: into
-a DAW, to another device, or into Files. Only the audio goes. Your loops, markers, pieces and
-practice history stay in Red Moon.
+a DAW, to another device of yours, or into Files. Only the audio goes. Your loops, markers, pieces and
+practice history stay in Red Moon. It needs Red Moon's own copy of the song, which an older song
+linked to a file elsewhere gets the first time it plays, so a song without one doesn't show it.
 
 ### Receiving a song
 
-Tap a practice pack wherever it arrived, in Messages, Mail, Files or an AirDrop, and Red Moon opens
-it on **Add this song?**: who sent it and when, the artist, how many loops and markers, and the tempo.
+Tap the file wherever it arrived, in Messages, Mail, Files or an AirDrop, and Red Moon opens it on
+**Add this song?**: who sent it and when, the artist, how many loops and markers, and the tempo.
 **Add** puts it in your library as a new song of your own, and **Cancel** leaves nothing behind.
+
+The recording doesn't come with it. Once it's added, **Open** on the confirmation shows the song with
+**Find the file**: choose your own copy of the recording, and the loops and markers sit on it. If your
+copy is a different length from the sender's, Red Moon says the loops may not line up, since it may be
+a different version or edit. A *practice pack* from an older version of Red Moon opens the same way,
+and any audio inside it isn't used.
 
 Nothing you already have is changed. If you already have a song with the same title, the new one is
 named after whoever sent it, like *Low Road - Tomisin copy*, or *Low Road - copy* if they have no
@@ -200,7 +211,7 @@ artist name, and the screen says so before you add it. Receive the same song aga
 
 <!-- shot: songs/receive-song | role: screen
      | alt: Add this song? for Slow Bend sent by Jack Trader, with its loops, markers and tempo, and a note that it will be added as a copy since the library already has a Slow Bend
-     | state: seeded library, a pack of Slow Bend from Jack Trader opened, before Add -->
+     | state: seeded library, a Slow Bend sent by Jack Trader opened, before Add -->
 
 ## Mapping the song
 

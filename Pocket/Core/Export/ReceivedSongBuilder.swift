@@ -1,14 +1,11 @@
 import Foundation
 import SwiftData
 
-/// A song that arrived in a pack (ADR 0236 D4), read, checked, its audio unpacked, and **not yet written
-/// anywhere**: the preview shows this, and Add lands it.
+/// A song somebody sent (ADR 0236 D4), read, checked, and **not yet written anywhere**: the preview shows
+/// this, and Add lands it. Its loops, markers and tempo, and no audio (ADR 0355 D2): the receiver brings
+/// their own copy of the recording.
 struct ReceivedSong: Equatable, Sendable {
     var record: SongRecord
-    /// The song's audio, unpacked into `staging`.
-    var audio: URL
-    /// The folder the pack was unpacked into, removed once the song lands or is turned down.
-    var staging: URL
     /// The sender's artist name, if the file carried one (D7).
     var senderName: String?
     var appVersion: String
@@ -35,26 +32,39 @@ struct LandedSong {
 ///
 /// The same rules as the receive door for a routine (ADR 0188 D1): **every uid is minted fresh**, so
 /// nothing a stranger's file names can collide with a row here, and nothing the sender measured lands,
-/// even if a file carries it. The audio is copied in as an import is (0148), and the song is an imported
-/// song from then on.
+/// even if a file carries it.
+///
+/// **It lands with no audio** (ADR 0355 D4), the way a song restored from a backup does: no kept copy, no
+/// link, no waveform. Opening it shows the missing-audio notice, whose **Find the file** points it at
+/// the receiver's own copy (ADR 0152), and from then on it is a song like any other.
 @MainActor
 enum ReceivedSongBuilder {
 
-    /// The received song as it lands: the prepared import (`SongImporter.prepareReceived`), titled by D5,
-    /// with the record's metadata, grid, loops and markers. Not inserted; the caller does that.
-    static func song(from received: ReceivedSong, prepared: SongImporter.Prepared, title: String) -> Song {
-        landing(received, prepared: prepared, title: title).song
+    /// The received song as it lands, titled by D5, with the record's metadata, grid, loops and markers.
+    /// Not inserted; the caller does that.
+    static func song(from received: ReceivedSong, title: String) -> Song {
+        landing(received, title: title).song
     }
 
-    /// A song that arrived inside a routine (ADR 0236 D6), built as one sent on its own is, with the map
-    /// the routine's blocks are bound through. Not inserted.
-    static func landing(_ received: ReceivedSong, prepared: SongImporter.Prepared, title: String) -> LandedSong {
-        let song = Song(title: title, duration: prepared.duration, amplitudes: prepared.amplitudes,
+    /// A received song built with the map a routine's blocks are bound through (ADR 0236 D6). Not
+    /// inserted.
+    ///
+    /// - Parameter sourceID: the new song's id, minted fresh unless a test pins it. Never the file's.
+    static func landing(_ received: ReceivedSong, title: String,
+                        sourceID: String = UUID().uuidString) -> LandedSong {
+        let song = Song(title: title, duration: length(received.record.duration), amplitudes: [],
                         dateAdded: .now,
-                        ref: SongRef(id: prepared.sourceID, source: .localFile, bookmark: nil),
-                        audioFileName: prepared.audioFileName)
+                        ref: SongRef(id: sourceID, source: .localFile, bookmark: nil),
+                        audioFileName: nil)
         let loops = apply(received.record, to: song)
         return LandedSong(sentSourceID: received.record.sourceID, song: song, loops: loops)
+    }
+
+    /// The sender's length for the song, which the receiver's copy is checked against when they find it
+    /// (ADR 0152's different-length warning). A file from anywhere can say anything, so a length that
+    /// isn't a finite positive number is none, and the first file found sets it.
+    nonisolated static func length(_ seconds: TimeInterval) -> TimeInterval {
+        seconds.isFinite && seconds > 0 ? seconds : 0
     }
 
     /// Everything the record carries that is the song's own: metadata, the tempo and beat grid, every

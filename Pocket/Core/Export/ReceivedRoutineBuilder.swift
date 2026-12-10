@@ -49,7 +49,7 @@ enum ReceiveFailure: Error, Equatable {
             case .exercise:
                 return "This file says it holds an exercise, but the exercise is missing."
             case .song:
-                return "This file says it holds a song, but the song or its audio is missing."
+                return "This file says it holds a song, but the song is missing."
             }
         }
     }
@@ -75,8 +75,8 @@ struct ReceivedRoutine: Equatable {
     var appVersion: String
     var exportedAt: Date
 
-    /// The songs that came with it, each with its audio unpacked (ADR 0236 D6). Empty for a routine
-    /// sent without them, which is every `.redmoonpractice`.
+    /// The songs that came with it, with their loops and markers and without their audio (ADR 0236 D6,
+    /// ADR 0355 D3). Empty for a routine sent without them.
     var songs: [ReceivedSong] = []
 
     /// The sender's artist name, when the file carried one (ADR 0236 D7).
@@ -155,23 +155,14 @@ enum ReceivedRoutineBuilder {
     /// and reading the kind are one job shared by both payloads, and it moved to
     /// `ReceivedPracticeBuilder` when the second one arrived (ADR 0209 D4).
     ///
-    /// - Parameters:
-    ///   - audio: each song's unpacked audio, by `audioFileName`, when the file was a pack
-    ///     (`PracticePack.read`, which has already refused a pack missing any). `nil` on the JSON door,
-    ///     where a routine that names songs has none of their audio and is refused: a sender only ever
-    ///     writes songs into a pack (ADR 0236 D8).
-    ///   - staging: where a pack was unpacked, removed once its songs land or are turned down.
-    static func received(_ payload: SharedPractice, audio: [String: URL]? = nil,
-                         staging: URL? = nil) -> Result<ReceivedRoutine, ReceiveFailure> {
+    /// The songs it carries come as records, with no audio, whichever file they came in (ADR 0355 D3,
+    /// D5): a pack's `songs/` folder is never read.
+    static func received(_ payload: SharedPractice) -> Result<ReceivedRoutine, ReceiveFailure> {
         guard let routine = payload.routine else { return .failure(.incomplete(.routine)) }
         let sender = SharedSongBuilder.senderName(payload.senderName)
-        var songs: [ReceivedSong] = []
-        for record in payload.songs ?? [] {
-            guard let leaf = record.audioFileName, let file = audio?[leaf], let staging else {
-                return .failure(.incomplete(.song))
-            }
-            songs.append(ReceivedSong(record: record, audio: file, staging: staging, senderName: sender,
-                                      appVersion: payload.appVersion, exportedAt: payload.exportedAt))
+        let songs = (payload.songs ?? []).map {
+            ReceivedSong(record: $0, senderName: sender,
+                         appVersion: payload.appVersion, exportedAt: payload.exportedAt)
         }
         return .success(ReceivedRoutine(routine: routine,
                                         exercises: payload.exercises,
@@ -185,8 +176,8 @@ enum ReceivedRoutineBuilder {
     /// Build the models a received routine becomes — **uninserted**, for `HydratedRoutine.insert` to
     /// assemble.
     ///
-    /// - Parameter songs: the songs that came with it, already built (`ReceivedSongBuilder.landing`),
-    ///   since reading their audio is work for off the main actor. A loop or song block is bound to the
+    /// - Parameter songs: the songs that came with it, already built (`ReceivedSongBuilder.landing`)
+    ///   under the names the preview showed. A loop or song block is bound to the
     ///   one its file ids name **among these and nothing else** (ADR 0236 D6): never to a song already
     ///   in the library, whatever the file says.
     static func materialize(_ received: ReceivedRoutine, songs: [LandedSong] = []) -> HydratedRoutine {

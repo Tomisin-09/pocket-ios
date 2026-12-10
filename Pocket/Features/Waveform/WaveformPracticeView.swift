@@ -102,7 +102,8 @@ struct WaveformPracticeView: View {
             // back a way off the screen rather than leaving the back chevron as the
             // only exit.
             if model.audioLoadFailed {
-                AudioUnavailableNotice(hadOwnCopy: model.song.audioFileName != nil,
+                AudioUnavailableNotice(cause: MissingAudioCause(audioFileName: model.song.audioFileName,
+                                                                hasBookmark: model.song.bookmark != nil),
                                        onRelink: { relinking = true }, onLeave: { dismiss() })
                     .transition(.opacity)
             }

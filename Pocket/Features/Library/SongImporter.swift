@@ -103,9 +103,10 @@ enum SongImporter {
         persist(try prepare(from: url), into: context)
     }
 
-    /// A song that arrived in a pack (ADR 0236 D4), copied in and read like any import. The file is
-    /// already in the app's own `tmp/`, unpacked from the pack, so there is no security scope to open
-    /// and no bookmark to take. A copy that fails fails the receive: with no bookmark behind it, a song
+    /// An audio file shared in from another app (ADR 0273), copied in and read like any import. The file
+    /// is already in the app's own `tmp/`, copied there while it was in scope, so there is no security
+    /// scope to open and no bookmark to take. (A song sent from another Red Moon used to land through
+    /// here with the audio from its pack; since ADR 0355 it brings none.) A copy that fails fails the receive: with no bookmark behind it, a song
     /// without its own copy would play nothing. Read before it's copied, so a file that won't decode
     /// leaves nothing behind in `Songs/`.
     static func prepareReceived(from url: URL) throws -> Prepared {

@@ -109,8 +109,9 @@ struct ReceivedRoutinePreviewSheet: View {
         } header: {
             Text("Songs")
         } footer: {
-            Text("Each comes with its audio, loops and markers, and its blocks play it. The sender’s pieces, "
-                 + "mastery and practice history stayed with them.")
+            Text("Each comes with its loops and markers, and its blocks play it once you add its audio: open "
+                 + "the song and choose your own copy of the recording. The sender’s pieces, mastery and "
+                 + "practice history stayed with them.")
         }
     }
 

@@ -89,10 +89,15 @@ final class SongShareTests: XCTestCase {
         XCTAssertEqual(record.title, "Slow Bend")
         XCTAssertEqual(record.artist, "Jack Trader")
         XCTAssertEqual(record.preciseBPM, 92.4)
-        XCTAssertEqual(record.audioFileName, "sender-id.mp3")
+        XCTAssertEqual(record.duration, 81, "the length goes, for the receiver's copy to be checked against")
         XCTAssertEqual(record.markers.count, 3)
         XCTAssertEqual(record.loops.first?.speed, 0.7)
         XCTAssertEqual(record.loops.first?.automatorTargetSpeed, 0.9)
+    }
+
+    /// The audio stays (ADR 0355 D2): the record names no file, since nothing in what's sent is one.
+    func testTheAudioFileStaysWithTheSender() {
+        XCTAssertNil(SharedSongBuilder.record(practisedSong()).audioFileName)
     }
 
     func testTheSendersNameIsTrimmedAndNoneIsNil() {
@@ -149,5 +154,71 @@ final class SongShareTests: XCTestCase {
         XCTAssertEqual(song.preciseBPM, 92.4)
         XCTAssertEqual(song.collections, [])
         XCTAssertEqual(song.comment, "")
+    }
+
+    // MARK: - ADR 0355 D4, it lands with no audio
+
+    private func received(_ record: SongRecord) -> ReceivedSong {
+        ReceivedSong(record: record, senderName: "Tomisin", appVersion: "1.7", exportedAt: .now)
+    }
+
+    /// A received song is a song with nothing to play yet: no copy, no link, no waveform, and an id of its
+    /// own. The missing-audio notice reads it as one with no audio yet, not as one whose audio was lost.
+    func testAReceivedSongLandsWithNoAudio() {
+        let song = ReceivedSongBuilder.song(from: received(SharedSongBuilder.record(practisedSong())),
+                                            title: "Slow Bend")
+        XCTAssertNil(song.audioFileName)
+        XCTAssertNil(song.bookmark)
+        XCTAssertTrue(song.amplitudes.isEmpty)
+        XCTAssertNotEqual(song.sourceID, "sender-id")
+        XCTAssertEqual(song.duration, 81, "the sender's length, which Find the file checks the receiver's copy against")
+        XCTAssertEqual(MissingAudioCause(audioFileName: song.audioFileName, hasBookmark: song.bookmark != nil),
+                       .noAudioYet)
+        XCTAssertEqual(song.loops.count, 1)
+        XCTAssertEqual(song.markers.count, 3)
+    }
+
+    /// A file can name a song's audio, whoever wrote it. The receiver's song never takes the name.
+    func testAFileThatNamesAudioStillLandsWithNone() {
+        var record = SharedSongBuilder.record(practisedSong())
+        record.audioFileName = "sender-id.mp3"
+        XCTAssertNil(ReceivedSongBuilder.song(from: received(record), title: "Slow Bend").audioFileName)
+    }
+
+    /// A length from a stranger's file that isn't a length is none.
+    func testALengthThatIsntOneIsZero() {
+        XCTAssertEqual(ReceivedSongBuilder.length(81), 81)
+        XCTAssertEqual(ReceivedSongBuilder.length(-3), 0)
+        XCTAssertEqual(ReceivedSongBuilder.length(.nan), 0)
+        XCTAssertEqual(ReceivedSongBuilder.length(.infinity), 0)
+    }
+
+    /// A received song isn't the demo: it asks for its file rather than playing the generated arpeggio,
+    /// which every song with neither a copy nor a link used to do.
+    func testAReceivedSongDoesntPlayTheGeneratedSample() {
+        let song = ReceivedSongBuilder.song(from: received(SharedSongBuilder.record(practisedSong())),
+                                            title: "Slow Bend")
+        XCTAssertFalse(song.playsGeneratedSample)
+        XCTAssertTrue(Song.sample().playsGeneratedSample, "the demo still plays its arpeggio")
+    }
+
+    /// The Name the notes seed copies the demo under an id of its own and keeps playing the arpeggio.
+    func testTheNamingSeedStillPlaysTheGeneratedSample() {
+        XCTAssertTrue(Song.generatedSampleIDs.contains(NamingPieceSeed.sourceID))
+        let seeded = Song.sample()
+        seeded.sourceID = NamingPieceSeed.sourceID
+        XCTAssertTrue(seeded.playsGeneratedSample)
+        seeded.audioFileName = "kept.m4a"
+        XCTAssertFalse(seeded.playsGeneratedSample, "a song with a file plays the file, whatever its id")
+    }
+
+    // MARK: - The missing-audio notice's cause
+
+    func testTheNoticeNamesWhyThereIsNoAudio() {
+        XCTAssertEqual(MissingAudioCause(audioFileName: "kept.mp3", hasBookmark: false), .copyGone)
+        XCTAssertEqual(MissingAudioCause(audioFileName: "kept.mp3", hasBookmark: true), .copyGone,
+                       "a copy is what Red Moon tries first, so a lost one is the cause")
+        XCTAssertEqual(MissingAudioCause(audioFileName: nil, hasBookmark: true), .linkBroken)
+        XCTAssertEqual(MissingAudioCause(audioFileName: nil, hasBookmark: false), .noAudioYet)
     }
 }

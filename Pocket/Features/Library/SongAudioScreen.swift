@@ -27,7 +27,7 @@ struct SongAudioScreen: View {
     let replace: (URL) async throws -> SongRelinker.Outcome
 
     @State private var confirming = false
-    /// *Send this song* (ADR 0236 D4), presented from this screen's `Form`.
+    /// *Send this song* (ADR 0236 D4, ADR 0355 D2), presented from this screen's `Form`.
     @State private var sendingSong = false
     @State private var picking = false
     @State private var busy = false
@@ -49,7 +49,7 @@ struct SongAudioScreen: View {
     var body: some View {
         Form {
             replaceSection
-            if let file = song.exportedAudioFile() { leaveSection(file) }
+            leaveSection(song.exportedAudioFile())
         }
         .navigationTitle("Audio file")
         .navigationBarTitleDisplayMode(.inline)
@@ -110,23 +110,30 @@ struct SongAudioScreen: View {
         }
     }
 
-    /// Both doors out need the copy Red Moon keeps (`Song.exportedAudioFile`), so the section is there
-    /// only when it is. To another Red Moon with its loops and markers (ADR 0236 D4), and the DAW
-    /// door, the audio and nothing else (D3). Buttons, not `ShareLink`s: the send screen is a sheet of
-    /// its own, and the export stages its file on the tap.
-    private func leaveSection(_ file: ExportedAudioFile) -> some View {
+    /// The two doors out, which carry opposite halves. *Send this song* gives another Red Moon the loops,
+    /// markers and tempo and **never the audio** (ADR 0355 D2), so it needs no copy and is on every song.
+    /// The DAW door gives the player their own file and nothing else (ADR 0236 D3), so it is there only
+    /// when Red Moon keeps a copy (`Song.exportedAudioFile`). Buttons, not `ShareLink`s: the send screen
+    /// is a sheet of its own, and the export stages its file on the tap.
+    private func leaveSection(_ file: ExportedAudioFile?) -> some View {
         Section {
             Button { sendingSong = true } label: {
                 Label("Send this song…", systemImage: "square.and.arrow.up")
                     .foregroundStyle(PocketColor.library)
             }
-            Button { export(file) } label: {
-                Label("Export audio file only…", systemImage: "waveform")
-                    .foregroundStyle(PocketColor.library)
+            if let file {
+                Button { export(file) } label: {
+                    Label("Export audio file only…", systemImage: "waveform")
+                        .foregroundStyle(PocketColor.library)
+                }
             }
         } footer: {
-            Text("Send this song gives another Red Moon the song with its loops and markers. Export "
-                 + "sends the file alone, as you imported it, for a DAW or another device.")
+            Text(file == nil
+                 ? "Send this song gives another Red Moon its loops, markers and tempo. The audio stays "
+                    + "with you: they add their own copy."
+                 : "Send this song gives another Red Moon its loops, markers and tempo. The audio stays "
+                    + "with you: they add their own copy. Export sends the file alone, as you imported "
+                    + "it, for a DAW or another device.")
         }
     }
 

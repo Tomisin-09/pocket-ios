@@ -2,7 +2,11 @@ import SwiftData
 import SwiftUI
 
 /// **Send this song** (ADR 0236 D4, D7): what goes to another Red Moon, what stays, and who it's from,
-/// shown before anything is sent. *Send…*, in the bar, builds the pack and opens the share sheet.
+/// shown before anything is sent. *Send…*, in the bar, writes the file and opens the share sheet.
+///
+/// **The audio stays** (ADR 0355 D2), and it heads *Stays with you*: the song's loops, markers and tempo
+/// go, and the receiver adds their own copy of the recording. Red Moon never carries one from one player
+/// to another (0355 D1).
 ///
 /// The words are about handing your own work to someone (D1): a teacher, a bandmate, your other phone.
 /// It never says *share this song*.
@@ -41,7 +45,6 @@ struct SendSongSheet: View {
                 }
 
                 Section("Goes with it") {
-                    detail("The audio file", fileDescription)
                     detail("Loops", "\(song.loops.count)")
                     detail("Markers", "\(song.markers.count)")
                     if let tempo { detail("Tempo and beat grid", tempo) }
@@ -57,8 +60,8 @@ struct SendSongSheet: View {
                 } header: {
                     Text("Stays with you")
                 } footer: {
-                    note("Send opens the share sheet, for AirDrop, Messages, Mail or Files. They open it in "
-                         + "Red Moon.")
+                    note("They add their own copy of the recording to play it. Send opens the share sheet, "
+                         + "for AirDrop, Messages, Mail or Files, and they open it in Red Moon.")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -88,8 +91,12 @@ struct SendSongSheet: View {
         .tint(PocketColor.library)
     }
 
-    /// What D4 keeps with the sender, in the player's words.
-    static let staying = [
+    /// What D4 keeps with the sender, in the player's words: the audio first (ADR 0355 D2).
+    static let staying = ["The audio file"] + practiceStaying
+
+    /// What stays of the sender's own practice: shared with *Send this routine*, which heads it with the
+    /// songs' audio files instead.
+    static let practiceStaying = [
         "Pieces and tab",
         "Mastery, and the speeds you’ve reached",
         "Takes and journal notes",
@@ -99,12 +106,6 @@ struct SendSongSheet: View {
 
     /// The artist name as it travels (D7), or `nil`.
     private var senderName: String? { SharedSongBuilder.senderName(profiles.first?.artistName) }
-
-    private var fileDescription: String {
-        SongAudioLabel.describe(audioFileName: song.audioFileName, hasBookmark: song.bookmark != nil,
-                                sizeInBytes: song.audioFileName.flatMap { SongFileStore.fileSize(fileName: $0) },
-                                copyExists: song.exportedAudioFile() != nil)
-    }
 
     private var tempo: String? {
         guard let bpm = song.tempoBPM else { return nil }
@@ -124,24 +125,20 @@ struct SendSongSheet: View {
         Text(text).font(.futura(.footnote)).foregroundStyle(PocketColor.textSecondary)
     }
 
-    /// Build the pack off the main actor (a hard link and a zip), then open the share sheet on it.
+    /// Write the file off the main actor, then open the share sheet on it: a `.redmoonpractice`, named the
+    /// way a routine's or a drill's is, holding the song's record and no audio (ADR 0355 D2).
     private func send() {
-        guard let file = song.exportedAudioFile(), let leaf = song.audioFileName else {
-            failure = "Red Moon doesn’t have this song’s audio to send."
-            return
-        }
         let payload = SharedSongBuilder.payload(song, senderName: senderName,
                                                 appVersion: SupportDiagnostics.currentAppVersion(bundle: Bundle.main))
-        let stem = song.title.isEmpty ? "Song" : song.title
-        let source = file.source
+        let fileName = SharedPracticeFile.fileName(for: song.title, fallback: "song")
         preparing = true
         Task {
             defer { preparing = false }
             do {
-                let pack = try await Task.detached {
-                    try PracticePack.write(payload, audio: [leaf: source], named: stem)
+                let file = try await Task.detached {
+                    try ExportStaging.write(try ArchiveCoding.encode(payload), as: fileName)
                 }.value
-                SharePresenter.present(pack)
+                SharePresenter.present(file)
                 sent = true
             } catch {
                 failure = error.localizedDescription

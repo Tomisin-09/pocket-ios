@@ -7,7 +7,7 @@ import SwiftData
 /// path: the copy, the decode, the song, and the waveform it opens on. A UI test can't drive another
 /// app's share sheet (ADR 0264 D10.6), so this is as close as one gets.
 ///
-/// The tone is `SampleToneGenerator`'s, asset-free, as `ReceivedPackSeed`'s is.
+/// The tone is `SampleToneGenerator`'s, asset-free, as the seeded take's is.
 enum SharedAudioSeed {
 
     /// The song's title, which is the file's name without its extension.

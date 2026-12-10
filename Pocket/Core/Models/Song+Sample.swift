@@ -1,6 +1,27 @@
 import Foundation
 
 extension Song {
+    /// The demo song's id (`sample()` below).
+    static let sampleSourceID = "sample"
+
+    /// The ids the generated arpeggio plays under: the demo's, and in a debug build the copy of it
+    /// `NamingPieceSeed` seeds for the UI tests, under an id of its own.
+    #if DEBUG
+    static let generatedSampleIDs: Set<String> = [sampleSourceID, NamingPieceSeed.sourceID]
+    #else
+    static let generatedSampleIDs: Set<String> = [sampleSourceID]
+    #endif
+
+    /// Whether what plays for this song is the generated arpeggio rather than a recording: the demo,
+    /// which has no file behind it by design.
+    ///
+    /// **Not `!hasImportedAudio`.** That was the test until ADR 0355, and it read *every* song with
+    /// neither a copy nor a link as the demo. A song somebody sent arrives exactly like that (0355 D4),
+    /// and so does a restored song that never had a copy, and both played a made-up arpeggio instead of
+    /// asking for the file. The demo is told apart by its id now, as the starter track is
+    /// (`isStarterTrack`); every other song without audio shows the missing-audio notice.
+    var playsGeneratedSample: Bool { !hasImportedAudio && Song.generatedSampleIDs.contains(sourceID) }
+
     /// In-memory demo song — the generated arpeggio (`SampleToneGenerator`) is its
     /// audio. Seeded into the store on first launch and used by previews.
     /// `bookmark == nil` flags it as the sample (no real file behind it).
@@ -26,7 +47,7 @@ extension Song {
                         collections: ["Slow blues", "Bends & vibrato"],
                         comment: "Let the bends sit just under pitch on the way up.",
                         duration: duration, amplitudes: demoAmplitudes(count: 120),
-                        ref: SongRef(id: "sample", source: .localFile, bookmark: nil))
+                        ref: SongRef(id: sampleSourceID, source: .localFile, bookmark: nil))
         let loops = [
             Loop(name: "Verse riff", start: 0.29, end: 0.47, speed: 0.75, repeats: 4),
             Loop(name: "Chorus bend", start: 0.62, end: 0.71, speed: 1.0, repeats: 2)

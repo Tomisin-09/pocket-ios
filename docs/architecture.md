@@ -2703,50 +2703,52 @@ true (ADR 0150 §118-121).
   names in terracotta (`#B0391B`), fixed values, so a moon theme never reaches a printed page (0311 D2). `ExportedTabFile` carries a `TabDocument.Source`, not the
   laid-out document, and lays out and writes (`ExportStaging.write`) only in its `FileRepresentation`.
   `TabExportMenu` is the one menu both reading screens use.
-  A song sent to another Red Moon (S4) is several files that have to arrive as one, so it travels as a
-  **`.redmoonpack`** (`PracticePack`, D8), a second declared type beside `.redmoonpractice`, which stays
-  JSON and unchanged. Inside the zip: `practice.json`, a `SharedPractice` of kind `song` whose optional
-  `songs` carries one `SongRecord` and whose optional `senderName` carries the artist name, and
-  `songs/<audioFileName>`. **Both halves already existed**: the writer stages the tree in an outbox
-  folder (`ExportStaging.freshFolder`, the audio hard-linked) and zips it with the archive's own
-  `ArchiveWriter.zip`; the reader is `ZipArchiveReader`. That keeps 0188 D8's rule that the zip method
-  is part of the format: `PracticePackTests` reads packs the writer made, never a fixture.
+  A song sent to another Red Moon (S4) travels **without its audio** (ADR 0355): Red Moon never carries
+  a recording from one player to another. It is a plain `.redmoonpractice`, a `SharedPractice` of kind
+  `song` whose optional `songs` carries one `SongRecord` and whose optional `senderName` carries the
+  artist name, written by `ExportStaging.write` and named by `SharedPracticeFile.fileName`, as a
+  routine's or a drill's file is. The receiver adds their own copy of the recording.
   - **What leaves.** `SharedSongBuilder` starts from `ArchiveBuilder.songRecord`, so a receiver reads
-    the shape a backup writes, then strips what is the sender's: mastery, speeds reached, command
-    tempo, the piece and kept versions (the song's tab), snags, span history, notes, collections,
-    links, skills, favourites, dates. Metadata, the tempo grid, every loop's settings and every marker
-    go.
-  - **Reading a stranger's pack.** `PracticePack.read` gates `schemaVersion` **before** any audio is
-    unpacked, requires each song's file to be a plain name in `songs/`, and caps the payload (16 MB)
-    and each song (512 MB), because `ZipArchiveReader.inflate` allocates the size the zip declares.
-    The host copies the pack into `tmp/RedMoonInbox/<uuid>/` while the file is still in scope (a
-    picked URL's scope closes when `open` returns, and the zip is read memory-mapped), unpacks off the
-    main actor, and removes the folder when the preview closes without Add.
-  - **Landing.** `SongImporter.prepareReceived` decodes the waveform, then copies the audio into
-    `Songs/` under a fresh `sourceID`, with no bookmark (there is nothing outside the app to point
-    at). `ReceivedSongBuilder` mints every uid fresh (0188 D1) and follows *same as* and *repeats
-    through* to the new marker uids; it never reads mastery or a piece, whatever the file says. The
-    title comes from `SongCopyName` (pure, D5): the title as sent, or `<title> - <sender> copy` when
-    the library has that title (trimmed, ignoring case), numbered after that. The match is on the
-    title because `sourceID` is minted per import and can't match across phones.
-  A routine sent **with its songs** (S5, D6) is the same pack with a `routine` payload. `SendRoutineSheet`
-  opens in front of the share sheet only when a block plays a song or a loop, and its *Include the
-  songs* switch decides between a pack and the plain `.redmoonpractice`.
+    the shape a backup writes, then strips what is the sender's: the audio file's name
+    (`audioFileName` is `nil`), mastery, speeds reached, command tempo, the piece and kept versions
+    (the song's tab), snags, span history, notes, collections, links, skills, favourites, dates.
+    Metadata, the length, the tempo grid, every loop's settings and every marker go. The length goes
+    because it is what the receiver's copy is checked against (0152's different-length warning).
+  - **Landing.** `ReceivedSongBuilder` builds a song with a fresh `sourceID`, the sender's length, no
+    amplitudes, no kept copy and no bookmark: the state a restored song is in (0181). It mints every
+    uid fresh (0188 D1) and follows *same as* and *repeats through* to the new marker uids; it never
+    reads mastery, a piece or an audio file name, whatever the file says. The title comes from
+    `SongCopyName` (pure, 0236 D5). Opening it shows `AudioUnavailableNotice` with the
+    `MissingAudioCause.noAudioYet` sentence, and *Find the file* relinks it (`SongRelinker`).
+  - **The demo is known by its id.** The three players (`WaveformPracticeModel`, `LoopRunModel`,
+    `SongPlayAlongModel`) used to play the generated arpeggio for any song with neither a copy nor a
+    bookmark, which is what a received song is. They branch on `Song.playsGeneratedSample` now: no
+    audio recorded **and** one of `Song.generatedSampleIDs` (the demo's `sample`, and the debug
+    Name-the-notes seed). Every other song with no audio fails to load and shows the notice.
+  - **Old packs.** Builds 1.4 to 1.6.1 sent a **`.redmoonpack`** (`PracticePack`, 0236 D8): a zip of
+    `practice.json` and `songs/<audioFileName>`. Nothing writes one now. The type stays declared so one
+    already sent still opens, and `PracticePack.read` returns its payload only, after a 16 MB cap and the
+    `schemaVersion` gate; `songs/` is never unpacked, so no audio from a pack reaches the phone's
+    storage. The host copies the pack into `tmp/RedMoonInbox/<uuid>/` while the file is still in scope
+    (the zip is read memory-mapped), reads it off the main actor and removes the folder. The payload
+    then goes through the same `ReceivedPracticeBuilder.evaluate(_:)` as a JSON file's.
+    `PracticePackTests` builds packs the old way (`LegacyPack`, over `ArchiveWriter.zip`).
+  A routine sent **with its songs** (S5, D6) is the same `.redmoonpractice` with a `routine` payload and
+  the songs' records. `SendRoutineSheet` opens in front of the share sheet only when a block plays a song
+  or a loop, and its *Include the songs* switch decides whether the records go.
   - **Sending.** `SharedPracticeBuilder.songsPlayed(by:)` lists the songs the blocks reach, each once, in
-    sitting order; the ones with a kept copy (`Song.exportedAudioFile`) travel. A block whose song
-    travels keeps its `loopUID` or `songSourceID`, a join key inside this payload as `exerciseUID`
+    sitting order, and with the switch on every one of them goes: none needs a kept copy. A block whose
+    song travels keeps its `loopUID` or `songSourceID`, a join key inside this payload as `exerciseUID`
     always was; a block whose song doesn't is stripped and gets a `SharedBlockPlaceholder`, exactly as
-    before 0236. With the switch off the file is byte-for-byte the old shape plus `senderName`; a
-    routine with no song blocks goes straight to the share sheet and carries no name, since no screen
-    showed one (D7).
-  - **Receiving.** A bare `.redmoonpractice` that names songs is refused (`incomplete(.song)`): a
-    sender only writes songs into a pack. From a pack, each `SongRecord` becomes a `ReceivedSong` with
-    its unpacked audio. The host prepares every song off the main actor and lands **all or nothing**,
-    removing the copies already made if one fails. `ReceivedSongBuilder.landing` returns each new loop
-    by the uid the file gave it (`LandedSong`), and `ReceivedRoutineBuilder.materialize(_:songs:)`
-    binds a block to the first unit its ids reach among the drills and songs **in that file**, never
-    the receiver's library. `HydratedRoutine.insert` writes songs first. `SongCopyName.titles` names
-    several songs against the library and each other, so two songs sent under one title land as two.
+    before 0236. With the switch off the file is the old shape plus `senderName`; a routine with no song
+    blocks goes straight to the share sheet and carries no name, since no screen showed one (D7).
+  - **Receiving.** Each `SongRecord` becomes a `ReceivedSong`; there is no audio to read, so the host
+    builds them under the preview's names and lands the routine in one save.
+    `ReceivedSongBuilder.landing` returns each new loop by the uid the file gave it (`LandedSong`), and
+    `ReceivedRoutineBuilder.materialize(_:songs:)` binds a block to the first unit its ids reach among
+    the drills and songs **in that file**, never the receiver's library. `HydratedRoutine.insert` writes
+    songs first. `SongCopyName.titles` names several songs against the library and each other, so two
+    songs sent under one title land as two. The blocks play once each song's audio is found.
 
 ## Storage (Core/Storage, ADR 0182)
 

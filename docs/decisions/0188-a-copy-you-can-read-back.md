@@ -15,6 +15,11 @@
   crosses in a routine, stands. **D8**: the reader reads a second file we wrote, so the pack's zip
   method is part of its format too. D1, D2, D5, D6, D7 and D9 stand, and the received song's uids are
   minted fresh under D1.
+- **Amended by:** ADR 0355 (2026-12-10) — **D3**: nothing writes a `.redmoonpack` any more. The type
+  stays declared so one already sent still opens, for its practice and not its audio, and kind `song`
+  now travels in a `.redmoonpractice`. **D4**: with *Include the songs* on, a routine's songs travel as
+  records without audio and its blocks bind to them, so the reason given below, that audio never
+  leaves the device, holds for this door again.
 - **Amended by:** ADR 0273 (2026-10-22) — **D3**: the door opens a third type, and the first the app
   doesn't own: `public.audio`, at `Alternate` rank, which lands as a song. The zip stays out of the
   Open-with list for the reason given below; audio passes the same test because every audio file is

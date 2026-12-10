@@ -1260,9 +1260,18 @@ What 0251 left out, **not decided against**, and the likeliest places to look:
   own (trills, one-string figures, three notes a string);
 - the draw-your-own slot strip, which shows no joins because its width budget can't fit them.
 
+## Put received loops onto a song you already have (logged 2026-12-10, ADR 0355)
+
+Since ADR 0355 a sent song arrives without its audio. A student who already has the recording in Red
+Moon gets the teacher's song as a copy beside their own (*Low Road - Tomisin copy*, 0236 D5), and
+**Find the file** opens Files, which can't reach Red Moon's own copy of their *Low Road*. If that
+proves clumsy, the next step is a choice on **Add this song?**: add these loops and markers to the
+song you have. Not decided; 0355 lists it under *Not decided here*.
+
 ## A *Receive a song…* door in the song library (parked 2026-10-01, ADR 0236)
 
-A song someone sends arrives as a `.redmoonpack`. Tapping it wherever it landed opens Red Moon, but
+A song someone sends arrives as a `.redmoonpractice` (a `.redmoonpack` before ADR 0355). Tapping it
+wherever it landed opens Red Moon, but
 there is no in-app way in from the **song library**: the only file picker is **Receive a routine…** /
 **Receive an exercise…** under Practice, which takes any Red Moon file (the host reads the kind and
 says where it went). So a song sitting in Files is fetched from the Routines screen — it works, and

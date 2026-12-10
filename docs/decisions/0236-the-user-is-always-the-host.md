@@ -13,6 +13,12 @@
   strings. Its plain text stays in order and evenly spaced, with the bar lines the lengths make, and its
   last line says plain text can't show how long each note lasts. A tab on *None*, and a song's tab, export
   as before. MusicXML, Guitar Pro and MIDI stay out.
+- **Amended by:** ADR 0355 (A song travels without its audio, 2026-12-10) — **D1**: Red Moon is not a
+  courier either: no feature carries a recording from one player's library into someone else's Red
+  Moon. **D4**: *Send this song…* sends the song's loops, markers and tempo without its audio, as a
+  `.redmoonpractice`, and shows on every song, kept copy or not. **D6**: a routine's songs go the same
+  way, and every song a block plays can go. **D8**: nothing writes a pack any more; one already sent
+  opens for its practice and its audio is not read. D2, D3, D5, D7 and D9 stand.
 - **Supersedes:** ADR 0150 — its parked proposal is decided. Export is accepted on the tool-not-host frame
   (D1), without the legal review it waited on. Its proposed points 1 (export only, hosting closed),
   2 (a share action on the take rows), 4 (one take at a time) and 5 (mic-only) are taken as written.

@@ -19,8 +19,9 @@ enum SharedPracticeKind: String, Codable, Sendable, CaseIterable {
     /// frequent one: "try this at 80 this week" is a smaller act than handing over a whole sitting.
     case exercise
 
-    /// One song with its loops and markers (ADR 0236 D4). Always in a `.redmoonpack`, beside its audio,
-    /// so a build that only knows the JSON file never meets one.
+    /// One song with its loops and markers, and without its audio (ADR 0236 D4, ADR 0355 D2). Written
+    /// as a `.redmoonpractice`. A build from 1.4 to 1.6.1 wrote it into a `.redmoonpack` beside its audio,
+    /// and turns one away in a JSON file as incomplete; a build before 1.4 says it can't open the kind.
     case song
 }
 
@@ -85,8 +86,9 @@ struct SharedPractice: Codable, Equatable, Sendable {
     var placeholders: [SharedBlockPlaceholder] = []
 
     /// The songs travelling with it (ADR 0236 D4, D6): the one song of a `song` share, or the songs a
-    /// routine's blocks play when it is sent with them. Each names its audio by `audioFileName`, a file
-    /// in the pack's `songs/` folder. Stripped of the sender's practice (`SharedSongBuilder`).
+    /// routine's blocks play when it is sent with them. Records only: no audio travels with them, and
+    /// `audioFileName` is written `nil` (ADR 0355 D2). Stripped of the sender's practice
+    /// (`SharedSongBuilder`).
     ///
     /// **Optional, and that is load-bearing.** A Codable default does not survive a missing key, and
     /// every file written before 0236 has none.
@@ -119,7 +121,7 @@ struct SharedPractice: Codable, Equatable, Sendable {
 /// A `loopUID` is meaningless without the song that owns it — `LoopRecord` nests inside `SongRecord`
 /// and carries no song key, and a loop's bounds are fractions of its song. When the song goes with the
 /// routine (ADR 0236 D6) the block keeps its ids and needs none of this. When it stays behind, because
-/// the sender turned *Include the songs* off or Red Moon holds no audio for it, the block arrives as
+/// the sender turned *Include the songs* off, the block arrives as
 /// exactly what the app already knows how to draw, a block whose unit did not resolve
 /// (`RoutineItem.isOrphaned`), and this carries the label to draw it with.
 ///

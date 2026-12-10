@@ -133,10 +133,13 @@ The rest is behind a row each, and each row says what is behind it:
   does: *Points this song at a different file — for a song whose audio is missing, or one linked to
   the wrong track. Your loops, markers, takes and practice history all stay with the song.* Under
   them, `Send this song…` opens `Send this song` (`Sent as`, `Goes with it`, `Stays with you`, with
-  `Cancel` and `Send…` in the bar), and `Export audio file only…` opens the share sheet on the file
-  itself, as you imported it — *for a DAW or another device*. Neither is offered until Red Moon holds
-  its own copy of the song, which an older linked song gets the first time it plays. A song someone
-  sends you opens on `Add this song?`, with `Cancel` and `Add`.
+  `Cancel` and `Send…` in the bar), which sends the loops, markers and tempo and never the audio — *The
+  audio stays with you: they add their own copy.* `Export audio file only…` opens the share sheet on
+  the file itself, as you imported it — *for a DAW or another device*. It isn't offered until Red Moon
+  holds its own copy of the song, which an older linked song gets the first time it plays;
+  `Send this song…` is on every song. A song someone sends you opens on `Add this song?`, with
+  `Cancel` and `Add`, and lands with no audio: `Open` on the confirmation shows it with
+  `Find the file`.
 - **`Collections`** — their names. Shown only when the song is in one.
 
 ### `Edit song`

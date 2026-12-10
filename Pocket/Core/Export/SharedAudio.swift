@@ -36,7 +36,7 @@ enum SharedAudio {
     /// a protected purchase, an empty file.
     static let unreadable = "That audio file couldn’t be read."
 
-    /// What it says when the song landed somewhere it can't open: the words a pack's song uses.
+    /// What it says when the song landed somewhere it can't open.
     static func landed(title: String) -> String {
         "“\(title)” is in your songs."
     }

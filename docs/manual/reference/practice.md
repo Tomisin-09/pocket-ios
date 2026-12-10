@@ -119,8 +119,9 @@ show the section at all. Procedure is in [routines](../routines.md).
 
 A saved routine's toolbar carries a share control beside `Edit`. On a routine whose blocks play a song
 or a loop it is `Send this routine`, which opens `Send this routine`: `Sent as`, the
-`Include the songs` switch, the `Songs` it would carry (one Red Moon keeps no copy of reads
-`Can’t go`), `Goes with it` and `Stays with you`, with `Cancel` and `Send…` in the bar. On any other
+`Include the songs` switch, the `Songs` it would carry with how many loops each has (their loops and
+markers go, their audio doesn't), `Goes with it` and `Stays with you`, headed by
+`The songs’ audio files`, with `Cancel` and `Send…` in the bar. On any other
 routine it opens the share sheet directly.
 
 ## `Exercises`

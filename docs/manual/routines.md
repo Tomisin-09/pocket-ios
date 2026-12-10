@@ -351,15 +351,14 @@ first, so you can choose whether the songs go too:
   name set, none is sent.
 - **Include the songs** is on to start with. Each song a block plays goes with it, with all its
   loops, markers and tempo grid, as [Send this song…](songs.md#taking-a-song-somewhere-else) sends
-  one, and the blocks play it at the other end. Under the switch it says how much the songs add, and
-  the **Songs** list shows each one with its size.
-- Turn it off and the file stays small: those blocks arrive named — the loop and the song it came
-  from, in words — and the person at the other end fills them in with their own material.
-- A song Red Moon keeps no copy of, such as one that's missing its audio, reads **Can’t go**, and
-  its blocks arrive named the same way.
+  one: **without its audio**. The **Songs** list shows each one with how many loops it has. At the
+  other end the blocks are already pointed at the songs, and play once they've added their own copy
+  of each recording.
+- Turn it off and those blocks arrive named — the loop and the song it came from, in words — and the
+  person at the other end fills them in with their own material.
 
 <!-- shot: routines/send-routine | role: screen
-     | alt: Send this routine for Low Road, start to finish, with Include the songs on, the size it adds, and Low Road in the Songs list
+     | alt: Send this routine for Low Road, start to finish, with Include the songs on, a note that the audio stays, and Low Road in the Songs list
      | state: seeded library, the received routine Low Road, start to finish added, its share control -->
 
 **Send…** in the top corner opens the share sheet. Either way, the routine they receive is the same
@@ -367,7 +366,7 @@ length as the one you sent. A routine with no song or loop blocks has nothing to
 control goes straight to the share sheet.
 
 A song sent in a routine carries the same things as one sent on its own, and leaves the same things
-behind: your pieces and the song's tab, mastery, takes and notes stay with you.
+behind: the audio, your pieces and the song's tab, mastery, takes and notes stay with you.
 
 **What you have done with the routine does not go with it.** Not when you last practised it, not
 your star, and nothing you have measured — no mastery ratings, no command tempos. A tempo you
@@ -401,11 +400,14 @@ come across** list if any block plays a song that wasn't sent. **Add** puts it i
 
 <!-- shot: routines/receive-routine | role: screen
      | alt: Add this routine? for Low Road, start to finish, sent by Jack Trader, with its blocks, the sender's version and day, and Low Road under Songs
-     | state: seeded library, a routine pack with its song opened, before Add -->
+     | state: seeded library, a routine sent with its song opened, before Add -->
 
-Songs that came with it land in your library too, and the blocks play them. Each is a new song of your
-own, named as a song sent on its own is: if you already have one with that title, the new one is
-named after the sender, like *Low Road - Tomisin copy*, and the **Songs** list says so before you add.
+Songs that came with it land in your library too, with their loops and markers and without their
+audio. Open each one and choose your own copy of the recording with **Find the file**
+([Receiving a song](songs.md#receiving-a-song)); the blocks play it from then on. Each is a new song
+of your own, named as a song sent on its own is: if you already have one with that title, the new one
+is named after the sender, like *Low Road - Tomisin copy*, and the **Songs** list says so before you
+add.
 
 **It is your copy from the moment you add it.** The routine and its exercises are new rows with your
 own ids, so renaming or reworking them touches nothing the sender has, and nothing already in your

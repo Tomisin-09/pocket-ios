@@ -1,7 +1,7 @@
 import Foundation
 
-/// Turns one live `Routine` into the payload of a `.redmoonpractice` file (ADR 0188 S1), or of a
-/// `.redmoonpack` when its songs go with it (ADR 0236 D6).
+/// Turns one live `Routine` into the payload of a `.redmoonpractice` file (ADR 0188 S1), with its songs'
+/// loops and markers when they go with it (ADR 0236 D6), and never their audio (ADR 0355 D3).
 ///
 /// `@MainActor` for `ArchiveBuilder`'s reason and no other: reading a `@Model` is main-actor work and
 /// neither a model nor a `ModelContext` is `Sendable`. What it returns is a plain value, so the
@@ -74,8 +74,9 @@ enum SharedPracticeBuilder {
     }
 
     /// The songs `routine`'s blocks play, each once, in the order the sitting first reaches them: a song
-    /// block's song, and a loop block's loop's song (ADR 0236 D6). The send screen offers these, and
-    /// sends the ones Red Moon holds audio for.
+    /// block's song, and a loop block's loop's song (ADR 0236 D6). The send screen lists these, and sends
+    /// them all when *Include the songs* is on: none needs Red Moon's copy of its audio, which stays
+    /// (ADR 0355 D3).
     static func songsPlayed(by routine: Routine) -> [Song] {
         var seen = Set<String>()
         return routine.orderedItems
@@ -173,8 +174,8 @@ enum SharedPracticeBuilder {
         return record
     }
 
-    /// What a loop or song block was, for a receiver who cannot have it (D4): its song was left behind,
-    /// by the switch or because Red Moon holds no audio for it (ADR 0236 D6).
+    /// What a loop or song block was, for a receiver who cannot have it (D4): its song was left behind
+    /// by the switch (ADR 0236 D6).
     ///
     /// `nil` for everything else — an exercise block carries its unit inline, and a rest has none.
     ///
