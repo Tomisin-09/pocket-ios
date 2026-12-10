@@ -220,7 +220,10 @@ Elsewhere, don't reach for a literal hex in views; go through
   offered only where the bucket already *means* something that owns a glyph — Exercises groups by
   template, and a template has one; grouping by initial letter, mastery or song title does not, and
   inventing a symbol for "#" or "Needs work" would be decoration rather than recognition. It is
-  decorative even where it appears: the header's accessibility label stays title + count. Built as a
+  decorative even where it appears: the header's accessibility label stays title + count. **The
+  title is always in the primary ink**, whether it is a template, a song, a site or a letter; the
+  chevron and the count stay secondary. A column of collapsed headings in secondary reads as a
+  disabled list. Built as a
   `Section` with a tappable
   header, never a `DisclosureGroup` inside the list, which would indent the rows out of the row
   grammar (`.pocketRowActions` swipes, full-width taps) every list shares. **Collapse is what
