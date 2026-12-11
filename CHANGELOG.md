@@ -25,6 +25,18 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Chords on keys at the metronome** (ADR 0358). The band has a **Chords** tile: a piano plays a
+  chord a bar, in time with the click, under the drone. Its page shows the loop as bars, up to 64;
+  tap a bar to choose its chord (a root, ♭ or ♯, and one of 23 types, the common ones first), or
+  **No chord** to let the keys rest there. **Clear** empties every bar, and **Undo** brings them back.
+  **Start from** fills every bar from a built-in progression or one of yours, **Key** moves every
+  chord into the key you pick, and **Rhythm** sets how the chords are struck: On 1, Two-feel,
+  Charleston, Push, or Mix, which changes figure from bar to bar. Changes are heard from the next downbeat, and
+  the chords play on through a muted beat and a locked screen. It starts as I–V–vi–IV in the drone's
+  key, and off. **Mix** has a fader for the chords, and the **Drone** page has *Follow the chords'
+  key*, on to begin with. Free.
+- **Sound credits** (ADR 0357, 0358). Settings ▸ Help & About lists the library each instrument's
+  recordings come from: the keys are Meta Piano, from Meta Open Sound, released under CC0.
 - **A drone at the metronome** (ADR 0352, 0353). Under the tempo, **The band** has a tile for each
   part that plays with the click. The **Drone** tile plays a held note in any key, under the click
   and in time with it: it comes in on the first downbeat, a change of key or sound crosses over at
@@ -32,8 +44,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   Three sounds (Organ, Reed, Pad), three voicings (Root, Root + 5th, + Octave) and two registers;
   it starts on Organ, Root + 5th, Middle, in A, and off. Tap the tile to set it, or its power button
   to turn it on and off. Free.
-- **The band sheet** (ADR 0353). One half-height sheet sets up the band, with the screen still live
-  above it: **Mix** has a fader and a power button for the click and the drone, **Click** chooses
+- **The band sheet** (ADR 0353, 0358). One full-height sheet sets up the band: **Mix** has a fader
+  and a power button for each part, **Click** chooses
   the click's sound (the same setting as in Settings), and **Drone** sets the drone. The metronome
   opens as you left it, except that the click is never muted when you come back.
 - **Export as spreadsheet** (ADR 0351). The Practice log has a **⋯** button at the top right with
@@ -199,7 +211,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   small step; the number, **−** and **+** still work as before, and one **TAP** now sits beside
   **Start**. The ramp has moved off the screen into its own sheet, opened from the **Ramp** tile,
   which says what the ramp will do (*+5 every 4 bars, to 110*) and arms it with its power button;
-  **Start ramp** is pinned to the bottom of that sheet.
+  in the sheet, **Ramp the tempo** turns it on, then **By Bars** or **By Time**, and **Start ramp** is
+  pinned to the bottom.
 - **The Practice log's three parts have headings** (ADR 0351). **This week**, the month and
   **All-time** now head their parts in large type, so it's clear where one period ends and the next
   begins. The current month is headed with its name (*December*) rather than *This month · December*,

@@ -85,16 +85,19 @@ known:
 ```sh
 scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
 scripts/cut-sounds.py                          # the band's 177 files from the CC0 libraries (ADR 0357); needs numpy
+python3 -I scripts/encode-keys.py <cut folder>  # the 17 keys the app ships, as AAC in Pocket/Resources/Keys (ADR 0358)
 ```
 
 The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
 files the script writes; it refuses a folder inside the repo. Beside them it writes `provenance.json`,
-the library and file each one was made from.
+the library and file each one was made from. The keys are the first of them to ship: `encode-keys.py`
+encodes the cut's medium keys into the repo, checks each against the cut's provenance, and writes its
+own `Pocket/Resources/Keys/provenance.json` tracing every shipped file back to the library's.
 
 ### Working on sound
 
 The drone was first heard on a Debug screen (ADR 0352) and now plays in the metronome
-(ADR 0353). What that taught about scheduling, rendering and measuring sound on a phone
+(ADR 0353), with the keys rendered the same way beside it (ADR 0358). What that taught about scheduling, rendering and measuring sound on a phone
 is in [`docs/audio-gotchas.md`](docs/audio-gotchas.md): read it before touching audio.
 
 ### Refreshing the brand artwork

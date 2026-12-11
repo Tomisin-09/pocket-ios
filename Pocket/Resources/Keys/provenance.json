@@ -1,0 +1,423 @@
+{
+ "made": "2026-12-11",
+ "by": "scripts/encode-keys.py (ADR 0358 D6)",
+ "cut_by": "scripts/cut-sounds.py (ADR 0357)",
+ "cut_commit": "2caa839",
+ "library": {
+  "title": "Meta Piano (Meta Open Sound)",
+  "by": "Meta Platforms",
+  "version": "1.0.0",
+  "licence": "CC0 1.0",
+  "url": "https://github.com/facebookincubator/Meta-open-sound"
+ },
+ "files": [
+  {
+   "file": "keys_c2_m.m4a",
+   "sha256": "2cd5e15c25572c802d5867b669e94d671693ee1f3cf93a21736b2a151c1f49eb",
+   "midi": 36,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_c2_m.wav",
+    "sha256": "345410c2d914a54a41d0a996d8427722e09de81d905add456b1603cc62356c5c",
+    "cut": {
+     "file": "keys/keys_c2_m.wav",
+     "sha256": "345410c2d914a54a41d0a996d8427722e09de81d905add456b1603cc62356c5c",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_C2_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_eb2_m.m4a",
+   "sha256": "e56edbf0021b2d667bb06c8d00c6364519ac4b0d226844cc43c8b5499a0d32d1",
+   "midi": 39,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_eb2_m.wav",
+    "sha256": "f31a878ace09cfa5e45b87f6a26dcf34eb26a2511b96a667bf484f70d0513280",
+    "cut": {
+     "file": "keys/keys_eb2_m.wav",
+     "sha256": "f31a878ace09cfa5e45b87f6a26dcf34eb26a2511b96a667bf484f70d0513280",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Ds2_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_fs2_m.m4a",
+   "sha256": "00210668f30eb42fb2597887fec339b79b92021eeff729cce45002bfbfad6ab3",
+   "midi": 42,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_fs2_m.wav",
+    "sha256": "3233eebd73e3e698cb50490775db158fe0269ee389c5b70cceac61e431f124b3",
+    "cut": {
+     "file": "keys/keys_fs2_m.wav",
+     "sha256": "3233eebd73e3e698cb50490775db158fe0269ee389c5b70cceac61e431f124b3",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Fs2_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_a2_m.m4a",
+   "sha256": "b5bc33869544c09c7b376ab8b650d28eb9bf6ac9557e8827531b4a6f5faf904c",
+   "midi": 45,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_a2_m.wav",
+    "sha256": "bc1e7ccdf9004d0fb5b35acbbf66698984b1ceda079dc7f0b8f126b3d6a5675e",
+    "cut": {
+     "file": "keys/keys_a2_m.wav",
+     "sha256": "bc1e7ccdf9004d0fb5b35acbbf66698984b1ceda079dc7f0b8f126b3d6a5675e",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_A2_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_c3_m.m4a",
+   "sha256": "db89c4b8e645be6d4161e584d60c4a99d5ce1664795bf343f546ba279f5c48db",
+   "midi": 48,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_c3_m.wav",
+    "sha256": "bf04843ca26cceb8ac7c5477de44459e24f0a29d44c6530e61eb0ea66cff8223",
+    "cut": {
+     "file": "keys/keys_c3_m.wav",
+     "sha256": "bf04843ca26cceb8ac7c5477de44459e24f0a29d44c6530e61eb0ea66cff8223",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_C3_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_eb3_m.m4a",
+   "sha256": "c762fc89536a7a2dff8a3a7b64bc4c7b9f14d710f80ec8f13c1292a38ee9b800",
+   "midi": 51,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_eb3_m.wav",
+    "sha256": "65039ce724102321180bc3223979476790c166362da3eff942cd6e85fac0514b",
+    "cut": {
+     "file": "keys/keys_eb3_m.wav",
+     "sha256": "65039ce724102321180bc3223979476790c166362da3eff942cd6e85fac0514b",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Ds3_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_fs3_m.m4a",
+   "sha256": "78750ee8265bcbf8eb28c4d39f5a34f3553ac5cde0c82d6d10f42db5c85c49d6",
+   "midi": 54,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_fs3_m.wav",
+    "sha256": "900a5e5ac7e5e0c42a9f075dc8eb091d2ee98a317ef2c2e980d658bb2d3c21c8",
+    "cut": {
+     "file": "keys/keys_fs3_m.wav",
+     "sha256": "900a5e5ac7e5e0c42a9f075dc8eb091d2ee98a317ef2c2e980d658bb2d3c21c8",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Fs3_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_a3_m.m4a",
+   "sha256": "c5f33115e5c14a459b74422823c4cb530dd31cff019b79041ebcf05fe4f79d8c",
+   "midi": 57,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_a3_m.wav",
+    "sha256": "d693ee032a181b23cc7649d3cd28e938c57310cb31bfcc0617b9830580b2cf7e",
+    "cut": {
+     "file": "keys/keys_a3_m.wav",
+     "sha256": "d693ee032a181b23cc7649d3cd28e938c57310cb31bfcc0617b9830580b2cf7e",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_A3_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_c4_m.m4a",
+   "sha256": "87b4139fc1d50cc67bc7768d823702ab5762e9e5ee3ea499fc40ef9554e90fe7",
+   "midi": 60,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_c4_m.wav",
+    "sha256": "b404500d800ef84c74e4603eca9f4311ee9f7caef36f3167f8cd9169bd4d543c",
+    "cut": {
+     "file": "keys/keys_c4_m.wav",
+     "sha256": "b404500d800ef84c74e4603eca9f4311ee9f7caef36f3167f8cd9169bd4d543c",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_C4_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_eb4_m.m4a",
+   "sha256": "9fb5742a622cb624a72ff825aeabc3a2f06ccfb93e50183d161fdfbcb83f681d",
+   "midi": 63,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_eb4_m.wav",
+    "sha256": "e834a65e7226827cf4dd2ec7f8c7bc6c04de5d2420ee72af6fe995bc7491f87e",
+    "cut": {
+     "file": "keys/keys_eb4_m.wav",
+     "sha256": "e834a65e7226827cf4dd2ec7f8c7bc6c04de5d2420ee72af6fe995bc7491f87e",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Ds4_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_fs4_m.m4a",
+   "sha256": "1b08ef1325565bdd246d8330a8cf8906ac198973a3a8ee097a2766f492cf6946",
+   "midi": 66,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_fs4_m.wav",
+    "sha256": "cab93332d5c88588e47dcb0b39823cdc533430c34cfae4e9439dafc5573aaaca",
+    "cut": {
+     "file": "keys/keys_fs4_m.wav",
+     "sha256": "cab93332d5c88588e47dcb0b39823cdc533430c34cfae4e9439dafc5573aaaca",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Fs4_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_a4_m.m4a",
+   "sha256": "eb6fa4f8abffbd4eb943f43e2e7fd26fce125887ccf209864a2fdd6f2138b86c",
+   "midi": 69,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_a4_m.wav",
+    "sha256": "55e02067a18d0350fe63369148ff41e0d4b94aef80479b2a1695a1f46d0afd12",
+    "cut": {
+     "file": "keys/keys_a4_m.wav",
+     "sha256": "55e02067a18d0350fe63369148ff41e0d4b94aef80479b2a1695a1f46d0afd12",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_A4_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_c5_m.m4a",
+   "sha256": "8381ff1cb7f59752d36a3c94f395bf342b315280948690045128144c50a3c301",
+   "midi": 72,
+   "frames": 168412,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_c5_m.wav",
+    "sha256": "2bf12b19de0ec6b50a5c8258ad28b7f521c40e36f92be420ebf0b47e6202eda2",
+    "cut": {
+     "file": "keys/keys_c5_m.wav",
+     "sha256": "2bf12b19de0ec6b50a5c8258ad28b7f521c40e36f92be420ebf0b47e6202eda2",
+     "seconds": 3.819,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_C5_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_eb5_m.m4a",
+   "sha256": "727cd428124cb70b09c10581e7b4ca1b7fb76e1692398fd6ff7be8fe86b15859",
+   "midi": 75,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_eb5_m.wav",
+    "sha256": "224b6f1bb0a2ce572d0618a3347d66cfbd32b25e3f94ce0234990fa8ef4de5b5",
+    "cut": {
+     "file": "keys/keys_eb5_m.wav",
+     "sha256": "224b6f1bb0a2ce572d0618a3347d66cfbd32b25e3f94ce0234990fa8ef4de5b5",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Ds5_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_fs5_m.m4a",
+   "sha256": "879be817fe49751c4c1db37b1fd27ba22da226c3b3ec49320c5fab2b9839ec31",
+   "midi": 78,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_fs5_m.wav",
+    "sha256": "96c1b54c521e8fe7e695674fcabf04392d5b9500c530555109bd607e19a5dee4",
+    "cut": {
+     "file": "keys/keys_fs5_m.wav",
+     "sha256": "96c1b54c521e8fe7e695674fcabf04392d5b9500c530555109bd607e19a5dee4",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_Fs5_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_a5_m.m4a",
+   "sha256": "4de1c992ed9644ebea148b2ea279017db3b4bc77d8675de698ccb6604eefde2d",
+   "midi": 81,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_a5_m.wav",
+    "sha256": "be57be413b01121f8ed3d2c9135d92dc249222fdefbd5555ea7716fe0a2d8aec",
+    "cut": {
+     "file": "keys/keys_a5_m.wav",
+     "sha256": "be57be413b01121f8ed3d2c9135d92dc249222fdefbd5555ea7716fe0a2d8aec",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_A5_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  },
+  {
+   "file": "keys_c6_m.m4a",
+   "sha256": "7600540717d556dc62a2180902c0eb9e7d5fd9cbe60c9030d0b1bec75508282c",
+   "midi": 84,
+   "frames": 264600,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "keys/keys_c6_m.wav",
+    "sha256": "8eaefdb76e825048006b8d1500d5c5cb5465fbb09f25aa7e1b0295758c03b2cf",
+    "cut": {
+     "file": "keys/keys_c6_m.wav",
+     "sha256": "8eaefdb76e825048006b8d1500d5c5cb5465fbb09f25aa7e1b0295758c03b2cf",
+     "seconds": 6.0,
+     "made_from": [
+      {
+       "library": "metapiano",
+       "file": "INSPiano_Vel03_C6_01.wav",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded strength 3 of 4; gentle tone built in; set gain +1.30 dB"
+    }
+   }
+  }
+ ]
+}

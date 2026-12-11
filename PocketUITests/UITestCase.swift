@@ -159,6 +159,21 @@ class UITestCase: XCTestCase {
         return destination.exists
     }
 
+    /// Turn a switch on, tapping the trailing end where the switch is drawn: a switch with a label spans
+    /// its whole row, and a tap on its middle lands on the label. Says whether it ended up on.
+    @MainActor
+    func turnOn(_ toggle: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard toggle.waitForExistence(timeout: Self.uiTimeout), scrollIntoView(toggle, in: app) else {
+            return false
+        }
+        for _ in 0..<3 where toggle.value as? String != "1" {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+            let switched = expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: toggle)
+            _ = XCTWaiter().wait(for: [switched], timeout: 3)
+        }
+        return toggle.value as? String == "1"
+    }
+
     // MARK: - Text fields
 
     /// Empty a text field: select what's in it, delete, and repeat until it is actually empty.

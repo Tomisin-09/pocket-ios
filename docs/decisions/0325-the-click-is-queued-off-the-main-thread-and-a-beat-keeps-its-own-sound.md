@@ -12,6 +12,10 @@
   the last queued tick exactly as an automator step does (D3). The splice math, `MetronomeGrid`,
   stands unchanged. · ADR 0114 — a timbre voices a fourth level, the **ghost** (D6), derived from its
   beat. The three existing voicings, and `.click`'s byte-for-byte guard, are unchanged.
+- **Amended by:** ADR 0358 (2026-12-11) — while the keys play and the phone renders large slices (a
+  locked phone asks for 85 ms at once), the look-ahead grows to three slices and a little, 267 ms at
+  48 kHz, so a chord is placed before the audio thread has rendered past it (0358 D7). Awake it is
+  100 ms, as D1 has it, and every decision above stands.
 - **Relates to:** 0132 (click withdrawal: §8's rule that a manual disruption restarts the cycle full
   is kept, D4) · 0071 R5 (the strum preview's place in the precedence chain, kept) · 0077 §5 (the
   drone seam, slice 4) · 0189 (schema criteria; this change is additive) · 0313 D4 (an editor

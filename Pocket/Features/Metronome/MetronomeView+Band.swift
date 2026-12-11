@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The stopped metronome's **band** (ADR 0353 D3, D4): a tile for each part that works today, Ramp and
-/// Drone. Groove and Chords join when their slices land; until then nothing is shown for them.
+/// The stopped metronome's **band** (ADR 0353 D3, D4): a tile for each part that works today, Ramp,
+/// Drone and Chords (ADR 0358 D8). Groove joins when its slice lands; until then nothing is shown for it.
 extension MetronomeView {
 
     var bandSection: some View {
@@ -20,6 +20,11 @@ extension MetronomeView {
                              isOn: drone.settings.isOn,
                              open: { bandPage = .drone }, toggle: { drone.change { $0.isOn.toggle() } })
                 }
+                if let chords = engine.chords {
+                    BandTile(name: "Chords", symbol: "pianokeys", value: chords.settings.loop.summary,
+                             isOn: chords.settings.isOn,
+                             open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
+                }
             }
         }
     }
@@ -37,14 +42,10 @@ extension MetronomeView {
         return "+\(step) every \(unit.interval(count: count)), \(limit)"
     }
 
-    /// The power button arms the ramp or turns it off, as the sheet's Off / By Bars / By Time does. Armed
-    /// again, it keeps the unit it had.
+    /// The power button arms the ramp or turns it off, as the sheet's switch does. Armed again, it keeps
+    /// the unit it had.
     private func toggleRamp() {
-        guard engine.automatorMode == .off else {
-            engine.setAutomatorMode(.off)
-            return
-        }
-        engine.setAutomatorMode(engine.automatorUnit == .seconds ? .seconds : .bars)
+        engine.setRampOn(engine.automatorMode == .off)
     }
 }
 
@@ -85,8 +86,7 @@ struct MetronomeRampSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
-        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
 }

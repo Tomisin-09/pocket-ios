@@ -46,8 +46,9 @@ final class MetronomeTakeUITests: UITestCase {
         openMetronome(in: app)
 
         app.buttons["Ramp settings"].tap()
+        XCTAssertTrue(turnOn(app.switches["Ramp the tempo"], in: app), "the ramp's switch did not turn on")
         let byBars = app.buttons["By Bars"]
-        XCTAssertTrue(byBars.waitForExistence(timeout: Self.uiTimeout), "the ramp sheet did not open")
+        XCTAssertTrue(byBars.waitForExistence(timeout: Self.uiTimeout), "the switch did not arm the ramp")
         byBars.tap()
         let ramp = app.buttons["Start ramp"]
         XCTAssertTrue(ramp.waitForExistence(timeout: Self.uiTimeout), "the automator did not arm")

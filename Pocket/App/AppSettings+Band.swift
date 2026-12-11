@@ -11,6 +11,12 @@ extension AppSettings.Key {
     static let droneRegister = "metronomeDroneRegister"
     static let droneLevel = "metronomeDroneLevel"
     static let clickLevel = "metronomeClickLevel"
+    /// Whether the drone holds the chords' key (ADR 0353 D5, 0358 D5). On unless turned off.
+    static let droneFollowsChords = "metronomeDroneFollowsChords"
+    static let chordsOn = "metronomeChordsOn"
+    static let chordsLevel = "metronomeChordsLevel"
+    /// The loop, its key and its rhythm, as JSON (ADR 0358 D8).
+    static let chordsLoop = "metronomeChordsLoop"
 }
 
 extension AppSettings {

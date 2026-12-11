@@ -1,0 +1,226 @@
+import XCTest
+@testable import Pocket
+
+/// The metronome's chords as the Chords page sets them (ADR 0358 D1, D2, D5, D8): the bars, *Start
+/// from*, Key and Transpose, the rhythms, what the tile says, and how they're kept.
+final class ChordLoopTests: XCTestCase {
+
+    private func names(_ loop: ChordLoop) -> [String] { loop.bars.map { $0?.name ?? "–" } }
+
+    private func template(_ id: String) throws -> ProgressionTemplate {
+        try XCTUnwrap(ProgressionTemplate.catalog.first { $0.id == id })
+    }
+
+    // MARK: - The first bars
+
+    func testTheFirstBarsAreIVviIVInTheDronesKey() {
+        let loop = ChordLoop.standard(key: 9)
+        XCTAssertEqual(names(loop), ["A", "E", "F♯m", "D"])
+        XCTAssertEqual(loop.key, 9)
+        XCTAssertEqual(loop.rhythm, .twoFeel)
+        XCTAssertEqual(loop.summary, "A–E–F♯m–D · Two-feel")
+    }
+
+    // MARK: - Start from
+
+    func testABuiltInFillsTheBarsInTheCurrentKey() throws {
+        var loop = ChordLoop.standard(key: 9)
+        let blues = try template("twelve-bar-blues")
+        let cut = loop.fill(from: blues.steps, tonic: nil)
+        XCTAssertFalse(cut)
+        XCTAssertEqual(names(loop), ["A7", "A7", "A7", "A7", "D7", "D7", "A7", "A7", "E7", "D7", "A7", "E7"])
+        XCTAssertEqual(loop.key, 9)
+        XCTAssertEqual(loop.chordsSummary, "A7–D7–A7–E7…", "a chord held across bars is named once")
+    }
+
+    func testASavedProgressionOpensInItsOwnKey() {
+        var loop = ChordLoop.standard(key: 9)
+        let steps = [ProgressionStep(0), ProgressionStep(9, .minor), ProgressionStep(2, .minor), ProgressionStep(7)]
+        loop.fill(from: steps, tonic: 2)
+        XCTAssertEqual(names(loop), ["D", "Bm", "Em", "A"])
+        XCTAssertEqual(loop.key, 2)
+    }
+
+    func testAMinorProgressionIsSpelledForItsKey() throws {
+        var loop = ChordLoop.standard(key: 0)
+        loop.fill(from: try template("descending-minor").steps, tonic: nil)
+        XCTAssertEqual(names(loop), ["Cm", "B♭", "A♭", "G"])
+    }
+
+    func testAProgressionLongerThanSixtyFourBarsFillsTheFirstSixtyFour() {
+        var loop = ChordLoop.standard(key: 9)
+        let steps = (0..<9).map { ProgressionStep($0, .major, bars: 8) }   // 72 bars
+        XCTAssertTrue(loop.fill(from: steps, tonic: nil))
+        XCTAssertEqual(loop.bars.count, 64)
+        XCTAssertFalse(loop.fill(from: Array(steps.prefix(8)), tonic: nil), "64 exactly fits")
+    }
+
+    // MARK: - Bars
+
+    func testANewBarRepeatsTheLastAndTakingAwayTakesFromTheEnd() {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setBarCount(6)
+        XCTAssertEqual(names(loop), ["A", "E", "F♯m", "D", "D", "D"])
+        loop.setBarCount(2)
+        XCTAssertEqual(names(loop), ["A", "E"])
+        loop.setBarCount(0)
+        XCTAssertEqual(loop.bars.count, 1, "at least one bar")
+        loop.setBarCount(500)
+        XCTAssertEqual(loop.bars.count, 64)
+    }
+
+    func testAChordIsKeptAsWritten() {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setChord(LoopChord(letter: 5, accidental: 1, quality: .min7), atBar: 1)
+        XCTAssertEqual(loop.bars[1]?.name, "A♯m7")
+        XCTAssertEqual(loop.bars[1]?.pitchClass, 10)
+    }
+
+    // MARK: - Clear and empty bars
+
+    func testClearEmptiesEveryBarAndKeepsHowManyThereAre() {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setBarCount(6)
+        loop.clear()
+        XCTAssertEqual(names(loop), ["–", "–", "–", "–", "–", "–"])
+        XCTAssertFalse(loop.hasChords)
+        XCTAssertEqual(loop.summary, "No chords · Two-feel")
+        loop.setChord(LoopChord(letter: 3), atBar: 2)
+        XCTAssertTrue(loop.hasChords)
+        XCTAssertEqual(loop.chordsSummary, "F")
+    }
+
+    func testAnEmptyBarIsLeftOutOfTheTileAndStaysEmptyThroughAKeyChange() {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setChord(nil, atBar: 1)
+        XCTAssertEqual(loop.chordsSummary, "A–F♯m–D")
+        loop.setKey(11)
+        XCTAssertEqual(names(loop), ["B", "–", "G♯m", "E"])
+        loop.setBarCount(5)
+        XCTAssertEqual(names(loop), ["B", "–", "G♯m", "E", "E"])
+        loop.setChord(nil, atBar: 4)
+        loop.setBarCount(6)
+        XCTAssertEqual(names(loop), ["B", "–", "G♯m", "E", "–", "–"], "a new bar repeats the last, empty too")
+    }
+
+    func testEmptyBarsAreKeptAndReadBack() throws {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setChord(nil, atBar: 0)
+        let data = try JSONEncoder().encode(loop)
+        XCTAssertEqual(try JSONDecoder().decode(ChordLoop.self, from: data), loop)
+        let cleared = #"{"bars":[null,null],"key":0}"#
+        XCTAssertEqual(names(try JSONDecoder().decode(ChordLoop.self, from: Data(cleared.utf8))), ["–", "–"])
+    }
+
+    // MARK: - Key
+
+    /// The chords go where the key goes (Tomisin, 2026-12-11): a key set and then moved again never leaves
+    /// them a semitone under it, as Key-alone then Transpose did.
+    func testTheKeyMovesTheChordsAndNamesThemForIt() {
+        var loop = ChordLoop.standard(key: 9)
+        loop.setKey(10)
+        XCTAssertEqual(names(loop), ["B♭", "F", "Gm", "E♭"])
+        XCTAssertEqual(loop.key, 10)
+        loop.setKey(8)
+        XCTAssertEqual(names(loop), ["A♭", "E♭", "Fm", "D♭"])
+        loop.setKey(21)
+        XCTAssertEqual(loop.key, 9)
+        XCTAssertEqual(names(loop), ["A", "E", "F♯m", "D"])
+        loop.setKey(9)
+        XCTAssertEqual(names(loop), ["A", "E", "F♯m", "D"], "the key it's in moves nothing")
+    }
+
+    func testTheKeyKeepsEachType() throws {
+        var loop = ChordLoop.standard(key: 7)
+        loop.fill(from: try template("two-five-one").steps, tonic: nil)
+        XCTAssertEqual(names(loop), ["Am7", "D7", "Gmaj7", "Gmaj7"])
+        loop.setKey(8)
+        XCTAssertEqual(names(loop), ["B♭m7", "E♭7", "A♭maj7", "A♭maj7"],
+                       "ii–V–I in A♭, not a semitone under it")
+        loop.setKey(0)
+        XCTAssertEqual(names(loop), ["Dm7", "G7", "Cmaj7", "Cmaj7"])
+    }
+
+    // MARK: - Kept as an app setting
+
+    func testTheLoopIsKeptAndReadBack() throws {
+        var loop = ChordLoop.standard(key: 3)
+        loop.rhythm = .mix
+        loop.setChord(LoopChord(letter: 6, accidental: -1, quality: .dom7alt), atBar: 2)
+        let data = try JSONEncoder().encode(loop)
+        XCTAssertEqual(try JSONDecoder().decode(ChordLoop.self, from: data), loop)
+    }
+
+    func testAnUnknownTypeReadsAsMajorWithoutLosingTheLoop() throws {
+        let json = #"{"bars":[{"letter":0,"accidental":0,"quality":"hyperlydian"},"#
+            + #"{"letter":4,"quality":"dom7"}],"key":0}"#
+        let loop = try JSONDecoder().decode(ChordLoop.self, from: Data(json.utf8))
+        XCTAssertEqual(names(loop), ["C", "G7"])
+        XCTAssertEqual(loop.rhythm, .twoFeel)
+    }
+
+    func testSettingsStartInTheDronesKeyAndComeBackAsLeft() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "ChordLoopTests"))
+        defaults.removePersistentDomain(forName: "ChordLoopTests")
+        defer { defaults.removePersistentDomain(forName: "ChordLoopTests") }
+
+        let fresh = ChordsSettings.load(from: defaults, droneKey: 2)
+        XCTAssertFalse(fresh.isOn)
+        XCTAssertEqual(fresh.level, ChordsSettings.defaultLevel)
+        XCTAssertEqual(names(fresh.loop), ["D", "A", "Bm", "G"])
+
+        var changed = fresh
+        changed.isOn = true
+        changed.level = 0.4
+        changed.loop.setKey(4)
+        changed.save(to: defaults)
+        XCTAssertEqual(ChordsSettings.load(from: defaults, droneKey: 2), changed)
+
+        defaults.set(Data("not json".utf8), forKey: AppSettings.Key.chordsLoop)
+        let unreadable = ChordsSettings.load(from: defaults, droneKey: 2)
+        XCTAssertEqual(unreadable.loop, fresh.loop, "an unreadable loop falls back")
+        XCTAssertTrue(unreadable.isOn, "without taking the other settings with it")
+    }
+
+    // MARK: - Rhythms
+
+    func testEachFigureStrikesWhereTheTableSays() {
+        XCTAssertEqual(ChordFigure.onOne.strikes, [0])
+        XCTAssertEqual(ChordFigure.twoFeel.strikes, [0, 4])
+        XCTAssertEqual(ChordFigure.charleston.strikes, [0, 3])
+        XCTAssertEqual(ChordFigure.push.strikes, [4])
+        XCTAssertTrue(ChordFigure.push.anticipates)
+        XCTAssertEqual(ChordFigure.anticipation, 7)
+    }
+
+    func testOtherMetersPlayOnOne() {
+        var random = SeededRandom(seed: 1)
+        for rhythm in ChordRhythm.allCases {
+            XCTAssertEqual(rhythm.figure(fourFour: false, random: &random), .onOne, "\(rhythm)")
+        }
+        XCTAssertEqual(ChordRhythm.charleston.figure(fourFour: true, random: &random), .charleston)
+    }
+
+    func testMixFavoursTheSteadierTwo() {
+        var random = SeededRandom(seed: 7)
+        var counts: [ChordFigure: Int] = [:]
+        let draws = 20_000
+        for _ in 0..<draws { counts[ChordRhythm.mix.figure(fourFour: true, random: &random), default: 0] += 1 }
+        for (figure, weight) in ChordFigure.mixWeights {
+            XCTAssertEqual(Double(counts[figure] ?? 0) / Double(draws), weight, accuracy: 0.015, "\(figure)")
+        }
+        XCTAssertEqual(ChordFigure.mixed(0), .onOne)
+        XCTAssertEqual(ChordFigure.mixed(0.35), .twoFeel)
+        XCTAssertEqual(ChordFigure.mixed(0.75), .charleston)
+        XCTAssertEqual(ChordFigure.mixed(0.999), .push)
+    }
+
+    func testTheSameSeedDrawsTheSameBars() {
+        var first = SeededRandom(seed: 42)
+        var second = SeededRandom(seed: 42)
+        let one = (0..<16).map { _ in ChordRhythm.mix.figure(fourFour: true, random: &first) }
+        let two = (0..<16).map { _ in ChordRhythm.mix.figure(fourFour: true, random: &second) }
+        XCTAssertEqual(one, two)
+        XCTAssertGreaterThan(Set(one.map { "\($0)" }).count, 1, "Mix changes figure")
+    }
+}

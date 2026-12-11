@@ -8,19 +8,20 @@ import AVFoundation
 /// look-ahead covered the gap. The band coming in 1.7 can't keep that look-ahead: a queued buffer can't
 /// be taken back without stopping the node, so every queued drum hit or chord is a change that
 /// can't land until it has played. This thread fills a 100 ms look-ahead every 10 ms whatever the
-/// main thread is doing.
+/// main thread is doing; asleep, with the keys playing, it looks further (`horizonFrames`, ADR 0358 D7).
 ///
 /// The timeline is a value behind a lock: this thread fills it, and the engine writes tempo, grid and
 /// flags into it from the main thread. `AVAudioPlayerNode.scheduleBuffer` and the node's render time
 /// are safe to call from any thread; nothing here touches the engine graph.
 ///
-/// **The drone rides the same fill** (ADR 0353 D6). Each fill hands the drone the downbeats the
-/// timeline passed, under the same lock, so the drone can't come in on a bar the click doesn't
-/// share. The drone itself is rendered on the audio thread (`DroneRenderer`); this only says what it
-/// plays and when.
+/// **The drone and the keys ride the same fill** (ADR 0353 D6, 0358 D7). Each fill hands the drone the
+/// downbeats the timeline passed, and the keys every beat, under the same lock, so neither can come in
+/// on a bar the click doesn't share. Both are rendered on the audio thread (`DroneRenderer`,
+/// `KeysRenderer`); this only says what they play and when.
 final class MetronomeScheduler: @unchecked Sendable {
 
-    /// How far ahead clicks are queued. A change reaches the ear within this.
+    /// How far ahead clicks are queued while the phone is awake. A change reaches the ear within this.
+    /// Asleep, the band calls for more (`horizonFrames`).
     static let horizon: TimeInterval = 0.1
     /// How often the look-ahead is topped up.
     static let interval: TimeInterval = 0.01
@@ -40,8 +41,18 @@ final class MetronomeScheduler: @unchecked Sendable {
     /// Guarded by `lock`. Lives as long as the scheduler, so loops handed over in one play stretch are
     /// kept until the audio thread has moved past them, even after the next has begun.
     private var droneFeed = DroneFeed()
-    /// Guarded by `lock`: add to an engine sample to get the click's. Measured once a play stretch.
+    /// Guarded by `lock`: add to an engine sample to get the click's. Measured once a play stretch, and
+    /// shared by the drone and the keys, whose nodes run on the same engine clock.
     private var droneOffset: Int64?
+    /// Guarded by `lock`. Set once, by a host that plays the band.
+    private var keysRenderer: KeysRenderer?
+    /// Guarded by `lock`. Lives as long as the scheduler, as the drone's does.
+    private var keysFeed = KeysFeed()
+    /// Guarded by `lock`: the look-ahead of the latest fill, for the readings.
+    private var latestHorizon: Int64 = 0
+    /// The furthest any fill has looked this play: the Debug readout's, so a pass with the screen off can
+    /// read it once the phone is unlocked, when the latest is back to `horizon`.
+    private var mostHorizon: Int64 = 0
 
     init(sampleRate: Double, bpm: Int, grid: ClickGrid) {
         timeline = MetronomeTimeline(sampleRate: sampleRate, bpm: bpm, grid: grid)
@@ -59,15 +70,25 @@ final class MetronomeScheduler: @unchecked Sendable {
         withTimeline { _ in droneRenderer = renderer }
     }
 
-    /// Begin filling `voice` from a fresh play stretch, with `drone` as this stretch's drone if the
-    /// band plays. The voice must already be playing.
-    func start(voice: ClickVoice.Handle, drone: DroneSchedule? = nil) {
+    /// Give the scheduler the keys' renderer. Once, before the first start.
+    func attachKeys(_ renderer: KeysRenderer) {
+        withTimeline { _ in keysRenderer = renderer }
+    }
+
+    /// Begin filling `voice` from a fresh play stretch, with `drone` and `chords` as this stretch's if
+    /// the band plays. The voice must already be playing.
+    func start(voice: ClickVoice.Handle, drone: DroneSchedule? = nil,
+               chords: (schedule: ChordSchedule, bank: KeysBank?)? = nil) {
         stop()
         withTimeline { timeline in
             timeline.restart()
             self.voice = voice
             droneOffset = nil
             if let drone, let droneRenderer { droneFeed.begin(drone, renderer: droneRenderer) }
+            if let chords, let keysRenderer {
+                keysFeed.begin(chords.schedule, bank: chords.bank, renderer: keysRenderer)
+                mostHorizon = 0
+            }
         }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now(), repeating: Self.interval, leeway: .milliseconds(2))
@@ -85,6 +106,7 @@ final class MetronomeScheduler: @unchecked Sendable {
         withTimeline { _ in
             voice = nil
             droneFeed.end()
+            keysFeed.end()
         }
         queue.sync {}
     }
@@ -105,6 +127,56 @@ final class MetronomeScheduler: @unchecked Sendable {
         }
     }
 
+    /// Change this stretch's chords, given how far the audio thread has rendered. Does nothing while
+    /// stopped.
+    func updateChords(_ body: (inout ChordSchedule, ChordSchedule.Reach) -> Void) {
+        withTimeline { _ in
+            guard let voice, let keysRenderer else { return }
+            keysFeed.update(renderer: keysRenderer, render: voice.renderSampleTime() ?? 0, body)
+        }
+    }
+
+    /// The recorded notes have loaded: hand them to this stretch's chords. Does nothing while stopped.
+    func setKeysBank(_ bank: KeysBank) {
+        withTimeline { _ in
+            guard let voice, let keysRenderer else { return }
+            keysFeed.setBank(bank, renderer: keysRenderer, render: voice.renderSampleTime() ?? 0)
+        }
+    }
+
+    /// What the keys did this play stretch, for the phone to show (`docs/audio-gotchas.md`).
+    struct KeysReadings: Equatable, Sendable {
+        var strikes = 0
+        var late = 0
+        /// The most audio the phone last asked the keys for at once, in frames.
+        var latestSlice = 0
+        /// How far ahead the latest fill looked, in frames.
+        var horizon: Int64 = 0
+        /// The furthest a fill has looked this play, in frames.
+        var mostHorizon: Int64 = 0
+    }
+
+    var keysReadings: KeysReadings {
+        withTimeline { _ in
+            KeysReadings(strikes: keysFeed.schedule?.strikes ?? 0, late: keysFeed.schedule?.lateStrikes ?? 0,
+                         latestSlice: keysRenderer?.withShared { $0.latestSlice } ?? 0, horizon: latestHorizon,
+                         mostHorizon: mostHorizon)
+        }
+    }
+
+    /// How far ahead to fill, in frames: `horizon`, or more while the audio thread renders large slices.
+    ///
+    /// A locked phone renders 85 ms at a time (`docs/audio-gotchas.md`), and a strike can't be placed
+    /// before what the audio thread may have rendered plus a slice (`KeysFeed.reach`). A fill first meets
+    /// a beat up to a slice inside the look-ahead, since the render head moves a slice at a time, and the
+    /// audio thread can be as much as a slice past the render head. So a strike is on time only if the
+    /// look-ahead is three slices and a little more: 267 ms at 48 kHz, asleep. Awake, slices are 10 to
+    /// 20 ms and this is `horizon`. A change made while asleep takes longer to be heard, but a sleeping
+    /// phone can't be touched; at the moment it falls asleep, one strike may still be late (ADR 0358 D7).
+    static func horizonFrames(sampleRate: Double, latestSlice: Int) -> Int64 {
+        max(Int64(horizon * sampleRate), 3 * Int64(latestSlice) + 2 * DroneFeed.marginPadding)
+    }
+
     /// Where the listener is, or `nil` while stopped or before the first beat.
     func heard(latencyFrames: Int64) -> MetronomeTimeline.Heard? {
         lock.lock()
@@ -117,14 +189,21 @@ final class MetronomeScheduler: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let voice, let render = voice.renderSampleTime() else { return }
-        let fill = timeline.fillBars(renderSample: render,
-                                     horizonFrames: Int64(Self.horizon * voice.sampleRate),
+        let slice = keysFeed.schedule == nil ? 0 : keysRenderer?.withShared { $0.latestSlice } ?? 0
+        latestHorizon = Self.horizonFrames(sampleRate: voice.sampleRate, latestSlice: slice)
+        mostHorizon = max(mostHorizon, latestHorizon)
+        let fill = timeline.fillBars(renderSample: render, horizonFrames: latestHorizon,
                                      leadFrames: Int64(Self.lead * voice.sampleRate))
         for event in fill.clicks {
             voice.schedule(atSampleTime: event.sampleTime, level: event.level)
         }
-        guard let droneRenderer, droneFeed.schedule != nil else { return }
+        guard droneFeed.schedule != nil || keysFeed.schedule != nil else { return }
         if droneOffset == nil { droneOffset = DroneFeed.offset(of: voice) }
-        droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset, downbeats: fill.downbeats)
+        if let droneRenderer, droneFeed.schedule != nil {
+            droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset, downbeats: fill.downbeats)
+        }
+        if let keysRenderer, keysFeed.schedule != nil {
+            keysFeed.fill(renderer: keysRenderer, render: render, offset: droneOffset, beats: fill.beats)
+        }
     }
 }

@@ -28,21 +28,56 @@ extension StandaloneMetronomeEngine {
         if transport == .playing { scheduler.replaceVoice(clickVoice.handle) }
     }
 
-    /// Stop the engine and release the session: at once with no drone, or once a drone's fade has
-    /// played (ADR 0352 D6). The drone fades from a render slice past what's been played, so the wait
-    /// covers the look-ahead, the fade and a little more. A Start inside the wait keeps the engine
+    /// Stop the engine and release the session: at once with no drone or chords, or once the drone's
+    /// fade and the chords' damping have played (ADR 0352 D6, 0358 D7). Both start a render slice past
+    /// what's been played, so the wait covers the look-ahead, the longer of the two and a little more. A Start inside the wait keeps the engine
     /// running; the session's lease is released either way, since Start took one of its own.
     func halt() {
-        guard drone?.mayBeSounding == true else {
+        guard drone?.mayBeSounding == true || chords?.mayBeSounding == true else {
             engine.stop()
             AudioPlumbing.releaseSession(label: "metronome")
             return
         }
-        let wait = MetronomeScheduler.horizon + DroneSchedule.exitSeconds + 0.08
+        let wait = MetronomeScheduler.horizon + max(DroneSchedule.exitSeconds, ChordSchedule.dampSeconds) + 0.08
         Task { [self] in
             try? await Task.sleep(for: .seconds(wait))
             if transport == .stopped { engine.stop() }
             AudioPlumbing.releaseSession(label: "metronome")
+        }
+    }
+
+    // MARK: - The band's key (ADR 0353 D5, 0358 D5)
+
+    /// The drone holds the chords' key while its follow switch is on: a key set on either page, or by
+    /// *Start from*, reaches both. Called once, from `init`.
+    func joinBandKey() {
+        guard let drone, let chords else { return }
+        chords.keyChanged = { [weak drone] key in
+            guard let drone, drone.settings.followsChords else { return }
+            drone.change { $0.pitchClass = key }
+        }
+        if drone.settings.followsChords, drone.settings.pitchClass != chords.settings.loop.key {
+            drone.change { $0.pitchClass = chords.settings.loop.key }
+        }
+    }
+
+    /// The Drone page's key: the band's key while the drone follows the chords, which moves the chords
+    /// to it as the Chords page's Key does (ADR 0358 D5); the drone's own otherwise.
+    func setDroneKey(_ pitchClass: Int) {
+        guard let drone else { return }
+        if drone.settings.followsChords, let chords {
+            chords.change { $0.loop.setKey(pitchClass, preference: AppSettings.accidentalPreference) }
+        } else {
+            drone.change { $0.pitchClass = pitchClass }
+        }
+    }
+
+    /// Turn the drone's following on or off. Turned on, it takes the chords' key at once.
+    func setDroneFollowsChords(_ follows: Bool) {
+        guard let drone else { return }
+        drone.change { settings in
+            settings.followsChords = follows
+            if follows, let key = chords?.settings.loop.key { settings.pitchClass = key }
         }
     }
 }

@@ -177,6 +177,23 @@ struct MetronomeTimeline: Sendable {
         /// row, or dropped by click withdrawal, is still where the bar begins, and the band keeps to it
         /// (ADR 0353 D6).
         var downbeats: [Int64] = []
+        /// Every beat passed, sounding or not, for the chords to strike on (ADR 0358 D2, D7).
+        var beats: [Beat] = []
+    }
+
+    /// One beat as the chords read it: where it falls in the bar, and where its *and* falls.
+    struct Beat: Equatable, Sendable {
+        let sample: Int64
+        /// 0 is the downbeat.
+        let indexInBar: Int
+        let beatsPerBar: Int
+        /// Halfway to the next beat, swung as the click's eighths are: on a click in eighths the *and*
+        /// is a tick and takes its swing; on sixteenths it is the beat's third sixteenth, which swing
+        /// leaves where it is; on quarters and triplets it is halfway, straight. Placed at the tempo of
+        /// the moment, so a tempo change before it arrives moves it by a fraction of that change.
+        let andSample: Int64
+
+        var isDownbeat: Bool { indexInBar == 0 }
     }
 
     /// `fill`, with the downbeats as well as the clicks.
@@ -194,12 +211,30 @@ struct MetronomeTimeline: Sendable {
                 continue
             }
             if next % current.grid.ticksPerBar == 0 { fill.downbeats.append(sample) }
+            if next % max(1, current.grid.ticksPerBeat) == 0 {
+                fill.beats.append(beat(atTick: next, sample: sample, origin: origin, perTick: perTick))
+            }
             if let level = level(forTick: next, ticksPerBeat: current.grid.ticksPerBeat) {
                 fill.clicks.append(Event(sampleTime: sample, level: level))
             }
             current.scheduledThrough = next
         }
         return fill
+    }
+
+    private func beat(atTick tick: Int, sample: Int64, origin: Int64, perTick: Double) -> Beat {
+        let grid = current.grid
+        let perBeat = max(1, grid.ticksPerBeat)
+        let and: Int64
+        if perBeat % 2 == 0 {
+            let andTick = tick + perBeat / 2
+            and = origin + MetronomeGrid.frames(andTick, interval: perTick)
+                + Int64((grid.swingDelay(forTick: andTick) * perTick).rounded())
+        } else {
+            and = origin + Int64(((Double(tick) + Double(perBeat) / 2) * perTick).rounded())
+        }
+        return Beat(sample: sample, indexInBar: (tick / perBeat) % grid.beatsPerBar,
+                    beatsPerBar: grid.beatsPerBar, andSample: and)
     }
 
     /// Close the current segment at `tick` (a downbeat) and open one with the new shape there.

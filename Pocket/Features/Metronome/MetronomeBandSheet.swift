@@ -1,15 +1,14 @@
 import SwiftUI
 
-/// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click and Drone now; Groove and
-/// Chords join with their slices.
+/// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone and Chords (ADR 0358);
+/// Groove joins with its slice.
 ///
-/// Half height, and the screen behind it isn't dimmed (`presentationBackgroundInteraction`), so the
-/// beat row and the tempo stay in reach above it and the click plays on while the drone is changed.
-/// It covers TAP and Start; Done brings them back. Pulled up, it's the full screen.
+/// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. The click plays on
+/// underneath while a part is changed; Done brings the screen back.
 struct MetronomeBandSheet: View {
 
     enum Page: String, CaseIterable, Identifiable {
-        case mix, click, drone
+        case mix, click, drone, chords
 
         var id: String { rawValue }
 
@@ -18,18 +17,21 @@ struct MetronomeBandSheet: View {
             case .mix: "Mix"
             case .click: "Click"
             case .drone: "Drone"
+            case .chords: "Chords"
             }
         }
     }
 
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
+    let chords: MetronomeChords
     @State private var page: Page
     @Environment(\.dismiss) private var dismiss
 
-    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, page: Page) {
+    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords, page: Page) {
         self.engine = engine
         self.drone = drone
+        self.chords = chords
         _page = State(initialValue: page)
     }
 
@@ -43,9 +45,10 @@ struct MetronomeBandSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
                 switch page {
-                case .mix: BandMixPage(engine: engine, drone: drone)
+                case .mix: BandMixPage(engine: engine, drone: drone, chords: chords)
                 case .click: BandClickPage(engine: engine)
-                case .drone: BandDronePage(drone: drone)
+                case .drone: BandDronePage(engine: engine, drone: drone)
+                case .chords: BandChordsPage(engine: engine, chords: chords)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -59,8 +62,7 @@ struct MetronomeBandSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
-        .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
 }
@@ -72,23 +74,33 @@ struct MetronomeBandSheet: View {
 private struct BandMixPage: View {
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
+    let chords: MetronomeChords
 
+    /// The line stays at the top, as on the other pages; the faders keep their height and sit in the
+    /// middle of the full-height sheet (ADR 0358 D8; stretched to fill it, they read too long).
     var body: some View {
         VStack(spacing: 12) {
             Text("Set each part against the others. Your phone's volume sets the whole band.")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
             HStack(alignment: .top, spacing: 8) {
                 MixFader(name: "Click", level: engine.clickLevel, isOn: !engine.clickMuted,
                          set: engine.setClickLevel, toggle: { engine.setClickMuted(!engine.clickMuted) })
                 MixFader(name: "Drone", level: drone.settings.level, isOn: drone.settings.isOn,
                          set: { level in drone.change { $0.level = level } },
                          toggle: { drone.change { $0.isOn.toggle() } })
+                MixFader(name: "Chords", level: chords.settings.level, isOn: chords.settings.isOn,
+                         set: { level in chords.change { $0.level = level } },
+                         toggle: { chords.change { $0.isOn.toggle() } })
             }
+            Spacer(minLength: 0)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 20)
         .padding(.top, 8)
+        .padding(.bottom, 24)
     }
 }
 
@@ -187,8 +199,9 @@ private struct BandClickPage: View {
 // MARK: - Drone
 
 /// The drone (ADR 0352 D9, 0353 D5): on or off, its key, sound, voice and register. A change is heard
-/// at the next downbeat.
+/// at the next downbeat. Its key is the chords' while it follows them (ADR 0358 D5).
 private struct BandDronePage: View {
+    let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
 
     private var settings: DroneSettings { drone.settings }
@@ -202,8 +215,17 @@ private struct BandDronePage: View {
             } footer: {
                 Text("Comes in at the next downbeat, and plays on when the click drops out.")
             }
-            Section("Key") {
+            Section {
+                Toggle("Follow the chords' key",
+                       isOn: Binding(get: { settings.followsChords }, set: { engine.setDroneFollowsChords($0) }))
+                    .tint(PocketColor.metronome)
                 keys
+            } header: {
+                Text("Key")
+            } footer: {
+                Text(settings.followsChords
+                     ? "One key for the band: changing it here moves the chords to it too."
+                     : "The drone keeps a key of its own.")
             }
             Section {
                 picker("Sound", DroneSound.allCases, \.sound, label: \.label)
@@ -231,7 +253,7 @@ private struct BandDronePage: View {
             ForEach(0..<12, id: \.self) { pitchClass in
                 let chosen = settings.pitchClass == pitchClass
                 Button {
-                    drone.change { $0.pitchClass = pitchClass }
+                    engine.setDroneKey(pitchClass)
                     haptic(.light)
                 } label: {
                     Text(DroneSettings.keyName(pitchClass: pitchClass))

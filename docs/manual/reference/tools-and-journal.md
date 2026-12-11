@@ -39,21 +39,25 @@ its running time sit above the buttons.
 
 ### The Ramp sheet
 
-Opened from the `Ramp` tile, titled `Ramp`, at half height with the screen still live above it.
-`Off`, `By Bars` or `By Time`. Armed, it shows `Increase by`, `Every`, `Up to`, a `No limit` switch,
-the ramp staircase, and `Start ramp` pinned to the bottom edge. `Done` closes it.
+Opened from the `Ramp` tile, titled `Ramp`, at full height. A `Ramp the tempo` switch, and once it is
+on, `By Bars` or `By Time`, then `Increase by`, `Every`, `Up to`, a `No limit` switch, the ramp
+staircase, and `Start ramp` pinned to the bottom edge. `Done` closes it.
 
 ### The band sheet
 
-Opened from the `Drone` tile, titled `The band`, at half height and not dimming the screen: the beat
-dots and the tempo stay live above it, and it covers the transport until `Done`. Pull it up for the
-full screen. Three pages:
+Opened from the `Drone` or `Chords` tile, titled `The band`, at full height; the click plays on under
+it until `Done`. Four pages:
 
-- **`Mix`** — a level for `Click` and for `Drone`, each a vertical fader with its percentage above
-  it and a power button under it.
+- **`Mix`** — a level for `Click`, `Drone` and `Chords`, each a vertical fader with its percentage
+  above it and a power button under it.
 - **`Click`** — the click's sound, the same list as in Settings.
-- **`Drone`** — `Play a drone`; `Key`, twelve buttons from C to B; `Sound`, `Organ`, `Reed` or `Pad`;
-  `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or `Middle`.
+- **`Drone`** — `Play a drone`; `Follow the chords' key`; `Key`, twelve buttons from C to B; `Sound`,
+  `Organ`, `Reed` or `Pad`; `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or
+  `Middle`.
+- **`Chords`** — `Play chords`, with an ⓘ; the bars, with `Clear` beside their count (`Undo` under
+  them after it); `Bars`, − and +; `Start from`; `Key`, twelve buttons from C to B; and `RHYTHM`, `On 1`,
+  `Two-feel`, `Charleston`, `Push` or `Mix`. Tapping a bar opens its picker: the root, `♭`, `♮` or `♯`, the
+  types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
 
 ### The Presets sheet
 

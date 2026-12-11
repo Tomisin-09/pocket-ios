@@ -48,6 +48,11 @@ struct AboutSection: View {
                 Text("Help & FAQs")
             }
 
+            // The libraries the shipped sounds come from (ADR 0357 D3, ADR 0358 D9).
+            NavigationLink { SoundCreditsView() } label: {
+                Text("Sound credits")
+            }
+
             // Was a `mailto:`, which **silently does nothing** on a device with no Mail account
             // configured — no error, no sheet, nothing. ADR 0161 replaced it with an in-app form that
             // posts over HTTPS and works whether or not Mail is set up. The plain-text address stays
