@@ -76,15 +76,14 @@ private struct BandMixPage: View {
     let drone: MetronomeDrone
     let chords: MetronomeChords
 
-    /// The line stays at the top, as on the other pages; the faders keep their height and sit in the
-    /// middle of the full-height sheet (ADR 0358 D8; stretched to fill it, they read too long).
+    /// The faders hang from just under the line (ADR 0358 D8), as long as `MixFader.longest`: stretched
+    /// to fill the full-height sheet they read too long, and at 150 pt, centred, lost in it.
     var body: some View {
         VStack(spacing: 12) {
             Text("Set each part against the others. Your phone's volume sets the whole band.")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Spacer(minLength: 0)
             HStack(alignment: .top, spacing: 8) {
                 MixFader(name: "Click", level: engine.clickLevel, isOn: !engine.clickMuted,
                          set: engine.setClickLevel, toggle: { engine.setClickMuted(!engine.clickMuted) })
@@ -104,7 +103,9 @@ private struct BandMixPage: View {
     }
 }
 
-/// One part's level, as a vertical fader, with its power button and name under it.
+/// One part's level, as a vertical fader, with its power button and name under it. The fader is
+/// `longest` where the page has the room, as on a 6.3-inch phone, and gives way to `shortest` where it
+/// hasn't (a small phone, large text).
 private struct MixFader: View {
     let name: String
     let level: Float
@@ -112,7 +113,8 @@ private struct MixFader: View {
     let set: (Float) -> Void
     let toggle: () -> Void
 
-    private let height: CGFloat = 150
+    private static let longest: CGFloat = 310
+    private static let shortest: CGFloat = 150
     private let thumb: CGFloat = 28
     private var percent: Int { Int((level * 100).rounded()) }
 
@@ -121,7 +123,9 @@ private struct MixFader: View {
             Text("\(percent)%")
                 .font(.pocketMono(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
-            fader
+            GeometryReader { space in fader(height: space.size.height) }
+                .frame(width: 44)
+                .frame(minHeight: Self.shortest, maxHeight: Self.longest)
             Button(action: toggle) {
                 Image(systemName: "power")
                     .font(.futura(.caption, weight: .bold))
@@ -144,7 +148,7 @@ private struct MixFader: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var fader: some View {
+    private func fader(height: CGFloat) -> some View {
         let travel = height - thumb
         return ZStack(alignment: .bottom) {
             Capsule().fill(PocketColor.textPrimary.opacity(0.12)).frame(width: 6)

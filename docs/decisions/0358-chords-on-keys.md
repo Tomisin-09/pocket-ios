@@ -241,9 +241,10 @@ full.
   half height). The Chords page needs the room: at half height Key and Start from sat below the edge
   under a long loop, and the sheet had to grow while a list was open. The screen behind is no longer in
   reach while the sheet is up; the click plays on under it, and Done brings Start and the tempo back.
-  **The Mix page's faders keep their 150 pt** and sit in the middle of the page: stretched to fill it,
-  on the phone, they read too long. The bars show three rows, the blues' twelve, before the strip
-  scrolls.
+  **The Mix page's faders hang from just under the page's line, 310 pt long** (150 pt at least, where
+  a small phone or large text leaves less room). Tomisin drew where their tops should be on a
+  screenshot: stretched to fill the page they read too long, and 150 pt, centred, looked lost in it.
+  The bars show three rows, the blues' twelve, before the strip scrolls.
 - **The Ramp sheet opens at full height too, and its Off is a switch** (Tomisin, the same pass;
   amending 0353 D4 and the panel's Off / By Bars / By Time control): *Ramp the tempo*, then *By Bars*
   or *By Time* once it's on. Turned on, it arms in the unit it last had, as the tile's power button does
