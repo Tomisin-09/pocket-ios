@@ -346,7 +346,10 @@ measures those same samples (onset, peak, body, ring, tail, clipping, pitch agai
 brief's file names). The Developer screen *Audition recordings* plays them through a
 `SampleAuditionPlayer` with its own engine and driver thread, whose `AuditionSchedule` lays a
 `SampleKit` (layers and takes) on the metronome's own `MetronomeTimeline`. All of it is inside
-`#if DEBUG` until slice 5 plays a sample in a shipping path.
+`#if DEBUG` until slice 5 plays a sample in a shipping path. The samples themselves are cut from five
+CC0 libraries by `scripts/cut-sounds.py` (ADR 0357): the kit (with two kicks, `kick` and `kick_jazz`),
+keys and guitar, each traced to its source file in a `provenance.json`; the libraries and the cut files
+stay outside the repo.
 
 **The synthesised drone** (ADR 0352; in the metronome since ADR 0353). `DroneSynth` (pure, Accelerate) builds a
 loop of about six seconds in which every harmonic, detuned copy and breath makes a whole number of

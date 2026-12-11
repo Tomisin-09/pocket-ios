@@ -10,6 +10,9 @@
 - **Amended by:** ADR 0253 (2026-10-04) — **D4.6**: the scale-pattern, arpeggio and fretboard /
   picking-run rows lose their surface. The exercise editors no longer sound a run, until there is real
   guitar audio. D4.1–D4.5, the chord row and the tuner's reference tone stand.
+- **Relates to:** 0357 (2026-12-11): 1.7's band plays a CC0 recorded guitar (Meta Steel Guitar), the
+  kind of redistributable source D4.3 asked for. This preview still plays the synthesised tone; D4.3's
+  SoundFont path for it is unchanged.
 
 ## Decision
 

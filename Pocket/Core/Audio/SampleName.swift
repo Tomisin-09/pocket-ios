@@ -52,12 +52,14 @@ struct SampleName: Equatable, Sendable {
     }
 
     /// The kit pieces in the brief's order, which is the order the audition lists them in.
-    static let drumOrder = ["kick", "snare", "xstick", "hat_closed", "hat_open", "hat_foot", "ride", "ride_bell",
-                            "crash", "clap", "shaker"]
+    static let drumOrder = ["kick", "kick_jazz", "snare", "xstick", "hat_closed", "hat_open", "hat_foot", "ride",
+                            "ride_bell", "crash", "clap", "shaker"]
 
-    /// The kit pieces the brief asks for, by the name its files carry.
+    /// The kit pieces the brief asks for, by the name its files carry. The kit has two kicks (ADR 0357):
+    /// `kick` for the rock side's grooves and `kick_jazz` for swing, bossa and the jazz waltz.
     static let drumPieces: [String: String] = [
         "kick": "Kick",
+        "kick_jazz": "Kick, jazz",
         "snare": "Snare",
         "xstick": "Cross-stick",
         "hat_closed": "Hi-hat, closed",

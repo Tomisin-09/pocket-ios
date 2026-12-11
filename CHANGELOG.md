@@ -348,6 +348,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   metronome (ADR 0353), and the lessons it taught are in `docs/audio-gotchas.md`. The metronome's
   timeline now reports every downbeat, sounding or not, which is what the drone follows. The loop
   has no seam, the fifth is an exact 3:2, and every key is within a hundredth of a cent.
+- **The band's sounds come from CC0 sample libraries, chosen by ear** (ADR 0357). The kit is
+  Virtuosity Drums' close mics with two kicks, Big Rusty's for the rock side and Virtuosity's own for
+  the jazz side; the keys are Meta Piano with a gentle lo-fi tone built in; the guitar is Meta Steel
+  Guitar; a clap and a shaker come from VCSL. `scripts/cut-sounds.py` cuts them into the brief's 177 file
+  names, each traced to its source in `provenance.json`, ready to hear on the audition screen, which now
+  reads the second kick, `kick_jazz`. Nothing ships yet: Debug builds only.
 - **The audition screen reads keys and the new drum names** (ADR 0327). Keys files named
   `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief

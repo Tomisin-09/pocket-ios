@@ -9,6 +9,10 @@
   timbre preview's own small engine, the pattern followed here) · 0162 D8 (Settings ▸ Developer, where
   Debug-only tools live) · 0129 (the session lease) · 0070 (nothing here grades playing) · 0115 (the
   tuner's `PitchDetector`, reused for a note's pitch)
+- **Amended by:** ADR 0357 (2026-12-11) — the recordings come from five CC0 sample libraries, chosen
+  by ear and cut by `scripts/cut-sounds.py`, instead of the recording session; only the four muted
+  strums are still to record. `SampleName` reads a second kick, `kick_jazz`. The audition path, its
+  measures and the brief's other names stand.
 - **Schema:** none. Nothing is stored except copies of the picked files in Caches.
 
 ## Context

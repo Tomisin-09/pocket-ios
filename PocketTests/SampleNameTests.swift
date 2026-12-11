@@ -25,11 +25,24 @@ final class SampleNameTests: XCTestCase {
     }
 
     func testEveryPieceTheBriefListsIsKnownInItsOrder() {
-        XCTAssertEqual(SampleName.drumOrder.count, 11)
+        XCTAssertEqual(SampleName.drumOrder.count, 12)
         XCTAssertEqual(Set(SampleName.drumOrder), Set(SampleName.drumPieces.keys))
         for piece in SampleName.drumOrder {
             XCTAssertEqual(SampleName(fileName: "\(piece)_h_1.wav").kind, .drum(piece), piece)
         }
+    }
+
+    /// The kit has two kicks (ADR 0357): the jazz kick is a piece of its own, listed after the kick, and
+    /// its hits never join the kick's.
+    func testTheJazzKickIsItsOwnPieceAfterTheKick() {
+        let jazz = SampleName(fileName: "kick_jazz_s_2.wav")
+        XCTAssertEqual(jazz.kind, .drum("kick_jazz"))
+        XCTAssertEqual(jazz.layer, .soft)
+        XCTAssertEqual(jazz.take, 2)
+        XCTAssertEqual(jazz.title, "Kick, jazz")
+        XCTAssertTrue(jazz.isBriefName)
+        XCTAssertNotEqual(jazz.piece, SampleName(fileName: "kick_s_2.wav").piece)
+        XCTAssertEqual(SampleName.drumOrder.firstIndex(of: "kick_jazz"), 1)
     }
 
     /// The 2026-12-05 brief adds a clap and a shaker for the Afrobeats groove.
