@@ -13,17 +13,18 @@ import SwiftData
 /// bookmark bytes, so a refresh never orphans loops/markers.
 extension WaveformPracticeModel {
 
-    /// Hand the song's audio to the engine: the resolved real file for an imported
-    /// song, or the generated dev sample for the demo (`bookmark == nil`). Skipped
-    /// in previews.
+    /// Hand the song's audio to the engine: the generated dev sample for the demo
+    /// (`playsGeneratedSample`), or the resolved real file for every other song, which
+    /// sets `audioLoadFailed` when there's none (a song somebody sent, ADR 0355 D4).
+    /// Skipped in previews.
     func loadAudio() async {
         guard !isPreview, engine.duration == 0 else { return }
         isLoadingAudio = true
         defer { isLoadingAudio = false }
-        if song.hasImportedAudio {
-            await loadImportedFile()
-        } else {
+        if song.playsGeneratedSample {
             await loadDemoSample()
+        } else {
+            await loadImportedFile()
         }
         engine.setRate(speed)
         applySongShift()

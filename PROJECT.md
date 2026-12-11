@@ -76,6 +76,14 @@ zip inside. It is its own type because `.redmoonpractice` is declared as JSON an
 and it conforms to `public.data`, not `public.zip-archive`, so Files opens it in Red Moon rather
 than offering to expand it. Its `CFBundleDocumentTypes` entry landed with the code that opens it,
 for the rule above; the same receive host takes both types and tells them apart by extension.
+**Since ADR 0355 nothing writes one**: a song, or a routine's songs, travels as a `.redmoonpractice`
+with its loops and markers and **without its audio**, and the receiver adds their own copy. The type
+stays declared so a pack builds 1.4 to 1.6.1 sent still opens, and only its `practice.json` is read.
+
+**A received file is held to the app's own ranges (ADR 0356)** before the preview reads it
+(`ReceivedPracticeLimits`, applied in `ReceivedPracticeBuilder.evaluate(_:)` where both types meet):
+every number to its editor's range, lists and text to a length, and no file read past 16 MB. The
+preview gives the sender's name as their own word, and a name claiming to be Red Moon isn't shown.
 
 **ADR 0273 adds a third `CFBundleDocumentTypes` entry, and the first for a type the app doesn't
 own: `public.audio`**, rank `Alternate`, role `Viewer`. It puts Red Moon in another app's share sheet

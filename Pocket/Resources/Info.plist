@@ -108,6 +108,10 @@
 		     as one file with a zip inside (practice.json + songs/). Its own type
 		     because the one above is declared as JSON, and a zip isn't JSON.
 
+		     READ, NEVER WRITTEN, since ADR 0355 D5: builds 1.4 to 1.6.1 wrote it
+		     with the songs' audio inside. It stays declared so a pack already
+		     sent still opens, and only its practice.json is read.
+
 		     Conforms to public.data, NOT public.zip-archive: a zip-archive type
 		     is something Files offers to expand on a tap, and this is a Red Moon
 		     file to open, not a folder to unpack. `UTType(exportedAs:)` in
@@ -165,7 +169,7 @@
 			</array>
 		</dict>
 		<!-- The pack (ADR 0236 D8), opened by the same host, which tells the
-		     two apart by extension. -->
+		     two apart by extension and reads only its practice (ADR 0355 D5). -->
 		<dict>
 			<key>CFBundleTypeName</key>
 			<string>Red Moon practice pack</string>

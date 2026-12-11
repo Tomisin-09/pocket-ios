@@ -137,7 +137,7 @@ final class LoopRunModel {
         guard !loaded, !isPreview else { return }
         isLoading = true
         defer { isLoading = false }
-        if let song, song.hasImportedAudio {
+        if let song, !song.playsGeneratedSample {
             await loadImportedFile(song: song)
         } else {
             await loadDemoSample()

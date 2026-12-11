@@ -133,10 +133,10 @@ final class ExportUITests: UITestCase {
         assertShareSheetOpens(showing: NSPredicate(format: "label ENDSWITH %@", ".pdf"), in: app)
     }
 
-    /// Song details › Audio file › **Send this song…** opens the send screen, and **Send…** builds the pack and
-    /// opens the share sheet on it (ADR 0236 D4, D8).
+    /// Song details › Audio file › **Send this song…** opens the send screen, which says the audio stays, and
+    /// **Send…** writes the file and opens the share sheet on it (ADR 0236 D4, ADR 0355 D2).
     @MainActor
-    func testASongSendsAsAPackFromSongDetails() throws {
+    func testASongSendsFromSongDetails() throws {
         let app = launchApp()
         let card = app.buttons["Binta by Jack Trader, a song to start on"]
         XCTAssertTrue(card.waitForExistence(timeout: Self.uiTimeout),
@@ -154,22 +154,27 @@ final class ExportUITests: UITestCase {
                       "the send screen didn't open")
         let sendNow = app.navigationBars["Send this song"].buttons["Send…"]
         XCTAssertTrue(sendNow.waitForExistence(timeout: Self.uiTimeout), "the send screen has no Send…")
+        XCTAssertTrue(app.staticTexts["The audio file"].exists, "the send screen doesn't say the audio stays")
         sendNow.tap()
 
-        // A file URL's sheet names it without its extension: the pack is named for the song.
+        // A file URL's sheet names it without its extension: the file is named for the song.
         assertShareSheetOpens(showing: NSPredicate(format: "label == %@", "Binta"), in: app)
     }
 
-    /// A pack someone sent opens on **Add this song?**, and **Add** lands it in the library as the
-    /// receiver's own (ADR 0236 D4, D5). `-receiveSongPack` builds the pack at launch and opens it as a
-    /// tapped file arrives; everything from there is the real path.
+    /// A song someone sent opens on **Add this song?**, which says the audio doesn't come, and **Add** lands
+    /// it in the library as the receiver's own (ADR 0236 D4, D5, ADR 0355 D4). `-receiveSongPack` writes the
+    /// file at launch and opens it as a tapped file arrives; everything from there is the real path.
     @MainActor
     func testAReceivedSongLandsInTheLibrary() throws {
         let app = launchApp(extraArguments: [UITestHooks.receivePackArgument])
         let preview = app.navigationBars["Add this song?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
-        let sentBy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sent by Tester")).firstMatch
-        XCTAssertTrue(sentBy.exists, "the preview doesn't say who sent it")
+        // The name as the file gives it, said as the sender's word (ADR 0356 D4).
+        let sentBy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "their name as Tester"))
+            .firstMatch
+        XCTAssertTrue(sentBy.exists, "the preview doesn't give the name the sender gave")
+        let noAudio = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The audio doesn’t come"))
+        XCTAssertTrue(noAudio.firstMatch.exists, "the preview doesn't say the audio stays with the sender")
 
         // Tapped until it takes: on a cold iOS 18.5 simulator a tap the moment the sheet appears lands
         // and does nothing, and the sheet stays up. Once Add has gone, the landing is only slow.
@@ -191,6 +196,28 @@ final class ExportUITests: UITestCase {
         XCTAssertTrue(tap(library, until: app.navigationBars["Library"], in: app), "the library didn't open")
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Pack test")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the received song isn't in the library")
+    }
+
+    /// A song someone sent arrives without its audio, so **Open** on the *Added* alert shows it on the
+    /// missing-audio notice, saying why, with **Find the file** for the receiver's own copy (ADR 0355 D4).
+    @MainActor
+    func testAReceivedSongOpensOnFindTheFile() throws {
+        let app = launchApp(extraArguments: [UITestHooks.receivePackArgument])
+        let preview = app.navigationBars["Add this song?"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 30), "the song didn't open on the receive door")
+        let added = app.alerts["Added"]
+        XCTAssertTrue(tap(preview.buttons["Add"], until: added, in: app) || added.waitForExistence(timeout: 30),
+                      "the song never landed")
+        let open = added.buttons["Open"]
+        XCTAssertTrue(open.exists, "the Added alert has no Open for a song that arrived without audio")
+        open.tap()
+
+        let find = app.buttons["Find the file"]
+        XCTAssertTrue(find.waitForExistence(timeout: Self.uiTimeout), "the received song didn't open on Find the file")
+        // The notice's words are one combined element (so VoiceOver reads them in a breath), so any type.
+        let words = "A song someone sends you arrives without its recording"
+        let why = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words))
+        XCTAssertTrue(why.firstMatch.exists, "the notice doesn't say why there's no audio")
     }
 
     // MARK: - Steps

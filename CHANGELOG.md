@@ -151,6 +151,27 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A song you send no longer carries its audio** (ADR 0355). **Send this song…** sends the song's
+  loops, markers and tempo, and **Send this routine** with **Include the songs** on sends each song
+  the same way; the recording stays with you, and the person you send it to adds their own copy. Red
+  Moon doesn't carry a recording from one person to another. The send screens list **The audio file**
+  first under **Stays with you**, and because nothing needs Red Moon's copy any more, every song can be
+  sent: the *Can't go* rows and the size line are gone. It goes as a small *Red Moon practice* file.
+- **A song someone sends you arrives without its audio** (ADR 0355). **Add this song?** says so before
+  you add it, and **Open** on the confirmation shows the song with **Find the file**, to choose your
+  own copy of the recording. A copy of a different length gets the warning that the loops may not line
+  up. A *practice pack* from an older version still opens, and any audio inside it isn't used.
+- **A practice file from anyone is checked before you see it** (ADR 0356). Routines, drills and songs
+  someone sends you, or that you download, have every number held to what Red Moon's own screens
+  allow: a tempo of 400 arrives as 300, a loop that ends before it starts arrives the right way round.
+  Names and notes are cut to a sensible length and lose any hidden control characters, and a file far
+  larger than any practice file is refused with *This file is too large to be a Red Moon practice
+  file.* The preview now says *The sender gave their name as …* rather than *Sent by …*, since nothing
+  proves who wrote a file, and a file that names Red Moon itself as its sender shows no name.
+- **A song with no audio asks for its file instead of playing a made-up tune** (ADR 0355). The song
+  player, a loop in a routine and a play-along used to play the generated demo arpeggio for any song
+  with neither a copy nor a link to a file. Only the demo song plays it now; any other song without
+  audio says so and offers **Find the file**, with a sentence of its own when it never had any here.
 - **Today's session asks one question: how long have you got?** (ADR 0354). Three buttons, Quick,
   Focused and Full, each saying what it is built as; tap one and the session is built and opened,
   ready to start or change. There is no Generate any more. The length you said you usually play is

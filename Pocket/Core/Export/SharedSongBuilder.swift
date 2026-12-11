@@ -1,7 +1,8 @@
 import Foundation
 
-/// A song as it leaves for another Red Moon (ADR 0236 D4): what's needed to practise it, and none of the
-/// sender's practice.
+/// A song as it leaves for another Red Moon (ADR 0236 D4): what's needed to practise it, none of the
+/// sender's practice, and **not its audio** (ADR 0355 D2). The receiver brings their own copy of the
+/// recording; Red Moon never carries one from one player to another (0355 D1).
 ///
 /// Starts from `ArchiveBuilder.songRecord`, the record a backup writes, so a receiver reads the shape it
 /// already reads from an archive, then takes out what is the sender's own:
@@ -13,16 +14,20 @@ import Foundation
 ///   (0232 D10), and the song's notes.
 /// - **where they keep it**: collections, favourites, reference links, skills.
 ///
-/// What stays is the song's own: its audio, its metadata, its tempo and beat grid, every loop's settings,
-/// and every marker with its sections.
+/// - **the audio file**, and its name: `audioFileName` names a file on the sender's phone (ADR 0355 D2).
+///
+/// What stays is the song's own: its metadata, its length, its tempo and beat grid, every loop's settings,
+/// and every marker with its sections. The length goes because it's what the receiver's own copy is
+/// checked against when they find it (0355 D4, ADR 0152).
 ///
 /// On the main actor because it reads models, as `ArchiveBuilder` does.
 @MainActor
 enum SharedSongBuilder {
 
-    /// One song's record, stripped. Its `audioFileName` names the file in the pack's `songs/` folder.
+    /// One song's record, stripped, with no audio file named.
     static func record(_ song: Song) -> SongRecord {
         var record = ArchiveBuilder.songRecord(song)
+        record.audioFileName = nil
         record.comment = ""
         record.collections = []
         record.dateAdded = nil

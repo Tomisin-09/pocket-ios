@@ -10,7 +10,7 @@ import SwiftData
 enum ReceivedPractice: Equatable {
     case routine(ReceivedRoutine)
     case exercise(ReceivedExercise)
-    /// A song with its loops and markers, from a pack (ADR 0236 D4).
+    /// A song with its loops and markers, without its audio (ADR 0236 D4, ADR 0355 D2).
     case song(ReceivedSong)
 }
 
@@ -90,6 +90,7 @@ enum ReceivedPracticeBuilder {
     /// Read a file's bytes and decide whether there is anything to offer the player
     /// (ADR 0188 D2/D9, ADR 0209 D4).
     static func evaluate(data: Data) -> Result<ReceivedPractice, ReceiveFailure> {
+        guard data.count <= ReceivedPracticeLimits.largestFile else { return .failure(.tooLarge) }
         guard let payload = try? ArchiveCoding.decode(SharedPractice.self, from: data) else {
             return .failure(.corrupt)
         }
@@ -99,42 +100,33 @@ enum ReceivedPracticeBuilder {
         if case let .refuse(message) = SchemaVersionGate.evaluate(fileVersion: payload.schemaVersion) {
             return .failure(.futureVersion(message: message))
         }
-        // The kind **after** the version, so a file from a later build that also names a later
-        // payload is reported as being from the future rather than as an unknown kind. Both are true;
-        // the version is the one the player can do something about.
+        return evaluate(payload)
+    }
+
+    /// A payload whose version has been checked: read from a `.redmoonpractice`'s bytes above, or from a
+    /// `.redmoonpack` by `PracticePack.read`, which checks it too. Both files land the same way, since
+    /// neither brings audio in (ADR 0355 D5).
+    ///
+    /// The kind is read **after** the version, so a file from a later build that also names a later
+    /// payload is reported as being from the future rather than as an unknown kind. Both are true; the
+    /// version is the one the player can do something about.
+    ///
+    /// **Every value is held to its range first** (ADR 0356), here, where both files meet: nothing the
+    /// preview shows and nothing Add builds reads the file's own numbers.
+    static func evaluate(_ sent: SharedPractice) -> Result<ReceivedPractice, ReceiveFailure> {
+        let payload = ReceivedPracticeLimits.applied(to: sent)
         switch payload.kind {
         case .routine:
             return ReceivedRoutineBuilder.received(payload).map(ReceivedPractice.routine)
         case .exercise:
             return received(payload).map(ReceivedPractice.exercise)
-        case .song, nil:
-            // A song only ever travels in a pack, beside its audio (ADR 0236 D8). One in a bare JSON
-            // file has nothing to play.
-            return .failure(payload.kind == nil ? .unsupportedKind : .incomplete(.song))
-        }
-    }
-
-    /// A pack that's been read (`PracticePack.read`, which has already checked the version): its payload,
-    /// with the audio its songs name unpacked into `staging`.
-    static func evaluate(_ contents: PracticePack.Contents,
-                         staging: URL) -> Result<ReceivedPractice, ReceiveFailure> {
-        let payload = contents.payload
-        switch payload.kind {
         case .song:
-            guard let record = payload.songs?.first, let leaf = record.audioFileName,
-                  let audio = contents.audio[leaf] else {
-                return .failure(.incomplete(.song))
-            }
-            return .success(.song(ReceivedSong(record: record, audio: audio, staging: staging,
+            // `first`, for the reason `received(_:)` below gives for a drill.
+            guard let record = payload.songs?.first else { return .failure(.incomplete(.song)) }
+            return .success(.song(ReceivedSong(record: record,
                                                senderName: SharedSongBuilder.senderName(payload.senderName),
                                                appVersion: payload.appVersion,
                                                exportedAt: payload.exportedAt)))
-        case .routine:
-            // With its songs (ADR 0236 D6): each song's audio, unpacked, goes with it.
-            return ReceivedRoutineBuilder.received(payload, audio: contents.audio, staging: staging)
-                .map(ReceivedPractice.routine)
-        case .exercise:
-            return received(payload).map(ReceivedPractice.exercise)
         case nil:
             return .failure(.unsupportedKind)
         }

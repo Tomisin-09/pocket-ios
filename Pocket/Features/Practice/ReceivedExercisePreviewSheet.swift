@@ -40,9 +40,9 @@ struct ReceivedExercisePreviewSheet: View {
                     // discovered: the two things a receiver would otherwise wonder about are the
                     // sender's numbers (which never cross — ADR 0070's rule holds through a side door
                     // too) and their links, whose files live on their device (ADR 0148).
-                    Text("Sent from Red Moon \(received.appVersion) on "
-                         + received.exportedAt.formatted(date: .abbreviated, time: .shortened)
-                         + ". Adding it makes your own copy — nothing in your library is changed or "
+                    Text(ReceivedProvenance.line(senderName: nil, appVersion: received.appVersion,
+                                                 exportedAt: received.exportedAt)
+                         + " Adding it makes your own copy — nothing in your library is changed or "
                          + "replaced. It arrives unpractised: the drill, its rhythm and its tempo "
                          + "plan come across, but the sender's own ratings, history, linked songs "
                          + "and reference links stay with them.")

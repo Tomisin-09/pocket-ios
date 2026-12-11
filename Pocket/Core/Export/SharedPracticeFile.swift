@@ -23,7 +23,8 @@ extension UTType {
 
     /// The practice **pack** (ADR 0236 D8): a song, or a routine with its songs, as one file with a zip
     /// inside. Declared beside the type above in `Info.plist`, conforming to plain data rather than to
-    /// JSON or to a zip archive.
+    /// JSON or to a zip archive. **Read, never written** since ADR 0355 D5: it stays declared so a pack a
+    /// build from 1.4 to 1.6.1 sent still opens, for its practice and not its audio.
     static let redMoonPack = UTType(exportedAs: "click.decooperations.pocket.pack")
 }
 

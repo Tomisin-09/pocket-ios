@@ -1,16 +1,17 @@
 import XCTest
 
-/// A routine with its songs (ADR 0236 D6), both ways, as wiring. `RoutineSongsShareTests` covers which
+/// A routine with its songs (ADR 0236 D6), both ways, as wiring. The songs travel without their audio
+/// (ADR 0355 D3). `RoutineSongsShareTests` covers which
 /// blocks keep their ids and how they bind; neither can say whether the routine's share button opens the
 /// send screen, or whether a received routine's loop block plays the loop that came with it once it's in
 /// the store, where SwiftData, not the test, keeps the relationships.
 ///
-/// `-receiveRoutinePack` builds *Pack routine* at launch, a block on *Pack test*'s loop *Riff* and a block
+/// `-receiveRoutinePack` writes *Pack routine* at launch, a block on *Pack test*'s loop *Riff* and a block
 /// playing the song, sent by *Tester*, and opens it on the receive door as a tapped file arrives.
 final class RoutineSendUITests: UITestCase {
 
     /// The preview names who sent it and the song coming with it; **Add** lands both, and the loop block
-    /// reads as its loop rather than as a placeholder.
+    /// reads as its loop rather than as a placeholder, though the song has no audio yet.
     @MainActor
     func testARoutineSentWithItsSongLandsPlayingIt() throws {
         let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument])
@@ -28,7 +29,8 @@ final class RoutineSendUITests: UITestCase {
     }
 
     /// A routine that plays a song opens **Send this routine** before the share sheet, with *Include the
-    /// songs* on, and **Send…** opens the share sheet on the pack.
+    /// songs* on, and **Send…** opens the share sheet on the file. The song it plays has no audio here
+    /// (it arrived without), and goes anyway: nothing sent needs it (ADR 0355 D3).
     @MainActor
     func testARoutineThatPlaysASongSendsFromItsSendScreen() throws {
         let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument])
@@ -43,9 +45,10 @@ final class RoutineSendUITests: UITestCase {
         XCTAssertTrue(include.waitForExistence(timeout: Self.uiTimeout), "the send screen has no Include the songs")
         XCTAssertEqual(include.value as? String, "1", "Include the songs isn't on by default")
 
+        XCTAssertTrue(app.staticTexts["The songs’ audio files"].exists, "the send screen doesn't say the audio stays")
         screen.buttons["Send…"].tap()
-        // The pack is named for the routine.
-        assertShareSheetOpens(showing: NSPredicate(format: "label == %@", "Pack routine"), in: app)
+        // Named for the routine, as every `.redmoonpractice` is.
+        assertShareSheetOpens(showing: NSPredicate(format: "label == %@", "Pack-routine"), in: app)
     }
 
     // MARK: - Steps
@@ -55,8 +58,10 @@ final class RoutineSendUITests: UITestCase {
     private func receiveRoutine(in app: XCUIApplication) throws {
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
-        let sentBy = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Sent by Tester")).firstMatch
-        XCTAssertTrue(sentBy.exists, "the preview doesn't say who sent it")
+        // The name as the file gives it, said as the sender's word (ADR 0356 D4).
+        let sentBy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "their name as Tester"))
+            .firstMatch
+        XCTAssertTrue(sentBy.exists, "the preview doesn't give the name the sender gave")
         let song = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Pack test")).firstMatch
         XCTAssertTrue(song.exists, "the preview doesn't list the song coming with it")
 

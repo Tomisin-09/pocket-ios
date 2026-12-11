@@ -3,7 +3,7 @@ import XCTest
 
 /// A routine sent with its songs (ADR 0236 D6): which songs go, which blocks keep their ids and which
 /// arrive as placeholders, how a received routine's blocks are bound to the songs that came with it and
-/// to nothing else, and what each song is called. Over **uninserted** models (the XCTest host's insert
+/// to nothing else, and what each song is called. The songs go as records, with no audio (ADR 0355 D3). Over **uninserted** models (the XCTest host's insert
 /// trap), as `ReceivedRoutineHydrationTests` reads them.
 @MainActor
 final class RoutineSongsShareTests: XCTestCase {
@@ -107,21 +107,12 @@ final class RoutineSongsShareTests: XCTestCase {
     // MARK: - How it lands
 
     private func received(_ payload: SharedPractice) throws -> ReceivedRoutine {
-        let staging = URL(filePath: "/tmp/RoutineSongsShareTests", directoryHint: .isDirectory)
-        let audio = Dictionary(uniqueKeysWithValues: (payload.songs ?? []).compactMap(\.audioFileName).map {
-            ($0, staging.appending(path: $0, directoryHint: .notDirectory))
-        })
-        return try ReceivedRoutineBuilder.received(payload, audio: audio, staging: staging).get()
+        try ReceivedRoutineBuilder.received(payload).get()
     }
 
-    /// A song built as the host builds it, with a made-up import standing in for the audio read.
+    /// The songs built as the host builds them: no audio read, since none came (ADR 0355 D4).
     private func landed(_ received: ReceivedRoutine) -> [LandedSong] {
-        received.songs.map { song in
-            let prepared = SongImporter.Prepared(title: song.displayTitle, duration: 120, amplitudes: [],
-                                                 bookmark: nil, sourceID: UUID().uuidString,
-                                                 audioFileName: "new.mp3")
-            return ReceivedSongBuilder.landing(song, prepared: prepared, title: song.displayTitle)
-        }
+        received.songs.map { ReceivedSongBuilder.landing($0, title: $0.displayTitle) }
     }
 
     func testTheBlocksAreBoundToTheSongsThatCameWithIt() throws {
@@ -182,20 +173,38 @@ final class RoutineSongsShareTests: XCTestCase {
         XCTAssertEqual(item.orphanLabel, "Verse — Low Road")
     }
 
-    // MARK: - What a receive refuses
+    // MARK: - No audio (ADR 0355 D3)
 
-    /// A sender only writes songs into a pack. A bare file that names them has none of their audio.
-    func testABareFileThatNamesSongsIsIncomplete() throws {
+    /// The songs go as records that name no audio file: the sender's file name means nothing elsewhere,
+    /// and nothing in the file is that file.
+    func testASongInARoutineNamesNoAudioFile() throws {
         let fixture = sitting()
-        let data = try ArchiveCoding.encode(payload(fixture, songs: [fixture.bend]))
-        XCTAssertEqual(ReceivedPracticeBuilder.evaluate(data: data), .failure(.incomplete(.song)))
+        let songs = try XCTUnwrap(payload(fixture, songs: [fixture.bend, fixture.road]).songs)
+        XCTAssertEqual(songs.count, 2)
+        XCTAssertTrue(songs.allSatisfy { $0.audioFileName == nil })
+        XCTAssertEqual(songs.map(\.duration), [120, 120],
+                       "the length goes, for the receiver's copy to be checked against")
     }
 
-    func testASongWhoseAudioIsntInThePackIsIncomplete() {
+    /// A routine with its songs travels as a `.redmoonpractice`, and the JSON door reads it whole.
+    func testAPlainFileCarriesARoutineWithItsSongs() throws {
         let fixture = sitting()
-        let result = ReceivedRoutineBuilder.received(payload(fixture, songs: [fixture.bend]), audio: [:],
-                                                     staging: URL(filePath: "/tmp"))
-        XCTAssertEqual(result.map(\.displayName), .failure(.incomplete(.song)))
+        let data = try ArchiveCoding.encode(payload(fixture, songs: [fixture.bend, fixture.road]))
+        guard case let .success(.routine(value)) = ReceivedPracticeBuilder.evaluate(data: data) else {
+            return XCTFail("a routine with its songs didn't read as a routine")
+        }
+        XCTAssertEqual(value.songs.map(\.displayTitle), ["Slow Bend", "Low Road"])
+        XCTAssertEqual(value.senderName, "Tomisin")
+    }
+
+    /// The songs land with no audio, each with an id of its own and the sender's length.
+    func testTheSongsLandWithNoAudio() throws {
+        let fixture = sitting()
+        let songs = landed(try received(payload(fixture, songs: [fixture.bend, fixture.road]))).map(\.song)
+        XCTAssertTrue(songs.allSatisfy { $0.audioFileName == nil && $0.bookmark == nil && $0.amplitudes.isEmpty })
+        XCTAssertTrue(Set(songs.map(\.sourceID)).isDisjoint(with: ["bend-id", "road-id"]))
+        XCTAssertEqual(Set(songs.map(\.sourceID)).count, 2)
+        XCTAssertEqual(songs.map(\.duration), [120, 120])
     }
 
     // MARK: - Names (D5)
@@ -209,37 +218,5 @@ final class RoutineSongsShareTests: XCTestCase {
     func testEachSongIsNamedAgainstTheLibrary() {
         XCTAssertEqual(SongCopyName.titles(for: ["Low Road", "Slow Bend"], sender: nil, existing: ["Low Road"]),
                        ["Low Road - copy", "Slow Bend"])
-    }
-
-    // MARK: - The pack
-
-    /// A routine with two songs, written by the pack writer and read back by the reader, arrives with both
-    /// songs' audio. A pack this writes, never a fixture (0188 D8).
-    func testARoutinePackComesBackWithItsSongs() throws {
-        let root = FileManager.default.temporaryDirectory
-            .appending(path: "RoutineSongsShareTests-\(UUID().uuidString)", directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-        var audio: [String: URL] = [:]
-        for leaf in ["bend-id.mp3", "road-id.mp3"] {
-            let url = root.appending(path: leaf, directoryHint: .notDirectory)
-            try Data((0..<20_000).map { UInt8(truncatingIfNeeded: $0 &* 13 &+ leaf.count) }).write(to: url)
-            audio[leaf] = url
-        }
-        let fixture = sitting()
-        let pack = try PracticePack.write(payload(fixture, songs: [fixture.bend, fixture.road]), audio: audio,
-                                          named: "Tuesday lesson", temporaryDirectory: root)
-        XCTAssertEqual(pack.lastPathComponent, "Tuesday lesson.redmoonpack")
-
-        let staging = root.appending(path: "in", directoryHint: .isDirectory)
-        let contents = try PracticePack.read(pack, into: staging)
-        guard case let .success(.routine(value)) = ReceivedPracticeBuilder.evaluate(contents, staging: staging) else {
-            return XCTFail("a routine pack didn't read as a routine")
-        }
-        XCTAssertEqual(value.songs.map(\.displayTitle), ["Slow Bend", "Low Road"])
-        for song in value.songs {
-            let leaf = try XCTUnwrap(song.record.audioFileName)
-            XCTAssertEqual(try Data(contentsOf: song.audio), try Data(contentsOf: try XCTUnwrap(audio[leaf])))
-        }
     }
 }

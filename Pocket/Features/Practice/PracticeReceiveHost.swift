@@ -17,8 +17,9 @@ private struct PendingReceive: Identifiable {
 }
 
 /// The app's **inbound door** for `.redmoonpractice` files (ADR 0188 S2, ADR 0209 D4) — both doors,
-/// both payload kinds — for `.redmoonpack`s, which carry songs with their audio (ADR 0236 D8), and for
-/// a plain audio file shared from another app, which lands as a song (ADR 0273).
+/// every payload kind — for `.redmoonpack`s a build from 1.4 to 1.6.1 sent, read for their practice and
+/// never their audio (ADR 0355 D5), and for a plain audio file shared from another app, which lands as a
+/// song (ADR 0273).
 ///
 /// Applied **once** at the app root: one host means one preview sheet for the whole app, and the two
 /// doors cannot present different things or write by different rules.
@@ -41,15 +42,13 @@ private struct PracticeReceiveHost: ViewModifier {
     /// What just landed, and where it went, for the confirmation. Door A can land practice while the
     /// player is looking at the Toolkit, so "it worked" has to be said rather than shown.
     @State private var landed: String?
-    /// Where the pack on show was unpacked (ADR 0236 D8). Removed when the preview closes without Add;
-    /// on Add, the landing takes it over and removes it once the song is in.
-    @State private var unpacked: URL?
     /// Where a shared song opens (ADR 0273 D3): Home says whether it can, and takes the song if so.
     @State private var arrival = SharedSongArrival()
     /// While a shared audio file is being read for its waveform, a full-file decode: the overlay **+**
     /// shows, so a long recording doesn't look like nothing happened.
     @State private var readingAudio = false
-    /// The shared song the *Added* alert can open, when it landed somewhere Home couldn't open it (D3).
+    /// The song the *Added* alert can open: a shared audio file that landed somewhere Home couldn't open
+    /// it (ADR 0273 D3), or a song somebody sent, which opens on Find the file (ADR 0355 D4).
     @State private var landedSong: Song?
     /// The shared song open over whatever screen the player was on, after **Open** (D3).
     @State private var playingShared: Song?
@@ -69,7 +68,7 @@ private struct PracticeReceiveHost: ViewModifier {
             .modifier(ReceiveDoorTestFiles { open($0, removingSource: true) })
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
-            .sheet(item: $pending, onDismiss: discardUnpacked) { arrival in
+            .sheet(item: $pending) { arrival in
                 switch arrival.practice {
                 // A shared routine or drill is practice, so it waits behind the plan; a shared song is
                 // the library's, and free (ADR 0256 D2). Closing the wall discards the arrival, as
@@ -123,21 +122,30 @@ private struct PracticeReceiveHost: ViewModifier {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         if url.pathExtension.lowercased() == PracticePack.fileExtension { return openPack(url) }
         if SharedAudio.isAudio(url) { return openAudio(url) }
-        guard let data = try? Data(contentsOf: url) else {
+        // Never read past the largest a practice file can be (ADR 0356): a stranger's file mustn't get
+        // to name the allocation.
+        let data: Data
+        do {
+            data = try ReceivedPracticeLimits.contents(of: url)
+        } catch let reason as ReceiveFailure {
+            failure = reason.message
+            return
+        } catch {
             failure = "That file couldn’t be read."
             return
         }
         switch ReceivedPracticeBuilder.evaluate(data: data) {
         case let .success(practice):
-            pending = PendingReceive(practice: practice)
+            pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
         case let .failure(reason):
             failure = reason.message
         }
     }
 
-    /// A pack (ADR 0236 D8): copied into `tmp/` while the file is still in scope, since a picked URL's
-    /// scope closes when `open` returns and the zip is read memory-mapped, then read off the main actor:
-    /// unpacking a song's audio is megabytes of work.
+    /// A pack a build from 1.4 to 1.6.1 sent (ADR 0236 D8): copied into `tmp/` while the file is still in
+    /// scope, since a picked URL's scope closes when `open` returns and the zip is read memory-mapped, then
+    /// read off the main actor. **Only its `practice.json` is read** (ADR 0355 D5): the audio beside it is
+    /// never unpacked, and what it holds lands as a song or routine sent without audio does.
     private func openPack(_ url: URL) {
         let staging = FileManager.default.temporaryDirectory
             .appending(path: "RedMoonInbox", directoryHint: .isDirectory)
@@ -151,24 +159,21 @@ private struct PracticeReceiveHost: ViewModifier {
             failure = "That file couldn’t be read."
             return
         }
-        let songs = staging.appending(path: PracticePack.songsFolder, directoryHint: .isDirectory)
         Task {
-            let read = await Task.detached { () -> Result<PracticePack.Contents, ReceiveFailure> in
+            let read = await Task.detached { () -> Result<SharedPractice, ReceiveFailure> in
                 do {
-                    return .success(try PracticePack.read(copy, into: songs))
+                    return .success(try PracticePack.read(copy))
                 } catch let reason as ReceiveFailure {
                     return .failure(reason)
                 } catch {
                     return .failure(.corrupt)
                 }
             }.value
-            try? FileManager.default.removeItem(at: copy)
-            switch read.flatMap({ ReceivedPracticeBuilder.evaluate($0, staging: staging) }) {
+            try? FileManager.default.removeItem(at: staging)
+            switch read.flatMap(ReceivedPracticeBuilder.evaluate) {
             case let .success(practice):
-                unpacked = staging
                 pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
             case let .failure(reason):
-                try? FileManager.default.removeItem(at: staging)
                 failure = reason.message
             }
         }
@@ -176,7 +181,7 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// An audio file shared from another app (ADR 0273): copied into `tmp/` under its own name while
     /// it's still in scope, since the name is the song's title and the inbox copy is removed when `open`
-    /// returns, then read and kept off the main actor the way a pack's song is. No preview: the player
+    /// returns, then read and kept off the main actor the way an import is. No preview: the player
     /// chose Red Moon in the share sheet, and that is the yes (D2).
     ///
     /// Then it opens on its waveform if Home can take it, the way **+** opens a single import. If not,
@@ -231,66 +236,28 @@ private struct PracticeReceiveHost: ViewModifier {
         return SongCopyName.titles(for: songs.map(\.record.title), sender: songs[0].senderName, existing: library)
     }
 
-    /// The preview closed without Add: what the pack unpacked is never read again.
-    private func discardUnpacked() {
-        if let unpacked { try? FileManager.default.removeItem(at: unpacked) }
-        unpacked = nil
-    }
-
     /// Write a routine — one of the places in the receiving path that touch the store.
     ///
     /// The graph comes back uninserted and `HydratedRoutine.insert` knows the one order that works,
     /// so this is a hand-off rather than an assembly.
     ///
-    /// With songs (ADR 0236 D6), their audio is copied in and read off the main actor first, as a song
-    /// sent on its own is, and the routine's blocks are bound to them. **All or nothing**: a song whose
-    /// audio can't be read lands nothing, and the copies already made are removed, since a routine
-    /// landing with some of what the preview promised would be a different routine.
+    /// With songs (ADR 0236 D6), each is built under the name the preview showed (D5), with its loops and
+    /// markers and no audio (ADR 0355 D4), and the routine's blocks are bound to them.
     private func add(_ received: ReceivedRoutine, songTitles: [String]) {
-        guard !received.songs.isEmpty else { return land(received, songs: []) }
-        // The landing owns the unpacked folder now, so closing the preview mustn't remove it.
-        unpacked = nil
-        let audio = received.songs.map(\.audio)
-        Task {
-            defer {
-                if let staging = received.songs.first?.staging { try? FileManager.default.removeItem(at: staging) }
-            }
-            let prepared = await Task.detached { () -> [SongImporter.Prepared]? in
-                var made: [SongImporter.Prepared] = []
-                for file in audio {
-                    guard let song = try? SongImporter.prepareReceived(from: file) else {
-                        for copy in made {
-                            if let leaf = copy.audioFileName { try? SongFileStore.delete(fileName: leaf) }
-                        }
-                        return nil
-                    }
-                    made.append(song)
-                }
-                return made
-            }.value
-            guard let prepared else {
-                failure = "One of the routine’s songs couldn’t be read, so nothing was added."
-                return
-            }
-            // Under the names the preview showed (D5); the song's own, should the two lists ever differ.
-            let songs = received.songs.enumerated().map { index, song in
-                ReceivedSongBuilder.landing(song, prepared: prepared[index],
-                                            title: songTitles.indices.contains(index)
-                                                ? songTitles[index] : song.displayTitle)
-            }
-            land(received, songs: songs)
+        let songs = received.songs.enumerated().map { index, song in
+            ReceivedSongBuilder.landing(song, title: songTitles.indices.contains(index)
+                                            ? songTitles[index] : song.displayTitle)
         }
-    }
-
-    /// Write the routine's graph, its songs first, and say so.
-    private func land(_ received: ReceivedRoutine, songs: [LandedSong]) {
         let landing = ReceivedRoutineBuilder.materialize(received, songs: songs)
         landing.insert(into: context)
         guard save() else { return }
         landed = songs.isEmpty
             ? "“\(received.displayName)” is in your routines."
             : "“\(received.displayName)” is in your routines, and its "
-                + (songs.count == 1 ? "song is" : "\(songs.count) songs are") + " in your songs."
+                + (songs.count == 1
+                    ? "song is in your songs. Open it and choose your copy of the recording to play it."
+                    : "\(songs.count) songs are in your songs. Open each and choose your copy of its "
+                        + "recording to play it.")
         haptic(.medium)
     }
 
@@ -308,24 +275,16 @@ private struct PracticeReceiveHost: ViewModifier {
         haptic(.medium)
     }
 
-    /// Land a received song (ADR 0236 D4): its audio copied in and read like any import, off the main
-    /// actor, then the song written with its loops and markers under the name the preview showed.
+    /// Land a received song (ADR 0236 D4): its loops and markers under the name the preview showed, and no
+    /// audio (ADR 0355 D4). **Open**, on the alert, shows it over whatever screen is up, where Find the
+    /// file is waiting, as a shared audio file's alert does (ADR 0273 D3).
     private func add(_ received: ReceivedSong, as title: String) {
-        // The landing owns the unpacked folder now, so closing the preview mustn't remove it.
-        unpacked = nil
-        let audio = received.audio
-        Task {
-            defer { try? FileManager.default.removeItem(at: received.staging) }
-            do {
-                let prepared = try await Task.detached { try SongImporter.prepareReceived(from: audio) }.value
-                context.insert(ReceivedSongBuilder.song(from: received, prepared: prepared, title: title))
-                guard save() else { return }
-                landed = "“\(title)” is in your songs."
-                haptic(.medium)
-            } catch {
-                failure = "That song’s audio couldn’t be read."
-            }
-        }
+        let song = ReceivedSongBuilder.song(from: received, title: title)
+        context.insert(song)
+        guard save() else { return }
+        landedSong = song
+        landed = "“\(title)” is in your songs. Open it and choose your copy of the recording to play it."
+        haptic(.medium)
     }
 
     /// Saved rather than left to autosave: Door A can land practice seconds before the player

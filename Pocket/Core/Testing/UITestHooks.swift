@@ -80,15 +80,16 @@ enum UITestHooks {
     /// it on the neck** (ADR 0254), whose doors stay hidden for a piece with nothing on the neck. Read
     /// app-side through `NamingPieceSeed.action(for:)`.
     static let watchPieceArgument = "-seedWatchPiece"
-    /// `-receiveSongPack`: at launch, builds a `.redmoonpack` holding a short song (*Pack test*, sent by
-    /// *Tester*) and opens it on the receive door, the way a tapped file arrives (ADR 0236 D8). A UI test
+    /// `-receiveSongPack`: at launch, writes a sent song (*Pack test*, sent by *Tester*) as Send this song
+    /// writes one, a `.redmoonpractice` with no audio (ADR 0355 D2), and opens it on the receive door the
+    /// way a tapped file arrives. The name is from when it was a `.redmoonpack` (ADR 0236 D8). A UI test
     /// can't hand the app a file, and this is the whole receive path from that point on. Without it, a
     /// `-uiTesting` launch takes any received *Pack test* back out, so the starter track's card, which
     /// needs an empty library, still shows for the tests that want it. Read app-side through
     /// `ReceivedPackSeed`.
     static let receivePackArgument = "-receiveSongPack"
-    /// `-receiveRoutinePack`: the same, for a routine sent with its song (ADR 0236 D6): *Pack routine*, a
-    /// block on *Pack test*'s loop and a block playing the song. Without it, a `-uiTesting` launch takes
+    /// `-receiveRoutinePack`: the same, for a routine sent with its song (ADR 0236 D6, ADR 0355 D3): *Pack
+    /// routine*, a block on *Pack test*'s loop and a block playing the song. Without it, a `-uiTesting` launch takes
     /// any received *Pack routine* back out with the song.
     static let receiveRoutinePackArgument = "-receiveRoutinePack"
     /// `-receiveSharedAudio`: at launch, writes a short tone, *Shared tone.m4a*, and opens it on the

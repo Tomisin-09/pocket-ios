@@ -22,9 +22,9 @@ struct SharedSongCover: ViewModifier {
 }
 
 #if DEBUG
-/// The UI tests' ways in to the receive door, each opened as a tapped file is: a pack built at launch
-/// (ADR 0236 D8), and an audio file shared from another app (ADR 0273), at launch or on the first return
-/// from the background, over whatever screen the test left open.
+/// The UI tests' ways in to the receive door, each opened as a tapped file is: a sent song or routine
+/// written at launch (ADR 0236 D4, D6), and an audio file shared from another app (ADR 0273), at launch
+/// or on the first return from the background, over whatever screen the test left open.
 struct ReceiveDoorTestFiles: ViewModifier {
     let open: @MainActor (URL) -> Void
     /// The app has been in the background since launch, so the next return is the share arriving.

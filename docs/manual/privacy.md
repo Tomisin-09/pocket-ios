@@ -49,7 +49,8 @@ full. And a take recorded next to a playing song may have picked that song up th
 
 See [Settings ▸ Your data](reference/settings.md#your-data).
 
-A single take, a song's audio, a song sent with its loops, a routine sent with its songs, a tab, a
+A single take, a song's audio, a song sent with its loops (its audio never goes with it), a routine
+sent with its songs (theirs doesn't either), a tab, a
 [month's recap picture](journal-and-practice-log.md#a-month-in-full), or your [practice log as a
 spreadsheet](journal-and-practice-log.md#the-log-as-a-spreadsheet) can leave the same way, each from its own screen: the file is made on your device and handed to the share
 sheet, and nothing is uploaded. A song or a routine you **send** carries your artist name, if you've

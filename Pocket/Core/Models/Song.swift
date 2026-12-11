@@ -114,8 +114,9 @@ final class Song {
     // ADR 0219 it means one of two: that sample, **or** the bundled starter track, which takes no
     // bookmark because a bookmark into the app bundle resolves to a path that moves on every app
     // update. The two are told apart by `audioFileName`, which the starter track has and the
-    // sample does not; `hasImportedAudio` below is the test that matters, and
-    // `SongAudioResolver.resolve` prefers the owned copy over any bookmark regardless.
+    // sample does not; `SongAudioResolver.resolve` prefers the owned copy over any bookmark
+    // regardless. Whether the sample plays is `playsGeneratedSample` (Song+Sample), which also needs
+    // the demo's id: a song somebody sent has no bookmark and no copy either (ADR 0355 D4).
     var sourceID: String
     var sourceRaw: String
     var bookmark: Data?

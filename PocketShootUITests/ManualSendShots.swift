@@ -3,16 +3,16 @@ import XCTest
 /// The manual's figures of a song or a routine leaving and arriving (ADR 0236): **Send this song**,
 /// **Add this song?**, **Add this routine?** and **Send this routine**.
 ///
-/// **Its own pass, `send`.** The routine test lands a routine and its song (that is the only way to a
-/// routine whose song can go), and a pass is an erased device, so nothing else sees them.
+/// **Its own pass, `send`.** The routine test lands a routine and its song, and a pass is an erased
+/// device, so nothing else sees them.
 ///
-/// The packs are `ReceivedPackSeed`'s, which under `-seedScreenshots` are the manual's rather than the
-/// suite's: Slow Bend sent by Jack Trader, and *Low Road, start to finish* with *Low Road* in it.
+/// The files are `ReceivedPackSeed`'s, which under `-seedScreenshots` are the manual's rather than the
+/// suite's: Slow Bend sent by Jack Trader, and *Low Road, start to finish* with *Low Road* in it. Both are
+/// `.redmoonpractice` files with no audio (ADR 0355).
 final class ManualSendShots: ManualShotCase {
 
-    /// `songs/send-song` — Song details ▸ Audio file ▸ Send this song…, on Feels. The song is played first, because a
-    /// seeded song is linked to its file until it plays (`SongAudioResolver.adoptIfNeeded`), and Send
-    /// needs Red Moon's own copy.
+    /// `songs/send-song` — Song details ▸ Audio file ▸ Send this song…, on Feels. The song is opened first,
+    /// since Song details is a hold on its title. Send needs no copy of the audio (ADR 0355 D2).
     @MainActor
     func testSendSong() {
         let app = launchForShoot()
@@ -53,7 +53,7 @@ final class ManualSendShots: ManualShotCase {
         XCTAssertTrue(preview.waitForExistence(timeout: Self.shootTimeout),
                       "the pack didn't open on the receive door.\n\(stepLog)")
         capture(app, slug: "songs/receive-song", assertingOnScreen: "Add this song?",
-                orBeginningWith: ["Sent by Jack Trader"])
+                orBeginningWith: ["Sent from Red Moon"])
         preview.buttons["Cancel"].tap()
         note("cancelled")
     }

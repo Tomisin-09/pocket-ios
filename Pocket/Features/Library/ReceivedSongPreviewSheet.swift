@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A song somebody sent, shown **before** it lands (ADR 0236 D4, after ADR 0188 D9): what it is, who sent
-/// it, what comes with it, and the name it will take here.
+/// it, what comes with it, and the name it will take here. And what doesn't come: the audio (ADR 0355 D4),
+/// which the receiver adds from their own copy once it's in.
 ///
 /// Reads every count off `ReceivedSong`, so what's shown and what lands come from one place.
 struct ReceivedSongPreviewSheet: View {
@@ -42,7 +43,8 @@ struct ReceivedSongPreviewSheet: View {
                 }
 
                 Section {
-                    Text("Its loops come with their speeds and ramps, ready to practise. The sender’s pieces, "
+                    Text("Its loops come with their speeds and ramps. The audio doesn’t come with it: open the "
+                         + "song and choose your own copy of the recording to play it. The sender’s pieces, "
                          + "mastery and practice history stayed with them.")
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textSecondary)
@@ -68,12 +70,12 @@ struct ReceivedSongPreviewSheet: View {
         }
     }
 
-    /// *Sent by Tomisin from Red Moon 1.3 on …*: on this door, the only provenance there is (D7).
+    /// *Sent from Red Moon 1.3 on …. The sender gave their name as Tomisin.*: on this door, the only
+    /// provenance there is (D7). The name is the file's word, not a fact, and reads as one (ADR 0356 D4).
     private var provenance: String {
-        let who = received.senderName.map { "Sent by \($0) from" } ?? "Sent from"
-        return "\(who) Red Moon \(received.appVersion) on "
-            + received.exportedAt.formatted(date: .abbreviated, time: .shortened)
-            + ". Adding it makes your own copy — nothing in your library is changed or replaced."
+        ReceivedProvenance.line(senderName: received.senderName, appVersion: received.appVersion,
+                                exportedAt: received.exportedAt)
+            + " Adding it makes your own copy — nothing in your library is changed or replaced."
     }
 
     /// *92 BPM · 4/4*, when the song has a tempo.

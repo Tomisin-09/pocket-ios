@@ -111,10 +111,10 @@ final class SongPlayAlongModel {
         guard !loaded, !isPreview else { return }
         isLoading = true
         defer { isLoading = false }
-        if song.hasImportedAudio {
-            await loadImportedFile()
-        } else {
+        if song.playsGeneratedSample {
             await loadDemoSample()
+        } else {
+            await loadImportedFile()
         }
         // The song's shift (ADR 0305 D4): a play-along plays the song as it's set to sound.
         engine.setPitch(semitones: song.heardShift)
