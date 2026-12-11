@@ -379,11 +379,20 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
   4. A synthesised drone. **Started: ADR 0352** (2026-12-09), the synth and its schedule, heard first
      on a Debug-only screen. **Accepted 2026-12-09:** all three sounds, voicings and registers ship (D9);
      the metronome screen redesign builds on it. **Built: ADR 0353** slice 1, the drone in the metronome
-     with its own page in the band sheet. The playing view (its slice 2) waits for the keys files.
+     with its own page in the band sheet. The playing view (its slice 2) waits for the keys files:
+     cut on 2026-12-11 (ADR 0357), still to be bundled.
   5. Grooves.
   6. Chord loops.
 
 ### Recordings
+
+**Replaced on 2026-12-11 (ADR 0357).** The kit, keys and guitar come from five CC0 sample libraries,
+chosen by ear from comparison files and cut by `scripts/cut-sounds.py` into the brief's names: 84 kit
+hits with two kicks (`kick` for the rock side, `kick_jazz` for the jazz side), 51 keys notes with a
+gentle lo-fi tone built in, and 42 guitar notes. Every source is credited in the app, which needs a
+credits screen in the change that first ships one. Still to record: the four muted strums. The
+producer's part is the groove patterns; their keys may be tested against these later. The drone is
+synthesised (ADR 0352). What follows is the original plan.
 
 Tomisin may record drums and guitar with a collaborator. The brief above holds the list:
 

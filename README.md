@@ -84,7 +84,12 @@ known:
 
 ```sh
 scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
+scripts/cut-sounds.py                          # the band's 177 files from the CC0 libraries (ADR 0357); needs numpy
 ```
+
+The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
+files the script writes; it refuses a folder inside the repo. Beside them it writes `provenance.json`,
+the library and file each one was made from.
 
 ### Working on sound
 
