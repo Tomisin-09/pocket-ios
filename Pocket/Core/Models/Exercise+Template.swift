@@ -3,7 +3,8 @@ import Foundation
 /// Typed access to an exercise's **content-template payload** (ADR 0065 T4/T5). The blob is
 /// opaque `Data` on the model; every decode/encode of it lives here so no call site parses it
 /// by hand and the forward-compatible fallback (undecodable ⇒ nil ⇒ metronome renderer) is
-/// enforced in one place.
+/// enforced in one place. Every accessor returns its content **held** to its editor's ranges (ADR 0356 D7,
+/// `DrillContentLimits`), so nothing past here reads a number an editor couldn't have made.
 extension Exercise {
 
     /// The runtime **renderer** (ADR 0065) — *derived* from the template, never stored separately.
@@ -34,7 +35,7 @@ extension Exercise {
     /// renderer (T5).
     var strumPattern: StrumPattern? {
         guard kind == .strumming, let data = templatePayload else { return nil }
-        return try? JSONDecoder().decode(StrumPattern.self, from: data)
+        return (try? JSONDecoder().decode(StrumPattern.self, from: data))?.held
     }
 
     /// Encode a strumming pattern onto the payload. **Does not touch the template** — the template
@@ -54,8 +55,8 @@ extension Exercise {
     /// that isn't a `FretboardContent` is best-effort decoded as one and wrapped in `.custom`.
     var fretboardContent: FretboardContent? {
         guard kind == .fretboard, let data = templatePayload else { return nil }
-        if let content = try? JSONDecoder().decode(FretboardContent.self, from: data) { return content }
-        if let drill = try? JSONDecoder().decode(FretboardDrill.self, from: data) { return .custom(drill) }
+        if let content = try? JSONDecoder().decode(FretboardContent.self, from: data) { return content.held }
+        if let drill = try? JSONDecoder().decode(FretboardDrill.self, from: data) { return .custom(drill.held) }
         return nil
     }
 
@@ -81,7 +82,7 @@ extension Exercise {
     /// payload is absent, or it can't be decoded. A `nil` sends the run to the metronome renderer (T5).
     var chordProgression: ChordProgression? {
         guard kind == .chords, let data = templatePayload else { return nil }
-        return try? JSONDecoder().decode(ChordProgression.self, from: data)
+        return (try? JSONDecoder().decode(ChordProgression.self, from: data))?.held
     }
 
     /// Encode a chord progression onto the payload — leaves the immutable template alone (ADR 0068,
@@ -96,7 +97,7 @@ extension Exercise {
     /// (T5).
     var strumChordSheet: StrumChordSheet? {
         guard kind == .strumChords, let data = templatePayload else { return nil }
-        return try? JSONDecoder().decode(StrumChordSheet.self, from: data)
+        return (try? JSONDecoder().decode(StrumChordSheet.self, from: data))?.held
     }
 
     /// Encode a strum-chord sheet onto the payload — leaves the immutable template alone (ADR 0068,
