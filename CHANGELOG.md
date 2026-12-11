@@ -168,6 +168,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   larger than any practice file is refused with *This file is too large to be a Red Moon practice
   file.* The preview now says *The sender gave their name as …* rather than *Sent by …*, since nothing
   proves who wrote a file, and a file that names Red Moon itself as its sender shows no name.
+- **A drill's own pattern is checked too** (ADR 0356 D7). A drill's run, drawn notes, chords, strum
+  pattern and beat row are held to what its editor can make wherever they're read, so a file, a
+  restored backup or anything already saved can't hold a pass count, fret or chord length that freezes
+  or crashes the app when the drill opens: a run of a trillion passes plays the editor's eight, a note
+  past the 24th fret sits on the 24th. Drills made in Red Moon are unchanged.
 - **A song with no audio asks for its file instead of playing a made-up tune** (ADR 0355). The song
   player, a loop in a routine and a play-along used to play the generated demo arpeggio for any song
   with neither a copy nor a link to a file. Only the demo song plays it now; any other song without

@@ -106,7 +106,8 @@ extension MetronomeSetup {
     /// Decode a stored payload; `nil` when there is none or it can't be read.
     static func decoding(_ data: Data?) -> MetronomeSetup? {
         guard let data else { return nil }
-        return try? JSONDecoder().decode(MetronomeSetup.self, from: data)
+        // Held to what a bar can be (ADR 0356 D7): the one door every stored beat row comes through.
+        return (try? JSONDecoder().decode(MetronomeSetup.self, from: data))?.held
     }
 
     /// The payload to store for `setup`, written **over** `existing` so every key this build doesn't

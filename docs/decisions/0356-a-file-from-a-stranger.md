@@ -3,6 +3,8 @@
 - **Status:** Accepted — decided by Tomisin on 2026-12-10, in conversation: *"if this becomes as
   widespread as I hope, I could see people sharing practice routine files on the internet for people
   to use."* Built on `pocket-530-a-file-from-a-stranger`, and shipped with ADR 0355 in PR #514.
+  **Slice 2 (D7), 2026-12-11:** a drill's own content is held too, decided by Tomisin (*"let's close
+  the drill templates gap"*), built on `pocket-531-drill-template-ceilings`.
 - **Date:** 2026-12-10
 - **Amends:** ADR 0188 — **D1**: the receive door's distrust covers a file's **values** as well as its
   ids. Every number is held to its editor's range, and every list and piece of text to a length,
@@ -117,16 +119,46 @@ the host of user-generated content: Apple's guideline 1.2 then asks for a way to
 material, report it and block its author, and the UK's Online Safety Act puts duties on services where
 users see each other's content. That is its own decision, not made here.
 
+### D7 — A drill's own content is held where it is read (slice 2)
+
+D1 held every field of a record, but a drill's **content**, its template's run, chords or strum
+pattern and its beat row, was held by its shape only (D2). Each content type decodes its own, with
+floors and no ceilings, and the drawn run and the strum and chord types with no floors either. What
+that let through, read from the code (the endless loop also seen, in the fuzz test below):
+
+- a generated run with a pass count of a trillion looped a trillion times when the drill was opened;
+- a finger, anchor or climb near `Int.max` overflowed the addition before the fret was clamped, and a
+  drawn note's fret overflowed working out its note name: both traps, so a crash;
+- a chord held for `Int.max` beats overflowed the progression's length, and a beat grouping of
+  `[Int.max, 1]` overflowed the sum that checks whether it fits the bar.
+
+**So every content type is held to its editor's ranges** (`DrillContentLimits`), by D1's rule: frets
+on a real neck, strings on the board, a run's passes to the editor's eight, a chord's beats to the
+progression editor's sixteen, a Triads step's bars to the progression builder's eight, a note rate to
+D1's one to eight, and each list to a length no editor reaches.
+
+- **Where it is read, not where it arrives.** Every decode of a drill's content goes through two
+  places, `Exercise`'s template accessors and `MetronomeSetup.decoding`, and both apply `held`. So a
+  received file, a restored archive and anything already in a store are held alike. This is wider
+  than D1, which holds only what comes through the receive door, and it is why the archive door's
+  content no longer needs trusting (below). The bytes stored are left as they are; an editor that
+  saves writes the held value back.
+- **Never narrower than an editor.** Every range is an editor's own or wider, so a drill anyone made
+  in Red Moon passes through unchanged: a test holds every starter and preset to that.
+- **Kept whole or not at all, where a clamp would change the meaning.** A drawn run's note lengths
+  and a beat row's grouping are each a list the app already ignores when it doesn't fit (the run plays
+  the even grid; the meter plays its own grouping). One with a value outside its range is dropped,
+  not clamped: a grouping of `[0, 7]` clamped to `[1, 7]` would fit a meter of eight it was never
+  written for.
+
 ## Not decided here
 
-- **Ceilings inside each drill template.** Fourteen templates each decode their own content, with
-  floors and no ceilings (`FretboardRun.passCount` is at least one and at most anything). D2 holds that
-  content by its shape only. Giving each template its ranges is the next slice.
 - **Signed files for Red Moon's own routines.** A signature proves who wrote a file, not that it is
   safe, and needs keys this app doesn't hold. Worth it only if Red Moon publishes routines as files.
 - **An in-app gallery** (D6).
 - **The archive door.** *Restore your archive* stays trusted, as 0188 D1 decided: it is your own
-  backup, and the app offers no way to restore someone else's.
+  backup, and the app offers no way to restore someone else's. A drill's content from it is held
+  since D7, as everything read is; the rest of an archive's records are not held by D1.
 - **Audio shared in from another app** (0273) is decoded by Apple's own code. A malformed media file is
   the one route to an iPhone that malware has used, and the defence is keeping iOS up to date. The same
   file would reach the same code in Messages or Files.
@@ -139,3 +171,8 @@ users see each other's content. That is its own decision, not made here.
 - **Tests:** `ReceivedPracticeLimitsTests` holds every range, the text rules, the name and version
   rules and the size cap. A file the app wrote passes through unchanged, and a hostile drill's run shape
   can be worked out without trapping.
+- **Tests for D7:** `DrillContentLimitsTests` holds each case above through the real decoders and
+  every starter and preset unchanged. `DrillContentFuzzTests` reads a seeded few thousand drills no
+  editor makes through the same accessors and plays each the way its screen does. With `held` taken
+  out of the accessors, the fuzz test's fretboard round looped without end and every hostile test
+  failed: each now stops at its first failure, so a regression is a red, not a hang.

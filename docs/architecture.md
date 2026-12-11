@@ -2599,6 +2599,14 @@ true (ADR 0150 §118-121).
     a JSON file through `ReceivedPracticeLimits.contents(of:)`, which never reads past 16 MB
     (`ReceiveFailure.tooLarge`). The preview's provenance line is `ReceivedProvenance.line`, which
     gives the sender's name as their own word.
+  - **A drill's own content is held where it is read** (ADR 0356 D7, `DrillContentLimits.swift` and
+    `+Rhythm`). The door's shape check (above) can't see inside a template's content, so each content
+    type has a `held` value (`FretboardContent`, `StrumPattern`, `ChordProgression`, `StrumChordSheet`,
+    `MetronomeSetup`) that clamps every number to its editor's range and cuts each list to a length
+    no editor reaches; a drawn run's lengths and a beat row's grouping are dropped whole instead. The
+    four template accessors in `Exercise+Template.swift` and `MetronomeSetup.decoding` apply it, and
+    they are the only decodes of that content, so the receive door, the archive door and the store
+    all read held content. Stored bytes are not rewritten.
   - **A received routine or drill waits behind the plan** (ADR 0256 D2): the host wraps their
     preview sheets in `PlanGated`, so the file is still read and closing the wall discards it as
     closing the preview always has. A received song never waits. (0237 had removed the old Pro gate,
