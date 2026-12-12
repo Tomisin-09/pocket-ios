@@ -63,6 +63,11 @@ the only measure a loop or a song shows. The dots go from:
 What stays is each loop's command badge, and the song's speed: *slowest 70%*, or *full speed*
 (`SongSpeed`, 0250 D8). That becomes the song's one progress line wherever the dots were.
 
+**Decided in the build:** Song details' header says *Not measured* for a song whose loops have no
+command yet, and nothing for a song with no loops, where there is nothing to measure. The Progress
+screen's first row is **Speed**, *Not measured* until a loop has a command, and *Slowest loop* names
+the loop alone, since its speed is the row above; the footer says what the speed is (D13).
+
 ### D2. The ratings already given stay in the data and stop showing
 
 No migration. `Loop.mastery`, `masteryAtSpeed` and `previousMastery` stay in the schema and in
@@ -141,17 +146,28 @@ The *Mastery* grouping becomes *Speed*. Its sections follow the song's slowest m
 tiers had (the marker orange, the Library's teal, green, and neutral), and the card's dots give way to
 its speed line. A library left grouped by Mastery opens grouped by Speed: the stored value is kept.
 
-**Decided in the build:** the tier edges at 75% and 100%.
+**Decided in the build:** the tier edges at 75% and 100%. Inside a tier the songs go slowest
+first too, then by title, so the descending flip reads fastest first. At accessibility text sizes
+the card's speed line goes under the rest of the card: beside it, the title was squeezed to a few
+letters.
 
 ### D8. The Loops library sorts by command
 
 The *Mastery* sort goes, and *Command* stays. A library left sorted by Mastery opens sorted by
 Command. Its rows keep their command badge and lose their dots.
 
+**Found in the build:** the Loops library's rows already showed no dots, so the sort is the change.
+
 ### D9. Home's cards
 
 A song's card shows its speed line where its dots were, and a loop's shows its command (*—* when it
 has none). Exercise cards keep their dots.
+
+**Decided in the build:** a song with no measured loop reads *—* too, the em dash an unrated
+exercise shows, and VoiceOver says *Not measured* (*No command yet* for a loop). A loop last played
+in Improvise still shows nothing: a bed to solo over isn't something you measure yourself on, which
+is why its run logs no tempo either. The words sit beside the title, or under it when they don't
+fit: at the largest text sizes, beside it, they squeezed the title to *…*.
 
 ### D10. The loop's edit sheet
 
@@ -199,8 +215,9 @@ All three land on one branch and in one pull request, so `main` never shows a so
 place and not in another.
 
 1. **The song player:** D1 on the player (the title strip and the loop rows), D3, D4 and D6.
-2. **The other surfaces:** D1 everywhere else, and D7–D10.
-3. **The logic:** D2's derived code, D5, D11, D12 and D13.
+2. **The other surfaces:** D1 everywhere else, and D7–D10. D13's Command ⓘ and Song details' words
+   came with them: D10 changes the ⓘ, and the Progress screen's footer had to say what the speed is.
+3. **The logic:** D2's derived code, D5, D11, D12 and the rest of D13.
 
 ## Alternatives rejected
 
@@ -225,5 +242,5 @@ place and not in another.
   sets one from its last screen.
 - Pure logic gains tests: the command line's state (D3), the write and its undo (D4), the planner's
   loop term (D11) and *Mastered* (D12).
-- The manual's figures of the song player, Song details and the Songs library go stale. They are
-  reshot once slice 2 is built.
+- The manual's figures of the song player, Song details, the Songs library, Home and the loop's
+  edit sheet go stale. They are reshot once slice 2 is built.

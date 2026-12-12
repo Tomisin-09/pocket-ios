@@ -15,7 +15,7 @@ import XCTest
 ///
 /// **This figure was parked for months on a belief the source does not support** — that a broken song
 /// puts an audio-unavailable row into every library figure. It does not. `SongCard` renders title,
-/// artist, metadata, collections and mastery, and the library list never calls `SongAudioResolver` at
+/// artist, metadata, collections and speed, and the library list never calls `SongAudioResolver` at
 /// all, so a song with no audio behind it looks completely ordinary in the list. The state appears in
 /// exactly two places: this notice, and Song details ▸ Audio.
 final class ManualMissingAudioShots: ManualShotCase {

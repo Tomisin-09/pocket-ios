@@ -26,8 +26,12 @@ struct LoopCommandLine: Equatable {
     var commandValue: String { commandPercent.map { "\($0)%" } ?? "—" }
 
     /// What VoiceOver reads for the left of the line, rather than *em dash* for a loop with no command.
-    var commandAccessibilityLabel: String {
-        commandPercent.map { "Command \($0) percent" } ?? "No command yet"
+    var commandAccessibilityLabel: String { Self.commandAccessibilityLabel(commandPercent) }
+
+    /// What VoiceOver reads for a loop's command wherever it is shown in words, the speed bar's line
+    /// and Home's loop card (ADR 0359 D9): *Command 85 percent*, or *No command yet*.
+    static func commandAccessibilityLabel(_ percent: Int?) -> String {
+        percent.map { "Command \($0) percent" } ?? "No command yet"
     }
 
     /// The capsule's words.

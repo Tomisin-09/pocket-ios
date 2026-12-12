@@ -47,10 +47,12 @@ sessions, because a tempo nobody has rated yet is exactly the one worth working 
 
 ## Command tempo
 
-> The fastest speed you own this loop at, as a % of the original. Command is speed; Mastery is cleanliness — deliberately two axes.
+> The fastest speed you play this loop cleanly, as a % of the original.
 
-**Where you set it.** The same loop edit sheet, under **Command tempo**. It is expressed as a
-percentage of the song's original speed, so 100% means you have it at the tempo the record is at.
+**Where you set it.** On the song player: play the loop at the speed you play it cleanly, and tap
+*Set 92% as command* under the speed slider. It is also in the loop edit sheet, under **Command
+tempo**. It is expressed as a percentage of the song's original speed, so 100% means you play it
+cleanly at the tempo the record is at.
 
 <!-- shot: terms/command-tempo-info | role: detail
      | alt: The Command tempo row in the loop edit sheet with its ⓘ popover open
@@ -83,20 +85,18 @@ Type is descriptive, not functional — nothing in the app behaves differently b
 riff rather than a lick. It exists so that a library of eighty loops can still be sorted into things
 you recognise.
 
-## Mastery, on a song
+## Speed, on a song
 
-> Averaged from this song's loops, each at its current tempo — rate individual loops to set it. “Unrated” until at least one loop has a mastery. Beside it is your slowest loop's tempo: the song only goes as fast as that.
+> The song only goes as fast as its slowest loop, so its speed is that loop's command tempo: the fastest you play it cleanly. “Not measured” until one of its loops has a command tempo.
 
-**Where you find it.** Hold a song's title in the player, or open the song's details from the
-library, and **Mastery** appears among its details. You cannot set it directly — it is derived, and
-the way to move it is to rate the loops underneath it.
+**Where you find it.** Under the song's title in the player, on its card in the Song library and on
+Home, and in the song's details, where **Progress** names the loop that sets it under **Slowest
+loop**. It reads *slowest 60%*, or *full speed* once every loop you have measured is at the record's
+own tempo. You cannot set it directly: the way to move it is to raise the command tempo of the loops
+underneath it, and the slowest of them first.
 
-**It counts each loop at the tempo it is at now.** A loop you have just raised has no rating yet, so
-it drops out of the average until you rate it again — the details say how many loops the dots stand
-for, as in *2 of 3 loops rated*. The speed sits beside it rather than inside it: under the dots in
-the player's title strip, *slowest 60%*, or *full speed* once every loop you have measured is at the
-record's own tempo. Song details name the loop that sets it, under **Slowest loop**. Mastery and
-speed stay two separate facts here too; the app never folds one into the other.
+The Song library can be grouped by it. Under **Speed** the songs fall into four bands, slowest
+first: *Under 75%*, *75–99%*, *Full speed* and *Not measured*.
 
 ## Your command tempo, on an exercise
 

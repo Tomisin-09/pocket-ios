@@ -185,7 +185,7 @@ struct LibraryView: View {
     /// The grouping/search projection of a song (ADR 0035).
     private func fields(for song: Song) -> SongGroupFields {
         SongGroupFields(title: song.title, artist: song.artist, album: song.album,
-                        genre: song.genre, mastery: song.mastery,
+                        genre: song.genre, speedPercent: song.speedReading?.percent,
                         dateAdded: song.dateAdded)
     }
 

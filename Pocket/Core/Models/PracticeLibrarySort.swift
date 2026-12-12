@@ -10,15 +10,33 @@ protocol LibrarySortKey: CaseIterable, Identifiable, Hashable {
 
 /// How the **Loops** library inside Practice is ordered (ADR 0056). The user picks one key;
 /// the same rows re-sort under it. The raw value persists the choice across launches.
-enum LoopSortKey: String, CaseIterable, Identifiable, LibrarySortKey {
+///
+/// **Raw values by hand**, so a retired one can still be read: the Mastery sort went with the loop's
+/// rating (ADR 0359 D8), and a library left sorted by it opens sorted by Command.
+enum LoopSortKey: CaseIterable, Identifiable, LibrarySortKey, RawRepresentable {
     /// The loop's song title, then loop name — the default, so a song's loops read together.
     case song
     /// Loop name, A→Z.
     case name
-    /// The measured command speed (× of original) — your fastest/slowest owned loops.
+    /// The command speed (× of original) — your fastest/slowest loops.
     case commandTempo
-    /// How cleanly you own the loop (0–5, unrated last) — surfaces what needs work.
-    case mastery
+
+    init?(rawValue: String) {
+        switch rawValue {
+        case "song": self = .song
+        case "name": self = .name
+        case "commandTempo", "mastery": self = .commandTempo   // "mastery": the retired sort, above
+        default: return nil
+        }
+    }
+
+    var rawValue: String {
+        switch self {
+        case .song: "song"
+        case .name: "name"
+        case .commandTempo: "commandTempo"
+        }
+    }
 
     var id: String { rawValue }
 
@@ -28,7 +46,6 @@ enum LoopSortKey: String, CaseIterable, Identifiable, LibrarySortKey {
         case .song: "Song"
         case .name: "Name"
         case .commandTempo: "Command"
-        case .mastery: "Mastery"
         }
     }
 }
@@ -107,8 +124,6 @@ struct LoopSortFields {
     let songTitle: String
     /// The effective command speed (× of original) — `Loop.command`.
     let command: Double
-    /// Cleanliness 0–5, or `nil` when never rated (sorts last ascending). ADR 0039.
-    let mastery: Int?
 }
 
 /// The sort-relevant projection of an `Exercise` (see `LoopSortFields`).
@@ -212,11 +227,6 @@ enum PracticeLibrarySort {
             return byName(lhs, rhs)
         case .commandTempo:
             if lhs.command != rhs.command { return lhs.command < rhs.command }
-            return byName(lhs, rhs)
-        case .mastery:
-            // Unrated (`nil`) reads as "unknown need" → sorts after every rating ascending.
-            let left = lhs.mastery ?? Int.max, right = rhs.mastery ?? Int.max
-            if left != right { return left < right }
             return byName(lhs, rhs)
         }
     }

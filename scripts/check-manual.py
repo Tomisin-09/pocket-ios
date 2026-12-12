@@ -92,7 +92,7 @@ def swift_literal_at(text, index):
 
 
 def unescape(value):
-    # `\u{201C}` is not decoration: `PracticeFieldInfo.songMastery` spells its
+    # `\u{201C}` is not decoration: `PracticeFieldInfo.songSpeed` spells its
     # curly quotes that way, and a manual page quoting the *rendered* string is
     # correct while a checker comparing the *escaped* one reports drift that
     # isn't there. Decoding here keeps C5 comparing like with like.

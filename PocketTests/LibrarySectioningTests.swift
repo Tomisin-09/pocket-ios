@@ -17,29 +17,50 @@ final class LibrarySectioningTests: XCTestCase {
     private let hour: TimeInterval = 3_600
 
     private func fields(_ title: String, artist: String = "", album: String = "",
-                        genre: String = "", mastery: Int? = 0,
+                        genre: String = "", speed: Int? = nil,
                         dateAdded: Date? = nil) -> SongGroupFields {
         SongGroupFields(title: title, artist: artist, album: album, genre: genre,
-                        mastery: mastery, dateAdded: dateAdded)
+                        speedPercent: speed, dateAdded: dateAdded)
     }
 
     private func sections(_ items: [SongGroupFields], by grouping: SongGrouping) -> [LibrarySection<SongGroupFields>] {
         LibrarySectioning.sections(items, by: grouping, now: now, calendar: calendar) { $0 }
     }
 
-    // MARK: - masteryTier
+    // MARK: - speedTier (ADR 0359 D7)
 
-    func testMasteryTierBoundaries() {
-        XCTAssertEqual(LibrarySectioning.masteryTier(0).title, "Needs work")
-        XCTAssertEqual(LibrarySectioning.masteryTier(1).title, "Needs work")
-        XCTAssertEqual(LibrarySectioning.masteryTier(2).title, "Solid")
-        XCTAssertEqual(LibrarySectioning.masteryTier(3).title, "Solid")
-        XCTAssertEqual(LibrarySectioning.masteryTier(4).title, "Polished")
-        XCTAssertEqual(LibrarySectioning.masteryTier(5).title, "Polished")
+    /// The two edges, from both sides: 75% opens the middle tier and 100% the top one, judged on the
+    /// whole percent the song's speed line shows.
+    func testSpeedTierEdges() {
+        XCTAssertEqual(LibrarySectioning.speedTier(25).title, "Under 75%")
+        XCTAssertEqual(LibrarySectioning.speedTier(74).title, "Under 75%")
+        XCTAssertEqual(LibrarySectioning.speedTier(75).title, "75–99%")
+        XCTAssertEqual(LibrarySectioning.speedTier(99).title, "75–99%")
+        XCTAssertEqual(LibrarySectioning.speedTier(100).title, "Full speed")
+        XCTAssertEqual(LibrarySectioning.speedTier(150).title, "Full speed")
     }
 
-    func testMasteryTierNilIsUnrated() {
-        XCTAssertEqual(LibrarySectioning.masteryTier(nil).title, "Unrated")
+    func testSpeedTierNilIsNotMeasured() {
+        XCTAssertEqual(LibrarySectioning.speedTier(nil).title, "Not measured")
+    }
+
+    /// The headers are literals so the manual can quote them; this holds them to the edges the tiers
+    /// are cut at, so moving an edge without its header fails here.
+    func testSpeedTierTitlesNameTheirEdges() {
+        let nearly = SongSpeed.nearlyFullPercent, full = SongSpeed.fullSpeedPercent
+        XCTAssertEqual(SongSpeed.Tier.underThreeQuarters.title, "Under \(nearly)%")
+        XCTAssertEqual(SongSpeed.Tier.nearlyFull.title, "\(nearly)–\(full - 1)%")
+        XCTAssertEqual(SongSpeed.Tier(percent: nearly - 1), .underThreeQuarters)
+        XCTAssertEqual(SongSpeed.Tier(percent: full - 1), .nearlyFull)
+        XCTAssertEqual(SongSpeed.Tier(percent: full), .fullSpeed)
+    }
+
+    /// The grouping's stored value is the one Mastery had, so a library left grouped by Mastery
+    /// opens grouped by Speed rather than falling back to the default.
+    func testALibraryLeftGroupedByMasteryOpensGroupedBySpeed() {
+        XCTAssertEqual(SongGrouping(rawValue: "mastery"), .speed)
+        XCTAssertEqual(SongGrouping.speed.label, "Speed")
+        XCTAssertFalse(SongGrouping.allCases.map(\.label).contains("Mastery"))
     }
 
     // MARK: - dateBucket
@@ -74,16 +95,39 @@ final class LibrarySectioningTests: XCTestCase {
         XCTAssertEqual(LibrarySectioning.alphaSection("   ", emptyTitle: "Unknown Artist").title, "Unknown Artist")
     }
 
-    // MARK: - sections: mastery
+    // MARK: - sections: speed (ADR 0359 D7)
 
-    func testMasterySectionsOrderedNeedsWorkFirstUnratedLast() {
+    func testSpeedSectionsOrderedSlowestFirstNotMeasuredLast() {
         let result = sections([
-            fields("Polished one", mastery: 5),
-            fields("Rough one", mastery: 0),
-            fields("Solid one", mastery: 3),
-            fields("Loopless one", mastery: nil)
-        ], by: .mastery)
-        XCTAssertEqual(result.map(\.title), ["Needs work", "Solid", "Polished", "Unrated"])
+            fields("Full one", speed: 100),
+            fields("Slow one", speed: 40),
+            fields("Close one", speed: 85),
+            fields("Unmeasured one", speed: nil)
+        ], by: .speed)
+        XCTAssertEqual(result.map(\.title), ["Under 75%", "75–99%", "Full speed", "Not measured"])
+    }
+
+    /// Within a tier the slowest song comes first, so the tier reads in the order its songs need the
+    /// work; a tie, and the unmeasured, go by title.
+    func testSpeedSectionItemsSlowestFirstThenTitle() {
+        let result = sections([
+            fields("Bravo", speed: 70),
+            fields("Alpha", speed: 70),
+            fields("Charlie", speed: 30),
+            fields("Zulu"),
+            fields("Mike")
+        ], by: .speed)
+        XCTAssertEqual(result.first?.items.map(\.title), ["Charlie", "Alpha", "Bravo"])
+        XCTAssertEqual(result.last?.items.map(\.title), ["Mike", "Zulu"])
+    }
+
+    /// Descending reads the whole list bottom-up: the fastest song first, the unmeasured at the top.
+    func testSpeedSectionsDescendingFlipsTiersAndSongs() {
+        let result = LibrarySectioning.sections([
+            fields("Slow", speed: 30), fields("Slower", speed: 20), fields("Unmeasured")
+        ], by: .speed, ascending: false, now: now, calendar: calendar) { $0 }
+        XCTAssertEqual(result.map(\.title), ["Not measured", "Under 75%"])
+        XCTAssertEqual(result.last?.items.map(\.title), ["Slow", "Slower"])
     }
 
     // MARK: - sections: recentlyAdded

@@ -6,22 +6,22 @@ private struct PreviewSeed {
     let title: String
     let artist: String
     let genre: String
-    /// Target derived mastery — applied to the sample's loops so `Song.mastery` rolls up to
-    /// it. `nil` clears the loops so the song lands in the "Unrated" bucket (ADR 0036).
-    let mastery: Int?
+    /// The command tempo given to every one of the sample's loops, so it is the song's speed (ADR 0359
+    /// D7). `nil` clears the loops so the song lands under "Not measured".
+    let speed: Double?
     let collections: [String]
 
     static let library: [PreviewSeed] = [
         .init(title: "Blue Hour", artist: "The Allmans", genre: "Blues",
-              mastery: 3, collections: ["blues"]),
+              speed: 0.85, collections: ["blues"]),
         .init(title: "Red Moon", artist: "Zydeco Trio", genre: "Folk",
-              mastery: 1, collections: ["blues", "needs-work"]),
+              speed: 0.55, collections: ["blues", "needs-work"]),
         .init(title: "Apex", artist: "Arc", genre: "Rock",
-              mastery: 5, collections: ["rock"]),
+              speed: 1.0, collections: ["rock"]),
         .init(title: "Slow Bend", artist: "Jack Trader", genre: "Rock",
-              mastery: 2, collections: []),
+              speed: 0.7, collections: []),
         .init(title: "3 Strikes", artist: "", genre: "",
-              mastery: nil, collections: ["needs-work"])
+              speed: nil, collections: ["needs-work"])
     ]
 }
 
@@ -35,10 +35,10 @@ private struct PreviewSeed {
         song.title = seed.title
         song.artist = seed.artist
         song.genre = seed.genre
-        if let mastery = seed.mastery {
-            song.loops.forEach { $0.mastery = mastery }
+        if let speed = seed.speed {
+            song.loops.forEach { $0.commandTempo = speed }
         } else {
-            song.loops = []   // no loops → derived mastery is nil ("Unrated")
+            song.loops = []   // no loops → no speed ("Not measured")
         }
         song.collections = seed.collections
         song.dateAdded = .now
@@ -61,7 +61,7 @@ private struct PreviewSeed {
         song.title = seed.title
         song.artist = seed.artist
         song.genre = seed.genre
-        if let mastery = seed.mastery { song.loops.forEach { $0.mastery = mastery } } else { song.loops = [] }
+        if let speed = seed.speed { song.loops.forEach { $0.commandTempo = speed } } else { song.loops = [] }
         song.collections = seed.collections
         song.dateAdded = .now
         container.mainContext.insert(song)

@@ -170,9 +170,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
-- **A loop is measured by its command tempo, and the song player's rating dots are gone** (ADR 0359).
-  The title strip shows the song's speed alone, *slowest 60%* or *full speed*, and each loop row its
-  command tempo. The ratings you had given are kept, but no longer shown.
+- **A loop is measured by its command tempo, and songs and loops no longer show rating dots**
+  (ADR 0359). A song shows its speed instead, *slowest 60%* or *full speed*: on the song player's
+  title strip, its card in the Songs library, Home's **Jump back in** card and Song details, whose
+  Progress screen names the loop that sets it. A loop shows its command tempo, on the song player's
+  rows and on Home. The Songs library's **Group by** offers **Speed** in place of Mastery, in four
+  groups, *Under 75%*, *75–99%*, *Full speed* and *Not measured*, with each card's colour stripe to
+  match; a library grouped by Mastery opens grouped by Speed. The Loops library loses its **Mastery**
+  sort, and opens sorted by Command if that's where you left it. The loop's edit sheet loses its
+  **Mastery** field. The ratings you had given are kept, but no longer shown. A drill's Done card
+  still asks how clean the run felt, and exercises keep their ratings.
 - **The song player's automator wears your theme.** The ramp's steps, the lit step while it runs, and
   **Set ramp**, **Resume** and **Run again** are in the theme's Practice colour, as the metronome's
   ramp is in the metronome's; they were system green. **Stop ramp** is the grey of the run screens'

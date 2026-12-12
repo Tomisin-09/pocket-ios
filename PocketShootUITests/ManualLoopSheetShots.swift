@@ -54,7 +54,7 @@ final class ManualLoopSheetShots: ManualShotCase {
 
         capture(app, slug: "looping/loop-edit-practice",
                 assertingOnScreen: "Edit loop",
-                alsoRequiring: ["Progress", "Mastery", "Focus", "Command tempo", "About Mastery"],
+                alsoRequiring: ["Progress", "Focus", "Command tempo", "About Command tempo"],
                 alsoServing: ["terms/info-button"])
     }
 
@@ -95,13 +95,13 @@ final class ManualLoopSheetShots: ManualShotCase {
         let info = element(in: app, labelStartingWith: "About Command tempo")
         scrollIntoFrame(info, called: "the Command tempo ⓘ", in: app)
         tap(info, labelled: "the Command tempo ⓘ",
-            revealing: element(in: app, labelStartingWith: "The fastest speed you own this loop at"),
+            revealing: element(in: app, labelStartingWith: "The fastest speed you play this loop cleanly"),
             called: "the Command tempo popover")
 
         capture(app, slug: "terms/command-tempo-info",
                 assertingOnScreen: "Edit loop",
                 alsoRequiring: ["Command tempo"],
-                orBeginningWith: ["The fastest speed you own this loop at"])
+                orBeginningWith: ["The fastest speed you play this loop cleanly"])
     }
 
     /// `reference/loop-automator` · `looping/automator` — the per-loop speed ramp (ADR 0013).

@@ -149,17 +149,20 @@ struct JumpBackInCard: View {
     /// grades off practice), so it cannot borrow `MasteryReadout`'s `nil` — that renders an em dash
     /// meaning *unrated*, which for a routine would state something untrue rather than nothing.
     enum Trailing {
-        /// A song or an exercise: its mastery out of five, or `nil` for genuinely unrated.
+        /// An exercise: its mastery out of five, or `nil` for genuinely unrated.
         case mastery(Int?)
+        /// A song or a loop: its progress in words, the song's speed or the loop's command (ADR 0359
+        /// D9), and what VoiceOver reads for it. Built by `speed(of:)` and `command(of:)`.
+        case progress(String, spoken: String)
         /// A routine: how many playable blocks it holds, rests excluded.
         case blocks(Int)
         /// Nothing to report — draws no readout at all (ADR 0219).
         ///
-        /// Distinct from `.mastery(nil)`, which draws an em dash meaning *unrated*. That is the right
-        /// answer for a song sitting in the library with no rating yet, and the wrong one for the
-        /// starter-track card before it has been tapped: there is no song yet, so "unrated" is a
-        /// readout about nothing. Caught on device — it built and tested clean and still read as a
-        /// stray dash floating at the card's edge.
+        /// Distinct from an em dash, which says *not measured yet*. That is the right answer for a
+        /// song sitting in the library with no loop measured, and the wrong one for the starter-track
+        /// card before it has been tapped: there is no song yet, so the dash is a readout about
+        /// nothing. Caught on device — it built and tested clean and still read as a stray dash
+        /// floating at the card's edge.
         case none
     }
 
@@ -174,6 +177,12 @@ struct JumpBackInCard: View {
     /// whose plan has lapsed (ADR 0256 D3, D4). A song never is.
     var locked = false
 
+    /// A readout in words, the song's speed or the loop's command (ADR 0359 D9), when the card has one.
+    private var words: (text: String, spoken: String)? {
+        if case .progress(let text, let spoken) = content.trailing { return (text, spoken) }
+        return nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
@@ -183,40 +192,77 @@ struct JumpBackInCard: View {
                     .foregroundStyle(PocketColor.textSecondary)
                 if locked { PlanLockBadge() }
             }
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(content.title)
-                        .font(.futura(.title3, weight: .semibold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .lineLimit(1)
-                    if let subtitle = content.subtitle, !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(.futura(.subheadline))
-                            .foregroundStyle(PocketColor.textSecondary)
-                            .lineLimit(1)
+            if let words {
+                // Beside the details where it fits; where it would squeeze the title or cut the mode
+                // off a loop's second line (large text, a small phone, a long name), on a line of its
+                // own under them. The dots it replaced were narrow enough never to need this.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 12) {
+                        details
+                        Spacer(minLength: 8)
+                        progressText(words.text, spoken: words.spoken)
                     }
-                    if let practiced = content.practiced {
-                        Text("Last practised \(Self.relative(practiced))")
-                            .font(.futura(.footnote))
-                            .foregroundStyle(PocketColor.textSecondary)
+                    VStack(alignment: .leading, spacing: 3) {
+                        details
+                        progressText(words.text, spoken: words.spoken)
                     }
                 }
-                Spacer(minLength: 8)
-                switch content.trailing {
-                case .mastery(let mastery):
-                    MasteryReadout(mastery: mastery)
-                case .blocks(let count):
-                    Text("\(count) block\(count == 1 ? "" : "s")")
-                        .font(.futura(.footnote))
-                        .foregroundStyle(PocketColor.textSecondary)
-                case .none:
-                    EmptyView()
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    details
+                    Spacer(minLength: 8)
+                    readout
                 }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.surfaceStandard))
+    }
+
+    /// The title, the second line and when it was last practised.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(content.title)
+                .font(.futura(.title3, weight: .semibold))
+                .foregroundStyle(PocketColor.textPrimary)
+                .lineLimit(1)
+            if let subtitle = content.subtitle, !subtitle.isEmpty {
+                Text(subtitle)
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .lineLimit(1)
+            }
+            if let practiced = content.practiced {
+                Text("Last practised \(Self.relative(practiced))")
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        }
+    }
+
+    /// The readout beside the details on a card without words: an exercise's dots, a routine's blocks.
+    @ViewBuilder private var readout: some View {
+        switch content.trailing {
+        case .mastery(let mastery):
+            MasteryReadout(mastery: mastery)
+        case .blocks(let count):
+            Text("\(count) block\(count == 1 ? "" : "s")")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+        case .progress, .none:
+            EmptyView()
+        }
+    }
+
+    /// A song's speed or a loop's command (ADR 0359 D9), held whole.
+    private func progressText(_ text: String, spoken: String) -> some View {
+        Text(text)
+            .font(.futura(.footnote))
+            .foregroundStyle(PocketColor.textSecondary)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(spoken)
     }
 
     /// "2 days ago" — a relative, human description of the last practice time.
@@ -227,14 +273,34 @@ struct JumpBackInCard: View {
     }
 }
 
+extension JumpBackInCard.Trailing {
+    /// A song's speed line (ADR 0359 D9), or an em dash before any loop of it is measured: the dash
+    /// the dots drew for a song with no rating yet.
+    static func speed(of song: Song) -> Self {
+        guard let speed = song.speedReading else {
+            return .progress("—", spoken: SongSpeed.Tier.notMeasured.title)
+        }
+        return .progress(speed.stripLabel, spoken: speed.accessibilityLabel)
+    }
+
+    /// A loop's command (ADR 0359 D9), *Command 85%*, or an em dash when it has none: the measured
+    /// command, as the speed bar's line reads it, and spoken as that line is.
+    static func command(of loop: Loop) -> Self {
+        let percent = LoopProgressFormat.percent(loop.commandTempo)
+        let spoken = LoopCommandLine.commandAccessibilityLabel(percent)
+        guard let percent else { return .progress("—", spoken: spoken) }
+        return .progress("Command \(percent)%", spoken: spoken)
+    }
+}
+
 /// The shapes one card takes (ADR 0193, and a loop's since ADR 0267), side by side — the check the
 /// build cannot make: that a routine's block count, an exercise's command line and a loop's song and
-/// mode sit where a song's artist and mastery do, and that the fixed eyebrow still reads as one card.
+/// mode sit where a song's artist and speed do, and that the fixed eyebrow still reads as one card.
 #Preview("Jump back in — every shape") {
     VStack(spacing: 16) {
         JumpBackInCard(content: .init(title: "Slow Bend", subtitle: "Jack Trader",
                                       practiced: .now.addingTimeInterval(-3600),
-                                      trailing: .mastery(3)))
+                                      trailing: .progress("slowest 70%", spoken: "Slowest loop at 70 percent")))
         JumpBackInCard(content: .init(title: "Evening warm-up", subtitle: nil,
                                       practiced: .now.addingTimeInterval(-86_400),
                                       trailing: .blocks(4)))
@@ -244,7 +310,7 @@ struct JumpBackInCard: View {
                                       trailing: .mastery(nil)))
         JumpBackInCard(content: .init(title: "Verse riff", subtitle: "Slow Bend · Active listening",
                                       practiced: .now.addingTimeInterval(-7200),
-                                      trailing: .mastery(2)),
+                                      trailing: .progress("Command 85%", spoken: "Command 85 percent")),
                        locked: true)
     }
     .padding(20)

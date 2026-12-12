@@ -193,8 +193,8 @@ Hold a loop's row to open **Edit loop**. It carries:
   end as times. Tap **Range** for **Adjust range on waveform**, to go back and drag the ends.
 - **Practise** — the ways to play it, and **Backing track**, which marks the span as a bed to solo
   over and files it under Backing tracks elsewhere in the app.
-- **Progress** — **Mastery**, **Command tempo** and **Focus**, and the loop's **Journal**. These and
-  Type are the app's own vocabulary, defined in [the app's own words](terms.md).
+- **Progress** — **Command tempo** and **Focus**, and the loop's **Journal**. These and Type are the
+  app's own vocabulary, defined in [the app's own words](terms.md).
 - **References** — **Where you learned it**: links to whatever explains this passage. A loop is
   usually the most specific thing to hang one on: the video covers *these* eight bars. See
   [Where you learned it](references.md).
@@ -205,7 +205,7 @@ Hold a loop's row to open **Edit loop**. It carries:
 **Cancel** discards your changes; **Done** keeps them.
 
 <!-- shot: looping/loop-edit-practice | role: panel
-     | alt: The Progress section of the loop edit sheet showing Mastery, Command tempo and Focus, each with an ⓘ, and the Journal row
+     | alt: The Progress section of the loop edit sheet showing Command tempo and Focus, each with an ⓘ, and the Journal row
      | state: seeded library, Binta, loop "Chords" edit sheet, scrolled to Progress -->
 
 ## Working on several loops at once

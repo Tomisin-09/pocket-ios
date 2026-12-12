@@ -71,10 +71,10 @@ extension LoopEditSheet {
 
     // MARK: - Progress fields (ADR 0036)
 
+    /// The loop's command is its measure (ADR 0359 D1): the Mastery row and its *Rated at…* caption
+    /// went with the rating (D10).
     var progressSection: some View {
         Section("Progress") {
-            masteryRow
-            masteryReadingRow
             commandTempoRow
             focusRow
             journalRow
@@ -182,70 +182,6 @@ extension LoopEditSheet {
         } label: {
             FieldInfoLabel(title: "Type", info: PracticeFieldInfo.loopType)
         }
-    }
-
-    /// Mastery as a 0–5 dot rating, or unrated (`nil`, ADR 0039). Tap a dot to set that
-    /// value; tapping the lowest filled dot walks it down, and walking below 1 clears it
-    /// back to unrated — so the rating is always one you deliberately made.
-    private var masteryRow: some View {
-        LabeledContent {
-            HStack(spacing: 10) {
-                if shownMastery == nil {
-                    Text("Unrated")
-                        .font(.futura(.subheadline))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                ForEach(1...5, id: \.self) { value in
-                    Circle()
-                        .fill(value <= (shownMastery ?? 0) ? PocketColor.mastery : PocketColor.barDefault)
-                        .frame(width: 18, height: 18)
-                        .onTapGesture {
-                            // Tapping the current value walks down; below 1 → unrated (nil).
-                            mastery = (shownMastery == value) ? (value == 1 ? nil : value - 1) : value
-                            masteryTouched = true
-                        }
-                        .accessibilityLabel("Set mastery to \(value)")
-                }
-            }
-        } label: {
-            FieldInfoLabel(title: "Mastery", info: PracticeFieldInfo.mastery)
-        }
-    }
-
-    /// Whether the command on screen would set the stored rating aside when saved (ADR 0250) — the
-    /// model's own rule, asked ahead of the write so the dots show what Done will save.
-    private var commandSetsRatingAside: Bool {
-        loop.ratingWouldBeSetAside(movingTo: commandTempo)
-    }
-
-    /// The dots as they will be saved: a rating tapped in this edit, or else blank while the command
-    /// on screen would set the stored one aside. Moving the slider back brings the stored one back,
-    /// because nothing has been written yet.
-    private var shownMastery: Int? {
-        masteryTouched || !commandSetsRatingAside ? mastery : nil
-    }
-
-    /// The conditions the **stored** rating was given under (ADR 0169) — "Rated at 85%", or "Last
-    /// rated 5 at 85%" for one a command move set aside (ADR 0250), including a move still only on
-    /// screen. Shown only while it describes the dots showing, so walking the dots doesn't leave a
-    /// caption attached to a number that has gone from the screen. A rating tapped after a move gets
-    /// no caption until it is saved: it will be stamped at a speed the stored reading doesn't know.
-    @ViewBuilder
-    var masteryReadingRow: some View {
-        if let reading = displayedReading {
-            Text(reading.caption)
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-        }
-    }
-
-    private var displayedReading: MasteryReading.Display? {
-        guard var reading = loop.masteryReading else { return nil }
-        guard commandSetsRatingAside else { return reading.describes(shownMastery) ? reading : nil }
-        guard !masteryTouched else { return nil }
-        reading.isPrevious = true
-        reading.isStale = false
-        return reading
     }
 
     /// Practice intent — Backburner / Active / Sharpening, or Not set (`nil`, ADR 0039). Stored as

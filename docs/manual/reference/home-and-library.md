@@ -20,9 +20,9 @@ the session from your goals. The same button is at the top of Practice. See
 [Today's session](../sessions.md).
 
 **`JUMP BACK IN`** appears once you have practised anything, and carries the last thing you
-practised — a song with its artist and mastery, a routine with its block count, an exercise with
-its command tempos, or a loop with its song and the mode you used — along with when you last played
-it. Tapping it reopens that thing: a song in the [song player](song-player.md), a routine on its own
+practised — a song with its artist and its speed, a routine with its block count, an exercise with
+its command tempos, or a loop with its song, the mode you used and its command — along with when you
+last played it. Tapping it reopens that thing: a song in the [song player](song-player.md), a routine on its own
 screen, an exercise on its run screen, and a loop in the mode you left it in: `Practice`,
 `Active listening` or `Improvise`. Only a loop you opened on its own counts; one you played inside a
 routine leaves the routine on the card.
@@ -74,7 +74,7 @@ there is something to put in them, and the `Song library` tile reads `Add a song
 Reached from `Song library` on Home.
 
 <!-- shot: reference/library | role: screen
-     | alt: The Song library grouped into lettered sections, each row showing title, artist, loop and marker counts, collections and mastery
+     | alt: The Song library grouped into lettered sections, each row showing title, artist, loop and marker counts, collections and speed
      | state: seeded library, Library, sorted by title -->
 
 **Top bar.** The sort control on the left is `Sort by`, and its glyph states the current order.
@@ -82,14 +82,16 @@ Beside it, `Filter by collection`. On the right, `Import songs`.
 Underneath, a search field prompting `Songs and artists`.
 
 **A row** carries the title, the artist, its loop and marker counts, any collections it belongs to,
-and its mastery out of five. Tap it to open the [song player](song-player.md).
+and, once one of its loops has a command tempo, the song's speed: *slowest 70%*, or *full speed*. The
+stripe down its left edge is coloured by that speed too. Tap it to open the [song player](song-player.md).
 
-**Sections** group the list under whatever you are sorting by — initial letters under `Title`,
-bands under `Mastery` — and each header carries a count. Sections collapse.
+**Sections** group the list under whatever you are sorting by — initial letters under `Title`, and
+under `Speed` four bands, slowest first: `Under 75%`, `75–99%`, `Full speed` and `Not measured`. Each
+header carries a count. Sections collapse.
 
 ### Sort
 
-The sort control opens a menu of `Title`, `Artist`, `Album`, `Genre`, `Mastery` and
+The sort control opens a menu of `Title`, `Artist`, `Album`, `Genre`, `Speed` and
 `Recently Added`, plus `Ascending` / `Descending`. The chosen key is what the sections are built
 from, so changing it re-groups the list as well as re-ordering it.
 
@@ -108,12 +110,12 @@ Hold a row for `Details`, `Edit` and `Delete`. There is no delete swipe here, an
 A read-only summary, with `Edit` in its toolbar.
 
 <!-- shot: reference/song-details | role: screen
-     | alt: The Song details sheet showing the title and artist with the key, tempo and length on one line and the mastery under it, an empty About section, Practise with Map the song, and the Progress, References, Audio file and Collections rows
+     | alt: The Song details sheet showing the title and artist with the key, tempo and length on one line and the song's speed under it, an empty About section, Practise with Map the song, and the Progress, References, Audio file and Collections rows
      | state: seeded library, song "Feels", Details from the row hold menu -->
 
 - The title, artist, and album with its year. Under them, the key, tempo and length on one line
-  and, once the song has a loop, its mastery dots, how many loops are rated and the slowest loop's
-  speed.
+  and, once the song has a loop, its speed: *slowest 70%*, *full speed*, or `Not measured` until one
+  of its loops has a command tempo.
 - `About` — free text about the song, with `Edit notes`.
 - **`Practise`** — `Map the song`, *your loops laid out where they play* (see
   [mapping the song](../songs.md#mapping-the-song)), then **`Exercises`**, which says how many drills
@@ -123,9 +125,9 @@ A read-only summary, with `Edit` in its toolbar.
 
 The rest is behind a row each, and each row says what is behind it:
 
-- **`Progress`** — how many loops the song has. Inside: `Mastery`, with how many loops are rated,
-  and `Slowest loop` (when a loop has a command tempo), then **`Practice stats`**: counts of
-  `Loops`, `Markers` and `Annotations`.
+- **`Progress`** — how many loops the song has. Inside: `Speed`, and `Slowest loop`, the loop that
+  sets it (when a loop has a command tempo), then **`Practice stats`**: counts of `Loops`, `Markers`
+  and `Annotations`.
 - **`References`** — **`Where you learned it`**: links out to the transcription or breakdown you
   worked from, with an `Add a link` button. See [where you learned it](../references.md).
 - **`Audio file`** — the file's format and size, or *Missing* when the audio no longer resolves.

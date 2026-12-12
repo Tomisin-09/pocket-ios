@@ -81,8 +81,8 @@ final class ManualLibraryShots: ManualShotCase {
         tap(app.buttons["Details"], labelled: "Details",
             revealing: app.navigationBars["Song details"], called: "the Song details sheet")
 
-        // The header's mastery line carries the rating and the speed side by side (ADR 0250 D8); the
-        // Slowest loop row itself is one tap down, on Progress (ADR 0258).
+        // The header's speed line is the song's one progress line (ADR 0359 D1); the Slowest loop row
+        // itself is one tap down, on Progress (ADR 0258).
         capture(app, slug: "reference/song-details",
                 assertingOnScreen: "Song details",
                 alsoRequiring: ["Map the song"],

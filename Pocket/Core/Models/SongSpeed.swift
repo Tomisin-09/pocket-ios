@@ -1,8 +1,9 @@
 import Foundation
 
 /// **How fast you can play a song**, read off its loops (ADR 0250 D8): the slowest measured loop's
-/// command tempo, because the whole song only goes as fast as its slowest part. Shown beside the
-/// song's mastery dots, never folded into them — the two axes stay two (ADR 0036).
+/// command tempo, because the whole song only goes as fast as its slowest part. Since ADR 0359 it is
+/// the song's one progress line, wherever the rating dots were (D1), and the Songs library groups by
+/// it (D7).
 ///
 /// A fact read off the loops, not a formula: no weighting, no average, no score. Pure and
 /// **SwiftData-/SwiftUI-free** so the edges (nothing measured, a tie, exactly 100%) stay unit-tested
@@ -53,11 +54,52 @@ struct SongSpeed: Equatable {
     /// Whether every measured loop is at full speed.
     var isFullSpeed: Bool { Self.isFullSpeed(percent: percent) }
 
-    /// The line under the dots on the player's title strip — "slowest 60%", or "full speed".
+    /// The song's speed line — "slowest 60%", or "full speed": on the player's title strip, the
+    /// library's cards, Home's song card and Song details (ADR 0359 D1).
     var stripLabel: String { isFullSpeed ? "full speed" : "slowest \(percent)%" }
 
     /// What VoiceOver reads for that line.
     var accessibilityLabel: String {
         isFullSpeed ? "All loops at full speed" : "Slowest loop at \(percent) percent"
+    }
+}
+
+// MARK: - The library's tiers (ADR 0359 D7)
+
+extension SongSpeed {
+
+    /// Where the library's middle tier starts: three quarters of the record's speed.
+    static let nearlyFullPercent = 75
+
+    /// **The Songs library's speed tiers** (ADR 0359 D7): the sections its *Speed* grouping makes, and
+    /// what a card's colour stripe follows. Slowest first, as the mastery tiers they replace put
+    /// *Needs work* first, and *Not measured* last, as *Unrated* was. The raw value is that order.
+    enum Tier: Int, CaseIterable {
+        case underThreeQuarters, nearlyFull, fullSpeed, notMeasured
+
+        /// The tier for a song's speed in whole percent (`SongSpeed.percent`), or `nil` when no loop
+        /// of it is measured.
+        init(percent: Int?) {
+            guard let percent else {
+                self = .notMeasured
+                return
+            }
+            switch percent {
+            case SongSpeed.fullSpeedPercent...: self = .fullSpeed
+            case SongSpeed.nearlyFullPercent...: self = .nearlyFull
+            default: self = .underThreeQuarters
+            }
+        }
+
+        /// The section's header. Literals rather than built from the two constants, so the manual can
+        /// quote them; a test holds them to the constants.
+        var title: String {
+            switch self {
+            case .underThreeQuarters: "Under 75%"
+            case .nearlyFull: "75–99%"
+            case .fullSpeed: "Full speed"
+            case .notMeasured: "Not measured"
+            }
+        }
     }
 }

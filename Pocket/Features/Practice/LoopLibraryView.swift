@@ -130,8 +130,7 @@ struct LoopLibraryView: View {
     }
 
     private func fields(for loop: Loop) -> LoopSortFields {
-        LoopSortFields(name: loop.name, songTitle: loop.song?.title ?? "",
-                       command: loop.command, mastery: loop.mastery)
+        LoopSortFields(name: loop.name, songTitle: loop.song?.title ?? "", command: loop.command)
     }
 
     var body: some View {

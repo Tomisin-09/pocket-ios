@@ -8,9 +8,8 @@ final class PracticeLibrarySortTests: XCTestCase {
 
     // MARK: - Loops
 
-    private func loop(_ name: String, song: String = "", command: Double = 1.0,
-                      mastery: Int? = nil) -> LoopSortFields {
-        LoopSortFields(name: name, songTitle: song, command: command, mastery: mastery)
+    private func loop(_ name: String, song: String = "", command: Double = 1.0) -> LoopSortFields {
+        LoopSortFields(name: name, songTitle: song, command: command)
     }
 
     private func sortedLoops(_ items: [LoopSortFields], by key: LoopSortKey,
@@ -39,17 +38,23 @@ final class PracticeLibrarySortTests: XCTestCase {
         XCTAssertEqual(sortedLoops(loops, by: .commandTempo), ["B", "C", "A"])
     }
 
-    func testLoopsByMasteryUnratedSortsLastAscending() {
-        let loops = [loop("Rated5", mastery: 5), loop("Unrated", mastery: nil),
-                     loop("Rated2", mastery: 2)]
-        XCTAssertEqual(sortedLoops(loops, by: .mastery), ["Rated2", "Rated5", "Unrated"])
+    // MARK: - The stored key (ADR 0359 D8)
+
+    /// The Mastery sort went with the loop's rating: a library left sorted by it opens sorted by
+    /// Command, and the menu no longer offers it.
+    func testALibraryLeftSortedByMasteryOpensSortedByCommand() {
+        XCTAssertEqual(LoopSortKey(rawValue: "mastery"), .commandTempo)
+        XCTAssertEqual(LoopSortKey.allCases.map(\.label), ["Song", "Name", "Command"])
     }
 
-    func testLoopsByMasteryDescendingPutsUnratedFirst() {
-        let loops = [loop("Rated5", mastery: 5), loop("Unrated", mastery: nil),
-                     loop("Rated2", mastery: 2)]
-        XCTAssertEqual(sortedLoops(loops, by: .mastery, ascending: false),
-                       ["Unrated", "Rated5", "Rated2"])
+    /// The hand-written raw values read back as the keys they write, as the synthesised ones did, so
+    /// a choice already stored keeps its meaning.
+    func testEveryKeyReadsBackItsOwnStoredValue() {
+        XCTAssertEqual(LoopSortKey.allCases.map(\.rawValue), ["song", "name", "commandTempo"])
+        for key in LoopSortKey.allCases {
+            XCTAssertEqual(LoopSortKey(rawValue: key.rawValue), key)
+        }
+        XCTAssertNil(LoopSortKey(rawValue: "Mastery"), "a stored value is matched exactly")
     }
 
     func testLoopSearchMatchesNameOrSong() {

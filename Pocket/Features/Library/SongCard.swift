@@ -3,15 +3,20 @@ import SwiftUI
 
 /// A rich, text-forward library card (ADR 0035): a leading colour accent (in place of
 /// artwork), the title, a metadata line (loops · markers), collection chips,
-/// and mastery dots. The colour accent is derived from the (derived) mastery tier, so the
-/// list reads as practice state at a glance without any cover art (ADR 0036).
+/// and the song's speed. The colour accent follows the song's speed tier (ADR 0359 D7), so the
+/// list reads as practice state at a glance without any cover art.
 struct SongCard: View {
     let song: Song
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let speed = song.speedReading
+        // Beside the text, the speed squeezes the title to a few letters at accessibility sizes, so
+        // there it takes a line of its own under the rest.
+        let speedBelow = typeSize.isAccessibilitySize
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 2)
-                .fill(Self.accentColor(for: song.mastery))
+                .fill(Self.accentColor(for: SongSpeed.Tier(percent: speed?.percent)))
                 .frame(width: 4)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -37,16 +42,27 @@ struct SongCard: View {
                 if !song.collections.isEmpty {
                     collectionChips
                 }
+
+                if speedBelow, let speed { speedLabel(speed) }
             }
 
             Spacer(minLength: 8)
 
-            if let mastery = song.mastery, mastery > 0 {
-                MasteryDots(filled: mastery)
-            }
+            if !speedBelow, let speed { speedLabel(speed) }
         }
         .padding(.vertical, 6)
         .contentShape(Rectangle())
+    }
+
+    /// Where the rating dots were (ADR 0359 D1, D7), and shown as the player's title strip shows it:
+    /// once a loop is measured. Held whole: beside the text, the title gives way first.
+    private func speedLabel(_ speed: SongSpeed) -> some View {
+        Text(speed.stripLabel)
+            .font(.futura(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(speed.accessibilityLabel)
     }
 
     /// "4 loops · 2 markers" — loop + marker counts only (user-testing note 9, 2026-07-20).
@@ -76,17 +92,17 @@ struct SongCard: View {
         .lineLimit(1)
     }
 
-    /// Mastery tier → accent colour (mirrors `LibrarySectioning.masteryTier`): unrated
-    /// (no loops) neutral, needs work warm, solid teal, polished green. Colour is a UI
-    /// concern, so the mapping lives here rather than in the pure module (ADR 0036).
-    static func accentColor(for mastery: Int?) -> Color {
-        guard let mastery else { return PocketColor.barDefault }
-        switch mastery {
-        case ...1: return PocketColor.marker
+    /// Speed tier → accent colour (ADR 0359 D7), in the colours the mastery tiers had: not measured
+    /// neutral, under three quarters warm, nearly there teal, full speed green. Colour is a UI
+    /// concern, so the mapping lives here rather than in the pure module.
+    static func accentColor(for tier: SongSpeed.Tier) -> Color {
+        switch tier {
+        case .notMeasured: PocketColor.barDefault
+        case .underThreeQuarters: PocketColor.marker
         // The Library's own teal, not the song player's bars: those went terracotta (ADR 0292), a
         // shade from the orange tier below, and a tier is only worth drawing if it reads apart.
-        case 2...3: return PocketColor.library
-        default: return PocketColor.active
+        case .nearlyFull: PocketColor.library
+        case .fullSpeed: PocketColor.active
         }
     }
 }
@@ -135,7 +151,7 @@ struct MasteryReadout: View {
     song.musicalKey = .aMinor
     song.bpm = 92
     song.collections = ["blues", "needs-work"]
-    song.loops.forEach { $0.mastery = 3 }   // derived song mastery → 3 (ADR 0036)
+    song.loops.forEach { $0.commandTempo = 0.7 }   // slowest 70% → the warm tier (ADR 0359 D7)
     container.mainContext.insert(song)
     return List { SongCard(song: song) }
         .listStyle(.plain)
