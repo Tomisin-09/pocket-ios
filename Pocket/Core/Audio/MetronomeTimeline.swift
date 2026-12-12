@@ -176,7 +176,7 @@ struct MetronomeTimeline: Sendable {
     /// One look-ahead: the clicks to queue, and every beat passed.
     struct Fill: Equatable, Sendable {
         var clicks: [Event] = []
-        /// Every beat passed, sounding or not, for the chords to strike on (ADR 0358 D2, D7).
+        /// Every beat passed, sounding or not, for the chords and the drums (ADR 0358 D2, D7; 0361).
         var beats: [Beat] = []
 
         /// Each downbeat passed, **whether or not it clicks**: a downbeat turned off in the beat row, or
@@ -187,7 +187,8 @@ struct MetronomeTimeline: Sendable {
         var downbeats: [Int64] { downbeatBeats.map(\.sample) }
     }
 
-    /// One beat as the chords read it: where it falls in the bar, and where its *and* falls.
+    /// One beat as the band reads it: where it falls in the bar, where its *and* falls, how long it is,
+    /// and what click withdrawal does to its bar.
     struct Beat: Equatable, Sendable {
         let sample: Int64
         /// 0 is the downbeat.
@@ -200,6 +201,12 @@ struct MetronomeTimeline: Sendable {
         let andSample: Int64
         /// One of the count-in's beats (`countInBeats`): nothing that isn't playing yet comes in on it.
         var countsIn = false
+        /// The beat's length in frames, at the tempo of the moment: where a triplet's notes fall
+        /// (ADR 0361 D2).
+        var framesPerBeat: Double = 0
+        /// What click withdrawal leaves of the beat's bar (ADR 0132): the drums thin with the click
+        /// (ADR 0361 D4). `.full` with no withdrawal running.
+        var withdrawal: ClickWithdrawal.Level = .full
 
         var isDownbeat: Bool { indexInBar == 0 }
     }
@@ -218,10 +225,12 @@ struct MetronomeTimeline: Sendable {
                 beginSegment(grid: pending, atTick: next, sample: sample)
                 continue
             }
+            // The click's level first: it captures the withdrawal cycle's origin, which the beat reads.
+            let level = level(forTick: next, ticksPerBeat: current.grid.ticksPerBeat)
             if next % max(1, current.grid.ticksPerBeat) == 0 {
                 fill.beats.append(beat(atTick: next, sample: sample, origin: origin, perTick: perTick))
             }
-            if let level = level(forTick: next, ticksPerBeat: current.grid.ticksPerBeat) {
+            if let level {
                 fill.clicks.append(Event(sampleTime: sample, level: level))
             }
             current.scheduledThrough = next
@@ -242,7 +251,17 @@ struct MetronomeTimeline: Sendable {
         }
         let counted = current.firstBeat + tick / perBeat
         return Beat(sample: sample, indexInBar: (tick / perBeat) % grid.beatsPerBar,
-                    beatsPerBar: grid.beatsPerBar, andSample: and, countsIn: countInBeats?.contains(counted) ?? false)
+                    beatsPerBar: grid.beatsPerBar, andSample: and, countsIn: countInBeats?.contains(counted) ?? false,
+                    framesPerBeat: perTick * Double(perBeat), withdrawal: withdrawalLevel(forTick: tick))
+    }
+
+    /// The withdrawal level of the bar `tick` is in, as `level(forTick:)` decided it: `.full` with no
+    /// withdrawal running, or before its cycle has an origin.
+    private func withdrawalLevel(forTick tick: Int) -> ClickWithdrawal.Level {
+        guard withdrawal != .off, let origin = current.drillOriginTick else { return .full }
+        let bar = ClickWithdrawal.barIndex(forTick: tick, originTick: origin, ticksPerBeat: current.grid.ticksPerBeat,
+                                           beatsPerBar: current.grid.beatsPerBar)
+        return withdrawal.level(atBar: bar)
     }
 
     /// Close the current segment at `tick` (a downbeat) and open one with the new shape there.

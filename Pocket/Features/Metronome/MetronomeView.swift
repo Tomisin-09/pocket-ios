@@ -166,8 +166,8 @@ struct MetronomeView: View {
             TakesSheet(owner: .metronome(engine.journalContext), onDelete: deleteTake)
         }
         .sheet(item: $bandPage) { page in
-            if let drone = engine.drone, let chords = engine.chords {
-                MetronomeBandSheet(engine: engine, drone: drone, chords: chords, page: page)
+            if let drone = engine.drone, let chords = engine.chords, let groove = engine.groove {
+                MetronomeBandSheet(engine: engine, drone: drone, chords: chords, groove: groove, page: page)
             }
         }
         .sheet(isPresented: $showingRamp) {

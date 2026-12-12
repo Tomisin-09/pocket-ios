@@ -68,7 +68,9 @@ sets its own lengths*, which means something there.
 
 - **The drums.** When grooves come, the backlog's rule stands: the count-in is the click and the drums,
   so the drums play it. Whether a take turns the drums down with the rest of the backing is the
-  grooves' call.
+  grooves' call. *Decided in ADR 0361 (2026-12-12): the drums play the count-in (D3), and keep their
+  level while a take records, as the click does (D5); this ADR's turn-down stays with the drone and
+  the chords.*
 - **The level.** 10 dB is a starting point, to be tried on the phone.
 
 ## Consequences

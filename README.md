@@ -86,13 +86,17 @@ known:
 scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
 scripts/cut-sounds.py                          # the band's 177 files from the CC0 libraries (ADR 0357); needs numpy
 python3 -I scripts/encode-keys.py <cut folder>  # the 17 keys the app ships, as AAC in Pocket/Resources/Keys (ADR 0358)
+python3 -I scripts/encode-drums.py <cut folder> # the grooves' 26 drum hits, lossless in Pocket/Resources/Drums (ADR 0361)
 ```
 
 The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
 files the script writes; it refuses a folder inside the repo. Beside them it writes `provenance.json`,
-the library and file each one was made from. The keys are the first of them to ship: `encode-keys.py`
+the library and file each one was made from. The keys were the first of them to ship: `encode-keys.py`
 encodes the cut's medium keys into the repo, checks each against the cut's provenance, and writes its
-own `Pocket/Resources/Keys/provenance.json` tracing every shipped file back to the library's.
+own `Pocket/Resources/Keys/keys-provenance.json` tracing every shipped file back to the library's.
+The drums followed: `encode-drums.py` does the same for the hits the grooves play, as Apple Lossless,
+checks that each decodes back to its cut file exactly, and writes
+`Pocket/Resources/Drums/drums-provenance.json`.
 
 ### Working on sound
 
@@ -152,7 +156,7 @@ Pocket/
   Features/    Home · Library · Waveform · Metronome · Practice · Repertoire · Oracle (ADR 0187)
   Core/        Audio (engine + pure tempo math) · Models · Services · Export and restore (ADRs 0181, 0188) · Storage · Diagnostics (MetricKit, ADR 0183) · Oracle (ADR 0187) · Theme (moon themes, ADR 0311/0312)
   UI/          Shared components, design tokens
-  Resources/   Info.plist, PrivacyInfo.xcprivacy, Assets.xcassets, Colors.xcassets (shared with the extension)
+  Resources/   Info.plist, PrivacyInfo.xcprivacy, Assets.xcassets, Colors.xcassets (shared with the extension), the band's recordings (Keys/, Drums/)
   ShareExtension/  Save to Red Moon, the share extension: its own target, PocketShare (ADR 0264 D8–D10)
 Configuration/    Per-config .xcconfig (the backend base URL)
 PocketTests/      Unit tests (pure logic)

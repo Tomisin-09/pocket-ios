@@ -123,9 +123,10 @@ final class MetronomeChordsUITests: UITestCase {
         snapshot("chords-tile", in: app)
     }
 
-    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9).
+    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9) and the drums'
+    /// two (ADR 0361 D10).
     @MainActor
-    func testSoundCreditsListTheKeys() {
+    func testSoundCreditsListTheKeysAndTheDrums() {
         let app = launchApp()
         let gear = app.buttons["Settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: Self.uiTimeout), "no Settings on Home")
@@ -138,6 +139,11 @@ final class MetronomeChordsUITests: UITestCase {
         let piano = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Meta Piano"))
             .firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: Self.uiTimeout), "the keys' library isn't credited")
+        for library in ["Virtuosity Drums", "Big Rusty Drums"] {
+            let credit = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", library))
+                .firstMatch
+            XCTAssertTrue(credit.exists, "\(library) isn't credited")
+        }
         snapshot("sound-credits", in: app)
     }
 }

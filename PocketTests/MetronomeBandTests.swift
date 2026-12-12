@@ -45,7 +45,65 @@ final class MetronomeBandTests: XCTestCase {
     @MainActor
     func testOnlyTheFreePlayMetronomePlaysTheBand() {
         XCTAssertNil(StandaloneMetronomeEngine().drone, "an exercise's run has the click alone")
+        XCTAssertNil(StandaloneMetronomeEngine().groove)
         XCTAssertNotNil(StandaloneMetronomeEngine(playsTheBand: true).drone)
+        XCTAssertNotNil(StandaloneMetronomeEngine(playsTheBand: true).groove)
+    }
+
+    // MARK: - The drums (ADR 0361)
+
+    @MainActor
+    private func groove(_ name: String) throws -> MetronomeGroove {
+        let suite = "MetronomeBandTests.\(name)"
+        UserDefaults().removePersistentDomain(forName: suite)
+        addTeardownBlock { UserDefaults().removePersistentDomain(forName: suite) }
+        let scheduler = MetronomeScheduler(sampleRate: 44_100, bpm: 90, grid: .standard)
+        return MetronomeGroove(sampleRate: 44_100, scheduler: scheduler,
+                               defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+    }
+
+    /// The tile says the groove, or that there's none in the meter yet (D2).
+    @MainActor
+    func testTheGrooveTileSaysTheGrooveOrThatTheMeterHasNoneYet() throws {
+        let drums = try groove("tile")
+        XCTAssertEqual(drums.summary(meter: .standard), "Rock")
+        drums.change { $0.groove = .jazz }
+        XCTAssertEqual(drums.summary(meter: .standard), "Jazz")
+        let waltz = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
+        XCTAssertEqual(drums.summary(meter: waltz), "None in 3/4 yet")
+    }
+
+    @MainActor
+    func testAGrooveChangeIsKeptAndTheNextPlayStartsWithIt() throws {
+        let drums = try groove("kept")
+        drums.change {
+            $0.isOn = true
+            $0.groove = .jazz
+            $0.level = 0.6
+        }
+        XCTAssertEqual(drums.voice.volume, 0.6, "the level is heard at once")
+        let next = drums.stretchSchedule().schedule
+        XCTAssertTrue(next.isOn)
+        XCTAssertEqual(next.groove, .jazz)
+        let store = try XCTUnwrap(UserDefaults(suiteName: "MetronomeBandTests.kept"))
+        XCTAssertEqual(GrooveSettings.load(from: store), GrooveSettings(isOn: true, level: 0.6, groove: .jazz),
+                       "and the metronome opens with it next time")
+    }
+
+    /// A take through the speaker turns the drone and the chords down; the drums keep their level, as the
+    /// click does (D5).
+    @MainActor
+    func testATakeLeavesTheDrumsAtTheirLevel() throws {
+        let engine = StandaloneMetronomeEngine(playsTheBand: true)
+        let drums = try XCTUnwrap(engine.groove)
+        let level = drums.voice.volume
+        engine.setBandDuck(BandDuck.gain)
+        engine.applyBandDuck()
+        XCTAssertEqual(engine.drone?.duck, BandDuck.gain, "the drone is turned down")
+        XCTAssertEqual(engine.chords?.duck, BandDuck.gain)
+        XCTAssertEqual(drums.voice.volume, level, "the drums are not")
+        engine.setBandDuck(1)
+        engine.applyBandDuck()
     }
 
     @MainActor

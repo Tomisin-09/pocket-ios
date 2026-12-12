@@ -315,6 +315,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - 6/8: one or two.
    - 3/4: one.
    - 2/4, 5/4 and 7/8 come later and show *none yet*.
+
+   **Built: ADR 0361** (2026-12-12), on `pocket-537-grooves`: two stand-ins, Rock and Jazz in 4/4,
+   until the producer's grooves join them as more tables; any other meter shows *None in 3/4 yet*.
+   No click setting of their own (0361 D6, Tomisin): the Mix page's click fader and the beat row's
+   *Downbeat* already do it, and the Groove page says so.
 6. **Chord loops**: a progression from My progressions, in a key or the exercise's key, with a rhythm,
    a sound and a level. **The chord strip is the one thing animated while playing.**
    - **Rhythm:** Comp (On 1, Two-feel, Charleston or Push, 4/4 first) or Strum (the existing patterns).
@@ -332,7 +337,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
 9. **Withdrawal thins only the click and drums**; the chords and drone play on. The count-in is the
    click and drums, with the chords and drone coming in on bar 1 (confirmed by Tomisin, 2026-11-30).
+   **Built:** the drone and the chords wait out the count-in in ADR 0360 D1; the drums play it, and
+   thin with the click, in ADR 0361 D3 and D4.
 10. **Recording a take with backing on turns the backing down.** ADR 0287's mic-only take stands.
+    **Built: ADR 0360 D2**, for the drone and the chords. The drums keep their level, as the click
+    does (Tomisin, 2026-12-12; ADR 0361 D5).
 11. **Engineering, agreed with Tomisin:**
     - **The scheduler moves off the main thread.** Today it's a 20 ms `Timer` on the main run loop
       (`StandaloneMetronomeEngine+Driver.swift:26`). It looks only a short way ahead and never stops a
@@ -360,6 +369,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro.
 - **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
 - **Sounds:**
+  - **Decided: lossless for drums (ADR 0361 D8).** 26 hits as Apple Lossless are 0.94 MB, 0.17 MB
+    more than AAC, so the drums play exactly the cut Tomisin approved. The note that led here:
   - Lossless compression for drums, because AAC adds about 50 ms of silence at the start. Check that a
     converted hit lands on the beat. **Checked (ADR 0327, 2026-11-30):** a hit converted by `afconvert`
     (2 112 priming frames recorded in the file) starts at 0.0 ms once `AVAudioFile` decodes it, on the
@@ -381,7 +392,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
      the metronome screen redesign builds on it. **Built: ADR 0353** slice 1, the drone in the metronome
      with its own page in the band sheet. The playing view (its slice 2) waits for the keys files:
      cut on 2026-12-11 (ADR 0357), still to be bundled.
-  5. Grooves.
+  5. Grooves. **Built: ADR 0361**, two stand-ins on `pocket-537-grooves`, stacked on ADR 0360's
+     branch.
   6. Chord loops.
 
 ### Recordings

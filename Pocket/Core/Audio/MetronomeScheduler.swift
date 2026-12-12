@@ -14,10 +14,11 @@ import AVFoundation
 /// flags into it from the main thread. `AVAudioPlayerNode.scheduleBuffer` and the node's render time
 /// are safe to call from any thread; nothing here touches the engine graph.
 ///
-/// **The drone and the keys ride the same fill** (ADR 0353 D6, 0358 D7). Each fill hands the drone the
-/// downbeats the timeline passed, and the keys every beat, under the same lock, so neither can come in
-/// on a bar the click doesn't share. Both are rendered on the audio thread (`DroneRenderer`,
-/// `KeysRenderer`); this only says what they play and when.
+/// **The drone, the keys and the drums ride the same fill** (ADR 0353 D6, 0358 D7, 0361). Each fill hands
+/// the drone the downbeats the timeline passed, and the keys and the drums every beat, under the same
+/// lock, so none of them can come in on a bar the click doesn't share. All three are rendered on the
+/// audio thread (`DroneRenderer`, and a `NoteRenderer` each for the keys and the drums); this only says
+/// what they play and when.
 final class MetronomeScheduler: @unchecked Sendable {
 
     /// How far ahead clicks are queued while the phone is awake. A change reaches the ear within this.
@@ -42,12 +43,16 @@ final class MetronomeScheduler: @unchecked Sendable {
     /// kept until the audio thread has moved past them, even after the next has begun.
     private var droneFeed = DroneFeed()
     /// Guarded by `lock`: add to an engine sample to get the click's. Measured once a play stretch, and
-    /// shared by the drone and the keys, whose nodes run on the same engine clock.
+    /// shared by the drone, the keys and the drums, whose nodes run on the same engine clock.
     private var droneOffset: Int64?
     /// Guarded by `lock`. Set once, by a host that plays the band.
-    private var keysRenderer: KeysRenderer?
+    private var keysRenderer: NoteRenderer?
     /// Guarded by `lock`. Lives as long as the scheduler, as the drone's does.
     private var keysFeed = KeysFeed()
+    /// Guarded by `lock`. Set once, by a host that plays the band.
+    private var drumsRenderer: NoteRenderer?
+    /// Guarded by `lock`. Lives as long as the scheduler, as the drone's does.
+    private var drumsFeed = DrumsFeed()
     /// Guarded by `lock`: the look-ahead of the latest fill, for the readings.
     private var latestHorizon: Int64 = 0
     /// The furthest any fill has looked this play: the Debug readout's, so a pass with the screen off can
@@ -71,23 +76,37 @@ final class MetronomeScheduler: @unchecked Sendable {
     }
 
     /// Give the scheduler the keys' renderer. Once, before the first start.
-    func attachKeys(_ renderer: KeysRenderer) {
+    func attachKeys(_ renderer: NoteRenderer) {
         withTimeline { _ in keysRenderer = renderer }
     }
 
-    /// Begin filling `voice` from a fresh play stretch, with `drone` and `chords` as this stretch's if
-    /// the band plays. The voice must already be playing.
-    func start(voice: ClickVoice.Handle, drone: DroneSchedule? = nil,
-               chords: (schedule: ChordSchedule, bank: KeysBank?)? = nil) {
+    /// Give the scheduler the drums' renderer. Once, before the first start.
+    func attachDrums(_ renderer: NoteRenderer) {
+        withTimeline { _ in drumsRenderer = renderer }
+    }
+
+    /// This play stretch's band, for a host that plays it.
+    struct Band {
+        var drone: DroneSchedule?
+        var chords: (schedule: ChordSchedule, bank: KeysBank?)?
+        var drums: (schedule: DrumSchedule, bank: DrumBank?)?
+    }
+
+    /// Begin filling `voice` from a fresh play stretch, with `band` as this stretch's if the band plays.
+    /// The voice must already be playing.
+    func start(voice: ClickVoice.Handle, band: Band = Band()) {
         stop()
         withTimeline { timeline in
             timeline.restart()
             self.voice = voice
             droneOffset = nil
-            if let drone, let droneRenderer { droneFeed.begin(drone, renderer: droneRenderer) }
-            if let chords, let keysRenderer {
+            mostHorizon = 0
+            if let drone = band.drone, let droneRenderer { droneFeed.begin(drone, renderer: droneRenderer) }
+            if let chords = band.chords, let keysRenderer {
                 keysFeed.begin(chords.schedule, bank: chords.bank, renderer: keysRenderer)
-                mostHorizon = 0
+            }
+            if let drums = band.drums, let drumsRenderer {
+                drumsFeed.begin(drums.schedule, bank: drums.bank, renderer: drumsRenderer)
             }
         }
         let timer = DispatchSource.makeTimerSource(queue: queue)
@@ -107,6 +126,7 @@ final class MetronomeScheduler: @unchecked Sendable {
             voice = nil
             droneFeed.end()
             keysFeed.end()
+            drumsFeed.end()
         }
         queue.sync {}
     }
@@ -144,6 +164,23 @@ final class MetronomeScheduler: @unchecked Sendable {
         }
     }
 
+    /// Change this stretch's drums, given how far the audio thread has rendered. Does nothing while
+    /// stopped.
+    func updateDrums(_ body: (inout DrumSchedule, DrumSchedule.Reach) -> Void) {
+        withTimeline { _ in
+            guard let voice, let drumsRenderer else { return }
+            drumsFeed.update(renderer: drumsRenderer, render: voice.renderSampleTime() ?? 0, body)
+        }
+    }
+
+    /// The recorded hits have loaded: hand them to this stretch's drums. Does nothing while stopped.
+    func setDrumBank(_ bank: DrumBank) {
+        withTimeline { _ in
+            guard let voice, let drumsRenderer else { return }
+            drumsFeed.setBank(bank, renderer: drumsRenderer, render: voice.renderSampleTime() ?? 0)
+        }
+    }
+
     /// What the keys did this play stretch, for the phone to show (`docs/audio-gotchas.md`).
     struct KeysReadings: Equatable, Sendable {
         var strikes = 0
@@ -167,7 +204,8 @@ final class MetronomeScheduler: @unchecked Sendable {
     /// How far ahead to fill, in frames: `horizon`, or more while the audio thread renders large slices.
     ///
     /// A locked phone renders 85 ms at a time (`docs/audio-gotchas.md`), and a strike can't be placed
-    /// before what the audio thread may have rendered plus a slice (`KeysFeed.reach`). A fill first meets
+    /// before what the audio thread may have rendered plus a slice (`NotesFeed.reach`). The drums' hits
+    /// are placed the same way (ADR 0361 D3). A fill first meets
     /// a beat up to a slice inside the look-ahead, since the render head moves a slice at a time, and the
     /// audio thread can be as much as a slice past the render head. So a strike is on time only if the
     /// look-ahead is three slices and a little more: 267 ms at 48 kHz, asleep. Awake, slices are 10 to
@@ -189,7 +227,9 @@ final class MetronomeScheduler: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         guard let voice, let render = voice.renderSampleTime() else { return }
-        let slice = keysFeed.schedule == nil ? 0 : keysRenderer?.withShared { $0.latestSlice } ?? 0
+        let keysSlice = keysFeed.schedule == nil ? 0 : keysRenderer?.withShared { $0.latestSlice } ?? 0
+        let drumsSlice = drumsFeed.schedule == nil ? 0 : drumsRenderer?.withShared { $0.latestSlice } ?? 0
+        let slice = max(keysSlice, drumsSlice)
         latestHorizon = Self.horizonFrames(sampleRate: voice.sampleRate, latestSlice: slice)
         mostHorizon = max(mostHorizon, latestHorizon)
         let fill = timeline.fillBars(renderSample: render, horizonFrames: latestHorizon,
@@ -197,7 +237,7 @@ final class MetronomeScheduler: @unchecked Sendable {
         for event in fill.clicks {
             voice.schedule(atSampleTime: event.sampleTime, level: event.level)
         }
-        guard droneFeed.schedule != nil || keysFeed.schedule != nil else { return }
+        guard droneFeed.schedule != nil || keysFeed.schedule != nil || drumsFeed.schedule != nil else { return }
         if droneOffset == nil { droneOffset = DroneFeed.offset(of: voice) }
         if let droneRenderer, droneFeed.schedule != nil {
             droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset,
@@ -205,6 +245,9 @@ final class MetronomeScheduler: @unchecked Sendable {
         }
         if let keysRenderer, keysFeed.schedule != nil {
             keysFeed.fill(renderer: keysRenderer, render: render, offset: droneOffset, beats: fill.beats)
+        }
+        if let drumsRenderer, drumsFeed.schedule != nil {
+            drumsFeed.fill(renderer: drumsRenderer, render: render, offset: droneOffset, beats: fill.beats)
         }
     }
 }

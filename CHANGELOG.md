@@ -25,6 +25,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Grooves at the metronome** (ADR 0361). The band has a **Groove** tile: drums under the click,
+  **Rock** (the hi-hat on every eighth, the kick on 1 and 3, the snare on 2 and 4) or **Jazz** (a
+  swung ride, the hi-hat's foot on 2 and 4, a feathered kick). They come in on the first downbeat and
+  play a ramp's count-in with the click; turned on, or given a new groove, while the click runs, they
+  come in at the next downbeat. Rock's *ands* swing when the click's eighths do, and jazz always
+  swings. With click withdrawal on, the drums thin out with the click; while a take records they keep
+  their level, as the click does. Both grooves are in 4/4: in another meter the drums rest, and the
+  tile says so. **Mix** has a fader for the drums. It starts on Rock, at 80%, and off. Free.
 - **Set a loop's command tempo from the song player** (ADR 0359). While a loop is running, a line
   under the speed slider shows its command tempo, the fastest speed you play it cleanly, and a button
   names the speed you're playing at: **Set 92% as command**. Tap it when the loop sounds clean, and
@@ -42,8 +50,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the chords play on through a muted beat and a locked screen. It starts as I–V–vi–IV in the drone's
   key, and off. **Mix** has a fader for the chords, and the **Drone** page has *Follow the chords'
   key*, on to begin with. Free.
-- **Sound credits** (ADR 0357, 0358). Settings ▸ Help & About lists the library each instrument's
-  recordings come from: the keys are Meta Piano, from Meta Open Sound, released under CC0.
+- **Sound credits** (ADR 0357, 0358, 0361). Settings ▸ Help & About lists the library each
+  instrument's recordings come from: the keys are Meta Piano, from Meta Open Sound, and the drums are
+  Virtuosity Drums, from Versilian Studios, with Big Rusty Drums' kick, from Karoryfer Samples, all
+  released under CC0.
 - **A drone at the metronome** (ADR 0352, 0353). Under the tempo, **The band** has a tile for each
   part that plays with the click. The **Drone** tile plays a held note in any key, under the click
   and in time with it: it comes in on the first downbeat, a change of key or sound crosses over at

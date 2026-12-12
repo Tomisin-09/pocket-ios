@@ -2,20 +2,22 @@ import Accelerate
 import AVFoundation
 import os
 
-/// The keys' voice (ADR 0358 D7): an `AVAudioSourceNode` on the main mixer at mono, like the drone's
-/// (`DroneVoice`), whose render block asks `KeysRenderer` for each slice as the hardware pulls it. A
-/// chord rings across many slices, is cut short by the next strike and plays its notes faster or
-/// slower, so it is rendered where the phone asks for audio and can't run dry with the screen off.
+/// A voice that plays recordings (ADR 0358 D7, 0361): the keys' and the drums'. An `AVAudioSourceNode`
+/// on the main mixer at mono, like the drone's (`DroneVoice`), whose render block asks `NoteRenderer`
+/// for each slice as the hardware pulls it. A chord rings across many slices, is cut short by the next
+/// strike and plays its notes faster or slower; a cymbal rings for seconds under the hits after it. So
+/// they are rendered where the phone asks for audio, and can't run dry with the screen off.
 @MainActor
-final class KeysVoice {
+final class NoteVoice {
 
-    let renderer: KeysRenderer
+    let renderer: NoteRenderer
     let sampleRate: Double
     private let node: AVAudioSourceNode
 
-    init(sampleRate: Double = 44_100) {
+    /// `dampSeconds`: how long a note takes to die away once it is stopped.
+    init(sampleRate: Double = 44_100, dampSeconds: Double) {
         self.sampleRate = sampleRate
-        renderer = KeysRenderer(sampleRate: sampleRate)
+        renderer = NoteRenderer(sampleRate: sampleRate, dampSeconds: dampSeconds)
         node = Self.makeNode(renderer: renderer, sampleRate: sampleRate)
     }
 
@@ -26,13 +28,13 @@ final class KeysVoice {
         engine.connect(node, to: engine.mainMixerNode, format: format)
     }
 
-    /// The chords' level in the mix (ADR 0358 D8).
+    /// The part's level in the mix (ADR 0358 D8).
     var volume: Float = 1 {
         didSet { node.volume = volume }
     }
 
     /// `nonisolated` and `@Sendable`, as the drone's is: the audio thread calls the block.
-    nonisolated private static func makeNode(renderer: KeysRenderer, sampleRate: Double) -> AVAudioSourceNode {
+    nonisolated private static func makeNode(renderer: NoteRenderer, sampleRate: Double) -> AVAudioSourceNode {
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)
         let block: AVAudioSourceNodeRenderBlock = { @Sendable isSilence, timestamp, frameCount, bufferList in
             let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
@@ -49,13 +51,15 @@ final class KeysVoice {
     }
 }
 
-/// Renders the keys on the audio thread (ADR 0358 D7), from the notes the scheduler last handed over.
+/// Renders recorded notes on the audio thread (ADR 0358 D7): the keys' chords and the drums' hits
+/// (ADR 0361), from the notes the scheduler last handed over. A note is a recording read from its
+/// start, at a rate, with a gain, until it runs out or is stopped, then damped over `dampFrames`.
 ///
 /// **Real-time safe**, as `DroneRenderer` is: it only *tries* the lock, keeps its own copy of the last
 /// state, reads notes and samples through raw pointers, and works in buffers made once, up front. Each
 /// note is read with Accelerate's interpolation (`vDSP_vlint`) rather than a sample-by-sample loop,
 /// which a Debug build, the one tested on the phone, runs about twenty times slower.
-final class KeysRenderer: @unchecked Sendable {
+final class NoteRenderer: @unchecked Sendable {
 
     /// One note as the audio thread reads it, on the click's timeline.
     struct Note: @unchecked Sendable {
@@ -64,7 +68,7 @@ final class KeysRenderer: @unchecked Sendable {
         /// Recorded frames per output frame: faster for a note above the recording.
         let rate: Double
         let start: Int64
-        /// Where its damping begins, `Int64.max` until the next strike.
+        /// Where its damping begins, `Int64.max` until it is stopped.
         let end: Int64
         let gain: Float
     }
@@ -114,8 +118,8 @@ final class KeysRenderer: @unchecked Sendable {
     private let positions: UnsafeMutablePointer<Float>
     private let scratch: UnsafeMutablePointer<Float>
 
-    init(sampleRate: Double) {
-        dampFrames = max(1, Int64((ChordSchedule.dampSeconds * sampleRate).rounded()))
+    init(sampleRate: Double, dampSeconds: Double) {
+        dampFrames = max(1, Int64((dampSeconds * sampleRate).rounded()))
         current = .allocate(capacity: 1)
         current.initialize(to: Shared())
         positions = .allocate(capacity: Self.chunk)

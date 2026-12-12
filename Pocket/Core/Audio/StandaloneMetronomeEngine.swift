@@ -129,6 +129,8 @@ final class StandaloneMetronomeEngine {
     let drone: MetronomeDrone?
     /// The chords, for the same host (ADR 0358); `nil` for every other.
     let chords: MetronomeChords?
+    /// The drums, for the same host (ADR 0361); `nil` for every other.
+    let groove: MetronomeGroove?
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
     /// The click turned off on the Mix page, leaving the drone (D5). Not kept: the metronome opens clicking.
@@ -174,9 +176,9 @@ final class StandaloneMetronomeEngine {
         drone = playsTheBand ? MetronomeDrone(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
         chords = drone.map { MetronomeChords(sampleRate: voice.clockSampleRate, scheduler: scheduler,
                                              droneKey: $0.settings.pitchClass) }
+        groove = playsTheBand ? MetronomeGroove(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
         clickVoice.attach(to: engine)
-        drone?.attach(to: engine)
-        chords?.attach(to: engine)
+        attachBand()
         joinBandKey()
         if playsTheBand {
             clickLevel = AppSettings.clickLevel
@@ -263,17 +265,16 @@ final class StandaloneMetronomeEngine {
         clearHeard()
         syncTimeline()
         applyBandDuck()
-        scheduler.start(voice: clickVoice.handle, drone: drone?.stretchSchedule(), chords: chords?.stretchSchedule())
+        scheduler.start(voice: clickVoice.handle, band: bandSchedules())
         startTimer()
     }
 
-    /// Stop both drivers, flush the click and fade the drone. The drone's fade is handed over before
+    /// Stop both drivers, flush the click and fade the band. The band's fades are handed over before
     /// the scheduler stops, which waits out any fill in flight, so nothing is queued on the node after it
-    /// is flushed; the audio thread plays the fade out by itself.
+    /// is flushed; the audio thread plays the fades out by itself.
     private func silence() {
         stopTimer()
-        drone?.fadeOut()
-        chords?.fadeOut()
+        fadeOutBand()
         scheduler.stop()
         clickVoice.stopAll()
         clearHeard()

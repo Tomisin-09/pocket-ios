@@ -16,7 +16,7 @@ final class MetronomeChords {
     /// The recorded notes are in memory.
     private(set) var isLoaded = false
 
-    @ObservationIgnored let voice: KeysVoice
+    @ObservationIgnored let voice: NoteVoice
     @ObservationIgnored private let scheduler: MetronomeScheduler
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var bank: KeysBank?
@@ -35,7 +35,7 @@ final class MetronomeChords {
         self.scheduler = scheduler
         self.defaults = defaults
         settings = .load(from: defaults, droneKey: droneKey, preference: AppSettings.accidentalPreference)
-        voice = KeysVoice(sampleRate: sampleRate)
+        voice = NoteVoice(sampleRate: sampleRate, dampSeconds: ChordSchedule.dampSeconds)
         voice.volume = settings.level
         scheduler.attachKeys(voice.renderer)
         if settings.isOn { load() }

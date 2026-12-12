@@ -9,7 +9,7 @@ final class KeysRenderTests: XCTestCase {
     // MARK: - The renderer alone
 
     /// Render `frames` frames in slices of `slice`, from engine sample 0.
-    private func render(_ renderer: KeysRenderer, frames: Int, slice: Int = 64) -> [Float] {
+    private func render(_ renderer: NoteRenderer, frames: Int, slice: Int = 64) -> [Float] {
         var out = [Float](repeating: 0, count: frames)
         var done = 0
         while done < frames {
@@ -23,7 +23,7 @@ final class KeysRenderTests: XCTestCase {
         return out
     }
 
-    private func hand(_ notes: KeysRenderer.Notes, to renderer: KeysRenderer) {
+    private func hand(_ notes: NoteRenderer.Notes, to renderer: NoteRenderer) {
         renderer.withShared { shared in
             shared.notes = UnsafePointer(notes.pointer)
             shared.count = notes.count
@@ -35,8 +35,8 @@ final class KeysRenderTests: XCTestCase {
     func testANotePlaysFromItsSampleAndIsDampedOverATenthOfASecond() throws {
         let bank = KeysBank.make([60: Array(repeating: 1, count: 2_000)], sampleRate: 1_000)
         let sample = try XCTUnwrap(bank.samples.first)
-        let renderer = KeysRenderer(sampleRate: 1_000)
-        let notes = KeysRenderer.Notes([KeysRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1,
+        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1,
                                                           start: 100, end: 300, gain: 1)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 600)
@@ -55,8 +55,8 @@ final class KeysRenderTests: XCTestCase {
         let sample = try XCTUnwrap(bank.samples.first)
         let (_, rate) = try XCTUnwrap(bank.sample(for: 61, engineRate: 1_000))
         XCTAssertEqual(rate, pow(2, 1.0 / 12), accuracy: 1e-12)
-        let renderer = KeysRenderer(sampleRate: 1_000)
-        let notes = KeysRenderer.Notes([KeysRenderer.Note(samples: sample.samples, frames: sample.frames, rate: rate,
+        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: rate,
                                                           start: 0, end: .max, gain: 1)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 5_000, slice: 512)
@@ -68,8 +68,8 @@ final class KeysRenderTests: XCTestCase {
     func testANoteStopsBeforeItsRecordingRunsOut() throws {
         let bank = KeysBank.make([60: Array(repeating: 1, count: 100)], sampleRate: 1_000)
         let sample = try XCTUnwrap(bank.samples.first)
-        let renderer = KeysRenderer(sampleRate: 1_000)
-        let notes = KeysRenderer.Notes([KeysRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1.5,
+        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1.5,
                                                           start: 0, end: .max, gain: 1)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 200)
@@ -98,7 +98,7 @@ final class KeysRenderTests: XCTestCase {
         let bank = KeysBank.make(Dictionary(uniqueKeysWithValues: KeysBank.recorded.map { ($0, held) }),
                                  sampleRate: rate)
         var timeline = MetronomeTimeline(sampleRate: rate, bpm: 120, grid: .standard)
-        let renderer = KeysRenderer(sampleRate: rate)
+        let renderer = NoteRenderer(sampleRate: rate, dampSeconds: ChordSchedule.dampSeconds)
         var feed = KeysFeed()
         let loop = ChordLoop(bars: [LoopChord(letter: 5)], key: 9, rhythm: .twoFeel)
         feed.begin(ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: true), bank: bank,
@@ -116,7 +116,7 @@ final class KeysRenderTests: XCTestCase {
             let fill = timeline.fillBars(renderSample: Int64(fillAt), horizonFrames: 4_410, leadFrames: 2_646)
             feed.fill(renderer: renderer, render: Int64(fillAt), offset: 0, beats: fill.beats)
         }
-        let one = 4 * 0.5 * KeysFeed.noteGain
+        let one = 4 * 0.5 * ChordSchedule.noteGain
         XCTAssertEqual(out[2_645], 0, "silent before the first downbeat")
         XCTAssertEqual(out[2_646], one, accuracy: 1e-5, "the chord on its sample")
         XCTAssertEqual(out[46_745], one, accuracy: 1e-5)
@@ -130,7 +130,7 @@ final class KeysRenderTests: XCTestCase {
     /// The 17 medium notes load from the app, mono, each the length its provenance says it was cut to:
     /// the AAC priming is taken out, so every chord stays on the beat (ADR 0358 D6).
     func testTheShippedNotesLoadAtTheirCutLength() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "provenance", withExtension: "json"))
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "keys-provenance", withExtension: "json"))
         let provenance = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
         let files = try XCTUnwrap(provenance?["files"] as? [[String: Any]])
         XCTAssertEqual(files.count, 17)

@@ -1,9 +1,29 @@
 import AVFoundation
 
-/// The band's side of the engine (ADR 0353): the click's level and sound as the band sheet changes
-/// them, and stopping the engine once a drone has faded. Split out of the core file, which sits near
-/// the 400-line ceiling.
+/// The band's side of the engine (ADR 0353): the parts on the engine and in each play stretch, the
+/// click's level and sound as the band sheet changes them, and stopping the engine once the band has
+/// faded. Split out of the core file, which sits near the 400-line ceiling.
 extension StandaloneMetronomeEngine {
+
+    /// Put the band's voices on the engine. Once, from `init`.
+    func attachBand() {
+        drone?.attach(to: engine)
+        chords?.attach(to: engine)
+        groove?.attach(to: engine)
+    }
+
+    /// The band as a play stretch begins.
+    func bandSchedules() -> MetronomeScheduler.Band {
+        MetronomeScheduler.Band(drone: drone?.stretchSchedule(), chords: chords?.stretchSchedule(),
+                                drums: groove?.stretchSchedule())
+    }
+
+    /// Pause or stop: the drone fades, the chords are damped and the drums stop ringing.
+    func fadeOutBand() {
+        drone?.fadeOut()
+        chords?.fadeOut()
+        groove?.fadeOut()
+    }
 
     /// Set the click's level in the mix, 0 to 1, and keep it.
     func setClickLevel(_ level: Float) {
@@ -28,17 +48,20 @@ extension StandaloneMetronomeEngine {
         if transport == .playing { scheduler.replaceVoice(clickVoice.handle) }
     }
 
-    /// Stop the engine and release the session: at once with no drone or chords, or once the drone's
-    /// fade and the chords' damping have played (ADR 0352 D6, 0358 D7). Both start a render slice past
-    /// what's been played, so the wait covers the look-ahead, the longer of the two and a little more. A Start inside the wait keeps the engine
-    /// running; the session's lease is released either way, since Start took one of its own.
+    /// Stop the engine and release the session: at once with no band playing, or once the drone's fade,
+    /// the chords' damping and the drums' stop have played (ADR 0352 D6, 0358 D7, 0361 D3). Each starts a
+    /// render slice past what's been played, so the wait covers the look-ahead, the longest of them and a
+    /// little more. A Start inside the wait keeps the engine running; the session's lease is released
+    /// either way, since Start took one of its own.
     func halt() {
-        guard drone?.mayBeSounding == true || chords?.mayBeSounding == true else {
+        let band = [drone?.mayBeSounding, chords?.mayBeSounding, groove?.mayBeSounding]
+        guard band.contains(true) else {
             engine.stop()
             AudioPlumbing.releaseSession(label: "metronome")
             return
         }
-        let wait = MetronomeScheduler.horizon + max(DroneSchedule.exitSeconds, ChordSchedule.dampSeconds) + 0.08
+        let longest = max(DroneSchedule.exitSeconds, ChordSchedule.dampSeconds, DrumSchedule.chokeSeconds)
+        let wait = MetronomeScheduler.horizon + longest + 0.08
         Task { [self] in
             try? await Task.sleep(for: .seconds(wait))
             if transport == .stopped { engine.stop() }
@@ -48,7 +71,8 @@ extension StandaloneMetronomeEngine {
 
     // MARK: - A take through a speaker (ADR 0360 D2)
 
-    /// Turn the drone and the chords down by `gain` (`BandDuck`), or back up with 1. Stopped or paused,
+    /// Turn the drone and the chords down by `gain` (`BandDuck`), or back up with 1. The drums keep
+    /// their level, as the click does (ADR 0361 D5). Stopped or paused,
     /// it's kept for the next play: a take begins before anything sounds, and one ending at Stop would
     /// otherwise lift the drone's fade-out half-way through. Playing, it moves there over `BandDuck.seconds`
     /// (a take ends when the player leaves the app, and the band plays on).
