@@ -57,6 +57,21 @@ final class DroneSettingsTests: XCTestCase {
         XCTAssertEqual(read.register, .low, "the others are kept")
     }
 
+    /// A drone set before Chords (ADR 0358 D5) has no *Follow the chords' key* saved: it follows, as a
+    /// new one does, and turning it off is kept.
+    func testADroneSavedBeforeChordsFollowsTheirKey() {
+        var settings = DroneSettings()
+        settings.pitchClass = 2
+        settings.save(to: defaults)
+        defaults.removeObject(forKey: AppSettings.Key.droneFollowsChords)
+        XCTAssertTrue(DroneSettings.load(from: defaults).followsChords)
+        XCTAssertEqual(DroneSettings.load(from: defaults).pitchClass, 2)
+
+        settings.followsChords = false
+        settings.save(to: defaults)
+        XCTAssertFalse(DroneSettings.load(from: defaults).followsChords)
+    }
+
     func testTheTileSaysTheSoundTheKeyAsItsSpelledAndTheVoice() {
         var settings = DroneSettings()
         settings.pitchClass = 10

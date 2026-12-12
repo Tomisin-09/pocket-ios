@@ -127,6 +127,8 @@ final class StandaloneMetronomeEngine {
     let scheduler: MetronomeScheduler
     /// The drone, for the one host that plays the band (ADR 0353 D6); `nil` for every other.
     let drone: MetronomeDrone?
+    /// The chords, for the same host (ADR 0358); `nil` for every other.
+    let chords: MetronomeChords?
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
     /// The click turned off on the Mix page, leaving the drone (D5). Not kept: the metronome opens clicking.
@@ -168,8 +170,12 @@ final class StandaloneMetronomeEngine {
                                            grid: .standard)
         self.scheduler = scheduler
         drone = playsTheBand ? MetronomeDrone(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
+        chords = drone.map { MetronomeChords(sampleRate: voice.clockSampleRate, scheduler: scheduler,
+                                             droneKey: $0.settings.pitchClass) }
         clickVoice.attach(to: engine)
         drone?.attach(to: engine)
+        chords?.attach(to: engine)
+        joinBandKey()
         if playsTheBand {
             clickLevel = AppSettings.clickLevel
             clickVoice.volume = clickLevel
@@ -254,7 +260,7 @@ final class StandaloneMetronomeEngine {
         lastTickTime = sessionStart
         clearHeard()
         syncTimeline()
-        scheduler.start(voice: clickVoice.handle, drone: drone?.stretchSchedule())
+        scheduler.start(voice: clickVoice.handle, drone: drone?.stretchSchedule(), chords: chords?.stretchSchedule())
         startTimer()
     }
 
@@ -264,6 +270,7 @@ final class StandaloneMetronomeEngine {
     private func silence() {
         stopTimer()
         drone?.fadeOut()
+        chords?.fadeOut()
         scheduler.stop()
         clickVoice.stopAll()
         clearHeard()

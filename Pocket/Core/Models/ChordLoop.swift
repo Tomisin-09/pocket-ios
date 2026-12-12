@@ -1,0 +1,206 @@
+import Foundation
+
+/// One bar's chord as the player wrote it (ADR 0358 D1): its letter, its accidental and its type. Kept
+/// as written, so B♭ stays B♭ until the player picks A♯.
+struct LoopChord: Equatable, Hashable, Sendable {
+    /// 0 = C … 6 = B.
+    var letter: Int
+    /// −1 flat, 0 natural, +1 sharp.
+    var accidental: Int
+    var quality: ChordGrip.Quality
+
+    static let letters = ["C", "D", "E", "F", "G", "A", "B"]
+    private static let naturals = [0, 2, 4, 5, 7, 9, 11]
+
+    init(letter: Int, accidental: Int = 0, quality: ChordGrip.Quality = .major) {
+        self.letter = min(6, max(0, letter))
+        self.accidental = min(1, max(-1, accidental))
+        self.quality = quality
+    }
+
+    /// A chord from a root's name as the app spells it ("B♭", "F♯"), or `nil` for text that isn't one.
+    init?(rootName: String, quality: ChordGrip.Quality) {
+        guard let first = rootName.first, let letter = Self.letters.firstIndex(of: String(first)) else {
+            return nil
+        }
+        let rest = rootName.dropFirst()
+        let accidental = rest == "♯" ? 1 : rest == "♭" ? -1 : rest.isEmpty ? 0 : nil
+        guard let accidental else { return nil }
+        self.init(letter: letter, accidental: accidental, quality: quality)
+    }
+
+    var pitchClass: Int { ((Self.naturals[letter] + accidental) % 12 + 12) % 12 }
+
+    var rootName: String { Self.letters[letter] + (accidental < 0 ? "♭" : accidental > 0 ? "♯" : "") }
+
+    /// "B♭m7", "F♯", "E7".
+    var name: String { rootName + quality.nameSuffix }
+}
+
+/// The chords the metronome plays (ADR 0358 D1, D5): a loop of bars, one chord a bar, with the band's
+/// key and the rhythm. A bar can be empty (`nil`): the keys rest in it. The metronome's own: *Start
+/// from* copies a progression into it, and nothing here writes one back. Pure, so every control on the
+/// Chords page is tested without a screen.
+struct ChordLoop: Equatable, Sendable {
+
+    /// The ceiling the redesign proposed: a 32-bar tune twice over.
+    static let mostBars = 64
+
+    /// Each bar's chord, or `nil` for an empty bar.
+    var bars: [LoopChord?]
+    /// The band's key, 0 = C: the key the chords are in, the note the drone holds and the key *Start
+    /// from* writes a built-in in. Changing it moves every chord with it (`setKey`).
+    var key: Int
+    var rhythm: ChordRhythm
+
+    /// The first bars: I–V–vi–IV, in `key`.
+    static func standard(key: Int, preference: NoteSpelling = .default) -> ChordLoop {
+        var loop = ChordLoop(bars: [], key: key, rhythm: .default)
+        _ = loop.fill(from: standardSteps, tonic: nil, preference: preference)
+        return loop
+    }
+
+    static let standardSteps = [ProgressionStep(0), ProgressionStep(7), ProgressionStep(9, .minor),
+                                ProgressionStep(5)]
+
+    // MARK: - Bars
+
+    /// Set how many bars the loop has, 1 to 64. A new bar repeats the last one, empty or not; taking bars
+    /// away takes them from the end.
+    mutating func setBarCount(_ count: Int) {
+        let count = min(Self.mostBars, max(1, count))
+        guard let last = bars.last else { return }
+        if count < bars.count {
+            bars.removeLast(bars.count - count)
+        } else {
+            bars += Array(repeating: last, count: count - bars.count)
+        }
+    }
+
+    /// Give a bar its chord, or empty it with `nil`.
+    mutating func setChord(_ chord: LoopChord?, atBar index: Int) {
+        guard bars.indices.contains(index) else { return }
+        bars[index] = chord
+    }
+
+    /// **Clear:** every bar empty, as many as there were, so the player fills in only the ones they want.
+    mutating func clear() {
+        bars = Array(repeating: nil, count: bars.count)
+    }
+
+    /// Whether any bar has a chord.
+    var hasChords: Bool { bars.contains { $0 != nil } }
+
+    // MARK: - Start from
+
+    /// Fill every bar from a progression: each step for as many bars as it holds, named in its key. A
+    /// saved progression brings its own key (`tonic`); a built-in is written in the current one. Returns
+    /// whether the progression was longer than 64 bars and only its start fitted.
+    @discardableResult
+    mutating func fill(from steps: [ProgressionStep], tonic: Int?, preference: NoteSpelling = .default) -> Bool {
+        guard !steps.isEmpty else { return false }
+        if let tonic { key = Self.pitchClass(tonic) }
+        let progressionKey = ProgressionKey(tonic: key, isMinor: steps.readsAsMinor)
+        var filled: [LoopChord?] = []
+        for step in steps {
+            let chord = LoopChord(rootName: progressionKey.rootName(of: step, preference: preference),
+                                  quality: step.quality)
+                ?? LoopChord(letter: 0, quality: step.quality)
+            filled += Array(repeating: Optional(chord), count: max(1, step.bars))
+        }
+        let cut = filled.count > Self.mostBars
+        bars = Array(filled.prefix(Self.mostBars))
+        return cut
+    }
+
+    // MARK: - Key
+
+    /// **Key** (ADR 0358 D5): the band's key, and every chord moved into it, named for it, so the chords
+    /// always read in the key the drone holds. An empty bar stays empty. Which way round doesn't matter:
+    /// the voicing picks each chord's register (D3), so only the names move.
+    mutating func setKey(_ pitchClass: Int, preference: NoteSpelling = .default) {
+        let target = Self.pitchClass(pitchClass)
+        guard target != key else { return }
+        transpose(by: target - key, preference: preference)
+    }
+
+    /// Move every chord, and the key with them, by `semitones`, and name the chords for the new key.
+    private mutating func transpose(by semitones: Int, preference: NoteSpelling) {
+        let oldKey = key
+        let newKey = ProgressionKey(tonic: key + semitones, isMinor: steps.readsAsMinor)
+        bars = bars.map { chord in
+            guard let chord else { return nil }
+            let step = ProgressionStep.from(rootPitchClass: chord.pitchClass, tonic: oldKey, quality: chord.quality)
+            return LoopChord(rootName: newKey.rootName(of: step, preference: preference), quality: chord.quality)
+                ?? chord
+        }
+        key = newKey.tonic
+    }
+
+    /// Each chord as a step from the key, empty bars left out: how the chords read in it.
+    var steps: [ProgressionStep] {
+        bars.compactMap { chord in
+            chord.map { ProgressionStep.from(rootPitchClass: $0.pitchClass, tonic: key, quality: $0.quality) }
+        }
+    }
+
+    // MARK: - What the tile says
+
+    /// The chords in order, a chord held across bars named once and empty bars left out, at most four:
+    /// "A–E–F♯m–D", "A7–D7–A7–E7…"; "No chords" once every bar is empty.
+    var chordsSummary: String {
+        var names: [String] = []
+        var previous: LoopChord?
+        for chord in bars.compactMap({ $0 }) where chord != previous {
+            names.append(chord.name)
+            previous = chord
+        }
+        guard !names.isEmpty else { return "No chords" }
+        let shown = names.prefix(Self.namedOnTile).joined(separator: "–")
+        return names.count > Self.namedOnTile ? shown + "…" : shown
+    }
+
+    static let namedOnTile = 4
+
+    /// What the Chords tile says: "A–E–F♯m–D · Two-feel".
+    var summary: String { chordsSummary + " · " + rhythm.label }
+
+    static func pitchClass(_ value: Int) -> Int { ((value % 12) + 12) % 12 }
+}
+
+// MARK: - Kept as an app setting
+
+extension LoopChord: Codable {
+    private enum CodingKeys: String, CodingKey { case letter, accidental, quality }
+
+    /// Tolerant, as a saved progression's steps are: a type this build doesn't know reads as major.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let quality = (try? container.decode(String.self, forKey: .quality))
+            .flatMap(ChordGrip.Quality.init(rawValue:)) ?? .major
+        self.init(letter: try container.decode(Int.self, forKey: .letter),
+                  accidental: (try? container.decode(Int.self, forKey: .accidental)) ?? 0, quality: quality)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(letter, forKey: .letter)
+        try container.encode(accidental, forKey: .accidental)
+        try container.encode(quality.rawValue, forKey: .quality)
+    }
+}
+
+extension ChordLoop: Codable {
+    private enum CodingKeys: String, CodingKey { case bars, key, rhythm }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let bars = try container.decode([LoopChord?].self, forKey: .bars)
+        guard !bars.isEmpty else {
+            throw DecodingError.dataCorruptedError(forKey: .bars, in: container, debugDescription: "No bars")
+        }
+        self.bars = Array(bars.prefix(Self.mostBars))
+        key = Self.pitchClass(try container.decode(Int.self, forKey: .key))
+        rhythm = (try? container.decode(ChordRhythm.self, forKey: .rhythm)) ?? .default
+    }
+}

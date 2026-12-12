@@ -8,6 +8,9 @@
   `scripts/cut-sounds.py`, instead of the recording session (the four muted strums are still to
   record), and `SampleName` reads a second kick, `kick_jazz` (D4). The audition path, its measures
   and the brief's other names stand.
+- **Amended by:** ADR 0358 (2026-12-11) — how the keys ship is settled: the medium notes, as AAC at
+  128 kbps, loaded when Chords is turned on. The files the app plays enter the repo with their
+  provenance, so D2's rule now covers the libraries and the cut WAVs only (0358 D6).
 - **Relates to:** 0097 (D4.3 named a redistributable CC0 guitar as the only way a licence question
   could enter; this is that question, answered for 1.7's band, not for that preview) · 0353 (the
   metronome's playing view, its slice 2, waits for keys files) · 0352 (the drone, synthesised, so not

@@ -14,6 +14,9 @@ struct DroneSettings: Equatable, Sendable {
     var register: DroneRegister = .middle
     /// Its level in the mix, 0 to 1.
     var level: Float = Self.defaultLevel
+    /// Holds the chords' key, so a player with both on sets one key (ADR 0353 D5, 0358 D5). Off, the
+    /// drone keeps a key of its own.
+    var followsChords = true
 
     static let defaultLevel: Float = 0.8
 
@@ -66,6 +69,9 @@ struct DroneSettings: Equatable, Sendable {
         }
         settings.level = AppSettings.resolvedLevel(defaults.object(forKey: AppSettings.Key.droneLevel),
                                                    default: defaultLevel)
+        if let follows = defaults.object(forKey: AppSettings.Key.droneFollowsChords) as? Bool {
+            settings.followsChords = follows
+        }
         return settings
     }
 
@@ -76,5 +82,6 @@ struct DroneSettings: Equatable, Sendable {
         defaults.set(voicing.rawValue, forKey: AppSettings.Key.droneVoicing)
         defaults.set(register.rawValue, forKey: AppSettings.Key.droneRegister)
         defaults.set(level, forKey: AppSettings.Key.droneLevel)
+        defaults.set(followsChords, forKey: AppSettings.Key.droneFollowsChords)
     }
 }

@@ -24,7 +24,7 @@ right**, so most questions are answered without opening anything.
 | `Routines` | How a routine moves from block to block |
 | `Song player` | How the waveform screen looks and behaves, and its hold tips |
 | `Your data` | A copy of everything, and what it takes up |
-| `Help & About` | Version, help, contact, diagnostics, and the legal links |
+| `Help & About` | Version, help, sound credits, contact, diagnostics, and the legal links |
 
 `You` and `Your plan` sit above the rest because they are *state* — who you are, and how you pay —
 rather than preferences.
@@ -201,6 +201,9 @@ are comparable.
 - **`Version`** — the build you are running.
 - **`Help & FAQs`** — the same screen the [Toolkit](tools-and-journal.md#help--faqs) opens, pushed
   onto this stack instead.
+- **`Sound credits`** — the library each of Red Moon's instruments was recorded from, with a link to
+  where it was published. Each was released to the public domain; none of them is connected with Red
+  Moon.
 - **`Contact Support`** — an in-app form that posts over the internet, so it works with no Mail
   account set up.
 - **`Diagnostics`** — what iOS has reported going wrong, and whether any of it travels with a support

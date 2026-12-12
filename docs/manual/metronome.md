@@ -183,9 +183,9 @@ metronome only — no drill or song player inherits it — and it pauses while a
 
 ## The band
 
-Under the tempo, **The band** has a tile for each part that can play with the click: **Ramp** and
-**Drone**. Each tile says what that part is set to, or *Off*, so a glance tells you what you will
-hear. The **power button** in a tile's corner turns that part on or off without opening anything;
+Under the tempo, **The band** has a tile for each part that can play with the click: **Ramp**,
+**Drone** and **Chords**. Each tile says what that part is set to, or *Off*, so a glance tells you what
+you will hear. The **power button** in a tile's corner turns that part on or off without opening anything;
 a tap anywhere else on the tile opens its settings.
 
 ### The drone
@@ -196,11 +196,13 @@ start, and keeps time with the click: a new key or sound crosses over at the nex
 plays on through a muted beat, a bar where the click has withdrawn, a change of meter and a ramp. It
 keeps playing with the screen locked. **Pause** and **■** fade it out.
 
-Tap the **Drone** tile to open **The band**. It opens at half height without dimming the screen, so
-the beats and the tempo stay live above it; it covers **Start** and **TAP** until you tap **Done**.
-Pull it up for the whole screen. Its **Drone** page sets:
+Tap the **Drone** tile to open **The band**. It fills the screen, and the click plays on under it;
+**Done** brings back the tempo and **Start**. Its **Drone** page sets:
 
 - **Play a drone**, on or off, the same as the tile's power button.
+- **Follow the chords' key**, on unless you turn it off. While it is on, the drone holds the key the
+  **Chords** page sets, and a key chosen here is that key too, moving the chords with it: one key for
+  the band. Off, the drone keeps a key of its own.
 - **Key**, any of the twelve.
 - **Sound**: **Organ** (flute stops, steady), **Reed** (a shruti box, breathing) or **Pad** (a soft
   synth pad, shimmering).
@@ -211,10 +213,45 @@ Pull it up for the whole screen. Its **Drone** page sets:
 It starts on Organ, Root + 5th, Middle, in A, and off. Every change is heard at the next downbeat
 if the click is running, and kept for next time.
 
-The sheet's other pages are **Mix**, a fader and a power button for the click and the drone, to set
-one against the other (your phone's volume sets the whole band), and **Click**, the click's sound,
-the same choice as in Settings. The metronome opens as you left it, except that the click is never
-muted when you come back.
+The sheet's other pages are **Mix**, a fader and a power button for the click, the drone and the
+chords, to set each against the others (your phone's volume sets the whole band), and **Click**, the
+click's sound, the same choice as in Settings. The metronome opens as you left it, except that the
+click is never muted when you come back.
+
+### Chords
+
+The chords are a piano comping under the click: the chord's root low, the rest moving smoothly from
+chord to chord, as a pianist plays with two hands. You choose the chords bar by bar. They come in on
+the first downbeat after you start, go round the bars you set, and keep playing with the screen
+locked. **Pause** and **■** let the chord die away.
+
+Tap the **Chords** tile to open its page in **The band**. The tile says the chords and the rhythm,
+such as *A–E–F♯m–D · Two-feel*, or *No chords* once every bar is empty. The page has:
+
+- **Play chords**, on or off, the same as the tile's power button. Its **ⓘ** says when the chords
+  come in: at the next downbeat, and on through a beat where the click drops out.
+- **The bars**, four to a row, each with its chord. Tap one to change it: the picker opens under the
+  bars with the root (**C** to **B**), then **♭ ♮ ♯**, then the type, the twelve most played under
+  **Common** and the other eleven under **More**. **No chord** empties the bar: the keys rest in it,
+  and the click and the drone go on. **Previous** and **Next** move through the bars without closing
+  it, so a song's chords go in one after another; **Done** closes it.
+- **Clear**, beside the number of bars, empties every bar and keeps how many there are, so you fill in
+  only the bars you want. Until you give a bar a chord, **Undo** under the bars brings them back.
+- **Bars**, from 1 to 64. A new bar repeats the last one, empty or not.
+- **Start from** fills every bar from a progression: yours first, then the eight built-in ones. A
+  built-in one is written in the current key; yours opens in the key you wrote it in. The bars are a
+  copy, so changing that progression later doesn't change them.
+- **Key**, any of the twelve. Picking one moves every chord into it, so the chords always read in the
+  key: ii–V–I in G becomes ii–V–I in A♭. It is also the note the drone holds while it follows the
+  chords, and the key **Start from** writes a built-in progression in.
+- **Rhythm**: **On 1**, **Two-feel** (beats 1 and 3), **Charleston** (1 and the *and* of 2), **Push**
+  (the *and* of 4 before each bar, then 3) or **Mix**, which picks one of the four for every bar, the
+  steadier two more often. The rhythms are 4/4 figures: in any other meter the chords play on 1.
+
+It starts on I–V–vi–IV in the drone's key, Two-feel, and off. Every change is heard from the next
+downbeat, the bars going round from where they had got to; a **Start from** begins at its first bar.
+The keys are a recording given to the public domain, credited in **Settings ▸ Help & About ▸ Sound
+credits**.
 
 ## Climbing — the ramp
 
@@ -229,7 +266,8 @@ arms it, and the tile then says what it will do: *+5 every 4 bars, to 110*. Tap 
 
 1. Set the tempo you want to **start** from on the main controls. That is the ramp's floor — there is
    no separate field for it.
-2. Choose **By Bars** or **By Time**. **Off** disarms it, as the tile's power button does.
+2. Turn on **Ramp the tempo**, and choose **By Bars** or **By Time**. Turned off, it disarms, as the
+   tile's power button does.
 3. Fill in the three fields: **Increase by** so many BPM, **Every** so many bars or seconds, **Up
    to** a ceiling. Tap a number to type it, or nudge it with **−** / **+**.
 4. **No limit** drops the ceiling and climbs to the top of the range instead. The **Up to** field

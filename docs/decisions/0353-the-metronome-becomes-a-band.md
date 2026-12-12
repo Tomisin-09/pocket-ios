@@ -8,6 +8,11 @@
 - **Date:** 2026-12-09
 - **Amends:** ADR 0043 (the slider under the tempo becomes a tempo tape, D2) · ADR 0213 (the two TAP
   buttons, one of them hidden from VoiceOver, become one, D2)
+- **Amended by:** ADR 0358 (2026-12-11) — chords, slice 5, come before the playing view, slice 2, which
+  is built around their chord card; and long progressions are settled: a loop of up to 64 bars,
+  played whole (0358 D1, D4). After a phone pass the same day, the band sheet (D5) and the Ramp sheet
+  (D4) open at full height rather than half, so the screen behind is no longer in reach while one is
+  up, and the Ramp's Off is a switch above By Bars / By Time (0358 D8). The rest stands.
 - **Relates to:** 0352 (the drone: its synth, its schedule and its renderer, which this puts in the
   metronome) · 0325 (the timeline, which now reports downbeats as well as clicks, D5) · 0326 (the beat
   row and Time & feel, unchanged) · 0346 (presets, which save the band in slice 3) · 0287 (the take

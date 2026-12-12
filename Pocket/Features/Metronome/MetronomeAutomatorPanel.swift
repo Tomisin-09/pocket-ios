@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The tempo ramp's settings (ADR 0043, slice 4), in the Ramp sheet since ADR 0353 D4: a single
-/// **Off / By Bars / By Time** segmented control, then tap-to-type (validated) fields for the
-/// increase, interval, and ceiling, and the **ramp staircase** as a live progress tracker. The
+/// The tempo ramp's settings (ADR 0043, slice 4), in the Ramp sheet since ADR 0353 D4: a switch, and
+/// once it's on a **By Bars / By Time** segmented control (ADR 0358 D8), then tap-to-type (validated)
+/// fields for the increase, interval, and ceiling, and the **ramp staircase** as a live progress tracker. The
 /// floor is always the current metronome tempo (set it on the main controls, then arm); the live
 /// ramp runs in the engine. The sheet names it, so the panel has no heading of its own, and the
 /// sheet pins **Start ramp** to its bottom edge (`RampStartButton`).
@@ -18,15 +18,19 @@ struct MetronomeAutomatorPanel: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Picker("Automate tempo", selection: Binding(get: { engine.automatorMode },
-                                                        set: { engine.setAutomatorMode($0) })) {
-                Text("Off").tag(Mode.off)
-                Text("By Bars").tag(Mode.bars)
-                Text("By Time").tag(Mode.seconds)
+            Toggle(isOn: Binding(get: { engine.automatorMode != .off }, set: { engine.setRampOn($0) })) {
+                Text("Ramp the tempo")
+                    .font(.futura(.body))
             }
-            .pickerStyle(.segmented)
+            .tint(PocketColor.metronome)
 
             if engine.automatorMode != .off {
+                Picker("Ramp by", selection: Binding(get: { engine.automatorMode },
+                                                     set: { engine.setAutomatorMode($0) })) {
+                    Text("By Bars").tag(Mode.bars)
+                    Text("By Time").tag(Mode.seconds)
+                }
+                .pickerStyle(.segmented)
                 fields
                 noLimitToggle
                 progress

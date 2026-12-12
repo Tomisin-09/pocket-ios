@@ -209,8 +209,13 @@ extension StandaloneMetronomeEngine {
         return min(abs(bpm - automatorStartBPM) / automatorStepBPM, automatorTotalSteps)
     }
 
-    /// Drive the segmented Off / By Bars / By Time control. Turning *on* from off defaults the
-    /// ceiling to the current tempo + headroom; switching bars↔time keeps the ceiling.
+    /// The Ramp sheet's switch and the Ramp tile's power button: armed in the unit it last had, or off.
+    func setRampOn(_ isOn: Bool) {
+        setAutomatorMode(isOn ? (automatorUnit == .seconds ? .seconds : .bars) : .off)
+    }
+
+    /// Off, or armed By Bars / By Time. Turning *on* from off defaults the ceiling to the current tempo
+    /// + headroom; switching bars↔time keeps the ceiling.
     func setAutomatorMode(_ mode: AutomatorMode) {
         switch mode {
         case .off: setAutomatorEnabled(false)

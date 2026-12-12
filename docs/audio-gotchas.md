@@ -26,6 +26,13 @@ that paid for it.
       queued its buffers 100 ms ahead and stuttered on the speaker (356 gaps in one play). Render it
       on the audio thread instead (`AVAudioSourceNode`), so it is made as the phone asks for it.
       → ADR 0352 D5
+- [ ] **A sound that must land on its beat needs three slices of look-ahead with the screen off.** A
+      change placed after what has been rendered plus a slice (the margin below) is fine for a drone's
+      fade, but a chord placed there is heard late. The scheduler meets a beat when it enters the
+      look-ahead, which, with the render head moving 85 ms at a time, can be 15 ms before it. The keys
+      lagged on about every third bar with the screen locked until the look-ahead grew to three of the
+      latest slices and a little (267 ms asleep, 100 ms awake). Test it on the timeline with a phone
+      that locks partway, not one that starts locked. → ADR 0358 D7, `MetronomeScheduler.horizonFrames`
 - [ ] **Size margins from the latest slice, never the largest seen.** A margin that remembered the
       85 ms sleep slice stayed wider than the click's look-ahead after the phone woke, so no downbeat
       could take a change. → ADR 0352 D5, `DroneFeed.reach`

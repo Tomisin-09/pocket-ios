@@ -88,11 +88,13 @@ final class ManualMetronomeShots: ManualShotCase {
         rampTile.tap()
         note("opened the ramp sheet")
 
-        // A segmented `Picker` — its options are buttons inside the segmented control, not buttons on
-        // the screen, the same shape as the Journal's All / Notes / Takes filter.
+        // The switch arms it (ADR 0358 D8), then By Bars / By Time is a segmented `Picker`: its options
+        // are buttons inside the segmented control, not buttons on the screen, the same shape as the
+        // Journal's All / Notes / Takes filter.
+        XCTAssertTrue(turnOn(app.switches["Ramp the tempo"], in: app), "the ramp's switch did not turn on. \(stepLog)")
         let byBars = app.segmentedControls.buttons["By Bars"]
         XCTAssertTrue(byBars.waitForExistence(timeout: Self.shootTimeout),
-                      "the automator's Off / By Bars / By Time picker never appeared. \(stepLog)")
+                      "the automator's By Bars / By Time picker never appeared. \(stepLog)")
         byBars.tap()
         note("armed the automator By Bars")
 
