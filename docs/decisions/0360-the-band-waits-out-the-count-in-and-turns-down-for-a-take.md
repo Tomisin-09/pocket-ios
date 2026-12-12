@@ -96,4 +96,5 @@ sets its own lengths*, which means something there.
   given to every other row.
 - The whole unit suite (`PocketLogic`): 5 533 tests, 0 failures. `MetronomeChordsUITests` now reads the
   blues' row (*12-bar blues*, *I7 – IV7 – V7*) and photographs it; it and `MetronomeTakeUITests` pass.
-- Not yet heard on the phone: the count-in, and the turn-down through its speaker.
+- On the phone, 2026-12-12 (Tomisin, with ADR 0361's drums): a take through the speaker keeps the
+  playing on top of the backing. Not yet heard there: the count-in.

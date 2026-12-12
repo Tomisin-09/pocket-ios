@@ -121,7 +121,7 @@ Drums by Karoryfer Samples, both CC0, under the same line that none of them endo
 - **The band's headroom as a whole.** The drone leaves room for the loudest click (ADR 0352), but at
   full levels the click, the drums, the chords and the drone landing on one downbeat can pass full
   scale. A mix-wide answer, a trim like the song player's (ADR 0140 §5) or something else, is its own
-  decision, made with the phone.
+  decision, made with the phone. On 2026-12-12 Tomisin heard nothing distort with every fader up.
 - **The drums in the playing view** (ADR 0353 slice 2). The backlog's rule stands: the drum lanes are
   not animated.
 
@@ -176,6 +176,7 @@ Built and checked on the simulator (iPhone 17) on 2026-12-12; not yet on a phone
   faders, the four tiles and Sound credits were looked at in screenshots.
 - **Lint** (`--strict`) and `scripts/check-manual.py` pass; a misspelt control name on the reference
   page fails C9.
-- **Not verified, for the phone pass with ADR 0360's:** how the drums sound through the speaker and
-  in headphones; the trims and the 80% fader against the click; the band's headroom with every part
-  up; the timing on a phone that has fallen asleep.
+- **On the phone**, 2026-12-12 (Tomisin): the kick lands with the click; rock and jazz are as loud as
+  each other through the speaker; nothing is noticeable when the phone locks while they play; a
+  take's playing sits on top of the backing; and with every fader up, nothing distorts. Not yet tried
+  there: headphones.
