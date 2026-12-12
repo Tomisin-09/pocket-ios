@@ -21,9 +21,14 @@ extension MetronomeView {
     func startClick(_ start: () -> Void) {
         let beginsTake = recorder.isArmed
         recorder.beginArmedTake()
+        engine.setBandDuck(bandDuck)        // before anything sounds (ADR 0360 D2)
         start()
         if beginsTake, recorder.isRecording { takeSitting = engine.journalContext }
     }
+
+    /// What the drone and the chords are turned down by: a take recording through a speaker turns them
+    /// down (ADR 0360 D2).
+    var bandDuck: Float { BandDuck.gain(recording: recorder.isRecording, route: recorder.route) }
 
     /// Save a rolling take against the metronome, with the click it began on. Idempotent: the Stop
     /// button, leaving the screen, and leaving the app can all reach it.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The stopped metronome's **band** (ADR 0353 D3, D4): a tile for each part that works today, Ramp,
-/// Drone and Chords (ADR 0358 D8). Groove joins when its slice lands; until then nothing is shown for it.
+/// The stopped metronome's **band** (ADR 0353 D3, D4): a tile for each part, Ramp, Drone, Chords
+/// (ADR 0358 D8) and Groove (ADR 0361 D9).
 extension MetronomeView {
 
     var bandSection: some View {
@@ -24,6 +24,11 @@ extension MetronomeView {
                     BandTile(name: "Chords", symbol: "pianokeys", value: chords.settings.loop.summary,
                              isOn: chords.settings.isOn,
                              open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
+                }
+                if let groove = engine.groove {
+                    BandTile(name: "Groove", symbol: "music.quarternote.3",
+                             value: groove.summary(meter: engine.timeSignature), isOn: groove.settings.isOn,
+                             open: { bandPage = .groove }, toggle: { groove.change { $0.isOn.toggle() } })
                 }
             }
         }

@@ -44,6 +44,9 @@ way through.
 
 The take is the microphone only. Through the phone's speaker the click is in the take, which is what
 you want for hearing your timing against it. Through headphones the take is just your playing.
+Through the speaker, the drone and the chords turn down while the take records, to about half as
+loud, so they don't bury your playing; the click and the drums stay as they are. Through headphones
+they play as set.
 
 Each take remembers the click it was played to, as it stood when the take began: *96 BPM · 4/4*, plus
 the subdivision and click withdrawal if either was on. Under **Start**, *3 takes on the metronome*
@@ -170,7 +173,8 @@ clicking is otherwise indistinguishable from one that has broken.
 | **Deep** | Bars 3–4 keep only their downbeat; bars 5–8 fall silent. |
 
 A bar that keeps only its downbeat plays it as your beat row has it, so a downbeat you've turned off
-stays off: withdrawal only ever takes clicks away.
+stays off: withdrawal only ever takes clicks away. The drums thin out with the click (see
+[Groove](#groove)); the drone and the chords play on.
 
 The cycle is always eight bars and always starts full, so the return lands in the same place every
 time and can be anticipated rather than ambushing you. While it is thinning, the caption under the
@@ -184,15 +188,15 @@ metronome only — no drill or song player inherits it — and it pauses while a
 ## The band
 
 Under the tempo, **The band** has a tile for each part that can play with the click: **Ramp**,
-**Drone** and **Chords**. Each tile says what that part is set to, or *Off*, so a glance tells you what
-you will hear. The **power button** in a tile's corner turns that part on or off without opening anything;
+**Drone**, **Chords** and **Groove**. Each tile says what that part is set to, or *Off*, so a glance
+tells you what you will hear. The **power button** in a tile's corner turns that part on or off without opening anything;
 a tap anywhere else on the tile opens its settings.
 
 ### The drone
 
 The drone is a held note under the click, in the key you choose: something to play scales, bends and
 long notes against, so you hear whether you are in tune. It comes in on the first downbeat after you
-start, and keeps time with the click: a new key or sound crosses over at the next downbeat, and it
+start, or after the count-in when a ramp counts you in, and keeps time with the click: a new key or sound crosses over at the next downbeat, and it
 plays on through a muted beat, a bar where the click has withdrawn, a change of meter and a ramp. It
 keeps playing with the screen locked. **Pause** and **■** fade it out.
 
@@ -213,16 +217,17 @@ Tap the **Drone** tile to open **The band**. It fills the screen, and the click 
 It starts on Organ, Root + 5th, Middle, in A, and off. Every change is heard at the next downbeat
 if the click is running, and kept for next time.
 
-The sheet's other pages are **Mix**, a fader and a power button for the click, the drone and the
-chords, to set each against the others (your phone's volume sets the whole band), and **Click**, the
-click's sound, the same choice as in Settings. The metronome opens as you left it, except that the
-click is never muted when you come back.
+The sheet's other pages are **Mix**, a fader and a power button for the click, the drone, the
+chords and the drums, to set each against the others (your phone's volume sets the whole band), and
+**Click**, the click's sound, the same choice as in Settings. The metronome opens as you left it,
+except that the click is never muted when you come back.
 
 ### Chords
 
 The chords are a piano comping under the click: the chord's root low, the rest moving smoothly from
 chord to chord, as a pianist plays with two hands. You choose the chords bar by bar. They come in on
-the first downbeat after you start, go round the bars you set, and keep playing with the screen
+the first downbeat after you start, or after the count-in when a ramp counts you in, so the first bar
+you play is their first bar. They go round the bars you set, and keep playing with the screen
 locked. **Pause** and **■** let the chord die away.
 
 Tap the **Chords** tile to open its page in **The band**. The tile says the chords and the rhythm,
@@ -253,6 +258,36 @@ downbeat, the bars going round from where they had got to; a **Start from** begi
 The keys are a recording given to the public domain, credited in **Settings ▸ Help & About ▸ Sound
 credits**.
 
+### Groove
+
+The groove is a drummer under the click: a beat to play along to, picked rather than written.
+**Rock** is the hi-hat on every eighth, the kick on 1 and 3 and the snare on 2 and 4; **Jazz** is a
+swung ride, the hi-hat's foot on 2 and 4 and a feathered kick. The drums come in on the first downbeat
+after you start, and when a ramp counts you in they play the count-in with the click, where the drone
+and the chords wait for the bar it counts in to. They keep playing with the screen locked. **Pause**
+and **■** stop them, a ringing cymbal too.
+
+Tap the **Groove** tile to open its page in **The band**. The tile says the groove, such as *Rock*.
+The page has:
+
+- **Play a groove**, on or off, the same as the tile's power button. Turned on while the click is
+  running, the drums come in at the next downbeat.
+- **Groove**: **Rock** or **Jazz**, each with a line saying what it plays. A new groove is heard from
+  the next downbeat.
+
+Rock's *ands* swing when the click's eighths do: set **Subdivision** to **Eighths** and choose a
+**Swing** in **Time & feel** for a shuffle. Jazz always swings. Both grooves are in 4/4: in any other
+meter the tile says so, *None in 3/4 yet*, and so does the page, and the drums rest until the
+metronome is back in 4/4.
+
+With click withdrawal on, the drums thin out with the click: a bar that keeps only its downbeat keeps
+only the groove's hits on beat 1, and a bar the click leaves silent is silent for the drums too. While
+a take records through the speaker they stay at their level, as the click does. For less click under
+the drums, turn the click down on **Mix**, or fill the beat row with **Downbeat** from **Time & feel**.
+
+It starts on Rock, at 80% on **Mix**, and off. The drums are recordings given to the public domain,
+credited in **Settings ▸ Help & About ▸ Sound credits**.
+
 ## Climbing — the ramp
 
 The **Ramp** tile ramps the tempo for you. Its job is **discovery**: start where you are
@@ -279,6 +314,8 @@ The **staircase** appears as soon as you arm it, before you start anything — o
 with **Step 1/5** underneath — so you can see the shape of the climb you have just described and
 adjust it. Once it runs, the current plateau lights up and the step count walks along. If you have a
 count-in turned on in Settings, it counts you in first so you can settle before the climb starts.
+The drone and the chords wait for it too, and come in with the climb; the drums play it with the
+click.
 
 **See Help & FAQs: "What is a ramp?"**
 

@@ -1,0 +1,112 @@
+import AVFoundation
+import Observation
+import os
+
+/// The metronome's drums (ADR 0361): their settings, the drums' voice on the metronome's engine, and the
+/// recorded hits, loaded when the groove is turned on. Only a host that plays the band has them: the
+/// free-play metronome.
+///
+/// The scheduler places the hits on the metronome's beats; this tells it what to play. Every change is
+/// kept at once and heard from the next downbeat, except the level, heard now. A take doesn't turn the
+/// drums down (D5): they keep their level, as the click does.
+@MainActor
+@Observable
+final class MetronomeGroove {
+
+    private(set) var settings: GrooveSettings
+    /// The recorded hits are in memory.
+    private(set) var isLoaded = false
+
+    @ObservationIgnored let voice: NoteVoice
+    @ObservationIgnored private let scheduler: MetronomeScheduler
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var bank: DrumBank?
+    /// Counts loads and releases, so a load that finishes after the groove was turned off is dropped.
+    @ObservationIgnored private var generation = 0
+
+    private static let log = Logger(subsystem: "com.redmoon.metronome", category: "groove")
+
+    init(sampleRate: Double, scheduler: MetronomeScheduler, defaults: UserDefaults = .standard) {
+        self.scheduler = scheduler
+        self.defaults = defaults
+        settings = .load(from: defaults)
+        voice = NoteVoice(sampleRate: sampleRate, dampSeconds: DrumSchedule.chokeSeconds)
+        voice.volume = settings.level
+        scheduler.attachDrums(voice.renderer)
+        if settings.isOn { load() }
+    }
+
+    func attach(to engine: AVAudioEngine) { voice.attach(to: engine) }
+
+    /// The groove picked.
+    var groove: DrumGroove { DrumGroove.named(settings.groove) }
+
+    /// Whether the groove is written in a meter of `beatsPerBar`: 4/4 only, for now (D2).
+    func fits(beatsPerBar: Int) -> Bool { groove.beatsPerBar == beatsPerBar }
+
+    /// What the tile says: the groove, or that there's none in the meter yet.
+    func summary(meter: TimeSignature) -> String {
+        fits(beatsPerBar: meter.beats) ? groove.title : "None in \(meter.name) yet"
+    }
+
+    /// A play stretch's drums, with the recorded hits if they've loaded. Drums still loading come in at
+    /// the first downbeat after.
+    func stretchSchedule() -> (schedule: DrumSchedule, bank: DrumBank?) {
+        let schedule = DrumSchedule(sampleRate: voice.sampleRate, groove: groove, isOn: settings.isOn,
+                                    ready: bank != nil)
+        return (schedule, bank)
+    }
+
+    /// Change a setting.
+    func change(_ edit: (inout GrooveSettings) -> Void) {
+        var next = settings
+        edit(&next)
+        guard next != settings else { return }
+        let previous = settings
+        settings = next
+        next.save(to: defaults)
+        if next.level != previous.level { voice.volume = next.level }
+        if next.isOn != previous.isOn {
+            let isOn = next.isOn
+            scheduler.updateDrums { schedule, reach in schedule.setOn(isOn, reach: reach) }
+            if isOn { load() } else { release() }
+        }
+        if next.groove != previous.groove {
+            let groove = self.groove
+            scheduler.updateDrums { schedule, _ in schedule.change(to: groove) }
+        }
+    }
+
+    /// Pause or stop: what is ringing is stopped.
+    func fadeOut() {
+        scheduler.updateDrums { schedule, reach in schedule.finish(reach: reach) }
+    }
+
+    /// Whether hits may still be dying away after a stop, so the engine waits for them.
+    var mayBeSounding: Bool { settings.isOn }
+
+    private func load() {
+        generation += 1
+        let load = generation
+        guard bank == nil else { return }
+        Task { [weak self] in
+            let loaded = await Task.detached(priority: .userInitiated) { DrumBank.load() }.value
+            guard let self, load == self.generation, self.settings.isOn else { return }
+            guard let loaded else {
+                Self.log.error("The drums' recorded hits are missing or unreadable")
+                return
+            }
+            self.bank = loaded
+            self.isLoaded = true
+            self.scheduler.setDrumBank(loaded)
+        }
+    }
+
+    /// Let the hits go. The scheduler keeps them until the audio thread has played every hit that reads
+    /// them; the memory goes when the last of those is let go.
+    private func release() {
+        generation += 1
+        bank = nil
+        isLoaded = false
+    }
+}

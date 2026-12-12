@@ -26,9 +26,9 @@ under that while the screen differs from it.
 **The controls** — `Decrease tempo` and `Increase tempo` flank the readout; under it the `Tempo`
 tape, a ruler marked with the Italian tempo names that you drag sideways, left for faster.
 
-**`THE BAND`** — a tile for each part that plays with the click: `Ramp` and `Drone`. Each says what
-it is set to, or `Off`, and has a power button in its corner that turns it on or off where it is. A
-tap anywhere else on the tile opens its sheet.
+**`THE BAND`** — a tile for each part that plays with the click: `Ramp`, `Drone`, `Chords` and
+`Groove`. Each says what it is set to, or `Off`, and has a power button in its corner that turns it
+on or off where it is. A tap anywhere else on the tile opens its sheet.
 
 **The transport** is pinned at the bottom: `Tap to set tempo` (*TAP*), then `Start`, becoming `Pause`
 and then `Resume`, with
@@ -45,11 +45,11 @@ staircase, and `Start ramp` pinned to the bottom edge. `Done` closes it.
 
 ### The band sheet
 
-Opened from the `Drone` or `Chords` tile, titled `The band`, at full height; the click plays on under
-it until `Done`. Four pages:
+Opened from the `Drone`, `Chords` or `Groove` tile, titled `The band`, at full height; the click
+plays on under it until `Done`. Five pages:
 
-- **`Mix`** — a level for `Click`, `Drone` and `Chords`, each a vertical fader with its percentage
-  above it and a power button under it.
+- **`Mix`** — a level for `Click`, `Drone`, `Chords` and `Groove`, each a vertical fader with its
+  percentage above it and a power button under it.
 - **`Click`** — the click's sound, the same list as in Settings.
 - **`Drone`** — `Play a drone`; `Follow the chords' key`; `Key`, twelve buttons from C to B; `Sound`,
   `Organ`, `Reed` or `Pad`; `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or
@@ -58,6 +58,8 @@ it until `Done`. Four pages:
   them after it); `Bars`, − and +; `Start from`; `Key`, twelve buttons from C to B; and `RHYTHM`, `On 1`,
   `Two-feel`, `Charleston`, `Push` or `Mix`. Tapping a bar opens its picker: the root, `♭`, `♮` or `♯`, the
   types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
+- **`Groove`** — `Play a groove`; then under `Groove`, `Rock` or `Jazz`, each with a line saying what
+  it plays. In a meter other than 4/4, a line between them says the drums rest.
 
 ### The Presets sheet
 

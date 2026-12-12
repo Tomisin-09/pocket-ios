@@ -1,12 +1,12 @@
-import AVFoundation
+import Foundation
 
 /// The recorded keys notes, decoded and held for the audio thread (ADR 0358 D6): Meta Piano's medium
 /// strength, 17 notes three semitones apart from C2 to C6, cut by `scripts/cut-sounds.py` (ADR 0357)
-/// and shipped as AAC by `scripts/encode-keys.sh`.
+/// and shipped as AAC by `scripts/encode-keys.py`.
 ///
 /// Loaded when Chords is turned on, off the main thread, and let go when it's turned off: decoded they
 /// take about 18 MB. Read only through raw pointers once loaded; the memory is freed when the bank is,
-/// and `KeysFeed` keeps a bank alive until the audio thread has moved past every note that points
+/// and `NotesFeed` keeps a bank alive until the audio thread has moved past every note that points
 /// into it.
 final class KeysBank: @unchecked Sendable {
 
@@ -19,16 +19,19 @@ final class KeysBank: @unchecked Sendable {
         let samples: UnsafePointer<Float>
         let frames: Int
         let sampleRate: Double
+
+        init(midi: Int, _ recording: DecodedRecordings.Recording) {
+            self.midi = midi
+            samples = recording.samples
+            frames = recording.frames
+            sampleRate = recording.sampleRate
+        }
     }
 
     private(set) var samples: [Sample] = []
-    private var storage: [UnsafeMutablePointer<Float>] = []
+    private let memory = DecodedRecordings()
 
     private init() {}
-
-    deinit {
-        for pointer in storage { pointer.deallocate() }
-    }
 
     /// The file name a recorded note ships as: `keys_eb3_m`.
     static func resourceName(midi: Int) -> String {
@@ -42,8 +45,8 @@ final class KeysBank: @unchecked Sendable {
         let bank = KeysBank()
         for midi in recorded {
             guard let url = bundle.url(forResource: resourceName(midi: midi), withExtension: "m4a"),
-                  let sample = try? bank.decode(url, midi: midi) else { return nil }
-            bank.samples.append(sample)
+                  let recording = try? bank.memory.decode(url) else { return nil }
+            bank.samples.append(Sample(midi: midi, recording))
         }
         return bank
     }
@@ -52,7 +55,7 @@ final class KeysBank: @unchecked Sendable {
     static func make(_ notes: [Int: [Float]], sampleRate: Double) -> KeysBank {
         let bank = KeysBank()
         for (midi, values) in notes.sorted(by: { $0.key < $1.key }) {
-            bank.samples.append(bank.keep(values, midi: midi, sampleRate: sampleRate))
+            bank.samples.append(Sample(midi: midi, bank.memory.keep(values, sampleRate: sampleRate)))
         }
         return bank
     }
@@ -76,39 +79,21 @@ final class KeysBank: @unchecked Sendable {
         let rate = pow(2, Double(midi - best.midi) / 12) * best.sampleRate / engineRate
         return (best, rate)
     }
+}
 
-    private func decode(_ url: URL, midi: Int) throws -> Sample {
-        let file = try AVAudioFile(forReading: url)
-        let format = file.processingFormat
-        let frames = AVAudioFrameCount(max(0, file.length))
-        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        try file.read(into: buffer)
-        guard let channels = buffer.floatChannelData, format.channelCount > 0 else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        let count = Int(buffer.frameLength)
-        let pointer = UnsafeMutablePointer<Float>.allocate(capacity: count)
-        pointer.update(from: channels[0], count: count)
-        let channelCount = Int(format.channelCount)
-        if channelCount > 1 {               // the notes are mono; average a stereo file all the same
-            for channel in 1..<channelCount {
-                for frame in 0..<count { pointer[frame] += channels[channel][frame] }
-            }
-            let scale = 1 / Float(channelCount)
-            for frame in 0..<count { pointer[frame] *= scale }
-        }
-        storage.append(pointer)
-        return Sample(midi: midi, samples: UnsafePointer(pointer), frames: count, sampleRate: format.sampleRate)
-    }
+/// The chords as the keys play them (ADR 0358 D7).
+extension ChordSchedule: PlayedNotes {
 
-    private func keep(_ values: [Float], midi: Int, sampleRate: Double) -> Sample {
-        let pointer = UnsafeMutablePointer<Float>.allocate(capacity: max(1, values.count))
-        values.withUnsafeBufferPointer { buffer in
-            if let base = buffer.baseAddress { pointer.update(from: base, count: values.count) }
+    /// Each note's share of the mix before the Chords fader: five at once stay clear of clipping.
+    static let noteGain: Float = 0.3
+
+    /// The schedule's notes, each on the recorded note nearest it.
+    func voices(bank: KeysBank?, engineRate: Double) -> [NoteRenderer.Note] {
+        guard let bank else { return [] }
+        return notes.compactMap { note in
+            guard let (sample, rate) = bank.sample(for: note.midi, engineRate: engineRate) else { return nil }
+            return NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: rate,
+                                     start: note.start, end: note.end, gain: Self.noteGain)
         }
-        storage.append(pointer)
-        return Sample(midi: midi, samples: UnsafePointer(pointer), frames: values.count, sampleRate: sampleRate)
     }
 }

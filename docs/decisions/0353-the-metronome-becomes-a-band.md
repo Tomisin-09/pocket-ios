@@ -13,6 +13,9 @@
   played whole (0358 D1, D4). After a phone pass the same day, the band sheet (D5) and the Ramp sheet
   (D4) open at full height rather than half, so the screen behind is no longer in reach while one is
   up, and the Ramp's Off is a switch above By Bars / By Time (0358 D8). The rest stands.
+  ADR 0360 (2026-12-12) — D6's *a ramp's count-in doesn't hold it back* is reversed: the timeline now
+  marks a count-in's beats as it queues them, so the drone waits the count-in out and comes in on the
+  bar it counts in to, without coming in a bar late (0360 D1). The rest of D6 stands.
 - **Relates to:** 0352 (the drone: its synth, its schedule and its renderer, which this puts in the
   metronome) · 0325 (the timeline, which now reports downbeats as well as clicks, D5) · 0326 (the beat
   row and Time & feel, unchanged) · 0346 (presets, which save the band in slice 3) · 0287 (the take
@@ -96,7 +99,8 @@ ADR 0352's drone moves out of its Debug fence into the metronome's own engine:
 - **It comes in on the first downbeat** of a play, with its swell; a change of key, sound, voice or
   register crosses over at the next downbeat; off fades it out; Pause and Stop fade it out, and the
   engine stops after the fade.
-- **A ramp's count-in doesn't hold it back.** The count-in ends when its last beat has been heard,
+- **A ramp's count-in doesn't hold it back.** *(Reversed by ADR 0360 D1: the drone now waits the
+  count-in out.)* The count-in ends when its last beat has been heard,
   after the next downbeat has been queued, so a drone that waited for it would come in a bar late. The
   drone gives the key while the click counts in.
 - **It starts on Organ, Root + 5th, Middle, in A, and off.** Turning it on is the player's choice.

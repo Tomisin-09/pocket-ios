@@ -83,6 +83,9 @@ final class MetronomeChordsUITests: UITestCase {
 
         let blues = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '12-bar blues'")).firstMatch
         XCTAssertTrue(tap(startFrom, until: blues, in: app), "Start from did not open again")
+        // Start from fills every bar as written, so the blues says its chords (ADR 0360 D3).
+        XCTAssertTrue(blues.label.contains("I7 – IV7 – V7"), "the blues' line: \(blues.label)")
+        if scrollIntoView(blues, in: app) { snapshot("chords-start-from-blues", in: app) }
         blues.tap()
         XCTAssertTrue(app.staticTexts["12 BARS, THEN AROUND AGAIN"].waitForExistence(timeout: Self.uiTimeout),
                       "the blues fills twelve bars")
@@ -120,9 +123,10 @@ final class MetronomeChordsUITests: UITestCase {
         snapshot("chords-tile", in: app)
     }
 
-    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9).
+    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9) and the drums'
+    /// two (ADR 0361 D10).
     @MainActor
-    func testSoundCreditsListTheKeys() {
+    func testSoundCreditsListTheKeysAndTheDrums() {
         let app = launchApp()
         let gear = app.buttons["Settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: Self.uiTimeout), "no Settings on Home")
@@ -135,6 +139,11 @@ final class MetronomeChordsUITests: UITestCase {
         let piano = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Meta Piano"))
             .firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: Self.uiTimeout), "the keys' library isn't credited")
+        for library in ["Virtuosity Drums", "Big Rusty Drums"] {
+            let credit = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", library))
+                .firstMatch
+            XCTAssertTrue(credit.exists, "\(library) isn't credited")
+        }
         snapshot("sound-credits", in: app)
     }
 }

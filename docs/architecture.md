@@ -345,8 +345,9 @@ decodes a file with `AVAudioFile` to mono 44.1 kHz and trims nothing, and the pu
 measures those same samples (onset, peak, body, ring, tail, clipping, pitch against `SampleName`, the
 brief's file names). The Developer screen *Audition recordings* plays them through a
 `SampleAuditionPlayer` with its own engine and driver thread, whose `AuditionSchedule` lays a
-`SampleKit` (layers and takes) on the metronome's own `MetronomeTimeline`. All of it is inside
-`#if DEBUG` until slice 5 plays a sample in a shipping path. The samples themselves are cut from five
+`SampleKit` (layers and takes) on the metronome's own `MetronomeTimeline`. All of it stays inside
+`#if DEBUG`: the shipping band plays its recordings through its own voice instead (`NoteVoice`,
+below), the keys since ADR 0358 and the drums since ADR 0361. The samples themselves are cut from five
 CC0 libraries by `scripts/cut-sounds.py` (ADR 0357): the kit (with two kicks, `kick` and `kick_jazz`),
 keys and guitar, each traced to its source file in a `provenance.json`; the libraries and the cut files
 stay outside the repo.
@@ -357,8 +358,9 @@ cycles, its phase counted in integers, so the loop has no seam; the root's cycle
 fifth is an exact 3:2, and the loop's length is chosen per key to put the root within 0.01 cent.
 Every loop is brought to one RMS, under a peak ceiling derived from the loudest click.
 `DroneSchedule` (pure) decides the drone's **layers**, each a loop with its fades fixed to the sample
-on the click's timeline: a swell in on the first downbeat (a ramp's count-in doesn't hold it back,
-since the count-in ends after the next downbeat is queued), an equal-power crossover at the next
+on the click's timeline: a swell in on the first downbeat that isn't a count-in's (the timeline marks a
+ramp's count-in beats as it queues them, `MetronomeTimeline.Beat.countsIn`, so the drone comes in on the
+bar the count-in counts in to, ADR 0360 D1; a drone already sounding plays on through one), an equal-power crossover at the next
 downbeat for a new key, sound, voice or register, and a fade out for off, Pause and Stop. It follows
 the downbeats `MetronomeTimeline.fillBars` reports, **every** downbeat whether it sounds or not, so a
 beat turned off in the row, click withdrawal, a meter change and a tempo splice all carry it. The drone is **rendered, not
@@ -381,19 +383,20 @@ bar, up to 64, kept as written (letter, accidental, type) so a chord is named as
 or empty (*No chord*, **Clear**), where the keys rest. Its key is the band's key, and setting it moves
 every chord into it (`setKey`, 0358 D5), so the chords, the drone and *Start from* agree.
 `ChordSchedule` (pure) turns it into **notes**, each a MIDI number with a start and an end on the
-click's timeline. It strikes on the beats `MetronomeTimeline.Fill.beats` reports, every beat and its
+click's timeline. Like the drone, it comes in on the first downbeat that isn't a count-in's (ADR 0360
+D1). It strikes on the beats `MetronomeTimeline.Fill.beats` reports, every beat and its
 *and* swung as the click's eighths are, at the eighths the bar's figure names (`ChordRhythm`: On 1,
 Two-feel, Charleston, Push, and Mix, which draws a figure a bar from `SeededRandom`; any meter but 4/4
 plays On 1). Push brings each chord in on the *and* of 4 before its bar. A strike is damped where the
 next begins (0.1 s), a change is adopted at the next downbeat in the loop's place (*Start from* goes
 back to bar 1), and a strike the audio thread has already passed is placed at the earliest frame it
 can still reach and counted. `KeysVoicing` chooses the notes. The keys are **rendered, as the drone
-is**: `KeysVoice` is an `AVAudioSourceNode`, and `KeysRenderer` plays each note from the nearest of
+is**: `NoteVoice` is an `AVAudioSourceNode`, and its `NoteRenderer` plays each note from the nearest of
 `KeysBank`'s 17 recordings (MIDI 36–84, three semitones apart, decoded to mono floats from the AAC
 files in `Resources/Keys/`), resampled by linear interpolation through Accelerate, with the damp as
-a gain ramp; the render path allocates nothing and only tries its lock. `KeysFeed` hands it the
-notes and keeps each set (and the bank) alive until the audio thread has moved past it, as
-`DroneFeed` does. `MetronomeScheduler` fills it after the drone on each fill, using the drone's
+a gain ramp; the render path allocates nothing and only tries its lock. `KeysFeed`
+(`NotesFeed<ChordSchedule>`) hands it the notes and keeps each set (and the bank) alive until the
+audio thread has moved past it, as `DroneFeed` does. `MetronomeScheduler` fills it after the drone on each fill, using the drone's
 measured offset. While the keys play, the scheduler's look-ahead is three of the latest render slices
 and a little more when that beats 100 ms (`horizonFrames`): 267 ms on a locked phone, which renders
 85 ms at a time, so a strike is placed before the audio thread can have rendered past it (ADR 0358 D7,
@@ -401,8 +404,39 @@ amending 0325). `MetronomeChords` (main actor) holds the player's `ChordsSetting
 change, and loads the bank off the main thread when Chords is turned on: until it has loaded, the
 chords wait, and they come in at the next downbeat after. With *Follow the chords' key*
 (`DroneSettings.followsChords`), the drone takes the loop's key. Each shipped file is traced to its
-source WAV in `Resources/Keys/provenance.json`, written by `scripts/encode-keys.py`, which checks
-the WAV against the cut's provenance and the encoded length against the WAV's.
+source WAV in `Resources/Keys/keys-provenance.json`, written by `scripts/encode-keys.py`, which checks
+the WAV against the cut's provenance and the encoded length against the WAV's. While a take records
+through a speaker, `BandDuck` (pure) turns the drone and the chords down 10 dB (`duck` on
+`MetronomeDrone` and `MetronomeChords`, multiplying each one's level); the engine keeps the value in
+`bandDuck` and applies it as each play stretch begins, so a take ending at Stop doesn't lift the
+drone's fade-out (ADR 0360 D2).
+
+**The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
+place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece
+at a strength as the cut names them, with a trim that makes the grooves about as loud as each other
+(Rock −5.6 dB, Jazz +10.9 dB: about −30.5 LUFS each at 120 BPM). Rock and Jazz stand in until the
+producer's grooves join them as more tables; both are 4/4. `DrumSchedule` (pure) lays the hits on the
+beats `MetronomeTimeline.Fill.beats` reports: an *and* on `Beat.andSample`, so rock's eighths swing as
+the click's do, and a triplet by `Beat.framesPerBeat`, so jazz's skip stays where it is written.
+Unlike the drone and the chords, the drums come in on the first downbeat **including** a count-in's:
+the count-in is the click and the drums. Turned on, or given a new groove, while playing, they wait
+for the next downbeat; in a meter the groove isn't written in they rest. `Beat.withdrawal`, what click
+withdrawal leaves of the beat's bar, read from the click's own cycle origin, thins them as it thins
+the click: a bar kept to its downbeat keeps the groove's hits on beat 1, and a silent bar has none.
+The hi-hat is one instrument, so a stroke stops the one before over 30 ms; off, Pause and Stop stop
+everything ringing the same way. Each sound's takes play in turn. A hit due where the audio thread
+can already have rendered is **left out and counted** (`missedHits`), never placed late. The drums
+play through a second `NoteVoice`, with a 30 ms damp, fed by `DrumsFeed` (`NotesFeed<DrumSchedule>`):
+the feed is generic over the `PlayedNotes` a schedule offers. `DrumBank` holds 26 hits of 11 sounds,
+two or four takes each, shipped as Apple Lossless CAF in `Resources/Drums/` (0.94 MB): lossless
+because a drum's attack is most of its sound, and ALAC has no encoder priming to trim. Each file is
+traced to the cut and its library in `drums-provenance.json` by `scripts/encode-drums.py`, which
+checks each cut WAV's checksum and length and that the encoded file decodes back to it exactly.
+`MetronomeGroove` (main actor) holds the player's `GrooveSettings` and decodes the bank off the main
+thread when the drums are turned on (about 12 MB of floats, through `DecodedRecordings`, which the
+keys share), letting it go when they're turned off. A take's duck leaves the drums at their level, as
+it leaves the click (0361 D5). Stopping waits for the longest of the drone's fade, the keys' damp and
+the drums' choke.
 
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with
 `ticksPerBeat` evenly-spaced ticks: the on-beat one keeps the accent/beat level, the
@@ -491,7 +525,7 @@ D2) replaced the logarithmic slider (`TempoSliderScale`): a `Canvas` ruler with 
 says the readout starts saying it, so the two never disagree; it is adjustable for VoiceOver. The
 steppers, the typed readout and tap-tempo still set absolute BPM. The stopped screen's **band**
 (`MetronomeView+Band`) is a `BandTile` per working part; the ramp's panel moved into
-`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords, the last since ADR 0358). The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
+`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361). The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
 (save/load presets, the library sheet, the command-anchored Training Mode) has been removed —
 exercises and training runs now live in the top-level **Practice** space (below). What stays is
 the free-play **tempo automator** (`MetronomeAutomatorPanel`, in the Ramp sheet since ADR 0353) for ad-hoc ramps. **Arming is

@@ -147,6 +147,7 @@ struct MetronomeView: View {
         // amended): opt in explicitly, so no screen inherits it by sharing the engine type.
         .onAppear { engine.allowsClickWithdrawal = true }
         .onChange(of: engine.transport) { old, new in runLog.transportChanged(from: old, to: new) }
+        .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onDisappear(perform: endSession)
         // The take ends when the player leaves the app; the click plays on, as it always has.
         .endsTakeOnInterruption(finishTake)
@@ -165,8 +166,8 @@ struct MetronomeView: View {
             TakesSheet(owner: .metronome(engine.journalContext), onDelete: deleteTake)
         }
         .sheet(item: $bandPage) { page in
-            if let drone = engine.drone, let chords = engine.chords {
-                MetronomeBandSheet(engine: engine, drone: drone, chords: chords, page: page)
+            if let drone = engine.drone, let chords = engine.chords, let groove = engine.groove {
+                MetronomeBandSheet(engine: engine, drone: drone, chords: chords, groove: groove, page: page)
             }
         }
         .sheet(isPresented: $showingRamp) {

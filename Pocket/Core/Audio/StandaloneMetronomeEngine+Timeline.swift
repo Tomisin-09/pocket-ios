@@ -25,11 +25,13 @@ extension StandaloneMetronomeEngine {
         let grid = clickGrid
         let withdrawal = activeWithdrawal
         let countingIn = automatorCountingIn
+        let countInBeats = countingIn ? countInStartBeat..<(countInStartBeat + max(1, countInTarget)) : nil
         let playing = transport == .playing
         scheduler.withTimeline { timeline in
             timeline.setGrid(grid, playing: playing)
             timeline.withdrawal = withdrawal
             timeline.countingIn = countingIn
+            timeline.countInBeats = countInBeats
         }
     }
 

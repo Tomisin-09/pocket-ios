@@ -2,9 +2,10 @@ import Foundation
 
 /// When the keys strike, on the metronome's clock (ADR 0358 D2, D7): every beat the timeline passes,
 /// sounding or not, and the strikes each rhythm places on it. Like the drone's schedule, this only says
-/// what plays: `KeysRenderer` plays it on the audio thread.
+/// what plays: `NoteRenderer` plays it on the audio thread.
 ///
-/// **The loop keeps its place.** Bar 1 plays at the first downbeat of a play. Each downbeat moves on a
+/// **The loop keeps its place.** Bar 1 plays at the first downbeat of a play, or with a count-in, at the
+/// downbeat it counts in to (ADR 0360 D1): chords already playing play on through one. Each downbeat moves on a
 /// bar and goes round at the end. A change (an edited bar, *Start from*, Bars, the rhythm or the key)
 /// waits for the next downbeat; *Start from* then begins at its first bar, and a loop that
 /// has shrunk under the bar playing goes back to bar 1.
@@ -151,7 +152,7 @@ struct ChordSchedule: Sendable {
         let wasAnticipated = anticipatedNext
         anticipatedNext = false
         guard let current = bar else {
-            guard waiting, chordsOn, ready, !finishing, beat.sample >= reach.safe else { return }
+            guard waiting, chordsOn, ready, !finishing, !beat.countsIn, beat.sample >= reach.safe else { return }
             waiting = false
             adoptPending()
             bar = 0

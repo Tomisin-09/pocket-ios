@@ -17,6 +17,15 @@ struct ProgressionTemplate: Identifiable, Equatable, Sendable {
 
     /// What a row reads as.
     var displayTitle: String { title ?? steps.numerals }
+
+    /// The line under it in the band's *Start from* (ADR 0360 D3). Every bar there is filled as written,
+    /// so where `detail` speaks of lengths (the blues) it says nothing: the chords it uses say more.
+    var loopDetail: String {
+        guard hasFixedLengths else { return detail }
+        var chords: [String] = []
+        for numeral in steps.map(\.numeral) where !chords.contains(numeral) { chords.append(numeral) }
+        return chords.joined(separator: " – ")
+    }
 }
 
 extension ProgressionTemplate {

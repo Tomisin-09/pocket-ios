@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone and Chords (ADR 0358);
-/// Groove joins with its slice.
+/// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone, Chords (ADR 0358) and
+/// Groove (ADR 0361).
 ///
 /// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. The click plays on
 /// underneath while a part is changed; Done brings the screen back.
 struct MetronomeBandSheet: View {
 
     enum Page: String, CaseIterable, Identifiable {
-        case mix, click, drone, chords
+        case mix, click, drone, chords, groove
 
         var id: String { rawValue }
 
@@ -18,6 +18,7 @@ struct MetronomeBandSheet: View {
             case .click: "Click"
             case .drone: "Drone"
             case .chords: "Chords"
+            case .groove: "Groove"
             }
         }
     }
@@ -25,13 +26,16 @@ struct MetronomeBandSheet: View {
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
     let chords: MetronomeChords
+    let groove: MetronomeGroove
     @State private var page: Page
     @Environment(\.dismiss) private var dismiss
 
-    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords, page: Page) {
+    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords, groove: MetronomeGroove,
+         page: Page) {
         self.engine = engine
         self.drone = drone
         self.chords = chords
+        self.groove = groove
         _page = State(initialValue: page)
     }
 
@@ -45,10 +49,11 @@ struct MetronomeBandSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
                 switch page {
-                case .mix: BandMixPage(engine: engine, drone: drone, chords: chords)
+                case .mix: BandMixPage(engine: engine, drone: drone, chords: chords, groove: groove)
                 case .click: BandClickPage(engine: engine)
                 case .drone: BandDronePage(engine: engine, drone: drone)
                 case .chords: BandChordsPage(engine: engine, chords: chords)
+                case .groove: BandGroovePage(engine: engine, groove: groove)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -75,6 +80,7 @@ private struct BandMixPage: View {
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
     let chords: MetronomeChords
+    let groove: MetronomeGroove
 
     /// The faders hang from just under the line (ADR 0358 D8), as long as `MixFader.longest`: stretched
     /// to fill the full-height sheet they read too long, and at 150 pt, centred, lost in it.
@@ -93,6 +99,9 @@ private struct BandMixPage: View {
                 MixFader(name: "Chords", level: chords.settings.level, isOn: chords.settings.isOn,
                          set: { level in chords.change { $0.level = level } },
                          toggle: { chords.change { $0.isOn.toggle() } })
+                MixFader(name: "Groove", level: groove.settings.level, isOn: groove.settings.isOn,
+                         set: { level in groove.change { $0.level = level } },
+                         toggle: { groove.change { $0.isOn.toggle() } })
             }
             Spacer(minLength: 0)
         }
