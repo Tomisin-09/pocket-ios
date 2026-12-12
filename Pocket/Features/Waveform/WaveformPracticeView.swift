@@ -172,7 +172,8 @@ struct WaveformPracticeView: View {
             AutomatorSheet(loop: loop, song: model.song, engine: model.engine,
                            onSet: { model.startAutomator(for: loop) },
                            onStop: { model.stopAutomator(for: loop) },
-                           onResume: { model.engine.play() })
+                           onResume: { model.engine.play() },
+                           onSetCommand: { model.setCommand(of: loop, toPercent: $0) })
         }
         .sheet(isPresented: $model.showingSongDetails) {
             // Routed through the model rather than `SongRelinker` directly (ADR 0152): the engine

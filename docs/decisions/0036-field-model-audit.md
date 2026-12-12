@@ -2,6 +2,10 @@
 
 - **Status:** Accepted (design recorded; schema changes sliced — lands before loop tags ADR 0034 builds)
 - **Date:** 2026-06-23
+- **Amended by:** ADR 0359 (2026-12-12) — a loop's `commandTempo` is its one measure: the fastest
+  speed it is played cleanly. `Loop.mastery` stays as a stored field, but nothing shows, writes or
+  reads it, and the derived `Song.mastery` goes (D1, D2). Exercises keep their rating, so the two axes
+  stand there. The rest of this audit stands.
 
 ## Context
 

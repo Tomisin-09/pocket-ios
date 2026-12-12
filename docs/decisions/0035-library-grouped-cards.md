@@ -2,6 +2,11 @@
 
 - **Status:** Accepted (build sliced below; slice 1 — model + pure logic — landed first)
 - **Date:** 2026-06-23
+- **Amended by:** ADR 0359 (2026-12-12) — the *Mastery* grouping becomes **Speed**, its sections set
+  by the song's slowest measured loop: *Under 75%*, *75–99%*, *Full speed*, then *Not measured*. The
+  card's stripe follows those tiers, and its dots give way to the song's speed line (D7). The stored
+  grouping value is kept, so a library grouped by Mastery opens grouped by Speed. The other
+  groupings and the card's layout stand.
 
 ## Context
 

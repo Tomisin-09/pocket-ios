@@ -137,7 +137,7 @@ near-invisible on near-black (ADR 0063).
 | `oracleCardWash` / `oracleCircleWash` | `#371C22` / `#44222B` | `#EBD1D9` / `#E7C9D2` | Oracle strip + reading-card tint — baked flat per appearance, ratios lifted from the Indigo trio so the sixth hue sits at the same weight as the five before it |
 | `confirmWash` | `#13421E` | `#B4DAAF` | "Add a song" tint — baked flat, same rationale (ADR 0063) |
 | `fine` | `#EAF2FF` (high-key) | `#1F3651` (low-key) | Fine-mode precision selection — same cool hue, inverted key |
-| `mastery` | terracotta `#E07E57` | `#B0391B` | Mastery dots (Home, Library, the song player, Song details, the loop picker) — **tracks the brand hero** `practice` (ADR 0081, so terracotta since ADR 0292), never the metronome plum |
+| `mastery` | terracotta `#E07E57` | `#B0391B` | Mastery dots (Home, Library, Song details, the loop picker; the song player has none since ADR 0359, a loop being measured by its command) — **tracks the brand hero** `practice` (ADR 0081, so terracotta since ADR 0292), never the metronome plum |
 | `marker` | orange | orange | Reserved (ADR 0023) — not currently drawn anywhere; kept as the next free functional hue |
 | `pin` | purple | purple | Waveform markers, single-point (system dynamic colour) |
 | `loopPalette` | red/orange/gold/magenta/violet/blue | deepened twins, same hues | Per-loop **identity** colour (ADR 0023); plain non-brand hues since ADR 0063 — a loop's job is to be distinguishable, not brand-consistent |

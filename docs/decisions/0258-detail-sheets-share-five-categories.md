@@ -11,6 +11,9 @@
   ADR 0339 (2026-12-05) — **D4**, Exercise ⓘ: **About** starts with the drill's name, a field kept on
   Done, as Edit loop's About starts with the loop's; a freeform drill gets an About holding only its
   name. The bar says *Exercise details*. The categories and the rows behind them are unchanged.
+- **Amended by:** ADR 0359 (2026-12-12) — Song details: the header keeps the slowest speed alone, so
+  the dots and *N of M loops rated* go; on *Progress* the Mastery row goes and *Slowest loop* stays
+  (0359 D1). The categories and the other sheets stand.
 - **Amends:** ADR 0152 §1–§2 — the **Audio** section leaves the sheet for *Song details › Audio
   file*, a screen one tap down. It is still the per-song inspector's door, now a hold and a tap from
   where a wrong track is heard, and its rows and words are unchanged. ADR 0236 D3 and D4 — *Export

@@ -47,6 +47,11 @@ struct SpeedBar: View {
     /// Compact form (landscape, ADR 0042): drops the preset-pill row to reclaim vertical
     /// space — the slider still covers the full range, presets are a portrait convenience.
     var compact: Bool = false
+    /// The armed loop's **command line** (ADR 0359 D3): its command, and the tap that makes the speed
+    /// you're playing at its command. `nil` with no loop armed, when the bar draws no line; defaulted
+    /// for previews and standalone use.
+    var commandLine: LoopCommandLine?
+    var onSetCommand: () -> Void = {}
 
     /// Custom numeric entry (ADR 0124) — the slider can't land on an exact 0.85× at this width.
     @State private var enteringSpeed = false
@@ -83,6 +88,9 @@ struct SpeedBar: View {
                 }
             }
 
+            // In landscape too (ADR 0359 D3): one row taller, where the presets give way.
+            if let commandLine { commandLineRow(commandLine) }
+
             if !compact {
                 HStack(spacing: 8) {
                     ForEach(presets, id: \.self) { value in
@@ -104,6 +112,81 @@ struct SpeedBar: View {
         .padding(.vertical, compact ? 6 : 8)
         .background(panelBackground)
     }
+
+    /// The armed loop's command on the left, and on the right either *Set 92% as command* or, once the
+    /// loop plays at its command, *At command* (ADR 0359 D3). The capsule is drawn at the pills' size,
+    /// so the bar keeps the height the canvas showed, but its tap area is 44 pt tall: the padding that
+    /// widens the target is taken back outside the button.
+    ///
+    /// **The row keeps one height.** *At command* is shorter than the capsule, so swapping one for the
+    /// other resized the bar, and the waveform under it jumped on every tap and every time the slider
+    /// crossed the command. At the command an unseen copy of the capsule holds its place. The button
+    /// itself goes: a hidden but present button was still found by the UI test, and so by VoiceOver,
+    /// which doesn't hit-test.
+    private func commandLineRow(_ line: LoopCommandLine) -> some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Text("Command")
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+                Text(line.commandValue)
+                    .font(.pocketMono(.caption2).weight(.semibold))
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(PocketColor.surfaceStandard))
+            }
+            .lineLimit(1)
+            // Its own width, always: it is short, and left to the HStack it shrank to fit beside the
+            // capsule's unseen copy though the spacer had room to give.
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line.commandAccessibilityLabel)
+
+            Spacer(minLength: 8)
+
+            if line.isAtCommand {
+                ZStack(alignment: .trailing) {
+                    capsule(line).hidden()
+                    Label("At command", systemImage: "checkmark.seal.fill")
+                        .font(.futura(.caption, weight: .semibold))
+                        .foregroundStyle(PocketColor.waveformAccent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+            } else {
+                setCommandButton(line)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    /// The capsule's look: the button's label, and the unseen copy that holds the row's height.
+    private func capsule(_ line: LoopCommandLine) -> some View {
+        Text(line.setLabel)
+            .font(.futura(.caption, weight: .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .foregroundStyle(PocketColor.background)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(PocketColor.practiceCTA))
+    }
+
+    private func setCommandButton(_ line: LoopCommandLine) -> some View {
+        Button(action: onSetCommand) {
+            capsule(line)
+                .padding(.vertical, 9)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -9)
+        .accessibilityIdentifier(Self.setCommandID)
+        .accessibilityHint("Makes the speed you're playing at this loop's command")
+    }
+
+    /// The capsule's identifier, for the UI tests.
+    static let setCommandID = "speed-bar-set-command"
 
     /// The live speed multiplier. Tapping opens numeric entry — the slider is ~130 pt wide once the
     /// readouts and controls take their share, which is not enough track to land on an exact value.

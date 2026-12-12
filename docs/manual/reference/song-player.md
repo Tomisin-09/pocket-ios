@@ -9,8 +9,9 @@ The waveform screen. Reached by tapping a song in the [library](home-and-library
 
 ## The title strip
 
-`Back to library` on the left. Beside it the song's title, artist and mastery, with the slowest
-loop's speed under the mastery — *slowest 60%*, or *full speed*. **Hold the title** to open
+`Back to library` on the left. Beside it the song's title and artist, and on the right its speed,
+which is its slowest loop's command tempo: *slowest 60%*, or *full speed*. The speed shows once a
+loop has a command tempo. **Hold the title** to open
 [Song details](home-and-library.md#song-details) — there is no button for it.
 
 A song raised or lowered in [Edit song](home-and-library.md#edit-song) says so under those, in teal:
@@ -20,6 +21,11 @@ A song raised or lowered in [Edit song](home-and-library.md#edit-song) says so u
 
 - **`Playback speed`** — the slider that slows the song down without changing its pitch. Its
   accessibility label states the current value.
+- **The command line** — under the slider while a loop is running. `Command` on the left, with the
+  loop's command tempo, or *—* before it has one. On the right, a capsule naming the playing speed,
+  such as **Set 92% as command**, which makes that speed the loop's command, with an undo. When the
+  playing speed and the command agree it reads `At command`. A backing track has no line. See
+  [setting a loop's command tempo](../looping.md#setting-a-loops-command-tempo).
 - **`Reset`**, and the shortcuts beside it, return it to full speed or jump to a fixed fraction.
 - **The BPM readout** shows the song's tempo, captioned `BPM`. It reads *Tempo not set* until you
   give the song one.
@@ -113,15 +119,15 @@ Three collapsible lists under the transport, each headed with its name and, when
 
 ### `Loops`
 
-One row per loop: its name, its range as times, its mastery, and — when there are any — how many
-snags fall inside its range. Each row carries **play**, an
+One row per loop: its name, its range as times, its command tempo once it has one, and — when there
+are any — how many snags fall inside its range. Each row carries **play**, an
 **adjust range** control that takes you back to the waveform to drag the ends, and a **ramp** control
 that opens the loop automator.
 
 **Hold a row** to open `Edit loop` — the sheet opens straight away, with no menu in between.
 
 <!-- shot: reference/loops-panel | role: panel
-     | alt: The Loops panel expanded, each row showing the loop name, its range, its mastery and the play, adjust and automator controls
+     | alt: The Loops panel expanded, each row showing the loop name, its range, its command tempo and the play, adjust and automator controls
      | state: seeded library, Binta, Loops expanded -->
 
 **Hold the panel header** to start selecting, then tap rows to act on several at once.
@@ -204,8 +210,12 @@ A ramp for one loop, expressed in percentages of the song's speed: `Start`, `Tar
 **`Set ramp`** starts it, and the sheet stays open while it plays. The staircase lights the current
 step, with the live speed, the step and the pass under it, and the fields lock. **`Stop ramp`** ends
 it and pauses the song. **`Resume`** appears above it if something else paused the song. A ramp that
-has played out reads *Done*, with **`Run again`**. `Cancel` becomes `Close` once a ramp has started,
-and leaving the sheet either way ends the ramp.
+has played out reads *Done*, with **`Run again`**. It asks
+`Which was the fastest step you played cleanly?` over a chip for each step's speed, none of them
+picked. A pick lights that stair and puts **Set 92% as command** above `Run again`, which sets the
+loop's command tempo to that step, closes the sheet and leaves an undo on the player. A pick that is
+the command already reads *92% is already the command* instead. `Cancel` becomes `Close` once a ramp
+has started, and leaving the sheet either way ends the ramp.
 
 ### The tempo editor
 

@@ -11,8 +11,9 @@ import SwiftData
 ///
 /// - under `-uiTesting -seedNamingPiece` it is put in, or put back as it was: six unnamed notes on
 ///   *Verse riff*, no snags, no notes in its loops' Journals (the snag line test writes one, ADR 0238),
-///   no drills linked (the Exercises row test links one, ADR 0309), and no copy the map made (the copy test
-///   makes one, ADR 0310);
+///   no drills linked (the Exercises row test links one, ADR 0309), no copy the map made (the copy test
+///   makes one, ADR 0310), and *Verse riff*'s tempos as the demo has them, so no command (the *Set as
+///   command* test sets one, ADR 0359);
 /// - under `-uiTesting -seedWatchPiece` the same, with the six placed on the neck, since *Watch it on the
 ///   neck* has no door for a piece with nothing on it;
 /// - under `-uiTesting` alone it is **taken out**. The *Start here* card shows only in an empty library,
@@ -96,6 +97,11 @@ enum NamingPieceSeed {
             if let loop = song.loops.first(where: { $0.name == loopName }) {
                 loop.transcription = piece(duration: song.duration, start: loop.start, end: loop.end,
                                            placed: action == .seedFretted)
+                // The demo's tempos (ADR 0359 D4): the *Set as command* test sets one, and the next test
+                // mustn't find the loop arming at that command or ramping from the warm-up it moved.
+                if let demo = Song.sample().loops.first(where: { $0.name == loopName }) {
+                    LoopTempoSnapshot(demo).restore(to: loop)
+                }
             }
         case .none:
             return
