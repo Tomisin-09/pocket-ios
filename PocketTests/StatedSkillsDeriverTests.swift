@@ -17,7 +17,7 @@ final class StatedSkillsDeriverTests: XCTestCase {
     }
 
     private func loop(stating skills: [String] = [], tags templates: [ExerciseTemplate] = []) -> PlannerLoop {
-        PlannerLoop(uid: UUID(), songUID: UUID(), mastery: nil, lastPracticed: nil,
+        PlannerLoop(uid: UUID(), songUID: UUID(), command: nil, lastPracticed: nil,
                     estimatedMinutes: 4, templates: templates, skillIDs: skills)
     }
 

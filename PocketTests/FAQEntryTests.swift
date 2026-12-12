@@ -99,10 +99,11 @@ final class FAQEntryTests: XCTestCase {
     func testMasteryAnswerQuotesTheInAppExplanations() {
         let answer = FAQEntry.all.first { $0.question.localizedCaseInsensitiveContains("mastery") }
         XCTAssertNotNil(answer, "The mastery vs command tempo entry is mandated (docs/backlog.md)")
-        XCTAssertTrue(answer?.answer.contains(PracticeFieldInfo.mastery) == true,
-                      "Must quote PracticeFieldInfo.mastery verbatim, not paraphrase it (D5)")
         XCTAssertTrue(answer?.answer.contains(PracticeFieldInfo.commandTempo) == true,
                       "Must quote PracticeFieldInfo.commandTempo verbatim, not paraphrase it (D5)")
+        // Since ADR 0359 the loop's mastery text is gone; the exercise's command text says the two axes.
+        XCTAssertTrue(answer?.answer.contains(PracticeFieldInfo.exerciseCommandTempo) == true,
+                      "Must quote PracticeFieldInfo.exerciseCommandTempo verbatim, not paraphrase it (D5)")
     }
 
     // MARK: - The tab letters answer quotes the tab

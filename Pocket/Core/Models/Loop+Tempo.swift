@@ -6,6 +6,14 @@ import Foundation
 /// of original on the model and whole percent wherever a screen edits it.
 extension Loop {
 
+    /// **The one door a command moves by** (ADR 0250): `promoteCommand`, `settleCommand` and the loop
+    /// editor all write `commandTempo` through it. It used to set aside a rating the move left behind;
+    /// since ADR 0359 a loop keeps no rating of its own (D5), so the write is all there is. Kept as a
+    /// door, so a rule that has to ride every command move has one place to go.
+    func moveCommand(to speed: Double?) {
+        commandTempo = speed
+    }
+
     /// The auto reach above `speed` (×), its step sized by how many of the song's beats a second the
     /// loop plays at that speed (ADR 0333 D2). A song whose tempo isn't known keeps 6%. A run screen
     /// holding an unsaved command asks with that command, so the reach it shows is the one a save
@@ -60,7 +68,7 @@ extension Loop {
     /// recording plays. A pinned *reach* is left alone — still above command, so the invariant holds.
     func settleCommand(to speed: Double) {
         let floor = followingFloorPercent(forCommand: LoopCommandRamp.percent(speed))
-        moveCommand(to: speed)   // sets aside a rating the move leaves behind (ADR 0250)
+        moveCommand(to: speed)
         self.speed = Double(floor) / 100
         backoffSpeedOverride = CommandOffer.survivingBackoffPin(backoffSpeedOverride, command: speed)
     }

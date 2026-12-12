@@ -3,13 +3,16 @@ import Foundation
 /// How the song library is grouped and ordered (ADR 0035). The user picks one key;
 /// the same cards re-bucket and re-sort under it. The raw value persists the choice.
 enum SongGrouping: String, CaseIterable, Identifiable {
-    case mastery, recentlyAdded, title, artist, album, genre
+    /// By how fast the song can be played (ADR 0359 D7). Its stored value is still `mastery`, the
+    /// grouping it replaced, so a library left grouped by Mastery opens grouped by Speed.
+    case speed = "mastery"
+    case recentlyAdded, title, artist, album, genre
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .mastery: "Mastery"
+        case .speed: "Speed"
         case .recentlyAdded: "Recently Added"
         case .title: "Title"
         case .artist: "Artist"
@@ -27,8 +30,9 @@ struct SongGroupFields {
     let artist: String
     let album: String
     let genre: String
-    /// Derived song mastery (0–5), or `nil` when the song has no loops ("unrated"). ADR 0036.
-    let mastery: Int?
+    /// The song's speed in whole percent (`SongSpeed.percent`), or `nil` when none of its loops is
+    /// measured (ADR 0359 D7).
+    let speedPercent: Int?
     let dateAdded: Date?
 }
 
@@ -38,8 +42,8 @@ struct LibrarySection<Item> {
     let items: [Item]
     /// An SF Symbol for the header, or `nil` where the bucket has no natural glyph. The Exercises
     /// library groups by *template*, which already owns an icon (`ExerciseTemplate.iconName`); the
-    /// Songs library groups by initial letter or mastery and the Loops library by song title, and
-    /// inventing a glyph for "#" or "Needs work" would be decoration rather than meaning.
+    /// Songs library groups by initial letter or speed and the Loops library by song title, and
+    /// inventing a glyph for "#" or "Under 75%" would be decoration rather than meaning.
     var icon: String?
 }
 
@@ -50,9 +54,9 @@ struct LibrarySection<Item> {
 enum LibrarySectioning {
 
     /// Group `items` under `grouping` into ordered sections, each with its items ordered.
-    /// `ascending` is the natural order for the key (A→Z, newest-first, needs-work-first);
+    /// `ascending` is the natural order for the key (A→Z, newest-first, slowest-first);
     /// `false` **flips the whole list** — section order and each section's item order are
-    /// reversed — so the user can read it bottom-up (Z→A, oldest-first, polished-first).
+    /// reversed — so the user can read it bottom-up (Z→A, oldest-first, fastest-first).
     static func sections<Item>(
         _ items: [Item],
         by grouping: SongGrouping,
@@ -103,15 +107,11 @@ enum LibrarySectioning {
 
     // MARK: - Bucket helpers (pure, individually tested)
 
-    /// Derived mastery (0–5) → a practice tier, surfaced needs-work first. `nil` (a song
-    /// with no loops) buckets as "Unrated", which sorts last (ADR 0036).
-    static func masteryTier(_ mastery: Int?) -> (order: Int, title: String) {
-        guard let mastery else { return (3, "Unrated") }
-        switch mastery {
-        case ...1: return (0, "Needs work")
-        case 2...3: return (1, "Solid")
-        default: return (2, "Polished")
-        }
+    /// A song's speed → its tier (`SongSpeed.Tier`, ADR 0359 D7), slowest first. `nil` (no loop
+    /// measured) buckets as *Not measured*, which sorts last.
+    static func speedTier(_ percent: Int?) -> (order: Int, title: String) {
+        let tier = SongSpeed.Tier(percent: percent)
+        return (tier.rawValue, tier.title)
     }
 
     /// Import date → a recency bucket relative to `now`. `nil` (pre-0035 / demo) ⇒ Earlier.
@@ -138,7 +138,7 @@ enum LibrarySectioning {
     private static func sectionKey(for grouping: SongGrouping, fields: SongGroupFields,
                                    now: Date, calendar: Calendar) -> (order: Int, title: String) {
         switch grouping {
-        case .mastery: masteryTier(fields.mastery)
+        case .speed: speedTier(fields.speedPercent)
         case .recentlyAdded: dateBucket(fields.dateAdded, now: now, calendar: calendar)
         case .title: alphaSection(fields.title, emptyTitle: "—")
         case .artist: alphaSection(fields.artist, emptyTitle: "Unknown Artist")
@@ -148,7 +148,8 @@ enum LibrarySectioning {
     }
 
     /// Order items *within* a section. Alphabetical groupings sort by the grouping field
-    /// then title; Recently Added is newest-first (nil last); the rest sort by title.
+    /// then title; Recently Added is newest-first (nil last); Speed is slowest-first, so a tier
+    /// reads in the order its songs need the work (ADR 0359 D7); Title sorts by title.
     private static func itemPrecedes<Item>(_ lhs: (item: Item, fields: SongGroupFields),
                                            _ rhs: (item: Item, fields: SongGroupFields),
                                            grouping: SongGrouping) -> Bool {
@@ -164,8 +165,16 @@ enum LibrarySectioning {
         case .artist: return bySecondary(left.artist, right.artist, then: left, right)
         case .album: return bySecondary(left.album, right.album, then: left, right)
         case .genre: return bySecondary(left.genre, right.genre, then: left, right)
-        case .title, .mastery: return byTitle(left, right)
+        case .speed: return bySpeed(left, right)
+        case .title: return byTitle(left, right)
         }
+    }
+
+    /// Slowest first, then title. A tier holds measured songs or only unmeasured ones, so `nil` never
+    /// meets a number here; two unmeasured songs go by title.
+    private static func bySpeed(_ lhs: SongGroupFields, _ rhs: SongGroupFields) -> Bool {
+        if let left = lhs.speedPercent, let right = rhs.speedPercent, left != right { return left < right }
+        return byTitle(lhs, rhs)
     }
 
     private static func bySecondary(_ lhs: String, _ rhs: String,

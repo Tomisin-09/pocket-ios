@@ -5,6 +5,9 @@
 - **Amended by:** ADR 0226 D4 — `.landscapeEnabled()` now takes a counted claim on landscape
   (`OrientationLease`) instead of writing the mask on appear and disappear, so two overlapping
   screens can't undo each other. The policy — practice screen only — stands.
+- **Amended by:** ADR 0359 (2026-12-12) — while a loop is armed, the compact speed bar carries the
+  command line too (*Command 85%*, *Set 92% as command*), one row taller in landscape (D3). It still
+  drops the preset pills, and the landscape policy stands.
 
 ## Context
 

@@ -121,8 +121,9 @@ extension JournalTabView {
 }
 
 /// **The first-to-latest line** under a thread's header (ADR 0286): *80 → 96 BPM · 8ths since 12 Oct* for an
-/// exercise, mastery dots and percent at each end for a loop. Two snapshots the notes already kept, set
-/// side by side and never judged (ADR 0070): where it started in this journal, and where the last note had it.
+/// exercise, *75% → 90% since 12 Oct* for a loop: its command at each end, without the ratings, which stay
+/// on the notes' own rows (ADR 0359 D5). Two snapshots the notes already kept, set side by side and never
+/// judged (ADR 0070): where it started in this journal, and where the last note had it.
 struct JournalReadingSpanLine: View {
     let span: JournalTimeline.ReadingSpan
 
@@ -144,10 +145,7 @@ struct JournalReadingSpanLine: View {
     }
 
     @ViewBuilder private func reading(_ reading: JournalTimeline.Reading) -> some View {
-        if case .loop(let mastery, let percent) = reading {
-            MasteryReadout(mastery: mastery)
-            Text(percent.map { "\($0)%" } ?? "—")
-        }
+        if case .loop(let percent) = reading { Text("\(percent)%") }
     }
 
     /// "12 Oct", with the year once it isn't this one.

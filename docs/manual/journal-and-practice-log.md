@@ -63,7 +63,7 @@ afterwards. What it copies depends on what you were doing:
 
 | Written on | It keeps |
 |---|---|
-| A loop | Its mastery and its command tempo. |
+| A loop | Its command tempo, and the rating you gave the run when you write it on the completion screen. |
 | An exercise | Its command tempo and the rhythm you were playing — *90 BPM · 16ths*. |
 | A whole session | Which units you practised, as tappable pills. |
 | The metronome (older notes) | The click — tempo, time signature, subdivision, and the withdrawal setting if one was on. |
@@ -335,7 +335,7 @@ none.
 
 The screen has its own All, Notes and Takes, and its header names the exercise or loop. Under the name
 is where the first note left it and where the latest did — *80 → 96 BPM · 8ths since 12 Oct*, or a
-loop's mastery and speed at each end. That is two of your own notes side by side, nothing more; it is
+loop's command tempo at each end, *75% → 90%*. That is two of your own notes side by side, nothing more; it is
 left out when the two are the same. **Open** goes to the exercise or loop, as the caption does, and Back
 returns you to the same place in the journal. Rows here work as they do in the feed: play, pin, rename,
 delete with Undo.
@@ -528,7 +528,8 @@ screen can be edited.
 - **Time played and sessions**, with the date you started. Under an hour it reads in minutes; past
   that, hours and the minutes past the hour.
 - **What you've built** — how many exercises, loops, mastered loops and notes you have. A loop counts
-  as mastered when it is rated 5 **at full speed**: a 5 at a slower tempo is the cue to raise it.
+  as mastered when its command tempo is **full speed**, 100% or more: below that, it is still yours to
+  raise.
   Deliberately at the bottom: it measures the size of your library rather than the work, and it can
   go *down* when you delete a drill.
 

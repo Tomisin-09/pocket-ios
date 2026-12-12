@@ -9,7 +9,6 @@ final class LoopEditSnapshotTests: XCTestCase {
 
     private func makeLoop() -> Loop {
         let loop = Loop(name: "Verse", start: 0.1, end: 0.3, speed: 0.85, repeats: 4)
-        loop.mastery = 3
         loop.focus = 2
         loop.commandTempo = 0.85
         loop.loopType = .riff
@@ -26,14 +25,22 @@ final class LoopEditSnapshotTests: XCTestCase {
         XCTAssertEqual(LoopEditSnapshot(loop), LoopEditSnapshot(loop))
     }
 
+    /// ADR 0359 D10: the sheet has no Mastery field, so a rating left in the store from before is no
+    /// part of an edit. Counting it would show "Saved changes" for a field nobody can see.
+    func testAStoredRatingIsNoPartOfAnEdit() {
+        let loop = makeLoop()
+        let before = LoopEditSnapshot(loop)
+        loop.mastery = 4
+        loop.previousMastery = 5
+        XCTAssertEqual(LoopEditSnapshot(loop), before)
+    }
+
     func testEachFieldChangeIsDetected() {
         let loop = makeLoop()
         let before = LoopEditSnapshot(loop)
 
         loop.name = "Chorus";             XCTAssertNotEqual(LoopEditSnapshot(loop), before)
         loop.name = "Verse"               // reset, then vary the next field
-        loop.mastery = 5;                 XCTAssertNotEqual(LoopEditSnapshot(loop), before)
-        loop.mastery = 3
         loop.focus = nil;                 XCTAssertNotEqual(LoopEditSnapshot(loop), before)
         loop.focus = 2
         loop.commandTempo = 0.9;          XCTAssertNotEqual(LoopEditSnapshot(loop), before)
@@ -62,7 +69,6 @@ final class LoopEditSnapshotTests: XCTestCase {
         let before = LoopEditSnapshot(loop)
 
         loop.name = "Chorus"
-        loop.mastery = nil
         loop.focus = 3
         loop.commandTempo = nil
         loop.loopType = .chords
@@ -75,7 +81,6 @@ final class LoopEditSnapshotTests: XCTestCase {
         before.restore(to: loop)
 
         XCTAssertEqual(loop.name, "Verse")
-        XCTAssertEqual(loop.mastery, 3)
         XCTAssertEqual(loop.focus, 2)
         XCTAssertEqual(loop.commandTempo, 0.85)
         XCTAssertEqual(loop.loopType, .riff)

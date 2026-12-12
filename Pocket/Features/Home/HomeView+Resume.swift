@@ -143,7 +143,7 @@ extension HomeView {
 
     private static func content(_ song: Song) -> JumpBackInCard.Content {
         JumpBackInCard.Content(title: song.title, subtitle: song.artist,
-                               practiced: song.lastPracticed, trailing: .mastery(song.mastery))
+                               practiced: song.lastPracticed, trailing: .speed(of: song))
     }
 
     private static func content(_ routine: Routine) -> JumpBackInCard.Content {
@@ -166,12 +166,12 @@ extension HomeView {
 
     private static func content(_ loop: Loop, mode: LoopRunMode, practiced: Date) -> JumpBackInCard.Content {
         // The second line says where a tap goes — *Slow Bend · Active listening* — because one `Loop`
-        // value covers three screens (ADR 0267). Improvise draws no mastery: a bed to solo over isn't
-        // something you rate yourself on, which is why its run logs no tempo either.
+        // value covers three screens (ADR 0267). Improvise draws no command: a bed to solo over isn't
+        // something you measure yourself on, which is why its run logs no tempo either.
         let subtitle = [loop.song?.title, mode.label].compactMap { $0 }.filter { !$0.isEmpty }
             .joined(separator: " · ")
         return JumpBackInCard.Content(title: loop.name.isEmpty ? "Untitled loop" : loop.name,
                                       subtitle: subtitle, practiced: practiced,
-                                      trailing: mode == .improvise ? .none : .mastery(loop.mastery))
+                                      trailing: mode == .improvise ? .none : .command(of: loop))
     }
 }

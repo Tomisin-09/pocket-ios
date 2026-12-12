@@ -14,10 +14,12 @@ Open a song from the library and you land on the player, which is where all of t
 
 From the top:
 
-1. **The song strip** — title, artist and the song's mastery as dots. Hold it for the song's
-   details.
+1. **The song strip** — title, artist and, once a loop has a command tempo, how fast you can play
+   the song: *slowest 60%*, or *full speed*. Hold it for the song's details.
 2. **The speed bar** — the current speed, a slider, the effective BPM, a repeat toggle and the
-   metronome. Underneath sit **0.25×**, **0.50×** and **0.75×** shortcuts and a **Reset**.
+   metronome. While a loop is running, a line under the slider shows its
+   [command tempo](#setting-a-loops-command-tempo). Underneath sit **0.25×**, **0.50×** and
+   **0.75×** shortcuts and a **Reset**.
 3. **The status line** — **Loop controls** on the left, a **Follow** toggle, and **Set the 1**. It
    is replaced by the A/B strip while you are making a loop, and by the downbeat controls while you
    are placing the 1.
@@ -60,7 +62,8 @@ change.
 
 Tapping a saved loop in the **Loops** panel makes it the active one, and playback confines itself to
 that span, going round until you stop it. Each row carries the loop's name, its start and end times
-and its mastery, plus two controls: one to adjust its range, one to set up its automator.
+and, once you have set one, its command tempo, plus two controls: one to adjust its range, one to set
+up its automator.
 
 While a loop is active the transport switches to its compact form and the loop's name reads above the
 centre controls. The skip buttons keep doing what they do on the full song — they move you back and
@@ -98,6 +101,19 @@ What it carries is the number you can see — the effective tempo, not the recor
 
 **See Help & FAQs: "Does slowing a song down change its pitch?"**
 
+### Setting a loop's command tempo
+
+A loop's command tempo is the fastest speed you can play it cleanly. While a loop is running, the
+line under the slider shows it: **Command 85%**, or **Command —** before you have set one. Beside it
+a button names the speed you are playing at, such as **Set 92% as command**. When the loop sounds
+clean at that speed, tap it. The command moves there, and so does the loop's warm-up, which is also
+where its ramp starts. A message at the bottom says what the command was, and **Undo** puts it all
+back. When the slider sits on the command, the line reads **At command** instead.
+
+Nothing sets the command for you: it moves only when you tap. A backing track has no line, since you
+play along to it rather than practise it. A finished ramp offers the same button, for the step you
+pick (below).
+
 ### Ramping the speed automatically
 
 A loop can step its own speed up (or down) as it repeats. Open the automator with the **A** control
@@ -112,8 +128,12 @@ a tempo) and where you are, such as *Step 3/7 · loop 1 of 2*. The fields lock w
 - If something else pauses the song, such as a call or headphones coming out, the sheet says
   *paused* and offers **Resume**.
 - When the ramp has played its last pass, the song stops and goes back to the loop's start, and the
-  sheet says **Done**. **Run again** plays it from the top. Change a field first and the button goes
-  back to **Set ramp**.
+  sheet says **Done**. It asks *Which was the fastest step you played cleanly?*, with a button for
+  each step's speed. Nothing is picked for you. Pick one and **Set 92% as command** appears above
+  **Run again**: it sets the loop's command tempo to that step and closes the sheet, and the player
+  offers **Undo**. If the step you pick is the command already, the sheet says so instead. **Run
+  again** plays the ramp from the top. Change a field first and the button goes back to **Set
+  ramp**.
 
 **Leaving the sheet ends the ramp**, whether with **Close** or by swiping it down, and pauses the
 song if the ramp was playing. If you only opened it to look, **Cancel** leaves the song as it was.
@@ -173,8 +193,8 @@ Hold a loop's row to open **Edit loop**. It carries:
   end as times. Tap **Range** for **Adjust range on waveform**, to go back and drag the ends.
 - **Practise** — the ways to play it, and **Backing track**, which marks the span as a bed to solo
   over and files it under Backing tracks elsewhere in the app.
-- **Progress** — **Mastery**, **Command tempo** and **Focus**, and the loop's **Journal**. These and
-  Type are the app's own vocabulary, defined in [the app's own words](terms.md).
+- **Progress** — **Command tempo** and **Focus**, and the loop's **Journal**. These and Type are the
+  app's own vocabulary, defined in [the app's own words](terms.md).
 - **References** — **Where you learned it**: links to whatever explains this passage. A loop is
   usually the most specific thing to hang one on: the video covers *these* eight bars. See
   [Where you learned it](references.md).
@@ -185,7 +205,7 @@ Hold a loop's row to open **Edit loop**. It carries:
 **Cancel** discards your changes; **Done** keeps them.
 
 <!-- shot: looping/loop-edit-practice | role: panel
-     | alt: The Progress section of the loop edit sheet showing Mastery, Command tempo and Focus, each with an ⓘ, and the Journal row
+     | alt: The Progress section of the loop edit sheet showing Command tempo and Focus, each with an ⓘ, and the Journal row
      | state: seeded library, Binta, loop "Chords" edit sheet, scrolled to Progress -->
 
 ## Working on several loops at once

@@ -86,6 +86,10 @@ shared colour families, while the colours that carry a meaning (green, red, the 
 stay put. Blood Moon stays the default, so the values in the table below are Blood Moon's.
 **One exception, for the look (ADR 0316):** the Settings hub's row icons wear the theme's Practice
 colour, under Red Moon's lockup. They mean nothing by it, and no other place follows from it.
+**A ramp wears its tool's colour, live states included:** the metronome's automator is plum, and the
+song player's wears Practice's hue, its lit step and the armed **A** on a loop row as well. That is the
+family the tool belongs to, not a look, so it is not a second exception; green stays the live state
+everywhere else.
 
 **Light + dark appearance (ADR 0062), pinnable in Settings (ADR 0063).** The app
 follows the system Light/Dark setting by default; **Settings → Appearance** can pin
@@ -133,7 +137,7 @@ near-invisible on near-black (ADR 0063).
 | `oracleCardWash` / `oracleCircleWash` | `#371C22` / `#44222B` | `#EBD1D9` / `#E7C9D2` | Oracle strip + reading-card tint — baked flat per appearance, ratios lifted from the Indigo trio so the sixth hue sits at the same weight as the five before it |
 | `confirmWash` | `#13421E` | `#B4DAAF` | "Add a song" tint — baked flat, same rationale (ADR 0063) |
 | `fine` | `#EAF2FF` (high-key) | `#1F3651` (low-key) | Fine-mode precision selection — same cool hue, inverted key |
-| `mastery` | terracotta `#E07E57` | `#B0391B` | Mastery dots (Home, Library, the song player, Song details, the loop picker) — **tracks the brand hero** `practice` (ADR 0081, so terracotta since ADR 0292), never the metronome plum |
+| `mastery` | terracotta `#E07E57` | `#B0391B` | Mastery dots, where a rating is still shown: an exercise (Home's card, its details), every drill's Done card, and the rating a Journal note recorded; a song or a loop has none since ADR 0359, being measured by its command — **tracks the brand hero** `practice` (ADR 0081, so terracotta since ADR 0292), never the metronome plum |
 | `marker` | orange | orange | Reserved (ADR 0023) — not currently drawn anywhere; kept as the next free functional hue |
 | `pin` | purple | purple | Waveform markers, single-point (system dynamic colour) |
 | `loopPalette` | red/orange/gold/magenta/violet/blue | deepened twins, same hues | Per-loop **identity** colour (ADR 0023); plain non-brand hues since ADR 0063 — a loop's job is to be distinguishable, not brand-consistent |
@@ -213,13 +217,13 @@ Elsewhere, don't reach for a literal hex in views; go through
 
 - Collapsible panels use a **chevron** and show a **summary line when collapsed**
   (the user is never left wondering what's hidden). Example collapsed song-info
-  header: `G minor · ●●●○○ · Groove / lead phrasing`.
+  header: `G minor · slowest 70% · Groove / lead phrasing`.
 - **A grouped list's sections collapse from their headers** (`CollapsibleLibrarySection`): a leading
   chevron, an **optional icon**, the section title, and a trailing **count** — the summary line,
   shown in both states so the header doesn't grow a number the moment you shut it. The icon is
   offered only where the bucket already *means* something that owns a glyph — Exercises groups by
-  template, and a template has one; grouping by initial letter, mastery or song title does not, and
-  inventing a symbol for "#" or "Needs work" would be decoration rather than recognition. It is
+  template, and a template has one; grouping by initial letter, speed or song title does not, and
+  inventing a symbol for "#" or "Under 75%" would be decoration rather than recognition. It is
   decorative even where it appears: the header's accessibility label stays title + count. **The
   title is always in the primary ink**, whether it is a template, a song, a site or a letter; the
   chevron and the count stay secondary. A column of collapsed headings in secondary reads as a
@@ -270,7 +274,8 @@ Elsewhere, don't reach for a literal hex in views; go through
   the old value dimmed. A lone new number only means something to someone who remembers what it was,
   and on the post-run settle offer that is precisely what's being reconsidered.
 - **Coined-term fields carry a tappable ⓘ** (`FieldInfoLabel`) with a one-line definition in a
-  popover — Mastery, Command tempo, Focus, loop Type, derived song Mastery. The test is whether a
+  popover — Command tempo, Focus, loop Type (a loop's Mastery ⓘ went with its field, ADR 0359 D10;
+  Song details' Progress says what the song's speed is in its footer, where there is room). The test is whether a
   musician can infer the meaning from the label alone: standard vocabulary (Key, Genre, BPM) gets
   none, because an ⓘ there is noise. Copy is centralised in `PracticeFieldInfo`.
 - **List rows carry the same affordances everywhere** (`.pocketRowActions`): a long-press menu
@@ -363,7 +368,7 @@ vision if useful, but know that **Phase 1** is what gets built first.
 |---|---|---|
 | **P1** | **Waveform practice screen** | The core. See §4.1 — design this first and most carefully. |
 | **P1** | Loop creation sheet | Slides in below the transport when a loop is captured. |
-| **P1** | Library / file browser | Pick local/iCloud files. **Text-forward song cards** (title, key · BPM · loop/marker counts, collection chips, mastery dots, a mastery-tier colour accent — no artwork) in one list with a **Group by** control: Mastery · Recently Added · Title · Artist · Album · Genre. Collection filter chips above the list. ADR 0035/0036. |
+| **P1** | Library / file browser | Pick local/iCloud files. **Text-forward song cards** (title, artist, loop/marker counts, collection chips, the song's speed — *slowest 70%* or *full speed*, under the rest at accessibility text sizes — and a speed-tier colour accent, no artwork) in one list with a **Group by** control: Speed · Recently Added · Title · Artist · Album · Genre. Collection filter chips above the list. ADR 0035/0036/0359. |
 | P2 | Loops panel + Loop active panel | Active panel has speed, repeat, tempo automator, session notes. |
 | P2 | Markers panel + Pin Marker popover | Single-point annotations; purple. |
 | ~~P2~~ | ~~Song info / Repertoire panel~~ | **Removed (ADR 0042).** Key / mastery / collections now live only in the song-details sheet (hold the title); not duplicated in the practice scroll area. |
@@ -518,9 +523,11 @@ The app's front door (ADR 0044), in place of launching straight into the library
    of the player's own (ADR 0219; onboarding since ADR 0237).
 3. **"Start today's session"** — the filled terracotta CTA and the primary action, pushing
    `PlannerView`; subtitled *Choose how long you have*. Practice draws the same view (ADR 0354 D7).
-4. **"Jump back in"** card — the most-recently-practised **song, routine or exercise**,
+4. **"Jump back in"** card — the most-recently-practised **song, loop, routine or exercise**,
    whichever the player pinned (ADR 0193; the hold menu is on the card, ADR 0163), with a
-   relative last-practised time and a mastery or block-count readout. **Hidden until
+   relative last-practised time and a readout: a song's speed, a loop's command, an exercise's
+   mastery dots or a routine's block count (ADR 0359 D9), beside the title or, when it doesn't fit,
+   under it. **Hidden until
    something has been practised.** Neutral chrome. A song resumes at its last-practiced
    tempo (ADR 0044).
 5. **"This week"** — three numbers over the last seven days: minutes, days, notes

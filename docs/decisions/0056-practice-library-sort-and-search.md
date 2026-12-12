@@ -6,6 +6,9 @@
   filter collapse into one icon-only `ellipsis.circle` menu on the trailing side, so the active key is
   no longer spelled out on the navigation bar; it is the checkmarked row inside the menu. The
   persisted key and direction are unchanged.
+- **Amended by:** ADR 0359 (2026-12-12) — the Loops library's *Mastery* sort goes and *Command*
+  stays; a library left on Mastery opens on Command (D8). Its rows lose their dots. The Exercises
+  library's keys are unchanged.
 
 ## Context
 

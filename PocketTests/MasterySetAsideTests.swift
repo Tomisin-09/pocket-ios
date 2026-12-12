@@ -2,7 +2,8 @@ import XCTest
 @testable import Pocket
 
 /// **When the command moves, the rating is set aside** (ADR 0250): the unit reads unrated at its new
-/// tempo, and the old rating survives as `previousMastery`, captioned "Last rated…".
+/// tempo, and the old rating survives as `previousMastery`, captioned "Last rated…". An exercise's
+/// only since ADR 0359, which leaves a loop no rating to set aside (D5).
 ///
 /// The failure this exists for is a **sequence**, like ADR 0169's: rate 5, accept the raise, and on
 /// the *next* run tap Continue without touching the dots. Before 0250 that re-stamped the old 5 at the
@@ -141,43 +142,6 @@ final class MasterySetAsideTests: XCTestCase {
                              "The raised drill must stay in rotation, not retire at a tempo never rated")
     }
 
-    // MARK: - Loops
-
-    func testALoopRaiseSetsItsRatingAsideWithinTolerance() {
-        let loop = Loop(name: "Chorus", start: 0.1, end: 0.3, speed: 0.7, repeats: 0)
-        loop.commandTempo = 0.85
-        loop.rateMastery(5)
-        loop.promoteCommand(to: Double(85) / 100)
-        XCTAssertEqual(loop.mastery, 5, "A percent written back as a fraction is not a move")
-
-        loop.promoteCommand(to: 0.95)
-        XCTAssertNil(loop.mastery)
-        XCTAssertEqual(loop.previousMastery, 5)
-        XCTAssertEqual(loop.masteryReading?.caption, "Last rated 5 at 85%")
-    }
-
-    func testAnUnmeasuredLoopKeepsItsRatingWhenOnlyItsWarmUpMoves() {
-        // `LoopRunView.persist` writes `speed` before promoting. An unmeasured loop's command falls back
-        // to `speed`, so a bare before/after compare would see a move the rating never saw.
-        let loop = Loop(name: "Verse", start: 0.1, end: 0.3, speed: 0.7, repeats: 0)
-        loop.rateMastery(4)   // stamped at the fallback, 0.7
-        loop.speed = 0.6
-        loop.promoteCommand(to: 0.7)
-        XCTAssertEqual(loop.mastery, 4, "Rated at 70%, command now 70%: nothing moved off the rating")
-    }
-
-    func testTheEditorAsksTheSameRuleAheadOfTheWrite() {
-        let loop = Loop(name: "Chorus", start: 0.1, end: 0.3, speed: 0.7, repeats: 0)
-        loop.commandTempo = 0.85
-        XCTAssertFalse(loop.ratingWouldBeSetAside(movingTo: 0.95), "No rating, nothing to set aside")
-        loop.rateMastery(4)
-        XCTAssertTrue(loop.ratingWouldBeSetAside(movingTo: 0.95))
-        XCTAssertFalse(loop.ratingWouldBeSetAside(movingTo: 0.85))
-        // What it predicts is what the write does.
-        loop.moveCommand(to: 0.95)
-        XCTAssertEqual(loop.previousMastery, 4)
-    }
-
     // MARK: - The caption rule
 
     func testACaptionDescribesOnlyTheDotsItBelongsUnder() {
@@ -208,13 +172,7 @@ final class MasterySetAsideTests: XCTestCase {
         unstamped.commandTempo = 90
         XCTAssertFalse(MasteryStaleBackfill.apply(to: unstamped), "Unknown conditions are not moved ones")
         XCTAssertEqual(unstamped.mastery, 4)
-
-        let loop = Loop(name: "Chorus", start: 0.1, end: 0.3, speed: 0.7, repeats: 0)
-        loop.commandTempo = 0.85
-        loop.rateMastery(5)
-        loop.commandTempo = 0.95
-        XCTAssertTrue(MasteryStaleBackfill.apply(to: loop))
-        XCTAssertEqual(loop.previousMastery, 5)
+        // A loop's old rating is left as it lies since ADR 0359 (D5): the backfill takes exercises only.
     }
 
     // MARK: - The archive

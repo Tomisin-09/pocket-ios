@@ -134,9 +134,8 @@ private struct LoopRow: View {
                         .foregroundStyle(PocketColor.textPrimary)
                         .lineLimit(1)
                     // Speed/repeats live in the automator (ADR 0013); the range plus the
-                    // practice state (mastery + command tempo) make the row glanceable —
-                    // each shown only when set, so an untouched loop reads as just a range
-                    // and never a fake rating (ADR 0039).
+                    // command tempo make the row glanceable — shown only when set, so an
+                    // untouched loop reads as just a range (ADR 0039, ADR 0359 D1).
                     LoopRowProgress(loop: loop, snagCount: snagCount, compact: compact)
                 }
                 Spacer(minLength: 0)
@@ -213,17 +212,17 @@ private struct LoopRow: View {
     }
 }
 
-/// The loop row's second line (ADR 0039): the time range, plus mastery dots and a command-
-/// tempo badge **only when those are set**. Absence is the unrated signal — an untouched loop
-/// shows just its range, so nothing fake renders. Command tempo is the headline achievement,
-/// so it reads as a small pill badge.
+/// The loop row's second line (ADR 0039): the time range, plus a command-tempo badge **only when
+/// it is set**. Absence is the unmeasured signal — an untouched loop shows just its range, so
+/// nothing fake renders. Command is the loop's one measure (ADR 0359 D1), so it reads as a small
+/// pill badge; the rating dots that sat beside it are gone.
 private struct LoopRowProgress: View {
     let loop: Loop
     /// Marks inside this loop's span (ADR 0206 D1). Shown only when there are some — the row's own
-    /// rule for mastery and command tempo, and the reason an untouched loop reads as just a range.
+    /// rule for command tempo, and the reason an untouched loop reads as just a range.
     var snagCount: Int = 0
     /// Landscape drawer: drop the time range (it's on the waveform) to keep the narrow
-    /// row uncluttered — just the mastery dots + command-tempo badge remain (ADR 0042).
+    /// row uncluttered — just the command-tempo badge remains (ADR 0042).
     var compact: Bool = false
 
     var body: some View {
@@ -234,22 +233,17 @@ private struct LoopRowProgress: View {
                     .foregroundStyle(PocketColor.textSecondary)
                     .lineLimit(1)
             }
-            if loop.mastery != nil || loop.commandTempo != nil {
+            if let percent = LoopProgressFormat.percent(loop.commandTempo) {
                 if !compact { Text("·").foregroundStyle(PocketColor.textSecondary) }
-                if let mastery = loop.mastery {
-                    MasteryDots(filled: mastery)
-                }
-                if let percent = LoopProgressFormat.percent(loop.commandTempo) {
-                    Text("\(percent)%")
-                        .font(.pocketMono(.caption2).weight(.semibold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .lineLimit(1)
-                        .fixedSize()   // keep the badge on one line; the range truncates first
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(PocketColor.surfaceStandard))
-                        .accessibilityLabel("Command tempo \(percent) percent")
-                }
+                Text("\(percent)%")
+                    .font(.pocketMono(.caption2).weight(.semibold))
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()   // keep the badge on one line; the range truncates first
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(PocketColor.surfaceStandard))
+                    .accessibilityLabel("Command tempo \(percent) percent")
             }
             // Where the marks are, never how many mistakes were made (ADR 0200). It is the same
             // count the Snags panel shows and the same set that draws bright on the canvas, because
@@ -297,8 +291,8 @@ private struct AdjustRangeButton: View {
     }
 }
 
-/// The "A" speed-ramp control on a loop row — tinted green when the loop's automator is
-/// armed. A 44pt touch target around a compact badge.
+/// The "A" speed-ramp control on a loop row — tinted in the theme's Practice colour when the loop's
+/// automator is armed, as the automator sheet is. A 44pt touch target around a compact badge.
 private struct AutomatorButton: View {
     let isOn: Bool
     let action: () -> Void
@@ -307,9 +301,9 @@ private struct AutomatorButton: View {
         Button(action: action) {
             Text("A")
                 .font(.futura(.subheadline, weight: .bold))
-                .foregroundStyle(isOn ? PocketColor.active : PocketColor.textSecondary)
+                .foregroundStyle(isOn ? PocketColor.practice : PocketColor.textSecondary)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(isOn ? PocketColor.active.opacity(0.18) : PocketColor.surfaceStandard))
+                .background(Circle().fill(isOn ? PocketColor.practice.opacity(0.18) : PocketColor.surfaceStandard))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

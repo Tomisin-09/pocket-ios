@@ -64,11 +64,14 @@ extension OracleContextBuilder {
             // Full history, not `records`: a span that has stood since March did not start standing
             // on Monday, and the epoch counts would otherwise all be counts of this week.
             let epochs = spanEpochs(of: loop, in: source.records)
+            // No rating: a loop is measured by its command, which the tempo trajectory carries, and
+            // the rating it may still hold from before is unread (ADR 0359 D13). A note's recorded
+            // rating still goes with the note.
             snapshots.append(UnitSnapshot(uid: loop.uid,
                                           name: truncate(loop.name, to: OracleContextBudget.unitNameCap).text,
                                           kind: .loop,
                                           template: nil,
-                                          mastery: loop.mastery,
+                                          mastery: nil,
                                           snags: marks.kept,
                                           droppedSnags: marks.dropped,
                                           spans: epochs.edits,

@@ -26,33 +26,30 @@ final class Loop {
     /// 134110 exempt). Kept separate from `speed` so practice never clobbers the ramp start.
     var lastPracticedSpeed: Double?
 
-    /// How cleanly the player owns this loop, 0–5 — or `nil` when never rated (ADR 0039).
-    /// The source the song's derived `mastery` rolls up from. **Optional on purpose**: a
-    /// non-optional `0` default reads as "can't play it at all," a claim rather than the
-    /// absence of one, and would render a fake rating on the glanceable row. Optional is
-    /// exempt from the CoreData 134110 mandatory-attribute rule, so pre-0039 loops migrate
-    /// to `nil` (= never touched) with no store wipe — which is exactly the truth.
+    /// How cleanly the player said they owned this loop, 0–5, or `nil` when never rated (ADR 0039).
+    /// **Retired by ADR 0359:** a loop is measured by its command, so nothing reads this or writes it
+    /// any more (D2, D5). It stays in the schema and in archives, so a file from an older build still
+    /// opens here and one from this build still opens there. Optional, as it always was: pre-0039
+    /// loops migrated to `nil` with no store wipe (CoreData 134110 exempt).
     var mastery: Int?
 
-    /// The command speed (`×` of original) the rating was given at (ADR 0169) — the current
-    /// `mastery`'s, or the `previousMastery`'s (ADR 0250). The loop mirror of `Exercise.masteryTempo`,
-    /// with no rhythm term: a fraction of the recording's own tempo carries its rhythm with it.
-    /// Additive optional — pre-0169 loops migrate to `nil`, read as "conditions unrecorded".
+    /// The command speed (`×` of original) the rating was given at (ADR 0169), the current `mastery`'s
+    /// or the `previousMastery`'s (ADR 0250). Retired with them by ADR 0359; kept for archives.
     var masteryAtSpeed: Double?
 
-    /// The rating the command moved off (ADR 0250) — "Last rated 5 at 85%". Never set alongside
-    /// `mastery`; the stamp describes it. Additive optional.
+    /// The rating a command move set aside (ADR 0250). Retired with `mastery` by ADR 0359; kept for
+    /// archives.
     var previousMastery: Int?
 
     /// Deliberate practice intent — `1` Backburner · `2` Active · `3` Sharpening — or `nil`
-    /// when never triaged (ADR 0036 / 0039). Kept separate from `mastery` (the planner reads
-    /// mastery as *need*, focus as *intent*). Optional like `mastery`/`commandTempo` so all
-    /// three judgment fields share one "unset" concept and the planner (V2) gets a real
-    /// "never triaged" signal instead of an ambiguous `1`; migrates pre-0039 loops to `nil`.
+    /// when never triaged (ADR 0036 / 0039). Kept separate from the command (the planner reads the
+    /// command as *need*, ADR 0359 D11, and focus as *intent*). Optional like `commandTempo` so the
+    /// judgment fields share one "unset" concept and the planner (V2) gets a real "never triaged"
+    /// signal instead of an ambiguous `1`; migrates pre-0039 loops to `nil`.
     var focus: Int?
 
-    /// The fastest tempo the player owns this loop at, as a fraction of original — or `nil`
-    /// when never measured (ADR 0036 / 0039). Distinct from `speed`, the *current* practice
+    /// The fastest speed the player plays this loop cleanly, as a fraction of original, or `nil`
+    /// when never measured (ADR 0036 / 0039). A loop's one measure since ADR 0359. Distinct from `speed`, the *current* practice
     /// playback rate. `1.0` = full tempo ("you command this at 85%" → `0.85`). **Optional on
     /// purpose**: a `1.0` default literally claims full-tempo mastery, so an untouched loop
     /// would badge 100%. Migrates pre-0039 loops to `nil` (CoreData 134110 exempt).
@@ -356,7 +353,7 @@ final class Loop {
     /// derived, so promotion is a single write — but a **pinned** reach that the new command has
     /// caught up to is auto-cleared (a reach must stay above command), reverting to the auto value.
     func promoteCommand(to speed: Double) {
-        moveCommand(to: speed)   // sets aside a rating the move leaves behind (ADR 0250)
+        moveCommand(to: speed)
         if let pinned = targetSpeedOverride, pinned <= command { targetSpeedOverride = nil }
     }
 

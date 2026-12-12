@@ -87,7 +87,7 @@ struct PracticeLogView: View {
     /// The derived inventory counts the achievement wall shows — the existing `PracticeStats` roll-up,
     /// reused rather than recounted so the two can't drift.
     private var inventory: PracticeStats.Summary {
-        PracticeStats.summarize(loops: loops.map { .init(mastery: $0.mastery, command: $0.command) },
+        PracticeStats.summarize(loops: loops.map { .init(command: $0.commandTempo) },
                                 exerciseCount: exercises.count,
                                 totalNotes: journalEntries.count)
     }
@@ -237,7 +237,7 @@ struct PracticeLogView: View {
             HStack(spacing: 10) {
                 tile(inventory.exercises, "Exercises")
                 tile(inventory.loops, "Loops")
-                tile(inventory.fullMasteryCount, "Mastered")
+                tile(inventory.fullSpeedCount, "Mastered")
                 tile(inventory.notes, "Notes")
             }
         }

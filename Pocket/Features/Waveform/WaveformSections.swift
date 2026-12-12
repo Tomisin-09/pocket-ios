@@ -27,7 +27,7 @@ struct SongStrip: View {
     private var speed: SongSpeed? { song.speedReading }
 
     var body: some View {
-        // P1a: a tight two-line title/artist stack with the mastery dots beside it on
+        // P1a: a tight two-line title/artist stack with the song's speed beside it on
         // the right (rather than stacked below), so the header stays two lines tall and the
         // waveform + loops move up. The song length used to sit on the right; it's dropped
         // (`song.duration` is still used for marker/minimap math, just not shown here).
@@ -45,14 +45,11 @@ struct SongStrip: View {
             // The hold covers the whole strip; the tip (ADR 0244) rings the name, which is what it says to hold.
             .gestureHintTarget(.songTitle)
             Spacer(minLength: 12)
-            // Derived song mastery (ADR 0036) and, under it, the speed the song can be played at
-            // (ADR 0250 D8) — each shown only when there is something to show, so an unrated,
-            // unmeasured song simply omits both. Two lines, like the title stack beside them.
-            if song.mastery != nil || speed != nil || song.heardShift != 0 {
+            // The speed the song can be played at (ADR 0250 D8), its one progress line since the
+            // rating dots went (ADR 0359 D1). Shown only when a loop is measured, so an unmeasured
+            // song omits it.
+            if speed != nil || song.heardShift != 0 {
                 VStack(alignment: .trailing, spacing: 4) {
-                    if let mastery = song.mastery {
-                        MasteryDots(filled: mastery, size: 8)
-                    }
                     if let speed {
                         Text(speed.stripLabel)
                             .font(.futura(.caption))

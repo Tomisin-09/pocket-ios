@@ -1,14 +1,15 @@
 # The app's own words
 
-Red Moon measures a handful of things about your practice, and it uses six words for them that it
+Red Moon measures a handful of things about your practice, and it uses a few words for them that it
 means quite precisely. None of them is a standard music term, which is exactly why they are written
-down: *mastery* and *command tempo* in particular are two different questions about the same loop,
-and mixing them up is the fastest way to make the numbers useless to you.
+down: *command tempo* in particular is the one number a loop is measured by, and *mastery* is a
+different question that only an exercise keeps the answer to. Mixing them up is the fastest way to
+make the numbers useless to you.
 
-Everywhere one of these appears in the app it carries a small **ⓘ**
+Most of them carry a small **ⓘ**
 <!-- shot: terms/info-button | role: glyph | alt: | crop: 282,776,76,94 -->
-next to its label. Tap it and the definition appears in a popover. The definitions below are those
-same popovers, word for word — if the two ever differ, the app is right and this page is stale.
+next to their label. Tap it and the definition appears in a popover. The definitions below are quoted
+from the app word for word — if the two ever differ, the app is right and this page is stale.
 
 For scales, modes, intervals, chord names and the rest of the musical vocabulary, go to
 **Toolkit ▸ Glossary**, which is where all of that is defined and searchable. This page covers only
@@ -18,48 +19,46 @@ the words Red Moon coined for its own practice model.
 
 ---
 
-## Mastery
-
-> How cleanly you own this loop — feel, tone, accuracy. Separate from speed: you can play something fast but scrappy, or slow but perfect. A rating is for the tempo you gave it at. Move the command tempo and it starts again; your last one is kept.
-
-**Where you set it.** Open a song, hold a loop in the **Loops** panel to open its edit sheet, and
-set **Mastery** there. It is a rating out of five and it is yours to set — nothing in Red Moon
-listens to you play or assigns it for you.
-
-<!-- shot: terms/mastery-info | role: detail
-     | alt: The Mastery row in the loop edit sheet with its ⓘ popover open, showing the definition
-     | state: seeded library, Binta, loop "Chords" edit sheet, ⓘ tapped on Mastery
-     | crop: 30,1800,1146,690 -->
-
-An untouched loop shows no rating at all rather than a zero. That is deliberate: a loop you have
-never assessed and a loop you have assessed as poor are different things, and only one of them
-should look like a problem.
-
-**A rating belongs to a tempo.** Under the rating you will see a line like *Rated at 85%* — on
-an exercise, *Rated at 90 BPM · 8ths*. When you move the command tempo — raising it after a run,
-settling it lower, or changing it in the edit sheet — the dots go back to unrated, and the line
-under them becomes *Last rated 5 at 85%*. Your old rating is kept, not erased: it describes a
-speed you have since left.
-
-That is the cycle the two numbers are for. Rate a loop until it is a 5, raise the command tempo,
-and rate it again at the new speed. A drill you have just raised comes back round in your
-sessions, because a tempo nobody has rated yet is exactly the one worth working on.
-
 ## Command tempo
 
-> The fastest speed you own this loop at, as a % of the original. Command is speed; Mastery is cleanliness — deliberately two axes.
+> The fastest speed you play this loop cleanly, as a % of the original.
 
-**Where you set it.** The same loop edit sheet, under **Command tempo**. It is expressed as a
-percentage of the song's original speed, so 100% means you have it at the tempo the record is at.
+**Where you set it.** On the song player: play the loop at the speed you play it cleanly, and tap
+*Set 92% as command* under the speed slider. It is also in the loop edit sheet, under **Command
+tempo**. It is expressed as a percentage of the song's original speed, so 100% means you play it
+cleanly at the tempo the record is at.
 
 <!-- shot: terms/command-tempo-info | role: detail
      | alt: The Command tempo row in the loop edit sheet with its ⓘ popover open
      | state: seeded library, Binta, loop "Chords" edit sheet, ⓘ tapped on Command tempo
      | crop: 60,712,1080,578 -->
 
-Because the two axes are independent, a loop can sit at a high command tempo and a low mastery —
-you can get through it at full speed, but it is scrappy. That combination is a useful thing to be
-able to see, and it is the reason the app refuses to average them into a single score.
+It is the one number a loop is measured by. A song's speed is read off it, the sessions Red Moon
+builds favour the loops furthest from full speed, and the Practice log counts a loop as mastered
+once it reaches 100%. *Cleanly* is the whole definition: a speed you can only scramble through is
+not your command tempo yet.
+
+## Mastery
+
+Mastery has no ⓘ: it is the question a run's completion screen asks, **How clean did that feel?** It
+is a rating out of five and it is yours to give — nothing in Red Moon listens to you play or assigns
+it for you.
+
+**On a loop** it describes the run you have just played, and nothing more. It leans what the screen
+offers: a high rating towards raising the command tempo, a low one towards settling it. A note you
+write on that screen keeps the rating. The loop does not, so the dots open blank every time.
+
+**On an exercise** it is kept, as the drill's **Mastery**, beside its command tempo. There the two
+are separate questions on purpose: you can play something fast but scrappy, or slow but perfect. An
+exercise you have never rated shows no rating at all rather than a zero, because a drill you have
+never assessed and a drill you have assessed as poor are different things, and only one of them
+should look like a problem.
+
+**An exercise's rating belongs to a tempo.** Under it you will see a line like *Rated at 90 BPM ·
+8ths*. When you move the command tempo — raising it after a run, or settling it lower — the dots go
+back to unrated, and the line under them becomes *Last rated 5 at 90 BPM · 8ths*. Your old rating is
+kept, not erased: it describes a speed you have since left. A drill you have just raised comes back
+round in your sessions, because a tempo nobody has rated yet is exactly the one worth working on.
 
 ## Focus
 
@@ -70,8 +69,8 @@ from the bulk edit sheet, which you reach by holding a panel header to start sel
 choosing more than one loop.
 
 Focus is the field that answers "what am I working on *this month*", so it is the one worth
-revisiting when your practice changes direction. Mastery and command tempo describe where you are;
-focus describes where you are pointing.
+revisiting when your practice changes direction. Command tempo describes where you are; focus
+describes where you are pointing.
 
 ## Type
 
@@ -83,20 +82,18 @@ Type is descriptive, not functional — nothing in the app behaves differently b
 riff rather than a lick. It exists so that a library of eighty loops can still be sorted into things
 you recognise.
 
-## Mastery, on a song
+## Speed, on a song
 
-> Averaged from this song's loops, each at its current tempo — rate individual loops to set it. “Unrated” until at least one loop has a mastery. Beside it is your slowest loop's tempo: the song only goes as fast as that.
+> The song only goes as fast as its slowest loop, so its speed is that loop's command tempo: the fastest you play it cleanly. “Not measured” until one of its loops has a command tempo.
 
-**Where you find it.** Hold a song's title in the player, or open the song's details from the
-library, and **Mastery** appears among its details. You cannot set it directly — it is derived, and
-the way to move it is to rate the loops underneath it.
+**Where you find it.** Under the song's title in the player, on its card in the Song library and on
+Home, and in the song's details, where **Progress** names the loop that sets it under **Slowest
+loop**. It reads *slowest 60%*, or *full speed* once every loop you have measured is at the record's
+own tempo. You cannot set it directly: the way to move it is to raise the command tempo of the loops
+underneath it, and the slowest of them first.
 
-**It counts each loop at the tempo it is at now.** A loop you have just raised has no rating yet, so
-it drops out of the average until you rate it again — the details say how many loops the dots stand
-for, as in *2 of 3 loops rated*. The speed sits beside it rather than inside it: under the dots in
-the player's title strip, *slowest 60%*, or *full speed* once every loop you have measured is at the
-record's own tempo. Song details name the loop that sets it, under **Slowest loop**. Mastery and
-speed stay two separate facts here too; the app never folds one into the other.
+The Song library can be grouped by it. Under **Speed** the songs fall into four bands, slowest
+first: *Under 75%*, *75–99%*, *Full speed* and *Not measured*.
 
 ## Your command tempo, on an exercise
 

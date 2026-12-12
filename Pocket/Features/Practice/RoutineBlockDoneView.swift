@@ -38,9 +38,10 @@ enum TempoUnit: Equatable {
 struct RoutineBlockDoneView: View {
     /// The just-finished block's title (the drill name) — the completion line names what you did.
     let title: String
-    /// The unit's current self-rated mastery (0–5, `nil` = unrated), pre-filled so a tap *adjusts*
-    /// rather than starts from blank. Blank after the command has moved, which sets the rating aside
-    /// (ADR 0250), so the offer it seeds leans neither way at a tempo nobody has rated.
+    /// An exercise's current self-rated mastery (0–5, `nil` = unrated), pre-filled so a tap *adjusts*
+    /// rather than starts from blank. Blank after its command has moved, which sets the rating aside
+    /// (ADR 0250), so the offer it seeds leans neither way at a tempo nobody has rated. Always blank for
+    /// a loop: it keeps no rating, and the card asks how this run went (ADR 0359 D5).
     let initialMastery: Int?
     /// The tempo anchors the revision offer is sized from (ADR 0134), or `nil` for a unit that
     /// carries no offer at all (a routine's loop blocks, songs, rests).
@@ -356,7 +357,8 @@ private let previewCompanions = CompanionTempos(warmup: 85, reach: 106, reachPin
                          upNext: nil) { _, _, _, _ in }
 }
 
-/// A loop finish — percent units throughout (ADR 0082), rated low so the settle reads in `%`.
+/// A loop finish — percent units throughout (ADR 0082), rated low so the settle reads in `%`. A loop's
+/// card opens blank (ADR 0359 D5); the 1 stands for a tap.
 #Preview("Block done · loop settle") {
     RoutineBlockDoneView(title: "Chorus · bars 33–40",
                          initialMastery: 1,

@@ -48,7 +48,9 @@ struct PracticeCockpit<Header: View>: View {
                      repeatsSong: model.repeatsSong,
                      canRepeat: model.canRepeatSong,
                      onToggleRepeat: model.toggleRepeatsSong,
-                     compact: landscape)
+                     compact: landscape,
+                     commandLine: model.commandLine,
+                     onSetCommand: model.setCommandToPlayingSpeed)
             // 4. Mode instructions — replaced by the AB / downbeat bar while active.
             statusLine
             // The first-song walkthrough, landscape only (ADR 0149): portrait pins it above the

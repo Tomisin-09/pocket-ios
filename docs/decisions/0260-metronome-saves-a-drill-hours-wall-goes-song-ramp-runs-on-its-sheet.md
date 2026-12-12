@@ -13,6 +13,10 @@
   exercise* is a row in it beside *Save as a preset*. The tempo pinned at the tap, the command-only
   drill, the plan wall and a fixed accessibility label (now *Presets*) stand. D2–D4 stand. (ADR
   0345 said the same first, and was superseded.)
+- **Amended by:** ADR 0359 (2026-12-12) — **D3**'s *Finished* row asks *Which was the fastest step
+  you played cleanly?* over a chip per plateau. A pick brings **Set N% as command** above **Run
+  again**, which writes the command, closes the sheet and leaves an Undo on the player (0359 D6).
+  Running, Paused and leaving the sheet stand.
 - **Amends:** ADR 0160 — the metronome's journal pencil is gone, so nothing writes a metronome note
   any more. The owner kind, the snapshot and how a stored note renders and filters all stand (D4).
 - **Amends:** ADR 0155 — §8's door on the metronome is closed. The metronome is no longer a way into

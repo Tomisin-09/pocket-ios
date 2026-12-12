@@ -2,6 +2,9 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-24
+- **Amended by:** ADR 0359 (2026-12-12) — the row's mastery dots go and its command badge stays,
+  since command is a loop's one measure (D1). The unset states, where an untouched loop shows its
+  range alone, and the shared percent format stand.
 
 ## Context
 

@@ -6,6 +6,11 @@
 - **Amended by:** ADR 0258 (2026-10-18) — **D9**: the Mastery and Slowest loop rows move to *Song
   details › Progress*. The sheet's header keeps the dots, *N of M loops rated* and the slowest speed
   side by side, so D8 holds there too. The rest stands.
+- **Amended by:** ADR 0359 (2026-12-12) — loops stop carrying a rating, so for loops D1–D7 have
+  nothing to act on, and the launch backfill leaves them alone (0359 D5). D8's speed line stands
+  alone on the title strip. D9's Mastery row and *N of M loops rated* go, and *Slowest loop* stays
+  (0359 D1). D10's *Mastered* reads the **measured** command at full speed, with no rating (0359
+  D12). Exercises keep D1–D7.
 - **Amends:** ADR 0169 — D3 (*staleness, not wiping*) no longer answers a command move: the move sets
   the rating aside (D1). Its rejected alternative, *clear it on every promote*, is adopted in a form
   that keeps the old rating. D5's caption gains *Last rated…* (D5). D8's rollup gains a speed line

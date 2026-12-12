@@ -314,7 +314,6 @@ private enum JournalTabPreview {
         song.title = "Slow Bend"
         song.artist = "Jack Trader"
         let loop = Loop(name: "Verse riff", start: 0.2, end: 0.35, speed: 0.9, repeats: 4)
-        loop.mastery = 3
         loop.commandTempo = 0.9
         song.loops = [loop]
         context.insert(song)

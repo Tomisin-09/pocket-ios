@@ -192,10 +192,10 @@ struct RoutinePlayerView: View {
         return nil
     }
 
+    /// What the Done screen's rating opens on: an exercise's own, and blank for a loop, which keeps
+    /// none, so its card asks afresh every run (ADR 0359 D5).
     func mastery(for stage: RoutineStage) -> Int? {
-        if let exercise = stage.exercise { return exercise.mastery }
-        if let loop = stage.loop { return loop.mastery }
-        return nil
+        stage.exercise?.mastery
     }
 
     /// The `RoutineRunContext` handed to each run screen — the progress strip's position, whether

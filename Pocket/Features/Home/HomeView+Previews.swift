@@ -1,20 +1,21 @@
 import SwiftData
 import SwiftUI
 
-/// A varied home preview seed: a song with a derived mastery and a relative last-practice time
+/// A varied home preview seed: a song with a speed (ADR 0359) and a relative last-practice time
 /// (`nil` ⇒ never practised, so it lands after the practised ones and out of the resume card).
 private struct HomePreviewSeed {
     let title: String
     let artist: String
-    let mastery: Int?
+    /// Every loop's command tempo, so the song's speed; `nil` clears the loops.
+    let speed: Double?
     let practicedOffset: TimeInterval?
 
     static let library: [HomePreviewSeed] = [
-        .init(title: "Slow Bend", artist: "Jack Trader", mastery: 2, practicedOffset: -3600 * 5),
-        .init(title: "Blue Hour", artist: "The Allmans", mastery: 4, practicedOffset: -86400 * 2),
-        .init(title: "Apex", artist: "Arc", mastery: 5, practicedOffset: -86400 * 9),
-        .init(title: "Red Moon", artist: "Zydeco Trio", mastery: 1, practicedOffset: nil),
-        .init(title: "3 Strikes", artist: "", mastery: nil, practicedOffset: nil)
+        .init(title: "Slow Bend", artist: "Jack Trader", speed: 0.7, practicedOffset: -3600 * 5),
+        .init(title: "Blue Hour", artist: "The Allmans", speed: 0.9, practicedOffset: -86400 * 2),
+        .init(title: "Apex", artist: "Arc", speed: 1.0, practicedOffset: -86400 * 9),
+        .init(title: "Red Moon", artist: "Zydeco Trio", speed: 0.55, practicedOffset: nil),
+        .init(title: "3 Strikes", artist: "", speed: nil, practicedOffset: nil)
     ]
 
     /// A fully seeded in-memory container for the "with history" previews — shared by the
@@ -29,7 +30,7 @@ private struct HomePreviewSeed {
             let song = Song.sample()
             song.title = seed.title
             song.artist = seed.artist
-            if let mastery = seed.mastery { song.loops.forEach { $0.mastery = mastery } } else { song.loops = [] }
+            if let speed = seed.speed { song.loops.forEach { $0.commandTempo = speed } } else { song.loops = [] }
             song.lastPracticed = seed.practicedOffset.map { now.addingTimeInterval($0) }
             container.mainContext.insert(song)
         }

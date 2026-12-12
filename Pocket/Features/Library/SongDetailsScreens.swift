@@ -5,27 +5,33 @@ import SwiftUI
 // section inside it: a sheet raised from inside a form in a sheet fights the presentation that owns
 // the screen, and loses (see `ReferencesSection.editing`). The Audio file screen is `SongAudioScreen`.
 
-/// **Song details › Progress**: what the song's mastery is made of, the speed you can play it at, and
-/// the counts. Mastery and the slowest loop stay side by side, as ADR 0250 D8 keeps them everywhere.
+/// **Song details › Progress**: how fast you can play the song, the loop that sets that, and the
+/// counts. The speed is the song's one progress line (ADR 0359 D1); the header says it too.
 struct SongProgressScreen: View {
     let song: Song
 
     var body: some View {
         Form {
             Section {
-                DetailLabeledContent(label: "Mastery") { masteryValue }
-                // The speed beside the mastery (ADR 0250 D8), naming the loop that sets it.
+                DetailLabeledContent(label: "Speed") {
+                    Text(song.speedReading?.stripLabel ?? SongSpeed.Tier.notMeasured.title)
+                        .font(.futura(.body))
+                        .foregroundStyle(song.speedReading == nil ? PocketColor.textSecondary
+                                                                  : PocketColor.textPrimary)
+                        .lineLimit(1)
+                }
+                // The loop that sets it (ADR 0250 D8). Its name alone: the speed is on the row above.
                 if let speed = song.speedReading {
                     DetailLabeledContent(label: "Slowest loop") {
-                        Text("\(speed.loopName) · \(speed.percent)%")
+                        Text(speed.loopName)
                             .font(.futura(.body))
                             .foregroundStyle(PocketColor.textPrimary)
                             .lineLimit(1)
                     }
                 }
             } footer: {
-                // Was the Mastery row's ⓘ. This screen has the room to say it outright.
-                Text(PracticeFieldInfo.songMastery)
+                // This screen has the room to say it outright, where the header has a line.
+                Text(PracticeFieldInfo.songSpeed)
             }
             Section("Practice stats") {
                 statRow("Loops", song.loops.count)
@@ -35,21 +41,6 @@ struct SongProgressScreen: View {
         }
         .navigationTitle("Progress")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// What the average is made of (ADR 0250 D9): a raised loop drops out until it is rated again, so
-    /// the dots alone can't say how many they stand for.
-    @ViewBuilder private var masteryValue: some View {
-        if let mastery = song.mastery {
-            HStack(spacing: 8) {
-                Text(MasteryRollup.ratedLabel(rated: song.ratedLoopCount, of: song.loops.count))
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                MasteryDots(filled: mastery, size: 8)
-            }
-        } else {
-            Text("Unrated").foregroundStyle(PocketColor.textSecondary)
-        }
     }
 
     private func statRow(_ label: String, _ value: Int) -> some View {

@@ -83,4 +83,27 @@ extension AutomatorConfig {
         }
         return AutomatorProgress(plateau: played / passes, pass: played % passes + 1, isFinished: false)
     }
+
+    /// A step a finished ramp offers as *the fastest you played cleanly* (ADR 0359 D6).
+    struct CleanStep: Equatable {
+        /// The plateau it first sounded at, which the staircase lights when it is picked.
+        let plateau: Int
+        /// Its speed in whole percent, as a loop's command badge rounds it and as *Set as command*
+        /// writes it.
+        let percent: Int
+    }
+
+    /// The ramp's plateaus as choices, in the order they played, **one per whole percent**. A fine
+    /// ramp (many steps over a few percent) rounds several plateaus to the same number, and two chips
+    /// both reading 81% would be one choice drawn twice; the first plateau to reach it keeps it. A
+    /// level ramp is one choice.
+    var cleanSteps: [CleanStep] {
+        let passes = max(1, loopsPerStep)
+        var seen = Set<Int>()
+        return (0..<plateauCount).compactMap { plateau in
+            let percent = Int((speed(atLoopIteration: plateau * passes) * 100).rounded())
+            guard seen.insert(percent).inserted else { return nil }
+            return CleanStep(plateau: plateau, percent: percent)
+        }
+    }
 }

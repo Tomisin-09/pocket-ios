@@ -9,6 +9,9 @@
   pre-filled a stale 5 and re-stamped it on an untouched Continue. D5's caption gains the *Last
   rated…* case; D8's rollup gains a speed line beside it. The stamp, D1, D2, D4's floor (now the
   fallback) and D6–D7 stand.
+- **Amended by:** ADR 0359 (2026-12-12) — **the loop half ends.** A loop's rating is no longer
+  stamped, shown or set aside, because command is a loop's one measure; its stored fields stay,
+  unread (D2, D5). The exercise half (the stamp, the conditions, the stale floor) stands.
 - **Relates to:** ADR 0036 (mastery and command tempo as separate fields), ADR 0039
   (optional-on-purpose — "unrated" is not zero), ADR 0070 (the app never grades the player,
   and never silently changes a number they set), ADR 0072 (gave `Exercise` a `mastery`),

@@ -62,13 +62,13 @@ extension HomeView {
     }
 
     /// Before the first tap there is no song, so there is nothing to report on the right — `.none`
-    /// rather than `.mastery(nil)`, which would draw an em dash meaning *unrated* about a song the
-    /// player does not yet have. Once it has been adopted it reads like any other song.
+    /// rather than the em dash that means *not measured yet*, about a song the player does not yet
+    /// have. Once it has been adopted it reads like any other song: its speed (ADR 0359 D9).
     private var starterTrackContent: JumpBackInCard.Content {
         JumpBackInCard.Content(title: StarterTrack.title,
                                subtitle: StarterTrack.artist,
                                practiced: starterTrack?.lastPracticed,
-                               trailing: starterTrack.map { .mastery($0.mastery) } ?? .none)
+                               trailing: starterTrack.map { .speed(of: $0) } ?? .none)
     }
 
     /// Open the starter track, adopting it first if this is the first tap.

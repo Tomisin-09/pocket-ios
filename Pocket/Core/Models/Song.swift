@@ -247,17 +247,10 @@ final class Song {
     /// Clamped to the speed axis on read (ADR 0124) — see `Loop.resumeSpeed`.
     var resumeSpeed: Double { TempoMath.clamped(speed: lastPracticedSpeed ?? 1.0) }
 
-    /// Derived practice mastery (0–5): the rounded average of this song's loops'
-    /// `mastery`, or `nil` when the song has no loops (shown as "unrated"). A loop-centric
-    /// app tracks mastery where practice happens — on loops — and rolls it up (ADR 0036),
-    /// so there is no stored song-level proficiency. Pure-derived, no manual override.
-    var mastery: Int? { MasteryRollup.rollup(loops.map(\.mastery)) }
-
-    /// How many loops that average is made of — "2 of 3 loops rated" beside it (ADR 0250 D9).
-    var ratedLoopCount: Int { loops.filter { $0.mastery != nil }.count }
-
     /// How fast the song can be played: its slowest measured loop (ADR 0250 D8), or `nil` when no
-    /// loop has a command tempo. Shown beside `mastery`, never folded into it.
+    /// loop has a command tempo. The song's one measure since ADR 0359, which retired the average of
+    /// its loops' ratings that stood beside it (D2): a song has no stored proficiency, and now no
+    /// derived rating either.
     var speedReading: SongSpeed? {
         SongSpeed.reading(loopsByStart.map {
             .init(name: $0.name, command: $0.commandTempo, isBackingTrack: $0.isBackingTrack)

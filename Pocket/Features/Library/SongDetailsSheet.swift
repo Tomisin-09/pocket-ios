@@ -135,25 +135,22 @@ struct SongDetailsSheet: View {
                         .foregroundStyle(PocketColor.textPrimary)
                         .padding(.top, 6)
                 }
-                // Nothing to rate until there is a loop, so a song without one says nothing here;
-                // Progress still says *Unrated*.
-                if !song.loops.isEmpty { masteryLine }
+                // Nothing to measure until there is a loop, so a song without one says nothing here.
+                if !song.loops.isEmpty { speedLine }
             }
             .padding(.vertical, 4)
             .accessibilityElement(children: .combine)
         }
     }
 
-    /// The dots, what they're made of and the speed beside them — two axes side by side, never one
-    /// number (ADR 0250 D8). Unrated is a word, not five empty dots (ADR 0039).
-    private var masteryLine: some View {
-        HStack(spacing: 8) {
-            if let mastery = song.mastery { MasteryDots(filled: mastery, size: 8) }
-            Text(masteryCaption)
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-        }
-        .padding(.top, 2)
+    /// The song's one progress line (ADR 0359 D1): how fast it can be played, as its slowest
+    /// measured loop goes. Progress names that loop.
+    private var speedLine: some View {
+        Text(speedCaption)
+            .font(.futura(.footnote))
+            .foregroundStyle(PocketColor.textSecondary)
+            .padding(.top, 2)
+            .accessibilityLabel(song.speedReading?.accessibilityLabel ?? speedCaption)
     }
 
     private var notesSection: some View {
@@ -246,13 +243,8 @@ extension SongDetailsSheet {
                               length: song.duration > 0 ? timecode(song.duration) : nil)
     }
 
-    /// `3 of 4 loops rated · slowest 70%`, or `Unrated` before any loop has a mastery.
-    var masteryCaption: String {
-        let rating = song.mastery == nil
-            ? "Unrated"
-            : MasteryRollup.ratedLabel(rated: song.ratedLoopCount, of: song.loops.count)
-        return [rating, song.speedReading?.stripLabel].compactMap { $0 }.joined(separator: " · ")
-    }
+    /// `slowest 70%` or `full speed`, or `Not measured` before any loop has a command tempo.
+    var speedCaption: String { song.speedReading?.stripLabel ?? SongSpeed.Tier.notMeasured.title }
 
     /// The injected replacer, or the plain one for a caller with no audio engine to quiet first
     /// (ADR 0152).

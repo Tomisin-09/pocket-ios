@@ -11,6 +11,10 @@ import SwiftUI
 /// disarms and pauses. A ramp that plays out disarms itself (`automatorAdvance`), and the sheet offers
 /// *Run again*. **Leaving ends it**: Cancel, Close or a swipe always disarms, and also pauses if this
 /// sheet started the run, so peeking at the sheet while the song plays leaves the song alone.
+///
+/// **A finished ramp asks for the fastest clean step** (ADR 0359 D6): a chip per step it played. A pick
+/// lights that stair and brings *Set N% as command* above *Run again*, which writes the command and
+/// closes the sheet, so the player's Undo toast confirms it.
 struct AutomatorSheet: View {
     let loop: Loop
     let song: Song
@@ -24,6 +28,9 @@ struct AutomatorSheet: View {
     let onStop: () -> Void
     /// Carry on after something else paused the song mid-ramp: a call, or headphones coming out.
     let onResume: () -> Void
+    /// *Set N% as command* on a finished ramp, given the picked step's whole percent —
+    /// `WaveformPracticeModel.setCommand(of:toPercent:)`, which offers its Undo on the player.
+    let onSetCommand: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
 
@@ -37,15 +44,20 @@ struct AutomatorSheet: View {
     /// Whether any run has started in this presentation. Sticky, for the toolbar: once the loop has
     /// been set there is nothing left for *Cancel* to cancel, so it reads *Close*.
     @State private var hasRun = false
+    /// The step picked on a finished ramp as the fastest played cleanly (ADR 0359 D6). Nothing is
+    /// picked for you: the pick is the player's claim, not the app's (ADR 0070).
+    @State private var cleanStep: AutomatorConfig.CleanStep?
 
     init(loop: Loop, song: Song, engine: PracticeAudioEngine,
-         onSet: @escaping () -> Void, onStop: @escaping () -> Void, onResume: @escaping () -> Void) {
+         onSet: @escaping () -> Void, onStop: @escaping () -> Void, onResume: @escaping () -> Void,
+         onSetCommand: @escaping (Int) -> Void = { _ in }) {
         self.loop = loop
         self.song = song
         self.engine = engine
         self.onSet = onSet
         self.onStop = onStop
         self.onResume = onResume
+        self.onSetCommand = onSetCommand
         let config = loop.automator
         _start = State(initialValue: config.startSpeed)
         _target = State(initialValue: config.targetSpeed)
@@ -76,25 +88,30 @@ struct AutomatorSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 18) {
-                hero
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
-                                    GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    percentField("Start", $start)
-                    percentField("Target", $target)
-                    intField("Steps", $steps, range: 1...20)
-                    intField("Loops / step", $loops, range: 1...16)
+            // It scrolls when it has to. A finished ramp's question and its steps (ADR 0359 D6) make the
+            // sheet taller than a small phone holds, at a large text size even more, and without this the
+            // staircase rode up under the navigation bar.
+            ScrollView {
+                VStack(spacing: 18) {
+                    hero
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12),
+                                        GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        percentField("Start", $start)
+                        percentField("Target", $target)
+                        intField("Steps", $steps, range: 1...20)
+                        intField("Loops / step", $loops, range: 1...16)
+                    }
+                    if let bpm = song.bpm {
+                        Text("\(TempoMath.effectiveBPM(songBPM: bpm, speed: start)) BPM"
+                             + "  \(shape.arrow)  "
+                             + "\(TempoMath.effectiveBPM(songBPM: bpm, speed: target)) BPM")
+                            .font(.pocketMono(.subheadline))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
                 }
-                if let bpm = song.bpm {
-                    Text("\(TempoMath.effectiveBPM(songBPM: bpm, speed: start)) BPM"
-                         + "  \(shape.arrow)  "
-                         + "\(TempoMath.effectiveBPM(songBPM: bpm, speed: target)) BPM")
-                        .font(.pocketMono(.subheadline))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                Spacer()
+                .padding(16)
             }
-            .padding(16)
+            .scrollBounceBehavior(.basedOnSize)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Automator")
@@ -107,26 +124,41 @@ struct AutomatorSheet: View {
             .safeAreaInset(edge: .bottom) { bottomBar }
         }
         .presentationDetents([.large])
-        // An edit after a finished ramp is a new ramp being set up, so *Done* gives way to *Set ramp*.
-        .onChange(of: draft) { _, _ in if phase == .finished { ranHere = false } }
+        // An edit after a finished ramp is a new ramp being set up, so *Done* gives way to *Set ramp*,
+        // and the steps it offered go with it.
+        .onChange(of: draft) { _, _ in
+            if phase == .finished {
+                ranHere = false
+                cleanStep = nil
+            }
+        }
         .onDisappear(perform: leave)
     }
 
     // MARK: - Pieces
 
     private var hero: some View {
-        VStack(spacing: 8) {
-            // One bar per plateau (`steps + 1`), idle or running, so the shape doesn't jump on Set.
-            RampStairs(shape: shape, steps: draft.plateauCount, currentStep: litPlateau)
-            heroFigure
-            Text(heroCaption)
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
+        VStack(spacing: 10) {
+            VStack(spacing: 8) {
+                // One bar per plateau (`steps + 1`), idle or running, so the shape doesn't jump on Set.
+                RampStairs(shape: shape, steps: draft.plateauCount, tint: PocketColor.practice,
+                           currentStep: litPlateau)
+                heroFigure
+                // On a finished ramp the question takes the caption's place (ADR 0359 D6).
+                if phase != .finished {
+                    Text(heroCaption)
+                        .font(.futura(.footnote))
+                        .foregroundStyle(PocketColor.textSecondary)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            // Outside the combined element, so VoiceOver reaches each step on its own.
+            if phase == .finished { cleanStepPicker }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 22)
+        .padding(.horizontal, 12)
         .background(panelBackground)
-        .accessibilityElement(children: .combine)
     }
 
     /// Where the running ramp is, read off the engine's pass count against the **stored** ramp, the
@@ -139,7 +171,8 @@ struct AutomatorSheet: View {
         switch phase {
         case .idle: return nil
         case .running, .paused: return live.plateau
-        case .finished: return draft.plateauCount - 1
+        // The step picked as the fastest clean one, else the target the ramp ended on.
+        case .finished: return cleanStep?.plateau ?? draft.plateauCount - 1
         }
     }
 
@@ -183,32 +216,27 @@ struct AutomatorSheet: View {
     @ViewBuilder private var bottomBar: some View {
         VStack(spacing: 10) {
             switch phase {
-            case .idle: primaryButton("Set ramp", action: setRamp)
-            case .finished: primaryButton("Run again", action: setRamp)
+            case .idle: primaryButton("Set ramp", icon: "play.fill", action: setRamp)
+            case .finished:
+                // A picked step puts *Set as command* first (ADR 0359 D6); until then, *Run again*. A pick
+                // that is the command already says so, as the speed bar does, and offers nothing to set.
+                if let cleanStep, cleanStep.percent != LoopProgressFormat.percent(loop.commandTempo) {
+                    primaryButton("Set \(cleanStep.percent)% as command", icon: "checkmark.seal") {
+                        setCommand(cleanStep)
+                    }
+                    secondaryButton("Run again", icon: "arrow.counterclockwise", action: setRamp)
+                } else {
+                    if let cleanStep { alreadyCommand(cleanStep) }
+                    primaryButton("Run again", icon: "arrow.counterclockwise", action: setRamp)
+                }
             case .running: stopButton
             case .paused:
-                primaryButton("Resume", action: onResume)
+                primaryButton("Resume", icon: "play.fill", action: onResume)
                 stopButton
             }
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 8)
         .background(.ultraThinMaterial)
-    }
-
-    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.futura(.headline)).frame(maxWidth: .infinity).padding(.vertical, 15)
-        }
-        .background(PocketColor.active, in: .rect(cornerRadius: 14))
-        .foregroundStyle(.black)
-    }
-
-    private var stopButton: some View {
-        Button(action: stopRamp) {
-            Text("Stop ramp").font(.futura(.headline)).frame(maxWidth: .infinity).padding(.vertical, 15)
-        }
-        .background(PocketColor.danger, in: .rect(cornerRadius: 14))
-        .foregroundStyle(.white)
     }
 
     private func percentField(_ label: String, _ value: Binding<Double>) -> some View {
@@ -265,6 +293,14 @@ struct AutomatorSheet: View {
         onSet()
         ranHere = true
         hasRun = true
+        cleanStep = nil
+    }
+
+    /// Set the picked step as the loop's command, then close (ADR 0359 D6): the player's toast
+    /// confirms it with Undo, where the change shows.
+    private func setCommand(_ step: AutomatorConfig.CleanStep) {
+        onSetCommand(step.percent)
+        dismiss()
     }
 
     private func stopRamp() {
@@ -281,5 +317,80 @@ struct AutomatorSheet: View {
         } else if loop.automatorEnabled {
             loop.automatorEnabled = false
         }
+    }
+}
+
+// MARK: - The finished ramp's question, and the buttons
+
+extension AutomatorSheet {
+
+    /// *Which was the fastest step you played cleanly?* (ADR 0359 D6): a chip per whole percent the
+    /// ramp played, in the order it played them. *Fastest* rather than *last*, because a ramp can run
+    /// down, where the last step is the slowest. Tapping the picked chip again unpicks it.
+    var cleanStepPicker: some View {
+        VStack(spacing: 10) {
+            Text("Which was the fastest step you played cleanly?")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)   // wraps rather than truncating
+            FlowLayout(spacing: 6) {
+                ForEach(loop.automator.cleanSteps, id: \.plateau) { step in
+                    cleanStepChip(step)
+                }
+            }
+        }
+    }
+
+    private func cleanStepChip(_ step: AutomatorConfig.CleanStep) -> some View {
+        let picked = cleanStep == step
+        return Button { cleanStep = picked ? nil : step } label: {
+            Text("\(step.percent)%")
+                .font(.pocketMono(.caption).weight(picked ? .semibold : .regular))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(picked ? PocketColor.background : PocketColor.textPrimary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
+                .background(Capsule().fill(picked ? PocketColor.practiceCTA : PocketColor.surfaceStandard))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(step.percent) percent")
+        .accessibilityAddTraits(picked ? .isSelected : [])
+    }
+
+    private func alreadyCommand(_ step: AutomatorConfig.CleanStep) -> some View {
+        Label("\(step.percent)% is already the command", systemImage: "checkmark.seal.fill")
+            .font(.futura(.subheadline, weight: .semibold))
+            .foregroundStyle(PocketColor.waveformAccent)
+            .frame(maxWidth: .infinity, minHeight: 44)
+    }
+
+    /// The run screens' own primary pill (`pocketRunButton`): the theme's Practice colour, as the
+    /// metronome's automator wears the metronome's. It was system green and black, the one ramp in the
+    /// app that ignored the theme.
+    func primaryButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon).pocketRunButton
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Neutral, as the run screens' stop is: stopping a ramp loses nothing, so it isn't red.
+    var stopButton: some View {
+        secondaryButton("Stop ramp", icon: "stop.fill", action: stopRamp)
+    }
+
+    /// The neutral pill: *Stop ramp*, and *Run again* once a step is picked, under *Set as command*.
+    func secondaryButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: icon)
+                .font(.futura(.headline))
+                .foregroundStyle(PocketColor.textPrimary)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 56)
+                .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.textSecondary.opacity(0.18)))
+        }
+        .buttonStyle(.plain)
     }
 }

@@ -35,8 +35,7 @@ enum PracticePlanner {
             let library = library(exercises: exercises, loops: loops, lastPracticed: lastPracticed)
             let pool = library.loops.map { loop in
                 PlannerCandidate(unit: PlannerUnitRef(loop.uid, .loop),
-                                 mastery: loop.mastery,
-                                 masteryIsStale: loop.masteryIsStale,
+                                 command: loop.command,
                                  lastPracticed: loop.lastPracticed,
                                  estimatedMinutes: loop.estimatedMinutes)
             } + library.exercises.map { exercise in
@@ -134,7 +133,8 @@ enum PracticePlanner {
                                        // What the player stated (ADR 0216 D1); empty follows the type.
                                        skillIDs: SkillAssociation.resolvable($0.skillIDs)) },
             loops: loops.map { PlannerLoop(uid: $0.uid, songUID: $0.song.map { PlannerID.uid(from: $0.sourceID) },
-                                           mastery: $0.mastery, masteryIsStale: $0.masteryIsStale,
+                                           // The measured command, never the effective one (ADR 0359 D11).
+                                           command: $0.commandTempo,
                                            lastPracticed: lastPracticed[$0.uid],
                                            estimatedMinutes: estimatedMinutes(for: $0),
                                            templates: recognizedTemplates(for: $0),

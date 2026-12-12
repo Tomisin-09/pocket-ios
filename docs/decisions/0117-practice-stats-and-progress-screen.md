@@ -1,5 +1,9 @@
 # 0117 — Practice stats & the Progress screen: measure effort, never performance; streaks are opt-in
 
+> **Amended by ADR 0359 (2026-12-12).** *Loops mastered* counts loops whose **measured** command is at
+> full speed (100% or above). Loops no longer carry a rating, and an unmeasured loop's practice speed
+> no longer counts. Every other count, and every constraint below, stands.
+
 > **Amended by ADR 0351 (2026-12-09).** The deferred **wrapped** card arrives at the scale
 > of a month: *‹Month›, in full*, a recap on the Practice log with two pictures to share, Tempos and
 > Month. The year tier and a year in review stay deferred, for the reason given below.

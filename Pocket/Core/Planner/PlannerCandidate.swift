@@ -37,8 +37,9 @@ struct PlannerCandidate: Equatable {
     /// candidate carries `1.0`; Slice 2's `deriveCandidates` sets it from the active goals.
     var priority: Double
 
-    /// The unit's self-rated mastery (0–5, `nil` = unrated) — the dueScore *need* term
-    /// (ADR 0070: self-set, never measured). `nil` ⇒ treated as max-due (cold-start friendly).
+    /// An exercise's self-rated mastery (0–5, `nil` = unrated) — its dueScore *need* term
+    /// (ADR 0070: self-set, never measured). `nil` ⇒ treated as max-due (cold-start friendly). Not
+    /// read for a loop, whose need is its `command` (ADR 0359 D11).
     var mastery: Int?
 
     /// Whether that rating's **conditions have moved** — the command tempo (or rhythm) has left the
@@ -46,6 +47,12 @@ struct PlannerCandidate: Equatable {
     /// because the pure planner cannot ask the `@Model`. `false` for an unstamped rating: pre-0169
     /// ratings don't know their conditions, which is not the same as knowing they changed.
     var masteryIsStale: Bool
+
+    /// A loop's **measured** command (`×` of original, `nil` = never measured) — its need term since
+    /// ADR 0359 D11 (`DueScore.commandTerm`). Never the effective command: an unmeasured loop's falls
+    /// back to its practice speed, which would claim a measurement nobody took. `nil` on every other
+    /// unit.
+    var command: Double?
 
     /// When the unit was last practised (`nil` = never) — drives dueness (rises with time) on
     /// the focused axis and LRU rotation on the warm-up axis. Same field, two rules.
@@ -82,6 +89,7 @@ struct PlannerCandidate: Equatable {
          priority: Double = 1.0,
          mastery: Int? = nil,
          masteryIsStale: Bool = false,
+         command: Double? = nil,
          lastPracticed: Date? = nil,
          estimatedMinutes: Int,
          skillID: String? = nil,
@@ -91,6 +99,7 @@ struct PlannerCandidate: Equatable {
         self.priority = priority
         self.mastery = mastery
         self.masteryIsStale = masteryIsStale
+        self.command = command
         self.lastPracticed = lastPracticed
         self.estimatedMinutes = estimatedMinutes
         self.skillID = skillID

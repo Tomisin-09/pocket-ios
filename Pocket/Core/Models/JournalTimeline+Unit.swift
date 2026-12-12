@@ -75,10 +75,14 @@ extension JournalTimeline {
     // MARK: - First and latest
 
     /// A note's snapshot, as the thread's header compares it: an exercise's command BPM, with the rhythm
-    /// it was measured in when the note kept one (ADR 0121), or a loop's mastery and command-tempo percent.
+    /// it was measured in when the note kept one (ADR 0121), or a loop's command-tempo percent.
+    ///
+    /// A loop note's rating stays on its own row and out of this comparison (ADR 0359 D5). A loop is
+    /// measured by its command now, and only a Done screen's note records a rating, so a thread's two
+    /// ends would often show dots on one side only.
     enum Reading: Equatable {
         case bpm(Int, notesPerBeat: Int?)
-        case loop(mastery: Int?, percent: Int?)
+        case loop(percent: Int)
     }
 
     /// The first and the latest reading in a thread, and the day of the first.
@@ -89,15 +93,13 @@ extension JournalTimeline {
     }
 
     /// What a note snapshotted, or `nil` when it kept nothing to compare. An exercise note written before
-    /// its BPM was measured has none, and a loop note with neither mastery nor a measured tempo has none.
+    /// its BPM was measured has none, and so does a loop note written before its loop had a command.
     static func reading(of entry: JournalEntry) -> Reading? {
         switch entry.ownerKind {
         case .exercise:
             return entry.commandBpmAtEntry.map { .bpm($0, notesPerBeat: entry.commandNotesPerBeatAtEntry) }
         case .loop:
-            let percent = LoopProgressFormat.percent(entry.commandTempoAtEntry)
-            guard entry.masteryAtEntry != nil || percent != nil else { return nil }
-            return .loop(mastery: entry.masteryAtEntry, percent: percent)
+            return LoopProgressFormat.percent(entry.commandTempoAtEntry).map { .loop(percent: $0) }
         case .session, .standalone, .metronome, .orphan:
             return nil
         }

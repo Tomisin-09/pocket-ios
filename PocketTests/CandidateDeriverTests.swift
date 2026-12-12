@@ -175,12 +175,12 @@ final class CandidateDeriverTests: XCTestCase {
 
     func testTargetSongContributesLoopsAndSongRun() {
         let songUID = UUID()
-        let loopA = PlannerLoop(uid: UUID(), songUID: songUID, mastery: nil,
+        let loopA = PlannerLoop(uid: UUID(), songUID: songUID, command: nil,
                                 lastPracticed: nil, estimatedMinutes: 3)
-        let loopB = PlannerLoop(uid: UUID(), songUID: songUID, mastery: 2,
+        let loopB = PlannerLoop(uid: UUID(), songUID: songUID, command: 0.7,
                                 lastPracticed: nil, estimatedMinutes: 4)
         // A loop from a *different* song must not leak in.
-        let otherLoop = PlannerLoop(uid: UUID(), songUID: UUID(), mastery: nil,
+        let otherLoop = PlannerLoop(uid: UUID(), songUID: UUID(), command: nil,
                                     lastPracticed: nil, estimatedMinutes: 3)
         let song = PlannerSong(uid: songUID, lastPracticed: nil, estimatedMinutes: 20)
         let library = PlannerLibrary(loops: [loopA, loopB, otherLoop], songs: [song])
@@ -191,6 +191,11 @@ final class CandidateDeriverTests: XCTestCase {
         let songRefs = candidates.filter { $0.unit.kind == .song }.map(\.unit.uid)
         XCTAssertEqual(Set(loopRefs), [loopA.uid, loopB.uid], "only the target song's loops")
         XCTAssertEqual(songRefs, [songUID], "plus the song run itself")
+        // A loop's candidate carries its measured command, its need since ADR 0359 D11, and no rating.
+        let candidateB = candidates.first { $0.unit.uid == loopB.uid }
+        XCTAssertEqual(candidateB?.command, 0.7)
+        XCTAssertNil(candidateB?.mastery)
+        XCTAssertNil(candidates.first { $0.unit.uid == loopA.uid }?.command)
     }
 
     func testRepertoireGoalWithoutTargetSongYieldsNothing() {
@@ -203,15 +208,15 @@ final class CandidateDeriverTests: XCTestCase {
 
     // MARK: - Path A loop tags (Slice 4, Decision 8)
 
-    private func taggedLoop(_ templates: [ExerciseTemplate], mastery: Int? = nil) -> PlannerLoop {
-        PlannerLoop(uid: UUID(), songUID: UUID(), mastery: mastery,
+    private func taggedLoop(_ templates: [ExerciseTemplate], command: Double? = nil) -> PlannerLoop {
+        PlannerLoop(uid: UUID(), songUID: UUID(), command: command,
                     lastPracticed: nil, estimatedMinutes: 4, templates: templates)
     }
 
     func testTaggedLoopSurfacesViaTechniqueGoal() {
         // A loop tagged Picking is reachable by a picking goal (Path A), as a loop candidate — no
         // target song / repertoire goal involved.
-        let loop = taggedLoop([.picking])
+        let loop = taggedLoop([.picking], command: 0.6)
         let library = PlannerLibrary(loops: [loop])
         let candidates = CandidateDeriver.deriveCandidates(
             goals: [goal(weight: 2.0, skills: ["pick.alternate"])], library: library)
@@ -219,6 +224,7 @@ final class CandidateDeriverTests: XCTestCase {
         XCTAssertEqual(candidates[0].unit.kind, .loop)
         XCTAssertEqual(candidates[0].unit.uid, loop.uid)
         XCTAssertEqual(candidates[0].priority, 2.0, accuracy: 0.0001, "goal weight, no prereq penalty")
+        XCTAssertEqual(candidates[0].command, 0.6, "the loop's need rides on its command (ADR 0359 D11)")
     }
 
     func testUntaggedLoopDoesNotSurfaceViaTechniqueGoal() {

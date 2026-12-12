@@ -17,10 +17,8 @@ final class LoopDuenessTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_700_000_000)
     private func daysAgo(_ days: Double) -> Date { now.addingTimeInterval(-days * 86_400) }
 
-    private func makeLoop(_ name: String, mastery: Int? = nil) -> Loop {
-        let loop = Loop(name: name, start: 0.1, end: 0.2, speed: 1, repeats: 4)
-        loop.mastery = mastery
-        return loop
+    private func makeLoop(_ name: String) -> Loop {
+        Loop(name: name, start: 0.1, end: 0.2, speed: 1, repeats: 4)
     }
 
     // MARK: - The projection carries the log's recency
@@ -46,6 +44,20 @@ final class LoopDuenessTests: XCTestCase {
     }
 
     @MainActor
+    func testTheProjectionCarriesTheMeasuredCommandNotThePracticeSpeed() {
+        // ADR 0359 D11: a loop's need is read off its command, and an unmeasured loop's effective
+        // command falls back to its practice speed, 1.0 by default, which would read as owned and put
+        // it last. The projection carries the measured one, `nil` until there is one.
+        let unmeasured = makeLoop("Never measured")
+        let measured = makeLoop("Measured")
+        measured.commandTempo = 0.8
+        let library = PracticePlanner.library(exercises: [], loops: [unmeasured, measured],
+                                              lastPracticed: [:])
+        XCTAssertNil(library.loops.first { $0.uid == unmeasured.uid }?.command)
+        XCTAssertEqual(library.loops.first { $0.uid == measured.uid }?.command, 0.8)
+    }
+
+    @MainActor
     func testOmittingTheMapEntirelyLeavesEveryCallerUnchanged() {
         // The parameter is defaulted so existing call sites and tests compile and behave as before.
         let loop = makeLoop("Chorus lick")
@@ -67,13 +79,14 @@ final class LoopDuenessTests: XCTestCase {
 
     // MARK: - The ranking it exists to fix
 
-    func testTwoEqualMasteryLoopsRankByRecency() {
-        // The ADR's own verification: same song, same mastery, different recency. Before this change
-        // both scored identically, because both projected `lastPracticed: nil`.
+    func testTwoEqualCommandLoopsRankByRecency() {
+        // The ADR's own verification: same song, same need, different recency. Before this change
+        // both scored identically, because both projected `lastPracticed: nil`. (Same mastery, until
+        // ADR 0359 D11 read a loop's need off its command.)
         let songUID = UUID()
-        let recent = PlannerLoop(uid: UUID(), songUID: songUID, mastery: 2,
+        let recent = PlannerLoop(uid: UUID(), songUID: songUID, command: 0.7,
                                  lastPracticed: daysAgo(1), estimatedMinutes: 5)
-        let stale = PlannerLoop(uid: UUID(), songUID: songUID, mastery: 2,
+        let stale = PlannerLoop(uid: UUID(), songUID: songUID, command: 0.7,
                                 lastPracticed: daysAgo(30), estimatedMinutes: 5)
         let library = PlannerLibrary(loops: [recent, stale],
                                      songs: [PlannerSong(uid: songUID, lastPracticed: nil,
@@ -102,11 +115,12 @@ final class LoopDuenessTests: XCTestCase {
                           DueScore.dueness(lastPracticed: daysAgo(20), now: now))
     }
 
-    func testALoopRatedFiveStaysRetiredHoweverStaleItGets() {
-        // The ADR changes only the time half. A self-rated 5 keeps its `(1 − 5/5) = 0` term, so
-        // nothing here re-surfaces something the player has declared owned (ADR 0070).
+    func testALoopAtFullSpeedStaysRetiredHoweverStaleItGets() {
+        // The ADR changes only the time half. A command at full speed keeps its `0` need term (ADR 0359
+        // D11, as a self-rated 5 did), so nothing here re-surfaces something the player has declared
+        // owned (ADR 0070).
         let candidate = PlannerCandidate(unit: PlannerUnitRef(UUID(), .loop), priority: 1,
-                                         mastery: 5, lastPracticed: daysAgo(365),
+                                         command: 1.0, lastPracticed: daysAgo(365),
                                          estimatedMinutes: 5)
         XCTAssertEqual(DueScore.score(candidate, now: now), 0)
     }

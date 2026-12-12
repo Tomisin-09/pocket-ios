@@ -53,12 +53,8 @@ struct LoopEditSheet: View {
     /// Internal, not private: the Colour row in `+Categories` binds it.
     @State var colorChoice: LoopColorChoice
     // Structured practice fields (ADR 0036 slice 3) — edited as local copies, written
-    // back on Done so Cancel discards. Optional: `nil` = never set (ADR 0039).
-    @State var mastery: Int?
-    /// Whether the dots were tapped in this edit (ADR 0250). Only a touched rating is written: an
-    /// untouched one still holds the number the sheet opened with, and writing it after a command
-    /// move would re-stamp an old rating at a speed it was never given at.
-    @State var masteryTouched = false
+    // back on Done so Cancel discards. Optional: `nil` = never set (ADR 0039). No rating: a loop is
+    // measured by its command (ADR 0359 D10).
     @State var focus: Int?
     @State var commandTempo: Double?
     @State var loopType: LoopType
@@ -75,8 +71,7 @@ struct LoopEditSheet: View {
     /// The fields as the sheet opened, to tell what Cancel would lose (ADR 0343).
     @State private var opened: FormFields?
     private var fields: FormFields {
-        FormFields(name, colorChoice, mastery, focus, commandTempo, loopType, tags, skillIDs, isFavorite,
-                   isBackingTrack)
+        FormFields(name, colorChoice, focus, commandTempo, loopType, tags, skillIDs, isFavorite, isBackingTrack)
     }
     private var loopChanged: Bool { opened.map { $0 != fields } ?? false }
     // The loop's journal now lives here in settings (read-only), off the waveform row (ADR 0067).
@@ -114,7 +109,6 @@ struct LoopEditSheet: View {
         self.pointsAtBackingTrack = pointsAtBackingTrack
         _name = State(initialValue: loop.name)
         _colorChoice = State(initialValue: Self.choice(for: loop))
-        _mastery = State(initialValue: loop.mastery)
         _focus = State(initialValue: loop.focus)
         _commandTempo = State(initialValue: loop.commandTempo)
         _loopType = State(initialValue: loop.loopType)
@@ -153,14 +147,8 @@ struct LoopEditSheet: View {
     func writeEdits() {
         loop.name = name
         loop.focus = focus
-        // Command **before** the rating, the opposite order to the Done screen's (ADR 0169). There a
-        // rating is given about the run that just happened and an accepted raise then moves the
-        // command off it, so the gap is real. Here the editor commits one coherent declaration — "I
-        // own this at 85%, and I rate it 4" — so the rating is about the command being set in the
-        // same breath. Through `moveCommand`, so a move sets the old rating aside (ADR 0250); a
-        // rating tapped in this edit then lands on top of it, at the new speed, and stands.
+        // Through `moveCommand`, the one door a command moves by (ADR 0250).
         loop.moveCommand(to: commandTempo)
-        if masteryTouched { loop.rateMastery(mastery) }
         loop.loopType = loopType
         loop.tags = tags
         loop.skillIDs = skillIDs
@@ -170,7 +158,7 @@ struct LoopEditSheet: View {
     }
 
     /// What the loop is: its name, the pin, its type, and where it sits. The pin sits with the name, not
-    /// in Progress beside mastery: it changes where the loop is shown and feeds nothing (ADR 0119).
+    /// in Progress beside the command: it changes where the loop is shown and feeds nothing (ADR 0119).
     private var aboutSection: some View {
         Section("About") {
             ClearableTextField("Loop name", text: $name)
@@ -247,7 +235,7 @@ struct LoopEditSheet: View {
         .sheet(isPresented: $showingJournal) {
             // Authorable again from song loops (ADR 0088, reversing 0058's waveform read-only) —
             // the same `JournalWriter` path the Practice run screen uses, each entry snapshotting
-            // the loop's mastery + command tempo at write time.
+            // the loop's command tempo at write time (no rating: only a Done screen's note has one).
             JournalSheet(owner: .loop(loop))
         }
         .sheet(isPresented: $showingEarTraining) {
@@ -270,7 +258,6 @@ struct LoopEditSheet: View {
     let song = Song.sample()
     let loop = Loop(name: "Verse riff", start: 0.2, end: 0.35, speed: 0.85, repeats: 4)
     loop.song = song
-    loop.mastery = 3
     loop.focus = 2
     loop.commandTempo = 0.85
     loop.loopType = .riff

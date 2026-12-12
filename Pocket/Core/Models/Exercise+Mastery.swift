@@ -6,7 +6,8 @@ import Foundation
 /// freeform gates ride along because they describe how a run is *performed*, not what the drill is.
 ///
 /// Mastery and command tempo remain two axes (ADR 0036) — nothing here derives one from the other.
-/// See `MasteryReading` for the rule, and `Loop`'s mirror of it in `Loop+Mastery.swift`.
+/// See `MasteryReading` for the rule. A loop mirrored it until ADR 0359, which measures a loop by its
+/// command alone (D5).
 extension Exercise {
 
     /// Journal entries newest-first — the order the journal lists them in (mirrors `Loop`).
@@ -60,7 +61,7 @@ extension Exercise {
     }
 
     /// Whether writing `tempo` as the command would set the current rating aside — `moveCommand`'s
-    /// rule, asked ahead of the write. Mirrors `Loop.ratingWouldBeSetAside(movingTo:)`.
+    /// rule, asked ahead of the write. A loop had the same until ADR 0359 (D5).
     func ratingWouldBeSetAside(movingTo tempo: Int?) -> Bool {
         guard mastery != nil else { return false }
         let after = tempo ?? currentTempo

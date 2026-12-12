@@ -81,7 +81,8 @@ extension OracleContext {
         /// `nil` for a loop, which has no template.
         let template: String?
         /// The player's own self-rating (ADR 0016), which is a fact they stated rather than a
-        /// measurement anybody took. `nil` when they have not rated it.
+        /// measurement anybody took. `nil` when they have not rated it, and always for a loop, which
+        /// is measured by its command since ADR 0359 (D13).
         let mastery: Int?
         /// Never a bare BPM series (D6 R7).
         let tempo: Tempo?

@@ -163,8 +163,8 @@ extension FAQEntry {
               area: .concepts),
         .init(question: "What happens to a loop I save?",
               answer: "It stays with the song. Saved loops are listed under Loops on the song's "
-                + "screen: tap one to play it, and hold it for its settings — how well you know it, the "
-                + "fastest speed you own it at, whether it makes a good bed to improvise over. A loop "
+                + "screen: tap one to play it, and hold it for its settings — the fastest speed you "
+                + "play it cleanly, whether it makes a good bed to improvise over. A loop "
                 + "can also go into a routine as a block, next to your drills and other songs, so it "
                 + "comes round again in a session.",
               area: .concepts),
@@ -172,10 +172,15 @@ extension FAQEntry {
               // ADR 0145 D5: **quote** the in-app explanations rather than restating them, so the two
               // surfaces cannot drift apart. `PracticeFieldInfo` lives in `FieldInfoLabel.swift`; both
               // are plain `String`s in this module, so interpolating them keeps this file pure.
-              // Cross-referenced there. `FAQEntryTests` asserts both substrings survive.
-              answer: "They're two separate axes, and that's deliberate — for a lot of material the "
-                + "bottleneck isn't speed. Command tempo: \(PracticeFieldInfo.commandTempo) Mastery: "
-                + "\(PracticeFieldInfo.mastery)",
+              // Cross-referenced there. `FAQEntryTests` asserts both substrings survive. Since ADR 0359
+              // a loop has one measure, so the two quoted are a loop's command and an exercise's.
+              answer: "A loop is measured by its command tempo alone: \(PracticeFieldInfo.commandTempo) "
+                + "An exercise keeps two separate axes, and that's deliberate — for a lot of material "
+                + "the bottleneck isn't speed. Command tempo: \(PracticeFieldInfo.exerciseCommandTempo) "
+                + "Mastery is how cleanly you own it, the rating out of five you give on the Done screen. "
+                + "A loop's Done screen asks how clean the run felt too: rate it highly and it offers to "
+                + "raise the command tempo, low and it offers to settle it. The loop doesn't keep that "
+                + "rating, but a note you write there does.",
               area: .concepts),
         .init(question: "Does Red Moon score my playing?",
               answer: "No, and it never will. Nothing here listens to you play and tells you how good "

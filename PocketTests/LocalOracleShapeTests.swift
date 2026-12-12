@@ -49,7 +49,7 @@ final class LocalOracleShapeTests: XCTestCase {
                          spans: [OracleContext.SpanEdit] = [],
                          droppedSpans: Int = 0,
                          runsInCurrentSpan: Int = 0) -> OracleContext.Unit {
-        OracleContext.Unit(handle: handle, name: name, kind: .loop, template: nil, mastery: 2,
+        OracleContext.Unit(handle: handle, name: name, kind: .loop, template: nil, mastery: nil,
                            tempo: nil, runs: 3, minutes: 12, lastPractisedOn: day(3),
                            spans: spans, droppedSpans: droppedSpans,
                            runsInCurrentSpan: runsInCurrentSpan)
