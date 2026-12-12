@@ -38,12 +38,9 @@ struct PlannerExercise: Equatable {
 struct PlannerLoop: Equatable {
     var uid: UUID
     var songUID: UUID?
-    var mastery: Int?
-    /// Whether that rating's conditions have moved — the command tempo (or rhythm) has left the one
-    /// it was given at (ADR 0169). Projected alongside `mastery` so the pure selection math can floor
-    /// a stale reading instead of letting it retire the unit. Defaulted, so every existing
-    /// construction site and test is unchanged.
-    var masteryIsStale: Bool = false
+    /// The loop's **measured** command (`×` of original), or `nil` when never measured: its need term
+    /// (ADR 0359 D11), where its rating used to be.
+    var command: Double?
     var lastPracticed: Date?
     var estimatedMinutes: Int
     var templates: [ExerciseTemplate] = []

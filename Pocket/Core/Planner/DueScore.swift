@@ -4,8 +4,11 @@ import Foundation
 /// decides how much a candidate wants scheduling *right now*:
 ///
 /// ```
-/// dueScore = goalWeight × dueness(lastPracticed, now) × (1 − mastery/5)
+/// dueScore = goalWeight × dueness(lastPracticed, now) × need
 /// ```
+///
+/// where **need** is an exercise's `1 − mastery/5` and, since ADR 0359 D11, a loop's distance from
+/// full speed on its measured command (`commandTerm`). A song run is always max-need.
 ///
 /// Pure and **SwiftData-/SwiftUI-free** (Foundation only), so it stays unit-tested per
 /// AGENTS.md and reusable by a future AI producer (ADR 0002).
@@ -71,12 +74,37 @@ enum DueScore {
         return isStale ? max(term, staleMasteryFloor) : term
     }
 
+    /// The **command term** — a loop's need, read off its measured command (ADR 0359 D11): how far it
+    /// still is from full speed, on a straight line from the bottom of the speed slider
+    /// (`TempoMath.minSpeed`, 25%) to the record, `(1 − command) / (1 − 0.25)`, clamped to `0…1`.
+    ///
+    /// - Never measured (`nil`) needs `1`, as an unrated loop did.
+    /// - At full speed or above it needs `0`: retired, as a 5 was, until its command comes down.
+    /// - In between it lines up with the rating scale it replaced: 85% weighs as a 4 did, 70% as a 3,
+    ///   55% as a 2.
+    ///
+    /// No stale floor (ADR 0169): a command is always current, since it *is* the measure the term reads.
+    static func commandTerm(_ command: Double?) -> Double {
+        guard let command else { return 1.0 }
+        let term = (1.0 - command) / (1.0 - TempoMath.minSpeed)
+        return min(1.0, max(0.0, term))
+    }
+
+    /// The candidate's **need**: a loop's `commandTerm` (ADR 0359 D11), an exercise's `masteryTerm`,
+    /// and a song run's max-need (its `mastery` is always `nil`).
+    static func needTerm(_ candidate: PlannerCandidate) -> Double {
+        switch candidate.unit.kind {
+        case .loop: commandTerm(candidate.command)
+        case .exercise, .song: masteryTerm(candidate.mastery, isStale: candidate.masteryIsStale)
+        }
+    }
+
     /// The full dueScore for a candidate at `now` (ADR 0015 S5). Higher ⇒ wants scheduling more.
     /// A non-positive `priority` (no active goal — ADR 0015 S4) yields `0`; the caller excludes
     /// those before selection.
     static func score(_ candidate: PlannerCandidate, now: Date) -> Double {
         candidate.priority
             * dueness(lastPracticed: candidate.lastPracticed, now: now)
-            * masteryTerm(candidate.mastery, isStale: candidate.masteryIsStale)
+            * needTerm(candidate)
     }
 }

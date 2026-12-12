@@ -108,8 +108,8 @@ struct SongCard: View {
 }
 
 /// Mastery as up to five small dots (0–5), the brand terracotta when filled. The one way the app draws
-/// mastery: the song player's title and Song details used stars until the 2026-10-03 review, beside
-/// loop rows that already used these.
+/// a rating: an exercise's, the Done card's, and a note's that recorded one. A song's and a loop's went
+/// with ADR 0359, which measures them by speed.
 struct MasteryDots: View {
     let filled: Int
     /// 6 pt in a row; larger where the dots stand alone, as beside the song player's title.
@@ -127,8 +127,8 @@ struct MasteryDots: View {
     }
 }
 
-/// Mastery dots in a labelled context, or an em-dash when the loop is unrated (`nil`,
-/// ADR 0039) — so a "Mastery" row never shows a misleading empty/zero rating.
+/// Mastery dots in a labelled context, or an em-dash when unrated (`nil`, ADR 0039) — so a
+/// "Mastery" row never shows a misleading empty/zero rating.
 struct MasteryReadout: View {
     let mastery: Int?
 

@@ -169,7 +169,7 @@ enum CandidateDeriver {
             .map { loop in
                 PlannerCandidate(unit: PlannerUnitRef(loop.uid, .loop),
                                  priority: priority,
-                                 mastery: loop.mastery, masteryIsStale: loop.masteryIsStale,
+                                 command: loop.command,
                                  lastPracticed: loop.lastPracticed,
                                  estimatedMinutes: loop.estimatedMinutes,
                                  skillID: skillID, goalUID: goal.uid)
@@ -190,7 +190,7 @@ enum CandidateDeriver {
             .map { loop in
                 PlannerCandidate(unit: PlannerUnitRef(loop.uid, .loop),
                                  priority: priority,
-                                 mastery: loop.mastery, masteryIsStale: loop.masteryIsStale,
+                                 command: loop.command,
                                  lastPracticed: loop.lastPracticed,
                                  estimatedMinutes: loop.estimatedMinutes,
                                  skillID: skillID, runMode: mode, goalUID: goal.uid)
@@ -233,7 +233,7 @@ enum CandidateDeriver {
             .map { loop in
                 PlannerCandidate(unit: PlannerUnitRef(loop.uid, .loop),
                                  priority: priority,
-                                 mastery: loop.mastery, masteryIsStale: loop.masteryIsStale,
+                                 command: loop.command,
                                  lastPracticed: loop.lastPracticed,
                                  estimatedMinutes: loop.estimatedMinutes,
                                  skillID: skillID, goalUID: goal.uid)

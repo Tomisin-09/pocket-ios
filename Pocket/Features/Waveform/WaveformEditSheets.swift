@@ -235,7 +235,7 @@ struct LoopEditSheet: View {
         .sheet(isPresented: $showingJournal) {
             // Authorable again from song loops (ADR 0088, reversing 0058's waveform read-only) —
             // the same `JournalWriter` path the Practice run screen uses, each entry snapshotting
-            // the loop's mastery + command tempo at write time.
+            // the loop's command tempo at write time (no rating: only a Done screen's note has one).
             JournalSheet(owner: .loop(loop))
         }
         .sheet(isPresented: $showingEarTraining) {

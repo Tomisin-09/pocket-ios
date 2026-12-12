@@ -133,8 +133,8 @@ enum JournalOwner {
     }
 
     /// **The values this note will actually keep**, in the units the row will later show them in —
-    /// `"96 BPM · 16ths"`, `"Mastery ●●●○○ · 90%"`, the click, the units practised. `nil` for a
-    /// standalone note, which snapshots nothing (ADR 0155 §5).
+    /// `"96 BPM · 16ths"`, `"Command 90%"`, the click, the units practised. `nil` for a standalone
+    /// note, which snapshots nothing (ADR 0155 §5).
     ///
     /// `JournalSheet` has previewed this since ADR 0058 and the **compact composer never has**
     /// (ADR 0207 D9) — which is the wrong way round, because the compact one is the door most notes
@@ -147,8 +147,9 @@ enum JournalOwner {
     var captureSummary: String? {
         switch self {
         case .loop(let loop):
-            let mastery = loop.mastery.map { "Mastery \($0) of 5" } ?? "Unrated"
-            return "\(mastery) · \(LoopProgressFormat.percentLabel(loop.commandTempo))"
+            // The command alone: a loop keeps no rating (ADR 0359 D5), and a note written here gives
+            // none; only a Done screen's note records the run's.
+            return "Command \(LoopProgressFormat.percentLabel(loop.commandTempo))"
         case .exercise(let exercise):
             return LoopProgressFormat.bpmLabel(exercise.commandTempo,
                                                notesPerBeat: exercise.commandNotesPerBeat)
@@ -185,16 +186,21 @@ enum JournalWriter {
     /// screen's unit: BPM for an exercise, whole percent for a loop. The note is written **before** the
     /// move lands, so its snapshot is the run as played, and the move is kept beside it. Ignored for an
     /// owner with no command.
+    ///
+    /// `runRating` is the rating a loop drill's Done screen just gave the run (ADR 0359 D5). A loop
+    /// keeps no rating of its own, so a loop note records this one beside the command the run was
+    /// played against, and a loop note written anywhere else records none. Ignored for an exercise, whose
+    /// note records the rating the Done screen has just stamped on it.
     @discardableResult
     static func add(to owner: JournalOwner, text: String, kind: EntryKind, snagUID: UUID? = nil,
-                    commandMove: CommandOffer.Revision? = nil,
+                    commandMove: CommandOffer.Revision? = nil, runRating: Int? = nil,
                     into context: ModelContext) -> Bool {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
         switch owner {
         case .loop(let loop):
             let entry = JournalEntry.forLoop(text: trimmed, kind: kind,
-                                             masteryAtEntry: loop.mastery,
+                                             masteryAtEntry: runRating,
                                              commandTempoAtEntry: loop.commandTempo)
             context.insert(entry)
             entry.loop = loop

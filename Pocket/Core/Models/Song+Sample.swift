@@ -52,8 +52,6 @@ extension Song {
             Loop(name: "Verse riff", start: 0.29, end: 0.47, speed: 0.75, repeats: 4),
             Loop(name: "Chorus bend", start: 0.62, end: 0.71, speed: 1.0, repeats: 2)
         ]
-        loops[0].mastery = 4   // rolls up to a derived song mastery of 3 (ADR 0036)
-        loops[1].mastery = 2
         let markers = [
             Marker(seconds: 8, label: "Intro turnaround"),
             Marker(seconds: 22, label: "Tricky bend")

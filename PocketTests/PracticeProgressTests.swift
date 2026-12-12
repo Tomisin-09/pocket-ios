@@ -29,7 +29,7 @@ final class PracticeProgressTests: XCTestCase {
     }
 
     private let emptyInventory = PracticeStats.Summary(loops: 0, exercises: 0,
-                                                       fullMasteryCount: 0, notes: 0)
+                                                       fullSpeedCount: 0, notes: 0)
 
     private func summarize(_ records: [SessionRecord],
                            inventory: PracticeStats.Summary? = nil) -> PracticeProgress.Summary {
@@ -155,7 +155,7 @@ final class PracticeProgressTests: XCTestCase {
     }
 
     func testInventoryCountsArePassedThroughNotRecomputed() {
-        let inventory = PracticeStats.Summary(loops: 12, exercises: 5, fullMasteryCount: 3, notes: 8)
+        let inventory = PracticeStats.Summary(loops: 12, exercises: 5, fullSpeedCount: 3, notes: 8)
         let allTime = summarize([run(6, 3, minutes: 10)], inventory: inventory).allTime
         XCTAssertEqual(allTime.inventory, inventory)
     }

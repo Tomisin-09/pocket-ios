@@ -181,7 +181,7 @@ starts collapsed.
   **`Watch it on the neck`** (once the loop's piece has a note on the neck: the lick on the neck,
   lit as the loop plays; see [practice](practice.md#watch-it-on-the-neck)), **`Improvise`**, and the
   **`Backing track`** switch, which marks the span as something to solo over.
-- **`Progress`** — `Mastery`, `Command tempo` and `Focus`, each with an ⓘ, defined in
+- **`Progress`** — `Command tempo` and `Focus`, each with an ⓘ, defined in
   [the app's own words](../terms.md); then **`Journal`**, notes written against this loop, showing a
   count or `None`.
 

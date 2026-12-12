@@ -10,25 +10,28 @@ import SwiftUI
 extension RoutinePlayerView {
 
     /// Commit the Done screen's optional mastery self-rating, inline note, and opt-in command revision
-    /// in **one** action (the P3 lesson — no competing "Add entry" button), then advance. Mastery
-    /// writes to the unit; the note writes a `JournalWriter` entry (which snapshots the unit's
-    /// context); an accepted revision moves an exercise's command up to its reach or down toward its
-    /// backoff. Each may be a no-op — an unchanged rating, an empty note, and an un-flipped toggle all
-    /// commit nothing.
+    /// in **one** action (the P3 lesson — no competing "Add entry" button), then advance. An exercise's
+    /// rating writes to the exercise; a loop's describes the run alone and is kept only on the note
+    /// (ADR 0359 D5). The note writes a `JournalWriter` entry (which snapshots the unit's context); an
+    /// accepted revision moves the command up to its reach or down toward its backoff. Each may be a
+    /// no-op — an unchanged rating, an empty note, and an un-flipped toggle all commit nothing.
     func commitDone(_ stage: RoutineStage, mastery: Int?, note: String, kind: EntryKind,
                     change: TempoChange?) {
         if let owner = owner(for: stage) {
-            // Three steps, in this order. The rating first, stamped at the command the block just ran
-            // at (ADR 0169); an untouched row writes nothing (`rateMastery`'s own guard, ADR 0250).
+            // Three steps, in this order. An exercise's rating first, stamped at the command the block
+            // just ran at (ADR 0169); an untouched row writes nothing (`rateMastery`'s own guard, ADR
+            // 0250). A loop keeps no rating (ADR 0359 D5): its rating goes on the note alone.
             rate(owner, mastery: mastery)
             // Then the note, **before** the revision, so its snapshot is the run as played — the
             // rating just given and the tempo it was given at — not the tempo an accepted raise moves
-            // to, by which point the rating has been set aside (ADR 0250). The standalone run
-            // screens already commit in this order. The move is kept on the note beside it (ADR 0348).
+            // to, by which point an exercise's rating has been set aside (ADR 0250). The standalone
+            // run screens already commit in this order. The move is kept on the note beside it (ADR
+            // 0348).
             _ = JournalWriter.add(to: owner, text: note, kind: kind, commandMove: change?.revision,
-                                  into: modelContext)
-            // The revision last. An accepted raise moves the command off the rating just given, which
-            // sets it aside: the drill reads unrated at its new tempo, "Last rated…" at the old one.
+                                  runRating: mastery, into: modelContext)
+            // The revision last. An accepted raise moves an exercise's command off the rating just
+            // given, which sets it aside: the drill reads unrated at its new tempo, "Last rated…" at
+            // the old one.
             revise(owner, with: change)
             modelContext.saveOrLog()
         }
@@ -37,12 +40,12 @@ extension RoutinePlayerView {
         player.advance()
     }
 
-    /// Write the Done screen's rating to the unit it rates. Only a unit owner carries one.
+    /// Write the Done screen's rating to the exercise it rates. A loop keeps none since ADR 0359 (D5):
+    /// the rating describes the run, and the note keeps it.
     private func rate(_ owner: JournalOwner, mastery: Int?) {
         switch owner {
         case .exercise(let exercise): exercise.rateMastery(mastery)
-        case .loop(let loop): loop.rateMastery(mastery)
-        case .session, .standalone, .metronome: break
+        case .loop, .session, .standalone, .metronome: break
         }
     }
 

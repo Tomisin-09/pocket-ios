@@ -192,9 +192,9 @@ struct JournalSheet: View {
             HStack(spacing: 6) {
                 switch owner {
                 case .loop(let loop):
-                    Text("Mastery")
-                    MasteryReadout(mastery: loop.mastery)
-                    Text("·  Command tempo \(LoopProgressFormat.percentLabel(loop.commandTempo))")
+                    // The command alone: a loop keeps no rating (ADR 0359 D5), and a note written here
+                    // records none.
+                    Text("Command tempo \(LoopProgressFormat.percentLabel(loop.commandTempo))")
                 case .exercise(let exercise):
                     // Previews exactly what the snapshot will hold, rhythm included (ADR 0121).
                     Text("Command tempo "
@@ -302,7 +302,12 @@ private struct JournalEntryEditor: View {
                             }
                         }
                     case .loop:
-                        LabeledContent("Mastery") { MasteryReadout(mastery: entry.masteryAtEntry) }
+                        // Only when the note recorded one, as for an exercise: since ADR 0359 only a
+                        // Done screen's note does (D5), and `nil` here means *none given*, which
+                        // "Unrated" would misstate.
+                        if entry.masteryAtEntry != nil {
+                            LabeledContent("Mastery") { MasteryReadout(mastery: entry.masteryAtEntry) }
+                        }
                         LabeledContent("Command tempo") {
                             Text(LoopProgressFormat.percentLabel(entry.commandTempoAtEntry))
                                 .font(.pocketMono(.body))
@@ -372,7 +377,6 @@ private struct JournalEntryEditor: View {
 
 #Preview("Journal — loop") {
     let loop = Loop(name: "Verse riff", start: 0.2, end: 0.35, speed: 0.85, repeats: 4)
-    loop.mastery = 3
     loop.commandTempo = 0.85
     let entry = JournalEntry.forLoop(text: "Clean run at 0.85×! Pushing to full tempo next.",
                                      kind: .breakthrough, masteryAtEntry: 3, commandTempoAtEntry: 0.85)

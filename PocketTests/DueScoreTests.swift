@@ -67,6 +67,48 @@ final class DueScoreTests: XCTestCase {
         XCTAssertEqual(DueScore.masteryTerm(-2), 1.0, accuracy: 1e-9)
     }
 
+    // MARK: - Command term (a loop's need, ADR 0359 D11)
+
+    private func loopCandidate(command: Double?, mastery: Int? = nil) -> PlannerCandidate {
+        PlannerCandidate(unit: PlannerUnitRef(UUID(), .loop), mastery: mastery, command: command,
+                         lastPracticed: now.addingTimeInterval(-7 * 86_400), estimatedMinutes: 5)
+    }
+
+    func testANeverMeasuredLoopNeedsTheMost() {
+        XCTAssertEqual(DueScore.commandTerm(nil), 1.0)
+    }
+
+    func testFullSpeedOrAboveRetiresALoop() {
+        XCTAssertEqual(DueScore.commandTerm(1.0), 0, accuracy: 1e-9)
+        XCTAssertEqual(DueScore.commandTerm(1.25), 0, accuracy: 1e-9, "clamped, never negative")
+        XCTAssertEqual(DueScore.score(loopCandidate(command: 1.0), now: now), 0, accuracy: 1e-9)
+    }
+
+    func testTheLineMeetsTheRatingScaleItReplaced() {
+        // A straight line from the slider's bottom (25%) to the record: 85% weighs as a 4 did, 70% as
+        // a 3, 55% as a 2. Below the slider's bottom it clamps to the most need.
+        XCTAssertEqual(DueScore.commandTerm(0.85), DueScore.masteryTerm(4), accuracy: 1e-9)
+        XCTAssertEqual(DueScore.commandTerm(0.70), DueScore.masteryTerm(3), accuracy: 1e-9)
+        XCTAssertEqual(DueScore.commandTerm(0.55), DueScore.masteryTerm(2), accuracy: 1e-9)
+        XCTAssertEqual(DueScore.commandTerm(TempoMath.minSpeed), 1.0, accuracy: 1e-9)
+        XCTAssertEqual(DueScore.commandTerm(0.1), 1.0, accuracy: 1e-9)
+    }
+
+    func testALoopIsRankedByItsCommandNotAStoredRating() {
+        // A rating left in the store from before ADR 0359 must neither retire a loop nor rank it.
+        let slowWithAFive = loopCandidate(command: 0.6, mastery: 5)
+        let nearlyThereUnrated = loopCandidate(command: 0.95, mastery: 0)
+        XCTAssertGreaterThan(DueScore.score(slowWithAFive, now: now),
+                             DueScore.score(nearlyThereUnrated, now: now))
+        XCTAssertEqual(DueScore.needTerm(slowWithAFive), DueScore.commandTerm(0.6), accuracy: 1e-9)
+    }
+
+    func testAnExerciseKeepsItsMasteryTermWhateverItsCommand() {
+        let exercise = PlannerCandidate(unit: PlannerUnitRef(UUID(), .exercise), mastery: 2,
+                                        command: 1.0, estimatedMinutes: 5)
+        XCTAssertEqual(DueScore.needTerm(exercise), DueScore.masteryTerm(2), accuracy: 1e-9)
+    }
+
     // MARK: - Full score
 
     func testHigherGoalWeightYieldsHigherScore() {

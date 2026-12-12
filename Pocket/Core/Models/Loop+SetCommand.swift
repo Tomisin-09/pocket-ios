@@ -26,27 +26,21 @@ extension Loop {
 }
 
 /// Every loop field a command move can write, captured **before** the move so Undo puts each back
-/// exactly (ADR 0359 D4): the command, the warm-up (`speed`) that follows it, the two pins a move may
-/// clear, and the rating fields `moveCommand` may still set aside. Restored verbatim, not through
-/// the write paths, for the reason `LoopEditSnapshot` gives: an undo has to land where things were,
-/// not re-derive them.
+/// exactly (ADR 0359 D4): the command, the warm-up (`speed`) that follows it, and the two pins a move
+/// may clear. A move sets no rating aside (D5), so there is none to put back. Restored verbatim, not
+/// through the write paths, for the reason `LoopEditSnapshot` gives: an undo has to land where things
+/// were, not re-derive them.
 struct LoopTempoSnapshot: Equatable {
     var commandTempo: Double?
     var speed: Double
     var targetSpeedOverride: Double?
     var backoffSpeedOverride: Double?
-    var mastery: Int?
-    var masteryAtSpeed: Double?
-    var previousMastery: Int?
 
     init(_ loop: Loop) {
         commandTempo = loop.commandTempo
         speed = loop.speed
         targetSpeedOverride = loop.targetSpeedOverride
         backoffSpeedOverride = loop.backoffSpeedOverride
-        mastery = loop.mastery
-        masteryAtSpeed = loop.masteryAtSpeed
-        previousMastery = loop.previousMastery
     }
 
     func restore(to loop: Loop) {
@@ -54,8 +48,5 @@ struct LoopTempoSnapshot: Equatable {
         loop.speed = speed
         loop.targetSpeedOverride = targetSpeedOverride
         loop.backoffSpeedOverride = backoffSpeedOverride
-        loop.mastery = mastery
-        loop.masteryAtSpeed = masteryAtSpeed
-        loop.previousMastery = previousMastery
     }
 }

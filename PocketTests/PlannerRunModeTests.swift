@@ -18,10 +18,10 @@ final class PlannerRunModeTests: XCTestCase {
 
     /// A projected loop, described by what it can be *run as* rather than by what it is — the same
     /// facts `LoopModeAccess` gates the run screens on.
-    private func loop(uid: UUID = UUID(), songUID: UUID? = nil, mastery: Int? = nil,
+    private func loop(uid: UUID = UUID(), songUID: UUID? = nil, command: Double? = nil,
                       lastPracticed: Date? = nil, audio: Bool = true,
                       backing: Bool = false, templates: [ExerciseTemplate] = []) -> PlannerLoop {
-        PlannerLoop(uid: uid, songUID: songUID, mastery: mastery, lastPracticed: lastPracticed,
+        PlannerLoop(uid: uid, songUID: songUID, command: command, lastPracticed: lastPracticed,
                     estimatedMinutes: 4, templates: templates,
                     modeFacts: .init(audioResolves: audio, isBackingTrack: backing))
     }
@@ -40,12 +40,13 @@ final class PlannerRunModeTests: XCTestCase {
         // The hole in the ADR's Context: `improv.vocabulary` is classed `.repertoire`, and the
         // "Improvise in a style" template sets `requiresTargetSong: false`, so Path B's opening
         // `guard let songUID` returned an empty array — permanently, for every player.
-        let bed = loop(backing: true)
+        let bed = loop(command: 0.8, backing: true)
         let library = PlannerLibrary(loops: [bed, loop(backing: false)])
         let candidates = CandidateDeriver.deriveCandidates(goals: [goal(skills: ["improv.vocabulary"])],
                                                            library: library)
         XCTAssertEqual(candidates.map(\.unit.uid), [bed.uid])
         XCTAssertEqual(candidates.first?.runMode, .improvise)
+        XCTAssertEqual(candidates.first?.command, 0.8, "its need rides on its command (ADR 0359 D11)")
     }
 
     func testAFlaggedLoopWithNoPlayableAudioIsNotAJamCandidate() {

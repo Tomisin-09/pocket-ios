@@ -1,7 +1,7 @@
 import XCTest
 
 /// The sheets that open **from** the song player (ADR 0165, Phase 5) — Edit loop, the automator, the
-/// tempo editor, and the two ⓘ popovers inside the loop editor that the glossary page illustrates.
+/// tempo editor, and the Command tempo ⓘ popover inside the loop editor that the terms page illustrates.
 ///
 /// Split from `ManualPlayerShots` so neither file carries the whole player area, and because these
 /// have a property the player does not: every one of them **has a navigation bar**, so they take the
@@ -58,35 +58,17 @@ final class ManualLoopSheetShots: ManualShotCase {
                 alsoServing: ["terms/info-button"])
     }
 
-    /// `terms/mastery-info` — the Mastery row with its ⓘ popover open.
+    /// `terms/command-tempo-info` — the Command tempo row with its ⓘ popover open.
     ///
-    /// The ⓘ carries the label `About Mastery` (`FieldInfoLabel`), which is what makes it findable
-    /// and also what makes it a good gate: the popover's own text is `PracticeFieldInfo.mastery`,
+    /// The ⓘ carries the label `About Command tempo` (`FieldInfoLabel`), which is what makes it findable
+    /// and also what makes it a good gate: the popover's own text is `PracticeFieldInfo.commandTempo`,
     /// app copy that the Help & FAQs catalogue quotes verbatim, so asserting a prefix of it here ties
-    /// the figure to the same string the FAQ is pinned to.
+    /// the figure to the same string the FAQ is pinned to. It had a twin on Mastery until ADR 0359 took
+    /// the loop's Mastery row away (D10, D13).
     ///
-    /// `terms/info-button` is **not** cut from this frame, though it used to be: on the 2026-10-04
-    /// shoot the popover opened beside the ⓘ and its arrow covered half the glyph, so no crop of
-    /// this frame shows it whole. It is cut from `looping/loop-edit-practice`, where the same ⓘ sits
-    /// with nothing open.
-    @MainActor
-    func testMasteryInfo() {
-        let app = launchForShoot()
-        openLoopEditor(in: app)
-
-        let info = element(in: app, labelStartingWith: "About Mastery")
-        scrollIntoFrame(info, called: "the Mastery ⓘ", in: app)
-        tap(info, labelled: "the Mastery ⓘ",
-            revealing: element(in: app, labelStartingWith: "How cleanly you own this loop"),
-            called: "the Mastery popover")
-
-        capture(app, slug: "terms/mastery-info",
-                assertingOnScreen: "Edit loop",
-                alsoRequiring: ["Mastery"],
-                orBeginningWith: ["How cleanly you own this loop"])
-    }
-
-    /// `terms/command-tempo-info` — the same, on Command tempo.
+    /// `terms/info-button` is **not** cut from this frame: the popover opens beside the ⓘ and its arrow
+    /// can cover half the glyph (seen on the 2026-10-04 shoot, on Mastery). It is cut from
+    /// `looping/loop-edit-practice`, where the same ⓘ sits with nothing open.
     @MainActor
     func testCommandTempoInfo() {
         let app = launchForShoot()

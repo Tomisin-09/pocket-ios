@@ -62,20 +62,22 @@ quickest route when you already know what you are after.
 ### What a row tells you
 
 Each row carries the title and artist, a count of the loops and markers you have saved on it, its
-collections as chips, and a five-dot mastery reading. A song you have never rated shows no filled
-dots rather than a zero score.
+collections as chips, and, once one of its loops has a command tempo, the song's speed: *slowest
+70%*, or *full speed*. The stripe down its left edge is coloured by that speed too. A song with no
+measured loop shows no speed rather than a zero.
 
 <!-- shot: songs/library-row | role: detail
-     | alt: A single library row showing title, artist, loop count, collection chips and the five-dot mastery reading
+     | alt: A single library row showing title, artist, loop count, collection chips and the song's speed
      | state: seeded library, Library screen, row "Feels"
      | crop: 0,1140,1206,330 -->
 
 ### Sections and sorting
 
 The library groups songs into sections, and you choose what the sections are. The toolbar's sort
-control shows the current choice — **↑ Title** by default — and opens a menu offering **Mastery**,
+control shows the current choice — **↑ Title** by default — and opens a menu offering **Speed**,
 **Recently Added**, **Title**, **Artist**, **Album** and **Genre**, each either **Ascending** or
-**Descending**.
+**Descending**. Under **Speed** the songs fall into four bands, slowest first: *Under 75%*, *75–99%*,
+*Full speed* and *Not measured*.
 
 Each section header carries a count and a chevron, and tapping it folds that section away — which is
 what makes a library of sixty songs navigable when you only care about one artist today.

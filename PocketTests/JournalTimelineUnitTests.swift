@@ -136,13 +136,26 @@ final class JournalTimelineUnitTests: XCTestCase {
         XCTAssertNil(JournalTimeline.readingSpan(same), "equal ends would say one fact twice")
     }
 
-    func testALoopsSpanReadsMasteryAndPercent() throws {
+    func testALoopsSpanReadsItsCommandPercent() throws {
         let items = JournalTimeline.merge(entries: [riffNote(mastery: 3, tempo: 0.9, at: noon),
-                                                    riffNote(mastery: nil, tempo: nil, at: noon - day),
+                                                    riffNote(mastery: 4, tempo: nil, at: noon - day),
                                                     riffNote(mastery: 2, tempo: 0.75, at: noon - 2 * day)], takes: [])
         let span = try XCTUnwrap(JournalTimeline.readingSpan(items))
-        XCTAssertEqual(span.first, .loop(mastery: 2, percent: 75))
-        XCTAssertEqual(span.latest, .loop(mastery: 3, percent: 90))
+        XCTAssertEqual(span.first, .loop(percent: 75))
+        XCTAssertEqual(span.latest, .loop(percent: 90))
         XCTAssertNil(span.bpmText)
+    }
+
+    /// ADR 0359 D5: a loop is measured by its command, so two notes at one command are one fact, whatever
+    /// ratings they recorded, and a rating with no command is nothing to compare.
+    func testALoopsRatingsDoNotMakeASpan() {
+        let sameCommand = JournalTimeline.merge(entries: [riffNote(mastery: 5, tempo: 0.9, at: noon),
+                                                          riffNote(mastery: nil, tempo: 0.9, at: noon - day)],
+                                                takes: [])
+        XCTAssertNil(JournalTimeline.readingSpan(sameCommand), "the ratings differ, the command does not")
+        let ratingOnly = JournalTimeline.merge(entries: [riffNote(mastery: 5, tempo: nil, at: noon),
+                                                         riffNote(mastery: 2, tempo: 0.8, at: noon - day)],
+                                               takes: [])
+        XCTAssertNil(JournalTimeline.readingSpan(ratingOnly), "one note kept a command, so one reading")
     }
 }

@@ -14,9 +14,9 @@ final class PrepareSetTests: XCTestCase {
 
     func testASetResolvesEverySongsLoopsAndPlayThroughUnderOneGoal() {
         let sundayUID = PlannerID.uid(from: sunday), frontinUID = PlannerID.uid(from: frontin)
-        let verse = PlannerLoop(uid: UUID(), songUID: sundayUID, mastery: nil, lastPracticed: nil,
+        let verse = PlannerLoop(uid: UUID(), songUID: sundayUID, command: nil, lastPracticed: nil,
                                 estimatedMinutes: 4)
-        let intro = PlannerLoop(uid: UUID(), songUID: frontinUID, mastery: nil, lastPracticed: nil,
+        let intro = PlannerLoop(uid: UUID(), songUID: frontinUID, command: nil, lastPracticed: nil,
                                 estimatedMinutes: 4)
         let library = PlannerLibrary(loops: [verse, intro],
                                      songs: [PlannerSong(uid: sundayUID, lastPracticed: nil, estimatedMinutes: 5),

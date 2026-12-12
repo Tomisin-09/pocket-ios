@@ -173,11 +173,12 @@ struct LoopRunView: View {
         }
         .fullScreenCover(item: $completion) { finished in
             // Reuse the routine block's Done screen for a standalone loop finish (ADR 0082, mirroring
-            // ADR 0079 for exercises) — completion beat + optional mastery + note + the editable
+            // ADR 0079 for exercises) — completion beat + optional rating + note + the editable
             // command revision, minus the "Up next" card (nothing follows a solo run). Both
-            // directions are passed; the mastery tap picks between them (ADR 0134).
+            // directions are passed; the rating tap picks between them (ADR 0134). It opens blank: the
+            // rating describes this run, and the loop keeps none (ADR 0359 D5).
             RoutineBlockDoneView(title: title,
-                                 initialMastery: loop.mastery,
+                                 initialMastery: nil,
                                  anchors: completionAnchors(finished),
                                  companions: loop.doneCompanions, unit: .percent,
                                  isLast: true, upNext: nil) { mastery, note, kind, change in

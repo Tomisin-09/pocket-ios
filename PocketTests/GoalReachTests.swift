@@ -11,7 +11,7 @@ final class GoalReachTests: XCTestCase {
 
     private func loop(tags templates: [ExerciseTemplate] = [], song: UUID? = nil,
                       audible: Bool = false) -> PlannerLoop {
-        PlannerLoop(uid: UUID(), songUID: song, mastery: nil, lastPracticed: nil, estimatedMinutes: 4,
+        PlannerLoop(uid: UUID(), songUID: song, command: nil, lastPracticed: nil, estimatedMinutes: 4,
                     templates: templates,
                     modeFacts: LoopModeAccess.Facts(audioResolves: audible))
     }

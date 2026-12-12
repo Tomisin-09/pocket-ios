@@ -375,8 +375,8 @@ enum PracticeLibrarySort {
     ///
     /// A routine never run has no date, and `.distantPast` is the wrong stand-in: it would read as
     /// "practised longer ago than anything else", which is a claim about practice that never
-    /// happened. It sorts **last ascending** instead — the same shape as an unrated loop's mastery —
-    /// so the head of the list is always something you have actually done.
+    /// happened. It sorts **last ascending** instead, so the head of the list is always something you
+    /// have actually done.
     private static func mostRecentlyPractised(_ left: Date?, _ right: Date?) -> Bool? {
         switch (left, right) {
         case let (left?, right?): return left == right ? nil : left > right

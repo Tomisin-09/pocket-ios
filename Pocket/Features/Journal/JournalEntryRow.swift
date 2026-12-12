@@ -95,8 +95,10 @@ struct JournalEntryRow: View {
 
     /// The immutable context snapshot — where the owner's achievement stood at write time. A **loop**
     /// entry with neither a mastery nor a measured command tempo has nothing to show, so its row is
-    /// omitted rather than rendered as a dangling `— · —`; when *either* is present the pair still
-    /// renders (keeping the ADR-0039 "unrated"/"not measured" signal, e.g. `— · 90%`).
+    /// omitted rather than rendered as a dangling `— · —`. Its rating shows only when it recorded one,
+    /// as an exercise's does: since ADR 0359 a loop keeps no rating, and only a Done screen's note
+    /// records the run's (D5), so a missing one is *none given*, not *unrated*. The command keeps its
+    /// "not measured" dash (ADR 0039).
     ///
     /// A **session** entry (ADR 0143) has no tempo of its own — it spans several units at several
     /// tempos — so what it snapshotted is *what was practised*, and that is what renders here. An
@@ -123,10 +125,13 @@ struct JournalEntryRow: View {
             if entry.masteryAtEntry != nil || entry.commandTempoAtEntry != nil
                 || entry.commandTempoMovedTo != nil {
                 HStack(spacing: 8) {
-                    MasteryReadout(mastery: entry.masteryAtEntry)
+                    if entry.masteryAtEntry != nil {
+                        MasteryReadout(mastery: entry.masteryAtEntry)
+                    }
                     // With the move its Done screen made, when it made one (ADR 0348): `85% → 90%`.
-                    Text("· " + LoopProgressFormat.percentLabel(entry.commandTempoAtEntry,
-                                                                movedTo: entry.commandTempoMovedTo))
+                    Text((entry.masteryAtEntry != nil ? "· " : "")
+                         + LoopProgressFormat.percentLabel(entry.commandTempoAtEntry,
+                                                           movedTo: entry.commandTempoMovedTo))
                         .font(.pocketMono(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
                 }

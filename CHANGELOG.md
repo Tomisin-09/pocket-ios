@@ -180,6 +180,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   sort, and opens sorted by Command if that's where you left it. The loop's edit sheet loses its
   **Mastery** field. The ratings you had given are kept, but no longer shown. A drill's Done card
   still asks how clean the run felt, and exercises keep their ratings.
+- **A loop drill's Done card opens blank, and everything that weighs a loop reads its command tempo**
+  (ADR 0359). The card still asks *How clean did that feel?*, and your answer still leans the offer
+  to raise or settle the command tempo, but the loop doesn't keep it, so the next run starts blank. A
+  note you write on that card keeps the run's rating; a loop note written anywhere else keeps its
+  command tempo alone. Today's session favours the loops furthest from full speed, as it favoured
+  low-rated ones, and puts a loop at full speed last, as it did a loop rated 5. The Practice log's
+  **Mastered** counts the loops whose command tempo is at full speed. A loop's own journal page
+  compares its first and latest command tempo, *75% → 90%*, without the dots. The app's own words
+  and Help & FAQs explain the difference between mastery and command tempo as it now stands.
 - **The song player's automator wears your theme.** The ramp's steps, the lit step while it runs, and
   **Set ramp**, **Resume** and **Run again** are in the theme's Practice colour, as the metronome's
   ramp is in the metronome's; they were system green. **Stop ramp** is the grey of the run screens'

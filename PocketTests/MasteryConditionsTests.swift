@@ -2,7 +2,8 @@ import XCTest
 @testable import Pocket
 
 /// **A mastery rating records the conditions it was taken under** (ADR 0169) — the stamp, the
-/// staleness rule it feeds, and the planner consequence that motivated the whole thing.
+/// staleness rule it feeds, and the planner consequence that motivated the whole thing. An exercise's
+/// rating only since ADR 0359: a loop keeps none (D5), and its tests went with it.
 ///
 /// The bug this locks down is a **sequence, not a state**: no assertion on `masteryTerm` alone can
 /// catch it, because every value in isolation is correct. Rating 5 is correct. `masteryTerm(5) == 0`
@@ -27,7 +28,6 @@ final class MasteryConditionsTests: XCTestCase {
         // already in the store has no stamp. Unknown conditions are not moved conditions — reading
         // them as stale would demote the player's whole library on first launch after the update.
         XCTAssertFalse(MasteryReading.isStale(ratedAt: nil, ratedRhythm: nil, command: 90, rhythm: 2))
-        XCTAssertFalse(MasteryReading.isStale(ratedAt: nil, command: 0.85))
     }
 
     func testStaleWhenTempoOrRhythmMoves() {
@@ -38,13 +38,6 @@ final class MasteryConditionsTests: XCTestCase {
         XCTAssertTrue(MasteryReading.isStale(ratedAt: 90, ratedRhythm: 2, command: 90, rhythm: 4))
         // A drill that stated a rhythm and now states none has also moved.
         XCTAssertTrue(MasteryReading.isStale(ratedAt: 90, ratedRhythm: 2, command: 90, rhythm: nil))
-    }
-
-    func testLoopSpeedComparisonToleratesRepresentationError() {
-        // Loop commands are written as `percent / 100`, so an exact `!=` would call a reading stale
-        // on a `Double` artefact alone. Within tolerance is the same reading; a whole percent is not.
-        XCTAssertFalse(MasteryReading.isStale(ratedAt: 0.85, command: Double(85) / 100))
-        XCTAssertTrue(MasteryReading.isStale(ratedAt: 0.85, command: 0.86))
     }
 
     // MARK: - Stamping at the write
@@ -69,18 +62,6 @@ final class MasteryConditionsTests: XCTestCase {
         // Conditions with nothing to condition are noise; leaving them would let a later re-rate
         // inherit a tempo it was never given at.
         XCTAssertFalse(exercise.masteryIsStale)
-    }
-
-    func testRatingALoopStampsItsCommandSpeed() {
-        let loop = Loop(name: "Chorus", start: 0.1, end: 0.3, speed: 0.7, repeats: 0)
-        loop.commandTempo = 0.85
-        loop.rateMastery(5)
-        XCTAssertEqual(loop.masteryAtSpeed ?? 0, 0.85, accuracy: 1e-9)
-        XCTAssertEqual(loop.masteryReading?.conditions, "85%")
-        loop.promoteCommand(to: 0.95)
-        // The move sets the rating aside (ADR 0250) and the stamp goes with it, still describing it.
-        XCTAssertEqual(loop.previousMastery, 5)
-        XCTAssertEqual(loop.masteryAtSpeed ?? 0, 0.85, accuracy: 1e-9)
     }
 
     // MARK: - The sequence: a raise must not retire the drill

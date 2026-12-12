@@ -14,10 +14,10 @@ final class JournalWriterTests: XCTestCase {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)))
     }
 
-    func testAddToLoopSnapshotsMasteryAndFraction() throws {
+    func testAddToLoopSnapshotsTheFractionAndNoStoredRating() throws {
         let context = try makeContext()
         let loop = Loop(name: "Verse", start: 0, end: 0.2, speed: 0.9, repeats: 2)
-        loop.mastery = 3
+        loop.mastery = 3   // a rating from before ADR 0359, left in the store
         loop.commandTempo = 0.9
         context.insert(loop)
 
@@ -25,10 +25,36 @@ final class JournalWriterTests: XCTestCase {
                                         into: context))
         let entry = try XCTUnwrap(loop.journal.first)
         XCTAssertEqual(entry.text, "clean", "text is trimmed")
-        XCTAssertEqual(entry.masteryAtEntry, 3)
+        XCTAssertNil(entry.masteryAtEntry,
+                     "a loop keeps no rating, so a note written off the Done screen records none (ADR 0359 D5)")
         XCTAssertEqual(entry.commandTempoAtEntry, 0.9)
         XCTAssertNil(entry.commandBpmAtEntry, "a loop entry never carries a BPM")
         XCTAssertNil(entry.exercise)
+    }
+
+    func testALoopNoteFromTheDoneScreenRecordsTheRunsRating() throws {
+        let context = try makeContext()
+        let loop = Loop(name: "Verse", start: 0, end: 0.2, speed: 0.9, repeats: 2)
+        loop.commandTempo = 0.9
+        context.insert(loop)
+
+        XCTAssertTrue(JournalWriter.add(to: .loop(loop), text: "clean", kind: .note, runRating: 4,
+                                        into: context))
+        let entry = try XCTUnwrap(loop.journal.first)
+        XCTAssertEqual(entry.masteryAtEntry, 4, "the rating the Done screen gave the run (ADR 0359 D5)")
+        XCTAssertNil(loop.mastery, "…and the loop itself still keeps none")
+    }
+
+    func testAnExerciseNoteRecordsItsOwnRatingNotARunRating() throws {
+        let context = try makeContext()
+        let exercise = Exercise(name: "Spider", currentTempo: 90, commandTempo: 120)
+        exercise.mastery = 2
+        context.insert(exercise)
+
+        XCTAssertTrue(JournalWriter.add(to: .exercise(exercise), text: "held it", kind: .note,
+                                        runRating: 5, into: context))
+        XCTAssertEqual(exercise.journal.first?.masteryAtEntry, 2,
+                       "the Done screen stamps an exercise first, so its note reads the stamp")
     }
 
     func testAddToExerciseSnapshotsBpmOnly() throws {

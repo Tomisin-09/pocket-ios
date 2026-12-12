@@ -151,17 +151,17 @@ extension LoopRunView {
     }
 
     /// Commit the post-run completion screen (ADR 0082) — the same `RoutineBlockDoneView` a routine
-    /// block finishes on, reused for a standalone loop run: an optional mastery self-rating, an
-    /// optional journal note, and the opt-in tempo card, committed together in the one Finish. Each
-    /// may be a no-op (unchanged rating, empty note, card off). When on, `change` carries the chosen
+    /// block finishes on, reused for a standalone loop run: an optional rating of the run, an optional
+    /// journal note, and the opt-in tempo card, committed together in the one Finish. Each may be a
+    /// no-op (no rating, empty note, card off). The rating leans the card and is kept on the note; the
+    /// loop keeps none of its own (ADR 0359 D5). When on, `change` carries the chosen
     /// command, warm-up and reach (ADR 0333 D3) — already clamped by the screen's steppers — so command
     /// moves there carrying the warm-up, and a caught-up reach pin drops. Everything lands through the
     /// single write path (`persist`, ADR 0057); there's no following Start, so this *is* the commit.
     func commitCompletion(mastery: Int?, note: String, kind: EntryKind, change: TempoChange?) {
-        // Stamped before the revision, as on the exercise screen (ADR 0169).
-        loop.rateMastery(mastery)
+        // The note before the revision, so it keeps the run as played (ADR 0348).
         _ = JournalWriter.add(to: .loop(loop), text: note, kind: kind,
-                              commandMove: change?.revision, into: modelContext)
+                              commandMove: change?.revision, runRating: mastery, into: modelContext)
         switch change?.revision {
         case .raise(let percent):
             // Through the local setup state, as on the exercise screen: `persist()` re-derives the

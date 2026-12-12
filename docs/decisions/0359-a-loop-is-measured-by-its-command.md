@@ -122,6 +122,18 @@ A loop note written anywhere else records none.
 
 Exercises are unchanged: their rating is stamped, shown, set aside and planned on as before.
 
+**Decided in the build:** a loop note's rating shows where the note recorded one, on its row and in
+its editor, and nowhere else. A loop's journal page compares its first and latest command alone,
+*75% → 90%*: only a Done screen's note records a rating now, so the two ends would often show dots on
+one side only. `Loop.moveCommand(to:)` stays the one door a command moves by, writing the command
+alone. Neither undo, D4's toast or the edit sheet's, puts a rating back, since nothing on screen sets
+one.
+
+**Found in the build:** a copy the song map made stays the map's to shift or remove until it has
+practice history (0310 D5), and a rating counted as history. A loop rated before this still counts.
+A Done-card rating now leaves no trace on the loop, so a copy run as a drill with no note reads as
+untouched, as an unrated run already did.
+
 ### D6. The automator asks for the fastest clean step
 
 When a song ramp plays out (0260 D3, *Finished*), the hero asks *Which was the fastest step you
@@ -186,7 +198,9 @@ command: `(1 − command) / (1 − 0.25)`, clamped to 0…1.
 
 There is no stale floor (0169), since a command is always current. Exercises keep their term.
 
-**Decided in the build:** the line's bottom at 25%, the slider's own bottom.
+**Decided in the build:** the line's bottom at 25%, the slider's own bottom. The term reads the
+measured command, never the effective one, for D12's reason: an unmeasured loop's practice speed
+would read as owned. A song run keeps its need of 1.
 
 ### D12. *Mastered* means a measured command at full speed
 
@@ -202,12 +216,20 @@ line. The manual's song player, Song details, library and terms pages follow, as
 AI coach's context (0187) stops sending a loop's stored rating. A note's recorded rating is still
 sent with the note.
 
+**Decided in the build:** the FAQ answer quotes a loop's Command ⓘ and an exercise's, since the
+Mastery ⓘ it quoted has gone; it still quotes rather than restates (0145 D5). The terms page keeps a
+*Mastery* section with no quote: it is the Done card's question, and it is kept on an exercise. The
+songs page and the loop sheet's reference, which slice 2 left describing dots and a Mastery row,
+follow too.
+
 ## What this leaves alone
 
 - **Exercises:** the rating, its dots, the stamp, the set-aside, the planner's term and the Done card.
 - **The journal:** notes keep the ratings they recorded.
 - **Archives:** they carry the loop fields as before (D2).
 - **The metronome's ramp** (0353): it has no loop and no command.
+- **The send screens:** *Mastery, and the speeds you've reached* is still listed among what stays with
+  you. It is true of a routine's drills, and of a loop's old rating, which stays too.
 
 ## Slices
 

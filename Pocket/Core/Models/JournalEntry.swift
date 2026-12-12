@@ -254,8 +254,9 @@ final class JournalEntry {
         self.commandNotesPerBeatAtEntry = commandNotesPerBeatAtEntry
     }
 
-    /// A **loop** entry — snapshots the loop's mastery (dots) and song-fraction command tempo.
-    /// The exercise-only `commandBpmAtEntry` stays `nil` (ADR 0058).
+    /// A **loop** entry — snapshots the loop's song-fraction command tempo, and the run's rating when a
+    /// Done screen gave one (`masteryAtEntry`, ADR 0359 D5: the loop keeps none of its own). The
+    /// exercise-only `commandBpmAtEntry` stays `nil` (ADR 0058).
     static func forLoop(text: String, kind: EntryKind, masteryAtEntry: Int?,
                         commandTempoAtEntry: Double?, createdAt: Date = Date()) -> JournalEntry {
         JournalEntry(text: text, kind: kind, masteryAtEntry: masteryAtEntry,

@@ -185,8 +185,10 @@ A **rest** block is a countdown with the next block named under it, and it moves
 None of that is compulsory. An unchanged rating, an empty note and an untouched tempo offer all
 commit nothing.
 
-Accept a move and the rating starts again at the new tempo, so next time the dots open blank. Your
-last rating stays with the drill as *Last rated 5 at 70 BPM*, under its Mastery row.
+On an exercise, accept a move and the rating starts again at the new tempo, so next time the dots
+open blank. Your last rating stays with the drill as *Last rated 5 at 70 BPM*, under its Mastery row.
+A loop keeps no rating at all: yours leans the offer, a note you write there keeps it, and the dots
+open blank every time.
 
 **See Help & FAQs: "What's the difference between mastery and command tempo?"**
 

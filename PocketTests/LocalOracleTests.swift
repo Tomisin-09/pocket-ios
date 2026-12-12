@@ -63,7 +63,7 @@ final class LocalOracleTests: XCTestCase {
                                                  .init(date: day(3), bpm: 80)],
                                         notesPerBeat: 4, otherRhythmRuns: 2)
         let loop = OracleContext.Unit(handle: "u2", name: "Chorus turnaround", kind: .loop,
-                                      template: nil, mastery: 2, tempo: nil, runs: 4, minutes: 12,
+                                      template: nil, mastery: nil, tempo: nil, runs: 4, minutes: 12,
                                       lastPractisedOn: day(3),
                                       spans: [.init(changedOn: day(2), fromSeconds: 34, toSeconds: 6,
                                                     speed: 0.6, runsInPreviousSpan: 3)],

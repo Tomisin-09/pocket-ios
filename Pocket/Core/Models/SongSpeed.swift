@@ -38,9 +38,9 @@ struct SongSpeed: Equatable {
     /// The comparison itself, once — `isFullSpeed(_:)` and the strip's `isFullSpeed` both read it.
     private static func isFullSpeed(percent: Int) -> Bool { percent >= fullSpeedPercent }
 
-    /// The reading for these loops, or `nil` when none is measured. Unmeasured loops are skipped,
-    /// as the mastery rollup skips unrated ones; backing tracks are left out. A tie goes to the first
-    /// in the order given — the caller passes the song's loops in song order.
+    /// The reading for these loops, or `nil` when none is measured. Unmeasured loops are skipped, and
+    /// backing tracks are left out. A tie goes to the first in the order given — the caller passes the
+    /// song's loops in song order.
     static func reading(_ parts: [Part]) -> SongSpeed? {
         let measured = parts.compactMap { part -> (name: String, command: Double)? in
             guard !part.isBackingTrack, let command = part.command else { return nil }

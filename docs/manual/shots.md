@@ -114,7 +114,6 @@ marker grammar in [README.md](README.md).
 | `songs/song-tab` | `screen` | `songs` | seeded song with sections, counted and named pieces, map open full screen on Tab |  |
 | `terms/command-tempo-info` | `detail` | `terms` | seeded library, Binta, loop "Chords" edit sheet, ⓘ tapped on Command tempo |  |
 | `terms/info-button` | `glyph` | `terms` | — |  |
-| `terms/mastery-info` | `detail` | `terms` | seeded library, Binta, loop "Chords" edit sheet, ⓘ tapped on Mastery |  |
 | `toolkit/faq` | `screen` | `toolkit` | Toolkit ▸ Help & FAQs, one question expanded |  |
 | `toolkit/glossary` | `screen` | `toolkit` | Toolkit ▸ Glossary, no search |  |
 | `toolkit/hub` | `screen` | `toolkit` | Toolkit open, some saved chords present, one reference not filed |  |
@@ -125,4 +124,4 @@ marker grammar in [README.md](README.md).
 | `toolkit/tune-settings` | `screen` | `toolkit` | Toolkit ▸ Tuner, Tune settings tapped, top of the sheet |  |
 | `toolkit/tuner` | `screen` | `toolkit` | Toolkit ▸ Tuner, microphone allowed, a string sounding | iPhone — the tuner needs a microphone hearing a real string; a simulator has none and photographs an idle gauge |
 
-109 shots across 18 pages.
+108 shots across 18 pages.

@@ -87,13 +87,12 @@ final class SetAsCommandTests: XCTestCase {
         XCTAssertEqual(LoopTempoSnapshot(loop), untouched)
     }
 
-    /// Undo puts back every tempo a move can write: the command, the warm-up, both pins and a
-    /// rating the move set aside, not only the number on the badge.
+    /// Undo puts back every tempo a move can write: the command, the warm-up and both pins, not only
+    /// the number on the badge. (A rating the move set aside went with ADR 0359 D5: a loop keeps none.)
     func testUndoPutsEveryTempoBack() throws {
         let loop = loop(command: 0.85, warmup: 0.7)
         loop.targetSpeedOverride = 0.9
         loop.backoffSpeedOverride = 0.8
-        loop.rateMastery(4)
         let original = LoopTempoSnapshot(loop)
 
         let before = try XCTUnwrap(loop.setCommand(percent: 95))

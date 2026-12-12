@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A field label paired with a tappable **ⓘ** that reveals a one-line explanation in a popover.
-/// Used on the coined practice-model fields — Mastery, Command tempo, Focus, loop Type, and the
-/// derived Song mastery — where the label alone doesn't convey the meaning (Cluster 4 polish).
+/// Used on the coined practice-model fields — a loop's and an exercise's Command tempo, Focus and loop
+/// Type — where the label alone doesn't convey the meaning (Cluster 4 polish).
 /// Standard music vocabulary (Key, Genre, BPM) deliberately gets none — an ⓘ there is noise.
 ///
 /// Drop it into any `LabeledContent` / `Stepper` label slot. The info button carries its own tap
@@ -47,15 +47,12 @@ struct FieldInfoLabel: View {
 /// identically everywhere they surface (Command tempo appears on both the loop and exercise
 /// create paths). The copy encodes the ADR 0036 field definitions.
 ///
-/// **`mastery` and `commandTempo` are also quoted by the Help & FAQs catalog** — `FAQEntry.all`
-/// interpolates them into the "difference between mastery and command tempo" answer rather than
-/// restating them, so the ⓘ popover and the FAQ cannot drift (ADR 0145 D5). `FAQEntryTests` asserts
-/// both substrings survive; editing either string here is fine, paraphrasing it there is not.
+/// **`commandTempo` and `exerciseCommandTempo` are also quoted by the Help & FAQs catalog** —
+/// `FAQEntry.all` interpolates them into the "difference between mastery and command tempo" answer
+/// rather than restating them, so the ⓘ popover and the FAQ cannot drift (ADR 0145 D5).
+/// `FAQEntryTests` asserts both substrings survive; editing either string here is fine, paraphrasing
+/// it there is not. The loop's `mastery` text went with its field (ADR 0359 D10, D13).
 enum PracticeFieldInfo {
-    static let mastery =
-        "How cleanly you own this loop — feel, tone, accuracy. Separate from speed: you can "
-        + "play something fast but scrappy, or slow but perfect. A rating is for the tempo you "
-        + "gave it at. Move the command tempo and it starts again; your last one is kept."
     /// What a loop's command means since ADR 0359 D10: the speed played cleanly, the one measure.
     static let commandTempo =
         "The fastest speed you play this loop cleanly, as a % of the original."
@@ -80,9 +77,9 @@ enum PracticeFieldInfo {
     Form {
         Section("Practice") {
             LabeledContent {
-                MasteryDots(filled: 3)
+                Text("Active")
             } label: {
-                FieldInfoLabel(title: "Mastery", info: PracticeFieldInfo.mastery)
+                FieldInfoLabel(title: "Focus", info: PracticeFieldInfo.focus)
             }
             LabeledContent {
                 Text("85%").font(.pocketMono(.body))
