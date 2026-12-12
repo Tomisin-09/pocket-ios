@@ -147,6 +147,7 @@ struct MetronomeView: View {
         // amended): opt in explicitly, so no screen inherits it by sharing the engine type.
         .onAppear { engine.allowsClickWithdrawal = true }
         .onChange(of: engine.transport) { old, new in runLog.transportChanged(from: old, to: new) }
+        .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onDisappear(perform: endSession)
         // The take ends when the player leaves the app; the click plays on, as it always has.
         .endsTakeOnInterruption(finishTake)

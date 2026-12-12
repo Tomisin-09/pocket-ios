@@ -88,6 +88,17 @@ final class ProgressionTemplateTests: XCTestCase {
                       "pairs are guitar shapes")
     }
 
+    // MARK: - The band's Start from (ADR 0360 D3)
+
+    /// Start from fills every bar as written, so the blues says its chords, not that it sets its lengths.
+    func testTheBluesSaysItsChordsInTheBandsStartFrom() {
+        let blues = ProgressionTemplate.catalog.first { $0.id == "twelve-bar-blues" }
+        XCTAssertEqual(blues?.loopDetail, "I7 – IV7 – V7")
+        for template in ProgressionTemplate.catalog where !template.hasFixedLengths {
+            XCTAssertEqual(template.loopDetail, template.detail, template.id)
+        }
+    }
+
     // MARK: - Landing in a drill (D9)
 
     func testAddAfterKeepsTheChordsAndTheKey() {

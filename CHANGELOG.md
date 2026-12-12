@@ -170,6 +170,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The band waits for a ramp's count-in, and turns down for a take** (ADR 0360). With a ramp counting
+  you in, the drone and the chords come in on the bar it counts in to, so the chords' first bar is the
+  first bar you play; before, they came in under the count-in and ran a bar ahead. While a take records
+  through the phone's speaker, the drone and the chords play about half as loud, so the take is your
+  playing over them rather than under them; through headphones nothing changes. In the chords' **Start
+  from**, the 12-bar blues says its chords, *I7 – IV7 – V7*.
 - **A loop is measured by its command tempo, and songs and loops no longer show rating dots**
   (ADR 0359). A song shows its speed instead, *slowest 60%* or *full speed*: on the song player's
   title strip, its card in the Songs library, Home's **Jump back in** card and Song details, whose

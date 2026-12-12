@@ -106,6 +106,9 @@ struct MetronomeTimeline: Sendable {
     var withdrawal: ClickWithdrawal = .off
     /// A count-in is sounding: a strum pattern waits and the meter's pulse plays (ADR 0071 R5 · 0052).
     var countingIn = false
+    /// The beats a count-in plays, counted from the play stretch's first, as `Heard.beat` counts them:
+    /// the drone and the chords don't come in on one (ADR 0360 D1). `nil` with no count-in.
+    var countInBeats: Range<Int>?
 
     init(sampleRate: Double, bpm: Int, grid: ClickGrid) {
         self.sampleRate = sampleRate
@@ -170,15 +173,18 @@ struct MetronomeTimeline: Sendable {
         fillBars(renderSample: renderSample, horizonFrames: horizonFrames, leadFrames: leadFrames).clicks
     }
 
-    /// One look-ahead: the clicks to queue, and every downbeat passed.
+    /// One look-ahead: the clicks to queue, and every beat passed.
     struct Fill: Equatable, Sendable {
         var clicks: [Event] = []
-        /// The sample of each downbeat, **whether or not it clicks**: a downbeat turned off in the beat
-        /// row, or dropped by click withdrawal, is still where the bar begins, and the band keeps to it
-        /// (ADR 0353 D6).
-        var downbeats: [Int64] = []
         /// Every beat passed, sounding or not, for the chords to strike on (ADR 0358 D2, D7).
         var beats: [Beat] = []
+
+        /// Each downbeat passed, **whether or not it clicks**: a downbeat turned off in the beat row, or
+        /// dropped by click withdrawal, is still where the bar begins, and the band keeps to it (ADR 0353
+        /// D6).
+        var downbeatBeats: [Beat] { beats.filter(\.isDownbeat) }
+        /// Where each of them falls.
+        var downbeats: [Int64] { downbeatBeats.map(\.sample) }
     }
 
     /// One beat as the chords read it: where it falls in the bar, and where its *and* falls.
@@ -192,11 +198,13 @@ struct MetronomeTimeline: Sendable {
         /// leaves where it is; on quarters and triplets it is halfway, straight. Placed at the tempo of
         /// the moment, so a tempo change before it arrives moves it by a fraction of that change.
         let andSample: Int64
+        /// One of the count-in's beats (`countInBeats`): nothing that isn't playing yet comes in on it.
+        var countsIn = false
 
         var isDownbeat: Bool { indexInBar == 0 }
     }
 
-    /// `fill`, with the downbeats as well as the clicks.
+    /// `fill`, with every beat as well as the clicks.
     mutating func fillBars(renderSample: Int64, horizonFrames: Int64, leadFrames: Int64) -> Fill {
         if current.origin == nil { current.origin = renderSample + leadFrames }
         var fill = Fill()
@@ -210,7 +218,6 @@ struct MetronomeTimeline: Sendable {
                 beginSegment(grid: pending, atTick: next, sample: sample)
                 continue
             }
-            if next % current.grid.ticksPerBar == 0 { fill.downbeats.append(sample) }
             if next % max(1, current.grid.ticksPerBeat) == 0 {
                 fill.beats.append(beat(atTick: next, sample: sample, origin: origin, perTick: perTick))
             }
@@ -233,8 +240,9 @@ struct MetronomeTimeline: Sendable {
         } else {
             and = origin + Int64(((Double(tick) + Double(perBeat) / 2) * perTick).rounded())
         }
+        let counted = current.firstBeat + tick / perBeat
         return Beat(sample: sample, indexInBar: (tick / perBeat) % grid.beatsPerBar,
-                    beatsPerBar: grid.beatsPerBar, andSample: and)
+                    beatsPerBar: grid.beatsPerBar, andSample: and, countsIn: countInBeats?.contains(counted) ?? false)
     }
 
     /// Close the current segment at `tick` (a downbeat) and open one with the new shape there.

@@ -133,6 +133,8 @@ final class StandaloneMetronomeEngine {
     var clickLevel: Float = 1
     /// The click turned off on the Mix page, leaving the drone (D5). Not kept: the metronome opens clicking.
     var clickMuted = false
+    /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
+    var bandDuck: Float = 1
     let nowPlaying = NowPlayingController()
     var timer: Timer?
     /// When set (a strum-pattern audio preview, ADR 0071 R5), the click follows this pattern's slots
@@ -260,6 +262,7 @@ final class StandaloneMetronomeEngine {
         lastTickTime = sessionStart
         clearHeard()
         syncTimeline()
+        applyBandDuck()
         scheduler.start(voice: clickVoice.handle, drone: drone?.stretchSchedule(), chords: chords?.stretchSchedule())
         startTimer()
     }

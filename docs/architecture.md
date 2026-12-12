@@ -357,8 +357,9 @@ cycles, its phase counted in integers, so the loop has no seam; the root's cycle
 fifth is an exact 3:2, and the loop's length is chosen per key to put the root within 0.01 cent.
 Every loop is brought to one RMS, under a peak ceiling derived from the loudest click.
 `DroneSchedule` (pure) decides the drone's **layers**, each a loop with its fades fixed to the sample
-on the click's timeline: a swell in on the first downbeat (a ramp's count-in doesn't hold it back,
-since the count-in ends after the next downbeat is queued), an equal-power crossover at the next
+on the click's timeline: a swell in on the first downbeat that isn't a count-in's (the timeline marks a
+ramp's count-in beats as it queues them, `MetronomeTimeline.Beat.countsIn`, so the drone comes in on the
+bar the count-in counts in to, ADR 0360 D1; a drone already sounding plays on through one), an equal-power crossover at the next
 downbeat for a new key, sound, voice or register, and a fade out for off, Pause and Stop. It follows
 the downbeats `MetronomeTimeline.fillBars` reports, **every** downbeat whether it sounds or not, so a
 beat turned off in the row, click withdrawal, a meter change and a tempo splice all carry it. The drone is **rendered, not
@@ -381,7 +382,8 @@ bar, up to 64, kept as written (letter, accidental, type) so a chord is named as
 or empty (*No chord*, **Clear**), where the keys rest. Its key is the band's key, and setting it moves
 every chord into it (`setKey`, 0358 D5), so the chords, the drone and *Start from* agree.
 `ChordSchedule` (pure) turns it into **notes**, each a MIDI number with a start and an end on the
-click's timeline. It strikes on the beats `MetronomeTimeline.Fill.beats` reports, every beat and its
+click's timeline. Like the drone, it comes in on the first downbeat that isn't a count-in's (ADR 0360
+D1). It strikes on the beats `MetronomeTimeline.Fill.beats` reports, every beat and its
 *and* swung as the click's eighths are, at the eighths the bar's figure names (`ChordRhythm`: On 1,
 Two-feel, Charleston, Push, and Mix, which draws a figure a bar from `SeededRandom`; any meter but 4/4
 plays On 1). Push brings each chord in on the *and* of 4 before its bar. A strike is damped where the
@@ -402,7 +404,11 @@ change, and loads the bank off the main thread when Chords is turned on: until i
 chords wait, and they come in at the next downbeat after. With *Follow the chords' key*
 (`DroneSettings.followsChords`), the drone takes the loop's key. Each shipped file is traced to its
 source WAV in `Resources/Keys/provenance.json`, written by `scripts/encode-keys.py`, which checks
-the WAV against the cut's provenance and the encoded length against the WAV's.
+the WAV against the cut's provenance and the encoded length against the WAV's. While a take records
+through a speaker, `BandDuck` (pure) turns the drone and the chords down 10 dB (`duck` on
+`MetronomeDrone` and `MetronomeChords`, multiplying each one's level); the engine keeps the value in
+`bandDuck` and applies it as each play stretch begins, so a take ending at Stop doesn't lift the
+drone's fade-out (ADR 0360 D2).
 
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with
 `ticksPerBeat` evenly-spaced ticks: the on-beat one keeps the accent/beat level, the

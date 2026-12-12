@@ -196,7 +196,7 @@ struct BandChordsPage: View {
             }
             listHeader("Built in")
             ForEach(ProgressionTemplate.catalog) { template in
-                listRow(title: template.displayTitle, detail: template.detail) {
+                listRow(title: template.displayTitle, detail: template.loopDetail) {
                     fill(template.steps, tonic: nil)
                 }
             }

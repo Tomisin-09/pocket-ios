@@ -52,7 +52,8 @@ struct DroneFeed {
     }
 
     /// One fill: the downbeats the timeline passed, and the drone's layers handed over as they now stand.
-    mutating func fill(renderer: DroneRenderer, render: Int64, offset: Int64?, downbeats: [Int64]) {
+    mutating func fill(renderer: DroneRenderer, render: Int64, offset: Int64?,
+                       downbeats: [MetronomeTimeline.Beat]) {
         guard var current = schedule else { return }
         renderer.withShared { shared in
             if shared.offset == nil { shared.offset = offset }

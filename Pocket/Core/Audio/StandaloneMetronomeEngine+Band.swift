@@ -46,6 +46,34 @@ extension StandaloneMetronomeEngine {
         }
     }
 
+    // MARK: - A take through a speaker (ADR 0360 D2)
+
+    /// Turn the drone and the chords down by `gain` (`BandDuck`), or back up with 1. Stopped or paused,
+    /// it's kept for the next play: a take begins before anything sounds, and one ending at Stop would
+    /// otherwise lift the drone's fade-out half-way through. Playing, it moves there over `BandDuck.seconds`
+    /// (a take ends when the player leaves the app, and the band plays on).
+    func setBandDuck(_ gain: Float) {
+        guard gain != bandDuck else { return }
+        let from = bandDuck
+        bandDuck = gain
+        guard transport == .playing else { return }
+        Task { [weak self] in
+            for step in 1...BandDuck.steps {
+                try? await Task.sleep(for: .seconds(BandDuck.seconds / Double(BandDuck.steps)))
+                guard let self, self.bandDuck == gain, self.transport == .playing else { return }
+                self.setBandLevels(from + (gain - from) * Float(step) / Float(BandDuck.steps))
+            }
+        }
+    }
+
+    /// The duck as it stands, at once: each play stretch begins with it.
+    func applyBandDuck() { setBandLevels(bandDuck) }
+
+    private func setBandLevels(_ duck: Float) {
+        drone?.duck = duck
+        chords?.duck = duck
+    }
+
     // MARK: - The band's key (ADR 0353 D5, 0358 D5)
 
     /// The drone holds the chords' key while its follow switch is on: a key set on either page, or by

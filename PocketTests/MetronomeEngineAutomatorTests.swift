@@ -63,6 +63,19 @@ final class MetronomeEngineAutomatorTests: XCTestCase {
         XCTAssertFalse(engine.automatorRunning)
     }
 
+    /// The count-in's beats reach the timeline, so the drone and chords wait them out (ADR 0360 D1).
+    func testACountInHandsTheTimelineItsBeats() {
+        let engine = StandaloneMetronomeEngine()
+        engine.automatorCountingIn = true     // as `startAutomatorRun` leaves it, without starting audio
+        engine.countInStartBeat = 0
+        engine.countInTarget = 8
+        engine.syncTimeline()
+        XCTAssertEqual(engine.scheduler.withTimeline { $0.countInBeats }, 0..<8)
+        engine.automatorCountingIn = false
+        engine.syncTimeline()
+        XCTAssertNil(engine.scheduler.withTimeline { $0.countInBeats }, "none once it has counted in")
+    }
+
     func testStopRunHaltsButLeavesItArmed() {
         let engine = StandaloneMetronomeEngine()
         engine.setAutomatorMode(.bars)

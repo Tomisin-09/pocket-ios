@@ -83,6 +83,9 @@ final class MetronomeChordsUITests: UITestCase {
 
         let blues = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '12-bar blues'")).firstMatch
         XCTAssertTrue(tap(startFrom, until: blues, in: app), "Start from did not open again")
+        // Start from fills every bar as written, so the blues says its chords (ADR 0360 D3).
+        XCTAssertTrue(blues.label.contains("I7 – IV7 – V7"), "the blues' line: \(blues.label)")
+        if scrollIntoView(blues, in: app) { snapshot("chords-start-from-blues", in: app) }
         blues.tap()
         XCTAssertTrue(app.staticTexts["12 BARS, THEN AROUND AGAIN"].waitForExistence(timeout: Self.uiTimeout),
                       "the blues fills twelve bars")

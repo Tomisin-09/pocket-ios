@@ -16,7 +16,8 @@ import Foundation
 /// no earlier than that, and a downbeat inside it can't take a change, which waits for the next.
 ///
 /// **When it sounds** (the 1.7 rules, `docs/backlog.md`; ADR 0353 D6):
-/// - it comes in on the first downbeat it's given, with a swell;
+/// - it comes in on the first downbeat it's given, with a swell, but not on a count-in's (ADR 0360 D1):
+///   a count-in is the click's, and the drone comes in on the bar it counts in to;
 /// - a new key, voicing or sound crosses over at the next downbeat;
 /// - turned off, it fades out at once, and turned back on, it comes in at the next downbeat;
 /// - stopping fades it out rather than cutting it.
@@ -152,22 +153,26 @@ struct DroneSchedule: Sendable {
     // MARK: - The scheduler's fill
 
     /// The downbeats one fill of the timeline passed. The first the audio thread can't have reached
-    /// brings in a waiting drone; a layer whose fade has been played is let go.
-    mutating func pass(downbeats: [Int64], reach: Reach) {
-        for downbeat in downbeats where waiting && !finishing && downbeat >= reach.safe {
+    /// brings in a waiting drone, unless nothing is sounding and it is a count-in's: a change to a drone
+    /// already sounding crosses over as usual. A layer whose fade has been played is let go.
+    mutating func pass(downbeats: [MetronomeTimeline.Beat], reach: Reach) {
+        for downbeat in downbeats where waiting && !finishing && downbeat.sample >= reach.safe {
             guard let latest else { break }
-            bringIn(latest, at: downbeat)
+            if downbeat.countsIn, !isSounding { continue }
+            bringIn(latest, at: downbeat.sample)
         }
         let before = layers.count
         layers.removeAll { $0.fades.end <= reach.rendered }
         if layers.count != before { version += 1 }
     }
 
+    /// A layer is sounding with no fade-out set: a change crosses over from it.
+    private var isSounding: Bool { layers.contains { $0.fades.outStart == .max } }
+
     private mutating func bringIn(_ loop: DroneLoop, at downbeat: Int64) {
         waiting = false
         version += 1
-        let crossing = layers.contains { $0.fades.outStart == .max }
-        guard crossing else {
+        guard isSounding else {
             layers.append(Layer(loop: loop, fades: Fades(anchor: downbeat, inStart: downbeat,
                                                          inFrames: frames(Self.entrySeconds), inCurve: .swell)))
             return

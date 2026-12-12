@@ -200,7 +200,8 @@ final class MetronomeScheduler: @unchecked Sendable {
         guard droneFeed.schedule != nil || keysFeed.schedule != nil else { return }
         if droneOffset == nil { droneOffset = DroneFeed.offset(of: voice) }
         if let droneRenderer, droneFeed.schedule != nil {
-            droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset, downbeats: fill.downbeats)
+            droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset,
+                           downbeats: fill.downbeatBeats)
         }
         if let keysRenderer, keysFeed.schedule != nil {
             keysFeed.fill(renderer: keysRenderer, render: render, offset: droneOffset, beats: fill.beats)

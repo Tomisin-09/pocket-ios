@@ -17,6 +17,10 @@ final class MetronomeDrone {
     @ObservationIgnored let voice: DroneVoice
     @ObservationIgnored private let scheduler: MetronomeScheduler
     @ObservationIgnored private let defaults: UserDefaults
+    /// What the level is multiplied by: less than 1 while a take records through a speaker (`BandDuck`).
+    @ObservationIgnored var duck: Float = 1 {
+        didSet { voice.volume = settings.level * duck }
+    }
     /// The loop for `settings.tone`, once built.
     @ObservationIgnored private var loop: DroneLoop?
     /// What `loop` was built from.
@@ -51,7 +55,7 @@ final class MetronomeDrone {
         let previous = settings
         settings = next
         next.save(to: defaults)
-        if next.level != previous.level { voice.volume = next.level }
+        if next.level != previous.level { voice.volume = next.level * duck }
         if next.isOn != previous.isOn {
             let isOn = next.isOn
             scheduler.updateDrone { schedule, reach in schedule.setDroneOn(isOn, reach: reach) }

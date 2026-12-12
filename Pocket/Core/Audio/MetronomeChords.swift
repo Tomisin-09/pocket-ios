@@ -20,6 +20,10 @@ final class MetronomeChords {
     @ObservationIgnored private let scheduler: MetronomeScheduler
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var bank: KeysBank?
+    /// What the level is multiplied by: less than 1 while a take records through a speaker (`BandDuck`).
+    @ObservationIgnored var duck: Float = 1 {
+        didSet { voice.volume = settings.level * duck }
+    }
     /// Counts loads and releases, so a load that finishes after Chords was turned off is dropped.
     @ObservationIgnored private var generation = 0
     /// Told the band's key whenever it changes, so a drone that follows the chords can take it.
@@ -55,7 +59,7 @@ final class MetronomeChords {
         let previous = settings
         settings = next
         next.save(to: defaults)
-        if next.level != previous.level { voice.volume = next.level }
+        if next.level != previous.level { voice.volume = next.level * duck }
         if next.isOn != previous.isOn {
             let isOn = next.isOn
             scheduler.updateChords { schedule, reach in schedule.setChordsOn(isOn, reach: reach) }

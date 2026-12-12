@@ -44,6 +44,8 @@ way through.
 
 The take is the microphone only. Through the phone's speaker the click is in the take, which is what
 you want for hearing your timing against it. Through headphones the take is just your playing.
+Through the speaker, the drone and the chords turn down while the take records, to about half as
+loud, so they don't bury your playing; the click stays as it is. Through headphones they play as set.
 
 Each take remembers the click it was played to, as it stood when the take began: *96 BPM · 4/4*, plus
 the subdivision and click withdrawal if either was on. Under **Start**, *3 takes on the metronome*
@@ -192,7 +194,7 @@ a tap anywhere else on the tile opens its settings.
 
 The drone is a held note under the click, in the key you choose: something to play scales, bends and
 long notes against, so you hear whether you are in tune. It comes in on the first downbeat after you
-start, and keeps time with the click: a new key or sound crosses over at the next downbeat, and it
+start, or after the count-in when a ramp counts you in, and keeps time with the click: a new key or sound crosses over at the next downbeat, and it
 plays on through a muted beat, a bar where the click has withdrawn, a change of meter and a ramp. It
 keeps playing with the screen locked. **Pause** and **■** fade it out.
 
@@ -222,7 +224,8 @@ click is never muted when you come back.
 
 The chords are a piano comping under the click: the chord's root low, the rest moving smoothly from
 chord to chord, as a pianist plays with two hands. You choose the chords bar by bar. They come in on
-the first downbeat after you start, go round the bars you set, and keep playing with the screen
+the first downbeat after you start, or after the count-in when a ramp counts you in, so the first bar
+you play is their first bar. They go round the bars you set, and keep playing with the screen
 locked. **Pause** and **■** let the chord die away.
 
 Tap the **Chords** tile to open its page in **The band**. The tile says the chords and the rhythm,
@@ -279,6 +282,7 @@ The **staircase** appears as soon as you arm it, before you start anything — o
 with **Step 1/5** underneath — so you can see the shape of the climb you have just described and
 adjust it. Once it runs, the current plateau lights up and the step count walks along. If you have a
 count-in turned on in Settings, it counts you in first so you can settle before the climb starts.
+The drone and the chords wait for it too, and come in with the climb.
 
 **See Help & FAQs: "What is a ramp?"**
 
