@@ -31,7 +31,7 @@ enum RampShape: Equatable {
 }
 
 /// The hero ramp graphic: a row of bars rising, falling, or flat left→right to show the
-/// ramp's shape. `tint` lets each feature theme it (loop = green, metronome = teal) while
+/// ramp's shape. `tint` lets each feature theme it (loop = Practice, metronome = Metronome) while
 /// keeping the identical layout. Both callers pass `steps` as the ramp's **plateau** count (start,
 /// each step, target), so a lit bar is a plateau. `currentStep` (when set) is the 0-based plateau the
 /// live ramp is on — the metronome's tracker, and the song automator while its ramp runs (ADR 0260);

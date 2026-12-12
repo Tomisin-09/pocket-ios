@@ -117,7 +117,8 @@ struct AutomatorSheet: View {
     private var hero: some View {
         VStack(spacing: 8) {
             // One bar per plateau (`steps + 1`), idle or running, so the shape doesn't jump on Set.
-            RampStairs(shape: shape, steps: draft.plateauCount, currentStep: litPlateau)
+            RampStairs(shape: shape, steps: draft.plateauCount, tint: PocketColor.practice,
+                       currentStep: litPlateau)
             heroFigure
             Text(heroCaption)
                 .font(.futura(.footnote))
@@ -183,11 +184,11 @@ struct AutomatorSheet: View {
     @ViewBuilder private var bottomBar: some View {
         VStack(spacing: 10) {
             switch phase {
-            case .idle: primaryButton("Set ramp", action: setRamp)
-            case .finished: primaryButton("Run again", action: setRamp)
+            case .idle: primaryButton("Set ramp", icon: "play.fill", action: setRamp)
+            case .finished: primaryButton("Run again", icon: "arrow.counterclockwise", action: setRamp)
             case .running: stopButton
             case .paused:
-                primaryButton("Resume", action: onResume)
+                primaryButton("Resume", icon: "play.fill", action: onResume)
                 stopButton
             }
         }
@@ -195,20 +196,27 @@ struct AutomatorSheet: View {
         .background(.ultraThinMaterial)
     }
 
-    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
+    /// The run screens' own primary pill (`pocketRunButton`): the theme's Practice colour, as the
+    /// metronome's automator wears the metronome's. It was system green and black, the one ramp in the
+    /// app that ignored the theme.
+    private func primaryButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.futura(.headline)).frame(maxWidth: .infinity).padding(.vertical, 15)
+            Label(title, systemImage: icon).pocketRunButton
         }
-        .background(PocketColor.active, in: .rect(cornerRadius: 14))
-        .foregroundStyle(.black)
+        .buttonStyle(.plain)
     }
 
+    /// Neutral, as the run screens' stop is: stopping a ramp loses nothing, so it isn't red.
     private var stopButton: some View {
         Button(action: stopRamp) {
-            Text("Stop ramp").font(.futura(.headline)).frame(maxWidth: .infinity).padding(.vertical, 15)
+            Label("Stop ramp", systemImage: "stop.fill")
+                .font(.futura(.headline))
+                .foregroundStyle(PocketColor.textPrimary)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 56)
+                .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.textSecondary.opacity(0.18)))
         }
-        .background(PocketColor.danger, in: .rect(cornerRadius: 14))
-        .foregroundStyle(.white)
+        .buttonStyle(.plain)
     }
 
     private func percentField(_ label: String, _ value: Binding<Double>) -> some View {

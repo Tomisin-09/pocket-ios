@@ -297,8 +297,8 @@ private struct AdjustRangeButton: View {
     }
 }
 
-/// The "A" speed-ramp control on a loop row — tinted green when the loop's automator is
-/// armed. A 44pt touch target around a compact badge.
+/// The "A" speed-ramp control on a loop row — tinted in the theme's Practice colour when the loop's
+/// automator is armed, as the automator sheet is. A 44pt touch target around a compact badge.
 private struct AutomatorButton: View {
     let isOn: Bool
     let action: () -> Void
@@ -307,9 +307,9 @@ private struct AutomatorButton: View {
         Button(action: action) {
             Text("A")
                 .font(.futura(.subheadline, weight: .bold))
-                .foregroundStyle(isOn ? PocketColor.active : PocketColor.textSecondary)
+                .foregroundStyle(isOn ? PocketColor.practice : PocketColor.textSecondary)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(isOn ? PocketColor.active.opacity(0.18) : PocketColor.surfaceStandard))
+                .background(Circle().fill(isOn ? PocketColor.practice.opacity(0.18) : PocketColor.surfaceStandard))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

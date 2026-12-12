@@ -86,6 +86,10 @@ shared colour families, while the colours that carry a meaning (green, red, the 
 stay put. Blood Moon stays the default, so the values in the table below are Blood Moon's.
 **One exception, for the look (ADR 0316):** the Settings hub's row icons wear the theme's Practice
 colour, under Red Moon's lockup. They mean nothing by it, and no other place follows from it.
+**A ramp wears its tool's colour, live states included:** the metronome's automator is plum, and the
+song player's wears Practice's hue, its lit step and the armed **A** on a loop row as well. That is the
+family the tool belongs to, not a look, so it is not a second exception; green stays the live state
+everywhere else.
 
 **Light + dark appearance (ADR 0062), pinnable in Settings (ADR 0063).** The app
 follows the system Light/Dark setting by default; **Settings → Appearance** can pin

@@ -163,6 +163,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The song player's automator wears your theme.** The ramp's steps, the lit step while it runs, and
+  **Set ramp**, **Resume** and **Run again** are in the theme's Practice colour, as the metronome's
+  ramp is in the metronome's; they were system green. **Stop ramp** is the grey of the run screens'
+  stop rather than red, since stopping a ramp loses nothing. The **A** on an armed loop's row is in the
+  same colour.
 - **A song you send no longer carries its audio** (ADR 0355). **Send this song…** sends the song's
   loops, markers and tempo, and **Send this routine** with **Include the songs** on sends each song
   the same way; the recording stays with you, and the person you send it to adds their own copy. Red
