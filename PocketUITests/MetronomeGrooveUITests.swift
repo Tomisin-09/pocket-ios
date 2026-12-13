@@ -13,17 +13,6 @@ final class MetronomeGrooveUITests: UITestCase {
         add(shot)
     }
 
-    /// Flip a switch to off: `turnOn`'s twin.
-    @MainActor
-    private func turnOff(_ toggle: XCUIElement) -> Bool {
-        for _ in 0..<3 where toggle.value as? String != "0" {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-            let switched = expectation(for: NSPredicate(format: "value == %@", "0"), evaluatedWith: toggle)
-            _ = XCTWaiter().wait(for: [switched], timeout: 3)
-        }
-        return toggle.value as? String == "0"
-    }
-
     @MainActor
     func testAGroovePickedIsMarkedIsWhatTheTileSaysAndHasAFader() {
         let app = launchApp()
@@ -62,7 +51,7 @@ final class MetronomeGrooveUITests: UITestCase {
         snapshot("groove-tile", in: app)
 
         XCTAssertTrue(tap(tile, until: play, in: app), "the Groove page did not open again")
-        XCTAssertTrue(turnOff(play), "the drums didn't turn off")
+        XCTAssertTrue(turnOff(play, in: app), "the drums didn't turn off")
         app.navigationBars["The band"].buttons["Done"].tap()
         XCTAssertTrue(scrollIntoView(tile, in: app))
         XCTAssertEqual(tile.value as? String, "Off", "off again, as an earlier run found it")
