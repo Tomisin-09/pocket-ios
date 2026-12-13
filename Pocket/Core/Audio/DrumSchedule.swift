@@ -87,6 +87,8 @@ struct DrumSchedule: Sendable {
     /// The hits have loaded: drums waiting for them come in at the next downbeat.
     mutating func becomeReady() { ready = true }
 
+    mutating func becomeReady(with _: DrumBank) { becomeReady() }
+
     /// Off stops what is sounding; on brings the drums in at the next downbeat.
     mutating func setOn(_ isOn: Bool, reach: Reach) {
         guard isOn != self.isOn, !finishing else { return }

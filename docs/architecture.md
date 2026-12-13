@@ -394,13 +394,15 @@ can still reach and counted. `KeysVoicing` chooses the notes. The keys are **ren
 is**: `NoteVoice` is an `AVAudioSourceNode`, and its `NoteRenderer` plays each note from the nearest of
 `KeysBank`'s 17 recordings (MIDI 36–84, three semitones apart, decoded to mono floats from the AAC
 files in `Resources/Keys/`), resampled by linear interpolation through Accelerate, with the damp as
-a gain ramp; the render path allocates nothing and only tries its lock. `KeysFeed`
+a gain ramp; the render path allocates nothing and only tries its lock. `ChordsFeed`
 (`NotesFeed<ChordSchedule>`) hands it the notes and keeps each set (and the bank) alive until the
 audio thread has moved past it, as `DroneFeed` does. `MetronomeScheduler` fills it after the drone on each fill, using the drone's
 measured offset. While the keys play, the scheduler's look-ahead is three of the latest render slices
-and a little more when that beats 100 ms (`horizonFrames`): 267 ms on a locked phone, which renders
-85 ms at a time, so a strike is placed before the audio thread can have rendered past it (ADR 0358 D7,
-amending 0325). `MetronomeChords` (main actor) holds the player's `ChordsSettings`, persists each
+and a little more when that beats 100 ms (`horizonFrames`), so a strike is placed before the audio
+thread can have rendered past it (ADR 0358 D7, amending 0325). A locked phone renders 85 ms at a time,
+and with the screen off a fill can wait a third of a second, so asleep it adds half a second for the
+wait: 768 ms at 44.1 kHz, kept for 3 s after the phone wakes by `LookAheadSlice` (ADR 0362 D8).
+`MetronomeChords` (main actor) holds the player's `ChordsSettings`, persists each
 change, and loads the bank off the main thread when Chords is turned on: until it has loaded, the
 chords wait, and they come in at the next downbeat after. With *Follow the chords' key*
 (`DroneSettings.followsChords`), the drone takes the loop's key. Each shipped file is traced to its
@@ -410,6 +412,39 @@ through a speaker, `BandDuck` (pure) turns the drone and the chords down 10 dB (
 `MetronomeDrone` and `MetronomeChords`, multiplying each one's level); the engine keeps the value in
 `bandDuck` and applies it as each play stretch begins, so a take ending at Stop doesn't lift the
 drone's fade-out (ADR 0360 D2).
+
+**The guitar** (ADR 0362). The chords' second sound, picked on the page: `ChordLoop.sound` is
+`.keys` or `.guitar`, and each keeps its own rhythm (`rhythm`; `guitarRhythm`, a `GuitarRhythm`: the
+five comps, each strike a down-strum, or three of the app's `StrumPattern` presets, those with no muted
+strum: the two that mute are held back, D7). The same
+`ChordSchedule` plays both. A strum pattern plays slot by slot on the beats and *ands* the click
+reports, swung as they are, in 4/4 only; any other meter plays On 1. The hard pick plays a comp's
+strike on the bar's first place (or Push's, before it) and a strum's accented slot; the medium the
+rest. A strum's first stroke isn't picked harder: in Down-up it stood out and the up-strum cut it
+short (D4). The
+guitar's hands are
+`GuitarHand` (pure, held by the schedule): it frets each chord's shape from `ProgressionResolver.shape`
+(an open library shape where one fits, else the lowest curated grip; frets 0–13) and gives each string
+one voice. A restruck string stops its last note over 25 ms, a down-strum or a new chord's first
+stroke stops the strings it leaves out, and a muted strum stops everything over 60 ms, then sounds the
+choked pick of each string it crosses, its two takes alternating. `GuitarStrumming` (pure) is the
+recipe: 11 ms a string down, low to high; 9 ms across the top three up, 6 dB quieter; a muted stroke
+goes down on a beat and up on an *and*. Each note says its voice (`.key`, `.string(n, hard:)`,
+`.muted(n, take:)`) and its damp, so the one `NoteRenderer` holds keys and strings together: **the
+damp is a property of each note**, not of the renderer (the drums' notes carry their 30 ms choke the
+same way). `ChordsBank` holds whichever banks are loaded and maps each note to the nearest recording,
+for the guitar whichever string it was recorded on. A change of sound lands at the next downbeat, the
+other sound's notes held to there; a sound whose bank hasn't loaded strikes nothing, and comes in at the
+first downbeat after
+it arrives. `MetronomeChords` loads a sound's bank when it is picked with Chords on, and a new play
+keeps only the bank of the sound it plays. `GuitarBank` holds Meta Steel Guitar's medium and hard
+picks: 13 notes, MIDI 40–76 three semitones apart, each ringing up to 8 s, from the AAC files in
+`Resources/Guitar/` (each traced in `guitar-provenance.json`, written by `scripts/encode-guitar.py`),
+decoded through `DecodedRecordings` like the keys', about 33 MB. It makes the two muted takes as it
+loads, each medium note's first 120 ms falling away at 11 or 12 ms, though no rhythm the page offers
+plays them yet (D7). `GuitarRhythm.level` plays Reggae, all ups on three strings, 9 dB up, so every
+rhythm is about as loud. `ChordSchedule.ringSeconds` (9 s) lets a note go only once it has rung out:
+the guitar's 8 s last 8.5 s played a semitone down.
 
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
 place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece

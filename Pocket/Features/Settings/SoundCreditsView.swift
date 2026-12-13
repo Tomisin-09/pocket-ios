@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// **Sound credits** (ADR 0357 D3, ADR 0358 D9, ADR 0361 D10): the libraries the app's instruments come
-/// from, under Settings ▸ Help & About, beside Help & FAQs. Only sounds the app ships are listed: the keys
-/// and the drums, for now. The guitar's library joins when its sounds ship. Every library here gave its recordings to
-/// the public domain (CC0), so no credit is owed; it is given anyway, without suggesting any of them
-/// stands behind the app.
+/// **Sound credits** (ADR 0357 D3, ADR 0358 D9, ADR 0361 D10, ADR 0362 D5): the libraries the app's
+/// instruments come from, under Settings ▸ Help & About, beside Help & FAQs. Only sounds the app ships are
+/// listed: the keys, the guitar and the drums. Every library here gave its recordings to the public
+/// domain (CC0), so no credit is owed; it is given anyway, without suggesting any of them stands behind
+/// the app.
 struct SoundCreditsView: View {
 
     /// One library the app ships sounds from.
@@ -20,6 +20,9 @@ struct SoundCreditsView: View {
 
     static let credits = [
         Credit(instrument: "Keys", library: "Meta Piano", maker: "Meta Platforms", collection: "Meta Open Sound",
+               url: URL(string: "https://github.com/facebookincubator/Meta-open-sound")!),
+        Credit(instrument: "Guitar", library: "Meta Steel Guitar", maker: "Meta Platforms",
+               collection: "Meta Open Sound",
                url: URL(string: "https://github.com/facebookincubator/Meta-open-sound")!),
         Credit(instrument: "Drums", library: "Virtuosity Drums", maker: "Versilian Studios",
                collection: "SFZ Instruments", url: URL(string: "https://github.com/sfzinstruments/virtuosity_drums")!),

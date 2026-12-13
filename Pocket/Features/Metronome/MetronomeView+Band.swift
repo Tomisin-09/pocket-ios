@@ -21,7 +21,8 @@ extension MetronomeView {
                              open: { bandPage = .drone }, toggle: { drone.change { $0.isOn.toggle() } })
                 }
                 if let chords = engine.chords {
-                    BandTile(name: "Chords", symbol: "pianokeys", value: chords.settings.loop.summary,
+                    BandTile(name: "Chords", symbol: chords.settings.loop.sound == .guitar ? "guitars" : "pianokeys",
+                             value: chords.settings.loop.summary,
                              isOn: chords.settings.isOn,
                              open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
                 }

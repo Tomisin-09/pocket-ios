@@ -35,9 +35,9 @@ final class KeysRenderTests: XCTestCase {
     func testANotePlaysFromItsSampleAndIsDampedOverATenthOfASecond() throws {
         let bank = KeysBank.make([60: Array(repeating: 1, count: 2_000)], sampleRate: 1_000)
         let sample = try XCTUnwrap(bank.samples.first)
-        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let renderer = NoteRenderer()
         let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1,
-                                                          start: 100, end: 300, gain: 1)])
+                                                          start: 100, end: 300, gain: 1, damp: 100)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 600)
         XCTAssertEqual(out[99], 0)
@@ -55,9 +55,9 @@ final class KeysRenderTests: XCTestCase {
         let sample = try XCTUnwrap(bank.samples.first)
         let (_, rate) = try XCTUnwrap(bank.sample(for: 61, engineRate: 1_000))
         XCTAssertEqual(rate, pow(2, 1.0 / 12), accuracy: 1e-12)
-        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let renderer = NoteRenderer()
         let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: rate,
-                                                          start: 0, end: .max, gain: 1)])
+                                                          start: 0, end: .max, gain: 1, damp: 100)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 5_000, slice: 512)
         for frame in [1, 777, 1_024, 2_500, 4_999] {
@@ -68,9 +68,9 @@ final class KeysRenderTests: XCTestCase {
     func testANoteStopsBeforeItsRecordingRunsOut() throws {
         let bank = KeysBank.make([60: Array(repeating: 1, count: 100)], sampleRate: 1_000)
         let sample = try XCTUnwrap(bank.samples.first)
-        let renderer = NoteRenderer(sampleRate: 1_000, dampSeconds: ChordSchedule.dampSeconds)
+        let renderer = NoteRenderer()
         let notes = NoteRenderer.Notes([NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: 1.5,
-                                                          start: 0, end: .max, gain: 1)])
+                                                          start: 0, end: .max, gain: 1, damp: 100)])
         hand(notes, to: renderer)
         let out = render(renderer, frames: 200)
         XCTAssertEqual(out[64], 1, accuracy: 1e-6)
@@ -98,11 +98,11 @@ final class KeysRenderTests: XCTestCase {
         let bank = KeysBank.make(Dictionary(uniqueKeysWithValues: KeysBank.recorded.map { ($0, held) }),
                                  sampleRate: rate)
         var timeline = MetronomeTimeline(sampleRate: rate, bpm: 120, grid: .standard)
-        let renderer = NoteRenderer(sampleRate: rate, dampSeconds: ChordSchedule.dampSeconds)
-        var feed = KeysFeed()
+        let renderer = NoteRenderer()
+        var feed = ChordsFeed()
         let loop = ChordLoop(bars: [LoopChord(letter: 5)], key: 9, rhythm: .twoFeel)
-        feed.begin(ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: true), bank: bank,
-                   renderer: renderer)
+        feed.begin(ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: true),
+                   bank: ChordsBank(keys: bank, guitar: nil), renderer: renderer)
         var out = [Float](repeating: 0, count: 60_000)
         var rendered = 0
         for fillAt in stride(from: 0, to: 59_976, by: 441) {

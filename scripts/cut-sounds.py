@@ -406,6 +406,10 @@ GUITAR_NOTES = [(40, "LowE"), (43, "LowE"), (46, "A"), (49, "A"), (52, "D"), (55
 # Meta's softest pick came out louder and duller than its medium one, so soft is the medium pick turned
 # down 6 dB: the up-strums Tomisin chose in comparison guitar/05.
 GUITAR_LAYERS = {"s": (2, -6.0), "m": (2, 0.0), "h": (3, 0.0)}
+# How long a note rings (ADR 0362 D6): 8 s, its last 2 s dying away evenly in decibels, so a chord struck
+# once a bar rings untouched to the next at 40 BPM. Kept to 4 s, Tomisin heard a chord at 60 BPM end
+# slightly too soon; Meta's low strings are still sounding at 8 s, 30 dB down.
+GUITAR_LONGEST, GUITAR_DIES_OVER = 8.0, 2.0
 
 
 def in_tune(audio, cents_sharp):
@@ -431,10 +435,11 @@ def guitar(sources):
         (brief, meta), octave = note_name(midi)
         for level, (velocity, gain_db) in GUITAR_LAYERS.items():
             relative = f"INSGuitarSteel_String{string}_Vel0{velocity}_{meta}{octave}_01.wav"
-            audio = trim_end(trim_start(sources.load("metaguitar", relative)), -60, 2.5, 0.3)
+            audio = trim_start(sources.load("metaguitar", relative))
             sharp = cents_off(audio, midi)
             if sharp is not None:
                 audio = in_tune(audio, sharp)
+            audio = decay_out(audio[:int(GUITAR_LONGEST * RATE)], GUITAR_DIES_OVER)
             tuned = "no clear pitch to tune" if sharp is None else f"tuned {-sharp:+.1f} cents"
             out[f"{brief}{octave}_{level}"] = (audio * 10 ** (gain_db / 20),
                                                [{"library": "metaguitar", "file": relative, "gain_db": gain_db,

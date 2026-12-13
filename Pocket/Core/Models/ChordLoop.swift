@@ -38,9 +38,9 @@ struct LoopChord: Equatable, Hashable, Sendable {
 }
 
 /// The chords the metronome plays (ADR 0358 D1, D5): a loop of bars, one chord a bar, with the band's
-/// key and the rhythm. A bar can be empty (`nil`): the keys rest in it. The metronome's own: *Start
-/// from* copies a progression into it, and nothing here writes one back. Pure, so every control on the
-/// Chords page is tested without a screen.
+/// key, what plays them and how (ADR 0362 D1, D2). A bar can be empty (`nil`): the chords rest in it.
+/// The metronome's own: *Start from* copies a progression into it, and nothing here writes one back.
+/// Pure, so every control on the Chords page is tested without a screen.
 struct ChordLoop: Equatable, Sendable {
 
     /// The ceiling the redesign proposed: a 32-bar tune twice over.
@@ -51,7 +51,21 @@ struct ChordLoop: Equatable, Sendable {
     /// The band's key, 0 = C: the key the chords are in, the note the drone holds and the key *Start
     /// from* writes a built-in in. Changing it moves every chord with it (`setKey`).
     var key: Int
+    /// The keys' rhythm. The guitar keeps its own, so switching back finds each as it was left.
     var rhythm: ChordRhythm
+    /// What plays the chords (ADR 0362 D1).
+    var sound: ChordSound = .keys
+    /// How the guitar plays, kept while the keys play (ADR 0362 D2).
+    var guitarRhythm: GuitarRhythm = .default
+
+    /// The comp rhythm playing: the keys', or the guitar's when it comps; `nil` while the guitar strums.
+    var comp: ChordRhythm? { sound == .keys ? rhythm : guitarRhythm.comp }
+
+    /// The strum playing; `nil` unless the guitar strums.
+    var strum: StrumPattern? { sound == .guitar ? guitarRhythm.pattern : nil }
+
+    /// The rhythm playing, by name.
+    var rhythmLabel: String { sound == .keys ? rhythm.label : guitarRhythm.label }
 
     /// The first bars: I–V–vi–IV, in `key`.
     static func standard(key: Int, preference: NoteSpelling = .default) -> ChordLoop {
@@ -162,8 +176,8 @@ struct ChordLoop: Equatable, Sendable {
 
     static let namedOnTile = 4
 
-    /// What the Chords tile says: "A–E–F♯m–D · Two-feel".
-    var summary: String { chordsSummary + " · " + rhythm.label }
+    /// What the Chords tile says: "A–E–F♯m–D · Two-feel", or with the guitar strumming "A–E–F♯m–D · Folk".
+    var summary: String { chordsSummary + " · " + rhythmLabel }
 
     static func pitchClass(_ value: Int) -> Int { ((value % 12) + 12) % 12 }
 }
@@ -191,7 +205,7 @@ extension LoopChord: Codable {
 }
 
 extension ChordLoop: Codable {
-    private enum CodingKeys: String, CodingKey { case bars, key, rhythm }
+    private enum CodingKeys: String, CodingKey { case bars, key, rhythm, sound, guitarRhythm }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -202,5 +216,7 @@ extension ChordLoop: Codable {
         self.bars = Array(bars.prefix(Self.mostBars))
         key = Self.pitchClass(try container.decode(Int.self, forKey: .key))
         rhythm = (try? container.decode(ChordRhythm.self, forKey: .rhythm)) ?? .default
+        sound = (try? container.decode(ChordSound.self, forKey: .sound)) ?? .keys
+        guitarRhythm = (try? container.decode(GuitarRhythm.self, forKey: .guitarRhythm)) ?? .default
     }
 }

@@ -30,7 +30,7 @@ final class MetronomeGroove {
         self.scheduler = scheduler
         self.defaults = defaults
         settings = .load(from: defaults)
-        voice = NoteVoice(sampleRate: sampleRate, dampSeconds: DrumSchedule.chokeSeconds)
+        voice = NoteVoice(sampleRate: sampleRate)
         voice.volume = settings.level
         scheduler.attachDrums(voice.renderer)
         if settings.isOn { load() }

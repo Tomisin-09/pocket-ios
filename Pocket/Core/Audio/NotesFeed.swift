@@ -1,7 +1,7 @@
 import Foundation
 
-/// A schedule of recorded notes the metronome plays on its beats: the chords' (`ChordSchedule`, ADR 0358)
-/// and the drums' (`DrumSchedule`, ADR 0361). Pure; `NotesFeed` runs it against a `NoteRenderer`.
+/// A schedule of recorded notes the metronome plays on its beats: the chords' (`ChordSchedule`, ADR 0358,
+/// 0362) and the drums' (`DrumSchedule`, ADR 0361). Pure; `NotesFeed` runs it against a `NoteRenderer`.
 protocol PlayedNotes: Sendable {
     /// The recordings the notes are read from, kept alive while the audio thread may read them.
     associatedtype Bank: AnyObject & Sendable
@@ -9,16 +9,16 @@ protocol PlayedNotes: Sendable {
     /// Moves on whenever the notes change, so the feed knows to hand the audio thread a new set.
     var version: Int { get }
     var sampleRate: Double { get }
-    /// The recordings have loaded: a part waiting for them comes in at the next downbeat.
-    mutating func becomeReady()
+    /// `bank` has loaded: a part waiting for its recordings comes in at the next downbeat.
+    mutating func becomeReady(with bank: Bank)
     /// The beats one fill of the timeline passed, in order.
     mutating func pass(beats: [MetronomeTimeline.Beat], reach: DroneSchedule.Reach)
     /// The notes as the audio thread plays them, each read from its recording in `bank`.
     func voices(bank: Bank?, engineRate: Double) -> [NoteRenderer.Note]
 }
 
-/// The chords' feed (ADR 0358 D7) and the drums' (ADR 0361).
-typealias KeysFeed = NotesFeed<ChordSchedule>
+/// The chords' feed (ADR 0358 D7, ADR 0362) and the drums' (ADR 0361).
+typealias ChordsFeed = NotesFeed<ChordSchedule>
 typealias DrumsFeed = NotesFeed<DrumSchedule>
 
 /// What the metronome's scheduler does for a part played from recordings at each fill and each change
@@ -69,7 +69,7 @@ struct NotesFeed<Schedule: PlayedNotes> {
     /// The recordings have loaded: a part waiting for them comes in at the next downbeat.
     mutating func setBank(_ newBank: Schedule.Bank, renderer: NoteRenderer, render: Int64) {
         bank = newBank
-        update(renderer: renderer, render: render) { schedule, _ in schedule.becomeReady() }
+        update(renderer: renderer, render: render) { schedule, _ in schedule.becomeReady(with: newBank) }
     }
 
     mutating func update(renderer: NoteRenderer, render: Int64,

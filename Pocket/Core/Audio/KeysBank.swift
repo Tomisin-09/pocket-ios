@@ -80,20 +80,3 @@ final class KeysBank: @unchecked Sendable {
         return (best, rate)
     }
 }
-
-/// The chords as the keys play them (ADR 0358 D7).
-extension ChordSchedule: PlayedNotes {
-
-    /// Each note's share of the mix before the Chords fader: five at once stay clear of clipping.
-    static let noteGain: Float = 0.3
-
-    /// The schedule's notes, each on the recorded note nearest it.
-    func voices(bank: KeysBank?, engineRate: Double) -> [NoteRenderer.Note] {
-        guard let bank else { return [] }
-        return notes.compactMap { note in
-            guard let (sample, rate) = bank.sample(for: note.midi, engineRate: engineRate) else { return nil }
-            return NoteRenderer.Note(samples: sample.samples, frames: sample.frames, rate: rate,
-                                     start: note.start, end: note.end, gain: Self.noteGain)
-        }
-    }
-}

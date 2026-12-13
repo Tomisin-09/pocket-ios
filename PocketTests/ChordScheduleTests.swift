@@ -154,7 +154,10 @@ final class ChordScheduleTests: XCTestCase {
         XCTAssertEqual(Set(chords.notes.map(\.start)), [1_000, 1_200], "still damping")
         chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: 1_300, margin: 0))
         XCTAssertEqual(Set(chords.notes.map(\.start)), [1_200])
-        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: 8_200, margin: 0))
+        let runOut = 1_200 + Int64(ChordSchedule.ringSeconds * 1_000)
+        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: runOut - 1, margin: 0))
+        XCTAssertEqual(Set(chords.notes.map(\.start)), [1_200], "still ringing")
+        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: runOut, margin: 0))
         XCTAssertTrue(chords.notes.isEmpty, "a recording that has run out")
     }
 
@@ -253,7 +256,8 @@ final class ChordScheduleTests: XCTestCase {
 
     func testAwakeTheLookAheadStaysTheClicks() {
         XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 512), 4_800)
-        XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 4_096), 12_800)
+        XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 4_096), 36_800,
+                       "asleep: three slices, and half a second for a fill that waits")
         for rhythm in [ChordRhythm.twoFeel, .push, .mix] {
             XCTAssertEqual(played(bpm: 200, rhythm: rhythm, asleepAfter: 60) { _ in 4_800 }.late, 0, "\(rhythm)")
         }

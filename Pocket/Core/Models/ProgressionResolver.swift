@@ -40,10 +40,14 @@ enum ProgressionResolver {
         if isBass {
             return Resolved(voicing: renamed(bassVoicing(root: root, quality: step.quality), to: name), isYours: false)
         }
-        if let open = ChordVoicing.library.first(where: { fits($0, root: root, quality: step.quality) }) {
-            return Resolved(voicing: renamed(open, to: name), isYours: false)
-        }
-        return Resolved(voicing: renamed(gripVoicing(root: root, quality: step.quality), to: name), isYours: false)
+        return Resolved(voicing: renamed(shape(root: root, quality: step.quality), to: name), isYours: false)
+    }
+
+    /// The guitar shape for a chord, steps 2 and 3 of the policy: an open shape when one fits, otherwise
+    /// the lowest-sitting curated grip. The metronome's guitar plays these (ADR 0362 D3).
+    static func shape(root: Int, quality: ChordGrip.Quality) -> ChordVoicing {
+        ChordVoicing.library.first { fits($0, root: root, quality: quality) }
+            ?? gripVoicing(root: root, quality: quality)
     }
 
     // MARK: - Fitting a voicing to a step

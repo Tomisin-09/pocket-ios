@@ -87,6 +87,7 @@ scripts/make-audition-standins.py              # twelve files in build/audition-
 scripts/cut-sounds.py                          # the band's 177 files from the CC0 libraries (ADR 0357); needs numpy
 python3 -I scripts/encode-keys.py <cut folder>  # the 17 keys the app ships, as AAC in Pocket/Resources/Keys (ADR 0358)
 python3 -I scripts/encode-drums.py <cut folder> # the grooves' 26 drum hits, lossless in Pocket/Resources/Drums (ADR 0361)
+python3 -I scripts/encode-guitar.py <cut folder> # the guitar's 26 notes, as AAC in Pocket/Resources/Guitar (ADR 0362)
 ```
 
 The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
@@ -96,7 +97,9 @@ encodes the cut's medium keys into the repo, checks each against the cut's prove
 own `Pocket/Resources/Keys/keys-provenance.json` tracing every shipped file back to the library's.
 The drums followed: `encode-drums.py` does the same for the hits the grooves play, as Apple Lossless,
 checks that each decodes back to its cut file exactly, and writes
-`Pocket/Resources/Drums/drums-provenance.json`.
+`Pocket/Resources/Drums/drums-provenance.json`. Then the guitar: `encode-guitar.py` encodes 13 of the
+cut's guitar notes, medium and hard, as the keys are encoded, and writes
+`Pocket/Resources/Guitar/guitar-provenance.json`.
 
 ### Working on sound
 

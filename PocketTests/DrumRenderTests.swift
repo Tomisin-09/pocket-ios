@@ -12,7 +12,7 @@ final class DrumRenderTests: XCTestCase {
     /// 441 frames with a 100 ms look-ahead, as the scheduler does, and the renderer asked for 441 at a time.
     private func play(_ groove: DrumGroove, bank: DrumBank, bpm: Int, frames: Int) -> (out: [Float], feed: DrumsFeed) {
         var timeline = MetronomeTimeline(sampleRate: rate, bpm: bpm, grid: .standard)
-        let renderer = NoteRenderer(sampleRate: rate, dampSeconds: DrumSchedule.chokeSeconds)
+        let renderer = NoteRenderer()
         var feed = DrumsFeed()
         feed.begin(DrumSchedule(sampleRate: rate, groove: groove, isOn: true, ready: true), bank: bank,
                    renderer: renderer)

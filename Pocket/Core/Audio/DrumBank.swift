@@ -65,7 +65,7 @@ extension DrumSchedule: PlayedNotes {
             guard let recording = bank.recording(hit.sound, take: hit.take) else { return nil }
             return NoteRenderer.Note(samples: recording.samples, frames: recording.frames,
                                      rate: recording.sampleRate / engineRate, start: hit.start, end: hit.end,
-                                     gain: hit.gain)
+                                     gain: hit.gain, damp: chokeFrames)
         }
     }
 }

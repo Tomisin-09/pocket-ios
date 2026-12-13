@@ -55,9 +55,11 @@ plays on under it until `Done`. Five pages:
   `Organ`, `Reed` or `Pad`; `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or
   `Middle`.
 - **`Chords`** — `Play chords`, with an ⓘ; the bars, with `Clear` beside their count (`Undo` under
-  them after it); `Bars`, − and +; `Start from`; `Key`, twelve buttons from C to B; and `RHYTHM`, `On 1`,
-  `Two-feel`, `Charleston`, `Push` or `Mix`. Tapping a bar opens its picker: the root, `♭`, `♮` or `♯`, the
-  types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
+  them after it); `Bars`, − and +; `Start from`; `Key`, twelve buttons from C to B; `SOUND`, `Keys` or
+  `Guitar`; and `RHYTHM`. For the keys that is `On 1`, `Two-feel`, `Charleston`, `Push` or `Mix`; for
+  the guitar, the same five under `Comp`, and `Folk`, `Down-up` or `Reggae` under `Strum`, the one
+  picked written out under them. Tapping a bar opens its picker: the root, `♭`,
+  `♮` or `♯`, the types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
 - **`Groove`** — `Play a groove`; then under `Groove`, `Rock` or `Jazz`, each with a line saying what
   it plays. In a meter other than 4/4, a line between them says the drums rest.
 

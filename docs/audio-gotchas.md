@@ -15,7 +15,8 @@ that paid for it.
 - [ ] **Have the screen measure itself.** Readings on screen, such as the largest render slice, the
       longest timer wait, late events and the I/O buffer, turned "it stutters" into a cause. Read
       the readings before naming a cause: the first explanation of the stutter (the fill timer
-      stalling) was contradicted by a 36 ms longest wait.
+      stalling) was contradicted by a 36 ms longest wait. A late strum on unlocking was the
+      opposite case: the waits the probe read (`FillProbe`, Debug) were the cause. → ADR 0362 D8
 
 ## Scheduling: queue ahead, or render on the audio thread
 
@@ -33,6 +34,16 @@ that paid for it.
       lagged on about every third bar with the screen locked until the look-ahead grew to three of the
       latest slices and a little (267 ms asleep, 100 ms awake). Test it on the timeline with a phone
       that locks partway, not one that starts locked. → ADR 0358 D7, `MetronomeScheduler.horizonFrames`
+- [ ] **With the screen off, a fill can wait a third of a second, and it still can as the phone
+      wakes.** The scheduler's fills, every 10 ms awake (37 ms at most), waited 300 to 370 ms at times
+      asleep, and once 1.5 s on waking into the screenshot editor. A look-ahead that fell back to
+      100 ms the moment the slice shrank left a strum 90 ms late on unlocking. So asleep the look-ahead
+      is three slices and half a second (768 ms at 44.1 kHz), kept for 3 s after the phone wakes. Test
+      it with a phone that sleeps and wakes, with the fills waiting as the phone made them wait. The
+      waits come with Low Power Mode: with it on, charging or not, 236 to 370 ms; with it off, 34 ms
+      at most as the phone woke. So pass it in Low Power Mode, and once with another app in front: with
+      Photos in front, the fills were held up and a strum came in 20 ms late on the awake look-ahead.
+      → ADR 0362 D8, `LookAheadSlice`
 - [ ] **Size margins from the latest slice, never the largest seen.** A margin that remembered the
       85 ms sleep slice stayed wider than the click's look-ahead after the phone woke, so no downbeat
       could take a change. → ADR 0352 D5, `DroneFeed.reach`

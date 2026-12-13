@@ -224,14 +224,17 @@ except that the click is never muted when you come back.
 
 ### Chords
 
-The chords are a piano comping under the click: the chord's root low, the rest moving smoothly from
-chord to chord, as a pianist plays with two hands. You choose the chords bar by bar. They come in on
+The chords are a piano or a guitar under the click. The piano comps: the chord's root low, the rest
+moving smoothly from chord to chord, as a pianist plays with two hands. The guitar strums, string by
+string, the chord shapes the app teaches: the open shape where one fits, otherwise the lowest grip.
+You choose the chords bar by bar. They come in on
 the first downbeat after you start, or after the count-in when a ramp counts you in, so the first bar
 you play is their first bar. They go round the bars you set, and keep playing with the screen
 locked. **Pause** and **■** let the chord die away.
 
-Tap the **Chords** tile to open its page in **The band**. The tile says the chords and the rhythm,
-such as *A–E–F♯m–D · Two-feel*, or *No chords* once every bar is empty. The page has:
+Tap the **Chords** tile to open its page in **The band**. The tile shows the keys or a guitar, and
+says the chords and the rhythm, such as *A–E–F♯m–D · Two-feel*, or *No chords* once every bar is
+empty. The page has:
 
 - **Play chords**, on or off, the same as the tile's power button. Its **ⓘ** says when the chords
   come in: at the next downbeat, and on through a beat where the click drops out.
@@ -249,14 +252,20 @@ such as *A–E–F♯m–D · Two-feel*, or *No chords* once every bar is empty.
 - **Key**, any of the twelve. Picking one moves every chord into it, so the chords always read in the
   key: ii–V–I in G becomes ii–V–I in A♭. It is also the note the drone holds while it follows the
   chords, and the key **Start from** writes a built-in progression in.
-- **Rhythm**: **On 1**, **Two-feel** (beats 1 and 3), **Charleston** (1 and the *and* of 2), **Push**
-  (the *and* of 4 before each bar, then 3) or **Mix**, which picks one of the four for every bar, the
-  steadier two more often. The rhythms are 4/4 figures: in any other meter the chords play on 1.
+- **Sound**: **Keys** or **Guitar**. A new sound comes in at the next downbeat.
+- **Rhythm**. The keys play **On 1**, **Two-feel** (beats 1 and 3), **Charleston** (1 and the *and* of
+  2), **Push** (the *and* of 4 before each bar, then 3) or **Mix**, which picks one of the four for
+  every bar, the steadier two more often. The guitar plays the same five under **Comp**, each chord a
+  down-strum, or one of three strums under **Strum**: **Folk**, **Down-up** or **Reggae**. The strum
+  picked is written out under them, with what its symbols mean: *D* is down, *U* up and *–* a rest.
+  Under **Comp** a chord's first strike is picked harder; a strum picks every stroke alike, the ups
+  softer. Each sound keeps its own rhythm. The rhythms are 4/4
+  figures: in any other meter the chords play on 1.
 
-It starts on I–V–vi–IV in the drone's key, Two-feel, and off. Every change is heard from the next
-downbeat, the bars going round from where they had got to; a **Start from** begins at its first bar.
-The keys are a recording given to the public domain, credited in **Settings ▸ Help & About ▸ Sound
-credits**.
+It starts on I–V–vi–IV in the drone's key, on the keys, Two-feel, and off; the guitar starts on
+Folk. Every change is heard from the next downbeat, the bars going round from where they had got to;
+a **Start from** begins at its first bar. The keys and the guitar are recordings given to the public
+domain, credited in **Settings ▸ Help & About ▸ Sound credits**.
 
 ### Groove
 
