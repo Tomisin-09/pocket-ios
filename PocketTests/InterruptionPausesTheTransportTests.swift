@@ -172,6 +172,43 @@ final class InterruptionPausesTheTransportTests: XCTestCase {
         XCTAssertTrue(engine.engine.isRunning,
                       "a resume restarts the engine the interruption stopped, or Resume lights silence")
     }
+
+    // MARK: - The metronome's output delay (ADR 0363 D8)
+
+    /// The dot and the chord card are read the output's delay behind the render head, and the delay is
+    /// the route's: a few milliseconds on the speaker, a fifth of a second over Bluetooth. Read only at
+    /// Start, headphones put in mid-play left both ahead of the sound until the next Start (found on the
+    /// phone). Nothing here can change the route, so a reading no session gives stands in for Start's.
+    @MainActor
+    func testAnOutputArrivingMidPlayIsReadForItsDelay() async {
+        let engine = StandaloneMetronomeEngine()
+        defer { engine.stop() }
+        engine.start()
+        XCTAssertGreaterThanOrEqual(engine.latencyFrames, 0, "Start reads the delay")
+
+        engine.latencyFrames = Self.staleDelay
+        route(.newDeviceAvailable)
+        await eventually { engine.latencyFrames != Self.staleDelay }
+        XCTAssertGreaterThanOrEqual(engine.latencyFrames, 0, "headphones in mid-play: their delay is read, not Start's")
+        XCTAssertEqual(engine.transport, .playing, "and the click plays on")
+    }
+
+    /// Headphones taken out pause the click (0323 D4). Resumed on the speaker, the click must be read at
+    /// the speaker's delay, or the dot and the card fall behind the sound by the headphones'.
+    @MainActor
+    func testResumeReadsTheOutputsDelayAgain() {
+        let engine = StandaloneMetronomeEngine()
+        defer { engine.stop() }
+        engine.start()
+        engine.pause()
+
+        engine.latencyFrames = Self.staleDelay
+        engine.resume()
+        XCTAssertGreaterThanOrEqual(engine.latencyFrames, 0, "Resume reads the delay of the output it resumes on")
+    }
+
+    /// No session reports a delay below zero.
+    private static let staleDelay: AVAudioFramePosition = -48_000
 }
 
 /// A count the observer's main-actor closure can write to: a captured `var` can't be, under Swift 6.

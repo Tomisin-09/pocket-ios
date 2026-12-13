@@ -27,6 +27,8 @@
   768 ms at 44.1 kHz where D7 here gives 267 ms at 48 kHz, and keeps that for 3 s after the phone wakes.
   The fills waited 300 to 370 ms with the phone asleep and as it woke (the phone pass of 2026-12-13),
   and a strum came in late on unlocking. D7's three slices, its margin and the rest of it stand.
+  ADR 0363 (2026-12-13) — D8's *while playing, the screen is unchanged* ends: the playing view shows
+  the chord card (0363 D2). The rest of D8 stands.
 - **Relates to:** 0218 (*Use a progression* and My progressions, which *Start from* fills the bars
   from) · 0123 (how a note is spelled, which decides how chords are named) · 0352 (the drone's renderer,
   which the keys voice follows) · 0325 (the timeline the strikes are placed on) · 0326 (swing) · 0346

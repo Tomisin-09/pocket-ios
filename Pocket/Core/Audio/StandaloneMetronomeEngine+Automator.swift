@@ -151,6 +151,7 @@ extension StandaloneMetronomeEngine {
         } else {
             automatorRunning = false
             automatorCountingIn = false
+            stage.rampReached(bpm)              // the playing view says so while the click plays on (ADR 0363 D7)
             pushNowPlaying()
         }
     }

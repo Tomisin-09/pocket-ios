@@ -37,6 +37,26 @@ button `Record this session` sits on the other side of `Start`, and under them a
 recorded here, *3 takes on the metronome*, which opens them. While a take is recording, a red dot and
 its running time sit above the buttons.
 
+### While the click plays
+
+The screen changes while the click plays, and goes back when it pauses or stops.
+
+**Top bar.** The title has a line under it: the chords' bar, *Bar 5 of 12 · 4/4*; the bars since
+starting, *Bar 7 · 4/4*; *Counting in · 4/4* while a ramp counts in; `Paused` while paused.
+
+**The chord card**, with `Chords` on: `Now` over the chord being heard, `Next` over the next different
+chord, with the beats until it (*Next · in 8*), then the line of four bars, the one being heard
+outlined. A loop longer than four bars adds *Line 2 of 3*, with a dot for each line up to eight.
+VoiceOver reads the card as one line: *Chord now D7, next A7 in 8 beats, line 2 of 3*.
+
+**The beat dots and the tempo**, larger, with `Decrease tempo` and `Increase tempo`. The line under the
+tempo says what a running ramp does next.
+
+**`THE BAND`**, with `Tap to turn on or off` and `Mix`, which opens the band sheet's `Mix` page. Under
+them a switch for each part, `Click`, `Drone`, `Chords` and `Groove`, each `On` or `Off`.
+
+**The transport**: `Tap to set tempo`, `Stop and reset` and `Pause`.
+
 ### The Ramp sheet
 
 Opened from the `Ramp` tile, titled `Ramp`, at full height. A `Ramp the tempo` switch, and once it is

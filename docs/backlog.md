@@ -413,8 +413,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
   4. A synthesised drone. **Started: ADR 0352** (2026-12-09), the synth and its schedule, heard first
      on a Debug-only screen. **Accepted 2026-12-09:** all three sounds, voicings and registers ship (D9);
      the metronome screen redesign builds on it. **Built: ADR 0353** slice 1, the drone in the metronome
-     with its own page in the band sheet. The playing view (its slice 2) waits for the keys files:
-     cut on 2026-12-11 (ADR 0357), still to be bundled.
+     with its own page in the band sheet. **Built: ADR 0363**, the playing view (its slice 2),
+     accepted 2026-12-13 on `pocket-539-playing-view`.
   5. Grooves. **Built: ADR 0361**, two stand-ins on `pocket-537-grooves`, stacked on ADR 0360's
      branch.
   6. Chord loops.

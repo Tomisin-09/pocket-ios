@@ -331,7 +331,8 @@ the row's own. The same scheduler doubles as a **strum-rhythm preview**
 silent) instead of the meter — a rhythm reference, no pitch — driven by a thin `StrumPatternPreviewPlayer`. The on-screen **beat-flash indicator** (on the
 metronome, also the row's editor: `BeatIndicator(editable:)`, ADR 0326) reads
 `beatInBar` and `tickInBeat`, derived from the render head shifted back by the output latency so the lit
-dot lands on the *heard* click rather than leading it; `currentBeat` counts the whole play
+dot lands on the *heard* click rather than leading it (the latency read at Start, on Resume and on every
+route change, through `AudioInterruptionObserver`'s `onRouteChange`, ADR 0363 D8); `currentBeat` counts the whole play
 stretch and is not reset by an edit (ADR 0325). Meter is the pure `TimeSignature`
 (named presets — 4/4 pop, 3/4 waltz, 6/8, 12/8 slow blues, … — each carrying its accent
 pattern); BPM is the click rate and the accent pattern picks the strong clicks. A
@@ -412,6 +413,20 @@ through a speaker, `BandDuck` (pure) turns the drone and the chords down 10 dB (
 `MetronomeDrone` and `MetronomeChords`, multiplying each one's level); the engine keeps the value in
 `bandDuck` and applies it as each play stretch begins, so a take ending at Stop doesn't lift the
 drone's fade-out (ADR 0360 D2).
+
+**The bar the screen shows is the bar heard** (ADR 0363 D8). `ChordSchedule.bar` moves on as the fill
+passes a downbeat, which is up to the look-ahead (768 ms asleep) before it sounds, so nothing on screen
+reads it. The schedule notes each downbeat it passes instead (`ChordSchedule.downbeats`: the frame, the
+bar of the loop it begins, `nil` while the chords aren't in, and the loop as it then stood; the last
+16), and `MetronomeScheduler.hearing(latencyFrames:)` reads, under the lock and from one render head,
+the heard beat (`MetronomeTimeline.Heard`, which now carries its bar since the play began and its
+bar's length in beats) and the last of those downbeats at or before the heard position: both at the
+render head less the output latency, where the beat row's lit dot is read (0325), in the pure
+`MetronomeScheduler.Hearing(render:latencyFrames:timeline:chords:)`, so the latency is unit-tested. The
+engine's tick hands that to the pure `MetronomeStage` (`StandaloneMetronomeEngine+Stage`) and publishes
+it only when it changes, about once a bar, so the title line redraws only then. The chord card also
+reads the heard beat, for its count and its strip, so it redraws once a beat, in a view of its own as
+the dots are; the ramp's words, which read the ramp's counter, have one too.
 
 **The guitar** (ADR 0362). The chords' second sound, picked on the page: `ChordLoop.sound` is
 `.keys` or `.guitar`, and each keeps its own rhythm (`rhythm`; `guitarRhythm`, a `GuitarRhythm`: the
@@ -560,7 +575,7 @@ D2) replaced the logarithmic slider (`TempoSliderScale`): a `Canvas` ruler with 
 says the readout starts saying it, so the two never disagree; it is adjustable for VoiceOver. The
 steppers, the typed readout and tap-tempo still set absolute BPM. The stopped screen's **band**
 (`MetronomeView+Band`) is a `BandTile` per working part; the ramp's panel moved into
-`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361). The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
+`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
 (save/load presets, the library sheet, the command-anchored Training Mode) has been removed —
 exercises and training runs now live in the top-level **Practice** space (below). What stays is
 the free-play **tempo automator** (`MetronomeAutomatorPanel`, in the Ramp sheet since ADR 0353) for ad-hoc ramps. **Arming is

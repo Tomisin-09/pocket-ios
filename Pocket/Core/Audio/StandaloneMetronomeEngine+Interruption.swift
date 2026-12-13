@@ -7,8 +7,8 @@ import AVFoundation
 // stayed `.playing` over silence: the Metronome's ■ stayed lit, an exercise run's ramp went on climbing
 // with nothing heard, and the Metronome's practice-log count (ADR 0242, the time the click sounded) ran
 // on for as long as the player was away. The output going away (headphones pulled out) pauses it too
-// (D4). Split out of the core file for the 400-line budget; the
-// observer and the flag it sets are stored there.
+// (D4), and any change of output reads its delay again (ADR 0363 D8). Split out of the core file for
+// the 400-line budget; the observer, the flag it sets and the delay are stored there.
 
 extension StandaloneMetronomeEngine {
 
@@ -28,6 +28,20 @@ extension StandaloneMetronomeEngine {
         sessionNeedsReassert = false
         AudioPlumbing.ensurePlaybackSession(label: "metronome")
         startEngineIfNeeded()
+    }
+
+    // MARK: - The output's delay follows the output (ADR 0363 D8)
+
+    /// Reads the output's delay as it is now, the hardware's latency and one I/O buffer, into
+    /// `latencyFrames`: how far behind the render head the beat row's dot and the chord card are read, so
+    /// they change on what is heard. A few milliseconds on the speaker; a fifth of a second or so over
+    /// Bluetooth. Read at Start, on Resume and on every route change. Read only at Start, as it was until
+    /// the phone pass of 0363, headphones put in mid-play left both ahead of the sound, and a resume on
+    /// the speaker after they came out left both behind, until the next Start.
+    func readOutputDelay() {
+        let session = AVAudioSession.sharedInstance()
+        latencyFrames = AVAudioFramePosition((session.outputLatency + session.ioBufferDuration)
+                                             * clickVoice.clockSampleRate)
     }
 
     // Two tempo conveniences, here for the core file's line budget.

@@ -119,6 +119,15 @@ enum PocketColor {
     /// ~3:1. Practice draws the **terracotta** washes (brand hero); Metronome the **plum**.
     static let metronomeCardWash = Color(themed: .metronomeCardWash)
     static let metronomeCircleWash = Color(themed: .metronomeCircleWash)
+
+    /// **The chord card** on the playing metronome (ADR 0363 D9): the metronome's plum, with light words on
+    /// it. In dark mode the plum itself is too light for them (white on it is 3.83 : 1), so the card takes
+    /// the plum's deep circle wash there. `BrandColorContrastTests` holds its words to 4.5 : 1 in every look.
+    static let metronomeStage = Color(themed: .metronome, dark: .metronomeCircleWash)
+    /// The card's chord names.
+    static let metronomeStageInk = Color.white
+    /// The card's labels, *Now*, *Next* and the line: a lavender, quieter than the names.
+    static let metronomeStageLabel = Color(.sRGB, red: 0xE6 / 255.0, green: 0xD9 / 255.0, blue: 0xF0 / 255.0)
     static let practiceCardWash = Color(themed: .practiceCardWash)
     static let practiceCircleWash = Color(themed: .practiceCircleWash)
 
