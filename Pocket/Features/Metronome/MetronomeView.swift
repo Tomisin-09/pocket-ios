@@ -227,7 +227,7 @@ struct MetronomeView: View {
         VStack(spacing: 2) {
             HStack(spacing: 10) {
                 tempoStepper(symbol: "minus", label: "Decrease tempo", delta: -1)
-                TypableTempo(engine: engine, font: .system(size: 76, design: .monospaced), width: 172)
+                TypableTempo(engine: engine, readout: .stopped)
                 tempoStepper(symbol: "plus", label: "Increase tempo", delta: 1)
             }
             // Free play is where the click withdrawal lands hardest (ADR 0132 §7a) — the eyes are on the

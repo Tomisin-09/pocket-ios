@@ -36,8 +36,7 @@ extension MetronomeView {
         VStack(spacing: 4) {
             HStack(spacing: 10) {
                 tempoStepper(symbol: "minus", label: "Decrease tempo", delta: -1, diameter: large ? 56 : 52)
-                TypableTempo(engine: engine, font: .system(size: large ? 88 : 72, design: .monospaced),
-                             width: large ? 160 : 136)
+                TypableTempo(engine: engine, readout: large ? .stageAlone : .stage)
                 tempoStepper(symbol: "plus", label: "Increase tempo", delta: 1, diameter: large ? 56 : 52)
             }
             StageTempoCaption(engine: engine, fallback: "BPM · \(engine.tempoMarking.name)")

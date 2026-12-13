@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import Pocket
 
@@ -50,5 +51,21 @@ final class MetronomeTempoEntryTests: XCTestCase {
 
         XCTAssertEqual(engine.automatorStartBPM, 138, "typing re-bases the ramp exactly as a stepper does")
         XCTAssertEqual(engine.automatorMode, .bars, "and leaves it armed")
+    }
+
+    /// **Every box holds the widest tempo** (ADR 0353 D1, ADR 0363 D7). The box is fixed and a field cuts
+    /// what it can't hold, so this measures as the field does: the room it gives its text against the
+    /// digits in its font. It fails on the box the playing view drew with no card, 88 pt in 160.
+    func testEveryTempoBoxHoldsTheWidestTempo() {
+        let widest = "\(StandaloneMetronomeEngine.bpmRange.upperBound)"
+        for readout in TempoReadout.allCases {
+            let font = UIFont.monospacedSystemFont(ofSize: readout.size, weight: .regular)
+            let field = UITextField()
+            field.font = font
+            let box = CGRect(x: 0, y: 0, width: readout.width, height: readout.size * 2)
+            let room = field.textRect(forBounds: box).width
+            let needed = (widest as NSString).size(withAttributes: [.font: font]).width
+            XCTAssertGreaterThanOrEqual(room, needed, "\(readout) cuts \(widest): \(needed) pt in \(room)")
+        }
     }
 }

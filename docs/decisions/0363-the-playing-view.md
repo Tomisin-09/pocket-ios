@@ -244,3 +244,8 @@ day (the last two items).**
   Rechecked on the phone the same day: passed. With headphones connected mid-play, the card and the dot
   moved onto the sound at once; with them taken out and the click resumed on the speaker, both kept to
   it.
+- **Seen on the phone later the same day: with Chords off, a three-digit tempo read *1…*.** The 88-pt
+  digits take 163 pt, and their box was 160. It is 176 now. The three tempos' sizes and boxes are one
+  type, `TempoReadout`, and `MetronomeTempoEntryTests.testEveryTempoBoxHoldsTheWidestTempo` measures each
+  box against its font, as the field does: it failed on 160, and on no other box. Rechecked on the
+  phone the same day: passed.
