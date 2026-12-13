@@ -42,7 +42,7 @@ final class MetronomeGroove {
     var groove: DrumGroove { DrumGroove.named(settings.groove) }
 
     /// Whether the groove is written in a meter of `beatsPerBar`: 4/4 only, for now (D2).
-    func fits(beatsPerBar: Int) -> Bool { groove.beatsPerBar == beatsPerBar }
+    func fits(beatsPerBar: Int) -> Bool { groove.fits(beatsPerBar: beatsPerBar) }
 
     /// What the tile says: the groove, or that there's none in the meter yet.
     func summary(meter: TimeSignature) -> String {

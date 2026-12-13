@@ -220,3 +220,36 @@ extension ChordLoop: Codable {
         guitarRhythm = (try? container.decode(GuitarRhythm.self, forKey: .guitarRhythm)) ?? .default
     }
 }
+
+// MARK: - Bars kept elsewhere (ADR 0364 D5)
+
+extension ChordLoop {
+
+    /// The same chords bar for bar, by what sounds (a root and a type, however it's spelled), as written
+    /// or moved to another key. Key moves a loop back in one tap, so a moved copy holds the same work; a
+    /// copy whose key field differs but whose chords don't is the same too.
+    func holdsTheSameBars(as other: ChordLoop) -> Bool {
+        guard bars.count == other.bars.count else { return false }
+        let moved = Self.pitchClass(other.key - key)
+        return [0, moved].contains { shift in
+            zip(bars, other.bars).allSatisfy { mine, theirs in
+                switch (mine, theirs) {
+                case (nil, nil): true
+                case let (mine?, theirs?):
+                    mine.quality == theirs.quality && Self.pitchClass(mine.pitchClass + shift) == theirs.pitchClass
+                default: false
+                }
+            }
+        }
+    }
+
+    /// Whether loading `incoming` over these bars would throw away chords kept nowhere else, so loading
+    /// asks first (ADR 0364 D5). Not when nothing replaces them (a preset with no band leaves the bars as
+    /// they are, D4), when they are empty or the starting I–V–vi–IV in their key, when `incoming` holds
+    /// them already, or when one of `kept` (every preset's bars) does.
+    func wouldBeLost(loading incoming: ChordLoop?, keptIn kept: [ChordLoop]) -> Bool {
+        guard let incoming, hasChords else { return false }
+        if holdsTheSameBars(as: incoming) || holdsTheSameBars(as: .standard(key: key)) { return false }
+        return !kept.contains { holdsTheSameBars(as: $0) }
+    }
+}

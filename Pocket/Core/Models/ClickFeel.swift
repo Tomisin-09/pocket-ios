@@ -124,4 +124,14 @@ struct ClickFeel: Equatable, Sendable {
         guard Swing.applies(to: subdivision) else { return }
         swing = newValue
     }
+
+    /// Load a whole saved feel at once: a preset's bar, subdivision and swing (ADR 0364 D3, D4). The
+    /// subdivision and swing go first and the bar last, so the bar lands as it was saved: taking the
+    /// subdivision away refills a row whose beats are all off, which would otherwise undo a saved one.
+    mutating func load(_ newSignature: TimeSignature, beats states: [BeatState]?, grouping groups: [Int]?,
+                       subdivision newSubdivision: Subdivision, swing newSwing: Swing) {
+        setSubdivision(newSubdivision)
+        setSwing(newSwing)
+        setBar(newSignature, beats: states, grouping: groups)
+    }
 }

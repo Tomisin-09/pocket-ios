@@ -86,9 +86,11 @@ plays on under it until `Done`. Five pages:
 ### The Presets sheet
 
 Opened from the bookmark, and titled `Presets`. `Save as a preset` asks for a name.
-`Save as exercise…` opens the New exercise sheet on its template step. Under *Your presets*, newest
-first, each with its tempo and meter and a ⋯ menu (`Make exercise…` · `Rename` · `Delete`); the loaded
-one is ticked. Tap to load. Swipe left for `Rename` and `Delete`.
+`Save as exercise…` opens the New exercise sheet on its template step. The footer under them says
+`A preset keeps the tempo, the bar and the band.` Under *Your presets*, newest first, each says its
+tempo, its meter and the parts it plays, and has a ⋯ menu (`Make exercise…` · `Rename` · `Delete`);
+the loaded one is ticked. Tap to load. When loading would replace bars that no preset holds, it asks
+`Replace your chords?` first, with `Replace` and `Cancel`. Swipe left for `Rename` and `Delete`.
 
 ### The Time & feel sheet
 

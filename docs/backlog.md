@@ -384,6 +384,9 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
     subdivision (the next downbeat) as readings of the same rule.
 14. **A preset saves the whole band** (agreed 2026-12-09): a metronome preset keeps every band
     setting, not only the tempo and the bar, which widens ADR 0346. The screen's ADR records it.
+    **Decided and built in ADR 0364** (2026-12-13, on `pocket-540-presets-save-the-band`): every part's
+    switch, settings and level, the click's switch included, with the subdivision and the swing; loading
+    asks before it replaces chords no preset holds; *Make exercise…* still copies the tempo and bar alone.
 
 ### Proposed, not yet agreed
 

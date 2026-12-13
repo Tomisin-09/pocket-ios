@@ -91,6 +91,10 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
         all.first { $0.id == name } ?? .rock
     }
 
+    /// Whether it's written in a meter of `beats` a bar: 4/4 only, for now (ADR 0361 D2). A groove that
+    /// doesn't fit doesn't play.
+    func fits(beatsPerBar beats: Int) -> Bool { beatsPerBar == beats }
+
     /// Every sound any groove plays: what the drums' bank loads.
     static var allSounds: Set<DrumSound> { all.reduce(into: []) { $0.formUnion($1.sounds) } }
 

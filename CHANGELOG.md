@@ -116,12 +116,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   end of a run and move the command tempo there, and the note now shows the move beside the tempo you
   played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as
   **Moved command to**. Older notes are unchanged, and your exported copy carries the move.
-- **Metronome presets** (ADR 0346). The metronome's bookmark now opens **Presets**: save the tempo and
-  meter on screen under a name of up to 24 characters, and load it back with a tap, beat row and
-  grouping included. With a preset loaded its name sits under the meter, and when you change the tempo
-  or the bar an **Update** button says what it will change. **Make exercise…** on a preset copies it
-  into Practice (part of Red Moon's plan). Presets are free, and your exported copy carries them.
-  *Save as exercise…* is on the same sheet.
+- **Metronome presets** (ADRs 0346, 0364). The metronome's bookmark now opens **Presets**: save
+  what's on the metronome under a name of up to 24 characters, and load it back with a tap. A preset
+  keeps the tempo, the meter with its beat row and grouping, the subdivision and the swing, and the
+  band: whether each part plays, its settings and its level, the click's included. The list says what
+  each one plays, *96 BPM · 4/4 · drone · chords · Rock*. Loading one puts it all back, the chords from
+  their first bar, and stops a running ramp; if it would replace bars on the Chords page that no preset
+  holds, it asks first. With a preset loaded its name sits under the meter, and when you change
+  anything it keeps an **Update** button says what it will change: *Update: 90 → 98 BPM, drone,
+  chords*. **Make exercise…** on a preset copies its tempo and meter into Practice (part of Red Moon's
+  plan). Presets are free, and your exported copy carries them. *Save as exercise…* is on the same
+  sheet.
 - **The Done screen can set the warm-up and the reach** (ADR 0333). Switch on *Change the command
   tempo* after a run and it now shows three rows, **Warm-up**, **Command** and **Reach**, each with
   where it was and where it's going. The warm-up and reach move with command as you step it, the same

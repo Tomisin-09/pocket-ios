@@ -21,9 +21,8 @@ import SwiftUI
 /// `TextField` has no such transition — which is the one thing typing takes away here.
 struct TypableTempo: View {
     let engine: StandaloneMetronomeEngine
-    /// The metronome's stopped screen draws it large (ADR 0353 D1); elsewhere it's a title.
-    var font: Font = .pocketMono(.largeTitle)
-    var width: CGFloat = 132
+    /// Where it's drawn, which sets its size and its box.
+    let readout: TempoReadout
 
     @State private var draft = ""
     @FocusState private var typing: Bool
@@ -32,12 +31,12 @@ struct TypableTempo: View {
         TextField("", text: $draft, prompt: Text("\(engine.bpm)"))
             .keyboardType(.numberPad)
             .multilineTextAlignment(.center)
-            .font(font)
+            .font(readout.font)
             .foregroundStyle(PocketColor.textPrimary)
             // Fixed width, not intrinsic: a TextField is greedy and would push the steppers to the
             // screen edges, and a width that tracked the digit count would make the whole readout
             // jump as the tempo crossed 99.
-            .frame(width: width)
+            .frame(width: readout.width)
             .focused($typing)
             .accessibilityLabel("Tempo in beats per minute")
             .accessibilityValue("\(engine.bpm)")
@@ -55,4 +54,37 @@ struct TypableTempo: View {
         if let typed = Int(draft) { engine.setBPM(typed) }
         draft = "\(engine.bpm)"
     }
+}
+
+/// Where the hero tempo is drawn: at a fixed size, in a fixed box that holds the widest tempo the
+/// metronome takes, so − and + never move as the tempo crosses 99 (ADR 0353 D1) and a field never cuts
+/// what it can't hold. The playing view with no card once drew 88 pt in 160, and 120 read *1…*.
+/// `MetronomeTempoEntryTests` measures every box against its font.
+enum TempoReadout: CaseIterable {
+    /// Stopped or paused (ADR 0353 D1).
+    case stopped
+    /// While the click plays, under the chord card (ADR 0363 D7).
+    case stage
+    /// While the click plays with no card, grown into its place (ADR 0363 D3).
+    case stageAlone
+
+    /// The digits' size, in points.
+    var size: CGFloat {
+        switch self {
+        case .stopped: 76
+        case .stage: 72
+        case .stageAlone: 88
+        }
+    }
+
+    /// The box, in points.
+    var width: CGFloat {
+        switch self {
+        case .stopped: 172
+        case .stage: 136
+        case .stageAlone: 176
+        }
+    }
+
+    var font: Font { .system(size: size, design: .monospaced) }
 }
