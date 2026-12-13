@@ -1,6 +1,6 @@
 import Foundation
 
-/// The metronome band's settings (ADR 0353 D7): the drone's, and each part's level in the mix. Kept
+/// The metronome band's settings (ADR 0353 D7): each part's, and its level in the mix. Kept
 /// as app settings so the metronome opens as it was left. Their own file: `AppSettings.swift` sits near
 /// the 400-line ceiling.
 extension AppSettings.Key {
@@ -17,6 +17,10 @@ extension AppSettings.Key {
     static let chordsLevel = "metronomeChordsLevel"
     /// The loop, its key and its rhythm, as JSON (ADR 0358 D8).
     static let chordsLoop = "metronomeChordsLoop"
+    static let grooveOn = "metronomeGrooveOn"
+    static let grooveLevel = "metronomeGrooveLevel"
+    /// The groove picked, by name (ADR 0361 D9).
+    static let groove = "metronomeGroove"
 }
 
 extension AppSettings {

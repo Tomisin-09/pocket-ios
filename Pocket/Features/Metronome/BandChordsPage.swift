@@ -3,7 +3,8 @@ import SwiftUI
 
 /// **The Chords page** (ADR 0358 D1, D2, D5, D8): the loop as a strip of bars, each with its chord.
 /// Tapping a bar opens the picker under the strip. Under the bars sit Bars, *Start from* and Key, which
-/// moves the chords with it, and the rhythm. Every change is heard from the next downbeat.
+/// moves the chords with it, then the sound and the rhythm (ADR 0362). Every change is heard from the
+/// next downbeat.
 ///
 /// The page's panels take turns under the strip: the controls, the picker, the *Start from* list or
 /// the keys. The band sheet is full height (D8), so they have the room.
@@ -115,7 +116,7 @@ struct BandChordsPage: View {
                     .tint(PocketColor.metronome)
             }
             if settings.isOn && !chords.isLoaded {
-                Text("Getting the keys ready…")
+                Text(settings.loop.sound == .guitar ? "Getting the guitar ready…" : "Getting the keys ready…")
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
@@ -151,31 +152,8 @@ struct BandChordsPage: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Key, \(DroneSettings.keyName(pitchClass: loop.key))")
             }
-            rhythm
+            BandChordsRhythm(engine: engine, chords: chords)
         }
-    }
-
-    private var rhythm: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("RHYTHM")
-                .font(.futura(.footnote, weight: .bold))
-                .tracking(2)
-                .foregroundStyle(PocketColor.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
-                ForEach(ChordRhythm.allCases) { choice in
-                    BandChordChip(label: choice.label, isOn: loop.rhythm == choice) {
-                        chords.change { $0.loop.rhythm = choice }
-                    }
-                }
-            }
-            if engine.timeSignature.beats != 4 || engine.timeSignature.noteValue != 4 {
-                Text("In \(engine.timeSignature.name) the chords play On 1: these rhythms are 4/4 figures.")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-        }
-        .padding(.top, 4)
     }
 
     // MARK: - Start from
@@ -196,7 +174,7 @@ struct BandChordsPage: View {
             }
             listHeader("Built in")
             ForEach(ProgressionTemplate.catalog) { template in
-                listRow(title: template.displayTitle, detail: template.detail) {
+                listRow(title: template.displayTitle, detail: template.loopDetail) {
                     fill(template.steps, tonic: nil)
                 }
             }
@@ -371,7 +349,9 @@ struct BandChordChip: View {
 #if DEBUG
 /// The keys' readings while they play, for a phone pass with the screen off (`docs/audio-gotchas.md`):
 /// strikes this play, how many were placed late, the slice the phone last asked for, the look-ahead
-/// that called for and the most it reached this play (with the screen off). Debug builds only.
+/// that called for and the most it reached this play (with the screen off). Under them the fills
+/// (`FillProbe`): the longest wait between two, the most the render head jumped, the click's clock against
+/// the engine's, and the latest late strikes with what their fills saw. Debug builds only.
 struct BandChordsReadings: View {
     let chords: MetronomeChords
 
@@ -380,11 +360,36 @@ struct BandChordsReadings: View {
             let readings = chords.readings
             let rate = chords.voice.sampleRate
             let milliseconds = { (frames: Int64) in Int((Double(frames) / rate * 1_000).rounded()) }
-            Text("Debug · late \(readings.late) of \(readings.strikes) strikes · slice \(readings.latestSlice)"
-                 + " · look-ahead \(milliseconds(readings.horizon)) ms, most \(milliseconds(readings.mostHorizon)) ms")
-                .font(.pocketMono(.caption2))
-                .foregroundStyle(PocketColor.textSecondary)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Debug · late \(readings.late) of \(readings.strikes) strikes · slice \(readings.latestSlice)"
+                     + " · look-ahead \(milliseconds(readings.horizon)) ms,"
+                     + " most \(milliseconds(readings.mostHorizon)) ms")
+                Text(Self.fills(readings.probe))
+                ForEach(Array(readings.probe.late.enumerated()), id: \.offset) { _, late in
+                    Text(Self.line(late))
+                }
+            }
+            .font(.pocketMono(.caption2))
+            .foregroundStyle(PocketColor.textSecondary)
         }
+    }
+
+    private static func fills(_ probe: FillProbe.Readings) -> String {
+        let drift = probe.drift.map { "\($0.lowerBound) to \($0.upperBound)" } ?? "none"
+        let ahead = probe.chordsAhead.map { "\($0.lowerBound) to \($0.upperBound) ms" } ?? "none"
+        let waking = String(format: "%d ms at %.2f s", probe.longestWaitWaking,
+                            Double(probe.longestWaitWakingAfter) / 1_000)
+        return "Fills · longest wait \(probe.longestWait) ms, waking \(waking)"
+            + " · most idle \(probe.longestIdle), lock \(probe.longestLockWait), click \(probe.longestClick),"
+            + " band \(probe.longestBand) ms · jump \(probe.largestJump) ms · drift \(drift) · chords ahead \(ahead)"
+    }
+
+    private static func line(_ late: FillProbe.Late) -> String {
+        let since = late.since.map {
+            String(format: "%.2f s after %@", Double($0.milliseconds) / 1_000, $0.woke ? "waking" : "sleeping")
+        } ?? "before sleeping"
+        return "Late \(late.howLate) ms, \(since) · wait \(late.wait) ms (idle \(late.idle), lock \(late.lockWait)),"
+            + " head moved \(late.moved) ms, slice \(late.slice) ms"
     }
 }
 #endif

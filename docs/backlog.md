@@ -4,6 +4,23 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
+
+With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the
+click's part of a fill took 83 ms, the band's 62 ms, and a fill waited 76 ms for the lock), and a strum
+came in 20 ms late on the 100 ms the look-ahead is awake (ADR 0362, Not decided here). Tomisin, the
+same day: a follow-up, after the guitar's branch.
+
+- **The change:** look as far ahead as asleep (`MetronomeScheduler.asleepWait`, 768 ms at 44.1 kHz)
+  whenever the app isn't the active one, and keep it 3 s after it is again, as `LookAheadSlice` does
+  after waking. Nobody can change the band from another app, so it costs nothing there.
+- **It may also catch the moment the phone falls asleep**, 0358 D7's one late strike (36 to 84 ms on
+  the passes): if iOS says the app has left the front before the audio takes 85 ms slices, the
+  look-ahead is long before the slice grows. Only a phone pass says.
+- **To check it:** give the Debug probe's late lines each fill's own work time, so a strike placed late
+  by a fill held up partway shows as one. Pass it in Low Power Mode with a busy app in front, and lock
+  the phone a few times.
+
 ## Today's session, after ADR 0354 (built 2026-12-10)
 
 ADR 0354 made Today's session one question and put the goals on one sheet. Left open, for Tomisin:
@@ -315,10 +332,21 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - 6/8: one or two.
    - 3/4: one.
    - 2/4, 5/4 and 7/8 come later and show *none yet*.
+
+   **Built: ADR 0361** (2026-12-12), on `pocket-537-grooves`: two stand-ins, Rock and Jazz in 4/4,
+   until the producer's grooves join them as more tables; any other meter shows *None in 3/4 yet*.
+   No click setting of their own (0361 D6, Tomisin): the Mix page's click fader and the beat row's
+   *Downbeat* already do it, and the Groove page says so.
 6. **Chord loops**: a progression from My progressions, in a key or the exercise's key, with a rhythm,
    a sound and a level. **The chord strip is the one thing animated while playing.**
    - **Rhythm:** Comp (On 1, Two-feel, Charleston or Push, 4/4 first) or Strum (the existing patterns).
    - **Sound:** guitar, or keys if they're recorded.
+
+   **Built:** the keys in ADR 0358, merged 2026-12-12, and the guitar beside them in ADR 0362, on
+   `pocket-538-guitar-chords`: the comps as down-strums and three of the app's strum patterns, in the
+   app's own chord shapes, from 13 of the cut's notes. Boom-chick and Syncopated mute, built on the
+   muted strum, wait for one that sounds right (0362 D7). Not built yet: the chords in *Write a
+   progression*, two chords in a bar, and the Exercises' Backing section.
    - **In *Write a progression*:** a chord's length steps in beats below a bar and in bars above one
      (`ProgressionStep.bars` becomes beats), a bar strip shows where each chord falls, and the
      chord-type menu becomes a visible grid of all 23 types.
@@ -332,7 +360,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
 9. **Withdrawal thins only the click and drums**; the chords and drone play on. The count-in is the
    click and drums, with the chords and drone coming in on bar 1 (confirmed by Tomisin, 2026-11-30).
+   **Built:** the drone and the chords wait out the count-in in ADR 0360 D1; the drums play it, and
+   thin with the click, in ADR 0361 D3 and D4.
 10. **Recording a take with backing on turns the backing down.** ADR 0287's mic-only take stands.
+    **Built: ADR 0360 D2**, for the drone and the chords. The drums keep their level, as the click
+    does (Tomisin, 2026-12-12; ADR 0361 D5).
 11. **Engineering, agreed with Tomisin:**
     - **The scheduler moves off the main thread.** Today it's a 20 ms `Timer` on the main run loop
       (`StandaloneMetronomeEngine+Driver.swift:26`). It looks only a short way ahead and never stops a
@@ -360,6 +392,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro.
 - **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
 - **Sounds:**
+  - **Decided: lossless for drums (ADR 0361 D8).** 26 hits as Apple Lossless are 0.94 MB, 0.17 MB
+    more than AAC, so the drums play exactly the cut Tomisin approved. The note that led here:
   - Lossless compression for drums, because AAC adds about 50 ms of silence at the start. Check that a
     converted hit lands on the beat. **Checked (ADR 0327, 2026-11-30):** a hit converted by `afconvert`
     (2 112 priming frames recorded in the file) starts at 0.0 ms once `AVAudioFile` decodes it, on the
@@ -381,7 +415,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
      the metronome screen redesign builds on it. **Built: ADR 0353** slice 1, the drone in the metronome
      with its own page in the band sheet. The playing view (its slice 2) waits for the keys files:
      cut on 2026-12-11 (ADR 0357), still to be bundled.
-  5. Grooves.
+  5. Grooves. **Built: ADR 0361**, two stand-ins on `pocket-537-grooves`, stacked on ADR 0360's
+     branch.
   6. Chord loops.
 
 ### Recordings
@@ -390,7 +425,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 chosen by ear from comparison files and cut by `scripts/cut-sounds.py` into the brief's names: 84 kit
 hits with two kicks (`kick` for the rock side, `kick_jazz` for the jazz side), 51 keys notes with a
 gentle lo-fi tone built in, and 42 guitar notes. Every source is credited in the app, which needs a
-credits screen in the change that first ships one. Still to record: the four muted strums. The
+credits screen in the change that first ships one. Still to record: the four muted strums, which the
+guitar's two muting strums wait for, or for a mute made another way (ADR 0362 D7). The
 producer's part is the groove patterns; their keys may be tested against these later. The drone is
 synthesised (ADR 0352). What follows is the original plan.
 

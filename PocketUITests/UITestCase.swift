@@ -159,19 +159,39 @@ class UITestCase: XCTestCase {
         return destination.exists
     }
 
-    /// Turn a switch on, tapping the trailing end where the switch is drawn: a switch with a label spans
-    /// its whole row, and a tap on its middle lands on the label. Says whether it ended up on.
+    /// Turn a switch on, tapping its control (`control(of:in:)`): a switch with a label spans its whole row,
+    /// and a tap on its middle lands on the label. Says whether it ended up on.
     @MainActor
-    func turnOn(_ toggle: XCUIElement, in app: XCUIApplication) -> Bool {
+    func turnOn(_ toggle: XCUIElement, in app: XCUIApplication) -> Bool { flip(toggle, to: "1", in: app) }
+
+    /// Turn a switch off: `turnOn`'s twin. Scrolls only down the page, so call it while the switch is
+    /// on screen or below.
+    @MainActor
+    func turnOff(_ toggle: XCUIElement, in app: XCUIApplication) -> Bool { flip(toggle, to: "0", in: app) }
+
+    @MainActor
+    private func flip(_ toggle: XCUIElement, to value: String, in app: XCUIApplication) -> Bool {
         guard toggle.waitForExistence(timeout: Self.uiTimeout), scrollIntoView(toggle, in: app) else {
             return false
         }
-        for _ in 0..<3 where toggle.value as? String != "1" {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-            let switched = expectation(for: NSPredicate(format: "value == %@", "1"), evaluatedWith: toggle)
+        for _ in 0..<3 where toggle.value as? String != value {
+            control(of: toggle, in: app).tap()
+            let switched = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: toggle)
             _ = XCTWaiter().wait(for: [switched], timeout: 3)
         }
-        return toggle.value as? String == "1"
+        return toggle.value as? String == value
+    }
+
+    /// Where a switch is tapped. In a List row on iOS 18 the switch is the whole row, 362 pt wide, and
+    /// its control a second, unlabelled switch at the row's right end: 95 % across the row lands on the
+    /// control's last tenth of a point, and the tap does nothing (PR #519's full UI run, 2026-12-12). So
+    /// the control is tapped in its middle when there is one, and the switch's trailing end when not.
+    @MainActor
+    private func control(of toggle: XCUIElement, in app: XCUIApplication) -> XCUICoordinate {
+        let row = toggle.frame
+        let inner = app.switches.allElementsBoundByIndex.first { $0.frame.width < row.width && row.contains($0.frame) }
+        return inner?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            ?? toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5))
     }
 
     // MARK: - Text fields

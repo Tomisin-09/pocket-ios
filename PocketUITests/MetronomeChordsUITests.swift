@@ -83,6 +83,9 @@ final class MetronomeChordsUITests: UITestCase {
 
         let blues = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '12-bar blues'")).firstMatch
         XCTAssertTrue(tap(startFrom, until: blues, in: app), "Start from did not open again")
+        // Start from fills every bar as written, so the blues says its chords (ADR 0360 D3).
+        XCTAssertTrue(blues.label.contains("I7 – IV7 – V7"), "the blues' line: \(blues.label)")
+        if scrollIntoView(blues, in: app) { snapshot("chords-start-from-blues", in: app) }
         blues.tap()
         XCTAssertTrue(app.staticTexts["12 BARS, THEN AROUND AGAIN"].waitForExistence(timeout: Self.uiTimeout),
                       "the blues fills twelve bars")
@@ -97,6 +100,50 @@ final class MetronomeChordsUITests: UITestCase {
                       "Undo brings the bars back")
 
         checkMixDroneAndTile(in: app)
+    }
+
+    /// **Sound** picks the guitar (ADR 0362 D1, D2): its rhythms are the comp rhythms and three strums, the
+    /// strum picked is marked and written out under them, and the tile says it. Ends back on the keys,
+    /// chords off, as it found them, and the keys show no strums. The switch is flipped while the page is
+    /// at its top, where it is: `turnOn` and `turnOff` only scroll down. That each sound keeps its own
+    /// rhythm is checked in `GuitarStrummingTests`.
+    @MainActor
+    func testTheGuitarStrumsAndTheTileSaysHow() {
+        let app = launchApp()
+        openChords(in: app)
+        let power = app.switches["Play chords"]
+        XCTAssertTrue(turnOn(power, in: app), "the chords didn't turn on")
+        let guitar = app.buttons["Sound, Guitar"]
+        XCTAssertTrue(reveal(guitar, in: app), "Sound is not reachable under the bars")
+        let strum = app.staticTexts["Strum"]
+        XCTAssertTrue(tap(guitar, until: strum, in: app), "the guitar's strums did not appear")
+        XCTAssertTrue(guitar.isSelected, "Guitar is marked once picked")
+        XCTAssertTrue(app.staticTexts["Comp"].exists, "the comp rhythms are the guitar's too")
+        // The chips are in a lazy grid: one below the screen's edge isn't in the tree until the page is
+        // scrolled to it. The headings and the written strum are always there.
+        let reggae = app.buttons["Reggae"]
+        XCTAssertTrue(reveal(reggae, in: app), "Reggae out of reach")
+        reggae.tap()
+        let written = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Reggae: – U – U"))
+            .firstMatch
+        XCTAssertTrue(written.waitForExistence(timeout: Self.uiTimeout), "the strum is written out")
+        XCTAssertTrue(reggae.isSelected, "Reggae is marked once picked")
+        snapshot("chords-guitar", in: app)
+
+        app.navigationBars["The band"].buttons["Done"].tap()
+        let tile = app.buttons["Chords settings"]
+        XCTAssertTrue(scrollIntoView(tile, in: app))
+        XCTAssertTrue((tile.value as? String)?.hasSuffix("· Reggae") == true,
+                      "the tile says the strum: \(String(describing: tile.value))")
+        snapshot("chords-guitar-tile", in: app)
+
+        XCTAssertTrue(tap(tile, until: power, in: app), "the Chords page did not open again")
+        XCTAssertTrue(turnOff(power, in: app), "the chords didn't turn off")
+        let keys = app.buttons["Sound, Keys"]
+        XCTAssertTrue(reveal(keys, in: app), "Sound is not reachable under the bars")
+        keys.tap()
+        XCTAssertTrue(waitForDisappearance(of: strum), "the keys don't strum")
+        XCTAssertTrue(keys.isSelected, "back on the keys, as an earlier run found it")
     }
 
     /// The Mix page's Chords fader, the Drone page's follow switch, and the tile, Off.
@@ -120,9 +167,10 @@ final class MetronomeChordsUITests: UITestCase {
         snapshot("chords-tile", in: app)
     }
 
-    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9).
+    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9), the guitar's
+    /// (ADR 0362 D5) and the drums' two (ADR 0361 D10).
     @MainActor
-    func testSoundCreditsListTheKeys() {
+    func testSoundCreditsListTheKeysTheGuitarAndTheDrums() {
         let app = launchApp()
         let gear = app.buttons["Settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: Self.uiTimeout), "no Settings on Home")
@@ -135,6 +183,11 @@ final class MetronomeChordsUITests: UITestCase {
         let piano = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Meta Piano"))
             .firstMatch
         XCTAssertTrue(piano.waitForExistence(timeout: Self.uiTimeout), "the keys' library isn't credited")
+        for library in ["Meta Steel Guitar", "Virtuosity Drums", "Big Rusty Drums"] {
+            let credit = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", library))
+                .firstMatch
+            XCTAssertTrue(credit.exists, "\(library) isn't credited")
+        }
         snapshot("sound-credits", in: app)
     }
 }

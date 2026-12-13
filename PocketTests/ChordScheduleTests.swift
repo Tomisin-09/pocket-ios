@@ -23,13 +23,15 @@ final class ChordScheduleTests: XCTestCase {
         ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: ready, random: SeededRandom(seed: seed))
     }
 
-    /// The beats of bars `from..<to`, four to a bar unless said otherwise.
-    private func beats(bars range: Range<Int>, perBar: Int = 4) -> [MetronomeTimeline.Beat] {
+    /// The beats of bars `from..<to`, four to a bar unless said otherwise; those of `countIn`'s bars are
+    /// a count-in's.
+    private func beats(bars range: Range<Int>, perBar: Int = 4, countIn: Range<Int> = 0..<0)
+        -> [MetronomeTimeline.Beat] {
         range.flatMap { bar in
             (0..<perBar).map { index in
                 let sample = Int64(1_000 + (bar * perBar + index) * 100)
                 return MetronomeTimeline.Beat(sample: sample, indexInBar: index, beatsPerBar: perBar,
-                                              andSample: sample + 50)
+                                              andSample: sample + 50, countsIn: countIn.contains(bar))
             }
         }
     }
@@ -39,6 +41,23 @@ final class ChordScheduleTests: XCTestCase {
         Dictionary(grouping: schedule.notes, by: \.start).mapValues { notes in
             (notes.map(\.midi).min() ?? 0) % 12
         }
+    }
+
+    // MARK: - A count-in (ADR 0360 D1)
+
+    /// A ramp's count-in is the click's: bar 1 of the chords is the bar it counts in to.
+    func testTheChordsWaitOutACountInAndStartOnTheBarItCountsInTo() {
+        var chords = schedule(loop([aMajor, eMajor]))
+        chords.pass(beats: beats(bars: 0..<3, countIn: 0..<1), reach: open)
+        XCTAssertEqual(strikes(chords), [1_400: 9, 1_600: 9, 1_800: 4, 2_000: 4], "A from the bar after it")
+    }
+
+    /// Chords already playing when a ramp starts mid-play play on through its count-in.
+    func testChordsAlreadyPlayingPlayOnThroughACountIn() {
+        var chords = schedule(loop([aMajor, eMajor]))
+        chords.pass(beats: beats(bars: 0..<1), reach: open)
+        chords.pass(beats: Array(beats(bars: 0..<2, countIn: 1..<2).dropFirst(4)), reach: open)
+        XCTAssertEqual(strikes(chords), [1_000: 9, 1_200: 9, 1_400: 4, 1_600: 4])
     }
 
     // MARK: - The rhythms
@@ -135,7 +154,10 @@ final class ChordScheduleTests: XCTestCase {
         XCTAssertEqual(Set(chords.notes.map(\.start)), [1_000, 1_200], "still damping")
         chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: 1_300, margin: 0))
         XCTAssertEqual(Set(chords.notes.map(\.start)), [1_200])
-        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: 8_200, margin: 0))
+        let runOut = 1_200 + Int64(ChordSchedule.ringSeconds * 1_000)
+        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: runOut - 1, margin: 0))
+        XCTAssertEqual(Set(chords.notes.map(\.start)), [1_200], "still ringing")
+        chords.pass(beats: [], reach: ChordSchedule.Reach(rendered: runOut, margin: 0))
         XCTAssertTrue(chords.notes.isEmpty, "a recording that has run out")
     }
 
@@ -234,7 +256,8 @@ final class ChordScheduleTests: XCTestCase {
 
     func testAwakeTheLookAheadStaysTheClicks() {
         XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 512), 4_800)
-        XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 4_096), 12_800)
+        XCTAssertEqual(MetronomeScheduler.horizonFrames(sampleRate: 48_000, latestSlice: 4_096), 36_800,
+                       "asleep: three slices, and half a second for a fill that waits")
         for rhythm in [ChordRhythm.twoFeel, .push, .mix] {
             XCTAssertEqual(played(bpm: 200, rhythm: rhythm, asleepAfter: 60) { _ in 4_800 }.late, 0, "\(rhythm)")
         }

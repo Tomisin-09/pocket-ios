@@ -1,0 +1,691 @@
+{
+ "made": "2026-12-12",
+ "by": "scripts/encode-guitar.py (ADR 0362 D6)",
+ "cut_by": "scripts/cut-sounds.py (ADR 0357)",
+ "cut_commit": "3d5104e0",
+ "library": {
+  "title": "Meta Steel Guitar (Meta Open Sound)",
+  "by": "Meta Platforms",
+  "version": "1.0.0",
+  "licence": "CC0 1.0",
+  "url": "https://github.com/facebookincubator/Meta-open-sound"
+ },
+ "files": [
+  {
+   "file": "guitar_e2_m.m4a",
+   "sha256": "3473e9f916f38839158b7cc99ad2153a7adee34cbbeba508fc2046a1fb3f0ca9",
+   "midi": 40,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e2_m.wav",
+    "sha256": "a3a5f54cd4ecdad729fc6aeb3c328ad43c5f3f130487fa6e18c6701e3d3562a1",
+    "cut": {
+     "file": "guitar/e2_m.wav",
+     "sha256": "a3a5f54cd4ecdad729fc6aeb3c328ad43c5f3f130487fa6e18c6701e3d3562a1",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringLowE_Vel02_E2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -4.91
+      }
+     ],
+     "note": "LowE string, recorded strength 2 of 3; tuned -4.9 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e2_h.m4a",
+   "sha256": "d77edbdce4dd2b2bccef8762dd7b69c69aba2a0c989f8a0f584a8ff3ac3645b5",
+   "midi": 40,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e2_h.wav",
+    "sha256": "bed57a479290abc220ea17f54fd5e8b0cc479cf0ee34d0ce55718569d858dc43",
+    "cut": {
+     "file": "guitar/e2_h.wav",
+     "sha256": "bed57a479290abc220ea17f54fd5e8b0cc479cf0ee34d0ce55718569d858dc43",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringLowE_Vel03_E2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -14.54
+      }
+     ],
+     "note": "LowE string, recorded strength 3 of 3; tuned -14.5 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g2_m.m4a",
+   "sha256": "1c6d4a987a0b2f4564e5223c6a9bea9125ed93b7b31d57f227ee52082259cd7d",
+   "midi": 43,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g2_m.wav",
+    "sha256": "37dadc9d1b8cca86e7863ace3e4f86b441d5042758ed9812621a0f986dd03600",
+    "cut": {
+     "file": "guitar/g2_m.wav",
+     "sha256": "37dadc9d1b8cca86e7863ace3e4f86b441d5042758ed9812621a0f986dd03600",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringLowE_Vel02_G2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -12.39
+      }
+     ],
+     "note": "LowE string, recorded strength 2 of 3; tuned -12.4 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g2_h.m4a",
+   "sha256": "2ec7f1dbd837e5486996aca6979c84f9e3edd0f561fd715f6ef660b4c9119728",
+   "midi": 43,
+   "pick": "hard",
+   "frames": 344370,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g2_h.wav",
+    "sha256": "9603105bf2c494810b8e1b0eb8e1185aa8876f09a767fbc4a495f0e0feb27f17",
+    "cut": {
+     "file": "guitar/g2_h.wav",
+     "sha256": "9603105bf2c494810b8e1b0eb8e1185aa8876f09a767fbc4a495f0e0feb27f17",
+     "seconds": 7.809,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringLowE_Vel03_G2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -18.63
+      }
+     ],
+     "note": "LowE string, recorded strength 3 of 3; tuned -18.6 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb2_m.m4a",
+   "sha256": "926ccaf007d07ca378c92a2618db7e7114f6545874bb3ef51c719dba75e5fa4f",
+   "midi": 46,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb2_m.wav",
+    "sha256": "39ba833372ce3d5a4cb3575c318f479ac4e0dbdfea824f5797bb676ccbdbac77",
+    "cut": {
+     "file": "guitar/bb2_m.wav",
+     "sha256": "39ba833372ce3d5a4cb3575c318f479ac4e0dbdfea824f5797bb676ccbdbac77",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringA_Vel02_As2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -5.04
+      }
+     ],
+     "note": "A string, recorded strength 2 of 3; tuned -5.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb2_h.m4a",
+   "sha256": "f71d7be8a7124fb425376b03bb182a180220a04ed429641afa146d0a1745a73b",
+   "midi": 46,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb2_h.wav",
+    "sha256": "23c104166116d565d12a8b7de1eda46154b1013603f33c88c238118439087b03",
+    "cut": {
+     "file": "guitar/bb2_h.wav",
+     "sha256": "23c104166116d565d12a8b7de1eda46154b1013603f33c88c238118439087b03",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringA_Vel03_As2_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -7.42
+      }
+     ],
+     "note": "A string, recorded strength 3 of 3; tuned -7.4 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs3_m.m4a",
+   "sha256": "37330de8fff3ccf59db37f706cd7e6852bb90ba6cbe986bf5379e8a005529bd4",
+   "midi": 49,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs3_m.wav",
+    "sha256": "42520176f85b32728f33f0be7f3506de8be1cc2f6247ee990b9492b3dcfc7ec5",
+    "cut": {
+     "file": "guitar/cs3_m.wav",
+     "sha256": "42520176f85b32728f33f0be7f3506de8be1cc2f6247ee990b9492b3dcfc7ec5",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringA_Vel02_Cs3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -2.29
+      }
+     ],
+     "note": "A string, recorded strength 2 of 3; tuned -2.3 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs3_h.m4a",
+   "sha256": "148c95f4c7cbc45908b1556104c96bb5413c3a1fd2065590b5836aa9cdc0fa86",
+   "midi": 49,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs3_h.wav",
+    "sha256": "8894a8c802aeb93d2e9166a3b7212bd03873c51068e3816519edb2ade850922f",
+    "cut": {
+     "file": "guitar/cs3_h.wav",
+     "sha256": "8894a8c802aeb93d2e9166a3b7212bd03873c51068e3816519edb2ade850922f",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringA_Vel03_Cs3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -5.15
+      }
+     ],
+     "note": "A string, recorded strength 3 of 3; tuned -5.2 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e3_m.m4a",
+   "sha256": "02dc8b24375438013ef00833a599e09380fcb36fe67004510e7425c363b98391",
+   "midi": 52,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e3_m.wav",
+    "sha256": "a9bdcce83e5a29740021ff52e0d7a1882b6fd5ea1a306a2769e83336ac575229",
+    "cut": {
+     "file": "guitar/e3_m.wav",
+     "sha256": "a9bdcce83e5a29740021ff52e0d7a1882b6fd5ea1a306a2769e83336ac575229",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringD_Vel02_E3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -0.02
+      }
+     ],
+     "note": "D string, recorded strength 2 of 3; tuned -0.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e3_h.m4a",
+   "sha256": "609025ca91ef56f4069e4c1ba098e90edb7151f045d7d2825d309b11305fa11d",
+   "midi": 52,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e3_h.wav",
+    "sha256": "2756e7fb58321f6fe79d222c0ccccca40108a2ea7d9f7f5dbfdd0d416cec6e2f",
+    "cut": {
+     "file": "guitar/e3_h.wav",
+     "sha256": "2756e7fb58321f6fe79d222c0ccccca40108a2ea7d9f7f5dbfdd0d416cec6e2f",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringD_Vel03_E3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -1.53
+      }
+     ],
+     "note": "D string, recorded strength 3 of 3; tuned -1.5 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g3_m.m4a",
+   "sha256": "a92a2eb8ed649a81473936c8a04b159dbaf98b266d80e4a70187bf0961dc271c",
+   "midi": 55,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g3_m.wav",
+    "sha256": "8faea6bfbd14a14f965969035e34ec8563f44a6b82867fc226e68838302ef742",
+    "cut": {
+     "file": "guitar/g3_m.wav",
+     "sha256": "8faea6bfbd14a14f965969035e34ec8563f44a6b82867fc226e68838302ef742",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringG_Vel02_G3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -5.71
+      }
+     ],
+     "note": "G string, recorded strength 2 of 3; tuned -5.7 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g3_h.m4a",
+   "sha256": "d6f9e9d14a3d0ced9c366f173778e09484be5aaf85ccf8d8debffc32884bd128",
+   "midi": 55,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g3_h.wav",
+    "sha256": "6eb5b597b8a7dbac84d6b6de084b05a314a0cff1782c8ce48f3453005df3d494",
+    "cut": {
+     "file": "guitar/g3_h.wav",
+     "sha256": "6eb5b597b8a7dbac84d6b6de084b05a314a0cff1782c8ce48f3453005df3d494",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringG_Vel03_G3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -7.49
+      }
+     ],
+     "note": "G string, recorded strength 3 of 3; tuned -7.5 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb3_m.m4a",
+   "sha256": "3fc65d2cf64c511293a6f9c2440caa6b7353cdf1b1a693ab56acd8808b495efa",
+   "midi": 58,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb3_m.wav",
+    "sha256": "f4ea29becf5dbb807289e9aa6b16dd7e30f844b6d4f8c32c429c41b7ffe298b7",
+    "cut": {
+     "file": "guitar/bb3_m.wav",
+     "sha256": "f4ea29becf5dbb807289e9aa6b16dd7e30f844b6d4f8c32c429c41b7ffe298b7",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringG_Vel02_As3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -7.71
+      }
+     ],
+     "note": "G string, recorded strength 2 of 3; tuned -7.7 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb3_h.m4a",
+   "sha256": "ddd1eb5f865533dd0ef22ed2b78cd15f8122694693be78fe66544c68aa8d94c6",
+   "midi": 58,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb3_h.wav",
+    "sha256": "079d283a2d418ea106e492ef600af98c5daa18a1b2a17e8b3ea21f1370035731",
+    "cut": {
+     "file": "guitar/bb3_h.wav",
+     "sha256": "079d283a2d418ea106e492ef600af98c5daa18a1b2a17e8b3ea21f1370035731",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringG_Vel03_As3_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -9.89
+      }
+     ],
+     "note": "G string, recorded strength 3 of 3; tuned -9.9 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs4_m.m4a",
+   "sha256": "a92d1f5b8f1a0ca3ffeba1dbd6a34fb70bb75ce7fa437bfd1f5a3cf89056fa1c",
+   "midi": 61,
+   "pick": "medium",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs4_m.wav",
+    "sha256": "feb6dd1e99dc9bb59f8f993eccc007e335346fb7341b9a626bd2eaeb681a1208",
+    "cut": {
+     "file": "guitar/cs4_m.wav",
+     "sha256": "feb6dd1e99dc9bb59f8f993eccc007e335346fb7341b9a626bd2eaeb681a1208",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringB_Vel02_Cs4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -8.87
+      }
+     ],
+     "note": "B string, recorded strength 2 of 3; tuned -8.9 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs4_h.m4a",
+   "sha256": "08ea004f5085096d8dd9854d71b936bcc2232938bcec3e9e3def801b7de71a5e",
+   "midi": 61,
+   "pick": "hard",
+   "frames": 352800,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs4_h.wav",
+    "sha256": "5e11d155f6894034ba874a400d5d9cf5d16f1c34fa10047a9047af55e55a1205",
+    "cut": {
+     "file": "guitar/cs4_h.wav",
+     "sha256": "5e11d155f6894034ba874a400d5d9cf5d16f1c34fa10047a9047af55e55a1205",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringB_Vel03_Cs4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -12.19
+      }
+     ],
+     "note": "B string, recorded strength 3 of 3; tuned -12.2 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e4_m.m4a",
+   "sha256": "e53ad4b632f7103005de0641cae837e00d9172a7b534e3bfa72dbead1c9d38ef",
+   "midi": 64,
+   "pick": "medium",
+   "frames": 280844,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e4_m.wav",
+    "sha256": "88671d73adb1560b2dbaf1623d12dad955fb1c1bc1fac7480deb2738c094b6a6",
+    "cut": {
+     "file": "guitar/e4_m.wav",
+     "sha256": "88671d73adb1560b2dbaf1623d12dad955fb1c1bc1fac7480deb2738c094b6a6",
+     "seconds": 6.368,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_E4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -5.2
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned -5.2 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e4_h.m4a",
+   "sha256": "ada3aaaba8b0992b2a11c3ed13beb796ecc445d0f27b6c6796cc8ada005a7af8",
+   "midi": 64,
+   "pick": "hard",
+   "frames": 327254,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e4_h.wav",
+    "sha256": "fea895bdb2286219b91b271ba04cdbef4da2ef8d7ad7f4b783fee634aa68004c",
+    "cut": {
+     "file": "guitar/e4_h.wav",
+     "sha256": "fea895bdb2286219b91b271ba04cdbef4da2ef8d7ad7f4b783fee634aa68004c",
+     "seconds": 7.421,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel03_E4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -6.4
+      }
+     ],
+     "note": "HighE string, recorded strength 3 of 3; tuned -6.4 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g4_m.m4a",
+   "sha256": "4163b59acf86b0441e2b00327fd9716b3b3042a4b51ae800441919c4be4264bf",
+   "midi": 67,
+   "pick": "medium",
+   "frames": 314818,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g4_m.wav",
+    "sha256": "40f8746d6628f538ec91f3aa48e21127123e0b13f0ddb7435af0e60795ae85f8",
+    "cut": {
+     "file": "guitar/g4_m.wav",
+     "sha256": "40f8746d6628f538ec91f3aa48e21127123e0b13f0ddb7435af0e60795ae85f8",
+     "seconds": 7.139,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_G4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -6.8
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned -6.8 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g4_h.m4a",
+   "sha256": "74e94f3f24b32375f17f93d287f2481a68de189f405f9dc2c3d8a173f3552c9f",
+   "midi": 67,
+   "pick": "hard",
+   "frames": 319825,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g4_h.wav",
+    "sha256": "2e2647a49b9042f27f925f84abb592ee26375e445340235ac772f66609b69642",
+    "cut": {
+     "file": "guitar/g4_h.wav",
+     "sha256": "2e2647a49b9042f27f925f84abb592ee26375e445340235ac772f66609b69642",
+     "seconds": 7.252,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel03_G4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -9.98
+      }
+     ],
+     "note": "HighE string, recorded strength 3 of 3; tuned -10.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb4_m.m4a",
+   "sha256": "d7bff1e61be99f43c8c4078f5860052f5b8d6f66a987aaa314887f7e5933e284",
+   "midi": 70,
+   "pick": "medium",
+   "frames": 213057,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb4_m.wav",
+    "sha256": "abf280bb07eb5298788d55687c305333ee977237443e5890e4c24fccae31d1b4",
+    "cut": {
+     "file": "guitar/bb4_m.wav",
+     "sha256": "abf280bb07eb5298788d55687c305333ee977237443e5890e4c24fccae31d1b4",
+     "seconds": 4.831,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_As4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": 0.02
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned +0.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb4_h.m4a",
+   "sha256": "e6b2608eb533c763399c3e3fa8878a0fa2e56c4bce53b52ac0d37ee9c2af24e7",
+   "midi": 70,
+   "pick": "hard",
+   "frames": 243795,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb4_h.wav",
+    "sha256": "c239243c2336a62b5e0172b7fa0ce82f7fe379dd587e3ff718b53f75226043ee",
+    "cut": {
+     "file": "guitar/bb4_h.wav",
+     "sha256": "c239243c2336a62b5e0172b7fa0ce82f7fe379dd587e3ff718b53f75226043ee",
+     "seconds": 5.528,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel03_As4_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -0.22
+      }
+     ],
+     "note": "HighE string, recorded strength 3 of 3; tuned -0.2 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs5_m.m4a",
+   "sha256": "4036f042282ce0172e00867bd839b531cfd7f944c0d0d6983956f45ed23b388e",
+   "midi": 73,
+   "pick": "medium",
+   "frames": 242711,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs5_m.wav",
+    "sha256": "e16b22d5315aacaae18b6c05b23a3d968237bf7d5b4aa420f5e7a526fc8ef3b6",
+    "cut": {
+     "file": "guitar/cs5_m.wav",
+     "sha256": "e16b22d5315aacaae18b6c05b23a3d968237bf7d5b4aa420f5e7a526fc8ef3b6",
+     "seconds": 5.504,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_Cs5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -1.03
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned -1.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_cs5_h.m4a",
+   "sha256": "dc5445a420887d2c15121b4baacbd5fb0c165be70b14295f3b21ac9bdeaeff96",
+   "midi": 73,
+   "pick": "hard",
+   "frames": 259645,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/cs5_h.wav",
+    "sha256": "34c04cc898f682314b1d4131c26881c1f7a9bf3d3e878bfd445720f26a459661",
+    "cut": {
+     "file": "guitar/cs5_h.wav",
+     "sha256": "34c04cc898f682314b1d4131c26881c1f7a9bf3d3e878bfd445720f26a459661",
+     "seconds": 5.888,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel03_Cs5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -6.05
+      }
+     ],
+     "note": "HighE string, recorded strength 3 of 3; tuned -6.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e5_m.m4a",
+   "sha256": "bcfe20daf397749e7e5bcf76a28d4c019eefbe5285b0ea9908dbfec2d0d1a10b",
+   "midi": 76,
+   "pick": "medium",
+   "frames": 189086,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e5_m.wav",
+    "sha256": "e32417e010ee7b852efbff1c8964adba235b646b7051a3bc908946ecc60602b5",
+    "cut": {
+     "file": "guitar/e5_m.wav",
+     "sha256": "e32417e010ee7b852efbff1c8964adba235b646b7051a3bc908946ecc60602b5",
+     "seconds": 4.288,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_E5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -4.96
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned -5.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_e5_h.m4a",
+   "sha256": "c9d9329144cd9747ebc9887f9ab349cbe1556ac3ffd0db3c07b170094a955b74",
+   "midi": 76,
+   "pick": "hard",
+   "frames": 220793,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/e5_h.wav",
+    "sha256": "40eeecef354d2fde5acb5412e998c2d85d101a5ffbd2f5b57e282425225c0e92",
+    "cut": {
+     "file": "guitar/e5_h.wav",
+     "sha256": "40eeecef354d2fde5acb5412e998c2d85d101a5ffbd2f5b57e282425225c0e92",
+     "seconds": 5.007,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel03_E5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": -6.24
+      }
+     ],
+     "note": "HighE string, recorded strength 3 of 3; tuned -6.2 cents; set gain +5.97 dB"
+    }
+   }
+  }
+ ]
+}

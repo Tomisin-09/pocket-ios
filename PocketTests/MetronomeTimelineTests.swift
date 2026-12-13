@@ -302,6 +302,22 @@ final class MetronomeTimelineTests: XCTestCase {
         XCTAssertEqual(fill.downbeats, [beat(0)])
     }
 
+    /// A count-in's beats are marked, counted from the play's first, so the band can wait them out
+    /// (ADR 0360 D1).
+    func testACountInsBeatsAreMarked() {
+        var timeline = timeline(ClickGrid(ticksPerBeat: 2, beatLevels: [.accent, .beat, .beat, .beat]))
+        timeline.countInBeats = 0..<4
+        var marked: [Bool] = []
+        var render: Int64 = 0
+        while render <= 200_000 {
+            marked += timeline.fillBars(renderSample: render, horizonFrames: horizon, leadFrames: lead).beats
+                .map(\.countsIn)
+            render += 480
+        }
+        XCTAssertEqual(marked.prefix(8), [true, true, true, true, false, false, false, false],
+                       "the first bar counts in, the second doesn't")
+    }
+
     func testSubdivisionsAreNotDownbeats() {
         var timeline = timeline(ClickGrid(ticksPerBeat: 4, beatLevels: [.accent, .beat, .beat, .beat]))
         XCTAssertEqual(downbeats(&timeline, to: 200_000), [beat(0), beat(4), beat(8)])

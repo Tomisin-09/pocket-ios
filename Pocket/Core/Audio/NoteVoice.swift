@@ -2,20 +2,21 @@ import Accelerate
 import AVFoundation
 import os
 
-/// The keys' voice (ADR 0358 D7): an `AVAudioSourceNode` on the main mixer at mono, like the drone's
-/// (`DroneVoice`), whose render block asks `KeysRenderer` for each slice as the hardware pulls it. A
-/// chord rings across many slices, is cut short by the next strike and plays its notes faster or
-/// slower, so it is rendered where the phone asks for audio and can't run dry with the screen off.
+/// A voice that plays recordings (ADR 0358 D7, 0361): the keys' and the drums'. An `AVAudioSourceNode`
+/// on the main mixer at mono, like the drone's (`DroneVoice`), whose render block asks `NoteRenderer`
+/// for each slice as the hardware pulls it. A chord rings across many slices, is cut short by the next
+/// strike and plays its notes faster or slower; a cymbal rings for seconds under the hits after it. So
+/// they are rendered where the phone asks for audio, and can't run dry with the screen off.
 @MainActor
-final class KeysVoice {
+final class NoteVoice {
 
-    let renderer: KeysRenderer
+    let renderer: NoteRenderer
     let sampleRate: Double
     private let node: AVAudioSourceNode
 
     init(sampleRate: Double = 44_100) {
         self.sampleRate = sampleRate
-        renderer = KeysRenderer(sampleRate: sampleRate)
+        renderer = NoteRenderer()
         node = Self.makeNode(renderer: renderer, sampleRate: sampleRate)
     }
 
@@ -26,13 +27,13 @@ final class KeysVoice {
         engine.connect(node, to: engine.mainMixerNode, format: format)
     }
 
-    /// The chords' level in the mix (ADR 0358 D8).
+    /// The part's level in the mix (ADR 0358 D8).
     var volume: Float = 1 {
         didSet { node.volume = volume }
     }
 
     /// `nonisolated` and `@Sendable`, as the drone's is: the audio thread calls the block.
-    nonisolated private static func makeNode(renderer: KeysRenderer, sampleRate: Double) -> AVAudioSourceNode {
+    nonisolated private static func makeNode(renderer: NoteRenderer, sampleRate: Double) -> AVAudioSourceNode {
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)
         let block: AVAudioSourceNodeRenderBlock = { @Sendable isSilence, timestamp, frameCount, bufferList in
             let buffers = UnsafeMutableAudioBufferListPointer(bufferList)
@@ -49,13 +50,16 @@ final class KeysVoice {
     }
 }
 
-/// Renders the keys on the audio thread (ADR 0358 D7), from the notes the scheduler last handed over.
+/// Renders recorded notes on the audio thread (ADR 0358 D7): the keys' chords, the drums' hits (ADR 0361)
+/// and the guitar's strings (ADR 0362), from the notes the scheduler last handed over. A note is a
+/// recording read from its start, at a rate, with a gain, until it runs out or is stopped, then damped
+/// over its own `damp`: a chord over 0.1 s, a drum over 30 ms, a string over 25 or 60 ms.
 ///
 /// **Real-time safe**, as `DroneRenderer` is: it only *tries* the lock, keeps its own copy of the last
 /// state, reads notes and samples through raw pointers, and works in buffers made once, up front. Each
 /// note is read with Accelerate's interpolation (`vDSP_vlint`) rather than a sample-by-sample loop,
 /// which a Debug build, the one tested on the phone, runs about twenty times slower.
-final class KeysRenderer: @unchecked Sendable {
+final class NoteRenderer: @unchecked Sendable {
 
     /// One note as the audio thread reads it, on the click's timeline.
     struct Note: @unchecked Sendable {
@@ -64,9 +68,11 @@ final class KeysRenderer: @unchecked Sendable {
         /// Recorded frames per output frame: faster for a note above the recording.
         let rate: Double
         let start: Int64
-        /// Where its damping begins, `Int64.max` until the next strike.
+        /// Where its damping begins, `Int64.max` until it is stopped.
         let end: Int64
         let gain: Float
+        /// How many frames it takes to die away once stopped: at least 1.
+        let damp: Int64
     }
 
     /// A set of notes handed over together. The scheduler keeps each one until the audio thread has
@@ -107,15 +113,13 @@ final class KeysRenderer: @unchecked Sendable {
     /// The most frames read at once; longer stretches go in turns.
     static let chunk = 1024
 
-    let dampFrames: Int64
     private let lock = OSAllocatedUnfairLock(uncheckedState: Shared())
     /// The audio thread's own copy of the state, and its working buffers, touched by nothing else.
     private let current: UnsafeMutablePointer<Shared>
     private let positions: UnsafeMutablePointer<Float>
     private let scratch: UnsafeMutablePointer<Float>
 
-    init(sampleRate: Double) {
-        dampFrames = max(1, Int64((ChordSchedule.dampSeconds * sampleRate).rounded()))
+    init() {
         current = .allocate(capacity: 1)
         current.initialize(to: Shared())
         positions = .allocate(capacity: Self.chunk)
@@ -155,14 +159,15 @@ final class KeysRenderer: @unchecked Sendable {
     }
 
     /// Add one note's part of the slice into `output`: steady up to its damping, then fading to nothing
-    /// over `dampFrames`. Returns whether it sounds in the slice at all.
+    /// over its `damp`. Returns whether it sounds in the slice at all.
     private func add(_ note: Note, from sliceStart: Int64, count: Int,
                      into output: UnsafeMutablePointer<Float>) -> Bool {
         guard note.frames > 2, note.rate > 0 else { return false }
         // The last output frame whose read stays inside the recording, with a frame to spare for the
         // interpolation's neighbour.
         let runsOut = note.start + Int64((Double(note.frames - 2) / note.rate).rounded(.down))
-        let dies = note.end == .max ? Int64.max : note.end + dampFrames
+        let damp = max(1, note.damp)
+        let dies = note.end == .max ? Int64.max : note.end + damp
         let stop = min(sliceStart + Int64(count), dies, runsOut)
         let from = max(sliceStart, note.start)
         guard from < stop else { return false }
@@ -173,7 +178,7 @@ final class KeysRenderer: @unchecked Sendable {
         }
         let dampFrom = max(from, note.end)
         if dampFrom < stop {
-            let step = -note.gain / Float(dampFrames)
+            let step = -note.gain / Float(damp)
             let gain = note.gain + step * Float(dampFrom - note.end)
             play(note, Span(from: dampFrom, to: stop, gain: gain, step: step),
                  into: output + Int(dampFrom - sliceStart))

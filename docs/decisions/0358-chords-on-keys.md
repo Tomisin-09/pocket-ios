@@ -23,6 +23,10 @@
   settled for the keys, and D2's rule that no file made from the libraries enters the repo gives way for
   the files the app plays, D6) · ADR 0325 (its 100 ms look-ahead grows while the keys play and the phone
   renders large slices, D7)
+- **Amended by:** ADR 0362 — D8: asleep, the look-ahead also covers half a second of a fill waiting,
+  768 ms at 44.1 kHz where D7 here gives 267 ms at 48 kHz, and keeps that for 3 s after the phone wakes.
+  The fills waited 300 to 370 ms with the phone asleep and as it woke (the phone pass of 2026-12-13),
+  and a strum came in late on unlocking. D7's three slices, its margin and the rest of it stand.
 - **Relates to:** 0218 (*Use a progression* and My progressions, which *Start from* fills the bars
   from) · 0123 (how a note is spelled, which decides how chords are named) · 0352 (the drone's renderer,
   which the keys voice follows) · 0325 (the timeline the strikes are placed on) · 0326 (swing) · 0346
@@ -226,7 +230,9 @@ full.
   readings under the strip: strikes, late ones, the latest slice, the look-ahead and the most it reached
   this play, since the latest is back to 100 ms by the time the phone is unlocked to read it. On the
   second phone pass, locked: one strike of 78 late on the first play, in the moment the phone locked,
-  and none after.
+  and none after. (Since 0362 D8, asleep and for 3 s after waking, the look-ahead also covers half a
+  second of a fill waiting: on the guitar's phone pass the fills waited 300 to 370 ms as the phone slept
+  and woke, and a strum came in late on unlocking.)
 
 ### D8. The Chords tile and page
 

@@ -5,7 +5,7 @@ The chords play Meta Piano's medium strength: the 17 `keys_*_m.wav` notes that `
 cut (ADR 0357), three semitones apart from C2 to C6. This encodes each as AAC at 128 kbps with
 `afconvert` (macOS), which keeps the encoder's priming in the file, so every note decodes at its
 original length with its sound starting on the same sample. It writes them to `Pocket/Resources/Keys/`
-with `provenance.json`, which traces each shipped file to the cut file and the library it came from.
+with `keys-provenance.json`, which traces each shipped file to the cut file and the library it came from.
 
 The cut WAVs and the libraries stay out of the repo (ADR 0357 D2); the shipped files are in it, made
 again by running this.
@@ -88,7 +88,7 @@ def main():
         "library": library,
         "files": files,
     }
-    (OUT / "provenance.json").write_text(json.dumps(provenance, indent=1, ensure_ascii=False) + "\n")
+    (OUT / "keys-provenance.json").write_text(json.dumps(provenance, indent=1, ensure_ascii=False) + "\n")
     total = sum((OUT / f["file"]).stat().st_size for f in files)
     print(f"{len(files)} notes, {total / 1e6:.2f} MB, in {OUT.relative_to(REPO)}")
 

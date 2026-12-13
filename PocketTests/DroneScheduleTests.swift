@@ -79,7 +79,7 @@ final class DroneScheduleTests: XCTestCase {
                 if let action = actions[time] { feed.update(renderer: renderer, render: head, action) }
                 let fill = timeline.fillBars(renderSample: head, horizonFrames: horizon, leadFrames: lead)
                 clicks += fill.clicks
-                feed.fill(renderer: renderer, render: head, offset: 0, downbeats: fill.downbeats)
+                feed.fill(renderer: renderer, render: head, offset: 0, downbeats: fill.downbeatBeats)
             }
             time += step
         }
@@ -110,9 +110,9 @@ final class DroneScheduleTests: XCTestCase {
     func testADownbeatTheAudioThreadMayAlreadyHaveReachedWaitsForTheNext() {
         var schedule = drone(constant(0.5))
         // Beat 0 lands at 2 646, inside a reach that is safe only from 3 000.
-        schedule.pass(downbeats: [lead], reach: DroneSchedule.Reach(rendered: 2_000, margin: 1_000))
+        schedule.pass(downbeats: downbeats(lead), reach: DroneSchedule.Reach(rendered: 2_000, margin: 1_000))
         XCTAssertTrue(schedule.layers.isEmpty)
-        schedule.pass(downbeats: [lead + bar], reach: DroneSchedule.Reach(rendered: 2_441, margin: margin))
+        schedule.pass(downbeats: downbeats(lead + bar), reach: DroneSchedule.Reach(rendered: 2_441, margin: margin))
         XCTAssertEqual(schedule.layers.map(\.fades.inStart), [lead + bar], "bar 1 instead")
     }
 
@@ -282,13 +282,13 @@ final class DroneScheduleTests: XCTestCase {
             }
         }
         renderSlice(at: 0)
-        feed.fill(renderer: renderer, render: 0, offset: 0, downbeats: [lead])
+        feed.fill(renderer: renderer, render: 0, offset: 0, downbeats: downbeats(lead))
         XCTAssertEqual(feed.keptStates, 1, "beat 0's layer, handed over")
         feed.update(renderer: renderer, render: 0) { drone, _ in drone.change(to: self.constant(0.3)) }
         feed.update(renderer: renderer, render: 0) { drone, reach in drone.setDroneOn(false, reach: reach) }
         XCTAssertEqual(feed.keptStates, 2, "the audio thread hasn't taken the fade-out yet")
         renderSlice(at: 441)
-        feed.fill(renderer: renderer, render: 441, offset: 0, downbeats: [])
+        feed.fill(renderer: renderer, render: 441, offset: 0, downbeats: downbeats())
         XCTAssertEqual(feed.keptStates, 1, "it renders from the fade-out now: the state before can go")
     }
 
@@ -305,7 +305,7 @@ final class DroneScheduleTests: XCTestCase {
             }
         }
         feed.begin(drone(constant(0.5)), renderer: renderer)
-        feed.fill(renderer: renderer, render: 0, offset: 0, downbeats: [1_000])
+        feed.fill(renderer: renderer, render: 0, offset: 0, downbeats: downbeats(1_000))
         render(from: 0)                                   // in from 1 000, rendered through 2 000
         feed.update(renderer: renderer, render: 2_000) { drone, reach in drone.finish(reach: reach) }
         feed.end()
@@ -314,5 +314,33 @@ final class DroneScheduleTests: XCTestCase {
         feed.begin(drone(constant(0.5)), renderer: renderer)
         render(from: 4_000)                               // the old fade would run to 8 060
         XCTAssertTrue(output.allSatisfy { $0 == 0 }, "a new play starts with no drone and no clock")
+    }
+}
+
+// MARK: - A count-in (ADR 0360 D1), and the downbeats a fill hands over
+
+extension DroneScheduleTests {
+    /// Downbeats at `samples`, as a fill hands them over; `countsIn` marks them as a count-in's.
+    private func downbeats(_ samples: Int64..., countsIn: Bool = false) -> [MetronomeTimeline.Beat] {
+        samples.map { MetronomeTimeline.Beat(sample: $0, indexInBar: 0, beatsPerBar: 4, andSample: $0 + beat / 2,
+                                             countsIn: countsIn) }
+    }
+
+    /// A ramp's count-in is the click's: the drone comes in on the bar it counts in to, not under it.
+    func testItWaitsOutACountInAndComesInOnTheBarItCountsInTo() {
+        let heard = run(drone(constant(0.5)), to: 2 * bar, timelineActions: [0: { $0.countInBeats = 0..<4 }])
+        XCTAssertEqual(heard.audio.firstIndex { $0 != 0 }, Int(lead + bar) + 1, "silent through the count-in")
+    }
+
+    /// A drone already sounding when a ramp starts mid-play plays on, and a change to it still crosses
+    /// over at the next downbeat, count-in or not.
+    func testADroneAlreadySoundingCrossesOverOnACountInsDownbeat() {
+        var schedule = drone(constant(0.5))
+        let reach = DroneSchedule.Reach(rendered: 0, margin: margin)
+        schedule.pass(downbeats: downbeats(lead), reach: reach)
+        schedule.change(to: constant(0.3))
+        schedule.pass(downbeats: downbeats(lead + bar, countsIn: true), reach: reach)
+        XCTAssertEqual(schedule.layers.map(\.fades.inStart), [lead, lead + bar], "crossed over on the count-in")
+        XCTAssertEqual(schedule.layers.first?.fades.outStart, lead + bar)
     }
 }
