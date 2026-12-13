@@ -46,7 +46,15 @@ extension EnvironmentValues {
 extension Color {
     /// The colour `role` takes in whatever theme it is drawn in. See `MoonThemeTrait`.
     init(themed role: ThemeRole) {
+        self.init(themed: role, dark: role)
+    }
+
+    /// `light`'s colour in light mode and `dark`'s in dark, each as the theme draws it: for a surface that
+    /// must stay dark under light words in both, where its family's own shade is too light in dark mode
+    /// (the chord card, ADR 0363 D9).
+    init(themed light: ThemeRole, dark: ThemeRole) {
         self.init(uiColor: UIColor { traits in
+            let role = traits.userInterfaceStyle == .dark ? dark : light
             let name = traits[MoonThemeTrait.self].colorSet(role)
             // A colour set this mapping names but the catalog lacks would draw nothing; magenta makes
             // it impossible to miss, and `MoonThemeTests` fails on it first.

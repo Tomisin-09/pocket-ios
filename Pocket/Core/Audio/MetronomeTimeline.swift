@@ -73,6 +73,11 @@ struct MetronomeTimeline: Sendable {
         /// The tick's place in its beat (0 is the beat itself), so the dots between beats can light
         /// when their tick sounds (ADR 0326). Read with swing, so a swung tick lights when it sounds.
         let tickInBeat: Int
+        /// Bars since the play stretch began, counted across meter changes: what the playing view's
+        /// title counts (ADR 0363 D3).
+        var bar = 0
+        /// The heard bar's length in beats, in the meter that was sounding (ADR 0363 D8).
+        var beatsPerBar = 4
     }
 
     /// A stretch of grid with one shape. Ticks are counted from the segment's own tick 0, which is
@@ -86,6 +91,8 @@ struct MetronomeTimeline: Sendable {
         var scheduledThrough = -1
         /// Beats since the play stretch began, at tick 0.
         var firstBeat = 0
+        /// Bars since the play stretch began, at tick 0, which is always a downbeat.
+        var firstBar = 0
         /// ADR 0132 §8's cycle origin, in this segment's ticks. A new segment starts without one, so
         /// a meter or subdivision change restarts the cycle full, as a re-anchor always did.
         var drillOriginTick: Int?
@@ -273,7 +280,8 @@ struct MetronomeTimeline: Sendable {
         }
         previous = current
         current = Segment(grid: grid, bpm: current.bpm, origin: sample,
-                          firstBeat: current.firstBeat + tick / max(1, current.grid.ticksPerBeat))
+                          firstBeat: current.firstBeat + tick / max(1, current.grid.ticksPerBeat),
+                          firstBar: current.firstBar + tick / current.grid.ticksPerBar)
     }
 
     // MARK: - How a tick sounds
@@ -352,7 +360,8 @@ struct MetronomeTimeline: Sendable {
         }
         return Heard(beat: segment.firstBeat + beat, beatInBar: beat % segment.grid.beatsPerBar,
                      drillBar: drillBar,
-                     tickInBeat: tick(at: max(0, offset), perTick: perTick, grid: segment.grid) % ticksPerBeat)
+                     tickInBeat: tick(at: max(0, offset), perTick: perTick, grid: segment.grid) % ticksPerBeat,
+                     bar: segment.firstBar + beat / segment.grid.beatsPerBar, beatsPerBar: segment.grid.beatsPerBar)
     }
 
     /// The tick sounding `offset` frames into a segment. Swung, the second of each pair begins where

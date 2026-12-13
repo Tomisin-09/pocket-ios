@@ -6,6 +6,8 @@
   take (D5).
   Built on `pocket-537-grooves`, stacked on ADR 0360's branch.
 - **Date:** 2026-12-12
+- **Amended by:** ADR 0363 (2026-12-13) — its open question, the drums in the playing view, is settled:
+  the Groove is a switch in the band row, and its lanes are not drawn (0363 D5). The rest stands.
 - **Relates to:** 0353 (the band: its Groove tile and page join D3 and D5) · 0357 (the CC0 kit and the
   cut it ships from) · 0358 (the keys' renderer and voice, which the drums now share, and Sound credits)
   · 0360 (the count-in and the take, whose *Not decided here* left the drums to this ADR) · 0132 (click
@@ -123,7 +125,7 @@ Drums by Karoryfer Samples, both CC0, under the same line that none of them endo
   scale. A mix-wide answer, a trim like the song player's (ADR 0140 §5) or something else, is its own
   decision, made with the phone. On 2026-12-12 Tomisin heard nothing distort with every fader up.
 - **The drums in the playing view** (ADR 0353 slice 2). The backlog's rule stands: the drum lanes are
-  not animated.
+  not animated. Settled by ADR 0363 D5: the Groove is a switch in the band row, with no lanes.
 
 ## Consequences
 

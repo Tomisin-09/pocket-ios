@@ -25,6 +25,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **The metronome's playing view** (ADR 0363). While the click plays, the screen is about the music.
+  With Chords on, a card leads it: the chord you are hearing, large; the next chord that changes, with
+  the beats until it (*Next · in 8*); and the line of four bars being played, the bar you are in filling
+  beat by beat, with *Line 2 of 3* under it on a longer loop. It changes chord on the beat you hear the
+  chord, not before. With Chords off there is no card, and the beat row and the tempo are larger. The
+  beat row is still where you change a beat, and − / +, typing the tempo and TAP all stay. Under the
+  tempo, a running ramp says what it does next: *Counting in · 3*, *+2 in 3 bars, to 120*, then
+  *Reached 120*. Under the title, *Bar 5 of 12 · 4/4*, or *Paused*. Above the buttons, **The band**
+  has a switch for each part, Click, Drone, Chords and Groove, the same switch as its tile's, and
+  **Mix ›** opens their levels. **Pause** goes back to the screen you set things up on, with **Resume**
+  beside TAP.
 - **The guitar plays the chords** (ADR 0362). The Chords page has **Sound**: Keys or **Guitar**. The
   guitar strums the same bars, string by string, in the app's own chord shapes: the open shape where
   one fits, otherwise the lowest grip. Its **Rhythm** has the keys' five comp rhythms, each strike a
@@ -369,6 +380,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **The metronome's beat dot stays on the click you hear when headphones come or go** (ADR 0363 D8).
+  The dot allows for the time the sound takes to reach you, a fifth of a second or so over Bluetooth,
+  but it measured that only when the click started. Headphones connected while it played left the dot
+  ahead of the click, and resuming on the speaker after they came out left it behind, until the next
+  Start. It is now measured again on Resume and whenever the sound moves to another output, and the
+  new chord card keeps to the same moment.
 - **Section headings no longer look greyed out.** On Practice ▸ Loops each song heading was set in a
   faint grey, fainter than the number of loops beside it, so a list with every song closed read as
   switched off, in light and dark. The song library's headings (the letters, and the Mastery and

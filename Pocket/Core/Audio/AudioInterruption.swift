@@ -32,13 +32,18 @@ enum AudioInterruption {
 /// no screen has to remember to listen, and a screen that plays one of them for something that isn't
 /// practice (*Watch it on the neck*) is covered too.
 ///
+/// **And `onRouteChange`, if given, on every route change,** after `onCut` when the output went away:
+/// headphones in or out, a car, a take's category. The metronome reads its output's delay again there,
+/// so its dot and chord card stay on what is heard (ADR 0363 D8).
+///
 /// A class, so letting go of it stops the observing: the engine that holds it can't remove an observer
 /// from its own `deinit`, which Swift 6 keeps off the main actor. Nothing resumes when an interruption
-/// ends (ADR 0323 D2), so there is no second callback.
+/// ends (ADR 0323 D2), so an ending calls nothing.
 final class AudioInterruptionObserver {
     private let tokens: [NSObjectProtocol]
 
-    init(onCut: @escaping @MainActor @Sendable () -> Void) {
+    init(onCut: @escaping @MainActor @Sendable () -> Void,
+         onRouteChange: (@MainActor @Sendable () -> Void)? = nil) {
         // On the main queue, as `KeyboardDismissAccessory` observes: nothing promises the session posts
         // there, and a route change arrives on a queue of its own.
         let center = NotificationCenter.default
@@ -48,8 +53,11 @@ final class AudioInterruptionObserver {
                 MainActor.assumeIsolated { onCut() }
             },
             center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { note in
-                guard AudioInterruption.outputWentAway(note.userInfo) else { return }
-                MainActor.assumeIsolated { onCut() }
+                let wentAway = AudioInterruption.outputWentAway(note.userInfo)
+                MainActor.assumeIsolated {
+                    if wentAway { onCut() }
+                    onRouteChange?()
+                }
             }
         ]
     }

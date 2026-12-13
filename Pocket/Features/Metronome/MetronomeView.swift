@@ -10,6 +10,9 @@ import UIKit
 /// then **the band** as tiles (Ramp and Drone), and at the bottom, in reach of a thumb, TAP · Start ·
 /// the take arm. The beat row reads the same generated grid as the audio so the two stay in step.
 ///
+/// **While the click plays it is the stage view** (ADR 0363, `+Stage`): the chord card, the beat row and
+/// the tempo larger, and the band's switches above the buttons. Pause goes back to A.
+///
 /// A pure **free-play tool** (ADR 0046): exercises and command-anchored training routines now
 /// live in the top-level **Practice** space, not here. The automator's role is *discovery* —
 /// ramp until your hands break down — and the toolbar's bookmark opens **Presets** (ADR 0346): saved
@@ -80,39 +83,27 @@ struct MetronomeView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // `BeatIndicator` is an isolated struct so the engine's ~50 Hz `currentBeat`
-                // updates re-render only it — not this body, which would otherwise rebuild the
-                // controls (and dismiss the time-signature menu) on every beat.
-                ScrollView {
-                    VStack(spacing: 20) {
-                        // The dots and the meter read as one thing: how the bar is counted, and the
-                        // control that sets it. The dots are the row's editor (ADR 0326).
-                        VStack(spacing: 8) {
-                            VStack(spacing: 2) {
-                                BeatIndicator(engine: engine, editable: true)
-                                Text("Tap a beat to change it")
-                                    .font(.futura(.caption))
-                                    .foregroundStyle(PocketColor.textSecondary)
-                                    .accessibilityHidden(true)   // each beat's hint says it
-                            }
-                            meterChip
-                            loadedPresetControls
-                        }
-                        VStack(spacing: 4) {
-                            tempoReadout
-                            TempoTape(engine: engine)
-                        }
-                        bandSection
-                    }
-                    .padding(24)
+                // Playing is the stage view; stopped and paused are A, where Pause reaches the setup
+                // (ADR 0363 D1). `BeatIndicator` is an isolated struct so the engine's ~50 Hz
+                // `currentBeat` updates re-render only it — not this body, which would otherwise rebuild
+                // the controls (and dismiss the time-signature menu) on every beat.
+                if engine.transport == .playing {
+                    stage
+                } else {
+                    controls
                 }
-                .scrollDismissesKeyboard(.interactively)
-                // Transport stays pinned below the scrollable controls — except while typing.
+                // The buttons stay pinned below — except while typing. Playing, the band row sits above
+                // them, so the chord card coming or going moves neither (ADR 0363 D5).
                 if !keyboardUp {
-                    transport
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 24)
-                        .padding(.top, 12)
+                    VStack(spacing: 14) {
+                        if engine.transport == .playing {
+                            StageBandRow(engine: engine) { bandPage = .mix }
+                        }
+                        transport
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
+                    .padding(.top, 12)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -130,10 +121,7 @@ struct MetronomeView: View {
                     .accessibilityLabel("Back")
                 }
                 ToolbarItem(placement: .principal) {
-                    Text("Metronome")
-                        .font(.futura(.headline))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .accessibilityAddTraits(.isHeader)
+                    MetronomeTitle(engine: engine)
                 }
                 // **Presets** (ADR 0346 D5) — the journal pencil's old slot, then *Save as exercise*'s
                 // (ADR 0260), which is now a row in the sheet.
@@ -179,6 +167,35 @@ struct MetronomeView: View {
                                  onDelete: unloadIfLoaded)
         }
         .saveFailedAlert(isPresented: $updateFailed) { updateFailed = !modelContext.saveOrLog() }
+    }
+
+    /// Layout A (ADR 0353 D1): the beat row and Time & feel, the tempo and its tape, and the band's tiles.
+    /// Stopped and paused (ADR 0363 D1).
+    private var controls: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                // The dots and the meter read as one thing: how the bar is counted, and the
+                // control that sets it. The dots are the row's editor (ADR 0326).
+                VStack(spacing: 8) {
+                    VStack(spacing: 2) {
+                        BeatIndicator(engine: engine, editable: true)
+                        Text("Tap a beat to change it")
+                            .font(.futura(.caption))
+                            .foregroundStyle(PocketColor.textSecondary)
+                            .accessibilityHidden(true)   // each beat's hint says it
+                    }
+                    meterChip
+                    loadedPresetControls
+                }
+                VStack(spacing: 4) {
+                    tempoReadout
+                    TempoTape(engine: engine)
+                }
+                bandSection
+            }
+            .padding(24)
+        }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     /// The instrument a drill saved from here picks up (ADR 0116) — the profile's preferred
@@ -246,9 +263,9 @@ struct MetronomeView: View {
     /// The tempo −/+ steppers: a single tap nudges ±1 BPM; holding auto-repeats and accelerates
     /// (shared `StepperButton`, V1 feedback #3 follow-up). `adjustBPM` clamps to `bpmRange`, so the
     /// step closure stays pure and `StepperButton` owns the hold-repeat haptics.
-    private func tempoStepper(symbol: String, label: String, delta: Int) -> some View {
+    func tempoStepper(symbol: String, label: String, delta: Int, diameter: CGFloat = 56) -> some View {
         StepperButton(symbol: symbol, label: label, tint: PocketColor.metronome,
-                      fill: PocketColor.metronomeCircleWash, diameter: 56,
+                      fill: PocketColor.metronomeCircleWash, diameter: diameter,
                       glyphFont: .futura(.title3, weight: .semibold)) {
             engine.adjustBPM(by: delta)
         }

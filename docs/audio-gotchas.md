@@ -44,6 +44,17 @@ that paid for it.
       at most as the phone woke. So pass it in Low Power Mode, and once with another app in front: with
       Photos in front, the fills were held up and a strum came in 20 ms late on the awake look-ahead.
       → ADR 0362 D8, `LookAheadSlice`
+- [ ] **A screen shows what is heard, never what the fill has passed.** The fill meets a downbeat up
+      to the look-ahead before it sounds (768 ms asleep, above), so a bar or a chord read from the fill's
+      state changes on screen that much early. Note each downbeat as the fill passes it, and read the
+      last at or before the render head less the output latency, where the beat row's dot is read.
+      Passed on the phone, 2026-12-13. → ADR 0363 D8, `ChordSchedule.downbeat(heardAt:)`,
+      `MetronomeScheduler.Hearing`
+- [ ] **The output latency belongs to the route, so read it again whenever the route changes.** Read
+      once at Start, headphones connected mid-play left the dot and the chord card about a fifth of a
+      second ahead of the sound, and a resume on the speaker after they came out left both behind. Read
+      it at Start, on Resume and on every `routeChangeNotification`, whatever its reason. Found on the
+      phone. → ADR 0363 D8, `StandaloneMetronomeEngine.readOutputDelay()`
 - [ ] **Size margins from the latest slice, never the largest seen.** A margin that remembered the
       85 ms sleep slice stayed wider than the click's look-ahead after the phone woke, so no downbeat
       could take a change. → ADR 0352 D5, `DroneFeed.reach`

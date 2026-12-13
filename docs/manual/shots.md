@@ -50,6 +50,7 @@ marker grammar in [README.md](README.md).
 | `looping/speed-bar` | `band` | `looping` | seeded library, Binta, speed reduced below 100% |  |
 | `looping/tempo-editor` | `screen` | `looping` | seeded library, Binta, tempo editor open |  |
 | `metronome/automator` | `panel` | `metronome` | Metronome open, automator armed By Bars |  |
+| `metronome/playing` | `screen` | `metronome` | Metronome playing, Chords on with the 12-bar blues, heard in bar 5 |  |
 | `metronome/screen` | `screen` | `metronome` | Metronome open, 96 BPM, 4/4, stopped |  |
 | `metronome/settings-sheet` | `screen` | `metronome` | Metronome open, meter control tapped, scrolled to the top |  |
 | `metronome/tempo-controls` | `band` | `metronome` | Metronome open, 96 BPM |  |
@@ -124,4 +125,4 @@ marker grammar in [README.md](README.md).
 | `toolkit/tune-settings` | `screen` | `toolkit` | Toolkit ▸ Tuner, Tune settings tapped, top of the sheet |  |
 | `toolkit/tuner` | `screen` | `toolkit` | Toolkit ▸ Tuner, microphone allowed, a string sounding | iPhone — the tuner needs a microphone hearing a real string; a simulator has none and photographs an idle gauge |
 
-108 shots across 18 pages.
+109 shots across 18 pages.

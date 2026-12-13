@@ -111,6 +111,8 @@ final class StandaloneMetronomeEngine {
     private(set) var tickInBeat = 0
     /// The bar the withdrawal cycle is on at the heard beat (ADR 0132 §7), for `heardWithdrawalLevel`.
     private(set) var heardDrillBar: Int?
+    /// The playing view's reading of the click as heard (ADR 0363): written by the `+Stage` split.
+    var stage = MetronomeStage()
     /// Wall-clock seconds of active practice this sitting — accumulated across pause/resume,
     /// frozen while paused, zeroed on stop (ADR 0043). Survives tempo changes. Not persisted.
     private(set) var elapsed: TimeInterval = 0
@@ -154,8 +156,8 @@ final class StandaloneMetronomeEngine {
     private var accumulatedSession: TimeInterval = 0
     /// Wall-clock anchor for the *current* play stretch; `elapsed = accumulated + (now − this)`.
     private var sessionStart: CFTimeInterval = 0
-    /// Output latency (frames) speaker vs render — the flash is shifted back by this to track it.
-    private var latencyFrames: AVAudioFramePosition = 0
+    /// The output's delay in frames: the dot and the card are read this far behind the render head (`+Interruption`).
+    @ObservationIgnored var latencyFrames: AVAudioFramePosition = 0
 
     // Automator ramp progress, measured *since the ramp engaged* (independent of the
     // session timer, which a tempo change must not disturb). Both are integrated from the
@@ -184,7 +186,8 @@ final class StandaloneMetronomeEngine {
             clickLevel = AppSettings.clickLevel
             clickVoice.volume = clickLevel
         }
-        interruptions = AudioInterruptionObserver { [weak self] in self?.wasInterrupted() }
+        interruptions = AudioInterruptionObserver(onCut: { [weak self] in self?.wasInterrupted() },
+                                                  onRouteChange: { [weak self] in self?.readOutputDelay() })
     }
 
     // MARK: - Transport
@@ -205,9 +208,7 @@ final class StandaloneMetronomeEngine {
         startEngineIfNeeded()
         clickVoice.loadTimbre(AppSettings.clickTimbre)   // pick up a Settings change (ADR 0114)
         clickVoice.start()
-        let session = AVAudioSession.sharedInstance()
-        latencyFrames = AVAudioFramePosition((session.outputLatency + session.ioBufferDuration)
-                                             * clickVoice.clockSampleRate)
+        readOutputDelay()
         accumulatedSession = 0
         elapsed = 0
         beginPlayStretch()
@@ -235,6 +236,7 @@ final class StandaloneMetronomeEngine {
         guard transport == .paused else { return }
         restartAudioIfInterrupted()
         clickVoice.start()
+        readOutputDelay()               // headphones may have gone, or come, while paused (`+Interruption`)
         beginPlayStretch()
         pushNowPlaying()
     }
@@ -285,6 +287,7 @@ final class StandaloneMetronomeEngine {
         beatInBar = -1
         tickInBeat = 0
         heardDrillBar = nil
+        stage = MetronomeStage()
     }
 
     /// Engage the ramp: capture the **current tempo as the floor** and reset the bar/second
@@ -382,10 +385,12 @@ final class StandaloneMetronomeEngine {
 
         // The most recent beat the listener has actually heard (render head minus output latency),
         // so the lit dot lands on the click rather than leading it.
-        guard let heard = scheduler.heard(latencyFrames: latencyFrames) else { return }
+        guard let hearing = scheduler.hearing(latencyFrames: latencyFrames) else { return }
+        let heard = hearing.beat
         if heard.beat != currentBeat { currentBeat = heard.beat }
         if heard.beatInBar != beatInBar { beatInBar = heard.beatInBar }
         if heard.tickInBeat != tickInBeat { tickInBeat = heard.tickInBeat }
         if heard.drillBar != heardDrillBar { heardDrillBar = heard.drillBar }
+        hearStage(hearing)
     }
 }

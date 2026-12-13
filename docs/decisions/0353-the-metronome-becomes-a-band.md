@@ -16,6 +16,10 @@
   ADR 0360 (2026-12-12) — D6's *a ramp's count-in doesn't hold it back* is reversed: the timeline now
   marks a count-in's beats as it queues them, so the drone waits the count-in out and comes in on the
   bar it counts in to, without coming in a bar late (0360 D1). The rest of D6 stands.
+  ADR 0363 (2026-12-13) — slice 2 is decided and drawn again: on stage the band row is each part's
+  power button, not a mute (0363 D5); the playing view without chords, left open below, has no card,
+  and the beat row grows into its place (0363 D3); and A shows while paused as well as stopped (0363
+  D1). The rest stands.
 - **Relates to:** 0352 (the drone: its synth, its schedule and its renderer, which this puts in the
   metronome) · 0325 (the timeline, which now reports downbeats as well as clicks, D5) · 0326 (the beat
   row and Time & feel, unchanged) · 0346 (presets, which save the band in slice 3) · 0287 (the take
@@ -127,7 +131,8 @@ redesign, widening ADR 0346).
    Drone (D5), and the drone in the engine (D6, D7).
 2. **Playing: layout C.** The stage view: the beat row large, the tempo, the band as a row that mutes a
    part on tap, and *Mix ›*. It starts when the producer's keys files are in (Tomisin, 2026-12-09), so
-   the playing view is drawn with chords to hear. Until then it stays as it is.
+   the playing view is drawn with chords to hear. Until then it stays as it is. Decided in ADR 0363
+   (2026-12-13).
 3. **Presets save the band** (D7).
 4. **Grooves**, and 5. **Chords**, when the producer's files are in. Chords bring the chord card, the
    hero of layout C, and the drone following their key.
@@ -135,7 +140,7 @@ redesign, widening ADR 0346).
 ## Not decided here
 
 - **The playing view without chords**: what takes the chord card's place (slice 2, which now waits for
-  the keys files).
+  the keys files). Settled by ADR 0363 D3: no card, and the beat row grows into its place.
 - **Long progressions** (the redesign proposed no limit on chords and a 64-bar ceiling): chords' slice.
 
 ## Consequences

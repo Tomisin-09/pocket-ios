@@ -74,4 +74,27 @@ final class BrandColorContrastTests: XCTestCase {
             XCTAssertNotEqual(components(colour, .light), components(colour, .dark))
         }
     }
+
+    /// The chord card on the playing metronome (ADR 0363 D9): its names and labels on the card, and the names
+    /// on the strip's bars, whose played part is the lightest the card gets.
+    func testTheChordCardsWordsMeetAA() {
+        let played = 1 - (1 - ChordCardView.barWash) * (1 - ChordCardView.playedWash)
+        eachLook { scheme, theme in
+            let card = components(PocketColor.metronomeStage, scheme, theme)
+            let ink = ColorContrast.relativeLuminance(components(PocketColor.metronomeStageInk, scheme, theme))
+            for (surface, wash) in [("card", 0), ("a bar", ChordCardView.barWash), ("a bar played", played)] {
+                let behind = ColorContrast.relativeLuminance(washed(card, white: wash))
+                XCTAssertGreaterThanOrEqual(ColorContrast.ratio(ink, behind), 4.5,
+                                            "names on \(surface), \(theme.name), \(scheme)")
+            }
+            XCTAssertGreaterThanOrEqual(ratio(PocketColor.metronomeStageLabel, on: PocketColor.metronomeStage,
+                                              scheme, theme), 4.5, "labels, \(theme.name), \(scheme)")
+        }
+    }
+
+    /// `color` under white at `alpha`, composited as the screen does, in sRGB.
+    private func washed(_ color: RGBComponents, white alpha: Double) -> RGBComponents {
+        RGBComponents(red: color.red * (1 - alpha) + alpha, green: color.green * (1 - alpha) + alpha,
+                      blue: color.blue * (1 - alpha) + alpha)
+    }
 }

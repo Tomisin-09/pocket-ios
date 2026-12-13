@@ -54,6 +54,18 @@ struct ChordSchedule: Sendable {
 
     typealias Reach = DroneSchedule.Reach
 
+    /// A downbeat the chords have passed, for the screen (ADR 0363 D8): where it falls, the bar of the loop it
+    /// begins (`nil` while the chords aren't in), and the loop as it then stood.
+    struct Downbeat: Equatable, Sendable {
+        let sample: Int64
+        let bar: Int?
+        let loop: ChordLoop
+    }
+
+    /// The fill passes a downbeat as much as the look-ahead before it is heard (768 ms asleep): this many cover
+    /// that at any tempo the metronome plays, so the one being heard is always among them.
+    static let keptDownbeats = 16
+
     let sampleRate: Double
     /// The longest a recorded note sounds, in the engine's frames, so one that has run out is let go.
     let ringFrames: Int64
@@ -89,6 +101,8 @@ struct ChordSchedule: Sendable {
     private(set) var latestLateness: Int64 = 0
     /// Every strike this play, late or not, for the late ones to be read against.
     private(set) var strikes = 0
+    /// The latest downbeats passed, oldest first, at most `keptDownbeats`.
+    private(set) var downbeats: [Downbeat] = []
 
     init(sampleRate: Double, loop: ChordLoop, chordsOn: Bool, loaded: Set<ChordSound>,
          ringSeconds: Double = ChordSchedule.ringSeconds, random: SeededRandom = .fresh()) {
@@ -110,6 +124,12 @@ struct ChordSchedule: Sendable {
     }
 
     var dampFrames: Int64 { max(1, Int64((Self.dampSeconds * sampleRate).rounded())) }
+
+    /// The downbeat the listener is in at `position`, the render head less the output latency: the last at or
+    /// before it. The card reads this, not `bar`, which moves on as the fill passes a downbeat, ahead of the sound.
+    func downbeat(heardAt position: Int64) -> Downbeat? {
+        downbeats.last { $0.sample <= position }
+    }
 
     /// Stopped, and the last damping has been played.
     var finished: Bool { finishing && notes.isEmpty }
@@ -163,7 +183,11 @@ struct ChordSchedule: Sendable {
     }
 
     private mutating func take(_ beat: MetronomeTimeline.Beat, reach: Reach) {
-        if beat.isDownbeat { downbeat(beat, reach: reach) }
+        if beat.isDownbeat {
+            downbeat(beat, reach: reach)
+            downbeats.append(Downbeat(sample: beat.sample, bar: bar, loop: loop))
+            if downbeats.count > Self.keptDownbeats { downbeats.removeFirst(downbeats.count - Self.keptDownbeats) }
+        }
         guard let bar, chordsOn, !finishing, heard, loop.bars.indices.contains(bar) else { return }
         let onBeat = 2 * beat.indexInBar
         if let chord = loop.bars[bar] {

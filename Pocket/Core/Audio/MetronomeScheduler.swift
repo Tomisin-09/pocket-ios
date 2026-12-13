@@ -247,12 +247,19 @@ final class MetronomeScheduler: @unchecked Sendable {
         return max(Int64(horizon * sampleRate), slices + waiting)
     }
 
+    /// What the listener hears, read from one render head so the two agree: the beat, and the chords' downbeat,
+    /// whose bar is the one the card shows (ADR 0363 D8). `nil` before the chords' first.
+    struct Hearing: Equatable, Sendable {
+        let beat: MetronomeTimeline.Heard
+        let chord: ChordSchedule.Downbeat?
+    }
+
     /// Where the listener is, or `nil` while stopped or before the first beat.
-    func heard(latencyFrames: Int64) -> MetronomeTimeline.Heard? {
+    func hearing(latencyFrames: Int64) -> Hearing? {
         lock.lock()
         defer { lock.unlock() }
         guard let voice, let render = voice.renderSampleTime() else { return nil }
-        return timeline.heard(renderSample: render, latencyFrames: latencyFrames)
+        return Hearing(render: render, latencyFrames: latencyFrames, timeline: timeline, chords: chordsFeed.schedule)
     }
 
     private func fill() {
@@ -327,5 +334,15 @@ struct LookAheadSlice: Sendable {
             return latest
         }
         return kept.slice
+    }
+}
+
+extension MetronomeScheduler.Hearing {
+    /// Both read at one position, the render head less the output latency, which is where the beat row's lit
+    /// dot is read (ADR 0325): so the card changes chord on the downbeat the dot lights. `nil` before the first
+    /// beat. Pure, so the latency is tested without an audio engine.
+    init?(render: Int64, latencyFrames: Int64, timeline: MetronomeTimeline, chords: ChordSchedule?) {
+        guard let beat = timeline.heard(renderSample: render, latencyFrames: latencyFrames) else { return nil }
+        self.init(beat: beat, chord: chords?.downbeat(heardAt: render - latencyFrames))
     }
 }

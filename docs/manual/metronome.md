@@ -33,6 +33,35 @@ how you change the bar: see [the beat row](#the-beat-row).
 
 The screen stays awake while the click runs, unless you have turned that off in Settings.
 
+### While it plays
+
+While the click plays, the screen is about the music; **Pause** brings back the screen you set things up
+on, with **Resume** beside **TAP**, and **Resume** takes you back.
+
+With **Chords** on, a card leads it. **Now** is the chord you are hearing, large. **Next** is the next
+chord that is different, with the beats until it: *Next · in 8* at the start of two bars of D7 in a
+blues. A chord held over several bars is counted through, so the number is the time to the change; a
+loop of one chord shows **Next** with no count. Under them is the line of four bars being played, as a
+lead sheet sets them out: the bar you are in is outlined and fills beat by beat, and the ones before it
+in the line are filled. An empty bar is a dash. A loop longer than four bars says which line you are on,
+*Line 2 of 3*, with a dot for each line up to eight. The card changes chord on the beat you hear it, not
+before. Until the chords come in (while a ramp counts in, or for the rest of the bar after you turn them
+on) it shows a dash, and **Next** counts down to their first chord.
+
+With **Chords** off there is no card, and the dots and the tempo are larger. The dots still change a
+beat when you tap one, and **−**, **+**, typing the tempo and **TAP** all work as they do stopped. The
+line under the title says where you are: *Bar 5 of 12 · 4/4* while the chords play, the bar of their
+loop; *Bar 7 · 4/4* without them, counted from when you started; *Paused* while paused.
+
+Above the buttons, **The band** has a switch for each part: **Click**, **Drone**, **Chords** and
+**Groove**. Each is the same switch as the power button on its tile, so a part you turn off here is off
+on its tile when the click stops. A part that is off is outlined with a dashed line, its name struck
+through. **Mix ›** opens the parts' levels.
+
+<!-- shot: metronome/playing | role: screen
+     | alt: The metronome playing a 12-bar blues: the chord card with Now D7 and Next in 8 over the line of four bars, the beat dots and the tempo under it, then the band's four switches above TAP, stop and Pause
+     | state: Metronome playing, Chords on with the 12-bar blues, heard in bar 5 -->
+
 ### Recording yourself
 
 The **record** button beside **Start** records a take of you playing to the click. Tap it while the
@@ -190,7 +219,9 @@ metronome only — no drill or song player inherits it — and it pauses while a
 Under the tempo, **The band** has a tile for each part that can play with the click: **Ramp**,
 **Drone**, **Chords** and **Groove**. Each tile says what that part is set to, or *Off*, so a glance
 tells you what you will hear. The **power button** in a tile's corner turns that part on or off without opening anything;
-a tap anywhere else on the tile opens its settings.
+a tap anywhere else on the tile opens its settings. While the click plays, the tiles give way to a
+switch for each part above the buttons (see [while it plays](#while-it-plays)); pause to reach the
+tiles.
 
 ### The drone
 
@@ -325,6 +356,11 @@ adjust it. Once it runs, the current plateau lights up and the step count walks 
 count-in turned on in Settings, it counts you in first so you can settle before the climb starts.
 The drone and the chords wait for it too, and come in with the climb; the drums play it with the
 click.
+
+While it climbs, the line under the tempo says what it does next: *Counting in · 3* down to the first
+bar, then the next step, *+2 in 3 bars, to 120* (*+2 in 12 sec, to 120* by time, and with **No limit**
+just *+2 in 3 bars*), and once it has climbed, *Reached 120*, while the click plays on at that tempo. A
+tempo-change warning, or the click thinning out, is said there first.
 
 **See Help & FAQs: "What is a ramp?"**
 
