@@ -77,6 +77,99 @@ final class MetronomePresetTests: XCTestCase {
         XCTAssertEqual(edited?.summary, "beat row")
     }
 
+    // MARK: - The feel and the band (ADR 0364)
+
+    private func band(click: Bool = true, drone: Bool = false, chords: Bool = false,
+                      groove: Bool = false) -> BandSetup {
+        var setup = BandSetup(clickOn: click)
+        setup.drone.isOn = drone
+        setup.chords.isOn = chords
+        setup.groove.isOn = groove
+        return setup
+    }
+
+    private func banded(_ bpm: Int = 96, _ meter: String = "4/4", subdivision: Subdivision = .none,
+                        swing: Swing = .straight, band: BandSetup?) throws -> MetronomePresetSetting {
+        let signature = try signature(meter)
+        return MetronomePresetSetting(bpm: bpm, signature: signature, beats: BeatState.defaults(for: signature),
+                                      grouping: signature.defaultGrouping, subdivision: subdivision,
+                                      swing: swing, band: band)
+    }
+
+    func testAPresetKeepsTheFeelAndTheBand() throws {
+        var kept = band(click: false, drone: true, groove: true)
+        kept.drone.followsChords = false
+        kept.drone.pitchClass = 2
+        kept.groove.groove = .jazz
+        kept.chords.loop.setChord(nil, atBar: 1)
+        let saved = try banded(subdivision: .eighths, swing: .medium, band: kept)
+        XCTAssertEqual(MetronomePreset(name: "Late", setting: saved).setting, saved)
+    }
+
+    func testAPresetSavedBeforeTheBandHasNone() throws {
+        let preset = MetronomePreset(name: "Odd", setting: try unusualBar())
+        XCTAssertNotNil(preset.metronomeSetupPayload)
+        XCTAssertNil(preset.setting.band, "so it loads as the click alone")
+        XCTAssertEqual(preset.setting.subdivision, Subdivision.none)
+        XCTAssertEqual(preset.setting.swing, .straight)
+    }
+
+    func testASwingItsSubdivisionCantPlayReadsAsStraight() throws {
+        let preset = MetronomePreset(name: "Odd", setting: try setting(80))
+        preset.metronomeSetupPayload = Data(#"{"subdivision":"triplets","swing":"hard"}"#.utf8)
+        XCTAssertEqual(preset.setting.subdivision, .triplets)
+        XCTAssertEqual(preset.setting.swing, .straight)
+    }
+
+    func testUpdateWritesTheBandAndKeepsItWhenGivenNone() throws {
+        let preset = MetronomePreset(name: "Late", setting: try banded(band: band(drone: true)))
+        preset.write(try banded(band: band(groove: true)))
+        XCTAssertEqual(preset.setting.band, band(groove: true))
+        preset.write(try banded(band: nil))
+        XCTAssertEqual(preset.setting.band, band(groove: true), "a metronome with no band leaves the preset's")
+    }
+
+    func testTheListLineNamesWhatPlays() throws {
+        XCTAssertEqual(try banded(band: nil).summary, "96 BPM · 4/4")
+        XCTAssertEqual(try banded(band: band()).summary, "96 BPM · 4/4")
+        XCTAssertEqual(try banded(band: band(drone: true, chords: true, groove: true)).summary,
+                       "96 BPM · 4/4 · drone · chords · Rock")
+        XCTAssertEqual(try banded(band: band(click: false, drone: true)).summary, "96 BPM · 4/4 · no click · drone")
+        XCTAssertEqual(try banded(96, "3/4", band: band(groove: true)).summary, "96 BPM · 3/4",
+                       "a groove with none in 3/4 doesn't play, so it isn't named")
+    }
+
+    func testUpdateNamesTheSubdivisionOrTheSwing() throws {
+        let straight = try banded(band: band())
+        let eighths = try banded(subdivision: .eighths, band: band())
+        let swung = try banded(subdivision: .eighths, swing: .light, band: band())
+        XCTAssertEqual(MetronomePresetChange(preset: straight, screen: eighths)?.summary, "eighths")
+        XCTAssertEqual(MetronomePresetChange(preset: swung, screen: eighths)?.summary, "swing")
+        XCTAssertEqual(MetronomePresetChange(preset: swung, screen: straight)?.summary, "no subdivision",
+                       "the subdivision's word covers the swing it takes with it")
+    }
+
+    func testUpdateNamesEachPartThenTheMix() throws {
+        var screen = band(drone: true, groove: true)
+        screen.chords.level = 0.3
+        let change = MetronomePresetChange(preset: try banded(80, band: band()),
+                                           screen: try banded(88, "7/8", subdivision: .eighths, band: screen))
+        XCTAssertEqual(change?.summary, "80 → 88 BPM, 7/8, eighths, drone, groove, mix")
+        XCTAssertEqual(change?.spokenSummary, "80 to 88 beats per minute, 7/8, eighths, drone, groove, mix")
+    }
+
+    /// A preset saved before the band reads as the click alone (D4): a part playing now is offered, and
+    /// a level never is, since the click alone takes the screen's.
+    func testABandlessPresetOffersThePartsThatPlay() throws {
+        let old = try banded(band: nil)
+        XCTAssertNil(MetronomePresetChange(preset: old, screen: try banded(band: band())))
+        var droning = band(drone: true)
+        droning.drone.level = 0.2
+        XCTAssertEqual(MetronomePresetChange(preset: old, screen: try banded(band: droning))?.band, ["drone"])
+        XCTAssertEqual(MetronomePresetChange(preset: old, screen: try banded(band: band(click: false)))?.band,
+                       ["click"])
+    }
+
     // MARK: - Backups
 
     private func exported(_ preset: MetronomePreset) -> PracticeArchive {
@@ -95,6 +188,14 @@ final class MetronomePresetTests: XCTestCase {
         XCTAssertEqual(landed.name, "Odd")
         XCTAssertEqual(landed.setting, preset.setting)
         XCTAssertEqual(landing.rowCount, 1)
+    }
+
+    func testABackupCarriesTheFeelAndTheBand() throws {
+        let saved = try banded(subdivision: .sixteenths, swing: .hard, band: band(click: false, chords: true))
+        let preset = MetronomePreset(name: "Late", setting: saved)
+        let read = try ArchiveBuilder.decode(ArchiveBuilder.encode(exported(preset)))
+        let landing = ArchiveRestoreWriter.materialize(read, existing: RestoreExistingKeys())
+        XCTAssertEqual(try XCTUnwrap(landing.metronomePresets.first).setting, saved)
     }
 
     func testARestoreSkipsAPresetAlreadyThereAndCountsIt() throws {

@@ -1,23 +1,18 @@
 import SwiftData
 import SwiftUI
 
-/// The metronome with a preset on it (ADR 0346): loading one, the chip that names it, and *Update*.
+/// The metronome with a preset on it (ADR 0346, ADR 0364): loading one, the chip that names it, and
+/// *Update*.
 extension MetronomeView {
 
-    /// The tempo and bar on the click right now.
-    var screenSetting: MetronomePresetSetting {
-        MetronomePresetSetting(bpm: engine.bpm, signature: engine.timeSignature,
-                               beats: engine.beatStates, grouping: engine.grouping)
-    }
+    /// Everything a preset keeps, as the metronome stands right now: the tempo, the bar, the subdivision,
+    /// the swing and the band.
+    var screenSetting: MetronomePresetSetting { engine.presetSetting }
 
-    /// Put a preset on the click: its tempo and its bar, and nothing else (ADR 0346 D3). A running
-    /// ramp stops, so it doesn't climb away from what was just loaded; the automator stays armed.
+    /// Put a preset on the metronome: its tempo, its bar, its feel and its band (ADR 0364 D4).
     func load(_ preset: MetronomePreset) {
         loadedPreset = preset
-        let setting = preset.setting
-        engine.stopAutomatorRun()
-        engine.setBar(setting.signature, beats: setting.beats, grouping: setting.grouping)
-        engine.setBPM(setting.bpm)
+        engine.load(preset.setting)
     }
 
     /// A preset about to be deleted comes off the click first.

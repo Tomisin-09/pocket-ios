@@ -201,6 +201,34 @@ final class ClickFeelTests: XCTestCase {
         XCTAssertEqual(Swing.hard.ratio, 2.0 / 3.0, accuracy: 1e-12, "Hard is a triplet feel")
     }
 
+    // MARK: - A preset's feel (ADR 0364 D3, D4)
+
+    func testAPresetsFeelLandsWhole() {
+        var feel = ClickFeel()
+        let row: [BeatState] = [.accent, .ghost, .beat, .off, .accent, .beat, .ghost]
+        feel.load(preset("7/8"), beats: row, grouping: [2, 2, 3], subdivision: .eighths, swing: .medium)
+        XCTAssertEqual(feel.signature.name, "7/8")
+        XCTAssertEqual(feel.beats, row)
+        XCTAssertEqual(feel.grouping, [2, 2, 3])
+        XCTAssertEqual(feel.subdivision, .eighths)
+        XCTAssertEqual(feel.swing, .medium, "the swing lands after the subdivision that lets it")
+    }
+
+    /// Taking the subdivision away refills a row with every beat off. The bar goes last, so a preset's
+    /// row lands as it was saved, silent or not.
+    func testARowWithEveryBeatOffLandsAsSaved() {
+        var feel = ClickFeel()
+        feel.setSubdivision(.eighths)
+        let silent: [BeatState] = [.off, .off, .off, .off]
+        feel.load(.standard, beats: silent, grouping: nil, subdivision: .none, swing: .straight)
+        XCTAssertEqual(feel.beats, silent)
+        XCTAssertEqual(feel.subdivision, .none)
+
+        feel.load(.standard, beats: silent, grouping: nil, subdivision: .eighths, swing: .straight)
+        XCTAssertEqual(feel.beats, silent, "Offbeats: only the subdivision sounds")
+        XCTAssertEqual(feel.subdivision, .eighths)
+    }
+
     // MARK: - The chip
 
     func testTheSummarySaysWhatChangedFromTheMetersOwn() {

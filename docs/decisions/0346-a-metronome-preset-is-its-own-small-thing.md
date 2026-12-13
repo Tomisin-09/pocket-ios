@@ -14,6 +14,10 @@
 - **Amends:** ADR 0260 — D1's top-right control is no longer *Save as exercise* itself. It opens
   **Presets**, and *Save as exercise* is one of its rows (D5). D1's tempo pinned at the tap,
   command-only drills, the plan wall and a fixed accessibility label stand. D2–D4 stand.
+- **Amended by:** ADR 0364 (2026-12-13) — presets save the band. D1: a preset keeps the band, the
+  subdivision and the swing as well as the tempo and the bar, which settles D1's open question. D3:
+  loading puts all of that on, and a running ramp still stops. D4: *Update* counts and names the band.
+  D5: the footer under the saves says what a preset keeps. D2 and D6 stand.
 - **Leaves unchanged:** 0242. Metronome time is logged as *Metronome*, with no unit, preset or not.
 - **Schema:** one new model, `MetronomePreset`. Additive, so no migration.
 
@@ -31,7 +35,8 @@ something you practise and keep a history of.
 
 `MetronomePreset` holds a name, the BPM, the meter and its beat row and grouping, stored as an
 exercise's meter is (0325, 0326). Nothing else: no command, ramp, rating, history or links. The
-subdivision isn't part of one; whether it should be is not decided here.
+subdivision isn't part of one; whether it should be is not decided here. *(Decided by ADR 0364,
+2026-12-13: a preset keeps the subdivision and the swing, and the whole band, 0364 D1–D3.)*
 
 ### D2 — Names stop at 24 characters
 
@@ -41,7 +46,8 @@ line.
 ### D3 — Loading sets the tempo and the meter
 
 And nothing else. A running ramp stops, so it doesn't climb away from what was just loaded; the
-automator stays armed.
+automator stays armed. *(Since ADR 0364, 2026-12-13: loading puts the band, the subdivision and the
+swing on too, 0364 D4. The ramp still stops.)*
 
 ### D4 — Update, and Make exercise
 

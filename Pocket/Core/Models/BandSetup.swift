@@ -1,0 +1,189 @@
+import Foundation
+
+/// **The band as a preset keeps it** (ADR 0364 D1, D2): every part's switch, its settings and its level,
+/// the click's switch and level included. Kept in a preset's setup payload (`MetronomeSetup.band`, ADR
+/// 0325 D7) and put back on the metronome when the preset loads. The click's sound and click withdrawal
+/// are not part of it, and nor is the ramp (D1).
+///
+/// Pure, so what it keeps, how it reads back and how it compares are tested without audio.
+struct BandSetup: Equatable, Sendable {
+
+    /// Whether the click sounds (D2). A visit still opens clicking whatever was loaded (ADR 0353 D7): this
+    /// is only what loading the preset sets.
+    var clickOn: Bool
+    /// The click's level in the mix, 0 to 1.
+    var clickLevel: Float
+    var drone: DroneSettings
+    var chords: ChordsSettings
+    var groove: GrooveSettings
+
+    init(clickOn: Bool = true, clickLevel: Float = 1, drone: DroneSettings = DroneSettings(),
+         chords: ChordsSettings? = nil, groove: GrooveSettings = GrooveSettings()) {
+        self.clickOn = clickOn
+        self.clickLevel = clickLevel
+        self.drone = drone
+        self.chords = chords ?? ChordsSettings(droneKey: drone.pitchClass)
+        self.groove = groove
+    }
+
+    /// What a preset with no band in it loads as (D4): the click alone. The click on and every other part
+    /// off, with their settings, levels and bars left as they are in `band`.
+    static func clickAlone(over band: BandSetup) -> BandSetup {
+        var alone = band
+        alone.clickOn = true
+        alone.drone.isOn = false
+        alone.chords.isOn = false
+        alone.groove.isOn = false
+        return alone
+    }
+
+    /// The parts by name, in the Mix page's order, for the words a preset is described in (D7, D8).
+    enum Part: CaseIterable {
+        case click, drone, chords, groove
+
+        var name: String {
+            switch self {
+            case .click: "click"
+            case .drone: "drone"
+            case .chords: "chords"
+            case .groove: "groove"
+            }
+        }
+    }
+
+    /// The parts whose switch or settings differ between the two, in the Mix page's order. A level is not
+    /// a part's setting here: `levelsDiffer` says that.
+    func partsChanged(from other: BandSetup) -> [Part] {
+        Part.allCases.filter { part in
+            switch part {
+            case .click: clickOn != other.clickOn
+            case .drone: drone.withLevel(0) != other.drone.withLevel(0)
+            case .chords: chords.withLevel(0) != other.chords.withLevel(0)
+            case .groove: groove.withLevel(0) != other.groove.withLevel(0)
+            }
+        }
+    }
+
+    /// Whether any part's level differs: the Mix page's faders.
+    func levelsDiffer(from other: BandSetup) -> Bool {
+        clickLevel != other.clickLevel || drone.level != other.drone.level || chords.level != other.chords.level
+            || groove.level != other.groove.level
+    }
+}
+
+private extension DroneSettings {
+    func withLevel(_ level: Float) -> DroneSettings {
+        var copy = self
+        copy.level = level
+        return copy
+    }
+}
+
+private extension ChordsSettings {
+    func withLevel(_ level: Float) -> ChordsSettings {
+        var copy = self
+        copy.level = level
+        return copy
+    }
+}
+
+private extension GrooveSettings {
+    func withLevel(_ level: Float) -> GrooveSettings {
+        var copy = self
+        copy.level = level
+        return copy
+    }
+}
+
+// MARK: - Kept in a payload
+
+extension BandSetup: Codable {
+    fileprivate enum PartKeys: String, CodingKey { case click, drone, chords, groove }
+    fileprivate enum FieldKeys: String, CodingKey {
+        /// Stored as `on`: the switch.
+        case isOn = "on"
+        case level, key, sound, voicing, register, followsChords, loop, name
+    }
+
+    /// Read part by part and field by field. One that's missing, unreadable or out of range falls back to
+    /// its default and takes nothing else with it, as the band's app settings do (`DroneSettings.load`),
+    /// so a later build's change of shape costs only what changed. This is the one door a stored band
+    /// comes through, so it is held here (ADR 0356 D7, ADR 0364 D9): levels to 0–1, keys to the twelve,
+    /// the loop to its 64 bars (by `ChordLoop`'s own decoding), and a drone that follows the chords to
+    /// their key, as the engine keeps it.
+    init(from decoder: Decoder) throws {
+        let parts = try decoder.container(keyedBy: PartKeys.self)
+        let click = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .click)
+        let droneFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .drone)
+        let chordFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .chords)
+        let grooveFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .groove)
+
+        var drone = DroneSettings()
+        drone.isOn = droneFields?.flag(.isOn) ?? drone.isOn
+        if let key = droneFields?.number(.key), (0..<12).contains(key) { drone.pitchClass = key }
+        drone.sound = droneFields?.choice(DroneSound.self, .sound) ?? drone.sound
+        drone.voicing = droneFields?.choice(DroneVoicing.self, .voicing) ?? drone.voicing
+        drone.register = droneFields?.choice(DroneRegister.self, .register) ?? drone.register
+        drone.level = droneFields?.level(.level) ?? drone.level
+        drone.followsChords = droneFields?.flag(.followsChords) ?? drone.followsChords
+
+        var chords = ChordsSettings(droneKey: drone.pitchClass)
+        chords.isOn = chordFields?.flag(.isOn) ?? chords.isOn
+        chords.level = chordFields?.level(.level) ?? chords.level
+        if let loop = (try? chordFields?.decodeIfPresent(ChordLoop.self, forKey: .loop)) ?? nil {
+            chords.loop = loop
+        }
+        if drone.followsChords { drone.pitchClass = chords.loop.key }
+
+        var groove = GrooveSettings()
+        groove.isOn = grooveFields?.flag(.isOn) ?? groove.isOn
+        groove.level = grooveFields?.level(.level) ?? groove.level
+        groove.groove = grooveFields?.choice(DrumGroove.Name.self, .name) ?? groove.groove
+
+        self.init(clickOn: click?.flag(.isOn) ?? true, clickLevel: click?.level(.level) ?? 1, drone: drone,
+                  chords: chords, groove: groove)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var parts = encoder.container(keyedBy: PartKeys.self)
+        var click = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .click)
+        try click.encode(clickOn, forKey: .isOn)
+        try click.encode(clickLevel, forKey: .level)
+
+        var droneFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .drone)
+        try droneFields.encode(drone.isOn, forKey: .isOn)
+        try droneFields.encode(drone.pitchClass, forKey: .key)
+        try droneFields.encode(drone.sound.rawValue, forKey: .sound)
+        try droneFields.encode(drone.voicing.rawValue, forKey: .voicing)
+        try droneFields.encode(drone.register.rawValue, forKey: .register)
+        try droneFields.encode(drone.level, forKey: .level)
+        try droneFields.encode(drone.followsChords, forKey: .followsChords)
+
+        var chordFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .chords)
+        try chordFields.encode(chords.isOn, forKey: .isOn)
+        try chordFields.encode(chords.level, forKey: .level)
+        try chordFields.encode(chords.loop, forKey: .loop)
+
+        var grooveFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .groove)
+        try grooveFields.encode(groove.isOn, forKey: .isOn)
+        try grooveFields.encode(groove.level, forKey: .level)
+        try grooveFields.encode(groove.groove.rawValue, forKey: .name)
+    }
+}
+
+/// Each read gives `nil` for a field that's missing or can't be read, so the caller keeps its default.
+private extension KeyedDecodingContainer where K == BandSetup.FieldKeys {
+    func flag(_ key: K) -> Bool? { (try? decodeIfPresent(Bool.self, forKey: key)) ?? nil }
+
+    func number(_ key: K) -> Int? { (try? decodeIfPresent(Int.self, forKey: key)) ?? nil }
+
+    /// A level, held to 0–1.
+    func level(_ key: K) -> Float? {
+        ((try? decodeIfPresent(Float.self, forKey: key)) ?? nil).map { min(1, max(0, $0)) }
+    }
+
+    /// A choice by its stored name; one this build doesn't know reads as `nil`.
+    func choice<Value: RawRepresentable>(_ type: Value.Type, _ key: K) -> Value? where Value.RawValue == String {
+        ((try? decodeIfPresent(String.self, forKey: key)) ?? nil).flatMap(Value.init(rawValue:))
+    }
+}

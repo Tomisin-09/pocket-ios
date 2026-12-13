@@ -20,6 +20,9 @@
   power button, not a mute (0363 D5); the playing view without chords, left open below, has no card,
   and the beat row grows into its place (0363 D3); and A shows while paused as well as stopped (0363
   D1). The rest stands.
+  ADR 0364 (2026-12-13) — slice 3 is decided: a preset keeps the whole band, every part's switch,
+  settings and level, the click's switch included, with the subdivision and the swing (0364 D1–D3).
+  D7's rule that a visit always opens clicking stands. The rest stands.
 - **Relates to:** 0352 (the drone: its synth, its schedule and its renderer, which this puts in the
   metronome) · 0325 (the timeline, which now reports downbeats as well as clicks, D5) · 0326 (the beat
   row and Time & feel, unchanged) · 0346 (presets, which save the band in slice 3) · 0287 (the take
@@ -133,7 +136,7 @@ redesign, widening ADR 0346).
    part on tap, and *Mix ›*. It starts when the producer's keys files are in (Tomisin, 2026-12-09), so
    the playing view is drawn with chords to hear. Until then it stays as it is. Decided in ADR 0363
    (2026-12-13).
-3. **Presets save the band** (D7).
+3. **Presets save the band** (D7). Decided in ADR 0364 (2026-12-13).
 4. **Grooves**, and 5. **Chords**, when the producer's files are in. Chords bring the chord card, the
    hero of layout C, and the drone following their key.
 

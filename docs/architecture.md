@@ -318,7 +318,14 @@ meter or subdivision change starts a new grid segment at the next downbeat. The 
 own 20 ms main-thread timer (common run-loop modes) drives only the session clock, the
 ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatStates`
 (`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
-exercise in `MetronomeSetup`. **The bar is one value** (ADR 0326): `ClickFeel`
+exercise or a metronome preset in `MetronomeSetup`. On a preset that payload also carries the
+subdivision, the swing and the band (`BandSetup`: each part's switch, settings and level, ADR
+0364 D9), each field read on its own and held to its control's range as it is read. A preset goes
+back on through `StandaloneMetronomeEngine.load(_:)` (`+Preset`): the ramp stops, the bar, the
+subdivision and the swing land as one `ClickFeel.load` (the subdivision first, so a saved row with
+every beat off isn't refilled), then the tempo, then each part as its page would change it, the
+chords from their first bar and before the drone, which holds their key while it follows them. A
+preset with no band loads as the click alone. **The bar is one value** (ADR 0326): `ClickFeel`
 (`Core/Models/`, pure) holds the meter, the beat row, its grouping, the subdivision and the
 swing, with the rules that keep them consistent (`BeatPattern` fills the row; a new grouping
 refills it; swing needs pairs). The engine writes it only through `changeFeel(_:)`, which
@@ -2656,7 +2663,7 @@ true (ADR 0150 §118-121).
     `.redmoonpractice` file: a written tab leaves on its own only as text or a PDF (ADR 0236 D9).
   - **And one optional presets field** (ADR 0346 D6): `PracticeArchive.metronomePresets`
     (`[MetronomePresetRecord]?` — `uid`, `name`, `createdAt`, the BPM, the meter's columns and the
-    `MetronomeSetup` as a nested `JSONValue`), oldest first. Restore skips a uid already present or
+    `MetronomeSetup` as a nested `JSONValue`, the band in it since ADR 0364), oldest first. Restore skips a uid already present or
     repeated, counts each in `rowCount`, and adds a *Metronome presets* line to `RestorePlan`. Not in a
     `.redmoonpractice` file.
   - **A loop or song block arrives named, not dropped.** A `loopUID` is meaningless without the song

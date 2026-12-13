@@ -146,6 +146,89 @@ final class MetronomeChordsUITests: UITestCase {
         XCTAssertTrue(keys.isSelected, "back on the keys, as an earlier run found it")
     }
 
+    /// **Loading asks first** (ADR 0364 D5): with bars on the metronome that no preset holds, loading one
+    /// with other bars asks before replacing them. Cancel keeps them and Replace loads. Saves a preset of
+    /// the starting bars and deletes it at the end.
+    @MainActor
+    func testLoadingAPresetAsksBeforeReplacingBarsKeptNowhereElse() {
+        let app = launchApp()
+        openChords(in: app)
+        fillTheStartingBarsInA(in: app)
+        app.navigationBars["The band"].buttons["Done"].tap()
+
+        let name = "Bars \(Int(Date().timeIntervalSince1970) % 100_000)"
+        openPresets(in: app)
+        app.buttons["Save as a preset"].tap()
+        let field = app.alerts.textFields["Name"]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
+        field.typeText(name)
+        app.alerts.buttons["Save"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not listed")
+        app.navigationBars["Presets"].buttons["Done"].tap()
+
+        // Bars of the player's own, in no preset.
+        let tile = app.buttons["Chords settings"]
+        XCTAssertTrue(scrollIntoView(tile, in: app))
+        XCTAssertTrue(tap(tile, until: app.buttons["Bar 2, E"], in: app), "the Chords page did not open")
+        XCTAssertTrue(tap(app.buttons["Bar 2, E"], until: app.buttons["Root G"], in: app), "no picker")
+        app.buttons["Root G"].tap()
+        app.buttons["Minor 7"].tap()
+        XCTAssertTrue(app.buttons["Bar 2, Gm7"].waitForExistence(timeout: Self.uiTimeout))
+        app.buttons["chordsPickerDone"].tap()
+        app.navigationBars["The band"].buttons["Done"].tap()
+
+        let question = app.alerts["Replace your chords?"]
+        openPresets(in: app)
+        row.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "loading didn't ask first")
+        snapshot("presets-replace-chords", in: app)
+        question.buttons["Cancel"].tap()
+        XCTAssertTrue(waitForDisappearance(of: question))
+        app.navigationBars["Presets"].buttons["Done"].tap()
+        XCTAssertTrue(scrollIntoView(tile, in: app))
+        XCTAssertTrue(tap(tile, until: app.buttons["Bar 2, Gm7"], in: app), "Cancel didn't keep the bars")
+        app.navigationBars["The band"].buttons["Done"].tap()
+
+        openPresets(in: app)
+        row.tap()
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "loading didn't ask again")
+        question.buttons["Replace"].tap()
+        XCTAssertTrue(waitForDisappearance(of: app.navigationBars["Presets"]), "Replace didn't load the preset")
+        XCTAssertTrue(scrollIntoView(tile, in: app))
+        XCTAssertTrue(tap(tile, until: app.buttons["Bar 2, E"], in: app), "Replace didn't put its bars back")
+        app.navigationBars["The band"].buttons["Done"].tap()
+
+        openPresets(in: app)
+        row.swipeLeft()
+        app.buttons["Delete"].tap()
+        app.alerts.buttons["Delete"].tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: Self.uiTimeout), "the preset is still listed")
+        app.navigationBars["Presets"].buttons["Done"].tap()
+    }
+
+    /// Key of A, then *Start from* I–V–vi–IV, whatever an earlier run left.
+    @MainActor
+    private func fillTheStartingBarsInA(in app: XCUIApplication) {
+        let key = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Key, '")).firstMatch
+        XCTAssertTrue(reveal(key, in: app), "Key is not reachable under the bars")
+        XCTAssertTrue(tap(key, until: app.buttons["Key of A"], in: app), "the keys did not open")
+        app.buttons["Key of A"].tap()
+        app.buttons["chordsPanelClose"].tap()
+        let startFrom = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start from'")).firstMatch
+        let loop = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'I – V – vi – IV'")).firstMatch
+        XCTAssertTrue(reveal(startFrom, in: app), "Start from is not reachable under the bars")
+        XCTAssertTrue(tap(startFrom, until: loop, in: app), "Start from did not open")
+        loop.tap()
+        XCTAssertTrue(app.buttons["Bar 2, E"].waitForExistence(timeout: Self.uiTimeout), "I–V–vi–IV in A")
+    }
+
+    @MainActor
+    private func openPresets(in app: XCUIApplication) {
+        XCTAssertTrue(tap(app.buttons["Presets"], until: app.navigationBars["Presets"], in: app),
+                      "Presets did not open")
+    }
+
     /// The Mix page's Chords fader, the Drone page's follow switch, and the tile, Off.
     @MainActor
     private func checkMixDroneAndTile(in app: XCUIApplication) {

@@ -370,15 +370,22 @@ The **🔖** at the top right opens **Presets**: the settings you've saved, and 
 the one on screen. Whichever you use, it keeps the tempo from the moment you tapped the bookmark, so a
 ramp can carry on climbing while you type a name.
 
-**Save as a preset** asks for a name, up to 24 characters. It keeps the tempo, the meter and its beat
-row and grouping, and loads it. The subdivision isn't part of a preset.
+**Save as a preset** asks for a name, up to 24 characters, and then loads the preset. A preset keeps
+the tempo, the meter with its beat row and grouping, the subdivision and the swing. It also keeps the
+band: whether each part plays, its settings and its level, the click's included. It doesn't keep the
+click's sound, the ramp or click withdrawal. In the list, each preset says what it plays: *96 BPM ·
+4/4 · drone · chords · Rock*, with *no click* when the click is off.
 
-**Tap a preset** to load it. The click takes its tempo and its bar. A running ramp stops, and the
-ramp's settings are left as they are.
+**Tap a preset** to load it. Everything it keeps goes back as it was saved, and the chords start from
+their first bar. While the click plays, a new bar comes in at the next downbeat, as it does when you
+change it yourself. A running ramp stops, and the ramp's settings are left as they are. If loading
+would replace bars on the Chords page that no preset holds, it asks first: **Replace your chords?**
+**Replace** loads the preset, and **Cancel** leaves your bars where they are.
 
-With a preset loaded, its name sits under the meter, with **✕** to take it off. Change the tempo or
-the bar and an **Update** button appears, saying what it will write: *Update: 90 → 98 BPM, 7/8*.
-Nothing is saved to the preset until you tap it.
+With a preset loaded, its name sits under the meter, with **✕** to take it off. Change anything it
+keeps and an **Update** button appears, saying what it will write: *Update: 90 → 98 BPM, drone,
+chords*. It names a part when its switch or its settings change, and says *mix* when only a level
+does. Nothing is saved to the preset until you tap it.
 
 Each preset's **⋯** has **Make exercise…**, **Rename** and **Delete**, and swiping it left also
 renames or deletes.

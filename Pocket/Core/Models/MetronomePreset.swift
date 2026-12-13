@@ -2,8 +2,8 @@ import Foundation
 import SwiftData
 
 /// **A metronome preset** (ADR 0346): a name, a tempo and a bar, kept by the metronome and loaded back
-/// onto it. Not an exercise — *Make exercise…* copies one into Practice, and the two then go their own
-/// ways.
+/// onto it, with the subdivision, the swing and the whole band (ADR 0364). Not an exercise — *Make
+/// exercise…* copies one into Practice, and the two then go their own ways.
 ///
 /// The meter is stored as an exercise's is (its own columns, with the beat row and grouping in one
 /// `MetronomeSetup` payload, ADR 0325), so one reading of it serves both. Model discipline per ADR
@@ -20,7 +20,8 @@ final class MetronomePreset {
     var beatsPerBar: Int = 4
     var noteValue: Int = 4
     var accentBeats: [Int] = [0]
-    /// The beat row and grouping (ADR 0325, 0326); `nil` plays the meter's own.
+    /// The beat row and grouping (ADR 0325, 0326), the subdivision, the swing and the band (ADR 0364);
+    /// `nil` plays the meter's own, with none, straight and the click alone.
     var metronomeSetupPayload: Data?
 
     /// The longest name a preset takes (ADR 0346 D2): it has to fit on the metronome's screen.
@@ -43,19 +44,24 @@ final class MetronomePreset {
         return String(trimmed.prefix(nameLimit)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// What it puts on the click. The tempo is held to the metronome's range.
+    /// What it puts on the metronome. The tempo is held to the metronome's range, and a swing its
+    /// subdivision can't play reads as straight, as the metronome would play it.
     var setting: MetronomePresetSetting {
         let range = StandaloneMetronomeEngine.bpmRange
         let signature = TimeSignature.forStored(beats: beatsPerBar, noteValue: noteValue,
                                                 accentBeats: accentBeats)
         let setup = MetronomeSetup.decoding(metronomeSetupPayload) ?? MetronomeSetup()
+        let subdivision = setup.subdivision ?? .none
         return MetronomePresetSetting(bpm: min(range.upperBound, max(range.lowerBound, bpm)),
                                       signature: signature, beats: setup.beatStates(for: signature),
-                                      grouping: setup.grouping(for: signature))
+                                      grouping: setup.grouping(for: signature), subdivision: subdivision,
+                                      swing: Swing.applies(to: subdivision) ? setup.swing ?? .straight : .straight,
+                                      band: setup.band)
     }
 
-    /// Save and *Update*: the tempo and the whole bar, written over any setup fields this build
-    /// doesn't know.
+    /// Save and *Update*: the tempo, the whole bar, the subdivision, the swing and the band, written over
+    /// any setup fields this build doesn't know. A preset saved by this build always holds its band
+    /// (ADR 0364 D9), so *no band* means only one saved before it.
     func write(_ setting: MetronomePresetSetting) {
         bpm = setting.bpm
         beatsPerBar = setting.signature.beats
@@ -65,6 +71,10 @@ final class MetronomePreset {
         var setup = MetronomeSetup.decoding(metronomeSetupPayload) ?? MetronomeSetup()
         setup.beats = stored.beats
         setup.grouping = stored.grouping
+        let feel = MetronomeSetup(subdivision: setting.subdivision, swing: setting.swing)
+        setup.subdivision = feel.subdivision
+        setup.swing = feel.swing
+        setup.band = setting.band ?? setup.band
         metronomeSetupPayload = MetronomeSetup.payload(setup, over: metronomeSetupPayload)
     }
 }

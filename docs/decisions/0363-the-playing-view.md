@@ -168,7 +168,7 @@ card follows the heard position and not the plan, with 768 ms planned ahead.
   *Not decided here*).
 - **The Groove in a meter it has no groove for.** On A its tile says *None in 3/4 yet*; on stage its
   button only shows on or off.
-- **Presets save the band**, 0353's slice 3.
+- **Presets save the band**, 0353's slice 3. Decided in ADR 0364 (2026-12-13).
 
 ## Consequences
 

@@ -223,4 +223,79 @@ final class ChordLoopTests: XCTestCase {
         XCTAssertEqual(one, two)
         XCTAssertGreaterThan(Set(one.map { "\($0)" }).count, 1, "Mix changes figure")
     }
+
+    // MARK: - Bars kept elsewhere (ADR 0364 D5)
+
+    /// The player's own bars: ii–V–I in G, its last bar emptied.
+    private func ownBars() throws -> ChordLoop {
+        var loop = ChordLoop.standard(key: 7)
+        loop.fill(from: try template("two-five-one").steps, tonic: nil)
+        loop.setChord(nil, atBar: 3)
+        return loop
+    }
+
+    func testTheSameBarsAreTheSameChordsInAnyKeyAndAnySpelling() throws {
+        let mine = try ownBars()
+        XCTAssertTrue(mine.holdsTheSameBars(as: mine))
+
+        var moved = mine
+        moved.setKey(8)
+        XCTAssertTrue(mine.holdsTheSameBars(as: moved), "Key moves them back in one tap")
+        XCTAssertTrue(moved.holdsTheSameBars(as: mine))
+
+        var rekeyed = mine
+        rekeyed.key = 2
+        XCTAssertTrue(mine.holdsTheSameBars(as: rekeyed), "the same chords under another key field")
+
+        var sharp = ChordLoop.standard(key: 0)
+        sharp.setChord(LoopChord(letter: 3, accidental: 1, quality: .minor), atBar: 2)
+        var flat = sharp
+        flat.setChord(LoopChord(letter: 4, accidental: -1, quality: .minor), atBar: 2)
+        XCTAssertTrue(sharp.holdsTheSameBars(as: flat), "F♯m and G♭m are one chord")
+    }
+
+    func testOtherBarsAreOtherWork() throws {
+        let mine = try ownBars()
+        var retyped = mine
+        retyped.setChord(LoopChord(letter: 1, quality: .dom9), atBar: 1)
+        XCTAssertFalse(mine.holdsTheSameBars(as: retyped), "D9 isn't D7")
+
+        var filled = mine
+        filled.setChord(LoopChord(letter: 4, quality: .maj7), atBar: 3)
+        XCTAssertFalse(mine.holdsTheSameBars(as: filled), "an empty bar isn't a chord")
+
+        var longer = mine
+        longer.setBarCount(5)
+        XCTAssertFalse(mine.holdsTheSameBars(as: longer))
+
+        var slid = mine
+        slid.setKey(9)
+        slid.key = 7
+        XCTAssertFalse(mine.holdsTheSameBars(as: slid), "the chords moved away from their key")
+    }
+
+    func testOwnBarsAreLostOnlyWhenNothingElseHoldsThem() throws {
+        let mine = try ownBars()
+        let other = ChordLoop.standard(key: 2)
+        XCTAssertTrue(mine.wouldBeLost(loading: other, keptIn: []))
+        XCTAssertTrue(mine.wouldBeLost(loading: other, keptIn: [other]), "another preset's bars don't keep these")
+
+        XCTAssertFalse(mine.wouldBeLost(loading: nil, keptIn: []), "a preset with no band leaves the bars alone")
+        XCTAssertFalse(mine.wouldBeLost(loading: mine, keptIn: []), "the preset holds them already")
+        var moved = mine
+        moved.setKey(3)
+        XCTAssertFalse(moved.wouldBeLost(loading: other, keptIn: [other, mine]),
+                       "another preset holds them, in another key")
+    }
+
+    func testNoBarsAndTheStartingOnesAreNeverAskedAbout() {
+        let other = ChordLoop.standard(key: 2)
+        var empty = ChordLoop.standard(key: 7)
+        empty.clear()
+        XCTAssertFalse(empty.wouldBeLost(loading: other, keptIn: []))
+
+        var starting = ChordLoop.standard(key: 9)
+        starting.setKey(4)
+        XCTAssertFalse(starting.wouldBeLost(loading: other, keptIn: []), "the starting I–V–vi–IV, in any key")
+    }
 }

@@ -1,8 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// The tempo and bar **as they stood when the bookmark was tapped** (ADR 0260), which is what either
-/// save keeps. The identity is the presentation, not the tempo, so `.sheet(item:)` presents once.
+/// Everything a preset keeps **as it stood when the bookmark was tapped** (ADR 0260): the tempo, the bar,
+/// the feel and the band (ADR 0364 D9), which is what either save keeps. The identity is the
+/// presentation, not the tempo, so `.sheet(item:)` presents once.
 struct MetronomeSnapshot: Identifiable {
     let id = UUID()
     let setting: MetronomePresetSetting
@@ -35,6 +36,8 @@ struct MetronomePresetSheet: View {
     @State private var makingExercise: ExerciseDraftRequest?
     @State private var renaming: MetronomePreset?
     @State private var deleting: MetronomePreset?
+    /// A preset whose loading would throw away chords kept nowhere else, waiting on the answer (ADR 0364 D5).
+    @State private var replacing: MetronomePreset?
     @State private var typedName = ""
     @State private var saveFailed = false
 
@@ -76,6 +79,12 @@ struct MetronomePresetSheet: View {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         }
+        .alert("Replace your chords?", isPresented: presenting($replacing)) {
+            Button("Replace", role: .destructive) { if let replacing { load(replacing) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The bars on the metronome aren't in a preset.")
+        }
         .saveFailedAlert(isPresented: $saveFailed) { saveFailed = !context.saveOrLog() }
     }
 
@@ -101,7 +110,7 @@ struct MetronomePresetSheet: View {
                 Label("Save as exercise…", systemImage: "plus.square.on.square")
             }
         } footer: {
-            Text("A preset keeps the tempo and meter on screen.")
+            Text("A preset keeps the tempo, the bar and the band.")
                 .font(.futura(.footnote))
         }
         .font(.futura(.body))
@@ -127,9 +136,7 @@ struct MetronomePresetSheet: View {
         let isLoaded = preset.uid == loadedUID
         return HStack(spacing: 8) {
             Button {
-                onLoad(preset)
-                haptic(.light)
-                dismiss()
+                if asksFirst(preset) { replacing = preset } else { load(preset) }
             } label: {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -239,6 +246,21 @@ struct MetronomePresetSheet: View {
     private func displayName(_ preset: MetronomePreset?) -> String {
         guard let name = preset?.name, !name.isEmpty else { return "Untitled" }
         return name
+    }
+
+    /// Put the preset on the metronome and close.
+    private func load(_ preset: MetronomePreset) {
+        onLoad(preset)
+        haptic(.light)
+        dismiss()
+    }
+
+    /// Loading asks first when it would throw away chords kept nowhere else (ADR 0364 D5): read from the
+    /// bars as they stood at the bookmark's tap, which nothing can change while the sheet is up.
+    private func asksFirst(_ preset: MetronomePreset) -> Bool {
+        guard let bars = snapshot.setting.band?.chords.loop else { return false }
+        return bars.wouldBeLost(loading: preset.setting.band?.chords.loop,
+                                keptIn: presets.compactMap { $0.setting.band?.chords.loop })
     }
 
     private func presenting(_ item: Binding<MetronomePreset?>) -> Binding<Bool> {

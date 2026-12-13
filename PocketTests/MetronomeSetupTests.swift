@@ -175,4 +175,56 @@ final class MetronomeSetupTests: XCTestCase {
         let drill = ReceivedRoutineBuilder.exercise(from: record)
         XCTAssertEqual(drill.beatStates, [.accent, .off, .ghost])
     }
+
+    // MARK: - The feel and the band (ADR 0364 D3, D9)
+
+    func testTheFeelAndTheBandReadBack() {
+        var drone = DroneSettings()
+        drone.isOn = true
+        drone.followsChords = false
+        drone.pitchClass = 9
+        let setup = MetronomeSetup(beats: [.accent, .off, .beat], subdivision: .eighths, swing: .medium,
+                                   band: BandSetup(clickOn: false, clickLevel: 0.5, drone: drone))
+        XCTAssertEqual(MetronomeSetup.decoding(MetronomeSetup.payload(setup, over: nil)), setup)
+    }
+
+    func testNoSubdivisionAndStraightStoreNothing() {
+        let setup = MetronomeSetup(subdivision: Subdivision.none, swing: .straight)
+        XCTAssertTrue(setup.isEmpty)
+        XCTAssertNil(MetronomeSetup.payload(setup, over: nil), "the default feel writes no key, as before 0364")
+
+        let read = MetronomeSetup.decoding(Data(#"{"subdivision":"","swing":"straight"}"#.utf8))
+        XCTAssertNil(read?.subdivision)
+        XCTAssertNil(read?.swing)
+    }
+
+    /// A field a later build wrote in another shape loses that field, never the row beside it.
+    func testAFeelOrABandThisBuildCantReadLosesOnlyItself() {
+        let odd = MetronomeSetup.decoding(Data(
+            #"{"beats":["accent","off","beat"],"subdivision":"quintuplets","swing":7,"band":"loud"}"#.utf8))
+        XCTAssertEqual(odd?.beats, [.accent, .off, .beat], "the row survives")
+        XCTAssertNil(odd?.subdivision)
+        XCTAssertNil(odd?.swing)
+        XCTAssertNil(odd?.band, "a band that can't be read at all is none, so the preset loads as the click alone")
+
+        let kept = MetronomeSetup.decoding(Data(#"{"subdivision":"sixteenths","swing":"hard","band":[1,2]}"#.utf8))
+        XCTAssertEqual(kept?.subdivision, .sixteenths)
+        XCTAssertEqual(kept?.swing, .hard)
+        XCTAssertNil(kept?.band)
+    }
+
+    /// An exercise's meter write replaces its row and grouping only: a feel and a band already in the
+    /// payload, as an exercise's Backing section will put there, stay.
+    func testAnExercisesMeterWriteKeepsTheFeelAndTheBand() throws {
+        let exercise = Exercise(name: "Jig", beatsPerBar: 6, noteValue: 8)
+        let band = BandSetup(clickOn: false)
+        exercise.metronomeSetupPayload = MetronomeSetup.payload(MetronomeSetup(subdivision: .triplets, band: band),
+                                                                over: nil)
+        exercise.setMeter(sixEight, beats: [.accent, .off, .beat, .accent, .off, .beat])
+
+        let stored = try XCTUnwrap(exercise.metronomeSetup)
+        XCTAssertEqual(stored.beats, [.accent, .off, .beat, .accent, .off, .beat])
+        XCTAssertEqual(stored.subdivision, .triplets)
+        XCTAssertEqual(stored.band, band)
+    }
 }
