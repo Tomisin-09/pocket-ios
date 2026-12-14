@@ -92,14 +92,15 @@ struct PhaseCountRow: View {
     let onStep: (Int) -> Void
 
     var body: some View {
-        HStack {
+        // At the accessibility text sizes, − value + go under the label (`LabeledControlRow`).
+        LabeledControlRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(.futura(.subheadline)).foregroundStyle(PocketColor.textPrimary)
                 Text(caption).font(.futura(.caption2)).foregroundStyle(PocketColor.textSecondary)
             }
-            Spacer()
+        } control: {
             StepperButton(symbol: "minus", label: decreaseLabel, tint: tint) { onStep(-1) }
-            // Pinned to the tempo field's 56 so every row's −/+ line up down the panel.
+            // The tempo field's width, so every row's −/+ line up down the panel (`StepperValueWidth`).
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 // Verbatim, so no grouping separator: a localized `1,000` doesn't fit the 56 even
                 // scaled, and the row's caption above says `1000 bars` (ADR 0270).
@@ -113,7 +114,7 @@ struct PhaseCountRow: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(width: 56)
+            .modifier(StepperValueWidth())
             .accessibilityElement(children: .combine)
             .modifier(SpokenCount(text: spokenValue))
             StepperButton(symbol: "plus", label: increaseLabel, tint: tint) { onStep(1) }

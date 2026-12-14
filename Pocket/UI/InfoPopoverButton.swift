@@ -27,10 +27,38 @@ struct InfoPopoverButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("About \(subject)")
         .popover(isPresented: $showingInfo) {
-            Text(info)
-                .font(.futura(.callout))
-                .foregroundStyle(PocketColor.textPrimary)
-                .multilineTextAlignment(.leading)
+            InfoExplanation(title: subject, text: info)
+        }
+    }
+}
+
+/// What an ⓘ shows, for `InfoPopoverButton` and `FieldInfoLabel` alike: its explanation in a compact
+/// popover beside the glyph, or, at the **accessibility text sizes**, in a sheet that scrolls, under the
+/// name of what it explains. A popover 260 points wide can't hold a long explanation at those sizes:
+/// Repeats' four lines ran off the top of the screen and were cut down the left (2026-12-14).
+struct InfoExplanation: View {
+    /// What it explains: the sheet's heading. The popover sits beside it, so it needs none.
+    let title: String
+    let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(title)
+                        .font(.futura(.headline))
+                        .foregroundStyle(PocketColor.textPrimary)
+                    explanation
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+            }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationCompactAdaptation(.sheet)
+        } else {
+            explanation
                 // Force the text to report its full height for the fixed width, so the popover
                 // grows to fit instead of clipping to a compact two-line callout.
                 .frame(width: 260, alignment: .leading)
@@ -38,5 +66,12 @@ struct InfoPopoverButton: View {
                 .padding()
                 .presentationCompactAdaptation(.popover)
         }
+    }
+
+    private var explanation: some View {
+        Text(text)
+            .font(.futura(.callout))
+            .foregroundStyle(PocketColor.textPrimary)
+            .multilineTextAlignment(.leading)
     }
 }

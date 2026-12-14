@@ -330,8 +330,9 @@ run starts, goes from the last note straight into the first. **On beat 1** rests
 so each time through starts on beat 1, and **After a bar's rest** rests a bar more, a breath even for
 a run that already ends on the bar line. The rests are in the run's own rhythm, and a run that comes
 back ends on the note it started from before it rests. The line under the row says what the rest comes
-to, such as *Rests for 1 note, then starts again on beat 1*, and the board above plays the rest. A
-triads run through a progression doesn't have it: its chords already hold for their bars.
+to, such as *Rests for 1 note, then starts again on beat 1*, and the board above plays the rest. The
+**ⓘ** beside **Repeats** says what each of the three does. A triads run through a progression doesn't
+have it: its chords already hold for their bars.
 
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down

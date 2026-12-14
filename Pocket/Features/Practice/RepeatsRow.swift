@@ -12,7 +12,7 @@ struct RepeatsRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            LabeledMenuRow(label: "Repeats") {
+            LabeledMenuRow(label: "Repeats", info: RunRepeats.info) {
                 Menu {
                     Picker("Repeats", selection: $repeats) {
                         ForEach(RunRepeats.allCases) { Text($0.label).tag($0) }

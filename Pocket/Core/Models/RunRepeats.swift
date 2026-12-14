@@ -36,6 +36,15 @@ enum RunRepeats: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// The ⓘ beside the row: what each value does, a line each, named in the menu's own words so the two
+    /// can't drift apart (added after the phone pass, 2026-12-14).
+    static var info: String {
+        "How the run comes round.\n"
+            + "\(straightOn.label): the last note leads straight into the first.\n"
+            + "\(onBeatOne.label): it rests until the bar line, so every time through starts on beat 1.\n"
+            + "\(afterABarsRest.label): it rests until the bar line, then one bar more."
+    }
+
     /// Whether the run rests before it repeats, and so comes home first (D2).
     var rests: Bool { self != .straightOn }
 

@@ -391,3 +391,33 @@ This is built after ADR 0366, in two slices, each with its own phone pass.
     *10 bars, twice through*, which arms Save.
 - **On the phone**, 2026-12-14 (Tomisin, iPhone 16 Pro, a Debug build of both slices over ADR 0366's
   sheet): *"I'm happy with all the other features as well"*.
+
+### After the phone pass
+
+- **Repeats has an ⓘ** (Tomisin, 2026-12-14: *"an (i) tag for the repeats row in the Advanced section"*).
+  It sits beside the row's name in all four editors, wherever the row is: under *Advanced*, and under
+  *Movement* for a picking run. The popover gives a line to each value, in D1's words: *How the run comes
+  round*, then what *Straight on*, *On beat 1* and *After a bar's rest* each do. The text is
+  `RunRepeats.info`, and it is built from the menu's own labels so the two can't drift.
+  `RunRepeatsTests` checks that every value has a line, and `RunRepeatsUITests` opens the ⓘ without the
+  menu opening too.
+- **Faults at the largest text sizes, found in this ADR's shots, were fixed on its branch.** All of them
+  are older than it.
+  - The run editors' menu rows broke words in two (*Repea/ts*, *Eighth/s*), and so did the picking run's
+    steppers (*Stagge/r per string*, *Of/f*).
+  - The Movement and Advanced headers broke their title (*Movemen/t*) and cut their summary to a glyph,
+    and the Watch and Display bar broke *Displa/y*.
+  - The triads editor's Frets broke as *Fr/et/s* at the standard size too, on a 375-point phone.
+  - Practice Settings cut a tempo or a hold to *…*.
+
+  Most had one cause: a row that sets its name beside its control. At the accessibility text sizes,
+  `LabeledControlRow` now puts the control under the name. The menu rows, the four picking-run
+  steppers, the triads editor's Progression row, and Practice Settings' count and tempo rows all use it.
+  The Frets row and the Watch and Display bar measure instead (`stacksWhenTight`): side by side while
+  they fit, stacked when they don't, at any size. A disclosure header puts its summary under its title.
+  `StepperValueWidth` widens the value between − and + in step with its text. The standard sizes are
+  unchanged, but for Frets on a 375-point phone.
+- **The ⓘ itself was cut off at those sizes.** Its popover, 260 points wide, couldn't hold Repeats' four
+  lines: they ran off the top of the screen and were cut down the left. At the accessibility sizes,
+  every ⓘ now opens its explanation in a sheet that scrolls, under the name of what it explains
+  (`InfoExplanation`). The standard sizes keep the popover.

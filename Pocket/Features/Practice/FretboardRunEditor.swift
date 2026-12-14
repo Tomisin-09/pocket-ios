@@ -139,10 +139,12 @@ struct FretboardRunEditor: View {
 
     // MARK: - Base fret
 
+    // The four stepper rows put the stepper under the label at the accessibility text sizes, where side by
+    // side "Stagger per string" broke as "Stagge/r" and "Off" as "Of/f" (`LabeledControlRow`).
     private var baseFretField: some View {
-        HStack {
+        LabeledControlRow {
             EditorFieldLabel("Starts on fret")
-            Spacer()
+        } control: {
             EditorStepper(value: "\(run.baseFret)",
                           canGoDown: run.baseFret > 1, canGoUp: run.baseFret < Self.maxBaseFret,
                           tint: tint,
@@ -207,14 +209,14 @@ extension FretboardRunEditor {
     }
 
     private var shiftPerPassField: some View {
-        HStack {
+        LabeledControlRow {
             VStack(alignment: .leading, spacing: 2) {
                 EditorFieldLabel("Shift up after each run")
                 Text("Climb the neck a few frets each pass.").font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+        } control: {
             EditorStepper(value: run.fretShiftPerPass == 0 ? "Off" : "+\(run.fretShiftPerPass)",
                           canGoDown: run.fretShiftPerPass > 0,
                           canGoUp: run.fretShiftPerPass < Self.maxShiftPerPass,
@@ -226,9 +228,9 @@ extension FretboardRunEditor {
     }
 
     private var passCountField: some View {
-        HStack {
+        LabeledControlRow {
             EditorFieldLabel("Passes")
-            Spacer()
+        } control: {
             EditorStepper(value: "\(run.passCount)",
                           canGoDown: run.passCount > 1, canGoUp: run.passCount < maxPasses,
                           tint: tint,
@@ -238,14 +240,14 @@ extension FretboardRunEditor {
     }
 
     private var staggerPerStringField: some View {
-        HStack {
+        LabeledControlRow {
             VStack(alignment: .leading, spacing: 2) {
                 EditorFieldLabel("Stagger per string")
                 Text("Land higher (or lower) on each string — a diagonal.").font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer()
+        } control: {
             EditorStepper(value: run.fretShiftPerString == 0
                             ? "Off" : FretboardRun.signedFrets(run.fretShiftPerString),
                           canGoDown: run.fretShiftPerString > Self.staggerRange.lowerBound,

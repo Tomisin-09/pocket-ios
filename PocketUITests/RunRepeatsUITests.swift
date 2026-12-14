@@ -1,9 +1,10 @@
 import XCTest
 
 /// **Repeats in a run editor** (ADR 0367 D1, D8): the row sets the value, the line under it says what the
-/// rest comes to, and an edit to another of the run's settings keeps it. The scale editor rebuilds its run
-/// through `ScaleRun.init` on every edit, which puts a run back to straight on unless the value is carried
-/// across: wiring no unit test can see. What the rest plays is `RunRepeatsExpansionTests`'.
+/// rest comes to, its ⓘ says what each value does, and an edit to another of the run's settings keeps it.
+/// The scale editor rebuilds its run through `ScaleRun.init` on every edit, which puts a run back to
+/// straight on unless the value is carried across: wiring no unit test can see. What the rest plays is
+/// `RunRepeatsExpansionTests`'.
 ///
 /// It leaves through Cancel, so the store the simulator keeps between runs is unchanged.
 final class RunRepeatsUITests: UITestCase {
@@ -28,6 +29,20 @@ final class RunRepeatsUITests: UITestCase {
         let repeats = app.buttons["Repeats"]
         XCTAssertTrue(findByScrolling(repeats, in: app), "no Repeats row under Advanced")
         XCTAssertEqual(repeats.value as? String, "Straight on", "the seeded scale doesn't go straight on")
+
+        // Its ⓘ says what each value does, and opens on its own, not the menu beside it.
+        let explanation = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
+                                                               "How the run comes round")).firstMatch
+        XCTAssertTrue(tap(app.buttons["About Repeats"], until: explanation, in: app),
+                      "Repeats has no ⓘ saying what it does")
+        XCTAssertFalse(app.buttons["After a bar's rest"].exists, "the ⓘ opened the Repeats menu as well")
+        // A popover, tapped away; at the accessibility text sizes a sheet, which has several dismiss
+        // regions and may need swiping down.
+        let dismiss = app.otherElements["PopoverDismissRegion"].firstMatch
+        if dismiss.exists { dismiss.tap() }
+        if !waitForDisappearance(of: explanation, timeout: 3) { explanation.swipeDown() }
+        XCTAssertTrue(waitForDisappearance(of: explanation), "the ⓘ's explanation didn't close")
+
         choose("On beat 1", from: repeats, in: app)
         let line = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "starts again on beat 1"))
             .firstMatch

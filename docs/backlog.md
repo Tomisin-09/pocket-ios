@@ -4,6 +4,33 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
+
+ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
+it. Three were fixed on its branch:
+- the run editors broke words in two: their menus, their steppers, the Movement and Advanced headers,
+  and the Watch and Display bar. The triads editor's Frets row did it at the standard size too, on a
+  375-point phone;
+- Practice Settings cut its values to *…*;
+- an ⓘ's popover was cut off.
+
+`LabeledControlRow` now puts a control under its name at the accessibility sizes, and wherever a wide
+control doesn't fit beside it. A disclosure header puts its summary under its title, and an ⓘ opens a
+sheet. The same shots showed five more faults, also older. Each wants a look at AX5 on the SE too:
+Futura scales with Dynamic Type, so the smallest phone is the tightest case.
+
+- **The run screen's fretboard card breaks its title mid-word** (*Fretbo/ard*, *Edit shap/e*), and the
+  string letters down its side crowd together. The editors' boards crowd their string letters the same
+  way.
+- **The staircase's phase labels truncate** to *re… b…*.
+- **The Practice Settings row sits under the floating Start training bar** on the run screen. A UI
+  test's tap on the row failed until the screen was swiped up.
+- **The picking-run editor's finger pattern runs its digits together.** Its numbered circles stay 26
+  points while the digits grow. Bigger circles alone won't do: four of them at AX5 are wider than the
+  line they share with reverse and delete, so the pattern wants to wrap or take a line of its own.
+- **The editors' stepper chevrons outgrow their 30-point frames**, so the triads editor's frets read
+  *‹ 3 ›to‹ 7 ›*, with no gap either side of *to*. They still work; it is the spacing that goes.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the

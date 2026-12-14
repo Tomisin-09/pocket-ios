@@ -70,6 +70,16 @@ final class RunRepeatsTests: XCTestCase {
         XCTAssertEqual(RunRepeats.allCases.map(\.label), ["Straight on", "On beat 1", "After a bar's rest"])
     }
 
+    /// The row's ⓘ gives every value the menu offers a line of its own, starting with the value's name, so a
+    /// value added to the menu has to be explained there too.
+    func testTheInfoExplainsEveryValueOnALineOfItsOwn() {
+        let lines = RunRepeats.info.components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 1 + RunRepeats.allCases.count, "the ⓘ isn't a heading and a line a value")
+        for value in RunRepeats.allCases {
+            XCTAssertTrue(lines.contains { $0.hasPrefix(value.label + ": ") }, "the ⓘ doesn't explain \(value.label)")
+        }
+    }
+
     /// The line under the row, in the ADR's words, counted in the run's own notes. No line going straight on.
     func testTheLineSaysWhatTheRestComesTo() {
         XCTAssertEqual(RunRepeats.onBeatOne.line(afterSlots: 15, notesPerBeat: 2, beatsPerBar: 4),

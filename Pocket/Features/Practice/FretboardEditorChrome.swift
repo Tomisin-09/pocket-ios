@@ -70,28 +70,34 @@ struct FretboardDisplayOptionsBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 16) {
+        // Watch and Display share the line while both fit, and stack when they don't: side by side at the
+        // accessibility text sizes, "Display" broke as "Displa/y" (`LabeledControlRow`, measured).
+        LabeledControlRow(spacing: 16, stacksWhenTight: true) {
             FretboardPlayOnceButton(playToken: $playToken, tint: tint)
-            Spacer()
-            Menu {
-                Picker("Labels", selection: labelModeBinding) {
-                    ForEach(FretLabelMode.available(hasRoot: hasRoot)) { mode in
-                        Text(mode.pickerLabel).tag(mode.rawValue)
-                    }
-                }
-                Divider()
-                Toggle("Arrows between notes", isOn: $showsMoves)
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "slider.horizontal.3")
-                    Text("Display")
-                }
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(tint)
-            }
-            .accessibilityLabel("Display options: labels \(labelMode.pickerLabel), "
-                                + "arrows \(showsMoves ? "on" : "off")")
+        } control: {
+            displayMenu
         }
+    }
+
+    private var displayMenu: some View {
+        Menu {
+            Picker("Labels", selection: labelModeBinding) {
+                ForEach(FretLabelMode.available(hasRoot: hasRoot)) { mode in
+                    Text(mode.pickerLabel).tag(mode.rawValue)
+                }
+            }
+            Divider()
+            Toggle("Arrows between notes", isOn: $showsMoves)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "slider.horizontal.3")
+                Text("Display")
+            }
+            .font(.futura(.caption, weight: .semibold))
+            .foregroundStyle(tint)
+        }
+        .accessibilityLabel("Display options: labels \(labelMode.pickerLabel), "
+                            + "arrows \(showsMoves ? "on" : "off")")
     }
 }
 
@@ -112,14 +118,24 @@ struct EditorFieldLabel: View {
 
 /// A form row: a field label on the left, a trailing control (usually a menu picker) on the right.
 /// Generic over the trailing view, so callers pass the picker directly without `AnyView` erasure.
+/// At the accessibility text sizes the control goes under the label (`LabeledControlRow`).
 struct LabeledMenuRow<Trailing: View>: View {
     let label: String
+    /// An ⓘ beside the label, for a word the label alone doesn't explain (*Repeats*). `nil` for none.
+    var info: String?
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack {
-            EditorFieldLabel(label)
-            Spacer()
+        LabeledControlRow {
+            HStack(spacing: 2) {
+                EditorFieldLabel(label)
+                if let info {
+                    // Beside the label, never in the menu's own; its 32-pt target doesn't grow the row.
+                    InfoPopoverButton(subject: label, info: info)
+                        .padding(.vertical, -8)
+                }
+            }
+        } control: {
             trailing
         }
     }
@@ -263,19 +279,28 @@ struct EditorDisclosureHeader: View {
     /// two, `+N` after (`EditorSummary.line`).
     let summaryParts: [String]
     var tint: Color = PocketColor.practice
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button {
             withAnimation(.snappy(duration: 0.25)) { isExpanded.toggle() }
         } label: {
             HStack(spacing: 10) {
-                EditorFieldLabel(title)
-                    .layoutPriority(1)
-                Spacer(minLength: 8)
-                Text(EditorSummary.line(summaryParts))
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
+                if typeSize.isAccessibilitySize {
+                    // The summary goes under the title at the accessibility text sizes: beside it, the title
+                    // broke as "Movemen/t" and the summary shrank to a glyph (2026-12-14).
+                    VStack(alignment: .leading, spacing: 2) {
+                        EditorFieldLabel(title)
+                        if !summaryParts.isEmpty { summary }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    EditorFieldLabel(title)
+                        .layoutPriority(1)
+                    Spacer(minLength: 8)
+                    summary
+                        .lineLimit(1)
+                }
                 Image(systemName: "chevron.right")
                     .font(.futura(.subheadline, weight: .semibold))
                     .foregroundStyle(tint)
@@ -287,6 +312,12 @@ struct EditorDisclosureHeader: View {
         .accessibilityLabel(title)
         .accessibilityValue(summaryParts.joined(separator: ", "))
         .accessibilityHint(isExpanded ? "Hides its settings" : "Shows its settings")
+    }
+
+    private var summary: some View {
+        Text(EditorSummary.line(summaryParts))
+            .font(.futura(.subheadline))
+            .foregroundStyle(PocketColor.textSecondary)
     }
 }
 
@@ -342,44 +373,5 @@ enum EditorSummary {
         guard limit > 0 else { return parts.isEmpty ? "" : "+\(parts.count)" }
         guard parts.count > limit else { return parts.joined(separator: " · ") }
         return parts.prefix(limit).joined(separator: " · ") + " +\(parts.count - limit)"
-    }
-}
-
-// MARK: - Rhythm
-
-/// The note-density control, **renamed from "Subdivision" to "Rhythm"** and demoted from a segmented
-/// control to a dropdown (2026-07-28): "subdivision" is engine vocabulary, and four segments ate a
-/// full row inside a disclosure that now holds several settings. A row under the scale and arpeggio
-/// editors' Advanced, and a row of its own in the picking-run editor (ADR 0293); the
-/// custom-drill editor keeps its own inline picker, because changing it there re-grids the drill.
-///
-/// A `Menu` around the `Picker` rather than a `.menu` picker, so the value is drawn in Futura at the
-/// label's size like every other value on the editor; a `.menu` picker draws its own label in the
-/// system face. Same pattern as `FretboardDisplayOptionsBar`'s Display menu.
-struct RhythmRow: View {
-    @Binding var notesPerBeat: Int
-    let accessibilityLabel: String
-    var tint: Color = PocketColor.practice
-
-    var body: some View {
-        LabeledMenuRow(label: "Rhythm") {
-            Menu {
-                Picker("Rhythm", selection: $notesPerBeat) {
-                    ForEach(FretboardSubdivisions.options, id: \.perBeat) { option in
-                        Text(option.label).tag(option.perBeat)
-                    }
-                }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(FretboardSubdivisions.label(forPerBeat: notesPerBeat))
-                    Image(systemName: "chevron.up.chevron.down")
-                        .imageScale(.small)
-                }
-                .font(.futura(.subheadline))
-                .foregroundStyle(tint)
-            }
-            .accessibilityLabel(accessibilityLabel)
-            .accessibilityValue(FretboardSubdivisions.label(forPerBeat: notesPerBeat))
-        }
     }
 }

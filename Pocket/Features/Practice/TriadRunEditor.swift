@@ -143,9 +143,10 @@ struct TriadRunEditor: View {
     /// chords in, as *Use a progression* does, so a later edit to the progression leaves this run alone.
     private var progressionRow: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+            // The menu goes under the label at the accessibility text sizes (`LabeledControlRow`).
+            LabeledControlRow(spacing: 8) {
                 EditorFieldLabel("Progression")
-                Spacer(minLength: 8)
+            } control: {
                 progressionMenu
             }
             Text(progressionHint)
@@ -250,9 +251,12 @@ private extension TriadRunEditor {
     /// The two frets the chords stay between, each set on its own.
     var fretsRow: some View {
         let width = run.highFret - run.lowFret + 1
-        return HStack(spacing: 6) {
+        // The two steppers go under the label whenever they don't fit beside it: at the accessibility text
+        // sizes, and at the standard size on a 375-point phone, where beside them "Frets" broke as
+        // "Fr/et/s" (`LabeledControlRow`, measured).
+        return LabeledControlRow(spacing: 6, stacksWhenTight: true) {
             EditorFieldLabel("Frets")
-            Spacer(minLength: 6)
+        } control: {
             fretStepper(label: "From fret", value: run.lowFret,
                         canGoDown: run.lowFret > 0 && width < TriadRun.maxFretSpan,
                         canGoUp: width > TriadRun.minFretSpan,
