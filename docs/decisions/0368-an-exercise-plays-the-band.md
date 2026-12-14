@@ -5,11 +5,14 @@
   the 1.7 plan's item 7 once ADR 0367 merged, and made four calls. The order (D1), the drone following
   the drill (D4) and saving from the metronome (D7) went as recommended. For the rows (D2), Tomisin
   chose two, Click and Band, as a compromise between the row for each part I recommended and one row.
-  The rest is mine, to settle with screenshots.
+  On the phone the same day the two rows hid the staircase, and Tomisin moved D2 to one row (*"the
+  ramp view is hidden and I'm thinking its better as one row.."*); D2, D3 and D12 say so. The rest is
+  mine, to settle with screenshots.
 - **Date:** 2026-12-14
 - **Amends:** ADR 0365 — D2's open question, what Backing becomes when a second row joins it, is
-  answered: it stays open, with a second row, Band (D2); and D5's *the band still stays behind* ends
-  for the click's mix, the drone and the drums (D7). · ADR 0364 — D6's wait ends: *Save as exercise…*
+  answered: one row, Backing, opening the band sheet (D2); D3's Time & feel for an exercise becomes
+  that sheet's Click page (D3); and D5's *the band still stays behind* ends for the click's mix, the
+  drone and the drums (D7). · ADR 0364 — D6's wait ends: *Save as exercise…*
   and *Make exercise…* carry the band, the chords excepted until their slice (D7). · ADR 0260 — D1's
   pin at the tap takes the band too (D7). · ADR 0346 — D4's *Make exercise…* fills in the band with
   the tempo and the meter (D7).
@@ -62,44 +65,52 @@ questions the drone and the drums don't:
 
 The drone holds a key and a groove is a bar long, so neither touches a hold or the board.
 
-### D2. Backing: two rows, Click and Band (Tomisin's call)
+### D2. Backing: one row (Tomisin's call, after the phone)
 
-Backing stays open, as 0365 D2 drew it, with two rows:
+Backing is **one row**, under Practice Settings and drawn as that row is (0366 D1): **Backing**, over a
+line naming what plays. The click comes first, as 0365 D8 words it, then the drone and the drums by
+what they play: *4/4 · ♫ · Swing light*, *4/4 · Drone A · Rock*. *Click off* leads while the click is
+off under the drone or the drums (D5). A part that's off isn't named. The row opens the band sheet on
+its Click page (D3), and the line the section had, *In a routine this plays as saved. Change it here.*,
+moves into the sheet.
 
-- **Click**, as it is (0365 D8): *4/4 · ♫ · Swing light*. It still opens Time & feel (0365 D3).
-- **Band**, for everything else that plays. Its line names what plays, by what it plays: *Drone A ·
-  Rock*, *Drone A*, *Rock*. With nothing on it says *Drone and drums: off*, so the row says what it
-  holds before any of it plays. It opens the band sheet (D3).
-
-Under the rows, as now: *In a routine this plays as saved. Change it here.*
-
-Two other shapes were weighed:
+Three shapes were weighed:
 
 - **A row for each part** (*Drone · A · Organ · Root + 5th*, *Groove · Rock*), which I recommended. It
   puts each part one tap from its page, and its rows reading *Off* show what an exercise can have. But
   it adds a row with every part, three with Chords, on the many drills that play none of them.
-- **One Backing row** that opens a sheet, as Practice Settings has done since 0366. The click already
-  has a sheet of its own, Time & feel, so one row would have meant moving Time & feel into the band
-  sheet as a page.
+- **Two rows, Click and Band**, which Tomisin took at acceptance as the compromise, and which was built
+  first (As built): Click as it was (0365 D8), opening Time & feel, and Band for everything else,
+  opening the band sheet.
+- **One Backing row** that opens a sheet, as Practice Settings has done since 0366, with Time & feel
+  moved into the band sheet as a page.
 
-Tomisin took two rows as the compromise: Backing stays two rows high however many parts come, and the
-click keeps its own sheet. Backing is drawn only while the drill is stopped and outside a routine (0365
-D2), so no shape of it changes the screen while a drill runs.
+On Tomisin's phone, the two rows, with the section's heading and rules, pushed the staircase under
+Start training, as Practice Settings' four rows had before 0366 made them one. Tomisin: *"the ramp view
+is hidden and I'm thinking its better as one row.."*. One row keeps the staircase on the screen and
+stays one row however many parts come, and the click's time and feel stay one tap away, since the
+sheet opens on them. Tomisin, with the one row on the phone: *"looks better as one row"*. Backing is
+drawn only while the drill is stopped and outside a routine (0365 D2), so no shape of it changes the
+screen while a drill runs.
 
-### D3. The band sheet, on an exercise
+### D3. The band sheet, on an exercise: Backing
 
-The Band row opens **The band**, the metronome's band sheet (0353 D5) holding the exercise's parts,
-tinted for Practice as Time & feel is on an exercise (0365 D3). Its pages are **Mix · Drone · Groove**,
-and **Chords** with its slice. It opens on Mix, which shows every part's switch and level at once.
+The Backing row opens the metronome's band sheet (0353 D5) holding the exercise's click and parts,
+titled **Backing** after its row and tinted for Practice as an exercise's Time & feel was (0365 D3). Its
+pages are **Mix · Click · Drone · Groove**, the metronome's order, and **Chords** with its slice. It
+opens on **Click**, the one part every exercise plays.
 
 - **Mix:** a fader and a power button for the click, the drone and the drums, as on the metronome (D5).
+- **Click:** the click's time and feel, the chips 0365 D3 gave an exercise: the beat row on top, then
+  the meter, grouping, subdivision, pattern and swing, and no click withdrawal (0132). Not the
+  metronome's Click page, which sets the click's sound: an app setting that already has two doors,
+  Settings ▸ Sound & feel and the metronome's Click page.
 - **Drone:** the metronome's Drone page, with *Follow the drill's key* (D4) in place of *Follow the
   chords' key*.
-- **Groove:** the metronome's Groove page. Its line about the click under the drums names this screen's
-  doors: the Mix page's fader, and *Downbeat* in the Click row's Time & feel (0361 D6).
-- **No Click page.** The Click row opens Time & feel, and the click's sound is an app setting that
-  already has two doors: Settings ▸ Sound & feel, and the metronome's Click page.
+- **Groove:** the metronome's Groove page. Its line about the click under the drums names this sheet's
+  doors: the Mix page's fader, and *Downbeat* on the Click page (0361 D6).
 
+Under the pages' picker, the line the section had: *In a routine this plays as saved. Change it here.*
 Full height, as the metronome's (0358 D8). Done closes it.
 
 ### D4. The drone follows the drill's key (Tomisin's call)
@@ -188,15 +199,15 @@ Like the metronome's band (1.7 plan, item 8). The library's limits are unchanged
 
 Mine, settled with screenshots.
 
-- The rows: **Click** and **Band**, with D2's lines. VoiceOver reads a row's name, with its line as its
-  value.
-- The sheet: **The band**, its pages **Mix**, **Drone** and **Groove**.
+- The row: **Backing**, with D2's line. VoiceOver reads *Backing*, with the line in words as its value:
+  *Time signature 4/4, subdivision Eighths, swing Light, drone in A, Rock groove*.
+- The sheet: **Backing** on an exercise, its pages **Mix**, **Click**, **Drone** and **Groove**.
 - The Drone page: **Follow the drill's key**, and under Key, *From the drill* while it follows.
 - The Mix page, with nothing but the click on: *The click turns off while the drone or the drums play.*
 
 ## Slices
 
-1. **Drone and Groove**, this ADR: the parts on an exercise's engine, kept in its setup; the Band row;
+1. **Drone and Groove**, this ADR: the parts on an exercise's engine, kept in its setup; the Backing row;
    the sheet with Mix; the drone following the drill; saving from the metronome.
 2. **Chords**: an ADR of its own first, for D1's three questions.
 
@@ -214,15 +225,15 @@ Mine, settled with screenshots.
 - An exercise's engine is built with the band's parts. Their settings come from the exercise and go
   back to it only on *Save changes* or Start, never to the app settings the metronome's parts keep
   (0353 D7). As on the metronome, a part's sounds load only while it's on.
-- The run screen grows one row, Band, drawn only while stopped and outside a routine, as Backing is. A
-  run and a routine's block look as they do today.
+- The run screen's Backing becomes one row, drawn only while stopped and outside a routine, as before.
+  A run and a routine's block look as they do today.
 - 0364 D6's and 0365 D5's *the band stays behind* end for everything but the chords.
-- The manual's exercise pages gain the Band row and its sheet. *Save as exercise* says it carries the
+- The manual's exercise pages describe the Backing row and its sheet. *Save as exercise* says it carries the
   band.
 
 ## Alternatives rejected
 
-- **A row for each part**, and **one Backing row that opens a sheet** (D2).
+- **A row for each part**, and **two rows, Click and Band**, which was built first (D2).
 - **All three parts at once.** The chords bring their own questions (D1). The drone and the drums are
   worth having without them.
 - **An exercise sharing the metronome's band.** An edit on one would move the other, and an exercise
@@ -281,8 +292,10 @@ Built 2026-12-14 on `pocket-544-exercise-backing`.
   **For the Chords ADR:** keep an exercise's chords where a band edit on this build can't reach them,
   or accept that such an edit drops them.
 - **The sheet's pages are files of their own**, shared by both hosts: `BandMixPage`, `BandDronePage`
-  and `BandGroovePage`, beside `BandChordsPage`. The Click page stays the metronome's. The host picks
-  the pages, the tint and the words. On an exercise:
+  and `BandGroovePage`, beside `BandChordsPage`. The host picks the pages, the title, the tint and the
+  words. The Click page is the click's sound on the metronome. On an exercise it is `TimeAndFeelForm`,
+  Time & feel's chips without their sheet, which the metronome's Time & feel sheet now wraps. On an
+  exercise:
   - the Drone page's footer says *Comes in on bar 1, after the count-in, and holds under the drill.*
   - the Key section's line says where the key comes from: *From the drill: A. Move it to another key
     in Edit shape and the drone goes with it.*, *This drill doesn't mark a key, so the drone keeps one
@@ -292,9 +305,15 @@ Built 2026-12-14 on `pocket-544-exercise-backing`.
     and the key it plays stays at full strength. Faded with the rest, as first built, the played key
     was the hardest on the page to read. The cells have a button style of their own, because `.plain`
     fades a disabled button's whole label.
-- **The rows' words** (D2, D12). The Band row reads *Drone A · Rock*, *Drone A*, *Rock*, or *Drone and
-  drums: off*. Drums on in a meter no groove is written in read *Drums rest in 3/4*. VoiceOver hears
-  *Drone in A, Rock groove*. The Click row says *Off · 4/4* while the click is off.
+- **The row's words** (D2, D12), from `BackingWords.line` and `spoken`: *4/4 · ♫ · Swing light · Drone
+  A · Rock*, and *Click off · 4/4 · Drone A* while the click is off. Drums on in a meter no groove is
+  written in read *3/4 · Drums rest*, the meter being on the line already. VoiceOver hears *Time
+  signature 4/4, subdivision None, drone in A, Rock groove*.
+- **Two rows, as first built.** Click, as 0365 had it, opened Time & feel. Band, under it, read *Drone
+  A · Rock* or *Drone and drums: off* and opened the sheet on Mix. On the phone the two rows, with the
+  section's heading, rules and routine line, put the staircase under Start training. So Backing became
+  one row (D2), and Time & feel the sheet's Click page (D3). *Drone and drums: off* went with the Band
+  row: the one row names what plays, not what doesn't.
 - **Where it plays (D8) needed nothing new.** A run counts in through the engine's automator, whose
   count-in the drone already waits out and the drums already play (0360 D1, 0361 D3). The run screen
   hands the engine a take's duck, as the metronome does (0360 D2).
@@ -304,6 +323,10 @@ Built 2026-12-14 on `pocket-544-exercise-backing`.
   - The part names and the Drone page's flats broke over two lines.
 
   Mix now scrolls at the accessibility sizes, and the names and keys shrink to fit.
+
+  The one row's sheet brought a third, its own: the routine line sits above the page so it doesn't
+  scroll away, and at the largest size it took three lines, a sixth of the sheet, on every page. Its
+  text stops growing at the first accessibility size.
 - **Saving from the metronome.** `MetronomePresetSheet.savedDrillPlan` fills in `NewExercisePlan.band`
   for both doors, and `finalise` writes it. Its new `carryTheMetronome(onto:)` holds everything the
   metronome carries.
@@ -322,7 +345,7 @@ Built 2026-12-14 on `pocket-544-exercise-backing`, on Xcode 26.5 and the iPhone 
   - a band write over the click's fields and keys this build doesn't know;
   - a later build's band left as it is by a write that changed nothing;
   - the drone's key: the drill's while it follows it;
-  - the Band and Click rows' words;
+  - the Backing row's words;
   - the engine:
     - the band put on as stored;
     - the drill's key followed without being stored, and kept when following is turned off;
@@ -346,7 +369,7 @@ Built 2026-12-14 on `pocket-544-exercise-backing`, on Xcode 26.5 and the iPhone 
   One unit mutant sent the click's level to app settings. Through the other engine tests it left the
   simulator's metronome click level at 0.4, and it was removed by hand. The test that looks for that
   write now puts the band's settings back after itself.
-- **UI tests.** `ExerciseBandUITests` works on A Minor Pentatonic:
+- **UI tests, as first built (two rows).** `ExerciseBandUITests` works on A Minor Pentatonic:
   - The Band row opens the sheet on Mix, with no Chords or Click page.
   - With nothing else on, the click's power button is disabled, and the line says why. Turning the
     drone on there enables it.
@@ -377,8 +400,40 @@ Built 2026-12-14 on `pocket-544-exercise-backing`, on Xcode 26.5 and the iPhone 
   and the UI tests' scroll helper overshoots it: the row is reached, but swiped past.
 - **`swiftlint --strict`** reports nothing, and `check-manual.py` passes. The generic simulator build
   succeeds with no warnings in this slice's files.
+- **On Tomisin's iPhone, 14 December, by ear:** a drill with the drone and the drums, on its own and
+  as a routine's block, through the count-in; a take through the speaker; Pause and Stop. Everything
+  passed but the screen (*"it passes on everything but the ui"*): the two rows hid the staircase, and D2
+  became one row. With the one row on the phone: *"looks better as one row"*.
+- **One row**, checked again once built:
+  - **Unit tests.** `ExerciseBandTests` and `ExerciseClickTests` test the row's words: the click first,
+    a part that's off named neither in the line nor aloud, *Click off* first, *Drums rest*.
+  - **UI tests.** `ExerciseBandUITests` opens the sheet from the Backing row. It opens on Click, with
+    Mix, Drone and Groove beside it, no Chords, and the routine line under the pages. The check that
+    the row names no part needs the click's words in the value too, so an empty value can't pass. That
+    predicate was run on its own against a value naming each part and an empty one, and failed each.
+    `ExerciseClickUITests` sets the click on the Click page, and checks a routine's block has no
+    Backing row. Its first run couldn't reach *Light*: under the pages, Swing starts below the rows a
+    Form draws, so the test now scrolls until the chip exists. The two unit classes and five UI classes
+    (the exercise's band and click; the metronome's beat row, groove and chords) passed, the click
+    class on its run after that fix.
+  - **Mutants**, 7 in four batches, each caught at the assertion it targets:
+    - the line naming the drone while it's off (`ExerciseBandTests:178`), and the spoken value doing so
+      (`:179`);
+    - the line and the spoken value without *Click off* (`:201`, `:202`);
+    - the drums never resting (`:193`, in a batch of its own);
+    - the sheet opening on Mix (`ExerciseBandUITests:33`, `ExerciseClickUITests:106`);
+    - Backing drawn in a routine (`ExerciseClickUITests:56`).
+
+    Each batch was restored and checked byte for byte, and none of the mutants' text is left.
+  - **Screenshots** on the iPhone 17. At the standard size the staircase is whole above Start training,
+    under *Backing · 4/4* on Alternate Picking and *4/4 · Drone A* on A Minor Pentatonic. Dark at the
+    largest size, the routine line took three lines above the page; capped (As built), it takes two.
+    There the band test and the click test passed. The routine test didn't reach its check: Home's
+    Practice card, 198 points tall, was swiped past the top (its frame at y −44), the scroll helper's
+    overshoot noted for the SE above. At the standard size it passes, and fails under the mutant.
+  - **The full `PocketLogic` plan** on the final code ran 5,763 tests with 0 failures.
+    `swiftlint --strict` reports nothing, `check-manual.py` passes, and the generic simulator build
+    succeeds. Its only warnings are the App Intents metadata step's, none in this slice's files.
 - **Still owed:**
-  - **By ear, on Tomisin's iPhone:** a drill with the drone and the drums, on its own and as a
-    routine's block, through the count-in; a take through the speaker; Pause and Stop.
-  - VoiceOver on the rows and the sheet.
-  - The SE at the largest text size.
+  - VoiceOver on the row and the sheet.
+  - The SE at the largest text size, which needs a scroll helper that can swipe back.

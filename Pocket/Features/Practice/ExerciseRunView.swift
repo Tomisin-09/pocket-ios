@@ -49,10 +49,8 @@ struct ExerciseRunView: View {
     /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned. Kept here, so
     /// the sheet opens again on the row it closed on (ADR 0366 D5).
     @State var openPhase: RampPhase? = .command
-    /// Whether the Click row's Time & feel is showing (ADR 0365 D3): set up, outside a routine.
-    @State var showingClick = false
-    /// Whether the Band row's band sheet is showing (ADR 0368 D3): set up, outside a routine.
-    @State var showingBand = false
+    /// Whether the Backing row's sheet is showing (ADR 0368 D2, D3): set up, outside a routine.
+    @State var showingBacking = false
     @State var seeded = false
     /// The practice journal sheet — authoring lives here now (ADR 0058), reachable from the nav bar.
     @State var showingJournal = false
@@ -211,10 +209,7 @@ struct ExerciseRunView: View {
         .sheet(isPresented: $showingShape) {
             ExerciseShapeSheet(exercise: exercise)
         }
-        .sheet(isPresented: $showingClick) {
-            TimeAndFeelSheet(engine: engine, host: .exercise(playsStrumPattern: runStrumPattern != nil))
-        }
-        .sheet(isPresented: $showingBand) { bandSheet }
+        .sheet(isPresented: $showingBacking) { backingSheet }
         .sheet(isPresented: $showSettings) {
             PracticeSettingsSheet(panel: practiceSettings, stairs: stairs)
         }

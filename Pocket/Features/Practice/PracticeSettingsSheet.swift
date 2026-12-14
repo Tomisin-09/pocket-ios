@@ -4,8 +4,8 @@ import SwiftUI
 /// opens `PracticeSettingsSheet`, so the four rows no longer push the staircase off the screen. Closed,
 /// the panel looked like this, so a screen where nobody opens it looks as it did.
 ///
-/// Read as *Practice settings*, with the summary as its value (D8), the way the Click row reads as
-/// *Click* with its summary as its value (ADR 0365 D8).
+/// Read as *Practice settings*, with the summary as its value (D8), the way the Backing row reads as
+/// *Backing* with what plays as its value (ADR 0368 D12).
 struct PracticeSettingsRow: View {
     /// `RampSummary.header` — *76 → 90 · reach 95 · back to 85 BPM*.
     let summary: String

@@ -1,7 +1,7 @@
 import XCTest
 
-/// **An exercise's band** (ADR 0368): the Backing section's Band row opens the band sheet on Mix, with
-/// the exercise's parts and no Chords; the click can't go off with nothing else on; the drone follows the
+/// **An exercise's band** (ADR 0368): the Backing row opens its sheet on the Click page, with Mix, Drone
+/// and Groove beside it and no Chords; the click can't go off with nothing else on; the drone follows the
 /// drill's key; and a band edit waits for *Save changes* (ADR 0057) and is there when the drill is opened
 /// again. Wiring no unit test can see.
 ///
@@ -9,27 +9,35 @@ import XCTest
 /// runs. Other classes find that drill by its name, and its band changes nothing they look at.
 final class ExerciseBandUITests: UITestCase {
 
-    private static let off = "Drone and drums off"
-    private static let droneInA = "Drone in A"
+    /// In the Backing row's value while the drone plays in the drill's key, A.
+    private static let droneInA = "drone in A"
+    /// In the row's value whatever plays: the click's words come first.
+    private static let click = "Time signature"
 
     @MainActor
-    func testAnExercisesBandIsSetFromItsBandRowAndKept() throws {
+    func testAnExercisesBandIsSetFromItsBackingRowAndKept() throws {
         let app = launchApp()
         try openExercisesFromHome(in: app)
-        let band = openPentatonic(in: app)
+        let backing = openPentatonic(in: app)
         // From no band, whatever an earlier run left behind.
-        if !(band.value as? String ?? "").contains(Self.off) {
+        let left = (backing.value as? String ?? "").lowercased()
+        if ["drone", "groove", "drums"].contains(where: left.contains) {
             setDrone(on: false, in: app)
             saveChanges(in: app)
         }
-        XCTAssertTrue(waitForValue(containing: Self.off, on: band), "the row doesn't say the band is off")
+        XCTAssertTrue(waitForNoBand(on: backing), "the row names a part that's off: \(backing.value ?? "")")
 
-        // The sheet opens on Mix, with the exercise's parts and no Chords. Alone, the click can't go off.
-        let sheet = app.navigationBars["The band"]
-        XCTAssertTrue(tap(band, until: sheet, in: app), "the band sheet didn't open")
-        XCTAssertTrue(app.segmentedControls.buttons["Mix"].isSelected, "the sheet didn't open on Mix")
+        // The sheet opens on Click, with the exercise's other parts beside it and no Chords.
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(backing, until: sheet, in: app), "the Backing sheet didn't open")
+        XCTAssertTrue(app.segmentedControls.buttons["Click"].isSelected, "the sheet didn't open on Click")
         XCTAssertFalse(app.segmentedControls.buttons["Chords"].exists, "an exercise's sheet offers chords")
-        XCTAssertFalse(app.segmentedControls.buttons["Click"].exists, "an exercise's sheet has a Click page")
+        XCTAssertTrue(app.staticTexts["In a routine this plays as saved. Change it here."].exists,
+                      "the sheet doesn't say a routine plays it as saved")
+
+        // Mix: alone, the click can't go off.
+        app.segmentedControls.buttons["Mix"].tap()
+        XCTAssertTrue(power("Click", in: app).waitForExistence(timeout: Self.uiTimeout), "no Mix page")
         XCTAssertFalse(power("Click", in: app).isEnabled, "the click can go off with nothing else playing")
         XCTAssertTrue(app.staticTexts["The click turns off while the drone or the drums play."].exists)
         snapshot("exercise-band-mix", in: app)
@@ -48,9 +56,9 @@ final class ExerciseBandUITests: UITestCase {
         XCTAssertTrue(findByScrolling(line.firstMatch, in: app), "the Key section doesn't say the drill's key")
         snapshot("exercise-band-drone", in: app)
         sheet.buttons["Done"].tap()
-        XCTAssertTrue(waitForDisappearance(of: sheet), "the band sheet didn't close")
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
 
-        XCTAssertTrue(waitForValue(containing: Self.droneInA, on: band), "the row doesn't say the drone")
+        XCTAssertTrue(waitForValue(containing: Self.droneInA, on: backing), "the row doesn't say the drone")
         saveChanges(in: app)
 
         // Out and back in: it was stored, not only held by the screen.
@@ -63,23 +71,23 @@ final class ExerciseBandUITests: UITestCase {
         // Put it back as it was.
         setDrone(on: false, in: app)
         saveChanges(in: app)
-        XCTAssertTrue(waitForValue(containing: Self.off, on: reopened), "the band didn't go back to off")
+        XCTAssertTrue(waitForNoBand(on: reopened), "the band didn't go back to off: \(reopened.value ?? "")")
     }
 
-    /// From the Exercises library, A Minor Pentatonic's run screen. Returns its Band row.
+    /// From the Exercises library, A Minor Pentatonic's run screen. Returns its Backing row.
     @MainActor
     private func openPentatonic(in app: XCUIApplication) -> XCUIElement {
         let drill = app.cells.containing(.staticText, identifier: "A Minor Pentatonic").firstMatch
         XCTAssertTrue(findByScrolling(drill, in: app), "no seeded A Minor Pentatonic")
         drill.tap()
-        let band = app.buttons["Band"]
-        XCTAssertTrue(band.waitForExistence(timeout: Self.uiTimeout), "no Band row on the exercise")
-        XCTAssertTrue(scrollIntoView(band, in: app), "the Band row isn't reachable")
-        return band
+        let backing = app.buttons["Backing"]
+        XCTAssertTrue(backing.waitForExistence(timeout: Self.uiTimeout), "no Backing row on the exercise")
+        XCTAssertTrue(scrollIntoView(backing, in: app), "the Backing row isn't reachable")
+        return backing
     }
 
-    /// A part's power button on the Mix page. Its name is also a row's or a page's, so it is told apart by
-    /// its value, On or Off. Its toggle trait may show it to XCUI as a switch rather than a button.
+    /// A part's power button on the Mix page. Its name is also a page's, so it is told apart by its value,
+    /// On or Off. Its toggle trait may show it to XCUI as a switch rather than a button.
     @MainActor
     private func power(_ part: String, in app: XCUIApplication) -> XCUIElement {
         let types = [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue]
@@ -89,18 +97,19 @@ final class ExerciseBandUITests: UITestCase {
             .firstMatch
     }
 
-    /// Open the band sheet, set the drone's power, turn the drums off, and close it.
+    /// Open the Backing sheet, set the drone's power on its Mix page, turn the drums off, and close it.
     @MainActor
     private func setDrone(on droneOn: Bool, in app: XCUIApplication) {
-        let sheet = app.navigationBars["The band"]
-        XCTAssertTrue(tap(app.buttons["Band"], until: sheet, in: app), "the band sheet didn't open")
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(app.buttons["Backing"], until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Mix"].tap()
         for (part, wanted) in [("Drone", droneOn), ("Groove", false)] {
             let button = power(part, in: app)
             XCTAssertTrue(button.waitForExistence(timeout: Self.uiTimeout), "no \(part) power on Mix")
             if (button.value as? String == "On") != wanted { button.tap() }
         }
         sheet.buttons["Done"].tap()
-        XCTAssertTrue(waitForDisappearance(of: sheet), "the band sheet didn't close")
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
     }
 
     @MainActor
@@ -115,6 +124,17 @@ final class ExerciseBandUITests: UITestCase {
     @MainActor
     private func waitForValue(containing text: String, on element: XCUIElement) -> Bool {
         let settled = expectation(for: NSPredicate(format: "value CONTAINS %@", text), evaluatedWith: element)
+        return XCTWaiter().wait(for: [settled], timeout: Self.uiTimeout) == .completed
+    }
+
+    /// The row says the click and names neither the drone nor the drums. Its value must hold the click's
+    /// words, so an empty value can't pass for a band that's off.
+    @MainActor
+    private func waitForNoBand(on element: XCUIElement) -> Bool {
+        let predicate = NSPredicate(format: "value CONTAINS %@ AND NOT (value CONTAINS[c] %@) "
+                                        + "AND NOT (value CONTAINS[c] %@) AND NOT (value CONTAINS[c] %@)",
+                                    Self.click, "drone", "groove", "drums")
+        let settled = expectation(for: predicate, evaluatedWith: element)
         return XCTWaiter().wait(for: [settled], timeout: Self.uiTimeout) == .completed
     }
 

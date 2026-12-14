@@ -36,8 +36,7 @@ struct BandGroovePage: View {
                 Text("Groove")
             } footer: {
                 Text("Rock's eighths swing when the click's do; jazz always swings. For less click under the "
-                     + (onExercise ? "drums, turn it down on the Mix page, or pick Downbeat in the Click row's "
-                                     + "Time & feel."
+                     + (onExercise ? "drums, turn it down on the Mix page, or pick Downbeat on the Click page."
                                    : "drums, turn it down on the Mix page, or set the beat row to Downbeat."))
             }
         }

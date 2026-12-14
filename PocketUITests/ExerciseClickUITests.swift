@@ -1,8 +1,8 @@
 import XCTest
 
-/// **An exercise's click** (ADR 0365): the Backing section's Click row opens Time & feel for the
-/// exercise, its edits wait for *Save changes* (ADR 0057), and a saved subdivision and swing are there
-/// when the drill is opened again. Wiring that no unit test can see.
+/// **An exercise's click** (ADR 0365): the Backing row opens its sheet on the Click page, Time & feel for
+/// the exercise (ADR 0368 D2, D3); its edits wait for *Save changes* (ADR 0057), and a saved subdivision and
+/// swing are there when the drill is opened again. Wiring that no unit test can see.
 ///
 /// It changes `Alternate Picking`'s click and puts it back, since the simulator keeps its store between
 /// runs. Other classes find that drill's row by its name, and the click changes nothing they look at.
@@ -41,7 +41,7 @@ final class ExerciseClickUITests: UITestCase {
     }
 
     /// In a routine an exercise's only setting is its tempo (ADR 0077), and its click plays as saved
-    /// (D2): the block's setup has Practice Settings and no Backing section. The seeded routine opens on
+    /// (D2): the block's setup has Practice Settings and no Backing row. The seeded routine opens on
     /// an exercise block, which can start on its own (`shouldAutoStart`), so it is stopped first: the
     /// setup is drawn only while stopped.
     @MainActor
@@ -53,9 +53,7 @@ final class ExerciseClickUITests: UITestCase {
         let settings = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice settings"))
             .firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: Self.uiTimeout), "the block's run screen never appeared")
-        XCTAssertFalse(app.buttons["Click"].exists, "a routine's block shows the Click row")
-        XCTAssertFalse(app.buttons["Band"].exists, "a routine's block shows the Band row (ADR 0368)")
-        XCTAssertFalse(app.staticTexts["Backing"].exists, "a routine's block shows the Backing section")
+        XCTAssertFalse(app.buttons["Backing"].exists, "a routine's block shows the Backing row")
 
         let alert = app.alerts["Leave this routine?"]
         XCTAssertTrue(tap(app.buttons["Close player"], until: alert, in: app), "✕ didn't ask before leaving")
@@ -86,32 +84,35 @@ final class ExerciseClickUITests: UITestCase {
                       "the routine player never opened")
     }
 
-    /// From the Exercises library, Alternate Picking's run screen. Returns its Click row.
+    /// From the Exercises library, Alternate Picking's run screen. Returns its Backing row.
     @MainActor
     private func openAlternatePicking(in app: XCUIApplication) -> XCUIElement {
         let drill = app.cells.containing(.staticText, identifier: "Alternate Picking").firstMatch
         XCTAssertTrue(findByScrolling(drill, in: app), "no seeded exercise to open")
         drill.tap()
-        let click = app.buttons["Click"]
-        XCTAssertTrue(click.waitForExistence(timeout: Self.uiTimeout), "no Click row on the exercise")
-        XCTAssertTrue(scrollIntoView(click, in: app), "the Click row isn't reachable")
-        return click
+        let backing = app.buttons["Backing"]
+        XCTAssertTrue(backing.waitForExistence(timeout: Self.uiTimeout), "no Backing row on the exercise")
+        XCTAssertTrue(scrollIntoView(backing, in: app), "the Backing row isn't reachable")
+        return backing
     }
 
-    /// Open the Click row's Time & feel, pick a subdivision and a swing, and close it.
+    /// Open the Backing row's sheet, which opens on the click's Time & feel, pick a subdivision and a
+    /// swing, and close it.
     @MainActor
     private func setClick(subdivision: String, swing: String? = nil, shot: String? = nil,
                           in app: XCUIApplication) {
-        let sheet = app.navigationBars["Time & feel"]
-        XCTAssertTrue(tap(app.buttons["Click"], until: sheet, in: app), "Time & feel didn't open")
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(app.buttons["Backing"], until: sheet, in: app), "the Backing sheet didn't open")
+        XCTAssertTrue(app.segmentedControls.buttons["Click"].isSelected, "the sheet didn't open on Click")
         if let shot { snapshot(shot, in: app) }
         for chip in [subdivision] + (swing.map { [$0] } ?? []) {
             let button = app.buttons[chip]
-            XCTAssertTrue(scrollIntoView(button, in: app), "no \(chip) chip")
+            // A Form draws only the rows near the screen, and under the sheet's pages Swing starts below them.
+            XCTAssertTrue(findByScrolling(button, in: app), "no \(chip) chip")
             button.tap()
         }
         sheet.buttons["Done"].tap()
-        XCTAssertTrue(waitForDisappearance(of: sheet), "Time & feel didn't close")
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
     }
 
     @MainActor

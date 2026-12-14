@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone, Chords (ADR 0358) and
-/// Groove (ADR 0361) on the metronome. On an exercise (ADR 0368 D3) it holds the exercise's band: Mix,
-/// Drone and Groove, tinted for Practice. There is no Click page there, the click being the Backing
-/// section's Click row, and no Chords until their slice.
+/// Groove (ADR 0361) on the metronome. On an exercise it is **Backing** (ADR 0368 D2, D3), the sheet of
+/// the screen's one Backing row: Mix, Click, Drone and Groove, tinted for Practice and opening on Click,
+/// whose page there is the click's Time & feel rather than its sound. No Chords until their slice.
 ///
 /// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. On the metronome the click
 /// plays on underneath while a part is changed; Done brings the screen back.
@@ -30,21 +30,27 @@ struct MetronomeBandSheet: View {
     /// The metronome's chords; `nil` on an exercise, whose chords wait for their slice (ADR 0368 D1).
     let chords: MetronomeChords?
     let groove: MetronomeGroove
+    /// On an exercise, a strum drill whose click plays its pattern: its Click page sets only the meter
+    /// (ADR 0365 D4).
+    let playsStrumPattern: Bool
     @State private var page: Page
     @Environment(\.dismiss) private var dismiss
 
     init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords?,
-         groove: MetronomeGroove, page: Page) {
+         groove: MetronomeGroove, page: Page, playsStrumPattern: Bool = false) {
         self.engine = engine
         self.drone = drone
         self.chords = chords
         self.groove = groove
+        self.playsStrumPattern = playsStrumPattern
         _page = State(initialValue: page)
     }
 
-    /// The pages this band has: every part's on the metronome; an exercise's Mix, Drone and Groove (D3).
+    private var onExercise: Bool { engine.bandHost == .exercise }
+
+    /// The pages this band has: every part's on the metronome; an exercise's all but Chords (D3).
     private var pages: [Page] {
-        engine.bandHost == .exercise ? [.mix, .drone, .groove] : Page.allCases
+        onExercise ? [.mix, .click, .drone, .groove] : Page.allCases
     }
 
     var body: some View {
@@ -56,9 +62,25 @@ struct MetronomeBandSheet: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
+                // A routine's block has no Backing row (ADR 0365 D2), so the sheet says where it's set.
+                if onExercise {
+                    Text("In a routine this plays as saved. Change it here.")
+                        .font(.futura(.caption2))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        // Above the page, so it doesn't scroll away: at the largest sizes it took three lines,
+                        // a sixth of the sheet, on every page.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                }
                 switch page {
                 case .mix: BandMixPage(engine: engine, drone: drone, chords: chords, groove: groove)
-                case .click: BandClickPage(engine: engine)
+                case .click:
+                    if onExercise {
+                        TimeAndFeelForm(engine: engine, host: .exercise(playsStrumPattern: playsStrumPattern))
+                    } else {
+                        BandClickPage(engine: engine)
+                    }
                 case .drone: BandDronePage(engine: engine, drone: drone)
                 case .chords: if let chords { BandChordsPage(engine: engine, chords: chords) }
                 case .groove: BandGroovePage(engine: engine, groove: groove)
@@ -66,7 +88,7 @@ struct MetronomeBandSheet: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("The band")
+            .navigationTitle(onExercise ? "Backing" : "The band")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

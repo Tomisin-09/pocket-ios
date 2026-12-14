@@ -15,11 +15,34 @@ import SwiftUI
 /// mid-play is a normal thing to do. A meter, subdivision or grouping lands on the next downbeat; the
 /// rest at once (ADR 0326 D3).
 ///
-/// **An exercise's Click row opens it too** (ADR 0365 D3), on the run screen's engine, which holds the
-/// edits until Start or Save: the beat row to tap on top, since nothing else draws it while the exercise
-/// is set up, and no click withdrawal, which stays the metronome's (ADR 0132).
+/// **An exercise has its chips too** (ADR 0365 D3), as the Click page of its Backing sheet since ADR
+/// 0368 D2: `TimeAndFeelForm`, below, is the chips without the sheet.
 struct TimeAndFeelSheet: View {
     @Environment(\.dismiss) private var dismiss
+    let engine: StandaloneMetronomeEngine
+
+    var body: some View {
+        NavigationStack {
+            TimeAndFeelForm(engine: engine)
+                .background(PocketColor.background.ignoresSafeArea())
+                .navigationTitle("Time & feel")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { dismiss() }
+                            .font(.futura(.body, weight: .bold))
+                            .tint(PocketColor.metronome)
+                    }
+                }
+        }
+    }
+}
+
+/// Time & feel's chips, in a form: the metronome's sheet, and an exercise's Click page in its Backing
+/// sheet (ADR 0368 D3), on the run screen's engine, which holds the edits until Start or Save. An
+/// exercise's has the beat row to tap on top, since nothing else draws it while the exercise is set up,
+/// and no click withdrawal, which stays the metronome's (ADR 0132).
+struct TimeAndFeelForm: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let engine: StandaloneMetronomeEngine
     /// Whose click it sets.
@@ -50,32 +73,20 @@ struct TimeAndFeelSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if host == .exercise(playsStrumPattern: false) { beatRowSection }
-                chipSection("Time signature", detail: engine.timeSignature.context, footer: meterFooter) {
-                    ForEach(TimeSignature.presets) { signature in
-                        chip(signature.name, isOn: signature == engine.timeSignature) {
-                            engine.setTimeSignature(signature)
-                        }
-                        .accessibilityHint(signature.context)
+        Form {
+            if host == .exercise(playsStrumPattern: false) { beatRowSection }
+            chipSection("Time signature", detail: engine.timeSignature.context, footer: meterFooter) {
+                ForEach(TimeSignature.presets) { signature in
+                    chip(signature.name, isOn: signature == engine.timeSignature) {
+                        engine.setTimeSignature(signature)
                     }
-                }
-                if !playsStrumPattern { feelSections }
-                if host == .metronome { withdrawalSection }
-            }
-            .scrollContentBackground(.hidden)
-            .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("Time & feel")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .font(.futura(.body, weight: .bold))
-                        .tint(tint)
+                    .accessibilityHint(signature.context)
                 }
             }
+            if !playsStrumPattern { feelSections }
+            if host == .metronome { withdrawalSection }
         }
+        .scrollContentBackground(.hidden)
     }
 
     // MARK: - Sections
@@ -252,5 +263,6 @@ struct TimeAndFeelSheet: View {
 }
 
 #Preview("Time & feel, an exercise's") {
-    TimeAndFeelSheet(engine: StandaloneMetronomeEngine(), host: .exercise(playsStrumPattern: false))
+    TimeAndFeelForm(engine: StandaloneMetronomeEngine(), host: .exercise(playsStrumPattern: false))
+        .background(PocketColor.background)
 }

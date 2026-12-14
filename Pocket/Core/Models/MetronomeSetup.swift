@@ -30,8 +30,8 @@ enum BeatState: String, CaseIterable, Sendable {
 ///
 /// Slice 1 stores the **beat row** and slice 2 its **grouping** (ADR 0326). A metronome preset adds the
 /// **subdivision**, the **swing** and the **band** (ADR 0364). An exercise keeps the subdivision and the
-/// swing too, set from its Backing section's Click row (ADR 0365), and the band from its Band row
-/// (ADR 0368), without the chords. The meter itself (`beatsPerBar`, `noteValue`) stays in its own columns,
+/// swing too (ADR 0365), and the band (ADR 0368) without the chords, both set from its Backing row's
+/// sheet. The meter itself (`beatsPerBar`, `noteValue`) stays in its own columns,
 /// so its name survives any edit to the beats, and `accentBeats` keeps being written for builds that
 /// know nothing of this value. Each field is optional and decoded with `decodeIfPresent`: a missing key
 /// must never fail the decode, because a failed decode loses every setting at once.

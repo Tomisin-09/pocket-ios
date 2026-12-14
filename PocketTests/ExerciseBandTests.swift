@@ -3,7 +3,7 @@ import XCTest
 
 /// **An exercise's band, as it is kept** (ADR 0368 D5, D7, D10): in the setup payload's `band` key, left
 /// out while it's the band a new exercise starts with, never with chords, never silent, its follow switch
-/// stored only when off; and the Backing rows' words (D2, D12). Uninserted models: a payload needs no
+/// stored only when off; and the Backing row's words (D2, D12). Uninserted models: a payload needs no
 /// context.
 final class ExerciseBandTests: XCTestCase {
 
@@ -161,34 +161,44 @@ final class ExerciseBandTests: XCTestCase {
         XCTAssertEqual(drone.tone, drone.tone(inKey: 9))
     }
 
-    // MARK: - The rows' words (D2, D12)
+    // MARK: - The row's words (D2, D12)
 
-    private let fourFour = TimeSignature.standard
-
-    func testTheBandRowSaysWhatPlays() throws {
-        var band = BandSetup()
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 9, meter: fourFour), "Drone and drums: off")
-        XCTAssertEqual(BackingWords.bandSpoken(band, droneKey: 9, meter: fourFour), "Drone and drums off")
-
-        band.drone.isOn = true
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 9, meter: fourFour), "Drone A")
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 10, meter: fourFour), "Drone B♭", "spelt as the key grid")
-        band.groove.isOn = true
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 9, meter: fourFour), "Drone A · Rock")
-        XCTAssertEqual(BackingWords.bandSpoken(band, droneKey: 9, meter: fourFour), "Drone in A, Rock groove")
-        band.drone.isOn = false
-        band.groove.groove = .jazz
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 9, meter: fourFour), "Jazz")
-
-        let waltz = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
-        XCTAssertEqual(BackingWords.bandLine(band, droneKey: 9, meter: waltz), "Drums rest in 3/4",
-                       "the row doesn't claim drums the meter has no groove for")
+    private func line(_ band: BandSetup, key: Int = 9, click: ClickFeel = ClickFeel(),
+                      clickOn: Bool = true) -> String {
+        BackingWords.line(click, clickOn: clickOn, playsStrumPattern: false, band: band, droneKey: key)
     }
 
-    func testTheClickRowSaysWhenTheClickIsOff() {
-        let click = ClickFeel()
-        XCTAssertEqual(BackingWords.clickLine(click, playsStrumPattern: false), "4/4")
-        XCTAssertEqual(BackingWords.clickLine(click, playsStrumPattern: false, isOn: false), "Off · 4/4")
-        XCTAssertTrue(BackingWords.clickSpoken(click, playsStrumPattern: false, isOn: false).hasPrefix("Off, "))
+    private func spoken(_ band: BandSetup, clickOn: Bool = true) -> String {
+        BackingWords.spoken(ClickFeel(), clickOn: clickOn, playsStrumPattern: false, band: band, droneKey: 9)
+    }
+
+    /// After the click, the Backing row names what plays, by what it plays, and nothing that's off.
+    func testTheBackingRowSaysWhatPlays() throws {
+        var band = BandSetup()
+        XCTAssertEqual(line(band), "4/4", "a part that's off was named")
+        XCTAssertEqual(spoken(band), "Time signature 4/4, subdivision None", "a part that's off was spoken")
+
+        band.drone.isOn = true
+        XCTAssertEqual(line(band), "4/4 · Drone A")
+        XCTAssertEqual(line(band, key: 10), "4/4 · Drone B♭", "spelt as the key grid")
+        band.groove.isOn = true
+        XCTAssertEqual(line(band), "4/4 · Drone A · Rock")
+        XCTAssertEqual(spoken(band), "Time signature 4/4, subdivision None, drone in A, Rock groove")
+        band.drone.isOn = false
+        band.groove.groove = .jazz
+        XCTAssertEqual(line(band), "4/4 · Jazz")
+
+        var waltz = ClickFeel()
+        waltz.setSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
+        XCTAssertEqual(line(band, click: waltz), "3/4 · Drums rest",
+                       "the row claims drums the meter has no groove for")
+    }
+
+    /// The click goes off only under the drone or the drums (D5), and the row says so first.
+    func testTheBackingRowSaysWhenTheClickIsOff() {
+        var band = BandSetup()
+        band.drone.isOn = true
+        XCTAssertEqual(line(band, clickOn: false), "Click off · 4/4 · Drone A")
+        XCTAssertEqual(spoken(band, clickOn: false), "Click off, Time signature 4/4, subdivision None, drone in A")
     }
 }
