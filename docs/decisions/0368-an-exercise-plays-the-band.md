@@ -142,8 +142,10 @@ settings and levels, as they stood at the bookmark's tap (0260 D1) or as the pre
 D1). This ends 0364 D6's wait.
 
 **The chords stay behind until their slice.** An exercise can't play them yet, and chords stored now
-would sit unseen on the exercise and start playing the day a later build learns them. An exercise saved
-from the metronome has no drill to follow, so its drone keeps the key it was saved in.
+would sit unseen on the exercise and start playing the day a later build learns them. Its drone keeps
+the key it was saved in unless its drill marks one, and then follows that key, as D4 says of every
+drill. (This first said a drill saved here had no key to follow, untrue since ADR 0261's template
+picker: see As built. Tomisin kept it as built.)
 
 ### D8. Where it plays
 
@@ -268,8 +270,8 @@ Built 2026-12-14 on `pocket-544-exercise-backing`.
   **One premise of D7 didn't hold.** Since ADR 0261, *Save as exercise…* and *Make exercise…* run the
   template picker, so a drill saved from the metronome can mark a key: a scale, say. Its drone follows
   that key, as D4 says of every drill. It keeps the key it was saved in only once *Follow the drill's
-  key* is turned off. A Basic drill marks no key, so it keeps the saved key. This is left as D4 has it,
-  for Tomisin to confirm.
+  key* is turned off. A Basic drill marks no key, so it keeps the saved key. Tomisin kept it as D4 has
+  it on 14 December (*"keep D7 as built"*), and D7 now says so.
 - **D10's merge is at the payload's top level.** Keys this build doesn't know survive beside `band`,
   but the band itself is written whole, as a preset's is. Every Start writes the setup, so
   `Exercise.setBand` writes nothing when the band is the one it read. A band a later build kept, with
