@@ -10,10 +10,10 @@ import SwiftUI
 /// destinations, both seeded with the tempo as the callout displayed it (`song.bpm × speed`, so a
 /// slowed reading carries slowed — see `WaveformPracticeModel.carryTempo`).
 ///
-/// **A sheet, not a `Menu`.** The house rule, stated at `MeterPickerSheet`, in `ExerciseRunView`
-/// and in ADR 0163's rejected alternatives: a menu picks between like-for-like *values*, and these
-/// are heterogeneous *destinations* with different consequences — one starts a click, the other
-/// creates a model. Each row needs a line of explanation, which is the half a menu drops first.
+/// **A sheet, not a `Menu`.** The house rule, stated by ADR 0223's meter sheet (gone since ADR 0365,
+/// its meter now set in Time & feel) and in ADR 0163's rejected alternatives: a menu picks between
+/// like-for-like *values*, and these are heterogeneous *destinations* with different consequences —
+/// one starts a click, the other creates a model. Each row needs a line of explanation, which is the half a menu drops first.
 ///
 /// **One presentation, not three.** The destination replaces this sheet's content in place rather
 /// than being presented from it: both destination views bring their own `NavigationStack`, so

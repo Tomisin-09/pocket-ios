@@ -100,8 +100,7 @@ struct ExerciseTempoSection: View {
     /// A short metronome audio preview of the command tempo — an audition, not a run.
     private var previewButton: some View {
         Button {
-            preview.toggle(bpm: command, signature: previewSignature, beats: exercise.beatStates,
-                           grouping: exercise.beatGrouping)
+            preview.toggle(bpm: command, exercise: exercise)
             haptic(.light)
         } label: {
             Label(preview.isPlaying ? "Stop preview" : "Hear command tempo",
@@ -111,12 +110,6 @@ struct ExerciseTempoSection: View {
         }
         .accessibilityHint("Plays a \(CommandTempoPreviewPlayer.previewSeconds)-second metronome "
                            + "click at the command tempo")
-    }
-
-    /// The exercise's meter, resolved for the preview click so accents land like a real run.
-    private var previewSignature: TimeSignature {
-        TimeSignature.forStored(beats: exercise.beatsPerBar, noteValue: exercise.noteValue,
-                                accentBeats: exercise.accentBeats)
     }
 
     private func bpmText(_ bpm: Int) -> some View {

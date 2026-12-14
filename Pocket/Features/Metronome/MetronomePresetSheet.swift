@@ -195,18 +195,26 @@ struct MetronomePresetSheet: View {
         let setting = request.setting
         return NewExerciseSheet(initialCommand: setting.bpm, initialSignature: setting.signature,
                                 defaultInstrument: defaultInstrument, initialName: request.name) { plan in
-            // **Command only** (ADR 0260 D1): the tempo, with no warm-up, reach or back-off around
-            // it. Through `finalise(in:)`, the one insert path (ADR 0046).
-            var flat = plan
-            flat.commandOnly = true
-            // The beat row and grouping go with the meter they were set in (ADR 0326 D7). Pick another
-            // meter in the sheet and the drill starts from that meter's own.
-            if plan.signature == setting.signature {
-                flat.beats = setting.beats
-                flat.grouping = setting.grouping
-            }
-            flat.finalise(in: context)
+            // Through `finalise(in:)`, the one insert path (ADR 0046).
+            Self.savedDrillPlan(plan, from: setting).finalise(in: context)
         }
+    }
+
+    /// The drill *Save as exercise…* and *Make exercise…* make from the sheet's plan and `setting`.
+    /// **Command only** (ADR 0260 D1): the tempo, with no warm-up, reach or back-off around it. The beat
+    /// row and grouping go with the meter they were set in (ADR 0326 D7), so another meter picked in the
+    /// sheet starts from its own. The subdivision and the swing go whatever the meter, as a new meter
+    /// keeps them on the metronome (ADR 0365 D5). The band stays behind (ADR 0364 D6).
+    static func savedDrillPlan(_ plan: NewExercisePlan, from setting: MetronomePresetSetting) -> NewExercisePlan {
+        var flat = plan
+        flat.commandOnly = true
+        if plan.signature == setting.signature {
+            flat.beats = setting.beats
+            flat.grouping = setting.grouping
+        }
+        flat.subdivision = setting.subdivision
+        flat.swing = setting.swing
+        return flat
     }
 
     // MARK: - Writes

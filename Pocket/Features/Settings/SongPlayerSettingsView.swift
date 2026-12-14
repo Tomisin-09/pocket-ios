@@ -96,7 +96,7 @@ struct SongPlayerSettingsView: View {
 ///
 /// A wrapper rather than chrome bolted on at the call site, so the waveform screen — which already
 /// declares eight presentations — gains one line, and so the sheet form lives next to the screen it
-/// presents. Same shape as `MeterPickerSheet`.
+/// presents. Same shape as `TimeAndFeelSheet`: a `NavigationStack` over a `Form`, closed by Done.
 struct SongPlayerSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
 

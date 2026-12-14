@@ -354,7 +354,9 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - **Metronome:** a Backing card with Drone, Groove and Chords. Tapping a row opens its sheet; the
      switch turns it on. The automator folds to one line while it's Off, to make room.
    - **Exercises:** a Backing section, edited in the library and played as saved in a routine
-     (ADR 0077).
+     (ADR 0077). **Begun:** ADR 0365, on `pocket-541-subdivisions-in-exercises`, puts the section on
+     the run screen with its one row, **Click**, opening *Time & feel* for the drill, subdivision and
+     swing included. Drone, Groove and Chords join it in slices of their own.
    - **While a drill runs:** the exercise shows only the current chord, as *Watch it on the neck*
      does, in ADR 0308 D7's colours.
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
@@ -461,7 +463,9 @@ the drone instrument, dates, fee and credit.
 
 - **Slice 4 inherits from ADR 0326 (agreed 2026-11-30):** the exercise's **Click** row in its Backing
   section, opening *Time & feel* for that exercise. That includes subdivision and swing on an exercise's
-  click, which has none today (ADR 0121), so it is a decision about the drill's rhythm too.
+  click, which has none today (ADR 0121), so it is a decision about the drill's rhythm too. **Decided
+  and built in ADR 0365** (2026-12-13): the subdivision is the click's, never taken from the drill's
+  Rhythm, and changing it leaves the drill and its command alone.
 
 - **The manual.** The Time & feel rename is in the prose (ADR 0326); the folded automator will change
   backticked names that `check-manual.py` C9 holds. Reshoot the metronome figures once, after every
@@ -503,6 +507,16 @@ call.
 ADR 0338 left it alone and kept *Which octave* off bass arpeggios for the same reason. **Options, none
 chosen:** hide Octaves on a bass arpeggio, or make it trim the box as a bass scale's does (which would
 change saved bass arpeggios set to 1). Tomisin's call.
+
+## A strum drill's run screen is cut off at the largest text size (found 2026-12-13, building ADR 0365)
+
+At the largest accessibility text size on the iPhone 17, a strum drill's run screen is wider than the
+phone and cut off on both sides. *Strum pattern*, *Practice Settings* and the Backing row each lose their
+first letters. Alternate Picking's screen, with the same sections and no strum lane, fits. So the
+likeliest cause is the lane's row of arrows, which can't shrink, setting the width. ADR 0365 didn't touch
+`StrumPatternPreview`, so it was there before. **Likely fix, not yet tried:** let the arrows shrink, or
+cap their text size as ADR 0363 capped the chord card's, then check the SE at that size. It needs a
+small branch of its own.
 
 ## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
 

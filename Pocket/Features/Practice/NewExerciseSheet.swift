@@ -50,6 +50,10 @@ struct NewExercisePlan {
     /// exercise*, and only when the meter wasn't changed in the sheet. `nil` is the meter's own.
     var beats: [BeatState]?
     var grouping: [Int]?
+    /// The metronome's subdivision and swing (ADR 0365 D5), set only by its *Save as exercise* and a
+    /// preset's *Make exercise*, whatever meter the sheet ended on. None and Straight everywhere else.
+    var subdivision: Subdivision = .none
+    var swing: Swing = .straight
     /// A row of the reference the drill is **started from** (ADR 0264 D5): *Start an exercise from
     /// this*, on a source's screen. Filed onto the new drill after the insert, moved if it was kept for
     /// later and copied if it is filed elsewhere (`ReferenceFiling`). `nil` everywhere else.

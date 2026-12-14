@@ -318,9 +318,13 @@ meter or subdivision change starts a new grid segment at the next downbeat. The 
 own 20 ms main-thread timer (common run-loop modes) drives only the session clock, the
 ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatStates`
 (`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
-exercise or a metronome preset in `MetronomeSetup`. On a preset that payload also carries the
-subdivision, the swing and the band (`BandSetup`: each part's switch, settings and level, ADR
-0364 D9), each field read on its own and held to its control's range as it is read. A preset goes
+exercise or a metronome preset in `MetronomeSetup`. On both that payload also carries the
+subdivision and the swing (on an exercise since ADR 0365: the click's, never derived from the
+drill's Rhythm, and never in the retired `subdivisionRaw` column), and on a preset the band
+(`BandSetup`: each part's switch, settings and level, ADR 0364 D9), each field read on its own and
+held to its control's range as it is read. An exercise's whole click is `Exercise.clickFeel`, and
+everything that plays one goes through `StandaloneMetronomeEngine.setClick(of:)`: its run, a
+routine block's preview and a freeform block's click. A preset goes
 back on through `StandaloneMetronomeEngine.load(_:)` (`+Preset`): the ramp stops, the bar, the
 subdivision and the swing land as one `ClickFeel.load` (the subdivision first, so a saved row with
 every beat off isn't refilled), then the tempo, then each part as its page would change it, the

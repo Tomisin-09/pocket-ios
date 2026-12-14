@@ -141,6 +141,45 @@ final class ExercisePlanFinaliseTests: XCTestCase {
         XCTAssertNil(plain.metronomeSetupPayload)
     }
 
+    /// Save as exercise and Make exercise carry the subdivision and the swing (ADR 0365 D5), and a plan
+    /// that carries neither stores nothing new.
+    func testTheMetronomesSubdivisionAndSwingReachTheSavedDrill() throws {
+        let context = try makeContext()
+        var plan = makePlan(name: "Shuffle")
+        plan.subdivision = .eighths
+        plan.swing = .medium
+        let exercise = try XCTUnwrap(plan.finalise(in: context))
+        try context.save()
+
+        XCTAssertEqual(exercise.clickSubdivision, .eighths)
+        XCTAssertEqual(exercise.clickSwing, .medium)
+        XCTAssertNil(exercise.metronomeSetup?.beats, "the meter's own row is still not stored")
+    }
+
+    /// What the metronome's two doors make (ADR 0365 D5): the bar only in the meter it was set in, the
+    /// subdivision and swing whatever the meter, and always command only (ADR 0260 D1).
+    func testADrillSavedFromTheMetronomeTakesItsFeelInAnyMeter() throws {
+        let threeFour = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
+        let row: [BeatState] = [.accent, .off, .ghost, .beat]
+        let setting = MetronomePresetSetting(bpm: 96, signature: .standard, beats: row, grouping: [4],
+                                             subdivision: .sixteenths, swing: .light)
+
+        let kept = MetronomePresetSheet.savedDrillPlan(makePlan(name: "Kept"), from: setting)
+        XCTAssertTrue(kept.commandOnly)
+        XCTAssertEqual(kept.beats, row)
+        XCTAssertEqual(kept.subdivision, .sixteenths)
+        XCTAssertEqual(kept.swing, .light)
+
+        let moved = MetronomePresetSheet.savedDrillPlan(
+            NewExercisePlan(name: "Moved", command: 96, signature: threeFour, template: .basic,
+                            instrument: .guitar, strum: nil, fretboard: nil, chords: nil, strumChords: nil,
+                            songs: []),
+            from: setting)
+        XCTAssertNil(moved.beats, "another meter starts from its own row")
+        XCTAssertEqual(moved.subdivision, .sixteenths)
+        XCTAssertEqual(moved.swing, .light)
+    }
+
     // MARK: - Helpers
 
     private func makePlan(name: String,

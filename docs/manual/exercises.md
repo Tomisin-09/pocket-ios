@@ -88,8 +88,8 @@ A run has two states, and the screen is different in each.
 
 Stopped, the screen is the run you are about to do. If the drill carries a shape — a strum lane, a
 fretboard, a chord progression — it is drawn at the top. Under that sit the tempo settings, the
-staircase, and a **Journal** and **Takes** bar for what you have already written and recorded
-against this drill.
+**Backing** that plays under the drill, the staircase, and a **Journal** and **Takes** bar for what
+you have already written and recorded against this drill.
 
 <!-- shot: exercises/run-setup | role: screen
      | alt: An exercise run screen before starting, showing the collapsed Practice Settings summary, the staircase, the Journal and Takes bar and Start training
@@ -132,8 +132,23 @@ Under it, a line says how long the run is, roughly in time and exactly in bars.
      | state: seeded library, an exercise run screen, staircase visible
      | crop: 0,615,1206,430 -->
 
-The line under the staircase ends with the drill's meter — **4/4** unless you have changed it — and
-tapping it sets the accents and the length of the count-in.
+**Backing** is what plays under the drill. For now it holds one row, **Click**, which names the
+meter and anything you've changed from it, as the metronome's control does: *4/4 · ♫ · Swing light*.
+Tap it for **Time & feel**, set for this drill: its beat row at the top, where tapping a beat changes
+how it sounds, then **Time signature**, **Grouping**, **Subdivision**, **Pattern** and **Swing**, which
+work as they do on [the metronome](metronome.md#time--feel). The time signature sets the drill's
+accents and the length of its count-in.
+
+The subdivision belongs to the click, not to the drill. A drill played in sixteenths still clicks
+once a beat until you choose otherwise, and giving its click eighths leaves the notes it plays and
+its command tempo where they were.
+
+A strum drill whose click plays its pattern — **Strumming click follows the pattern** in Settings,
+on unless you turn it off — says *Plays the strum pattern* on the row instead, and its sheet keeps
+only the time signature, since the pattern sets the beats.
+
+The section isn't there when the drill is a block in a routine. The line under it says so: *In a
+routine this plays as saved. Change it here.*
 
 Edits here are held until you commit them. **Start training** commits and plays; a **Save changes**
 button appears when the setup differs from what is stored, if you want to keep the tuning without
@@ -384,7 +399,7 @@ A drill can go to another player on its own, without the routine around it. Open
 sheet and tap the share control in the toolbar: Red Moon writes the drill into one small file and
 hands it to the share sheet, so you send it however you send anything else.
 
-The shape is what crosses — the drill, its meter and subdivision, its tempo plan and ramp, its tags,
+The shape is what crosses — the drill, its click with its meter, subdivision and swing, its tempo plan and ramp, its tags,
 and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
 words on screen are the ones that travel.
 
