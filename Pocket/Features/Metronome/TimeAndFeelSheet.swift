@@ -14,10 +14,28 @@ import SwiftUI
 /// Live edits, applied straight to the engine: the metronome has no commit step and changing the meter
 /// mid-play is a normal thing to do. A meter, subdivision or grouping lands on the next downbeat; the
 /// rest at once (ADR 0326 D3).
+///
+/// **An exercise's Click row opens it too** (ADR 0365 D3), on the run screen's engine, which holds the
+/// edits until Start or Save: the beat row to tap on top, since nothing else draws it while the exercise
+/// is set up, and no click withdrawal, which stays the metronome's (ADR 0132).
 struct TimeAndFeelSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
     let engine: StandaloneMetronomeEngine
+    /// Whose click it sets.
+    var host: Host = .metronome
+
+    /// Whose click the sheet sets.
+    enum Host: Equatable {
+        /// The metronome's, live, with click withdrawal.
+        case metronome
+        /// An exercise's (ADR 0365 D3), in Practice's colour. A strum drill whose click plays its
+        /// pattern sets only the meter: the pattern is the rest (D4).
+        case exercise(playsStrumPattern: Bool)
+    }
+
+    private var tint: Color { host == .metronome ? PocketColor.metronome : PocketColor.practice }
+    private var playsStrumPattern: Bool { host == .exercise(playsStrumPattern: true) }
 
     @AppStorage(AppSettings.Key.clickWithdrawal)
     private var withdrawalRaw = ClickWithdrawal.default.rawValue
@@ -34,7 +52,8 @@ struct TimeAndFeelSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                chipSection("Time signature", detail: engine.timeSignature.context) {
+                if host == .exercise(playsStrumPattern: false) { beatRowSection }
+                chipSection("Time signature", detail: engine.timeSignature.context, footer: meterFooter) {
                     ForEach(TimeSignature.presets) { signature in
                         chip(signature.name, isOn: signature == engine.timeSignature) {
                             engine.setTimeSignature(signature)
@@ -42,30 +61,8 @@ struct TimeAndFeelSheet: View {
                         .accessibilityHint(signature.context)
                     }
                 }
-                if !engine.timeSignature.groupings.isEmpty {
-                    chipSection("Grouping", footer: Text("The first beat of each group is accented.")) {
-                        ForEach(engine.timeSignature.groupings, id: \.self) { grouping in
-                            groupingChip(grouping)
-                        }
-                    }
-                }
-                chipSection("Subdivision",
-                            footer: Text("Extra clicks between the beats, quieter than the beat itself.")) {
-                    ForEach(Subdivision.pickerOrder) { subdivision in
-                        chip(isOn: subdivision == engine.subdivision) {
-                            engine.setSubdivision(subdivision)
-                        } content: {
-                            VStack(spacing: 0) {
-                                Text(subdivision.glyph).font(.futura(.body))
-                                Text(subdivision.label).font(.futura(.caption2))
-                            }
-                        }
-                        .accessibilityLabel(subdivision.label)
-                    }
-                }
-                patternSection
-                swingSection
-                withdrawalSection
+                if !playsStrumPattern { feelSections }
+                if host == .metronome { withdrawalSection }
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
@@ -75,13 +72,68 @@ struct TimeAndFeelSheet: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
                         .font(.futura(.body, weight: .bold))
-                        .tint(PocketColor.metronome)
+                        .tint(tint)
                 }
             }
         }
     }
 
     // MARK: - Sections
+
+    /// The grouping, the subdivision, the pattern and the swing: everything but the meter and withdrawal.
+    @ViewBuilder private var feelSections: some View {
+        if !engine.timeSignature.groupings.isEmpty {
+            chipSection("Grouping", footer: Text("The first beat of each group is accented.")) {
+                ForEach(engine.timeSignature.groupings, id: \.self) { grouping in
+                    groupingChip(grouping)
+                }
+            }
+        }
+        chipSection("Subdivision",
+                    footer: Text("Extra clicks between the beats, quieter than the beat itself.")) {
+            ForEach(Subdivision.pickerOrder) { subdivision in
+                chip(isOn: subdivision == engine.subdivision) {
+                    engine.setSubdivision(subdivision)
+                } content: {
+                    VStack(spacing: 0) {
+                        Text(subdivision.glyph).font(.futura(.body))
+                        Text(subdivision.label).font(.futura(.caption2))
+                    }
+                }
+                .accessibilityLabel(subdivision.label)
+            }
+        }
+        patternSection
+        swingSection
+    }
+
+    /// An exercise's beat row (ADR 0365 D3): the metronome's editor, since on an exercise nothing else
+    /// draws the row while it is set up.
+    private var beatRowSection: some View {
+        Section {
+            VStack(spacing: 2) {
+                BeatIndicator(engine: engine, tint: tint, editable: true)
+                Text("Tap a beat to change it")
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .accessibilityHidden(true)   // each beat's hint says it
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .listRowBackground(PocketColor.background)
+        } header: {
+            Text("Beats")
+        }
+    }
+
+    /// Under the meters, on a strum drill whose click plays its pattern (ADR 0365 D4): why the rest is
+    /// gone. What is stored stays, and plays when the setting is off.
+    @ViewBuilder private var meterFooter: some View {
+        if playsStrumPattern {
+            Text("The click plays the strum pattern, so the pattern sets its beats. To set a subdivision "
+                 + "and swing here, turn off Strumming click follows the pattern in Settings.")
+        }
+    }
 
     private var patternSection: some View {
         chipSection("Pattern", detail: engine.beatPattern == nil ? "Custom" : nil,
@@ -160,7 +212,7 @@ struct TimeAndFeelSheet: View {
     private func chip<Content: View>(isOn: Bool, enabled: Bool = true, action: @escaping () -> Void,
                                      @ViewBuilder content: () -> Content) -> some View {
         let label = content()
-        return ToggleChip(isOn: isOn, tint: PocketColor.metronome, horizontalPadding: 4, action: action) {
+        return ToggleChip(isOn: isOn, tint: tint, horizontalPadding: 4, action: action) {
             label
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -197,4 +249,8 @@ struct TimeAndFeelSheet: View {
 
 #Preview("Time & feel") {
     TimeAndFeelSheet(engine: StandaloneMetronomeEngine())
+}
+
+#Preview("Time & feel, an exercise's") {
+    TimeAndFeelSheet(engine: StandaloneMetronomeEngine(), host: .exercise(playsStrumPattern: false))
 }

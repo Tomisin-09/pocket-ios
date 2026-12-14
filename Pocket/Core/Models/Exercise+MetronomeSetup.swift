@@ -25,6 +25,41 @@ extension Exercise {
         (metronomeSetup ?? MetronomeSetup()).grouping(for: timeSignature)
     }
 
+    /// What the click plays between the beats (ADR 0365 D1): the click's, never the drill's Rhythm.
+    /// None until the player picks one.
+    var clickSubdivision: Subdivision { metronomeSetup?.subdivision ?? .none }
+
+    /// The click's swing (ADR 0365). Straight until picked, and only ever with Eighths or Sixteenths.
+    var clickSwing: Swing { metronomeSetup?.swing ?? .straight }
+
+    /// Everything this exercise's click plays (ADR 0365 D4): the meter, the row, the grouping, the
+    /// subdivision and the swing, as one feel. Loaded as a preset's is (`ClickFeel.load`), so the row
+    /// lands as it was saved and a swing with nothing to swing reads as Straight.
+    var clickFeel: ClickFeel {
+        var feel = ClickFeel(signature: timeSignature)
+        feel.load(timeSignature, beats: beatStates, grouping: beatGrouping,
+                  subdivision: clickSubdivision, swing: clickSwing)
+        return feel
+    }
+
+    /// Store a whole click (ADR 0365 D3): the meter in its columns, the row and grouping as `setMeter`
+    /// stores them, and the subdivision and swing beside them. Each write keeps what this build doesn't
+    /// know.
+    func setClick(_ feel: ClickFeel) {
+        setMeter(feel.signature, beats: feel.beats, grouping: feel.grouping)
+        setClickFeel(subdivision: feel.subdivision, swing: feel.swing)
+    }
+
+    /// Store the click's subdivision and swing alone (ADR 0365 D5), leaving the meter, the row and the
+    /// grouping as they are. None and Straight are left out, so an untouched exercise stores nothing
+    /// new, and a swing the subdivision can't carry is not kept.
+    func setClickFeel(subdivision: Subdivision, swing: Swing) {
+        var setup = metronomeSetup ?? MetronomeSetup()
+        setup.subdivision = subdivision == .none ? nil : subdivision
+        setup.swing = Swing.applies(to: subdivision) && swing != .straight ? swing : nil
+        metronomeSetupPayload = MetronomeSetup.payload(setup, over: metronomeSetupPayload)
+    }
+
     /// Store a meter. The same meter keeps the row and grouping it has; a new one starts from its own.
     /// Every screen that saves a meter goes through here, so saving a run's tempo can't reset an
     /// edited row.

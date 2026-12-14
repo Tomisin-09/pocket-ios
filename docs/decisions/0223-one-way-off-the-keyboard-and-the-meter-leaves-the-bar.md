@@ -1,6 +1,10 @@
 # ADR 0223 — one way off the keyboard, and the meter leaves the bar
 
 - **Status:** Accepted. Built on `pocket-333-keyboard-and-meter`.
+- **Amended by:** ADR 0365 (2026-12-14) — D2's chip on an exercise's length line goes. The exercise's
+  Click row (0365 D3) opens Time & feel, which sets the meter, so the line keeps only the time and the
+  bars, and `MeterPickerSheet` goes with the chip. D1, the metronome's chip under the dots, D3 and D4
+  stand.
 - **Date:** 2026-09-26
 - **Amends:** ADR 0052 — the exercise meter control it put in the run-setup nav bar moves onto the
   staircase's length line. What the control does — local edit state, committed on Start, shown only

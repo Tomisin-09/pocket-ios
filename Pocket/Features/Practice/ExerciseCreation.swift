@@ -104,6 +104,10 @@ extension NewExercisePlan {
         if beats != nil || grouping != nil {
             exercise.setMeter(signature, beats: beats, grouping: grouping)
         }
+        // And its subdivision and swing (ADR 0365 D5), which a change of meter in the sheet keeps.
+        if subdivision != .none || swing != .straight {
+            exercise.setClickFeel(subdivision: subdivision, swing: swing)
+        }
         if let strum { exercise.setStrumPattern(strum) }
         if let fretboard { exercise.setFretboardContent(fretboard) }
         if let chords { exercise.setChordProgression(chords) }

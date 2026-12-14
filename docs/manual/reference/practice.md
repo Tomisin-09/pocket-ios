@@ -158,9 +158,15 @@ Opened by tapping a drill.
   `Each step` in the warm-up; `Tempo` and `Hold` in command; `Tempo`, `Steps` and `Each step` in the
   reach; `Settle at`, `Steps` and `Each step` in the back off. A `Reset to auto` button appears once
   you have overridden the reach or the back off.
+- **`Backing`** is what plays under the drill, with one row, `Click`, naming the meter and what
+  differs from it. The row opens `Time & feel` for the drill: the beat row under `Beats`
+  (`Tap a beat to change it`), then `Time signature`, `Grouping`, `Subdivision`, `Pattern` and
+  `Swing`, without the metronome's `Click withdrawal`. On a strum drill whose click plays its
+  pattern, the row says `Plays the strum pattern` and the sheet keeps only `Time signature`.
+  Under the row: `In a routine this plays as saved. Change it here.`
+  The section is left out when the drill is a block in a routine.
 - **The staircase** shows the tempo plan as steps, lighting the open row's phase, with the run's
-  length under it. While stopped, that line ends with the drill's meter — tap it to change the time
-  signature.
+  length under it.
 - **A `Journal` and `Takes` bar** holds what you have already written and recorded against this
   drill.
 - **`Start training`** commits and runs. Beside it, the **record** control arms a take.

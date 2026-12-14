@@ -11,6 +11,10 @@
   tiers, §4's host opt-in and §8 stand.
 - **Amends:** ADR 0260 — D1's pin at the tap now carries the beat row and grouping along with the tempo
   and meter (D7). The bookmark, command-only, the plan wall and the fixed label stand.
+- **Amended by:** ADR 0365 (2026-12-13) — D2's wait ends for the Click row. An exercise's Backing
+  section has a **Click** row that opens Time & feel for the exercise (its beat row, meter, grouping,
+  subdivision, pattern and swing, but not click withdrawal), and the exercise plays all of it. The
+  metronome's half of D2 stands.
 - **Relates to:** 0325 (slice 1: where the row is stored, and the downbeat rule D3 follows; its four
   *Not in this slice* items are answered here) · 0043 (the standalone metronome) · 0070 (nothing here
   grades) · 0121 (an exercise's click has no subdivision, which is why swing stays on the metronome) ·

@@ -12,26 +12,32 @@ final class CommandTempoPreviewPlayer {
     /// How long a preview plays before stopping itself, seconds — the top of the ADR 0071 5–10s window.
     static let previewSeconds = 10
 
-    private let engine = StandaloneMetronomeEngine()
+    /// Internal, not private, so tests can read what a preview is set to play without starting it.
+    let engine = StandaloneMetronomeEngine()
     private var stopTask: Task<Void, Never>?
 
     /// Whether a preview is currently sounding — drives the play/stop button glyph.
     var isPlaying: Bool { engine.transport == .playing }
 
-    /// Toggle a preview at `bpm` in `signature`, its beats sounding as the exercise's row and grouping
-    /// say (ADR 0326 D7): start a fresh steady click (auto-stopping after `previewSeconds`), or stop one
-    /// already sounding. Tapping mid-preview stops it; tapping again restarts cleanly at the current
-    /// tempo.
-    func toggle(bpm: Int, signature: TimeSignature, beats: [BeatState], grouping: [Int]) {
+    /// Toggle a preview of `exercise`'s click at `bpm`, as a run plays it (ADR 0365 D4): its meter, row
+    /// and grouping (ADR 0326 D7), its subdivision and its swing. Start a fresh steady click
+    /// (auto-stopping after `previewSeconds`), or stop one already sounding. Tapping mid-preview stops
+    /// it; tapping again restarts cleanly at the current tempo.
+    func toggle(bpm: Int, exercise: Exercise) {
         if isPlaying { stop(); return }
-        engine.setBar(signature, beats: beats, grouping: grouping)
-        engine.setBPM(bpm)
+        arm(bpm: bpm, exercise: exercise)
         engine.start()
         stopTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(Self.previewSeconds))
             guard !Task.isCancelled else { return }
             self?.stop()
         }
+    }
+
+    /// Set the click a preview plays, without starting it: `exercise`'s, at `bpm`.
+    func arm(bpm: Int, exercise: Exercise) {
+        engine.setClick(of: exercise)
+        engine.setBPM(bpm)
     }
 
     /// Stop the preview and cancel its pending auto-stop. Idempotent — safe to call on disappear.

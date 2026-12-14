@@ -113,8 +113,7 @@ struct ExerciseBlockPreview: View {
                 } else {
                     PreviewAudioButton(isPlaying: preview.isPlaying,
                                        idleTitle: "Hear command tempo") {
-                        preview.toggle(bpm: exercise.command, signature: signature,
-                                       beats: exercise.beatStates, grouping: exercise.beatGrouping)
+                        preview.toggle(bpm: exercise.command, exercise: exercise)
                     }
                 }
             }

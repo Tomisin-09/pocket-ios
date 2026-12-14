@@ -25,6 +25,19 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise's click can subdivide and swing** (ADR 0365). Under Practice Settings, an exercise has
+  a **Backing** section with a **Click** row that says how its click plays: *4/4*, or *4/4 · ♫ · Swing
+  light*. Tap it for **Time & feel**, the metronome's sheet, for this exercise: tap a beat to change it,
+  and pick the time signature, the grouping, a **subdivision**, a pattern and **swing**. Click
+  withdrawal stays on the metronome. The time signature is set there now, so the line under the
+  staircase loses its **4/4** chip and says only the time and the bars. The changes wait for **Save
+  changes** or Start, as the tempos do,
+  and then the drill plays its click that way everywhere: a run and its count-in, a block in a routine
+  and its preview, and a freeform block's click. The subdivision is the click's, not the drill's rhythm:
+  a drill in sixteenths still clicks once a beat until you pick one, and changing it leaves the command
+  tempo alone. On a strumming drill whose click follows the pattern, the row says *Plays the strum
+  pattern*. **Save as exercise…** and **Make exercise…** at the metronome now bring the subdivision and
+  the swing with the tempo and the bar. Free.
 - **The metronome's playing view** (ADR 0363). While the click plays, the screen is about the music.
   With Chords on, a card leads it: the chord you are hearing, large; the next chord that changes, with
   the beats until it (*Next · in 8*); and the line of four bars being played, the bar you are in filling

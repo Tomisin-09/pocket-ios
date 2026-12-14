@@ -70,9 +70,9 @@ extension ExerciseRunView {
         shape = exercise.runShape
         targetOverride = exercise.targetTempoOverride
         backoffOverride = exercise.backoffTempoOverride
-        signature = TimeSignature.forStored(beats: exercise.beatsPerBar,
-                                            noteValue: exercise.noteValue,
-                                            accentBeats: exercise.accentBeats)
+        // The click as stored (ADR 0365). The engine holds it, and the Click row's edits, until Start or
+        // Save, so the meter chip, the row and the run all read one value.
+        engine.setClick(of: exercise)
         // In a routine, a naturally-finished ramp auto-advances the session (ADR 0071) — and logs the
         // block as a completed unit-run first (ADR 0117), *before* advancing, since advancing tears
         // this screen down. Fires only on the ramp's own completion, never on a manual stop. The
@@ -98,7 +98,7 @@ extension ExerciseRunView {
         exercise.rampIntervalUnit = .bars
         exercise.applyRunShape(shape)                 // holds in bars, the interval as one (ADR 0344)
         exercise.backoffTempoOverride = backoffOverride
-        exercise.setMeter(signature)                  // keeps the beat row unless the meter changed
+        exercise.setClick(engine.feel)                // meter, row, grouping, subdivision, swing (ADR 0365)
         modelContext.saveOrLog()
         baseline = current
     }
@@ -132,8 +132,8 @@ extension ExerciseRunView {
         if routineContext == nil { armCompletionOffer() }
         // Meter → accents + count-in length (ADR 0052); a rhythm drill's click follows the strum
         // pattern (ADR 0071 R5) unless Settings opts out. Both set before `run(ramp:)` so the grid holds.
-        // The row and grouping `persist()` just stored (ADR 0325, 0326).
-        engine.setBar(signature, beats: exercise.beatStates, grouping: exercise.beatGrouping)
+        // The click `persist()` just stored: the meter, row, grouping, subdivision and swing (ADR 0365 D4).
+        engine.setClick(of: exercise)
         engine.setStrumPattern(runStrumPattern)
         // If a take is armed, arm the record session + start capture *before* the engine runs, so its
         // `configureSession()` (guarded) leaves `.playAndRecord` in place rather than flipping mid-run
@@ -335,7 +335,8 @@ struct ExerciseSetupState: Equatable {
     var command: Int
     /// The phase switches, rungs and holds (ADR 0221) — any change to them arms the Save button.
     var shape: RunShape
-    var signature: TimeSignature
+    /// The click: the meter, row, grouping, subdivision and swing (ADR 0365 D3) — any edit arms Save.
+    var click: ClickFeel
     /// The pinned reach (BPM) or `nil` for the auto derivation — editing it arms Save (ADR 0075).
     var targetOverride: Int?
     /// The pinned backoff floor (BPM) or `nil` for the auto derivation — editing it arms Save (note 6).

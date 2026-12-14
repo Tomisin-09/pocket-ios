@@ -41,9 +41,8 @@ struct ExerciseRunView: View {
     @State var showSettings = false
     /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned.
     @State var openPhase: RampPhase? = .command
-    @State var signature: TimeSignature = .standard
-    /// Whether the meter sheet is showing (setup only — the picker is hidden once a run starts).
-    @State private var showingSignaturePicker = false
+    /// Whether the Click row's Time & feel is showing (ADR 0365 D3): set up, outside a routine.
+    @State var showingClick = false
     @State var seeded = false
     /// The practice journal sheet — authoring lives here now (ADR 0058), reachable from the nav bar.
     @State var showingJournal = false
@@ -75,7 +74,7 @@ struct ExerciseRunView: View {
 
     /// The persistable setup as it stands now — what Start / Save would write.
     var current: ExerciseSetupState {
-        ExerciseSetupState(working: working, command: command, shape: shape, signature: signature,
+        ExerciseSetupState(working: working, command: command, shape: shape, click: engine.feel,
                            targetOverride: targetOverride, backoffOverride: backoffOverride)
     }
 
@@ -123,13 +122,14 @@ struct ExerciseRunView: View {
                     // *ramp shape* you tune — tempo + steps; the library-only affordances (promote,
                     // Save, journal, meter) still drop out below (ADR 0077).
                     practiceSettings
+                    // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
+                    if routineContext == nil { backingSection }
                 }
                 RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
                               currentIndex: isRunning ? engine.currentRampPlateau : nil,
                               nextIndex: isRunning ? engine.warningNextPlateau : nil,
                               highlightedPhase: showSettings ? openPhase : nil,
-                              lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats),
-                              meter: meterOnLengthLine)
+                              lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
                     PracticeReviewBar(journalCount: exercise.journal.count,
@@ -191,8 +191,8 @@ struct ExerciseRunView: View {
         .sheet(isPresented: $showingShape) {
             ExerciseShapeSheet(exercise: exercise)
         }
-        .sheet(isPresented: $showingSignaturePicker) {
-            MeterPickerSheet(signature: $signature)
+        .sheet(isPresented: $showingClick) {
+            TimeAndFeelSheet(engine: engine, host: .exercise(playsStrumPattern: runStrumPattern != nil))
         }
         .fullScreenCover(item: $completion) { finished in
             // Reuse the routine block's Done screen for a standalone finish (ADR 0079) — the same
@@ -243,25 +243,6 @@ struct ExerciseRunView: View {
     }
 
     // MARK: - Setup (stopped)
-
-    /// Edit the exercise's **meter** from the run setup (ADR 0052) — a chip closing the staircase's
-    /// length line, shown only while stopped and outside a routine (in a routine the meter is fixed and
-    /// tempo is the only knob, ADR 0077). Drives the click's accents + count-in; committed on Start, so
-    /// leaving discards it.
-    ///
-    /// It was a nav-bar control until 2026-09 and moved for the metronome's reason: a text control in
-    /// the bar crowds the title. Beside `… · 16 bars` it sits next to the count it decides.
-    ///
-    /// Opens a sheet rather than a popup menu (`MeterPickerSheet`, presented from the body), sharing
-    /// `OptionListSection` with the metronome's own settings so the two surfaces that choose a time
-    /// signature read identically. In a menu these labels truncated — "12/8 · Slow blues · doo-wop
-    /// (in 4)" is not a menu-sized string, and the musical context is the half that tells you which
-    /// meter you want.
-    private var meterOnLengthLine: LengthLineMeter? {
-        guard !isRunning, routineContext == nil else { return nil }
-        return LengthLineMeter(name: signature.name, tint: PocketColor.practice,
-                               wash: PocketColor.practiceCardWash) { showingSignaturePicker = true }
-    }
 
     /// The collapsible **Practice Settings** panel (V1 feedback), a row per phase (ADR 0221). The
     /// edits still live in this view's state until Start or Save (ADR 0057).

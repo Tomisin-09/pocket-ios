@@ -31,6 +31,18 @@ extension StandaloneMetronomeEngine {
         changeFeel { $0.setBar(signature, beats: beats, grouping: grouping) }
     }
 
+    /// Put on a whole feel at once: the meter, the row, the grouping, the subdivision and the swing.
+    /// One change, so playing, the bar's shape still waits for the next downbeat.
+    func setFeel(_ feel: ClickFeel) {
+        changeFeel { $0 = feel }
+    }
+
+    /// Put an exercise's click on (ADR 0365 D4): everything it plays, as it's stored. Every player of
+    /// an exercise's click comes through here: its run, a routine block's preview and a freeform click.
+    func setClick(of exercise: Exercise) {
+        setFeel(exercise.clickFeel)
+    }
+
     /// Set the sub-beat division. Like a meter, it changes the grid's shape, so playing, it starts
     /// on the next downbeat (ADR 0325).
     func setSubdivision(_ value: Subdivision) {

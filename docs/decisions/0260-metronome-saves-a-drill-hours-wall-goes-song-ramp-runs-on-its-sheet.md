@@ -17,6 +17,8 @@
   you played cleanly?* over a chip per plateau. A pick brings **Set N% as command** above **Run
   again**, which writes the command, closes the sheet and leaves an Undo on the player (0359 D6).
   Running, Paused and leaving the sheet stand.
+- **Amended by:** ADR 0365 (2026-12-13) — D1's pin at the tap takes the subdivision and the swing as
+  well, and the saved drill plays them. The rest of D1 stands.
 - **Amends:** ADR 0160 — the metronome's journal pencil is gone, so nothing writes a metronome note
   any more. The owner kind, the snapshot and how a stored note renders and filters all stand (D4).
 - **Amends:** ADR 0155 — §8's door on the metronome is closed. The metronome is no longer a way into

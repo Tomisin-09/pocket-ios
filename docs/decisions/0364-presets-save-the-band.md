@@ -14,6 +14,9 @@
   stand. · ADR 0353 — this is its slice 3. D7's *a preset saves the whole band* is built, and the
   click's switch goes in a preset too (D2 here), while D7's rule that a visit always opens clicking
   stands.
+- **Amended by:** ADR 0365 (2026-12-13) — D6: *Save as exercise…* and *Make exercise…* now carry the
+  subdivision and the swing with the tempo and the bar, since an exercise's click plays them. The band
+  still stays behind, as D6 says, until an exercise has rows of its own for it.
 - **Relates to:** 0325 (the setup payload a preset's bar is already kept in, built to take the band,
   D9) · 0326 (subdivision and swing, in Time & feel) · 0358 (the chords' bars, the metronome's own) ·
   0361 (the grooves, and the click under them) · 0362 (keys or guitar) · 0363 (the band row's switches,

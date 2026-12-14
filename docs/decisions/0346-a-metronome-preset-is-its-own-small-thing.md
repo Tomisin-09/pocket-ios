@@ -18,6 +18,8 @@
   subdivision and the swing as well as the tempo and the bar, which settles D1's open question. D3:
   loading puts all of that on, and a running ramp still stops. D4: *Update* counts and names the band.
   D5: the footer under the saves says what a preset keeps. D2 and D6 stand.
+- **Amended by:** ADR 0365 (2026-12-13) — D4's *Make exercise…* fills in the preset's subdivision and
+  swing as well as its name, tempo and meter. The rest of D4 stands.
 - **Leaves unchanged:** 0242. Metronome time is logged as *Metronome*, with no unit, preset or not.
 - **Schema:** one new model, `MetronomePreset`. Additive, so no migration.
 

@@ -5,6 +5,11 @@
 - **Supersedes / amends:** amends ADR 0045 (adds a second dimension to the term *command tempo*);
   retires the `Exercise.subdivision` half of ADR 0043's feel model. Builds on the display-only pass
   shipped the same day (Slice 3a, no ADR).
+- **Amended by:** ADR 0365 (2026-12-13) — the first rejected alternative, *wire the subdivision up so
+  the click actually subdivides*, is taken up in a narrower form: an exercise's click subdivides only
+  when the player picks a subdivision for it, in the Backing section's Click row, and never because of
+  the drill's Rhythm (0365 D1). Every decision here stands: Rhythm, the bound command, the rhythm
+  prompt, and the retired `subdivisionRaw`, which the click does not use.
 - **Number note:** 0120 is reserved for the analytics/privacy ADR sketched in `docs/backlog.md`
   Slice 8; this took the next free number rather than that reservation.
 
