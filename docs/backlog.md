@@ -389,9 +389,9 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - **Exercises:** a Backing section, edited in the library and played as saved in a routine
      (ADR 0077). **Begun:** ADR 0365, on `pocket-541-subdivisions-in-exercises`, puts the section on
      the run screen with its one row, **Click**, opening *Time & feel* for the drill, subdivision and
-     swing included. **Drone and Groove: ADR 0368**, on `pocket-544-exercise-backing`, a second
-     row, **Band**, opening the band sheet on Mix · Drone · Groove, the drone following the drill's
-     key. Chords follow in an ADR of their own (0368 D1).
+     swing included. **Drone and Groove: ADR 0368**, on `pocket-544-exercise-backing`: the section
+     becomes one row, **Backing**, opening the band sheet on its Click page beside Mix · Drone ·
+     Groove, the drone following the drill's key. Chords follow in an ADR of their own (0368 D1).
    - **While a drill runs:** the exercise shows only the current chord, as *Watch it on the neck*
      does, in ADR 0308 D7's colours.
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
