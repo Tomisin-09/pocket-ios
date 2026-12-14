@@ -36,11 +36,11 @@ struct ConfigureExerciseForm: View {
     /// re-gridded when the meter changes so the lane always matches the bar.
     @State var strum: StrumPattern
     /// The authored **generated run** for a warm-up-style fretboard template — seeded from the
-    /// template default. Not meter-bound: a run defines its own phrase length, so the meter change
-    /// doesn't re-grid it.
+    /// template default. A meter change doesn't re-grid it: the recipe holds no bar. A run that rests
+    /// reads the meter when it expands (ADR 0367), so it rests to the bar line set here.
     @State var run: FretboardRun
     /// The authored **scale run** for the Scales template — seeded from the template default. Not
-    /// meter-bound: a scale run defines its own phrase length.
+    /// re-gridded on a meter change; a run that rests reads the meter when it expands (ADR 0367).
     @State var scale: ScaleRun
     /// How a Scales drill authors its content at creation: the generative box picker or the hand-drawn
     /// canvas (ADR 0107) — the same generate-or-draw split the Edit-shape sheet offers.
@@ -52,7 +52,7 @@ struct ConfigureExerciseForm: View {
     /// The two ways a fretboard drill's content is authored (mirrors `ExerciseShapeSheet`).
     enum AuthoringMode: Hashable { case generate, draw }
     /// The authored **arpeggio run** for the Arpeggios template — seeded from the template default.
-    /// Not meter-bound: an arpeggio run defines its own phrase length.
+    /// Not re-gridded on a meter change; a run that rests reads the meter when it expands (ADR 0367).
     @State var arpeggio: ArpeggioRun
     /// How an Arpeggios drill authors its content at creation: the generative chord-tone box picker or
     /// the hand-drawn canvas (ADR 0107) — the same generate-or-draw split the Scales drill offers.

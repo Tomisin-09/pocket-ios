@@ -74,7 +74,7 @@ final class PhaseShapedRunTests: XCTestCase {
     /// stand (D9).
     func testFittingMovesTheCommandHoldAndLeavesTheOthers() {
         let authored = ramp(RunShape(warmupSteps: 1, warmupHold: 3, reachHold: 2, backoffHold: 2))
-        let fit = SessionEstimate.fitted(authored, toMinutes: 3, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(authored, toMinutes: 3, beatsPerBar: 4, phrase: nil)
         XCTAssertNotEqual(fit.dwellIntervals, authored.dwellIntervals)
         XCTAssertEqual(fit.plateaus.map(\.bpm), authored.plateaus.map(\.bpm))
         let others = { (ramp: CommandRamp) in ramp.plateaus.filter { $0.bpm != 100 }.map(\.intervals) }

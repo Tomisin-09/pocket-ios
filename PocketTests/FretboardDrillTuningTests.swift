@@ -64,7 +64,7 @@ final class FretboardDrillTuningTests: XCTestCase {
     func testBassScaleBoxIsStampedAndRootsOnOpenE() {
         // The regression behind the device report: the E-minor-pentatonic bass box must root on the open
         // E, and its labels/root must resolve in bass tuning — not read as "D" via guitar tuning.
-        let drill = ScaleRun.eMinorPentatonicBass.expanded(instrument: .bass)
+        let drill = ScaleRun.eMinorPentatonicBass.expanded(instrument: .bass, beatsPerBar: 4)
         XCTAssertEqual(drill.openMidi, Instrument.bass.engineOpenMidi)
         XCTAssertEqual(drill.rootPitchClass, 4)   // E
         let firstNote = drill.notes.compactMap { $0 }.first

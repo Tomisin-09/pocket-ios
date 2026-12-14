@@ -193,6 +193,14 @@ Elsewhere, don't reach for a literal hex in views; go through
   everything through `futura`/`pocketMono` so the family stays swappable from one place.
 - Respect **Dynamic Type** — `futura` is built with `relativeTo:` so styles still scale;
   don't hard-code point sizes where a text style fits.
+- **A row that sets a name beside its control puts the control under the name at the accessibility
+  text sizes** (`LabeledControlRow`, as the song card does with its speed). Side by side at those sizes,
+  the run editors' menus broke words in two (*Repea/ts*) and Practice Settings cut its values to *…*. A
+  row whose control is wide enough to run out of room at the standard sizes measures instead
+  (`stacksWhenTight`): beside the name while the two fit on one line, under it when they don't. A
+  disclosure header puts its summary under its title at those sizes. A fixed width that holds a value
+  scales with the value's text style there (`StepperValueWidth`). An ⓘ's explanation opens in a sheet
+  that scrolls at those sizes, not the 260-point popover (`InfoExplanation`).
 - **Navigation-bar titles** are Futura too, via a single global `UINavigationBarAppearance`
   (`NavigationBarStyle`, applied once at launch — ADR 0110), since SwiftUI's `.navigationTitle` has no
   native font hook. Only the title font changes; bar backgrounds are untouched. Screens that need a

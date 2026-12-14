@@ -117,7 +117,7 @@ final class LegatoJoinsTests: XCTestCase {
     }
 
     func testTheFigureOnBassStaysOnTheFourStrings() {
-        let drill = FretboardRun.hammerOnPullOff.expanded(instrument: .bass)
+        let drill = FretboardRun.hammerOnPullOff.expanded(instrument: .bass, beatsPerBar: 4)
         XCTAssertEqual(drill.stringCount, 4)
         XCTAssertTrue(drill.notes.allSatisfy { ($0?.string ?? 0) < 4 })
     }

@@ -140,6 +140,9 @@ struct ArpeggioRun: Codable, Equatable {
     /// **Which octave a one-octave box plays** (ADR 0338), String-backed (ADR 0036) — read via
     /// `oneOctave`. Mirrors `ScaleRun.oneOctaveRaw`: decode-defaulting to the lower, kept at two octaves.
     var oneOctaveRaw: String
+    /// **How the run comes round** (ADR 0367 D1), String-backed (ADR 0036) and read through `repeats`.
+    /// Absent unless the run rests, so a run that goes straight on encodes as it always did (D9).
+    private(set) var repeatsRaw: String?
 
     /// The decoded quality — unknown raw falls back to the minor seventh.
     var quality: ArpeggioQuality { ArpeggioQuality(storage: qualityRaw) }
@@ -151,6 +154,13 @@ struct ArpeggioRun: Codable, Equatable {
     /// arpeggio always plays its two-octave box, so it plays neither.
     var playsUpperOctave: Bool { octaves == 1 && oneOctave == .upper }
 
+    /// Straight on, or a rest before the run repeats (ADR 0367). No value, or one this build doesn't
+    /// know, reads as straight on (D3).
+    var repeats: RunRepeats {
+        get { RunRepeats(storage: repeatsRaw) }
+        set { repeatsRaw = newValue.storage }
+    }
+
     init(quality: ArpeggioQuality,
          rootPitchClass: Int,
          position: Int = 1,
@@ -159,9 +169,11 @@ struct ArpeggioRun: Codable, Equatable {
          notesPerBeat: Int = 1,
          startsFromLowestRoot: Bool = true,
          oneOctave: BoxOctave = .lower,
+         repeats: RunRepeats = .straightOn,
          version: Int = ArpeggioRun.currentVersion) {
         self.version = version
         self.oneOctaveRaw = oneOctave.rawValue
+        self.repeatsRaw = repeats.storage
         self.qualityRaw = quality.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         self.position = min(max(1, position), CAGEDShape.allCases.count)
@@ -174,6 +186,7 @@ struct ArpeggioRun: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case version, qualityRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat
         case startsFromLowestRoot, oneOctaveRaw
+        case repeatsRaw = "repeats"
     }
 
     /// Custom decode so `startsFromLowestRoot` defaults when absent (T4 — decode-time default, no store
@@ -189,6 +202,8 @@ struct ArpeggioRun: Codable, Equatable {
         notesPerBeat = max(1, try container.decode(Int.self, forKey: .notesPerBeat))
         startsFromLowestRoot = try container.decodeIfPresent(Bool.self, forKey: .startsFromLowestRoot) ?? false
         oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
+        // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
+        repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
     }
 }
 
@@ -263,38 +278,50 @@ extension ArpeggioRun {
     var appliesLowestRootStart: Bool { startsFromLowestRoot && !playsUpperOctave }
 
     /// One cycle of notes: the ascending run, then (when `roundTrip`) a descent that omits the shared
-    /// peak and start so a looping cycle never double-hits a note.
+    /// peak and start so a looping cycle never double-hits a note. A run that rests keeps the start, so it
+    /// comes home before the rest (ADR 0367 D2).
     var sequence: [FretNote] {
         let ascent = ascendingNotes
-        guard roundTrip, ascent.count > 2 else { return ascent }
-        return ascent + Array(ascent.dropFirst().dropLast().reversed())
+        guard roundTrip else { return ascent }
+        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
     }
 
     /// Expand into the evenly-gridded `FretboardDrill` the board plays. Carries the `rootPitchClass`
-    /// so the renderer can light the tonic notes wherever they fall in the run.
-    func expanded() -> FretboardDrill {
+    /// so the renderer can light the tonic notes wherever they fall in the run. A run that rests ends in
+    /// rest slots to the bar line of `beatsPerBar` (ADR 0367 D1); this guitar overload defaults to 4/4.
+    func expanded(beatsPerBar: Int = 4) -> FretboardDrill {
         FretboardDrill(notesPerBeat: notesPerBeat,
                        notes: sequence.map { Optional($0) },
                        stringCount: 6,
                        rootPitchClass: rootPitchClass,
                        keySpelling: keySpelling)
+            .resting(repeats, beatsPerBar: beatsPerBar)
     }
 }
 
 // MARK: - Bass generation + instrument-aware accessors (ADR 0116 Slice 3)
 
 extension ArpeggioRun {
-    /// The rendered drill for a given **instrument** (ADR 0116) — guitar routes to the untouched
-    /// `expanded()` above (byte-identical); bass lays a 2-octave `BassNeckLayout` box of the chord tones on
-    /// the four strings. The stored recipe is unchanged — instrument comes from the owning `Exercise`.
-    func expanded(instrument: Instrument) -> FretboardDrill {
-        guard instrument != .guitar else { return expanded() }
+    /// The rendered drill for a given **instrument** (ADR 0116) — guitar routes to `expanded(beatsPerBar:)`
+    /// above; bass lays a 2-octave `BassNeckLayout` box of the chord tones on the four strings. The stored
+    /// recipe is unchanged — instrument comes from the owning `Exercise`. Either way a run that rests ends
+    /// in rest slots to the bar line of `beatsPerBar`, the exercise's bar (ADR 0367 D1).
+    func expanded(instrument: Instrument, beatsPerBar: Int) -> FretboardDrill {
+        guard instrument != .guitar else { return expanded(beatsPerBar: beatsPerBar) }
         return FretboardDrill(notesPerBeat: notesPerBeat,
                               notes: bassSequence(openMidi: instrument.engineOpenMidi).map { Optional($0) },
                               stringCount: instrument.stringCount,
                               rootPitchClass: rootPitchClass,
                               openMidi: instrument.engineOpenMidi,
                               keySpelling: keySpelling)
+            .resting(repeats, beatsPerBar: beatsPerBar)
+    }
+
+    /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to on `instrument` in a
+    /// bar of `beatsPerBar`. `nil` going straight on.
+    func repeatsLine(instrument: Instrument, beatsPerBar: Int) -> String? {
+        let slots = instrument == .guitar ? sequence.count : bassSequence(openMidi: instrument.engineOpenMidi).count
+        return repeats.line(afterSlots: slots, notesPerBeat: notesPerBeat, beatsPerBar: beatsPerBar)
     }
 
     /// The bass 2-octave chord-tone box for this run's quality + key on `openMidi` — the same
@@ -306,12 +333,12 @@ extension ArpeggioRun {
     }
 
     /// One played cycle on bass — the box, then (when `roundTrip`) an up-and-back descent omitting the
-    /// shared peak/start (mirrors the guitar `sequence`). Bass arpeggios are box-only; `octaves` is folded
-    /// into the box's two-octave span.
+    /// shared peak/start (mirrors the guitar `sequence`), keeping the start when the run rests (ADR 0367
+    /// D2). Bass arpeggios are box-only; `octaves` is folded into the box's two-octave span.
     func bassSequence(openMidi: [Int]) -> [FretNote] {
         let ascent = bassBoxNotes(openMidi: openMidi)
-        guard roundTrip, ascent.count > 2 else { return ascent }
-        return ascent + Array(ascent.dropFirst().dropLast().reversed())
+        guard roundTrip else { return ascent }
+        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
     }
 
     /// How many neck positions the editor offers for `instrument` — the five CAGED boxes, or bass's single

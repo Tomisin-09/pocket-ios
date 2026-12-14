@@ -88,24 +88,24 @@ final class BassNeckLayoutTests: XCTestCase {
     func testScaleRunGuitarOverloadMatchesNoArg() {
         for run in [ScaleRun.aMinorPentatonic, .gMajorThreePerString, .aMinorPentatonicExtended,
                     .gMajorInThirds] {
-            XCTAssertEqual(run.expanded(instrument: .guitar), run.expanded())
+            XCTAssertEqual(run.expanded(instrument: .guitar, beatsPerBar: 4), run.expanded())
         }
     }
 
     func testArpeggioRunGuitarOverloadMatchesNoArg() {
-        XCTAssertEqual(ArpeggioRun.aMinorSeventh.expanded(instrument: .guitar),
+        XCTAssertEqual(ArpeggioRun.aMinorSeventh.expanded(instrument: .guitar, beatsPerBar: 4),
                        ArpeggioRun.aMinorSeventh.expanded())
     }
 
     func testFretboardRunGuitarOverloadMatchesNoArg() {
-        XCTAssertEqual(FretboardRun.chromaticWarmup.expanded(instrument: .guitar),
+        XCTAssertEqual(FretboardRun.chromaticWarmup.expanded(instrument: .guitar, beatsPerBar: 4),
                        FretboardRun.chromaticWarmup.expanded())
     }
 
     // MARK: - Bass content renders on four strings
 
     func testScaleRunBassExpandsToFourStrings() {
-        let drill = ScaleRun.eMinorPentatonicBass.expanded(instrument: .bass)
+        let drill = ScaleRun.eMinorPentatonicBass.expanded(instrument: .bass, beatsPerBar: 4)
         XCTAssertEqual(drill.stringCount, 4)
         for note in drill.notes.compactMap({ $0 }) {
             XCTAssertTrue((0..<4).contains(note.string))
@@ -113,7 +113,7 @@ final class BassNeckLayoutTests: XCTestCase {
     }
 
     func testArpeggioRunBassExpandsToFourStrings() {
-        let drill = ArpeggioRun.eMinorSeventhBass.expanded(instrument: .bass)
+        let drill = ArpeggioRun.eMinorSeventhBass.expanded(instrument: .bass, beatsPerBar: 4)
         XCTAssertEqual(drill.stringCount, 4)
         for note in drill.notes.compactMap({ $0 }) {
             XCTAssertTrue((0..<4).contains(note.string))
@@ -122,7 +122,7 @@ final class BassNeckLayoutTests: XCTestCase {
 
     func testFretboardRunBassClampsStringSpanToFour() {
         // The shipped chromatic warm-up spans low E → high e (strings 5…0); on bass it must clamp to 3…0.
-        let drill = FretboardRun.chromaticWarmup.expanded(instrument: .bass)
+        let drill = FretboardRun.chromaticWarmup.expanded(instrument: .bass, beatsPerBar: 4)
         XCTAssertEqual(drill.stringCount, 4)
         for note in drill.notes.compactMap({ $0 }) {
             XCTAssertTrue((0..<4).contains(note.string), "string \(note.string) off the bass")

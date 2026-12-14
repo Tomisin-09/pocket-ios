@@ -1692,7 +1692,15 @@ by `rampIntervalCount` (4 on every drill saved before), `Exercise.applyRunShape(
 bars with `rampIntervalCount` as 1, and `Exercise.ramp` plays the shape at an interval of one bar. A loop's holds
 range over 1…32 passes, an exercise's over 1…1,000 bars (ADR 0270), stepped by one since ADR 0344: the ceiling rides on the shape
 (`RunShape.holdCeiling`, which `Loop.runShape` sets — ADR 0226 D3), so no host passes it. A folded
-hold can still exceed it, and `RunShape.setHold` walks such a value down rather than snapping it. The ramp
+hold can still exceed it, and `RunShape.setHold` walks such a value down rather than snapping it. On an
+exercise whose drill comes round in whole bars, the holds go by the drill (ADR 0367): the pure
+`DrillPhrase` works out its **phrase**, the bars it takes to come round, from the drill as set up and
+never stored, and `RunShape.inPhrases(of:)` reads each stored hold as the nearest whole number of
+phrases and makes the phrase the shape's `holdStep`, so the − and + move a phrase at a time.
+`Exercise.playedShape` is that reading in the stored meter, which `Exercise.ramp`, the block preview and
+the planner use; the run screen reads its own shape in the phrase of the meter it holds, keeping the
+phrase in state, and its save writes the holds as they played. `SessionEstimate.fitted` takes the phrase
+and moves the command hold in whole phrases (D7). The holds stay stored in bars. The ramp
 reuses `CommandRamp`'s `.bars` interval mechanism with "bars" reinterpreted as loop passes, and
 `loopIteration` is rate-independent so a plateau holds a fixed number of reps regardless of the
 tempo it plays at (and freezes naturally on pause). The tempos ride existing fields —

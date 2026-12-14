@@ -25,6 +25,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A run can rest before it repeats** (ADR 0367). A picking run, a scale, an arpeggio box and a triads
+  run each have a **Repeats** row under **Up and back**. **Straight on**, where every run starts, goes
+  from the last note straight into the first, as runs always have. **On beat 1** rests until the bar
+  line, so each time through starts on beat 1, and **After a bar's rest** rests a bar more. The rests
+  are in the run's own rhythm and the exercise's own bar, and a run that comes back ends on the note it
+  started from before it rests. The line under the row says what the rest comes to, *Rests for 1 note,
+  then starts again on beat 1*, and the board above it plays the rest. The **ⓘ** beside **Repeats**
+  says what each of the three does. A triads run through a progression doesn't have the row: its chords
+  already hold for their bars. Free.
 - **An exercise's click can subdivide and swing** (ADR 0365). Under Practice Settings, an exercise has
   a **Backing** section with a **Click** row that says how its click plays: *4/4*, or *4/4 · ♫ · Swing
   light*. Tap it for **Time & feel**, the metronome's sheet, for this exercise: tap a beat to change it,
@@ -220,6 +229,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Holds go by the drill** (ADR 0367). On a drill that comes round in whole bars, every hold in
+  Practice Settings goes up and down by the drill's length: a drill 5 bars long holds for 5, 10 or 15
+  bars, so each change of tempo lands where the drill starts again, and the run ends at the end of a time
+  through. Under each hold it says how many times through the drill it plays, *once through* or *3 times
+  through*. A hold you had already set is read as the nearest whole number of times through, and saved
+  that way the next time you save. On the 5-bar drill a 16-bar command becomes 15 and each 4-bar rung 5.
+  Every hold is at least once through, so a long drill's holds can grow: the Legato preset is 11 bars
+  long, so each of its holds is now 11 bars and its run is longer. A drill that doesn't come round in whole bars, such as a scale that goes straight on, still moves a bar
+  at a time. In a session, a block's command hold is stretched or shortened in whole times through the
+  drill too. Free.
 - **Practice Settings opens a sheet** (ADR 0366). On an exercise's or a loop's run screen, and on a
   routine block's preview, Practice Settings is a row that says what the run will play. Tap it, and a
   sheet opens with the staircase at the top, lighting the phase whose row is open, over the four rows.
@@ -405,6 +424,21 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   PDF already does. Any note you wrote now sits above the picture.
 
 ### Fixed
+- **At the largest text sizes, rows put their control under their name.** The run editors broke words
+  in two: their menus (Rhythm, Repeats, Scale and the rest) read *Repea/ts* beside *Eighth/s*, the
+  picking run's steppers *Stagge/r per string* beside *Of/f*, and its Movement header *Movemen/t*.
+  Practice Settings cut its tempos and holds to *…*: a tempo of 90 read *…* and a hold of 15 bars *……*.
+  At the accessibility text sizes, the menu, the stepper or the − value + now sits under the row's name
+  with room for every word, and Practice Settings' values are wider to match. The triads editor's
+  Progression and Frets rows do the same. So do a new exercise's command tempo and a freeform block's
+  click tempo, which use Practice Settings' tempo row. A Movement or Advanced header puts what's on under
+  its title, and **Watch** and **Display** go one under the other when they don't fit side by side. The
+  standard text sizes are unchanged, but for one row: on a 375-point phone like the SE, the triads
+  editor's **Frets** broke as *Fr/et/s* beside its two steppers, and the steppers now go under it.
+- **An ⓘ's explanation can be read whole at the largest text sizes.** Its popover is 260 points wide,
+  and a long explanation ran off the screen and was cut down one side. At the accessibility text sizes
+  the explanation now opens in a sheet that scrolls, under the name of what it explains. Every ⓘ in the
+  app uses it.
 - **The metronome's beat dot stays on the click you hear when headphones come or go** (ADR 0363 D8).
   The dot allows for the time the sound takes to reach you, a fifth of a second or so over Bluetooth,
   but it measured that only when the click started. Headphones connected while it played left the dot

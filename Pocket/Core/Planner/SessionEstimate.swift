@@ -86,30 +86,42 @@ enum SessionEstimate {
     ///
     /// Pure, and deliberately **not** a mutation of the stored recipe: the caller hands the result to a
     /// run, it never writes back to the `Exercise` (ADR 0129 sub-decision 3).
-    static func fitted(_ ramp: CommandRamp, toMinutes minutes: Int, beatsPerBar: Int) -> CommandRamp {
+    ///
+    /// On a drill with a `phrase` the dwell moves in **whole phrases** (ADR 0367 D7): the nearest whole
+    /// number of them to what fills the block, within the same ½×…2.5× and one phrase at least, so the
+    /// block lands within half a phrase of its minutes and its tempo changes where the drill starts
+    /// again. `nil`, or a ramp that steps in seconds, moves it by the interval, as before.
+    static func fitted(_ ramp: CommandRamp, toMinutes minutes: Int, beatsPerBar: Int,
+                       phrase: Int?) -> CommandRamp {
         guard minutes > 0 else { return ramp }
         let perInterval = dwellIntervalSeconds(ramp, beatsPerBar: beatsPerBar)
         guard perInterval > 0 else { return ramp }
+        let step = ramp.unit == .bars ? max(1, phrase ?? 1) : 1
 
         // Everything that isn't dwell, measured by pricing a one-interval dwell and removing it.
         var probe = ramp
         probe.dwellIntervals = 1
         let fixed = seconds(forRamp: probe, beatsPerBar: beatsPerBar) - perInterval
 
-        let wanted = Int(((Double(minutes) * 60 - fixed) / perInterval).rounded())
+        let wanted = Int(((Double(minutes) * 60 - fixed) / (perInterval * Double(step))).rounded())
         var fit = ramp
-        fit.dwellIntervals = clampedDwell(wanted, authored: ramp.dwellIntervals)
+        fit.dwellIntervals = clampedDwell(wanted, authored: ramp.dwellIntervals, step: step)
         return fit
     }
 
-    /// A fitted dwell held within reach of the `authored` one. The lower bound floors at 1 (the
-    /// command plateau must hold) and the upper bound never falls below it, so the range is always
-    /// non-empty however short the authored dwell.
-    static func clampedDwell(_ wanted: Int, authored: Int) -> Int {
+    /// A fitted dwell held within reach of the `authored` one, from `wanted` **steps** of `step`
+    /// intervals: one interval each, or a phrase on a drill that has one (ADR 0367 D7). The bounds are
+    /// the authored dwell's ½× and 2.5×; in whole steps they are the first step at or over the lower,
+    /// one at least, and the last at or under the upper, never below that. So the range is always
+    /// non-empty however short the authored dwell, and at a step of one it is the old clamp exactly.
+    static func clampedDwell(_ wanted: Int, authored: Int, step: Int = 1) -> Int {
         let base = Double(max(1, authored))
         let lower = max(1, Int((base * minDwellFitFactor).rounded()))
         let upper = max(lower, Int((base * maxDwellFitFactor).rounded()))
-        return min(upper, max(lower, wanted))
+        let step = max(1, step)
+        let fewest = max(1, (lower + step - 1) / step)
+        let most = max(fewest, upper / step)
+        return min(most, max(fewest, wanted)) * step
     }
 
     /// What a block **actually takes** once its ramp has been fitted to `minutes` — the honest figure
@@ -120,9 +132,10 @@ enum SessionEstimate {
     /// 2.5× that staircase takes, and says so, rather than promising five minutes of practice it will
     /// not deliver. `nil` minutes (a hand-authored block) is just the ramp's own natural length.
     static func effectiveMinutes(forRamp ramp: CommandRamp, plannedMinutes: Int?,
-                                 beatsPerBar: Int) -> Int {
+                                 beatsPerBar: Int, phrase: Int?) -> Int {
         guard let plannedMinutes else { return minutes(forRamp: ramp, beatsPerBar: beatsPerBar) }
-        return minutes(forRamp: fitted(ramp, toMinutes: plannedMinutes, beatsPerBar: beatsPerBar),
+        return minutes(forRamp: fitted(ramp, toMinutes: plannedMinutes, beatsPerBar: beatsPerBar,
+                                       phrase: phrase),
                        beatsPerBar: beatsPerBar)
     }
 

@@ -53,7 +53,7 @@ struct ArpeggioGenerateRows: View {
         if instrument == .guitar && shape == .triads {
             TriadRunEditor(run: $triads, tint: tint, beatsPerBar: beatsPerBar)
         } else {
-            ArpeggioRunEditor(run: $box, instrument: instrument, tint: tint)
+            ArpeggioRunEditor(run: $box, instrument: instrument, beatsPerBar: beatsPerBar, tint: tint)
         }
     }
 

@@ -129,7 +129,7 @@ final class PlannedMinutesTests: XCTestCase {
         // stretching the dwell rather than the climb.
         let exercise = Exercise(currentTempo: 80)
         let fitted = SessionEstimate.fitted(exercise.ramp, toMinutes: 3,
-                                            beatsPerBar: exercise.beatsPerBar)
+                                            beatsPerBar: exercise.beatsPerBar, phrase: exercise.phrase)
         XCTAssertEqual(SessionEstimate.minutes(forRamp: fitted, beatsPerBar: exercise.beatsPerBar), 3)
         XCTAssertGreaterThan(fitted.dwellIntervals, exercise.ramp.dwellIntervals)
         // The staircase either side of the dwell is untouched.
@@ -142,7 +142,7 @@ final class PlannedMinutesTests: XCTestCase {
     func testTheFitCannotRunAwayWithTheAuthoredDwell() {
         let exercise = Exercise(currentTempo: 80)
         let fitted = SessionEstimate.fitted(exercise.ramp, toMinutes: 5,
-                                            beatsPerBar: exercise.beatsPerBar)
+                                            beatsPerBar: exercise.beatsPerBar, phrase: exercise.phrase)
         XCTAssertEqual(exercise.ramp.dwellIntervals, 16)
         XCTAssertEqual(fitted.dwellIntervals, 40)   // 2.5 × 16, not the ~5× the raw arithmetic wanted
     }

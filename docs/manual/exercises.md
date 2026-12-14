@@ -117,8 +117,13 @@ Every phase but Command has a switch on its row. Turn all three off and the run 
 one tempo held for its **Hold**. A phase you switch off keeps its tempo for when you switch it back.
 
 Inside a row, **Steps** is how many rungs that phase climbs or descends in, and the number is the
-number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, from
-1 to 1,000, and the **−** and **+** move it one bar at a time. Hold either one to move faster.
+number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, up to
+1,000. On a drill that comes round in whole bars, every hold goes by the drill's length: a drill 5 bars
+long holds for 5, 10 or 15 bars, so each change of tempo lands where the drill starts again, and under
+each hold it says how many times through the drill it plays, *once through* or *3 times through*. A
+hold you had set before is read as the nearest whole number of times through. On a drill that doesn't
+come round in whole bars, such as a run that goes straight on, the **−** and **+** move a bar at a
+time. Hold either one to move faster.
 
 <!-- shot: exercises/practice-settings | role: screen
      | alt: The Practice Settings sheet, with the staircase at the top and its command plateau lit, over four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
@@ -310,14 +315,24 @@ three notes take its colour, with its root ringed. When the chord changes, dashe
 your fingers just left. Under the board, a strip lists the chords in order, each with its numeral, its
 inversion and its frets, and lights the one being played. **Advanced** holds **Play as**: **Broken**
 plays each chord a note at a time, and **Together** lights all three at once and holds them for the same
-time. It also holds the rhythm, **Up and back**, and, when the key's seven climbs the neck,
-**Climb in**: the inversion it climbs in.
+time. It also holds the rhythm, **Up and back**, **Repeats** and, when the key's seven climbs the
+neck, **Climb in**: the inversion it climbs in.
 
 A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
 At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
 **Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
 does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
 has the choice: a bass arpeggio always plays its two octaves.
+
+Every generated run has **Repeats** under **Up and back**: in **Movement** for a picking run, and
+under **Advanced** for a scale, an arpeggio or a triads run. It says how the run comes round. **Straight on**, where a new
+run starts, goes from the last note straight into the first. **On beat 1** rests until the bar line,
+so each time through starts on beat 1, and **After a bar's rest** rests a bar more, a breath even for
+a run that already ends on the bar line. The rests are in the run's own rhythm, and a run that comes
+back ends on the note it started from before it rests. The line under the row says what the rest comes
+to, such as *Rests for 1 note, then starts again on beat 1*, and the board above plays the rest. The
+**ⓘ** beside **Repeats** says what each of the three does. A triads run through a progression doesn't
+have it: its chords already hold for their bars.
 
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down

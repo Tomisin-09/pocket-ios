@@ -103,6 +103,16 @@ struct FretboardRun: Codable, Equatable {
     /// How the descent is built when `roundTrip` is on (S9). `.retrace` (default) preserves today's
     /// strict palindrome; `.restate` re-states the ascending pattern per string.
     var returnStyle: ReturnStyle
+    /// **How the run comes round** (ADR 0367 D1), String-backed (ADR 0036) and read through `repeats`.
+    /// Absent unless the run rests, so a run that goes straight on encodes as it always did (D9).
+    private(set) var repeatsRaw: String?
+
+    /// Straight on, or a rest before the run repeats (ADR 0367). No value, or one this build doesn't
+    /// know, reads as straight on (D3).
+    var repeats: RunRepeats {
+        get { RunRepeats(storage: repeatsRaw) }
+        set { repeatsRaw = newValue.storage }
+    }
 
     init(fingers: [Int],
          baseFret: Int,
@@ -114,6 +124,7 @@ struct FretboardRun: Codable, Equatable {
          passCount: Int = 1,
          fretShiftPerString: Int = 0,
          returnStyle: ReturnStyle = .retrace,
+         repeats: RunRepeats = .straightOn,
          version: Int = FretboardRun.currentVersion) {
         self.version = version
         self.fingers = fingers
@@ -126,11 +137,13 @@ struct FretboardRun: Codable, Equatable {
         self.passCount = max(1, passCount)
         self.fretShiftPerString = fretShiftPerString
         self.returnStyle = returnStyle
+        self.repeatsRaw = repeats.storage
     }
 
     private enum CodingKeys: String, CodingKey {
         case version, fingers, baseFret, fromString, toString, roundTrip, notesPerBeat
         case fretShiftPerPass, passCount, fretShiftPerString, returnStyle
+        case repeatsRaw = "repeats"
     }
 
     /// Custom decode so the ADR 0083 shift fields default when absent (T4 — decode-time default, no
@@ -148,6 +161,8 @@ struct FretboardRun: Codable, Equatable {
         passCount = max(1, try container.decodeIfPresent(Int.self, forKey: .passCount) ?? 1)
         fretShiftPerString = try container.decodeIfPresent(Int.self, forKey: .fretShiftPerString) ?? 0
         returnStyle = try container.decodeIfPresent(ReturnStyle.self, forKey: .returnStyle) ?? .retrace
+        // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
+        repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
     }
 }
 
@@ -184,16 +199,28 @@ extension FretboardRun {
     /// shared peak and start; `.restate` re-states the ascending pattern per string walking the
     /// strings back, skipping the just-played peak string and de-duplicating the home note at the
     /// seam. Both keep the looping cycle from double-hitting a note.
-    private func pass(anchor: Int) -> [FretNote] {
+    ///
+    /// **`comesHome`** (ADR 0367 D2): the pass is the run's last and the run rests, so its way down ends on
+    /// the note the pass started from, home before the rest. `.retrace` keeps the start it leaves off;
+    /// `.restate` adds it after the last string, unless the pattern already ends there. A pass with no way
+    /// down, one way or on a single string restated, is unchanged.
+    private func pass(anchor: Int, comesHome: Bool = false) -> [FretNote] {
         let groups = ascendingGroups(anchor: anchor)
         let ascent = groups.flatMap { $0 }
-        guard roundTrip, ascent.count > 2 else { return ascent }
+        let homing: RunRepeats = comesHome ? repeats : .straightOn
+        guard roundTrip else { return ascent }
         switch returnStyle {
         case .retrace:
-            return ascent + ascent.dropFirst().dropLast().reversed()
+            return ascent + homing.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
         case .restate:
+            // As `descentIndices` has it: two notes are enough to come home from, not to come back from.
+            guard ascent.count > (homing.rests ? 1 : 2) else { return ascent }
             var descent = groups.dropLast().reversed().flatMap { $0 }   // skip the peak string
-            if descent.last == ascent.first { descent.removeLast() }    // de-dup the home note at the seam
+            if homing.rests {
+                if let home = ascent.first, !descent.isEmpty, descent.last != home { descent.append(home) }
+            } else if descent.last == ascent.first {
+                descent.removeLast()                                    // de-dup the home note at the seam
+            }
             return ascent + descent
         }
     }
@@ -208,45 +235,59 @@ extension FretboardRun {
     /// construction.
     var sequenceWithPasses: (notes: [FretNote], passes: [Int]) {
         var cycle: [FretNote] = []
-        var passes: [Int] = []
-        for index in 0..<max(1, passCount) {
-            var notes = pass(anchor: baseFret + index * fretShiftPerPass)
+        var tags: [Int] = []
+        let passes = max(1, passCount)
+        for index in 0..<passes {
+            // Only the last pass comes home before a rest (ADR 0367 D2); the passes before it climb on.
+            var notes = pass(anchor: baseFret + index * fretShiftPerPass, comesHome: index == passes - 1)
             if index > 0, let previous = cycle.last, var first = notes.first,
                previous.string == first.string, previous.fret != first.fret {
                 first.technique = .slide
                 notes[0] = first
             }
             cycle += notes
-            passes += Array(repeating: index, count: notes.count)
+            tags += Array(repeating: index, count: notes.count)
         }
-        return (cycle, passes)
+        return (cycle, tags)
     }
 
     /// One full cycle of notes (the pass tags dropped) — the shape most callers and tests read.
     var sequence: [FretNote] { sequenceWithPasses.notes }
 
     /// Expand into the evenly-gridded `FretboardDrill` the board plays — one note per subdivision,
-    /// no rests, wrapping at its own natural length (it defines its own phrase, independent of the
-    /// exercise meter). Carries the per-note **pass groups** so the renderer can focus the active pass
-    /// (ADR 0083 S2b); a single-pass run tags one uniform group, so nothing dims.
-    func expanded() -> FretboardDrill {
+    /// wrapping at its own natural length. Carries the per-note **pass groups** so the renderer can focus
+    /// the active pass (ADR 0083 S2b); a single-pass run tags one uniform group, so nothing dims.
+    ///
+    /// **A run that rests** (ADR 0367 D1) ends in rest slots up to the bar line of `beatsPerBar`, and a bar
+    /// more after a bar's rest, so it no longer defines its phrase apart from the meter. Going straight on,
+    /// it has no rests and the bar plays no part. The exercise's bar comes in through
+    /// `expanded(instrument:beatsPerBar:)`; this guitar overload defaults to 4/4 for previews and tests.
+    func expanded(beatsPerBar: Int = 4) -> FretboardDrill {
         let (notes, passes) = sequenceWithPasses
         return FretboardDrill(notesPerBeat: notesPerBeat,
                               notes: notes.map { Optional($0) },
                               stringCount: 6,
                               noteGroups: passes)
+            .resting(repeats, beatsPerBar: beatsPerBar)
     }
 
     /// The rendered drill for a given **instrument** (ADR 0116). A warm-up run is a pure finger pattern
     /// with no pitch math, so bass needs only two adjustments: clamp the string span into the four bass
     /// strings (a `low E → high e` guitar run becomes `low E → G` on bass) and draw the four-string board.
-    /// Guitar routes to the untouched `expanded()` (byte-identical).
-    func expanded(instrument: Instrument) -> FretboardDrill {
-        guard instrument != .guitar else { return expanded() }
-        var drill = stringClamped(to: instrument.stringCount).expanded()
+    /// Guitar routes to the guitar `expanded(beatsPerBar:)`, unchanged.
+    func expanded(instrument: Instrument, beatsPerBar: Int) -> FretboardDrill {
+        guard instrument != .guitar else { return expanded(beatsPerBar: beatsPerBar) }
+        var drill = stringClamped(to: instrument.stringCount).expanded(beatsPerBar: beatsPerBar)
         drill.stringCount = instrument.stringCount
         drill.openMidi = instrument.engineOpenMidi
         return drill
+    }
+
+    /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to on `instrument` in a
+    /// bar of `beatsPerBar`. `nil` going straight on.
+    func repeatsLine(instrument: Instrument, beatsPerBar: Int) -> String? {
+        let played = instrument == .guitar ? self : stringClamped(to: instrument.stringCount)
+        return repeats.line(afterSlots: played.sequence.count, notesPerBeat: notesPerBeat, beatsPerBar: beatsPerBar)
     }
 
     /// A copy of this run with its string span pulled into `stringCount` strings — a `low E → high e`

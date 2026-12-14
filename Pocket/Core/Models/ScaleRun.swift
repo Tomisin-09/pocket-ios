@@ -48,6 +48,9 @@ struct ScaleRun: Codable, Equatable {
     /// `oneOctave`. Additive, decode-time-defaulting to the lower, so a run saved before it plays as it did.
     /// Kept at two octaves, so going back to one finds the octave chosen.
     var oneOctaveRaw: String
+    /// **How the run comes round** (ADR 0367 D1), String-backed (ADR 0036) and read through `repeats`.
+    /// Absent unless the run rests, so a run that goes straight on encodes as it always did (D9).
+    private(set) var repeatsRaw: String?
 
     /// The decoded scale — unknown raw falls back to the minor pentatonic.
     var scale: GuitarScale { GuitarScale(storage: scaleRaw) }
@@ -68,6 +71,13 @@ struct ScaleRun: Codable, Equatable {
     /// Whether the run plays the box's **upper** octave: a box, one octave, Upper chosen (ADR 0338).
     var playsUpperOctave: Bool { layout.usesOctaves && octaves == 1 && oneOctave == .upper }
 
+    /// Straight on, or a rest before the run repeats (ADR 0367). No value, or one this build doesn't
+    /// know, reads as straight on (D3).
+    var repeats: RunRepeats {
+        get { RunRepeats(storage: repeatsRaw) }
+        set { repeatsRaw = newValue.storage }
+    }
+
     init(scale: GuitarScale,
          rootPitchClass: Int,
          position: Int = 1,
@@ -78,9 +88,11 @@ struct ScaleRun: Codable, Equatable {
          sequence: SequencePattern = .straight,
          startsFromLowestRoot: Bool = true,
          oneOctave: BoxOctave = .lower,
+         repeats: RunRepeats = .straightOn,
          version: Int = ScaleRun.currentVersion) {
         self.version = version
         self.oneOctaveRaw = oneOctave.rawValue
+        self.repeatsRaw = repeats.storage
         self.scaleRaw = scale.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         let resolvedLayout = scale.supports(layout) ? layout : .box
@@ -96,6 +108,7 @@ struct ScaleRun: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case version, scaleRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat, layoutRaw
         case sequenceRaw, startsFromLowestRoot, oneOctaveRaw
+        case repeatsRaw = "repeats"
     }
 
     /// Custom decode so the ADR 0083 `layoutRaw` defaults when absent (T4 — decode-time default, no
@@ -115,6 +128,8 @@ struct ScaleRun: Codable, Equatable {
         startsFromLowestRoot = try container.decodeIfPresent(Bool.self, forKey: .startsFromLowestRoot) ?? false
         // Absent means "saved before Lower | Upper existed" — every one-octave run then played the lower.
         oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
+        // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
+        repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
         let decodedLayout = decodedScale.supports(ScaleLayout(storage: decodedRaw))
             ? ScaleLayout(storage: decodedRaw) : .box
         position = min(max(1, try container.decode(Int.self, forKey: .position)),
@@ -268,11 +283,13 @@ extension ScaleRun {
     /// for `.extended`, S2b), mirrored across the descent so the two arrays stay index-aligned. The
     /// sequencing is a pure permutation of the ascending notes, so `ascendingNotes` (and everything that
     /// reads it — the box labels, anchors) is unchanged; only the *played* order here differs.
+    ///
+    /// A run that rests (ADR 0367 D2) keeps the start on its way down, so it comes home before the rest.
     var sequenceWithGroups: (notes: [FretNote], groups: [Int]?) {
         let (ascentRaw, ascentGroupsRaw) = ascendingLayout
         let (ascent, ascentGroups) = sequencePattern.apply(to: ascentRaw, groups: ascentGroupsRaw)
-        guard roundTrip, ascent.count > 2 else { return (ascent, ascentGroups) }
-        let descentRange = Array(ascent.indices.dropFirst().dropLast().reversed())
+        guard roundTrip else { return (ascent, ascentGroups) }
+        let descentRange = repeats.descentIndices(ascentCount: ascent.count)
         let notes = ascent + descentRange.map { ascent[$0] }
         let groups = ascentGroups.map { groups in groups + descentRange.map { groups[$0] } }
         return (notes, groups)
@@ -285,7 +302,10 @@ extension ScaleRun {
     /// the renderer lights the tonic notes wherever they fall, and the per-note **box groups** so the
     /// board can focus the box being played on an extended diagonal (ADR 0083 S2b); a box or
     /// 3-notes-per-string run carries no groups, so nothing dims.
-    func expanded() -> FretboardDrill {
+    ///
+    /// A run that rests ends in rest slots to the bar line of `beatsPerBar` (ADR 0367 D1). The exercise's
+    /// bar comes in through `expanded(instrument:beatsPerBar:)`; this guitar overload defaults to 4/4.
+    func expanded(beatsPerBar: Int = 4) -> FretboardDrill {
         let (notes, groups) = sequenceWithGroups
         return FretboardDrill(notesPerBeat: notesPerBeat,
                               notes: notes.map { Optional($0) },
@@ -293,6 +313,7 @@ extension ScaleRun {
                               rootPitchClass: rootPitchClass,
                               noteGroups: groups,
                               keySpelling: keySpelling)
+            .resting(repeats, beatsPerBar: beatsPerBar)
     }
 }
 

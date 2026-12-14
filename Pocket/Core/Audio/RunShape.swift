@@ -37,7 +37,9 @@ enum RampPhase: CaseIterable, Identifiable {
 /// Rung counts are stored as **intermediate stops** (`warmupSteps == 0` ⇒ one warm-up rung, the
 /// floor), the unit the stored reach and back-off counts always used. The Steps control shows the
 /// rungs *drawn*, which `CommandRamp.rungs(steps:from:to:)` works out (D4). Holds are in intervals:
-/// one bar on an exercise (ADR 0344; four until then), one pass on a loop.
+/// one bar on an exercise (ADR 0344; four until then), one pass on a loop. On an exercise whose drill
+/// comes round in whole bars they are read, and stepped, in whole times through it (ADR 0367 D5–D6):
+/// see `holdStep` and `inPhrases(of:)`.
 struct RunShape: Equatable {
     var includeWarmup = true
     var includeReach = true
@@ -54,6 +56,18 @@ struct RunShape: Equatable {
     /// panel, so the loop's run screen and its block preview can't disagree about it: `Loop.runShape`
     /// sets `loopHoldCeiling`, and everything else takes the exercise's.
     var holdCeiling = RunShape.exerciseHoldCeiling
+    /// The intervals a hold steps by (ADR 0367 D5). On an exercise whose drill has a **phrase** it is the
+    /// phrase, so a 5-bar drill's holds go 5, 10, 15. Otherwise it is one: a bar on an exercise, a pass on a
+    /// loop. Carried by the shape, as the ceiling is, and set only by `inPhrases(of:)`, which reads the holds
+    /// in whole steps at the same time.
+    var holdStep = 1
+
+    /// The longest hold at this step: the most whole steps that fit within `holdCeiling`. That is 1,000 bars
+    /// on a 5-bar drill and 994 on a 7-bar one (ADR 0367 D5).
+    var steppedCeiling: Int {
+        let step = max(1, holdStep)
+        return max(step, holdCeiling / step * step)
+    }
 
     /// An exercise's holds: **1…1,000 bars**, stepped by one, shared by every phase (ADR 0221 D3). Was
     /// 0078's 1…12 intervals of four bars — 48 bars, under two minutes at 100 BPM — until ADR 0270
@@ -100,19 +114,57 @@ struct RunShape: Equatable {
         }
     }
 
-    /// Set a hold, clamped into `minimumHold…holdCeiling` — except that a hold **already above** the
-    /// ceiling keeps its value as its own ceiling, so a step down walks it down one at a time and a
+    /// Set a hold, clamped between one step and `steppedCeiling` — except that a hold **already above**
+    /// the ceiling keeps its value as its own ceiling, so a step down walks it down one at a time and a
     /// step up does nothing. Only a loop can hold one: folding its old reps per step into the holds
     /// (ADR 0221 D8) multiplies them out, and 8 reps × a dwell of 12 is 96 passes. Snapping that to the
     /// ceiling on the first tap would change what the loop plays because a button was touched.
     mutating func setHold(_ phase: RampPhase, _ value: Int) {
-        let ceiling = max(holdCeiling, hold(phase))
-        let clamped = min(ceiling, max(Self.minimumHold, value))
+        let ceiling = max(steppedCeiling, hold(phase))
+        let floor = max(Self.minimumHold, holdStep)
+        storeHold(phase, min(ceiling, max(floor, value)))
+    }
+
+    /// Move a hold by `delta` steps, the − and + of its row: a phrase at a time on a drill that has one
+    /// (ADR 0367 D5), otherwise a bar or a pass.
+    mutating func stepHold(_ phase: RampPhase, by delta: Int) {
+        setHold(phase, hold(phase) + delta * max(1, holdStep))
+    }
+
+    /// This shape with its holds **read in whole phrases** of `phrase` bars (ADR 0367 D6). Each hold becomes
+    /// the nearest whole number of phrases: a half rounds up, one phrase at least, and no more than fit the
+    /// ceiling. From then on each step is a phrase (D5).
+    ///
+    /// The holds are still bars, so when the phrase changes the same bars are read again in the new one. A
+    /// drill with no phrase, or a phrase of one bar, steps by the bar as before (ADR 0344), and so does a
+    /// phrase longer than the ceiling, which no hold could play even once. Reading a shape twice in the same
+    /// phrase changes nothing.
+    func inPhrases(of phrase: Int?) -> RunShape {
+        var read = self
+        read.holdStep = 1
+        guard let phrase, phrase > 1, phrase <= holdCeiling else { return read }
+        read.holdStep = phrase
+        for phase in RampPhase.allCases {
+            read.storeHold(phase, Self.wholePhrases(hold(phase), phrase: phrase, ceiling: read.steppedCeiling))
+        }
+        return read
+    }
+
+    /// `bars` as the nearest whole number of `phrase`-bar phrases, in bars (ADR 0367 D6): a half rounds up,
+    /// one phrase at least and `ceiling` at most. 16 bars on a 5-bar drill is 15, 4 is 5, and 10 on a 4-bar
+    /// drill is 12.
+    static func wholePhrases(_ bars: Int, phrase: Int, ceiling: Int) -> Int {
+        let phrase = max(1, phrase)
+        let nearest = (2 * max(0, bars) + phrase) / (2 * phrase)
+        return min(ceiling, max(1, nearest) * phrase)
+    }
+
+    private mutating func storeHold(_ phase: RampPhase, _ value: Int) {
         switch phase {
-        case .warmup: warmupHold = clamped
-        case .command: dwell = clamped
-        case .reach: reachHold = clamped
-        case .backoff: backoffHold = clamped
+        case .warmup: warmupHold = value
+        case .command: dwell = value
+        case .reach: reachHold = value
+        case .backoff: backoffHold = value
         }
     }
 

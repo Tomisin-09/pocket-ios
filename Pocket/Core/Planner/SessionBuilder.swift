@@ -38,7 +38,7 @@ enum SessionBuilder {
     ///
     /// Note what is *no longer* consulted: a candidate's own `estimatedMinutes`. A block's share sets
     /// each item's minutes, and the ramp is fitted to that share
-    /// (`SessionEstimate.fitted(_:toMinutes:beatsPerBar:)`) rather than the item's natural length
+    /// (`SessionEstimate.fitted(_:toMinutes:beatsPerBar:phrase:)`) rather than the item's natural length
     /// setting the block. That inversion is the point — it is why an exercise estimating one minute
     /// can no longer drag a whole session into fifteen stubs.
     static func buildSession(length: SessionLength,

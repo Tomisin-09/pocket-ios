@@ -28,16 +28,8 @@ struct FieldInfoLabel: View {
             .buttonStyle(.plain)
             .accessibilityLabel("About \(title)")
             .popover(isPresented: $showingInfo) {
-                Text(info)
-                    .font(.futura(.callout))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    // Force the text to report its full height for the fixed width, so the popover
-                    // grows to fit instead of clipping to a compact two-line callout.
-                    .frame(width: 260, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding()
-                    .presentationCompactAdaptation(.popover)
+                // A sheet that scrolls at the accessibility text sizes (`InfoExplanation`).
+                InfoExplanation(title: title, text: info)
             }
         }
     }

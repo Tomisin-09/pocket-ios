@@ -106,6 +106,9 @@ extension Exercise {
     /// a dwell of 4 reads as 16 bars, a rung of 1 as 4. The drill plays exactly what it played before
     /// and shows it in bars. After `applyRunShape(_:)` the multiplier is `1` and this is the identity —
     /// the loop's fold (ADR 0221 D8), made for an exercise.
+    ///
+    /// These are the holds **as stored**. What plays reads them in whole phrases of the drill
+    /// (`playedShape`, ADR 0367 D6); the run screen reads them in the phrase of the meter it holds.
     var runShape: RunShape {
         let bars = max(1, rampIntervalCount)
         return RunShape(includeWarmup: includeWarmup, includeReach: includeReach,
@@ -122,7 +125,8 @@ extension Exercise {
     /// block preview's live edits. Writing the warm-up **count** is what retires the old stride: from
     /// here on `warmupSteps` reads the count, and `rampStepBPM` is never read again (ADR 0221 D4).
     /// Writing the holds in bars with `rampIntervalCount` as `1` retires the four-bar interval the
-    /// same way: from here on nothing multiplies them (ADR 0344 D2).
+    /// same way: from here on nothing multiplies them (ADR 0344 D2). Both callers pass a shape already
+    /// read in whole phrases, so a save writes the holds as they played (ADR 0367 D6).
     func applyRunShape(_ shape: RunShape) {
         includeWarmup = shape.includeWarmup
         includeReach = shape.includeReach
@@ -144,11 +148,12 @@ extension Exercise {
     /// `CommandRamp` directly instead of routing through the automator setters. Built entirely from
     /// the saved **native** recipe. Pure and UI-free, so the plateau math stays unit-tested per
     /// AGENTS.md. An interval of **one**, because `runShape` has already multiplied the stored holds
-    /// out to bars (ADR 0344 D2).
+    /// out to bars (ADR 0344 D2). The holds are read in whole phrases of the drill (`playedShape`, ADR
+    /// 0367 D6), so every tempo change lands where the drill starts again.
     var ramp: CommandRamp {
         CommandRamp(tempos: RampTempos(working: rampFloor, command: command, reach: reachTempo,
                                        backoff: backoffTempo),
-                    shape: runShape, backoffOverride: backoffTempoOverride,
+                    shape: playedShape, backoffOverride: backoffTempoOverride,
                     intervalCount: 1, unit: rampIntervalUnit)
     }
 

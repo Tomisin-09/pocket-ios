@@ -26,12 +26,13 @@ struct EditableTempoRow: View {
     @FocusState private var typing: Bool
 
     var body: some View {
-        HStack {
+        // At the accessibility text sizes, − tempo + go under the label (`LabeledControlRow`).
+        LabeledControlRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(.futura(.subheadline)).foregroundStyle(PocketColor.textPrimary)
                 Text(caption).font(.futura(.caption2)).foregroundStyle(PocketColor.textSecondary)
             }
-            Spacer()
+        } control: {
             StepperButton(symbol: "minus", label: "Lower \(spokenName)", tint: tint) { onStep(-1) }
             // Focusing empties the field, with the current value as its greyed prompt, so a typed
             // tempo replaces the old one rather than landing wherever the caret fell in it
@@ -42,8 +43,9 @@ struct EditableTempoRow: View {
                 .font(.pocketMono(.title3))
                 .foregroundStyle(PocketColor.textPrimary)
                 // Fixed width (not minWidth): a TextField is greedy and would otherwise stretch,
-                // pushing the −/+ apart. Pinned so the cluster matches the step rows' `Text`.
-                .frame(width: 56)
+                // pushing the −/+ apart. Pinned so the cluster matches the step rows' `Text`, and
+                // wider at the accessibility sizes, where 56 cut a tempo of 90 to "…".
+                .modifier(StepperValueWidth())
                 .focused($typing)
                 .accessibilityLabel("\(spokenName) tempo")
                 .accessibilityValue("\(value)")

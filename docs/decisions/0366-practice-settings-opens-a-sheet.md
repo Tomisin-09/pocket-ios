@@ -219,3 +219,5 @@ One slice, because the four screens share the panel.
 - **The figure `exercises/practice-settings` becomes a `screen`**, the sheet at full height, and its
   marker says so. It is reshot with the 1.7 figures, once every slice is built; until then the filed
   image is still the open panel.
+- **On the phone**, 2026-12-14 (Tomisin, iPhone 16 Pro, a Debug build of this as merged with ADR 0367's
+  two slices on top): *"I'm happy with all the other features as well"*.

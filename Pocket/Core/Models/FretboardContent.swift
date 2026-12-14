@@ -27,13 +27,16 @@ extension FretboardContent {
     /// four-string neck. A `.custom` drill already carries its own `stringCount`, so it's instrument-agnostic.
     var drill: FretboardDrill { drill(instrument: .guitar) }
 
-    /// - Parameter beatsPerBar: the exercise's bar. Only a Triads run reads it, because a progression's
-    ///   chords hold for their bars (ADR 0313 D4); every other recipe defines its own phrase length.
+    /// - Parameter beatsPerBar: the exercise's bar. Every generated run reads it when it rests before it
+    ///   repeats, to rest up to the bar line (ADR 0367 D9), and a Triads run reads it for a progression's
+    ///   chords, which hold for their bars (ADR 0313 D4). A run that goes straight on, and a drawn drill,
+    ///   play the same in any bar.
     func drill(instrument: Instrument, beatsPerBar: Int = 4) -> FretboardDrill {
         switch self {
-        case .run(let run): return run.expanded(instrument: instrument)
-        case .scale(let scaleRun): return scaleRun.expanded(instrument: instrument)
-        case .arpeggio(let arpeggioRun): return arpeggioRun.expanded(instrument: instrument)
+        case .run(let run): return run.expanded(instrument: instrument, beatsPerBar: beatsPerBar)
+        case .scale(let scaleRun): return scaleRun.expanded(instrument: instrument, beatsPerBar: beatsPerBar)
+        case .arpeggio(let arpeggioRun):
+            return arpeggioRun.expanded(instrument: instrument, beatsPerBar: beatsPerBar)
         // Guitar only (ADR 0313 D2): the editor offers Triads on a guitar exercise alone, and the shapes are
         // guitar shapes, so the six-string board draws them whatever the exercise says.
         case .triads(let triadRun): return triadRun.expanded(beatsPerBar: beatsPerBar)
