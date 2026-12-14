@@ -1,0 +1,268 @@
+# ADR 0367 — Holds go by the drill's length, and a run can rest before it repeats
+
+- **Status:** Proposed 2026-12-14. Tomisin raised both points that day, after agreeing to ADR 0366's
+  calls.
+  - On holds: *"if in the backing chords, there are 4 bars, then the hold should be at least 4 bars and
+    multiples of 4? … if a drill like the minor formations 2a (1+2+3) lasts for 5 bars, then it makes
+    sense for the hold to be 5 or 10 or 15? Or am I overcomplicating it?"*
+  - On rests: *"sometimes you need a rest of 2-4 notes before starting another cycle of a note run. Is
+    this something we could factor in?"*, and *"The minor formations 2a drill ends with about 2-4 rests
+    I believe"*.
+
+  Tomisin set the order (*"go, sheet ADR first then the phrase one"*): this comes after ADR 0366, whose
+  sheet holds the rows this changes. Three calls are Tomisin's to make, each with my recommendation:
+  - which rests a run offers (D1);
+  - what a new run does (D3);
+  - whether holds already set are read in whole passes of the drill (D6).
+- **Date:** 2026-12-14
+- **Amends:** ADR 0344 — D1's *"Every hold on an exercise is a count of bars, stepped by one"* holds
+  only for a drill that doesn't come round in whole bars. A drill that does steps by its own length
+  (D5). Holds are still stored in bars, and 1,000 bars is still the ceiling. D2's fold and D3's stored
+  defaults stand; the defaults are read in whole passes of the drill like any other hold (D6).
+- **Relates to:**
+  - 0129: a session fits a block by moving the command hold.
+  - 0141 L2: a block without a ramp is never cut mid-cycle; it ends at the end of a pass.
+  - 0221: a hold per phase.
+  - 0313 D4: a triad run is the one recipe that already reads the bar.
+  - 0336 D3: a drawn drill is stored in whole bars.
+  - 0365 and 0366: the Backing section, and the sheet the rows sit in.
+- **Schema:** none. The rest choice is a new optional key in a run's recipe, inside the payload an
+  exercise already has. Holds stay in bars.
+
+## Context
+
+**A drill wraps at its own length, counted from the run's first beat**, and the ramp changes tempo on
+the bar. These only meet if the drill is a whole number of bars and every hold is a whole number of
+times through it.
+
+Holds stepped in fours until ADR 0344 made them step by one bar, so that a 5-bar phrase could be held
+for its own length. But a player still has to find those lengths by counting. Left at the defaults, a
+5-bar drill plays this:
+
+| | Warm-up | Command | Reach | Back off | Run |
+|---|---|---|---|---|---|
+| Holds | 3 rungs of 4 bars | 16 bars | 4 bars | 4 bars | 36 bars |
+| Starts at bar | 1, 5, 9 | 13 | 29 | 33 | |
+
+The drill starts again at bars 6, 11, 16, 21, 26, 31 and 36. So every tempo change, at bars 5, 9, 13, 29
+and 33, lands partway through a time through the drill, and the run stops one bar into its eighth time
+through.
+
+**Some drills are whole bars and some aren't:**
+
+- **Drawn drills are.** Draw your own stores a drill in whole bars, finishing its last bar with rests
+  (0336 D3), so every time through starts on beat 1. When the drill is opened again, the editor doesn't
+  show that padding. Tomisin's *Minor formations 2a* ends with rests and lasts 5 bars, which is what a
+  drawn drill looks like.
+- **Generated runs mostly aren't.** A picking run, a scale, an arpeggio or a triad run goes straight from
+  its last note back to its first (*"no rests, wrapping at its own natural length"*, in
+  `FretboardRun.expanded`). An eight-note scale, up and back in eighths, is 14 notes, which is 7 beats.
+  In 4/4 it starts on beat 1 only once every 7 bars. To come home and start each time through on beat 1, it
+  needs a rest. That is Tomisin's second point.
+- **Up and back drops the home note.** On the way down, each of the four recipes leaves off the note it
+  started on (`ascent.dropFirst().dropLast()`), because going straight on, the next time through starts
+  on that note. A run that rests ends one note short of home.
+
+Tomisin's first example was the backing's chords, which an exercise doesn't play yet (0365). On the
+metronome, the band's chords make the same point.
+
+The mockup is row 4 of the 1.7 canvas, *Holds go by the drill, and a run can rest*
+(`https://claude.ai/artifact/NosRVuD9zQaBGYXC2FY85T`).
+
+## Decision
+
+### D1. A run can rest before it repeats (Tomisin's call)
+
+The four run editors (picking run, scale, arpeggio, triads) each gain a **Repeats** row, under *Up and
+back*. It is a menu, like Rhythm, with three values:
+
+- **Straight on**, as now: the last note leads straight into the first.
+- **On beat 1**: rests until the bar line, so every time through starts on beat 1. If the run already
+  ends on a bar line, there is no rest.
+- **After a bar's rest**: rests until the bar line, then rests one bar more.
+
+The rests come in the run's rhythm: a run in eighths rests in eighths. *On beat 1* turns a run into whole
+bars without changing a note. *After a bar's rest* gives a breath to a run that already ends on the bar
+line, which *On beat 1* can't.
+
+**My recommendation: all three.** Dropping *After a bar's rest* leaves a run with no way to breathe if
+its notes happen to fill whole bars. A rest of any length you choose is rejected below.
+
+The editor's preview plays the rest, so *Watch* shows the run waiting before it starts again. A triad
+run through a progression is whole bars already, because its chords hold for bars (0313 D4), so its
+editor doesn't show the row.
+
+### D2. A run that rests ends on its home note
+
+If a run rests, its way down ends on the note it started from, so it comes home before the rest. Taking
+the scale from the Context:
+
+- **Straight on:** the scale is 14 notes and wraps without the home note, as now.
+- **On beat 1:** the home note is added, making 15 notes and one eighth of rest. That is 2 bars.
+
+A run going one way, or going straight on, doesn't change.
+
+### D3. A new run goes straight on (Tomisin's call)
+
+A new run's **Repeats** starts at *Straight on*, and a run made before this has no value stored, so it
+reads as *Straight on* too. Nothing plays differently until a player picks a rest.
+
+My recommendation is this, rather than *On beat 1* for new runs, for two reasons:
+
+- A warm-up run is usually played round and round.
+- Tomisin's word was *"sometimes"*.
+
+### D4. A drill's phrase is how long it takes to come round, in whole bars
+
+An exercise's **phrase** is the number of bars after which what it plays starts again together, counted
+from the run's first beat. It is worked out from the drill as it is set up now, including its meter and
+any rest. It is never stored.
+
+| Drill | Phrase |
+|---|---|
+| A drawn drill | Its bars (always whole since 0336 D3) |
+| A run, scale, arpeggio or triad run that rests (D1) | Its bars |
+| One that goes straight on | Its length, if that is whole bars (16 sixteenths is 1 bar); otherwise none |
+| A triad run through a progression | The progression's bars, even when it climbs the neck in three passes |
+| A chord progression, or a strum pattern | Its length, if whole bars |
+| Strum and chords | The bars after which the progression and the pattern come round together, if whole |
+| A drill that isn't whole bars, or an exercise with no drill | None |
+
+**The triad climb is my call, and it is the one judgement in the table.** A progression that climbs the
+neck comes back to its first chord every pass, a position higher. Today's 4-bar rungs already change
+tempo there when the progression is 4 bars. The whole climb would make the shortest rung three times as
+long.
+
+### D5. Holds step by the phrase
+
+On a drill with a phrase, **Each step** and **Hold** go up and down a phrase at a time. A 5-bar drill's
+holds read 5, 10, 15 bars.
+
+- The shortest hold is one phrase. The longest is the most whole phrases that fit in 1,000 bars (0344).
+- Every tempo change then lands where the drill starts again. The run also ends at the end of a time
+  through, as a block without a ramp does (0141 L2).
+- A drill with no phrase steps by the bar, as now (0344).
+- Loops don't change, because their holds already count passes of the loop.
+- Holds are still stored in bars, not phrases. If the phrase changes, the same bars are read again in
+  the new phrase (D6). Holds stored as counts of phrases would change meaning whenever the phrase did,
+  and a run switched back to *Straight on* would read 3 phrases as 3 bars.
+
+### D6. Holds already set are read in whole phrases (Tomisin's call)
+
+The rows show a hold, and the ramp plays it, as the nearest whole number of phrases: a half rounds up,
+and there is always at least one. The next save writes it, as 0344 D2's fold did. This applies to the
+defaults as much as anything else, because a new drill stores 4-bar rungs and a 16-bar command (0344 D3).
+
+On the 5-bar drill from the Context:
+
+| | Warm-up | Command | Reach | Back off | Run |
+|---|---|---|---|---|---|
+| Holds | 3 rungs of 5 bars | 15 bars | 5 bars | 5 bars | 40 bars |
+| Starts at bar | 1, 6, 11 | 16 | 31 | 36 | |
+
+Every tempo change now lands where the drill starts again, and the run is 8 times through. At 76 → 90,
+with a reach of 95 and back to 85, it runs **≈ 1 min 50 s** where it ran ≈ 1 min 40 s. The same
+reading happens whenever the phrase changes: a redrawn drill, a new rhythm or meter, or a rest picked.
+
+**My recommendation: read them in whole phrases.** The other way is to keep every hold as it is until
+it's next changed, and then let − and + move to the whole phrase below or above. But then the drills
+this ADR is for would keep changing tempo partway through until someone edited each hold, and a hold
+would show a number the steps can't reach again.
+
+What an update changes is small. Draw your own (0336) and holds by the bar (0344) came after 1.6.1, the
+last build sent to the App Store, so no released build has a drawn drill or a hold set by the bar. Among
+released drills, only those whose phrase isn't 1, 2 or 4 bars play differently: a chord progression, a
+strum-and-chords drill or a hand-placed drill. A triad progression goes by its progression (D4), and
+the usual 4-bar progression changes nothing.
+
+### D7. A session fits the command hold in whole phrases
+
+When a session fits a block (0129), the command hold is set to the nearest whole number of phrases to
+what fills the block. It stays within 0129's ½× to 2.5× of the authored hold, and is at least one
+phrase. So a block lands within half a phrase of its minutes, as a loop block lands within half a pass
+(0221, as built for loops).
+
+### D8. Words
+
+- **Repeats**, in each run editor, has the values *Straight on*, *On beat 1* and *After a bar's rest*. A
+  line under it says what the rest comes to:
+  - *Rests for 1 note, then starts again on beat 1.*
+  - *Rests for 1 note and a bar, then starts again on beat 1.*
+  - *Ends on the bar line, so it starts again on beat 1 with no rest.*
+
+  The editor's *Advanced* summary names the value when it isn't *Straight on*.
+- **A hold stepping by a phrase** shows its count of times through as its caption: *once through*,
+  *twice through*, *3 times through*. This replaces *how long each rung holds* and *where the reps
+  count*, which come back when a drill steps by the bar. In a session, *20 bars in this session* stays.
+  VoiceOver reads the value as *15 bars, 3 times through*.
+
+### D9. How it is kept
+
+- **The four recipes** (`FretboardRun`, `ScaleRun`, `ArpeggioRun`, `TriadRun`) each gain an optional
+  key for Repeats. If it is absent, the recipe goes straight on.
+  - A value this build doesn't know reads as *Straight on*.
+  - No version bump is needed, because ScaleRun's layout key was added the same way (0083 S4).
+- **A run that rests needs the exercise's bar** to expand. `FretboardContent.drill(instrument:
+  beatsPerBar:)` passes the bar to all four recipes, where only triads take it now (0313 D4). That
+  ends the rule that a run *"defines its own phrase, independent of the exercise meter"*, but only for a
+  run that rests.
+- **The phrase is computed, not stored.** A pure function of the exercise works it out (D4), and both
+  the rows and the ramp read holds through it, so what's shown is what plays.
+- **It travels with the exercise.** A backup, a shared file and a duplicate carry the payload whole.
+  - An older build ignores the key and goes straight on, and would drop the key if it saved the drill.
+  - There is no sync between devices, so only a file shared to an older build can hit this, as 0344
+    notes for holds.
+
+## Not decided here
+
+- **Backing chords on an exercise** (0365's later slices). When they come, a hold could step by the
+  drill and the chords together, or by the chords alone. Together, a 5-bar drill over 4-bar chords only
+  comes round every 20 bars. Tomisin's first example was the chords.
+- **The metronome's ramp over the band's chords.** It is the same idea, with no drill, for its own
+  slice.
+- **A longest phrase.** A 16-bar drawn piece steps by 16, so each of its rungs plays it through once. A
+  player who wants a shorter warm-up can take fewer steps.
+
+## Alternatives rejected
+
+- **Step by however long the drill and the bar line take to meet.** A 14-note scale in eighths meets
+  the bar line every 7 bars, a 15-note one every 15 and a 29-note one every 29. Steps that long are no
+  use, which is why D1 exists.
+- **A rest of any length.** A rest that ends partway through a bar starts the next time through off
+  beat 1, and holds can't step by a drill that never comes round on the bar.
+- **A switch on each hold between stepping by the bar and by the drill.** That is one more control on
+  every hold, for a rung shorter than the drill, which is the tempo change partway through the drill
+  that this ADR removes.
+- **Rounding up instead of to the nearest phrase.** A 16-bar command on a 5-bar drill would become 20
+  bars instead of 15. Rounding to the nearest moves every hold by less.
+
+## Consequences
+
+- **The run editors gain a row.** The scale and arpeggio editors' *Advanced* summary can name one more
+  value.
+- **The four recipes take the bar when they rest.** Their expansion tests grow a case per meter and
+  rhythm, including a run that already ends on the bar line and the home note added on the way down.
+- **`Exercise` gains a pure phrase**, tested for each drill kind in D4's table.
+- **`RunShape`'s holds** are read and stepped in phrases on an exercise with one.
+  `PracticeSettingsPanel`'s step becomes the phrase, while the stored unit stays the bar.
+- **`SessionEstimate.fitted`** takes the phrase.
+- **The manual changes in `exercises.md`:**
+  - *Each step is how long every rung holds, in bars, from 1 to 1,000, and the − and + move it one bar
+    at a time* becomes the phrase rule.
+  - The run editors' passages gain **Repeats**.
+- **Figures:** the Practice Settings figure (reshot for ADR 0366 anyway) and the run editors' Advanced,
+  where a figure shows it.
+
+## Build
+
+This is built after ADR 0366, in two slices, each with its own phone pass.
+
+1. **Rests:** D1 to D3, and D8's Repeats words.
+   - The key on the four recipes, the bar passed in, the home note, the editor rows and the preview.
+   - **Tests:** expansion across 4/4, 3/4 and 7/8 and each rhythm; the decode of a recipe with no key
+     and with an unknown value; the summary line.
+2. **Holds by the drill:** D4 to D7, and the hold captions.
+   - The phrase, the rows' step and reading, and the fit.
+   - **Tests:** the phrase for each kind of drill; reading holds in whole phrases (16 on a 5-bar drill is
+     15, 4 is 5, an exact multiple stays); stepping between one phrase and the ceiling; the fit in whole
+     phrases; and a UI test that steps a drawn 5-bar drill's hold from 5 to 10.

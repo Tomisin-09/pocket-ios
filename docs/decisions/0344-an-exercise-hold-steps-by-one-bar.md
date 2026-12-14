@@ -9,6 +9,10 @@
   One range shared by all four phases, and the defaults, stand.
 - **Amends:** ADR 0270 — D1's *"250 intervals of four bars"* and *"the step stays one interval (four
   bars)"* become **1…1,000 bars, stepped by one**. The 1,000-bar ceiling and D2–D3 stand.
+- **Amended by:** ADR 0367 — D1's step of one bar now applies only to a drill that doesn't come round
+  in whole bars. A drill that does steps by its own length, and its holds, the stored defaults
+  included, are read in whole times through it. Holds are still stored in bars, and the 1,000-bar
+  ceiling, D2 and D3 stand.
 - **Builds on:** 0221 D8 (a loop's reps per step folded into its holds on read, retired on save:
   the same move, made here for an exercise).
 - **Schema:** none. `rampIntervalCount` already exists. It is folded into the holds on read and
