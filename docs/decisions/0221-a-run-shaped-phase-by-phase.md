@@ -11,6 +11,10 @@
 - **Amended by:** ADR 0344 — D3's *"four bars on an exercise"* becomes **one bar**: every hold on an
   exercise steps by one bar. Stored four-bar holds are folded on read and retired on save, as D8 did
   for a loop's reps per step. The one shared range and the defaults stand.
+- **Amended by:** ADR 0366 — D1's disclosure becomes a row that opens a sheet. The four rows move into
+  the sheet, still one open at a time, under a staircase of the sheet's own that lights the open
+  phase. The run screen's staircase stops lighting a phase. Command is still the row open first. The
+  rows and their controls stand, as do D2 to D10 and where each edit goes.
 - **Amends:** ADR 0045 — the four-phase profile stands, but only **command** is mandatory: the
   warm-up and the summit become optional, as the back-off already is (D2), and every phase gets a
   hold of its own where 0045 held all but command for one interval (D3). The warm-up is stored as a
