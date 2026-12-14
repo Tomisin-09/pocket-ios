@@ -20,6 +20,8 @@
   D5: the footer under the saves says what a preset keeps. D2 and D6 stand.
 - **Amended by:** ADR 0365 (2026-12-13) — D4's *Make exercise…* fills in the preset's subdivision and
   swing as well as its name, tempo and meter. The rest of D4 stands.
+- **Amended by:** ADR 0368 (2026-12-14) — D4's *Make exercise…* fills in the preset's band too, the
+  chords excepted until an exercise can play them. The rest of D4 stands.
 - **Leaves unchanged:** 0242. Metronome time is logged as *Metronome*, with no unit, preset or not.
 - **Schema:** one new model, `MetronomePreset`. Additive, so no migration.
 
