@@ -32,7 +32,8 @@ extension ExerciseShapeSheet {
 
             switch runMode {
             case .generate:
-                FretboardRunEditor(run: $run, instrument: exercise.instrument, template: exercise.template)
+                FretboardRunEditor(run: $run, instrument: exercise.instrument, template: exercise.template,
+                                   beatsPerBar: exercise.beatsPerBar)
                     .listRowBackground(Color.clear)
             case .draw:
                 FretboardDrillEditor(beatsPerBar: exercise.beatsPerBar, drill: $customDrill,
@@ -61,7 +62,7 @@ extension ExerciseShapeSheet {
 
             switch scaleMode {
             case .generate:
-                ScaleRunEditor(run: $scale, instrument: exercise.instrument)
+                ScaleRunEditor(run: $scale, instrument: exercise.instrument, beatsPerBar: exercise.beatsPerBar)
                     .listRowBackground(Color.clear)
             case .draw:
                 FretboardDrillEditor(beatsPerBar: exercise.beatsPerBar, drill: $customDrill,

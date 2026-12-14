@@ -4,18 +4,26 @@ import Foundation
 
 extension ScaleRun {
     /// The rendered drill for a given **instrument** — the single seam the run screen and previews call
-    /// once bass exists (ADR 0116). Guitar routes to the untouched `expanded()` in `ScaleRun.swift`
-    /// (byte-identical, the golden path); bass lays a 2-octave `BassNeckLayout` box on the instrument's
-    /// four strings. The stored recipe is unchanged — instrument comes from the owning `Exercise`, not the
-    /// payload.
-    func expanded(instrument: Instrument) -> FretboardDrill {
-        guard instrument != .guitar else { return expanded() }
+    /// once bass exists (ADR 0116). Guitar routes to `expanded(beatsPerBar:)` in `ScaleRun.swift` (the
+    /// golden path); bass lays a 2-octave `BassNeckLayout` box on the instrument's four strings. The stored
+    /// recipe is unchanged — instrument comes from the owning `Exercise`, not the payload. Either way a run
+    /// that rests ends in rest slots to the bar line of `beatsPerBar`, the exercise's bar (ADR 0367 D1).
+    func expanded(instrument: Instrument, beatsPerBar: Int) -> FretboardDrill {
+        guard instrument != .guitar else { return expanded(beatsPerBar: beatsPerBar) }
         return FretboardDrill(notesPerBeat: notesPerBeat,
                               notes: bassSequence(openMidi: instrument.engineOpenMidi).map { Optional($0) },
                               stringCount: instrument.stringCount,
                               rootPitchClass: rootPitchClass,
                               openMidi: instrument.engineOpenMidi,
                               keySpelling: keySpelling)
+            .resting(repeats, beatsPerBar: beatsPerBar)
+    }
+
+    /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to on `instrument` in a
+    /// bar of `beatsPerBar`. `nil` going straight on.
+    func repeatsLine(instrument: Instrument, beatsPerBar: Int) -> String? {
+        let slots = instrument == .guitar ? sequence.count : bassSequence(openMidi: instrument.engineOpenMidi).count
+        return repeats.line(afterSlots: slots, notesPerBeat: notesPerBeat, beatsPerBar: beatsPerBar)
     }
 
     /// The bass 2-octave box for this run's scale + key on `openMidi`, box layout only (bass declares the
@@ -28,14 +36,14 @@ extension ScaleRun {
 
     /// One played cycle on bass — the box trimmed to `octaves` (the lower or upper octave for one, ADR 0338),
     /// reordered by the sequence pattern, then an up-and-back descent that omits the shared peak/start
-    /// (mirrors the guitar `sequenceWithGroups`, minus the box-focus groups a bass box doesn't carry).
+    /// (mirrors the guitar `sequenceWithGroups`, minus the box-focus groups a bass box doesn't carry). A run
+    /// that rests keeps the start, so it comes home before the rest (ADR 0367 D2).
     func bassSequence(openMidi: [Int]) -> [FretNote] {
         let box = BoxOctave.trimmed(bassBoxNotes(openMidi: openMidi), toOctaves: octaves, keeping: oneOctave,
                                     pitch: { BassNeckLayout.midi($0, openMidi: openMidi) })
         let (ascent, _) = sequencePattern.apply(to: box, groups: nil)
-        guard roundTrip, ascent.count > 2 else { return ascent }
-        let descent = Array(ascent.indices.dropFirst().dropLast().reversed()).map { ascent[$0] }
-        return ascent + descent
+        guard roundTrip else { return ascent }
+        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
     }
 
     /// How many neck positions the editor offers for `instrument` — the guitar layout's count, or bass's

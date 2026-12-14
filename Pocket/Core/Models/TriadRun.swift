@@ -102,6 +102,17 @@ struct TriadRun: Equatable, Sendable {
     /// Up and back, for one chord and the key's seven. A progression's order is the music, so it never
     /// plays back (D7).
     var roundTrip: Bool
+    /// **How the run comes round** (ADR 0367 D1), String-backed and read through `repeats`. Absent unless
+    /// the run rests, so a run that goes straight on encodes as it always did (D9).
+    private(set) var repeatsRaw: String?
+
+    /// Straight on, or a rest before the run repeats (ADR 0367), for one chord and the key's seven. A
+    /// progression is whole bars already, its chords holding for theirs, so it plays straight on whatever
+    /// this holds (`playedRepeats`), and the value is kept for when the run comes back to the key.
+    var repeats: RunRepeats {
+        get { RunRepeats(storage: repeatsRaw) }
+        set { repeatsRaw = newValue.storage }
+    }
 
     init(tonic: Int,
          isMinor: Bool = false,
@@ -115,6 +126,7 @@ struct TriadRun: Equatable, Sendable {
          playAs: PlayAs = .broken,
          notesPerBeat: Int = 3,
          roundTrip: Bool = false,
+         repeats: RunRepeats = .straightOn,
          version: Int = TriadRun.currentVersion) {
         self.version = version
         self.tonic = ((tonic % 12) + 12) % 12
@@ -128,6 +140,7 @@ struct TriadRun: Equatable, Sendable {
         self.playAs = playAs
         self.notesPerBeat = max(1, notesPerBeat)
         self.roundTrip = roundTrip
+        self.repeatsRaw = repeats.storage
     }
 
     /// A range pulled onto the neck and into `minFretSpan`…`maxFretSpan` frets, keeping the low fret where
@@ -140,6 +153,9 @@ struct TriadRun: Equatable, Sendable {
 
     /// The range for *Stay in frets*.
     var fretRange: ClosedRange<Int> { lowFret...highFret }
+
+    /// How the run comes round as it plays: its own value, unless it plays a progression (ADR 0367 D1).
+    var playedRepeats: RunRepeats { playedProgression == nil ? repeats : .straightOn }
 }
 
 // MARK: - Defaults (ADR 0313 D10)
@@ -174,6 +190,7 @@ extension TriadRun: Codable {
     private enum CodingKeys: String, CodingKey {
         case version, tonic, isMinor, strings, source, progression, placement, lowFret, highFret
         case climbInversion, playAs, notesPerBeat, roundTrip
+        case repeats
     }
 
     /// Everything but the version has a fallback, and an unknown string set, source, placement or way of
@@ -203,6 +220,8 @@ extension TriadRun: Codable {
                   notesPerBeat: value(.notesPerBeat, starter.notesPerBeat),
                   roundTrip: value(.roundTrip, starter.roundTrip),
                   version: try container.decode(Int.self, forKey: .version))
+        // Kept as written, so a value from a newer build survives here, reading as straight on (ADR 0367 D9).
+        repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeats)) ?? nil
     }
 
     func encode(to encoder: Encoder) throws {
@@ -220,6 +239,7 @@ extension TriadRun: Codable {
         try container.encode(playAs.rawValue, forKey: .playAs)
         try container.encode(notesPerBeat, forKey: .notesPerBeat)
         try container.encode(roundTrip, forKey: .roundTrip)
+        try container.encodeIfPresent(repeatsRaw, forKey: .repeats)
     }
 }
 

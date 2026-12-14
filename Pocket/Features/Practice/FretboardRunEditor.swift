@@ -23,6 +23,8 @@ struct FretboardRunEditor: View {
     /// The drill's template, so the preview plays the run the way the drill will (ADR 0251): a Legato
     /// run walks with its hammer-ons and pull-offs. Any template that doesn't articulate shows it plain.
     var template: ExerciseTemplate = .warmup
+    /// The exercise's bar, which a run that rests rests up to (ADR 0367 D1): the preview plays the rest.
+    var beatsPerBar: Int = 4
     var tint: Color = PocketColor.practice
 
     /// Whether the Movement rows (Up and back, Coming back, ADR 0083's shifts) are revealed. Collapsed by
@@ -72,7 +74,8 @@ struct FretboardRunEditor: View {
     private var previewRow: some View {
         VStack(alignment: .leading, spacing: 18) {
             FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: false)
-            FretboardDrillPreview(drill: template.articulating(run.expanded(instrument: instrument)),
+            FretboardDrillPreview(drill: template.articulating(run.expanded(instrument: instrument,
+                                                                            beatsPerBar: beatsPerBar)),
                                   tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
@@ -195,6 +198,9 @@ extension FretboardRunEditor {
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
         if run.roundTrip { returnStyleField.editorDependentRow(tint: tint) }
+        // Under Up and back, and not under its switch: a run that goes one way can rest too (ADR 0367 D1).
+        RepeatsRow(repeats: $run.repeats,
+                   line: run.repeatsLine(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint)
         shiftPerPassField
         if run.fretShiftPerPass != 0 { passCountField.editorDependentRow(tint: tint) }
         staggerPerStringField
@@ -278,7 +284,8 @@ extension FretboardRunEditor {
 
 extension FretboardRun {
     /// The collapsed **Movement** row's read (ADR 0293): the path first, always — *Up and back* or *One
-    /// way* — then only the settings that differ from their defaults (*restate*, the climb, the stagger).
+    /// way* — then only the settings that differ from their defaults (*restate*, a rest before it repeats,
+    /// the climb, the stagger).
     ///
     /// The scale editor's Advanced summary leaves *Up and back* out as noise, because there it sits
     /// beside things that say more. Here the path is what Movement is about: with Up and back inside it,
@@ -286,6 +293,7 @@ extension FretboardRun {
     var movementSummaryParts: [String] {
         var parts = [roundTrip ? "Up and back" : "One way"]
         if roundTrip, returnStyle == .restate { parts.append("restate") }
+        if let repeats = repeats.summaryPart { parts.append(repeats.lowercased()) }   // ADR 0367 D8
         if fretShiftPerPass != 0 { parts.append("↑\(fretShiftPerPass)/run × \(passCount)") }
         if fretShiftPerString != 0 { parts.append("diag \(Self.signedFrets(fretShiftPerString))") }
         return parts

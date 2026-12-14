@@ -310,14 +310,23 @@ three notes take its colour, with its root ringed. When the chord changes, dashe
 your fingers just left. Under the board, a strip lists the chords in order, each with its numeral, its
 inversion and its frets, and lights the one being played. **Advanced** holds **Play as**: **Broken**
 plays each chord a note at a time, and **Together** lights all three at once and holds them for the same
-time. It also holds the rhythm, **Up and back**, and, when the key's seven climbs the neck,
-**Climb in**: the inversion it climbs in.
+time. It also holds the rhythm, **Up and back**, **Repeats** and, when the key's seven climbs the
+neck, **Climb in**: the inversion it climbs in.
 
 A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
 At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
 **Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
 does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
 has the choice: a bass arpeggio always plays its two octaves.
+
+Every generated run has **Repeats** under **Up and back**: in **Movement** for a picking run, and
+under **Advanced** for a scale, an arpeggio or a triads run. It says how the run comes round. **Straight on**, where a new
+run starts, goes from the last note straight into the first. **On beat 1** rests until the bar line,
+so each time through starts on beat 1, and **After a bar's rest** rests a bar more, a breath even for
+a run that already ends on the bar line. The rests are in the run's own rhythm, and a run that comes
+back ends on the note it started from before it rests. The line under the row says what the rest comes
+to, such as *Rests for 1 note, then starts again on beat 1*, and the board above plays the rest. A
+triads run through a progression doesn't have it: its chords already hold for their bars.
 
 A chord progression is built a chord at a time, and each chord carries its own controls: the name
 opens the picker to swap it, the stepper sets how many beats it is held for, and the up and down

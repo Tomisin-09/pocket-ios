@@ -41,9 +41,10 @@ extension TriadRun {
         case (false, .upTheNeck): ascent = climb(chords)
         case (false, .stayInFrets): ascent = nearestChain(chords, in: fretRange)
         }
-        // Up and back drops the shared peak and start, so a looping run never plays one twice in a row.
-        guard roundTrip, ascent.count > 2 else { return ascent }
-        return ascent + ascent.dropFirst().dropLast().reversed()
+        // Up and back drops the shared peak and start, so a looping run never plays one twice in a row. A run
+        // that rests keeps the start, so it comes home before the rest (ADR 0367 D2).
+        guard roundTrip else { return ascent }
+        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
     }
 
     /// A chord's shapes on the run's strings, lowest first. None for a power chord.
@@ -186,6 +187,10 @@ extension TriadRun {
     /// stays in frets, and each note's pass when a progression climbs the neck, so the board fades the
     /// passes not being played (ADR 0083 S2b). It carries each chord with the slots it plays, so the board
     /// can name the triad under the hand, colour it and ring its root (*What the phone showed*).
+    ///
+    /// **A run that rests** (ADR 0367 D1) ends in rest slots to the bar line, and a bar more after a bar's
+    /// rest. They belong to no chord, so the line over the board names none while the run rests. A
+    /// progression never rests (`playedRepeats`): it is whole bars already.
     func expanded(beatsPerBar: Int) -> FretboardDrill {
         var notes: [FretNote?] = []
         var companions: [[FretNote]] = []
@@ -215,6 +220,14 @@ extension TriadRun {
                               shadedFrets: placement == .stayInFrets ? fretRange : nil,
                               chords: chords,
                               companions: together ? companions : nil)
+            .resting(playedRepeats, beatsPerBar: beatsPerBar)
+    }
+
+    /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to in a bar of
+    /// `beatsPerBar`. `nil` going straight on, and for a progression, whose editor has no Repeats row.
+    func repeatsLine(beatsPerBar: Int) -> String? {
+        let slots = placed().reduce(0) { $0 + slotCount(for: $1.chord, beatsPerBar: beatsPerBar) }
+        return playedRepeats.line(afterSlots: slots, notesPerBeat: notesPerBeat, beatsPerBar: beatsPerBar)
     }
 
     /// A placed chord as the board names it: the triad it plays (a Dm7 is its Dm, D5), read against the key

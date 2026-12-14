@@ -7,7 +7,8 @@ extension TriadRunEditor {
     // MARK: - Advanced
 
     /// *Climb in* only where it means something: the key's seven, up the neck. *Up and back* is for one
-    /// chord and the key's seven, since a progression's order is the music (D7).
+    /// chord and the key's seven, since a progression's order is the music (D7), and so is *Repeats*: a
+    /// progression is whole bars already, its chords holding for theirs (ADR 0367 D1).
     var climbsInOneInversion: Bool {
         run.playedProgression == nil && run.source != .oneChord && run.placement == .upTheNeck
     }
@@ -20,6 +21,7 @@ extension TriadRunEditor {
             Toggle("Up and back", isOn: binding(\.roundTrip))
                 .font(.futura(.subheadline, weight: .semibold))
                 .tint(tint)
+            RepeatsRow(repeats: binding(\.repeats), line: run.repeatsLine(beatsPerBar: beatsPerBar), tint: tint)
         }
     }
 
@@ -66,6 +68,7 @@ extension TriadRunEditor {
         if climbsInOneInversion, run.climbInversion != 0 { parts.append(TriadRun.inversionName(run.climbInversion)) }
         if run.playAs != .broken { parts.append(run.playAs.label) }
         if run.playedProgression == nil, run.roundTrip { parts.append("Up and back") }
+        if let repeats = run.playedRepeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         return parts
     }
 

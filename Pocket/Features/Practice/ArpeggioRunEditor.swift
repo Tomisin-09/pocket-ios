@@ -17,6 +17,8 @@ struct ArpeggioRunEditor: View {
     /// The exercise's instrument (ADR 0116) — guitar (default) is byte-identical to before; bass renders a
     /// four-string 2-octave chord-tone box.
     var instrument: Instrument = .guitar
+    /// The exercise's bar, which a run that rests rests up to (ADR 0367 D1): the preview plays the rest.
+    var beatsPerBar: Int = 4
     var tint: Color = PocketColor.practice
 
     @State private var showsAdvanced = false
@@ -63,7 +65,7 @@ struct ArpeggioRunEditor: View {
     private var previewRow: some View {
         VStack(alignment: .leading, spacing: 18) {
             FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint)
-            FretboardDrillPreview(drill: run.expanded(instrument: instrument), tint: tint,
+            FretboardDrillPreview(drill: run.expanded(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint,
                                   labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
@@ -83,6 +85,8 @@ struct ArpeggioRunEditor: View {
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
+        RepeatsRow(repeats: repeatsBinding,
+                   line: run.repeatsLine(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint)
         // Not under Upper, which is measured from the box's top (ADR 0338).
         if !playsUpperOctave { lowestRootToggle }
     }
@@ -104,6 +108,7 @@ struct ArpeggioRunEditor: View {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
         if run.octaves == 1 { parts.append(playsUpperOctave ? "Upper octave" : "1 octave") }
         if !run.roundTrip { parts.append("One way") }
+        if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         if !playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
@@ -186,7 +191,8 @@ struct ArpeggioRunEditor: View {
                     roundTrip: roundTrip ?? run.roundTrip,
                     notesPerBeat: notesPerBeat ?? run.notesPerBeat,
                     startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
-                    oneOctave: oneOctave ?? run.oneOctave)
+                    oneOctave: oneOctave ?? run.oneOctave,
+                    repeats: run.repeats)   // ADR 0367: no edit here changes how the run comes round
     }
 
     private var lowestRootBinding: Binding<Bool> {
@@ -215,6 +221,10 @@ struct ArpeggioRunEditor: View {
 
     private var roundTripBinding: Binding<Bool> {
         Binding(get: { run.roundTrip }, set: { run = rebuilt(roundTrip: $0) })
+    }
+
+    private var repeatsBinding: Binding<RunRepeats> {
+        Binding(get: { run.repeats }, set: { run.repeats = $0; haptic(.light) })
     }
 
     private var subdivisionBinding: Binding<Int> {

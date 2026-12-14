@@ -25,6 +25,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A run can rest before it repeats** (ADR 0367). A picking run, a scale, an arpeggio box and a triads
+  run each have a **Repeats** row under **Up and back**. **Straight on**, where every run starts, goes
+  from the last note straight into the first, as runs always have. **On beat 1** rests until the bar
+  line, so each time through starts on beat 1, and **After a bar's rest** rests a bar more. The rests
+  are in the run's own rhythm and the exercise's own bar, and a run that comes back ends on the note it
+  started from before it rests. The line under the row says what the rest comes to, *Rests for 1 note,
+  then starts again on beat 1*, and the board above it plays the rest. A triads run through a
+  progression doesn't have the row: its chords already hold for their bars. Free.
 - **An exercise's click can subdivide and swing** (ADR 0365). Under Practice Settings, an exercise has
   a **Backing** section with a **Click** row that says how its click plays: *4/4*, or *4/4 · ♫ · Swing
   light*. Tap it for **Time & feel**, the metronome's sheet, for this exercise: tap a beat to change it,

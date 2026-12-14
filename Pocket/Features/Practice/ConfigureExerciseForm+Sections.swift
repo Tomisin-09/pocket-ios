@@ -110,7 +110,8 @@ extension ConfigureExerciseForm {
 
             switch runMode {
             case .generate:
-                FretboardRunEditor(run: $run, instrument: instrument, template: template)
+                FretboardRunEditor(run: $run, instrument: instrument, template: template,
+                                   beatsPerBar: signature.beats)
                     .listRowBackground(Color.clear)
             case .draw:
                 FretboardDrillEditor(beatsPerBar: signature.beats, drill: $customDrill,
@@ -142,7 +143,7 @@ extension ConfigureExerciseForm {
 
             switch scaleMode {
             case .generate:
-                ScaleRunEditor(run: $scale, instrument: instrument)
+                ScaleRunEditor(run: $scale, instrument: instrument, beatsPerBar: signature.beats)
                     .listRowBackground(Color.clear)
             case .draw:
                 FretboardDrillEditor(beatsPerBar: signature.beats, drill: $customDrill,

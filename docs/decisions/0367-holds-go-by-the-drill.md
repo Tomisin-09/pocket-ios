@@ -10,8 +10,9 @@
     I believe"*.
 
   Tomisin set the order (*"go, sheet ADR first then the phrase one"*): this comes after ADR 0366, whose
-  sheet holds the rows this changes, and is built after it. Tomisin took the three calls as
-  recommended:
+  sheet holds the rows this changes, and is built after it. Slice 1, the rests, is built on
+  `pocket-543-holds-go-by-the-drill` (*"go, push and open the PR, then start 0367"*); slice 2, holds by
+  the drill, is not yet. Tomisin took the three calls as recommended:
   - a run offers all three rests (D1);
   - a new run goes straight on (D3);
   - holds already set are read in whole passes of the drill (D6).
@@ -267,3 +268,48 @@ This is built after ADR 0366, in two slices, each with its own phone pass.
    - **Tests:** the phrase for each kind of drill; reading holds in whole phrases (16 on a 5-bar drill is
      15, 4 is 5, an exact multiple stays); stepping between one phrase and the ceiling; the fit in whole
      phrases; and a UI test that steps a drawn 5-bar drill's hold from 5 to 10.
+
+### As built (slice 1: rests)
+
+- **One type, `RunRepeats`, holds the arithmetic** for all four recipes: the rest in slots of the run's
+  rhythm, the way down (D2) and the line under the row (D8). `FretboardDrill.resting` puts the rest on
+  the end of an expanded run, and the board's other lists (pass focus, Together's companions) grow with
+  it. A rest keeps the last note's pass, so the focus doesn't move while nothing plays.
+- **The key is `repeats`, written only when the run rests** (D9). Each recipe stores it String-backed, as
+  the scale's other choices are (0036), so a run that goes straight on, as every new run does, saves the
+  same keys and values it did before. A value of any kind this build can't read leaves the run going
+  straight on rather than unreadable; a word from a newer build is kept as written, so that build finds it
+  again.
+- **Coming home (D2), for each shape:**
+  - A run retraced, and every scale, arpeggio and triads run, keeps on its way down the start it
+    otherwise leaves off. Two notes up are enough to come home from: *up, back to the first, rest*.
+  - **A restated picking run** plays each string's pattern as written on the way down, so it ends on the
+    pattern's last finger, not on the home note. It adds the home note after the last string, unless the
+    pattern ends there already. A single string restated has no way down, and is unchanged.
+  - **A climbing run comes home on its last pass only, to that pass's start**, and the rest gives the
+    hand its time to move back down the neck. The passes before it climb on as they always have. This is
+    a judgement the ADR didn't make: coming home to the very first note would add a jump down the neck
+    before the rest, and coming home on every pass would change the run's inside as well as its end.
+- **A triads progression never rests** (`TriadRun.playedRepeats`): it is whole bars already, and its
+  editor has no row. The value is kept, so a run that goes back to the key's seven finds it again. A
+  triads run's rest belongs to no chord, so the line over the board names none while the run rests.
+- **The rows:**
+  - In the picking run's editor, Repeats sits in **Movement**, under *Up and back* and *Coming back*.
+    It isn't indented under the switch, since a run that goes one way can rest too.
+  - In the scale, arpeggio and triads editors, it sits under **Advanced**, directly under *Up and back*.
+  - The Advanced summary names the value, and so does Movement's, in its lower-case run of parts:
+    *Up and back · on beat 1*.
+- **The line has a fourth wording**, for *After a bar's rest* on a run that already ends on the bar line:
+  *Rests for a bar, then starts again on beat 1.* A rest of more than one note says *3 notes*. The
+  mockup's second sentence, *It ends on A, the note it started from: 2 bars*, isn't built, because D8's
+  words don't have it.
+- **The bar the editors read** is the exercise's: the shape sheet passes the stored meter, and the create
+  form its own. On the run screen, Start writes a meter held for *Save changes* before the run plays
+  (0365 D3), so the run rests to the bar it is played in. Until then the preview card above Practice
+  Settings shows the stored meter's rest, as a triads progression's bars always have.
+- **Tests:** `RunRepeatsTests` covers the arithmetic across 4/4, 3/4 and 7/8 and each rhythm, the
+  ADR's examples, the words, the key's encoding and decoding, and the value surviving `held` and the
+  exercise. `RunRepeatsExpansionTests` covers each recipe resting to the bar line in every meter and
+  rhythm, coming home, bass, the climbing and restated runs, a progression not resting, straight on
+  unchanged in every bar, and an exercise resting in its own bar. `RunRepeatsUITests` sets Repeats in a
+  scale's editor, reads its line, and changes the rhythm, which rebuilds the run, without losing it.

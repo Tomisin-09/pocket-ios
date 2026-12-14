@@ -19,6 +19,8 @@ struct ScaleRunEditor: View {
     /// The exercise's instrument (ADR 0116) — fixes which neck the preview draws and how the box is
     /// generated. Guitar (the default) is byte-identical to before; bass renders a four-string 2-octave box.
     var instrument: Instrument = .guitar
+    /// The exercise's bar, which a run that rests rests up to (ADR 0367 D1): the preview plays the rest.
+    var beatsPerBar: Int = 4
     var tint: Color = PocketColor.practice
 
     @State private var showsAdvanced = false
@@ -68,7 +70,7 @@ struct ScaleRunEditor: View {
     private var previewRow: some View {
         VStack(alignment: .leading, spacing: 18) {
             FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint)
-            FretboardDrillPreview(drill: run.expanded(instrument: instrument), tint: tint,
+            FretboardDrillPreview(drill: run.expanded(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint,
                                   labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
@@ -89,6 +91,8 @@ struct ScaleRunEditor: View {
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
+        RepeatsRow(repeats: repeatsBinding,
+                   line: run.repeatsLine(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint)
         // Box-only: the diagonal and 3-notes-per-string patterns are defined by their string-by-string
         // fingering, so starting one part-way through would break the pattern being taught. Nor under
         // Upper, which is measured from the box's top (ADR 0338).
@@ -117,6 +121,7 @@ struct ScaleRunEditor: View {
         }
         if run.sequencePattern != .straight { parts.append(run.sequencePattern.displayName) }
         if !run.roundTrip { parts.append("One way") }
+        if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         if run.layout == .box, !run.playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
@@ -249,7 +254,8 @@ struct ScaleRunEditor: View {
                  layout: layout ?? run.layout,
                  sequence: sequence ?? run.sequencePattern,
                  startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
-                 oneOctave: oneOctave ?? run.oneOctave)
+                 oneOctave: oneOctave ?? run.oneOctave,
+                 repeats: run.repeats)   // ADR 0367: no edit here changes how the run comes round
     }
 
     private var lowestRootBinding: Binding<Bool> {
@@ -283,6 +289,10 @@ struct ScaleRunEditor: View {
 
     private var roundTripBinding: Binding<Bool> {
         Binding(get: { run.roundTrip }, set: { run = rebuilt(roundTrip: $0) })
+    }
+
+    private var repeatsBinding: Binding<RunRepeats> {
+        Binding(get: { run.repeats }, set: { run.repeats = $0; haptic(.light) })
     }
 
     private var subdivisionBinding: Binding<Int> {
