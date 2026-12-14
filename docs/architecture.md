@@ -320,11 +320,16 @@ ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatSt
 (`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
 exercise or a metronome preset in `MetronomeSetup`. On both that payload also carries the
 subdivision and the swing (on an exercise since ADR 0365: the click's, never derived from the
-drill's Rhythm, and never in the retired `subdivisionRaw` column), and on a preset the band
-(`BandSetup`: each part's switch, settings and level, ADR 0364 D9), each field read on its own and
+drill's Rhythm, and never in the retired `subdivisionRaw` column), and the band
+(`BandSetup`: each part's switch, settings and level, ADR 0364 D9; on an exercise since ADR 0368,
+without chords), each field read on its own and
 held to its control's range as it is read. An exercise's whole click is `Exercise.clickFeel`, and
 everything that plays one goes through `StandaloneMetronomeEngine.setClick(of:)`: its run, a
-routine block's preview and a freeform block's click. A preset goes
+routine block's preview and a freeform block's click. Its band goes on through `setBand(of:)`
+(`+ExerciseBand`), which only an engine built for an exercise takes, so a run and a routine's block
+play it and the previews and a freeform block don't (ADR 0368 D8). `Exercise.setBand` writes it back
+only when it differs from the band read, so a band a later build kept isn't rewritten by a run that
+changed nothing. A preset goes
 back on through `StandaloneMetronomeEngine.load(_:)` (`+Preset`): the ramp stops, the bar, the
 subdivision and the swing land as one `ClickFeel.load` (the subdivision first, so a saved row with
 every beat off isn't refilled), then the tempo, then each part as its page would change it, the
@@ -385,8 +390,11 @@ it, and places a change no earlier than what the audio thread can have rendered,
 queued 100 ms ahead. `MetronomeScheduler` drives `DroneFeed` under its own lock on each fill, after
 the clicks, and measures the drone's offset against the click's clock once per play stretch.
 `MetronomeDrone` (main actor) holds the player's `DroneSettings`, persists each change and builds a
-new loop off the main thread; only `StandaloneMetronomeEngine(playsTheBand: true)`, the free-play
-screen's, owns one. Stopping with the drone sounding hands over a fade first, and the engine stops and
+new loop off the main thread. The engine's `BandHost` (ADR 0368) says who owns one: the free-play
+screen's (`.metronome`), whose settings are app settings, and an exercise's run (`.exercise`), whose
+drone starts from the exercise, keeps nothing in app settings (its `defaults` is `nil`), builds its
+loop only once it's on, and plays in the drill's key while it follows the drill (`follow(drillKey:)`,
+`playedKey`). Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
 releases the session 0.3 s later. The Debug screen it was first heard on (*Hear the drone*) never
 shipped; its lessons are `docs/audio-gotchas.md`.
 
@@ -493,7 +501,8 @@ two or four takes each, shipped as Apple Lossless CAF in `Resources/Drums/` (0.9
 because a drum's attack is most of its sound, and ALAC has no encoder priming to trim. Each file is
 traced to the cut and its library in `drums-provenance.json` by `scripts/encode-drums.py`, which
 checks each cut WAV's checksum and length and that the encoded file decodes back to it exactly.
-`MetronomeGroove` (main actor) holds the player's `GrooveSettings` and decodes the bank off the main
+`MetronomeGroove` (main actor) holds the player's `GrooveSettings` (app settings on the metronome,
+the exercise's on its run, ADR 0368) and decodes the bank off the main
 thread when the drums are turned on (about 12 MB of floats, through `DecodedRecordings`, which the
 keys share), letting it go when they're turned off. A take's duck leaves the drums at their level, as
 it leaves the click (0361 D5). Stopping waits for the longest of the drone's fade, the keys' damp and
@@ -586,7 +595,7 @@ D2) replaced the logarithmic slider (`TempoSliderScale`): a `Canvas` ruler with 
 says the readout starts saying it, so the two never disagree; it is adjustable for VoiceOver. The
 steppers, the typed readout and tap-tempo still set absolute BPM. The stopped screen's **band**
 (`MetronomeView+Band`) is a `BandTile` per working part; the ramp's panel moved into
-`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
+`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361; on an exercise Mix · Drone · Groove, ADR 0368). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
 (save/load presets, the library sheet, the command-anchored Training Mode) has been removed —
 exercises and training runs now live in the top-level **Practice** space (below). What stays is
 the free-play **tempo automator** (`MetronomeAutomatorPanel`, in the Ramp sheet since ADR 0353) for ad-hoc ramps. **Arming is

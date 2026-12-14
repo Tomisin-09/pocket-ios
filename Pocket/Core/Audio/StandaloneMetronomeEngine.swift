@@ -61,13 +61,10 @@ final class StandaloneMetronomeEngine {
     /// Sub-beat clicks per beat (ADR 0043, slice 5) — `.none`, eighths, triplets, sixteenths.
     var subdivision: Subdivision { feel.subdivision }
 
-    // Automator (ADR 0043, slice 4) — an optional ramp that climbs the BPM over the
-    // sitting. Config is observable for the controls; the live ramp math is the pure
-    // `MetronomeAutomator`. When on, the ramp drives `bpm` each tick toward the ceiling.
-    // Automator config — read by the views, written through the setters in the
-    // `+Automator` split (so they're internal, not `private(set)`, like the click state the
-    // `PracticeAudioEngine+Metronome` split drives). Don't set these directly from the UI;
-    // go through `setAutomator…` so validation and re-engagement run.
+    // Automator (ADR 0043, slice 4) — an optional ramp that climbs the BPM over the sitting. The live ramp
+    // math is the pure `MetronomeAutomator`; when on, the ramp drives `bpm` each tick toward the ceiling. The
+    // config is read by the views and written through the setters in the `+Automator` split (so internal, not
+    // `private(set)`): don't set it from the UI directly; go through `setAutomator…` so validation runs.
     var automatorEnabled = false
     var automatorStepBPM = 5
     var automatorIntervalCount = 4
@@ -127,15 +124,18 @@ final class StandaloneMetronomeEngine {
     /// Fills the click's look-ahead off the main thread (ADR 0325). The `+Timeline` split hands it
     /// the grid; the main-thread `timer` below only drives the session clock, the ramp and the dots.
     let scheduler: MetronomeScheduler
-    /// The drone, for the one host that plays the band (ADR 0353 D6); `nil` for every other.
+    /// Which parts of the band it plays, and where they're kept (`BandHost`, in `+Band`).
+    let bandHost: BandHost
+    /// The drone, on a host that plays the band (ADR 0353 D6, 0368); `nil` on every other.
     let drone: MetronomeDrone?
-    /// The chords, for the same host (ADR 0358); `nil` for every other.
+    /// The chords, on the metronome alone (ADR 0358): an exercise's wait for a slice of their own (0368 D1).
     let chords: MetronomeChords?
-    /// The drums, for the same host (ADR 0361); `nil` for every other.
+    /// The drums (ADR 0361), on a host that plays the band; `nil` on every other.
     let groove: MetronomeGroove?
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
-    /// The click turned off on the Mix page, leaving the drone (D5). Not kept: the metronome opens clicking.
+    /// The click turned off on the Mix page, leaving the band (D5). The metronome opens clicking; an
+    /// exercise keeps it, and turns it off only while the drone or the drums play (ADR 0368 D5).
     var clickMuted = false
     /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1
@@ -167,22 +167,23 @@ final class StandaloneMetronomeEngine {
     private(set) var automatorSecondsElapsed = 0.0
     private var lastTickTime: CFTimeInterval = 0
 
-    /// `playsTheBand`: the free-play metronome's engine, with a drone and the Mix page's click level.
-    /// Every other host (an exercise's run, a strum preview) has the click alone, at full level.
-    init(playsTheBand: Bool = false) {
+    /// `band`: the parts of the band it plays. The click alone unless told: a tempo preview, a freeform
+    /// block, a strum preview. The metronome has the whole band; an exercise's run its own (ADR 0368).
+    init(band host: BandHost = .none) {
         let voice = ClickVoice()
         clickVoice = voice
-        let scheduler = MetronomeScheduler(sampleRate: voice.clockSampleRate, bpm: Self.defaultBPM,
-                                           grid: .standard)
+        let rate = voice.clockSampleRate
+        let scheduler = MetronomeScheduler(sampleRate: rate, bpm: Self.defaultBPM, grid: .standard)
         self.scheduler = scheduler
-        drone = playsTheBand ? MetronomeDrone(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
-        chords = drone.map { MetronomeChords(sampleRate: voice.clockSampleRate, scheduler: scheduler,
-                                             droneKey: $0.settings.pitchClass) }
-        groove = playsTheBand ? MetronomeGroove(sampleRate: voice.clockSampleRate, scheduler: scheduler) : nil
+        bandHost = host
+        drone = host == .none ? nil : MetronomeDrone(sampleRate: rate, scheduler: scheduler, defaults: host.defaults)
+        chords = host != .metronome ? nil : drone.map {
+            MetronomeChords(sampleRate: rate, scheduler: scheduler, droneKey: $0.settings.pitchClass)
+        }
+        groove = host == .none ? nil : MetronomeGroove(sampleRate: rate, scheduler: scheduler, defaults: host.defaults)
         clickVoice.attach(to: engine)
         attachBand()
-        joinBandKey()
-        if playsTheBand {
+        if host == .metronome {
             clickLevel = AppSettings.clickLevel
             clickVoice.volume = clickLevel
         }

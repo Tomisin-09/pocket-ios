@@ -54,7 +54,7 @@ final class MetronomePresetLoadTests: XCTestCase {
 
     func testALoadedPresetIsWhatTheMetronomeThenShows() throws {
         try keepingTheBand {
-            let engine = StandaloneMetronomeEngine(playsTheBand: true)
+            let engine = StandaloneMetronomeEngine(band: .metronome)
             let saved = try setting(unusualBand())
             engine.load(saved)
             XCTAssertEqual(engine.presetSetting, saved)
@@ -64,7 +64,7 @@ final class MetronomePresetLoadTests: XCTestCase {
 
     func testAPresetFromBeforeTheBandLoadsAsTheClickAlone() throws {
         try keepingTheBand {
-            let engine = StandaloneMetronomeEngine(playsTheBand: true)
+            let engine = StandaloneMetronomeEngine(band: .metronome)
             engine.load(try setting(unusualBand()))
             let signature = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
             engine.load(MetronomePresetSetting(bpm: 70, signature: signature, beats: BeatState.defaults(for: signature),
@@ -86,7 +86,7 @@ final class MetronomePresetLoadTests: XCTestCase {
 
     func testADroneThatFollowsTheChordsLandsInTheirKey() throws {
         try keepingTheBand {
-            let engine = StandaloneMetronomeEngine(playsTheBand: true)
+            let engine = StandaloneMetronomeEngine(band: .metronome)
             var band = unusualBand()
             band.drone.followsChords = true
             band.drone.pitchClass = 2       // a band the reader never gives: the engine holds its rule anyway
@@ -100,7 +100,7 @@ final class MetronomePresetLoadTests: XCTestCase {
     /// climbs from the preset's tempo (ADR 0346 D3).
     func testARunningRampStopsAndStaysArmed() throws {
         try keepingTheBand {
-            let engine = StandaloneMetronomeEngine(playsTheBand: true)
+            let engine = StandaloneMetronomeEngine(band: .metronome)
             engine.setAutomatorMode(.bars)
             engine.automatorRunning = true      // a live run, without starting audio
             engine.load(try setting(nil))

@@ -54,6 +54,7 @@ final class ExerciseClickUITests: UITestCase {
             .firstMatch
         XCTAssertTrue(settings.waitForExistence(timeout: Self.uiTimeout), "the block's run screen never appeared")
         XCTAssertFalse(app.buttons["Click"].exists, "a routine's block shows the Click row")
+        XCTAssertFalse(app.buttons["Band"].exists, "a routine's block shows the Band row (ADR 0368)")
         XCTAssertFalse(app.staticTexts["Backing"].exists, "a routine's block shows the Backing section")
 
         let alert = app.alerts["Leave this routine?"]

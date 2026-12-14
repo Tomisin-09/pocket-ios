@@ -204,7 +204,7 @@ struct MetronomePresetSheet: View {
     /// **Command only** (ADR 0260 D1): the tempo, with no warm-up, reach or back-off around it. The beat
     /// row and grouping go with the meter they were set in (ADR 0326 D7), so another meter picked in the
     /// sheet starts from its own. The subdivision and the swing go whatever the meter, as a new meter
-    /// keeps them on the metronome (ADR 0365 D5). The band stays behind (ADR 0364 D6).
+    /// keeps them on the metronome (ADR 0365 D5). The band goes too, its chords excepted (ADR 0368 D7).
     static func savedDrillPlan(_ plan: NewExercisePlan, from setting: MetronomePresetSetting) -> NewExercisePlan {
         var flat = plan
         flat.commandOnly = true
@@ -214,6 +214,7 @@ struct MetronomePresetSheet: View {
         }
         flat.subdivision = setting.subdivision
         flat.swing = setting.swing
+        flat.band = setting.band
         return flat
     }
 

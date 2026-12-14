@@ -17,8 +17,15 @@ struct DroneSettings: Equatable, Sendable {
     /// Holds the chords' key, so a player with both on sets one key (ADR 0353 D5, 0358 D5). Off, the
     /// drone keeps a key of its own.
     var followsChords = true
+    /// Holds the drill's key on an exercise (ADR 0368 D4). On until the player turns it off, which only
+    /// an exercise's Drone page offers: the metronome's drone has no drill. Not an app setting.
+    var followsDrill = true
 
     static let defaultLevel: Float = 0.8
+
+    /// The key it plays under a drill that marks `drillKey` (`nil`: a drill with no root, or none at all):
+    /// the drill's while it follows it, its own otherwise (ADR 0368 D4).
+    func key(drillKey: Int?) -> Int { followsDrill ? drillKey ?? pitchClass : pitchClass }
 
     /// What the loop is built from: a change to any of it is a new drone, crossing over at the next
     /// downbeat. The switch and the level are not.
@@ -29,7 +36,10 @@ struct DroneSettings: Equatable, Sendable {
         let register: DroneRegister
     }
 
-    var tone: Tone { Tone(pitchClass: pitchClass, sound: sound, voicing: voicing, register: register) }
+    var tone: Tone { tone(inKey: pitchClass) }
+
+    /// The loop for these settings played in `key`: an exercise's drone plays its drill's.
+    func tone(inKey key: Int) -> Tone { Tone(pitchClass: key, sound: sound, voicing: voicing, register: register) }
 
     /// The key's name as it's spelled: B♭, not A♯.
     var keyName: String { Self.keyName(pitchClass: pitchClass) }

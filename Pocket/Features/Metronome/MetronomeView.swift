@@ -75,7 +75,7 @@ struct MetronomeView: View {
     /// Its two side effects are both `transport`-guarded and this engine is `.stopped`: there is no
     /// phase to re-anchor and nothing to publish to Now Playing.
     init(initialBPM: Int? = nil) {
-        let engine = StandaloneMetronomeEngine(playsTheBand: true)
+        let engine = StandaloneMetronomeEngine(band: .metronome)
         if let initialBPM { engine.setBPM(initialBPM) }
         _engine = State(initialValue: engine)
     }
@@ -154,8 +154,8 @@ struct MetronomeView: View {
             TakesSheet(owner: .metronome(engine.journalContext), onDelete: deleteTake)
         }
         .sheet(item: $bandPage) { page in
-            if let drone = engine.drone, let chords = engine.chords, let groove = engine.groove {
-                MetronomeBandSheet(engine: engine, drone: drone, chords: chords, groove: groove, page: page)
+            if let drone = engine.drone, let groove = engine.groove {
+                MetronomeBandSheet(engine: engine, drone: drone, chords: engine.chords, groove: groove, page: page)
             }
         }
         .sheet(isPresented: $showingRamp) {

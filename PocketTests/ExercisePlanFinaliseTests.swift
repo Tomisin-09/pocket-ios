@@ -180,6 +180,37 @@ final class ExercisePlanFinaliseTests: XCTestCase {
         XCTAssertEqual(moved.swing, .light)
     }
 
+    /// Save as exercise and Make exercise carry the band (ADR 0368 D7): the click's switch and level, the
+    /// drone and the drums, as they stood. The chords stay behind, and a drill with no root keeps the
+    /// drone's key.
+    func testADrillSavedFromTheMetronomeCarriesTheBandButNotItsChords() throws {
+        let context = try makeContext()
+        var band = BandSetup(clickOn: false, clickLevel: 0.6)
+        band.drone.isOn = true
+        band.drone.pitchClass = 4
+        band.drone.followsChords = false
+        band.chords.isOn = true
+        band.groove.isOn = true
+        let setting = MetronomePresetSetting(bpm: 96, signature: .standard, beats: BeatState.defaults(for: .standard),
+                                             grouping: [4], subdivision: .none, swing: .straight, band: band)
+
+        let plan = MetronomePresetSheet.savedDrillPlan(makePlan(name: "Banded"), from: setting)
+        XCTAssertEqual(plan.band, band)
+        let exercise = try XCTUnwrap(plan.finalise(in: context))
+        try context.save()
+
+        XCTAssertEqual(exercise.band, band.forExercise)
+        XCTAssertFalse(exercise.band.chords.isOn, "the metronome's chords came along")
+        XCTAssertTrue(exercise.band.drone.isOn)
+        XCTAssertEqual(exercise.band.drone.pitchClass, 4, "the drone lost the key it was saved in")
+        XCTAssertFalse(exercise.band.clickOn, "the click's switch")
+        XCTAssertEqual(exercise.band.clickLevel, 0.6)
+
+        let plain = try XCTUnwrap(makePlan(name: "No band").finalise(in: context))
+        XCTAssertEqual(plain.band, BandSetup(), "a drill made in Practice starts with the click alone")
+        XCTAssertNil(plain.metronomeSetupPayload)
+    }
+
     // MARK: - Helpers
 
     private func makePlan(name: String,

@@ -25,6 +25,21 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise can play a drone and drums** (ADR 0368). An exercise's **Backing** has a second row,
+  **Band**, under **Click**. It says what plays under the drill, *Drone A · Rock*, or *Drone and drums:
+  off*, and opens **The band**, the metronome's band sheet for this drill, with **Mix**, **Drone** and
+  **Groove** pages. On a drill that marks a key (a scale run, an arpeggio, a triads run, a drawn drill
+  with a root) the drone follows it: **Follow the drill's key** is on, and moving the drill to another
+  key in **Edit shape** takes the drone with it. Turned off, or on a drill with no key, the drone keeps
+  a key of its own. **Mix** sets the click against the drone and the drums, and the click can go off
+  only while one of them plays. As on the metronome, the drone comes in after the count-in, the drums
+  play the count-in, and recording a take through the speaker turns the drone down. The changes wait
+  for **Save changes** or Start, and the drill then plays its band wherever it runs, a routine's block
+  included. An exercise's band is its own: changing it leaves the metronome's alone. **Save as
+  exercise…** and **Make exercise…** at the metronome now bring the click's level and switch, the
+  drone and the drums; the chords stay behind until an exercise can play them. At the largest text
+  sizes the band sheet's Mix page scrolls instead of cutting its lines short, and the part names and
+  the drone's keys shrink to fit, on the metronome too. Free.
 - **A run can rest before it repeats** (ADR 0367). A picking run, a scale, an arpeggio box and a triads
   run each have a **Repeats** row under **Up and back**. **Straight on**, where every run starts, goes
   from the last note straight into the first, as runs always have. **On beat 1** rests until the bar

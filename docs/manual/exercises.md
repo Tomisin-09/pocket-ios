@@ -139,8 +139,8 @@ exactly in bars.
      | state: seeded library, an exercise run screen, staircase visible
      | crop: 0,615,1206,430 -->
 
-**Backing** is what plays under the drill. For now it holds one row, **Click**, which names the
-meter and anything you've changed from it, as the metronome's control does: *4/4 · ♫ · Swing light*.
+**Backing** is what plays under the drill, in two rows. **Click** names the meter and anything
+you've changed from it, as the metronome's control does: *4/4 · ♫ · Swing light*.
 Tap it for **Time & feel**, set for this drill: its beat row at the top, where tapping a beat changes
 how it sounds, then **Time signature**, **Grouping**, **Subdivision**, **Pattern** and **Swing**, which
 work as they do on [the metronome](metronome.md#time--feel). The time signature sets the drill's
@@ -153,6 +153,25 @@ its command tempo where they were.
 A strum drill whose click plays its pattern — **Strumming click follows the pattern** in Settings,
 on unless you turn it off — says *Plays the strum pattern* on the row instead, and its sheet keeps
 only the time signature, since the pattern sets the beats.
+
+**Band** is the rest of what plays: a drone and the drums. Its line names what you'll hear, *Drone A ·
+Rock*, or says *Drone and drums: off*. Tap it for **The band**, the metronome's
+[band sheet](metronome.md#the-band) set for this drill, with three pages:
+
+- **Mix**: a fader and a power button for the click, the drone and the drums. The click can go off
+  only while the drone or the drums play, so a drill is never saved silent: with nothing else on, its
+  button is dimmed.
+- **Drone**: on or off, its key, sound, voice and register, as on
+  [the metronome](metronome.md#the-drone). On a drill that marks a key (a scale run, an arpeggio, a
+  triads run, a drawn drill with a root), **Follow the drill's key** is on: the key grid shows the
+  drill's key, the others faded, and moving the drill to another key in **Edit shape** takes the drone with it.
+  Turn it off and the drone keeps a key of its own, starting from the one it was playing. A drill that
+  marks no key, such as a picking run, has no switch, and its drone keeps its own key.
+- **Groove**: the drums, as on [the metronome](metronome.md#groove). Under them, turn the click down
+  on **Mix**, or pick **Downbeat** in the Click row's Time & feel.
+
+The drone comes in on bar 1, after the count-in, and the drums play the count-in with the click. The
+drill's band is its own: changing it here leaves the metronome's alone.
 
 The section isn't there when the drill is a block in a routine. The line under it says so: *In a
 routine this plays as saved. Change it here.*

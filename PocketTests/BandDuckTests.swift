@@ -19,7 +19,7 @@ final class BandDuckTests: XCTestCase {
     /// at Stop mustn't lift the drone's fade-out.
     @MainActor
     func testStoppedTheDuckWaitsForTheNextPlay() throws {
-        let engine = StandaloneMetronomeEngine(playsTheBand: true)
+        let engine = StandaloneMetronomeEngine(band: .metronome)
         let drone = try XCTUnwrap(engine.drone)
         let chords = try XCTUnwrap(engine.chords)
         let droneLevel = drone.settings.level

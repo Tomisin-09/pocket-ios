@@ -30,8 +30,8 @@ enum BeatState: String, CaseIterable, Sendable {
 ///
 /// Slice 1 stores the **beat row** and slice 2 its **grouping** (ADR 0326). A metronome preset adds the
 /// **subdivision**, the **swing** and the **band** (ADR 0364). An exercise keeps the subdivision and the
-/// swing too, set from its Backing section's Click row (ADR 0365), and will keep the band once that
-/// section plays it. The meter itself (`beatsPerBar`, `noteValue`) stays in its own columns,
+/// swing too, set from its Backing section's Click row (ADR 0365), and the band from its Band row
+/// (ADR 0368), without the chords. The meter itself (`beatsPerBar`, `noteValue`) stays in its own columns,
 /// so its name survives any edit to the beats, and `accentBeats` keeps being written for builds that
 /// know nothing of this value. Each field is optional and decoded with `decodeIfPresent`: a missing key
 /// must never fail the decode, because a failed decode loses every setting at once.
@@ -45,7 +45,7 @@ struct MetronomeSetup: Equatable, Sendable {
     /// The swing (ADR 0364 D3; an exercise's, ADR 0365). `nil` is straight.
     var swing: Swing?
     /// The band, kept whole (ADR 0364 D1, D2). `nil` in a preset saved before 0364, which loads as the
-    /// click alone (D4), and in every exercise for now.
+    /// click alone (D4), and in an exercise whose band is the one it started with (ADR 0368 D10).
     var band: BandSetup?
 
     init(beats: [BeatState]? = nil, grouping: [Int]? = nil, subdivision: Subdivision? = nil,

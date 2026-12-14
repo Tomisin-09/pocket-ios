@@ -229,6 +229,154 @@ Mine, settled with screenshots.
   another key would leave its drone behind.
 - **Carrying the metronome's chords before an exercise can play them** (D7).
 
+## As built
+
+Built 2026-12-14 on `pocket-544-exercise-backing`.
+
+- **The engine's host** (`StandaloneMetronomeEngine(band:)`, a `BandHost`) replaces the `playsTheBand`
+  flag.
+  - `.metronome` owns the drone, the chords and the groove, kept in app settings as before.
+  - `.exercise`, the run screen's, owns the drone and the groove. They are built with no
+    `UserDefaults`, so they start from their defaults and write nothing to app settings. The click's
+    level isn't read from app settings either (D6).
+  - `.none`, every other player, has the click alone. That is how the tempo previews and a freeform
+    block stay without the band (D8).
+- **Put on and read back** (`+ExerciseBand`). `setBand(of:)` runs beside `setClick(of:)` wherever an
+  exercise is set up or started. `exerciseBand` is what *Save changes* compares and Start writes. Set up
+  stopped, nothing sounds. An exercise's drone builds its loop only once it is on, so opening a drill
+  with the drone off costs nothing.
+- **D4.**
+  - `DroneSettings.followsDrill` is on by default and stored only when off.
+  - The key played is worked out each time it plays (`key(drillKey:)`, the drone's `playedKey`) and
+    never stored. So moving the drill in *Edit shape* moves the drone without arming *Save changes*.
+  - Turning following off keeps the key it was playing, as the metronome's drone does when it stops
+    following the chords: nothing jumps, and the grid starts from what was heard.
+  - `Exercise.drillKey` is the drill's `rootPitchClass`. Reading it expands the drill, so the run screen
+    reads it when the drill is set up or changed, not on every draw.
+- **D5, in three places.**
+  - The band as kept: `BandSetup.forExercise` turns the click on unless the drone or the drums play.
+  - The engine: `setClickMuted` won't mute the click on its own.
+  - The parts: a change that turns the last of them off turns the click back on.
+
+  On Mix, the click's power button is dimmed while the click can't go off, and a line under the page's
+  first says why.
+- **D7.** `forExercise` leaves the chords out: it resets them to the starting chords in the drone's key.
+  A band's chords are written only when they differ from those, so an exercise's never reach the store.
+  A preset's band still reads back exactly as before, tested with the drone following the chords and
+  not.
+
+  **One premise of D7 didn't hold.** Since ADR 0261, *Save as exercise…* and *Make exercise…* run the
+  template picker, so a drill saved from the metronome can mark a key: a scale, say. Its drone follows
+  that key, as D4 says of every drill. It keeps the key it was saved in only once *Follow the drill's
+  key* is turned off. A Basic drill marks no key, so it keeps the saved key. This is left as D4 has it,
+  for Tomisin to confirm.
+- **D10's merge is at the payload's top level.** Keys this build doesn't know survive beside `band`,
+  but the band itself is written whole, as a preset's is. Every Start writes the setup, so
+  `Exercise.setBand` writes nothing when the band is the one it read. A band a later build kept, with
+  chords this build doesn't play on an exercise, isn't rewritten by a run that changed nothing. An edit
+  here does write the band as this build keeps it, without them.
+
+  **For the Chords ADR:** keep an exercise's chords where a band edit on this build can't reach them,
+  or accept that such an edit drops them.
+- **The sheet's pages are files of their own**, shared by both hosts: `BandMixPage`, `BandDronePage`
+  and `BandGroovePage`, beside `BandChordsPage`. The Click page stays the metronome's. The host picks
+  the pages, the tint and the words. On an exercise:
+  - the Drone page's footer says *Comes in on bar 1, after the count-in, and holds under the drill.*
+  - the Key section's line says where the key comes from: *From the drill: A. Move it to another key
+    in Edit shape and the drone goes with it.*, *This drill doesn't mark a key, so the drone keeps one
+    of its own.*, or *The drone keeps a key of its own.*
+  - the Groove page says *Plays the count-in with the click, then under the drill.*
+  - while the drone follows the drill, the key grid can't be set. The keys it can't be set to fade,
+    and the key it plays stays at full strength. Faded with the rest, as first built, the played key
+    was the hardest on the page to read. The cells have a button style of their own, because `.plain`
+    fades a disabled button's whole label.
+- **The rows' words** (D2, D12). The Band row reads *Drone A · Rock*, *Drone A*, *Rock*, or *Drone and
+  drums: off*. Drums on in a meter no groove is written in read *Drums rest in 3/4*. VoiceOver hears
+  *Drone in A, Rock groove*. The Click row says *Off · 4/4* while the click is off.
+- **Where it plays (D8) needed nothing new.** A run counts in through the engine's automator, whose
+  count-in the drone already waits out and the drums already play (0360 D1, 0361 D3). The run screen
+  hands the engine a take's duck, as the metronome does (0360 D2).
+- **At the largest text sizes**, the shots found two faults older than this, on the sheet the metronome
+  and an exercise share:
+  - Mix cut its lines short to keep the faders' room.
+  - The part names and the Drone page's flats broke over two lines.
+
+  Mix now scrolls at the accessibility sizes, and the names and keys shrink to fit.
+- **Saving from the metronome.** `MetronomePresetSheet.savedDrillPlan` fills in `NewExercisePlan.band`
+  for both doors, and `finalise` writes it. Its new `carryTheMetronome(onto:)` holds everything the
+  metronome carries.
+
 ## Verification
 
-To be filled in when it's built.
+Built 2026-12-14 on `pocket-544-exercise-backing`, on Xcode 26.5 and the iPhone 17 simulator.
+
+- **Unit tests.** `ExerciseBandTests` (12 tests), `ExerciseBandEngineTests` (9) and one more in
+  `ExercisePlanFinaliseTests` cover:
+  - the band kept in the payload's `band` key, with nothing stored for the starting band or for a band
+    put back to it;
+  - no chords on an exercise, and a preset's starting chords left out and read back the same;
+  - the follow switch kept only when off, and read as on when it can't be read;
+  - an exercise never kept silent;
+  - a band write over the click's fields and keys this build doesn't know;
+  - a later build's band left as it is by a write that changed nothing;
+  - the drone's key: the drill's while it follows it;
+  - the Band and Click rows' words;
+  - the engine:
+    - the band put on as stored;
+    - the drill's key followed without being stored, and kept when following is turned off;
+    - a drill with no key;
+    - the click rule, with the metronome's click still free;
+    - the bare engine ignoring the band;
+    - nothing written to app settings;
+    - no build started while the drone is off;
+  - *Save as exercise…* and *Make exercise…* carrying the band without its chords.
+
+  `MetronomeBandTests` checks each host has the parts it plays. A first full `PocketLogic` run had one
+  failure: the new later-build test compared the stored band with the edit, not with the edit as an
+  exercise keeps it. The test was fixed, and its three classes then ran 32 tests with 0 failures. On the
+  final code the full plan ran 5,763 tests with 0 failures.
+- **Mutants.** There were 20, and each failed its own test at the assertion it targets.
+  - **Unit:** 17, in four batches. No two in a batch were on one data flow or aimed at one assertion.
+  - **UI:** 3, one a run.
+
+  Every file was restored and checked byte for byte against a backup taken before the batch.
+
+  One unit mutant sent the click's level to app settings. Through the other engine tests it left the
+  simulator's metronome click level at 0.4, and it was removed by hand. The test that looks for that
+  write now puts the band's settings back after itself.
+- **UI tests.** `ExerciseBandUITests` works on A Minor Pentatonic:
+  - The Band row opens the sheet on Mix, with no Chords or Click page.
+  - With nothing else on, the click's power button is disabled, and the line says why. Turning the
+    drone on there enables it.
+  - The Drone page follows the drill's key, A, and says so.
+  - The row then says *Drone in A*. *Save changes* keeps it, and it is there when the drill is opened
+    again.
+
+  It turns the drone back off before it ends. `ExerciseClickUITests` now also checks that a routine's
+  block has no Band row. That line wasn't watched failing on its own: the Click row's line before it
+  fails first when the section is drawn in a routine (0365's mutant).
+
+  Beside them, before the band-write guard and the key grid's style, the metronome's band-sheet and run
+  tests passed, 16 tests in 8 classes: Chords, Groove, Presets, Stage and Beat Row, and Practice's run
+  screen. After the guard, `ExerciseBandUITests` and `ExerciseClickUITests` passed, 3 tests. After the
+  key style, `ExerciseBandUITests` and `MetronomeChordsUITests` passed, 5 tests.
+- **The store.** The simulator's store dates from 2026-11-24 and still holds its seeded library (Z_PK 1
+  to 7). The UI tests saved three exercises older than this branch:
+  - A Minor Pentatonic, Z_OPT 19 to 21;
+  - Alternate Picking, 64 to 66;
+  - Spider Walk, 75 to 79, started as a routine's block.
+
+  All three still store no setup payload, and the other four are unchanged.
+- **Screenshots** on the iPhone 17, light at the standard size and dark at the largest: the Mix page,
+  the Drone page and the run screen's Backing section. They found the two faults at the largest size
+  and the played key fading with the rest (As built). All three are fixed and reshot.
+
+  Not yet checked on the SE at the largest size. There a library row is taller than half the screen,
+  and the UI tests' scroll helper overshoots it: the row is reached, but swiped past.
+- **`swiftlint --strict`** reports nothing, and `check-manual.py` passes. The generic simulator build
+  succeeds with no warnings in this slice's files.
+- **Still owed:**
+  - **By ear, on Tomisin's iPhone:** a drill with the drone and the drums, on its own and as a
+    routine's block, through the count-in; a take through the speaker; Pause and Stop.
+  - VoiceOver on the rows and the sheet.
+  - The SE at the largest text size.

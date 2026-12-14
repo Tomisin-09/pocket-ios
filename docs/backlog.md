@@ -31,6 +31,11 @@ Futura scales with Dynamic Type, so the smallest phone is the tightest case.
 - **The editors' stepper chevrons outgrow their 30-point frames**, so the triads editor's frets read
   *‹ 3 ›to‹ 7 ›*, with no gap either side of *to*. They still work; it is the spacing that goes.
 
+ADR 0368's shots found two more, on the band sheet the metronome and an exercise share, and its
+branch fixed both: Mix cut its two lines short to keep the faders' room, and the part names under the
+faders and the Drone page's flats (*D♭* over two lines) broke. Mix now scrolls at the accessibility
+sizes, and the names and keys shrink to fit. Seen on the iPhone 17 only; the SE is the tighter case.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the
@@ -373,7 +378,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    `pocket-538-guitar-chords`: the comps as down-strums and three of the app's strum patterns, in the
    app's own chord shapes, from 13 of the cut's notes. Boom-chick and Syncopated mute, built on the
    muted strum, wait for one that sounds right (0362 D7). Not built yet: the chords in *Write a
-   progression*, two chords in a bar, and the Exercises' Backing section.
+   progression*, two chords in a bar, and chords in the Exercises' Backing section (its drone and
+   drums are ADR 0368).
    - **In *Write a progression*:** a chord's length steps in beats below a bar and in bars above one
      (`ProgressionStep.bars` becomes beats), a bar strip shows where each chord falls, and the
      chord-type menu becomes a visible grid of all 23 types.
@@ -383,7 +389,9 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    - **Exercises:** a Backing section, edited in the library and played as saved in a routine
      (ADR 0077). **Begun:** ADR 0365, on `pocket-541-subdivisions-in-exercises`, puts the section on
      the run screen with its one row, **Click**, opening *Time & feel* for the drill, subdivision and
-     swing included. Drone, Groove and Chords join it in slices of their own.
+     swing included. **Drone and Groove: ADR 0368**, on `pocket-544-exercise-backing`, a second
+     row, **Band**, opening the band sheet on Mix · Drone · Groove, the drone following the drill's
+     key. Chords follow in an ADR of their own (0368 D1).
    - **While a drill runs:** the exercise shows only the current chord, as *Watch it on the neck*
      does, in ADR 0308 D7's colours.
 8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.

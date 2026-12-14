@@ -13,7 +13,8 @@ struct ExerciseRunView: View {
     let exercise: Exercise
     /// Routine-session chrome (progress, Skip, auto-advance) when a block in a routine; `nil` standalone.
     var routineContext: RoutineRunContext?
-    @State var engine = StandaloneMetronomeEngine()
+    /// Plays the exercise's band with its click (ADR 0368), in a routine as on its own.
+    @State var engine = StandaloneMetronomeEngine(band: .exercise)
     @Environment(\.modelContext) var modelContext
     /// The global note-caption preference (set from the exercise editors) — read so the live board
     /// captions notes the same way the creation preview did.
@@ -50,6 +51,8 @@ struct ExerciseRunView: View {
     @State var openPhase: RampPhase? = .command
     /// Whether the Click row's Time & feel is showing (ADR 0365 D3): set up, outside a routine.
     @State var showingClick = false
+    /// Whether the Band row's band sheet is showing (ADR 0368 D3): set up, outside a routine.
+    @State var showingBand = false
     @State var seeded = false
     /// The practice journal sheet — authoring lives here now (ADR 0058), reachable from the nav bar.
     @State var showingJournal = false
@@ -83,7 +86,8 @@ struct ExerciseRunView: View {
     /// they stand; a save writes them read in whole phrases of the drill (ADR 0367 D6).
     var current: ExerciseSetupState {
         ExerciseSetupState(working: working, command: command, shape: shape, click: engine.feel,
-                           targetOverride: targetOverride, backoffOverride: backoffOverride)
+                           band: engine.exerciseBand, targetOverride: targetOverride,
+                           backoffOverride: backoffOverride)
     }
 
     /// True when the setup has unsaved edits — drives the Save Changes button. Both setups are compared with
@@ -176,8 +180,14 @@ struct ExerciseRunView: View {
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // Arm **before** `maybeAutoStart()`, never after — see `armIfBlockRecords()`.
         .onAppear { seedIfNeeded(); armIfBlockRecords(); maybeAutoStart() }
-        // A redrawn drill, a new meter or rhythm, or a rest picked changes the phrase (ADR 0367 D6).
-        .onChange(of: phraseSource) { refreshPhrase() }
+        // A redrawn drill, a new meter or rhythm, or a rest picked changes the phrase (ADR 0367 D6), and a
+        // drill moved to another key takes a following drone with it (ADR 0368 D4).
+        .onChange(of: phraseSource) {
+            refreshPhrase()
+            engine.followDrill(of: exercise)
+        }
+        // A take through a speaker turns the drone down (ADR 0360 D2, 0368 D8).
+        .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onChange(of: isRunning) { _, running in
             // Runs after the engine stopped and released the shared session — see the twin comment in
             // `LoopRunView`. `RecordingController`'s own lease is what keeps the take alive across it.
@@ -204,6 +214,7 @@ struct ExerciseRunView: View {
         .sheet(isPresented: $showingClick) {
             TimeAndFeelSheet(engine: engine, host: .exercise(playsStrumPattern: runStrumPattern != nil))
         }
+        .sheet(isPresented: $showingBand) { bandSheet }
         .sheet(isPresented: $showSettings) {
             PracticeSettingsSheet(panel: practiceSettings, stairs: stairs)
         }
