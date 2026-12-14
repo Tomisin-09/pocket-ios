@@ -370,7 +370,8 @@ This is built after ADR 0366, in two slices, each with its own phone pass.
   exception is one D6's list misses: a generated run that goes straight on and happens to be whole bars.
   **Legato** is 44 quarters, 11 bars, so its holds of 4, 16, 4 and 4 bars read as 11, 11, 11 and 11, and
   its run goes from 36 bars to 66 at the same tempos. Every hold is at least one time through, which is
-  D5 and D6 as accepted; a longest phrase is still Not decided here.
+  D5 and D6 as accepted. Tomisin kept it (*"keep Legato as it is"*, 2026-12-14), so no longest phrase is
+  added; it stays Not decided here.
 - **A seed for the UI test** (`PhraseDrillSeed`, debug builds only). Under `-uiTesting -seedPhraseDrill`
   it puts in *Phrase test*: 17 quarters up and partway down the A minor pentatonic box at the fifth fret
   and 3 beats of rest, 5 bars of 4/4, with the holds every new drill stores. Every other UI-test launch
@@ -388,3 +389,5 @@ This is built after ADR 0366, in two slices, each with its own phone pass.
   - `HoldsByThePhraseUITests` opens *Phrase test* and finds Save changes away. It reads the command as
     *15 bars, 3 times through* and the warm-up as *5 bars, once through*, then steps the warm-up to
     *10 bars, twice through*, which arms Save.
+- **On the phone**, 2026-12-14 (Tomisin, iPhone 16 Pro, a Debug build of both slices over ADR 0366's
+  sheet): *"I'm happy with all the other features as well"*.
