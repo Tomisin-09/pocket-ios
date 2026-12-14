@@ -1,7 +1,7 @@
 # ADR 0367 — Holds go by the drill's length, and a run can rest before it repeats
 
-- **Status:** Proposed 2026-12-14. Tomisin raised both points that day, after agreeing to ADR 0366's
-  calls.
+- **Status:** Accepted 2026-12-14 (*"agree with all three, build the sheet first"*). Tomisin raised both
+  points that day, after agreeing to ADR 0366's calls.
   - On holds: *"if in the backing chords, there are 4 bars, then the hold should be at least 4 bars and
     multiples of 4? … if a drill like the minor formations 2a (1+2+3) lasts for 5 bars, then it makes
     sense for the hold to be 5 or 10 or 15? Or am I overcomplicating it?"*
@@ -10,10 +10,11 @@
     I believe"*.
 
   Tomisin set the order (*"go, sheet ADR first then the phrase one"*): this comes after ADR 0366, whose
-  sheet holds the rows this changes. Three calls are Tomisin's to make, each with my recommendation:
-  - which rests a run offers (D1);
-  - what a new run does (D3);
-  - whether holds already set are read in whole passes of the drill (D6).
+  sheet holds the rows this changes, and is built after it. Tomisin took the three calls as
+  recommended:
+  - a run offers all three rests (D1);
+  - a new run goes straight on (D3);
+  - holds already set are read in whole passes of the drill (D6).
 - **Date:** 2026-12-14
 - **Amends:** ADR 0344 — D1's *"Every hold on an exercise is a count of bars, stepped by one"* holds
   only for a drill that doesn't come round in whole bars. A drill that does steps by its own length
@@ -71,7 +72,7 @@ The mockup is row 4 of the 1.7 canvas, *Holds go by the drill, and a run can res
 
 ## Decision
 
-### D1. A run can rest before it repeats (Tomisin's call)
+### D1. A run can rest before it repeats (Tomisin's call, taken as recommended)
 
 The four run editors (picking run, scale, arpeggio, triads) each gain a **Repeats** row, under *Up and
 back*. It is a menu, like Rhythm, with three values:
@@ -102,7 +103,7 @@ the scale from the Context:
 
 A run going one way, or going straight on, doesn't change.
 
-### D3. A new run goes straight on (Tomisin's call)
+### D3. A new run goes straight on (Tomisin's call, taken as recommended)
 
 A new run's **Repeats** starts at *Straight on*, and a run made before this has no value stored, so it
 reads as *Straight on* too. Nothing plays differently until a player picks a rest.
@@ -147,7 +148,7 @@ holds read 5, 10, 15 bars.
   the new phrase (D6). Holds stored as counts of phrases would change meaning whenever the phrase did,
   and a run switched back to *Straight on* would read 3 phrases as 3 bars.
 
-### D6. Holds already set are read in whole phrases (Tomisin's call)
+### D6. Holds already set are read in whole phrases (Tomisin's call, taken as recommended)
 
 The rows show a hold, and the ramp plays it, as the nearest whole number of phrases: a half rounds up,
 and there is always at least one. The next save writes it, as 0344 D2's fold did. This applies to the
