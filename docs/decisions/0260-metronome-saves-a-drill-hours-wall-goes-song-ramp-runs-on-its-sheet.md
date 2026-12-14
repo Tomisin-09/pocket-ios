@@ -19,6 +19,9 @@
   Running, Paused and leaving the sheet stand.
 - **Amended by:** ADR 0365 (2026-12-13) — D1's pin at the tap takes the subdivision and the swing as
   well, and the saved drill plays them. The rest of D1 stands.
+- **Amended by:** ADR 0368 (2026-12-14) — D1's pin at the tap takes the band too: the click's switch
+  and level, and the drone's and the drums' settings, as they stood at the tap. The chords stay behind
+  until an exercise can play them. The rest of D1 stands.
 - **Amends:** ADR 0160 — the metronome's journal pencil is gone, so nothing writes a metronome note
   any more. The owner kind, the snapshot and how a stored note renders and filters all stand (D4).
 - **Amends:** ADR 0155 — §8's door on the metronome is closed. The metronome is no longer a way into

@@ -21,6 +21,11 @@
 - **Amended by:** ADR 0366 — D2's *"a fold like Practice Settings"* no longer has a model, because
   Practice Settings is now a row that opens a sheet. What Backing becomes when a second row joins it
   is left to the slice that adds that row. The rest of D2 stands.
+- **Amended by:** ADR 0368 (2026-12-14) — D2's open question, what Backing becomes when a second row
+  joins it, is answered with one row, **Backing**, which opens the band sheet. A second row, **Band**,
+  was built first and hid the staircase on the phone. D3's Time & feel for an exercise is now that
+  sheet's **Click** page, which the row opens on. D5's *the band still stays behind* ends for the
+  click's mix, the drone and the drums. The rest stands.
 - **Relates to:** 0077 (an exercise is edited in the library and plays as saved in a routine) · 0057
   (setup edits wait for *Save changes* or Start) · 0325 (the setup payload, built for this) · 0071 R4
   and R5 (the block preview's click; a strum drill's click plays its pattern) · 0132 (click withdrawal,

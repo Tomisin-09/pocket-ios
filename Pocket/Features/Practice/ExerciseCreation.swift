@@ -92,22 +92,7 @@ extension NewExercisePlan {
         // A drill made from a goal skill's fix arrives already saying what it is for (ADR 0216 D4);
         // every other plan states nothing, so the drill follows its type.
         exercise.skillIDs = skillIDs
-        // A tempo saved at the metronome plays that tempo and nothing else (ADR 0260 D1). The phases
-        // stay switchable in the run's Practice Settings, so this is a starting shape, not a lock.
-        if commandOnly {
-            exercise.includeWarmup = false
-            exercise.includeReach = false
-            exercise.includeBackoff = false
-        }
-        // The metronome's beat row and grouping, when it carried them (ADR 0326 D7). Every other plan
-        // leaves the meter as the factory wrote it.
-        if beats != nil || grouping != nil {
-            exercise.setMeter(signature, beats: beats, grouping: grouping)
-        }
-        // And its subdivision and swing (ADR 0365 D5), which a change of meter in the sheet keeps.
-        if subdivision != .none || swing != .straight {
-            exercise.setClickFeel(subdivision: subdivision, swing: swing)
-        }
+        carryTheMetronome(onto: exercise)
         if let strum { exercise.setStrumPattern(strum) }
         if let fretboard { exercise.setFretboardContent(fretboard) }
         if let chords { exercise.setChordProgression(chords) }
@@ -125,5 +110,28 @@ extension NewExercisePlan {
             ReferenceLinkStore.attach(sourceContaining: startedFromReference, to: exercise, in: context)
         }
         return exercise
+    }
+
+    /// What the metronome's *Save as exercise* and a preset's *Make exercise* carry (ADR 0260, 0365 D5,
+    /// 0368 D7). Every other plan carries none of it, so the drill is as the factory wrote it.
+    @MainActor
+    private func carryTheMetronome(onto exercise: Exercise) {
+        // A tempo saved at the metronome plays that tempo and nothing else (ADR 0260 D1). The phases
+        // stay switchable in the run's Practice Settings, so this is a starting shape, not a lock.
+        if commandOnly {
+            exercise.includeWarmup = false
+            exercise.includeReach = false
+            exercise.includeBackoff = false
+        }
+        // The metronome's beat row and grouping, when it carried them (ADR 0326 D7).
+        if beats != nil || grouping != nil {
+            exercise.setMeter(signature, beats: beats, grouping: grouping)
+        }
+        // And its subdivision and swing (ADR 0365 D5), which a change of meter in the sheet keeps.
+        if subdivision != .none || swing != .straight {
+            exercise.setClickFeel(subdivision: subdivision, swing: swing)
+        }
+        // And its band (ADR 0368 D7), as an exercise keeps one: the chords stay behind.
+        if let band { exercise.setBand(band) }
     }
 }

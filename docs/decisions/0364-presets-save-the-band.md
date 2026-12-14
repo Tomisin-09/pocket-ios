@@ -17,6 +17,9 @@
 - **Amended by:** ADR 0365 (2026-12-13) — D6: *Save as exercise…* and *Make exercise…* now carry the
   subdivision and the swing with the tempo and the bar, since an exercise's click plays them. The band
   still stays behind, as D6 says, until an exercise has rows of its own for it.
+- **Amended by:** ADR 0368 (2026-12-14) — D6's wait ends: *Save as exercise…* and *Make exercise…*
+  carry the band to an exercise, which now plays it, the chords excepted until their own slice. The
+  other decisions stand.
 - **Relates to:** 0325 (the setup payload a preset's bar is already kept in, built to take the band,
   D9) · 0326 (subdivision and swing, in Time & feel) · 0358 (the chords' bars, the metronome's own) ·
   0361 (the grooves, and the click under them) · 0362 (keys or guitar) · 0363 (the band row's switches,

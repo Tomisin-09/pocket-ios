@@ -162,18 +162,19 @@ final class ExerciseClickTests: XCTestCase {
 
     // MARK: - D8: what the row says
 
-    func testTheClickRowSaysTheMeterAndWhatDiffersFromIt() {
-        XCTAssertEqual(BackingWords.clickLine(ClickFeel(), playsStrumPattern: false), "4/4")
+    /// The Backing row (ADR 0368 D2) leads with the click, as its Click row said it.
+    func testTheBackingRowSaysTheMeterAndWhatDiffersFromIt() {
+        XCTAssertEqual(BackingWords.line(ClickFeel(), playsStrumPattern: false), "4/4")
         let click = swung().clickFeel
-        XCTAssertEqual(BackingWords.clickLine(click, playsStrumPattern: false), "4/4 · ♫ · Swing light")
-        XCTAssertEqual(BackingWords.clickSpoken(click, playsStrumPattern: false),
+        XCTAssertEqual(BackingWords.line(click, playsStrumPattern: false), "4/4 · ♫ · Swing light")
+        XCTAssertEqual(BackingWords.spoken(click, playsStrumPattern: false),
                        "Time signature 4/4, subdivision Eighths, swing Light")
     }
 
     func testAStrumDrillsRowSaysItPlaysThePattern() {
         let click = swung().clickFeel
-        XCTAssertEqual(BackingWords.clickLine(click, playsStrumPattern: true), "4/4 · Plays the strum pattern")
-        XCTAssertEqual(BackingWords.clickSpoken(click, playsStrumPattern: true),
+        XCTAssertEqual(BackingWords.line(click, playsStrumPattern: true), "4/4 · Plays the strum pattern")
+        XCTAssertEqual(BackingWords.spoken(click, playsStrumPattern: true),
                        "Time signature 4/4, plays the strum pattern")
     }
 }

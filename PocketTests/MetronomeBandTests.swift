@@ -40,14 +40,24 @@ final class MetronomeBandTests: XCTestCase {
                        "+3 every 30 sec, no limit")
     }
 
-    // MARK: - Whose drone (D6)
+    // MARK: - Whose drone (D6; ADR 0368)
 
+    /// The metronome has the whole band, an exercise's run the drone and the drums, and every other host,
+    /// as the tempo preview, the click alone.
     @MainActor
-    func testOnlyTheFreePlayMetronomePlaysTheBand() {
-        XCTAssertNil(StandaloneMetronomeEngine().drone, "an exercise's run has the click alone")
-        XCTAssertNil(StandaloneMetronomeEngine().groove)
-        XCTAssertNotNil(StandaloneMetronomeEngine(playsTheBand: true).drone)
-        XCTAssertNotNil(StandaloneMetronomeEngine(playsTheBand: true).groove)
+    func testEachHostHasTheBandsPartsItPlays() {
+        let alone = StandaloneMetronomeEngine()
+        XCTAssertNil(alone.drone, "a tempo preview has the click alone")
+        XCTAssertNil(alone.chords)
+        XCTAssertNil(alone.groove)
+        let metronome = StandaloneMetronomeEngine(band: .metronome)
+        XCTAssertNotNil(metronome.drone)
+        XCTAssertNotNil(metronome.chords)
+        XCTAssertNotNil(metronome.groove)
+        let exercise = StandaloneMetronomeEngine(band: .exercise)
+        XCTAssertNotNil(exercise.drone)
+        XCTAssertNil(exercise.chords, "an exercise's chords wait for their own slice (ADR 0368 D1)")
+        XCTAssertNotNil(exercise.groove)
     }
 
     // MARK: - The drums (ADR 0361)
@@ -94,7 +104,7 @@ final class MetronomeBandTests: XCTestCase {
     /// click does (D5).
     @MainActor
     func testATakeLeavesTheDrumsAtTheirLevel() throws {
-        let engine = StandaloneMetronomeEngine(playsTheBand: true)
+        let engine = StandaloneMetronomeEngine(band: .metronome)
         let drums = try XCTUnwrap(engine.groove)
         let level = drums.voice.volume
         engine.setBandDuck(BandDuck.gain)

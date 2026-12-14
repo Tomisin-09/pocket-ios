@@ -393,8 +393,8 @@ renames or deletes.
 **A preset is not an exercise.** It has no command tempo, ramp or history, and time with one loaded is
 **Metronome** time like any other. **Make exercise…** copies it into [Practice](exercises.md) as a new
 drill, with its name filled in, and keeps the preset. The drill clicks as the preset does, its
-subdivision and swing included; the band stays with the preset. Changing one afterwards doesn't
-change the other. Making an exercise needs Red Moon's plan; presets themselves are free, and an
+subdivision and swing included, and plays the preset's band, all but the chords, which an exercise
+can't play yet. Changing one afterwards doesn't change the other. Making an exercise needs Red Moon's plan; presets themselves are free, and an
 [exported copy](reference/settings.md#restore) carries them.
 
 ### Keeping the tempo you found as another kind of drill
@@ -403,7 +403,10 @@ change the other. Making an exercise needs Red Moon's plan; presets themselves a
 first step, so you choose what kind of drill the tempo is for: a basic drill on the click, a scale, a
 chord change, any template. The tempo and meter are already filled in on the next step, and the beat
 row, grouping, subdivision and swing come along. Pick another meter there and the row starts from
-that meter's own; the subdivision and swing still come, and the band stays here. The drill you get is an ordinary one — see
+that meter's own; the subdivision and swing still come. So does the band: the click's level and
+switch, the drone and the drums, though not the chords, which an exercise can't play yet. If the kind
+of drill you pick marks a key, such as a scale, the drone follows that key, as every drill's does (see
+[Backing](exercises.md#setting-up)). The drill you get is an ordinary one — see
 [Exercises](exercises.md#step-one--the-kind-of-drill). One thing is different: it plays **that
 tempo and nothing else**, with **Warm-up**, **Reach** and **Back off** all switched off. Switch them
 on in the drill's **Practice Settings** if you want the full climb. Like every new drill made this way,

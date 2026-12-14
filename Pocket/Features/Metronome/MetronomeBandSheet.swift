@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone, Chords (ADR 0358) and
-/// Groove (ADR 0361).
+/// Groove (ADR 0361) on the metronome. On an exercise it is **Backing** (ADR 0368 D2, D3), the sheet of
+/// the screen's one Backing row: Mix, Click, Drone and Groove, tinted for Practice and opening on Click,
+/// whose page there is the click's Time & feel rather than its sound. No Chords until their slice.
 ///
-/// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. The click plays on
-/// underneath while a part is changed; Done brings the screen back.
+/// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. On the metronome the click
+/// plays on underneath while a part is changed; Done brings the screen back.
 struct MetronomeBandSheet: View {
 
     enum Page: String, CaseIterable, Identifiable {
@@ -25,45 +27,73 @@ struct MetronomeBandSheet: View {
 
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
-    let chords: MetronomeChords
+    /// The metronome's chords; `nil` on an exercise, whose chords wait for their slice (ADR 0368 D1).
+    let chords: MetronomeChords?
     let groove: MetronomeGroove
+    /// On an exercise, a strum drill whose click plays its pattern: its Click page sets only the meter
+    /// (ADR 0365 D4).
+    let playsStrumPattern: Bool
     @State private var page: Page
     @Environment(\.dismiss) private var dismiss
 
-    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords, groove: MetronomeGroove,
-         page: Page) {
+    init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords?,
+         groove: MetronomeGroove, page: Page, playsStrumPattern: Bool = false) {
         self.engine = engine
         self.drone = drone
         self.chords = chords
         self.groove = groove
+        self.playsStrumPattern = playsStrumPattern
         _page = State(initialValue: page)
+    }
+
+    private var onExercise: Bool { engine.bandHost == .exercise }
+
+    /// The pages this band has: every part's on the metronome; an exercise's all but Chords (D3).
+    private var pages: [Page] {
+        onExercise ? [.mix, .click, .drone, .groove] : Page.allCases
     }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 Picker("Part", selection: $page) {
-                    ForEach(Page.allCases) { Text($0.title).tag($0) }
+                    ForEach(pages) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
+                // A routine's block has no Backing row (ADR 0365 D2), so the sheet says where it's set.
+                if onExercise {
+                    Text("In a routine this plays as saved. Change it here.")
+                        .font(.futura(.caption2))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        // Above the page, so it doesn't scroll away: at the largest sizes it took three lines,
+                        // a sixth of the sheet, on every page.
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                }
                 switch page {
                 case .mix: BandMixPage(engine: engine, drone: drone, chords: chords, groove: groove)
-                case .click: BandClickPage(engine: engine)
+                case .click:
+                    if onExercise {
+                        TimeAndFeelForm(engine: engine, host: .exercise(playsStrumPattern: playsStrumPattern))
+                    } else {
+                        BandClickPage(engine: engine)
+                    }
                 case .drone: BandDronePage(engine: engine, drone: drone)
-                case .chords: BandChordsPage(engine: engine, chords: chords)
+                case .chords: if let chords { BandChordsPage(engine: engine, chords: chords) }
                 case .groove: BandGroovePage(engine: engine, groove: groove)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("The band")
+            .navigationTitle(onExercise ? "Backing" : "The band")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
-                        .tint(PocketColor.metronome)
+                        .tint(engine.bandHost.tint)
                 }
             }
         }
@@ -72,128 +102,19 @@ struct MetronomeBandSheet: View {
     }
 }
 
-// MARK: - Mix
+extension StandaloneMetronomeEngine.BandHost {
+    /// The band sheet's colour: the metronome's, or Practice's on an exercise, as its Time & feel is
+    /// (ADR 0365 D3, 0368 D3).
+    var tint: Color { self == .exercise ? PocketColor.practice : PocketColor.metronome }
 
-/// A fader and a power button for each part. Levels set the parts against each other; the phone's
-/// volume sets the whole band.
-private struct BandMixPage: View {
-    let engine: StandaloneMetronomeEngine
-    let drone: MetronomeDrone
-    let chords: MetronomeChords
-    let groove: MetronomeGroove
-
-    /// The faders hang from just under the line (ADR 0358 D8), as long as `MixFader.longest`: stretched
-    /// to fill the full-height sheet they read too long, and at 150 pt, centred, lost in it.
-    var body: some View {
-        VStack(spacing: 12) {
-            Text("Set each part against the others. Your phone's volume sets the whole band.")
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(alignment: .top, spacing: 8) {
-                MixFader(name: "Click", level: engine.clickLevel, isOn: !engine.clickMuted,
-                         set: engine.setClickLevel, toggle: { engine.setClickMuted(!engine.clickMuted) })
-                MixFader(name: "Drone", level: drone.settings.level, isOn: drone.settings.isOn,
-                         set: { level in drone.change { $0.level = level } },
-                         toggle: { drone.change { $0.isOn.toggle() } })
-                MixFader(name: "Chords", level: chords.settings.level, isOn: chords.settings.isOn,
-                         set: { level in chords.change { $0.level = level } },
-                         toggle: { chords.change { $0.isOn.toggle() } })
-                MixFader(name: "Groove", level: groove.settings.level, isOn: groove.settings.isOn,
-                         set: { level in groove.change { $0.level = level } },
-                         toggle: { groove.change { $0.isOn.toggle() } })
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, 24)
-    }
-}
-
-/// One part's level, as a vertical fader, with its power button and name under it. The fader is
-/// `longest` where the page has the room, as on a 6.3-inch phone, and gives way to `shortest` where it
-/// hasn't (a small phone, large text).
-private struct MixFader: View {
-    let name: String
-    let level: Float
-    let isOn: Bool
-    let set: (Float) -> Void
-    let toggle: () -> Void
-
-    private static let longest: CGFloat = 310
-    private static let shortest: CGFloat = 150
-    private let thumb: CGFloat = 28
-    private var percent: Int { Int((level * 100).rounded()) }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Text("\(percent)%")
-                .font(.pocketMono(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-            GeometryReader { space in fader(height: space.size.height) }
-                .frame(width: 44)
-                .frame(minHeight: Self.shortest, maxHeight: Self.longest)
-            Button(action: toggle) {
-                Image(systemName: "power")
-                    .font(.futura(.caption, weight: .bold))
-                    .foregroundStyle(isOn ? PocketColor.background : PocketColor.textSecondary)
-                    .frame(width: 26, height: 26)
-                    .background(Circle().fill(isOn ? PocketColor.metronome : .clear))
-                    .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.textPrimary.opacity(0.35),
-                                                   lineWidth: 1.5))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(name)
-            .accessibilityValue(isOn ? "On" : "Off")
-            .accessibilityAddTraits(.isToggle)
-            Text(name)
-                .font(.futura(.subheadline))
-                .foregroundStyle(isOn ? PocketColor.textPrimary : PocketColor.textSecondary)
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func fader(height: CGFloat) -> some View {
-        let travel = height - thumb
-        return ZStack(alignment: .bottom) {
-            Capsule().fill(PocketColor.textPrimary.opacity(0.12)).frame(width: 6)
-            Capsule()
-                .fill(isOn ? PocketColor.metronome : PocketColor.textSecondary)
-                .frame(width: 6, height: max(6, height * CGFloat(level)))
-            Circle()
-                .fill(Color.white)
-                .overlay(Circle().strokeBorder(PocketColor.textPrimary.opacity(0.15), lineWidth: 1.5))
-                .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
-                .frame(width: thumb, height: thumb)
-                .offset(y: -travel * CGFloat(level))
-        }
-        .frame(width: 44, height: height)
-        .opacity(isOn ? 1 : 0.4)
-        .contentShape(Rectangle())
-        .gesture(DragGesture(minimumDistance: 0).onChanged { value in
-            set(Float(min(1, max(0, (travel + thumb / 2 - value.location.y) / travel))))
-        })
-        .accessibilityElement()
-        .accessibilityLabel("\(name) level")
-        .accessibilityValue("\(percent) percent")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: set(min(1, level + 0.05))
-            case .decrement: set(max(0, level - 0.05))
-            @unknown default: break
-            }
-        }
-    }
+    /// What an unpicked key or a part's card sits on, in the same colour.
+    var cardWash: Color { self == .exercise ? PocketColor.practiceCardWash : PocketColor.metronomeCardWash }
 }
 
 // MARK: - Click
 
 /// The click's sound: the same setting as Settings ▸ Sound & feel, a second door to it. Playing, a new
-/// sound is heard from the next click; stopped, a tap plays two bars of it.
+/// sound is heard from the next click; stopped, a tap plays two bars of it. The metronome's alone.
 private struct BandClickPage: View {
     let engine: StandaloneMetronomeEngine
 
@@ -206,91 +127,5 @@ private struct BandClickPage: View {
             }
         }
         .scrollContentBackground(.hidden)
-    }
-}
-
-// MARK: - Drone
-
-/// The drone (ADR 0352 D9, 0353 D5): on or off, its key, sound, voice and register. A change is heard
-/// at the next downbeat. Its key is the chords' while it follows them (ADR 0358 D5).
-private struct BandDronePage: View {
-    let engine: StandaloneMetronomeEngine
-    let drone: MetronomeDrone
-
-    private var settings: DroneSettings { drone.settings }
-
-    var body: some View {
-        List {
-            Section {
-                Toggle("Play a drone", isOn: Binding(get: { settings.isOn },
-                                                     set: { isOn in drone.change { $0.isOn = isOn } }))
-                    .tint(PocketColor.metronome)
-            } footer: {
-                Text("Comes in at the next downbeat, and plays on when the click drops out.")
-            }
-            Section {
-                Toggle("Follow the chords' key",
-                       isOn: Binding(get: { settings.followsChords }, set: { engine.setDroneFollowsChords($0) }))
-                    .tint(PocketColor.metronome)
-                keys
-            } header: {
-                Text("Key")
-            } footer: {
-                Text(settings.followsChords
-                     ? "One key for the band: changing it here moves the chords to it too."
-                     : "The drone keeps a key of its own.")
-            }
-            Section {
-                picker("Sound", DroneSound.allCases, \.sound, label: \.label)
-            } header: {
-                Text("Sound")
-            } footer: {
-                Text(settings.sound.blurb)
-            }
-            Section("Voice") {
-                picker("Voice", DroneVoicing.allCases, \.voicing, label: \.label)
-            }
-            Section {
-                picker("Register", DroneRegister.allCases, \.register, label: \.label)
-            } header: {
-                Text("Register")
-            } footer: {
-                Text("A phone's speaker plays the low register quietly: headphones bring it out.")
-            }
-        }
-        .scrollContentBackground(.hidden)
-    }
-
-    private var keys: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 6) {
-            ForEach(0..<12, id: \.self) { pitchClass in
-                let chosen = settings.pitchClass == pitchClass
-                Button {
-                    engine.setDroneKey(pitchClass)
-                    haptic(.light)
-                } label: {
-                    Text(DroneSettings.keyName(pitchClass: pitchClass))
-                        .font(.futura(.subheadline))
-                        .foregroundStyle(chosen ? PocketColor.background : PocketColor.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(RoundedRectangle(cornerRadius: 10)
-                            .fill(chosen ? PocketColor.metronome : PocketColor.metronomeCardWash))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Key of \(DroneSettings.keyName(pitchClass: pitchClass))")
-                .accessibilityAddTraits(chosen ? [.isSelected] : [])
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    private func picker<Choice: Hashable>(_ title: String, _ choices: [Choice],
-                                          _ path: WritableKeyPath<DroneSettings, Choice>,
-                                          label: KeyPath<Choice, String>) -> some View {
-        Picker(title, selection: Binding(get: { settings[keyPath: path] },
-                                         set: { choice in drone.change { $0[keyPath: path] = choice } })) {
-            ForEach(choices, id: \.self) { Text($0[keyPath: label]).tag($0) }
-        }
-        .pickerStyle(.segmented)
     }
 }

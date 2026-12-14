@@ -2,9 +2,9 @@ import AVFoundation
 import Observation
 import os
 
-/// The metronome's drums (ADR 0361): their settings, the drums' voice on the metronome's engine, and the
-/// recorded hits, loaded when the groove is turned on. Only a host that plays the band has them: the
-/// free-play metronome.
+/// The band's drums (ADR 0361): their settings, the drums' voice on the engine, and the recorded hits,
+/// loaded when the groove is turned on. A host that plays the band has them: the free-play metronome, and
+/// an exercise's run (ADR 0368).
 ///
 /// The scheduler places the hits on the metronome's beats; this tells it what to play. Every change is
 /// kept at once and heard from the next downbeat, except the level, heard now. A take doesn't turn the
@@ -19,17 +19,22 @@ final class MetronomeGroove {
 
     @ObservationIgnored let voice: NoteVoice
     @ObservationIgnored private let scheduler: MetronomeScheduler
-    @ObservationIgnored private let defaults: UserDefaults
+    /// Where its settings are kept: app settings on the metronome; `nil` on an exercise (ADR 0368 D6).
+    @ObservationIgnored private let defaults: UserDefaults?
+    /// Told after each change: an exercise's engine keeps its click on through it (ADR 0368 D5).
+    @ObservationIgnored var changed: (() -> Void)?
     @ObservationIgnored private var bank: DrumBank?
     /// Counts loads and releases, so a load that finishes after the groove was turned off is dropped.
     @ObservationIgnored private var generation = 0
 
     private static let log = Logger(subsystem: "com.redmoon.metronome", category: "groove")
 
-    init(sampleRate: Double, scheduler: MetronomeScheduler, defaults: UserDefaults = .standard) {
+    /// `defaults`: app settings to read its settings from and keep them in; `nil` starts it off, with the
+    /// starting settings, and keeps nothing (an exercise's, ADR 0368 D6).
+    init(sampleRate: Double, scheduler: MetronomeScheduler, defaults: UserDefaults? = .standard) {
         self.scheduler = scheduler
         self.defaults = defaults
-        settings = .load(from: defaults)
+        settings = defaults.map(GrooveSettings.load(from:)) ?? GrooveSettings()
         voice = NoteVoice(sampleRate: sampleRate)
         voice.volume = settings.level
         scheduler.attachDrums(voice.renderer)
@@ -64,7 +69,7 @@ final class MetronomeGroove {
         guard next != settings else { return }
         let previous = settings
         settings = next
-        next.save(to: defaults)
+        if let defaults { next.save(to: defaults) }
         if next.level != previous.level { voice.volume = next.level }
         if next.isOn != previous.isOn {
             let isOn = next.isOn
@@ -75,6 +80,7 @@ final class MetronomeGroove {
             let groove = self.groove
             scheduler.updateDrums { schedule, _ in schedule.change(to: groove) }
         }
+        changed?()
     }
 
     /// Pause or stop: what is ringing is stopped.

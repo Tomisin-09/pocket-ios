@@ -5,11 +5,12 @@ import Foundation
 extension StandaloneMetronomeEngine {
 
     /// The band as it stands, for a preset to keep (ADR 0364 D1, D2): each part's switch, settings and
-    /// level, the click's switch and level. `nil` on a host with no band, an exercise's run.
+    /// level, the click's switch and level. On an exercise's run, the band the exercise keeps, whose
+    /// chords are the starting ones (ADR 0368 D7). `nil` on a host with no band, as a tempo preview.
     var bandSetup: BandSetup? {
-        guard let drone, let chords, let groove else { return nil }
+        guard let drone, let groove else { return nil }
         return BandSetup(clickOn: !clickMuted, clickLevel: clickLevel, drone: drone.settings,
-                         chords: chords.settings, groove: groove.settings)
+                         chords: chords?.settings, groove: groove.settings)
     }
 
     /// Everything a preset keeps, as the metronome stands: what a save writes, and what *Update* compares

@@ -25,6 +25,21 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise can play a drone and drums** (ADR 0368). An exercise's **Backing** is one row under
+  **Practice Settings**, so the staircase stays on the screen. It says what plays under the drill,
+  *4/4 · Drone A · Rock*, and opens **Backing**, the metronome's band sheet for this drill, on its
+  **Click** page, the click's time and feel, beside **Mix**, **Drone** and **Groove**. On a drill that marks a key (a scale run, an arpeggio, a triads run, a drawn drill
+  with a root) the drone follows it: **Follow the drill's key** is on, and moving the drill to another
+  key in **Edit shape** takes the drone with it. Turned off, or on a drill with no key, the drone keeps
+  a key of its own. **Mix** sets the click against the drone and the drums, and the click can go off
+  only while one of them plays. As on the metronome, the drone comes in after the count-in, the drums
+  play the count-in, and recording a take through the speaker turns the drone down. The changes wait
+  for **Save changes** or Start, and the drill then plays its band wherever it runs, a routine's block
+  included. An exercise's band is its own: changing it leaves the metronome's alone. **Save as
+  exercise…** and **Make exercise…** at the metronome now bring the click's level and switch, the
+  drone and the drums; the chords stay behind until an exercise can play them. At the largest text
+  sizes the band sheet's Mix page scrolls instead of cutting its lines short, and the part names and
+  the drone's keys shrink to fit, on the metronome too. Free.
 - **A run can rest before it repeats** (ADR 0367). A picking run, a scale, an arpeggio box and a triads
   run each have a **Repeats** row under **Up and back**. **Straight on**, where every run starts, goes
   from the last note straight into the first, as runs always have. **On beat 1** rests until the bar
@@ -35,8 +50,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   says what each of the three does. A triads run through a progression doesn't have the row: its chords
   already hold for their bars. Free.
 - **An exercise's click can subdivide and swing** (ADR 0365). Under Practice Settings, an exercise has
-  a **Backing** section with a **Click** row that says how its click plays: *4/4*, or *4/4 · ♫ · Swing
-  light*. Tap it for **Time & feel**, the metronome's sheet, for this exercise: tap a beat to change it,
+  a **Backing** row that says how its click plays: *4/4*, or *4/4 · ♫ · Swing light*. Tap it for its
+  **Click** page, the metronome's **Time & feel**, for this exercise: tap a beat to change it,
   and pick the time signature, the grouping, a **subdivision**, a pattern and **swing**. Click
   withdrawal stays on the metronome. The time signature is set there now, so the line under the
   staircase loses its **4/4** chip and says only the time and the bars. The changes wait for **Save

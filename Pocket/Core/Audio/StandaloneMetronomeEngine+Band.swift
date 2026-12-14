@@ -5,11 +5,37 @@ import AVFoundation
 /// faded. Split out of the core file, which sits near the 400-line ceiling.
 extension StandaloneMetronomeEngine {
 
-    /// Put the band's voices on the engine. Once, from `init`.
+    /// Which parts of the band an engine plays, and where they're kept.
+    enum BandHost: Sendable {
+        /// The click alone, at full level: a tempo preview, a freeform block, a strum preview.
+        case none
+        /// The free-play metronome: the drone, the chords and the drums, and the click's level, kept in app
+        /// settings so it opens as it was left (ADR 0353 D7).
+        case metronome
+        /// An exercise's run (ADR 0368): the drone and the drums. Its band is the exercise's own, put on the
+        /// engine by `setBand(of:)` and written back by the run screen on *Save changes* or Start; nothing
+        /// is kept in app settings (D6).
+        case exercise
+
+        /// The app settings its parts read and keep: the metronome's alone.
+        var defaults: UserDefaults? { self == .metronome ? .standard : nil }
+    }
+
+    /// Put the band's voices on the engine, and join the parts that answer each other. Once, from `init`.
     func attachBand() {
         drone?.attach(to: engine)
         chords?.attach(to: engine)
         groove?.attach(to: engine)
+        joinBandKey()
+        guard bandHost == .exercise else { return }
+        // The click goes off only while the drone or the drums play (ADR 0368 D5): turning the last of
+        // them off brings it back.
+        let keepTheClick: () -> Void = { [weak self] in
+            guard let self, clickMuted, !clickCanGoOff else { return }
+            setClickMuted(false)
+        }
+        drone?.changed = keepTheClick
+        groove?.changed = keepTheClick
     }
 
     /// The band as a play stretch begins.
@@ -25,20 +51,29 @@ extension StandaloneMetronomeEngine {
         groove?.fadeOut()
     }
 
-    /// Set the click's level in the mix, 0 to 1, and keep it.
+    /// Set the click's level in the mix, 0 to 1. The metronome keeps it in app settings; an exercise's
+    /// run screen keeps it on the exercise (ADR 0368 D5).
     func setClickLevel(_ level: Float) {
         let level = min(1, max(0, level))
         guard level != clickLevel else { return }
         clickLevel = level
         if !clickMuted { clickVoice.volume = level }
-        UserDefaults.standard.set(level, forKey: AppSettings.Key.clickLevel)
+        bandHost.defaults?.set(level, forKey: AppSettings.Key.clickLevel)
     }
 
-    /// Turn the click off or back on, keeping its level. Not kept between visits: a metronome that
-    /// opened silent would look broken.
+    /// Turn the click off or back on, keeping its level. The metronome doesn't keep it between visits: a
+    /// metronome that opened silent would look broken. On an exercise it goes off only while the drone or
+    /// the drums play (`clickCanGoOff`, ADR 0368 D5).
     func setClickMuted(_ muted: Bool) {
+        guard !muted || clickCanGoOff else { return }
         clickMuted = muted
         clickVoice.volume = muted ? 0 : clickLevel
+    }
+
+    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone
+    /// or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5).
+    var clickCanGoOff: Bool {
+        bandHost != .exercise || drone?.settings.isOn == true || groove?.settings.isOn == true
     }
 
     /// The click's sound was changed while the band sheet is open: heard from the next click queued,
@@ -101,7 +136,7 @@ extension StandaloneMetronomeEngine {
     // MARK: - The band's key (ADR 0353 D5, 0358 D5)
 
     /// The drone holds the chords' key while its follow switch is on: a key set on either page, or by
-    /// *Start from*, reaches both. Called once, from `init`.
+    /// *Start from*, reaches both. Called once, from `attachBand()`.
     func joinBandKey() {
         guard let drone, let chords else { return }
         chords.keyChanged = { [weak drone] key in
