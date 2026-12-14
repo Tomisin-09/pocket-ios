@@ -18,6 +18,9 @@
   · ADR 0260 — D1's pin at the tap takes the subdivision and the swing too (D5). · ADR 0346 — D4's
   *Make exercise…* fills them in with the tempo and the meter (D5). · ADR 0223 — D2's meter chip on
   an exercise's length line goes: the Click row sets the meter (D3). The metronome's chip stands.
+- **Amended by:** ADR 0366 — D2's *"a fold like Practice Settings"* no longer has a model, because
+  Practice Settings is now a row that opens a sheet. What Backing becomes when a second row joins it
+  is left to the slice that adds that row. The rest of D2 stands.
 - **Relates to:** 0077 (an exercise is edited in the library and plays as saved in a routine) · 0057
   (setup edits wait for *Save changes* or Start) · 0325 (the setup payload, built for this) · 0071 R4
   and R5 (the block preview's click; a strum drill's click plays its pattern) · 0132 (click withdrawal,

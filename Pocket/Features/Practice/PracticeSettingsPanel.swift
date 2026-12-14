@@ -9,11 +9,14 @@ struct PhaseTempoControl {
     var onReset: (() -> Void)?
 }
 
-/// The collapsible **Practice Settings** panel on an exercise's run setup and its routine-block preview
-/// (V1 feedback), organised **by phase** (ADR 0221 D1): four rows — Warm-up, Command, Reach, Back off —
-/// in the order the run plays them. Each row says what its phase will play; the optional three carry
-/// their switch on the row; tapping a row opens its tempo, steps and hold underneath, one row at a
-/// time. The host lights the open phase's bars in the staircase from `openPhase`.
+/// **Practice Settings**, organised **by phase** (ADR 0221 D1): four rows — Warm-up, Command, Reach,
+/// Back off — in the order the run plays them. Each row says what its phase will play; the optional
+/// three carry their switch on the row; tapping a row opens its tempo, steps and hold underneath, one
+/// row at a time.
+///
+/// Since ADR 0366 the rows live in `PracticeSettingsSheet`, under a staircase of the sheet's own that
+/// lights the open row's phase; the screen shows `PracticeSettingsRow`, which opens it. The host builds
+/// one of these and hands it to both, so the row's summary and the sheet's rows can't disagree.
 ///
 /// It replaced a list of tempos above a nested Steps panel, which split every phase across two
 /// disclosures and showed command twice, meaning two things.
@@ -22,8 +25,7 @@ struct PhaseTempoControl {
 /// is a binding, so edits land wherever the host keeps them — local until Start or Save on the run
 /// screen (ADR 0057), written straight to the model on the block preview.
 struct PracticeSettingsPanel: View {
-    @Binding var expanded: Bool
-    /// The one open row, or `nil`.
+    /// The one open row, or `nil`. The host keeps it, so the sheet opens on the row it closed on (0366 D5).
     @Binding var openPhase: RampPhase?
     @Binding var shape: RunShape
     /// **Start at** — the warm-up floor (`workingTempo`, ADR 0221 D5).
@@ -39,7 +41,7 @@ struct PracticeSettingsPanel: View {
     /// Bars or passes in one hold interval — one on an exercise since ADR 0344, one pass on a loop.
     var unitsPerInterval = 1
     let tint: Color
-    /// Fired on the disclosure and the row taps so the host plays a haptic.
+    /// Fired on the row taps so the host plays a haptic.
     let onToggle: () -> Void
 
     private var tempos: RampTempos {
@@ -47,44 +49,14 @@ struct PracticeSettingsPanel: View {
                    backoff: settleAt.value)
     }
 
-    private var summary: RampSummary {
+    /// What the phases will play, in words — the screen's row says its `header` (ADR 0366 D7).
+    var summary: RampSummary {
         RampSummary(tempos: tempos, shape: shape, reachIsAuto: reach.onReset == nil,
                     backoffIsAuto: settleAt.onReset == nil, tempoUnit: tempoUnit,
                     holdUnit: holdUnit, unitsPerInterval: unitsPerInterval)
     }
 
-    var body: some View {
-        VStack(spacing: 14) {
-            header
-            if expanded { rows }
-        }
-    }
-
-    private var header: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
-            onToggle()
-        } label: {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice Settings")
-                        .font(.futura(.subheadline, weight: .semibold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                    Text(summary.header)
-                        .font(.futura(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .rotationEffect(.degrees(expanded ? 90 : 0))
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Practice settings, \(summary.header)")
-        .accessibilityHint(expanded ? "Collapse" : "Expand to shape each phase of the run")
-    }
+    var body: some View { rows }
 
     private var rows: some View {
         VStack(spacing: 0) {

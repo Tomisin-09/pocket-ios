@@ -26,10 +26,11 @@ struct LoopBlockPreview: View {
     @Binding var recordsTake: Bool
     @Environment(\.modelContext) private var modelContext
     @State private var preview: LoopAudioPreviewPlayer
-    /// Disclosure state for the collapsible phase rows — purely local UI; the edits themselves write
-    /// straight to the model.
+    /// Whether the Practice Settings sheet is showing (ADR 0366) — purely local UI; the edits
+    /// themselves write straight to the model.
     @State private var showSettings = false
-    /// The open phase row (ADR 0221 D1), whose bars the staircase lights.
+    /// The open phase row (ADR 0221 D1), whose bars the sheet's staircase lights. Kept here, so the
+    /// sheet opens again on the row it closed on (ADR 0366 D5).
     @State private var openPhase: RampPhase? = .command
     /// Where the current run of command edits began, so the warm-up follows command in proportion
     /// without drifting (ADR 0333 D1). Cleared when the warm-up is set by hand.
@@ -83,12 +84,8 @@ struct LoopBlockPreview: View {
                 }
 
                 PreviewTempoReadout(anchors: anchors, reach: shownReach, unit: "of original")
-                settingsPanel
-                RoutineStairs(plateaus: effectiveRamp.plateaus, command: effectiveRamp.command,
-                              tint: PocketColor.practice, unit: .percent,
-                              highlightedPhase: showSettings ? openPhase : nil,
-                              lengthLine: RunLength.loop(effectiveRamp,
-                                                         regionSeconds: loop.regionSeconds))
+                PracticeSettingsRow(summary: settingsPanel.summary.header, onOpen: openSettings)
+                stairs
                 if plannedMinutes != nil {
                     BlockLengthControl(usesAuthoredLength: $usesAuthoredLength,
                                        runMinutes: runMinutes, authoredMinutes: authoredMinutes,
@@ -113,6 +110,9 @@ struct LoopBlockPreview: View {
         .navigationTitle(loop.name.isEmpty ? "Loop" : loop.name)
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear { preview.stop() }
+        .sheet(isPresented: $showSettings) {
+            PracticeSettingsSheet(panel: settingsPanel, stairs: stairs)
+        }
     }
 
     // MARK: - The tempo readout
@@ -136,15 +136,29 @@ struct LoopBlockPreview: View {
     // saves.
 
     /// The command hold it reports as played is read off `effectiveRamp`, so in a generated session it
-    /// describes the ramp fitted to the block (ADR 0129).
-    private var settingsPanel: some View {
+    /// describes the ramp fitted to the block (ADR 0129). The screen shows its row, and the rows open
+    /// in a sheet under the block's staircase (ADR 0366).
+    private var settingsPanel: PracticeSettingsPanel {
         PracticeSettingsPanel(
-            expanded: $showSettings, openPhase: $openPhase, shape: shapeBinding,
+            openPhase: $openPhase, shape: shapeBinding,
             startAt: startAtControl, command: commandControl, reach: reachControl,
             settleAt: settleAtControl, playedDwell: effectiveRamp.dwellIntervals,
             tempoUnit: .percent, holdUnit: .passes,
             unitsPerInterval: LoopCommandRamp.passesPerInterval,
             tint: PocketColor.practice, onToggle: { haptic(.light) })
+    }
+
+    /// The block's staircase in % of original: on the screen, and pinned in the sheet, which lights the
+    /// open row's phase on its copy (ADR 0366 D2, D3).
+    private var stairs: RoutineStairs {
+        RoutineStairs(plateaus: effectiveRamp.plateaus, command: effectiveRamp.command,
+                      tint: PocketColor.practice, unit: .percent,
+                      lengthLine: RunLength.loop(effectiveRamp, regionSeconds: loop.regionSeconds))
+    }
+
+    private func openSettings() {
+        showSettings = true
+        haptic(.light)
     }
 
     /// The warm-up floor as percent — read off `Loop.rampFloor`, the same derivation `loop.ramp` and

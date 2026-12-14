@@ -87,17 +87,19 @@ A run has two states, and the screen is different in each.
 ### Setting up
 
 Stopped, the screen is the run you are about to do. If the drill carries a shape — a strum lane, a
-fretboard, a chord progression — it is drawn at the top. Under that sit the tempo settings, the
+fretboard, a chord progression — it is drawn at the top. Under that sit **Practice Settings**, the
 **Backing** that plays under the drill, the staircase, and a **Journal** and **Takes** bar for what
 you have already written and recorded against this drill.
 
 <!-- shot: exercises/run-setup | role: screen
-     | alt: An exercise run screen before starting, showing the collapsed Practice Settings summary, the staircase, the Journal and Takes bar and Start training
+     | alt: An exercise run screen before starting, showing the Practice Settings row and its summary, the staircase, the Journal and Takes bar and Start training
      | state: seeded library, Exercises, "Alternate Picking" opened, stopped -->
 
-**Practice Settings** is collapsed to a one-line summary of the phases the run will play, and opens
-onto one row per phase, in the order they play. Each row says what its phase will do; tap it to open
-its controls, one row at a time.
+**Practice Settings** sums up in one line the phases the run will play. Tap it to shape them: a sheet
+opens with the staircase at the top and one row per phase under it, in the order they play. Each row
+says what its phase will do; tap it to open its controls, one row at a time. While a row is open, that
+phase's bars in the staircase are lit and the rest dim. **Done** closes the sheet, and your changes
+wait on the screen for **Save changes** or **Start**, as the click's do.
 
 - **Warm-up** — the climb up to command. **Start at** is the floor it climbs from. It moves with
   command: change Command and Start at keeps the same share of it.
@@ -118,14 +120,14 @@ Inside a row, **Steps** is how many rungs that phase climbs or descends in, and 
 number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, from
 1 to 1,000, and the **−** and **+** move it one bar at a time. Hold either one to move faster.
 
-<!-- shot: exercises/practice-settings | role: panel
-     | alt: The Practice Settings panel expanded into four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
-     | state: seeded library, an exercise run screen, Practice Settings expanded -->
+<!-- shot: exercises/practice-settings | role: screen
+     | alt: The Practice Settings sheet, with the staircase at the top and its command plateau lit, over four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
+     | state: seeded library, an exercise run screen, the Practice Settings sheet open on arrival -->
 
 The **staircase** draws what those settings add up to — the **warm-up** climb, the wide **command**
 plateau with its BPM over it, the **reach**, and the **back off** — so you can see the shape of the
-run before you play a note of it. While a row is open, that phase's bars are lit and the rest dim.
-Under it, a line says how long the run is, roughly in time and exactly in bars.
+run before you play a note of it. Under it, a line says how long the run is, roughly in time and
+exactly in bars.
 
 <!-- shot: exercises/staircase | role: band
      | alt: The training staircase with its warm-up steps, the wide command plateau labelled 90 BPM, the reach step and the back-off step

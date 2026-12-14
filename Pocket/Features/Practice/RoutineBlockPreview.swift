@@ -53,10 +53,11 @@ struct ExerciseBlockPreview: View {
     @State private var preview = CommandTempoPreviewPlayer()
     @State private var strumPreview = StrumPatternPreviewPlayer()
     @State private var showingDetail = false
-    /// Disclosure state for the collapsible phase rows — purely local UI; the edits themselves write
-    /// straight to the model (see the actions below).
+    /// Whether the Practice Settings sheet is showing (ADR 0366) — purely local UI; the edits
+    /// themselves write straight to the model (see the actions below).
     @State private var showSettings = false
-    /// The open phase row (ADR 0221 D1), whose bars the staircase lights.
+    /// The open phase row (ADR 0221 D1), whose bars the sheet's staircase lights. Kept here, so the
+    /// sheet opens again on the row it closed on (ADR 0366 D5).
     @State private var openPhase: RampPhase? = .command
     /// The reference picture being looked at (ADR 0167 phase 2). This screen reads references and
     /// does not edit them, so it hosts the viewer alone — no pickers, no editor.
@@ -81,16 +82,8 @@ struct ExerciseBlockPreview: View {
                 }
                 if let sheet = exercise.strumChordSheet { StrumChordsPreview(sheet: sheet) }
 
-                PracticeSettingsPanel(
-                    expanded: $showSettings, openPhase: $openPhase, shape: shapeBinding,
-                    startAt: startAtControl, command: commandControl, reach: reachControl,
-                    settleAt: settleAtControl, playedDwell: effectiveRamp.dwellIntervals,
-                    tint: PocketColor.practice, onToggle: { haptic(.light) })
-                RoutineStairs(plateaus: effectiveRamp.plateaus, command: effectiveRamp.command,
-                              tint: PocketColor.practice,
-                              highlightedPhase: showSettings ? openPhase : nil,
-                              lengthLine: RunLength.exercise(effectiveRamp,
-                                                             beatsPerBar: exercise.beatsPerBar))
+                PracticeSettingsRow(summary: settingsPanel.summary.header, onOpen: openSettings)
+                stairs
                 if plannedMinutes != nil {
                     BlockLengthControl(usesAuthoredLength: $usesAuthoredLength,
                                        runMinutes: runMinutes, authoredMinutes: authoredMinutes,
@@ -136,6 +129,36 @@ struct ExerciseBlockPreview: View {
             }
         }
         .sheet(isPresented: $showingDetail) { ExerciseDetailSheet(exercise: exercise) }
+        .sheet(isPresented: $showSettings) {
+            PracticeSettingsSheet(panel: settingsPanel, stairs: stairs)
+        }
+    }
+
+    // MARK: - Practice Settings (ADR 0366): a row on the screen, the rows in a sheet
+
+    /// The phase rows, wired to the model rather than to local edit state: this surface has no Start to
+    /// commit on, so every edit writes through and saves (ADR 0077 §3). The command hold it reports as
+    /// played is read off `effectiveRamp`, so in a generated session it describes the ramp fitted to the
+    /// block (ADR 0129).
+    private var settingsPanel: PracticeSettingsPanel {
+        PracticeSettingsPanel(
+            openPhase: $openPhase, shape: shapeBinding,
+            startAt: startAtControl, command: commandControl, reach: reachControl,
+            settleAt: settleAtControl, playedDwell: effectiveRamp.dwellIntervals,
+            tint: PocketColor.practice, onToggle: { haptic(.light) })
+    }
+
+    /// The block's staircase: on the screen, and pinned in the sheet, which lights the open row's phase
+    /// on its copy (ADR 0366 D2, D3).
+    private var stairs: RoutineStairs {
+        RoutineStairs(plateaus: effectiveRamp.plateaus, command: effectiveRamp.command,
+                      tint: PocketColor.practice,
+                      lengthLine: RunLength.exercise(effectiveRamp, beatsPerBar: exercise.beatsPerBar))
+    }
+
+    private func openSettings() {
+        showSettings = true
+        haptic(.light)
     }
 
     private var signature: TimeSignature {

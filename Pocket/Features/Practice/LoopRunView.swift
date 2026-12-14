@@ -41,10 +41,10 @@ struct LoopRunView: View {
     /// A manually pinned **backoff floor** (% of original), or `nil` for the auto derivation (note 6).
     /// Seeded from `loop.backoffSpeedOverride`, committed on Start / Save. Kept below `command`.
     @State var backoffOverride: Int?
-    /// The top-level "Practice Settings" disclosure — collapsed by default so the run screen opens on
-    /// the summary + staircase (parity with the exercise run); expands to the phase rows.
+    /// Whether the Practice Settings sheet is showing (ADR 0366), as on the exercise run.
     @State var showSettings = false
-    /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned.
+    /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned. Kept here, so
+    /// the sheet opens again on the row it closed on (ADR 0366 D5).
     @State var openPhase: RampPhase? = .command
     /// Whether the routine count-in overlay is showing (routine mode only) — gates the run start.
     @State var showCountIn = false
@@ -110,14 +110,10 @@ struct LoopRunView: View {
                         liveReadout
                         RecordingStatusView(recorder: recorder)
                     } else {
-                        practiceSettings
+                        PracticeSettingsRow(summary: practiceSettings.summary.header,
+                                            onOpen: openSettings)
                     }
-                    RoutineStairs(plateaus: routine.plateaus, command: routine.command,
-                                  tint: PocketColor.practice, unit: .percent,
-                                  currentIndex: model.currentPlateau(in: routine),
-                                  highlightedPhase: showSettings ? openPhase : nil,
-                                  lengthLine: RunLength.loop(routine,
-                                                             regionSeconds: loop.regionSeconds))
+                    stairs
                     if !isRunning, isDirty { saveChangesButton }
                     if isRunning { runNoteCard }
                     if showsReviewBar {
@@ -170,6 +166,9 @@ struct LoopRunView: View {
         }
         .sheet(isPresented: $showingTakes) {
             TakesSheet(owner: .loop(loop, .trainer), onDelete: deleteTake)
+        }
+        .sheet(isPresented: $showSettings) {
+            PracticeSettingsSheet(panel: practiceSettings, stairs: stairs)
         }
         .fullScreenCover(item: $completion) { finished in
             // Reuse the routine block's Done screen for a standalone loop finish (ADR 0082, mirroring
@@ -226,15 +225,15 @@ struct LoopRunView: View {
 
     // MARK: - Setup (stopped)
 
-    /// The collapsible **Practice Settings** panel, a row per phase in % of original and passes (ADR
-    /// 0221 D8) — the exercise run's panel, so the two can't word a phase differently. The edits
-    /// still live in this view's state until Start or Save (ADR 0057).
+    /// **Practice Settings**, a row per phase in % of original and passes (ADR 0221 D8) — the exercise
+    /// run's rows and sheet (ADR 0366 D6), so the two can't word a phase differently. The edits still
+    /// live in this view's state until Start or Save (ADR 0057).
     ///
     /// The command hold it reports as played is read off `routine`, not `shape`, so inside a generated
     /// session it describes the ramp fitted to the block rather than the stored recipe (ADR 0129).
-    private var practiceSettings: some View {
+    private var practiceSettings: PracticeSettingsPanel {
         PracticeSettingsPanel(
-            expanded: $showSettings, openPhase: $openPhase, shape: $shape,
+            openPhase: $openPhase, shape: $shape,
             startAt: PhaseTempoControl(value: working, onStep: { adjustWorking(by: $0) },
                                        onType: { setWorking($0) }),
             command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
@@ -244,6 +243,20 @@ struct LoopRunView: View {
             tempoUnit: .percent, holdUnit: .passes,
             unitsPerInterval: LoopCommandRamp.passesPerInterval,
             tint: PocketColor.practice, onToggle: { haptic(.light) })
+    }
+
+    private func openSettings() {
+        showSettings = true
+        haptic(.light)
+    }
+
+    /// The run's staircase in % of original: on the screen, and pinned in the Practice Settings sheet,
+    /// which lights the open row's phase on its copy (ADR 0366 D2, D3).
+    private var stairs: RoutineStairs {
+        RoutineStairs(plateaus: routine.plateaus, command: routine.command,
+                      tint: PocketColor.practice, unit: .percent,
+                      currentIndex: model.currentPlateau(in: routine),
+                      lengthLine: RunLength.loop(routine, regionSeconds: loop.regionSeconds))
     }
 
     /// Persist the tuning without starting a run (ADR 0057) — shown only while the setup differs

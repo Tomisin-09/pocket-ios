@@ -427,15 +427,17 @@ carrying shape and blocks, resetting mastery / lastPracticed / favourite / `pres
 never inherited — which closed the ADR 0112 fork bypass and still keeps a fork the player's own drill
 rather than a copy of ours), and gated by the same `canAuthor` /
 `canAuthorRoutine` checks as creation. On the
-exercise and loop run setups the run is shaped **phase by phase** (ADR 0221) inside a collapsible
-**Practice Settings** panel (`PracticeSettingsPanel`) below the title — collapsed by default to a
-one-line summary of the phases that play, opening onto four `PracticePhaseRow`s (Warm-up · Command ·
-Reach · Back off), each with its tempo, **Steps** (rungs drawn, 1…min(7, gap)) and hold, and a switch
-on every row but Command. The shape travels as one value, `RunShape`; the rows' words come from the
-pure `RampSummary`; `RoutineStairs` lights the open row's phase and states the run's length
-(`RunLength`, D10). An exercise counts in BPM and bars; a loop in % of original and **passes**
-(`tempoUnit: .percent, holdUnit: .passes`, one pass per interval). Both block previews use the same
-panel. A loop's old **reps per step** is folded into its holds (`Loop.runShape` multiplies them out on
+exercise and loop run setups the run is shaped **phase by phase** (ADR 0221) in **Practice
+Settings**: a row below the title (`PracticeSettingsRow`) with a one-line summary of the phases that
+play, which opens a full-height sheet (`PracticeSettingsSheet`, ADR 0366) — the staircase pinned at
+the top over four `PracticePhaseRow`s (Warm-up · Command · Reach · Back off, the `PracticeSettingsPanel`
+the host builds once for both), each with its tempo, **Steps** (rungs drawn, 1…min(7, gap)) and hold,
+and a switch on every row but Command. **Done** only closes it: the edits are the host's, held for
+Save changes or Start on a run screen (ADR 0057). The shape travels as one value, `RunShape`; the
+rows' words come from the pure `RampSummary`; the sheet's `RoutineStairs` lights the open row's phase
+(the screen's never does) and both state the run's length (`RunLength`, D10). An exercise counts in
+BPM and bars; a loop in % of original and **passes** (`tempoUnit: .percent, holdUnit: .passes`, one
+pass per interval). Both block previews use the same row and sheet, writing each edit through. A loop's old **reps per step** is folded into its holds (`Loop.runShape` multiplies them out on
 read; the first save writes them in passes and `rampRepsPerStep` as 1). The
 run staircase lights the live plateau as it climbs, tempos are typable as well as nudged, and the
 routine takes reach / back-up steps beyond warm-up. The **reach is editable** (ADR 0075): it

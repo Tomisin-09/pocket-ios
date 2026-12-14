@@ -152,9 +152,9 @@ Opened by tapping a drill.
 
 - **The shape** — a fretboard, a chord progression, a strum lane — is drawn at the top, if the drill
   carries one. Many do not.
-- **`Practice Settings`** is a disclosure, collapsed by default, summarising itself when closed.
-  Inside are four phase rows — `Warm-up`, `Command`, `Reach` and `Back off` — each with a one-line
-  summary, and a switch on every row but `Command`. Tapping a row opens it: `Start at`, `Steps` and
+- **`Practice Settings`** is a row that sums up the run and opens a sheet: the staircase at the top,
+  lighting the open row's phase, and under it four phase rows — `Warm-up`, `Command`, `Reach` and
+  `Back off` — each with a one-line summary, and a switch on every row but `Command`. `Done` closes it. Tapping a row opens it: `Start at`, `Steps` and
   `Each step` in the warm-up; `Tempo` and `Hold` in command; `Tempo`, `Steps` and `Each step` in the
   reach; `Settle at`, `Steps` and `Each step` in the back off. A `Reset to auto` button appears once
   you have overridden the reach or the back off.

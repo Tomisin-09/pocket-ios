@@ -27,8 +27,9 @@ struct RoutineStairs: View {
     /// bar to light.
     var nextIndex: Int?
     /// The phase whose row is open in Practice Settings (ADR 0221 D1): its bars at full weight, the
-    /// rest dimmed, its caption in the tint — what ties a control to the bars it changes. Ignored while
-    /// a run plays, where the live cursor owns the lighting. `nil` reads as it always has.
+    /// rest dimmed, its caption in the tint — what ties a control to the bars it changes. Only the
+    /// copy pinned in `PracticeSettingsSheet` sets it; a screen's staircase never does (ADR 0366 D3).
+    /// Ignored while a run plays, where the live cursor owns the lighting. `nil` reads as it always has.
     var highlightedPhase: RampPhase?
     /// The run's length, stated under the captions (ADR 0221 D10) — `≈ 1 min 5 s · 16 bars`. A total,
     /// not a countdown: the host passes the same string while the run plays. `nil` draws no line.
