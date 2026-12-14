@@ -11,8 +11,8 @@
 
   Tomisin set the order (*"go, sheet ADR first then the phrase one"*): this comes after ADR 0366, whose
   sheet holds the rows this changes, and is built after it. Slice 1, the rests, is built on
-  `pocket-543-holds-go-by-the-drill` (*"go, push and open the PR, then start 0367"*); slice 2, holds by
-  the drill, is not yet. Tomisin took the three calls as recommended:
+  `pocket-543-holds-go-by-the-drill` (*"go, push and open the PR, then start 0367"*), and slice 2, holds by
+  the drill, on the same branch (*"go build slice 2"*). Tomisin took the three calls as recommended:
   - a run offers all three rests (D1);
   - a new run goes straight on (D3);
   - holds already set are read in whole passes of the drill (D6).
@@ -21,8 +21,10 @@
   only for a drill that doesn't come round in whole bars. A drill that does steps by its own length
   (D5). Holds are still stored in bars, and 1,000 bars is still the ceiling. D2's fold and D3's stored
   defaults stand; the defaults are read in whole passes of the drill like any other hold (D6).
+- **Amends:** ADR 0129 — a session still fits a block by moving the command hold, but on a drill with a
+  phrase it moves it in whole phrases, within the same ½× to 2.5× (D7). Sub-decision 3 stands: the fit is
+  never written back.
 - **Relates to:**
-  - 0129: a session fits a block by moving the command hold.
   - 0141 L2: a block without a ramp is never cut mid-cycle; it ends at the end of a pass.
   - 0221: a hold per phase.
   - 0313 D4: a triad run is the one recipe that already reads the bar.
@@ -313,3 +315,76 @@ This is built after ADR 0366, in two slices, each with its own phone pass.
   rhythm, coming home, bass, the climbing and restated runs, a progression not resting, straight on
   unchanged in every bar, and an exercise resting in its own bar. `RunRepeatsUITests` sets Repeats in a
   scale's editor, reads its line, and changes the rhythm, which rebuilds the run, without losing it.
+
+### As built (slice 2: holds by the drill)
+
+- **The phrase is worked out for each kind of drill** (`DrillPhrase.swift`), in the bar it is asked for:
+  - a drawn drill in its slots, or in twelfths of a beat when its notes have lengths (0341);
+  - a generated run as it expands, rest included (slice 1);
+  - a triads progression by its progression's bars (D4's judgement);
+  - a strum pattern in its slots, and a chord progression in beats.
+
+  **Strum and chords** come round at the least common multiple of the groove and the progression,
+  counted in the groove's slots. A sheet with no chords goes by its groove, and one with no groove by its
+  chords.
+- **A phrase longer than 1,000 bars is none**, since no hold could play it once. A 7-sixteenth groove over
+  64 chords of 15 beats comes round after 1,680 bars, so it steps by the bar.
+- **A phrase of one bar steps by the bar, as before.** Its holds would step 1, 2, 3 either way, and the
+  rows keep saying what each hold is for rather than count *16 times through*.
+- **Holds are read from the stored bars** (`RunShape.inPhrases(of:)`): the nearest whole number of
+  phrases, a half rounding up, at least one, and at most the most whole phrases in 1,000 bars (994 on a
+  7-bar drill). The shape it returns carries the phrase as its step, so − and + move a phrase at a time.
+- **All four holds count their times through, not only warm-up and command.** D8 names the two captions
+  this replaces. Reach's and Back off's advice (*a brief touch, so keep it short*, *finish on control*)
+  gives way too, because the count is what the number doesn't say. All four come back when the drill
+  steps by the bar. In a session, *20 bars in this session* still wins over the count.
+- **VoiceOver** reads a hold that steps by the phrase as *15 bars, 3 times through*
+  (`PhaseCountRow.spokenValue`). A count without one reads exactly as it did.
+- **The run screen reads the phrase in the meter it holds** for Save changes, because Start writes that
+  meter before the run plays (0365 D3). It keeps the phrase rather than working it out on every read.
+  Measuring a drill means expanding it, which took from 44 µs to 0.65 ms on the simulator (a triads run
+  through the key, up and back, was the slowest), and the rows, the staircase and Save read it several
+  times a draw. It works it out again when the screen opens and whenever the drill, the meter or the
+  instrument changes.
+- **The run screen keeps the bars as they were set.** Its rows show and step the holds read in the
+  phrase, and Start or Save writes them that way, so the store holds whole phrases after the first save
+  (D6). Until then, a change of phrase reads the stored bars again, not bars already rounded once.
+- **Reading isn't an edit.** Save changes compares the two setups with both read in the current phrase.
+  So opening a drill whose holds aren't whole phrases doesn't arm it, and neither does a hold that reads
+  differently only because the phrase moved, or a step there and back.
+- **The block preview and the planner read the phrase in the stored meter** (`Exercise.phrase`). The
+  preview stores each edit as it is made, read in whole phrases, so its first edit writes every hold as it
+  plays. It works the phrase out on each read rather than keeping it, so it can't go stale when the drill
+  is edited elsewhere.
+- **A ramp still stored in seconds isn't read in phrases** (`Exercise.playedShape`), so a routine plays
+  it as before. The run screen already plays it in bars (0344) and reads those in phrases like any other.
+- **The fit moves in whole phrases** (`SessionEstimate.clampedDwell(_:authored:step:)`). The fewest is the
+  first whole phrase at or over ½× the authored hold, and one at least. The most is the last at or under
+  2.5×, and never fewer than the fewest. A 15-bar command on a 5-bar drill fits between 10 and 35 bars. At
+  a step of one it is the old clamp exactly, so a drill with no phrase and a seconds ramp fit as before.
+  Loops have their own fit, unchanged. The planner prices a block with the same fit, so the minutes a
+  block shows are the minutes it plays.
+- **What an update changes, checked against all 19 shipped presets** (a throwaway probe, 2026-12-14). 18
+  play as they did. Their phrases are none, 1 bar or 4 bars, and the two of 4 bars (*Pop Changes* and
+  *Groove — Pop Changes*) already hold whole phrases, now counted in times through and stepped by 4. The
+  exception is one D6's list misses: a generated run that goes straight on and happens to be whole bars.
+  **Legato** is 44 quarters, 11 bars, so its holds of 4, 16, 4 and 4 bars read as 11, 11, 11 and 11, and
+  its run goes from 36 bars to 66 at the same tempos. Every hold is at least one time through, which is
+  D5 and D6 as accepted; a longest phrase is still Not decided here.
+- **A seed for the UI test** (`PhraseDrillSeed`, debug builds only). Under `-uiTesting -seedPhraseDrill`
+  it puts in *Phrase test*: 17 quarters up and partway down the A minor pentatonic box at the fifth fret
+  and 3 beats of rest, 5 bars of 4/4, with the holds every new drill stores. Every other UI-test launch
+  takes it out, so no other test finds it in the library.
+- **Tests:**
+  - `DrillPhraseTests` (12) covers each row of D4's table, in bars of 4, 3 and 7 beats where the bar
+    matters, and the seed's switch.
+  - `HoldsByThePhraseTests` (15) covers:
+    - the reading and the step between one phrase and the ceiling;
+    - the 5-bar drill from D6 at the defaults: plateaus of 5, 5, 5, 15, 5 and 5 bars starting at bars
+      1, 6, 11, 16, 31 and 36, *≈ 1 min 50 s · 40 bars*;
+    - the fold on save, and a seconds ramp untouched;
+    - the fit and its clamp, and the planner telling a fit in phrases from one in bars;
+    - the words.
+  - `HoldsByThePhraseUITests` opens *Phrase test* and finds Save changes away. It reads the command as
+    *15 bars, 3 times through* and the warm-up as *5 bars, once through*, then steps the warm-up to
+    *10 bars, twice through*, which arms Save.

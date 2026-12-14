@@ -73,6 +73,8 @@ extension ExerciseRunView {
         // The click as stored (ADR 0365). The engine holds it, and the Click row's edits, until Start or
         // Save, so the meter chip, the row and the run all read one value.
         engine.setClick(of: exercise)
+        // In that meter, before the baseline: the holds Save compares are read in its phrase (ADR 0367 D6).
+        refreshPhrase()
         // In a routine, a naturally-finished ramp auto-advances the session (ADR 0071) — and logs the
         // block as a completed unit-run first (ADR 0117), *before* advancing, since advancing tears
         // this screen down. Fires only on the ramp's own completion, never on a manual stop. The
@@ -96,7 +98,10 @@ extension ExerciseRunView {
         // command here, so it survives — or clear it when reset to auto (ADR 0075).
         exercise.targetTempoOverride = targetOverride
         exercise.rampIntervalUnit = .bars
-        exercise.applyRunShape(shape)                 // holds in bars, the interval as one (ADR 0344)
+        // Holds in bars, the interval as one (ADR 0344), read in whole phrases of the drill (ADR 0367 D6):
+        // the screen keeps them as saved, so the next change of phrase reads the bars the store has.
+        shape = playedShape
+        exercise.applyRunShape(shape)
         exercise.backoffTempoOverride = backoffOverride
         exercise.setClick(engine.feel)                // meter, row, grouping, subdivision, swing (ADR 0365)
         modelContext.saveOrLog()
@@ -341,4 +346,14 @@ struct ExerciseSetupState: Equatable {
     var targetOverride: Int?
     /// The pinned backoff floor (BPM) or `nil` for the auto derivation — editing it arms Save (note 6).
     var backoffOverride: Int?
+}
+
+extension ExerciseSetupState {
+    /// This setup with its holds read in whole phrases of `phrase` (ADR 0367 D6), as the Save button compares
+    /// two setups.
+    func readIn(phrase: Int?) -> ExerciseSetupState {
+        var read = self
+        read.shape = shape.inPhrases(of: phrase)
+        return read
+    }
 }

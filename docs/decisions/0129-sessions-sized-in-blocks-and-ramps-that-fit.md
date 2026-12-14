@@ -8,6 +8,11 @@
   **ADR 0118** — its deliberate "the preset is a *total* cap here, a *focused* budget there" divergence is
   withdrawn; there is one meaning now. **ADR 0045/0046** — the `CommandRamp` gains a *fitted* form; the
   stored recipe is unchanged and stays authoritative for standalone runs.
+- **Amended by:** ADR 0367 (2026-12-14) — **D7**: on a drill that comes round in whole bars, the fit moves
+  the command hold in whole times through the drill, the nearest number of them to what fills the block,
+  within the same ½× to 2.5× and one time through at least. A block lands within half a time through of its
+  minutes, and its tempo changes where the drill starts again. A drill that doesn't come round in whole
+  bars, and every loop, fits as before. Sub-decision 3 stands: the fit is never written back.
 - **Builds on:** ADR 0070 (never grade the player — everything here schedules effort, nothing measures it).
   ADR 0121 (a command tempo is bound to the rhythm it was measured in). ADR 0117 (rescoped — the practice
   log lands alongside this work). ADR 0071/0076/0079 (the routine player's block seams this rides on).

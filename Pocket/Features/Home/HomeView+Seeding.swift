@@ -54,6 +54,7 @@ extension HomeView {
         PracticeHistorySeed.seedLastMonthIfAsked(into: context)
         // Put in or taken out on every UI-test launch, so the store the next test finds is known.
         NamingPieceSeed.apply(to: context)
+        PhraseDrillSeed.apply(to: context)
         ReceivedPackSeed.removeLeftovers(from: context)
         SharedAudioSeed.removeLeftovers(from: context)
         #endif

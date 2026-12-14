@@ -173,7 +173,7 @@ struct ExerciseBlockPreview: View {
     private var effectiveRamp: CommandRamp {
         guard !usesAuthoredLength, let plannedMinutes else { return exercise.ramp }
         return SessionEstimate.fitted(exercise.ramp, toMinutes: plannedMinutes,
-                                      beatsPerBar: exercise.beatsPerBar)
+                                      beatsPerBar: exercise.beatsPerBar, phrase: exercise.phrase)
     }
 
     /// Minutes this block takes as things stand — priced off the staircase above, so the note can
@@ -276,9 +276,11 @@ struct ExerciseBlockPreview: View {
     // MARK: - The run's shape — model-backed for `PracticeSettingsPanel`
 
     /// The phase switches, rungs and holds (ADR 0221), read from and written straight back to the
-    /// model. A write stores the warm-up **count**, which retires the old stride for this exercise.
+    /// model. A write stores the warm-up **count**, which retires the old stride for this exercise. The
+    /// holds are read in whole phrases of the drill (ADR 0367 D6), so the first edit writes every hold as
+    /// it plays.
     private var shapeBinding: Binding<RunShape> {
-        Binding(get: { exercise.runShape },
+        Binding(get: { exercise.playedShape },
                 set: { newValue in commit { exercise.applyRunShape(newValue) } })
     }
 

@@ -323,6 +323,6 @@ final class FreeformHasNoTempoTests: XCTestCase {
         let picking = Exercise.commandAnchored(name: "Picking", command: 120, template: .picking)
         XCTAssertEqual(PracticePlanner.estimatedMinutes(for: picking, plannedMinutes: 6),
                        SessionEstimate.effectiveMinutes(forRamp: picking.ramp, plannedMinutes: 6,
-                                                        beatsPerBar: picking.beatsPerBar))
+                                                        beatsPerBar: picking.beatsPerBar, phrase: picking.phrase))
     }
 }

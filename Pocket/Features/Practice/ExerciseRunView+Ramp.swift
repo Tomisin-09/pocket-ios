@@ -44,12 +44,48 @@ extension ExerciseRunView {
     ///
     /// Nothing is written back: `persist()` saves the edit state (`shape`), never this fitted value, so
     /// running a generated session cannot rewrite the exercise's authored recipe (sub-decision 3).
+    ///
+    /// The holds are the screen's, read in whole phrases of the drill (`playedShape`, ADR 0367 D6), and the
+    /// fit moves the dwell in whole phrases too (D7), so what the rows show is what the run plays.
     var routine: CommandRamp {
         let authored = CommandRamp(tempos: RampTempos(working: working, command: command,
                                                       reach: reach, backoff: backoff),
-                                   shape: shape, backoffOverride: backoffOverride,
+                                   shape: playedShape, backoffOverride: backoffOverride,
                                    intervalCount: 1, unit: .bars)   // holds are in bars (ADR 0344)
         guard let planned = routineContext?.plannedMinutes else { return authored }
-        return SessionEstimate.fitted(authored, toMinutes: planned, beatsPerBar: signature.beats)
+        return SessionEstimate.fitted(authored, toMinutes: planned, beatsPerBar: signature.beats,
+                                      phrase: phrase)
     }
+
+    /// What the screen's `phrase` is worked out from: the drill as stored, the meter this screen holds and
+    /// the instrument. When any of them changes, so may the phrase.
+    var phraseSource: PhraseSource {
+        PhraseSource(payload: exercise.templatePayload, beatsPerBar: signature.beats,
+                     instrument: exercise.instrument)
+    }
+
+    /// Work the drill's phrase out again, in the meter this screen holds (ADR 0367 D4): Start writes that
+    /// meter before the run plays (ADR 0365 D3), so it is the bar the holds go by.
+    func refreshPhrase() {
+        phrase = exercise.phrase(beatsPerBar: signature.beats)
+    }
+
+    /// The screen's shape with its holds read in whole phrases (ADR 0367 D6): what the rows show, the
+    /// staircase draws and Start or Save writes. `shape` keeps the bars as they were seeded or last set, so a
+    /// change of phrase reads the same bars again.
+    var playedShape: RunShape { shape.inPhrases(of: phrase) }
+
+    /// The rows' view of the shape: read in whole phrases, and set back as the rows leave it, in whole
+    /// phrases already (ADR 0367 D5).
+    var playedShapeBinding: Binding<RunShape> {
+        Binding(get: { playedShape }, set: { shape = $0 })
+    }
+}
+
+/// What a run screen's phrase is worked out from (ADR 0367 D4): the drill's payload, the meter and the
+/// instrument. The screen keeps the phrase and works it out again only when one of these changes.
+struct PhraseSource: Equatable {
+    let payload: Data?
+    let beatsPerBar: Int
+    let instrument: Instrument
 }

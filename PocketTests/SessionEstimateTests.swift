@@ -132,7 +132,7 @@ final class SessionEstimateTests: XCTestCase {
 
     func testFittedRampHitsATargetItCanReach() {
         // (120s − 51.185s fixed) / 12s = 5.73 → 6 dwell intervals, inside the 0.5×…2.5× band.
-        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 2, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 2, beatsPerBar: 4, phrase: nil)
         XCTAssertEqual(fit.dwellIntervals, 6)
         // 51.185 + 6 × 12 = 123.185s = 2.05 min.
         XCTAssertEqual(SessionEstimate.seconds(forRamp: fit, beatsPerBar: 4), 123.185, accuracy: 0.01)
@@ -141,7 +141,7 @@ final class SessionEstimateTests: XCTestCase {
 
     func testFittedRampMovesTheDwellAndNothingElse() {
         let ramp = freshRamp()
-        let fit = SessionEstimate.fitted(ramp, toMinutes: 2, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(ramp, toMinutes: 2, beatsPerBar: 4, phrase: nil)
         // Same staircase shape — only the command plateau's hold changes.
         XCTAssertEqual(fit.plateaus.map(\.bpm), ramp.plateaus.map(\.bpm))
         XCTAssertEqual(fit.plateaus.map(\.intervals), [1, 1, 6, 1, 1])
@@ -154,7 +154,7 @@ final class SessionEstimateTests: XCTestCase {
     }
 
     func testTheDwellShareDominatesTheFittedBlock() {
-        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 3, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 3, beatsPerBar: 4, phrase: nil)
         let total = SessionEstimate.seconds(forRamp: fit, beatsPerBar: 4)
         let dwell = Double(fit.dwellIntervals) * SessionEstimate.dwellIntervalSeconds(fit, beatsPerBar: 4)
         // Emergent, not enforced (ADR 0129) — but consolidation must own the bulk of the block.
@@ -168,7 +168,7 @@ final class SessionEstimateTests: XCTestCase {
     /// **5×** the recipe. ADR 0129 sub-decision 3 stopped the fit *writing* the exercise and treated
     /// that as enough; it wasn't, because the run overrode it anyway.
     func testTheFitWillNotStretchTheAuthoredDwellWithoutLimit() {
-        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 5, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 5, beatsPerBar: 4, phrase: nil)
         XCTAssertEqual(fit.dwellIntervals, 10)   // 2.5 × 4 authored, not the 21 the budget wanted
     }
 
@@ -190,7 +190,7 @@ final class SessionEstimateTests: XCTestCase {
     func testFittedDwellShrinksNoFurtherThanHalfWhenTheSlotIsTooShort() {
         // 60s target against 51.185s of fixed plateaus ⇒ the arithmetic wants a single interval; the
         // recipe's own floor (half its 4) wins instead of collapsing the hold that far.
-        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 1, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(freshRamp(), toMinutes: 1, beatsPerBar: 4, phrase: nil)
         XCTAssertEqual(fit.dwellIntervals, 2)
     }
 
@@ -198,20 +198,20 @@ final class SessionEstimateTests: XCTestCase {
 
     func testEffectiveMinutesReportTheAskWhenTheFitCanReachIt() {
         XCTAssertEqual(SessionEstimate.effectiveMinutes(forRamp: freshRamp(), plannedMinutes: 2,
-                                                        beatsPerBar: 4), 2)
+                                                        beatsPerBar: 4, phrase: nil), 2)
     }
 
     /// Where the clamp bites, the *estimate* gives way — not the recipe. A 5-minute allotment that
     /// buys 3 minutes of ramp must read as 3, or the session promises time it never spends.
     func testEffectiveMinutesReportWhatPlaysNotWhatWasAllotted() {
         XCTAssertEqual(SessionEstimate.effectiveMinutes(forRamp: freshRamp(), plannedMinutes: 5,
-                                                        beatsPerBar: 4), 3)
+                                                        beatsPerBar: 4, phrase: nil), 3)
     }
 
     func testEffectiveMinutesOfAnUnplannedBlockIsItsNaturalLength() {
         let ramp = freshRamp()
         XCTAssertEqual(SessionEstimate.effectiveMinutes(forRamp: ramp, plannedMinutes: nil,
-                                                        beatsPerBar: 4),
+                                                        beatsPerBar: 4, phrase: nil),
                        SessionEstimate.minutes(forRamp: ramp, beatsPerBar: 4))
     }
 
@@ -221,14 +221,14 @@ final class SessionEstimateTests: XCTestCase {
         let ramp = CommandRamp(working: 120, command: 120, target: 120, warmupSteps: 0,
                                intervalCount: 6, unit: .seconds, dwellIntervals: 5,
                                includeBackoff: false)
-        let fit = SessionEstimate.fitted(ramp, toMinutes: 2, beatsPerBar: 4)
+        let fit = SessionEstimate.fitted(ramp, toMinutes: 2, beatsPerBar: 4, phrase: nil)
         XCTAssertEqual(fit.dwellIntervals, 13)
         XCTAssertEqual(SessionEstimate.seconds(forRamp: fit, beatsPerBar: 4), 78, accuracy: 0.001)
     }
 
     func testNonPositiveMinutesLeavesTheRampUntouched() {
         let ramp = freshRamp()
-        XCTAssertEqual(SessionEstimate.fitted(ramp, toMinutes: 0, beatsPerBar: 4), ramp)
-        XCTAssertEqual(SessionEstimate.fitted(ramp, toMinutes: -5, beatsPerBar: 4), ramp)
+        XCTAssertEqual(SessionEstimate.fitted(ramp, toMinutes: 0, beatsPerBar: 4, phrase: nil), ramp)
+        XCTAssertEqual(SessionEstimate.fitted(ramp, toMinutes: -5, beatsPerBar: 4, phrase: nil), ramp)
     }
 }

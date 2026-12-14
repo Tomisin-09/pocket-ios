@@ -240,7 +240,7 @@ enum PracticePlanner {
             return plannedMinutes ?? freeformDefaultMinutes
         }
         return SessionEstimate.effectiveMinutes(forRamp: exercise.ramp, plannedMinutes: plannedMinutes,
-                                                beatsPerBar: exercise.beatsPerBar)
+                                                beatsPerBar: exercise.beatsPerBar, phrase: exercise.phrase)
     }
 
     /// A loop's minutes **in a block** — the passes its command-anchored ramp actually plays, fitted

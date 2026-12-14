@@ -119,15 +119,17 @@ struct PracticeSettingsPanel: View {
         }
     }
 
-    /// A hold, shown in bars or passes and stepped by one interval (D3).
+    /// A hold, shown in bars or passes and stepped by one interval (D3), or by the drill's phrase on a
+    /// drill that has one (ADR 0367 D5), when it says how many times through it plays (D8).
     private func holdRow(_ phase: RampPhase, label: String) -> some View {
         let count = shape.hold(phase) * max(1, unitsPerInterval)
         let name = "\(phase.caption) hold"
         return PhaseCountRow(label: label, caption: summary.holdCaption(phase, playedDwell: playedDwell),
                              value: count, unit: holdUnit.noun(count),
+                             spokenValue: summary.spokenHold(phase),
                              decreaseLabel: "Shorter \(name)", increaseLabel: "Longer \(name)",
                              tint: tint) { delta in
-            shape.setHold(phase, shape.hold(phase) + delta)
+            shape.stepHold(phase, by: delta)
         }
     }
 

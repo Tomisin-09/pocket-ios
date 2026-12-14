@@ -80,6 +80,10 @@ enum UITestHooks {
     /// it on the neck** (ADR 0254), whose doors stay hidden for a piece with nothing on the neck. Read
     /// app-side through `NamingPieceSeed.action(for:)`.
     static let watchPieceArgument = "-seedWatchPiece"
+    /// `-seedPhraseDrill`: puts in *Phrase test*, a drawn drill five bars long with the holds every new drill
+    /// stores, so a test can step a hold by the drill's phrase (ADR 0367). Without it, a `-uiTesting` launch
+    /// takes the drill back out. Read app-side through `PhraseDrillSeed.action(for:)`.
+    static let phraseDrillArgument = "-seedPhraseDrill"
     /// `-receiveSongPack`: at launch, writes a sent song (*Pack test*, sent by *Tester*) as Send this song
     /// writes one, a `.redmoonpractice` with no audio (ADR 0355 D2), and opens it on the receive door the
     /// way a tapped file arrives. The name is from when it was a `.redmoonpack` (ADR 0236 D8). A UI test

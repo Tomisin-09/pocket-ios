@@ -228,6 +228,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Holds go by the drill** (ADR 0367). On a drill that comes round in whole bars, every hold in
+  Practice Settings goes up and down by the drill's length: a drill 5 bars long holds for 5, 10 or 15
+  bars, so each change of tempo lands where the drill starts again, and the run ends at the end of a time
+  through. Under each hold it says how many times through the drill it plays, *once through* or *3 times
+  through*. A hold you had already set is read as the nearest whole number of times through, and saved
+  that way the next time you save. On the 5-bar drill a 16-bar command becomes 15 and each 4-bar rung 5.
+  Every hold is at least once through, so a long drill's holds can grow: the Legato preset is 11 bars
+  long, so each of its holds is now 11 bars and its run is longer. A drill that doesn't come round in whole bars, such as a scale that goes straight on, still moves a bar
+  at a time. In a session, a block's command hold is stretched or shortened in whole times through the
+  drill too. Free.
 - **Practice Settings opens a sheet** (ADR 0366). On an exercise's or a loop's run screen, and on a
   routine block's preview, Practice Settings is a row that says what the run will play. Tap it, and a
   sheet opens with the staircase at the top, lighting the phase whose row is open, over the four rows.

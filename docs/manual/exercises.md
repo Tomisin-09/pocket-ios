@@ -117,8 +117,13 @@ Every phase but Command has a switch on its row. Turn all three off and the run 
 one tempo held for its **Hold**. A phase you switch off keeps its tempo for when you switch it back.
 
 Inside a row, **Steps** is how many rungs that phase climbs or descends in, and the number is the
-number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, from
-1 to 1,000, and the **−** and **+** move it one bar at a time. Hold either one to move faster.
+number of bars the staircase draws for it. **Each step** is how long every rung holds, in bars, up to
+1,000. On a drill that comes round in whole bars, every hold goes by the drill's length: a drill 5 bars
+long holds for 5, 10 or 15 bars, so each change of tempo lands where the drill starts again, and under
+each hold it says how many times through the drill it plays, *once through* or *3 times through*. A
+hold you had set before is read as the nearest whole number of times through. On a drill that doesn't
+come round in whole bars, such as a run that goes straight on, the **−** and **+** move a bar at a
+time. Hold either one to move faster.
 
 <!-- shot: exercises/practice-settings | role: screen
      | alt: The Practice Settings sheet, with the staircase at the top and its command plateau lit, over four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold

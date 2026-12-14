@@ -28,8 +28,14 @@ struct ExerciseRunView: View {
     /// sets the warm-up by hand, which starts a new proportion.
     @State var warmupAnchor: WarmupAnchor?
     /// The run's shape — which phases play, their rungs and their holds (ADR 0221). Seeded from the
-    /// exercise, committed on Start / Save like the tempos.
+    /// exercise, committed on Start / Save like the tempos. The holds are bars, read in whole phrases of
+    /// the drill wherever they show or play (`playedShape`, ADR 0367 D6).
     @State var shape = RunShape()
+    /// The drill's phrase in the meter this screen holds (ADR 0367 D4), or `nil` when it doesn't come round in
+    /// whole bars. Kept rather than worked out on every read: measuring a drill means expanding it, and the
+    /// rows, the staircase and Save each read it several times a draw. Set on seeding, and again whenever
+    /// `phraseSource` changes.
+    @State var phrase: Int?
     /// A manually pinned **reach** (BPM), or `nil` to use the auto-derived reach (ADR 0075). Seeded
     /// from `exercise.targetTempoOverride`, committed on Start / Save. Always kept above `command`;
     /// auto-cleared locally when command is nudged up to it, mirroring the model.
@@ -73,14 +79,19 @@ struct ExerciseRunView: View {
     /// routine — there the player's Done screen carries the offer instead (ADR 0079 §7).
     @State var completion: RunCompletion?
 
-    /// The persistable setup as it stands now — what Start / Save would write.
+    /// The persistable setup as it stands now — what Start / Save would write. Its holds are the bars as
+    /// they stand; a save writes them read in whole phrases of the drill (ADR 0367 D6).
     var current: ExerciseSetupState {
         ExerciseSetupState(working: working, command: command, shape: shape, click: engine.feel,
                            targetOverride: targetOverride, backoffOverride: backoffOverride)
     }
 
-    /// True when the setup has unsaved edits — drives the Save Changes button.
-    private var isDirty: Bool { baseline.map { $0 != current } ?? false }
+    /// True when the setup has unsaved edits — drives the Save Changes button. Both setups are compared with
+    /// their holds read in the drill's phrase as it is now, so a hold that reads differently only because the
+    /// phrase moved, or a step there and back, isn't an edit (ADR 0367 D6).
+    private var isDirty: Bool {
+        baseline.map { $0.readIn(phrase: phrase) != current.readIn(phrase: phrase) } ?? false
+    }
 
     /// The **auto** reach derived from the (local) command — proportional + clamped (ADR 0045), the
     /// step sized by the drill's note speed (ADR 0332 D2); the fallback for reset-to-auto.
@@ -165,6 +176,8 @@ struct ExerciseRunView: View {
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // Arm **before** `maybeAutoStart()`, never after — see `armIfBlockRecords()`.
         .onAppear { seedIfNeeded(); armIfBlockRecords(); maybeAutoStart() }
+        // A redrawn drill, a new meter or rhythm, or a rest picked changes the phrase (ADR 0367 D6).
+        .onChange(of: phraseSource) { refreshPhrase() }
         .onChange(of: isRunning) { _, running in
             // Runs after the engine stopped and released the shared session — see the twin comment in
             // `LoopRunView`. `RecordingController`'s own lease is what keeps the take alive across it.
@@ -252,7 +265,7 @@ struct ExerciseRunView: View {
     /// session it describes the ramp fitted to the block rather than the stored recipe (ADR 0129).
     private var practiceSettings: PracticeSettingsPanel {
         PracticeSettingsPanel(
-            openPhase: $openPhase, shape: $shape,
+            openPhase: $openPhase, shape: playedShapeBinding,
             startAt: PhaseTempoControl(value: working, onStep: { adjustWorking(by: $0) },
                                        onType: { setWorking($0) }),
             command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },

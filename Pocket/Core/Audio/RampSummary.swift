@@ -96,16 +96,42 @@ struct RampSummary {
 
     /// The hold control's caption. Command's says so when a session has fitted the hold to its block
     /// (ADR 0129), so the stepper can't claim a length the run won't play.
+    ///
+    /// A hold stepping by the drill's phrase says how many times through the drill it plays instead
+    /// (ADR 0367 D8): *once through*, *3 times through*. What each hold is for comes back when the drill
+    /// steps by the bar.
     func holdCaption(_ phase: RampPhase, playedDwell: Int? = nil) -> String {
+        if phase == .command, let playedDwell, playedDwell != shape.dwell {
+            return "\(holdLabel(playedDwell)) in this session"
+        }
+        if let timesThrough = timesThrough(phase) { return timesThrough }
         switch phase {
         case .warmup: return "how long each rung holds"
-        case .command:
-            if let playedDwell, playedDwell != shape.dwell {
-                return "\(holdLabel(playedDwell)) in this session"
-            }
-            return "where the reps count"
+        case .command: return "where the reps count"
         case .reach: return "a brief touch, so keep it short"
         case .backoff: return "finish on control, not the edge"
+        }
+    }
+
+    /// What VoiceOver reads a hold's value as while it steps by the drill's phrase (ADR 0367 D8):
+    /// `15 bars, 3 times through`. `nil` when it steps by the bar, where the number and its unit say it all.
+    func spokenHold(_ phase: RampPhase) -> String? {
+        timesThrough(phase).map { "\(holdLabel(shape.hold(phase))), \($0)" }
+    }
+
+    /// The hold's times through the drill, in words, or `nil` when it doesn't step by a phrase.
+    private func timesThrough(_ phase: RampPhase) -> String? {
+        guard shape.holdStep > 1 else { return nil }
+        return Self.timesThrough(shape.hold(phase) / shape.holdStep)
+    }
+
+    /// A count of times through the drill (ADR 0367 D8): *once through*, *twice through*, *3 times
+    /// through*.
+    static func timesThrough(_ count: Int) -> String {
+        switch count {
+        case ...1: return "once through"
+        case 2: return "twice through"
+        default: return "\(count) times through"
         }
     }
 

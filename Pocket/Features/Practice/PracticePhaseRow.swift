@@ -82,6 +82,9 @@ struct PhaseCountRow: View {
     let value: Int
     /// A unit after the number — "bars", "passes" — or `nil` for a bare count.
     var unit: String?
+    /// What VoiceOver reads the value as, when the number and unit don't say it all: a hold stepping by
+    /// the drill's phrase reads `15 bars, 3 times through` (ADR 0367 D8). `nil` reads the two as shown.
+    var spokenValue: String?
     /// VoiceOver names for the two buttons: "Fewer warm-up steps" / "More warm-up steps".
     let decreaseLabel: String
     let increaseLabel: String
@@ -112,7 +115,22 @@ struct PhaseCountRow: View {
             .minimumScaleFactor(0.6)
             .frame(width: 56)
             .accessibilityElement(children: .combine)
+            .modifier(SpokenCount(text: spokenValue))
             StepperButton(symbol: "plus", label: increaseLabel, tint: tint) { onStep(1) }
+        }
+    }
+}
+
+/// A count's VoiceOver label when it says more than its number and unit, and nothing otherwise, so a
+/// count without one reads exactly as it did.
+private struct SpokenCount: ViewModifier {
+    let text: String?
+
+    func body(content: Content) -> some View {
+        if let text {
+            content.accessibilityLabel(Text(text))
+        } else {
+            content
         }
     }
 }
