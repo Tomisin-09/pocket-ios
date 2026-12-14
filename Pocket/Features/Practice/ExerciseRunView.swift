@@ -37,9 +37,10 @@ struct ExerciseRunView: View {
     /// A manually pinned **backoff floor** (BPM), or `nil` to use the auto derivation (note 6).
     /// Seeded from `exercise.backoffTempoOverride`, committed on Start / Save. Kept below `command`.
     @State var backoffOverride: Int?
-    /// The top-level "Practice Settings" disclosure — collapsed by default (V1 feedback).
+    /// Whether the Practice Settings sheet is showing (ADR 0366).
     @State var showSettings = false
-    /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned.
+    /// The open phase row (ADR 0221 D1) — Command to start, the one most often tuned. Kept here, so
+    /// the sheet opens again on the row it closed on (ADR 0366 D5).
     @State var openPhase: RampPhase? = .command
     /// Whether the Click row's Time & feel is showing (ADR 0365 D3): set up, outside a routine.
     @State var showingClick = false
@@ -118,18 +119,14 @@ struct ExerciseRunView: View {
                     if let sheet = exercise.strumChordSheet {
                         StrumChordsPreview(sheet: sheet, editShape: editShapeAction)
                     }
-                    // Practice Settings (collapsed by default) in every context. In a routine it's the
-                    // *ramp shape* you tune — tempo + steps; the library-only affordances (promote,
-                    // Save, journal, meter) still drop out below (ADR 0077).
-                    practiceSettings
+                    // Practice Settings in every context: a row that opens its sheet (ADR 0366). In a
+                    // routine it's the *ramp shape* you tune — tempo + steps; the library-only
+                    // affordances (promote, Save, journal, meter) still drop out below (ADR 0077).
+                    PracticeSettingsRow(summary: practiceSettings.summary.header, onOpen: openSettings)
                     // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
                     if routineContext == nil { backingSection }
                 }
-                RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
-                              currentIndex: isRunning ? engine.currentRampPlateau : nil,
-                              nextIndex: isRunning ? engine.warningNextPlateau : nil,
-                              highlightedPhase: showSettings ? openPhase : nil,
-                              lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
+                stairs
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
                     PracticeReviewBar(journalCount: exercise.journal.count,
@@ -194,6 +191,9 @@ struct ExerciseRunView: View {
         .sheet(isPresented: $showingClick) {
             TimeAndFeelSheet(engine: engine, host: .exercise(playsStrumPattern: runStrumPattern != nil))
         }
+        .sheet(isPresented: $showSettings) {
+            PracticeSettingsSheet(panel: practiceSettings, stairs: stairs)
+        }
         .fullScreenCover(item: $completion) { finished in
             // Reuse the routine block's Done screen for a standalone finish (ADR 0079) — the same
             // completion beat + optional mastery + note + the editable command revision, minus the
@@ -244,14 +244,15 @@ struct ExerciseRunView: View {
 
     // MARK: - Setup (stopped)
 
-    /// The collapsible **Practice Settings** panel (V1 feedback), a row per phase (ADR 0221). The
-    /// edits still live in this view's state until Start or Save (ADR 0057).
+    /// **Practice Settings**, a row per phase (ADR 0221): the screen's row says its summary, and its
+    /// sheet holds the rows (ADR 0366). The edits still live in this view's state until Start or Save
+    /// (ADR 0057).
     ///
     /// The command hold it reports as played is read off `routine`, not `shape`, so inside a generated
     /// session it describes the ramp fitted to the block rather than the stored recipe (ADR 0129).
-    private var practiceSettings: some View {
+    private var practiceSettings: PracticeSettingsPanel {
         PracticeSettingsPanel(
-            expanded: $showSettings, openPhase: $openPhase, shape: $shape,
+            openPhase: $openPhase, shape: $shape,
             startAt: PhaseTempoControl(value: working, onStep: { adjustWorking(by: $0) },
                                        onType: { setWorking($0) }),
             command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
@@ -259,6 +260,20 @@ struct ExerciseRunView: View {
             reach: reachControl, settleAt: settleAtControl,
             playedDwell: routine.dwellIntervals,
             tint: PocketColor.practice, onToggle: { haptic(.light) })
+    }
+
+    private func openSettings() {
+        showSettings = true
+        haptic(.light)
+    }
+
+    /// The run's staircase: on the screen, and pinned in the Practice Settings sheet (ADR 0366 D2),
+    /// which lights the open row's phase on its copy. The screen's own never lights one (D3).
+    private var stairs: RoutineStairs {
+        RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
+                      currentIndex: isRunning ? engine.currentRampPlateau : nil,
+                      nextIndex: isRunning ? engine.warningNextPlateau : nil,
+                      lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
     }
 
     /// The "Edit shape" action handed to the template preview cards (ADR 0077) — opens the

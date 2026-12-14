@@ -1,7 +1,7 @@
 import XCTest
 
 /// The manual's **exercise run** figures (ADR 0165, Phase 5) — the screen a drill opens on, its
-/// settings panel, the staircase across the middle of it, and the run itself.
+/// Practice Settings sheet, the staircase across the middle of it, and the run itself.
 ///
 /// Rides in the `exercises` pass, on its own erased device, because a run that reaches its own end
 /// logs practice history. On one shared device that write would be retroactive — it lands in the
@@ -26,15 +26,15 @@ final class ManualExerciseShots: ManualShotCase {
     /// screen, and everything its alt text names is inside the full frame already.
     ///
     /// Both ends of the picture are asserted, which is what makes sharing a frame legitimate rather
-    /// than convenient. `Practice settings, …` is the collapsed summary at the top; `Start training`
-    /// is the control at the bottom; the staircase's own phase labels sit between them. A screen that
-    /// had grown enough to push either end out of shot fails here instead of producing a figure whose
-    /// caption promises something outside the crop.
+    /// than convenient. `Practice settings` is the row at the top; `Start training` is the control at
+    /// the bottom; the staircase's own phase labels sit between them. A screen that had grown enough
+    /// to push either end out of shot fails here instead of producing a figure whose caption promises
+    /// something outside the crop.
     ///
-    /// The summary is matched by prefix. Its full label carries the drill's tempos — `Practice
-    /// settings, 76→90 · reach 95 BPM` — and pinning those would make this fail on a seed change
-    /// rather than on the thing the figure is about. `90 BPM` **is** pinned, because that is the
-    /// command plateau the marker names in so many words.
+    /// The row is matched by its label alone. Its summary carries the drill's tempos — `76 → 90 ·
+    /// reach 95 · back to 85 BPM`, its value since ADR 0366 — and pinning those would make this fail on
+    /// a seed change rather than on the thing the figure is about. `90 BPM` **is** pinned, because that
+    /// is the command plateau the marker names in so many words.
     /// It also serves the manual's **record-arm glyph**, `journal/record-arm`: the record control is
     /// on the *setup* screen and gone once a run starts. It used to serve the quick-note pencil too,
     /// until ADR 0221 D7 took the pencil off the stopped screen — the review bar's Journal writes
@@ -48,7 +48,7 @@ final class ManualExerciseShots: ManualShotCase {
                 assertingOnScreen: "Alternate Picking",
                 alsoRequiring: ["90 BPM", "warm-up", "command", "reach", "back off",
                                 "Record this session"],
-                orBeginningWith: ["Practice settings,", "Start training"],
+                orBeginningWith: ["Practice settings", "Start training"],
                 alsoServing: ["exercises/staircase", "journal/record-arm"])
     }
 
@@ -124,73 +124,40 @@ final class ManualExerciseShots: ManualShotCase {
                 alsoServing: ["reference/quick-note"])
     }
 
-    /// `exercises/practice-settings` — the panel expanded: four phase rows (ADR 0221 D1), with
-    /// Command's open, as it is on arrival.
+    /// `exercises/practice-settings` — the Practice Settings sheet (ADR 0366): the staircase pinned at
+    /// the top, lighting Command's plateau, over the four phase rows (ADR 0221 D1), with Command's row
+    /// open, as it is on arrival (D5).
     ///
-    /// Gated on something the collapsed screen does not have — the summary line above it reads
-    /// `76 → 90 · reach 95 · back to 85 BPM` and is a single element. That distinction is the whole
-    /// gate.
-    /// The first walk of this screen tapped the summary, waited on nothing, and dumped a tree
-    /// **byte-identical** to the one before it — a tap that changed nothing, reported as a step that
-    /// worked. Nothing but the comparison caught it, and a capture in its place would have been the
-    /// collapsed screen filed under the expanded figure's name.
+    /// **Gated on the sheet's own bar.** A sheet leaves the run screen in the tree behind it, so the
+    /// run screen's `Alternate Picking` bar would answer for a sheet that never opened. `Practice
+    /// Settings` is a bar only the sheet has.
+    ///
+    /// The row is tapped through `tap(_:revealing:)`, which the old disclosure header couldn't be: a
+    /// header stayed where it was when it worked, so every retry folded the panel back up. The row
+    /// opens a sheet over itself, which is the kind of control that helper's retry is sound for.
     @MainActor
     func testPracticeSettings() {
         let app = launchForShoot()
         openAlternatePicking(in: app)
 
-        // Gated on `Raise Command` — a `StepperButton` in the open Command row, which exists only once
-        // the panel is open. It was `Raise Working` until ADR 0221 put the floor inside a Warm-up
-        // row that starts closed. A row's own title is the weaker gate: it is merged into the row's
-        // button label, and a gate that *might* not exist when the thing did happen is
-        // indistinguishable from one that correctly says nothing happened.
-        // **Tapped once, by hand, and deliberately not through `tap(_:revealing:)`.**
-        //
-        // That helper retries when the control it tapped is still hittable, on the reasoning that a
-        // control which is still there did not do anything. For a *disclosure header* that reasoning
-        // is inverted: the header stays exactly where it is when it works, so the retry fires every
-        // time — and each retry toggles the panel back. Three attempts is expand, collapse, expand,
-        // reported as "tapped 3× and the expanded panel never appeared".
-        //
-        // `showSettings` defaults to `false`, so one tap is all this needs.
-        let summary = app.buttons
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Practice settings,")).firstMatch
-        XCTAssertTrue(summary.waitForExistence(timeout: Self.shootTimeout),
-                      "no Practice Settings header on the run screen.\n\(stepLog)")
-        //
-        // **Except when that tap is lost**, as on 2026-10-03: the screen after it was one page with no
-        // rows. So the rows are looked for — waited on, then swiped down to, since the panel opens
-        // below the fold — and the header is tapped again, back at the top, only once they are
-        // nowhere. A tap that worked is never followed by another, so the toggle can't undo it.
-        let raise = app.buttons["Raise Command"]
-        var open = false
-        for attempt in 1...3 where !open {
-            awaitHittable(summary)
-            summary.tap()
-            note("tapped the Practice Settings header" + (attempt > 1 ? " (attempt \(attempt))" : ""))
-            open = raise.waitForExistence(timeout: 5)
-            for _ in 0..<3 where !open {
-                app.swipeUp(velocity: .slow)
-                open = raise.exists
-            }
-            if !open { for _ in 0..<3 { app.swipeDown(velocity: .slow) } }
-        }
-        XCTAssertTrue(open, "the Practice Settings panel never opened.\n\(stepLog)")
-        note("expanded the Practice Settings panel")
+        tap(app.buttons["Practice settings"], labelled: "the Practice Settings row",
+            revealing: app.navigationBars["Practice Settings"], called: "the Practice Settings sheet")
 
-        // The panel opens *below the fold*, and an element off the bottom of a scroll view is not in
-        // the tree at all — so waiting on `Raise Command` where it stood would have waited forever
-        // however many times the header was tapped. `scrollIntoFrame` handles the absent case
-        // (`element.exists ? element.frame : .zero`, then swipe) and is the only thing that can
-        // distinguish "not scrolled to" from "not there", which its failure message then says.
-        scrollIntoFrame(raise, called: "the open Command row", in: app)
+        // `Raise Command` is a `StepperButton` in the open Command row, which exists only once the sheet
+        // is up with that row open. A row's own title is the weaker gate: it is merged into the row's
+        // button label, and it is there whether or not the row is open.
+        let raise = app.buttons["Raise Command"]
+        XCTAssertTrue(raise.waitForExistence(timeout: Self.shootTimeout),
+                      "the sheet opened without Command's row open.\n\(stepLog)")
+        note("the sheet is up with Command's row open")
 
         // The three switches are the optional phases' own labels; Command has none (D2), so its row
-        // is matched by the start of its label and its open controls by name.
+        // is matched by the start of its label and its open controls by name. `Run length` is the
+        // pinned staircase's last line, so the top of the sheet is asserted as well as its rows.
         capture(app, slug: "exercises/practice-settings",
-                assertingOnScreen: "Alternate Picking",
-                alsoRequiring: ["Warm-up", "Reach", "Back off", "Command tempo", "Hold"],
-                orBeginningWith: ["Command, "])
+                assertingOnScreen: "Practice Settings",
+                alsoRequiring: ["Warm-up", "Reach", "Back off", "Command tempo", "Hold", "Done"],
+                orBeginningWith: ["Command, ", "Run length"])
     }
 
     /// `exercises/configure` — the second step of creating a drill.

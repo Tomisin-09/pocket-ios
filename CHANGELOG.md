@@ -220,6 +220,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Practice Settings opens a sheet** (ADR 0366). On an exercise's or a loop's run screen, and on a
+  routine block's preview, Practice Settings is a row that says what the run will play. Tap it, and a
+  sheet opens with the staircase at the top, lighting the phase whose row is open, over the four rows.
+  A drill's fretboard or strum lane no longer pushes the staircase out of sight while you shape the
+  run. **Done** closes it. Your changes still wait for **Save changes** or Start on a run screen, and
+  are kept as you make them on a block's preview. The screen keeps its own staircase, which no longer
+  lights a phase.
 - **The band waits for a ramp's count-in, and turns down for a take** (ADR 0360). With a ramp counting
   you in, the drone and the chords come in on the bar it counts in to, so the chords' first bar is the
   first bar you play; before, they came in under the count-in and ran a bar ahead. While a take records

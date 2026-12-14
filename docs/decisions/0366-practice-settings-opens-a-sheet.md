@@ -1,6 +1,7 @@
 # ADR 0366 — Practice Settings opens a sheet, with the staircase over the rows
 
-- **Status:** Proposed 2026-12-14. Tomisin asked for it that day, after the phone pass of ADR 0365:
+- **Status:** Accepted 2026-12-14 (*"build the sheet first"*), and built on
+  `pocket-542-practice-settings-sheet`. Tomisin asked for it that day, after the phone pass of ADR 0365:
   *"with how click and I'm guessing backing opens up a new sheet, should we do the same with practice
   settings for the ramp? That way, there's more space to view the changes to the ramp without the
   fretboard or other settings in the way?"* The mockup came first (*"go, loops too, mockup first"*).
@@ -9,8 +10,6 @@
   - the run screen keeps its staircase (D3);
   - Done only closes the sheet (D4);
   - Command's row is the one open first (D5).
-
-  The build waits for Tomisin's go.
 - **Date:** 2026-12-14
 - **Amends:** ADR 0221 — D1's disclosure goes. Practice Settings becomes a row that opens a sheet. The
   four rows move into the sheet, under a staircase of the sheet's own, which lights the open row's
@@ -201,3 +200,22 @@ One slice, because the four screens share the panel.
      rows room;
    - a tempo typed in the sheet stays clear of the keyboard.
 5. The manual and its figure.
+
+### As built
+
+- **The host builds the panel once** and hands it to both `PracticeSettingsRow` (its summary) and
+  `PracticeSettingsSheet` (its rows), so the row and the sheet can't word the run differently. The
+  sheet takes the screen's own `RoutineStairs` and lights the open phase on its copy, so the two
+  staircases are the same drawing.
+- **The sheet's staircase is capped at the first accessibility text size.** Build step 4's check found
+  it: at the largest size on the iPhone SE, its signpost, captions and two-line length line took nearly
+  half the screen, and an open row had a sliver to scroll in. Capped, it takes under a third, and the
+  open row's controls show whole. The rows keep every size, and so does the screen's own staircase. The
+  same cap fixed the chord card in ADR 0363.
+- **A typed tempo stays in view.** With the number pad up, the rows scroll the field just above it.
+  The app's keyboard checkmark sits over that row's **+** while you type, as it does on other screens.
+- **`ExerciseClickUITests` needed no change.** It only finds the row, by the start of its label, which
+  still reads *Practice settings*. The two new tests are `PracticeSettingsSheetUITests`.
+- **The figure `exercises/practice-settings` becomes a `screen`**, the sheet at full height, and its
+  marker says so. It is reshot with the 1.7 figures, once every slice is built; until then the filed
+  image is still the open panel.

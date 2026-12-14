@@ -17,7 +17,7 @@ marker grammar in [README.md](README.md).
 |---|---|---|---|---|
 | `exercises/configure` | `screen` | `exercises` | New exercise sheet, Warm-up template chosen, top of the configure step |  |
 | `exercises/library` | `screen` | `exercises` | seeded library, Practice ▸ Exercises, several templates present |  |
-| `exercises/practice-settings` | `panel` | `exercises` | seeded library, an exercise run screen, Practice Settings expanded |  |
+| `exercises/practice-settings` | `screen` | `exercises` | seeded library, an exercise run screen, the Practice Settings sheet open on arrival |  |
 | `exercises/run-live` | `screen` | `exercises` | seeded library, an exercise run screen, running past the count-in |  |
 | `exercises/run-setup` | `screen` | `exercises` | seeded library, Exercises, "Alternate Picking" opened, stopped |  |
 | `exercises/staircase` | `band` | `exercises` | seeded library, an exercise run screen, staircase visible |  |
