@@ -11,6 +11,9 @@
   - D5: there's no toast after Save. VoiceOver hears the toast's words instead.
   - D3: in another key, *Count again* sits beside the naming button.
 
+  After trying it on their phone, Tomisin asked for a bigger pad, up to where the thumbs reach holding the
+  phone in two hands (D4).
+
   Built on `pocket-547-repeat-and-all-named`.
 - **Date:** 2026-12-15
 - **Amends:** ADR 0225 — **D1**: Count the notes is a sheet. It opens from the *Transcribe this lick*
@@ -59,7 +62,7 @@ for and where you are: Count · Name · Tab.
 | **D1** | **One card, where the two sections were.** Count the notes and *Saved on this loop* become one section, the *Transcribe* card, under *Note what you hear*. Its title says what it's for, by the loop's type: *Transcribe this lick*, *this riff*, *this passage*, or *this loop* for a loop with no type. A Chords loop's card is *Transcribe these chords*. A row of steps heads the card, **Count · Name · Tab**, and each step is done (filled, ✓), next (ringed, bold) or still to come (grey). Count is done once a piece is saved. Name is done once every note has a name, which is 0373's *all named*. Tab is done once every note is on the neck. A Chords loop has two steps, Count and Name, because a progression named by ear is finished there (0373 D7's reading). The screen's opening line says the same thing in words: *…or work out its tab below* (*its chords* on a Chords loop). |
 | **D2** | **Before a piece, the card shows what you'll get.** A blank tab, with the tuner's strings and *Your tab appears here*. Then the line *Count the notes in the lick, then name each one on the neck. It becomes tab, on the song map and in the Journal.* A Chords loop's line is *Count the chords, then name each one by ear. They go on the song map and in the Journal*, with no blank tab. Once a pass is counted, a third line appears: *2 passes counted this visit. They're still there when you open it.* Last comes the **Count the notes** button. |
 | **D3** | **With a piece, the card shows the piece and the ways to work on it.** The piece is drawn as it is everywhere (`PieceDrawing`, 0234 D8). Once every note has a name, 0373's green *✓ All N named* line follows the drawing. Until then the card says nothing more, because the piece's own line already says *3 unnamed*. Below that come the snags, then **Watch it on the neck** (filled once all are named, quiet before), then **Name the notes** and **Count again** side by side, then the Versions row. The footer: *Counting again keeps this one as an earlier version. The Journal lists the one in use under Pieces.* In another key, the hidden names (0305 D5) keep their words and their button inside the card, with *Count again* beside it: a count doesn't depend on the key. |
-| **D4** | **Counting has its own sheet.** *Count the notes* and *Count again* open one sheet, titled **Count the notes**. In order: **Cancel** and **Save** in the bar; the loop's name with *tap once for every note you hear*; ▶, the tempo's − and +, and **Show beats** in one row; the count; the pass rows; **Clear**, or **Undo clear**, with *Save keeps pass N*; and the pad, pinned at the bottom where the thumb is. With no rows yet, the rows' space says *Your passes appear here, one row each. When two agree, you have the count.* ▶ is 0234 D2's button, and the tempo is the screen's own, since there's one player (Watch's sheet has the same row). The key control stays on the screen, because counting works the same in any key. *Show beats* moves under the other controls when the row doesn't fit. |
+| **D4** | **Counting has its own sheet.** *Count the notes* and *Count again* open one sheet, titled **Count the notes**. In order: **Cancel** and **Save** in the bar; the loop's name with *tap once for every note you hear*; ▶, the tempo's − and +, and **Show beats** in one row; the count; the pass rows; **Clear**, or **Undo clear**, with *Save keeps pass N*; and the pad, pinned at the bottom. The pad fills the bottom 36% of the sheet, up to where the thumbs reach when the phone is held in two hands (Tomisin's phone pass). With no rows yet, the rows' space says *Your passes appear here, one row each. When two agree, you have the count.* ▶ is 0234 D2's button, and the tempo is the screen's own, since there's one player (Watch's sheet has the same row). The key control stays on the screen, because counting works the same in any key. *Show beats* moves under the other controls when the row doesn't fit. |
 | **D5** | **Save, Cancel and the visit.** **Save** does what it did (0233 D3): the pass becomes the piece in use, and any piece already there is kept as an earlier version. Then the loop stops, finishing any take first, and the sheet closes onto the card, whose steps have moved on. VoiceOver says *Saved, 6 notes. Next, name them.* **Cancel**, or a swipe down, closes the sheet and keeps everything. Passes are the visit's scratch paper (0225 D2): they outlast the sheet, but not leaving Active listening. The loop is left as it was. |
 | **D6** | **Every host gets it.** The sheet hangs from `EarTrainingView`'s body root, as Name the notes' sheet does, so all three hosts have it: the loop's edit sheet, the Loops screen and a routine's ear block. The count follows the loop from that body, not from the sheet, so a loop started before the sheet opens counts from the right pass. |
 
@@ -95,14 +98,18 @@ for and where you are: Count · Name · Tab.
   wordings, so the pad doesn't change height when the loop starts or a nudge shows, and its edge never
   moves under the thumb. Name the notes' *Missed a note?* pad is the same view and gains the same. The
   count sheet's pinned pad caps its words at the first accessibility size, as Practice Settings' pinned
-  staircase does (0366): uncapped, it took half the SE's height and covered ▶ and the tempo.
+  staircase does (0366): uncapped, it took half the SE's height and covered ▶ and the tempo. Since the
+  phone pass the pad fills the bottom 36% of the sheet (`CountTheNotesSheet.padHeight`): 268 points on a
+  402 × 874 phone, where it was 118. It's a share of the sheet's own measured height, so it holds on the
+  SE and in landscape, and it's never under 118.
 - **The host:** `EarTrainingView` presents the sheet, and follows `player.isPlaying` for the count.
 - **0373's line** is `AllNamedCaption`, shared by Name the notes' strip and the card.
 - **UI test:** counting is driven for the first time: count, Cancel and the visit's line, count again,
   Save, and the card moves on. The naming seed now also clears earlier versions and any piece on its other
-  loop, so the counting test leaves nothing for the next one.
+  loop, so the counting test leaves nothing for the next one. It also checks that the pad's top is at least
+  30% of the screen up.
 - **Docs:** the manual's Count the notes and saved-piece paragraphs, Watch's doors, PROJECT.md,
   architecture and the design brief, and the CHANGELOG. The *saved-piece* figure and a new count-sheet
   figure go in the reshoot notes.
-- **Owed:** a phone pass (does counting on the sheet feel quicker than in the Form?), VoiceOver, and the
-  reshoot.
+- **Owed:** the bigger pad on a phone, VoiceOver, and the reshoot. Tomisin tried counting on the sheet on
+  their phone on 12-15, was happy with it, and asked only for the bigger pad.

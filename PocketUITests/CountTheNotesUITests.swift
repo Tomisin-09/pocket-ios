@@ -36,6 +36,7 @@ final class CountTheNotesUITests: UITestCase {
         XCTAssertFalse(save.isEnabled, "Save with nothing counted")
         countAPass(in: app)
         XCTAssertTrue(save.isEnabled, "a counted pass should be saveable")
+        assertThePadReachesTheThumbs(in: app)
         attach(app, named: "count-sheet-a-pass")
 
         // Cancel keeps it for the visit (D5): the card says so, and it's there when the sheet opens again.
@@ -84,6 +85,20 @@ final class CountTheNotesUITests: UITestCase {
         XCTAssertTrue(waitForLabel("Play the loop", on: play), "the loop didn't stop", file: file, line: line)
         XCTAssertTrue(app.staticTexts["count.saveKeeps"].waitForExistence(timeout: Self.uiTimeout),
                       "no pass to save after counting", file: file, line: line)
+    }
+
+    /// The pad reaches up to where the thumbs are, holding the phone in two hands (D4, from the phone pass):
+    /// its top edge is at least 30% of the screen up from the bottom. At its least height, 118 points, its top
+    /// was 160 points up the iPhone 17's 874 (18%).
+    @MainActor
+    private func assertThePadReachesTheThumbs(in app: XCUIApplication, file: StaticString = #filePath,
+                                              line: UInt = #line) {
+        let pad = app.descendants(matching: .any)["count.pad"]
+        let screen = app.windows.firstMatch.frame
+        let reach = screen.maxY - pad.frame.minY
+        XCTAssertGreaterThanOrEqual(reach, screen.height * 0.3,
+                                    "the pad's top is \(Int(reach)) points up a \(Int(screen.height))-point screen",
+                                    file: file, line: line)
     }
 
     /// Song library ▸ the seeded song ▸ hold the loop ▸ *Active listening*.

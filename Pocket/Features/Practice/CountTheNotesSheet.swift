@@ -8,9 +8,10 @@ import SwiftUI
 ///
 /// Its parts are the section it was: the count, the pass rows, the beats, the long-pass tip, Clear and Undo
 /// clear. What the sheet adds (0374 D4): **Cancel** and **Save** in the bar, the loop's ▶ with the tempo's −
-/// and + beside *Show beats*, and the pad pinned at the bottom where the thumb is, so a scroll never starts on
-/// it. ▶ is the screen's own transport (`LoopTransport`, 0234 D2) and the tempo the screen's player, so they
-/// can't drift apart. The key stays on the screen: a count is the same in any key.
+/// and + beside *Show beats*, and the pad pinned at the bottom, so a scroll never starts on it. The pad
+/// reaches up to where the thumbs are when the phone is held in two hands: the bottom 36% of the sheet. ▶ is
+/// the screen's own transport (`LoopTransport`, 0234 D2) and the tempo the screen's player, so they can't
+/// drift apart. The key stays on the screen: a count is the same in any key.
 ///
 /// **Cancel**, or a swipe, closes it and keeps the passes: they're the visit's scratch paper (0225 D2), owned
 /// by the screen's `CountTheNotesModel`, so they're there when it opens again (0374 D5). **Save** keeps the
@@ -34,6 +35,8 @@ struct CountTheNotesSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var saveFailed = false
+    /// The sheet's height, which the pad takes its share of (0374 D4).
+    @State private var sheetHeight: CGFloat = 0
     @AppStorage(AppSettings.Key.countShowsBeats) private var showsBeats = AppSettings.countShowsBeatsDefault
 
     /// Beats show only when the switch is on **and** the song has a grid to draw.
@@ -63,10 +66,10 @@ struct CountTheNotesSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
             }
-            // Pinned where the thumb is, out of the scroll: a swipe that starts on it counts (0374 D4).
+            // Pinned where the thumbs are, out of the scroll: a swipe that starts on it counts (0374 D4).
             .safeAreaInset(edge: .bottom) {
                 TapPad(words: .count, isLive: player.isPlaying, flashToken: model.flashToken,
-                       nudgeToken: model.nudgeToken) {
+                       nudgeToken: model.nudgeToken, height: Self.padHeight(sheet: sheetHeight)) {
                     model.tap(clock: player.loopClock())
                 }
                 // Capped, as Practice Settings' pinned staircase is: at the largest sizes its words grew the
@@ -94,10 +97,19 @@ struct CountTheNotesSheet: View {
                 }
             }
         }
+        // The whole sheet, bar included: the pad's height doesn't feed back into it.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetHeight = $0 }
         .presentationDetents([.large])
         .saveFailedAlert(isPresented: $saveFailed) {
             if modelContext.saveOrLog() { saved() } else { saveFailed = true }
         }
+    }
+
+    /// The pad's height (0374 D4, from Tomisin's phone pass): its top edge 36% of the way up the sheet, where the
+    /// thumbs reach holding the phone in two hands, less the 8 points under it. Never under the pad's least
+    /// height, which it has before the sheet is measured; its words can still make it taller.
+    static func padHeight(sheet: CGFloat) -> CGFloat {
+        max(TapPad.leastHeight, sheet * 0.36 - 8)
     }
 
     /// *Verse riff · tap once for every note you hear*, or the second half alone for a loop with no name.

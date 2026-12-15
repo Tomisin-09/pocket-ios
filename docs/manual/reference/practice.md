@@ -238,12 +238,13 @@ has a name, and Tab once every note is on the neck. A chords loop stops at Name.
 card shows a blank tab, `Your tab appears here`, and a `Count the notes` button.
 
 `Count the notes` opens a sheet of its own. Its play button, beside the tempo's − and +, starts and stops
-the same loop as the big button behind it, at the same tempo. While the loop plays, tap the pad at the
-bottom once for every note you hear. Each pass through the loop gets its own row of dots, the one playing
-now on top, so you can see when your passes agree. Tap a row to pick that pass. `Show beats` adds the
-song's beat lines and a count for each beat. It stays off until you turn it on, and only appears once the
-song has a tempo and its 1. A pass of more than 24 notes gets a suggestion under the rows once the loop
-stops: loops of around 16 notes are easier to transcribe, so a long lick goes easier as two or three loops.
+the same loop as the big button behind it, at the same tempo. While the loop plays, tap the pad once for
+every note you hear. It fills the bottom third of the sheet, where your thumbs reach when you hold the
+phone in both hands. Each pass through the loop gets its own row of dots, the one playing now on top, so
+you can see when your passes agree. Tap a row to pick that pass. `Show beats` adds the song's beat lines
+and a count for each beat. It stays off until you turn it on, and only appears once the song has a tempo
+and its 1. A pass of more than 24 notes gets a suggestion under the rows once the loop stops: loops of
+around 16 notes are easier to transcribe, so a long lick goes easier as two or three loops.
 
 Pick the pass you trust and tap `Save`, at the top. The line beside `Clear` says which pass it keeps.
 The sheet closes, the loop stops, and the piece is on the card, with `Name the notes` and `Count again`

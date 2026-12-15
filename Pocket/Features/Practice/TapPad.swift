@@ -38,8 +38,11 @@ struct TapPad: View {
     let flashToken: Int
     let nudgeToken: Int
     /// The least the pad is tall. Its words make it taller at the largest text sizes.
-    var height: CGFloat = 118
+    var height: CGFloat = TapPad.leastHeight
     let onTap: () -> Void
+
+    /// How tall the pad is when its host doesn't say: what it was in the count's section (ADR 0225).
+    static let leastHeight: CGFloat = 118
 
     @State private var isPressed = false
     @State private var flashing = false
