@@ -401,7 +401,11 @@ not) and plays them while *Follow the drill's chords* is on, never storing them 
 `playedLoop`); a loop of its own plays in the drill's key and is kept in the key it was last changed in.
 Its `ChordSchedule` counts bars from the drill's first (`inStepWithTheDrill`), so chords that load late
 come in on the drill's bar. The drone never joins the chords' key there (`joinBandKey` is the
-metronome's). Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
+metronome's). What the exercise's holds step by is a `HeldPhrase` (0369 D4): the drill's phrase
+(`Exercise.drillPhrase`, ADR 0367 D4) and, while the chords play a loop of the drill's own with
+`ChordsSettings.keepsInStep` on, their bars, met at the least common multiple. `Exercise.phrase` reads it
+with the stored band, for the block preview, the planner and a routine; the run screen reads the
+engine's chords (`MetronomeChords.barsInStep`), so a change on the band sheet reaches the rows at once. Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
 releases the session 0.3 s later. The Debug screen it was first heard on (*Hear the drone*) never
 shipped; its lessons are `docs/audio-gotchas.md`.
 

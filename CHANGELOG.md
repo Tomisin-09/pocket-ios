@@ -35,7 +35,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   moves with the drill. The chords come in on the drill's bar after the count-in, even when their
   sounds load late. The Backing row names them (*4/4 · Am–Dm–Am–Em · Rock*, or *The drill's chords*),
   the click can now go off under the chords too, and **Save as exercise…** and **Make exercise…** at the
-  metronome bring the chords along. An exercise's drone still follows the drill, not the chords. Free.
+  metronome bring the chords along. An exercise's drone still follows the drill, not the chords. Under
+  **Practice Settings**, **Keep in step with the chords**, on to start, makes every hold last until the
+  drill and the chords start again together: a 5-bar drill over 4 bars of chords holds for 20 bars, and
+  each hold reads *drill ×4, chords ×5*. Off, holds go by the drill and the chords loop on their own.
+  Free.
 - **Two chords in a bar** (ADR 0372). On the metronome's Chords page, a bar's picker has **Split this
   bar**: the bar gets a second chord from halfway through (beat 3 in 4/4), and reads *G | C*. Choose which
   chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the

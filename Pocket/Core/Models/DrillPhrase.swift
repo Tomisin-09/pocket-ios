@@ -94,11 +94,11 @@ extension FretboardContent {
 // MARK: - The exercise's phrase, and its holds read in it
 
 extension Exercise {
-    /// The exercise's phrase in a bar of `beatsPerBar` (ADR 0367 D4). The run screen asks with the meter it
+    /// The drill's phrase in a bar of `beatsPerBar` (ADR 0367 D4). The run screen asks with the meter it
     /// holds for *Save changes* (ADR 0365 D3), because Start plays that meter; everything else reads `phrase`,
     /// in the stored meter. A phrase longer than the longest hold is no phrase, since no hold could play it
     /// even once (D5).
-    func phrase(beatsPerBar: Int) -> Int? {
+    func drillPhrase(beatsPerBar: Int) -> Int? {
         let bars: Int?
         switch kind {
         case .fretboard: bars = fretboardContent?.phraseBars(instrument: instrument, beatsPerBar: beatsPerBar)
@@ -110,8 +110,23 @@ extension Exercise {
         return bars.flatMap { $0 <= RunShape.exerciseHoldCeiling ? $0 : nil }
     }
 
-    /// The exercise's phrase in its own meter: what the block preview, the planner and a routine read.
-    var phrase: Int? { phrase(beatsPerBar: beatsPerBar) }
+    /// What the exercise's holds step by in a bar of `beatsPerBar` (ADR 0369 D4): the drill's phrase, with the
+    /// chords of its stored band while they play a loop of the drill's own and keep in step with it.
+    func heldPhrase(beatsPerBar: Int) -> HeldPhrase {
+        let chords = band.chords
+        // Only asked when it could matter: reading the drill's chords means expanding the drill.
+        let following = chords.isOn && chords.keepsInStep && chords.followsDrill
+            && drillHarmony(beatsPerBar: beatsPerBar).followed != nil
+        return HeldPhrase(drill: drillPhrase(beatsPerBar: beatsPerBar),
+                          chords: chords.barsInStep(followingTheDrill: following))
+    }
+
+    /// What the holds step by in the exercise's own meter: what the block preview, the planner and a routine
+    /// read, the stored band's chords included.
+    var heldPhrase: HeldPhrase { heldPhrase(beatsPerBar: beatsPerBar) }
+
+    /// The bars the holds step by in the exercise's own meter (`heldPhrase`), or `nil` to step by the bar.
+    var phrase: Int? { heldPhrase.bars }
 
     /// The run's shape **as it plays** (ADR 0367 D6): `runShape`, in bars as stored, with every hold read as
     /// the nearest whole number of phrases. It is what the rows show and the ramp plays, and the next save

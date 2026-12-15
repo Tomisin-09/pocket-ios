@@ -9,6 +9,17 @@ struct PhaseTempoControl {
     var onReset: (() -> Void)?
 }
 
+/// **Keep in step with the chords** (ADR 0369 D4), for the run screen to put under the rows while the band
+/// plays a loop of the drill's own: the switch, and what the drill's phrase and the chords' bars come to.
+struct KeepInStepControl {
+    let isOn: Bool
+    /// The drill's phrase, `nil` when it doesn't come round in whole bars.
+    let drill: Int?
+    /// The bars of the chords' loop.
+    let chords: Int
+    let set: (Bool) -> Void
+}
+
 /// **Practice Settings**, organised **by phase** (ADR 0221 D1): four rows — Warm-up, Command, Reach,
 /// Back off — in the order the run plays them. Each row says what its phase will play; the optional
 /// three carry their switch on the row; tapping a row opens its tempo, steps and hold underneath, one
@@ -40,6 +51,10 @@ struct PracticeSettingsPanel: View {
     var holdUnit: RunLength.Unit = .bars
     /// Bars or passes in one hold interval — one on an exercise since ADR 0344, one pass on a loop.
     var unitsPerInterval = 1
+    /// What the holds step by, when the band's chords keep in step with the drill (ADR 0369 D4).
+    var inStep: HeldPhrase?
+    /// The switch under the rows, on a run screen whose band plays a loop of the drill's own (D4).
+    var keepInStep: KeepInStepControl?
     let tint: Color
     /// Fired on the row taps so the host plays a haptic.
     let onToggle: () -> Void
@@ -53,7 +68,7 @@ struct PracticeSettingsPanel: View {
     var summary: RampSummary {
         RampSummary(tempos: tempos, shape: shape, reachIsAuto: reach.onReset == nil,
                     backoffIsAuto: settleAt.onReset == nil, tempoUnit: tempoUnit,
-                    holdUnit: holdUnit, unitsPerInterval: unitsPerInterval)
+                    holdUnit: holdUnit, unitsPerInterval: unitsPerInterval, inStep: inStep)
     }
 
     var body: some View { rows }
@@ -69,6 +84,29 @@ struct PracticeSettingsPanel: View {
                                  controls: { controls(for: phase) })
             }
             Rectangle().fill(PocketColor.surfaceBorder).frame(height: 1)
+            keepInStepRow
+        }
+    }
+
+    /// The switch and its line, under the rows (D4): it changes what the holds step by, not how the chords
+    /// play, so it sits with the holds rather than on the band's Chords page.
+    @ViewBuilder private var keepInStepRow: some View {
+        if let keepInStep {
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(isOn: Binding(get: { keepInStep.isOn }, set: { keeps in keepInStep.set(keeps) })) {
+                    Text("Keep in step with the chords")
+                        .font(.futura(.body))
+                        .foregroundStyle(PocketColor.textPrimary)
+                }
+                .tint(tint)
+                .accessibilityIdentifier("keepInStep")
+                Text(HeldPhrase.keepInStepLine(drill: keepInStep.drill, chords: keepInStep.chords,
+                                               isOn: keepInStep.isOn))
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 16)
         }
     }
 

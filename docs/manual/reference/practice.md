@@ -157,7 +157,8 @@ Opened by tapping a drill.
   `Back off` — each with a one-line summary, and a switch on every row but `Command`. `Done` closes it. Tapping a row opens it: `Start at`, `Steps` and
   `Each step` in the warm-up; `Tempo` and `Hold` in command; `Tempo`, `Steps` and `Each step` in the
   reach; `Settle at`, `Steps` and `Each step` in the back off. A `Reset to auto` button appears once
-  you have overridden the reach or the back off.
+  you have overridden the reach or the back off. While `Backing` plays chords of the drill's own, a
+  `Keep in step with the chords` switch sits under the rows, with a line saying what the holds go by.
 - **`Backing`** is what plays under the drill, with one row naming the meter, what differs from it,
   and the drone, the chords and the drums that play. The row opens the band sheet for the drill, on
   `Click`, with the pages `Mix`, `Click`, `Drone`, `Chords` and `Groove`. `Click` is `Time & feel`:

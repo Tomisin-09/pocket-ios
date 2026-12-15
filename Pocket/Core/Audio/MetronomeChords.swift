@@ -31,6 +31,10 @@ final class MetronomeChords {
     /// Whether the band plays the drill's chords (D1): following, with chords to follow.
     var followsDrillChords: Bool { settings.followsDrill && drillLoop != nil }
 
+    /// The bars an exercise's holds keep in step with (ADR 0369 D4): its own loop's, while it plays and
+    /// *Keep in step with the chords* is on; `nil` otherwise.
+    var barsInStep: Int? { settings.barsInStep(followingTheDrill: followsDrillChords) }
+
     /// What plays: the drill's chords while it follows them, with the sound and the rhythm set on the
     /// page, or the loop of its own.
     var playedLoop: ChordLoop {

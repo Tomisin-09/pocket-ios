@@ -52,7 +52,67 @@ final class HoldsByThePhraseUITests: UITestCase {
         app.navigationBars["Phrase test"].buttons.element(boundBy: 0).tap()
     }
 
+    /// **Keep in step with the chords** (ADR 0369 D4): with the band's chords on, a loop of the drill's own of
+    /// 4 bars, the 5-bar drill's holds step by 20 and name both; turned off, they go by the drill again. The
+    /// switch lives with the holds, and the chords' bars are read off the band the sheet holds. Left unsaved.
+    @MainActor
+    func testHoldsKeepInStepWithTheChordsUntilTurnedOff() throws {
+        let app = launchApp(extraArguments: [UITestHooks.phraseDrillArgument])
+        try openExercisesFromHome(in: app)
+        let drill = app.cells.containing(.staticText, identifier: "Phrase test").firstMatch
+        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded Phrase test")
+        drill.tap()
+
+        // The chords on, from Backing: the drill has none, so they are a loop of its own.
+        let backing = app.buttons["Backing"]
+        XCTAssertTrue(backing.waitForExistence(timeout: Self.uiTimeout), "no Backing row")
+        XCTAssertTrue(scrollIntoView(backing, in: app), "the Backing row isn't reachable")
+        let band = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(backing, until: band, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Chords"].tap()
+        let power = app.switches["Play chords"]
+        XCTAssertTrue(power.waitForExistence(timeout: Self.uiTimeout), "no Chords page")
+        if power.value as? String != "1" { power.tap() }
+        band.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: band), "the Backing sheet didn't close")
+
+        let row = app.buttons["Practice settings"]
+        XCTAssertTrue(scrollIntoView(row, in: app), "the Practice Settings row isn't reachable")
+        let sheet = app.navigationBars["Practice Settings"]
+        XCTAssertTrue(tap(row, until: sheet, in: app), "the row didn't open the sheet")
+        let together = "20 bars, the drill 4 times, the chords 5 times"
+        XCTAssertTrue(holdValue(together, in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "the command hold didn't keep in step with the chords: \(holdValues(in: app))")
+
+        let keep = app.switches["keepInStep"]
+        XCTAssertTrue(findByScrolling(keep, in: app), "no Keep in step with the chords")
+        XCTAssertEqual(keep.value as? String, "1", "Keep in step isn't on to start")
+        let line = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "every 20 bars")).firstMatch
+        XCTAssertTrue(line.exists, "the switch's line doesn't say where the holds land")
+        snapshot("keep-in-step-on", in: app)
+
+        keep.tap()
+        let byTheDrill = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
+                                                              "Holds go by the drill, every 5 bars")).firstMatch
+        XCTAssertTrue(byTheDrill.waitForExistence(timeout: Self.uiTimeout), "turned off, the line didn't change")
+        XCTAssertTrue(holdValue("15 bars, 3 times through", in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "turned off, the holds didn't go back to the drill: \(holdValues(in: app))")
+        snapshot("keep-in-step-off", in: app)
+
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "Done didn't close the sheet")
+        app.navigationBars["Phrase test"].buttons.element(boundBy: 0).tap()
+    }
+
     // MARK: - Reading a hold
+
+    @MainActor
+    private func snapshot(_ name: String, in app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 
     /// A hold's value as VoiceOver reads it, whatever element type its combined label lands on.
     @MainActor

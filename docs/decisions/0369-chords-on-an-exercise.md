@@ -235,3 +235,46 @@ Like the rest of the band.
   page's four faders, and the row reading *4/4 · The drill's chords*. Not checked: the largest text sizes
   and the SE.
 - **Not yet heard** on the phone.
+
+## As built (slice 2)
+
+- **What the holds step by is a `HeldPhrase`** (`Pocket/Core/Models/HeldPhrase.swift`): the drill's phrase
+  (`Exercise.drillPhrase`, as 0367 D4 measures it) and the chords' bars while they keep in step
+  (`ChordsSettings.barsInStep`), met at their least common multiple. A drill with no phrase goes by the
+  chords. Where the two only meet after more than the longest hold, 1,000 bars (a 17-bar drill over 64
+  bars meets after 1,088), holds go by the drill, since no hold could play them once.
+- **The switch is kept with the band's chords** (`keepsInStep`, written only when off, read leniently),
+  since it means something only while the band plays a loop of the drill's own. *Save changes* compares
+  it with the rest of the band.
+- **Who reads it.** `Exercise.phrase` is now the held phrase, read with the stored band, so the block
+  preview, the planner and a routine step by it with no change of their own. The run screen keeps the
+  drill's phrase as before and reads the engine's chords live (`MetronomeChords.barsInStep`), so turning
+  the chords on, changing their bars or flipping the switch reaches the rows at once.
+- **The switch sits under the four rows** (`KeepInStepControl`), with a line saying what the holds go by:
+  *Holds last until the drill and the chords start again together, every 20 bars: the drill 4 times, the
+  chords 5 times.* Off: *Holds go by the drill, every 5 bars, and the chords loop on their own.* It is
+  there only on the run screen, outside a routine, while the chords play a loop of the drill's own: a
+  routine's block has no Backing, so the band isn't changed there, though its holds still keep in step.
+- **The caption names both** (*drill ×4, chords ×5*, or *chords ×2* on a drill with no phrase), in place
+  of 0367 D8's *times through*. VoiceOver reads *20 bars, the drill 4 times, the chords 5 times*. A
+  session's fit (*40 bars in this session*) still comes first.
+- **Every hold is at least one meeting**, warm-up rungs, reach and back off included. On the 5-bar
+  *Phrase test* drill at the holds a new drill stores, turning 4 bars of chords on takes the run from 40
+  bars (≈ 1 min 50 s) to 120 (≈ 5 min 40 s). That is D4's arithmetic, and the cost of the switch being
+  on to start.
+
+## Verification (slice 2)
+
+- **Unit tests:** `KeepInStepTests` (9): the step for each case, the captions and the line, whose chords
+  count, the switch kept only when off, an exercise's stored band, a followed chord drill left alone, the
+  engine's chords, and the hold row's words. With the classes around it (`DrillPhraseTests`,
+  `HoldsByThePhraseTests`, `ExerciseBandTests`, `BandSetupTests`, `PlannedMinutesTests`,
+  `RunWordingTests`, `ExerciseChordsEngineTests`): 87 tests, 0 failures.
+- **Mutants:** 8, each failing the assertion it targeted: the step not met at the common multiple, the
+  ceiling ignored, the caption naming chords off the step, the switch ignored, the switch written when
+  on, followed chords counted, the hold row not naming both, and, on the screen, the engine's chords not
+  read (`HoldsByThePhraseUITests`).
+- **UI test:** `HoldsByThePhraseUITests.testHoldsKeepInStepWithTheChordsUntilTurnedOff` turns the chords on
+  in Backing, reads the command as *20 bars, the drill 4 times, the chords 5 times* and the line, then
+  turns the switch off and reads *15 bars, 3 times through*. It leaves unsaved. Its sibling still passes.
+- **Screenshots** on the iPhone 17, on and off. Not checked: the largest text sizes and the SE.

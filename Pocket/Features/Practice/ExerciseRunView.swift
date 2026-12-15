@@ -35,8 +35,8 @@ struct ExerciseRunView: View {
     /// The drill's phrase in the meter this screen holds (ADR 0367 D4), or `nil` when it doesn't come round in
     /// whole bars. Kept rather than worked out on every read: measuring a drill means expanding it, and the
     /// rows, the staircase and Save each read it several times a draw. Set on seeding, and again whenever
-    /// `phraseSource` changes.
-    @State var phrase: Int?
+    /// `phraseSource` changes. What the holds step by, the band's chords included, is `phrase` (ADR 0369 D4).
+    @State var drillPhrase: Int?
     /// A manually pinned **reach** (BPM), or `nil` to use the auto-derived reach (ADR 0075). Seeded
     /// from `exercise.targetTempoOverride`, committed on Start / Save. Always kept above `command`;
     /// auto-cleared locally when command is nudged up to it, mirroring the model.
@@ -287,7 +287,7 @@ struct ExerciseRunView: View {
             command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
                                        onType: { setCommand($0) }),
             reach: reachControl, settleAt: settleAtControl,
-            playedDwell: routine.dwellIntervals,
+            playedDwell: routine.dwellIntervals, inStep: heldPhrase, keepInStep: keepInStepControl,
             tint: PocketColor.practice, onToggle: { haptic(.light) })
     }
 

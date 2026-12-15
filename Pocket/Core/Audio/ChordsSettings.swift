@@ -12,6 +12,10 @@ struct ChordsSettings: Equatable, Sendable {
     /// On an exercise whose drill has chords of its own: the band plays those, not `loop` (ADR 0369 D1). On
     /// by default; the metronome has no drill and never reads it.
     var followsDrill = true
+    /// On an exercise playing a loop of its own: whether holds keep in step with it, stepping by the bars after
+    /// which the drill and the chords start again together (ADR 0369 D4). On by default; the metronome has no
+    /// holds and never reads it.
+    var keepsInStep = true
 
     static let defaultLevel: Float = 0.8
 
@@ -34,6 +38,14 @@ struct ChordsSettings: Equatable, Sendable {
             settings.loop = loop
         }
         return settings
+    }
+
+    /// The bars an exercise's holds keep in step with (ADR 0369 D4): the loop's, while it plays as the drill's
+    /// own and *Keep in step with the chords* is on. `nil` while the chords are off, while they follow the
+    /// drill, whose chords come round with it, and while the switch is off.
+    func barsInStep(followingTheDrill: Bool) -> Int? {
+        guard isOn, keepsInStep, !followingTheDrill else { return nil }
+        return loop.bars.count
     }
 
     func save(to defaults: UserDefaults) {

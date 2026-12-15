@@ -125,6 +125,13 @@ hold you had set before is read as the nearest whole number of times through. On
 come round in whole bars, such as a run that goes straight on, the **−** and **+** move a bar at a
 time. Hold either one to move faster.
 
+When [Backing](#setting-up) plays chords of the drill's own, **Keep in step with the chords** sits under
+the rows, on to start. On, every hold lasts until the drill and the chords start again together: a drill
+5 bars long over 4 bars of chords holds for 20 bars, and each hold says what that is, *drill ×4, chords
+×5*. That makes every hold at least 20 bars, so the run is longer. Turn it off and the holds go by the
+drill again while the chords loop on their own. A drill that doesn't come round in whole bars goes by the
+chords. Chords that follow the drill come round with it, so the switch isn't there.
+
 <!-- shot: exercises/practice-settings | role: screen
      | alt: The Practice Settings sheet, with the staircase at the top and its command plateau lit, over four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
      | state: seeded library, an exercise run screen, the Practice Settings sheet open on arrival -->

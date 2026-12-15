@@ -121,7 +121,7 @@ extension BandSetup: Codable {
     fileprivate enum FieldKeys: String, CodingKey {
         /// Stored as `on`: the switch.
         case isOn = "on"
-        case level, key, sound, voicing, register, followsChords, followsDrill, loop, name
+        case level, key, sound, voicing, register, followsChords, followsDrill, keepsInStep, loop, name
     }
 
     /// Read part by part and field by field. One that's missing, unreadable or out of range falls back to
@@ -154,6 +154,7 @@ extension BandSetup: Codable {
             chords.loop = loop
         }
         chords.followsDrill = chordFields?.flag(.followsDrill) ?? chords.followsDrill
+        chords.keepsInStep = chordFields?.flag(.keepsInStep) ?? chords.keepsInStep
         if drone.followsChords { drone.pitchClass = chords.loop.key }
 
         var groove = GrooveSettings()
@@ -189,8 +190,9 @@ extension BandSetup: Codable {
             try chordFields.encode(chords.isOn, forKey: .isOn)
             try chordFields.encode(chords.level, forKey: .level)
             try chordFields.encode(chords.loop, forKey: .loop)
-            // Only when it's off (ADR 0369 D10): on is what every band reads back without it.
+            // Each only when it's off (ADR 0369 D4, D10): on is what every band reads back without it.
             if !chords.followsDrill { try chordFields.encode(false, forKey: .followsDrill) }
+            if !chords.keepsInStep { try chordFields.encode(false, forKey: .keepsInStep) }
         }
 
         var grooveFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .groove)
