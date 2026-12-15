@@ -178,7 +178,10 @@ Opened by tapping a drill.
   shows while running and inside a routine; stopped, the `Journal` bar writes notes.
 
 While running, the screen shows the live BPM, a count-in if you have one turned on (`Counting in`),
-and pause / resume. `Stop and reset` ends it. A run that finishes on its own lands on a completion
+and pause / resume. Under the BPM, in place of the staircase, one line says what the ramp does next:
+the phase, the next step and the top of the run (*Command · +5 in 3 bars, to 100*), *ends in* on the
+last step, and the coming change in the last bar before it. Paused, the staircase is back, with the
+step you reached lit. `Stop and reset` ends it. A run that finishes on its own lands on a completion
 screen; one you stop by hand does not log.
 
 ## `Loops`
@@ -207,7 +210,8 @@ A loop can be run three ways, launched from its edit sheet in the song player or
 
 - **The ordinary loop run** — play it, slow it, ramp it. Its `Practice Settings` are the drill run
   screen's four phase rows, with every tempo a percentage of the song's speed and every hold a
-  number of passes through the loop rather than bars.
+  number of passes through the loop rather than bars. While it plays, the line under the speed says
+  what the ramp does next in the same way, in passes: *Command · +5% in 2 passes, to 100%*.
 - **`Active listening`** — hear it and answer, rather than play along.
 - **`Improvise`** — the loop as a bed to solo over.
 

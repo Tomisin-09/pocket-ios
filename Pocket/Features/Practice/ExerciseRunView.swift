@@ -105,6 +105,10 @@ struct ExerciseRunView: View {
 
     var isRunning: Bool { engine.transport != .stopped }
 
+    /// Whether the screen draws its staircase: stopped, to plan the run, or paused, to see where it got to.
+    /// Never while it plays (ADR 0371 D1).
+    private var showsStairs: Bool { engine.transport != .playing }
+
     /// Whether the review bar shows — and so, inverted, whether the quick-note pencil does (ADR 0221 D7).
     private var showsReviewBar: Bool {
         PracticeReviewBar.isShown(isRunning: isRunning, inRoutine: routineContext != nil)
@@ -139,7 +143,9 @@ struct ExerciseRunView: View {
                     // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
                     if routineContext == nil { backingSection }
                 }
-                stairs
+                // The staircase plans a run: shown stopped or paused, and while it plays the line under the
+                // tempo says what it does next (ADR 0371 D1).
+                if showsStairs { stairs }
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
                     PracticeReviewBar(journalCount: exercise.journal.count,
@@ -249,10 +255,14 @@ struct ExerciseRunView: View {
                         .font(.pocketMono(.largeTitle))
                         .foregroundStyle(PocketColor.textPrimary)
                         .contentTransition(.numericText())
-                    // Becomes the tempo-change warning while one is showing (ADR 0131). The shared
-                    // caption also carries ADR 0132's withdrawal word, which never applies on this
-                    // screen. Its own view so the per-tick read doesn't re-render the drill surface.
-                    RunTempoCaption(engine: engine, fallback: liveTempoCaption)
+                    Text(liveTempoCaption)
+                        .font(.futura(.caption))
+                        .foregroundStyle(PocketColor.textSecondary)
+                    // What the ramp does next, in place of the staircase, and the tempo-change warning in
+                    // its window (ADR 0371 D2, ADR 0131). Its own view so the per-tick read doesn't
+                    // re-render the drill surface.
+                    RunRampLine(engine: engine)
+                        .padding(.top, 6)
                 }
             }
             ExerciseTemplateSurface(engine: engine, exercise: exercise, labelMode: labelMode)
@@ -286,12 +296,12 @@ struct ExerciseRunView: View {
         haptic(.light)
     }
 
-    /// The run's staircase: on the screen, and pinned in the Practice Settings sheet (ADR 0366 D2),
-    /// which lights the open row's phase on its copy. The screen's own never lights one (D3).
+    /// The run's staircase: on the screen while stopped or paused (ADR 0371 D1), and pinned in the Practice
+    /// Settings sheet (ADR 0366 D2), which lights the open row's phase on its copy. The screen's own never
+    /// lights one (D3).
     private var stairs: RoutineStairs {
         RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
                       currentIndex: isRunning ? engine.currentRampPlateau : nil,
-                      nextIndex: isRunning ? engine.warningNextPlateau : nil,
                       lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
     }
 

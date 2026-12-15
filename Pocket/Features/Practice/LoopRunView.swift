@@ -113,7 +113,8 @@ struct LoopRunView: View {
                         PracticeSettingsRow(summary: practiceSettings.summary.header,
                                             onOpen: openSettings)
                     }
-                    stairs
+                    // Shown stopped or paused; while it plays the line under the tempo (ADR 0371 D1, D4).
+                    if model.transport != .playing { stairs }
                     if !isRunning, isDirty { saveChangesButton }
                     if isRunning { runNoteCard }
                     if showsReviewBar {
@@ -202,6 +203,10 @@ struct LoopRunView: View {
                     .font(.futura(.caption2))
                     .foregroundStyle(PocketColor.practice)
                     .contentTransition(.numericText())
+                // What the ramp does next, in passes and % of original (ADR 0371 D4).
+                if let words = RunRampWords.of(routine, elapsedBars: Double(model.elapsedReps), passes: true) {
+                    RampLineText(words: words).padding(.top, 6)
+                }
             }
             if model.isLoading {
                 ProgressView().tint(PocketColor.practice)
@@ -250,8 +255,8 @@ struct LoopRunView: View {
         haptic(.light)
     }
 
-    /// The run's staircase in % of original: on the screen, and pinned in the Practice Settings sheet,
-    /// which lights the open row's phase on its copy (ADR 0366 D2, D3).
+    /// The run's staircase in % of original: on the screen while stopped or paused (ADR 0371 D1), and pinned
+    /// in the Practice Settings sheet, which lights the open row's phase on its copy (ADR 0366 D2, D3).
     private var stairs: RoutineStairs {
         RoutineStairs(plateaus: routine.plateaus, command: routine.command,
                       tint: PocketColor.practice, unit: .percent,

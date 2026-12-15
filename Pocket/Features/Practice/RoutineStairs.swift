@@ -18,18 +18,14 @@ struct RoutineStairs: View {
     /// The unit the plateau tempos read in (ADR 0082) — `.bpm` for an exercise (the default),
     /// `.percent` for a loop, so the signpost reads "85%" not a mislabelled "85 BPM".
     var unit: TempoUnit = .bpm
-    /// The plateau the run is currently on — lit while a training run plays. `nil` in the
-    /// stopped setup preview, where every bar reads at one even weight (the dwell is conveyed by
-    /// its width, not a permanent highlight).
+    /// The plateau the run has reached — lit while a run is paused, the only time a running run shows its
+    /// staircase (ADR 0371 D1). `nil` in the stopped setup preview, where every bar reads at one even weight
+    /// (the dwell is conveyed by its width, not a permanent highlight).
     var currentIndex: Int?
-    /// The plateau the ramp is **about to** move to, pre-lit while a tempo-change warning is showing
-    /// (ADR 0131). `nil` the rest of the time, including at the end of the ramp where there is no next
-    /// bar to light.
-    var nextIndex: Int?
     /// The phase whose row is open in Practice Settings (ADR 0221 D1): its bars at full weight, the
     /// rest dimmed, its caption in the tint — what ties a control to the bars it changes. Only the
     /// copy pinned in `PracticeSettingsSheet` sets it; a screen's staircase never does (ADR 0366 D3).
-    /// Ignored while a run plays, where the live cursor owns the lighting. `nil` reads as it always has.
+    /// Ignored while a run is paused, where the live cursor owns the lighting. `nil` reads as it always has.
     var highlightedPhase: RampPhase?
     /// The run's length, stated under the captions (ADR 0221 D10) — `≈ 1 min 5 s · 16 bars`. A total,
     /// not a countdown: the host passes the same string while the run plays. `nil` draws no line.
@@ -43,17 +39,15 @@ struct RoutineStairs: View {
     /// descenders ("warm-up") don't clip.
     private static let captionHeight: CGFloat = 18
 
-    /// How bright a given bar reads: the live plateau is lit, its neighbours dim while running;
-    /// in the stopped preview every bar sits at one even weight. While a tempo-change warning is
-    /// showing, the plateau being warned about pre-lights to a middle weight (ADR 0131) — brighter
-    /// than dim so it reads as *coming*, dimmer than the cursor so it can't be mistaken for *here*.
+    /// How bright a given bar reads: the plateau reached is lit and the rest dim while paused; in the
+    /// stopped preview every bar sits at one even weight. ADR 0131's pre-light of the next plateau went with
+    /// the staircase shown while a run plays (ADR 0371 D1): the warning is in the line under the tempo.
     private func fill(forIndex index: Int) -> Double {
         guard let currentIndex else {
             guard let lit = litRange else { return 0.55 }
             return lit.contains(index) ? 0.95 : 0.22
         }
-        if index == currentIndex { return 0.95 }
-        return index == nextIndex ? 0.55 : 0.25
+        return index == currentIndex ? 0.95 : 0.25
     }
 
     /// Which bars each phase drew — the one source for the captions and the open-row lighting.

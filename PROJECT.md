@@ -438,8 +438,9 @@ rows' words come from the pure `RampSummary`; the sheet's `RoutineStairs` lights
 (the screen's never does) and both state the run's length (`RunLength`, D10). An exercise counts in
 BPM and bars; a loop in % of original and **passes** (`tempoUnit: .percent, holdUnit: .passes`, one
 pass per interval). Both block previews use the same row and sheet, writing each edit through. A loop's old **reps per step** is folded into its holds (`Loop.runShape` multiplies them out on
-read; the first save writes them in passes and `rampRepsPerStep` as 1). The
-run staircase lights the live plateau as it climbs, tempos are typable as well as nudged, and the
+read; the first save writes them in passes and `rampRepsPerStep` as 1). While a run
+plays its screen shows no staircase: one line under the tempo says what the ramp does next
+(`RunRampLine`, ADR 0371), and paused, the staircase is back with the plateau reached lit. Tempos are typable as well as nudged, and the
 routine takes reach / back-up steps beyond warm-up. The **reach is editable** (ADR 0075): it
 defaults to the auto-derived goal above command but can be pinned to a custom target (nudged/typed in
 Practice Settings, or in `ExerciseTempoSection`), with a **Reset to auto** affordance; a pin is stored

@@ -26,13 +26,13 @@ extension StandaloneMetronomeEngine {
         return change.isArmed(bpm: bpm, beatsPerBar: timeSignature.beats) ? change : nil
     }
 
-    /// The plateau the staircase **pre-lights** while a warning is showing — the one the ramp is about
-    /// to move to. `nil` when there is no warning, or when the boundary being warned about is the end
-    /// of the ramp (there is no next bar to light).
-    var warningNextPlateau: Int? {
-        guard let warning = tempoWarning, warning.to != nil,
-              let ramp = trainingRamp, let current = currentRampPlateau else { return nil }
-        let next = current + 1
-        return next < ramp.plateaus.count ? next : nil
+    /// What a training run's line under the tempo says while it plays (ADR 0371 D2): the phase and the next
+    /// step, read from the ramp's own counter. `nil` with no training run, and while it counts in, where the
+    /// countdown speaks instead (D5). The staircase pre-light this replaced had nothing left to light once
+    /// the staircase stopped showing while a run plays (D1).
+    var runRampWords: RunRampWords? {
+        guard let trainingRamp, !automatorCountingIn else { return nil }
+        return RunRampWords.of(trainingRamp, elapsedBars: automatorBarsElapsed,
+                               elapsedSeconds: automatorSecondsElapsed)
     }
 }

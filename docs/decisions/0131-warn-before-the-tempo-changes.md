@@ -10,6 +10,10 @@
   ADR 0050 (Settings V1) · ADR 0070 (never grade the player).
 - **Reserves a seam for:** the **metronome fade** (withdraw the click for a bar or two so the player
   hears their own drift) — not built here, but §6 fixes the precedence rule it must obey.
+- **Amended by:** ADR 0371 (2026-12-15) — §3: while a run plays there is no staircase, so the
+  staircase pre-light no longer shows; the caption carrier is the line under the tempo, which the
+  warning takes over in the window as it took over the caption. The edge, the window (§2), the words
+  and §3a stand.
 
 ## Context
 

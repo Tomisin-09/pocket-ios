@@ -244,6 +244,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **While a run plays, one line says what the ramp does next, in place of the staircase** (ADR 0371).
+  Under the tempo, an exercise says the phase it's in, the next step, how far off it is and the top of
+  the run: *Command · +5 in 3 bars, to 100*. On the last step it says *Back off · ends in 4 bars*, and in
+  the last bar before a change the warning takes the line's place, *Speeding up to 95*. A loop says the
+  same in passes, *Command · +5% in 2 passes, to 100%*. The staircase is still there before you start,
+  and comes back when you pause, with the step you reached lit.
 - **Holds go by the drill** (ADR 0367). On a drill that comes round in whole bars, every hold in
   Practice Settings goes up and down by the drill's length: a drill 5 bars long holds for 5, 10 or 15
   bars, so each change of tempo lands where the drill starts again, and the run ends at the end of a time

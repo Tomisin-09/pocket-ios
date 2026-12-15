@@ -183,8 +183,12 @@ running it now. Leaving without either discards the edits.
 
 ### Running
 
-**Start training** counts you in, then the screen becomes the live BPM, a caption saying where you
-are in the staircase, and the drill's own surface animating along with the click.
+**Start training** counts you in, then the screen becomes the live BPM, a line under it saying what
+the ramp does next, and the drill's own surface animating along with the click. The line names the
+phase you're in, the next step and how far off it is, and the top of the run: *Command · +5 in 3 bars,
+to 100*. On the last step it says when the run ends, *Back off · ends in 4 bars*, and in the last bar
+before a change it says the change, *Speeding up to 95*. The staircase is for planning, so it isn't
+there while you play. It comes back when you pause or stop.
 
 <!-- shot: exercises/run-live | role: screen
      | alt: An exercise running, showing the live BPM, the phase caption and the animated fretboard beneath it

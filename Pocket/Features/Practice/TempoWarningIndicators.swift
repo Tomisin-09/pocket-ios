@@ -66,3 +66,47 @@ struct TempoWarningEdge: View {
             .accessibilityHidden(true)
     }
 }
+
+/// The line under a run's tempo while it plays (ADR 0371 D2): what the ramp does next, in place of the
+/// staircase. In the warning window ADR 0131's warning takes its place, in the practice colour, so the line
+/// is now the warning's accessible carrier (0131 §3a). Its own small view for `RunTempoCaption`'s reason: it
+/// reads the ramp's counter, which the driver advances every ~20 ms.
+struct RunRampLine: View {
+    let engine: StandaloneMetronomeEngine
+    var tint: Color = PocketColor.practice
+
+    var body: some View {
+        if let warning = engine.tempoWarning {
+            Text(warning.caption)
+                .font(.futura(.subheadline, weight: .semibold))
+                .foregroundStyle(tint)
+                .multilineTextAlignment(.center)
+        } else if let words = engine.runRampWords {
+            RampLineText(words: words, tint: tint)
+        }
+    }
+}
+
+/// A run's line as text: the phase in the practice colour, then the step (ADR 0371 D2). The exercise and the
+/// loop show the same words the same way.
+struct RampLineText: View {
+    let words: RunRampWords
+    var tint: Color = PocketColor.practice
+
+    var body: some View {
+        Text(styled)
+            .font(.futura(.subheadline))
+            .foregroundStyle(PocketColor.textSecondary)
+            .multilineTextAlignment(.center)
+            .accessibilityLabel(words.text)
+    }
+
+    private var styled: AttributedString {
+        guard let phase = words.phase else { return AttributedString(words.words) }
+        var line = AttributedString(phase.title)
+        line.foregroundColor = tint
+        line.font = .futura(.subheadline, weight: .semibold)
+        line.append(AttributedString(" · \(words.words)"))
+        return line
+    }
+}

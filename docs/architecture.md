@@ -550,9 +550,17 @@ unit. It takes *fractional* bars, unlike the rest of `TempoRamp`, because the wa
 final interval. The ramp reports distance only; `PendingTempoChange.window(bpm:beatsPerBar:)` decides
 what counts as *soon* — at most one bar, clamped to half the plateau so a one-interval plateau can't
 sit permanently lit. `StandaloneMetronomeEngine+Warning` gates it on the setting, a live ramp, and not
-counting in. Carriers are visual only for now (caption, staircase pre-light, and a static edge on
-`ExerciseTemplateSurface`, the one view every run configuration passes through); the audible mode is
+counting in. Carriers are visual only for now (the run's line under the tempo, `RunRampLine`, and a
+static edge on `ExerciseTemplateSurface`, the one view every run configuration passes through; the
+staircase pre-light went with the staircase shown while a run plays, ADR 0371); the audible mode is
 deferred, but its scheduled-beat boundary is no longer missing — ADR 0132 built it (below).
+
+**A run's line** (ADR 0371): while an exercise or a loop plays, its run screen shows no staircase, and
+one line under the tempo says what the ramp does next. The pure `RunRampWords.of(_:elapsedBars:…)`
+reads it from the ramp's own `pendingChange` and names the phase from `CommandRamp.phaseRanges`;
+`RampStepWords` words the step for both it and the metronome's `MetronomeStageWords.rampLine`, so the
+two can't disagree. The exercise reads it through `StandaloneMetronomeEngine.runRampWords`, at tick
+rate, inside the small `RunRampLine` view; the loop reads it per pass from `LoopRunModel.elapsedReps`.
 
 **The click withdraws itself** (ADR 0132, Slice 1): the metronome thins out on a fixed **eight-bar**
 cycle so the player carries the pulse rather than leaning on it. The pure `ClickWithdrawal`
