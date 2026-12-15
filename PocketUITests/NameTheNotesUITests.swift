@@ -117,13 +117,71 @@ final class NameTheNotesUITests: UITestCase {
         leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
-    /// Bring a By ear button into view and tap it.
+    /// Naming the last note says so (ADR 0373 D5–D8): the line turns to *All 6 named* with what isn't on the
+    /// neck, and a banner offers Watch. ↶ takes it back, ↷ brings it again, and Watch opens on the names kept.
+    /// The rules are `AllNamedTests`'; this is the wiring from a name to the strip, the banner and the host.
     @MainActor
-    private func tapByEar(_ identifier: String, in app: XCUIApplication,
-                          file: StaticString = #filePath, line: UInt = #line) {
-        let button = app.buttons[identifier]
-        XCTAssertTrue(reveal(button, in: app), "no \(identifier) on By ear", file: file, line: line)
-        button.tap()
+    func testNamingTheLastNoteSaysSoAndOpensWatch() {
+        let app = openNameTheNotes()
+        let caption = app.staticTexts["naming.caption"]
+        XCTAssertTrue(caption.waitForExistence(timeout: Self.uiTimeout), "no line saying what's left to name")
+        XCTAssertEqual(caption.label, "6 to name")
+
+        // Five on the neck, each moving on (0234 D3), and the last by ear.
+        for _ in 0..<5 { neckSpot("G string, fret 2,", in: app).tap() }
+        XCTAssertTrue(waitForLabel("1 to name", on: caption), "placing didn't count down: \(caption.label)")
+        let bar = app.navigationBars["Name the notes"]
+        XCTAssertTrue(backUp(to: app.buttons["By ear"], under: bar, in: app), "By ear is out of reach")
+        app.buttons["By ear"].tap()
+        tapByEar("ear.name.9", in: app)
+        let named = "All 6 named · 1 not on the neck yet"
+        XCTAssertTrue(waitForLabel(named, on: caption), "the line didn't say every note is named: \(caption.label)")
+        let action = app.buttons["naming.allNamed.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: Self.uiTimeout), "no banner once every note is named")
+        XCTAssertEqual(action.label, "Watch it on the neck")
+        XCTAssertTrue(backUp(to: action, under: bar, in: app), "the banner is out of reach")
+        attach(app, named: "naming-all-named")
+
+        // ↶ takes the last name back, and the banner goes (D8); ↷ puts both back (D5).
+        tapByEar("naming.undo", in: app)
+        XCTAssertTrue(waitForLabel("1 to name", on: caption), "↶ didn't unname the note: \(caption.label)")
+        XCTAssertFalse(action.exists, "the banner stayed with a note unnamed")
+        tapByEar("naming.redo", in: app)
+        XCTAssertTrue(waitForLabel(named, on: caption), "↷ didn't name it again: \(caption.label)")
+        XCTAssertTrue(action.waitForExistence(timeout: Self.uiTimeout), "↷ didn't bring the banner back")
+
+        // Watch keeps the names, as Done does, and opens once the sheet has gone (D6).
+        XCTAssertTrue(backUp(to: action, under: bar, in: app), "the banner went out of reach")
+        action.tap()
+        XCTAssertTrue(app.navigationBars["Watch it on the neck"].waitForExistence(timeout: playerTimeout),
+                      "Watch didn't open from the banner")
+        XCTAssertFalse(app.navigationBars["Name the notes"].exists, "the naming sheet stayed under Watch")
+    }
+
+    /// Repeat (ADR 0373 D1) starts off, turns on with a tap, and is still on when the sheet opens again: it's
+    /// kept between visits, as *Hear 3 notes* is. Its rules are `NamingRepeatTests`'; this is the wiring.
+    @MainActor
+    func testRepeatTurnsOnAndStaysOnWhenTheSheetOpensAgain() {
+        let app = openNameTheNotes()
+        let repeats = app.descendants(matching: .any)["naming.repeat"]
+        XCTAssertTrue(repeats.waitForExistence(timeout: Self.uiTimeout), "no Repeat in the strip")
+        XCTAssertEqual(repeats.value as? String, "Off", "Repeat should start off")
+        repeats.tap()
+        XCTAssertTrue(waitForValue("On", on: repeats), "Repeat didn't turn on: \(String(describing: repeats.value))")
+        // A chip with Repeat on goes round; the sheet stays put under it.
+        app.descendants(matching: .any)["naming.chip.1"].tap()
+        attach(app, named: "naming-repeat-on")
+
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
+        let name = app.buttons["count.saved.name"]
+        XCTAssertTrue(reveal(name, in: app), "the saved piece's button went")
+        name.tap()
+        let again = app.descendants(matching: .any)["naming.repeat"]
+        XCTAssertTrue(again.waitForExistence(timeout: Self.uiTimeout), "no Repeat on opening again")
+        XCTAssertEqual(again.value as? String, "On", "Repeat should stay on between visits")
+        again.tap()
+        XCTAssertTrue(waitForValue("Off", on: again), "Repeat didn't turn back off")
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
     /// A tap on a chip never snags it; a hold does, and a second hold takes it off (0234 D7). A Button with
@@ -234,6 +292,22 @@ final class NameTheNotesUITests: UITestCase {
         original.tap()
         XCTAssertTrue(waitForLabel("G minor, as recorded", on: line), "Original key didn't go back: \(line.label)")
         XCTAssertFalse(app.descendants(matching: .any)["count.saved.hidden"].exists, "the names should be back")
+    }
+}
+
+// MARK: - Helpers
+
+// In an extension of their own, so the class is its tests (SwiftLint's type-body length). Private still: an
+// extension in the same file reaches them.
+extension NameTheNotesUITests {
+
+    /// Bring a By ear button into view and tap it.
+    @MainActor
+    private func tapByEar(_ identifier: String, in app: XCUIApplication,
+                          file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons[identifier]
+        XCTAssertTrue(reveal(button, in: app), "no \(identifier) on By ear", file: file, line: line)
+        button.tap()
     }
 
     /// Wait for `element` to carry `value`, as `waitForLabel` waits for a label.

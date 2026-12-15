@@ -252,6 +252,15 @@ loop at that speed, ringing each note as it goes by; on Fret & string, where you
 note also lights up on the neck as it plays, moving the way you played it: a bend glides up to where it
 lands, and back down if you released it, a pre-bend lights where it's heard, vibrato shakes, a hammer-on or pull-off lights where it started and snaps across, and a slide
 travels along the string. With Reduce Motion each only fades in. Tap a note to stop and hear it.
+
+`Repeat`, the loop arrow after − and +, plays the note you're naming the way tapping it does, again and
+again, with a gap as long as what it played, 1.4 seconds at least, for you to play it back in. Name a
+note or place it and Repeat moves on with you, playing the next one a moment later, so your finger is off
+the screen first; tap any note to hear it at once. While the loop plays, or *Missed a note?* listens,
+Repeat waits, and it picks up after. With Repeat on, the play button always plays the loop. Repeat stays
+on, the next time you name a piece too, until you tap it off. On a small phone, or with large text,
+*Hear 3 notes* moves to a line under these controls.
+
 If you find a note you didn't count, or one you counted that isn't there, you don't have to count again.
 *Missed a note?* under the strip plays from the note before the one you're on to the note after, with a
 pad: tap it once where you hear the missing note, and it goes in where you tapped, unnamed. *Take note
@@ -317,6 +326,15 @@ this visit: a fret, a mark, a name, a note taken out or tapped in, a new tuning.
 never plays your answer: tap the note in the strip, play it on your own instrument, and you decide
 whether they match.
 
+When the last note gets its name, the line by the count says so in green: ✓ *All 11 named*, and on a
+lick, how many you named by ear and haven't placed on the neck, *3 not on the neck yet*. On a Chords loop
+it's just *All 10 named*: a progression named by ear is finished as it is. `Done` fills in, Repeat stops
+(tap a note to start it again), and a banner under the line offers one thing to do next.
+`Watch it on the neck` keeps your names, as `Done` does, and opens Watch on them. If you named every note
+by ear there's nothing to light, so it's `Play it through`, the loop with each note ringed as it goes
+by, and in another key it says your names aren't kept. Take a name back with ↶, or add a note you
+missed, and the banner goes until every note has a name again. It never says whether a name is right.
+
 On Fret & string you can say which way a note went before you place it. The row over the neck names
 the note before the one you're naming, *From note 5 · D*, with `Higher`, `Same` and `Lower` beside it.
 Pick one and the neck dims every spot the note can't be. `Same` leaves only the four or five places
@@ -360,9 +378,10 @@ an earlier version.
 Once a piece has a note placed on the neck, `Watch it on the neck` plays the loop and shows you the lick
 on the neck as it goes. It's the guitar neck the editors draw, with the lick's notes on the wood and the
 rest of the neck bare. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
-after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, and on the
-piece in the journal. It doesn't show for a piece named only by ear, which has nothing to light, or for a
-song whose audio can't play on this phone.
+after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, on the
+piece in the journal, and on the banner `Name the notes` shows once every note has a name. It doesn't
+show for a piece named only by ear, which has nothing to light, or for a song whose audio can't play on
+this phone.
 
 On the song map it also plays **what you pick**: tap the eye beside a section's bars, or hold its name and
 choose `Watch it on the neck`; or tap `Pick` at the top of the map, or `Pick pieces…` on a piece, pick what you

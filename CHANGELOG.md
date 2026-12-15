@@ -25,6 +25,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Name the notes can repeat the note you're naming, and says when every note is named** (ADR 0373).
+  **Repeat**, the loop arrow beside the tempo, plays what tapping the note plays, again and again, with a
+  gap as long as the phrase, 1.4 s at least, to play it back in. Name a note and the next one comes in a
+  moment later; tap any note to hear it at once. It stays on, the next time too, until you switch it
+  off. The moment the last note gets a name, the line by the count turns green, *✓ All 11 named*, with
+  how many aren't on the neck yet on a lick; Done fills in; and a banner offers *Watch it on the neck*,
+  or *Play it through* if you named them all by ear. It says what you did, never whether it's right.
 - **An exercise can play a drone and drums** (ADR 0368). An exercise's **Backing** is one row under
   **Practice Settings**, so the staircase stays on the screen. It says what plays under the drill,
   *4/4 · Drone A · Rock*, and opens **Backing**, the metronome's band sheet for this drill, on its

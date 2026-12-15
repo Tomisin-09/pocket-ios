@@ -48,6 +48,9 @@ struct EarTrainingView: View {
     @State private var showingVersions = false
     /// *Watch it on the neck* (ADR 0254), from *Saved on this loop*, presented from this body's root too.
     @State private var showingWatch = false
+    /// Set by Name the notes' all-named banner (ADR 0373 D6): Watch opens once the naming sheet has gone,
+    /// so only one sheet is ever up at a time.
+    @State private var watchAfterNaming = false
     /// Count the notes (ADR 0225). Held here rather than in its section so the naming sheet can sit at this
     /// body's root, never on a row.
     @State private var counting: CountTheNotesModel
@@ -125,12 +128,12 @@ struct EarTrainingView: View {
         .sheet(isPresented: $showingWatch) {
             WatchOnNeckSheet(loop: loop)
         }
-        .sheet(item: Bindable(counting).naming, onDismiss: player.stop) { request in
+        .sheet(item: Bindable(counting).naming, onDismiss: namingClosed) { request in
             // Spelled for the key the sheet's request was made in (ADR 0305 D3), which the player still plays.
             let spelling = request.shifted.map(counting.spelling(hearing:)) ?? counting.spelling
-            NameTheNotesSheet(request: request, loop: loop, player: player, spelling: spelling) { result in
-                counting.finishNaming(request, result: result, context: modelContext)
-            }
+            NameTheNotesSheet(request: request, loop: loop, player: player, spelling: spelling,
+                              onWatch: { watchAfterNaming = true },
+                              onDone: { counting.finishNaming(request, result: $0, context: modelContext) })
         }
         // On the shared core, so all three hosts get it once (ADR 0050). Humming along is exactly the
         // hands-free practice the setting exists for, and this screen had never asked.
@@ -160,6 +163,15 @@ struct EarTrainingView: View {
     private func stopForNaming() {
         finishTake()
         player.stop()
+    }
+
+    /// The naming sheet has gone: silence, then Watch if its banner asked for it (ADR 0373 D6). The names
+    /// were kept before it closed, so Watch opens on them.
+    private func namingClosed() {
+        player.stop()
+        guard watchAfterNaming else { return }
+        watchAfterNaming = false
+        showingWatch = true
     }
 
     private func deleteTake(_ take: Recording) {

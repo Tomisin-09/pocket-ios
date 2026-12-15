@@ -22,6 +22,10 @@
   section heading's hold menu and an eye in the toolbar, behind the same gate read over the stretch.
   **D4**: every piece in the stretch is drawn, merged, the later loop showing where two overlap.
   **D6**: a stretch opens at 100%. D3, D5 and D7 stand, and so does a loop's own sheet.
+- **Amended by:** ADR 0373 (Name the notes says when all are named, 2026-12-15) — **D2**: one more door.
+  The banner Name the notes shows the moment its last note is named offers *Watch it on the neck* behind
+  the same gate, read over the names on the sheet, which it keeps before Watch opens. The rest of D2
+  stands.
 
 ## Context
 

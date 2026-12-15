@@ -61,7 +61,8 @@ enum PieceNeck {
 
     /// **The gate** (D2), one rule for all five doors: something is placed on the neck, and the song's
     /// audio can play here. A piece named only by ear has nothing to light, and a loop whose audio can't
-    /// play has nothing to follow.
+    /// play has nothing to follow. Name the notes' all-named banner asks it too, over the names on the
+    /// sheet, which it keeps before Watch opens (ADR 0373 D6).
     static func canWatch(hasFrettedLabels: Bool, audioResolves: Bool) -> Bool {
         hasFrettedLabels && audioResolves
     }

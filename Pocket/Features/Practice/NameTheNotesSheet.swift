@@ -117,7 +117,8 @@ enum NamingStrip {
 /// Tap a chip to hear a slice of the real recording ending on it (the note alone, or with the notes before
 /// it), or play the whole loop along the strip, then say what it was, on the neck or by ear. The player
 /// compares by playing it on their own instrument; the app never sounds an answer (0227 D8) and never says
-/// whether it's right.
+/// whether it's right. **Repeat** plays the note being named round and round, with a gap to play it back,
+/// and the moment the last note is named the strip says so, with one thing to do next (ADR 0373).
 ///
 /// Opened with the loop already stopped, and a chip stops the loop before its slice, so a slice never
 /// plays over it. Presented from `EarTrainingView`'s body root, never from a row (memory: a `.sheet` on
@@ -129,11 +130,23 @@ struct NameTheNotesSheet: View {
     let loop: Loop
     let player: ContinuousLoopPlayer
     let spelling: NoteSpelling
+    /// Opens *Watch it on the neck* once this sheet has gone, for the all-named banner (ADR 0373 D6). `nil`
+    /// where the host has no Watch to open, and the banner offers *Play it through* instead.
+    let onWatch: (() -> Void)?
     /// Keeps the result, and says whether its save worked (ADR 0318).
     let onDone: (NamingResult) -> Bool
 
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
+    /// Repeat is silent while the app isn't in front (ADR 0373 D4): a slice claims no lock screen to stop it.
+    @Environment(\.scenePhase) var scenePhase
+    /// **Repeat** (ADR 0373 D1): the switch, kept between visits as *Hear 3 notes* is.
+    @AppStorage(AppSettings.Key.namingRepeat) var repeats = AppSettings.namingRepeatDefault
+    /// Repeat's cycle: the note it plays, and whether it's running or resting (`NamingRepeat`).
+    @State var repeatCue: NamingRepeat
+    /// The banner that comes up the moment the last unnamed note goes (ADR 0373 D5), there while every note
+    /// is named. Never on opening a piece that's already named.
+    @State var showsAllNamed = false
     /// The pass being named: its taps, and since ADR 0231 any taken out or tapped in. Handed back on Done.
     @State var taps: [PieceTranscription.Tap]
     /// Where the neck is: the note being named, the note the marks are on, the ringed string, *Chords*
@@ -182,11 +195,12 @@ struct NameTheNotesSheet: View {
     @State var refretDeclined = false
 
     init(request: NamingRequest, loop: Loop, player: ContinuousLoopPlayer, spelling: NoteSpelling,
-         onDone: @escaping (NamingResult) -> Bool) {
+         onWatch: (() -> Void)? = nil, onDone: @escaping (NamingResult) -> Bool) {
         self.request = request
         self.loop = loop
         self.player = player
         self.spelling = spelling
+        self.onWatch = onWatch
         self.onDone = onDone
         let loopType = loop.loopType
         let labels = request.taps.map(\.label)
@@ -198,6 +212,8 @@ struct NameTheNotesSheet: View {
         _tuning = State(initialValue: NamingTuning(openMidi: request.openMidi ?? tuner.openMidi,
                                                    label: request.tuningLabel ?? tuner.label))
         _neckTarget = State(initialValue: labels.indices.contains(start) ? Self.fret(of: labels[start]) : nil)
+        // Resting until a chip is tapped or naming moves on: opening the sheet plays nothing (ADR 0373 D1).
+        _repeatCue = State(initialValue: NamingRepeat(note: start))
         // Chords starts on when the piece already holds a shape, ✕s counted (ADR 0262).
         _cursor = State(initialValue: NeckCursor(
             active: start,
@@ -249,15 +265,11 @@ struct NameTheNotesSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     LeaveButton("Cancel", unsaved: taps != request.taps, losing: LeaveWarning.changes) { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        let result = NamingResult(taps: taps, openMidi: tuning.openMidi, tuningLabel: tuning.label)
-                        if onDone(result) { dismiss() } else { failed(.done) }
-                    }
-                    .fontWeight(.semibold)
-                }
+                ToolbarItem(placement: .confirmationAction) { doneButton }
             }
         }
+        // Repeat's cycle and the all-named moment, on a leaf of their own (`+Repeat`, `+AllNamed`).
+        .background { namingWatchers }
         .saveFailedAlert(isPresented: $saveFailed, retry: retrySave)
         .presentationDetents([.large])
         .interactiveDismissDisabled(taps != request.taps)
@@ -331,12 +343,19 @@ struct NameTheNotesSheet: View {
     // MARK: - Hearing
 
     /// Go to a chip and hear its moment. Tapping a chip is the one way a note is heard on its own (ADR 0234
-    /// D3): moving on, by placing a note or *Next unnamed*, is silent.
+    /// D3): moving on, by placing a note or *Next unnamed*, is silent. With Repeat on, the cycle plays it,
+    /// now and round again, and it closes *Missed a note?*, which would hold Repeat silent (ADR 0373 D3, D4).
     func select(_ index: Int) {
         guard labels.indices.contains(index) else { return }
         placedNote = nil
         active = index
-        hearSlice()
+        if repeats {
+            if player.isPlaying { player.stop() }
+            addingNote = false
+            repeatCue.play(index)
+        } else {
+            hearSlice()
+        }
     }
 
     /// The active chip's moment: the real recording, from just before the first tap of its phrase through
@@ -350,45 +369,10 @@ struct NameTheNotesSheet: View {
     }
 
     /// Move to the next chip after a name is saved on By ear, if there is one. Silent: the player asks to
-    /// hear it. By ear has no marks, so nothing stays behind.
+    /// hear it, or Repeat follows it (ADR 0373 D3). By ear has no marks, so nothing stays behind.
     func advance() {
         placedNote = nil
         if active < labels.count - 1 { active += 1 }
     }
 
-}
-
-// MARK: - Replace or keep
-
-extension NameTheNotesSheet {
-
-    /// Asked only when By ear would overwrite neck work (0227 D7). Every other change is one tap to redo.
-    private func replacePrompt(_ label: PieceLabel) -> some View {
-        let current = labels[active]
-        let placed = NeckNoteEditor<EmptyView, EmptyView>.fretText(current, openMidi: tuning.openMidi)
-        let named = label.isMuted ? "Muted" : label.name(openMidi: tuning.openMidi, spelling: spelling) ?? ""
-        let what = current?.isMuted == true ? "✕" : (current?.frettedNotes.count ?? 0) > 1 ? "shape" : "note"
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("Replace the \(what) you placed on the neck (\(placed)) with \(named)?")
-                .font(.futura(.subheadline))
-                .foregroundStyle(PocketColor.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                Button("Replace") {
-                    labels[active] = label
-                    replacing = nil
-                    // As the name would have, had it not asked first (0227 D6).
-                    if replacingAdvances { advance() }
-                }
-                .buttonStyle(.borderedProminent)
-                Button("Keep it") { replacing = nil }
-                    .buttonStyle(.bordered)
-            }
-            .font(.futura(.subheadline))
-            .tint(PocketColor.practice)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.practice.opacity(0.12)))
-    }
 }

@@ -89,6 +89,11 @@ enum PocketColor {
     static let active = Color.green
     /// Confirm / save — the green ✓ of the loop-capture toolbar (same family as `active`).
     static let confirm = Color.green
+    /// The confirm green as **words**: Name the notes' *✓ All N named* (ADR 0373 D5). System green is
+    /// 2.22 : 1 on the white sheet in light, too faint for caption text, so light is that green's hue at
+    /// 28 % lightness (`#1E7133`: 6.06 : 1 on white, 4.82 : 1 on cream) and dark is system green's own
+    /// `#30D158`. `BrandColorContrastTests` holds it to 4.5 : 1.
+    static let confirmText = Color("ConfirmText")
     /// Discard / delete / destructive — the red ✗ of the loop-capture toolbar.
     static let danger = Color.red
     /// In-song metronome click, and the Metronome space's identity colour (ADR 0026 /

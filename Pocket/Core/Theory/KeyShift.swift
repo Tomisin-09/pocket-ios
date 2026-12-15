@@ -137,8 +137,12 @@ struct HeardKey: Equatable, Sendable {
     /// The card's footer: names made at a shift aren't kept (D5, Q2).
     var notKept: String {
         let saved = recording == .unknown ? "Your saved names" : "Your names\(whereSaved)"
-        return "Names you make \(whereHeard) aren't kept. \(saved) stay as they are, and your taps carry over."
+        return "\(namesNotKept) \(saved) stay as they are, and your taps carry over."
     }
+
+    /// Its first sentence alone, which Name the notes' banner says once every note is named at a shift
+    /// (ADR 0373 D6): *Names you make in B♭ minor aren't kept.*
+    var namesNotKept: String { "Names you make \(whereHeard) aren't kept." }
 
     /// Name the notes' line at a shift (D5): *Naming in B♭ minor · your names in G minor stay as they are*.
     var namingLine: String {
