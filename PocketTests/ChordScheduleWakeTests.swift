@@ -18,11 +18,11 @@ final class ChordScheduleWakeTests: XCTestCase {
                                                           (31, 0.329)]
 
     private func keys(_ rhythm: ChordRhythm) -> ChordLoop {
-        ChordLoop(bars: chords, key: 9, rhythm: rhythm)
+        ChordLoop(chords: chords, key: 9, rhythm: rhythm)
     }
 
     private func guitar(_ rhythm: GuitarRhythm) -> ChordLoop {
-        var loop = ChordLoop(bars: chords, key: 9, rhythm: .twoFeel)
+        var loop = ChordLoop(chords: chords, key: 9, rhythm: .twoFeel)
         loop.sound = .guitar
         loop.guitarRhythm = rhythm
         return loop

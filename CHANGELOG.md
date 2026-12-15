@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Two chords in a bar** (ADR 0372). On the metronome's Chords page, a bar's picker has **Split this
+  bar**: the bar gets a second chord from halfway through (beat 3 in 4/4), and reads *G | C*. Choose which
+  chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the
+  bar back into one chord. The second chord is struck on its beat whatever the rhythm, and the playing
+  view's chord card changes at it. Chords saved before still load.
 - **An exercise can play a drone and drums** (ADR 0368). An exercise's **Backing** is one row under
   **Practice Settings**, so the staircase stays on the screen. It says what plays under the drill,
   *4/4 · Drone A · Rock*, and opens **Backing**, the metronome's band sheet for this drill, on its

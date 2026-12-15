@@ -377,12 +377,12 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
    **Built:** the keys in ADR 0358, merged 2026-12-12, and the guitar beside them in ADR 0362, on
    `pocket-538-guitar-chords`: the comps as down-strums and three of the app's strum patterns, in the
    app's own chord shapes, from 13 of the cut's notes. Boom-chick and Syncopated mute, built on the
-   muted strum, wait for one that sounds right (0362 D7). Not built yet: the chords in *Write a
-   progression*, two chords in a bar, and chords in the Exercises' Backing section (its drone and
-   drums are ADR 0368).
-   - **In *Write a progression*:** a chord's length steps in beats below a bar and in bars above one
-     (`ProgressionStep.bars` becomes beats), a bar strip shows where each chord falls, and the
-     chord-type menu becomes a visible grid of all 23 types.
+   muted strum, wait for one that sounds right (0362 D7). Two chords in a bar: ADR 0372, on
+   `pocket-548-playing-line-and-chords`. Not built yet: the chords in *Write a progression*, and chords
+   in the Exercises' Backing section (its drone and drums are ADR 0368).
+   - **In *Write a progression*:** a bar strip shows where each chord falls, and the chord-type menu
+     becomes a visible grid of all 23 types. `ProgressionStep.bars` **stays in bars** (ADR 0372 D6): it
+     shipped in 1.6.1, and a chord shorter than a bar is a split made on the band's strip.
 7. **Where it lives.**
    - **Metronome:** a Backing card with Drone, Groove and Chords. Tapping a row opens its sheet; the
      switch turns it on. The automator folds to one line while it's Off, to make room.

@@ -48,7 +48,7 @@ struct BandChordsPage: View {
                 switch panel {
                 case .controls: controls
                 case .picker(let bar):
-                    BandChordPicker(chords: chords, bar: bar,
+                    BandChordPicker(chords: chords, bar: bar, beatsPerBar: engine.timeSignature.beats,
                                     move: { open(.picker(bar: $0)) }, done: { open(.controls) })
                 case .startFrom: startFrom
                 case .key: keys
@@ -303,8 +303,11 @@ struct BandChordStepper: View {
             }
             .disabled(current <= range.lowerBound)
             .accessibilityLabel(less)
+            // The value never breaks: *beat 3* on two lines reads as two things (ADR 0372).
             Text(value)
                 .font(.pocketMono(.body))
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minWidth: 28)
                 .accessibilityHidden(true)
             Button { step(1); haptic(.light) } label: {

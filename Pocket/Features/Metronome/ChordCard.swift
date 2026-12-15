@@ -3,8 +3,9 @@ import Foundation
 /// What the chord card on the playing metronome shows (ADR 0363 D2), worked out from the bar being heard
 /// (D8). Pure, so the counting is tested without a screen or a clock.
 ///
-/// - **Now** is the chord of the bar heard; **Next** the next chord that differs from it, with the beats
-///   until it, a held chord counted through. A loop that never changes chord shows Next with no count.
+/// - **Now** is the chord heard, a split bar's second from its beat (ADR 0372 D5); **Next** the next chord
+///   that differs from it, with the beats until it, a held chord counted through. A loop that never changes
+///   chord shows Next with no count.
 /// - **The strip** is the line of four bars being played: the bar heard is outlined and fills beat by beat,
 ///   and the bars before it in the line are filled.
 /// - **The line** is named under the strip, with a dot a line up to `mostLineDots`; a loop of four bars or
@@ -54,26 +55,32 @@ extension ChordCard {
         let bars = loop.bars
         let count = bars.count
         let index = min(max(0, bar), max(0, count - 1))
-        let current = count > 0 ? bars[index] : nil
         let perBar = max(1, beatsPerBar)
         let into = min(max(0, beatInBar), perBar - 1)
-        // The first bar ahead whose chord differs, going round the loop; none if it never changes.
-        let ahead = (1..<max(1, count)).first { bars[(index + $0) % count] != current }
-        let upcoming = ahead.flatMap { bars[(index + $0) % count] }
+        // Where each chord comes in, in beats from the loop's start: a bar's first, and a split's second
+        // where the bar reaches it (ADR 0372 D5).
+        let changes = Self.changes(bars, beatsPerBar: perBar)
+        let total = max(1, count * perBar)
+        let position = index * perBar + into
+        let here = changes.lastIndex { $0.beat <= position } ?? 0
+        let current = changes.isEmpty ? nil : changes[here].chord
+        // The first change ahead whose chord differs, going round the loop; none if it never changes.
+        let ahead = (1..<max(1, changes.count)).map { changes[(here + $0) % changes.count] }
+            .first { $0.chord != current }
         now = current?.name
-        next = ahead == nil ? current?.name : upcoming?.name
-        beatsToNext = ahead.map { $0 * perBar - into }
+        next = ahead == nil ? current?.name : ahead?.chord?.name
+        beatsToNext = ahead.map { (($0.beat - position) % total + total - 1) % total + 1 }
         line = index / Self.barsPerLine
         lines = Self.lines(count)
         strip = Self.strip(bars, line: line, now: index, nowFilled: Double(into + 1) / Double(perBar))
-        spoken = Self.spoken(now: current, next: upcoming, beats: beatsToNext, line: line, lines: lines)
+        spoken = Self.spoken(now: current, next: ahead?.chord, beats: beatsToNext, line: line, lines: lines)
     }
 
     /// The card before the chords come in (D2): a dash now, and bar 1's chord next, `beatsToEntry` away when
     /// that can be counted. That is while a ramp counts in, after Chords is turned on mid-play, and while
     /// their notes load.
     init(waitingFor loop: ChordLoop, beatsToEntry: Int?) {
-        let first = loop.bars.first ?? nil
+        let first = loop.bars.first?.chord
         now = nil
         next = first?.name
         beatsToNext = beatsToEntry
@@ -92,11 +99,21 @@ extension ChordCard {
         return max(1, beatsPerBar - beatInBar)
     }
 
+    /// Each chord's entry, in beats from the loop's start: every bar's first, and a split's second where the
+    /// bar reaches its beat.
+    private static func changes(_ bars: [LoopBar], beatsPerBar: Int) -> [(beat: Int, chord: LoopChord?)] {
+        bars.enumerated().flatMap { index, bar -> [(beat: Int, chord: LoopChord?)] in
+            let start = index * beatsPerBar
+            guard let split = bar.split, split.beat < beatsPerBar else { return [(start, bar.chord)] }
+            return [(start, bar.chord), (start + split.beat, split.chord)]
+        }
+    }
+
     private static func lines(_ count: Int) -> Int {
         max(1, (count + barsPerLine - 1) / barsPerLine)
     }
 
-    private static func strip(_ bars: [LoopChord?], line: Int, now: Int?, nowFilled: Double) -> [Bar] {
+    private static func strip(_ bars: [LoopBar], line: Int, now: Int?, nowFilled: Double) -> [Bar] {
         let start = line * barsPerLine
         guard start < bars.count else { return [] }
         return (start..<min(start + barsPerLine, bars.count)).map { index in
@@ -108,7 +125,7 @@ extension ChordCard {
             } else {
                 filled = 0
             }
-            return Bar(chord: bars[index]?.name, isNow: index == now, filled: filled)
+            return Bar(chord: bars[index].name, isNow: index == now, filled: filled)
         }
     }
 

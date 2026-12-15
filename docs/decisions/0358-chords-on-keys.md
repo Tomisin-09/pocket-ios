@@ -29,6 +29,10 @@
   and a strum came in late on unlocking. D7's three slices, its margin and the rest of it stand.
   ADR 0363 (2026-12-13) — D8's *while playing, the screen is unchanged* ends: the playing view shows
   the chord card (0363 D2). The rest of D8 stands.
+  ADR 0372 (2026-12-15) — D4's *one chord a bar* ends: a bar holds one chord or two, the second from a
+  later beat. D4's three costs are answered there (where each rhythm strikes, the meters that don't
+  halve, the picker). The rest of D4 stands: a held chord fills the bars after it, the same chord again
+  keeps its voicing, and strikes are placed in beats from the loop's start.
 - **Relates to:** 0218 (*Use a progression* and My progressions, which *Start from* fills the bars
   from) · 0123 (how a note is spelled, which decides how chords are named) · 0352 (the drone's renderer,
   which the keys voice follows) · 0325 (the timeline the strikes are placed on) · 0326 (swing) · 0346

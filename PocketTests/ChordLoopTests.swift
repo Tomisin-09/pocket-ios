@@ -5,7 +5,7 @@ import XCTest
 /// from*, Key and Transpose, the rhythms, what the tile says, and how they're kept.
 final class ChordLoopTests: XCTestCase {
 
-    private func names(_ loop: ChordLoop) -> [String] { loop.bars.map { $0?.name ?? "–" } }
+    private func names(_ loop: ChordLoop) -> [String] { loop.bars.map { $0.name ?? "–" } }
 
     private func template(_ id: String) throws -> ProgressionTemplate {
         try XCTUnwrap(ProgressionTemplate.catalog.first { $0.id == id })
@@ -72,8 +72,8 @@ final class ChordLoopTests: XCTestCase {
     func testAChordIsKeptAsWritten() {
         var loop = ChordLoop.standard(key: 9)
         loop.setChord(LoopChord(letter: 5, accidental: 1, quality: .min7), atBar: 1)
-        XCTAssertEqual(loop.bars[1]?.name, "A♯m7")
-        XCTAssertEqual(loop.bars[1]?.pitchClass, 10)
+        XCTAssertEqual(loop.bars[1].chord?.name, "A♯m7")
+        XCTAssertEqual(loop.bars[1].chord?.pitchClass, 10)
     }
 
     // MARK: - Clear and empty bars

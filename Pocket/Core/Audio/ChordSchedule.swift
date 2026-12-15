@@ -190,20 +190,26 @@ struct ChordSchedule: Sendable {
         }
         guard let bar, chordsOn, !finishing, heard, loop.bars.indices.contains(bar) else { return }
         let onBeat = 2 * beat.indexInBar
-        if let chord = loop.bars[bar] {
+        // The chord of this beat: a split bar's second from its beat on (ADR 0372 D1).
+        let playing = loop.bars[bar]
+        let changes = playing.split?.beat == beat.indexInBar && playing.split?.chord != playing.chord
+        if let chord = playing.chord(atBeat: beat.indexInBar) {
             if fourFour, let pattern = loop.strum {
                 strum(chord, pattern, beat: beat, reach: reach)
             } else {
                 var places = figure.strikes
                 if figure.anticipates, !anticipated { places.insert(0, at: 0) }   // nothing came before: on 1
+                // Every change is struck, whatever the comp (ADR 0372 D4).
+                if changes, !places.contains(onBeat) { strike(chord, at: beat.sample, hard: true, reach: reach) }
                 for eighth in places where eighth == onBeat || eighth == onBeat + 1 {
-                    // The strike that brings the bar's chord in is the guitar's harder one.
+                    // The strike that brings the bar's chord in is the guitar's harder one, as is a change's.
                     strike(chord, at: eighth == onBeat ? beat.sample : beat.andSample,
-                           hard: eighth == places.first && !anticipated, reach: reach)
+                           hard: (eighth == places.first && !anticipated) || (changes && eighth == onBeat),
+                           reach: reach)
                 }
             }
-        } else if beat.isDownbeat {
-            hold(until: max(beat.sample, reach.safe))           // an empty bar: the chords rest
+        } else if beat.isDownbeat || changes {
+            hold(until: max(beat.sample, reach.safe))           // an empty bar, or half of one: the chords rest
         }
         if fourFour, onBeat + 1 == ChordFigure.anticipation, nextFigure?.anticipates == true,
            let next = nextChord(after: bar) {
@@ -279,12 +285,13 @@ struct ChordSchedule: Sendable {
         loop.comp?.figure(fourFour: fourFour, random: &random) ?? .onOne
     }
 
-    /// The chord of the bar after `bar`, as it will be once a waiting change comes in; `nil` if it's empty.
+    /// The first chord of the bar after `bar`, as it will be once a waiting change comes in; `nil` if it's
+    /// empty.
     private func nextChord(after bar: Int) -> LoopChord? {
         let source = pending ?? loop
         var next = pending != nil && pendingRestart ? 0 : bar + 1
         if next >= source.bars.count { next = 0 }
-        return source.bars[next]
+        return source.bars[next].chord
     }
 
     /// A comp strike: the keys' chord, or the guitar's down-strum.

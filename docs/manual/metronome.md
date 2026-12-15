@@ -274,12 +274,18 @@ empty. The page has:
   **Common** and the other eleven under **More**. **No chord** empties the bar: the keys rest in it,
   and the click and the drone go on. **Previous** and **Next** move through the bars without closing
   it, so a song's chords go in one after another; **Done** closes it.
+- **Two chords in a bar.** In the picker, **Split this bar** gives the bar a second chord from halfway
+  through (beat 3 in 4/4 and 3/4, beat 4 in 5/4 and 6/8, beat 5 in 7/8). The bar then reads *G | C*. Two
+  buttons at the top of the picker, such as *Beats 1–2 · G* and *Beats 3–4 · C*, choose which chord you're
+  changing, **Second chord on** moves the second a beat sooner or later, and **Join** makes the bar one
+  chord again. The second chord is struck on its beat whatever the rhythm.
 - **Clear**, beside the number of bars, empties every bar and keeps how many there are, so you fill in
   only the bars you want. Until you give a bar a chord, **Undo** under the bars brings them back.
-- **Bars**, from 1 to 64. A new bar repeats the last one, empty or not.
+- **Bars**, from 1 to 64. A new bar repeats the last one, empty, split or not.
 - **Start from** fills every bar from a progression: yours first, then the eight built-in ones. A
   built-in one is written in the current key; yours opens in the key you wrote it in. The bars are a
-  copy, so changing that progression later doesn't change them.
+  copy, so changing that progression later doesn't change them. Each chord fills whole bars: split a
+  bar afterwards if a chord is shorter.
 - **Key**, any of the twelve. Picking one moves every chord into it, so the chords always read in the
   key: ii–V–I in G becomes ii–V–I in A♭. It is also the note the drone holds while it follows the
   chords, and the key **Start from** writes a built-in progression in.

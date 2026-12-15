@@ -398,9 +398,12 @@ loop only once it's on, and plays in the drill's key while it follows the drill 
 releases the session 0.3 s later. The Debug screen it was first heard on (*Hear the drone*) never
 shipped; its lessons are `docs/audio-gotchas.md`.
 
-**The keys** (ADR 0358). A piano plays the bars of a `ChordLoop` (pure, in `Core/Models`): one chord a
-bar, up to 64, kept as written (letter, accidental, type) so a chord is named as the player chose it,
-or empty (*No chord*, **Clear**), where the keys rest. Its key is the band's key, and setting it moves
+**The keys** (ADR 0358). A piano plays the bars of a `ChordLoop` (pure, in `Core/Models`): up to 64
+`LoopBar`s, each one chord, or two since ADR 0372 (a `LoopSplit`: a second chord from a later beat), each
+chord kept as written (letter, accidental, type) so it is named as the player chose it, or empty (*No
+chord*, **Clear**), where the keys rest. `LoopBar.chord(atBeat:)` is the one place a beat's chord is read:
+`ChordSchedule` asks it every beat and strikes on a change whatever the comp (0372 D4), and the playing
+view's `ChordCard` counts *Now* and *Next* by it. A bar saved as one chord still decodes (0372 D8). Its key is the band's key, and setting it moves
 every chord into it (`setKey`, 0358 D5), so the chords, the drone and *Start from* agree.
 `ChordSchedule` (pure) turns it into **notes**, each a MIDI number with a start and an end on the
 click's timeline. Like the drone, it comes in on the first downbeat that isn't a count-in's (ADR 0360

@@ -15,7 +15,7 @@ final class ChordScheduleGuitarTests: XCTestCase {
     private let cMajor = LoopChord(letter: 0)
 
     private func guitar(_ bars: [LoopChord?], _ rhythm: GuitarRhythm) -> ChordLoop {
-        var loop = ChordLoop(bars: bars, key: 7, rhythm: .twoFeel)
+        var loop = ChordLoop(chords: bars, key: 7, rhythm: .twoFeel)
         loop.sound = .guitar
         loop.guitarRhythm = rhythm
         return loop
@@ -198,7 +198,7 @@ final class ChordScheduleGuitarTests: XCTestCase {
     /// Switched while playing, the guitar comes in at the next downbeat in the loop's place, and the keys
     /// stop there.
     func testASoundChangeLandsAtTheNextDownbeat() throws {
-        var keys = ChordLoop(bars: [gMajor, dMajor, cMajor], key: 7, rhythm: .onOne)
+        var keys = ChordLoop(chords: [gMajor, dMajor, cMajor], key: 7, rhythm: .onOne)
         var chords = schedule(keys)
         chords.pass(beats: beats(bars: 0..<1), reach: open)
         keys.sound = .guitar
@@ -214,7 +214,7 @@ final class ChordScheduleGuitarTests: XCTestCase {
     /// A sound whose notes are still loading strikes nothing, the bars counting on; it comes in at the
     /// first downbeat after they have loaded.
     func testASoundStillLoadingComesInAtTheDownbeatAfter() throws {
-        var loop = ChordLoop(bars: [gMajor, dMajor, cMajor], key: 7, rhythm: .onOne)
+        var loop = ChordLoop(chords: [gMajor, dMajor, cMajor], key: 7, rhythm: .onOne)
         var chords = schedule(loop, loaded: [.keys])
         chords.pass(beats: beats(bars: 0..<1), reach: open)
         loop.sound = .guitar

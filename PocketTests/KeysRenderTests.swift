@@ -100,7 +100,7 @@ final class KeysRenderTests: XCTestCase {
         var timeline = MetronomeTimeline(sampleRate: rate, bpm: 120, grid: .standard)
         let renderer = NoteRenderer()
         var feed = ChordsFeed()
-        let loop = ChordLoop(bars: [LoopChord(letter: 5)], key: 9, rhythm: .twoFeel)
+        let loop = ChordLoop(chords: [LoopChord(letter: 5)], key: 9, rhythm: .twoFeel)
         feed.begin(ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: true),
                    bank: ChordsBank(keys: bank, guitar: nil), renderer: renderer)
         var out = [Float](repeating: 0, count: 60_000)
