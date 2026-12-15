@@ -46,11 +46,31 @@ final class ByEarNamingTests: XCTestCase {
 
     // MARK: - Tapping a name
 
-    func testANameSavesAndMovesOn() {
+    func testANoteNameSavesAndMovesOn() {
         XCTAssertEqual(EarPick.name(9, as: .note, over: nil, openMidi: guitar),
-                       .save(.pitchClass(9), advance: true))
+                       .save(.pitchClass(9), advance: true), "a solo by ear stays one tap a note")
+        XCTAssertEqual(EarPick.name(9, as: .note, over: .chord(root: 4, suffix: "m"), openMidi: guitar),
+                       .save(.pitchClass(9), advance: true), "a name by ear just replaces")
+    }
+
+    /// ADR 0370: a chord's root saves and stays on its chip, so the quality can follow it. Tapped
+    /// root-first, *D* then *m7*, both land on the same chord.
+    func testAChordNameSavesAndWaitsForThePlayerToMoveOn() {
+        XCTAssertEqual(EarPick.name(2, as: .chord(suffix: ""), over: nil, openMidi: guitar),
+                       .save(.chord(root: 2, suffix: ""), advance: false))
         XCTAssertEqual(EarPick.name(9, as: .chord(suffix: "m"), over: .pitchClass(4), openMidi: guitar),
-                       .save(.chord(root: 9, suffix: "m"), advance: true), "a name by ear just replaces")
+                       .save(.chord(root: 9, suffix: "m"), advance: false), "a name by ear just replaces")
+        XCTAssertEqual(EarPick.name(7, as: .chord(suffix: "5"), over: nil, openMidi: guitar),
+                       .save(.chord(root: 7, suffix: "5"), advance: false), "a power chord is a chord too")
+        // Then the quality, on the same chip: the kind tap never moves on either.
+        XCTAssertEqual(EarPick.kind(.chord(suffix: "m7"), over: .chord(root: 2, suffix: ""), openMidi: guitar),
+                       .save(.chord(root: 2, suffix: "m7"), advance: false))
+    }
+
+    func testOnlyTheNoteKindMovesOn() {
+        let kinds = EarKind.groups.flatMap(\.kinds)
+        XCTAssertEqual(kinds.filter(\.movesOn), [.note], "every chord quality waits, the note alone moves on")
+        XCTAssertGreaterThan(kinds.count, 10, "the kinds were read")
     }
 
     func testANameOverNeckWorkAsksFirst() {
@@ -64,6 +84,14 @@ final class ByEarNamingTests: XCTestCase {
     func testPickingWhatTheNeckReadsKeepsTheNeck() {
         let placed = PieceLabel.fretted(string: 2, fret: 2)
         XCTAssertEqual(EarPick.name(9, as: .note, over: placed, openMidi: guitar), .save(placed, advance: true))
+        // A shape that spells the chord named is kept too, and waits like any chord (ADR 0370).
+        let shape = PieceLabel.fretted([FrettedNote(string: 4, fret: 0), FrettedNote(string: 3, fret: 2),
+                                        FrettedNote(string: 2, fret: 2), FrettedNote(string: 1, fret: 1)],
+                                       into: nil)
+        guard let read = shape.earReading(openMidi: guitar) else { return XCTFail("the A minor shape didn't read") }
+        XCTAssertEqual(read, EarReading(root: 9, kind: .chord(suffix: "m")))
+        XCTAssertEqual(EarPick.name(9, as: .chord(suffix: "m"), over: shape, openMidi: guitar),
+                       .save(shape, advance: false))
     }
 
     // MARK: - Tapping a kind

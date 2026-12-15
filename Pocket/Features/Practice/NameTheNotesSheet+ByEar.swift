@@ -1,8 +1,9 @@
 import SwiftUI
 
 // **By ear** (ADR 0227 D6, D7): what you heard, with no position. A note name, or a root and a quality,
-// from one grid of names and the kinds grouped by how many notes they hold. The kind stays selected and
-// a name saves and moves on, so a solo named by ear is one tap a note. Split out for file length.
+// from one grid of names and the kinds grouped by how many notes they hold. The kind stays selected. A
+// note's name saves and moves on, so a solo named by ear is one tap a note; a chord's root saves and
+// stays, so its quality can follow it, and the player moves on (ADR 0370). Split out for file length.
 extension NameTheNotesSheet {
 
     var earPicker: some View {
@@ -31,12 +32,14 @@ extension NameTheNotesSheet {
                     let isRead = reading?.root == pitchClass || loose.contains(pitchClass)
                     pickButton(spelling.name(pitchClass: pitchClass),
                                state: !isRead ? .plain : onTheNeck ? .read : .picked) {
+                        // Replacing neck work moves on as the name would have without asking (ADR 0370).
                         apply(EarPick.name(pitchClass, as: activeKind, over: current, openMidi: tuning.openMidi),
-                              advancesOnReplace: true)
+                              advancesOnReplace: activeKind.movesOn)
                     }
+                    .accessibilityIdentifier("ear.name.\(pitchClass)")
                 }
             }
-            // A dead note (ADR 0262 D3): a click heard with no pitch. Like a name, it saves and moves on.
+            // A dead note (ADR 0262 D3): a click heard with no pitch. Like a note's name, it saves and moves on.
             HStack(spacing: 10) {
                 pickButton("\(PieceLabel.mutedName) Muted",
                            state: current == .muted ? .picked : current?.isMuted == true ? .read : .plain) {
@@ -117,6 +120,7 @@ extension NameTheNotesSheet {
                               advancesOnReplace: false)
                     }
                     .frame(minWidth: 52)
+                    .accessibilityIdentifier("ear.kind.\(kind.title)")
                 }
             }
             if group.kinds.count > 6 {
@@ -134,7 +138,7 @@ extension NameTheNotesSheet {
     }
 
     /// Carry out a By ear tap: save (and maybe move on), or ask before overwriting neck work. A name that
-    /// had to ask still moves on once replaced, as it would have without asking.
+    /// had to ask moves on once replaced only if it would have without asking: a note's, not a chord's.
     private func apply(_ pick: EarPick, advancesOnReplace: Bool) {
         replacing = nil
         switch pick {

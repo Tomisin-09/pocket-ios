@@ -306,8 +306,10 @@ strings, or a chord strummed through a muted string, is the same taps. A muted n
 way in. The tab writes it *x*, and the line of names ✕. In My chords a ✕ means a string you don't play;
 here a string you don't play just has nothing on it. By ear has the twelve note names and, under them,
 `Muted` for a click you heard but can't place, then the kinds of chord grouped by how many notes they
-hold. The kind you pick stays picked, and tapping a name or `Muted` saves it and moves on, so a solo
-named by ear is one tap a note. A note placed on the neck reads on By ear as the
+hold. The kind you pick stays picked. With `Note` picked, tapping a name saves it and moves on, and so
+does `Muted`, so a solo named by ear is one tap a note. A chord stays on its chip once you tap its root,
+so its kind can come after it, the way you'd say it: D, then `m7`. Tap the next chip to move on, and
+hear it. A note placed on the neck reads on By ear as the
 note it sounds, and naming it something else there asks first. ↶ and ↷, at the right of the row over
 the neck and in the same place beside `What did you hear?` on By ear, undo and redo any change made on
 this visit: a fret, a mark, a name, a note taken out or tapped in, a new tuning. With a keyboard, ⌘Z,

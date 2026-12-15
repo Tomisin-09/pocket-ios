@@ -87,10 +87,11 @@ final class NeckShapeTests: XCTestCase {
         XCTAssertNil(fourth.earReading(openMidi: guitar), "an interval is nothing By ear can name")
     }
 
+    /// Kept, and waiting on its chip like any chord named by ear (ADR 0370 D4), so a quality can follow.
     func testByEarKeepsAShapeWhenPickedAsWhatItReads() {
         let label = PieceLabel.fretted(shape([4: 3, 3: 2, 2: 2]), into: nil)
         XCTAssertEqual(EarPick.name(9, as: .chord(suffix: "m"), over: label, openMidi: guitar),
-                       .save(label, advance: true))
+                       .save(label, advance: false))
         XCTAssertEqual(EarPick.name(0, as: .chord(suffix: ""), over: label, openMidi: guitar),
                        .askToReplace(.chord(root: 0, suffix: "")))
     }
