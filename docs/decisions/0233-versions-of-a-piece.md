@@ -11,6 +11,13 @@
   (additive schema criteria) · 0188 (the archive).
 - **Schema:** one additive field, `Loop.keptTranscriptionsData` (D2), and an optional
   `LoopRecord.keptTranscriptions` in the archive (D6).
+- **Amended by:** ADR 0375 (Versions are other ways to play it, 2026-12-15) — **D3**: an earlier version
+  can be named where it is, without using it first. Save keeping the one it takes over from stands, and
+  naming the one in use still edits it in place. **D4**: the Versions sheet shows each version as a card
+  that says where it sits on the neck and how it relates to the one in use, with *Name the notes*, *Play it
+  another way* (a copy, kept on Done) and Watch. *Use this version*, *Delete* and the map's row stand, and
+  the Transcribe card's row (0374) shows once there's a piece. **What stays out**: editing an earlier
+  version without using it is now in. Naming a version and two side by side stay out.
 
 ## Context
 

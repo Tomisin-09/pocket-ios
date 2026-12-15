@@ -119,8 +119,9 @@ extension NameTheNotesSheet {
         lineDraft = nil
     }
 
-    /// Which save failed: a snag's line, which closes its editor once saved, or Done, which closes the sheet.
-    enum FailedSave { case line, done }
+    /// Which save failed: a snag's line, which closes its editor once saved; Done, which closes the sheet; or
+    /// the all-named banner's *Watch it on the neck*, which closes it and opens Watch (ADR 0373 D6).
+    enum FailedSave { case line, done, doneThenWatch }
 
     func failed(_ save: FailedSave) {
         failedSave = save
@@ -134,6 +135,9 @@ extension NameTheNotesSheet {
         switch failedSave {
         case .line: lineDraft = nil
         case .done: dismiss()
+        case .doneThenWatch:
+            onWatch?()
+            dismiss()
         }
     }
 

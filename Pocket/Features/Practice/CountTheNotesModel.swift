@@ -22,8 +22,25 @@ struct NamingRequest: Identifiable, Equatable {
     /// **Frets placed before the song's shift changed** (ADR 0305 Q5): the sheet offers to move them on
     /// their strings. `nil` when they already match what you hear.
     var refret: PieceRefret?
+    /// **Which version** it names (ADR 0375 D4): the one in use, unless it was opened from Versions. For a
+    /// copy, the version it was copied from.
+    var version: PieceVersion = .inUse
+    /// **A copy** made by *Play it another way* (D5): it opens on Fret & string, and Done keeps it as the
+    /// newest earlier version, if any of its names changed. Cancel leaves no copy.
+    var isCopy = false
 
-    var id: String { shifted.map { "shifted\($0.shift)" } ?? "saved" }
+    var id: String {
+        if let shifted { return "shifted\(shifted.shift)" }
+        if isCopy { return "copy-\(version.tag)" }
+        return version == .inUse ? "saved" : version.tag
+    }
+
+    /// The line under the sheet's subtitle when it isn't naming the one in use (D4, D5), or `nil`.
+    var versionLine: String? {
+        if isCopy { return "A copy to play another way. Place each note where you'd play it this time." }
+        guard version != .inUse else { return nil }
+        return "A version you're not using. The song map keeps showing the one in use."
+    }
 }
 
 /// What the sheet hands back on Done: the taps, named, with any taken out or added (ADR 0231), and the
@@ -173,17 +190,25 @@ final class CountTheNotesModel {
     /// **At the song's own shift** it opens the piece as you hear it (`heardTranscription`), and offers to
     /// move frets placed before the shift changed (Q5).
     func nameSaved(at note: Int = 0, hearing heard: HeardKey? = nil) {
-        guard let piece = loop.heardTranscription else { return }
+        naming = request(for: .inUse, at: note, hearing: heard)
+    }
+
+    /// What Name the notes opens on for `version` (ADR 0375 D4), or `nil` when there's no piece there. **In
+    /// another key** (ADR 0305 D5) it's a fresh pass over the same taps, which keeps nothing; Versions isn't
+    /// offered there, so that's only ever the piece in use. A **copy** (D5) starts with the names it's
+    /// copied with.
+    func request(for version: PieceVersion, at note: Int = 0, hearing heard: HeardKey? = nil,
+                 copy: Bool = false) -> NamingRequest? {
+        guard let piece = loop.heardPiece(version) else { return nil }
         let startAt = piece.taps.indices.contains(note) ? note : 0
         if let heard, heard.isShifted {
-            naming = NamingRequest(taps: piece.taps.map { PieceTranscription.Tap(seconds: $0.seconds) },
-                                   region: region, startAt: startAt, shifted: heard)
-            return
+            return NamingRequest(taps: piece.taps.map { PieceTranscription.Tap(seconds: $0.seconds) },
+                                 region: region, startAt: startAt, shifted: heard, version: version)
         }
         let refret = PieceRefret.offer(for: piece, playerStrings: Self.tunerTuning().openMidi,
                                        songShift: loop.song?.heardShift ?? 0)
-        naming = NamingRequest(taps: piece.taps, openMidi: piece.openMidi, tuningLabel: piece.tuningLabel,
-                               region: region, startAt: startAt, refret: refret)
+        return NamingRequest(taps: piece.taps, openMidi: piece.openMidi, tuningLabel: piece.tuningLabel,
+                             region: region, startAt: startAt, refret: refret, version: version, isCopy: copy)
     }
 
     /// The loop's region, or `nil` for one with no length.
@@ -191,9 +216,11 @@ final class CountTheNotesModel {
         loop.endSeconds > loop.startSeconds ? loop.startSeconds...loop.endSeconds : nil
     }
 
-    /// The sheet's Done. The piece in use is edited in place, which is the only way a saved piece ever
-    /// changes short of saving another pass over it. An edit that changed something re-dates it, so the
-    /// Journal moves it to the day it changed (ADR 0229).
+    /// The sheet's Done. The version it named is edited in place, the one in use or an earlier one (ADR
+    /// 0375 D4), which is the only way a saved piece ever changes short of saving another pass over it. An
+    /// edit that changed something re-dates it, so the Journal moves it to the day it changed (ADR 0229).
+    /// A copy (D5) is kept as the newest earlier version, and only if a name changed: left as it was, it
+    /// would be the version it came from again.
     ///
     /// A pass named in another key keeps nothing (ADR 0305 D5, Q2): it's your version, not the recording's,
     /// and saving it would replace the names made at the lick's own pitch.
@@ -206,13 +233,19 @@ final class CountTheNotesModel {
     @discardableResult
     func finishNaming(_ request: NamingRequest, result: NamingResult, context: ModelContext) -> Bool {
         guard request.shifted == nil else { return true }
-        guard !result.taps.isEmpty, let before = loop.heardTranscription else { return true }
+        guard !result.taps.isEmpty, let before = loop.heardPiece(request.version) else { return true }
         var piece = before
         piece.taps = result.taps.sorted { $0.seconds < $1.seconds }
         stampTuning(on: &piece, openMidi: result.openMidi, label: result.tuningLabel)
         guard piece != before else { return true }
         piece.changedAt = .now
-        loop.setHeardTranscription(piece)
+        if request.isCopy {
+            // The player's own now, even when the map wrote the one it came from (ADR 0310).
+            piece.copiedAt = nil
+            loop.keepHeardCopy(piece)
+        } else {
+            loop.setHeardPiece(request.version, piece)
+        }
         return context.saveOrLog()
     }
 

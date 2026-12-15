@@ -121,6 +121,20 @@ class UITestCase: XCTestCase {
         return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - Self.homeIndicatorClearance
     }
 
+    /// Scroll back up until `element` is clear of `bar`. Content scrolled up slides under a floating bar,
+    /// where `inReach` still passes but a tap lands on the bar. On a 375-point phone, placing notes in
+    /// Name the notes scrolls the neck into view and the strip under the bar. The drag starts in the
+    /// margin, since a drag that starts on a control never scrolls.
+    @MainActor
+    func backUp(to element: XCUIElement, under bar: XCUIElement, in app: XCUIApplication) -> Bool {
+        for _ in 0..<6 where element.frame.minY < bar.frame.maxY {
+            let below = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.75))
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
+                .press(forDuration: 0.05, thenDragTo: below, withVelocity: .default, thenHoldForDuration: 0.3)
+        }
+        return element.frame.minY >= bar.frame.maxY && inReach(element, in: app)
+    }
+
     /// The strip at the foot of the screen a touch can't reach an app through.
     static let homeIndicatorClearance: CGFloat = 40
 

@@ -33,6 +33,53 @@ struct PieceVersions: Equatable, Sendable {
     }
 }
 
+// MARK: - Other ways to play it (ADR 0375)
+
+/// Which of a loop's versions (ADR 0375): the one in use, or an earlier one by its place in the list.
+enum PieceVersion: Hashable, Sendable {
+    case inUse
+    case kept(Int)
+
+    /// For identifiers and `.sheet(item:)`: *inUse*, *kept0*.
+    var tag: String {
+        switch self {
+        case .inUse: "inUse"
+        case .kept(let index): "kept\(index)"
+        }
+    }
+}
+
+extension PieceVersions {
+    /// The piece at `version`, or `nil` when there's none there.
+    func piece(_ version: PieceVersion) -> PieceTranscription? {
+        switch version {
+        case .inUse: inUse
+        case .kept(let index): kept.indices.contains(index) ? kept[index] : nil
+        }
+    }
+
+    /// Name a version where it is (ADR 0375 D4): it keeps its place in the list, so an earlier one is named
+    /// without using it first. An empty piece, or a place with nothing there, changes nothing.
+    mutating func replace(_ version: PieceVersion, with piece: PieceTranscription) {
+        guard !piece.taps.isEmpty else { return }
+        switch version {
+        case .inUse:
+            guard inUse != nil else { return }
+            inUse = piece
+        case .kept(let index):
+            guard kept.indices.contains(index) else { return }
+            kept[index] = piece
+        }
+    }
+
+    /// *Play it another way*, once it's named (D5): kept as the newest earlier version, so the one in use
+    /// doesn't change. An empty piece is never kept.
+    mutating func keep(_ copy: PieceTranscription) {
+        guard !copy.taps.isEmpty else { return }
+        kept.insert(copy, at: 0)
+    }
+}
+
 // MARK: - On the loop
 
 extension Loop {

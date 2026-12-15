@@ -47,6 +47,24 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the
   bar back into one chord. The second chord is struck on its beat whatever the rhythm, and the playing
   view's chord card changes at it. Chords saved before still load.
+- **Versions are other ways to play it** (ADR 0375). **Versions**, at the foot of the *Transcribe* card,
+  shows once there's a piece, with a card for each version: the one in use first, with a green *✓ In use*,
+  then the rest, newest first. Each card draws its piece and says where it sits on the neck, *Frets 5–8 ·
+  G to B strings*, and how it compares with the one in use: *Same notes, played another way*, *Same count
+  · 2 notes differ*, *8 notes · a different count*. It says what's different, never which is better.
+  **Name the notes** names any version where it is, without using it first. **Play it another way** opens
+  Name the notes on a copy, on Fret & string, with every note where it was: move the ones you'd play
+  somewhere else, and Done keeps the copy as a new version. Cancel keeps nothing, and neither does Done if
+  you changed nothing. **Watch it on the neck** plays any version with a note on the neck, and when a loop
+  has more than one, they sit under the loop's name to switch between while it plays. From the song
+  map's tab, Versions has no naming: use a version, delete one or watch one.
+- **Name the notes can repeat the note you're naming, and says when every note is named** (ADR 0373).
+  **Repeat**, the loop arrow beside the tempo, plays what tapping the note plays, again and again, with a
+  gap as long as the phrase, 1.4 s at least, to play it back in. Name a note and the next one comes in a
+  moment later; tap any note to hear it at once. It stays on, the next time too, until you switch it
+  off. The moment the last note gets a name, the line by the count turns green, *✓ All 11 named*, with
+  how many aren't on the neck yet on a lick; Done fills in; and a banner offers *Watch it on the neck*,
+  or *Play it through* if you named them all by ear. It says what you did, never whether it's right.
 - **An exercise can play a drone and drums** (ADR 0368). An exercise's **Backing** is one row under
   **Practice Settings**, so the staircase stays on the screen. It says what plays under the drill,
   *4/4 · Drone A · Rock*, and opens **Backing**, the metronome's band sheet for this drill, on its
@@ -272,6 +290,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the last bar before a change the warning takes the line's place, *Speeding up to 95*. A loop says the
   same in passes, *Command · +5% in 2 passes, to 100%*. The staircase is still there before you start,
   and comes back when you pause, with the step you reached lit.
+- **Count the notes has its own sheet, under a *Transcribe* card** (ADR 0374). Active listening's last
+  section is one card, titled by what the loop holds (*Transcribe this riff*, *Transcribe these chords*),
+  with the steps *Count · Name · Tab* at its head. Before a piece it shows the blank tab the loop will
+  become and **Count the notes**. With a piece it shows the piece, *Watch it on the neck* (filled once
+  every note is named), **Name the notes** and **Count again**. Counting opens a sheet: ▶, the tempo and
+  *Show beats* in one row, then the passes and *Clear*, with a big pad across the bottom third, where your
+  thumbs reach holding the phone in both hands, so a scroll never counts as taps. **Save** is in the
+  sheet's bar and says which pass it keeps. **Cancel** keeps your passes until you leave Active listening,
+  and the card says how many you've counted. At the largest text sizes the pad grows to fit its words
+  instead of cutting them off, here and in Name the notes.
 - **Holds go by the drill** (ADR 0367). On a drill that comes round in whole bars, every hold in
   Practice Settings goes up and down by the drill's length: a drill 5 bars long holds for 5, 10 or 15
   bars, so each change of tempo lands where the drill starts again, and the run ends at the end of a time

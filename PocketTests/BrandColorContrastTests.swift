@@ -69,7 +69,7 @@ final class BrandColorContrastTests: XCTestCase {
     /// appearances, and the ratios could then pass on a fallback rather than on the real values.
     func testEachColourResolvesPerAppearance() {
         let colours = [PocketColor.practice, PocketColor.practiceCTA, PocketColor.library, PocketColor.waveformAccent,
-                       PocketColor.background]
+                       PocketColor.background, PocketColor.confirmText]
         for colour in colours {
             XCTAssertNotEqual(components(colour, .light), components(colour, .dark))
         }
@@ -90,6 +90,32 @@ final class BrandColorContrastTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(ratio(PocketColor.metronomeStageLabel, on: PocketColor.metronomeStage,
                                               scheme, theme), 4.5, "labels, \(theme.name), \(scheme)")
         }
+    }
+
+    /// *✓ All N named* in Name the notes (ADR 0373 D5) is green text at caption size, on the sheet: the
+    /// system's background, white in light and the raised grey in dark. System green there was 2.22 : 1.
+    /// Held on the app's cream too, should the sheet ever take it.
+    func testTheAllNamedGreenMeetsAA() {
+        for scheme in [ColorScheme.light, .dark] {
+            let green = ColorContrast.relativeLuminance(components(PocketColor.confirmText, scheme))
+            let sheet = ColorContrast.relativeLuminance(sheetSurface(scheme))
+            XCTAssertGreaterThanOrEqual(ColorContrast.ratio(green, sheet), 4.5, "on the sheet, \(scheme)")
+        }
+        eachLook { scheme, theme in
+            XCTAssertGreaterThanOrEqual(ratio(PocketColor.confirmText, on: PocketColor.background, scheme, theme), 4.5,
+                                        "on the background, \(theme.name), \(scheme)")
+        }
+    }
+
+    /// A presented sheet's surface: the system background at the raised level.
+    private func sheetSurface(_ scheme: ColorScheme) -> RGBComponents {
+        let traits = UITraitCollection { traits in
+            traits.userInterfaceStyle = scheme == .dark ? .dark : .light
+            traits.userInterfaceLevel = .elevated
+        }
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        UIColor.systemBackground.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return RGBComponents(red: Double(red), green: Double(green), blue: Double(blue))
     }
 
     /// `color` under white at `alpha`, composited as the screen does, in sRGB.

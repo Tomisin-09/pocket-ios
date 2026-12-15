@@ -44,6 +44,14 @@
 - **Amended by:** ADR 0288 (Bend releases and pre-bends, 2026-11-04) — **D5**: a released bend's glow
   glides up and back, a pre-bend lights where it's heard, and a pre-bend let down glides down from the
   bent pitch. The rest of D5 stands, Reduce Motion's fade included.
+- **Amended by:** ADR 0373 (Name the notes repeats the note, and says when all are named, 2026-12-15) —
+  **D3**: *only a chip tap plays* holds while Repeat is off. With Repeat on, the note being named plays
+  round until it's switched off, and a move brings the next note's phrase 0.35 s later. Placing still
+  moves on, the marks still follow the note just placed, and with Repeat off moving on is still silent.
+- **Amended by:** ADR 0374 (Count the notes opens its own sheet, 2026-12-15) — **D1**: *Save* is in the
+  count sheet's bar, and *Name the notes* is on the *Transcribe this lick* card, still the only way in.
+  **D2**: the small ▶ moves into the count sheet, beside the tempo, and still calls `LoopTransport.toggle`.
+  A pass is still saved before it's named.
 
 ## Context
 

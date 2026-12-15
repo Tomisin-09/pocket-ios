@@ -82,6 +82,7 @@ enum AppSettings {
         static let accidentalPreference = "accidentalPreference"
         static let countShowsBeats = "countShowsBeats"
         static let namingPhraseNotes = "namingPhraseNotes"
+        static let namingRepeat = "namingRepeat"
         static let songsInBackup = "songsInBackup"
         static let attachDiagnostics = "attachDiagnostics"
         /// The Journal feed's four persisted list controls (ADR 0190 D8). Named here rather than

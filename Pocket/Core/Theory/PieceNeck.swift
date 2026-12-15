@@ -59,9 +59,10 @@ enum PieceNeck {
     /// The fret in the middle of a run, which the board centres on.
     static func centre(of frets: ClosedRange<Int>) -> Int { (frets.lowerBound + frets.upperBound) / 2 }
 
-    /// **The gate** (D2), one rule for all five doors: something is placed on the neck, and the song's
+    /// **The gate** (D2), one rule for every door: something is placed on the neck, and the song's
     /// audio can play here. A piece named only by ear has nothing to light, and a loop whose audio can't
-    /// play has nothing to follow.
+    /// play has nothing to follow. Name the notes' all-named banner asks it too, over the names on the
+    /// sheet, which it keeps before Watch opens (ADR 0373 D6).
     static func canWatch(hasFrettedLabels: Bool, audioResolves: Bool) -> Bool {
         hasFrettedLabels && audioResolves
     }
@@ -113,7 +114,7 @@ enum PieceNeck {
 }
 
 extension PieceNeck {
-    /// The gate read off a live loop: **the one place the five doors ask**, so none of them can come to show
+    /// The gate read off a live loop: **the one place the doors ask**, so none of them can come to show
     /// for a loop another hides. Its audio resolves as ear training's does (`LoopModeAccess.Facts`).
     static func canWatch(_ loop: Loop) -> Bool { canWatch(loop.heardTranscription, on: loop) }
 

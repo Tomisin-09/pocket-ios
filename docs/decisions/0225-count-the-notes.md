@@ -27,6 +27,11 @@
   is lifted for one kind of tab: notes the player places on the neck in My tabs, with bar lines and
   sections. It is still never typed, never imported and never detected. Order only, no playing back,
   and a song's chart derived from its pieces all stand.
+- **Amended by:** ADR 0374 (Count the notes opens its own sheet, 2026-12-15) — **D1**: counting is a
+  sheet, opened from a *Transcribe this lick* card that replaces this section and *Saved on this loop*.
+  All three hosts still get it, and there's still no waveform. **D6**: *Saved on this loop* becomes the
+  card's piece, with *Name the notes*, *Count again* and the Versions row. The storage, and saving over a
+  piece, stand.
 - **Amends:** ADR 0104 — **E3** and **E6**. E3's "no transcription store" is reversed for one case on
   purpose: a loop now carries its **piece**, structured and read by a named future reader (D8). The
   Journal stays the dated history, and free-text notes still go nowhere else. E6's "a tally … is out of

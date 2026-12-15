@@ -1,7 +1,7 @@
 import Foundation
 
-/// Count the notes' preferences (ADR 0225): whether the tap rows show the song's beats, and how many notes
-/// Name the notes plays for one tap (ADR 0227 D2).
+/// Count the notes' preferences (ADR 0225): whether the tap rows show the song's beats, how many notes Name
+/// the notes plays for one tap (ADR 0227 D2), and whether it plays them round and round (ADR 0373).
 ///
 /// Its own file because `AppSettings.swift` sits on SwiftLint's 400-line cap. The **key stays in
 /// `AppSettings.Key`**, one alphabet of every key the app has written.
@@ -23,4 +23,16 @@ extension AppSettings {
     /// (`NamingStrip.upToTheNote`, ADR 0300). Named for the reason `countShowsBeatsDefault` is, and
     /// clamped where it's used (`NamingStrip.phrase`).
     static let namingPhraseNotesDefault = 3
+
+    /// **Off.** Repeat in Name the notes (ADR 0373 D1) plays the note being named round and round once it's
+    /// switched on, and stays on between visits, as *Hear 3 notes* stays as set. Named for the reason
+    /// `countShowsBeatsDefault` is.
+    static let namingRepeatDefault = false
+
+    /// Switch Repeat back off, beside `resetNeckNames` and for its reason: called once at launch under
+    /// `-uiTesting` and nowhere else, so a test that turns it on doesn't open every later test's naming
+    /// sheet repeating.
+    static func resetNamingRepeat(store: UserDefaults = .standard) {
+        store.removeObject(forKey: Key.namingRepeat)
+    }
 }
