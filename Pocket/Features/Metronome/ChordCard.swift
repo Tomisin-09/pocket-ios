@@ -24,9 +24,9 @@ struct ChordCard: Equatable {
     }
 
     /// The chord heard now: `nil` for an empty bar, and before the chords come in.
-    let now: String?
+    let nowChord: LoopChord?
     /// The next chord that differs from now, or before the chords come in, bar 1's. `nil` for an empty bar.
-    let next: String?
+    let nextChord: LoopChord?
     /// The beats until `next`; `nil` when the loop never changes chord, or when it can't yet be counted.
     let beatsToNext: Int?
     let strip: [Bar]
@@ -40,6 +40,11 @@ struct ChordCard: Equatable {
     static let barsPerLine = 4
     /// Up to this many lines each has a dot; past it, a loop of more than 32 bars, the line is said in words.
     static let mostLineDots = 8
+
+    /// Now's name, *D7*; `nil` for an empty bar.
+    var now: String? { nowChord?.name }
+    /// Next's name.
+    var next: String? { nextChord?.name }
 
     /// The card names its line: the loop has more than one.
     var namesLine: Bool { lines > 1 }
@@ -67,8 +72,8 @@ extension ChordCard {
         // The first change ahead whose chord differs, going round the loop; none if it never changes.
         let ahead = (1..<max(1, changes.count)).map { changes[(here + $0) % changes.count] }
             .first { $0.chord != current }
-        now = current?.name
-        next = ahead == nil ? current?.name : ahead?.chord?.name
+        nowChord = current
+        nextChord = ahead == nil ? current : ahead?.chord
         beatsToNext = ahead.map { (($0.beat - position) % total + total - 1) % total + 1 }
         line = index / Self.barsPerLine
         lines = Self.lines(count)
@@ -81,8 +86,8 @@ extension ChordCard {
     /// their notes load.
     init(waitingFor loop: ChordLoop, beatsToEntry: Int?) {
         let first = loop.bars.first?.chord
-        now = nil
-        next = first?.name
+        nowChord = nil
+        nextChord = first
         beatsToNext = beatsToEntry
         line = 0
         lines = Self.lines(loop.bars.count)

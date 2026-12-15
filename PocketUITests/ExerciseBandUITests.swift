@@ -2,11 +2,12 @@ import XCTest
 
 /// **An exercise's band** (ADR 0368, 0369): the Backing row opens its sheet on the Click page, with Mix,
 /// Drone, Chords and Groove beside it; the click can't go off with nothing else on; the drone follows the
-/// drill's key; the chords follow a chord drill's, or are a scale's own in its key; and a band edit waits
-/// for *Save changes* (ADR 0057) and is there when the drill is opened again. Wiring no unit test can see.
+/// drill's key; the chords follow a chord drill's, or are a scale's own in its key; while the drill plays a
+/// card names the chord heard; and a band edit waits for *Save changes* (ADR 0057) and is there when the
+/// drill is opened again. Wiring no unit test can see.
 ///
-/// It turns `A Minor Pentatonic`'s drone on and puts it back, since the simulator keeps its store between
-/// runs. Other classes find that drill by its name, and its band changes nothing they look at.
+/// It turns `A Minor Pentatonic`'s drone and chords on and puts them back, since the simulator keeps its
+/// store between runs. Other classes find that drill by its name, and its band changes nothing they look at.
 final class ExerciseBandUITests: UITestCase {
 
     /// In the Backing row's value while the drone plays in the drill's key, A.
@@ -124,6 +125,36 @@ final class ExerciseBandUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
     }
 
+    /// While the drill plays with chords, a card above the tempo says the chord heard and the next, each with
+    /// its numeral (ADR 0369 D5). With them off there's none. Start saves the band with the rest of the
+    /// exercise, so the chords are set off first and turned off and saved at the end, as the drill was.
+    @MainActor
+    func testTheRunScreenSaysTheChordNowAndNext() throws {
+        let app = launchApp()
+        try openExercisesFromHome(in: app)
+        _ = openPentatonic(in: app)
+        let start = app.buttons["Start training routine"]
+        let stop = app.buttons["Stop and reset"]
+        let card = app.otherElements["Run chord card"]
+
+        setChords(on: false, in: app)
+        XCTAssertTrue(tap(start, until: stop, in: app), "the drill didn't start")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "the drill isn't playing")
+        XCTAssertFalse(card.exists, "a card for chords that are off")
+        XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
+
+        setChords(on: true, in: app)
+        XCTAssertTrue(tap(start, until: card, in: app), "Start didn't show the chord card")
+        let playing = NSPredicate(format: "label MATCHES %@", "Bar [0-9]+ of [0-9]+, chord now .+, [♭♯]?[IViv]+.*")
+        let heard = expectation(for: playing, evaluatedWith: card)
+        XCTAssertEqual(XCTWaiter().wait(for: [heard], timeout: Self.uiTimeout), .completed,
+                       "the card doesn't say the bar, the chord and its numeral: \(card.label)")
+        snapshot("exercise-run-chord-card", in: app)
+        XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
+        XCTAssertTrue(waitForDisappearance(of: card), "stopped, the card stays")
+        setChords(on: false, in: app)
+    }
+
     /// From the Exercises library, A Minor Pentatonic's run screen. Returns its Backing row.
     @MainActor
     private func openPentatonic(in app: XCUIApplication) -> XCUIElement {
@@ -166,6 +197,21 @@ final class ExerciseBandUITests: UITestCase {
         }
         sheet.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+    }
+
+    /// Open the Backing sheet, set Play chords on its Chords page, and close it; then save the edit, so it
+    /// is what the drill keeps whether or not a run starts.
+    @MainActor
+    private func setChords(on chordsOn: Bool, in app: XCUIApplication) {
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(app.buttons["Backing"], until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Chords"].tap()
+        let power = app.switches["Play chords"]
+        let flipped = chordsOn ? turnOn(power, in: app) : turnOff(power, in: app)
+        XCTAssertTrue(flipped, "Play chords didn't turn \(chordsOn ? "on" : "off")")
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+        if app.buttons["Save changes to this exercise"].waitForExistence(timeout: 2) { saveChanges(in: app) }
     }
 
     @MainActor

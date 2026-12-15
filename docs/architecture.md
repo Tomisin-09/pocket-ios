@@ -405,7 +405,10 @@ metronome's). What the exercise's holds step by is a `HeldPhrase` (0369 D4): the
 (`Exercise.drillPhrase`, ADR 0367 D4) and, while the chords play a loop of the drill's own with
 `ChordsSettings.keepsInStep` on, their bars, met at the least common multiple. `Exercise.phrase` reads it
 with the stored band, for the block preview, the planner and a routine; the run screen reads the
-engine's chords (`MetronomeChords.barsInStep`), so a change on the band sheet reaches the rows at once. Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
+engine's chords (`MetronomeChords.barsInStep`), so a change on the band sheet reaches the rows at once.
+While a run plays with the chords on, `RunChordCardView` (0369 D5) reads the bar heard off the engine's
+`stage.chord`, as the metronome's card does, and the pure `RunChordCard` adds each chord's numeral,
+read against the loop's key (`ChordNumeral.read`). Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
 releases the session 0.3 s later. The Debug screen it was first heard on (*Hear the drone*) never
 shipped; its lessons are `docs/audio-gotchas.md`.
 

@@ -238,6 +238,10 @@ struct ExerciseRunView: View {
 
     private var liveReadout: some View {
         VStack(spacing: 18) {
+            // The chord the band plays now and the next, above the tempo (ADR 0369 D5).
+            if let chords = engine.chords, chords.settings.isOn {
+                RunChordCardView(engine: engine, chords: chords)
+            }
             if let countdown = engine.automatorCountdown {
                 // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing below.
                 VStack(spacing: 2) {

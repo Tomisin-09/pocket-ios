@@ -7,7 +7,8 @@
   counted in beats, which ADR 0372 does first. On the holds Tomisin asked for *"the option of looping
   chords freely or tying it to the drill"*, which is D4's switch. The calls to confirm are marked
   **(call)**: Follow on by default (D1), the keys by default (D3), the click going off under the chords
-  (D7) and saving from the metronome carrying them (D8).
+  (D7) and saving from the metronome carrying them (D8). Keep in step on by default (D4) is Tomisin's,
+  after seeing a run go from 40 bars to 120: *"keep it on"*.
 - **Date:** 2026-12-15
 - **Amends:** ADR 0368 — D1's three questions are answered here: whose chords (D1, D2), how holds step
   (D4) and what the run screen shows (D5). D3's band sheet on an exercise gains its Chords page (D3). D5's
@@ -103,7 +104,7 @@ Backing's pages become **Mix · Click · Drone · Chords · Groove**, the metron
 A loop of the drill's own has a length of its own. A 5-bar drill over 4 bars of chords starts again with
 them only every 20 bars.
 
-- **Keep in step with the chords**, in Practice Settings, on by default (call). On, holds step by the
+- **Keep in step with the chords**, in Practice Settings, on by default: Tomisin, *"keep it on"*. On, holds step by the
   bars after which the drill and the chords start together: 20 on the 5-bar drill over 4 (0367 D5, with
   the chords). Off, they step by the drill, and the chords loop on their own.
 - **On a drill that doesn't come round in whole bars**, holds step by the chords while it's on.
@@ -278,3 +279,47 @@ Like the rest of the band.
   in Backing, reads the command as *20 bars, the drill 4 times, the chords 5 times* and the line, then
   turns the switch off and reads *15 bars, 3 times through*. It leaves unsaved. Its sibling still passes.
 - **Screenshots** on the iPhone 17, on and off. Not checked: the largest text sizes and the SE.
+
+## As built (slice 3)
+
+- **The card is `RunChordCardView`** (`Pocket/Features/Practice/`), first in the run screen's live readout,
+  above the tempo and 0371's line, while a run plays with the band's chords on: a loop of the drill's own
+  or a followed drill's, in a routine too. What it says is `RunChordCard`, pure: the metronome card's
+  counting (`ChordCard`, which now keeps the chords it names as well as their names), with each chord's
+  numeral read by `ChordNumeral.read` and drawn by `ChordNumeralBadge`, which takes a larger font beside
+  the large name.
+- **The key the numerals are read in** is the loop's, as the Chords page names it: its tonic, minor when
+  the loop starts on the tonic's minor. A loop moved into a drill's key reads in that key.
+- **What it shows**, as row 6's frame drew it: *Bar 2 of 4*; the chord heard, large, with its numeral;
+  *Next · in 3* and the next with its numeral. Before the chords come in (the count-in, or while their
+  notes load) *Now* is a dash and Next is bar 1's, counted to its entry. No strip of bars: the frame had
+  none, and the board is under it.
+- **Practice's colours**, not the metronome's purple stage: the run screen's surface with a hairline, the
+  name in the text colour, the colour in the badge.
+- **Capped at the third accessibility size**, as the metronome's card is (0363 D9). At the largest, on
+  the iPhone 17, the names stay whole, but the board starts below the fold while a run plays; the screen
+  scrolls.
+- **VoiceOver** reads *Bar 2 of 4, chord now Dm, iv, next Am, i, in 3 beats*, and before the chords
+  come in *Chords start in 4 beats, with Am, i*. It changes every beat, so it is read when reached.
+- **On a followed chord drill** the board's own line (0313) also names the chord under the hand; the card
+  says the band's, with the bar and the count. Both show.
+- **Found while building it:** the loop of a drill's own starts as I–V–vi–IV in the drill's key, as D1
+  says, so A Minor Pentatonic plays *A–E–F♯m–D*, major chords under a minor scale. Row 6's frame, which
+  Tomisin called *"fine"*, showed *Am–Dm–Am–Em*. Which one a minor drill starts on is a call.
+
+## Verification (slice 3)
+
+- **Unit tests:** `RunChordCardTests` (11): a minor loop's numerals in its minor key, a major loop's, a
+  seventh kept, a chord outside the key and one of another kind, a loop moved into a drill's key, a split
+  bar's second chord, one chord, an empty bar, the bar kept inside the loop, and the card before the
+  chords come in. With `ChordCardTests`, `HeardChordBarTests`, `ChordNumeralTests` and
+  `BrandColorContrastTests`: 46 tests, 0 failures.
+- **Mutants:** 4, each failing the assertion it targeted: the key always major, the bar counted from 0,
+  the numeral left out of what VoiceOver reads, and, on the screen, the card shown with the chords off.
+- **UI test:** `ExerciseBandUITests.testTheRunScreenSaysTheChordNowAndNext` starts A Minor Pentatonic
+  with the chords off and finds no card, then with them on reads *Bar N of M, chord now …* with a numeral,
+  and stopped, finds the card gone. Start saves the band with the exercise, so the test sets the chords
+  off first and turns them off and saves at the end. Its first version assumed nothing was kept, and left
+  the drill's chords on in the simulator's store until the next run put them back.
+- **Screenshots** on the iPhone 17 at the default text size and the largest. Not checked: the SE, dark
+  mode, VoiceOver on a phone, and the card against the band by ear.

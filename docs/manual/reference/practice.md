@@ -183,8 +183,10 @@ Opened by tapping a drill.
 While running, the screen shows the live BPM, a count-in if you have one turned on (`Counting in`),
 and pause / resume. Under the BPM, in place of the staircase, one line says what the ramp does next:
 the phase, the next step and the top of the run (*Command · +5 in 3 bars, to 100*), *ends in* on the
-last step, and the coming change in the last bar before it. Paused, the staircase is back, with the
-step you reached lit. `Stop and reset` ends it. A run that finishes on its own lands on a completion
+last step, and the coming change in the last bar before it. When `Backing` plays chords, a card above
+the BPM shows the bar (*Bar 2 of 4*), the chord being played with its numeral, and *Next · in 3* with
+the next chord and its numeral, coloured as `Watch it on the neck` colours them. Paused, the staircase
+is back, with the step you reached lit. `Stop and reset` ends it. A run that finishes on its own lands on a completion
 screen; one you stop by hand does not log.
 
 ## `Loops`

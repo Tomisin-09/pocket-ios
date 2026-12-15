@@ -39,7 +39,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   **Practice Settings**, **Keep in step with the chords**, on to start, makes every hold last until the
   drill and the chords start again together: a 5-bar drill over 4 bars of chords holds for 20 bars, and
   each hold reads *drill ×4, chords ×5*. Off, holds go by the drill and the chords loop on their own.
-  Free.
+  While the drill plays, a card above the tempo shows the chord the band is on and the next one, each
+  with its Roman numeral in its colour, and counts the beats to the change: *Bar 2 of 4 · Dm iv ·
+  Next · in 3 · Am i*. Free.
 - **Two chords in a bar** (ADR 0372). On the metronome's Chords page, a bar's picker has **Split this
   bar**: the bar gets a second chord from halfway through (beat 3 in 4/4), and reads *G | C*. Choose which
   chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the

@@ -207,6 +207,13 @@ to 100*. On the last step it says when the run ends, *Back off · ends in 4 bars
 before a change it says the change, *Speeding up to 95*. The staircase is for planning, so it isn't
 there while you play. It comes back when you pause or stop.
 
+When [Backing](#setting-up) plays chords, a card above the BPM says the chord the band is on and the
+next one: *Bar 2 of 4*, the chord large with its Roman numeral, and *Next · in 3* with the next chord
+and its numeral, counting the beats to the change. The numerals are counted from the chords' key and
+coloured as **Watch it on the neck** colours a song's chords: blue where the music rests, amber where it
+moves away, rose where it wants to go home. During the count-in the card waits with bar 1's chord as
+next.
+
 <!-- shot: exercises/run-live | role: screen
      | alt: An exercise running, showing the live BPM, the phase caption and the animated fretboard beneath it
      | state: seeded library, an exercise run screen, running past the count-in -->
