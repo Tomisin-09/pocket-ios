@@ -153,3 +153,39 @@ extension NameTheNotesSheet {
         }
     }
 }
+
+// MARK: - Replace or keep
+
+extension NameTheNotesSheet {
+
+    /// Asked only when By ear would overwrite neck work (0227 D7). Every other change is one tap to redo.
+    /// Here rather than in the sheet's own file, which is at SwiftLint's length cap: only By ear asks it.
+    func replacePrompt(_ label: PieceLabel) -> some View {
+        let current = labels[active]
+        let placed = NeckNoteEditor<EmptyView, EmptyView>.fretText(current, openMidi: tuning.openMidi)
+        let named = label.isMuted ? "Muted" : label.name(openMidi: tuning.openMidi, spelling: spelling) ?? ""
+        let what = current?.isMuted == true ? "✕" : (current?.frettedNotes.count ?? 0) > 1 ? "shape" : "note"
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Replace the \(what) you placed on the neck (\(placed)) with \(named)?")
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Button("Replace") {
+                    labels[active] = label
+                    replacing = nil
+                    // As the name would have, had it not asked first (0227 D6).
+                    if replacingAdvances { advance() }
+                }
+                .buttonStyle(.borderedProminent)
+                Button("Keep it") { replacing = nil }
+                    .buttonStyle(.bordered)
+            }
+            .font(.futura(.subheadline))
+            .tint(PocketColor.practice)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.practice.opacity(0.12)))
+    }
+}

@@ -224,23 +224,33 @@ open the screen, and nothing about it is saved.
 On a song raised or lowered in Edit song, the stepper's 0 is the song as it plays, and the line says so,
 *G♯ minor · song raised 1*. It still reaches all twelve keys: on a song raised 1 it runs from −7 to +5.
 
-Moved, your saved names are the answer, so `Saved on this loop` hides them while you listen. Its button
-names the notes in the key you're hearing, over the same taps. Names you make there aren't kept, and the
-ones you saved stay as they are. Counting works the same in any key.
+Moved, your saved names are the answer, so the *Transcribe* card hides them while you listen. Its button
+names the notes in the key you're hearing, over the same taps, with `Count again` beside it. Names you make
+there aren't kept, and the ones you saved stay as they are. Counting works the same in any key.
 
 ### Count the notes
 
-`Active listening` carries a `Count the notes` section under its play, tempo and key controls and its
-`Note what you hear` box, for working a lick out by ear. The small play button beside `Show beats` starts
-and stops the same loop as the big one, so you don't have to scroll back up. While the loop plays, tap the
-pad once for every note you hear. Each pass through the loop gets its own row of dots, the one playing now on top, so you
-can see when your passes agree. Tap a row to pick that pass. `Show beats` adds the song's beat lines and
-a count for each beat. It stays off until you turn it on, and only appears once the song has a tempo and
-its 1. A pass of more than 24 notes gets a suggestion under the rows once the loop stops: loops of around
-16 notes are easier to transcribe, so a long lick goes easier as two or three loops.
+The last section of `Active listening`, under its `Note what you hear` box, is a card for working a loop
+out by ear. Its title says what the loop holds: *Transcribe this lick*, *Transcribe this riff*, or
+*Transcribe these chords*. Along its top, *Count · Name · Tab* shows where you are, with a tick on each
+step that's done and a ring round the next one. Count is done once a pass is saved, Name once every note
+has a name, and Tab once every note is on the neck. A chords loop stops at Name. Until a pass is saved, the
+card shows a blank tab, `Your tab appears here`, and a `Count the notes` button.
 
-Pick the pass you trust and `Save` it. It goes on the loop under `Saved on this loop`, and naming starts
-from there: nothing is named on a pass, because `Clear` would throw the names away with it.
+`Count the notes` opens a sheet of its own. Its play button, beside the tempo's − and +, starts and stops
+the same loop as the big button behind it, at the same tempo. While the loop plays, tap the pad once for
+every note you hear. It fills the bottom third of the sheet, where your thumbs reach when you hold the
+phone in both hands. Each pass through the loop gets its own row of dots, the one playing now on top, so
+you can see when your passes agree. Tap a row to pick that pass. `Show beats` adds the song's beat lines
+and a count for each beat. It stays off until you turn it on, and only appears once the song has a tempo
+and its 1. A pass of more than 24 notes gets a suggestion under the rows once the loop stops: loops of
+around 16 notes are easier to transcribe, so a long lick goes easier as two or three loops.
+
+Pick the pass you trust and tap `Save`, at the top. The line beside `Clear` says which pass it keeps.
+The sheet closes, the loop stops, and the piece is on the card, with `Name the notes` and `Count again`
+under it. `Cancel` closes the sheet and keeps your passes until you leave `Active listening`: the card says
+how many you've counted, and they're still there when you open it again. Naming starts from the saved
+piece. Nothing is named on a pass, because `Clear` would throw the names away with it.
 `Name the notes` lays the saved piece out as a strip of numbered notes. Tap one to hear it with the
 notes just before it, ending on it, so you hear how the line got there; each is ringed as it plays.
 *Hear 3 notes* at the top right of the strip sets how many: *Just the note*, up to eight, or *Up to the
@@ -252,6 +262,15 @@ loop at that speed, ringing each note as it goes by; on Fret & string, where you
 note also lights up on the neck as it plays, moving the way you played it: a bend glides up to where it
 lands, and back down if you released it, a pre-bend lights where it's heard, vibrato shakes, a hammer-on or pull-off lights where it started and snaps across, and a slide
 travels along the string. With Reduce Motion each only fades in. Tap a note to stop and hear it.
+
+`Repeat`, the loop arrow after − and +, plays the note you're naming the way tapping it does, again and
+again, with a gap as long as what it played, 1.4 seconds at least, for you to play it back in. Name a
+note or place it and Repeat moves on with you, playing the next one a moment later, so your finger is off
+the screen first; tap any note to hear it at once. While the loop plays, or *Missed a note?* listens,
+Repeat waits, and it picks up after. With Repeat on, the play button always plays the loop. Repeat stays
+on, the next time you name a piece too, until you tap it off. On a small phone, or with large text,
+*Hear 3 notes* moves to a line under these controls.
+
 If you find a note you didn't count, or one you counted that isn't there, you don't have to count again.
 *Missed a note?* under the strip plays from the note before the one you're on to the note after, with a
 pad: tap it once where you hear the missing note, and it goes in where you tapped, unnamed. *Take note
@@ -317,6 +336,15 @@ this visit: a fret, a mark, a name, a note taken out or tapped in, a new tuning.
 never plays your answer: tap the note in the strip, play it on your own instrument, and you decide
 whether they match.
 
+When the last note gets its name, the line by the count says so in green: ✓ *All 11 named*, and on a
+lick, how many you named by ear and haven't placed on the neck, *3 not on the neck yet*. On a Chords loop
+it's just *All 10 named*: a progression named by ear is finished as it is. `Done` fills in, Repeat stops
+(tap a note to start it again), and a banner under the line offers one thing to do next.
+`Watch it on the neck` keeps your names, as `Done` does, and opens Watch on them. If you named every note
+by ear there's nothing to light, so it's `Play it through`, the loop with each note ringed as it goes
+by, and in another key it says your names aren't kept. Take a name back with ↶, or add a note you
+missed, and the banner goes until every note has a name again. It never says whether a name is right.
+
 On Fret & string you can say which way a note went before you place it. The row over the neck names
 the note before the one you're naming, *From note 5 · D*, with `Higher`, `Same` and `Lower` beside it.
 Pick one and the neck dims every spot the note can't be. `Same` leaves only the four or five places
@@ -343,26 +371,52 @@ the note it's nearest. Under the strip, `Add a line` leaves yourself a line abou
 back. It saves to the loop's journal straight away, and it's the same line the `Snags` panel shows under
 that snag, so one written in either place shows in both. `Next snag` goes to the next one.
 
-`Done` writes the names onto the saved piece. Under `Saved on this loop` it reads as one line (*98 notes
+`Done` writes the names onto the saved piece. On the *Transcribe* card it reads as one line (*98 notes
 · Guitar · Standard · 6 unnamed*), then its tab in rows that fit the screen, each saying which notes it
 holds. A name you gave by ear, or a chord, sits above the strings where it falls, and so does the *x* of
 a note you named `Muted` by ear; an unnamed note is a dot, and four or more unnamed in a row are counted. A piece named only by ear is its names, in fours.
-`Snags on this piece` lists where you got stuck, with your lines, and tapping one opens `Name the notes`
-on that note. The piece is listed in the journal under `Pieces`. Saving another pass keeps this one as
-an earlier version.
+Once every note has a name, a green *✓ All 98 named* sits under the tab. `Snags on this piece` lists
+where you got stuck, with your lines, and tapping one opens `Name the notes` on that note. The piece is
+listed in the journal under `Pieces`. Saving another pass from `Count again` keeps this one as an earlier
+version.
 
 <!-- shot: reference/saved-piece | role: screen
-     | alt: Active listening for the Verse riff scrolled to Saved on this loop: the piece's line, its tab, Snags on this piece with a line under one, then Name the notes with Watch it on the neck under it
+     | alt: Active listening for the Verse riff scrolled to the Transcribe card: the piece's line, its tab, Snags on this piece with a line under one, then Watch it on the neck over Name the notes and Count again
      | state: map seed, Slow Bend ▸ Verse riff ▸ Active listening, scrolled to the saved piece -->
+
+### `Versions`
+
+Every count you save is kept, and so is every other way you play it. `Versions`, at the foot of the
+*Transcribe* card, lists them: the one in use first, marked *✓ In use*, then the rest, newest first,
+each with its date. Each says where it sits on the neck (*Frets 5–8 · G to B strings*), and each of the
+others says how it compares with the one in use: *Same notes, played another way*, *Same count · 2 notes
+differ*, *8 notes · a different count*. It says what's different, never which is better.
+
+`Name the notes` on any version names that one, where it is. Naming one you're not using doesn't change
+what the song map shows. `Play it another way` copies a version and opens `Name the notes` on the copy,
+on `Fret & string`, with every note where it was: move the ones you'd play somewhere else, and `Done`
+keeps the copy as a new version. `Cancel` keeps nothing, and neither does `Done` if you changed nothing.
+`Watch it on the neck` plays a version that has a note on the neck. `Use this version` makes another one
+the one in use, and the song map, its tab and the journal follow it. `Delete` removes one you don't want,
+after asking. You can't delete the one in use: use another one first.
+
+On the song map's tab, `Versions` shows once there's more than one. There's no naming there, because
+nothing plays to name against, so you can use a version, delete one or watch one.
 
 ### `Watch it on the neck`
 
 Once a piece has a note placed on the neck, `Watch it on the neck` plays the loop and shows you the lick
 on the neck as it goes. It's the guitar neck the editors draw, with the lick's notes on the wood and the
-rest of the neck bare. It sits under `Name the notes` in `Saved on this loop`, in the loop's edit sheet
-after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, and on the
-piece in the journal. It doesn't show for a piece named only by ear, which has nothing to light, or for a
-song whose audio can't play on this phone.
+rest of the neck bare. It sits above `Name the notes` on the *Transcribe* card, filled in once every note
+has a name, in the loop's edit sheet
+after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, on the
+piece in the journal, on the banner `Name the notes` shows once every note has a name, and on each
+version in `Versions`. It doesn't show for a piece named only by ear, which has nothing to light, or for
+a song whose audio can't play on this phone.
+
+When a loop has more than one version on the neck, they sit under the loop's name, *✓ Frets 5–8* for
+the one in use, and a line above them says which one you're watching. Tap one to switch, even while it
+plays.
 
 On the song map it also plays **what you pick**: tap the eye beside a section's bars, or hold its name and
 choose `Watch it on the neck`; or tap `Pick` at the top of the map, or `Pick pieces…` on a piece, pick what you

@@ -97,6 +97,85 @@ final class PieceVersionsTests: XCTestCase {
         XCTAssertEqual(loop.keptTranscriptions, [piece(10.2)], "and the one before is kept, with no prompt")
     }
 
+    // MARK: - Other ways to play it (ADR 0375)
+
+    func testNamingAnEarlierVersionChangesItWhereItIs() {
+        var versions = PieceVersions(inUse: piece(1), kept: [piece(2), piece(3)])
+        versions.replace(.kept(1), with: piece(4))
+        XCTAssertEqual(versions, PieceVersions(inUse: piece(1), kept: [piece(2), piece(4)]),
+                       "it keeps its place, and the one in use doesn't change (D4)")
+        versions.replace(.inUse, with: piece(5))
+        XCTAssertEqual(versions, PieceVersions(inUse: piece(5), kept: [piece(2), piece(4)]))
+    }
+
+    func testACopyIsKeptAsTheNewestEarlierVersion() {
+        var versions = PieceVersions(inUse: piece(1), kept: [piece(2)])
+        versions.keep(piece(3))
+        XCTAssertEqual(versions, PieceVersions(inUse: piece(1), kept: [piece(3), piece(2)]),
+                       "and the one in use doesn't change (D5)")
+    }
+
+    func testAVersionIsReadWhereItIsAndAPlaceThatIsntThereChangesNothing() {
+        var versions = PieceVersions(inUse: piece(1), kept: [piece(2)])
+        XCTAssertEqual(versions.piece(.inUse), piece(1))
+        XCTAssertEqual(versions.piece(.kept(0)), piece(2))
+        XCTAssertNil(versions.piece(.kept(1)))
+        versions.replace(.kept(1), with: piece(4))
+        versions.replace(.kept(0), with: PieceTranscription(taps: []))
+        versions.keep(PieceTranscription(taps: []))
+        XCTAssertEqual(versions, PieceVersions(inUse: piece(1), kept: [piece(2)]))
+        var none = PieceVersions(inUse: nil, kept: [])
+        none.replace(.inUse, with: piece(4))
+        XCTAssertNil(none.inUse, "naming in place never makes a piece where there was none")
+    }
+
+    /// A loop with a song, two versions saved: `piece(2)` in use, `piece(1)` kept.
+    private func loopWithTwoVersions() -> Loop {
+        let loop = makeLoop()
+        loop.song = Song(title: "Slow Bend", duration: 100, ref: SongRef(id: "s1", source: .localFile, bookmark: nil))
+        loop.pieceVersions.save(piece(1))
+        loop.pieceVersions.save(piece(2))
+        return loop
+    }
+
+    private func finish(_ model: CountTheNotesModel, _ request: NamingRequest,
+                        _ taps: [PieceTranscription.Tap]) throws -> Bool {
+        let container = try ModelContainer(for: Song.self, Loop.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        return model.finishNaming(request, result: NamingResult(taps: taps, openMidi: [], tuningLabel: ""),
+                                  context: ModelContext(container))
+    }
+
+    func testNameTheNotesOnAnEarlierVersionNamesItWhereItIs() throws {
+        let loop = loopWithTwoVersions()
+        let model = CountTheNotesModel(loop: loop)
+        let request = try XCTUnwrap(model.request(for: .kept(0)))
+        XCTAssertEqual(request.taps, piece(1).taps, "it opens on that version")
+        XCTAssertNotNil(request.versionLine, "the sheet says it isn't the one in use")
+        XCTAssertNil(try XCTUnwrap(model.request(for: .inUse)).versionLine, "nor says anything for the one in use")
+        let named = [PieceTranscription.Tap(seconds: 1, label: .pitchClass(2))]
+        XCTAssertTrue(try finish(model, request, named))
+        XCTAssertEqual(loop.keptTranscriptions.map(\.taps), [named], "named where it is (D4)")
+        XCTAssertNotNil(loop.keptTranscriptions.first?.changedAt, "and re-dated, since it changed")
+        XCTAssertEqual(loop.transcription, piece(2), "the one in use is as it was")
+    }
+
+    func testACopyIsKeptOnDoneOnlyWhenItsNamesChanged() throws {
+        let loop = loopWithTwoVersions()
+        let model = CountTheNotesModel(loop: loop)
+        let request = try XCTUnwrap(model.request(for: .inUse, copy: true))
+        XCTAssertTrue(request.isCopy)
+        XCTAssertEqual(request.taps, piece(2).taps, "a copy starts with the names it was copied with")
+        XCTAssertNotNil(request.versionLine, "the sheet says it's a copy")
+        XCTAssertTrue(try finish(model, request, piece(2).taps))
+        XCTAssertEqual(loop.keptTranscriptions, [piece(1)], "a copy left as it was isn't kept (D5)")
+        let moved = [PieceTranscription.Tap(seconds: 2, label: .pitchClass(4))]
+        XCTAssertTrue(try finish(model, request, moved))
+        XCTAssertEqual(loop.keptTranscriptions.map(\.taps), [moved, piece(1).taps],
+                       "a changed copy is the newest earlier version")
+        XCTAssertEqual(loop.transcription, piece(2), "the one in use is as it was")
+    }
+
     // MARK: - The backup (D6)
 
     private func archive(loops: [LoopRecord]) -> PracticeArchive {

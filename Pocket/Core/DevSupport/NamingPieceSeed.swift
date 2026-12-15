@@ -10,10 +10,11 @@ import SwiftData
 /// simulator's store is shared by the whole suite, so the seed is **its own song**, found by its own id:
 ///
 /// - under `-uiTesting -seedNamingPiece` it is put in, or put back as it was: six unnamed notes on
-///   *Verse riff*, no snags, no notes in its loops' Journals (the snag line test writes one, ADR 0238),
-///   no drills linked (the Exercises row test links one, ADR 0309), no copy the map made (the copy test
-///   makes one, ADR 0310), and *Verse riff*'s tempos as the demo has them, so no command (the *Set as
-///   command* test sets one, ADR 0359);
+///   *Verse riff*, no piece on *Chorus bend* and no earlier versions (the counting test saves one, ADR
+///   0374, and the versions test keeps a copy, ADR 0375), no snags, no notes in its loops' Journals (the
+///   snag line test writes one, ADR 0238), no drills linked (the Exercises row test links one, ADR 0309),
+///   no copy the map made (the copy test makes one, ADR 0310), and *Verse riff*'s tempos as the demo has
+///   them, so no command (the *Set as command* test sets one, ADR 0359);
 /// - under `-uiTesting -seedWatchPiece` the same, with the six placed on the neck, since *Watch it on the
 ///   neck* has no door for a piece with nothing on it;
 /// - under `-uiTesting` alone it is **taken out**. The *Start here* card shows only in an empty library,
@@ -94,6 +95,13 @@ enum NamingPieceSeed {
             let copies = song.loops.filter { $0.transcription?.copiedAt != nil }
             song.loops.removeAll { $0.transcription?.copiedAt != nil }
             copies.forEach(context.delete)
+            // One piece, on *Verse riff*, with no earlier versions (ADR 0374, ADR 0375): the counting test saves a
+            // pass on the other loop, a pass saved over a piece keeps the old one, and the versions test keeps a
+            // copy, so the next test mustn't find a second piece or a second version.
+            for loop in song.loops {
+                loop.keptTranscriptions = []
+                if loop.name != loopName { loop.transcription = nil }
+            }
             if let loop = song.loops.first(where: { $0.name == loopName }) {
                 loop.transcription = piece(duration: song.duration, start: loop.start, end: loop.end,
                                            placed: action == .seedFretted)

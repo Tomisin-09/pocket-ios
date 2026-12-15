@@ -17,9 +17,10 @@ import SwiftUI
 /// The three structural sections live in `LoopModeSections`, shared with `ImproviseView` (ADR 0135),
 /// the sibling ramp-less mode: only the copy and the note's `EntryKind` differ between them.
 ///
-/// **Count the notes** (ADR 0225) is the one section ear training has and improvise doesn't: tap along
-/// to count a lick, save the pass as the loop's piece, then name what you heard (ADR 0234 D1). Its state lives here so
-/// its sheet and prompt can hang off this body's root.
+/// **Transcribe** (ADR 0374) is the one section ear training has and improvise doesn't: a card that counts a
+/// lick on its own sheet (ADR 0225), keeps the pass as the loop's piece, then names what you heard (ADR 0234
+/// D1), with the steps *Count · Name · Tab* at its head. The count's state lives here, so its sheets hang off
+/// this body's root and its passes outlast the count sheet for the visit.
 ///
 /// **Takes are on here too** (2026-08-06). The original exclusion reasoned that nothing is *played*
 /// over an ear block, which is true and beside the point: singing or humming a line back is the one
@@ -46,10 +47,15 @@ struct EarTrainingView: View {
     @State private var showingTakes = false
     /// The saved piece's **Versions** (ADR 0233), presented from this body's root, never from a row.
     @State private var showingVersions = false
-    /// *Watch it on the neck* (ADR 0254), from *Saved on this loop*, presented from this body's root too.
+    /// *Watch it on the neck* (ADR 0254), from the Transcribe card, presented from this body's root too.
     @State private var showingWatch = false
-    /// Count the notes (ADR 0225). Held here rather than in its section so the naming sheet can sit at this
-    /// body's root, never on a row.
+    /// Set by Name the notes' all-named banner (ADR 0373 D6): Watch opens once the naming sheet has gone,
+    /// so only one sheet is ever up at a time.
+    @State private var watchAfterNaming = false
+    /// The count's own sheet (ADR 0374 D4), from the card's *Count the notes* or *Count again*.
+    @State private var showingCount = false
+    /// Count the notes (ADR 0225). Held here rather than in its sheet so the passes outlast it for the visit
+    /// (ADR 0374 D5), and so the sheets can sit at this body's root, never on a row.
     @State private var counting: CountTheNotesModel
 
     init(loop: Loop, player: ContinuousLoopPlayer, recorder: RecordingController,
@@ -82,16 +88,14 @@ struct EarTrainingView: View {
                                            onOpenTakes: openTakes,
                                            recordingKey: loop.song?.musicalKey ?? .unknown)
                 }
-                // Straight under the loop, above Count the notes: a thought about what you heard is the
-                // quick thing, and it shouldn't sit below a long tapping and naming section.
+                // Straight under the loop, above the Transcribe card: a thought about what you heard is the
+                // quick thing, and it shouldn't sit below the counting and naming.
                 JournalNoteComposer(owner: .loop(loop), kind: .ear,
                                     header: "Note what you hear",
                                     placeholder: "What did you hear? "
                                         + "(e.g. starts on the b3, descending run)")
-                CountTheNotesSection(model: counting, player: player) {
-                    LoopTransport.toggle(player, recorder: recorder, onStopped: finishTake)
-                }
-                SavedPieceSection(loop: loop, spelling: counting.spelling, onEdit: { note in
+                TranscribeSection(loop: loop, counting: counting, spelling: counting.spelling,
+                                  onCount: { showingCount = true }, onEdit: { note in
                     stopForNaming()
                     counting.nameSaved(at: note, hearing: heard)
                 }, onVersions: { showingVersions = true }, onWatch: PieceNeck.canWatch(loop) ? {
@@ -119,18 +123,35 @@ struct EarTrainingView: View {
         .sheet(isPresented: $showingTakes) {
             TakesSheet(owner: .loop(loop, .ear), onDelete: deleteTake)
         }
+        // Versions presents Name the notes and Watch for a version's card itself (ADR 0375), quiet first.
         .sheet(isPresented: $showingVersions) {
-            PieceVersionsSheet(loop: loop, spelling: counting.spelling)
+            PieceVersionsSheet(loop: loop, spelling: counting.spelling,
+                               naming: VersionNaming(counting: counting, player: player), quiet: stopForNaming)
         }
         .sheet(isPresented: $showingWatch) {
             WatchOnNeckSheet(loop: loop)
         }
-        .sheet(item: Bindable(counting).naming, onDismiss: player.stop) { request in
+        // The count (ADR 0374 D4). Cancel leaves the loop as it was; Save stops it, the take finished first,
+        // since naming is next and needs quiet (D5).
+        .sheet(isPresented: $showingCount) {
+            CountTheNotesSheet(model: counting, player: player, togglePlay: {
+                LoopTransport.toggle(player, recorder: recorder, onStopped: finishTake)
+            }, onSaved: {
+                stopForNaming()
+                showingCount = false
+            })
+        }
+        // The count follows the loop from here, not from its sheet (D6), so a loop started before the sheet
+        // opens counts from the right pass.
+        .onChange(of: player.isPlaying) { _, playing in
+            if playing { counting.loopStarted() } else { counting.loopStopped() }
+        }
+        .sheet(item: Bindable(counting).naming, onDismiss: namingClosed) { request in
             // Spelled for the key the sheet's request was made in (ADR 0305 D3), which the player still plays.
             let spelling = request.shifted.map(counting.spelling(hearing:)) ?? counting.spelling
-            NameTheNotesSheet(request: request, loop: loop, player: player, spelling: spelling) { result in
-                counting.finishNaming(request, result: result, context: modelContext)
-            }
+            NameTheNotesSheet(request: request, loop: loop, player: player, spelling: spelling,
+                              onWatch: { watchAfterNaming = true },
+                              onDone: { counting.finishNaming(request, result: $0, context: modelContext) })
         }
         // On the shared core, so all three hosts get it once (ADR 0050). Humming along is exactly the
         // hands-free practice the setting exists for, and this screen had never asked.
@@ -162,6 +183,15 @@ struct EarTrainingView: View {
         player.stop()
     }
 
+    /// The naming sheet has gone: silence, then Watch if its banner asked for it (ADR 0373 D6). The names
+    /// were kept before it closed, so Watch opens on them.
+    private func namingClosed() {
+        player.stop()
+        guard watchAfterNaming else { return }
+        watchAfterNaming = false
+        showingWatch = true
+    }
+
     private func deleteTake(_ take: Recording) {
         try? RecordingStore.delete(fileName: take.fileName)
         modelContext.delete(take)
@@ -170,10 +200,10 @@ struct EarTrainingView: View {
 
     // MARK: - Intro (hum / sing, away from the guitar)
 
+    /// What the screen is for, pointing at the Transcribe card (ADR 0374 D1).
     private var introSection: some View {
         Section {
-            Text("Listen it into your ear, then hum or sing it back — no guitar needed. Or slow it down "
-                + "and count it: tap once for every note you hear. No score, no right answer.")
+            Text(TranscribeCard.intro(for: loop.loopType))
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
         }

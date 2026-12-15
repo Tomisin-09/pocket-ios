@@ -14,10 +14,10 @@ import SwiftUI
 /// beside the −/+ tempo row. Only the recording sounds (D3). The board opens centred on the lick and moves
 /// only when the heard tap leaves the frets in view (D5, `NeckFollow`).
 ///
-/// Five doors open it, each behind `PieceNeck.canWatch(_:)` (D2), and each presents it from its body root,
-/// never from a row, by a `StableRef` or a Bool (ADR 0090).
+/// Seven doors open it (D2, 0373, 0375), each behind `PieceNeck.canWatch` and presented from its host's body
+/// root, never from a row (ADR 0090). Versions opens it on the version whose card was tapped (0375 D6).
 struct WatchOnNeckSheet: View {
-    /// What every door calls it, and its icon: the same on all five.
+    /// What every door calls it, and its icon: the same on each.
     static let title = "Watch it on the neck"
     static let symbol = "eye"
 
@@ -41,27 +41,24 @@ struct WatchOnNeckSheet: View {
     /// While picks play (ADR 0308): the bar being played, and the piece that isn't picked when one is.
     @State private var moment = SpanMoment()
 
-    /// The taps to play, each with when it stops being heard.
-    private let run: SectionWatch.Run
-    private let labels: [PieceLabel?]
-    private let openMidi: [Int]
-    private let tuningLabel: String
+    /// What the neck and the chips draw and follow (`Shown`): a loop's version, swapped when a pill is picked
+    /// (ADR 0375 D6), or the picks' merged run.
+    @State private var shown: Shown
+    /// The loop's version on show (ADR 0375 D6). The picks have none to switch.
+    @State private var chosen: PieceVersion
     private let spelling: NoteSpelling
     /// *note* or *chord*, as the loop counts them.
     private let noun: String
-    private let lick: Set<NeckSpot>
-    /// How many taps are placed on the neck, which the stopped sheet says.
-    private let onTheNeck: Int
     /// The chords the song is on under the picks, from the whole chords lane (ADR 0308 D4). None for a
     /// loop's own sheet: whether that colours its notes is open in the ADR.
     private let sectionChords: [SectionWatch.Chord]
     /// Edit song, open from **Set the key** (ADR 0308 D6).
     @State private var settingKey = false
 
-    init(loop: Loop) {
-        self.init(subject: .loop(loop), player: ContinuousLoopPlayer(loop: loop),
-                  run: SectionWatch.run(of: loop.heardTranscription, id: loop.uid, name: loop.name),
-                  spelling: CountTheNotesModel.spelling(for: loop),
+    /// A loop's piece: the version in use, unless a card in Versions opened it on another (ADR 0375 D6).
+    init(loop: Loop, version: PieceVersion = .inUse) {
+        self.init(subject: .loop(loop), player: ContinuousLoopPlayer(loop: loop), shown: Shown(loop, version),
+                  version: version, spelling: CountTheNotesModel.spelling(for: loop),
                   noun: loop.loopType == .chords ? "chord" : "note")
     }
 
@@ -70,28 +67,22 @@ struct WatchOnNeckSheet: View {
     init(song: Song, watch: SongMapPicking.Watch, sources: [SectionWatch.Source]) {
         let run = SectionWatch.merge(sources.filter { watch.lit.contains($0.id) }, from: watch.start, to: watch.end)
         self.init(subject: .span(song, watch),
-                  player: ContinuousLoopPlayer(song: song, from: watch.start, to: watch.end), run: run,
+                  player: ContinuousLoopPlayer(song: song, from: watch.start, to: watch.end), shown: Shown(run),
                   spelling: NoteSpelling.forMusicalKey(song.heardKey) ?? AppSettings.accidentalPreference,
                   noun: !run.sources.isEmpty && run.sources.allSatisfy(\.isChords) ? "chord" : "note",
                   chords: SectionWatch.chords(sources, from: watch.start, to: watch.end))
     }
 
-    private init(subject: Subject, player: ContinuousLoopPlayer, run: SectionWatch.Run, spelling: NoteSpelling,
-                 noun: String, chords: [SectionWatch.Chord] = []) {
+    private init(subject: Subject, player: ContinuousLoopPlayer, shown: Shown, version: PieceVersion = .inUse,
+                 spelling: NoteSpelling, noun: String, chords: [SectionWatch.Chord] = []) {
         self.subject = subject
         _player = State(initialValue: player)
-        self.run = run
-        let labels = run.labels
-        let tuner = CountTheNotesModel.tunerTuning()
-        self.labels = labels
-        openMidi = run.openMidi ?? tuner.openMidi
-        tuningLabel = run.tuningLabel ?? tuner.label
+        _shown = State(initialValue: shown)
+        _chosen = State(initialValue: version)
         self.spelling = spelling
         self.noun = noun
         sectionChords = chords
-        lick = PieceNeck.spots(of: labels)
-        onTheNeck = labels.filter { $0?.isOnTheNeck ?? false }.count
-        _centre = State(initialValue: PieceNeck.span(of: labels).map { PieceNeck.centre(of: $0) })
+        _centre = State(initialValue: shown.centre)
     }
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
@@ -105,6 +96,7 @@ struct WatchOnNeckSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    if case .loop(let loop) = subject { WatchVersionPicker(loop: loop, chosen: $chosen) }
                     Text(tuningLabel)
                         .font(.futura(.footnote))
                         .foregroundStyle(PocketColor.textSecondary)
@@ -138,6 +130,13 @@ struct WatchOnNeckSheet: View {
             }
         }
         .onChange(of: heard) { _, now in follow(now) }
+        .onChange(of: chosen) { _, version in
+            // Another version (ADR 0375 D6): the loop plays on, and the neck opens on this one's notes.
+            guard case .loop(let loop) = subject else { return }
+            shown = Shown(loop, version)
+            centre = shown.centre
+            heard = player.isPlaying ? songTimeNow().flatMap(shown.run.heard(at:)) : nil
+        }
         .sheet(isPresented: $settingKey) {
             if case .span(let song, _) = subject { SongEditSheet(song: song) }
         }
@@ -337,10 +336,16 @@ struct WatchOnNeckSheet: View {
     }
 }
 
-// MARK: - The chords (ADR 0308 D4–D6)
+// MARK: - What's shown (ADR 0375 D6), and the chords (ADR 0308 D4–D6)
 
 /// Apart from the struct's body only for its length budget; `private` still reaches across in this file.
 extension WatchOnNeckSheet {
+    private var run: SectionWatch.Run { shown.run }
+    private var labels: [PieceLabel?] { shown.labels }
+    private var openMidi: [Int] { shown.openMidi }
+    private var tuningLabel: String { shown.tuningLabel }
+    private var lick: Set<NeckSpot> { shown.lick }
+    private var onTheNeck: Int { shown.onTheNeck }
 
     /// The chords under the picks, read against the key you hear (ADR 0308 D4–D6). Read live, so a key set
     /// in Edit song colours them at once.

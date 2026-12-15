@@ -8,7 +8,7 @@ import XCTest
 /// as much as the sheet, so read the attachment before the code.
 ///
 /// The way in is the naming seed with its six notes placed on the neck (`-seedWatchPiece`): Song library ▸
-/// the song ▸ hold the loop ▸ *Watch it on the neck*, or on into *Active listening* ▸ *Saved on this loop*.
+/// the song ▸ hold the loop ▸ *Watch it on the neck*, or on into *Active listening* ▸ the Transcribe card.
 /// The seed is put back on each launch, and every other test's launch takes it out.
 final class WatchOnNeckUITests: UITestCase {
 
@@ -49,11 +49,11 @@ final class WatchOnNeckUITests: UITestCase {
         app.navigationBars[title].buttons["Done"].tap()
     }
 
-    /// The door under *Saved on this loop* shares its Form row with *Name the notes*, and a row holding two
-    /// buttons can fire both on one tap: this one opens the sheet, and Name the notes doesn't come with it or
-    /// after it. (`NameTheNotesUITests` taps the other button of the pair.)
+    /// The door on the Transcribe card (ADR 0374) shares its Form row with *Name the notes* and *Count again*,
+    /// and a row holding buttons can fire more than one on a tap: this one opens the sheet, and Name the notes
+    /// doesn't come with it or after it. (`NameTheNotesUITests` taps the naming button of the row.)
     @MainActor
-    func testSavedOnThisLoopOpensItAndNotNameTheNotes() {
+    func testTheTranscribeCardOpensItAndNotNameTheNotes() {
         let app = openEditLoop()
         let train = app.buttons["Active listening on this loop"]
         XCTAssertTrue(reveal(train, in: app), "no Active listening in Edit loop")
@@ -62,10 +62,10 @@ final class WatchOnNeckUITests: UITestCase {
                       "Active listening didn't open")
 
         let watch = app.buttons["count.saved.watch"]
-        XCTAssertTrue(reveal(watch, in: app), "no \(title) under Saved on this loop — did the seed place the notes?")
+        XCTAssertTrue(reveal(watch, in: app), "no \(title) on the Transcribe card — did the seed place the notes?")
         watch.tap()
         XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: Self.uiTimeout),
-                      "\(title) didn't open from Saved on this loop")
+                      "\(title) didn't open from the Transcribe card")
         XCTAssertFalse(app.navigationBars["Name the notes"].exists, "the tap opened Name the notes as well")
 
         app.navigationBars[title].buttons["Done"].tap()

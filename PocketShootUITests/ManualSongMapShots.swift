@@ -61,13 +61,14 @@ final class ManualSongMapShots: ManualShotCase {
         tap(train, labelled: "Active listening on this loop",
             revealing: app.navigationBars["Active listening"], called: "Active listening")
 
-        // Scrolled until Name the notes, the last of the saved piece, is in frame, so its tab and its
-        // snags are in view with it. The riff's first snag is on its fifth note and carries the line.
+        // Scrolled until Name the notes, near the end of the Transcribe card (ADR 0374), is in frame, so the
+        // riff's tab and its snags are in view with it. Its first snag is on its fifth note and carries the
+        // line. No pad in the way since 0374: counting has its own sheet.
         let name = app.buttons["count.saved.name"]
-        scrollPastTapPad(until: name, called: "Name the notes", in: app)
+        scrollIntoFrame(name, called: "Name the notes", in: app)
         capture(app, slug: "reference/saved-piece", assertingOnScreen: "Active listening",
                 alsoRequiring: ["count.saved.name", "Snags on this piece"],
-                orBeginningWith: ["Saved on this loop", "Note 5 · \(ScreenshotSeedText.snagLine)"])
+                orBeginningWith: ["Transcribe this riff", "Note 5 · \(ScreenshotSeedText.snagLine)"])
 
         let fret = app.segmentedControls.buttons["Fret & string"]
         tap(name, labelled: "Name the notes", revealing: fret, called: "Name the notes")
@@ -137,30 +138,6 @@ final class ManualSongMapShots: ManualShotCase {
         // the list redrew as well as the segment moving.
         capture(app, slug: "journal/pieces", assertingOnScreen: "Journal",
                 alsoRequiring: ["Map the song"], orBeginningWith: ["Slow Bend"])
-    }
-
-    /// `scrollIntoFrame` swipes from the middle of the screen, and under Active listening the middle is
-    /// soon Count the notes' tap pad, which takes a swipe as taps: the sheet stopped with the saved
-    /// piece's heading in frame and its tab below (2026-10-03). So the drag starts on that heading, which
-    /// sits under the pad and moves with the sheet, and only falls back to the middle once it's gone.
-    @MainActor
-    private func scrollPastTapPad(until element: XCUIElement, called name: String, in app: XCUIApplication) {
-        let window = app.windows.firstMatch.frame
-        let heading = app.staticTexts["Saved on this loop"]
-        for pass in 0...8 {
-            if element.exists, !element.frame.isEmpty, window.contains(element.frame) {
-                note("'\(name)' is in frame" + (pass > 0 ? " after \(pass) drag(s)" : ""))
-                return
-            }
-            if heading.exists, heading.isHittable {
-                let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-                heading.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-                    .press(forDuration: 0.1, thenDragTo: top, withVelocity: .slow, thenHoldForDuration: 0.1)
-            } else {
-                app.swipeUp(velocity: .slow)
-            }
-        }
-        XCTFail("never brought '\(name)' into the frame.\n\(diagnosis(for: name, in: app))\n\(stepLog)")
     }
 }
 

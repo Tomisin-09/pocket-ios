@@ -3,8 +3,8 @@ import SwiftUI
 /// Starting and stopping a looping bed, the one way every play button does it (ADR 0069 slice 2): an armed
 /// take begins **before** the audio does, while nothing is sounding, and a take is finished **before** the
 /// audio stops, since the engine releases the shared session on stop. The big button in
-/// `ContinuousLoopControls` and Count the notes' small one (ADR 0234 D2) both call this, so they can't come
-/// to behave differently.
+/// `ContinuousLoopControls` and the one on Count the notes' sheet (ADR 0234 D2, 0374 D4) both call this, so
+/// they can't come to behave differently.
 @MainActor
 enum LoopTransport {
     static func toggle(_ player: ContinuousLoopPlayer, recorder: RecordingController?, onStopped: () -> Void) {
@@ -20,9 +20,9 @@ enum LoopTransport {
 }
 
 /// The **small play button**: a 30-point circle in a 44-point target, ▶ or ■, and a spinner while the
-/// audio loads. Name the notes' strip plays the loop with it (ADR 0227 D2). Count the notes puts one beside
-/// *Show beats* (ADR 0234 D2), so the loop starts from where the counting is, not from the big button a
-/// scroll above it. *Watch it on the neck* draws it larger (ADR 0254), as the one control in its row.
+/// audio loads. Name the notes' strip plays the loop with it (ADR 0227 D2). Count the notes' sheet draws it
+/// larger beside the tempo (ADR 0234 D2, 0374 D4), so the loop starts from where the counting is, the big
+/// button being behind the sheet. *Watch it on the neck* draws it larger too (ADR 0254), in a row of its own.
 struct LoopPlayButton: View {
     /// Filled with ■ while something plays.
     let isOn: Bool

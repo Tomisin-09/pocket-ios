@@ -36,6 +36,28 @@ branch fixed both: Mix cut its two lines short to keep the faders' room, and the
 faders and the Drone page's flats (*D♭* over two lines) broke. Mix now scrolls at the accessibility
 sizes, and the names and keys shrink to fit. Seen on the iPhone 17 only; the SE is the tighter case.
 
+ADR 0373's shots at AX5 on the SE (2026-12-15) found **the song player wider than the screen.** Its
+title, the BPM, the speed chips, the Follow row and the time labels run off both edges, and a loop row
+measured 544 points wide on 375, starting at x −138.5. A UI test's tap on *Play Verse riff* failed
+there, so nothing reached from the player could be tested at that size. Older than 0373, and not fixed
+on its branch: the player wants a pass of its own at the accessibility sizes.
+
+**Name the notes is wider than the screen at AX5 on the SE too,** from rows older than 0373. On By ear,
+the six-column note grid and the rows of chord qualities (*m sus4 sus2 dim*, *7 maj7 6 m6 add9*) are
+fixed buttons far wider than 375 points. On Fret & string, the *Into it* picker (*Picked Hammer-on
+Pull-off Slide*) and the Bend row beside *~ Vibrato* run off, the fret numbers break (*10* as *1* over
+*0*), and *Higher / Same / Lower* cuts to *↑ H… = S…*. Widest of all is *Tab so far*: its lines
+(*e|----------------|*) can't wrap, and at AX5 they are 517 points, so the column is 586 points on a
+375-point screen and every row is cut at both edges. 0373's rows aren't the cause: measured in that
+run, the strip's controls take 298.5 points, and the caption and the banner wrap to the width given.
+
+ADR 0375's shots at AX5 on the SE (2026-12-15) found **the tab `PieceDrawing` draws unreadable at AX5.**
+Its string names (*e B G D A E*) grow with the text and the staff's line spacing doesn't, so the six
+letters pile on top of each other beside each row, and the fret numbers (*8b10*) stand taller than the
+gap between two strings. The same drawing is on the *Transcribe* card, in Versions, on the map's piece
+sheet and in the Journal's Pieces, so it's older than 0375 and wants a pass of its own: either the staff
+grows with the text, or its names and digits stop growing past a size, as the count sheet's pad does.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the

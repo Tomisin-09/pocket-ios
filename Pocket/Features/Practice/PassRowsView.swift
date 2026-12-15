@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The rows of dots under the tap pad (ADR 0225): the pass playing **now** on top, then the last few
+/// The rows of dots in the count sheet (ADR 0225, 0374): the pass playing **now** on top, then the last few
 /// finished passes, newest first. Each dot is a tap, placed where it fell across the region. Tap a
-/// finished row to pick it for naming or saving.
+/// finished row to pick it for saving.
 ///
 /// When passes agree, you have the count. Nothing here compares them for you.
 struct PassRowsView: View {
@@ -27,9 +27,11 @@ struct PassRowsView: View {
                 .accessibilityAddTraits(pass.id == model.targetPass?.id ? .isSelected : [])
             }
             if !player.isPlaying && model.finishedRows.isEmpty {
-                Text("Your passes appear here, one row each.")
+                // Before the first pass, what the rows are for (ADR 0374 D4). Nothing compares them for you.
+                Text("Your passes appear here, one row each. When two agree, you have the count.")
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

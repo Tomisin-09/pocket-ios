@@ -83,6 +83,8 @@ final class KeyShiftTests: XCTestCase {
         XCTAssertEqual(heard.notKept, "Names you make in B♭ minor aren't kept. Your names in G minor stay as they "
                        + "are, and your taps carry over.")
         XCTAssertEqual(heard.namingLine, "Naming in B♭ minor · your names in G minor stay as they are")
+        // The all-named banner's line (ADR 0373 D6): the footer's first sentence, alone.
+        XCTAssertEqual(heard.namesNotKept, "Names you make in B♭ minor aren't kept.")
     }
 
     func testWithNoKeyTheSameWordsSayHowFarItMoved() {
@@ -92,5 +94,6 @@ final class KeyShiftTests: XCTestCase {
         XCTAssertEqual(heard.notKept, "Names you make 2 down aren't kept. Your saved names stay as they are, "
                        + "and your taps carry over.")
         XCTAssertEqual(heard.namingLine, "Naming 2 down · your saved names stay as they are")
+        XCTAssertEqual(heard.namesNotKept, "Names you make 2 down aren't kept.")
     }
 }

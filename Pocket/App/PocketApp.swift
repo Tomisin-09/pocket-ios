@@ -58,6 +58,9 @@ struct PocketApp: App {
             AppSettings.resetNeckNames()
             // And Draw your own's guide (ADR 0337 D6), for the same reason: it opens on the last one picked.
             AppSettings.resetDrawGuide()
+            // And Repeat in Name the notes (ADR 0373 D1): a test that turns it on would leave every later
+            // test's naming sheet playing.
+            AppSettings.resetNamingRepeat()
             // And the moon theme (ADR 0311) and the icon choice (ADR 0314): the manual's figures are
             // Blood Moon's, and so is the suite.
             AppSettings.resetMoonTheme()

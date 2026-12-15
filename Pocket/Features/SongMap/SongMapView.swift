@@ -178,7 +178,7 @@ struct SongMapView: View {
                                   onWatch: PieceNeck.canWatch(ref.value) ? {
                                       watchAfterSheet = ref.value.uid
                                       viewing = nil
-                                  } : nil)
+                                  } : nil, quiet: onOpenNestedAudio)
             }
         }
         .sheet(item: $watching) { WatchOnNeckSheet(loop: $0.value) }

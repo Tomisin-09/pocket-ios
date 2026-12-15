@@ -4,7 +4,7 @@ import SwiftUI
 /// its piece every time, and the ways to work on it. Reading is the light action, so it's the tap; working
 /// on it is one more.
 ///
-/// The piece is `PieceDrawing`, the same one *Saved on this loop* and the Journal's Pieces rows draw, so the
+/// The piece is `PieceDrawing`, the same one the Transcribe card and the Journal's Pieces rows draw, so the
 /// three can't disagree (**edit pieces, never the picture**, 0225 D10; ADR 0234 D8). A name given by ear
 /// has no fret, so it sits above the strings in its column.
 struct SongMapPieceSheet: View {
@@ -21,6 +21,9 @@ struct SongMapPieceSheet: View {
     /// *Watch it on the neck* (ADR 0254), or `nil` when there's nothing to watch (its D2). The map closes this
     /// sheet first.
     var onWatch: (() -> Void)?
+    /// Pause the song, for Watch opened on a version from **Versions** (ADR 0375 D8), as the map's own Watch
+    /// pauses it (0254 D6).
+    var quiet: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     /// The piece's **Versions** (ADR 0233 D4): the map is where you see what each reading does to the song.
@@ -63,8 +66,9 @@ struct SongMapPieceSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // No naming here (ADR 0375 D8): no loop plays to name against. Use, Delete and Watch.
         .sheet(isPresented: $showingVersions) {
-            PieceVersionsSheet(loop: loop, spelling: spelling)
+            PieceVersionsSheet(loop: loop, spelling: spelling, quiet: quiet)
         }
     }
 
@@ -80,7 +84,7 @@ struct SongMapPieceSheet: View {
                 .foregroundStyle(PocketColor.textPrimary)
             hint("Count it in Active listening to see it here.")
         case .piece(let transcription):
-            // The same drawing as Saved on this loop (ADR 0234 D8). The tab could be selected as text here,
+            // The same drawing as the Transcribe card's (ADR 0234 D8). The tab could be selected as text here,
             // so it keeps a way to copy it.
             PieceDrawing(piece: transcription, spelling: spelling, copyable: true)
             if !transcription.hasFrettedLabels, piece.layer == .notes {
