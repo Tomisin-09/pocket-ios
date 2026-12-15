@@ -90,6 +90,42 @@ final class NameTheNotesUITests: UITestCase {
         leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
     }
 
+    /// A chord by ear waits on its chip (ADR 0370): named root-first, *D* then *m7*, both land on the same
+    /// chord, and the player moves on. A note's name still moves on, so a solo stays one tap a note.
+    @MainActor
+    func testAChordByEarWaitsForItsQualityAndANoteMovesOn() {
+        let app = openNameTheNotes()
+        let first = app.descendants(matching: .any)["naming.chip.0"]
+        let second = app.descendants(matching: .any)["naming.chip.1"]
+        XCTAssertTrue(first.waitForExistence(timeout: Self.uiTimeout))
+        app.buttons["By ear"].tap()
+
+        tapByEar("ear.kind.maj", in: app)
+        tapByEar("ear.name.2", in: app)
+        XCTAssertTrue(waitForLabel("Note 1, D", on: first), "the root didn't name the chord: \(first.label)")
+        XCTAssertTrue(first.isSelected, "a chord's root moved on before its quality could follow")
+        tapByEar("ear.kind.m7", in: app)
+        XCTAssertTrue(waitForLabel("Note 1, Dm7", on: first), "m7 didn't land on the same chord: \(first.label)")
+        XCTAssertTrue(first.isSelected, "the quality moved on")
+        attach(app, named: "naming-chord-waits-by-ear")
+
+        tapByEar("ear.kind.Note", in: app)
+        tapByEar("ear.name.9", in: app)
+        XCTAssertTrue(waitForLabel("Note 1, A", on: first), "the note's name didn't save: \(first.label)")
+        XCTAssertTrue(second.isSelected, "a note's name should still move on")
+
+        leave(by: app.navigationBars["Name the notes"].buttons["Cancel"], in: app)
+    }
+
+    /// Bring a By ear button into view and tap it.
+    @MainActor
+    private func tapByEar(_ identifier: String, in app: XCUIApplication,
+                          file: StaticString = #filePath, line: UInt = #line) {
+        let button = app.buttons[identifier]
+        XCTAssertTrue(reveal(button, in: app), "no \(identifier) on By ear", file: file, line: line)
+        button.tap()
+    }
+
     /// A tap on a chip never snags it; a hold does, and a second hold takes it off (0234 D7). A Button with
     /// a hold would fire both, which is why the chip is a plain shape with two gestures.
     @MainActor

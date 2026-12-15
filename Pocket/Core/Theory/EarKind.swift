@@ -39,6 +39,11 @@ enum EarKind: Hashable, Sendable {
         }
     }
 
+    /// Whether a name tapped with this kind moves on to the next tap (ADR 0370). A note is a whole answer in
+    /// one tap, so a solo by ear stays one tap a note. A chord isn't whole until its quality is right, and
+    /// a player names one root first (*D, minor seven*), so it waits on its chip for them to move on.
+    var movesOn: Bool { self == .note }
+
     /// The answer this kind makes of a pitch class: a note name, or a chord on that root.
     func label(root: Int) -> PieceLabel {
         switch self {
@@ -100,18 +105,21 @@ enum EarPick: Equatable {
     /// Nothing to change.
     case none
 
-    /// Tapping a name with `kind` selected: it saves and moves on. Picking what the neck already reads
-    /// keeps the neck's answer and moves on; picking anything else over neck work asks first.
+    /// Tapping a name with `kind` selected: it saves, and moves on only for a note (`EarKind.movesOn`, ADR
+    /// 0370). A chord stays, so its kind can follow its root. Picking what the neck already reads keeps
+    /// the neck's answer; picking anything else over neck work asks first, and moves on, once replaced,
+    /// by the same rule.
     static func name(_ root: Int, as kind: EarKind, over current: PieceLabel?, openMidi: [Int]) -> EarPick {
         let named = kind.label(root: root)
-        guard let current, current.isOnTheNeck else { return .save(named, advance: true) }
+        guard let current, current.isOnTheNeck else { return .save(named, advance: kind.movesOn) }
         if current.earReading(openMidi: openMidi) == EarReading(root: root, kind: kind) {
-            return .save(current, advance: true)
+            return .save(current, advance: kind.movesOn)
         }
         return .askToReplace(named)
     }
 
-    /// Tapping *Muted* (ADR 0262 D3): like a name, it saves and moves on. Over neck work it asks first,
+    /// Tapping *Muted* (ADR 0262 D3): like a note's name, it saves and moves on, having no kind to wait
+    /// for (ADR 0370). Over neck work it asks first,
     /// unless the neck's answer is only ✕s, which already reads as muted and is kept.
     static func muted(over current: PieceLabel?) -> EarPick {
         guard let current, current.isOnTheNeck else { return .save(.muted, advance: true) }

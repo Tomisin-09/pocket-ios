@@ -58,6 +58,11 @@
 - **Amended by:** ADR 0336 (One neck editor, 2026-12-04) — **D3**: the board, the draw-your-own dot
   grid, becomes a guitar neck in 0336's slice 3, with the faint names as a switch. Draw your own shares
   this neck from slice 1. The rest of D3 stands.
+- **Amended by:** ADR 0370 (A chord by ear waits for its quality, 2026-12-15) — **D6**: *tapping a name
+  saves and moves on* now holds for a note alone. A chord's root saves and stays on its chip, so its
+  quality can follow in either order, and the player moves on. *A progression needs a second tap only
+  when the kind changes* is withdrawn. The kind still stays selected, *Muted* still moves on, and a kind
+  tap still never does.
 - **Relates to:** 0094 T2b (the call-and-response this takes out of Name the notes) · 0097 (Hear, the
   synth withdrawn here, and D4.3, the route back) · 0093 (the chord namer that names a shape) · 0095
   (My chords, whose one-note-per-string rule the Chords switch follows) · 0065 (exercise templates, whose scales editor
@@ -206,7 +211,9 @@ The kind decides where a mark lives.
   each suffix once, as before.
 - **The kind stays selected; tapping a name saves and moves on.** A solo by ear is one tap a note, as
   fast as Note name was. A progression needs a second tap only when the kind changes. Tapping a kind
-  changes the current answer's kind without moving on.
+  changes the current answer's kind without moving on. *(Amended by ADR 0370: only a note's name moves
+  on. A chord's root saves and stays, so a progression named root-first lands its quality on the same
+  chord, and the player moves on.)*
 
 ### D7 — One answer per tap, read one way
 

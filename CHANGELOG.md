@@ -437,6 +437,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   thread, so scrolling, or a sheet opening, can't hold it up.
 - **Pictures in your references zoom** (ADR 0331). Pinch, or double-tap to go in and out, the way a
   PDF already does. Any note you wrote now sits above the picture.
+- **Naming a chord by ear waits for its quality** (ADR 0370). In Name the notes, tapping a chord's root
+  on By ear used to move straight on to the next chord, so the m7 you tapped after it landed on the
+  wrong one. A chord now stays on its chip until you tap the next, so you can name it the way you'd say
+  it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
 - **At the largest text sizes, rows put their control under their name.** The run editors broke words
