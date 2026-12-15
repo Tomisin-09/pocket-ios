@@ -372,9 +372,9 @@ extension NameTheNotesUITests {
 
     /// Drag up until `element` is drawn and in reach. A Form draws its rows only as they come near the
     /// screen, and a sheet opens at half height, where `swipeUp()` lands on the sheet's top edge rather
-    /// than its rows: so the drag starts low on the screen, inside the sheet. The Count the notes pad takes
-    /// a drag as its own, so the start alternates between two heights further apart than the pad is tall.
-    /// Each drag holds at its end, so the Form stops where it was left instead of coasting on.
+    /// than its rows: so the drag starts low on the screen, inside the sheet, alternating between two heights
+    /// (a pad in the Form once took a drag as its own; since ADR 0374 it's on the count's own sheet). Each
+    /// drag holds at its end, so the Form stops where it was left instead of coasting on.
     @MainActor
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         _ = element.waitForExistence(timeout: 2)

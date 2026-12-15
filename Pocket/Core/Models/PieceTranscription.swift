@@ -68,7 +68,7 @@ struct PieceTranscription: Codable, Equatable, Sendable {
     /// The names in tap order, `nil` where a tap is unnamed.
     func names(spelling: NoteSpelling) -> [String?] { notes.names(spelling: spelling) }
 
-    /// The piece's line, *"11 notes. A C D D♯ E"*, as *Saved on this loop* and the Journal both show
+    /// The piece's line, *"11 notes. A C D D♯ E"*, as the Transcribe card and the Journal both show
     /// it. A piece whose every answer is a chord counts chords.
     func summary(spelling: NoteSpelling) -> String? { notes.summary(spelling: spelling) }
 

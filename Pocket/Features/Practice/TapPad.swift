@@ -37,6 +37,7 @@ struct TapPad: View {
     let isLive: Bool
     let flashToken: Int
     let nudgeToken: Int
+    /// The least the pad is tall. Its words make it taller at the largest text sizes.
     var height: CGFloat = 118
     let onTap: () -> Void
 
@@ -44,52 +45,64 @@ struct TapPad: View {
     @State private var flashing = false
     @State private var nudging = false
 
+    /// The words size the pad, which is never shorter than `height`: at the largest text sizes they wrap and
+    /// the pad grows, where an overlay on a fixed height cut them off (*Tap each n…*). Each line lays out both
+    /// its words and shows one, so the pad keeps one height when the loop starts or a nudge shows, and its
+    /// edge never moves under the thumb.
     var body: some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(flashing ? PocketColor.practice.opacity(0.35) : PocketColor.surfaceStandard)
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(PocketColor.surfaceBorder, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+        VStack(spacing: 2) {
+            ZStack {
+                Text(words.title).opacity(nudging ? 0 : 1)
+                Text(words.nudge).opacity(nudging ? 1 : 0)
             }
-            .overlay {
-                VStack(spacing: 2) {
-                    Text(nudging ? words.nudge : words.title)
-                        .font(.futura(.title3))
-                        .foregroundStyle(isLive ? PocketColor.textPrimary : PocketColor.textSecondary)
-                    Text(isLive ? words.live : words.idle)
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
+            .font(.futura(.title3))
+            .foregroundStyle(isLive ? PocketColor.textPrimary : PocketColor.textSecondary)
+            ZStack {
+                Text(words.live).opacity(isLive ? 1 : 0)
+                Text(words.idle).opacity(isLive ? 0 : 1)
+            }
+            .font(.futura(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: height)
+        .background {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(flashing ? PocketColor.practice.opacity(0.35) : PocketColor.surfaceStandard)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(PocketColor.surfaceBorder, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
                 }
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 8)
-            }
-            .frame(height: height)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !isPressed else { return }
-                        isPressed = true
-                        onTap()
-                    }
-                    .onEnded { _ in isPressed = false }
-            )
-            .onChange(of: flashToken) {
-                haptic(.light)
-                flashing = true
-                withAnimation(.easeOut(duration: 0.18)) { flashing = false }
-            }
-            .task(id: nudgeToken) {
-                guard nudgeToken > 0 else { return }
-                nudging = true
-                try? await Task.sleep(for: .seconds(1.1))
-                nudging = false
-            }
-            .onAppear { prepareHaptics() }
-            .accessibilityElement()
-            .accessibilityLabel(words.accessibility)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier(words.identifier)
-            .accessibilityAction { onTap() }
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .gesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    guard !isPressed else { return }
+                    isPressed = true
+                    onTap()
+                }
+                .onEnded { _ in isPressed = false }
+        )
+        .onChange(of: flashToken) {
+            haptic(.light)
+            flashing = true
+            withAnimation(.easeOut(duration: 0.18)) { flashing = false }
+        }
+        .task(id: nudgeToken) {
+            guard nudgeToken > 0 else { return }
+            nudging = true
+            try? await Task.sleep(for: .seconds(1.1))
+            nudging = false
+        }
+        .onAppear { prepareHaptics() }
+        .accessibilityElement()
+        .accessibilityLabel(words.accessibility)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier(words.identifier)
+        .accessibilityAction { onTap() }
     }
 }

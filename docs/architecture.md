@@ -900,8 +900,12 @@ keeps a `SoundedTime`, brought up to date from its own engine's `onPlayingChange
 from the lock screen or by a call (ADR 0323) stops it. `SongPlayAlongView` takes it with
 `takeSoundedRun()` on Done or at the song's end and writes the `.song` row; Skip and exit don't.
 
-**Count the notes** (ADR 0225) is a fourth section of the same `EarTrainingView` core: tap once for
-each note you hear, then name them. The pieces, from the audio up:
+**Count the notes** (ADR 0225) is how the same `EarTrainingView` core transcribes: tap once for each
+note you hear, then name them. Since ADR 0374 the core's section is a **Transcribe** card
+(`TranscribeSection`), titled by the loop's type, with the steps *Count · Name · Tab* (`TranscribeStepsView`)
+and every line from the pure `TranscribeCard`. It shows a blank tab (`BlankTabView`) before a piece, and
+the piece after. Counting is a sheet of its own (`CountTheNotesSheet`), presented from the core's body
+root. The pieces, from the audio up:
 
 - **The clock.** `PracticeAudioEngine.loopClock()` (in `+CountTheNotes`, because the main file sits on
   the 400-line cap) reads the player's render position *on demand* and returns a pure
@@ -912,7 +916,9 @@ each note you hear, then name them. The pieces, from the audio up:
   ahead of the ear. A tap is stored as **song seconds, never beats**.
 - **The passes.** `TapPasses` (pure) numbers passes across stops and restarts and never reuses a
   number, so Clear's Undo can't collide. `CountTheNotesModel` (owned by `EarTrainingView`) holds them
-  for the visit; nothing is stored until Save.
+  for the visit, so they outlast the count sheet (0374 D5); nothing is stored until Save. The core, not
+  the sheet, tells the model when the loop starts and stops (`onChange(of: player.isPlaying)`), so a
+  loop started before the sheet opens counts from the right pass.
 - **Beats, for display only.** `CountGrid` builds the region's beats from `BeatGrid` (tempo + anchors)
   on first read, and `TapTally.perBeatCounts` splits taps with a 12%-of-a-beat early tolerance. Because
   taps are seconds, a 0154 anchor re-divides the same taps with nothing rewritten.
@@ -949,7 +955,7 @@ each note you hear, then name them. The pieces, from the audio up:
   (`EarPick`) and kind grouping (`EarKind`) are pure, in `Core/Theory/EarKind.swift`.
   **Correcting the count** (ADR 0231): the sheet owns the pass's `taps`, and `labels` is a view of their
   names, so a tap can be taken out or a missed one added without the pickers knowing. A missed note is
-  tapped on the shared `TapPad` (moved out of `CountTheNotesSection`) while the stretch around the chip
+  tapped on the shared `TapPad` (moved out of the count's section, now `CountTheNotesSheet`) while the stretch around the chip
   plays; its second is the slice clock's heard second (`AudioSlice.heardSecond`), so it lands where a
   count would have put it. The stretch, the insert, the removal and the join tidy are pure
   (`PassCorrection`, in `Core/Audio`). Done hands the taps back (`NamingResult.taps`), and the saved
@@ -1022,8 +1028,8 @@ each note you hear, then name them. The pieces, from the audio up:
   wholly in view at the board's width (the sheet's width less `NeckGeometry.namesWidth` and
   `namesSpacing`). `PieceNeck.words` says the heard tap for the line over the chips and VoiceOver. All
   of `PieceNeck` and `NeckFollow` is pure (`Core/Theory`). Six doors (Edit loop, the Loops hold menu,
-  the map's tab sheet, *Saved on this loop*, the Journal's piece row, and Name the notes' all-named
-  banner, ADR 0373) ask one gate,
+  the map's tab sheet, the Transcribe card (ADR 0374), the Journal's piece row, and Name the notes'
+  all-named banner, ADR 0373) ask one gate,
   `PieceNeck.canWatch`: a tap on the neck and `LoopModeAccess.Facts.audioResolves`.
   Since ADR 0289 the sheet also takes a **stretch of a song** (`WatchOnNeckSheet.Subject.span`): a
   section from its heading's hold menu on the song map, or the whole song from the map's toolbar
@@ -1065,7 +1071,7 @@ each note you hear, then name them. The pieces, from the audio up:
   draws the tab from the piece each time; no text copy is stored anywhere. For reading (ADR 0234 D8),
   the pure `PieceStaff` lays a piece out: columns with what the strings can't say above them, rows that
   fit a width in characters without splitting a column, and a by-ear piece as names in fours.
-  `PieceDrawing` draws it in *Saved on this loop*, Versions, the map's piece sheet and the Journal's
+  `PieceDrawing` draws it on the Transcribe card, in Versions, the map's piece sheet and the Journal's
   Pieces row, where it folds to its count. It measures its width on an empty greedy line, never on the
   rows, because a flexible frame reports a wider child's width and would feed back.
 

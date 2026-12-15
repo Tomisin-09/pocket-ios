@@ -10,7 +10,8 @@ import SwiftData
 /// simulator's store is shared by the whole suite, so the seed is **its own song**, found by its own id:
 ///
 /// - under `-uiTesting -seedNamingPiece` it is put in, or put back as it was: six unnamed notes on
-///   *Verse riff*, no snags, no notes in its loops' Journals (the snag line test writes one, ADR 0238),
+///   *Verse riff*, no piece on *Chorus bend* and no earlier versions (the counting test saves one, ADR
+///   0374), no snags, no notes in its loops' Journals (the snag line test writes one, ADR 0238),
 ///   no drills linked (the Exercises row test links one, ADR 0309), no copy the map made (the copy test
 ///   makes one, ADR 0310), and *Verse riff*'s tempos as the demo has them, so no command (the *Set as
 ///   command* test sets one, ADR 0359);
@@ -94,6 +95,13 @@ enum NamingPieceSeed {
             let copies = song.loops.filter { $0.transcription?.copiedAt != nil }
             song.loops.removeAll { $0.transcription?.copiedAt != nil }
             copies.forEach(context.delete)
+            // One piece, on *Verse riff*, with no earlier versions (ADR 0374): the counting test saves a pass on
+            // the other loop, and a pass saved over a piece keeps the old one, so the next test mustn't find a
+            // second piece or a Versions row.
+            for loop in song.loops {
+                loop.keptTranscriptions = []
+                if loop.name != loopName { loop.transcription = nil }
+            }
             if let loop = song.loops.first(where: { $0.name == loopName }) {
                 loop.transcription = piece(duration: song.duration, start: loop.start, end: loop.end,
                                            placed: action == .seedFretted)

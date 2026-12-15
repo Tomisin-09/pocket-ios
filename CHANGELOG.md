@@ -251,6 +251,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Count the notes has its own sheet, under a *Transcribe* card** (ADR 0374). Active listening's last
+  section is one card, titled by what the loop holds (*Transcribe this riff*, *Transcribe these chords*),
+  with the steps *Count · Name · Tab* at its head. Before a piece it shows the blank tab the loop will
+  become and **Count the notes**. With a piece it shows the piece, *Watch it on the neck* (filled once
+  every note is named), **Name the notes** and **Count again**. Counting opens a sheet: ▶, the tempo and
+  *Show beats* in one row, then the passes and *Clear*, with the pad pinned at the bottom where your
+  thumb is, so a scroll never counts as taps. **Save** is in the sheet's bar and says which pass it
+  keeps. **Cancel** keeps your passes until you leave Active listening, and the card says how many
+  you've counted. At the largest text sizes the pad grows to fit its words instead of cutting them off,
+  here and in Name the notes.
 - **Holds go by the drill** (ADR 0367). On a drill that comes round in whole bars, every hold in
   Practice Settings goes up and down by the drill's length: a drill 5 bars long holds for 5, 10 or 15
   bars, so each change of tempo lands where the drill starts again, and the run ends at the end of a time

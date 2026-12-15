@@ -8,22 +8,9 @@ extension NameTheNotesSheet {
     var isAllNamed: Bool { AllNamed.isAllNamed(labels) }
 
     /// The line beside *Note 5 of 11*: *3 to name*, or ✓ *All 11 named*, green and bold, with what isn't on
-    /// the neck after it on a lick (D7).
+    /// the neck after it on a lick (D7). Drawn by `AllNamedCaption`, which the Transcribe card shares.
     var namedCaption: some View {
-        let caption = AllNamed.caption(labels, chords: loopType == .chords)
-        let text: Text
-        if caption.isAllNamed {
-            let named = Text("\(Image(systemName: "checkmark.circle.fill")) \(Text(caption.lead).bold())")
-                .foregroundStyle(PocketColor.confirmText)
-            let rest = caption.rest.map { Text(" · \($0)").foregroundStyle(PocketColor.textSecondary) } ?? Text("")
-            text = Text("\(named)\(rest)")
-        } else {
-            text = Text(caption.lead).foregroundStyle(PocketColor.textSecondary)
-        }
-        return text
-            .font(.futura(.caption))
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(caption.text)
+        AllNamedCaption(caption: AllNamed.caption(labels, chords: loopType == .chords))
             .accessibilityIdentifier("naming.caption")
     }
 

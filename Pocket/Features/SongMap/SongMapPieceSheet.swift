@@ -4,7 +4,7 @@ import SwiftUI
 /// its piece every time, and the ways to work on it. Reading is the light action, so it's the tap; working
 /// on it is one more.
 ///
-/// The piece is `PieceDrawing`, the same one *Saved on this loop* and the Journal's Pieces rows draw, so the
+/// The piece is `PieceDrawing`, the same one the Transcribe card and the Journal's Pieces rows draw, so the
 /// three can't disagree (**edit pieces, never the picture**, 0225 D10; ADR 0234 D8). A name given by ear
 /// has no fret, so it sits above the strings in its column.
 struct SongMapPieceSheet: View {
@@ -80,7 +80,7 @@ struct SongMapPieceSheet: View {
                 .foregroundStyle(PocketColor.textPrimary)
             hint("Count it in Active listening to see it here.")
         case .piece(let transcription):
-            // The same drawing as Saved on this loop (ADR 0234 D8). The tab could be selected as text here,
+            // The same drawing as the Transcribe card's (ADR 0234 D8). The tab could be selected as text here,
             // so it keeps a way to copy it.
             PieceDrawing(piece: transcription, spelling: spelling, copyable: true)
             if !transcription.hasFrettedLabels, piece.layer == .notes {

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// A piece drawn for reading (ADR 0234 D8), the one view *Saved on this loop*, **Versions**, the Journal's
+/// A piece drawn for reading (ADR 0234 D8), the one view the Transcribe card, **Versions**, the Journal's
 /// Pieces rows and the map's piece sheet all use, so they can't drift apart again. A line saying what it
 /// is ("98 notes · Guitar · Standard · 6 unnamed"), then its tab in rows that fit the width, each saying
 /// which notes it holds, with what the strings can't say above them: a name given by ear, a chord, `·` for

@@ -26,6 +26,9 @@
   The banner Name the notes shows the moment its last note is named offers *Watch it on the neck* behind
   the same gate, read over the names on the sheet, which it keeps before Watch opens. The rest of D2
   stands.
+- **Amended by:** ADR 0374 (Count the notes opens its own sheet, 2026-12-15) — **D2**: the door under
+  *Name the notes* in *Saved on this loop* moves to the *Transcribe this lick* card, above *Name the
+  notes*, and fills once every note is named. The gate and the other doors stand.
 
 ## Context
 

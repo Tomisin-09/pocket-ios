@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 /// A loop's piece and its earlier versions (ADR 0233 D4): the one in use first, then the rest, newest
-/// first, each dated and drawn as *Saved on this loop* draws it. Opened from Saved on this loop and from the
+/// first, each dated and drawn as the Transcribe card draws it. Opened from the card (ADR 0374) and from the
 /// map's tab sheet.
 ///
 /// **Use this version** swaps one in and keeps the one it takes over from, so switching never loses
