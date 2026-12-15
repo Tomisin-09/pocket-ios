@@ -321,8 +321,9 @@ ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatSt
 exercise or a metronome preset in `MetronomeSetup`. On both that payload also carries the
 subdivision and the swing (on an exercise since ADR 0365: the click's, never derived from the
 drill's Rhythm, and never in the retired `subdivisionRaw` column), and the band
-(`BandSetup`: each part's switch, settings and level, ADR 0364 D9; on an exercise since ADR 0368,
-without chords), each field read on its own and
+(`BandSetup`: each part's switch, settings and level, ADR 0364 D9; on an exercise since ADR 0368, its
+chords since ADR 0369, kept by `BandSetup.forExercise` with the drone's *follow the chords* off, since
+an exercise's drone follows the drill), each field read on its own and
 held to its control's range as it is read. An exercise's whole click is `Exercise.clickFeel`, and
 everything that plays one goes through `StandaloneMetronomeEngine.setClick(of:)`: its run, a
 routine block's preview and a freeform block's click. Its band goes on through `setBand(of:)`
@@ -394,7 +395,13 @@ new loop off the main thread. The engine's `BandHost` (ADR 0368) says who owns o
 screen's (`.metronome`), whose settings are app settings, and an exercise's run (`.exercise`), whose
 drone starts from the exercise, keeps nothing in app settings (its `defaults` is `nil`), builds its
 loop only once it's on, and plays in the drill's key while it follows the drill (`follow(drillKey:)`,
-`playedKey`). Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
+`playedKey`). Its `MetronomeChords` (ADR 0369) is built the same way, with no `defaults`: it reads the
+drill's chords as a `DrillHarmony` (`Exercise.drillHarmony`, a `ChordLoop` the band can follow, or why
+not) and plays them while *Follow the drill's chords* is on, never storing them (`follow(drill:drillKey:)`,
+`playedLoop`); a loop of its own plays in the drill's key and is kept in the key it was last changed in.
+Its `ChordSchedule` counts bars from the drill's first (`inStepWithTheDrill`), so chords that load late
+come in on the drill's bar. The drone never joins the chords' key there (`joinBandKey` is the
+metronome's). Every other player (`.none`) has the click alone. Stopping with the drone sounding hands over a fade first, and the engine stops and
 releases the session 0.3 s later. The Debug screen it was first heard on (*Hear the drone*) never
 shipped; its lessons are `docs/audio-gotchas.md`.
 
@@ -606,7 +613,7 @@ D2) replaced the logarithmic slider (`TempoSliderScale`): a `Canvas` ruler with 
 says the readout starts saying it, so the two never disagree; it is adjustable for VoiceOver. The
 steppers, the typed readout and tap-tempo still set absolute BPM. The stopped screen's **band**
 (`MetronomeView+Band`) is a `BandTile` per working part; the ramp's panel moved into
-`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361; on an exercise Mix · Click · Drone · Groove, its Click page Time & feel's chips as `TimeAndFeelForm`, ADR 0368). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
+`MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361; on an exercise the same five since ADR 0369, its Click page Time & feel's chips as `TimeAndFeelForm`, ADR 0368, its Chords page with *Follow the drill's chords* (`BandChordsDrill`) and the exercise's tint through `bandTint`). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
 (save/load presets, the library sheet, the command-anchored Training Mode) has been removed —
 exercises and training runs now live in the top-level **Practice** space (below). What stays is
 the free-play **tempo automator** (`MetronomeAutomatorPanel`, in the Ramp sheet since ADR 0353) for ad-hoc ramps. **Arming is

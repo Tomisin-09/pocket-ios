@@ -12,6 +12,7 @@ struct BandChordSplitRow: View {
     let join: () -> Void
     /// Moves the second chord by a beat, −1 or +1.
     let moveSecond: (Int) -> Void
+    @Environment(\.bandTint) private var tint
 
     var body: some View {
         if let second = bar.split {
@@ -57,7 +58,7 @@ struct BandChordSplitRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .foregroundStyle(PocketColor.metronome)
+            .foregroundStyle(tint)
             .accessibilityHint("A second chord from halfway through the bar")
             .accessibilityIdentifier("chordsSplitBar")
         }
@@ -83,7 +84,7 @@ struct BandChordSplitRow: View {
             haptic(.light)
         }
         .font(.futura(.body, weight: .bold))
-        .tint(PocketColor.metronome)
+        .tint(tint)
         .frame(minWidth: 44, minHeight: 44)
         .contentShape(Rectangle())
         .accessibilityHint("Makes the bar one chord again, the first")

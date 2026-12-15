@@ -1,0 +1,237 @@
+# ADR 0369 — Chords on an exercise: the drill's own, or a loop of its own
+
+- **Status:** Proposed 2026-12-15. Tomisin asked how chords should come to an exercise (*"lets look at
+  the chords... how best do we go about this?"*), then for a mockup of the suggestions (*"Okay, let's
+  build a mockup with your suggestions"*): row 6 of the 1.7 canvas. Of its screens, the loop of a
+  drill's own in its key was *"fine"*. Following a drill that changes every 2 beats needed chords
+  counted in beats, which ADR 0372 does first. On the holds Tomisin asked for *"the option of looping
+  chords freely or tying it to the drill"*, which is D4's switch. The calls to confirm are marked
+  **(call)**: Follow on by default (D1), the keys by default (D3), the click going off under the chords
+  (D7) and saving from the metronome carrying them (D8).
+- **Date:** 2026-12-15
+- **Amends:** ADR 0368 — D1's three questions are answered here: whose chords (D1, D2), how holds step
+  (D4) and what the run screen shows (D5). D3's band sheet on an exercise gains its Chords page (D3). D5's
+  *the click goes off only while the drone or the drums play* counts the chords too (D7). D7's *the
+  chords stay behind until their slice* ends (D8). · ADR 0367 — its *Not decided here* on backing
+  chords: while the band plays a loop of the drill's own, holds step by the drill and the chords
+  together, unless *Keep in step with the chords* is off (D4).
+- **Relates to:** 0358 and 0362 (the band's chords, on the keys and the guitar) · 0372 (chords counted
+  in beats) · 0371 (the line while a run plays) · 0308 D7 (a chord's colour by its degree) · 0313 (a
+  triads run names its chords) · 0065 (the chord and strum-and-chords drills) · 0353 D5 (the band
+  sheet) · 0364 D9 (the band in a payload)
+- **Schema:** none. The chords go in the band an exercise already keeps (`Exercise.metronomeSetupPayload`,
+  ADR 0368 D10), in the `chords` key a preset already uses.
+
+## Context
+
+ADR 0368 gave an exercise the band's drone and drums and left the chords to this ADR, because they
+raise three questions the others don't: whose chords, how holds step, and what the run screen shows.
+
+**Some drills have chords of their own:**
+
+- a chord drill (ADR 0065): voicings, each held for a number of beats;
+- Chords & Strum: the same progression under a strum pattern;
+- a triads run (ADR 0313): it names the chord under the hand as the board plays it;
+- an arpeggio run: one chord, the arpeggio's.
+
+**The rest don't:** a scale, a picking run, a strum drill, a drawn drill. A scale or a drawn drill can
+still mark a key (`FretboardDrill.rootPitchClass`), which the drone follows (0368 D4).
+
+The band's chords are a loop of bars, one chord a bar or two (ADR 0372), with a key, a sound and a comp.
+A drill's chords are counted in beats. A chord drill changing every 2 beats is two chords to a bar,
+which 0372 made possible. One changing every beat is four, which the band still can't play.
+
+## Decision
+
+### D1. Whose chords
+
+**A drill with chords of its own offers Follow the drill's chords, on by default (call).** The band
+plays the drill's chords, read from the drill each time it plays and never stored. *Edit shape*
+changes them, and the band changes with them.
+
+**Every other drill has a loop of its own**: the metronome's Chords page, with Bars, *Start from* and
+the bars to tap. Its loop starts as the band's first, I–V–vi–IV.
+
+- **On a drill that marks a key**, the loop is in the drill's key, and *Edit shape* moving the drill
+  moves the chords, as it moves the drone. Key says *A, the drill's* in place of its menu. Tomisin, of
+  the scale's own loop in A: *"fine"*. It plays in the drill's key but is kept in the key it was last
+  changed in, as the drone plays the drill's key and keeps its own (0368 D4). So opening a drill that
+  has moved changes nothing to save, and a chord picked by name lands in the bar that shows it.
+- **On a drill that marks none**, Key is the metronome's, and the loop keeps a key of its own.
+
+**The drone doesn't follow the chords on an exercise.** It follows the drill (0368 D4), and *Follow the
+chords' key* stays on the metronome. An exercise's band is kept with that switch off, so its drone reads
+back in its own key beside chords in another. A preset's band would read it in theirs.
+
+**Turning Follow off** gives the drill a loop of its own that starts as the chords it was following, as
+the drone keeps the key it was playing when it stops following the drill (0368 D4). Nothing jumps.
+
+### D2. Which drills can be followed
+
+The drill's chords become the band's bars by their beats: a chord drill's changes as they are held, a
+triads run's chords by the notes each plays, an arpeggio's one chord for a bar. They can be followed
+when:
+
+- **every change falls on a beat**: a triads run in triplets whose chord lasts 4 notes doesn't;
+- **no bar holds more than two chords** (ADR 0372). A chord drill changing every 2 beats in 4/4 is two to
+  a bar, and is followed. One changing every beat isn't;
+- **the chords come round in whole bars, within 64**. A 6-beat progression in 4/4 is played twice to
+  make 3 bars.
+
+A drill that can't be followed has Follow turned off and dimmed, with a line saying why: *This drill
+changes chord more than twice in a bar, and the band plays at most two.* Its chords are its own loop,
+as a drill without chords has (D1).
+
+A chord's quality comes from its voicing's notes, read as the chord namer reads them (ADR 0093). A
+quality the band can't voice plays as the nearest it can: an *add9* as major, a *6/9* as a sixth.
+
+### D3. The Chords page on an exercise
+
+Backing's pages become **Mix · Click · Drone · Chords · Groove**, the metronome's order.
+
+- **Following the drill**, under *Play chords*: **Follow the drill's chords**, the strip headed *4 bars,
+  from the drill*, its bars not tappable, and a line saying where they come from: *Triads in G plays G –
+  D – Em – C, and the band plays them with it. Change them in Edit shape and the band changes with them.
+  Turn this off to give the drill chords of its own.* Bars, *Start from* and Key are hidden.
+- **A loop of its own**: the metronome's page, with Key as D1 says.
+- **Sound** starts on **Keys**, as on the metronome (call). On a drill where the player plays the chords,
+  a line under it says why the keys suit: *Keys to start with: you're playing these chords, and a guitar
+  would play your part with you.*
+
+### D4. Holds: Keep in step with the chords (slice 2)
+
+A loop of the drill's own has a length of its own. A 5-bar drill over 4 bars of chords starts again with
+them only every 20 bars.
+
+- **Keep in step with the chords**, in Practice Settings, on by default (call). On, holds step by the
+  bars after which the drill and the chords start together: 20 on the 5-bar drill over 4 (0367 D5, with
+  the chords). Off, they step by the drill, and the chords loop on their own.
+- **On a drill that doesn't come round in whole bars**, holds step by the chords while it's on.
+- **Hidden** while the chords are off or follow the drill, which come round with it.
+- The Hold row's caption names both: *drill ×4, chords ×5*.
+
+### D5. The run screen: the chord now and the next (slice 3)
+
+While a drill with the band's chords runs, a card above the tempo line (0371): the chord being heard,
+large, and the next, each with its numeral in ADR 0308 D7's colours, read against the loop's key. It
+counts beats to the next change, as the metronome's card does (0372 D5). Lighting the chord's notes on
+the board is not decided here.
+
+### D6. The Backing row names the chords
+
+After the drone, in the Mix page's order: *4/4 · Am–Dm–Am–Em · Rock*, as the metronome's tile names
+them (four at most). Following the drill: *4/4 · The drill's chords*. VoiceOver: *chords Am, Dm, Am, Em*,
+and *the drill's chords*.
+
+### D7. The click can go off while the chords play (call)
+
+0368 D5 let the click go off only while the drone or the drums play, so an exercise never keeps
+silence. Chords keep time too, so they count: the click can go off while any part plays.
+
+### D8. Saving from the metronome carries the chords (call)
+
+*Save as exercise…* and *Make exercise…* carry the chords with the rest of the band, as a loop of the
+drill's own, Follow off. On a drill that marks a key, they move into it (D1), as the drone does (0368
+D7, as built). This ends 0368 D7's wait.
+
+### D9. In step with the drill
+
+On an exercise the chords count bars from the drill's first bar, the first downbeat after the
+count-in, not from the downbeat on which their sounds finished loading. Sounds that load late come in on
+the bar the drill is on, so a followed drill's chords never play a bar behind it. On the metronome they
+still start from their first bar whenever they come in.
+
+### D10. How it is kept
+
+- **In the band's `chords` key** (0364 D9, 0368 D10): on or off, the level, and the loop. The loop is
+  left out while it's the one a band starts with, as now.
+- **Follow** is kept beside them, and only when it's off.
+- **The drone's *follow the chords*** is kept off (D1).
+- **A followed drill's chords are never kept**: they are read from the drill.
+- **No released build reads it**, as 0368 D10 says of the payload.
+
+### D11. Free
+
+Like the rest of the band.
+
+## Slices
+
+1. **The chords play**: the chords on an exercise's engine, Follow and the drill's loop, the Chords page
+   on Backing, the row's words, the click rule, saving from the metronome.
+2. **The hold switch**: Keep in step with the chords (D4).
+3. **The run screen's chord card** (D5).
+
+## Not decided here
+
+- **Lighting the chord's notes on the board** while it plays.
+- **More than two chords in a bar**, which would let a drill changing every beat be followed.
+- **A drill's chords named as a progression** (*Blues in A*) on the Backing row, which needs the
+  progression's name kept with the loop.
+- **Chords from a drawn drill's notes**, which mark a key but name no chords.
+
+## Consequences
+
+- An exercise's engine is built with the chords, kept on the exercise like the drone and the drums.
+- The band sheet's Chords page takes the exercise's Follow and Key.
+- 0368 D7's *the chords stay behind* ends.
+- The manual's exercise pages describe the Chords page on Backing, Follow, and (with slice 2) Keep in
+  step.
+
+## Alternatives rejected
+
+- **Only the drill's chords.** Most drills have none, and a scale over chords is the practice the band
+  is for.
+- **Only a loop of the drill's own.** The player would copy a chord drill's chords by hand, and the copy
+  would fall behind the next *Edit shape*.
+- **Restarting the chords on every pass of the drill.** A 5-bar drill over 4 bars of chords would lose
+  its fourth bar's chord every pass.
+
+## As built (slice 1)
+
+- **The drill's chords** are a `DrillHarmony` (`Pocket/Core/Models/DrillHarmony.swift`): `.none`, a
+  `ChordLoop` to follow, or `.cannotFollow` with a reason (*off the beat*, *more than two in a bar*, *too
+  long*) whose words the page shows. `Exercise.drillHarmony(beatsPerBar:preference:)` reads it from the
+  drill: a chord drill's `ChordProgression`, Chords & Strum's sheet, a triads run's `FretboardDrill.chords`
+  by their slots, an arpeggio's one chord. A voicing's chord is matched against `ChordQuality.catalog` by
+  its intervals.
+- **On the engine**, `MetronomeChords` is built for an exercise as for the metronome, with no `defaults`.
+  `follow(drill:drillKey:)` gives it the drill's harmony and key; `playedLoop` is the drill's loop, with
+  the page's sound and rhythm, while it follows, and otherwise the loop of its own moved into the drill's
+  key (`ownLoop`). That loop is kept in the key it was last changed in: `change` edits it as it plays,
+  so a chord picked by name lands in the bar that shows it, and opening a drill that has moved arms
+  nothing.
+- **The drone** never joins the chords' key on an exercise: `joinBandKey` and `setDroneKey` act on the
+  metronome alone, and `BandSetup.forExercise` keeps the drone's `followsChords` off, so a band read back
+  keeps the drone's own key. `BandSetup.exerciseStart` is the band a new exercise starts with.
+- **In step (D9):** `ChordSchedule(inStepWithTheDrill:)` counts the drill's bars from the first downbeat
+  after the count-in, and chords that load late come in on that bar.
+- **The page:** `BandChordsDrillFollow` (the switch, id `chordsFollowDrill`, and its line),
+  `BandChordsDrillKey` (*A, the drill's*, id `chordsDrillKey`), `BandChordsSoundLine`. The strip reads
+  *N BARS, FROM THE DRILL*, with no Clear and its bars not buttons, while it follows. The pages take the
+  host's tint through `bandTint` and `bandCardWash` (`BandChordControls.swift`). *Play chords*' ⓘ on an
+  exercise says it comes in on bar 1, after the count-in.
+
+## Verification (slice 1)
+
+- **Unit tests:** `DrillHarmonyTests` (beats into bars, the three reasons, the four drills, in step),
+  `ExerciseChordsEngineTests` (following and not storing, Follow off keeping the chords, a scale's loop in
+  its key with nothing to save, the click under the chords), and additions to `ExerciseBandTests`,
+  `ExerciseBandEngineTests`, `ExercisePlanFinaliseTests` and `MetronomeBandTests`. The full `PocketLogic`
+  plan: 5,810 tests, 0 failures.
+- **Mutants:** 11. Nine failed the assertion each targeted: `forExercise` keeping the drone following,
+  `clickCanGoOff` without the chords, `ownLoop` not moving into the drill's key, `change` editing the
+  stored loop (a picked C played as B♭), the schedule's in-step bar, two chords a bar allowed three,
+  Follow written when on, a chord between beats allowed (which no test reached until
+  `testAChordStartingBetweenBeatsCantBeFollowed` was written), and one UI mutant showing Follow on the
+  wrong drills, which failed both new UI tests. Two survived: the host checks in `joinBandKey` and
+  `setDroneKey`, because `forExercise` already turns the drone's following off. They are kept as a second
+  guard.
+- **UI tests:** `ExerciseBandUITests` (3, two new: a chord drill's chords followed and named on the row, a
+  scale's loop of its own in A), `ExerciseClickUITests` (2), `MetronomeChordsUITests` (5) and
+  `MetronomePresetUITests`: 12 of 13 passed. The 13th, `testAPresetNameStopsAtTheLimit`, failed on the
+  known race of reading the name before its trim (25 characters, *…wxz*), then 2 of 3 alone (*…wx0*); the
+  name cap is untouched here.
+- **Screenshots** on the iPhone 17: the Chords page following Pop Changes, a scale's loop in A, the Mix
+  page's four faders, and the row reading *4/4 · The drill's chords*. Not checked: the largest text sizes
+  and the SE.
+- **Not yet heard** on the phone.

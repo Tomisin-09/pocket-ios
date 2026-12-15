@@ -135,7 +135,7 @@ final class StandaloneMetronomeEngine {
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
     /// The click turned off on the Mix page, leaving the band (D5). The metronome opens clicking; an
-    /// exercise keeps it, and turns it off only while the drone or the drums play (ADR 0368 D5).
+    /// exercise keeps it, and turns it off only while another part plays (ADR 0368 D5, 0369 D7).
     var clickMuted = false
     /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1
@@ -177,8 +177,9 @@ final class StandaloneMetronomeEngine {
         self.scheduler = scheduler
         bandHost = host
         drone = host == .none ? nil : MetronomeDrone(sampleRate: rate, scheduler: scheduler, defaults: host.defaults)
-        chords = host != .metronome ? nil : drone.map {
-            MetronomeChords(sampleRate: rate, scheduler: scheduler, droneKey: $0.settings.pitchClass)
+        chords = drone.map {
+            MetronomeChords(sampleRate: rate, scheduler: scheduler, droneKey: $0.settings.pitchClass,
+                            defaults: host.defaults)
         }
         groove = host == .none ? nil : MetronomeGroove(sampleRate: rate, scheduler: scheduler, defaults: host.defaults)
         clickVoice.attach(to: engine)

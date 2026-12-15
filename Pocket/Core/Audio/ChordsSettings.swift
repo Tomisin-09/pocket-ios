@@ -9,6 +9,9 @@ struct ChordsSettings: Equatable, Sendable {
     /// Its level in the mix, 0 to 1.
     var level: Float = Self.defaultLevel
     var loop: ChordLoop
+    /// On an exercise whose drill has chords of its own: the band plays those, not `loop` (ADR 0369 D1). On
+    /// by default; the metronome has no drill and never reads it.
+    var followsDrill = true
 
     static let defaultLevel: Float = 0.8
 

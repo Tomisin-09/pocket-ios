@@ -131,7 +131,7 @@ extension NewExercisePlan {
         if subdivision != .none || swing != .straight {
             exercise.setClickFeel(subdivision: subdivision, swing: swing)
         }
-        // And its band (ADR 0368 D7), as an exercise keeps one: the chords stay behind.
+        // And its band (ADR 0368 D7), as an exercise keeps one: the chords with it (ADR 0369 D8).
         if let band { exercise.setBand(band) }
     }
 }

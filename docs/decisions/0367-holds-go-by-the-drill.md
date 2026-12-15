@@ -24,6 +24,9 @@
 - **Amends:** ADR 0129 — a session still fits a block by moving the command hold, but on a drill with a
   phrase it moves it in whole phrases, within the same ½× to 2.5× (D7). Sub-decision 3 stands: the fit is
   never written back.
+- **Amended by:** ADR 0369 (2026-12-15, Proposed) — *Not decided here*'s backing chords: while the band
+  plays a loop of the drill's own, holds step by the drill and the chords together, unless *Keep in step
+  with the chords* is off (0369 D4). The rest stands.
 - **Relates to:**
   - 0141 L2: a block without a ramp is never cut mid-cycle; it ends at the end of a pass.
   - 0221: a hold per phase.
@@ -219,7 +222,7 @@ phrase. So a block lands within half a phrase of its minutes, as a loop block la
 
 ## Not decided here
 
-- **Backing chords on an exercise** (0365's later slices). When they come, a hold could step by the
+- **Backing chords on an exercise** (0365's later slices). Decided by ADR 0369 D4. When they come, a hold could step by the
   drill and the chords together, or by the chords alone. Together, a 5-bar drill over 4-bar chords only
   comes round every 20 bars. Tomisin's first example was the chords.
 - **The metronome's ramp over the band's chords.** It is the same idea, with no drill, for its own

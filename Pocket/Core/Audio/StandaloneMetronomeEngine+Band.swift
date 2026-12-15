@@ -12,7 +12,7 @@ extension StandaloneMetronomeEngine {
         /// The free-play metronome: the drone, the chords and the drums, and the click's level, kept in app
         /// settings so it opens as it was left (ADR 0353 D7).
         case metronome
-        /// An exercise's run (ADR 0368): the drone and the drums. Its band is the exercise's own, put on the
+        /// An exercise's run (ADR 0368, 0369): the drone, the chords and the drums. Its band is the exercise's own, put on the
         /// engine by `setBand(of:)` and written back by the run screen on *Save changes* or Start; nothing
         /// is kept in app settings (D6).
         case exercise
@@ -28,13 +28,14 @@ extension StandaloneMetronomeEngine {
         groove?.attach(to: engine)
         joinBandKey()
         guard bandHost == .exercise else { return }
-        // The click goes off only while the drone or the drums play (ADR 0368 D5): turning the last of
+        // The click goes off only while another part plays (ADR 0368 D5, 0369 D7): turning the last of
         // them off brings it back.
         let keepTheClick: () -> Void = { [weak self] in
             guard let self, clickMuted, !clickCanGoOff else { return }
             setClickMuted(false)
         }
         drone?.changed = keepTheClick
+        chords?.changed = keepTheClick
         groove?.changed = keepTheClick
     }
 
@@ -70,10 +71,11 @@ extension StandaloneMetronomeEngine {
         clickVoice.volume = muted ? 0 : clickLevel
     }
 
-    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone
-    /// or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5).
+    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone,
+    /// the chords or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5, 0369 D7).
     var clickCanGoOff: Bool {
-        bandHost != .exercise || drone?.settings.isOn == true || groove?.settings.isOn == true
+        bandHost != .exercise || drone?.settings.isOn == true || chords?.settings.isOn == true
+            || groove?.settings.isOn == true
     }
 
     /// The click's sound was changed while the band sheet is open: heard from the next click queued,
@@ -136,9 +138,10 @@ extension StandaloneMetronomeEngine {
     // MARK: - The band's key (ADR 0353 D5, 0358 D5)
 
     /// The drone holds the chords' key while its follow switch is on: a key set on either page, or by
-    /// *Start from*, reaches both. Called once, from `attachBand()`.
+    /// *Start from*, reaches both. Called once, from `attachBand()`. The metronome's alone: an exercise's
+    /// drone follows the drill (ADR 0368 D4), and its chords keep to the drill's key by their own rule (0369 D1).
     func joinBandKey() {
-        guard let drone, let chords else { return }
+        guard bandHost == .metronome, let drone, let chords else { return }
         chords.keyChanged = { [weak drone] key in
             guard let drone, drone.settings.followsChords else { return }
             drone.change { $0.pitchClass = key }
@@ -148,11 +151,11 @@ extension StandaloneMetronomeEngine {
         }
     }
 
-    /// The Drone page's key: the band's key while the drone follows the chords, which moves the chords
-    /// to it as the Chords page's Key does (ADR 0358 D5); the drone's own otherwise.
+    /// The Drone page's key: on the metronome, the band's key while the drone follows the chords, which
+    /// moves the chords to it as the Chords page's Key does (ADR 0358 D5); the drone's own otherwise.
     func setDroneKey(_ pitchClass: Int) {
         guard let drone else { return }
-        if drone.settings.followsChords, let chords {
+        if bandHost == .metronome, drone.settings.followsChords, let chords {
             chords.change { $0.loop.setKey(pitchClass, preference: AppSettings.accidentalPreference) }
         } else {
             drone.change { $0.pitchClass = pitchClass }

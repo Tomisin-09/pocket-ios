@@ -20,6 +20,7 @@ struct BandChordsRhythm: View {
                     .accessibilityLabel("Sound, \(sound.label)")
                 }
             }
+            BandChordsSoundLine(chords: chords)
             header("RHYTHM")
                 .padding(.top, 6)
             switch loop.sound {

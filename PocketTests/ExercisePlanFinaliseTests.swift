@@ -181,9 +181,9 @@ final class ExercisePlanFinaliseTests: XCTestCase {
     }
 
     /// Save as exercise and Make exercise carry the band (ADR 0368 D7): the click's switch and level, the
-    /// drone and the drums, as they stood. The chords stay behind, and a drill with no root keeps the
-    /// drone's key.
-    func testADrillSavedFromTheMetronomeCarriesTheBandButNotItsChords() throws {
+    /// drone, the chords and the drums, as they stood, the chords as a loop of the drill's own (ADR 0369
+    /// D8). A drill with no root keeps the drone's key.
+    func testADrillSavedFromTheMetronomeCarriesTheBandAndItsChords() throws {
         let context = try makeContext()
         var band = BandSetup(clickOn: false, clickLevel: 0.6)
         band.drone.isOn = true
@@ -195,19 +195,22 @@ final class ExercisePlanFinaliseTests: XCTestCase {
                                              grouping: [4], subdivision: .none, swing: .straight, band: band)
 
         let plan = MetronomePresetSheet.savedDrillPlan(makePlan(name: "Banded"), from: setting)
-        XCTAssertEqual(plan.band, band)
+        var carried = band
+        carried.chords.followsDrill = false
+        XCTAssertEqual(plan.band, carried, "the chords weren't carried as the drill's own")
         let exercise = try XCTUnwrap(plan.finalise(in: context))
         try context.save()
 
-        XCTAssertEqual(exercise.band, band.forExercise)
-        XCTAssertFalse(exercise.band.chords.isOn, "the metronome's chords came along")
+        XCTAssertEqual(exercise.band, carried.forExercise)
+        XCTAssertTrue(exercise.band.chords.isOn, "the metronome's chords stayed behind")
+        XCTAssertEqual(exercise.band.chords.loop, band.chords.loop)
         XCTAssertTrue(exercise.band.drone.isOn)
         XCTAssertEqual(exercise.band.drone.pitchClass, 4, "the drone lost the key it was saved in")
         XCTAssertFalse(exercise.band.clickOn, "the click's switch")
         XCTAssertEqual(exercise.band.clickLevel, 0.6)
 
         let plain = try XCTUnwrap(makePlan(name: "No band").finalise(in: context))
-        XCTAssertEqual(plain.band, BandSetup(), "a drill made in Practice starts with the click alone")
+        XCTAssertEqual(plain.band, .exerciseStart, "a drill made in Practice starts with the click alone")
         XCTAssertNil(plain.metronomeSetupPayload)
     }
 

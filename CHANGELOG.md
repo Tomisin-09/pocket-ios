@@ -25,6 +25,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise can play chords** (ADR 0369). An exercise's **Backing** gains a **Chords** page, between
+  **Drone** and **Groove**, as on the metronome. A drill with chords of its own (a chord change, Chords &
+  Strum, a triads run, an arpeggio) has **Follow the drill's chords**, on to start: the band plays the
+  drill's chords with it, and changing them in **Edit shape** changes what the band plays. Turned off,
+  the drill gets a loop of its own that starts as the chords it was following. Chords that change off
+  the beat, or more than twice in a bar, can't be followed yet, and the page says why. Every other drill
+  has a loop of its own, as on the metronome; on a drill that marks a key it plays in that key and
+  moves with the drill. The chords come in on the drill's bar after the count-in, even when their
+  sounds load late. The Backing row names them (*4/4 · Am–Dm–Am–Em · Rock*, or *The drill's chords*),
+  the click can now go off under the chords too, and **Save as exercise…** and **Make exercise…** at the
+  metronome bring the chords along. An exercise's drone still follows the drill, not the chords. Free.
 - **Two chords in a bar** (ADR 0372). On the metronome's Chords page, a bar's picker has **Split this
   bar**: the bar gets a second chord from halfway through (beat 3 in 4/4), and reads *G | C*. Choose which
   chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the
