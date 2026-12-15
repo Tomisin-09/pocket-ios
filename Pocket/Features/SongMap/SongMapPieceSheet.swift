@@ -21,6 +21,9 @@ struct SongMapPieceSheet: View {
     /// *Watch it on the neck* (ADR 0254), or `nil` when there's nothing to watch (its D2). The map closes this
     /// sheet first.
     var onWatch: (() -> Void)?
+    /// Pause the song, for Watch opened on a version from **Versions** (ADR 0375 D8), as the map's own Watch
+    /// pauses it (0254 D6).
+    var quiet: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
     /// The piece's **Versions** (ADR 0233 D4): the map is where you see what each reading does to the song.
@@ -63,8 +66,9 @@ struct SongMapPieceSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // No naming here (ADR 0375 D8): no loop plays to name against. Use, Delete and Watch.
         .sheet(isPresented: $showingVersions) {
-            PieceVersionsSheet(loop: loop, spelling: spelling)
+            PieceVersionsSheet(loop: loop, spelling: spelling, quiet: quiet)
         }
     }
 

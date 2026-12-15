@@ -32,6 +32,10 @@
   - 0090: sheets are presented from the body root.
   - 0104 E2: there's still no waveform.
 - **Schema:** none.
+- **Amended by:** ADR 0375 (Versions are other ways to play it, 2026-12-15) — **D3**: the Versions row
+  shows once there's a piece, because *Play it another way* is in there, and the footer reads *The song
+  map, its tab and the Journal's Pieces show this one. Other ways to play it live in Versions.* The rest of
+  D3 stands.
 
 ## Context
 

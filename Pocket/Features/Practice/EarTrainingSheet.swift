@@ -123,8 +123,10 @@ struct EarTrainingView: View {
         .sheet(isPresented: $showingTakes) {
             TakesSheet(owner: .loop(loop, .ear), onDelete: deleteTake)
         }
+        // Versions presents Name the notes and Watch for a version's card itself (ADR 0375), quiet first.
         .sheet(isPresented: $showingVersions) {
-            PieceVersionsSheet(loop: loop, spelling: counting.spelling)
+            PieceVersionsSheet(loop: loop, spelling: counting.spelling,
+                               naming: VersionNaming(counting: counting, player: player), quiet: stopForNaming)
         }
         .sheet(isPresented: $showingWatch) {
             WatchOnNeckSheet(loop: loop)

@@ -206,7 +206,8 @@ struct NameTheNotesSheet: View {
         let labels = request.taps.map(\.label)
         _taps = State(initialValue: request.taps)
         let start = request.taps.indices.contains(request.startAt) ? request.startAt : 0
-        _mode = State(initialValue: NamingMode.opening(for: labels, loopType: loopType))
+        // A copy is for placing the notes somewhere else (ADR 0375 D5), so it opens on the neck.
+        _mode = State(initialValue: request.isCopy ? .fret : NamingMode.opening(for: labels, loopType: loopType))
         _earKind = State(initialValue: NamingMode.openingKind(for: labels, loopType: loopType))
         let tuner = CountTheNotesModel.tunerTuning()
         _tuning = State(initialValue: NamingTuning(openMidi: request.openMidi ?? tuner.openMidi,
@@ -238,6 +239,15 @@ struct NameTheNotesSheet: View {
                             .frame(maxWidth: .infinity)
                             .multilineTextAlignment(.center)
                             .accessibilityIdentifier("naming.shifted.line")
+                    }
+                    // Naming an earlier version, or a copy (ADR 0375 D4, D5): said before anything is named.
+                    if let line = request.versionLine {
+                        Text(line)
+                            .font(.futura(.footnote, weight: .semibold))
+                            .foregroundStyle(PocketColor.practice)
+                            .frame(maxWidth: .infinity)
+                            .multilineTextAlignment(.center)
+                            .accessibilityIdentifier("naming.version.line")
                     }
                     refretPrompt
                     Picker("How to name them", selection: $mode) {

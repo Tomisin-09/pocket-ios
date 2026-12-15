@@ -8,7 +8,8 @@ import SwiftUI
 ///   passes counted this visit, and **Count the notes**, which opens the count sheet (D4).
 /// - **With a piece** (D3): the piece drawn for reading (`PieceDrawing`, ADR 0234 D8), 0373's green line once
 ///   every note is named, the snags, *Watch it on the neck* (filled once all are named), **Name the notes**
-///   (the only way in, 0234 D1) beside **Count again**, and **Versions** once there's an earlier one (0233).
+///   (the only way in, 0234 D1) beside **Count again**, and **Versions**, where the other ways to play it
+///   are kept (ADR 0375 D7).
 /// - **In another key** (ADR 0305 D5) the names are the answer, so they're hidden, with the button that names
 ///   the notes in the key you hear, and *Count again* beside it: a count doesn't depend on the key.
 ///
@@ -23,7 +24,8 @@ struct TranscribeSection: View {
     let onCount: () -> Void
     /// Open Name the notes on the piece, at a note (0-based): the first, or a snag's (ADR 0234 D7).
     let onEdit: (Int) -> Void
-    /// Open **Versions** (ADR 0233 D4). Offered once there's an earlier version.
+    /// Open **Versions** (ADR 0233 D4). Offered once there's a piece, since *Play it another way* starts there
+    /// (ADR 0375 D7).
     let onVersions: () -> Void
     /// Open *Watch it on the neck* (ADR 0254), or `nil` to leave it out: the host passes one only when
     /// there's something to watch (its D2).
@@ -53,8 +55,8 @@ struct TranscribeSection: View {
             Text(TranscribeCard.title(for: loop.loopType))
         } footer: {
             if piece != nil {
-                Text(heard.isShifted ? heard.notKept : "Counting again keeps this one as an earlier version. The "
-                     + "Journal lists the one in use under Pieces.")
+                Text(heard.isShifted ? heard.notKept : "The song map, its tab and the Journal's Pieces show this "
+                     + "one. Other ways to play it live in Versions.")
                     .font(.futura(.caption))
             }
         }
@@ -119,11 +121,9 @@ struct TranscribeSection: View {
         }
         .font(.futura(.subheadline))
         .listRowSeparator(.hidden, edges: .top)
-        let kept = loop.keptTranscriptions.count
-        if kept > 0 {
-            PieceVersionsRow(count: kept + 1, action: onVersions)
-                .font(.futura(.subheadline))
-        }
+        // With one version too (ADR 0375 D7): *Play it another way* is in there.
+        PieceVersionsRow(count: loop.keptTranscriptions.count + 1, action: onVersions)
+            .font(.futura(.subheadline))
     }
 
     /// *Watch it on the neck* (ADR 0254), the width of the card. Filled once every note is named, when it's

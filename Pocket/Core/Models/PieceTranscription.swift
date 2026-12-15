@@ -124,4 +124,25 @@ extension Loop {
     func setHeardTranscription(_ piece: PieceTranscription?) {
         transcription = piece?.moved(by: -(song?.heardShift ?? 0))
     }
+
+    /// Any version as you hear it (ADR 0375): the one in use, or an earlier one by its place in the list.
+    func heardPiece(_ version: PieceVersion) -> PieceTranscription? {
+        pieceVersions.piece(version).map(heard)
+    }
+
+    /// Save `piece`, named as you hear it, over `version` (ADR 0375 D4), where it is in the list. The one in
+    /// use is saved as `setHeardTranscription` saves it, leaving the earlier ones untouched.
+    func setHeardPiece(_ version: PieceVersion, _ piece: PieceTranscription) {
+        guard case .kept = version else { return setHeardTranscription(piece) }
+        var versions = pieceVersions
+        versions.replace(version, with: piece.moved(by: -(song?.heardShift ?? 0)))
+        keptTranscriptions = versions.kept
+    }
+
+    /// Keep `copy`, named as you hear it, as the newest earlier version (ADR 0375 D5).
+    func keepHeardCopy(_ copy: PieceTranscription) {
+        var versions = pieceVersions
+        versions.keep(copy.moved(by: -(song?.heardShift ?? 0)))
+        keptTranscriptions = versions.kept
+    }
 }

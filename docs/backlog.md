@@ -51,6 +51,13 @@ Pull-off Slide*) and the Bend row beside *~ Vibrato* run off, the fret numbers b
 375-point screen and every row is cut at both edges. 0373's rows aren't the cause: measured in that
 run, the strip's controls take 298.5 points, and the caption and the banner wrap to the width given.
 
+ADR 0375's shots at AX5 on the SE (2026-12-15) found **the tab `PieceDrawing` draws unreadable at AX5.**
+Its string names (*e B G D A E*) grow with the text and the staff's line spacing doesn't, so the six
+letters pile on top of each other beside each row, and the fret numbers (*8b10*) stand taller than the
+gap between two strings. The same drawing is on the *Transcribe* card, in Versions, on the map's piece
+sheet and in the Journal's Pieces, so it's older than 0375 and wants a pass of its own: either the staff
+grows with the text, or its names and digits stop growing past a size, as the count sheet's pad does.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the

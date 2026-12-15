@@ -25,6 +25,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Versions are other ways to play it** (ADR 0375). **Versions**, at the foot of the *Transcribe* card,
+  shows once there's a piece, with a card for each version: the one in use first, with a green *✓ In use*,
+  then the rest, newest first. Each card draws its piece and says where it sits on the neck, *Frets 5–8 ·
+  G to B strings*, and how it compares with the one in use: *Same notes, played another way*, *Same count
+  · 2 notes differ*, *8 notes · a different count*. It says what's different, never which is better.
+  **Name the notes** names any version where it is, without using it first. **Play it another way** opens
+  Name the notes on a copy, on Fret & string, with every note where it was: move the ones you'd play
+  somewhere else, and Done keeps the copy as a new version. Cancel keeps nothing, and neither does Done if
+  you changed nothing. **Watch it on the neck** plays any version with a note on the neck, and when a loop
+  has more than one, they sit under the loop's name to switch between while it plays. From the song
+  map's tab, Versions has no naming: use a version, delete one or watch one.
 - **Name the notes can repeat the note you're naming, and says when every note is named** (ADR 0373).
   **Repeat**, the loop arrow beside the tempo, plays what tapping the note plays, again and again, with a
   gap as long as the phrase, 1.4 s at least, to play it back in. Name a note and the next one comes in a

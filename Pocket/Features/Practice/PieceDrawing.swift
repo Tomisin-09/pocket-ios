@@ -19,16 +19,22 @@ struct PieceDrawing: View {
     var folds = false
     /// *Copy tab* on a hold: the map's piece sheet, where the tab could be selected as text before.
     var copyable = false
+    /// Lines under its own line, over the drawing: in **Versions**, where a version sits on the neck and,
+    /// once every note is named, 0373's green line (ADR 0375 D2).
+    var detail: AnyView?
 
-    init(notes: PieceNotes, spelling: NoteSpelling, folds: Bool = false, copyable: Bool = false) {
+    init(notes: PieceNotes, spelling: NoteSpelling, folds: Bool = false, copyable: Bool = false,
+         detail: AnyView? = nil) {
         self.piece = notes
         self.spelling = spelling
         self.folds = folds
         self.copyable = copyable
+        self.detail = detail
     }
 
-    init(piece: PieceTranscription, spelling: NoteSpelling, folds: Bool = false, copyable: Bool = false) {
-        self.init(notes: piece.notes, spelling: spelling, folds: folds, copyable: copyable)
+    init(piece: PieceTranscription, spelling: NoteSpelling, folds: Bool = false, copyable: Bool = false,
+         detail: AnyView? = nil) {
+        self.init(notes: piece.notes, spelling: spelling, folds: folds, copyable: copyable, detail: detail)
     }
 
     @State private var isOpen = false
@@ -49,7 +55,10 @@ struct PieceDrawing: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            metaLine
+            VStack(alignment: .leading, spacing: 2) {
+                metaLine
+                if let detail { detail }
+            }
             if folds && !isOpen {
                 toggle("See the \(noun)s")
             } else {

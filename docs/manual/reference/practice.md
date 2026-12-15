@@ -383,6 +383,25 @@ version.
      | alt: Active listening for the Verse riff scrolled to the Transcribe card: the piece's line, its tab, Snags on this piece with a line under one, then Watch it on the neck over Name the notes and Count again
      | state: map seed, Slow Bend ▸ Verse riff ▸ Active listening, scrolled to the saved piece -->
 
+### `Versions`
+
+Every count you save is kept, and so is every other way you play it. `Versions`, at the foot of the
+*Transcribe* card, lists them: the one in use first, marked *✓ In use*, then the rest, newest first,
+each with its date. Each says where it sits on the neck (*Frets 5–8 · G to B strings*), and each of the
+others says how it compares with the one in use: *Same notes, played another way*, *Same count · 2 notes
+differ*, *8 notes · a different count*. It says what's different, never which is better.
+
+`Name the notes` on any version names that one, where it is. Naming one you're not using doesn't change
+what the song map shows. `Play it another way` copies a version and opens `Name the notes` on the copy,
+on `Fret & string`, with every note where it was: move the ones you'd play somewhere else, and `Done`
+keeps the copy as a new version. `Cancel` keeps nothing, and neither does `Done` if you changed nothing.
+`Watch it on the neck` plays a version that has a note on the neck. `Use this version` makes another one
+the one in use, and the song map, its tab and the journal follow it. `Delete` removes one you don't want,
+after asking. You can't delete the one in use: use another one first.
+
+On the song map's tab, `Versions` shows once there's more than one. There's no naming there, because
+nothing plays to name against, so you can use a version, delete one or watch one.
+
 ### `Watch it on the neck`
 
 Once a piece has a note placed on the neck, `Watch it on the neck` plays the loop and shows you the lick
@@ -390,9 +409,13 @@ on the neck as it goes. It's the guitar neck the editors draw, with the lick's n
 rest of the neck bare. It sits above `Name the notes` on the *Transcribe* card, filled in once every note
 has a name, in the loop's edit sheet
 after `Active listening`, in the loop's hold menu in `Loops`, on the song map's tab for the loop, on the
-piece in the journal, and on the banner `Name the notes` shows once every note has a name. It doesn't
-show for a piece named only by ear, which has nothing to light, or for a song whose audio can't play on
-this phone.
+piece in the journal, on the banner `Name the notes` shows once every note has a name, and on each
+version in `Versions`. It doesn't show for a piece named only by ear, which has nothing to light, or for
+a song whose audio can't play on this phone.
+
+When a loop has more than one version on the neck, they sit under the loop's name, *✓ Frets 5–8* for
+the one in use, and a line above them says which one you're watching. Tap one to switch, even while it
+plays.
 
 On the song map it also plays **what you pick**: tap the eye beside a section's bars, or hold its name and
 choose `Watch it on the neck`; or tap `Pick` at the top of the map, or `Pick pieces…` on a piece, pick what you
