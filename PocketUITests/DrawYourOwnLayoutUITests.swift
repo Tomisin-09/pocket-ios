@@ -99,6 +99,9 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         attach(app, named: "Draw your own, ♩ ♪ ♪ (♪) ♬ ♬")
 
         chip(3, in: app).tap()
+        // Tie's row is under the rate line, and the scroll to that line can stop with a sliver of it at the
+        // screen's foot: Tie's row is then past the fold, where a `Form` row isn't built, so bring it into reach.
+        XCTAssertTrue(scrollDown(to: tie, in: app), "Tie isn't reachable after picking the held note")
         XCTAssertEqual(tie.value as? String, "On", "Tie isn't lit on the held note")
         pickLength("Quarter", in: app)
         app.buttons["drill.allLengths"].tap()
