@@ -68,6 +68,13 @@ final class SampleVoiceRenderTests: XCTestCase {
         clock.schedule(atSampleTime: clickAt, level: .beat)
         XCTAssertTrue(pool.schedule("held", atClockSample: clickAt + 4_410))
         XCTAssertTrue(pool.schedule("hit", atClockSample: hitAt))
+        // A node takes a scheduled buffer on asynchronously, at a render cycle's start. Rendered offline, the
+        // click's 60 ms lead passes in well under a millisecond, so on a loaded runner the render could pass
+        // the click before its node took it on: it played whole cycles late (10600 for 11025, on CI) or not at
+        // all. The app queues that far ahead in real time (`MetronomeScheduler.lead`, `horizon`); the pause
+        // gives the offline render the same room. Where the conversion puts the hit is the subject here, not
+        // how soon a node takes a buffer on.
+        Thread.sleep(forTimeInterval: 0.5)
         try render(engine, frames: Int(rate), into: &output)
 
         let clickSamples = ClickTimbre.click.samples(for: .beat, sampleRate: rate)

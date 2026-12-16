@@ -11,8 +11,10 @@ final class OneOctaveUITests: UITestCase {
         openNewExerciseSheet(in: app)
         chooseTemplate("scales", in: app)
 
+        // Swiped for, not waited for: where the form fills the screen exactly (iOS 26 on an iPhone 17), the
+        // Advanced row sits a fraction of a point past the fold, so it isn't built until something scrolls.
         let advanced = app.buttons["Advanced"]
-        XCTAssertTrue(advanced.waitForExistence(timeout: Self.uiTimeout), "New scales has no Advanced")
+        XCTAssertTrue(findByScrolling(advanced, in: app), "New scales has no Advanced")
         XCTAssertTrue(scrollIntoReach(advanced, in: app), "Advanced not reachable by scrolling")
         advanced.tap()
 
