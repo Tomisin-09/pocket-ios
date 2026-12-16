@@ -1,12 +1,14 @@
 # ADR 0372 — Chords counted in beats: two chords in a bar
 
-- **Status:** Proposed 2026-12-15. Tomisin asked for it on the 1.7 canvas (row 6, screen 3), on how the
-  band follows a chord drill that changes every two beats: *"if we added the ability to add multiple
-  chords in a bar/make a chord less than a bar could that be a way of dealing with it?"* It comes before
-  ADR 0369, which needs it to follow such a drill. Tomisin settled the timing on 12-15: *"1.7 can wait
-  until track 1 merges"*. Built on `pocket-548-playing-line-and-chords`. **Three calls are Tomisin's,
-  built as recommended until answered:** whether My progressions stay in bars (D6), the meters whose
-  bars don't halve (D2), and how the picker adds a second chord (D3).
+- **Status:** Accepted 2026-12-16. After the pass on the phone, Tomisin said *"I'm happy with how it's set
+  up now, let's push and open a pr"*, then asked to *"mark the three ADRs as accepted"*: this one, 0369
+  and 0371. Its three calls stand as built: My progressions stay in bars (D6), a split in a meter whose
+  bars don't halve starts halfway, rounded up (D2), and the picker splits a bar (D3). Proposed 2026-12-15.
+  Tomisin asked for it on the 1.7 canvas (row 6, screen 3), on how the band follows a chord drill that
+  changes every two beats: *"if we added the ability to add multiple chords in a bar/make a chord less
+  than a bar could that be a way of dealing with it?"* It comes before ADR 0369, which needs it to follow
+  such a drill. Tomisin settled the timing on 12-15: *"1.7 can wait until track 1 merges"*. Built on
+  `pocket-548-playing-line-and-chords`.
 - **Date:** 2026-12-15
 - **Amends:** ADR 0358 — **D4** (*one chord a bar now*): a bar holds one chord or two (D1). D4's other
   parts stand: a chord held longer fills the bars after it, the same chord again keeps its voicing, and

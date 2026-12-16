@@ -24,7 +24,7 @@
 - **Amends:** ADR 0129 — a session still fits a block by moving the command hold, but on a drill with a
   phrase it moves it in whole phrases, within the same ½× to 2.5× (D7). Sub-decision 3 stands: the fit is
   never written back.
-- **Amended by:** ADR 0369 (2026-12-15, Proposed) — *Not decided here*'s backing chords: while the band
+- **Amended by:** ADR 0369 (2026-12-15, Accepted 2026-12-16) — *Not decided here*'s backing chords: while the band
   plays a loop of the drill's own, holds step by the drill and the chords together, unless *Keep in step
   with the chords* is off (0369 D4). The rest stands.
 - **Relates to:**

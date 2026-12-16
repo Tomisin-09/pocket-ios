@@ -16,7 +16,7 @@
   and *Make exercise…* carry the band, the chords excepted until their slice (D7). · ADR 0260 — D1's
   pin at the tap takes the band too (D7). · ADR 0346 — D4's *Make exercise…* fills in the band with
   the tempo and the meter (D7).
-- **Amended by:** ADR 0369 (2026-12-15, Proposed) — D1's three questions are answered there: whose
+- **Amended by:** ADR 0369 (2026-12-15, Accepted 2026-12-16) — D1's three questions are answered there: whose
   chords, how holds step and what the run screen shows. D3's sheet gains its Chords page; D5's *the click
   goes off only while the drone or the drums play* counts the chords too; D7's *the chords stay behind*
   ends. An exercise's drone still follows the drill and never the chords (D4), which 0369 keeps by

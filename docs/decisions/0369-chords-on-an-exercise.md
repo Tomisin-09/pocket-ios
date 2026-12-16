@@ -1,14 +1,16 @@
 # ADR 0369 — Chords on an exercise: the drill's own, or a loop of its own
 
-- **Status:** Proposed 2026-12-15. Tomisin asked how chords should come to an exercise (*"lets look at
-  the chords... how best do we go about this?"*), then for a mockup of the suggestions (*"Okay, let's
-  build a mockup with your suggestions"*): row 6 of the 1.7 canvas. Of its screens, the loop of a
-  drill's own in its key was *"fine"*. Following a drill that changes every 2 beats needed chords
-  counted in beats, which ADR 0372 does first. On the holds Tomisin asked for *"the option of looping
-  chords freely or tying it to the drill"*, which is D4's switch. The calls to confirm are marked
-  **(call)**: Follow on by default (D1), the keys by default (D3), the click going off under the chords
-  (D7) and saving from the metronome carrying them (D8). Keep in step on by default (D4) is Tomisin's,
-  after seeing a run go from 40 bars to 120: *"keep it on"*.
+- **Status:** Accepted 2026-12-16. After the pass on the phone, Tomisin said *"I'm happy with how it's set
+  up now, let's push and open a pr"*, then asked to *"mark the three ADRs as accepted"*: this one, 0371
+  and 0372. The calls marked **(call)** stand as built: Follow on by default (D1), the keys by default
+  (D3), the click going off under the chords (D7), and saving from the metronome carrying the chords (D8).
+  Proposed 2026-12-15. Tomisin asked how chords should come to an exercise (*"lets look at the chords...
+  how best do we go about this?"*), then for a mockup of the suggestions (*"Okay, let's build a mockup
+  with your suggestions"*): row 6 of the 1.7 canvas. Of its screens, the loop of a drill's own in its key
+  was *"fine"*. Following a drill that changes every 2 beats needed chords counted in beats, which ADR
+  0372 does first. On the holds, Tomisin asked for *"the option of looping chords freely or tying it to
+  the drill"*, which is D4's switch. Keep in step on by default (D4) is Tomisin's own call, made after
+  seeing a run go from 40 bars to 120: *"keep it on"*.
 - **Date:** 2026-12-15
 - **Amends:** ADR 0368 — D1's three questions are answered here: whose chords (D1, D2), how holds step
   (D4) and what the run screen shows (D5). D3's band sheet on an exercise gains its Chords page (D3). D5's

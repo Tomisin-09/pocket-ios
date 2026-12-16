@@ -1,15 +1,17 @@
 # ADR 0371 — While a run plays, a line in place of the staircase
 
-- **Status:** Proposed 2026-12-15. Tomisin asked for it after reviewing the 1.7 canvas's playing view
-  (row 6): *"you don't really need to see the ramp, seeing the bpm basically does the same job! The ramp
-  is useful as a tool to view how the exercise is going to go at the start but I guess when doing the
-  exercise all you really need is the bpm you're on, what it's moving to next and when it's about to
-  change."* A bigger board in the freed space was drawn beside it and turned down (*"we won't change to a
-  bigger board version"*). Built on `pocket-548-playing-line-and-chords`. **Three calls are Tomisin's,
-  built as recommended until answered:** whether loops get the line too (D4), what *to N* names (D3), and
-  taking the bigger-board frame off the canvas. **Amended 2026-12-16, still Proposed:** on Tomisin's pass on
-  the phone, the playing screen kept the tempo small at the top, over an empty space under the board where
-  the staircase had been. They had expected row 6's frame: the board first and a big tempo under it. Their
+- **Status:** Accepted 2026-12-16. After the pass on the phone, Tomisin said *"I'm happy with how it's set
+  up now, let's push and open a pr"*, then asked to *"mark the three ADRs as accepted"*: this one, 0369
+  and 0372. Its three calls stand as built: loops get the line too (D4), *to N* names the top of the run
+  (D3), and the bigger-board frame comes off the canvas. Proposed 2026-12-15. Tomisin asked for it after
+  reviewing the 1.7 canvas's playing view (row 6): *"you don't really need to see the ramp, seeing the bpm
+  basically does the same job! The ramp is useful as a tool to view how the exercise is going to go at
+  the start but I guess when doing the exercise all you really need is the bpm you're on, what it's
+  moving to next and when it's about to change."* A bigger board in the freed space was drawn beside it
+  and turned down (*"we won't change to a bigger board version"*). Built on
+  `pocket-548-playing-line-and-chords`. **Amended 2026-12-16, before it was accepted.** In Tomisin's pass
+  on the phone, the playing screen kept the tempo small at the top, above an empty space under the board
+  where the staircase had been. They had expected row 6's frame: the board first and a big tempo under it. Their
   call: *"layout change with step marks, pass it to track 1. remember though with the tempo moving below
   the board, this means the board can shift up slightly"*. D5 now puts the tempo under the board, and D7
   adds the step marks.
@@ -72,8 +74,8 @@ the 1.7 canvas, asked for the run screen to say only the tempo now, what it move
   says exactly what it said before. `RunRampWords` adds the phase and *ends in*, from
   `CommandRamp.phaseRanges`, the same split the staircase captions its phases by.
 - **The manual:** the run screen's playing state says the line, not the staircase.
-- **The canvas:** the bigger-board frame comes off row 6 if Tomisin agrees (call (c)). This ADR records
-  that it was turned down.
+- **The canvas:** the bigger-board frame comes off row 6 (call (c), agreed when this ADR was accepted).
+  This ADR records that it was turned down.
 
 ## As built (the tempo under the board and the step marks, 12-16)
 
