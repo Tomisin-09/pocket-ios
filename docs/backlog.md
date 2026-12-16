@@ -58,6 +58,14 @@ gap between two strings. The same drawing is on the *Transcribe* card, in Versio
 sheet and in the Journal's Pieces, so it's older than 0375 and wants a pass of its own: either the staff
 grows with the text, or its names and digits stop growing past a size, as the count sheet's pad does.
 
+ADR 0371's shots at AX5 on the SE (2026-12-16) found **the playing tempo's caption and line wrap behind
+Pause and Stop.** While a run plays, the tempo sits under the board at the metronome's size (0371 D5, as
+amended), and at AX5 on the SE its caption and the line each wrap to two rows. The line's second row and
+the step marks (D7) then sit behind Pause and Stop until the screen is scrolled. The board and the tempo
+fit, nothing moves on Pause, and the loop run screen fits whole. Tomisin accepted it after the phone pass
+(*"accept the SE wrap, log it in the backlog"*), so 0371 merges with it. A later pass could cap the
+caption's and the line's text size, as ADR 0363 capped the chord card's.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the
