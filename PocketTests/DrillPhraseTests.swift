@@ -152,7 +152,7 @@ final class DrillPhraseTests: XCTestCase {
         let drawn = Exercise(name: "Drawn", template: .picking)
         drawn.setFretboardContent(.custom(PhraseDrillSeed.drill))
         XCTAssertEqual(drawn.phrase, 5)
-        XCTAssertNil(drawn.phrase(beatsPerBar: 3), "the run screen's held meter isn't the stored one")
+        XCTAssertNil(drawn.drillPhrase(beatsPerBar: 3), "the run screen's held meter isn't the stored one")
 
         let chords = Exercise(name: "Chords", template: .chords)
         chords.setChordProgression(.gMajorPop)

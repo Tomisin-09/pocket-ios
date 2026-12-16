@@ -27,7 +27,7 @@ struct MetronomeBandSheet: View {
 
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
-    /// The metronome's chords; `nil` on an exercise, whose chords wait for their slice (ADR 0368 D1).
+    /// The band's chords: the metronome's, or an exercise's (ADR 0369). `nil` leaves the Chords page out.
     let chords: MetronomeChords?
     let groove: MetronomeGroove
     /// On an exercise, a strum drill whose click plays its pattern: its Click page sets only the meter
@@ -48,10 +48,8 @@ struct MetronomeBandSheet: View {
 
     private var onExercise: Bool { engine.bandHost == .exercise }
 
-    /// The pages this band has: every part's on the metronome; an exercise's all but Chords (D3).
-    private var pages: [Page] {
-        onExercise ? [.mix, .click, .drone, .groove] : Page.allCases
-    }
+    /// The pages this band has: every part's, on the metronome and on an exercise (ADR 0368 D3, 0369 D3).
+    private var pages: [Page] { chords == nil ? [.mix, .click, .drone, .groove] : Page.allCases }
 
     var body: some View {
         NavigationStack {
@@ -86,6 +84,8 @@ struct MetronomeBandSheet: View {
                 case .groove: BandGroovePage(engine: engine, groove: groove)
                 }
             }
+            .environment(\.bandTint, engine.bandHost.tint)
+            .environment(\.bandCardWash, engine.bandHost.cardWash)
             .frame(maxHeight: .infinity, alignment: .top)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle(onExercise ? "Backing" : "The band")

@@ -55,7 +55,7 @@ final class GuitarStrummingTests: XCTestCase {
     // MARK: - Kept with the loop
 
     func testEachSoundKeepsItsOwnRhythm() {
-        var loop = ChordLoop(bars: [LoopChord(letter: 4)], key: 7, rhythm: .charleston)
+        var loop = ChordLoop(chords: [LoopChord(letter: 4)], key: 7, rhythm: .charleston)
         XCTAssertEqual(loop.sound, .keys, "the keys play until the guitar is chosen")
         XCTAssertEqual(loop.comp, .charleston)
         XCTAssertNil(loop.strum)
@@ -74,7 +74,7 @@ final class GuitarStrummingTests: XCTestCase {
     }
 
     func testTheSoundAndTheGuitarsRhythmAreKept() throws {
-        var loop = ChordLoop(bars: [LoopChord(letter: 4), nil], key: 7, rhythm: .push)
+        var loop = ChordLoop(chords: [LoopChord(letter: 4), nil], key: 7, rhythm: .push)
         loop.sound = .guitar
         loop.guitarRhythm = .reggae
         let data = try JSONEncoder().encode(loop)

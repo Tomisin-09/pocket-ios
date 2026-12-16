@@ -35,8 +35,8 @@ struct ExerciseRunView: View {
     /// The drill's phrase in the meter this screen holds (ADR 0367 D4), or `nil` when it doesn't come round in
     /// whole bars. Kept rather than worked out on every read: measuring a drill means expanding it, and the
     /// rows, the staircase and Save each read it several times a draw. Set on seeding, and again whenever
-    /// `phraseSource` changes.
-    @State var phrase: Int?
+    /// `phraseSource` changes. What the holds step by, the band's chords included, is `phrase` (ADR 0369 D4).
+    @State var drillPhrase: Int?
     /// A manually pinned **reach** (BPM), or `nil` to use the auto-derived reach (ADR 0075). Seeded
     /// from `exercise.targetTempoOverride`, committed on Start / Save. Always kept above `command`;
     /// auto-cleared locally when command is nudged up to it, mirroring the model.
@@ -105,6 +105,10 @@ struct ExerciseRunView: View {
 
     var isRunning: Bool { engine.transport != .stopped }
 
+    /// Whether the screen draws its staircase: stopped, to plan the run, or paused, to see where it got to.
+    /// Never while it plays (ADR 0371 D1).
+    private var showsStairs: Bool { engine.transport != .playing }
+
     /// Whether the review bar shows — and so, inverted, whether the quick-note pencil does (ADR 0221 D7).
     private var showsReviewBar: Bool {
         PracticeReviewBar.isShown(isRunning: isRunning, inRoutine: routineContext != nil)
@@ -139,7 +143,9 @@ struct ExerciseRunView: View {
                     // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
                     if routineContext == nil { backingSection }
                 }
-                stairs
+                // The staircase plans a run: shown stopped or paused, under the tempo; while it plays the line
+                // and the step marks say what it does next and how far it has come (ADR 0371 D1, D7).
+                if showsStairs { stairs }
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
                     PracticeReviewBar(journalCount: exercise.journal.count,
@@ -230,35 +236,48 @@ struct ExerciseRunView: View {
 
     // MARK: - Live readout (running)
 
+    /// Playing or paused: the chord card, the board, then the tempo under it (ADR 0371 D5, as amended).
     private var liveReadout: some View {
         VStack(spacing: 18) {
-            if let countdown = engine.automatorCountdown {
-                // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing below.
-                VStack(spacing: 2) {
-                    Text("\(countdown)")
-                        .font(.pocketMono(.largeTitle))
-                        .foregroundStyle(PocketColor.practice)
-                        .contentTransition(.numericText())
-                    Text("Counting in")
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-            } else {
-                VStack(spacing: 2) {
-                    Text("\(engine.bpm)")
-                        .font(.pocketMono(.largeTitle))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .contentTransition(.numericText())
-                    // Becomes the tempo-change warning while one is showing (ADR 0131). The shared
-                    // caption also carries ADR 0132's withdrawal word, which never applies on this
-                    // screen. Its own view so the per-tick read doesn't re-render the drill surface.
-                    RunTempoCaption(engine: engine, fallback: liveTempoCaption)
-                }
+            // The chord the band plays now and the next, above the board as row 6 drew it (ADR 0369 D5).
+            if let chords = engine.chords, chords.settings.isOn {
+                RunChordCardView(engine: engine, chords: chords)
             }
             ExerciseTemplateSurface(engine: engine, exercise: exercise, labelMode: labelMode)
+            liveTempo
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
+    }
+
+    /// The tempo under the board at the metronome's size, its caption, the line and the step marks (ADR 0371).
+    /// The count-in's countdown holds the same place at the same size, so nothing moves when the climb begins.
+    @ViewBuilder private var liveTempo: some View {
+        if let countdown = engine.automatorCountdown {
+            // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing above.
+            VStack(spacing: 2) {
+                RunTempoFigure("\(countdown)", tint: PocketColor.practice)
+                Text("Counting in")
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        } else {
+            VStack(spacing: 2) {
+                RunTempoFigure("\(engine.bpm)")
+                Text(liveTempoCaption)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                // What the ramp does next, and the tempo-change warning in its window (ADR 0371 D2, ADR
+                // 0131). Its own view so the per-tick read doesn't re-render the drill surface.
+                RunRampLine(engine: engine)
+                    .padding(.top, 6)
+                // How far through the run, while it plays; paused, the staircase under this says it (D1, D7).
+                if !showsStairs {
+                    RunEngineStepMarks(engine: engine)
+                        .padding(.top, 12)
+                }
+            }
+        }
     }
 
     // MARK: - Setup (stopped)
@@ -277,7 +296,7 @@ struct ExerciseRunView: View {
             command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
                                        onType: { setCommand($0) }),
             reach: reachControl, settleAt: settleAtControl,
-            playedDwell: routine.dwellIntervals,
+            playedDwell: routine.dwellIntervals, inStep: heldPhrase, keepInStep: keepInStepControl,
             tint: PocketColor.practice, onToggle: { haptic(.light) })
     }
 
@@ -286,12 +305,12 @@ struct ExerciseRunView: View {
         haptic(.light)
     }
 
-    /// The run's staircase: on the screen, and pinned in the Practice Settings sheet (ADR 0366 D2),
-    /// which lights the open row's phase on its copy. The screen's own never lights one (D3).
+    /// The run's staircase: on the screen while stopped or paused (ADR 0371 D1), and pinned in the Practice
+    /// Settings sheet (ADR 0366 D2), which lights the open row's phase on its copy. The screen's own never
+    /// lights one (D3).
     private var stairs: RoutineStairs {
         RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
                       currentIndex: isRunning ? engine.currentRampPlateau : nil,
-                      nextIndex: isRunning ? engine.warningNextPlateau : nil,
                       lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
     }
 

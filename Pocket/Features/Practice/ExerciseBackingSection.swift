@@ -14,13 +14,15 @@ struct ExerciseBackingSection: View {
     /// The click being set up. The run screen's engine holds it, and the band, until Start or Save (ADR
     /// 0057).
     let click: ClickFeel
-    /// Whether the click sounds: off only while the drone or the drums play (ADR 0368 D5).
+    /// Whether the click sounds: off only while another part plays (ADR 0368 D5, 0369 D7).
     var clickOn = true
     /// A strum drill whose click plays its pattern (ADR 0365 D4): the pattern stands in for the rest.
     let playsStrumPattern: Bool
     /// The band being set up, and the key its drone plays: the drill's while it follows it (ADR 0368 D4).
     var band = BandSetup()
     var droneKey = DroneSettings().pitchClass
+    /// What the chords play: the drill's, or the loop playing (ADR 0369 D6). `nil` reads the band's loop.
+    var chords: BackingWords.ChordsHeard?
     let onOpen: () -> Void
 
     var body: some View {
@@ -31,7 +33,7 @@ struct ExerciseBackingSection: View {
                         .font(.futura(.subheadline, weight: .semibold))
                         .foregroundStyle(PocketColor.textPrimary)
                     Text(BackingWords.line(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                           band: band, droneKey: droneKey))
+                                           band: band, droneKey: droneKey, chords: chords))
                         .font(.futura(.caption2))
                         .foregroundStyle(PocketColor.textSecondary)
                 }
@@ -46,40 +48,57 @@ struct ExerciseBackingSection: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Backing")
         .accessibilityValue(BackingWords.spoken(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                                band: band, droneKey: droneKey))
-        .accessibilityHint("Sets this exercise's click, drone and drums")
+                                                band: band, droneKey: droneKey, chords: chords))
+        .accessibilityHint("Sets this exercise's click, drone, chords and drums")
     }
 }
 
 /// What the Backing row says (ADR 0365 D8, 0368 D12). Pure, so the words are tested without a screen.
 enum BackingWords {
+    /// The chords as the row names them (ADR 0369 D6): a loop by its chords, or the drill's own.
+    enum ChordsHeard: Equatable {
+        case loop(ChordLoop)
+        case drills
+    }
+
     /// The row's line. First the click as Time & feel words it: the meter and whatever differs from it
     /// (*4/4 · ♫ · Swing light*), or on a strum drill whose click plays its pattern, the meter and that.
     /// Then what else plays, by what it plays: *4/4 · Drone A · Rock*. *Click off* comes first while the
-    /// drone or the drums play without it (ADR 0368 D5). A part that's off isn't named.
+    /// drone, the chords or the drums play without it (ADR 0368 D5). A part that's off isn't named.
     static func line(_ click: ClickFeel, clickOn: Bool = true, playsStrumPattern: Bool,
-                     band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass) -> String {
+                     band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass,
+                     chords: ChordsHeard? = nil) -> String {
         let feel = playsStrumPattern ? ["Plays the strum pattern"] : click.summaryParts
         let parts = (clickOn ? [] : ["Click off"]) + [click.signature.name] + feel
-            + bandParts(band, droneKey: droneKey, meter: click.signature)
+            + bandParts(band, droneKey: droneKey, chords: chords ?? .loop(band.chords.loop), meter: click.signature)
         return parts.joined(separator: " · ")
     }
 
     /// The row's value for VoiceOver: the same, in words.
     static func spoken(_ click: ClickFeel, clickOn: Bool = true, playsStrumPattern: Bool,
-                       band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass) -> String {
+                       band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass,
+                       chords: ChordsHeard? = nil) -> String {
         let feel = playsStrumPattern ? "Time signature \(click.signature.name), plays the strum pattern"
                                      : click.spokenSummary
         let parts = (clickOn ? [] : ["Click off"]) + [feel]
-            + bandSpokenParts(band, droneKey: droneKey, meter: click.signature)
+            + bandSpokenParts(band, droneKey: droneKey, chords: chords ?? .loop(band.chords.loop),
+                              meter: click.signature)
         return parts.joined(separator: ", ")
     }
 
-    /// What plays beside the click: the drone by its key, spelt as the key grid spells it, and the drums
-    /// by their groove, or *Drums rest* in a meter no groove is written in.
-    private static func bandParts(_ band: BandSetup, droneKey: Int, meter: TimeSignature) -> [String] {
+    /// What plays beside the click, in the Mix page's order: the drone by its key, spelt as the key grid
+    /// spells it, the chords by name (ADR 0369 D6), and the drums by their groove, or *Drums rest* in a meter
+    /// no groove is written in.
+    private static func bandParts(_ band: BandSetup, droneKey: Int, chords: ChordsHeard,
+                                  meter: TimeSignature) -> [String] {
         var parts: [String] = []
         if band.drone.isOn { parts.append("Drone \(DroneSettings.keyName(pitchClass: droneKey))") }
+        if band.chords.isOn {
+            switch chords {
+            case .loop(let loop): parts.append(loop.chordsSummary)
+            case .drills: parts.append("The drill's chords")
+            }
+        }
         if band.groove.isOn {
             let groove = DrumGroove.named(band.groove.groove)
             parts.append(groove.fits(beatsPerBar: meter.beats) ? groove.title : "Drums rest")
@@ -87,9 +106,19 @@ enum BackingWords {
         return parts
     }
 
-    private static func bandSpokenParts(_ band: BandSetup, droneKey: Int, meter: TimeSignature) -> [String] {
+    private static func bandSpokenParts(_ band: BandSetup, droneKey: Int, chords: ChordsHeard,
+                                        meter: TimeSignature) -> [String] {
         var parts: [String] = []
         if band.drone.isOn { parts.append("drone in \(DroneSettings.keyName(pitchClass: droneKey))") }
+        if band.chords.isOn {
+            switch chords {
+            case .loop(let loop):
+                let names = loop.chordsSummary.replacingOccurrences(of: "–", with: ", ")
+                    .replacingOccurrences(of: "…", with: ", and more")
+                parts.append(loop.hasChords ? "chords \(names)" : "no chords")
+            case .drills: parts.append("the drill's chords")
+            }
+        }
         if band.groove.isOn {
             let groove = DrumGroove.named(band.groove.groove)
             parts.append(groove.fits(beatsPerBar: meter.beats) ? "\(groove.title) groove" : "drums resting")
@@ -108,6 +137,7 @@ extension ExerciseRunView {
         ExerciseBackingSection(click: engine.feel, clickOn: !engine.clickMuted,
                                playsStrumPattern: runStrumPattern != nil, band: engine.exerciseBand,
                                droneKey: engine.drone?.playedKey ?? DroneSettings().pitchClass,
+                               chords: engine.chords.map { $0.followsDrillChords ? .drills : .loop($0.playedLoop) },
                                onOpen: {
                                    showingBacking = true
                                    haptic(.light)
@@ -118,7 +148,7 @@ extension ExerciseRunView {
     /// (ADR 0368 D3).
     @ViewBuilder var backingSheet: some View {
         if let drone = engine.drone, let groove = engine.groove {
-            MetronomeBandSheet(engine: engine, drone: drone, chords: nil, groove: groove, page: .click,
+            MetronomeBandSheet(engine: engine, drone: drone, chords: engine.chords, groove: groove, page: .click,
                                playsStrumPattern: runStrumPattern != nil)
         }
     }

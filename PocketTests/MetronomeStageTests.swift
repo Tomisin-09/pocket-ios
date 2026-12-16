@@ -33,7 +33,7 @@ final class MetronomeStageTests: XCTestCase {
 
     func testTheLoopsBarIsTheChordsDownbeatHeard() {
         var stage = MetronomeStage()
-        let blues = ChordLoop(bars: Array(repeating: LoopChord(letter: 5), count: 12), key: 9, rhythm: .twoFeel)
+        let blues = ChordLoop(chords: Array(repeating: LoopChord(letter: 5), count: 12), key: 9, rhythm: .twoFeel)
         stage.hear(heard(bar: 9), chord: ChordSchedule.Downbeat(sample: 0, bar: 4, loop: blues), countingIn: false)
         XCTAssertEqual(stage.loopBar?.bar, 4)
         XCTAssertEqual(stage.loopBar?.of, 12)

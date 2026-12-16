@@ -37,8 +37,8 @@ struct LoopChord: Equatable, Hashable, Sendable {
     var name: String { rootName + quality.nameSuffix }
 }
 
-/// The chords the metronome plays (ADR 0358 D1, D5): a loop of bars, one chord a bar, with the band's
-/// key, what plays them and how (ADR 0362 D1, D2). A bar can be empty (`nil`): the chords rest in it.
+/// The chords the metronome plays (ADR 0358 D1, D5): a loop of bars, one chord a bar or two (ADR 0372 D1),
+/// with the band's key, what plays them and how (ADR 0362 D1, D2). A chord can be empty: the chords rest.
 /// The metronome's own: *Start from* copies a progression into it, and nothing here writes one back.
 /// Pure, so every control on the Chords page is tested without a screen.
 struct ChordLoop: Equatable, Sendable {
@@ -46,8 +46,8 @@ struct ChordLoop: Equatable, Sendable {
     /// The ceiling the redesign proposed: a 32-bar tune twice over.
     static let mostBars = 64
 
-    /// Each bar's chord, or `nil` for an empty bar.
-    var bars: [LoopChord?]
+    /// Each bar: its chord, and a second from a later beat when it's split (ADR 0372).
+    var bars: [LoopBar]
     /// The band's key, 0 = C: the key the chords are in, the note the drone holds and the key *Start
     /// from* writes a built-in in. Changing it moves every chord with it (`setKey`).
     var key: Int
@@ -77,10 +77,21 @@ struct ChordLoop: Equatable, Sendable {
     static let standardSteps = [ProgressionStep(0), ProgressionStep(7), ProgressionStep(9, .minor),
                                 ProgressionStep(5)]
 
+    /// A minor drill's first bars (ADR 0369 D1): i–iv–i–v, so A minor's are Am–Dm–Am–Em.
+    static let minorStartSteps = [ProgressionStep(0, .minor), ProgressionStep(5, .minor),
+                                  ProgressionStep(0, .minor), ProgressionStep(7, .minor)]
+
+    /// These bars as a minor drill starts them: i–iv–i–v in the same key, with the same sound and rhythm.
+    func startingInMinor(preference: NoteSpelling = .default) -> ChordLoop {
+        var minor = self
+        _ = minor.fill(from: Self.minorStartSteps, tonic: nil, preference: preference)
+        return minor
+    }
+
     // MARK: - Bars
 
-    /// Set how many bars the loop has, 1 to 64. A new bar repeats the last one, empty or not; taking bars
-    /// away takes them from the end.
+    /// Set how many bars the loop has, 1 to 64. A new bar repeats the last one, empty, split or not; taking
+    /// bars away takes them from the end.
     mutating func setBarCount(_ count: Int) {
         let count = min(Self.mostBars, max(1, count))
         guard let last = bars.last else { return }
@@ -91,19 +102,44 @@ struct ChordLoop: Equatable, Sendable {
         }
     }
 
-    /// Give a bar its chord, or empty it with `nil`.
-    mutating func setChord(_ chord: LoopChord?, atBar index: Int) {
+    /// Give a bar its chord, or empty it with `nil`: the first chord (`part` 0), or a split bar's second
+    /// (`part` 1, ADR 0372 D3).
+    mutating func setChord(_ chord: LoopChord?, atBar index: Int, part: Int = 0) {
         guard bars.indices.contains(index) else { return }
-        bars[index] = chord
+        if part == 0 {
+            bars[index].chord = chord
+        } else if bars[index].split != nil {
+            bars[index].split?.chord = chord
+        }
     }
 
-    /// **Clear:** every bar empty, as many as there were, so the player fills in only the ones they want.
+    /// **Split this bar** (ADR 0372 D3): a second chord from halfway, rounded up (D2), starting as a copy of
+    /// the first. Nothing happens to a bar already split.
+    mutating func split(bar index: Int, beatsPerBar: Int) {
+        guard bars.indices.contains(index), bars[index].split == nil else { return }
+        bars[index].split = LoopSplit(beat: LoopBar.splitBeat(beatsPerBar: beatsPerBar), chord: bars[index].chord)
+    }
+
+    /// **Join** (ADR 0372 D3): the bar is one chord again, its first.
+    mutating func join(bar index: Int) {
+        guard bars.indices.contains(index) else { return }
+        bars[index].split = nil
+    }
+
+    /// Move a split bar's second chord to `beat` (from 0), between beat 2 and the bar's last (D2).
+    mutating func setSplitBeat(_ beat: Int, atBar index: Int, beatsPerBar: Int) {
+        guard bars.indices.contains(index), bars[index].split != nil else { return }
+        bars[index].split?.beat = min(max(1, beatsPerBar - 1), max(1, beat))
+    }
+
+    /// **Clear:** every bar empty and whole, as many as there were, so the player fills in only the ones
+    /// they want.
     mutating func clear() {
-        bars = Array(repeating: nil, count: bars.count)
+        bars = Array(repeating: LoopBar(), count: bars.count)
     }
 
     /// Whether any bar has a chord.
-    var hasChords: Bool { bars.contains { $0 != nil } }
+    var hasChords: Bool { bars.contains { $0.hasChord } }
 
     // MARK: - Start from
 
@@ -115,12 +151,12 @@ struct ChordLoop: Equatable, Sendable {
         guard !steps.isEmpty else { return false }
         if let tonic { key = Self.pitchClass(tonic) }
         let progressionKey = ProgressionKey(tonic: key, isMinor: steps.readsAsMinor)
-        var filled: [LoopChord?] = []
+        var filled: [LoopBar] = []
         for step in steps {
             let chord = LoopChord(rootName: progressionKey.rootName(of: step, preference: preference),
                                   quality: step.quality)
                 ?? LoopChord(letter: 0, quality: step.quality)
-            filled += Array(repeating: Optional(chord), count: max(1, step.bars))
+            filled += Array(repeating: LoopBar(chord), count: max(1, step.bars))
         }
         let cut = filled.count > Self.mostBars
         bars = Array(filled.prefix(Self.mostBars))
@@ -130,7 +166,7 @@ struct ChordLoop: Equatable, Sendable {
     // MARK: - Key
 
     /// **Key** (ADR 0358 D5): the band's key, and every chord moved into it, named for it, so the chords
-    /// always read in the key the drone holds. An empty bar stays empty. Which way round doesn't matter:
+    /// always read in the key the drone holds, a split bar's two. An empty bar stays empty. Which way round doesn't matter:
     /// the voicing picks each chord's register (D3), so only the names move.
     mutating func setKey(_ pitchClass: Int, preference: NoteSpelling = .default) {
         let target = Self.pitchClass(pitchClass)
@@ -142,18 +178,20 @@ struct ChordLoop: Equatable, Sendable {
     private mutating func transpose(by semitones: Int, preference: NoteSpelling) {
         let oldKey = key
         let newKey = ProgressionKey(tonic: key + semitones, isMinor: steps.readsAsMinor)
-        bars = bars.map { chord in
-            guard let chord else { return nil }
-            let step = ProgressionStep.from(rootPitchClass: chord.pitchClass, tonic: oldKey, quality: chord.quality)
-            return LoopChord(rootName: newKey.rootName(of: step, preference: preference), quality: chord.quality)
-                ?? chord
+        bars = bars.map { bar in
+            bar.mapChords { chord in
+                let step = ProgressionStep.from(rootPitchClass: chord.pitchClass, tonic: oldKey, quality: chord.quality)
+                return LoopChord(rootName: newKey.rootName(of: step, preference: preference), quality: chord.quality)
+                    ?? chord
+            }
         }
         key = newKey.tonic
     }
 
-    /// Each chord as a step from the key, empty bars left out: how the chords read in it.
+    /// Each chord as a step from the key, a split bar's two in order and empty ones left out: how the
+    /// chords read in it.
     var steps: [ProgressionStep] {
-        bars.compactMap { chord in
+        bars.flatMap(\.chords).compactMap { chord in
             chord.map { ProgressionStep.from(rootPitchClass: $0.pitchClass, tonic: key, quality: $0.quality) }
         }
     }
@@ -165,7 +203,7 @@ struct ChordLoop: Equatable, Sendable {
     var chordsSummary: String {
         var names: [String] = []
         var previous: LoopChord?
-        for chord in bars.compactMap({ $0 }) where chord != previous {
+        for chord in bars.flatMap(\.chords).compactMap({ $0 }) where chord != previous {
             names.append(chord.name)
             previous = chord
         }
@@ -209,7 +247,8 @@ extension ChordLoop: Codable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let bars = try container.decode([LoopChord?].self, forKey: .bars)
+        // A bar saved before ADR 0372 is a chord or null; one since, `{chord, split}` (D8).
+        let bars = try container.decode([LoopBar?].self, forKey: .bars).map { $0 ?? LoopBar() }
         guard !bars.isEmpty else {
             throw DecodingError.dataCorruptedError(forKey: .bars, in: container, debugDescription: "No bars")
         }
@@ -226,20 +265,27 @@ extension ChordLoop: Codable {
 extension ChordLoop {
 
     /// The same chords bar for bar, by what sounds (a root and a type, however it's spelled), as written
-    /// or moved to another key. Key moves a loop back in one tap, so a moved copy holds the same work; a
-    /// copy whose key field differs but whose chords don't is the same too.
+    /// or moved to another key, and each split on the same beat (ADR 0372 D7). Key moves a loop back in one
+    /// tap, so a moved copy holds the same work; a copy whose key field differs but whose chords don't is the
+    /// same too.
     func holdsTheSameBars(as other: ChordLoop) -> Bool {
         guard bars.count == other.bars.count else { return false }
         let moved = Self.pitchClass(other.key - key)
         return [0, moved].contains { shift in
             zip(bars, other.bars).allSatisfy { mine, theirs in
-                switch (mine, theirs) {
-                case (nil, nil): true
-                case let (mine?, theirs?):
-                    mine.quality == theirs.quality && Self.pitchClass(mine.pitchClass + shift) == theirs.pitchClass
-                default: false
-                }
+                mine.split?.beat == theirs.split?.beat && mine.chords.count == theirs.chords.count
+                    && zip(mine.chords, theirs.chords).allSatisfy { Self.sounds($0, $1, shifted: shift) }
             }
+        }
+    }
+
+    /// Two chords sound the same, `shift` semitones apart, or are both empty.
+    private static func sounds(_ mine: LoopChord?, _ theirs: LoopChord?, shifted shift: Int) -> Bool {
+        switch (mine, theirs) {
+        case (nil, nil): true
+        case let (mine?, theirs?):
+            mine.quality == theirs.quality && pitchClass(mine.pitchClass + shift) == theirs.pitchClass
+        default: false
         }
     }
 

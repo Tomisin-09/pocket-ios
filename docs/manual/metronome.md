@@ -274,12 +274,18 @@ empty. The page has:
   **Common** and the other eleven under **More**. **No chord** empties the bar: the keys rest in it,
   and the click and the drone go on. **Previous** and **Next** move through the bars without closing
   it, so a song's chords go in one after another; **Done** closes it.
+- **Two chords in a bar.** In the picker, **Split this bar** gives the bar a second chord from halfway
+  through (beat 3 in 4/4 and 3/4, beat 4 in 5/4 and 6/8, beat 5 in 7/8). The bar then reads *G | C*. Two
+  buttons at the top of the picker, such as *Beats 1–2 · G* and *Beats 3–4 · C*, choose which chord you're
+  changing, **Second chord on** moves the second a beat sooner or later, and **Join** makes the bar one
+  chord again. The second chord is struck on its beat whatever the rhythm.
 - **Clear**, beside the number of bars, empties every bar and keeps how many there are, so you fill in
   only the bars you want. Until you give a bar a chord, **Undo** under the bars brings them back.
-- **Bars**, from 1 to 64. A new bar repeats the last one, empty or not.
+- **Bars**, from 1 to 64. A new bar repeats the last one, empty, split or not.
 - **Start from** fills every bar from a progression: yours first, then the eight built-in ones. A
   built-in one is written in the current key; yours opens in the key you wrote it in. The bars are a
-  copy, so changing that progression later doesn't change them.
+  copy, so changing that progression later doesn't change them. Each chord fills whole bars: split a
+  bar afterwards if a chord is shorter.
 - **Key**, any of the twelve. Picking one moves every chord into it, so the chords always read in the
   key: ii–V–I in G becomes ii–V–I in A♭. It is also the note the drone holds while it follows the
   chords, and the key **Start from** writes a built-in progression in.
@@ -404,9 +410,9 @@ first step, so you choose what kind of drill the tempo is for: a basic drill on 
 chord change, any template. The tempo and meter are already filled in on the next step, and the beat
 row, grouping, subdivision and swing come along. Pick another meter there and the row starts from
 that meter's own; the subdivision and swing still come. So does the band: the click's level and
-switch, the drone and the drums, though not the chords, which an exercise can't play yet. If the kind
-of drill you pick marks a key, such as a scale, the drone follows that key, as every drill's does (see
-[Backing](exercises.md#setting-up)). The drill you get is an ordinary one — see
+switch, the drone, the drums and the chords, which come as a loop of the drill's own. If the kind of
+drill you pick marks a key, such as a scale, the drone and the chords follow that key, as every drill's
+do (see [Backing](exercises.md#setting-up)). The drill you get is an ordinary one — see
 [Exercises](exercises.md#step-one--the-kind-of-drill). One thing is different: it plays **that
 tempo and nothing else**, with **Warm-up**, **Reach** and **Back off** all switched off. Switch them
 on in the drill's **Practice Settings** if you want the full climb. Like every new drill made this way,

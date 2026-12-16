@@ -125,6 +125,13 @@ hold you had set before is read as the nearest whole number of times through. On
 come round in whole bars, such as a run that goes straight on, the **−** and **+** move a bar at a
 time. Hold either one to move faster.
 
+When [Backing](#setting-up) plays chords of the drill's own, **Keep in step with the chords** sits under
+the rows, on to start. On, every hold lasts until the drill and the chords start again together: a drill
+5 bars long over 4 bars of chords holds for 20 bars, and each hold says what that is, *drill ×4, chords
+×5*. That makes every hold at least 20 bars, so the run is longer. Turn it off and the holds go by the
+drill again while the chords loop on their own. A drill that doesn't come round in whole bars goes by the
+chords. Chords that follow the drill come round with it, so the switch isn't there.
+
 <!-- shot: exercises/practice-settings | role: screen
      | alt: The Practice Settings sheet, with the staircase at the top and its command plateau lit, over four phase rows, Warm-up, Command, Reach and Back off, with Command open on its Tempo and Hold
      | state: seeded library, an exercise run screen, the Practice Settings sheet open on arrival -->
@@ -141,15 +148,16 @@ exactly in bars.
 
 **Backing** is what plays under the drill, in one row under Practice Settings. Its line names what
 you'll hear: the meter and anything you've changed from it, as the metronome's control does, then the
-drone and the drums if they play, as in *4/4 · ♫ · Swing light · Drone A · Rock*. With the click
-turned off under the drone or the drums, the line starts *Click off*.
+drone, the chords and the drums if they play, as in *4/4 · ♫ · Swing light · Drone A · Am–Dm–Am–Em ·
+Rock*. Chords that follow the drill read *The drill's chords*. With the click turned off under another
+part, the line starts *Click off*.
 
 Tap it for **Backing**, the metronome's [band sheet](metronome.md#the-band) set for this drill. It
-opens on **Click**, and has four pages:
+opens on **Click**, and has five pages:
 
-- **Mix**: a fader and a power button for the click, the drone and the drums. The click can go off
-  only while the drone or the drums play, so a drill is never saved silent: with nothing else on, its
-  button is dimmed.
+- **Mix**: a fader and a power button for the click, the drone, the chords and the drums. The click
+  can go off only while the drone, the chords or the drums play, so a drill is never saved silent: with
+  nothing else on, its button is dimmed.
 - **Click**: the metronome's **Time & feel**, set for this drill. Its beat row is at the top, where
   tapping a beat changes how it sounds, then **Time signature**, **Grouping**, **Subdivision**,
   **Pattern** and **Swing**, which work as they do on [the metronome](metronome.md#time--feel). The
@@ -159,7 +167,17 @@ opens on **Click**, and has four pages:
   triads run, a drawn drill with a root), **Follow the drill's key** is on: the key grid shows the
   drill's key, the others faded, and moving the drill to another key in **Edit shape** takes the drone with it.
   Turn it off and the drone keeps a key of its own, starting from the one it was playing. A drill that
-  marks no key, such as a picking run, has no switch, and its drone keeps its own key.
+  marks no key, such as a picking run, has no switch, and its drone keeps its own key. The drone
+  follows the drill, not the chords.
+- **Chords**: the band's [chords](metronome.md#chords). On a drill with chords of its own (a chord
+  change, Chords & Strum, a triads run, an arpeggio), **Follow the drill's chords** is on: the band
+  plays the drill's chords with it, the strip reads *from the drill*, and changing them in **Edit
+  shape** changes what the band plays. Turn it off and the drill gets a loop of its own, starting as the
+  chords it was following. A drill whose chords change off the beat, or more than twice in a bar, can't
+  be followed: the switch is dimmed, with a line saying why. Every other drill has a loop of its own,
+  as on the metronome. On a drill that marks a key, the loop plays in it, Key reads *the drill's*, and
+  moving the drill in **Edit shape** takes the chords with it. A minor drill, such as a minor scale or
+  the blues, starts on minor chords, *Am–Dm–Am–Em* in A; every other starts on *A–E–F♯m–D*.
 - **Groove**: the drums, as on [the metronome](metronome.md#groove). Under them, turn the click down
   on **Mix**, or pick **Downbeat** on the **Click** page.
 
@@ -183,11 +201,24 @@ running it now. Leaving without either discards the edits.
 
 ### Running
 
-**Start training** counts you in, then the screen becomes the live BPM, a caption saying where you
-are in the staircase, and the drill's own surface animating along with the click.
+**Start training** counts you in, then the screen becomes the drill's own surface animating along with
+the click, and under it the live BPM, large, a line saying what the ramp does next, and a row of marks,
+one for each step of the run. The line names the phase you're in, the next step and how far off it is,
+and the top of the run: *Command · +5 in 3 bars, to 100*. On the last step it says when the run ends,
+*Back off · ends in 4 bars*, and in the last bar before a change it says the change, *Speeding up to
+95*. The marks fill as the run goes through its steps, so you can see how far through it you are. The
+staircase is for planning, so it isn't there while you play. When you pause, it comes back under the
+BPM in the marks' place, with the step you reached lit, and the BPM stays where it was.
+
+When [Backing](#setting-up) plays chords, a card above the board says the chord the band is on and the
+next one: *Bar 2 of 4*, the chord large with its Roman numeral, and *Next · in 3* with the next chord
+and its numeral, counting the beats to the change. The numerals are counted from the chords' key and
+coloured as **Watch it on the neck** colours a song's chords: blue where the music rests, amber where it
+moves away, rose where it wants to go home. During the count-in the card waits with bar 1's chord as
+next.
 
 <!-- shot: exercises/run-live | role: screen
-     | alt: An exercise running, showing the live BPM, the phase caption and the animated fretboard beneath it
+     | alt: An exercise running: the animated fretboard, and under it the live BPM, the line saying what the ramp does next and the row of step marks
      | state: seeded library, an exercise run screen, running past the count-in -->
 
 The transport gives you **Pause** / **Resume** and a **stop** that ends the run and clears the ramp.

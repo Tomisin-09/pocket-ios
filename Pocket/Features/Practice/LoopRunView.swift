@@ -113,7 +113,8 @@ struct LoopRunView: View {
                         PracticeSettingsRow(summary: practiceSettings.summary.header,
                                             onOpen: openSettings)
                     }
-                    stairs
+                    // Shown stopped or paused; while it plays the line under the tempo (ADR 0371 D1, D4).
+                    if model.transport != .playing { stairs }
                     if !isRunning, isDirty { saveChangesButton }
                     if isRunning { runNoteCard }
                     if showsReviewBar {
@@ -191,10 +192,8 @@ struct LoopRunView: View {
     private var liveReadout: some View {
         VStack(spacing: 18) {
             VStack(spacing: 2) {
-                Text("\(model.currentPercent)%")
-                    .font(.pocketMono(.largeTitle))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .contentTransition(.numericText())
+                // At the metronome's size, as the exercise's (ADR 0371 D4, D5).
+                RunTempoFigure("\(model.currentPercent)%")
                 Text("of original tempo")
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -202,6 +201,15 @@ struct LoopRunView: View {
                     .font(.futura(.caption2))
                     .foregroundStyle(PocketColor.practice)
                     .contentTransition(.numericText())
+                // What the ramp does next, in passes and % of original (ADR 0371 D4).
+                if let words = RunRampWords.of(routine, elapsedBars: Double(model.elapsedReps), passes: true) {
+                    RampLineText(words: words).padding(.top, 6)
+                }
+                // How far through the run, while it plays; paused, the staircase says it (D1, D7).
+                if model.transport == .playing,
+                   let marks = RunStepMarks(steps: routine.plateaus.count, current: model.currentPlateau(in: routine)) {
+                    RunStepMarksRow(marks: marks).padding(.top, 12)
+                }
             }
             if model.isLoading {
                 ProgressView().tint(PocketColor.practice)
@@ -250,8 +258,8 @@ struct LoopRunView: View {
         haptic(.light)
     }
 
-    /// The run's staircase in % of original: on the screen, and pinned in the Practice Settings sheet,
-    /// which lights the open row's phase on its copy (ADR 0366 D2, D3).
+    /// The run's staircase in % of original: on the screen while stopped or paused (ADR 0371 D1), and pinned
+    /// in the Practice Settings sheet, which lights the open row's phase on its copy (ADR 0366 D2, D3).
     private var stairs: RoutineStairs {
         RoutineStairs(plateaus: routine.plateaus, command: routine.command,
                       tint: PocketColor.practice, unit: .percent,

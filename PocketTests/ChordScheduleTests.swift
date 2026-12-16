@@ -16,7 +16,7 @@ final class ChordScheduleTests: XCTestCase {
     private let gMajor = LoopChord(letter: 4)
 
     private func loop(_ bars: [LoopChord?], _ rhythm: ChordRhythm = .twoFeel) -> ChordLoop {
-        ChordLoop(bars: bars, key: 9, rhythm: rhythm)
+        ChordLoop(chords: bars, key: 9, rhythm: rhythm)
     }
 
     private func schedule(_ loop: ChordLoop, ready: Bool = true, seed: UInt64 = 1) -> ChordSchedule {

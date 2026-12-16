@@ -27,15 +27,22 @@ struct BandChordsPage: View {
     @State private var cleared: ChordLoop?
     /// The progressions the player wrote, newest first, as *Use a progression* lists them (ADR 0218 D10).
     @Query(sort: \SavedProgression.createdAt, order: .reverse) private var saved: [SavedProgression]
+    @Environment(\.bandTint) private var tint
+    @Environment(\.bandCardWash) private var wash
 
     private var settings: ChordsSettings { chords.settings }
-    private var loop: ChordLoop { settings.loop }
+    /// What plays: the drill's chords while an exercise follows them (ADR 0369 D1), the loop otherwise.
+    private var loop: ChordLoop { chords.playedLoop }
+    private var following: Bool { chords.followsDrillChords }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 power
-                BandChordsStrip(loop: loop, selected: selectedBar, clear: clearBars) { bar in open(.picker(bar: bar)) }
+                BandChordsDrillFollow(engine: engine, chords: chords)
+                BandChordsStrip(loop: loop, selected: selectedBar, fromTheDrill: following, clear: clearBars) { bar in
+                    open(.picker(bar: bar))
+                }
                 if let notice {
                     Text(notice)
                         .font(.futura(.footnote))
@@ -48,7 +55,7 @@ struct BandChordsPage: View {
                 switch panel {
                 case .controls: controls
                 case .picker(let bar):
-                    BandChordPicker(chords: chords, bar: bar,
+                    BandChordPicker(chords: chords, bar: bar, beatsPerBar: engine.timeSignature.beats,
                                     move: { open(.picker(bar: $0)) }, done: { open(.controls) })
                 case .startFrom: startFrom
                 case .key: keys
@@ -58,6 +65,8 @@ struct BandChordsPage: View {
             .padding(.vertical, 8)
         }
         .onChange(of: loop.hasChords) { _, has in if has { cleared = nil } }
+        // The drill's chords aren't changed here (ADR 0369 D3): following them closes a panel left open.
+        .onChange(of: following) { _, _ in open(.controls) }
     }
 
     // MARK: - Clear
@@ -80,7 +89,7 @@ struct BandChordsPage: View {
                 cleared = nil
             }
             .font(.futura(.body, weight: .bold))
-            .tint(PocketColor.metronome)
+            .tint(tint)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(Rectangle())
             .accessibilityIdentifier("chordsUndoClear")
@@ -108,12 +117,14 @@ struct BandChordsPage: View {
                     .font(.futura(.body))
                     .accessibilityHidden(true)
                 InfoPopoverButton(subject: "Play chords",
-                                  info: "Comes in at the next downbeat, and plays on when the click drops out.")
+                                  info: engine.bandHost == .exercise
+                                      ? "Comes in on bar 1, after the count-in, and keeps the drill's bars."
+                                      : "Comes in at the next downbeat, and plays on when the click drops out.")
                 Spacer(minLength: 8)
                 Toggle("Play chords", isOn: Binding(get: { settings.isOn },
                                                     set: { isOn in chords.change { $0.isOn = isOn } }))
                     .labelsHidden()
-                    .tint(PocketColor.metronome)
+                    .tint(tint)
             }
             if settings.isOn && !chords.isLoaded {
                 Text(settings.loop.sound == .guitar ? "Getting the guitar ready…" : "Getting the keys ready…")
@@ -127,20 +138,30 @@ struct BandChordsPage: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Tap a bar to change its chord.")
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-            row("Bars") {
-                BandChordStepper(value: "\(loop.bars.count)", less: "One bar fewer", more: "One bar more",
-                                 range: 1...ChordLoop.mostBars, current: loop.bars.count) { change in
-                    chords.change { $0.loop.setBarCount($0.loop.bars.count + change) }
-                }
+            if !following { loopControls }
+            BandChordsRhythm(engine: engine, chords: chords)
+        }
+    }
+
+    /// Bars, *Start from* and Key, for a loop of its own: hidden while the drill's chords play (ADR 0369 D3).
+    @ViewBuilder private var loopControls: some View {
+        Text("Tap a bar to change its chord.")
+            .font(.futura(.footnote))
+            .foregroundStyle(PocketColor.textSecondary)
+        row("Bars") {
+            BandChordStepper(value: "\(loop.bars.count)", less: "One bar fewer", more: "One bar more",
+                             range: 1...ChordLoop.mostBars, current: loop.bars.count) { change in
+                chords.change { $0.loop.setBarCount($0.loop.bars.count + change) }
             }
-            HStack(spacing: 10) {
-                Button { open(.startFrom) } label: {
-                    rowLabel("Start from") { Image(systemName: "chevron.right") }
-                }
-                .buttonStyle(.plain)
+        }
+        HStack(spacing: 10) {
+            Button { open(.startFrom) } label: {
+                rowLabel("Start from") { Image(systemName: "chevron.right") }
+            }
+            .buttonStyle(.plain)
+            if let key = chords.drillKey {
+                BandChordsDrillKey(key: key)
+            } else {
                 Button { open(.key) } label: {
                     rowLabel("Key") {
                         HStack(spacing: 6) {
@@ -152,7 +173,12 @@ struct BandChordsPage: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Key, \(DroneSettings.keyName(pitchClass: loop.key))")
             }
-            BandChordsRhythm(engine: engine, chords: chords)
+        }
+        if let key = chords.drillKey {
+            Text(BandChordsDrillKey.line(key: key))
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -161,7 +187,8 @@ struct BandChordsPage: View {
     private var startFrom: some View {
         VStack(alignment: .leading, spacing: 8) {
             panelHeader("START FROM", action: "Cancel")
-            Text("Fills every bar. Yours open in the key you wrote them in.")
+            Text(chords.drillKey == nil ? "Fills every bar. Yours open in the key you wrote them in."
+                 : "Fills every bar, in the drill's key.")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
             if !saved.isEmpty {
@@ -212,7 +239,7 @@ struct BandChordsPage: View {
                     .accessibilityLabel("Key of \(DroneSettings.keyName(pitchClass: pitchClass))")
                 }
             }
-            Text(engine.drone?.settings.followsChords == true
+            Text(engine.bandHost == .metronome && engine.drone?.settings.followsChords == true
                  ? "Your chords move to the key you pick, and the drone holds its note."
                  : "Your chords move to the key you pick.")
                 .font(.futura(.footnote))
@@ -234,7 +261,7 @@ extension BandChordsPage {
             Spacer()
             Button(action) { open(.controls) }
                 .font(.futura(.body, weight: .bold))
-                .tint(PocketColor.metronome)
+                .tint(tint)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("chordsPanelClose")
         }
@@ -260,7 +287,7 @@ extension BandChordsPage {
             }
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.horizontal, 14)
-            .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.metronomeCardWash))
+            .background(RoundedRectangle(cornerRadius: 12).fill(wash))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -281,68 +308,8 @@ extension BandChordsPage {
         .foregroundStyle(PocketColor.textPrimary)
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.metronomeCardWash))
+        .background(RoundedRectangle(cornerRadius: 12).fill(wash))
         .contentShape(Rectangle())
-    }
-}
-
-/// − and + for Bars, with the count between them.
-struct BandChordStepper: View {
-    let value: String
-    let less: String
-    let more: String
-    let range: ClosedRange<Int>
-    let current: Int
-    let step: (Int) -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            // A plain button answers only where its label draws: the minus alone is a hairline.
-            Button { step(-1); haptic(.light) } label: {
-                Image(systemName: "minus").frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(current <= range.lowerBound)
-            .accessibilityLabel(less)
-            Text(value)
-                .font(.pocketMono(.body))
-                .frame(minWidth: 28)
-                .accessibilityHidden(true)
-            Button { step(1); haptic(.light) } label: {
-                Image(systemName: "plus").frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .disabled(current >= range.upperBound)
-            .accessibilityLabel(more)
-            .accessibilityValue(value)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(PocketColor.metronome)
-    }
-}
-
-/// A choice drawn as a chip: the rhythms, the keys and the chord types.
-struct BandChordChip: View {
-    let label: String
-    let isOn: Bool
-    var fills = false
-    let pick: () -> Void
-
-    var body: some View {
-        Button {
-            pick()
-            haptic(.light)
-        } label: {
-            Text(label)
-                .font(.futura(.subheadline))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .foregroundStyle(isOn ? PocketColor.background : PocketColor.textPrimary)
-                .padding(.horizontal, fills ? 0 : 12)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 12)
-                    .fill(isOn ? PocketColor.metronome : PocketColor.metronomeCardWash))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }
 

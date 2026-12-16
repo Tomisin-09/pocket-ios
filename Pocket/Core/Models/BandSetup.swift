@@ -3,8 +3,8 @@ import Foundation
 /// **The band as a preset keeps it** (ADR 0364 D1, D2): every part's switch, its settings and its level,
 /// the click's switch and level included. Kept in a preset's setup payload (`MetronomeSetup.band`, ADR
 /// 0325 D7) and put back on the metronome when the preset loads. The click's sound and click withdrawal
-/// are not part of it, and nor is the ramp (D1). An exercise keeps its band the same way, without the
-/// chords (`forExercise`, ADR 0368).
+/// are not part of it, and nor is the ramp (D1). An exercise keeps its band the same way (`forExercise`, ADR
+/// 0368, 0369).
 ///
 /// Pure, so what it keeps, how it reads back and how it compares are tested without audio.
 struct BandSetup: Equatable, Sendable {
@@ -38,18 +38,23 @@ struct BandSetup: Equatable, Sendable {
         return alone
     }
 
-    /// The band as an exercise keeps and plays it (ADR 0368): the chords stay behind until an exercise
-    /// can play them (D7), and the click is on unless the drone or the drums play (D5), so an exercise
-    /// never keeps silence. A new exercise's, `BandSetup()`, is already so.
+    /// The band as an exercise keeps and plays it (ADR 0368, 0369): the click on unless another part plays
+    /// (0368 D5, 0369 D7), so an exercise never keeps silence. Its drone follows the drill, never the chords
+    /// (0368 D4, 0369 D1), so it is kept saying so: read back, it keeps its own key, which the metronome's
+    /// rule for a drone that follows the chords would otherwise move to theirs.
     var forExercise: BandSetup {
         var kept = self
-        kept.chords = ChordsSettings(droneKey: drone.pitchClass)
         if !clickCanGoOff { kept.clickOn = true }
+        kept.drone.followsChords = false
         return kept
     }
 
-    /// Whether the click may be off on an exercise (ADR 0368 D5): only while the drone or the drums play.
-    var clickCanGoOff: Bool { drone.isOn || groove.isOn }
+    /// The band every exercise starts with (ADR 0368 D6): the click alone at full.
+    static let exerciseStart = BandSetup().forExercise
+
+    /// Whether the click may be off on an exercise (ADR 0368 D5, 0369 D7): only while the drone, the chords
+    /// or the drums play.
+    var clickCanGoOff: Bool { drone.isOn || chords.isOn || groove.isOn }
 
     /// The parts by name, in the Mix page's order, for the words a preset is described in (D7, D8).
     enum Part: CaseIterable {
@@ -116,7 +121,7 @@ extension BandSetup: Codable {
     fileprivate enum FieldKeys: String, CodingKey {
         /// Stored as `on`: the switch.
         case isOn = "on"
-        case level, key, sound, voicing, register, followsChords, followsDrill, loop, name
+        case level, key, sound, voicing, register, followsChords, followsDrill, keepsInStep, loop, name
     }
 
     /// Read part by part and field by field. One that's missing, unreadable or out of range falls back to
@@ -148,6 +153,8 @@ extension BandSetup: Codable {
         if let loop = (try? chordFields?.decodeIfPresent(ChordLoop.self, forKey: .loop)) ?? nil {
             chords.loop = loop
         }
+        chords.followsDrill = chordFields?.flag(.followsDrill) ?? chords.followsDrill
+        chords.keepsInStep = chordFields?.flag(.keepsInStep) ?? chords.keepsInStep
         if drone.followsChords { drone.pitchClass = chords.loop.key }
 
         var groove = GrooveSettings()
@@ -177,12 +184,15 @@ extension BandSetup: Codable {
         if !drone.followsDrill { try droneFields.encode(false, forKey: .followsDrill) }
 
         // Left out while they're the chords a band starts with in the drone's key, which is what reading a
-        // band without them gives back: so an exercise, whose chords stay behind (ADR 0368 D7), keeps none.
+        // band without them gives back: so an exercise nobody gave chords keeps none.
         if chords != ChordsSettings(droneKey: drone.pitchClass) {
             var chordFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .chords)
             try chordFields.encode(chords.isOn, forKey: .isOn)
             try chordFields.encode(chords.level, forKey: .level)
             try chordFields.encode(chords.loop, forKey: .loop)
+            // Each only when it's off (ADR 0369 D4, D10): on is what every band reads back without it.
+            if !chords.followsDrill { try chordFields.encode(false, forKey: .followsDrill) }
+            if !chords.keepsInStep { try chordFields.encode(false, forKey: .keepsInStep) }
         }
 
         var grooveFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .groove)

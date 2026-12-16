@@ -12,7 +12,7 @@ final class HeardChordBarTests: XCTestCase {
     private let cMajor = LoopChord(letter: 0)
     private let gMajor = LoopChord(letter: 4)
 
-    private func loop(_ bars: [LoopChord?]) -> ChordLoop { ChordLoop(bars: bars, key: 9, rhythm: .onOne) }
+    private func loop(_ bars: [LoopChord?]) -> ChordLoop { ChordLoop(chords: bars, key: 9, rhythm: .onOne) }
 
     /// A play stretch: the timeline and the chords, filled every 480 frames up to a render head.
     private struct Play {

@@ -25,6 +25,28 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **An exercise can play chords** (ADR 0369). An exercise's **Backing** gains a **Chords** page, between
+  **Drone** and **Groove**, as on the metronome. A drill with chords of its own (a chord change, Chords &
+  Strum, a triads run, an arpeggio) has **Follow the drill's chords**, on to start: the band plays the
+  drill's chords with it, and changing them in **Edit shape** changes what the band plays. Turned off,
+  the drill gets a loop of its own that starts as the chords it was following. Chords that change off
+  the beat, or more than twice in a bar, can't be followed yet, and the page says why. Every other drill
+  has a loop of its own, as on the metronome; on a drill that marks a key it plays in that key and
+  moves with the drill, and a minor drill's starts on minor chords (*Am–Dm–Am–Em* in A). The chords come in on the drill's bar after the count-in, even when their
+  sounds load late. The Backing row names them (*4/4 · Am–Dm–Am–Em · Rock*, or *The drill's chords*),
+  the click can now go off under the chords too, and **Save as exercise…** and **Make exercise…** at the
+  metronome bring the chords along. An exercise's drone still follows the drill, not the chords. Under
+  **Practice Settings**, **Keep in step with the chords**, on to start, makes every hold last until the
+  drill and the chords start again together: a 5-bar drill over 4 bars of chords holds for 20 bars, and
+  each hold reads *drill ×4, chords ×5*. Off, holds go by the drill and the chords loop on their own.
+  While the drill plays, a card above the tempo shows the chord the band is on and the next one, each
+  with its Roman numeral in its colour, and counts the beats to the change: *Bar 2 of 4 · Dm iv ·
+  Next · in 3 · Am i*. Free.
+- **Two chords in a bar** (ADR 0372). On the metronome's Chords page, a bar's picker has **Split this
+  bar**: the bar gets a second chord from halfway through (beat 3 in 4/4), and reads *G | C*. Choose which
+  chord you're changing at the top of the picker, move the second a beat sooner or later, or **Join** the
+  bar back into one chord. The second chord is struck on its beat whatever the rhythm, and the playing
+  view's chord card changes at it. Chords saved before still load.
 - **Versions are other ways to play it** (ADR 0375). **Versions**, at the foot of the *Transcribe* card,
   shows once there's a piece, with a card for each version: the one in use first, with a green *✓ In use*,
   then the rest, newest first. Each card draws its piece and says where it sits on the neck, *Frets 5–8 ·
@@ -262,6 +284,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **While a run plays, one line says what the ramp does next, in place of the staircase** (ADR 0371).
+  Under the tempo, an exercise says the phase it's in, the next step, how far off it is and the top of
+  the run: *Command · +5 in 3 bars, to 100*. On the last step it says *Back off · ends in 4 bars*, and in
+  the last bar before a change the warning takes the line's place, *Speeding up to 95*. A loop says the
+  same in passes, *Command · +5% in 2 passes, to 100%*. The staircase is still there before you start,
+  and comes back when you pause, with the step you reached lit.
+- **While a run plays, the board comes first and the tempo is large under it, with marks for the run's
+  steps** (ADR 0371, amended). The tempo moved from the top to under the board, at the metronome's size,
+  so the board sits higher. Under the line, a row of marks, one per step, fills as the run goes through
+  them. Pause brings the staircase back under the tempo without moving it. A loop's run shows its speed
+  as large, with the same marks.
 - **Count the notes has its own sheet, under a *Transcribe* card** (ADR 0374). Active listening's last
   section is one card, titled by what the loop holds (*Transcribe this riff*, *Transcribe these chords*),
   with the steps *Count · Name · Tab* at its head. Before a piece it shows the blank tab the loop will

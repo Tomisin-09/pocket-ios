@@ -2,8 +2,8 @@ import XCTest
 @testable import Pocket
 
 /// **An exercise's band, as it is kept** (ADR 0368 D5, D7, D10): in the setup payload's `band` key, left
-/// out while it's the band a new exercise starts with, never with chords, never silent, its follow switch
-/// stored only when off; and the Backing row's words (D2, D12). Uninserted models: a payload needs no
+/// out while it's the band a new exercise starts with, its chords with it (ADR 0369 D10), never silent, its
+/// follow switches stored only when off; and the Backing row's words (D2, D12, 0369 D6). Uninserted models: a payload needs no
 /// context.
 final class ExerciseBandTests: XCTestCase {
 
@@ -29,7 +29,7 @@ final class ExerciseBandTests: XCTestCase {
 
     func testAnExerciseStartsWithTheClickAloneAndStoresNothingForIt() {
         let exercise = Exercise(name: "Fresh")
-        XCTAssertEqual(exercise.band, BandSetup(), "every part off, the click on at full (D6)")
+        XCTAssertEqual(exercise.band, .exerciseStart, "every part off, the click on at full (D6)")
         exercise.setBand(BandSetup())
         XCTAssertNil(exercise.metronomeSetupPayload, "the band a new exercise starts with is left out")
 
@@ -41,26 +41,42 @@ final class ExerciseBandTests: XCTestCase {
     func testABandIsKeptAndReadBack() throws {
         let exercise = Exercise(name: "Drone in D")
         exercise.setBand(playing())
-        XCTAssertEqual(exercise.band, playing())
+        XCTAssertEqual(exercise.band, playing().forExercise)
         let band = try storedBand(exercise)
         XCTAssertNotNil(band["drone"])
         XCTAssertNotNil(band["groove"])
         XCTAssertNil((band["drone"] as? [String: Any])?["followsDrill"], "following is the default, so not kept")
     }
 
-    /// The chords stay behind (D7): an exercise can't play them yet, so none are stored, and chords a band
-    /// came with are not read back onto the exercise.
-    func testAnExerciseKeepsNoChords() throws {
+    /// An exercise keeps its chords (ADR 0369 D10): on, the level and the loop, with *Follow the drill's
+    /// chords* kept only when it's off.
+    func testAnExerciseKeepsItsChordsAndFollowOnlyWhenOff() throws {
         var band = playing()
         band.chords.isOn = true
         band.chords.loop.setChord(LoopChord(letter: 3, accidental: 1, quality: .min7), atBar: 1)
         let exercise = Exercise(name: "From the metronome")
         exercise.setBand(band)
 
-        XCTAssertNil(try storedBand(exercise)["chords"], "chords were stored on an exercise")
-        XCTAssertEqual(exercise.band.chords, ChordsSettings(droneKey: 2))
-        XCTAssertFalse(exercise.band.chords.isOn)
-        XCTAssertEqual(exercise.band.drone, band.drone, "the drone keeps the key it was saved in")
+        let kept = try XCTUnwrap(try storedBand(exercise)["chords"] as? [String: Any], "no chords were stored")
+        XCTAssertNil(kept["followsDrill"], "following is the default, so not kept")
+        XCTAssertEqual(exercise.band.chords, band.chords)
+        XCTAssertEqual(exercise.band.drone, band.forExercise.drone, "the drone keeps the key it was saved in")
+
+        band.chords.followsDrill = false
+        exercise.setBand(band)
+        let own = try XCTUnwrap(try storedBand(exercise)["chords"] as? [String: Any])
+        XCTAssertEqual(own["followsDrill"] as? Bool, false)
+        XCTAssertFalse(exercise.band.chords.followsDrill, "Follow off didn't read back")
+    }
+
+    /// Chords on are a part playing (ADR 0369 D7): the click can be kept off under them alone.
+    func testTheClickCanBeKeptOffUnderTheChordsAlone() {
+        var band = BandSetup(clickOn: false)
+        band.chords.isOn = true
+        XCTAssertTrue(band.clickCanGoOff)
+        XCTAssertFalse(band.forExercise.clickOn)
+        band.chords.isOn = false
+        XCTAssertTrue(band.forExercise.clickOn, "an exercise kept silence")
     }
 
     /// The follow switch is kept beside the drone's settings, and only when it's off (D10).
@@ -99,12 +115,11 @@ final class ExerciseBandTests: XCTestCase {
         XCTAssertNotNil(payload["laterBuild"], "a key this build doesn't know was lost")
 
         exercise.setClickFeel(subdivision: .eighths, swing: .light)
-        XCTAssertEqual(exercise.band, playing(), "a click write lost the band")
+        XCTAssertEqual(exercise.band, playing().forExercise, "a click write lost the band")
     }
 
-    /// A band a later build kept, with chords this build doesn't play on an exercise, is left as it is by a
-    /// save or a Start that changed nothing: the run here plays it without them, and the store keeps them
-    /// for the build that does. An edit here still lands.
+    /// A band kept by a build before this one, its chords on, is left as it is by a save or a Start that
+    /// changed nothing, and its chords now play (ADR 0369). An edit here still lands.
     func testABandFromALaterBuildIsLeftAsItIsWhenNothingChanged() throws {
         var later = playing()
         later.chords.isOn = true
@@ -113,7 +128,7 @@ final class ExerciseBandTests: XCTestCase {
         let exercise = Exercise(name: "From a later build")
         exercise.metronomeSetupPayload = MetronomeSetup.payload(setup, over: nil)
         let stored = exercise.metronomeSetupPayload
-        XCTAssertFalse(exercise.band.chords.isOn, "this build played an exercise's chords")
+        XCTAssertTrue(exercise.band.chords.isOn, "an exercise's chords weren't read")
 
         exercise.setBand(exercise.band)
         XCTAssertEqual(exercise.metronomeSetupPayload, stored, "a write that changed nothing rewrote the band")
@@ -122,6 +137,21 @@ final class ExerciseBandTests: XCTestCase {
         edited.drone.pitchClass = 7
         exercise.setBand(edited)
         XCTAssertEqual(exercise.band, edited.forExercise, "an edit didn't land")
+    }
+
+    /// An exercise's drone follows the drill, never the chords (D4, ADR 0369 D1): stored beside chords in
+    /// another key, it reads back in its own, where a metronome preset's following drone would take theirs.
+    func testAnExercisesDroneKeepsItsOwnKeyBesideChordsInAnother() {
+        var band = BandSetup()
+        band.drone.isOn = true
+        band.drone.pitchClass = 4
+        band.chords.isOn = true
+        band.chords.loop.setKey(9, preference: .sharps)
+        let exercise = Exercise(name: "Own keys")
+        exercise.setBand(band)
+        XCTAssertFalse(exercise.band.drone.followsChords, "an exercise's drone was kept following the chords")
+        XCTAssertEqual(exercise.band.drone.pitchClass, 4, "the drone took the chords' key")
+        XCTAssertEqual(exercise.band.chords.loop.key, 9)
     }
 
     /// Read leniently (D10): a follow switch this build can't read is on, and takes nothing else with it.
@@ -192,6 +222,25 @@ final class ExerciseBandTests: XCTestCase {
         waltz.setSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
         XCTAssertEqual(line(band, click: waltz), "3/4 · Drums rest",
                        "the row claims drums the meter has no groove for")
+    }
+
+    /// The chords, named after the drone as the metronome's tile names them, or as the drill's (ADR 0369 D6).
+    func testTheBackingRowNamesTheChords() {
+        var band = BandSetup()
+        band.chords.isOn = true
+        band.drone.isOn = true
+        band.groove.isOn = true
+        let minors = [5, 1, 5, 2].map { LoopChord(letter: $0, quality: .minor) }
+        band.chords.loop = ChordLoop(chords: minors, key: 9, rhythm: .twoFeel)
+        XCTAssertEqual(line(band), "4/4 · Drone A · Am–Dm–Am–Em · Rock")
+        XCTAssertEqual(spoken(band),
+                       "Time signature 4/4, subdivision None, drone in A, chords Am, Dm, Am, Em, Rock groove")
+        XCTAssertEqual(BackingWords.line(ClickFeel(), playsStrumPattern: false, band: band, droneKey: 9,
+                                         chords: .drills), "4/4 · Drone A · The drill's chords · Rock")
+        XCTAssertTrue(BackingWords.spoken(ClickFeel(), playsStrumPattern: false, band: band, droneKey: 9,
+                                          chords: .drills).contains("drone in A, the drill's chords, Rock groove"))
+        band.chords.isOn = false
+        XCTAssertEqual(line(band), "4/4 · Drone A · Rock", "chords that are off were named")
     }
 
     /// The click goes off only under the drone or the drums (D5), and the row says so first.

@@ -3,7 +3,7 @@ import SwiftUI
 /// The band sheet's **Mix** (ADR 0353 D5): a fader and a power button for each part. Levels set the
 /// parts against each other; the phone's volume sets the whole band.
 ///
-/// On an exercise (ADR 0368 D5) the click goes off only while the drone or the drums play: with nothing
+/// On an exercise (ADR 0368 D5, 0369 D7) the click goes off only while another part plays: with nothing
 /// else on, its power button is dimmed and a line under the first says why.
 ///
 /// At the accessibility text sizes the page scrolls, with the faders at their shortest: the lines are read
@@ -11,7 +11,7 @@ import SwiftUI
 struct BandMixPage: View {
     let engine: StandaloneMetronomeEngine
     let drone: MetronomeDrone
-    /// `nil` on an exercise, which has no chords yet (ADR 0368 D1).
+    /// `nil` leaves the chords' fader out.
     let chords: MetronomeChords?
     let groove: MetronomeGroove
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -33,7 +33,7 @@ struct BandMixPage: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Set each part against the others. Your phone's volume sets the whole band.")
                 if !engine.clickCanGoOff {
-                    Text("The click turns off while the drone or the drums play.")
+                    Text("The click turns off while the drone, the chords or the drums play.")
                 }
             }
             .font(.futura(.footnote))

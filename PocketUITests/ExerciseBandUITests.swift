@@ -1,12 +1,13 @@
 import XCTest
 
-/// **An exercise's band** (ADR 0368): the Backing row opens its sheet on the Click page, with Mix, Drone
-/// and Groove beside it and no Chords; the click can't go off with nothing else on; the drone follows the
-/// drill's key; and a band edit waits for *Save changes* (ADR 0057) and is there when the drill is opened
-/// again. Wiring no unit test can see.
+/// **An exercise's band** (ADR 0368, 0369): the Backing row opens its sheet on the Click page, with Mix,
+/// Drone, Chords and Groove beside it; the click can't go off with nothing else on; the drone follows the
+/// drill's key; the chords follow a chord drill's, or are a scale's own in its key; while the drill plays a
+/// card names the chord heard; and a band edit waits for *Save changes* (ADR 0057) and is there when the
+/// drill is opened again. Wiring no unit test can see.
 ///
-/// It turns `A Minor Pentatonic`'s drone on and puts it back, since the simulator keeps its store between
-/// runs. Other classes find that drill by its name, and its band changes nothing they look at.
+/// It turns `A Minor Pentatonic`'s drone and chords on and puts them back, since the simulator keeps its
+/// store between runs. Other classes find that drill by its name, and its band changes nothing they look at.
 final class ExerciseBandUITests: UITestCase {
 
     /// In the Backing row's value while the drone plays in the drill's key, A.
@@ -27,11 +28,11 @@ final class ExerciseBandUITests: UITestCase {
         }
         XCTAssertTrue(waitForNoBand(on: backing), "the row names a part that's off: \(backing.value ?? "")")
 
-        // The sheet opens on Click, with the exercise's other parts beside it and no Chords.
+        // The sheet opens on Click, with the exercise's other parts beside it, Chords among them (ADR 0369 D3).
         let sheet = app.navigationBars["Backing"]
         XCTAssertTrue(tap(backing, until: sheet, in: app), "the Backing sheet didn't open")
         XCTAssertTrue(app.segmentedControls.buttons["Click"].isSelected, "the sheet didn't open on Click")
-        XCTAssertFalse(app.segmentedControls.buttons["Chords"].exists, "an exercise's sheet offers chords")
+        XCTAssertTrue(app.segmentedControls.buttons["Chords"].exists, "an exercise's sheet has no Chords page")
         XCTAssertTrue(app.staticTexts["In a routine this plays as saved. Change it here."].exists,
                       "the sheet doesn't say a routine plays it as saved")
 
@@ -39,7 +40,7 @@ final class ExerciseBandUITests: UITestCase {
         app.segmentedControls.buttons["Mix"].tap()
         XCTAssertTrue(power("Click", in: app).waitForExistence(timeout: Self.uiTimeout), "no Mix page")
         XCTAssertFalse(power("Click", in: app).isEnabled, "the click can go off with nothing else playing")
-        XCTAssertTrue(app.staticTexts["The click turns off while the drone or the drums play."].exists)
+        XCTAssertTrue(app.staticTexts["The click turns off while the drone, the chords or the drums play."].exists)
         snapshot("exercise-band-mix", in: app)
 
         power("Drone", in: app).tap()
@@ -74,11 +75,97 @@ final class ExerciseBandUITests: UITestCase {
         XCTAssertTrue(waitForNoBand(on: reopened), "the band didn't go back to off: \(reopened.value ?? "")")
     }
 
+    /// A chord drill's chords are the band's (ADR 0369 D1, D3, D6): the Chords page follows them, its strip
+    /// says where they come from, and the row names them. Nothing is saved: leaving drops the edit (ADR 0057).
+    @MainActor
+    func testAChordDrillsBandFollowsItsChords() throws {
+        let app = launchApp()
+        try openExercisesFromHome(in: app)
+        let backing = openDrill("Pop Changes — G · D · Em · C", in: app)
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(backing, until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Chords"].tap()
+
+        let follow = app.switches["chordsFollowDrill"]
+        XCTAssertTrue(follow.waitForExistence(timeout: Self.uiTimeout), "a chord drill has no Follow switch")
+        XCTAssertEqual(follow.value as? String, "1", "the band doesn't follow the drill's chords by default")
+        XCTAssertTrue(app.staticTexts["4 BARS, FROM THE DRILL"].exists, "the strip doesn't say whose chords")
+        XCTAssertFalse(app.buttons["Start from"].exists || app.staticTexts["Start from"].exists,
+                       "Start from shows while the drill's chords play")
+
+        let power = app.switches["Play chords"]
+        if power.value as? String != "1" { power.tap() }
+        XCTAssertEqual(power.value as? String, "1", "the chords didn't turn on")
+        snapshot("exercise-band-chords-follow", in: app)
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+        XCTAssertTrue(waitForValue(containing: "the drill's chords", on: backing),
+                      "the row doesn't name the drill's chords: \(backing.value ?? "")")
+        snapshot("exercise-backing-chords", in: app)
+    }
+
+    /// A scale has no chords: its loop is its own, in the drill's key, said rather than picked (ADR 0369 D1).
+    @MainActor
+    func testAScalesChordsAreItsOwnInItsKey() throws {
+        let app = launchApp()
+        try openExercisesFromHome(in: app)
+        let backing = openPentatonic(in: app)
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(backing, until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Chords"].tap()
+
+        XCTAssertTrue(app.switches["Play chords"].waitForExistence(timeout: Self.uiTimeout), "no Chords page")
+        XCTAssertFalse(app.switches["chordsFollowDrill"].exists, "a scale offers chords it doesn't have")
+        XCTAssertTrue(app.staticTexts["4 BARS, THEN AROUND AGAIN"].exists, "the scale's loop isn't its own")
+        let key = app.descendants(matching: .any)["chordsDrillKey"]
+        XCTAssertTrue(findByScrolling(key, in: app), "Key isn't the drill's")
+        XCTAssertTrue(key.label.contains("A, the drill's"), "Key says \(key.label)")
+        snapshot("exercise-band-chords-own", in: app)
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+    }
+
+    /// While the drill plays with chords, a card above the tempo says the chord heard and the next, each with
+    /// its numeral (ADR 0369 D5). With them off there's none. Start saves the band with the rest of the
+    /// exercise, so the chords are set off first and turned off and saved at the end, as the drill was.
+    @MainActor
+    func testTheRunScreenSaysTheChordNowAndNext() throws {
+        let app = launchApp()
+        try openExercisesFromHome(in: app)
+        _ = openPentatonic(in: app)
+        let start = app.buttons["Start training routine"]
+        let stop = app.buttons["Stop and reset"]
+        let card = app.otherElements["Run chord card"]
+
+        setChords(on: false, in: app)
+        XCTAssertTrue(tap(start, until: stop, in: app), "the drill didn't start")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "the drill isn't playing")
+        XCTAssertFalse(card.exists, "a card for chords that are off")
+        XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
+
+        setChords(on: true, in: app)
+        XCTAssertTrue(tap(start, until: card, in: app), "Start didn't show the chord card")
+        let playing = NSPredicate(format: "label MATCHES %@", "Bar [0-9]+ of [0-9]+, chord now .+, [♭♯]?[IViv]+.*")
+        let heard = expectation(for: playing, evaluatedWith: card)
+        XCTAssertEqual(XCTWaiter().wait(for: [heard], timeout: Self.uiTimeout), .completed,
+                       "the card doesn't say the bar, the chord and its numeral: \(card.label)")
+        snapshot("exercise-run-chord-card", in: app)
+        XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
+        XCTAssertTrue(waitForDisappearance(of: card), "stopped, the card stays")
+        setChords(on: false, in: app)
+    }
+
     /// From the Exercises library, A Minor Pentatonic's run screen. Returns its Backing row.
     @MainActor
     private func openPentatonic(in app: XCUIApplication) -> XCUIElement {
-        let drill = app.cells.containing(.staticText, identifier: "A Minor Pentatonic").firstMatch
-        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded A Minor Pentatonic")
+        openDrill("A Minor Pentatonic", in: app)
+    }
+
+    /// From the Exercises library, a seeded drill's run screen. Returns its Backing row.
+    @MainActor
+    private func openDrill(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        let drill = app.cells.containing(.staticText, identifier: name).firstMatch
+        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded \(name)")
         drill.tap()
         let backing = app.buttons["Backing"]
         XCTAssertTrue(backing.waitForExistence(timeout: Self.uiTimeout), "no Backing row on the exercise")
@@ -110,6 +197,21 @@ final class ExerciseBandUITests: UITestCase {
         }
         sheet.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+    }
+
+    /// Open the Backing sheet, set Play chords on its Chords page, and close it; then save the edit, so it
+    /// is what the drill keeps whether or not a run starts.
+    @MainActor
+    private func setChords(on chordsOn: Bool, in app: XCUIApplication) {
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(app.buttons["Backing"], until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Chords"].tap()
+        let power = app.switches["Play chords"]
+        let flipped = chordsOn ? turnOn(power, in: app) : turnOff(power, in: app)
+        XCTAssertTrue(flipped, "Play chords didn't turn \(chordsOn ? "on" : "off")")
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+        if app.buttons["Save changes to this exercise"].waitForExistence(timeout: 2) { saveChanges(in: app) }
     }
 
     @MainActor

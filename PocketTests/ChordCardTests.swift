@@ -12,7 +12,7 @@ final class ChordCardTests: XCTestCase {
     private let cMajor = LoopChord(letter: 0)
     private let gMajor = LoopChord(letter: 4)
 
-    private func loop(_ bars: [LoopChord?]) -> ChordLoop { ChordLoop(bars: bars, key: 9, rhythm: .twoFeel) }
+    private func loop(_ bars: [LoopChord?]) -> ChordLoop { ChordLoop(chords: bars, key: 9, rhythm: .twoFeel) }
 
     /// The built-in 12-bar blues in A, one chord a bar.
     private var blues: ChordLoop {

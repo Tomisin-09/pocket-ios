@@ -106,6 +106,10 @@ struct ExerciseTemplateSurface: View {
         // through, so all five branches below are covered by a single modifier and none of the drill
         // views has to know the feature exists (ADR 0131 §3a).
         surface.overlay { TempoWarningEdge(engine: engine) }
+            // One element to find the board by, its parts still read one by one: the tempo sits under it
+            // while a run plays (ADR 0371 D5).
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("Run drill surface")
     }
 
     @ViewBuilder

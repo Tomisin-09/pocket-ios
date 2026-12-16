@@ -37,7 +37,7 @@ final class ExerciseBandEngineTests: XCTestCase {
         XCTAssertEqual(engine.groove?.settings, droneAndDrums().groove)
         XCTAssertEqual(engine.clickLevel, 0.4)
         XCTAssertTrue(engine.clickMuted, "the click off under the band")
-        XCTAssertEqual(engine.exerciseBand, droneAndDrums(), "what Save would write is what was stored")
+        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise, "what Save would write is what was stored")
     }
 
     /// The drone plays the drill's key, never stored (D4): Save compares and writes its own key, so the
@@ -55,7 +55,7 @@ final class ExerciseBandEngineTests: XCTestCase {
                                                      notesPerBeat: 2)))
         engine.followDrill(of: exercise)
         XCTAssertEqual(drone.playedKey, 7, "the drill moved to G and the drone stayed")
-        XCTAssertEqual(engine.exerciseBand, droneAndDrums(), "a moved drill armed Save")
+        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise, "a moved drill armed Save")
     }
 
     /// Turned off, the drone keeps the key it was playing, as the metronome's does when it stops following

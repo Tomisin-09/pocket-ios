@@ -8,7 +8,7 @@ import XCTest
 final class MetronomeChordsUITests: UITestCase {
 
     @MainActor
-    private func openChords(in app: XCUIApplication) {
+    func openChords(in app: XCUIApplication) {
         let card = app.buttons["Metronome, standalone click and tempo trainer"]
         XCTAssertTrue(card.waitForExistence(timeout: Self.uiTimeout), "no Metronome tile on Home")
         XCTAssertTrue(scrollIntoView(card, in: app), "Metronome tile not reachable by scrolling")
@@ -23,7 +23,7 @@ final class MetronomeChordsUITests: UITestCase {
     /// phone. The drag starts on the line under the strip: past twelve bars the strip scrolls itself, so
     /// a drag begun on a bar moves the bars and not the page.
     @MainActor
-    private func reveal(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
+    func reveal(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
         let hint = app.staticTexts["Tap a bar to change its chord."]
         for _ in 0..<4 where !inReach(control, in: app) {
             guard hint.exists else { break }
@@ -34,7 +34,7 @@ final class MetronomeChordsUITests: UITestCase {
     }
 
     @MainActor
-    private func snapshot(_ name: String, in app: XCUIApplication) {
+    func snapshot(_ name: String, in app: XCUIApplication) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name
         shot.lifetime = .keepAlways
@@ -209,7 +209,7 @@ final class MetronomeChordsUITests: UITestCase {
 
     /// Key of A, then *Start from* I–V–vi–IV, whatever an earlier run left.
     @MainActor
-    private func fillTheStartingBarsInA(in app: XCUIApplication) {
+    func fillTheStartingBarsInA(in app: XCUIApplication) {
         let key = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Key, '")).firstMatch
         XCTAssertTrue(reveal(key, in: app), "Key is not reachable under the bars")
         XCTAssertTrue(tap(key, until: app.buttons["Key of A"], in: app), "the keys did not open")

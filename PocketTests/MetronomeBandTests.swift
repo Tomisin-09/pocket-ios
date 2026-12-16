@@ -42,8 +42,8 @@ final class MetronomeBandTests: XCTestCase {
 
     // MARK: - Whose drone (D6; ADR 0368)
 
-    /// The metronome has the whole band, an exercise's run the drone and the drums, and every other host,
-    /// as the tempo preview, the click alone.
+    /// The metronome has the whole band, and so does an exercise's run (ADR 0369); every other host, as the
+    /// tempo preview, the click alone.
     @MainActor
     func testEachHostHasTheBandsPartsItPlays() {
         let alone = StandaloneMetronomeEngine()
@@ -56,7 +56,7 @@ final class MetronomeBandTests: XCTestCase {
         XCTAssertNotNil(metronome.groove)
         let exercise = StandaloneMetronomeEngine(band: .exercise)
         XCTAssertNotNil(exercise.drone)
-        XCTAssertNil(exercise.chords, "an exercise's chords wait for their own slice (ADR 0368 D1)")
+        XCTAssertNotNil(exercise.chords, "an exercise's run has no chords (ADR 0369)")
         XCTAssertNotNil(exercise.groove)
     }
 

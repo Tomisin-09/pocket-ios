@@ -17,18 +17,14 @@ enum MetronomeStageWords {
     /// What a ramp does next: *Counting in · 3* down to its first bar; then the step, *+2 in 3 bars, to 120*,
     /// *+2 in 12 sec, to 120*, or with no limit *+2 in 3 bars*; and once it has climbed, *Reached 120*.
     ///
-    /// The count is rounded up, so *in 1 bar* holds until the step. The step names where it is going only
-    /// when that lies ahead of it: a command ramp backing off below its summit says the step alone.
+    /// The step is worded by `RampStepWords`, which a run's line shares (ADR 0371 D6): rounded up, so *in 1
+    /// bar* holds until the step, and naming where it is going only when that lies ahead of it, so a command
+    /// ramp backing off below its summit says the step alone.
     static func rampLine(countdown: Int?, change: PendingTempoChange?, ceiling: Int?, reached: Int?) -> String? {
         if let countdown { return "Counting in · \(countdown)" }
         if let change {
-            guard let to = change.to else { return "Reached \(change.from)" }
-            let step = to - change.from
-            guard step != 0 else { return nil }
-            let units = max(1, Int(change.unitsRemaining.rounded(.up)))
-            let words = "\(step > 0 ? "+" : "−")\(abs(step)) in \(change.unit.interval(count: units))"
-            guard let ceiling, (ceiling - to) * step >= 0 else { return words }
-            return words + ", to \(ceiling)"
+            guard change.to != nil else { return "Reached \(change.from)" }
+            return RampStepWords.step(change, goal: ceiling)
         }
         return reached.map { "Reached \($0)" }
     }

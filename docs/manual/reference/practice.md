@@ -157,12 +157,15 @@ Opened by tapping a drill.
   `Back off` — each with a one-line summary, and a switch on every row but `Command`. `Done` closes it. Tapping a row opens it: `Start at`, `Steps` and
   `Each step` in the warm-up; `Tempo` and `Hold` in command; `Tempo`, `Steps` and `Each step` in the
   reach; `Settle at`, `Steps` and `Each step` in the back off. A `Reset to auto` button appears once
-  you have overridden the reach or the back off.
-- **`Backing`** is what plays under the drill, with one row, `Click`, naming the meter and what
-  differs from it. The row opens `Time & feel` for the drill: the beat row under `Beats`
-  (`Tap a beat to change it`), then `Time signature`, `Grouping`, `Subdivision`, `Pattern` and
-  `Swing`, without the metronome's `Click withdrawal`. On a strum drill whose click plays its
-  pattern, the row says `Plays the strum pattern` and the sheet keeps only `Time signature`.
+  you have overridden the reach or the back off. While `Backing` plays chords of the drill's own, a
+  `Keep in step with the chords` switch sits under the rows, with a line saying what the holds go by.
+- **`Backing`** is what plays under the drill, with one row naming the meter, what differs from it,
+  and the drone, the chords and the drums that play. The row opens the band sheet for the drill, on
+  `Click`, with the pages `Mix`, `Click`, `Drone`, `Chords` and `Groove`. `Click` is `Time & feel`:
+  the beat row (`Tap a beat to change it`), then `Time signature`, `Grouping`, `Subdivision`,
+  `Pattern` and `Swing`, without the metronome's `Click withdrawal`. On a strum drill whose click
+  plays its pattern, the row says `Plays the strum pattern`. `Drone` has `Follow the drill's key` on
+  a drill that marks one; `Chords` has `Follow the drill's chords` on a drill with chords of its own.
   Under the row: `In a routine this plays as saved. Change it here.`
   The section is left out when the drill is a block in a routine.
 - **The staircase** shows the tempo plan as steps, lighting the open row's phase, with the run's
@@ -177,8 +180,15 @@ Opened by tapping a drill.
 - **The ✏️** writes a [journal note](tools-and-journal.md#journal) without touching the run. It
   shows while running and inside a routine; stopped, the `Journal` bar writes notes.
 
-While running, the screen shows the live BPM, a count-in if you have one turned on (`Counting in`),
-and pause / resume. `Stop and reset` ends it. A run that finishes on its own lands on a completion
+While running, the screen shows the drill's surface, the live BPM large under it, a count-in if you
+have one turned on (`Counting in`), and pause / resume. Under the BPM, in place of the staircase, one
+line says what the ramp does next: the phase, the next step and the top of the run (*Command · +5 in 3
+bars, to 100*), *ends in* on the last step, and the coming change in the last bar before it. Under the
+line, a row of marks, one per step of the run, fills as far as the run has come. When `Backing` plays
+chords, a card above the board shows the bar (*Bar 2 of 4*), the chord being played with its numeral,
+and *Next · in 3* with the next chord and its numeral, coloured as `Watch it on the neck` colours them.
+Paused, the staircase is back under the BPM in the marks' place, with the step you reached lit.
+`Stop and reset` ends it. A run that finishes on its own lands on a completion
 screen; one you stop by hand does not log.
 
 ## `Loops`
@@ -207,7 +217,9 @@ A loop can be run three ways, launched from its edit sheet in the song player or
 
 - **The ordinary loop run** — play it, slow it, ramp it. Its `Practice Settings` are the drill run
   screen's four phase rows, with every tempo a percentage of the song's speed and every hold a
-  number of passes through the loop rather than bars.
+  number of passes through the loop rather than bars. While it plays, the speed is large and the line
+  under it says what the ramp does next in the same way, in passes: *Command · +5% in 2 passes, to
+  100%*, with the step marks under it.
 - **`Active listening`** — hear it and answer, rather than play along.
 - **`Improvise`** — the loop as a bed to solo over.
 

@@ -66,11 +66,13 @@ struct WatchChordRow: View {
 /// root is in the key with another kind, and silver, filled, for a root outside the key.
 struct ChordNumeralBadge: View {
     let numeral: ChordNumeral
+    /// Larger beside a large name: the run screen's chord card (ADR 0369 D5).
+    var font: Font = .futura(.subheadline, weight: .bold)
 
     var body: some View {
         let colour = PocketColor.chord(degree: numeral.degree)
         Text(numeral.numeral)
-            .font(.futura(.subheadline, weight: .bold))
+            .font(font)
             .foregroundStyle(numeral.isOutlined ? colour : PocketColor.chordInk)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)

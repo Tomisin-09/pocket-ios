@@ -20,6 +20,9 @@ struct RampSummary {
     let holdUnit: RunLength.Unit
     /// Units per hold interval — four bars on an exercise, one pass on a loop.
     let unitsPerInterval: Int
+    /// What an exercise's holds step by, when the band's chords set it with the drill (ADR 0369 D4): the
+    /// holds then name both, *drill ×4, chords ×5*.
+    var inStep: HeldPhrase?
 
     /// A hold of `intervals`, in the unit the player counts: `8 bars`, `3 passes`.
     func holdLabel(_ intervals: Int) -> String {
@@ -98,12 +101,13 @@ struct RampSummary {
     /// (ADR 0129), so the stepper can't claim a length the run won't play.
     ///
     /// A hold stepping by the drill's phrase says how many times through the drill it plays instead
-    /// (ADR 0367 D8): *once through*, *3 times through*. What each hold is for comes back when the drill
-    /// steps by the bar.
+    /// (ADR 0367 D8): *once through*, *3 times through*, or, kept in step with the band's chords, how many
+    /// times each plays (ADR 0369 D4). What each hold is for comes back when the drill steps by the bar.
     func holdCaption(_ phase: RampPhase, playedDwell: Int? = nil) -> String {
         if phase == .command, let playedDwell, playedDwell != shape.dwell {
             return "\(holdLabel(playedDwell)) in this session"
         }
+        if let together = inStep?.caption(hold: shape.hold(phase)) { return together }
         if let timesThrough = timesThrough(phase) { return timesThrough }
         switch phase {
         case .warmup: return "how long each rung holds"
@@ -116,7 +120,8 @@ struct RampSummary {
     /// What VoiceOver reads a hold's value as while it steps by the drill's phrase (ADR 0367 D8):
     /// `15 bars, 3 times through`. `nil` when it steps by the bar, where the number and its unit say it all.
     func spokenHold(_ phase: RampPhase) -> String? {
-        timesThrough(phase).map { "\(holdLabel(shape.hold(phase))), \($0)" }
+        (inStep?.spokenCaption(hold: shape.hold(phase)) ?? timesThrough(phase))
+            .map { "\(holdLabel(shape.hold(phase))), \($0)" }
     }
 
     /// The hold's times through the drill, in words, or `nil` when it doesn't step by a phrase.

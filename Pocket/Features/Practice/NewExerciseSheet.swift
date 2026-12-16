@@ -55,8 +55,8 @@ struct NewExercisePlan {
     var subdivision: Subdivision = .none
     var swing: Swing = .straight
     /// The metronome's band (ADR 0368 D7), set only by its *Save as exercise* and a preset's *Make
-    /// exercise*: the click's switch and level, the drone and the drums. The chords stay behind, and
-    /// `nil` everywhere else leaves the click alone, as every new exercise starts.
+    /// exercise*: the click's switch and level, the drone, the chords and the drums (ADR 0369 D8). `nil`
+    /// everywhere else leaves the click alone, as every new exercise starts.
     var band: BandSetup?
     /// A row of the reference the drill is **started from** (ADR 0264 D5): *Start an exercise from
     /// this*, on a source's screen. Filed onto the new drill after the insert, moved if it was kept for

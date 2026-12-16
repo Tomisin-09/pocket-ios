@@ -81,6 +81,10 @@ struct ChordSchedule: Sendable {
     private var finishing = false
     /// The bar of the loop playing; `nil` until chords come in.
     private(set) var bar: Int?
+    /// Counting bars from the drill's first rather than from the chords' (ADR 0369 D9).
+    private let inStepWithTheDrill: Bool
+    /// The drill's bar at the latest downbeat after the count-in, from 0; `nil` before the first.
+    private var drillBar: Int?
     private var fourFour = true
     private var figure: ChordFigure = .onOne
     private var nextFigure: ChordFigure?
@@ -104,8 +108,12 @@ struct ChordSchedule: Sendable {
     /// The latest downbeats passed, oldest first, at most `keptDownbeats`.
     private(set) var downbeats: [Downbeat] = []
 
+    /// `inStepWithTheDrill`: an exercise's (ADR 0369 D9). The loop's bar is the drill's, counted from the
+    /// first downbeat after the count-in, so chords whose notes load late come in on the bar the drill is on.
     init(sampleRate: Double, loop: ChordLoop, chordsOn: Bool, loaded: Set<ChordSound>,
+         inStepWithTheDrill: Bool = false,
          ringSeconds: Double = ChordSchedule.ringSeconds, random: SeededRandom = .fresh()) {
+        self.inStepWithTheDrill = inStepWithTheDrill
         self.sampleRate = sampleRate
         self.loop = loop
         self.chordsOn = chordsOn
@@ -190,20 +198,26 @@ struct ChordSchedule: Sendable {
         }
         guard let bar, chordsOn, !finishing, heard, loop.bars.indices.contains(bar) else { return }
         let onBeat = 2 * beat.indexInBar
-        if let chord = loop.bars[bar] {
+        // The chord of this beat: a split bar's second from its beat on (ADR 0372 D1).
+        let playing = loop.bars[bar]
+        let changes = playing.split?.beat == beat.indexInBar && playing.split?.chord != playing.chord
+        if let chord = playing.chord(atBeat: beat.indexInBar) {
             if fourFour, let pattern = loop.strum {
                 strum(chord, pattern, beat: beat, reach: reach)
             } else {
                 var places = figure.strikes
                 if figure.anticipates, !anticipated { places.insert(0, at: 0) }   // nothing came before: on 1
+                // Every change is struck, whatever the comp (ADR 0372 D4).
+                if changes, !places.contains(onBeat) { strike(chord, at: beat.sample, hard: true, reach: reach) }
                 for eighth in places where eighth == onBeat || eighth == onBeat + 1 {
-                    // The strike that brings the bar's chord in is the guitar's harder one.
+                    // The strike that brings the bar's chord in is the guitar's harder one, as is a change's.
                     strike(chord, at: eighth == onBeat ? beat.sample : beat.andSample,
-                           hard: eighth == places.first && !anticipated, reach: reach)
+                           hard: (eighth == places.first && !anticipated) || (changes && eighth == onBeat),
+                           reach: reach)
                 }
             }
-        } else if beat.isDownbeat {
-            hold(until: max(beat.sample, reach.safe))           // an empty bar: the chords rest
+        } else if beat.isDownbeat || changes {
+            hold(until: max(beat.sample, reach.safe))           // an empty bar, or half of one: the chords rest
         }
         if fourFour, onBeat + 1 == ChordFigure.anticipation, nextFigure?.anticipates == true,
            let next = nextChord(after: bar) {
@@ -228,6 +242,7 @@ struct ChordSchedule: Sendable {
 
     private mutating func downbeat(_ beat: MetronomeTimeline.Beat, reach: Reach) {
         fourFour = beat.beatsPerBar == 4
+        if !beat.countsIn { drillBar = (drillBar ?? -1) + 1 }
         let wasAnticipated = anticipatedNext
         anticipatedNext = false
         guard let current = bar else {
@@ -235,7 +250,7 @@ struct ChordSchedule: Sendable {
                   beat.sample >= reach.safe else { return }
             waiting = false
             adoptPending()
-            bar = 0
+            bar = inStepWithTheDrill ? (drillBar ?? 0) % max(1, loop.bars.count) : 0
             heard = true
             upper = nil
             guitar = GuitarHand(sampleRate: sampleRate)
@@ -248,9 +263,7 @@ struct ChordSchedule: Sendable {
         let compBefore = loop.comp
         let soundBefore = loop.sound
         adoptPending()
-        var next = restart ? 0 : current + 1
-        if next >= loop.bars.count { next = 0 }
-        bar = next
+        bar = barAfter(current, in: loop, restart: restart, drillBar: drillBar)
         if loop.sound != soundBefore {
             hold(until: max(beat.sample, reach.safe))           // the other sound stops where this one starts
             upper = nil
@@ -277,14 +290,6 @@ struct ChordSchedule: Sendable {
     /// The comp figure for a bar; a strum's bar, in any meter but 4/4, plays On 1.
     private mutating func drawFigure() -> ChordFigure {
         loop.comp?.figure(fourFour: fourFour, random: &random) ?? .onOne
-    }
-
-    /// The chord of the bar after `bar`, as it will be once a waiting change comes in; `nil` if it's empty.
-    private func nextChord(after bar: Int) -> LoopChord? {
-        let source = pending ?? loop
-        var next = pending != nil && pendingRestart ? 0 : bar + 1
-        if next >= source.bars.count { next = 0 }
-        return source.bars[next]
     }
 
     /// A comp strike: the keys' chord, or the guitar's down-strum.
@@ -344,5 +349,26 @@ struct ChordSchedule: Sendable {
                                                                                   sampleRate) }
         }
         if notes != before { version += 1 }
+    }
+}
+
+// MARK: - Which bar comes next
+
+private extension ChordSchedule {
+    /// The first chord of the bar after `bar`, as it will be once a waiting change comes in; `nil` if it's
+    /// empty.
+    func nextChord(after bar: Int) -> LoopChord? {
+        let source = pending ?? loop
+        let restart = pending != nil && pendingRestart
+        return source.bars[barAfter(bar, in: source, restart: restart, drillBar: drillBar.map { $0 + 1 })].chord
+    }
+
+    /// The bar of `source` a downbeat after `current` plays: the drill's bar in step with it (ADR 0369 D9),
+    /// otherwise the next, or the first after *Start from* or once the loop has run out.
+    func barAfter(_ current: Int, in source: ChordLoop, restart: Bool, drillBar: Int?) -> Int {
+        let count = max(1, source.bars.count)
+        if inStepWithTheDrill, let drillBar { return drillBar % count }
+        let next = restart ? 0 : current + 1
+        return next >= count ? 0 : next
     }
 }

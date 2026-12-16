@@ -19,6 +19,9 @@
   *"Backing becomes a fold like Practice Settings when a second row joins it"* has lost its model,
   because Practice Settings is no longer a fold. What Backing becomes with a second row is left to
   the slice that adds that row.
+- **Amended by:** ADR 0371 (2026-12-15) — D3: the run screen's staircase shows while the run is
+  stopped or paused. While it plays, one line under the tempo says what the ramp does next. The
+  sheet's staircase and the rest of D3 stand.
 - **Relates to:**
   - 0057: setup edits wait for *Save changes* or Start.
   - 0077 §3 and 0130 §4: a block preview's panel writes straight to the model.

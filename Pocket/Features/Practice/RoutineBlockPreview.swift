@@ -145,7 +145,7 @@ struct ExerciseBlockPreview: View {
             openPhase: $openPhase, shape: shapeBinding,
             startAt: startAtControl, command: commandControl, reach: reachControl,
             settleAt: settleAtControl, playedDwell: effectiveRamp.dwellIntervals,
-            tint: PocketColor.practice, onToggle: { haptic(.light) })
+            inStep: exercise.heldPhrase, tint: PocketColor.practice, onToggle: { haptic(.light) })
     }
 
     /// The block's staircase: on the screen, and pinned in the sheet, which lights the open row's phase
