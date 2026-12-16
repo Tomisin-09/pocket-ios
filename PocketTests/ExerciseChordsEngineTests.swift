@@ -17,7 +17,7 @@ final class ExerciseChordsEngineTests: XCTestCase {
     }
 
     private func scale(root: Int) -> FretboardContent {
-        .scale(ScaleRun(scale: .naturalMinor, rootPitchClass: root, octaves: 1, notesPerBeat: 2))
+        .scale(ScaleRun(scale: .major, rootPitchClass: root, octaves: 1, notesPerBeat: 2))
     }
 
     func testAChordDrillsChordsAreFollowedAndNeverKept() throws {

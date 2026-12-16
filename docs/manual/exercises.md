@@ -176,7 +176,8 @@ opens on **Click**, and has five pages:
   chords it was following. A drill whose chords change off the beat, or more than twice in a bar, can't
   be followed: the switch is dimmed, with a line saying why. Every other drill has a loop of its own,
   as on the metronome. On a drill that marks a key, the loop plays in it, Key reads *the drill's*, and
-  moving the drill in **Edit shape** takes the chords with it.
+  moving the drill in **Edit shape** takes the chords with it. A minor drill, such as a minor scale or
+  the blues, starts on minor chords, *Am–Dm–Am–Em* in A; every other starts on *A–E–F♯m–D*.
 - **Groove**: the drums, as on [the metronome](metronome.md#groove). Under them, turn the click down
   on **Mix**, or pick **Downbeat** on the **Click** page.
 

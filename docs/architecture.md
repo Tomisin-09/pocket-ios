@@ -399,6 +399,8 @@ loop only once it's on, and plays in the drill's key while it follows the drill 
 drill's chords as a `DrillHarmony` (`Exercise.drillHarmony`, a `ChordLoop` the band can follow, or why
 not) and plays them while *Follow the drill's chords* is on, never storing them (`follow(drill:drillKey:)`,
 `playedLoop`); a loop of its own plays in the drill's key and is kept in the key it was last changed in.
+A minor drill's (`FretboardDrill.readsAsMinor`) plays i–iv–i–v in place of the band's first bars while the
+exercise keeps no chords of its own (`loopIsTheStart`, set by `putOn`), so nothing new is stored.
 Its `ChordSchedule` counts bars from the drill's first (`inStepWithTheDrill`), so chords that load late
 come in on the drill's bar. The drone never joins the chords' key there (`joinBandKey` is the
 metronome's). What the exercise's holds step by is a `HeldPhrase` (0369 D4): the drill's phrase

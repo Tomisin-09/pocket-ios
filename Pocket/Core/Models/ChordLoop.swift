@@ -77,6 +77,17 @@ struct ChordLoop: Equatable, Sendable {
     static let standardSteps = [ProgressionStep(0), ProgressionStep(7), ProgressionStep(9, .minor),
                                 ProgressionStep(5)]
 
+    /// A minor drill's first bars (ADR 0369 D1): i–iv–i–v, so A minor's are Am–Dm–Am–Em.
+    static let minorStartSteps = [ProgressionStep(0, .minor), ProgressionStep(5, .minor),
+                                  ProgressionStep(0, .minor), ProgressionStep(7, .minor)]
+
+    /// These bars as a minor drill starts them: i–iv–i–v in the same key, with the same sound and rhythm.
+    func startingInMinor(preference: NoteSpelling = .default) -> ChordLoop {
+        var minor = self
+        _ = minor.fill(from: Self.minorStartSteps, tonic: nil, preference: preference)
+        return minor
+    }
+
     // MARK: - Bars
 
     /// Set how many bars the loop has, 1 to 64. A new bar repeats the last one, empty, split or not; taking

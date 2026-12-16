@@ -51,7 +51,8 @@ plays the drill's chords, read from the drill each time it plays and never store
 changes them, and the band changes with them.
 
 **Every other drill has a loop of its own**: the metronome's Chords page, with Bars, *Start from* and
-the bars to tap. Its loop starts as the band's first, I–V–vi–IV.
+the bars to tap. Its loop starts as the band's first, I–V–vi–IV, or on a minor drill i–iv–i–v
+(*Am–Dm–Am–Em* in A), as row 6's frame drew it. Tomisin, asked after slice 3: *"Yes please"* (12-16).
 
 - **On a drill that marks a key**, the loop is in the drill's key, and *Edit shape* moving the drill
   moves the chords, as it moves the drone. Key says *A, the drill's* in place of its menu. Tomisin, of
@@ -305,7 +306,7 @@ Like the rest of the band.
   says the band's, with the bar and the count. Both show.
 - **Found while building it:** the loop of a drill's own starts as I–V–vi–IV in the drill's key, as D1
   says, so A Minor Pentatonic plays *A–E–F♯m–D*, major chords under a minor scale. Row 6's frame, which
-  Tomisin called *"fine"*, showed *Am–Dm–Am–Em*. Which one a minor drill starts on is a call.
+  Tomisin called *"fine"*, showed *Am–Dm–Am–Em*. Tomisin chose the frame's: see *The minor start*.
 
 ## Verification (slice 3)
 
@@ -323,3 +324,35 @@ Like the rest of the band.
   the drill's chords on in the simulator's store until the next run put them back.
 - **Screenshots** on the iPhone 17 at the default text size and the largest. Not checked: the SE, dark
   mode, VoiceOver on a phone, and the card against the band by ear.
+
+## As built (the minor start)
+
+- **A minor drill** is one that marks a root and plays the minor third above it and not the major
+  (`FretboardDrill.readsAsMinor`, read by `Exercise.drillReadsAsMinor`): a minor or minor pentatonic
+  scale, the blues, Dorian, a minor arpeggio. A scale with both thirds, as the altered scale, isn't.
+- **Its loop of its own starts on i–iv–i–v** (`ChordLoop.startingInMinor`). Nothing new is kept: the
+  exercise keeps the band's first bars as before, and the engine plays the minor start in their place
+  while the exercise keeps no chords of its own (`MetronomeChords.loopIsTheStart`, set by `putOn` when
+  the stored band's chords are the ones a band reads back without any). So opening or starting a minor
+  drill arms nothing to save, and a drill moved to a major scale before anything was changed starts on
+  I–V–vi–IV again.
+- **The first change keeps what shows.** Picking a chord, turning the chords on or any other change to
+  the loop of its own keeps the minor start with the change. A loop picked from *Start from*, I–V–vi–IV
+  included, is kept as picked. One case can't be told apart: I–V–vi–IV picked in the drone's key with
+  the chords off and nothing else changed is what a band reads back without chords, so it reads as the
+  start.
+- **Putting the band on again** (Start does) compares the chords as kept, not as heard, so a minor start
+  in another key than the drone's isn't kept by it.
+
+## Verification (the minor start)
+
+- **Unit tests:** `MinorDrillStartTests` (7): which drills read as minor, a minor drill starting on
+  i–iv–i–v and keeping nothing when put on twice (in E, not the drone's A), a major drill unchanged, the
+  start following the drill until changed, a picked chord kept with the rest of the start, and I–V–vi–IV
+  picked from *Start from* kept. `ExerciseChordsEngineTests`' scale test now uses a major scale, as it
+  tests the key, not the start. With `ExerciseBandTests`, `KeepInStepTests`, `ChordLoopTests` and
+  `DrillHarmonyTests`: 73 tests, 0 failures.
+- **Mutants:** 5, each failing the test it targeted: the start kept after a change, a change of drill
+  quality ignored, both thirds read as minor, the band put on again compared as heard, and the stored
+  chords' start read the wrong way round. The fourth survived at first: in A, the drone's key, the minor
+  start and the chords kept are in one key, so the test moved to E.

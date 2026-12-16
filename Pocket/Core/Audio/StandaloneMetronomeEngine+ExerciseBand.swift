@@ -15,7 +15,8 @@ extension StandaloneMetronomeEngine {
         // The drill's key first, so an on drone builds its loop once, in the key it plays.
         drone?.follow(drillKey: exercise.drillKey)
         drone?.change { $0 = band.drone }
-        chords?.change { $0 = band.chords }
+        // Chords it never kept read back as the start: a minor drill's own loop starts minor (ADR 0369 D1).
+        chords?.putOn(band.chords, isTheStart: band.chords == ChordsSettings(droneKey: band.drone.pitchClass))
         followDrillsChords(of: exercise)
         groove?.change { $0 = band.groove }
         setClickLevel(band.clickLevel)
@@ -35,7 +36,7 @@ extension StandaloneMetronomeEngine {
     private func followDrillsChords(of exercise: Exercise) {
         let harmony = exercise.drillHarmony(beatsPerBar: timeSignature.beats,
                                             preference: AppSettings.accidentalPreference)
-        chords?.follow(drill: harmony, drillKey: exercise.drillKey)
+        chords?.follow(drill: harmony, drillKey: exercise.drillKey, minor: exercise.drillReadsAsMinor)
     }
 
     /// The Chords page's *Follow the drill's chords* (ADR 0369 D1). Turned off, the chords it was following

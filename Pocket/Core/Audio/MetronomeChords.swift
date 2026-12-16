@@ -21,6 +21,12 @@ final class MetronomeChords {
     private(set) var drillHarmony: DrillHarmony = .none
     /// The key the drill marks, which a loop of the drill's own is kept in (D1): `nil` on the metronome.
     private(set) var drillKey: Int?
+    /// The drill is minor (`FretboardDrill.readsAsMinor`): a loop of its own starts on i–iv–i–v (D1).
+    private(set) var drillIsMinor = false
+    /// The loop is the one every exercise starts with, none of its own kept: set as an exercise's band is put
+    /// on, and over at the first change to the loop of its own. A minor drill plays its minor start in its
+    /// place, and keeps nothing until it is changed, so opening one arms nothing to save.
+    private(set) var loopIsTheStart = false
 
     /// The recorded notes of the sound playing are in memory.
     var isLoaded: Bool { loaded.contains(settings.loop.sound) }
@@ -50,6 +56,7 @@ final class MetronomeChords {
     /// D4), so opening a moved drill changes nothing to save.
     private var ownLoop: ChordLoop {
         var own = settings.loop
+        if drillIsMinor, loopIsTheStart { own = own.startingInMinor(preference: AppSettings.accidentalPreference) }
         if let drillKey { own.setKey(drillKey, preference: AppSettings.accidentalPreference) }
         return own
     }
@@ -125,6 +132,8 @@ final class MetronomeChords {
         guard next != shown else { return }
         let previous = settings
         let playedBefore = playedLoop
+        // What was changed is the loop shown, a minor drill's minor start included, and it's kept from now on.
+        if !followsDrillChords { loopIsTheStart = false }
         settings = next
         if let defaults { next.save(to: defaults) }
         if next.level != previous.level { voice.volume = next.level * duck }
@@ -141,11 +150,23 @@ final class MetronomeChords {
 
     /// Play under an exercise's drill (ADR 0369 D1): its chords to follow, if the band can, and the key it
     /// marks, which a loop of its own plays in. Heard from the next downbeat, as a change by hand is.
-    func follow(drill harmony: DrillHarmony, drillKey key: Int?) {
-        guard harmony != drillHarmony || key != drillKey else { return }
+    func follow(drill harmony: DrillHarmony, drillKey key: Int?, minor: Bool = false) {
+        guard harmony != drillHarmony || key != drillKey || minor != drillIsMinor else { return }
         let playedBefore = playedLoop
         drillHarmony = harmony
         drillKey = key
+        drillIsMinor = minor
+        replay(from: playedBefore, restart: false)
+    }
+
+    /// Put on the chords an exercise keeps (ADR 0369 D10). `isTheStart` when it keeps none of its own, so a
+    /// minor drill plays its minor start (`loopIsTheStart`). Compared as kept, so putting the same band on
+    /// again, as Start does, changes nothing.
+    func putOn(_ kept: ChordsSettings, isTheStart: Bool) {
+        let playedBefore = playedLoop
+        loopIsTheStart = false
+        change { $0 = kept }
+        loopIsTheStart = isTheStart
         replay(from: playedBefore, restart: false)
     }
 

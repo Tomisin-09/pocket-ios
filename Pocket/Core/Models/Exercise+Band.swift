@@ -29,6 +29,21 @@ extension Exercise {
     /// the board can't disagree; that expands the drill, so the run screen reads it when the drill changes,
     /// not on every draw.
     var drillKey: Int? { fretboardDrill?.rootPitchClass }
+
+    /// Whether the drill is minor, which a loop of its own starts in (ADR 0369 D1): it marks a root and
+    /// plays the minor third above it, not the major. Expands the drill, as `drillKey` does.
+    var drillReadsAsMinor: Bool { fretboardDrill?.readsAsMinor ?? false }
+}
+
+extension FretboardDrill {
+
+    /// It marks a root and plays the minor third above it and not the major: a minor scale, a minor
+    /// pentatonic, the blues, a minor arpeggio. A scale with both thirds, or neither, isn't.
+    var readsAsMinor: Bool {
+        guard let root = rootPitchClass else { return false }
+        let intervals = Set(notes.compactMap { $0 }.map { (((pitchClass(of: $0) - root) % 12) + 12) % 12 })
+        return intervals.contains(3) && !intervals.contains(4)
+    }
 }
 
 // MARK: - The drill's chords (ADR 0369)

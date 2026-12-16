@@ -32,7 +32,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the drill gets a loop of its own that starts as the chords it was following. Chords that change off
   the beat, or more than twice in a bar, can't be followed yet, and the page says why. Every other drill
   has a loop of its own, as on the metronome; on a drill that marks a key it plays in that key and
-  moves with the drill. The chords come in on the drill's bar after the count-in, even when their
+  moves with the drill, and a minor drill's starts on minor chords (*Am–Dm–Am–Em* in A). The chords come in on the drill's bar after the count-in, even when their
   sounds load late. The Backing row names them (*4/4 · Am–Dm–Am–Em · Rock*, or *The drill's chords*),
   the click can now go off under the chords too, and **Save as exercise…** and **Make exercise…** at the
   metronome bring the chords along. An exercise's drone still follows the drill, not the chords. Under
