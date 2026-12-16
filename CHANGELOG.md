@@ -290,6 +290,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the last bar before a change the warning takes the line's place, *Speeding up to 95*. A loop says the
   same in passes, *Command · +5% in 2 passes, to 100%*. The staircase is still there before you start,
   and comes back when you pause, with the step you reached lit.
+- **While a run plays, the board comes first and the tempo is large under it, with marks for the run's
+  steps** (ADR 0371, amended). The tempo moved from the top to under the board, at the metronome's size,
+  so the board sits higher. Under the line, a row of marks, one per step, fills as the run goes through
+  them. Pause brings the staircase back under the tempo without moving it. A loop's run shows its speed
+  as large, with the same marks.
 - **Count the notes has its own sheet, under a *Transcribe* card** (ADR 0374). Active listening's last
   section is one card, titled by what the loop holds (*Transcribe this riff*, *Transcribe these chords*),
   with the steps *Count · Name · Tab* at its head. Before a piece it shows the blank tab the loop will

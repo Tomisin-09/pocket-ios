@@ -35,4 +35,11 @@ extension StandaloneMetronomeEngine {
         return RunRampWords.of(trainingRamp, elapsedBars: automatorBarsElapsed,
                                elapsedSeconds: automatorSecondsElapsed)
     }
+
+    /// The marks under the line (ADR 0371 D7): one per step of the training run, filled to the step playing,
+    /// read from the same counter as the line. `nil` with no training run, and while it counts in.
+    var runStepMarks: RunStepMarks? {
+        guard let trainingRamp, !automatorCountingIn else { return nil }
+        return RunStepMarks(steps: trainingRamp.plateaus.count, current: currentRampPlateau)
+    }
 }

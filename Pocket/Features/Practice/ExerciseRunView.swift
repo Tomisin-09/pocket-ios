@@ -143,8 +143,8 @@ struct ExerciseRunView: View {
                     // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
                     if routineContext == nil { backingSection }
                 }
-                // The staircase plans a run: shown stopped or paused, and while it plays the line under the
-                // tempo says what it does next (ADR 0371 D1).
+                // The staircase plans a run: shown stopped or paused, under the tempo; while it plays the line
+                // and the step marks say what it does next and how far it has come (ADR 0371 D1, D7).
                 if showsStairs { stairs }
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
@@ -236,43 +236,48 @@ struct ExerciseRunView: View {
 
     // MARK: - Live readout (running)
 
+    /// Playing or paused: the chord card, the board, then the tempo under it (ADR 0371 D5, as amended).
     private var liveReadout: some View {
         VStack(spacing: 18) {
-            // The chord the band plays now and the next, above the tempo (ADR 0369 D5).
+            // The chord the band plays now and the next, above the board as row 6 drew it (ADR 0369 D5).
             if let chords = engine.chords, chords.settings.isOn {
                 RunChordCardView(engine: engine, chords: chords)
             }
-            if let countdown = engine.automatorCountdown {
-                // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing below.
-                VStack(spacing: 2) {
-                    Text("\(countdown)")
-                        .font(.pocketMono(.largeTitle))
-                        .foregroundStyle(PocketColor.practice)
-                        .contentTransition(.numericText())
-                    Text("Counting in")
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-            } else {
-                VStack(spacing: 2) {
-                    Text("\(engine.bpm)")
-                        .font(.pocketMono(.largeTitle))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .contentTransition(.numericText())
-                    Text(liveTempoCaption)
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                    // What the ramp does next, in place of the staircase, and the tempo-change warning in
-                    // its window (ADR 0371 D2, ADR 0131). Its own view so the per-tick read doesn't
-                    // re-render the drill surface.
-                    RunRampLine(engine: engine)
-                        .padding(.top, 6)
-                }
-            }
             ExerciseTemplateSurface(engine: engine, exercise: exercise, labelMode: labelMode)
+            liveTempo
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .contain)
+    }
+
+    /// The tempo under the board at the metronome's size, its caption, the line and the step marks (ADR 0371).
+    /// The count-in's countdown holds the same place at the same size, so nothing moves when the climb begins.
+    @ViewBuilder private var liveTempo: some View {
+        if let countdown = engine.automatorCountdown {
+            // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing above.
+            VStack(spacing: 2) {
+                RunTempoFigure("\(countdown)", tint: PocketColor.practice)
+                Text("Counting in")
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        } else {
+            VStack(spacing: 2) {
+                RunTempoFigure("\(engine.bpm)")
+                Text(liveTempoCaption)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                // What the ramp does next, and the tempo-change warning in its window (ADR 0371 D2, ADR
+                // 0131). Its own view so the per-tick read doesn't re-render the drill surface.
+                RunRampLine(engine: engine)
+                    .padding(.top, 6)
+                // How far through the run, while it plays; paused, the staircase under this says it (D1, D7).
+                if !showsStairs {
+                    RunEngineStepMarks(engine: engine)
+                        .padding(.top, 12)
+                }
+            }
+        }
     }
 
     // MARK: - Setup (stopped)

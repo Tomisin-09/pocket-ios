@@ -580,6 +580,10 @@ reads it from the ramp's own `pendingChange` and names the phase from `CommandRa
 `RampStepWords` words the step for both it and the metronome's `MetronomeStageWords.rampLine`, so the
 two can't disagree. The exercise reads it through `StandaloneMetronomeEngine.runRampWords`, at tick
 rate, inside the small `RunRampLine` view; the loop reads it per pass from `LoopRunModel.elapsedReps`.
+Under the board on the exercise (D5), the tempo is drawn at the metronome's size by `RunTempoFigure`, and
+under the line the pure `RunStepMarks` (D7) fills a mark per plateau up to the current one. The exercise
+reads it through `runStepMarks`, from the same counter as the line, inside the small `RunEngineStepMarks`;
+the loop from `LoopRunModel.currentPlateau(in:)`.
 
 **The click withdraws itself** (ADR 0132, Slice 1): the metronome thins out on a fixed **eight-bar**
 cycle so the player carries the pulse rather than leaning on it. The pure `ClickWithdrawal`

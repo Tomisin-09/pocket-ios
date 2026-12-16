@@ -201,14 +201,16 @@ running it now. Leaving without either discards the edits.
 
 ### Running
 
-**Start training** counts you in, then the screen becomes the live BPM, a line under it saying what
-the ramp does next, and the drill's own surface animating along with the click. The line names the
-phase you're in, the next step and how far off it is, and the top of the run: *Command · +5 in 3 bars,
-to 100*. On the last step it says when the run ends, *Back off · ends in 4 bars*, and in the last bar
-before a change it says the change, *Speeding up to 95*. The staircase is for planning, so it isn't
-there while you play. It comes back when you pause or stop.
+**Start training** counts you in, then the screen becomes the drill's own surface animating along with
+the click, and under it the live BPM, large, a line saying what the ramp does next, and a row of marks,
+one for each step of the run. The line names the phase you're in, the next step and how far off it is,
+and the top of the run: *Command · +5 in 3 bars, to 100*. On the last step it says when the run ends,
+*Back off · ends in 4 bars*, and in the last bar before a change it says the change, *Speeding up to
+95*. The marks fill as the run goes through its steps, so you can see how far through it you are. The
+staircase is for planning, so it isn't there while you play. When you pause, it comes back under the
+BPM in the marks' place, with the step you reached lit, and the BPM stays where it was.
 
-When [Backing](#setting-up) plays chords, a card above the BPM says the chord the band is on and the
+When [Backing](#setting-up) plays chords, a card above the board says the chord the band is on and the
 next one: *Bar 2 of 4*, the chord large with its Roman numeral, and *Next · in 3* with the next chord
 and its numeral, counting the beats to the change. The numerals are counted from the chords' key and
 coloured as **Watch it on the neck** colours a song's chords: blue where the music rests, amber where it
@@ -216,7 +218,7 @@ moves away, rose where it wants to go home. During the count-in the card waits w
 next.
 
 <!-- shot: exercises/run-live | role: screen
-     | alt: An exercise running, showing the live BPM, the phase caption and the animated fretboard beneath it
+     | alt: An exercise running: the animated fretboard, and under it the live BPM, the line saying what the ramp does next and the row of step marks
      | state: seeded library, an exercise run screen, running past the count-in -->
 
 The transport gives you **Pause** / **Resume** and a **stop** that ends the run and clears the ramp.

@@ -192,10 +192,8 @@ struct LoopRunView: View {
     private var liveReadout: some View {
         VStack(spacing: 18) {
             VStack(spacing: 2) {
-                Text("\(model.currentPercent)%")
-                    .font(.pocketMono(.largeTitle))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .contentTransition(.numericText())
+                // At the metronome's size, as the exercise's (ADR 0371 D4, D5).
+                RunTempoFigure("\(model.currentPercent)%")
                 Text("of original tempo")
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -206,6 +204,11 @@ struct LoopRunView: View {
                 // What the ramp does next, in passes and % of original (ADR 0371 D4).
                 if let words = RunRampWords.of(routine, elapsedBars: Double(model.elapsedReps), passes: true) {
                     RampLineText(words: words).padding(.top, 6)
+                }
+                // How far through the run, while it plays; paused, the staircase says it (D1, D7).
+                if model.transport == .playing,
+                   let marks = RunStepMarks(steps: routine.plateaus.count, current: model.currentPlateau(in: routine)) {
+                    RunStepMarksRow(marks: marks).padding(.top, 12)
                 }
             }
             if model.isLoading {
