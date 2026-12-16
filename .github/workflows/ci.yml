@@ -206,7 +206,7 @@ jobs:
     # failure and no hang. Its builds took 16 and 17.5 minutes (9 on the branch's run of the same
     # tree, a 96-minute job) and every test ran a quarter to a third slower, so it was 3 tests from
     # the end at 120 the first time and in the S classes the second. The suite was about to reach
-    # 133 tests: at the 2026-12-08 runner's pace, 1.5 times the fast one, they come to about 155
+    # 129 tests: at the 2026-12-08 runner's pace, 1.5 times the fast one, they come to about 150
     # minutes with the build and boot, so 180 covers them.
     timeout-minutes: 180
     steps:
