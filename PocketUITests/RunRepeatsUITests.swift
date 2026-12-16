@@ -37,10 +37,14 @@ final class RunRepeatsUITests: UITestCase {
                       "Repeats has no ⓘ saying what it does")
         XCTAssertFalse(app.buttons["After a bar's rest"].exists, "the ⓘ opened the Repeats menu as well")
         // A popover, tapped away; at the accessibility text sizes a sheet, which has several dismiss
-        // regions and may need swiping down.
+        // regions and may need swiping down. Only a sheet still up after the whole wait is swiped: on a
+        // slow runner a look at the screen took seconds, a 3 s wait ran out before one showed the popover
+        // gone, and the swipe then found nothing to swipe.
         let dismiss = app.otherElements["PopoverDismissRegion"].firstMatch
         if dismiss.exists { dismiss.tap() }
-        if !waitForDisappearance(of: explanation, timeout: 3) { explanation.swipeDown() }
+        if !waitForDisappearance(of: explanation, timeout: Self.uiTimeout), explanation.exists {
+            explanation.swipeDown()
+        }
         XCTAssertTrue(waitForDisappearance(of: explanation), "the ⓘ's explanation didn't close")
 
         choose("On beat 1", from: repeats, in: app)
