@@ -23,10 +23,12 @@ extension DrawYourOwnLayoutUITests {
 
         lowEString(in: app).tap()
         XCTAssertTrue(waitForLabel("Tap the neck for note 2.", on: app.staticTexts["drill.hint"]), "no note placed")
-        // With a note drawn, the same swipe would close the sheet on it: it holds.
+        // With a note drawn, the same swipe would close the sheet on it: it holds. Give the swipe time to play
+        // out, then ask that the sheet is there: a wait for it to be gone counts a lookup that fails, as one can
+        // on a loaded runner, as gone.
         swipeSheetDown(in: app)
-        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: form)
-        XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 3), .timedOut, "the sheet swiped away with a note drawn")
+        _ = XCTWaiter().wait(for: [XCTestExpectation(description: "the swipe plays out")], timeout: 3)
+        XCTAssertTrue(form.waitForExistence(timeout: Self.uiTimeout), "the sheet swiped away with a note drawn")
 
         let back = form.buttons["Back"]
         XCTAssertTrue(back.waitForExistence(timeout: Self.uiTimeout), "no Back that asks, with a note drawn")
