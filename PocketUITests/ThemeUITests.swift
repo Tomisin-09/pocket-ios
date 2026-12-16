@@ -45,7 +45,7 @@ final class ThemeUITests: UITestCase {
 
         let wall = app.staticTexts[UITestHooks.planWallHeadline]
         XCTAssertTrue(tap(cold, until: wall, in: app), "Cold Moon applied without the plan")
-        app.buttons["Not now"].tap()
+        XCTAssertTrue(closeTheWall(in: app, back: cold), "Not now didn't close the wall")
         XCTAssertTrue(blood.waitForExistence(timeout: Self.uiTimeout))
         XCTAssertTrue(blood.isSelected, "closing the wall left a theme other than Blood Moon applied")
     }
@@ -94,7 +94,7 @@ final class ThemeUITests: UITestCase {
 
         let wall = app.staticTexts[UITestHooks.planWallHeadline]
         XCTAssertTrue(tap(cold, until: wall, in: app), "Cold Moon's icon was kept without the plan")
-        app.buttons["Not now"].tap()
+        XCTAssertTrue(closeTheWall(in: app, back: cold), "Not now didn't close the wall")
         let matching = app.buttons[UITestHooks.appIconOption("matchesTheme")]
         XCTAssertTrue(matching.waitForExistence(timeout: Self.uiTimeout))
         XCTAssertTrue(matching.isSelected, "closing the wall left another icon chosen")
@@ -109,6 +109,22 @@ final class ThemeUITests: UITestCase {
     @MainActor
     private func says(_ row: XCUIElement, _ text: String) -> Bool {
         row.label.contains(text) || (row.value as? String)?.contains(text) == true
+    }
+
+    /// Close the plan wall with *Not now*, and wait for `tapped`, the moon that opened it, to take a tap again.
+    /// One tap can be lost: on CI it landed as the wall's prices failed to load, the button dimmed, the wall
+    /// stayed up, and the next tap, on the screen under it, found no point to hit. So a wall still up gets a
+    /// second tap. The wait is for the moon to be hittable rather than for the wall to be gone, since a
+    /// lookup that fails on a loaded runner reads as gone, never as hittable.
+    @MainActor
+    private func closeTheWall(in app: XCUIApplication, back tapped: XCUIElement) -> Bool {
+        let notNow = app.buttons["Not now"]
+        for _ in 0..<2 {
+            if notNow.exists { notNow.tap() }
+            let back = expectation(for: NSPredicate(format: "isHittable == true"), evaluatedWith: tapped)
+            if XCTWaiter().wait(for: [back], timeout: Self.uiTimeout) == .completed { return true }
+        }
+        return false
     }
 
     /// Home → Settings → Appearance, returning the Theme row.
