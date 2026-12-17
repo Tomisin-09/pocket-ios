@@ -35,6 +35,31 @@ final class NamingPieceSeedTests: XCTestCase {
         XCTAssertEqual(NamingPieceSeed.action(for: [seed]), NamingPieceSeed.Action.none)
     }
 
+    /// The resized-loop tests (ADR 0376) ask for the same song with its piece counted over half the loop, or
+    /// with notes past its end.
+    func testTheResizedLoopTestsAskForTheirPieces() {
+        XCTAssertEqual(NamingPieceSeed.action(for: [uiTesting, UITestHooks.grownLoopArgument]), .seedGrown)
+        XCTAssertEqual(NamingPieceSeed.action(for: [uiTesting, UITestHooks.overhangArgument]), .seedOverhang)
+        XCTAssertEqual(NamingPieceSeed.action(for: [UITestHooks.grownLoopArgument]), NamingPieceSeed.Action.none)
+    }
+
+    func testTheGrownPieceIsTheFirstHalfAndTheOverhangTwoMore() throws {
+        let piece = NamingPieceSeed.piece(duration: 30, start: 0.29, end: 0.47)
+        let loop = 8.7...14.1
+        let grown = NamingPieceSeed.resized(piece, for: .seedGrown)
+        XCTAssertEqual(grown.count, 3)
+        let part = try XCTUnwrap(PieceFit(taps: grown.taps.map(\.seconds), span: grown.span, loop: loop, tempo: 76)
+            .newParts.first)
+        XCTAssertEqual(part.side, .end)
+        XCTAssertEqual(part.length, 2.7, accuracy: 1e-6, "half the loop to count")
+
+        let overhang = NamingPieceSeed.resized(piece, for: .seedOverhang)
+        let fit = PieceFit(taps: overhang.taps.map(\.seconds), span: overhang.span, loop: loop, tempo: 76)
+        XCTAssertEqual(fit.after.count, 2)
+        XCTAssertTrue(fit.newParts.isEmpty)
+        XCTAssertEqual(NamingPieceSeed.resized(piece, for: .seed), piece)
+    }
+
     func testThePieceIsSixUnnamedNotesInsideTheLoop() {
         let piece = NamingPieceSeed.piece(duration: 30, start: 0.29, end: 0.47)
         XCTAssertEqual(piece.count, NamingPieceSeed.noteCount)

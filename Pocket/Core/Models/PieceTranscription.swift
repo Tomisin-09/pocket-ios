@@ -34,6 +34,11 @@ struct PieceTranscription: Codable, Equatable, Sendable {
     /// and a copy made before ADR 0310. The copy is still the map's, to shift or remove (0310 D4, D5), while
     /// `changedAt` is this same time: saving or naming the piece stamps `changedAt` and leaves this.
     var copiedAt: Date?
+    /// The stretch of the song the piece was counted over (ADR 0376 D1): its loop's bounds when the count was
+    /// saved, widened by *Count the new part* and narrowed by a trim. How the card tells a loop that grew
+    /// from a last note that rings. `nil` on a piece saved before that, until `PieceSpanBackfill` sets it,
+    /// and read then as the loop's bounds now (`PieceFit`).
+    var span: PieceSpan?
 
     struct Tap: Codable, Equatable, Sendable {
         /// Where the note is, in seconds from the top of the song.
@@ -81,6 +86,24 @@ struct PieceTranscription: Codable, Equatable, Sendable {
         guard let data else { return nil }
         return try? JSONDecoder().decode(PieceTranscription.self, from: data)
     }
+}
+
+/// Where a piece was counted (ADR 0376 D1), in song seconds from the top, as its taps are. Two numbers rather
+/// than a `ClosedRange`, whose JSON is an unlabelled pair.
+struct PieceSpan: Codable, Equatable, Sendable {
+    var start: TimeInterval
+    var end: TimeInterval
+
+    init(start: TimeInterval, end: TimeInterval) {
+        self.start = start
+        self.end = max(start, end)
+    }
+
+    init(_ range: ClosedRange<TimeInterval>) {
+        self.init(start: range.lowerBound, end: range.upperBound)
+    }
+
+    var range: ClosedRange<TimeInterval> { start...end }
 }
 
 /// `PieceTranscription.Tap`'s keys, for its lenient decode. At file level only because SwiftLint caps

@@ -80,6 +80,13 @@ enum UITestHooks {
     /// it on the neck** (ADR 0254), whose doors stay hidden for a piece with nothing on the neck. Read
     /// app-side through `NamingPieceSeed.action(for:)`.
     static let watchPieceArgument = "-seedWatchPiece"
+    /// `-seedGrownLoop`: the same song, with *Verse riff*'s piece counted over only the first half of the loop,
+    /// as if the loop had been made longer since, so a test can **Count the new part** (ADR 0376 D3). Read
+    /// app-side through `NamingPieceSeed.action(for:)`.
+    static let grownLoopArgument = "-seedGrownLoop"
+    /// `-seedOverhang`: the same song, with two notes of *Verse riff*'s piece past the loop's end, as if the
+    /// loop had been made shorter since, so a test can **Take them out** (ADR 0376 D6).
+    static let overhangArgument = "-seedOverhang"
     /// `-seedPhraseDrill`: puts in *Phrase test*, a drawn drill five bars long with the holds every new drill
     /// stores, so a test can step a hold by the drill's phrase (ADR 0367). Without it, a `-uiTesting` launch
     /// takes the drill back out. Read app-side through `PhraseDrillSeed.action(for:)`.

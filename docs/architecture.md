@@ -1091,7 +1091,14 @@ root. The pieces, from the audio up:
   *played another way* is added on Done only if it changed (`keep`, `Loop.keepHeardCopy`). Both go
   through the song's shift as `heardTranscription` does. The pure `PieceVersionLines` says where a
   version sits, how it relates to the one in use (from the names alone, never a verdict) and its pill
-  in Watch. Labels are tagged JSON, so an unknown
+  in Watch. Since ADR 0376 a piece also records `span`, the bounds it was counted over in song
+  seconds (optional JSON, as `copiedAt` is), so the card can tell a loop that grew from a last note that
+  rings: the pure `PieceFit` reads it against the loop's bounds now for the part to count and the notes
+  left outside, `Loop+PieceFit` writes the merge and the trim through `pieceVersions`, and
+  `PieceSpanBackfill` gives older pieces one at launch from the loop's span history (ADR 0199).
+  *Count the new part* loops only that part: `LoopRunModel.setStretch`, reached through
+  `ContinuousLoopPlayer.focus(on:)`, re-arms the engine on a stretch in place of the region, and the
+  core puts the region back when the sheet goes. Labels are tagged JSON, so an unknown
   kind decodes as an unnamed tap. Notes on the neck are `FrettedNote`s (highest-first string, fret, and
   since ADR 0227 D9 an optional `bend` and `vibrato`, and since ADR 0230 an optional `leadIn`: a start
   fret or from below/above, and its join, for a note heard as one, on every note of a shape moving as

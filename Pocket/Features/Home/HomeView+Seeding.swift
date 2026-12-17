@@ -31,6 +31,10 @@ extension HomeView {
         // Date every piece saved before the Journal listed pieces (ADR 0229). Every launch: a piece
         // restored from an older archive arrives undated too. Writes only to an undated piece.
         PieceDateBackfill.run(into: context)
+        // Give every piece saved before ADR 0376 the span it was counted over, from the loop's span history
+        // at the time it last changed. After the dates, which it reads. Every launch, for restored archives;
+        // writes only to a piece with no span.
+        PieceSpanBackfill.run(into: context)
         // Give each loop take from before ADR 0265 the mode it was recorded in, from the practice
         // log, so its caption stops opening the ramp. Once: a take the log can't place stays put.
         TakeModeBackfill.runIfNeeded(into: context)

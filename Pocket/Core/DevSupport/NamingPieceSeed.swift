@@ -17,6 +17,9 @@ import SwiftData
 ///   them, so no command (the *Set as command* test sets one, ADR 0359);
 /// - under `-uiTesting -seedWatchPiece` the same, with the six placed on the neck, since *Watch it on the
 ///   neck* has no door for a piece with nothing on it;
+/// - under `-uiTesting -seedGrownLoop` the same song, the piece counted over only the first half of *Verse
+///   riff* with the three notes there, as if the loop had grown since (ADR 0376); under `-seedOverhang`, the
+///   six notes and two more past the loop's end, as if it had been shortened;
 /// - under `-uiTesting` alone it is **taken out**. The *Start here* card shows only in an empty library,
 ///   and two tests start from it, so a song left behind by a naming run that failed halfway would fail
 ///   them too. Every other test's launch cleans up, whatever the last run did.
@@ -29,13 +32,15 @@ enum NamingPieceSeed {
     static let loopName = "Verse riff"
     static let noteCount = 6
 
-    enum Action: Equatable { case seed, seedFretted, remove, none }
+    enum Action: Equatable { case seed, seedFretted, seedGrown, seedOverhang, remove, none }
 
     /// What this launch does with the seed. Split out so it's tested: the removal is what keeps the rest
     /// of the suite clean, and nothing else would notice if it stopped.
     static func action(for arguments: [String]) -> Action {
         guard arguments.contains(UITestHooks.launchArgument) else { return .none }
         if arguments.contains(UITestHooks.watchPieceArgument) { return .seedFretted }
+        if arguments.contains(UITestHooks.grownLoopArgument) { return .seedGrown }
+        if arguments.contains(UITestHooks.overhangArgument) { return .seedOverhang }
         return arguments.contains(UITestHooks.namingPieceArgument) ? .seed : .remove
     }
 
@@ -62,7 +67,30 @@ enum NamingPieceSeed {
         }
         var piece = PieceTranscription(taps: taps, openMidi: standard.openMidi, tuningLabel: standard.label)
         piece.changedAt = .now
+        piece.span = PieceSpan(start: from, end: end * duration)
         return piece
+    }
+
+    /// The piece for a resized loop (ADR 0376): for `.seedGrown`, counted over the first half of the loop,
+    /// with the notes there; for `.seedOverhang`, two more notes past the loop's end, half a step apart, and
+    /// counted over them. Any other action leaves it as it is.
+    static func resized(_ piece: PieceTranscription, for action: Action) -> PieceTranscription {
+        guard let span = piece.span, let last = piece.taps.last else { return piece }
+        var resized = piece
+        switch action {
+        case .seedGrown:
+            let half = span.start + (span.end - span.start) / 2
+            resized.taps = piece.taps.filter { $0.seconds < half }
+            resized.span = PieceSpan(start: span.start, end: half)
+        case .seedOverhang:
+            let step = span.end - last.seconds
+            let past = [span.end + step, span.end + 2 * step].map { PieceTranscription.Tap(seconds: $0) }
+            resized.taps = piece.taps + past
+            resized.span = PieceSpan(start: span.start, end: span.end + 3 * step)
+        default:
+            break
+        }
+        return resized
     }
 
     @MainActor
@@ -81,7 +109,7 @@ enum NamingPieceSeed {
         switch action {
         case .remove:
             seeded.forEach(context.delete)
-        case .seed, .seedFretted:
+        case .seed, .seedFretted, .seedGrown, .seedOverhang:
             let song = seeded.first ?? insertSong(into: context)
             song.snags.forEach(context.delete)
             song.snags = []
@@ -103,8 +131,8 @@ enum NamingPieceSeed {
                 if loop.name != loopName { loop.transcription = nil }
             }
             if let loop = song.loops.first(where: { $0.name == loopName }) {
-                loop.transcription = piece(duration: song.duration, start: loop.start, end: loop.end,
-                                           placed: action == .seedFretted)
+                loop.transcription = resized(piece(duration: song.duration, start: loop.start, end: loop.end,
+                                                   placed: action == .seedFretted), for: action)
                 // The demo's tempos (ADR 0359 D4): the *Set as command* test sets one, and the next test
                 // mustn't find the loop arming at that command or ramping from the warm-up it moved.
                 if let demo = Song.sample().loops.first(where: { $0.name == loopName }) {

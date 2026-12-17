@@ -12,6 +12,9 @@ import SwiftUI
 ///   are kept (ADR 0375 D7).
 /// - **In another key** (ADR 0305 D5) the names are the answer, so they're hidden, with the button that names
 ///   the notes in the key you hear, and *Count again* beside it: a count doesn't depend on the key.
+/// - **A loop resized since it was counted** (ADR 0376): under the piece, a line says so, with **Count the new
+///   part** for a loop that has grown (D3) and **Take them out** for notes left outside it (D6). In any key: a
+///   count, and a trim, don't depend on it.
 ///
 /// Drawn from the stored piece every time, never kept as text (**edit pieces, never the picture**). The
 /// Journal shows the piece in use under Pieces (ADR 0229), and the song map its tab (ADR 0232).
@@ -22,8 +25,15 @@ struct TranscribeSection: View {
     let spelling: NoteSpelling
     /// Open the count sheet (D4): *Count the notes*, or *Count again* over a piece.
     let onCount: () -> Void
-    /// Open Name the notes on the piece, at a note (0-based): the first, or a snag's (ADR 0234 D7).
+    /// Open Name the notes on the piece, at a note (0-based): the first unnamed (ADR 0376 D7), or a snag's
+    /// (ADR 0234 D7).
     let onEdit: (Int) -> Void
+    /// Open the count sheet on a part the loop has grown by (ADR 0376 D3).
+    let onCountNewPart: (PieceFit.NewPart) -> Void
+    /// Take the notes outside the loop off the piece (ADR 0376 D6).
+    let onTrim: () -> Void
+    /// What the last trim took out, said until you leave (D6), or `nil`.
+    var trimmedLine: String?
     /// Open **Versions** (ADR 0233 D4). Offered once there's a piece, since *Play it another way* starts there
     /// (ADR 0375 D7).
     let onVersions: () -> Void
@@ -38,15 +48,18 @@ struct TranscribeSection: View {
     var body: some View {
         // As you hear it (ADR 0305 D5): the names and the tab at the song's shift.
         let piece = loop.heardTranscription
+        // Against the loop's bounds now (ADR 0376 D2): seconds, so the key doesn't come into it.
+        let fit = loop.pieceFit
         Section {
             // One card, as the mockup drew it: no dividers inside it but the one above Versions.
-            TranscribeStepsView(steps: TranscribeCard.steps(labels: piece?.taps.map(\.label), chords: isChords))
+            TranscribeStepsView(steps: TranscribeCard.steps(labels: piece?.taps.map(\.label), chords: isChords,
+                                                            newPart: fit?.newParts.isEmpty == false))
                 .listRowSeparator(.hidden)
             if let piece {
                 if heard.isShifted {
-                    hiddenNames(piece)
+                    hiddenNames(piece, fit: fit)
                 } else {
-                    saved(piece)
+                    saved(piece, fit: fit)
                 }
             } else {
                 beforeAPiece
@@ -94,7 +107,7 @@ struct TranscribeSection: View {
 
     // MARK: - With a piece (D3)
 
-    @ViewBuilder private func saved(_ piece: PieceTranscription) -> some View {
+    @ViewBuilder private func saved(_ piece: PieceTranscription, fit: PieceFit?) -> some View {
         let caption = AllNamed.caption(piece.taps.map(\.label), chords: isChords)
         VStack(alignment: .leading, spacing: 10) {
             PieceDrawing(piece: piece, spelling: spelling)
@@ -105,6 +118,7 @@ struct TranscribeSection: View {
             }
         }
         .listRowSeparator(.hidden)
+        fitRows(fit)
         let snags = loop.snagsOnPiece
         if !snags.isEmpty {
             snagRows(snags)
@@ -114,7 +128,7 @@ struct TranscribeSection: View {
         // at an inset of its own.
         VStack(alignment: .leading, spacing: 10) {
             if let onWatch { watchButton(onWatch, filled: caption.isAllNamed) }
-            pair(Button("Name the notes") { onEdit(0) }
+            pair(Button("Name the notes") { onEdit(TranscribeCard.firstToName(piece.taps.map(\.label))) }
                     .buttonStyle(.bordered)
                     .tint(PocketColor.practice)
                     .accessibilityIdentifier("count.saved.name"))
@@ -166,12 +180,61 @@ struct TranscribeSection: View {
         }
     }
 
+    // MARK: - A resized loop (ADR 0376)
+
+    /// The loop and the piece no longer match: *Count the new part* for a loop that has grown (D3), counting
+    /// the start first when both edges have, and *Take them out* for notes left outside it (D6). Then what the
+    /// last trim took out. Nothing at all while they match.
+    @ViewBuilder private func fitRows(_ fit: PieceFit?) -> some View {
+        if let fit, !fit.fits || trimmedLine != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                if let line = TranscribeCard.grown(fit.newParts), let part = fit.newParts.first {
+                    fitLine(line, id: "transcribe.grown")
+                    Button("Count the new part") { onCountNewPart(part) }
+                        .font(.futura(.subheadline, weight: .semibold))
+                        .buttonStyle(.bordered)
+                        .tint(PocketColor.practice)
+                        .accessibilityHint("Plays the part you added, with a moment before it, and adds what you tap "
+                                           + "to this piece. The names you've given stay.")
+                        .accessibilityIdentifier("transcribe.countNewPart")
+                }
+                if let line = TranscribeCard.outside(fit, chords: isChords) {
+                    fitLine(line, id: "transcribe.outside")
+                    if !fit.noneInside {
+                        Button(TranscribeCard.trimButton(count: fit.outside.count), action: onTrim)
+                            .font(.futura(.subheadline))
+                            .buttonStyle(.bordered)
+                            .tint(PocketColor.textSecondary)
+                            .accessibilityHint("Takes them off this piece. The whole piece stays in Versions.")
+                            .accessibilityIdentifier("transcribe.trim")
+                    }
+                }
+                if let trimmedLine {
+                    Text(trimmedLine)
+                        .font(.futura(.caption))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("transcribe.trimmed")
+                }
+            }
+            .listRowSeparator(.hidden)
+        }
+    }
+
+    private func fitLine(_ line: String, id: String) -> some View {
+        Text(line)
+            .font(.futura(.subheadline))
+            .foregroundStyle(PocketColor.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier(id)
+    }
+
     // MARK: - In another key (ADR 0305 D5)
 
     /// The piece's names are what you'd be working out, so they're hidden while you're shifted, along with
     /// everything drawn from them (the tab, the neck, the versions). What's left is the way to name it again
     /// here, *Count again*, and the plain word that those names aren't kept (the footer).
-    @ViewBuilder private func hiddenNames(_ piece: PieceTranscription) -> some View {
+    @ViewBuilder private func hiddenNames(_ piece: PieceTranscription, fit: PieceFit?) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "eye.slash")
                 .font(.title3)
@@ -191,6 +254,7 @@ struct TranscribeSection: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("count.saved.hidden")
         .listRowSeparator(.hidden)
+        fitRows(fit)
         pair(Button(heard.nameButton) { onEdit(0) }
                 .buttonStyle(.bordered)
                 .tint(PocketColor.practice)

@@ -23,7 +23,10 @@ enum TranscribeCard {
     /// *Count · Name · Tab*, for the piece in use's labels, or `nil` with no piece. Count is done once a
     /// piece is saved, Name once every note has a name (ADR 0373's *all named*), and Tab once every note is
     /// on the neck. A Chords loop has no Tab: a progression named by ear is finished there (0373 D7).
-    static func steps(labels: [PieceLabel?]?, chords: Bool) -> [Step] {
+    ///
+    /// **A loop grown since it was counted** (ADR 0376, `newPart`) has counting to do again, so Count is next,
+    /// and a step that would have been next waits as later: there's only ever one next.
+    static func steps(labels: [PieceLabel?]?, chords: Bool, newPart: Bool = false) -> [Step] {
         guard let labels, !labels.isEmpty else {
             let rest = chords ? ["Name"] : ["Name", "Tab"]
             return [Step(title: "Count", state: .next)] + rest.map { Step(title: $0, state: .later) }
@@ -34,7 +37,9 @@ enum TranscribeCard {
             let onTheNeck = named && labels.allSatisfy { $0?.isOnTheNeck == true }
             steps.append(Step(title: "Tab", state: onTheNeck ? .done : (named ? .next : .later)))
         }
-        return steps
+        guard newPart else { return steps }
+        return [Step(title: "Count", state: .next)]
+            + steps.dropFirst().map { Step(title: $0.title, state: $0.state == .next ? .later : $0.state) }
     }
 
     /// The row as VoiceOver reads it, one element: *Count, done. Name, next. Tab, later.*
@@ -98,7 +103,82 @@ enum TranscribeCard {
 
     /// What VoiceOver hears when Save closes the sheet (D5), in place of the mockup's toast.
     static func saved(count: Int, chords: Bool) -> String {
-        let noun = chords ? (count == 1 ? "chord" : "chords") : (count == 1 ? "note" : "notes")
-        return "Saved, \(count) \(noun). Next, name \(count == 1 ? "it" : "them")."
+        "Saved, \(count) \(noun(count, chords: chords)). Next, name \(count == 1 ? "it" : "them")."
+    }
+
+    /// *note* or *notes*, *chord* or *chords*.
+    private static func noun(_ count: Int, chords: Bool) -> String {
+        chords ? (count == 1 ? "chord" : "chords") : (count == 1 ? "note" : "notes")
+    }
+
+    // MARK: - A resized loop (ADR 0376)
+
+    /// Where *Name the notes* opens (D7): the first unnamed note, or the first note when none or all are named.
+    static func firstToName(_ labels: [PieceLabel?]) -> Int {
+        labels.firstIndex { $0 == nil } ?? 0
+    }
+
+    /// The line over *Count the new part* (D3): *The loop is longer than when you counted it: 3.2 s more at the
+    /// end.* `nil` when it hasn't grown.
+    static func grown(_ parts: [PieceFit.NewPart]) -> String? {
+        guard let first = parts.first else { return nil }
+        let said = parts.count > 1
+            ? "\(seconds(first.length)) more at the start and \(seconds(parts[1].length)) at the end"
+            : "\(seconds(first.length)) more at the \(first.side == .start ? "start" : "end")"
+        return "The loop is longer than when you counted it: \(said)."
+    }
+
+    /// *3.2 s*, with a no-break space, so the number and its unit never wrap apart.
+    private static func seconds(_ value: TimeInterval) -> String {
+        String(format: "%.1f\u{00A0}s", value)
+    }
+
+    /// The line over *Take them out* (D6): *3 notes are past the loop's end now.* `nil` when every note is in
+    /// the loop.
+    static func outside(_ fit: PieceFit, chords: Bool) -> String? {
+        guard !fit.outside.isEmpty else { return nil }
+        if fit.noneInside { return "None of this piece is in the loop now." }
+        let count = fit.outside.count
+        let place = fit.before.isEmpty ? "past the loop's end"
+            : fit.after.isEmpty ? "before the loop's start" : "outside the loop"
+        return "\(count) \(noun(count, chords: chords)) \(count == 1 ? "is" : "are") \(place) now."
+    }
+
+    /// The button that takes them out (D6).
+    static func trimButton(count: Int) -> String {
+        count == 1 ? "Take it out" : "Take them out"
+    }
+
+    /// What the card says after a trim, until you leave (D6), and what VoiceOver hears.
+    static func trimmed(count: Int, chords: Bool) -> String {
+        "Took \(count) \(noun(count, chords: chords)) out. The whole piece is in Versions."
+    }
+
+    /// What VoiceOver hears once the new part is saved (D4), or *No new notes* is (D5).
+    static func added(count: Int, chords: Bool) -> String {
+        guard count > 0 else { return "Nothing added. The piece covers the whole loop." }
+        return "Added \(count) \(noun(count, chords: chords)). Next, name \(count == 1 ? "it" : "them")."
+    }
+
+    /// The count sheet's line under its title, counting a new part (D3).
+    static func newPartAsk(chords: Bool) -> String {
+        "tap once for every \(chords ? "chord" : "note") in the part you added"
+    }
+
+    /// Under the pass rows, counting a new part (D3): what the shaded part of each row is.
+    static func newPartLead(_ side: PieceFit.Side) -> String {
+        switch side {
+        case .end:
+            "It plays from a moment before the new part, shaded on each row, so you hear the way in. Taps there "
+                + "aren't counted."
+        case .start:
+            "It plays on a moment past the new part, shaded on each row, so you hear it run into what you counted. "
+                + "Taps there aren't counted."
+        }
+    }
+
+    /// What the pad says to a tap in the lead-in (D3).
+    static func newPartNudge(_ side: PieceFit.Side) -> String {
+        side == .end ? "Wait for the new part" : "That part's counted"
     }
 }

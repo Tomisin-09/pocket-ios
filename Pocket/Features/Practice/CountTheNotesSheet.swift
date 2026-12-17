@@ -18,6 +18,10 @@ import SwiftUI
 /// pass as the loop's piece, and an earlier piece as an earlier version (ADR 0233), then `onSaved` stops the
 /// loop and closes the sheet.
 ///
+/// **Counting a new part** (ADR 0376 D3, the model's `part`): titled *Count the new part*, it plays only what the
+/// loop has grown by with a lead-in, which each row shades and a line under the rows explains. Save adds the
+/// pass to the piece (D4), and with no pass to save **No new notes** says the part added nothing (D5).
+///
 /// It serves the planner's `ear.transcribe` (ADR 0139) the way a player actually learns a lick: count it,
 /// then work out what the notes are. It stays on the ear side of ADR 0070 because the player asks and the
 /// player answers. There is no detected count to check against, no suggested name, no score, and nothing
@@ -35,6 +39,9 @@ struct CountTheNotesSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var saveFailed = false
+    /// What VoiceOver hears once the sheet has gone, set as Save or *No new notes* starts, so a retry after a
+    /// failed save still says the right thing.
+    @State private var announcement = ""
     /// The sheet's height, which the pad takes its share of (0374 D4).
     @State private var sheetHeight: CGFloat = 0
     @AppStorage(AppSettings.Key.countShowsBeats) private var showsBeats = AppSettings.countShowsBeatsDefault
@@ -55,6 +62,13 @@ struct CountTheNotesSheet: View {
                     controls
                     readout
                     PassRowsView(model: model, player: player, showsBeats: beatsOn)
+                    if let part = model.part {
+                        Text(TranscribeCard.newPartLead(part.side))
+                            .font(.futura(.caption))
+                            .foregroundStyle(PocketColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("count.newPartLead")
+                    }
                     if beatsOn {
                         beatsFooter
                     }
@@ -68,7 +82,7 @@ struct CountTheNotesSheet: View {
             }
             // Pinned where the thumbs are, out of the scroll: a swipe that starts on it counts (0374 D4).
             .safeAreaInset(edge: .bottom) {
-                TapPad(words: .count, isLive: player.isPlaying, flashToken: model.flashToken,
+                TapPad(words: padWords, isLive: player.isPlaying, flashToken: model.flashToken,
                        nudgeToken: model.nudgeToken, height: Self.padHeight(sheet: sheetHeight)) {
                     model.tap(clock: player.loopClock())
                 }
@@ -79,7 +93,7 @@ struct CountTheNotesSheet: View {
                 .padding(.vertical, 8)
                 .background(.background)
             }
-            .navigationTitle("Count the notes")
+            .navigationTitle(model.part == nil ? "Count the notes" : "Count the new part")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -91,8 +105,11 @@ struct CountTheNotesSheet: View {
                     Button("Save", action: save)
                         .fontWeight(.semibold)
                         .disabled(model.targetPass == nil)
-                        .accessibilityHint("Saves this pass on the loop, keeping any piece already there as an "
-                                           + "earlier version. The Journal lists it under Pieces.")
+                        .accessibilityHint(model.part == nil
+                                           ? "Saves this pass on the loop, keeping any piece already there as an "
+                                             + "earlier version. The Journal lists it under Pieces."
+                                           : "Adds this pass's notes to the piece, keeping the piece as it was as "
+                                             + "an earlier version.")
                         .accessibilityIdentifier("count.save")
                 }
             }
@@ -101,7 +118,7 @@ struct CountTheNotesSheet: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheetHeight = $0 }
         .presentationDetents([.large])
         .saveFailedAlert(isPresented: $saveFailed) {
-            if modelContext.saveOrLog() { saved() } else { saveFailed = true }
+            if modelContext.saveOrLog() { saved(announcement) } else { saveFailed = true }
         }
     }
 
@@ -113,10 +130,18 @@ struct CountTheNotesSheet: View {
     }
 
     /// *Verse riff · tap once for every note you hear*, or the second half alone for a loop with no name.
+    /// Counting a new part, *…in the part you added* (ADR 0376 D3).
     private var subtitle: String {
-        let ask = "tap once for every \(isChords ? "chord" : "note") you hear"
+        let ask = model.part == nil ? "tap once for every \(isChords ? "chord" : "note") you hear"
+            : TranscribeCard.newPartAsk(chords: isChords)
         let name = model.loop.name.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? ask.prefix(1).uppercased() + ask.dropFirst() : "\(name) · \(ask)"
+    }
+
+    /// The pad's words: a new part's say why a tap in the lead-in didn't count (ADR 0376 D3).
+    private var padWords: TapPad.Words {
+        guard let part = model.part else { return .count }
+        return .newPart(part.side, noun: isChords ? "chord" : "note", inLead: model.nudgedInLead)
     }
 
     // MARK: - Play, tempo, beats
@@ -242,6 +267,12 @@ struct CountTheNotesSheet: View {
                 Text(keeps)
                     .foregroundStyle(PocketColor.textSecondary)
                     .accessibilityIdentifier("count.saveKeeps")
+            } else if model.part != nil, !player.isPlaying {
+                // A longer loop may have added only a ringing tail (ADR 0376 D5).
+                Button("No new notes", action: saveNothingNew)
+                    .foregroundStyle(PocketColor.practice)
+                    .accessibilityHint("Tells the card the part you added has nothing to count")
+                    .accessibilityIdentifier("count.noNewNotes")
             }
         }
         .font(.futura(.subheadline))
@@ -252,13 +283,24 @@ struct CountTheNotesSheet: View {
     /// Put the pass on the loop (`CountTheNotesModel.save`), then hand over to the host. A failed save stays
     /// open with *Try again* (ADR 0318): the pass is on the loop either way, so the retry saves the context.
     private func save() {
-        if model.save(context: modelContext) { saved() } else { saveFailed = true }
+        if let part = model.part {
+            let added = model.targetPass?.taps.filter { part.counts($0.seconds) }.count ?? 0
+            announcement = TranscribeCard.added(count: added, chords: isChords)
+        } else {
+            announcement = TranscribeCard.saved(count: model.targetPass?.count ?? 0, chords: isChords)
+        }
+        if model.save(context: modelContext) { saved(announcement) } else { saveFailed = true }
+    }
+
+    /// *No new notes* (ADR 0376 D5): the piece covers the part, and the sheet closes as Save closes it.
+    private func saveNothingNew() {
+        announcement = TranscribeCard.added(count: 0, chords: isChords)
+        if model.saveNothingNew(context: modelContext) { saved(announcement) } else { saveFailed = true }
     }
 
     /// The mockup's toast, for VoiceOver (0374 D5): the card behind the sheet is the confirmation on screen.
     /// Said once the sheet has gone, so the move back to the screen doesn't talk over it.
-    private func saved() {
-        let words = TranscribeCard.saved(count: model.loop.transcription?.taps.count ?? 0, chords: isChords)
+    private func saved(_ words: String) {
         onSaved()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(700))

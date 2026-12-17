@@ -25,6 +25,15 @@ struct TapPad: View {
                                  idle: "Counting starts once the loop plays",
                                  accessibility: "Tap once for each note you hear", identifier: "count.pad")
 
+        /// *Count the new part* (ADR 0376 D3). The nudge says why a tap didn't take: nothing playing, or a tap in
+        /// the lead-in, which isn't counted.
+        static func newPart(_ side: PieceFit.Side, noun: String, inLead: Bool) -> Words {
+            Words(title: "Tap each new \(noun)",
+                  nudge: inLead ? TranscribeCard.newPartNudge(side) : "Press play first",
+                  live: "Once for every new \(noun) you hear", idle: "Counting starts once it plays",
+                  accessibility: "Tap once for each new \(noun) you hear", identifier: "count.pad")
+        }
+
         /// *Missed a note?* in Name the notes: one tap, while the stretch plays.
         static func missed(_ noun: String) -> Words {
             Words(title: "Tap the \(noun) you missed", nudge: "Play it first",
