@@ -1,15 +1,16 @@
 name: CI
 
-# What runs when (ADR 0294):
+# What runs when (ADRs 0294, 0377):
 #
 #   pull request      `Lint · Build · Test` (required) and `UI smoke`
-#   push to `main`    `UI tests`, the whole UI suite, and nothing else
+#   push to `main`    `UI tests`, the whole UI suite, and nothing else; not even that when a
+#                     dispatched run already passed the suite on the same tree (ADR 0377)
 #   manual dispatch   `Lint · Build · Test` and `UI tests`, on any branch
 #
 # Branch protection makes a PR catch up with `main` before it merges, so the commit a merge
 # puts on `main` has the tree the PR's last run already tested. Running the required job on
 # it again tested nothing new. The whole UI suite is the one thing a PR did not run, so that
-# is what the push runs.
+# is what the push runs, unless the branch already ran it by dispatch on that tree.
 on:
   pull_request:
   push:
@@ -33,8 +34,13 @@ jobs:
   scope:
     name: Scope
     runs-on: ubuntu-latest
+    # `actions: read` lets the tree lookup below read earlier runs; checkout needs the other.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       docs_only: ${{ steps.check.outputs.docs_only }}
+      ui_tested_by: ${{ steps.tested.outputs.run }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,6 +53,26 @@ jobs:
           echo "docs_only=$RESULT" >> "$GITHUB_OUTPUT"
           echo "Docs-only: $RESULT"
           git diff --name-only "$BASE" "${{ github.sha }}" 2>/dev/null || true
+
+      # ADR 0377: has a dispatched run (`gh workflow run CI --ref <branch>`) already passed the whole
+      # UI suite on this push's exact tree? If so, `ui-tests` names that run instead of repeating it.
+      # Push only, and any doubt runs the suite: the step can't fail this job (it is a `needs:` of the
+      # required check, ADR 0133), and anything but a run's URL counts as "not tested".
+      - id: tested
+        if: github.event_name == 'push' && steps.check.outputs.docs_only != 'true'
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TREE=$(git rev-parse "${{ github.sha }}^{tree}")
+          RUN=$(scripts/ui-suite-passed-on-tree.sh "$TREE" "${{ github.repository }}") || RUN=""
+          if [[ "$RUN" =~ ^https://github\.com/[^[:space:]]+/actions/runs/[0-9]+$ ]]; then
+            echo "run=$RUN" >> "$GITHUB_OUTPUT"
+            echo "Tree $TREE already passed the whole UI suite in $RUN"
+          else
+            echo "No green run of the whole UI suite on tree $TREE: main runs it."
+          fi
 
   lint-build-test:
     # NOTE: this name is the required status check on `main` — branch protection
@@ -178,6 +204,12 @@ jobs:
     # whole suite, which had grown to 64 tests and 39 minutes and was running twice per merge.
     # To run the whole suite on a branch before merging, dispatch this workflow on it.
     #
+    # And a dispatch that passed is not repeated on `main` (ADR 0377). When `scope` finds a dispatched
+    # run that passed the whole suite on the pushed commit's exact tree, this job runs on Ubuntu, names
+    # that run and reports green, so the release rule reads it as the suite it is. Any other push runs
+    # the suite as before. A dispatch counts only on the tree it ran: merge `main` into the branch
+    # first, then dispatch on its final commit.
+    #
     # NOT a required check under either name, deliberately: a UI test that flakes on this runner
     # does not hold a PR. What it costs is a rule instead of a gate — **no release build until
     # main's UI job is green**, which `scripts/main-ui-green.sh` checks and `/ready-to-ship` runs.
@@ -188,9 +220,11 @@ jobs:
     name: ${{ github.event_name == 'pull_request' && 'UI smoke' || 'UI tests' }}
     needs: scope
     if: needs.scope.outputs.docs_only != 'true'
-    runs-on: macos-15
+    runs-on: ${{ needs.scope.outputs.ui_tested_by != '' && 'ubuntu-latest' || 'macos-15' }}
     env:
       UI_PLAN: ${{ github.event_name == 'pull_request' && 'PocketSmoke' || 'PocketUI' }}
+      # The run that already passed the suite on this tree (ADR 0377), or empty: then every step runs.
+      TESTED_BY: ${{ needs.scope.outputs.ui_tested_by }}
     # A backstop for a hung run, not a budget. Was 60, and main's run on 2026-11-16 (`2f4719f`)
     # hit it: 67 tests, 0 failures, cancelled in the runner's cleanup, which the release gate
     # (`scripts/main-ui-green.sh`) reads as not green. The suite took 46 minutes there (42 on
@@ -210,23 +244,39 @@ jobs:
     # minutes with the build and boot, so 180 covers them.
     timeout-minutes: 180
     steps:
+      - name: Tree already tested
+        if: env.TESTED_BY != ''
+        run: |
+          echo "This commit's tree passed the whole UI suite in $TESTED_BY. It is not run again (ADR 0377)."
+          echo "This commit's tree passed the whole UI suite in $TESTED_BY, so it was not run again (ADR 0377)." \
+            >> "$GITHUB_STEP_SUMMARY"
+
       - uses: actions/checkout@v4
+        if: env.TESTED_BY == ''
 
       - name: Show Xcode
+        if: env.TESTED_BY == ''
         run: xcodebuild -version
 
       - name: Install tools
+        if: env.TESTED_BY == ''
         run: brew install xcodegen xcbeautify
 
       - name: Generate Xcode project
+        if: env.TESTED_BY == ''
         run: xcodegen generate
 
       - name: Boot the simulator
+        if: env.TESTED_BY == ''
         run: scripts/ci-simulator.sh "$SIM_NAME" "$SIM_OS"
 
       # Same retry allowance and the same reasons as the unit tests above (ADR 0146): one
       # retry, and every retry named by the report step.
+      #
+      # Keep this step's name: `scripts/ui-suite-passed-on-tree.sh` counts a dispatched run as proof
+      # only if a step called `Build & UI test` succeeded in it (ADR 0377).
       - name: Build & UI test
+        if: env.TESTED_BY == ''
         shell: bash
         run: |
           set -euo pipefail   # without pipefail, '| xcbeautify' masks xcodebuild failures
@@ -245,7 +295,7 @@ jobs:
 
       # Named apart from the unit job's `TestResults`: two artifacts in one run can't share a name.
       - name: Upload test results
-        if: always()
+        if: always() && env.TESTED_BY == ''
         uses: actions/upload-artifact@v4
         with:
           name: UITestResults
@@ -256,6 +306,6 @@ jobs:
           if-no-files-found: warn
 
       - name: Report retried tests
-        if: always()
+        if: always() && env.TESTED_BY == ''
         shell: bash
         run: scripts/report-test-retries.sh xcodebuild-raw.log

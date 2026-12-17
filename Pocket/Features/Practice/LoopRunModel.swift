@@ -178,14 +178,34 @@ final class LoopRunModel {
         }
     }
 
-    /// Loop the engine on the region, in seconds, against the loaded file's duration.
+    /// Loop the engine on the region, in seconds, against the loaded file's duration, or on `stretch` while
+    /// one is set (ADR 0376).
     private func armRegion() {
         guard engine.duration > 0 else { return }
+        if let stretch {
+            engine.setLoop(start: stretch.lowerBound, end: stretch.upperBound)
+            return
+        }
         let bounds: (start: Double, end: Double) = switch region {
         case .loop(let loop): (loop.start, loop.end)
         case .span(_, let start, let end): (start, end)
         }
         engine.setLoop(start: bounds.start * engine.duration, end: bounds.end * engine.duration)
+    }
+
+    /// **A stretch looped in place of the region** (ADR 0376 D3), in song seconds: *Count the new part* plays
+    /// only the part a loop has grown by, with its lead-in. `nil` loops the region.
+    private var stretch: ClosedRange<TimeInterval>?
+
+    /// Loop `stretch` from its start, or the region again from its start with `nil`. Only while stopped: the
+    /// count reads a stop as the end of a pass, so a stretch never starts in the middle of one. Before the
+    /// audio has loaded it's kept, and armed with the load.
+    func setStretch(_ stretch: ClosedRange<TimeInterval>?) {
+        guard transport == .stopped, stretch != self.stretch else { return }
+        self.stretch = stretch
+        guard loaded, !loadFailed else { return }
+        armRegion()
+        if let start = engine.loopRegion?.start { engine.seek(toSeconds: start) }
     }
 
     // MARK: - Transport

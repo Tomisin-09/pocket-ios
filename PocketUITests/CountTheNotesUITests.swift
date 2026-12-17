@@ -66,6 +66,85 @@ final class CountTheNotesUITests: UITestCase {
         attach(app, named: "transcribe-saved")
     }
 
+    // MARK: - A resized loop (ADR 0376)
+
+    /// A loop grown since its piece was counted (the seed counts *Verse riff* over its first half): the card
+    /// says so and puts counting next (D3), *Count the new part* opens the count on the part with its lead-in,
+    /// and Save adds the pass to the piece, keeping the piece as it was (D4).
+    @MainActor
+    func testCountingTheNewPartAddsToThePiece() {
+        let app = openActiveListening(on: "Verse riff", arguments: [UITestHooks.grownLoopArgument])
+
+        let steps = app.descendants(matching: .any)["transcribe.steps"]
+        XCTAssertTrue(reveal(steps, in: app), "no steps on the Transcribe card")
+        XCTAssertEqual(steps.label, "Count, next. Name, later. Tab, later.", "a grown loop has counting next")
+        let grown = app.staticTexts["transcribe.grown"]
+        let countNewPart = app.buttons["transcribe.countNewPart"]
+        XCTAssertTrue(reveal(countNewPart, in: app), "no Count the new part on the card")
+        XCTAssertTrue(grown.label.hasSuffix("more at the end."), "the line was: \(grown.label)")
+        attach(app, named: "transcribe-grown-loop")
+
+        countNewPart.tap()
+        XCTAssertTrue(app.navigationBars["Count the new part"].waitForExistence(timeout: Self.uiTimeout),
+                      "the count didn't open on the new part")
+        XCTAssertTrue(app.staticTexts["count.newPartLead"].exists, "no word on the shaded lead-in")
+        XCTAssertTrue(app.buttons["count.noNewNotes"].exists, "no No new notes before a pass")
+        let save = app.buttons["count.save"]
+        XCTAssertFalse(save.isEnabled, "Save with nothing counted")
+
+        // The lead-in and the part take about six seconds a pass at the loop's tempo: taps across one land
+        // in the part, and the ones in the lead-in aren't counted.
+        let play = app.buttons["count.playLoop"]
+        play.tap()
+        XCTAssertTrue(waitForLabel("Stop the loop", on: play), "the new part didn't start")
+        let pad = app.descendants(matching: .any)["count.pad"]
+        for _ in 0..<16 {
+            pad.tap()
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        attach(app, named: "count-new-part-playing")
+        play.tap()
+        XCTAssertTrue(waitForLabel("Play the loop", on: play), "the new part didn't stop")
+        XCTAssertTrue(save.isEnabled, "no tap landed in the new part")
+        XCTAssertFalse(app.buttons["count.noNewNotes"].exists, "No new notes beside a pass to save")
+        attach(app, named: "count-new-part-a-pass")
+
+        save.tap()
+        XCTAssertTrue(waitForDisappearance(of: app.navigationBars["Count the new part"]),
+                      "Save didn't close the sheet")
+        XCTAssertTrue(waitForLabel("Count, done. Name, next. Tab, later.", on: steps),
+                      "the steps didn't move on: \(steps.label)")
+        XCTAssertFalse(app.buttons["transcribe.countNewPart"].exists, "the card still asks for the new part")
+        let versions = app.buttons["versions.row"]
+        XCTAssertTrue(reveal(versions, in: app), "no Versions row")
+        XCTAssertEqual(versions.label, "Versions, 2", "the piece as it was isn't kept")
+        attach(app, named: "transcribe-new-part-saved")
+    }
+
+    /// A loop shortened since its piece was counted (the seed puts two notes past *Verse riff*'s end): the card
+    /// says how many, and *Take them out* takes them, saying where the whole piece is (D6).
+    @MainActor
+    func testTakingOutTheNotesPastTheEnd() {
+        let app = openActiveListening(on: "Verse riff", arguments: [UITestHooks.overhangArgument])
+
+        let trim = app.buttons["transcribe.trim"]
+        XCTAssertTrue(reveal(trim, in: app), "no Take them out on the card")
+        XCTAssertEqual(app.staticTexts["transcribe.outside"].label, "2 notes are past the loop's end now.")
+        XCTAssertEqual(trim.label, "Take them out")
+        attach(app, named: "transcribe-notes-outside")
+
+        trim.tap()
+        let trimmed = app.staticTexts["transcribe.trimmed"]
+        XCTAssertTrue(trimmed.waitForExistence(timeout: Self.uiTimeout), "the card didn't say what came out")
+        XCTAssertEqual(trimmed.label, "Took 2 notes out. The whole piece is in Versions.")
+        XCTAssertFalse(app.buttons["transcribe.trim"].exists, "Take them out stayed")
+        XCTAssertFalse(app.staticTexts["transcribe.outside"].exists, "the line stayed")
+        let versions = app.buttons["versions.row"]
+        XCTAssertTrue(reveal(versions, in: app), "no Versions row")
+        XCTAssertEqual(versions.label, "Versions, 2", "the whole piece isn't kept")
+        attach(app, named: "transcribe-notes-taken-out")
+    }
+
     // MARK: - Helpers
 
     /// Play, tap the pad three times while it plays, and stop, so the pass is finished and Save has it. A
@@ -101,11 +180,13 @@ final class CountTheNotesUITests: UITestCase {
                                     file: file, line: line)
     }
 
-    /// Song library ▸ the seeded song ▸ hold the loop ▸ *Active listening*.
+    /// Song library ▸ the seeded song ▸ hold the loop ▸ *Active listening*. `arguments` say how the song is
+    /// seeded: as it is, or with a resized loop (ADR 0376).
     @MainActor
-    private func openActiveListening(on loopName: String, file: StaticString = #filePath,
-                                     line: UInt = #line) -> XCUIApplication {
-        let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument], file: file, line: line)
+    private func openActiveListening(on loopName: String,
+                                     arguments: [String] = [UITestHooks.namingPieceArgument],
+                                     file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
+        let app = launchApp(extraArguments: arguments, file: file, line: line)
 
         let library = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Song library,")).firstMatch
         XCTAssertTrue(library.waitForExistence(timeout: Self.uiTimeout), "no Song library on Home",

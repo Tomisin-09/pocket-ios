@@ -181,6 +181,10 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
   tree. A UI break outside the smoke is therefore found after the merge, and the guard is on the
   release: **no release build until main's UI job is green** (`scripts/main-ui-green.sh`, run by
   `/ready-to-ship`). To run the whole suite on a branch first: `gh workflow run CI --ref <branch>`.
+  When that run passed on the exact tree the merge puts on `main` (merge `main` into the branch
+  first, then dispatch), `UI tests` on `main` names it and reports green instead of running the
+  suite again (`scripts/ui-suite-passed-on-tree.sh`, `docs/decisions/0377`). `PocketUI` skips
+  `PracticeRunUITests`, which the smoke runs and the suite proves twice more.
 - **Everywhere:** both jobs test on a pinned simulator, iPhone 16 Pro on iOS 18.5
   (`scripts/ci-simulator.sh`), and each fails if its plan ran no tests (`scripts/assert-tests-ran.sh`).
   A documentation-only change (`**/*.md`, `docs/**`, `LICENSE`) skips lint, build and tests and finishes in

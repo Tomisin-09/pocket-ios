@@ -25,6 +25,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
+  counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more
+  at the end.*) with **Count the new part**. That opens the count on just the part you added, with a beat
+  or two before it so you hear the way in. Taps there aren't counted, and each row shades them. Save adds
+  what you tapped to the piece and keeps every name you've given. **No new notes** tells it the new part had
+  nothing in it. Make a loop shorter, and the card says how many notes are now outside it, with **Take them
+  out**. Nothing is ever taken out unless you ask, since shortening a loop to drill one bar is common. Both
+  keep the piece as it was under **Versions**. *Name the notes* now opens on the first note still to name.
 - **An exercise can play chords** (ADR 0369). An exercise's **Backing** gains a **Chords** page, between
   **Drone** and **Groove**, as on the metronome. A drill with chords of its own (a chord change, Chords &
   Strum, a triads run, an arpeggio) has **Follow the drill's chords**, on to start: the band plays the
@@ -585,6 +593,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
   doesn't use. Debug builds only.
+
+### Changed — build and CI
+- **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The
+  whole suite takes about two hours now, and a branch dispatched before merging ran it twice: once on
+  the branch and once more on the same tree on `main`. When a dispatched run passed on the exact tree a
+  merge puts on `main`, `UI tests` there names that run and reports green in a minute or two. Any
+  other push runs the suite as before, so dispatch after merging `main` into the branch. `PocketUI`
+  also skips `PracticeRunUITests`, which the smoke runs and the suite proves twice more. The release
+  rule is unchanged: no release build until main's UI job is green.
 
 ## [1.6.1] — build 15, cut 2026-11-26
 

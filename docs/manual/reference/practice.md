@@ -263,7 +263,8 @@ The sheet closes, the loop stops, and the piece is on the card, with `Name the n
 under it. `Cancel` closes the sheet and keeps your passes until you leave `Active listening`: the card says
 how many you've counted, and they're still there when you open it again. Naming starts from the saved
 piece. Nothing is named on a pass, because `Clear` would throw the names away with it.
-`Name the notes` lays the saved piece out as a strip of numbered notes. Tap one to hear it with the
+`Name the notes` lays the saved piece out as a strip of numbered notes, and opens on the first one you
+haven't named yet. Tap one to hear it with the
 notes just before it, ending on it, so you hear how the line got there; each is ringed as it plays.
 *Hear 3 notes* at the top right of the strip sets how many: *Just the note*, up to eight, or *Up to the
 note*, which plays every note of the pass before it. Red Moon remembers it. Beside the play button,
@@ -391,6 +392,18 @@ Once every note has a name, a green *✓ All 98 named* sits under the tab. `Snag
 where you got stuck, with your lines, and tapping one opens `Name the notes` on that note. The piece is
 listed in the journal under `Pieces`. Saving another pass from `Count again` keeps this one as an earlier
 version.
+
+If you make the loop longer after counting it, the card says so under the piece: *The loop is longer than
+when you counted it: 3.2 s more at the end.* `Count the new part` opens the count on just the part you
+added. It plays from a beat or two before the new part, so you hear the way in, and each row shades that
+lead-in. Taps there aren't counted, and the pad says *Wait for the new part*. A loop that grew at its start
+plays on a little into what you'd counted instead. `Save` adds what you tapped to the piece, unnamed, and every
+name you've already given stays, so `Name the notes` opens on the first new note. If the part you
+added has nothing in it, `No new notes` tells the card so.
+
+If you make the loop shorter, the notes it no longer holds stay on the tab, since you might only be drilling
+one bar of it. The card says how many (*2 notes are past the loop's end now.*), and `Take them out` takes
+them off the piece. Either way, the piece as it was is kept in `Versions`.
 
 <!-- shot: reference/saved-piece | role: screen
      | alt: Active listening for the Verse riff scrolled to the Transcribe card: the piece's line, its tab, Snags on this piece with a line under one, then Watch it on the neck over Name the notes and Count again

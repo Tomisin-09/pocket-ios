@@ -13,6 +13,11 @@
 # ran, because a docs-only commit skips the job, and the code at the head is the code
 # that commit tested. That run must have passed. A cancelled, failed, timed-out or
 # still-running result is not green; push again or re-run it.
+#
+# Since ADR 0377 a green `UI tests` on main may not have run the suite itself: when a
+# dispatched run already passed it on the commit's exact tree, the job names that run
+# (in its log and summary) and reports success. Either way, green means that tree
+# passed the whole suite.
 
 set -eu
 

@@ -9,6 +9,9 @@
 - **Amended by:** ADR 0294 (2026-11-11) — a fifth plan, `PocketSmoke`: the `PocketUITests` target
   narrowed by `selectedTests`, which a pull request runs in place of `PocketUI`. `PocketUI` runs on
   pushes to `main`.
+- **Amended by:** ADR 0377 (2026-12-17) — `PocketUI` skips one class, `PracticeRunUITests`, which
+  stays in `PocketSmoke`: the full suite proves its path twice more. The other plans and the target
+  boundary stand.
 
 ## Context
 

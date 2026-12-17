@@ -39,6 +39,10 @@
   shows once there's a piece, because *Play it another way* is in there, and the footer reads *The song
   map, its tab and the Journal's Pieces show this one. Other ways to play it live in Versions.* The rest of
   D3 stands.
+- **Amended by:** ADR 0376 (A piece follows its loop when the loop is resized, 2026-12-17) — **D1**: the
+  Count step is *next* again once the loop has grown since the piece was counted. **D3**: under the piece,
+  the card says when the loop and the piece no longer match, with *Count the new part* or *Take them out*,
+  and *Name the notes* opens on the first unnamed note. The rest of D1 and D3 stands.
 
 ## Context
 

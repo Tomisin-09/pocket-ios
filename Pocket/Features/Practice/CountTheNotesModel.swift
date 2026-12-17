@@ -58,11 +58,18 @@ struct NamingResult: Equatable {
 /// Nothing here is saved until **Save**. The taps of a visit are scratch paper; a save copies one pass
 /// onto the loop as its piece, which the Journal lists under Pieces (ADR 0229). Naming starts from there,
 /// never from a pass (ADR 0234 D1).
+///
+/// **Counting a new part** (ADR 0376 D3, `part`): the loop has grown since its piece was counted, and only the
+/// part it grew by, with a lead-in, plays. The rows, the beats and the dots follow what plays, a tap in the
+/// lead-in isn't counted, and Save adds the pass to the piece instead of replacing it (D4). The host keeps
+/// one of these per part, beside the loop's own, so its passes last the visit too.
 @MainActor
 @Observable
-final class CountTheNotesModel {
+final class CountTheNotesModel: Identifiable {
 
     let loop: Loop
+    /// The part being counted, or `nil` for the whole loop.
+    let part: PieceFit.NewPart?
 
     private(set) var passes = TapPasses()
     /// The pass the player picked by tapping its row, if any.
@@ -78,8 +85,13 @@ final class CountTheNotesModel {
     private(set) var flashToken = 0
     /// Briefly true after a tap on the pad while stopped, to say why nothing counted.
     private(set) var nudgeToken = 0
+    /// Why the last nudge was: nothing playing, or a tap in a new part's lead-in (ADR 0376 D3).
+    private(set) var nudgedInLead = false
 
-    init(loop: Loop) { self.loop = loop }
+    init(loop: Loop, part: PieceFit.NewPart? = nil) {
+        self.loop = loop
+        self.part = part
+    }
 
     /// Built on first read, not in `init`: `EarTrainingView` creates one of these per `init`, which runs
     /// on every parent render, and `State` keeps only the first. A whole-song beat grid per render
@@ -93,16 +105,19 @@ final class CountTheNotesModel {
         let built = CountGrid(tempo: song?.tempoBPM, beatMap: song?.beatTimes ?? [],
                               anchors: song?.downbeatAnchors ?? [],
                               beatsPerBar: song?.beatsPerBar ?? 4, duration: song?.duration ?? 0,
-                              regionStart: loop.startSeconds, regionEnd: loop.endSeconds)
+                              regionStart: regionStart, regionEnd: regionStart + regionLength)
         gridCache = .some(built)
         return built
     }
 
     // MARK: - Reading
 
-    /// The region's start and length in song seconds, for placing dots.
-    var regionStart: TimeInterval { loop.startSeconds }
-    var regionLength: TimeInterval { loop.regionSeconds }
+    /// The region's start and length in song seconds, for placing dots: what plays, so a new part's with
+    /// its lead-in (ADR 0376 D3).
+    var regionStart: TimeInterval { part?.played.lowerBound ?? loop.startSeconds }
+    var regionLength: TimeInterval {
+        part.map { $0.played.upperBound - $0.played.lowerBound } ?? loop.regionSeconds
+    }
 
     /// Where a tap sits across the region, 0…1.
     func fraction(of seconds: TimeInterval) -> Double {
@@ -154,9 +169,16 @@ final class CountTheNotesModel {
         livePassID = runPass.map { passes.id(forRunPass: $0) }
     }
 
-    /// The tap pad's touch-down. Counts only while the loop plays; otherwise it says why.
+    /// The tap pad's touch-down. Counts only while the loop plays, and counting a new part, only in the part
+    /// (ADR 0376 D3); otherwise it says why.
     func tap(clock: LoopClockReading?) {
         guard let clock, let instant = TapTally.instant(at: clock) else {
+            nudgedInLead = false
+            nudgeToken += 1
+            return
+        }
+        if let part, !part.counts(instant.seconds) {
+            nudgedInLead = true
             nudgeToken += 1
             return
         }
@@ -212,9 +234,7 @@ final class CountTheNotesModel {
     }
 
     /// The loop's region, or `nil` for one with no length.
-    private var region: ClosedRange<TimeInterval>? {
-        loop.endSeconds > loop.startSeconds ? loop.startSeconds...loop.endSeconds : nil
-    }
+    private var region: ClosedRange<TimeInterval>? { loop.boundsInSeconds }
 
     /// The sheet's Done. The version it named is edited in place, the one in use or an earlier one (ADR
     /// 0375 D4), which is the only way a saved piece ever changes short of saving another pass over it. An
@@ -259,15 +279,32 @@ final class CountTheNotesModel {
     ///
     /// Returns false only when its save failed (ADR 0318). The pass is on the loop either way, so a retry
     /// saves the context rather than calling this again, which would keep a second copy.
+    ///
+    /// The piece records the loop's bounds as its span (ADR 0376 D1). **Counting a new part**, the pass joins
+    /// the piece in use instead (D4), which is kept as it was as an earlier version all the same.
     @discardableResult
     func save(context: ModelContext) -> Bool {
         guard let pass = targetPass, !pass.taps.isEmpty else { return true }
-        var piece = PieceTranscription(taps: pass.taps.map { PieceTranscription.Tap(seconds: $0.seconds) })
-        piece.changedAt = .now
-        loop.pieceVersions.save(piece)
+        if let part {
+            loop.addToPiece(pass.taps, part: part)
+        } else {
+            var piece = PieceTranscription(taps: pass.taps.map { PieceTranscription.Tap(seconds: $0.seconds) })
+            piece.changedAt = .now
+            piece.span = loop.boundsInSeconds.map(PieceSpan.init)
+            loop.pieceVersions.save(piece)
+        }
         guard context.saveOrLog() else { return false }
         haptic(.success)
         return true
+    }
+
+    /// **No new notes** (ADR 0376 D5): the piece covers the part now, and nothing is added. Returns false only
+    /// when its save failed (ADR 0318).
+    @discardableResult
+    func saveNothingNew(context: ModelContext) -> Bool {
+        guard let part else { return true }
+        loop.coverWithPiece(part)
+        return context.saveOrLog()
     }
 
     /// Record which strings the frets were placed on, only when there are frets to read against them.

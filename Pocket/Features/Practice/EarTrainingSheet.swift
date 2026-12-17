@@ -57,6 +57,14 @@ struct EarTrainingView: View {
     /// Count the notes (ADR 0225). Held here rather than in its sheet so the passes outlast it for the visit
     /// (ADR 0374 D5), and so the sheets can sit at this body's root, never on a row.
     @State private var counting: CountTheNotesModel
+    /// *Count the new part* (ADR 0376 D3): the count sheet on a part the loop has grown by, while it's up.
+    @State private var countingNewPart: CountTheNotesModel?
+    /// The last part counted, kept for the visit so its passes outlast its sheet too, until the part changes.
+    @State private var lastNewPart: CountTheNotesModel?
+    /// What the last *Take them out* took (ADR 0376 D6), said on the card until you leave.
+    @State private var trimmedLine: String?
+    /// A trim whose save failed (ADR 0318): the alert offers to try again.
+    @State private var trimFailed = false
 
     init(loop: Loop, player: ContinuousLoopPlayer, recorder: RecordingController,
          routineContext: RoutineRunContext?, namingAt: Int? = nil) {
@@ -98,7 +106,8 @@ struct EarTrainingView: View {
                                   onCount: { showingCount = true }, onEdit: { note in
                     stopForNaming()
                     counting.nameSaved(at: note, hearing: heard)
-                }, onVersions: { showingVersions = true }, onWatch: PieceNeck.canWatch(loop) ? {
+                }, onCountNewPart: countNewPart, onTrim: trimPiece, trimmedLine: trimmedLine,
+                                  onVersions: { showingVersions = true }, onWatch: PieceNeck.canWatch(loop) ? {
                     // Quiet first, as for naming: the sheet plays the loop itself.
                     stopForNaming()
                     showingWatch = true
@@ -141,10 +150,24 @@ struct EarTrainingView: View {
                 showingCount = false
             })
         }
+        // The new part's count (ADR 0376 D3), on the same sheet. The player loops only the part while it's up,
+        // and the loop again once it's gone, however it went.
+        .sheet(item: $countingNewPart, onDismiss: newPartClosed) { model in
+            CountTheNotesSheet(model: model, player: player, togglePlay: {
+                LoopTransport.toggle(player, recorder: recorder, onStopped: finishTake)
+            }, onSaved: {
+                stopForNaming()
+                countingNewPart = nil
+            })
+        }
+        .saveFailedAlert(isPresented: $trimFailed) {
+            if !modelContext.saveOrLog() { trimFailed = true }
+        }
         // The count follows the loop from here, not from its sheet (D6), so a loop started before the sheet
         // opens counts from the right pass.
         .onChange(of: player.isPlaying) { _, playing in
             if playing { counting.loopStarted() } else { counting.loopStopped() }
+            if playing { countingNewPart?.loopStarted() } else { countingNewPart?.loopStopped() }
         }
         .sheet(item: Bindable(counting).naming, onDismiss: namingClosed) { request in
             // Spelled for the key the sheet's request was made in (ADR 0305 D3), which the player still plays.
@@ -181,6 +204,34 @@ struct EarTrainingView: View {
     private func stopForNaming() {
         finishTake()
         player.stop()
+    }
+
+    /// *Count the new part* (ADR 0376 D3): quiet first, as for naming, then the player loops the part with its
+    /// lead-in, and the sheet opens on it. The same part again keeps its passes from earlier in the visit.
+    private func countNewPart(_ part: PieceFit.NewPart) {
+        stopForNaming()
+        let model = lastNewPart?.part == part ? lastNewPart : CountTheNotesModel(loop: loop, part: part)
+        lastNewPart = model
+        player.focus(on: part.played)
+        countingNewPart = model
+    }
+
+    /// The new part's sheet has gone, by Save, Cancel or a swipe: the take finished, and the player loops the
+    /// loop again.
+    private func newPartClosed() {
+        finishTake()
+        player.focus(on: nil)
+    }
+
+    /// *Take them out* (ADR 0376 D6): the notes outside the loop come off the piece, which is kept whole as an
+    /// earlier version, and the card says what came out. A failed save says so (ADR 0318).
+    private func trimPiece() {
+        guard let removed = loop.trimPieceToLoop() else { return }
+        let words = TranscribeCard.trimmed(count: removed, chords: loop.loopType == .chords)
+        trimmedLine = words
+        haptic(.success)
+        AccessibilityNotification.Announcement(words).post()
+        if !modelContext.saveOrLog() { trimFailed = true }
     }
 
     /// The naming sheet has gone: silence, then Watch if its banner asked for it (ADR 0373 D6). The names

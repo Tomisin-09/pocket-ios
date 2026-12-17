@@ -5,6 +5,8 @@ import SwiftUI
 /// finished row to pick it for saving.
 ///
 /// When passes agree, you have the count. Nothing here compares them for you.
+///
+/// Counting a new part (ADR 0376 D3), each row shades the lead-in, where a tap isn't counted.
 struct PassRowsView: View {
     let model: CountTheNotesModel
     let player: ContinuousLoopPlayer
@@ -20,7 +22,8 @@ struct PassRowsView: View {
                     model.selectedPassID = pass.id
                 } label: {
                     PassRow(title: "Pass \(pass.id)", fractions: pass.taps.map { model.fraction(of: $0.seconds) },
-                            count: pass.count, marks: marks, isSelected: pass.id == model.targetPass?.id)
+                            count: pass.count, marks: marks, isSelected: pass.id == model.targetPass?.id,
+                            lead: model.part?.lead)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Pass \(pass.id), \(pass.count) \(pass.count == 1 ? "note" : "notes")")
@@ -54,7 +57,7 @@ private struct LivePassRow: View {
             let taps = passID.flatMap { model.passes.pass(id: $0)?.taps } ?? []
             PassRow(title: "Now", fractions: taps.map { model.fraction(of: $0.seconds) },
                     count: taps.count, marks: marks, isSelected: false, isLive: true,
-                    playhead: position.map { playheadFraction(within: $0.within) })
+                    playhead: position.map { playheadFraction(within: $0.within) }, lead: model.part?.lead)
                 .onChange(of: position?.pass) { _, pass in model.noteLive(runPass: pass) }
                 .onAppear { model.noteLive(runPass: position?.pass) }
         }
@@ -77,6 +80,9 @@ private struct PassRow: View {
     let isSelected: Bool
     var isLive = false
     var playhead: Double?
+    /// The lead-in counting a new part (ADR 0376 D3), across the row, 0…1: shaded, with a line where the new
+    /// part starts or ends.
+    var lead: ClosedRange<Double>?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -108,6 +114,17 @@ private struct PassRow: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             ZStack(alignment: .leading) {
+                if let lead, lead.upperBound > lead.lowerBound {
+                    Rectangle()
+                        .fill(PocketColor.surfaceEmphasis)
+                        .frame(width: (lead.upperBound - lead.lowerBound) * width, height: 22)
+                        .offset(x: lead.lowerBound * width)
+                    // The edge of the new part: the lead's inner end.
+                    Rectangle()
+                        .fill(PocketColor.practice.opacity(0.6))
+                        .frame(width: 1.5, height: 22)
+                        .offset(x: (lead.lowerBound > 0 ? lead.lowerBound : lead.upperBound) * width - 0.75)
+                }
                 Rectangle()
                     .fill(PocketColor.gridLine)
                     .frame(height: 1)

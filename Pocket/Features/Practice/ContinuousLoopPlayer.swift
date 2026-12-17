@@ -233,6 +233,14 @@ final class ContinuousLoopPlayer {
 
     // MARK: - Count the notes (ADR 0225)
 
+    /// **Loop a stretch of the song in place of the loop** (ADR 0376 D3), in song seconds, or the loop again
+    /// with `nil`: *Count the new part* plays only what the loop has grown by, with a lead-in. Stops first, so
+    /// a host with a take finishes it before calling this. The host puts the loop back when its sheet goes.
+    func focus(on stretch: ClosedRange<TimeInterval>?) {
+        if isPlaying { stop() }
+        model.setStretch(stretch)
+    }
+
     /// The loop's clock at this instant, or `nil` unless it is looping. What a tap reads.
     func loopClock() -> LoopClockReading? { model.loopClock() }
 

@@ -254,6 +254,8 @@ enum SongMapCopy {
                                             tuningLabel: source.piece.tuningLabel)
             copied.changedAt = now
             copied.copiedAt = now
+            // Counted, as far as the card is concerned, over the loop it's written into (ADR 0376 D1).
+            copied.span = PieceSpan(start: target.start, end: target.end)
             return Copy(name: name, start: target.start, end: target.end, piece: copied)
         }
     }

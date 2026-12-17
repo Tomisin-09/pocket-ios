@@ -57,7 +57,10 @@ Run these before every commit that touches app code. Do not push until all pass.
 > The whole suite (`PocketUI`) runs as `UI tests` on the push to `main`, once
 > per merge, and the required job does not run there. So a UI break outside the
 > smoke shows up after the merge: when a change reworks a screen, run the suite
-> on the branch first with `gh workflow run CI --ref <branch>`. The guard is on
+> on the branch first with `gh workflow run CI --ref <branch>`. **Dispatch on the
+> branch's final commit, after merging `main` into it:** a push to `main` whose
+> exact tree a dispatched run already passed doesn't run the suite again. It
+> names that run and goes green in a minute or two (ADR 0377). The guard is on
 > the release: **no release build until main's UI job is green.**
 > `scripts/main-ui-green.sh` checks it, and `/ready-to-ship` runs that script.
 
