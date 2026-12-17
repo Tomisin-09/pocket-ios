@@ -16,6 +16,9 @@
   },
   "testTargets": [
     {
+      "skippedTests": [
+        "PracticeRunUITests"
+      ],
       "target": {
         "containerPath": "container:Pocket.xcodeproj",
         "identifier": "23D16638A9045581F3F038B5",

@@ -594,6 +594,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
   doesn't use. Debug builds only.
 
+### Changed — build and CI
+- **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The
+  whole suite takes about two hours now, and a branch dispatched before merging ran it twice: once on
+  the branch and once more on the same tree on `main`. When a dispatched run passed on the exact tree a
+  merge puts on `main`, `UI tests` there names that run and reports green in a minute or two. Any
+  other push runs the suite as before, so dispatch after merging `main` into the branch. `PocketUI`
+  also skips `PracticeRunUITests`, which the smoke runs and the suite proves twice more. The release
+  rule is unchanged: no release build until main's UI job is green.
+
 ## [1.6.1] — build 15, cut 2026-11-26
 
 ### Changed
