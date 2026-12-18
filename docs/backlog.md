@@ -280,6 +280,14 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   over it; templates with nothing to read keep a required field. Still open, with its own ADR: a key
   finder from Name the notes, offering a loop's key and never applying it, since ADR 0225 keeps every
   label the player's.
+- **Quizzes.** Agreed 12-03 as interval and chord-progression ear training, and parked for more
+  thought and our own recorded sounds. Both are now met, and on 12-18 the fretboard joined them.
+  **Proposed: ADR 0378** (12-18, on `pocket-554`): eight quizzes in three groups, mixed into rounds of
+  10, 15 or 20; recorded guitar only; a door in Home's Learn section in place of the tile beside
+  Toolkit; Name the note free and the other seven on the plan (Tomisin, 12-18); a saved quiz is an
+  exercise. It amends ADR 0094 T2c, T3 and T6 and ADR 0263 D2 and D4, not ADR 0070, which is about
+  playing only. Change the site's *"The app will never tell you you're wrong"* when the feature ships,
+  not before. Mockup (private): https://claude.ai/artifact/SvXJcvdG8RCajEwRWPH7Vn.
 
 ### Parked
 
@@ -287,11 +295,6 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   that path. The Start button's medium haptic is the suspect. Test with System Haptics off first.
 - **Combining chord and scale practice**: a chord, then 2–3 notes of its scale, then the next chord.
   It grew out of "finish on a chord after a scale shape" and needs thinking through.
-- **Quizzes (interval and chord-progression ear training).** Tomisin is happy to change the site's
-  *"The app will never tell you you're wrong"*, but the feature needs more thought, and our own
-  recorded sounds first, so it's for a future update. The rule to amend then is ADR 0094 T2c and T3,
-  not ADR 0070, which is already about playing only. Change the site's line when the feature ships,
-  not before.
 - **Seeing the next note while playing an exercise** (Tomisin, 12-03; parked the same day). On the
   run screen the neck would ring the next note or two, on or off per exercise. Mocked up as the
   RunNext artboard in the neck-editor mockup. Parked because it helps at slow tempos and is not

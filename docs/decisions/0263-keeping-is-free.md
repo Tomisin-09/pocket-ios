@@ -17,6 +17,11 @@
   *"It brings the moon themes too."*, and the theme door has its own two lines. The rule stands.
 - **Amended by:** ADR 0314 (2026-11-23) — **D2**: the themes' exception covers their icons too: a moon's
   App Icon other than Blood Moon's is behind the plan, under a door of its own. The rule stands.
+- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **D2**: a quiz round practises, so the
+  quizzes are the plan, except Name the note, which is free: Tomisin's call, recorded as an exception the
+  way the Practice log's is. **D4**: the quiz door has its own two lines on the wall, and the wall's
+  general sentence, Settings ▸ Your plan and Help & FAQs name the quizzes. Home's Quizzes tile, beside
+  Toolkit, draws no lock. The rule stands.
 - **Relates to:** 0208 (Home's *This week* strip, the Practice log's only door) · 0142 (a Journal
   caption opens its unit) · 0224 (a take that belongs to no unit) · 0235 D6 (the tile beside Toolkit) ·
   0167 (references, which the next ADR gives a library) · 0070 (never grades, at every tier)

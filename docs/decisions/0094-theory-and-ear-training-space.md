@@ -10,6 +10,12 @@
   tally … is out of bounds" is narrowed: a count of what the player heard, tapped and named by the
   player, is not an app-scored tally. T2c and T3 stand unchanged. Name the notes is T2b
   call-and-response on the player's own recording.
+- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **T2c**: a quiz may ask a question and show
+  the right answer, about what the player knows (notes, intervals, chords, progressions), never about
+  how they play. **T3**: a round may end with how many answers were right, shown once and kept nowhere;
+  streaks, XP, levels, accuracy over time and leaderboards stay out. **T6**: the floor is no longer
+  always free for quizzes: Name the note is free, and the other seven are the plan. T1, T2a, T2b, T4
+  and T5 stand, and so does the rest of T6.
 
 ## Context
 

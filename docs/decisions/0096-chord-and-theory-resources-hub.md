@@ -15,6 +15,10 @@
   **ADR 0312** (2026-11-22/23, for 1.6) — D3's indigo goes: the Toolkit is **pink** in Blood Moon, 12.0
   from the Metronome's plum where the indigo sat 3.9 away, terracotta under Pink Moon, corn under Harvest
   Moon and jade under Cold Moon. D3's purpose stands, and is what the move serves.
+- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **H2** and **H3**: the app's theory and
+  ear training now include quizzes, which say which answer is right. They have their own door beside
+  Toolkit, not a row in the hub, and the hub itself still never quizzes. Nothing scores playing, there
+  are no streaks and no XP, and H1 and H4 stand.
 
 ## Ratified decisions (2026-07-17)
 
