@@ -6,6 +6,9 @@
 - **Amends:** ADR 0276 — **D1**: the line leads with the player, not the songs. The listing's opening
   is now *"Red Moon is a practice studio for guitar players who learn from everywhere."* *Practice studio*,
   *adds up* and *nobody is marking you* all stand, as do D2 to D4.
+- **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **D1**: *Nobody is marking you* stops
+  being true once quizzes ship, so the line changes in that release, in words chosen then. The rest of
+  D1 stands, and so do D2 to D5.
 - **Relates to:** 0167 (where you learned it: the references this ADR's roof rests on) · 0070 (no
   grading, which is why the fourth verb is *keep it*, not *score it*) · 0132 (the click that thins) ·
   0278 (Help's first question)
