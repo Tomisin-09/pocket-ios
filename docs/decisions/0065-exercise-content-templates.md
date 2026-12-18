@@ -23,7 +23,7 @@
   drawn drill can carry a length per slot, in twelfths of a beat, and its notes' beats are worked out from
   them; a note can be tied to the one before. An even run is still the grid and is stored as before; beats
   stored per note stay deferred. T4's value blob stands, at version 1.
-- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **T3**: the reserved `flashcard` kind is
+- **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **T3**: the reserved `flashcard` kind is
   taken up as the quiz surface, with no metronome, for a saved quiz, and build item 4 is no longer
   deferred. The other kinds and rules stand.
 

@@ -17,7 +17,7 @@
   *"It brings the moon themes too."*, and the theme door has its own two lines. The rule stands.
 - **Amended by:** ADR 0314 (2026-11-23) — **D2**: the themes' exception covers their icons too: a moon's
   App Icon other than Blood Moon's is behind the plan, under a door of its own. The rule stands.
-- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **D2**: a quiz round practises, so the
+- **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **D2**: a quiz round practises, so the
   quizzes are the plan, except Name the note, which is free: Tomisin's call, recorded as an exception the
   way the Practice log's is. **D4**: the quiz door has its own two lines on the wall, and the wall's
   general sentence, Settings ▸ Your plan and Help & FAQs name the quizzes. Home's Quizzes tile, beside

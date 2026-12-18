@@ -282,7 +282,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   label the player's.
 - **Quizzes.** Agreed 12-03 as interval and chord-progression ear training, and parked for more
   thought and our own recorded sounds. Both are now met, and on 12-18 the fretboard joined them.
-  **Proposed: ADR 0378** (12-18, on `pocket-554`): eight quizzes in three groups, mixed into rounds of
+  **Decided: ADR 0378** (2026-12-18, on `pocket-554`): eight quizzes in three groups, mixed into rounds of
   10, 15 or 20; recorded guitar only; a door in Home's Learn section in place of the tile beside
   Toolkit; Name the note free and the other seven on the plan (Tomisin, 12-18); a saved quiz is an
   exercise. It amends ADR 0094 T2c, T3 and T6 and ADR 0263 D2 and D4, not ADR 0070, which is about

@@ -1,6 +1,6 @@
 # ADR 0378 — Quizzes: Red Moon checks what you know, never how you play
 
-- **Status:** Proposed 2026-12-18. Tomisin agreed to quizzes on 12-03 (interval and chord-progression ear
+- **Status:** Accepted 2026-12-18. Tomisin agreed to quizzes on 12-03 (interval and chord-progression ear
   training). The backlog parked them for more thought and until the app had its own recorded sounds,
   and named the rules this ADR amends. On 12-17 they asked what an education layer could look like,
   with Oolimo as the benchmark. On 12-18 they shaped the quizzes over several rounds of a mockup
@@ -11,7 +11,8 @@
     - Two notes: *"something like the screenshots"*, three of Oolimo's, with the root as a square and
       the other strings crossed out. Then every interval to the octave: *"lets expand it to minor 2nds,
       3rds, 6ths and 7ths, major 2nds, 6ths, and 7ths, octaves and tritones"*.
-    - Hear the gap: *"with the interval identification, lets also include intervals going down"*.
+    - Hear the gap: *"with the interval identification, lets also include intervals going down"*. Asked
+      whether that meant Hear the gap or notes below the root in Two notes: *"I meant hear the gap"*.
     - Triads: *"in terms of root, 1st and 2nd inversions"*.
     - Chord tones on the neck: *"i'd want to seperate it from the by ear"*.
     - Progressions: *"multiple choice questions"* too, and Fill the gaps *"with 3 left out like in the
@@ -24,7 +25,8 @@
   - D7: *"its own section in the homepage, replacing the custom toolkit feature"*.
   - D8: I recommended that a saved quiz be an exercise. Tomisin accepted it: *"yes, start the ADR"*.
   - D9: I recommended that every quiz be free. Tomisin decided otherwise: *"I only want 1 quiz, the name
-    the note quiz, to be free, the others would have to be paid for"*.
+    the note quiz, to be free, the others would have to be paid for"*. Asked whether a saved Name the
+    note should run free as an exercise: *"It doesn't matter because exercises are in the paid plan"*.
   - What stays out: the fretboard page (*"let's drop the fretboard page, we'll just focus on the
     quizzes"*).
 
@@ -32,9 +34,9 @@
   describes, carries their changes since: the intervals and going down (D2), the fret markers (D4) and
   the one free quiz (D9). The rest is mine. The list and its sheets (D3) and how an answer shows (D4)
   were in those passes, and so were the free list's locks and a stand-in for the wall (D9). The details
-  of what is kept (D5), the time a round logs (D10) and the build order (D11) were not, and are proposed
-  here for Tomisin to accept or change. Every name is a working name (*"we'll come back on the
-  names"*).
+  of what is kept (D5), the time a round logs (D10) and the build order (D11) were not. This ADR's pull
+  request proposed them, and Tomisin accepted them: *"Yeah I accept the proposals"*. Every name is a
+  working name (*"we'll come back on the names"*).
 - **Date:** 2026-12-18
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
@@ -247,7 +249,8 @@ decided in its slice, with a screenshot, beside the other tiles (0197).
   and come back only in a round with the plan.
 - **An exercise is an exercise.** *Save as exercise* makes one, so it sits behind *New exercise*, and a
   saved quiz runs behind *Exercise* and *Routine*, as every drill does (0263 D1). That includes a saved
-  Name the note (see Open). No new door for these.
+  Name the note, though the same quiz is free on the list: exercises are the plan, Tomisin's call
+  (Status). No new door for these.
 - **The free line's words** (0263 D4): the wall's general sentence, Settings ▸ Your plan and Help & FAQs
   (*What's free, and what is the plan for?* and *What happens if I stop paying?*) name the quizzes: the
   one free, the seven on the plan. All three say the same. Their words are chosen in slice 3 (D11).
@@ -295,6 +298,8 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
   quiz keeps the questions missed, not the score (D5).
 - **Every quiz free**, my first recommendation, beside the free Toolkit. Tomisin chose one free quiz
   (D9).
+- **A saved Name the note free as an exercise.** That would be a second exception, inside the drills
+  0263 D1 keeps on the plan. Tomisin: exercises are the plan (D9).
 
 ## What stays out
 
@@ -318,9 +323,6 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
   choice is to hide the neck quizzes on bass, or draw four strings and play the guitar an octave down.
   It's decided before slice 3.
 - **Drag** as a second way to answer Two notes.
-- **A saved Name the note.** As an exercise it runs behind *Exercise* and *Routine*, as every drill does
-  (D9), though the same quiz is free on the list. Letting a free player run it there too would be
-  another exception, and is Tomisin's call.
 - **The new wording** of the listing's line (0279 D1) and of the site's lines, decided when quizzes
   ship.
 

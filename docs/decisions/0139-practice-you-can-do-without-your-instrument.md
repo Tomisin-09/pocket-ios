@@ -14,7 +14,7 @@
   0073 (goal-driven candidate derivation), ADR 0129 (sessions sized in blocks), ADR 0116
   (multi-instrument — which is why the user-facing name isn't "off-guitar"), ADR 0136 (freeform
   blocks — the extension point in Slice 2), ADR 0070 / 0094 (nothing grades, nothing listens).
-- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **O7**: a saved quiz serves `know.notes`,
+- **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **O7**: a saved quiz serves `know.notes`,
   `know.intervals` and `know.chord-construction`, so the planner can resolve them; `create.songwriting`
   still has nothing. It is the theory surface the Alternatives sent to an ADR of its own. **O8**: an
   off-guitar session may hold a quiz, which says which answer is right; nothing listens, and nothing is

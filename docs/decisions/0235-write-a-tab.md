@@ -40,7 +40,7 @@
   the writer with it, under the taps. **D3**: the shared neck is drawn as the neck, with *Chords*, then *Into
   it*, *Bend* and *Vibrato* behind a *Techniques* row. The rest of D2 and D3 stands: a tab with no notes and
   no title is never kept.
-- **Amended by:** ADR 0378 (Quizzes, proposed 2026-12-18) — **D6**: the tile beside Toolkit opens
+- **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **D6**: the tile beside Toolkit opens
   Quizzes. The player's choice goes, and with it the hold menu, *Beside Toolkit* in Settings ▸ Practice
   and the *Hold to change* caption. The stored key stays, unread. Every tool the tile could open is
   still in Toolkit. D1 to D5 and D7 to D9 stand.
