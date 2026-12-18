@@ -288,6 +288,8 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   exercise. It amends ADR 0094 T2c, T3 and T6 and ADR 0263 D2 and D4, not ADR 0070, which is about
   playing only. Change the site's *"The app will never tell you you're wrong"* when the feature ships,
   not before. Mockup (private): https://claude.ai/artifact/SvXJcvdG8RCajEwRWPH7Vn.
+  **Slice 1, the guitar player, built** on `pocket-555-quiz-guitar-player` (2026-12-18). It is heard on
+  Settings ▸ Developer ▸ *Quiz guitar* and owes a listen on the phone before slice 2 builds on it.
 
 ### Parked
 

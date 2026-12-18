@@ -593,6 +593,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
   doesn't use. Debug builds only.
+- **The quizzes' guitar can be heard before any quiz is built on it** (ADR 0378, slice 1). Debug
+  builds only: Settings ▸ Developer ▸ *Quiz guitar* plays the recorded guitar on a small engine of its
+  own, as the quizzes will. It plays a note at a string and fret, two notes one after the other or
+  together, a chord as the band voices it, a progression, and three of the quizzes' phrasings with the
+  mockup's timings. Every note alone, E2 to E5, is brought to the same loudness: the recordings run
+  17 LU apart, the high notes the quietest. The band still plays them as they are. The screen shows
+  what the phone measures as it plays.
 
 ### Changed — build and CI
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The

@@ -364,3 +364,82 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
     and `sessions.md`;
   - PROJECT.md, `docs/architecture.md` and the CHANGELOG.
 - **The backlog:** *Quizzes* moves from Parked to Agreed, not built, and points here.
+
+## Verification
+
+### Slice 1: the guitar player
+
+Built on `pocket-555-quiz-guitar-player` on 2026-12-18 and checked on the simulator (iPhone 17, iOS
+26.5). **It has not been heard on the phone yet.** D6 and D11 ask for that before slice 2 builds on it.
+
+- **What was built.** `GuitarPhrase` (pure) is what the player plays. `QuizGuitarScore` (pure, a
+  `PlayedNotes`) is its timeline. `QuizGuitar` is the player, on an engine of its own, over the band's
+  `NoteVoice`, `NotesFeed` and `GuitarBank`. `QuizGuitarDebugView` is Settings ▸ Developer ▸ *Quiz
+  guitar*, in Debug builds only.
+- **Decided while building, for the phone to confirm:**
+  - *One after the other* lets the first note go over 25 ms as the second is picked, so it never
+    sounds like the two together.
+  - A new phrase stops what the last left sounding over 60 ms, as a hand landing on the strings, and
+    drops what the last still had to play. One question's sound never runs on under the next one's.
+  - A phrase is placed whole, a slice and a little past what the audio thread has rendered
+    (`Reach.safe`). Nothing waits on a timer, so a locked phone only puts it later by up to a slice,
+    85 ms.
+  - **Every note alone is equally loud: −23 LUFS at its loudest 400 ms.** The medium recordings run
+    from G2's −15.3 LUFS down to E5's −32.6. A strum hides the gap, but a note alone doesn't, and E5
+    would come in 17 LU under G2. Each recording is brought to −23 from its measured loudness, from
+    −7.7 dB for G2 to +9.6 dB for E5. This is for the quizzes only: the band still plays the
+    recordings as they are. −23 is about where the band's guitar strums an open chord. Open E and G,
+    D, Em, C, strummed at the band's level, hit −23.0 and −22.4.
+  - Strings picked together share one note's power, 1/√n each. A chord still hits up to 1.6 LU
+    harder than a note alone, because strings an octave apart add up to more than their power.
+  - Only the medium pick is used. The band keeps the hard pick for accents, and a quiz has none.
+  - The timings are the mockup's: 0.8 s between an interval's notes, and a chord every 1.15 s.
+- **Unit tests.** They render offline only, with no real-time audio test, as the Consequences ask.
+  The whole unit-test plan ran 5,976 tests with 0 failures.
+  - `GuitarPhraseTests` (8) covers:
+    - every spot E2 to E5;
+    - a note;
+    - both kinds of interval;
+    - a shape, low to high, 11 ms a string;
+    - seven chords of five kinds, each struck as the band strikes it;
+    - a progression's lifts;
+    - joining phrases.
+  - `QuizGuitarScoreTests` (10), at 1 kHz, covers:
+    - where a phrase lands;
+    - a strum's share;
+    - a string struck again;
+    - a new chord letting go of what it leaves out;
+    - a new phrase and a stop;
+    - letting go of what the audio thread is done with;
+    - the nearest recording, with the medium pick, at its level;
+    - each recording's level;
+    - the version.
+  - `QuizGuitarRenderTests` (8) plays the real score and feed into a `NoteRenderer`. It checks:
+    - where a phrase is placed, awake and locked;
+    - a strum and an interval arriving on their samples;
+    - a new phrase stopping the last.
+
+    Then, from the shipped notes, it checks:
+    - every spot to the 12th fret playing from a recording a semitone or less away;
+    - each recording as loud as the table says;
+    - every note alone;
+    - every kind of phrase.
+- **How loud**, measured as each phrase's loudest 400 ms with BS.1770 K-weighting, from the shipped
+  notes:
+  - Every note from E2 to E5 alone is within 0.2 LU of −23 and peaks between −9.4 and −12.8 dBFS.
+  - The phrases range from −23.2 LUFS (the top three strings at the 12th fret) to −21.4 (G, D, Em,
+    C). The loudest peak is −7.6 dBFS.
+- **Each new test fails when what it guards is broken.** Seven mutants were tried. Each was caught by
+  the tests aimed at it, read from the log by name:
+  - a strum crossed high to low;
+  - an interval's first note not letting go;
+  - a new phrase not stopping the last;
+  - the hard pick read for the medium;
+  - a note let go a frame late;
+  - E5's measured loudness 1 dB off, caught by the recording check and by the every-note check at
+    E♭5 and E5;
+  - a strum's share dropped, caught by the strum and phrase checks, with the progression peaking at
+    −0.65 dBFS.
+- **The Debug screen**, drawn in a hosted window: every section is laid out and nothing is clipped.
+  The guitar reaches *Ready* on the simulator, with notes loaded in 0.21 s, 48 kHz, a 10 ms I/O
+  buffer and 11.6 ms slices.

@@ -499,6 +499,37 @@ plays them yet (D7). `GuitarRhythm.level` plays Reggae, all ups on three strings
 rhythm is about as loud. `ChordSchedule.ringSeconds` (9 s) lets a note go only once it has rung out:
 the guitar's 8 s last 8.5 s played a semitone down.
 
+**The quizzes' guitar** (ADR 0378 D6, slice 1). The quizzes have a player of their own beside the
+band, because the band takes a root and a quality, not a shape, and plays only on its transport.
+`GuitarPhrase` (pure) is what it plays: strings picked at frets, each at a time into the phrase and at
+a share of a note's power, and lifts, the strings let go. It builds:
+- a note;
+- an interval, either the second note `intervalGap` (0.8 s) after the first, which lets go as the
+  second is picked, or the two together as a down-strum crosses them;
+- a shape;
+- a chord, fretted from `ProgressionResolver.shape` as the band frets it;
+- a progression, a chord every 1.15 s, each lifting the strings it leaves out (0362 D4).
+
+Strings picked together share a note's power, at 1/√n each. `QuizGuitarScore` (pure, a `PlayedNotes`)
+places a phrase on a sample the audio thread hasn't reached. A string struck again or lifted stops over
+25 ms. A new phrase stops what the last left sounding over 60 ms and drops what it still had to play.
+Each note is read from the nearest medium recording in `GuitarBank`. Every recording is brought from its
+measured loudness (`recordedLoudness`: G2 −15.3 to E5 −32.6 LUFS at the loudest 400 ms, K-weighted) to
+`noteLoudness`, −23, so every note alone is as loud as the next. The band plays the recordings as they
+are.
+
+`QuizGuitar` (`@MainActor`, `@Observable`) runs the score on an `AVAudioEngine` of its own, with one
+`NoteVoice` and a `NotesFeed`, as the band does. It works like this:
+- it loads the bank off the main thread once;
+- it waits for the audio thread's first slice;
+- it places each phrase whole at `Reach.safe`, a slice and a little past what has been rendered, so
+  nothing waits on a timer while the screen is locked;
+- it lets go of its claim on the session (`AudioSessionClaim`) 0.3 s after it closes.
+
+It is heard first on Settings ▸ Developer ▸ *Quiz guitar* (`QuizGuitarDebugView`, Debug only). Its
+tests render offline only: `QuizGuitarRenderTests` plays the real score and feed into a `NoteRenderer`
+with no engine.
+
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
 place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece
 at a strength as the cut names them, with a trim that makes the grooves about as loud as each other
