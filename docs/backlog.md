@@ -66,6 +66,15 @@ fit, nothing moves on Pause, and the loop run screen fits whole. Tomisin accepte
 (*"accept the SE wrap, log it in the backlog"*), so 0371 merges with it. A later pass could cap the
 caption's and the line's text size, as ADR 0363 capped the chord card's.
 
+ADR 0378's shots at AX5 on the SE (2026-12-19) found **a word wider than its column breaks in two.**
+Home's tiles do it: *Journ/al*, *Toolki/t*, and now *Quizz/es* (since renamed *Puzzles*), which took the
+player's tile beside Toolkit with the same tile, so the fault is older than 0378. On the list *Which progressi/on?*
+does it: at AX5, *progression?* is wider than any row on the SE, even with the row's picture gone (the
+slice-3 branch drops it at the accessibility sizes). Giving the words more room can't mend this, so the
+choice is the type: cap it past a size, as ADR 0363 capped the chord card's, or let a long word shrink.
+One decision for the app, not each screen. Slice 3 fixed what it brought otherwise: the list's bar, the
+round's counter, the rows, the pills, the interval chips, the answer card and the end screen.
+
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 
 With Red Moon behind another app (Photos), in Low Power Mode, the scheduler's fills were held up (the
@@ -288,6 +297,25 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   exercise. It amends ADR 0094 T2c, T3 and T6 and ADR 0263 D2 and D4, not ADR 0070, which is about
   playing only. Change the site's *"The app will never tell you you're wrong"* when the feature ships,
   not before. Mockup (private): https://claude.ai/artifact/SvXJcvdG8RCajEwRWPH7Vn.
+  **Slice 1, the guitar player, built** on `pocket-555-quiz-guitar-player` (2026-12-18), heard on the
+  phone on Settings ▸ Developer ▸ *Quiz guitar* that day and kept as it was. **Slice 2, the quiz
+  engine, built** on `pocket-556-quiz-engine` and committed as `a8f0e88f` (2026-12-19): pure,
+  unit-tested, nothing on screen. Slice 1 was *"simply testing"* (Tomisin, 12-18), so the two go to
+  `main` in one pull request. **Slice 3** (the Learn door, the Quizzes list, rounds, and missed
+  questions in the store and the backup) built on `pocket-557-quiz-learn-door` (2026-12-19), on top
+  of slice 2, with its manual page. After Tomisin played it on the phone (2026-12-19) the app calls
+  them **Puzzles** (the code keeps *quiz*), a wrong answer has a red ✗, a note rings 1.5 to 2.5 s, and
+  the notes' tiles under Triads' and the chord-tone answers play. **Decided 2026-12-19 by ADR 0379,
+  after the design canvas was approved:** Name the note's options (notes, frets and strings, with four
+  presets), the way to a place from a landmark rather than counting from the nut, opt-in *Slow answers
+  come back* (no clock, no score; Tomisin's speed bonus would be a score), and three more puzzles on the
+  plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
+  whether the eight earlier puzzles' choices play after the answer (ADR 0378, Open). The
+  full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
+  site's lines are owed with the release. **Slice 4**, save as exercise, is next. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
+  strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no
+  new sound. A real bass would need a recording of its own: Karoryfer Growlybass is listed as CC0, not
+  yet checked.
 
 ### Parked
 
@@ -4737,8 +4765,9 @@ dedicated theory/ear-training context isn't bound by it. Worth its own ADR befor
   no-grading line: **reference/exploration** tools (interval player, chord voicer that sounds the
   shape, scale/mode explorer with audio over the existing 12-scale catalog) and **call-and-response,
   self-judged** drills (app plays → you echo on guitar → *you* decide; nothing listens or scores).
-  **App-scored right/wrong quizzes are forbidden** (ADR 0094 T2c) — that's the bright line. No
-  streaks/scores/XP. Direction ratified in ADR 0094; **no build scheduled yet.** A "coach that
+  **App-scored right/wrong quizzes are forbidden** (ADR 0094 T2c) — that's the bright line. *(Amended
+  by ADR 0378: a quiz may ask what the player knows and show the right answer, never about how they
+  play; see **Quizzes** under Agreed.)* No streaks/scores/XP. Direction ratified in ADR 0094; **no build scheduled yet.** A "coach that
   explains the theory" is an **AI** feature → ADR 0092, deferred/paid.
 - **Saved custom chords — "My chords" (ADR 0095). DONE (pocket-151):** the placer gains an explicit
   **Save to My chords** button; saved voicings persist as a standalone `SavedChord` `@Model` (voicing as

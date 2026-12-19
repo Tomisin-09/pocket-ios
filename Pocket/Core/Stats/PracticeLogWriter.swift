@@ -46,7 +46,8 @@ enum PracticeLogWriter {
         switch kind {
         case .metronome: metronomeMinimumSeconds
         case .songPlayerLoop, .exploring: SongPlayerTime.floorSeconds
-        case .exercise, .loop, .earLoop, .improvise, .song, .other: minimumSeconds
+        // A round only logs once it reaches its end screen (ADR 0378 D10), so it keeps the usual floor.
+        case .exercise, .loop, .earLoop, .improvise, .song, .quiz, .other: minimumSeconds
         }
     }
 

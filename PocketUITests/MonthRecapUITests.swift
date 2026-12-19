@@ -9,8 +9,9 @@ import XCTest
 /// Photos key in Info.plist. Ends on the sheet, as the other share tests do.
 ///
 /// The card that leads the log is shown only in a month's first week, so it is pinned by the unit
-/// tests (`MonthRecapTests`), not here. Launched with `-seedLastMonth`, which writes practice into last
-/// month whatever the store holds, so the row exists however earlier tests left the simulator.
+/// tests (`MonthRecapTests`), not here. Launched with `-seedLastMonth`, which makes sure last month has
+/// practice and a new tempo whatever the store holds, so the row exists and the recap opens on Tempos
+/// however earlier tests and the date left the simulator (`LastMonthSeedTests`).
 final class MonthRecapUITests: UITestCase {
 
     @MainActor

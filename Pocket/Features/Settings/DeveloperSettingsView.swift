@@ -34,6 +34,15 @@ struct DeveloperSettingsView: View {
                      + "file's start, level, length and pitch measured.")
             }
 
+            // Hear the quizzes' guitar before any quiz screen is built on it (ADR 0378 D11).
+            Section {
+                NavigationLink("Quiz guitar") { QuizGuitarDebugView() }
+                    .accessibilityIdentifier("developer.quizGuitar")
+            } footer: {
+                Text("The recorded guitar as the quizzes will play it: a note, two notes, a chord, a "
+                     + "progression, with what the phone measures as it plays.")
+            }
+
             Section {
                 Button("Reset naming prompt", role: .destructive, action: resetNamingPrompt)
                 Button("Reset first-launch intake", role: .destructive, action: resetIntake)

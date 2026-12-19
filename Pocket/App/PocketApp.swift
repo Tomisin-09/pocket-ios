@@ -44,9 +44,9 @@ struct PocketApp: App {
             // test that pins the card to *Routine* leaves it pinned for the next test and the next
             // run, and `reference/home` is shot through that card.
             AppSettings.resetJumpBackInPreference()
-            // The tile beside Toolkit is the same trap (ADR 0235 D6): a test that changes it would change
-            // it for every test after, and for Home's figures.
-            AppSettings.resetHomeTool()
+            // The Quizzes list's ticks, settings and length are the same trap (ADR 0378 D3): a test that
+            // ticks a quiz would tick it for every test after, and for the list's figures.
+            AppSettings.resetQuizChoices()
             // And the References library's grouping (ADR 0275): a test that groups it by site would
             // leave every later test, and the library's figure, reading other sections.
             AppSettings.resetReferencesLayout()

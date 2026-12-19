@@ -33,7 +33,7 @@ struct ToolkitView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                // One list, `ToolkitSection`, which the Home tile beside Toolkit offers too (ADR 0235 D6).
+                // One list, `ToolkitSection` (ADR 0235 D2).
                 // Every row is free (ADR 0263 D1), so none draws a lock.
                 ForEach(ToolkitSection.allCases) { section in
                     NavigationLink { ToolkitDestination(section: section) } label: {

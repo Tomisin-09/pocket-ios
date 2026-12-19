@@ -1,0 +1,191 @@
+import Foundation
+
+/// What Name the note and Find the note say (ADR 0378 D2, ADR 0379 D1–D4): the titles, how a note is named
+/// in what the puzzle asks, the way to a place from a note the player knows, and the answers.
+extension QuizCopy {
+    // MARK: - A note's name
+
+    /// The notes of a major key, from its tonic, each letter once: F♯ major has E♯ (ADR 0379 D1). The tonic
+    /// is named as ADR 0123 has it, the player's preference deciding F♯ or G♭.
+    static func keyNotes(_ tonic: Int, preference: NoteSpelling) -> [(pitchClass: Int, name: String)] {
+        let key = ProgressionKey(tonic: tonic)
+        return NoteOptions.majorScale.map { degree in
+            ((tonic + degree) % 12, key.rootName(of: ProgressionStep(degree), preference: preference))
+        }
+    }
+
+    /// A major key's name: "E♭ major".
+    static func keyName(_ tonic: Int, preference: NoteSpelling) -> String {
+        "\(ProgressionKey(tonic: tonic).tonicName(preference: preference)) major"
+    }
+
+    /// A note as the puzzle names its answer: in a key, the key's spelling; otherwise both names where it
+    /// has two ("C♯ / D♭").
+    static func note(_ pitchClass: Int, in options: NoteOptions, preference: NoteSpelling) -> String {
+        if options.notes == .key, let name = keyNote(pitchClass, in: options, preference: preference) { return name }
+        let chip = noteChip(pitchClass, in: options, preference: preference)
+        return chip.flat.map { "\(chip.name) / \($0)" } ?? chip.name
+    }
+
+    /// A note on a dot or in a title: in a key, the key's spelling; otherwise the player's (ADR 0123).
+    static func shortNote(_ pitchClass: Int, in options: NoteOptions, preference: NoteSpelling) -> String {
+        keyNote(pitchClass, in: options, preference: preference) ?? preference.name(pitchClass: pitchClass)
+    }
+
+    /// Name the note's chip: in a key, the key's name; otherwise the sharp, with the flat under it for one of
+    /// the five between the naturals.
+    static func noteChip(_ pitchClass: Int, in options: NoteOptions,
+                         preference: NoteSpelling) -> (name: String, flat: String?) {
+        if let name = keyNote(pitchClass, in: options, preference: preference) { return (name, nil) }
+        let sharp = NoteSpelling.sharps.name(pitchClass: pitchClass)
+        let flat = NoteSpelling.flats.name(pitchClass: pitchClass)
+        return (sharp, sharp == flat ? nil : flat)
+    }
+
+    private static func keyNote(_ pitchClass: Int, in options: NoteOptions, preference: NoteSpelling) -> String? {
+        guard options.notes == .key else { return nil }
+        return keyNotes(options.key, preference: preference).first { $0.pitchClass == pitchClass }?.name
+    }
+
+    // MARK: - Name the note
+
+    static let nameTheNoteTitle = "Name this note"
+
+    /// Where the dot is: "The open A string." or "Fret 3 on the A string."
+    static func whereLine(_ spot: NeckSpot, on neck: QuizNeck) -> String {
+        let onString = string(spot.string, on: neck)
+        return spot.fret == 0 ? "The open \(onString) string." : "Fret \(spot.fret) on the \(onString) string."
+    }
+
+    static func whereLine(_ question: NameTheNoteQuestion) -> String { whereLine(question.spot, on: question.neck) }
+
+    static func headline(_ question: NameTheNoteQuestion, right: Bool, preference: NoteSpelling) -> String {
+        let name = note(question.pitchClass, in: question.options, preference: preference)
+        return right ? name : "It's \(name)"
+    }
+
+    /// Under a right answer that took a while, where slow answers come back (ADR 0379 D3).
+    static let slowAnswer = "It took a while, so it comes back in your next round."
+
+    // MARK: - The way to a place (ADR 0379 D2)
+
+    /// How the answer finds a place from a note the player knows: an open string, a 12th fret or a dot, and
+    /// at most one shape and one fret from it.
+    static func routeLine(to spot: NeckSpot, on neck: QuizNeck) -> String {
+        guard let route = NeckRoute(to: spot, on: neck) else { return "" }
+        switch route.way {
+        case .openString:
+            return "The open strings, low to high: \(openStrings(on: neck))."
+        case .octave:
+            return "Fret 12 is the open string, an octave up."
+        case .onADot:
+            return "On a dot. " + dotsLine(spot.string, on: neck)
+        case .besideLandmark:
+            guard let landmark = route.landmarks.first else { return "" }
+            if landmark.fret == 0 { return "One fret above the open \(string(spot.string, on: neck))." }
+            let name = routeName(landmark, on: neck)
+            if landmark.fret == 12 { return "One fret below \(name) at fret 12." }
+            let side = landmark.fret < spot.fret ? "above" : "below"
+            return "One fret \(side) \(name), the dot at \(landmark.fret)."
+        case .shape(let shape, let then):
+            guard let landmark = route.landmarks.first else { return "" }
+            let move = then > 0 ? " Then one fret up." : (then < 0 ? " Then one fret down." : "")
+            return landmarkPhrase(landmark, on: neck) + shapePhrase(shape) + move
+        }
+    }
+
+    /// A string's dots by name: "The A string's dots: C at 3, D at 5, E at 7, F♯ at 9."
+    static func dotsLine(_ string: Int, on neck: QuizNeck) -> String {
+        let names = NeckRoute.dotFrets.sorted()
+            .map { "\(routeName(NeckSpot(string: string, fret: $0), on: neck)) at \($0)" }
+            .joined(separator: ", ")
+        let isHighE = NeckRoute.position(string, on: neck) == 5
+        guard !isHighE else { return "The high E's dots are the low E's: \(names)." }
+        return "\(capitalised(own(string, on: neck))) dots: \(names)."
+    }
+
+    /// A landmark's note, by its sharp: the dots are learned by those names.
+    private static func routeName(_ spot: NeckSpot, on neck: QuizNeck) -> String {
+        NoteSpelling.sharps.name(pitchClass: (neck.midi(spot) ?? 0) % 12)
+    }
+
+    /// "the low E's", "the A string's".
+    private static func own(_ string: Int, on neck: QuizNeck) -> String {
+        let name = Self.string(string, on: neck)
+        return name.hasPrefix("low ") || name.hasPrefix("high ") ? "the \(name)'s" : "the \(name) string's"
+    }
+
+    /// "The open low E", "G, the low E's dot at 3", "E, the A string's fret 12".
+    private static func landmarkPhrase(_ landmark: NeckSpot, on neck: QuizNeck) -> String {
+        if landmark.fret == 0 { return "The open \(string(landmark.string, on: neck))" }
+        let place = landmark.fret == 12 ? "fret 12" : "dot at \(landmark.fret)"
+        return "\(routeName(landmark, on: neck)), \(own(landmark.string, on: neck)) \(place)"
+    }
+
+    private static func shapePhrase(_ shape: NeckRoute.Shape) -> String {
+        switch shape {
+        case .octaveSkippingAString: ", an octave up: skip a string, two frets on."
+        case .octaveOnTheB: ", an octave up on the B string: two frets back."
+        case .sameNoteOnTheD: ", the same note on the D string: five frets back."
+        case .sameNoteOnTheG: ", the same note on the G string: four frets on."
+        case .sameNoteOnTheB: ", the same note on the B string: five frets on."
+        }
+    }
+
+    // MARK: - Find the note (ADR 0379 D4)
+
+    static func findTitle(_ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
+        let name = shortNote(question.pitchClass, in: question.options, preference: preference)
+        return question.isEveryPlace ? "Find every \(name)" : "Find \(name)"
+    }
+
+    /// Under the title: the string, or where every place is looked for.
+    static func findSub(_ question: FindTheNoteQuestion) -> String {
+        guard let spot = question.spot else {
+            let frets = capitalised(fretsWords(question.options))
+            return question.options.asksEveryString(on: question.neck)
+                ? frets : "\(frets), \(stringsWords(question.options, on: question.neck, lower: true))"
+        }
+        return "On the \(string(spot.string, on: question.neck)) string"
+    }
+
+    /// Under the neck while one string waits for a tap.
+    static func findHint(_ question: FindTheNoteQuestion) -> String {
+        guard let spot = question.spot else { return "" }
+        return "Tap a fret on the \(string(spot.string, on: question.neck)) string"
+    }
+
+    /// Every place, while it's looked for: "Found 2 of 5".
+    static func found(_ count: Int, of total: Int) -> String { "Found \(count) of \(total)" }
+    static let showTheRest = "Show the rest"
+
+    static func findHeadline(_ question: FindTheNoteQuestion, right: Bool, preference: NoteSpelling) -> String {
+        guard question.isEveryPlace else {
+            let name = shortNote(question.pitchClass, in: question.options, preference: preference)
+            return right ? name : "Here's \(name)"
+        }
+        let count = question.places.count
+        return right ? "All \(count) found" : "Here are all \(count)"
+    }
+
+    static func everyOther(_ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
+        "Every other \(shortNote(question.pitchClass, in: question.options, preference: preference)) is circled."
+    }
+
+    /// Every place, by string and fret, low string first: "Low E 3, D 5, G 12."
+    static func placesLine(_ places: [NeckSpot], on neck: QuizNeck) -> String {
+        capitalised(places.map { place($0, on: neck) }.joined(separator: ", ")) + "."
+    }
+
+    /// How the places of one note line up across the neck: the octave shape.
+    static func octaveLine(on neck: QuizNeck) -> String {
+        neck.strings.count == 6
+            ? "Skip a string for the octave: two frets on from the low E or A, three from the D or G."
+            : "Skip a string for the octave: two frets on from the E or A."
+    }
+
+    /// "A 3", "G open", "low E 8".
+    static func place(_ spot: NeckSpot, on neck: QuizNeck) -> String {
+        "\(string(spot.string, on: neck)) \(spot.fret == 0 ? "open" : "\(spot.fret)")"
+    }
+}

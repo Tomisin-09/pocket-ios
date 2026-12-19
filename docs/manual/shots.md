@@ -54,6 +54,10 @@ marker grammar in [README.md](README.md).
 | `metronome/screen` | `screen` | `metronome` | Metronome open, 96 BPM, 4/4, stopped |  |
 | `metronome/settings-sheet` | `screen` | `metronome` | Metronome open, meter control tapped, scrolled to the top |  |
 | `metronome/tempo-controls` | `band` | `metronome` | Metronome open, 96 BPM |  |
+| `puzzles/answer` | `screen` | `puzzles` | a Name the note round, a question answered wrongly |  |
+| `puzzles/end` | `screen` | `puzzles` | a Name the note round of 10 finished, two questions missed |  |
+| `puzzles/list` | `screen` | `puzzles` | Home ▸ Puzzles after a launch, Name the note ticked, 15 questions |  |
+| `puzzles/settings` | `screen` | `puzzles` | Home ▸ Puzzles, the arrow on Fill the gaps tapped |  |
 | `reference/exercises-library` | `screen` | `practice` | seeded library, Practice ▸ Exercises, the first-run drills present |  |
 | `reference/home` | `screen` | `home-and-library` | seeded library, Home, one song recently practised |  |
 | `reference/journal` | `screen` | `tools-and-journal` | seeded library, Journal, notes and a take across two days |  |
@@ -125,4 +129,4 @@ marker grammar in [README.md](README.md).
 | `toolkit/tune-settings` | `screen` | `toolkit` | Toolkit ▸ Tuner, Tune settings tapped, top of the sheet |  |
 | `toolkit/tuner` | `screen` | `toolkit` | Toolkit ▸ Tuner, microphone allowed, a string sounding | iPhone — the tuner needs a microphone hearing a real string; a simulator has none and photographs an idle gauge |
 
-109 shots across 18 pages.
+113 shots across 19 pages.

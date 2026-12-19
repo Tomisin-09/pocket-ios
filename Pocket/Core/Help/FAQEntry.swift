@@ -241,15 +241,16 @@ extension FAQEntry {
                 + "After b, the number is the pitch the bend reaches, not a fret you press.",
               area: .tab),
 
-        // MARK: Your plan (ADR 0256; the free line as ADR 0263 moved it). No price is written here: the
-        // prices are the storefront's, and the wall and Settings ▸ Your plan state them in the player's
-        // own currency.
+        // MARK: Your plan (ADR 0256; the free line as ADR 0263 moved it, with the quizzes as ADR 0378 D9
+        // has them). No price is written here: the prices are the storefront's, and the wall and
+        // Settings ▸ Your plan state them in the player's own currency.
         .init(question: "What's free, and what is the plan for?",
               answer: "Your songs are free for good: import them, play them, slow them down, and keep "
-                + "your loops and markers. So are the Metronome, your Journal and Practice log, and "
-                + "everything in the Toolkit: My chords, My progressions, My tabs, the Tuner, the "
-                + "Glossary and this help. The plan is for practising: drills, routines, Today's "
-                + "session, the loop trainer, Active listening, Improvise and Watch it on the neck. It "
+                + "your loops and markers. So are the Metronome, your Journal and Practice log, "
+                + "everything in the Toolkit (My chords, My progressions, My tabs, the Tuner, the "
+                + "Glossary and this help) and the Name the note puzzle. The plan is for practising: "
+                + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
+                + "Watch it on the neck and the other ten puzzles. It "
                 + "also brings the moon themes: Blood Moon is free, and the other seven come with the "
                 + "plan. Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
                 + "and the plan's screen says how long it lasts.",
@@ -266,9 +267,10 @@ extension FAQEntry {
                 + "is one plan, and new features join it.",
               area: .plan),
         .init(question: "What happens if I stop paying?",
-              answer: "Nothing you made is deleted. Your songs, loops and markers, your Journal and the "
-                + "Toolkit stay open, and the practice screens wait behind the plan, just as you left "
-                + "them. Settings ▸ Your data can always export everything, plan or not.",
+              answer: "Nothing you made is deleted. Your songs, loops and markers, your Journal, the "
+                + "Toolkit and Name the note stay open, and the practice screens and the other puzzles "
+                + "wait behind the plan, just as you left them. Settings ▸ Your data can always export "
+                + "everything, plan or not.",
               area: .plan),
         .init(question: "I paid once, but my monthly plan is still renewing",
               answer: "Paying once doesn't cancel a subscription, and Red Moon can't cancel one for you. "

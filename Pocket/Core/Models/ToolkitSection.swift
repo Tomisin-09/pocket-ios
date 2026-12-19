@@ -6,16 +6,15 @@ struct ToolkitRowInfo: Equatable, Sendable {
     let icon: String
     let title: String
     let subtitle: String
-    /// The row's spoken label, and the Home tile's when the tile opens it (ADR 0197 D2: a destination's
-    /// label is the UI tests' contract).
+    /// The row's spoken label (ADR 0197 D2: a destination's label is the UI tests' contract).
     let spoken: String
 }
 
-/// **The Toolkit's rows**, in one place (ADR 0235 D2, D6): the hub draws its rows from this list, and the
-/// Home tile beside Toolkit offers exactly these, so the two can't disagree about what the Toolkit holds.
+/// **The Toolkit's rows**, in one place (ADR 0235 D2): the hub draws its rows from this list.
 /// `check-manual.py` C2 reads the titles here and holds `toolkit.md` to them.
 ///
-/// The raw values are what the tile's choice is stored as, so they never change.
+/// The raw values were what the Home tile's choice was stored as (ADR 0235 D6, retired by ADR 0378 D7);
+/// they still never change, since a stored value is still on the phone.
 enum ToolkitSection: String, CaseIterable, Identifiable, Sendable {
     case myChords, myProgressions, myTabs, references, tuner, glossary, help
 
@@ -36,7 +35,7 @@ enum ToolkitSection: String, CaseIterable, Identifiable, Sendable {
                            spoken: "My tabs, tabs you write on the neck")
         case .references:
             // ADR 0264 D4: a thing you keep, so after My tabs. A bookmark, not the books the mockup drew:
-            // the Toolkit's own Home tile is `books.vertical.fill`, and this row can be the tile beside it.
+            // the Toolkit's own Home tile is `books.vertical.fill`.
             ToolkitRowInfo(icon: "bookmark", title: "References", subtitle: "Where you learned it",
                            spoken: "References, where you learned it")
         case .tuner:

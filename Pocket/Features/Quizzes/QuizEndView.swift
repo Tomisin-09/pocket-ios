@@ -1,0 +1,145 @@
+import SwiftUI
+
+/// A round's end (ADR 0378 D5): how many were right, once, and nowhere after; the questions missed, each to
+/// hear again; that they come back sooner, as slow answers do where the player asked (ADR 0379 D3); and that
+/// Red Moon keeps which were missed, not the score.
+struct QuizEndView: View {
+    let model: QuizRoundModel
+    let anotherRound: () -> Void
+    let done: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var progress: QuizRoundProgress { model.progress }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(QuizCopy.endTitle(model.quizzes, settings: model.settings))
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                score
+                if progress.missed.isEmpty {
+                    Text(QuizCopy.noneMissed)
+                        .font(.futura(.callout))
+                        .foregroundStyle(PocketColor.textPrimary)
+                        .padding(.top, 8)
+                } else {
+                    missed
+                }
+                if progress.slow > 0 {
+                    Text(QuizCopy.slowComeBack(progress.slow))
+                        .font(.futura(.subheadline))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(UITestHooks.quizSlowComeBack)
+                }
+                Text(QuizCopy.keepsMissedNotScore)
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                // At the accessibility sizes the buttons follow the words, so the missed questions get the
+                // screen: pinned, on the SE at AX5 they covered every row.
+                if typeSize.isAccessibilitySize {
+                    buttons
+                        .padding(.top, 8)
+                        .padding(.bottom, 12)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if !typeSize.isAccessibilitySize {
+                buttons
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
+                    .padding(.bottom, 12)
+                    .background(PocketColor.background)
+            }
+        }
+    }
+
+    private var score: some View {
+        let shown = QuizCopy.score(right: progress.right, answered: progress.answered, asked: progress.items.count)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(shown.number)
+                .font(.system(size: 64, weight: .bold, design: .monospaced))
+                .foregroundStyle(PocketColor.textPrimary)
+            Text(shown.words)
+                .font(.futura(.title2))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(UITestHooks.quizScore)
+    }
+
+    private var missed: some View {
+        let questions = progress.missed
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(QuizCopy.missedHeading)
+                .font(.futura(.callout, weight: .bold))
+                .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 8)
+            ForEach(Array(questions.prefix(QuizCopy.missedShown).enumerated()), id: \.offset) { _, question in
+                row(question)
+            }
+            if questions.count > QuizCopy.missedShown {
+                Text(QuizCopy.andMore(questions.count - QuizCopy.missedShown))
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+            Text(QuizCopy.comeBackSooner)
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func row(_ question: QuizQuestion) -> some View {
+        let words = QuizCopy.missed(question, preference: model.spelling)
+        return HStack(spacing: 12) {
+            Button { model.play(question.sound) } label: {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(PocketColor.toolkit)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(PocketColor.toolkitCircleWash))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Hear \(words.name)")
+            VStack(alignment: .leading, spacing: 1) {
+                Text(words.name)
+                    .font(.futura(.callout, weight: .bold))
+                    .foregroundStyle(PocketColor.textPrimary)
+                Text(words.detail)
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 6)
+        .padding(.leading, 6)
+        .padding(.trailing, 12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceStandard))
+        .accessibilityIdentifier(UITestHooks.quizMissedRow)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 8) {
+            QuizWideButton(title: QuizCopy.anotherRound, action: anotherRound)
+                .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+            Button(action: done) {
+                Text(QuizCopy.done)
+                    .font(.futura(.callout))
+                    .foregroundStyle(PocketColor.toolkit)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(UITestHooks.quizDone)
+        }
+    }
+}

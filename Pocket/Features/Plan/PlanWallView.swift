@@ -7,6 +7,9 @@ import SwiftUI
 /// here."* first (D4), because the first thing a lapsed player fears is that it has gone.
 struct PlanWallView: View {
     let door: PlanDoor
+    /// The title, where it's more particular than the door's: a quiz's wall is titled with the quiz
+    /// (ADR 0378 D9).
+    var title: String?
     /// After Pay once over a renewing monthly (D5 step 2). The host presents Apple's manage sheet,
     /// because this view is replaced by the screen it guards the moment the purchase lands.
     let onPayOnceOverRenewal: () -> Void
@@ -40,7 +43,7 @@ struct PlanWallView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
-        .navigationTitle(door.title)
+        .navigationTitle(title ?? door.title)
         .navigationBarTitleDisplayMode(.inline)
     }
 }

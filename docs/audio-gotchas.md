@@ -89,6 +89,12 @@ that paid for it.
       → ADR 0352 D2
 - [ ] **Derive headroom from the click's loudest peak, don't write it as a number**, so retuning the
       click can't eat it unnoticed. → ADR 0352 D4, ADR 0140 §5
+- [ ] **A sample library's notes aren't one level.** Meta Steel Guitar's medium notes run from G2's
+      −15.3 to E5's −32.6 LUFS, the high notes the quietest. A strum hides that, but a note played
+      alone doesn't, so measure every recording before playing one alone. → ADR 0378 D6
+- [ ] **Measure a short phrase by its loudest 400 ms, not its integrated loudness.** Integrated
+      loudness averages every gated block, so two notes read 4 LU over the second alone only because
+      they have two attacks. The loudest moment is what's heard as a level jumping. → ADR 0378 D6
 
 ## Testing
 

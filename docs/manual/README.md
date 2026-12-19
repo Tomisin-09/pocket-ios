@@ -74,6 +74,7 @@ inside them is the order that was already there.
 | `journal-and-practice-log` | Write down what happened, and look back at it | Slice C |
 | `metronome` | The click on its own | Slice C |
 | `toolkit` | Tuner, saved chords, glossary, help | Slice C |
+| `puzzles` | Check what you know about the neck, intervals and progressions | ADR 0378 |
 
 **The rest**
 
@@ -192,7 +193,7 @@ human, and it is the first thing to reread when a page starts to feel thin.
 - **Streaks, "this year", weekly goals on the Practice log.** These do not exist and are checked for by
   name, because there is no legitimate use of those words here.
 - **Ear training and theory as *creatable* templates.** Ear training shipped as a loop mode, now called Active listening.
-- **Any price, any trial length, or what is free and what is the plan.** StoreKit owns the numbers and the app's own plan screens own the line (ADR 0256); a manual page that names either is stale the day it changes. Say *the plan* and stop.
+- **Any price, any trial length, or what is free and what is the plan.** StoreKit owns the numbers and the app's own plan screens own the line (ADR 0256); a manual page that names either is stale the day it changes. Say *the plan* and stop. A page may still say which of its own screen's things are free where the screen shows it with a lock, as `toolkit` (My progressions), `reference/settings` (themes and icons) and `puzzles` (Name the note, which ADR 0378 D9 asks it to name) do; the general line stays the app's.
 - **Instruments beyond guitar and 4-string bass.** Ukulele and the rest are parked (ADR 0116).
 - **Take sharing.** Parked pending legal advice (ADR 0150).
 - ~~**The bundled demo song.**~~ **Resolved 2026-08-13, and it is not parked.** Walked in the

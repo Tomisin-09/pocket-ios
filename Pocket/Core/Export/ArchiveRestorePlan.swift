@@ -15,6 +15,7 @@ struct RestoreExistingKeys: Sendable, Equatable {
     var savedChordUIDs: Set<UUID> = []
     var savedProgressionUIDs: Set<UUID> = []
     var metronomePresetUIDs: Set<UUID> = []
+    var missedQuizQuestionUIDs: Set<UUID> = []
     var writtenTabUIDs: Set<UUID> = []
     var routineUIDs: Set<UUID> = []
     var goalUIDs: Set<UUID> = []
@@ -58,7 +59,7 @@ struct RestorePlan: Sendable, Equatable {
     /// a *practice log*, not `PracticeRun`s (ADR 0176 renamed that screen, and the copy follows it).
     enum Kind: String, Sendable, CaseIterable, Identifiable {
         case songs, exercises, savedChords, savedProgressions, writtenTabs, metronomePresets, routines
-        case goals, longTermGoals, practiceLog, journal, takes
+        case goals, longTermGoals, practiceLog, journal, takes, missedQuizQuestions
 
         var id: String { rawValue }
 
@@ -76,6 +77,7 @@ struct RestorePlan: Sendable, Equatable {
             case .practiceLog: return "Practice log"
             case .journal: return "Journal entries"
             case .takes: return "Takes"
+            case .missedQuizQuestions: return "Missed puzzle questions"
             }
         }
     }
@@ -152,7 +154,9 @@ extension RestorePlan {
             line(.longTermGoals, keys: archive.longTermGoals.map(\.uid), existing: existing.longTermGoalUIDs),
             line(.practiceLog, keys: archive.practiceRuns.map(\.id), existing: existing.runUIDs),
             line(.journal, keys: archive.journal.map(\.uid), existing: existing.journalUIDs),
-            line(.takes, keys: archive.takes.map(\.uid), existing: existing.takeUIDs)
+            line(.takes, keys: archive.takes.map(\.uid), existing: existing.takeUIDs),
+            line(.missedQuizQuestions, keys: (archive.missedQuizQuestions ?? []).map(\.uid),
+                 existing: existing.missedQuizQuestionUIDs)
         ]
         plan.lines = lines.compactMap { $0 }
 
