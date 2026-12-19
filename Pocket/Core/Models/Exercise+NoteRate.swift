@@ -24,7 +24,8 @@ extension Exercise {
         case .fretboard: fretboardContent.map { NoteRate(perBeat: $0.notesPerBeat) }
         case .strumming: strumPattern.map { NoteRate(perBeat: $0.slotsPerBeat) }
         case .strumChords: strumChordSheet.map { NoteRate(perBeat: $0.strumPattern.slotsPerBeat) }
-        case .chords, .metronome: nil
+        // Puzzles are answered, not played to a beat (ADR 0378 D8).
+        case .chords, .metronome, .flashcard: nil
         }
     }
 

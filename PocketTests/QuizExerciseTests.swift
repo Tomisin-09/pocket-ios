@@ -1,0 +1,180 @@
+import XCTest
+@testable import Pocket
+
+/// A saved round of puzzles (ADR 0378 D8, ADR 0380): its content as a Puzzles exercise keeps it, the name it
+/// starts with, and what it works on.
+final class QuizExerciseTests: XCTestCase {
+
+    private func content(_ quizzes: Set<Quiz>, length: Int = 15) -> QuizExerciseContent {
+        guard let content = QuizExerciseContent(quizzes: quizzes, settings: QuizSettings(), length: length) else {
+            preconditionFailure("a content with puzzles")
+        }
+        return content
+    }
+
+    private func decode(_ json: String) throws -> QuizExerciseContent {
+        try JSONDecoder().decode(QuizExerciseContent.self, from: Data(json.utf8))
+    }
+
+    // MARK: - The content
+
+    func testNoPuzzlesIsNoContent() {
+        XCTAssertNil(QuizExerciseContent(quizzes: [], settings: QuizSettings(), length: 15))
+    }
+
+    func testALengthOffTheListStartsAtFifteen() {
+        XCTAssertEqual(content([.twoNotes], length: 20).length, 20)
+        XCTAssertEqual(content([.twoNotes], length: 12).length, 15)
+    }
+
+    func testItComesBackAsItWasSaved() throws {
+        var settings = QuizSettings()
+        settings.gapPlays = .together
+        settings.hide = .three
+        guard let saved = QuizExerciseContent(quizzes: [.hearTheGap, .fillTheGaps], settings: settings,
+                                              length: 10) else { return XCTFail("no content") }
+        let data = try JSONEncoder().encode(saved)
+        XCTAssertEqual(try JSONDecoder().decode(QuizExerciseContent.self, from: data), saved)
+    }
+
+    func testItsPuzzlesAreWrittenInTheListsOrderWithItsVersion() throws {
+        let data = try JSONEncoder().encode(content([.whichProgression, .nameTheNote, .hearTheGap]))
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["version"] as? Int, QuizExerciseContent.currentVersion)
+        XCTAssertEqual(object["quizzes"] as? [String], ["nameTheNote", "hearTheGap", "whichProgression"])
+        XCTAssertEqual(object["length"] as? Int, 15)
+    }
+
+    /// A later build's puzzle is dropped and the rest still run, as the list's own ticks are read.
+    func testAPuzzleThisBuildDoesntKnowIsLeftOut() throws {
+        let read = try decode(#"{"version":2,"quizzes":["nameTheNote","sightReading"],"length":20}"#)
+        XCTAssertEqual(read.quizzes, [.nameTheNote])
+        XCTAssertEqual(read.length, 20)
+        XCTAssertEqual(read.settings, QuizSettings())
+    }
+
+    func testMissingOrUnknownPartsFallBack() throws {
+        XCTAssertEqual(try decode(#"{"quizzes":["triads"]}"#).length, 15)
+        XCTAssertEqual(try decode(#"{"quizzes":["triads"],"length":25}"#).length, 15)
+        XCTAssertEqual(try decode(#"{"quizzes":["triads"],"settings":"loud"}"#).settings, QuizSettings())
+    }
+
+    /// With nothing this build can ask, it doesn't read at all, so the exercise says it was made by a newer
+    /// version instead of running an empty round.
+    func testNoPuzzleThisBuildKnowsDoesntRead() {
+        XCTAssertThrowsError(try decode(#"{"version":2,"quizzes":["sightReading"]}"#))
+        XCTAssertThrowsError(try decode(#"{"version":1,"quizzes":[]}"#))
+        XCTAssertThrowsError(try decode(#"{"version":1}"#))
+    }
+
+    // MARK: - What it works on
+
+    func testEverySkillAPuzzleNamesIsInTheCatalogue() {
+        let catalogue = Set(TechniqueTaxonomy.all.map(\.id))
+        for quiz in Quiz.allCases {
+            XCTAssertFalse(quiz.skills.isEmpty, "\(quiz) works on nothing")
+            for skill in quiz.skills {
+                XCTAssertTrue(catalogue.contains(skill), "\(quiz): \(skill) isn't a skill")
+            }
+        }
+    }
+
+    /// 0378 D8's list, and the three ADR 0380 D4 adds for 0379's puzzles.
+    func testEachPuzzleWorksOnWhatItAsks() {
+        XCTAssertEqual(Quiz.nameTheNote.skills, ["know.notes"])
+        XCTAssertEqual(Quiz.findTheNote.skills, ["know.notes"])
+        XCTAssertEqual(Quiz.twoNotes.skills, ["know.intervals"])
+        XCTAssertEqual(Quiz.triads.skills, ["know.chord-construction"])
+        XCTAssertEqual(Quiz.chordTones.skills, ["know.chord-construction"])
+        XCTAssertEqual(Set(Quiz.hearTheGap.skills), ["ear.relative-pitch", "know.intervals"])
+        XCTAssertEqual(Set(Quiz.chordTonesByEar.skills), ["ear.relative-pitch", "know.chord-construction"])
+        XCTAssertEqual(Set(Quiz.whichChord.skills), ["ear.relative-pitch", "know.chord-construction"])
+        XCTAssertEqual(Quiz.numbersInAKey.skills, ["scale.major-minor"])
+        XCTAssertEqual(Quiz.fillTheGaps.skills, ["ear.relative-pitch"])
+        XCTAssertEqual(Quiz.whichProgression.skills, ["ear.relative-pitch"])
+    }
+
+    func testASavedRoundWorksOnEachSkillOnceInCatalogueOrder() {
+        XCTAssertEqual(content([.nameTheNote, .findTheNote]).skills, ["know.notes"])
+        let mixed = content([.whichProgression, .hearTheGap, .nameTheNote]).skills
+        XCTAssertEqual(mixed, SkillAssociation.catalogueOrdered(["know.notes", "know.intervals",
+                                                                 "ear.relative-pitch"]))
+        XCTAssertEqual(mixed.count, 3)
+    }
+
+    // MARK: - The name it starts with
+
+    func testOnePuzzleIsItsOwnName() {
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.nameTheNote], among: []), "Name the note")
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.whichChord], among: []), "Which chord?")
+    }
+
+    func testPuzzlesFromOneGroupAreThatGroups() {
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.nameTheNote, .findTheNote], among: []),
+                       "Fretboard puzzles")
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.hearTheGap, .whichChord], among: []), "Interval puzzles")
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.fillTheGaps, .numbersInAKey], among: []),
+                       "Progression puzzles")
+    }
+
+    func testPuzzlesFromMoreThanOneGroupAreMixed() {
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.nameTheNote, .hearTheGap], among: []), "Mixed puzzles")
+        XCTAssertEqual(QuizExerciseName.suggested(for: Set(Quiz.allCases), among: []), "Mixed puzzles")
+    }
+
+    func testATakenNameGetsTheFirstFreeNumber() {
+        let fretboard: Set<Quiz> = [.nameTheNote, .triads]
+        XCTAssertEqual(QuizExerciseName.suggested(for: fretboard, among: ["Spider", "Fretboard puzzles"]),
+                       "Fretboard puzzles 2")
+        XCTAssertEqual(QuizExerciseName.suggested(for: fretboard,
+                                                  among: ["Fretboard puzzles", "Fretboard puzzles 2"]),
+                       "Fretboard puzzles 3")
+        XCTAssertEqual(QuizExerciseName.suggested(for: fretboard, among: ["Fretboard puzzles 2"]),
+                       "Fretboard puzzles")
+    }
+
+    func testANameDifferentOnlyInCaseOrSpacesIsTaken() {
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.twoNotes], among: ["two notes "]), "Two notes 2")
+    }
+
+    // MARK: - On the exercise
+
+    func testAPuzzlesExerciseKeepsItsRoundAndWorksOnItsPuzzles() throws {
+        let exercise = Exercise(name: "Fretboard puzzles", template: .quiz)
+        XCTAssertEqual(exercise.kind, .flashcard)
+        let saved = content([.nameTheNote, .twoNotes], length: 20)
+        exercise.setQuizContent(saved)
+        XCTAssertEqual(exercise.quizContent, saved)
+        XCTAssertEqual(exercise.skillIDs, ["know.notes", "know.intervals"])
+        XCTAssertFalse(exercise.hasUnreadableContent)
+    }
+
+    func testChangingItsPuzzlesChangesWhatItWorksOn() {
+        let exercise = Exercise(name: "Fretboard puzzles", template: .quiz)
+        exercise.setQuizContent(content([.nameTheNote]))
+        exercise.setQuizContent(content([.whichProgression]))
+        XCTAssertEqual(exercise.skillIDs, ["ear.relative-pitch"])
+        XCTAssertEqual(exercise.name, "Fretboard puzzles", "the name never changes by itself")
+    }
+
+    func testANewerBuildsRoundIsLeftAsItIs() {
+        let exercise = Exercise(name: "From later", template: .quiz)
+        let later = Data(#"{"version":2,"quizzes":["sightReading"]}"#.utf8)
+        exercise.templatePayload = later
+        XCTAssertTrue(exercise.hasUnreadableContent)
+        XCTAssertNil(exercise.quizContent)
+        exercise.setQuizContent(content([.nameTheNote]))
+        XCTAssertEqual(exercise.templatePayload, later)
+        XCTAssertEqual(exercise.skillIDs, [])
+    }
+
+    func testOnlyAPuzzlesExerciseTakesARound() {
+        let drill = Exercise(name: "Spider", template: .picking)
+        drill.skillIDs = ["technique.alternate-picking"]
+        let before = drill.templatePayload
+        drill.setQuizContent(content([.nameTheNote]))
+        XCTAssertEqual(drill.templatePayload, before)
+        XCTAssertEqual(drill.skillIDs, ["technique.alternate-picking"])
+        XCTAssertNil(drill.quizContent)
+    }
+}

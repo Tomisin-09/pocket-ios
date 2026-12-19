@@ -14,6 +14,10 @@ final class ExerciseTemplateTests: XCTestCase {
     func testKnownRawDecodesToItsCase() {
         XCTAssertEqual(ExerciseTemplate(storage: "strumming"), .strumming)
         XCTAssertEqual(ExerciseTemplate(storage: "scales"), .scales)
+        // Saved puzzles are stored as `quiz` (ADR 0380 D1): a stored name never changes.
+        XCTAssertEqual(ExerciseTemplate(storage: "quiz"), .quiz)
+        XCTAssertEqual(ExerciseTemplate.quiz.rawValue, "quiz")
+        XCTAssertEqual(ExerciseTemplate.quiz.displayName, "Puzzles")
     }
 
     func testTemplateRenderersMapToTheirSurfaces() {
@@ -22,6 +26,8 @@ final class ExerciseTemplateTests: XCTestCase {
         XCTAssertEqual(ExerciseTemplate.strumming.renderer, .strumming)
         XCTAssertEqual(ExerciseTemplate.chords.renderer, .chords)
         XCTAssertEqual(ExerciseTemplate.strumChords.renderer, .strumChords)
+        // Saved puzzles take up ADR 0065 T3's reserved surface (ADR 0378 D8): no metronome under them.
+        XCTAssertEqual(ExerciseTemplate.quiz.renderer, .flashcard)
 
         let fretboardFamily: Set<ExerciseTemplate> =
             [.scales, .arpeggios, .picking, .legato, .fingerstyle, .warmup]
@@ -29,7 +35,7 @@ final class ExerciseTemplateTests: XCTestCase {
             XCTAssertEqual(template.renderer, .fretboard, "\(template) should render on the fretboard")
         }
 
-        let bespoke: Set<ExerciseTemplate> = fretboardFamily.union([.strumming, .chords, .strumChords])
+        let bespoke: Set<ExerciseTemplate> = fretboardFamily.union([.strumming, .chords, .strumChords, .quiz])
         for template in ExerciseTemplate.allCases where !bespoke.contains(template) {
             XCTAssertEqual(template.renderer, .metronome, "\(template) should render on the metronome")
         }
@@ -85,8 +91,15 @@ final class ExerciseTemplateTests: XCTestCase {
         XCTAssertNil(ExerciseTemplate.freeform.defaultStrumChordSheet)
         XCTAssertNil(ExerciseTemplate.freeform.defaultStrumPattern)
 
+        // Puzzles edit their puzzles, settings and length (ADR 0380 D3), and carry no musical defaults.
+        XCTAssertEqual(ExerciseTemplate.quiz.bespokeEditor, .quiz)
+        XCTAssertNil(ExerciseTemplate.quiz.defaultFretboardContent)
+        XCTAssertNil(ExerciseTemplate.quiz.defaultChordProgression)
+        XCTAssertNil(ExerciseTemplate.quiz.defaultStrumChordSheet)
+        XCTAssertNil(ExerciseTemplate.quiz.defaultStrumPattern)
+
         let editing = runFamily.union([.strumming, .scales, .arpeggios, .chords, .strumChords,
-                                       .freeform])
+                                       .freeform, .quiz])
         for template in ExerciseTemplate.allCases where !editing.contains(template) {
             XCTAssertNil(template.bespokeEditor, "\(template) should have no bespoke editor")
             XCTAssertFalse(template.hasBespokeEditor)
@@ -111,6 +124,8 @@ final class ExerciseTemplateTests: XCTestCase {
         XCTAssertFalse(ExerciseTemplate.creatable.contains(.rhythm))
         XCTAssertFalse(ExerciseTemplate.creatable.contains(.earTraining))
         XCTAssertFalse(ExerciseTemplate.creatable.contains(.theory))
+        // Puzzles are saved from the Puzzles list or a round's end, never made from the picker (ADR 0380).
+        XCTAssertFalse(ExerciseTemplate.creatable.contains(.quiz))
     }
 
     /// ADR 0164: the strum-lane templates stand down on bass (a down/up arrow lane is a guitar

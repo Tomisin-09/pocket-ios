@@ -25,6 +25,7 @@ extension Exercise {
         case .fretboard: return fretboardContent == nil
         case .chords: return chordProgression == nil
         case .strumChords: return strumChordSheet == nil
+        case .flashcard: return quizContent == nil
         case .metronome: return false
         }
     }
@@ -105,5 +106,23 @@ extension Exercise {
     func setStrumChordSheet(_ sheet: StrumChordSheet) {
         guard !hasUnreadableContent else { return }
         templatePayload = try? JSONEncoder().encode(sheet)
+    }
+
+    /// The decoded **saved round of puzzles** (ADR 0378 D8), or `nil` when this isn't a Puzzles exercise, the
+    /// payload is absent, or no puzzle in it is one this build knows.
+    var quizContent: QuizExerciseContent? {
+        guard kind == .flashcard, let data = templatePayload else { return nil }
+        return try? JSONDecoder().decode(QuizExerciseContent.self, from: data)
+    }
+
+    /// Encode a saved round onto the payload, and set what the exercise works on from its puzzles: Works on
+    /// follows the ticks (ADR 0380 D3), so the two are only ever written together. Only a Puzzles exercise
+    /// takes it, since it writes Works on too, and a payload this build can't read is left as it is
+    /// (`hasUnreadableContent`). Never touches the immutable template.
+    func setQuizContent(_ content: QuizExerciseContent) {
+        guard kind == .flashcard, !hasUnreadableContent,
+              let data = try? JSONEncoder().encode(content) else { return }
+        templatePayload = data
+        skillIDs = content.skills
     }
 }

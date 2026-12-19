@@ -105,7 +105,8 @@ extension Exercise {
         case .strumming: bars = strumPattern?.phraseBars(beatsPerBar: beatsPerBar)
         case .chords: bars = chordProgression?.phraseBars(beatsPerBar: beatsPerBar)
         case .strumChords: bars = strumChordSheet?.phraseBars(beatsPerBar: beatsPerBar)
-        case .metronome: bars = nil
+        // Puzzles have no phrase: a round is questions, not bars (ADR 0378 D8).
+        case .metronome, .flashcard: bars = nil
         }
         return bars.flatMap { $0 <= RunShape.exerciseHoldCeiling ? $0 : nil }
     }

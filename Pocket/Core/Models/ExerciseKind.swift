@@ -25,6 +25,9 @@ enum ExerciseKind: String, CaseIterable, Identifiable, Codable {
     /// by `StrumChordSheet`. Falls back to `.metronome` when a strum-chords exercise carries no sheet
     /// payload yet (T5).
     case strumChords
+    /// **The puzzles' surface** (ADR 0065 T3's reserved `flashcard` kind, taken up by ADR 0378 D8): questions
+    /// answered with a tap, with no metronome, no tempo and no ramp. Driven by `QuizExerciseContent`.
+    case flashcard
 
     var id: String { rawValue }
 }
