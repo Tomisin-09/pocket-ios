@@ -288,8 +288,15 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   exercise. It amends ADR 0094 T2c, T3 and T6 and ADR 0263 D2 and D4, not ADR 0070, which is about
   playing only. Change the site's *"The app will never tell you you're wrong"* when the feature ships,
   not before. Mockup (private): https://claude.ai/artifact/SvXJcvdG8RCajEwRWPH7Vn.
-  **Slice 1, the guitar player, built** on `pocket-555-quiz-guitar-player` (2026-12-18). It is heard on
-  Settings ▸ Developer ▸ *Quiz guitar* and owes a listen on the phone before slice 2 builds on it.
+  **Slice 1, the guitar player, built** on `pocket-555-quiz-guitar-player` (2026-12-18), heard on the
+  phone on Settings ▸ Developer ▸ *Quiz guitar* that day and kept as it was. **Slice 2, the quiz
+  engine, built** on `pocket-556-quiz-engine` (2026-12-19): pure, unit-tested, nothing on screen.
+  Slice 1 was *"simply testing"* (Tomisin, 12-18), so the two go to `main` in one pull request. Next:
+  slice 3, the Learn door, the Quizzes list, rounds, and missed questions in the store and the backup.
+  **Bass, not decided.** The recorded guitar slowed to half speed is a bass's range, but sounds like a
+  slowed guitar. At guitar pitch, a bass's four strings are the guitar's bottom four an octave up, so
+  it needs no new sound. A real bass would need a recording of its own: Karoryfer Growlybass is listed
+  as CC0, not yet checked. The engine's neck rules read the strings, so a bass is another `QuizNeck`.
 
 ### Parked
 

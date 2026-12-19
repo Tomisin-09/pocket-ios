@@ -2,8 +2,8 @@
 import Foundation
 
 /// What the quiz guitar's Debug screen offers to play (ADR 0378 D11, slice 1) beyond what can be dialled
-/// in: progressions, and the quizzes' own phrasings with the mockup's timings. Each question's sound is
-/// settled when the quizzes are built; these are there to be heard first.
+/// in: progressions, and the quizzes' own phrasings with the mockup's timings. The phrasings are the
+/// quizzes' (`QuizSound`), so what's heard here is what a quiz plays.
 enum QuizGuitarExamples {
 
     struct Progression: Identifiable {
@@ -40,15 +40,11 @@ enum QuizGuitarExamples {
 
     static let phrasings = [
         Phrasing(id: "Two notes", detail: "C3, then G3, then the two together",
-                 phrase: GuitarPhrase.interval(fifth.0, fifth.1)
-                    .then(.interval(fifth.0, fifth.1, together: true), after: 2 * GuitarPhrase.intervalGap)),
+                 phrase: QuizSound.twoNotes(fifth.0, fifth.1)),
         Phrasing(id: "Triads", detail: "C, E and G one at a time, then together",
-                 phrase: triad.enumerated().reduce(GuitarPhrase()) { phrase, step in
-                     phrase.then(.note(step.element), after: Double(step.offset) * 0.35)
-                 }
-                 .then(.shape([3, 5, 5, nil, nil, nil]), after: 1.3)),
+                 phrase: QuizSound.arpeggioThenChord(triad)),
         Phrasing(id: "Chord tones by ear", detail: "Open C, then its 3rd, E3 on the D string",
-                 phrase: GuitarPhrase.shape(openC).then(.note(NeckSpot(string: 3, fret: 2)), after: 1.1))
+                 phrase: QuizSound.chordThenNote(openC, NeckSpot(string: 3, fret: 2)))
     ]
 }
 #endif

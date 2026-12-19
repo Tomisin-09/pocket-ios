@@ -1,0 +1,124 @@
+import Foundation
+
+/// A note's part in a chord, as the chord-tone quizzes and Triads name it (ADR 0378 D2).
+enum ChordTone: String, CaseIterable, Codable, Sendable {
+    case root, flatThird, third, fifth, flatSeventh, seventh
+
+    /// Semitones above the root.
+    var semitones: Int {
+        switch self {
+        case .root: 0
+        case .flatThird: 3
+        case .third: 4
+        case .fifth: 7
+        case .flatSeventh: 10
+        case .seventh: 11
+        }
+    }
+
+    /// The tone a note is, from how far above the root it sits in any octave; `nil` for a note that's none
+    /// of these.
+    init?(semitonesAboveRoot distance: Int) {
+        let semitones = ((distance % 12) + 12) % 12
+        guard let tone = Self.allCases.first(where: { $0.semitones == semitones }) else { return nil }
+        self = tone
+    }
+
+    /// A chord's tones, root first: the answers a chord-tone question offers.
+    static func of(_ quality: ChordGrip.Quality) -> [ChordTone] {
+        quality.chordTones.compactMap { $0 < 12 ? ChordTone(semitonesAboveRoot: $0) : nil }
+    }
+}
+
+/// Chord tones and Chord tones by ear (ADR 0378 D2): a chord's shape with one note ringed, its name above
+/// it, and which tone of the chord the ringed note is. By ear, the chord plays and then the note, and the
+/// neck shows with the answer.
+struct ChordToneQuestion: Equatable, Sendable {
+    /// The chord's root, as a pitch class.
+    let root: Int
+    let quality: ChordGrip.Quality
+    /// The shape, high e first, `nil` where a string is left out: the band's (ADR 0362 D3), as it was when
+    /// asked, so a missed question comes back as it was.
+    let frets: [Int?]
+    /// The ringed string.
+    let ringed: Int
+
+    /// The chords asked about: the mockup's twenty-six, every one an open shape or a low grip.
+    static let chords: [(root: Int, quality: ChordGrip.Quality)] = [
+        (0, .major), (7, .major), (2, .major), (9, .major), (4, .major), (5, .major), (10, .major),
+        (9, .minor), (4, .minor), (2, .minor), (11, .minor), (6, .minor),
+        (9, .dom7), (4, .dom7), (2, .dom7), (7, .dom7), (0, .dom7), (11, .dom7),
+        (0, .maj7), (5, .maj7), (9, .maj7), (2, .maj7),
+        (9, .min7), (4, .min7), (2, .min7), (11, .min7)
+    ]
+
+    var ringedSpot: NeckSpot {
+        NeckSpot(string: ringed, fret: frets.indices.contains(ringed) ? frets[ringed] ?? 0 : 0)
+    }
+
+    /// The ringed note's tone.
+    var tone: ChordTone {
+        QuizNeck.guitar.midi(ringedSpot).flatMap { ChordTone(semitonesAboveRoot: $0 - root) } ?? .root
+    }
+
+    /// The answers offered: the chord's tones (D2).
+    var choices: [ChordTone] { ChordTone.of(quality) }
+
+    /// The tones the shape sounds. Where a shape leaves one out, as some leave out the 5th, the answer shows
+    /// it faded.
+    var tonesInShape: Set<ChordTone> {
+        Set(frets.indices.compactMap { string in
+            frets[string].flatMap { QuizNeck.guitar.midi(NeckSpot(string: string, fret: $0)) }
+                .flatMap { ChordTone(semitonesAboveRoot: $0 - root) }
+        })
+    }
+
+    func isRight(_ pick: ChordTone) -> Bool { pick == tone }
+
+    /// What *Hear it* plays, and by ear what asks: the chord, then the ringed note.
+    var sound: GuitarPhrase { QuizSound.chordThenNote(frets, ringedSpot) }
+
+    /// A chord of the kinds picked with one of its strings ringed, never the chord just asked and never a
+    /// ringed note the round has asked, while there's another.
+    static func make(kinds: ChordKinds, asked: [ChordToneQuestion],
+                     using generator: inout some RandomNumberGenerator) -> ChordToneQuestion {
+        let pool = chords.filter { kinds.qualities.contains($0.quality) }.flatMap { chord in
+            let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
+            return frets.indices.filter { frets[$0] != nil }.map {
+                ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets, ringed: $0)
+            }
+        }
+        let previous = asked.last
+        let fresh = pool.filter { candidate in
+            !asked.contains(candidate)
+                && !(candidate.root == previous?.root && candidate.quality == previous?.quality)
+        }
+        return (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
+            ?? ChordToneQuestion(root: 0, quality: .major, frets: [0, 1, 0, 2, 3, nil], ringed: 3)
+    }
+}
+
+/// The quality is kept by its raw value, as a progression's steps keep theirs.
+extension ChordToneQuestion: Codable {
+    private enum CodingKeys: String, CodingKey { case root, quality, frets, ringed }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let raw = try container.decode(String.self, forKey: .quality)
+        guard let quality = ChordGrip.Quality(rawValue: raw) else {
+            throw DecodingError.dataCorruptedError(forKey: .quality, in: container,
+                                                   debugDescription: "No chord quality \(raw)")
+        }
+        try self.init(root: container.decode(Int.self, forKey: .root), quality: quality,
+                      frets: container.decode([Int?].self, forKey: .frets),
+                      ringed: container.decode(Int.self, forKey: .ringed))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(root, forKey: .root)
+        try container.encode(quality.rawValue, forKey: .quality)
+        try container.encode(frets, forKey: .frets)
+        try container.encode(ringed, forKey: .ringed)
+    }
+}

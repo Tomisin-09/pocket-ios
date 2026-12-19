@@ -1,0 +1,40 @@
+import Foundation
+
+/// How each kind of question sounds (ADR 0378 D6), with the mockup's timings, as Tomisin heard them on the
+/// phone on 2026-12-18 (slice 1). The Debug screen plays these too, so what was heard there is what a quiz
+/// plays.
+enum QuizSound {
+    /// Triads: each note this long after the one below it, low to high…
+    static let arpeggioGap = 0.35
+    /// …and the three together this far in.
+    static let chordAfterArpeggio = 1.3
+    /// Chord tones: the ringed note this long after the strum.
+    static let noteAfterChord = 1.1
+
+    /// Two notes: the first, then the second, then the two together.
+    static func twoNotes(_ first: NeckSpot, _ second: NeckSpot) -> GuitarPhrase {
+        GuitarPhrase.interval(first, second)
+            .then(.interval(first, second, together: true), after: 2 * GuitarPhrase.intervalGap)
+    }
+
+    /// A chord's notes one at a time, low string to high, then strummed together.
+    static func arpeggioThenChord(_ spots: [NeckSpot]) -> GuitarPhrase {
+        let rising = spots.sorted { $0.string > $1.string }
+        let frets = ChordVoicing.openMidi.indices.map { string in rising.first { $0.string == string }?.fret }
+        return rising.enumerated()
+            .reduce(GuitarPhrase()) { phrase, step in
+                phrase.then(.note(step.element), after: Double(step.offset) * arpeggioGap)
+            }
+            .then(.shape(frets), after: chordAfterArpeggio)
+    }
+
+    /// A chord strummed, then one of its notes.
+    static func chordThenNote(_ frets: [Int?], _ note: NeckSpot) -> GuitarPhrase {
+        GuitarPhrase.shape(frets).then(.note(note), after: noteAfterChord)
+    }
+
+    /// A progression in a key, each chord as the band voices it.
+    static func progression(_ steps: [ProgressionStep], in key: ProgressionKey) -> GuitarPhrase {
+        GuitarPhrase.progression(roots: steps.map { (root: key.rootPitchClass(of: $0), quality: $0.quality) })
+    }
+}

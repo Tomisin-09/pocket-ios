@@ -79,9 +79,16 @@ struct GuitarPhrase: Equatable, Sendable {
     /// Chords one after another, each as the band voices it, strummed down and lasting `seconds`. Each
     /// new chord's strum stops the strings it leaves out, as the band's does.
     static func progression(_ chords: [LoopChord], every seconds: Double = chordSeconds) -> GuitarPhrase {
+        progression(roots: chords.map { (root: $0.pitchClass, quality: $0.quality) }, every: seconds)
+    }
+
+    /// The same, each chord given by its root's pitch class and its quality, as a quiz's progression in a key
+    /// gives them.
+    static func progression(roots chords: [(root: Int, quality: ChordGrip.Quality)],
+                            every seconds: Double = chordSeconds) -> GuitarPhrase {
         var phrase = GuitarPhrase()
         for (index, step) in chords.enumerated() {
-            let strum = chord(root: step.pitchClass, quality: step.quality)
+            let strum = chord(root: step.root, quality: step.quality)
             let downbeat = Double(index) * seconds
             let sounding = Set(strum.picks.map(\.spot.string))
             let leftOut = ChordVoicing.openMidi.indices.filter { !sounding.contains($0) }

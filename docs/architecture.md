@@ -530,6 +530,27 @@ It is heard first on Settings ▸ Developer ▸ *Quiz guitar* (`QuizGuitarDebugV
 tests render offline only: `QuizGuitarRenderTests` plays the real score and feed into a `NoteRenderer`
 with no engine.
 
+**The quizzes** (ADR 0378, slice 2). `Core/Quiz` is pure and Foundation-only. It holds the eight
+quizzes' questions and answers, how a round mixes them, and what becomes of a missed question. Nothing
+is on screen yet.
+- **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
+  `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
+  Hear the gap and the two progression quizzes), it also plays the pick, *Hear yours*.
+- **`make(…using:)` draws a question from any `RandomNumberGenerator`**, so a test seeds it. A round's
+  `QuizAsked` keeps a quiz from asking the same thing twice where it can.
+- **`QuizNeck` reads its strings' open notes**, so a four-string bass would be another neck, not other
+  rules. Only the guitar's is used. Triads take `TriadShapes`' close voicings (0313). The chord tones
+  and the progressions take the band's shapes, `ProgressionResolver.shape` (0362 D3).
+- **`QuizRound.make` mixes a round.** It gives each ticked quiz an even share, any one-more shares
+  going at random. Up to five missed questions come back, the oldest first, each inside its quiz's
+  share (`MissedQuestions.comingBack`). `spread` then orders the round so no quiz asks twice running
+  while another has questions left.
+- **What a missed question keeps:** `QuizQuestion`, `Codable` as its quiz and its question.
+  `MissedQuestions.after` is D5's rule: answered right, it's gone; missed, it's kept as missed then;
+  each quiz keeps its 50 newest. The store's model is slice 3's.
+- **Every note a question or a *Hear yours* plays stays E2 to E5,** frets 0 to 12 (D6). *Which
+  interval?* asks only where all four of its answers can be played there.
+
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
 place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece
 at a strength as the cut names them, with a trim that makes the grooves about as loud as each other

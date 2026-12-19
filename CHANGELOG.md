@@ -600,6 +600,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   mockup's timings. Every note alone, E2 to E5, is brought to the same loudness: the recordings run
   17 LU apart, the high notes the quietest. The band still plays them as they are. The screen shows
   what the phone measures as it plays.
+- **The quizzes' engine** (ADR 0378, slice 2). The eight quizzes' questions and answers, how a round
+  mixes them, and what becomes of a missed question, as pure code with unit tests. Nothing is on screen
+  yet. A round gives each ticked quiz an even share, counting the missed questions that come back, and
+  never asks one quiz twice running while another has questions left. Every note a question plays, and
+  every *Hear yours*, stays between E2 and E5. The Debug screen's three phrasings are now the quizzes'
+  own.
 
 ### Changed — build and CI
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The

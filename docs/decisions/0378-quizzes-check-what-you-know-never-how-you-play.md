@@ -370,7 +370,9 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
 ### Slice 1: the guitar player
 
 Built on `pocket-555-quiz-guitar-player` on 2026-12-18 and checked on the simulator (iPhone 17, iOS
-26.5). **It has not been heard on the phone yet.** D6 and D11 ask for that before slice 2 builds on it.
+26.5). **Heard on the phone the same day**, an iPhone 16 Pro, as D6 and D11 ask before slice 2 builds
+on it, and kept as it was: *"I'm happy with this!"* (Tomisin). Slice 1 was *"simply testing"*, so it
+goes to `main` with slice 2, in one pull request.
 
 - **What was built.** `GuitarPhrase` (pure) is what the player plays. `QuizGuitarScore` (pure, a
   `PlayedNotes`) is its timeline. `QuizGuitar` is the player, on an engine of its own, over the band's
@@ -443,3 +445,75 @@ Built on `pocket-555-quiz-guitar-player` on 2026-12-18 and checked on the simula
 - **The Debug screen**, drawn in a hosted window: every section is laid out and nothing is clipped.
   The guitar reaches *Ready* on the simulator, with notes loaded in 0.21 s, 48 kHz, a 10 ms I/O
   buffer and 11.6 ms slices.
+
+### Slice 2: the quiz engine
+
+Built on `pocket-556-quiz-engine` on 2026-12-19, from slice 1's commit, so the two go to `main`
+together. Nothing is on screen yet.
+
+- **What was built.** `Core/Quiz`, pure and Foundation-only:
+  - `Quiz`, the eight, and `QuizSettings`, each setting in D2's table;
+  - a value for each kind of question: what it asks, its answers, `isRight` and its sound. Where the
+    pick is itself a sound, it also has *Hear yours*: Two notes, Hear the gap and the two progression
+    quizzes, as in the mockup;
+  - `QuizNeck`, `QuizSound`, `QuizRound` and `MissedQuestions`;
+  - `QuizQuestion`, what a missed question keeps, `Codable` as its quiz and its question.
+
+  Beside it, `NeckSpot` became `Codable`, `GuitarPhrase.progression(roots:)` plays chords given as
+  roots and qualities, as a key gives them, and the Debug screen's three phrasings are `QuizSound`'s.
+- **Decided while building:**
+  - **Triads** use the triad drills' shapes (0313): close voicings on G-B-e, D-G-B or A-D-G, to the
+    12th fret, the three notes within three frets. The mockup also used E-A-D.
+  - **Chord tones** ask about the mockup's 26 chords, each in the band's shape (0362 D3), so a chord
+    looks as the band plays it. Where a shape leaves a tone out, the answer can show it faded
+    (`tonesInShape`).
+  - **The common progressions** are the band's seven without the 12-bar blues, whose bars are its
+    form. They play in C, G, D, A or F, or in A, E or D minor, where the open shapes are.
+  - **Hear the gap** puts its two notes on two strings as a hand plays them: as few frets apart as they
+    can be, then nearest the nut.
+  - **A round's shares count the missed questions.** The shares are set first, as even as the length
+    allows, and the one-more shares go at random. A missed question comes back only inside its quiz's
+    share, the longest waiting first. The mockup brought five back and then took turns, so a quiz with
+    five missed could take most of a round, against D3's even share.
+  - ***Which interval?*** asks only where all four answers can be played to the 12th fret, so *Hear
+    yours* stays inside the recording (D6) whichever is picked.
+  - **A bass is not decided.** The neck's rules read its strings' open notes, so a bass would be
+    another `QuizNeck`: Name the note and Two notes would take it as they take the guitar's. Triads and
+    Chord tones use guitar shapes and would need bass ones. At guitar pitch, a bass's four strings are
+    the guitar's bottom four an octave up.
+- **Unit tests:** 10 classes, 60 tests.
+  - Each quiz's rules:
+    - `QuizNameTheNoteTests` (5): the ranges, no spot asked twice while one is left, and how the
+      answer finds the note.
+    - `QuizTwoNotesTests` (8): the three asks, *Move* only within four frets, the same note now and
+      then, the four answers, taps, the seven frets and the G–B step.
+    - `QuizTriadTests` (4): the shapes, each inversion and no repeats.
+    - `QuizGapTests` (6): each way it plays, no interval twice running, and the notes on the neck.
+    - `QuizChordToneTests` (4): every ringed note of the 26 chords is one of its answers.
+    - `QuizProgressionTests` (9): keys, hiding, the chips, filling and both quizzes' four answers.
+  - Mixing, in `QuizRoundTests` (8): even shares in 48 mixes of one to eight quizzes at each length,
+    no quiz twice running, up to five back inside their shares, only Name the note without the plan,
+    and the same round from the same seed.
+  - The missed rule, in `QuizMissedTests` (7): right deletes it, missed keeps it as missed then, 50 per
+    quiz, and every kind of question kept and read back as it was.
+  - The phrasings, in `QuizSoundTests` (4): the three Tomisin heard, built as slice 1 built them, are
+    `QuizSound`'s.
+  - D6, in `QuizRangeTests` (5): 150 questions of each quiz in each setting, the interval quizzes with
+    15 sample sets and Hear the gap every way it plays, and every *Hear yours* they offer. Every note
+    is E2 to E5, at frets 0 to 12.
+  - The whole unit-test plan ran 6,036 tests with 0 failures: slice 1's 5,976 and these 60.
+- **Each new test fails when what it guards is broken.** Twelve one-line mutants were tried. Each was
+  caught by the tests aimed at it, read from the log by name:
+  - a round's order allowed to ask one quiz twice running. As first written it didn't compile, because
+    a warning is an error here; rewritten, the mixing tests caught it;
+  - the one-more shares always going to the first quizzes in the list;
+  - a missed question coming back past its quiz's share;
+  - the newest missed coming back first;
+  - a question answered right kept, and one missed dropped;
+  - 51 kept per quiz;
+  - *Which interval?* offering answers that can't be played to the 12th fret, caught by the D6 sweep;
+  - Name the note counting up from the open string to the 7th fret;
+  - Fill the gaps hiding the first chord;
+  - a right chip played as a triad rather than as written;
+  - Hear the gap asking the same interval twice running;
+  - Chord tones asking the chord just asked.
