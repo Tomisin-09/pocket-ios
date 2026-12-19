@@ -38,4 +38,12 @@ extension QuizCopy {
     static let newerVersionTitle = "Made in a newer version of Red Moon"
     static let newerVersionDetail = "This version can't read its puzzles. Update Red Moon to play it. "
         + "Nothing here will touch it."
+
+    // MARK: A shared round (D5)
+
+    /// What a shared round asks, on the preview before it lands: up to three puzzles by name, and more by how
+    /// many, so a mixed round of eleven is one short row rather than a paragraph.
+    static func sharedPuzzles(_ quizzes: [Quiz]) -> String {
+        quizzes.count > 3 ? "\(quizzes.count) puzzles" : list(quizzes.map { name($0) })
+    }
 }

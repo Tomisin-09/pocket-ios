@@ -107,7 +107,7 @@ Every one of these is optional, and none of it leaves the device.
      | alt: The Routines settings screen with auto-start, advance automatically, rest length, loop song blocks and ask to tune up
      | state: Settings ▸ Routines -->
 
-- **`Auto-start blocks`** — *In a routine, each block after the first starts on its own — the first always waits for you.*
+- **`Auto-start blocks`** — *In a routine, each block after the first starts on its own — the first always waits for you, and so does a round of puzzles.*
 - **`Advance automatically`** — *When a block finishes, a Done screen lets you rate how it felt and jot a note. Turn this on to skip it and go straight to the next block.*
 - **`Rest length`** — *The breather between blocks.*
 - **`Loop song blocks`** — *A song block loops as an open jam until you tap Done. Off plays it through once, then auto-advances.*

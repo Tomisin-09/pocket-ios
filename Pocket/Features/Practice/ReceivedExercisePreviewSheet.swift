@@ -31,8 +31,19 @@ struct ReceivedExercisePreviewSheet: View {
                     if let template = received.template {
                         detailRow("Type", template.displayName, "square.grid.2x2")
                     }
-                    detailRow("Feel", received.feel, "metronome")
-                    detailRow("Tempo", received.tempoPlan, "speedometer")
+                    if received.template == .quiz {
+                        // A round of puzzles has no feel and no tempo (ADR 0380 D5): it shows what it asks.
+                        if let round = received.puzzles {
+                            detailRow("Puzzles", QuizCopy.sharedPuzzles(round.ordered), "questionmark.app")
+                            detailRow("Each round", QuizCopy.round(quizzes: round.quizzes.count, length: round.length),
+                                      "number")
+                        } else {
+                            detailRow("Puzzles", QuizCopy.newerVersionTitle, "questionmark.app")
+                        }
+                    } else {
+                        detailRow("Feel", received.feel, "metronome")
+                        detailRow("Tempo", received.tempoPlan, "speedometer")
+                    }
                 } header: {
                     Text(received.displayName)
                 } footer: {
@@ -43,9 +54,7 @@ struct ReceivedExercisePreviewSheet: View {
                     Text(ReceivedProvenance.line(senderName: nil, appVersion: received.appVersion,
                                                  exportedAt: received.exportedAt)
                          + " Adding it makes your own copy — nothing in your library is changed or "
-                         + "replaced. It arrives unpractised: the drill, its rhythm and its tempo "
-                         + "plan come across, but the sender's own ratings, history, linked songs "
-                         + "and reference links stay with them.")
+                         + "replaced. " + received.whatCrosses)
                 }
 
                 if !received.exercise.notes.isEmpty {
@@ -87,13 +96,14 @@ struct ReceivedExercisePreviewSheet: View {
     }
 
     /// One labelled fact — the read-only sibling of `ReceivedRoutinePreviewSheet.tallyRow`, which
-    /// counts things. A drill has no counts worth showing; it has a shape.
+    /// counts things. A drill has no counts worth showing; it has a shape. The value goes under its label
+    /// at the accessibility sizes, where side by side both broke words in two (*Typ/e*, *questio/ns*).
     private func detailRow(_ label: String, _ value: String, _ icon: String) -> some View {
-        HStack {
+        LabeledControlRow {
             Label(label, systemImage: icon)
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textPrimary)
-            Spacer()
+        } control: {
             Text(value)
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textSecondary)
