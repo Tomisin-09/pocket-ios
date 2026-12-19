@@ -78,6 +78,11 @@ extension ArchiveBuilder {
                               metronomeSetup: JSONValue.decoding(preset.metronomeSetupPayload))
     }
 
+    static func missedQuizQuestionRecord(_ missed: MissedQuizQuestion) -> MissedQuizQuestionRecord {
+        MissedQuizQuestionRecord(uid: missed.uid, quiz: missed.quizRaw, missedAt: missed.missedAt,
+                                 question: JSONValue.decoding(missed.questionJSON))
+    }
+
     static func savedProgressionRecord(_ progression: SavedProgression) -> SavedProgressionRecord {
         SavedProgressionRecord(uid: progression.uid,
                                name: progression.name,

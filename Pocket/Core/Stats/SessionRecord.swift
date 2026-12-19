@@ -40,6 +40,10 @@ enum PracticeRunKind: String, Codable, CaseIterable, Equatable, Sendable {
     /// the trainer's sense, but time on the song, and counted as such: minutes, a practised day, a row
     /// in *What you played*. **Its song and no unit**, so it moves no loop's recency in the planner.
     case exploring
+    /// A quiz round played through to its end from the Quizzes list (ADR 0378 D10): its time, at most a
+    /// minute a question, and never its score. Carries **no unit and no tempo**, as the Metronome's runs
+    /// don't, so a goal never claims it and it counts under *Free play*. A round left early logs nothing.
+    case quiz
     /// A row written by a newer build than the one reading it. Counts towards time totals; claims
     /// nothing about what it was.
     case other
@@ -63,6 +67,7 @@ enum PracticeRunKind: String, Codable, CaseIterable, Equatable, Sendable {
         case .metronome: "Metronome"
         case .songPlayerLoop: "Loop"
         case .exploring: "Exploring"
+        case .quiz: "Puzzles"
         case .other: "Practice"
         }
     }
@@ -81,6 +86,7 @@ enum PracticeRunKind: String, Codable, CaseIterable, Equatable, Sendable {
         case .metronome: "Metronome"
         case .songPlayerLoop: "Loops"
         case .exploring: "Exploring"
+        case .quiz: "Puzzles"
         case .other: "Other practice"
         }
     }
@@ -99,7 +105,7 @@ enum PracticeRunKind: String, Codable, CaseIterable, Equatable, Sendable {
         case .earLoop: .ear
         case .improvise: .improvise
         // A loop on the song player was not played in a loop mode: the song player reopens it.
-        case .exercise, .song, .metronome, .songPlayerLoop, .exploring, .other: nil
+        case .exercise, .song, .metronome, .songPlayerLoop, .exploring, .quiz, .other: nil
         }
     }
 

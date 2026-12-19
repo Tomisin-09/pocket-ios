@@ -25,6 +25,29 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
+  short puzzles in three groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
+  **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
+  *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Tick one, or a few
+  to mix them, pick 10, 15 or 20 questions, and start. Each row says how it's set, and its arrow opens
+  its settings: which notes, frets and strings, which intervals, how the gap plays, which chords, which
+  keys, how many to hide. Name the note and Find the note start from four presets (**Open position**,
+  **The dots**, **Root strings**, **Everything**) or ask from your own notes (naturals, all twelve, only
+  sharps and flats, or a key), frets (your own range too) and strings, with a small neck showing every
+  place a round can ask. You answer with a tap. A green ✓ or a red ✗ says whether
+  you got it, and the words beside it name the right answer. The right answer turns green and plays on
+  the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
+  **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
+  plays the chord, then that note. In Name the note and Find the note, the answer shows a way to the
+  place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
+  string. Turn on **Slow answers come back** and a right answer that took a while comes back in your next
+  round; there's no clock on screen, and no score. A note rings for 2.5 s on the low E down to 1.5 s at
+  the top of the neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
+  octave up on the guitar. The end of a round says
+  how many were right, once, and lists the ones you missed, which come back sooner in your next
+  rounds: Red Moon keeps which questions you missed, not your score. A finished round goes in the
+  Practice log as **Puzzles**, at most a minute a question. **Name the note** is free; the other ten
+  come with the plan.
 - **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
   counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more
   at the end.*) with **Count the new part**. That opens the count on just the part you added, with a beat
@@ -292,6 +315,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The tile beside Toolkit is Puzzles** (ADR 0378 D7, amending 0235 D6). It no longer opens a Toolkit
+  tool you pick, so its hold menu, *Hold to change* and Settings ▸ Practice ▸ **Beside Toolkit** are gone.
+  Everything it could open is still in Toolkit.
+- **What's free names the puzzles** (ADR 0378 D9). The plan's sentence, Settings ▸ Your plan and both
+  plan questions in Help & FAQs say that Name the note is free for good and the other seven puzzles come
+  with the plan. A puzzle's own wall is titled with the puzzle you tapped, and buying from it ticks that
+  puzzle.
 - **While a run plays, one line says what the ramp does next, in place of the staircase** (ADR 0371).
   Under the tempo, an exercise says the phase it's in, the next step, how far off it is and the top of
   the run: *Command · +5 in 3 bars, to 100*. On the last step it says *Back off · ends in 4 bars*, and in
@@ -593,6 +623,28 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   `keys_c4_m.wav` group as *Keys, C4*, after the guitar, with their pitch checked against the name.
   `clap` and `shaker` hits group as kit pieces. Before this, all of them were flagged as names the brief
   doesn't use. Debug builds only.
+- **The quizzes' guitar can be heard before any quiz is built on it** (ADR 0378, slice 1). Debug
+  builds only: Settings ▸ Developer ▸ *Quiz guitar* plays the recorded guitar on a small engine of its
+  own, as the quizzes will. It plays a note at a string and fret, two notes one after the other or
+  together, a chord as the band voices it, a progression, and three of the quizzes' phrasings with the
+  mockup's timings. Every note alone, E2 to E5, is brought to the same loudness: the recordings run
+  17 LU apart, the high notes the quietest. The band still plays them as they are. The screen shows
+  what the phone measures as it plays.
+- **The quizzes' engine** (ADR 0378, slice 2). The eight quizzes' questions and answers, how a round
+  mixes them, and what becomes of a missed question, as pure code with unit tests. Nothing is on screen
+  yet. A round gives each ticked quiz an even share, counting the missed questions that come back, and
+  never asks one quiz twice running while another has questions left. Every note a question plays, and
+  every *Hear yours*, stays between E2 and E5. The Debug screen's three phrasings are now the quizzes'
+  own.
+- **The store keeps missed puzzle questions, and so does the backup** (ADR 0378 D5, slice 3). A new model,
+  `MissedQuizQuestion`, holds each missed question as the engine wrote it, so a question a later build
+  adds waits rather than breaking a read. The backup gains an optional `missedQuizQuestions`, so an
+  archive written before it still restores, and a restore lists **Missed puzzle questions** on a line of
+  its own, skipping any the store already has. Runs gain the `quiz` kind, with no unit, so no goal
+  claims one. The Toolkit's colour gains a button shade, `toolkitCTA`, which the puzzles' buttons wear;
+  its contrast is tested in every theme and look. A wrong answer's ✗ has a red of its own, `wrongMark`:
+  system red is 2.36 : 1 on the answer card in light, and `wrongMark` is 4.97 : 1, held to 4.5 : 1 in every
+  theme and look.
 
 ### Changed — build and CI
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The

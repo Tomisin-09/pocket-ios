@@ -104,7 +104,9 @@ enum AppSettings {
         /// Home's resume-card preference (ADR 0193). Read from a second place
         /// (`resetJumpBackInPreference`), so it is named here for the same reason the four above are.
         static let jumpBackIn = "jumpBackIn"
-        /// The tile beside Toolkit (ADR 0235 D6), and whether it has ever been changed, in `AppSettings+Home`.
+        /// The tile beside Toolkit (ADR 0235 D6) and whether it had been changed. Retired by ADR 0378 D7, which
+        /// made that tile Quizzes: the stored values stay and nothing reads them. Named here so neither
+        /// string is ever reused.
         static let homeTool = "homeTool"
         static let homeToolChosen = "homeToolChosen"
         /// The songs already offered *Use your markers as sections?* (ADR 0232 D7), in `AppSettings+SongMap`.
@@ -123,6 +125,11 @@ enum AppSettings {
         static let drawGuideScale = "drawGuideScale"
         static let drawGuideArpeggio = "drawGuideArpeggio"
         static let drawGuideRoot = "drawGuideRoot"
+        /// What the Quizzes list remembers (ADR 0378 D3), in `AppSettings+Quizzes`: the ticks, each quiz's
+        /// setting and the round's length.
+        static let quizTicks = "quizTicks"
+        static let quizSettings = "quizSettings"
+        static let quizLength = "quizLength"
         #if DEBUG
         /// DEBUG-only A/B for ADR 0140 §3. Never read in Release, which always compensates.
         static let compensateStretchLatency = "compensateStretchLatency"

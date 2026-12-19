@@ -31,7 +31,7 @@ final class PocketLaunchUITests: UITestCase {
     ///
     /// **`Red Moon Oracle` was removed from this list on purpose** (ADR 0211), not lost: its tile is
     /// not drawn while the register is unsettled, and the half of the Learn row it held hidden is the
-    /// player's tile (ADR 0235), listed above. The label itself is unchanged and still asserted — by
+    /// Quizzes tile (ADR 0378 D7), listed above. The label itself is unchanged and still asserted — by
     /// `OracleUITests`, which opens the door first.
     @MainActor
     func testHomeMapCarriesEverySpokenLabel() throws {
@@ -41,8 +41,8 @@ final class PocketLaunchUITests: UITestCase {
                       "Metronome, standalone click and tempo trainer",
                       "Journal, your notes and practice takes",
                       "Toolkit, tuner, your chords and a glossary",
-                      // The tile beside Toolkit, as a launch resets it (ADR 0235 D6): the My tabs row's label.
-                      "My tabs, tabs you write on the neck"] {
+                      // The tile beside Toolkit (ADR 0378 D7), which took the place of the player's own.
+                      "Puzzles, fretboard, intervals and progressions"] {
             XCTAssertTrue(app.buttons[label].waitForExistence(timeout: Self.uiTimeout), """
                 no home tile labelled '\(label)'. Since ADR 0197 the tiles draw a glyph and a name \
                 only, so this label is the whole of what VoiceOver gets and what every other UI \

@@ -1,7 +1,8 @@
 import Foundation
 
-/// One place on the neck: a string (highest-first, 0 the thinnest) and a fret.
-struct NeckSpot: Hashable, Sendable {
+/// One place on the neck: a string (highest-first, 0 the thinnest) and a fret. Codable because a quiz's
+/// missed question keeps the spots it asked about (ADR 0378 D5).
+struct NeckSpot: Hashable, Codable, Sendable {
     let string: Int
     let fret: Int
 }

@@ -35,7 +35,7 @@ final class RestoreCoordinatorTests: XCTestCase {
             for: Song.self, Loop.self, Marker.self, JournalEntry.self, Exercise.self,
             Routine.self, RoutineItem.self, Recording.self, TakeNote.self, PracticeRun.self,
             Goal.self, LongTermGoal.self, SavedChord.self, SavedProgression.self, WrittenTab.self,
-            MetronomePreset.self, Profile.self,
+            MetronomePreset.self, MissedQuizQuestion.self, Profile.self,
             ReferenceLink.self,
             configurations: config)
         return ModelContext(container)

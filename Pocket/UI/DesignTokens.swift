@@ -94,6 +94,11 @@ enum PocketColor {
     /// 28 % lightness (`#1E7133`: 6.06 : 1 on white, 4.82 : 1 on cream) and dark is system green's own
     /// `#30D158`. `BrandColorContrastTests` holds it to 4.5 : 1.
     static let confirmText = Color("ConfirmText")
+    /// The red ✗ that starts a wrong answer's headline in a puzzle (ADR 0378 D4, as changed on 2026-12-19).
+    /// System red is 2.36 : 1 on the answer card in light, too faint, so light is that red's hue at 34 %
+    /// lightness (`#AD0900`: 4.97 : 1 on the card) and dark is system red's own `#FF453A` (5.08 : 1).
+    /// `BrandColorContrastTests` holds it to 4.5 : 1 on the card.
+    static let wrongMark = Color("WrongMark")
     /// Discard / delete / destructive — the red ✗ of the loop-capture toolbar.
     static let danger = Color.red
     /// In-song metronome click, and the Metronome space's identity colour (ADR 0026 /
@@ -152,10 +157,14 @@ enum PocketColor {
     /// indigo/violet it wore until 1.6 sat 3.9 from the Metronome's plum, and the pink sits 12.0 away.
     /// Other themes move it (0311 D5, `MoonTheme.toolkit`). Baked flat per appearance like the other card hues — *not* a shared opacity on
     /// `toolkit` (ADR 0062 lesson: a low-opacity blend reads washed-grey on cream and near-invisible on
-    /// near-black). No `toolkitCTA`: the hub is reference, never a filled transport CTA.
+    /// near-black). The hub itself is reference and never draws a filled button.
     static let toolkit = Color(themed: .toolkit)
     static let toolkitCardWash = Color(themed: .toolkitCardWash)
     static let toolkitCircleWash = Color(themed: .toolkitCircleWash)
+    /// The filled buttons of the Quizzes, which wear the Toolkit's colour beside it (ADR 0378 D7): *Start*,
+    /// *Next*, *Another round*. The Toolkit family's own button, with `background` ink on it, as Practice's
+    /// pill has (every family the Toolkit wears is a Practice family, so each has one).
+    static let toolkitCTA = Color(themed: .toolkitButton)
 
     /// **Journal** — the identity hue of the read-only practice-history space (the fifth home card,
     /// slotted 4th, between Practice and Toolkit). A warm **gold** "notebook/ink" hue: personal and

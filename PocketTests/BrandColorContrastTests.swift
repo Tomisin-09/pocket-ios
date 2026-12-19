@@ -39,6 +39,23 @@ final class BrandColorContrastTests: XCTestCase {
         }
     }
 
+    /// The Quizzes' filled buttons (*Start*, *Next*, *Another round*) wear the Toolkit's button, with the
+    /// background colour for their words, as Practice's do (ADR 0378 D7).
+    func testQuizButtonTextMeetsAA() {
+        eachLook { scheme, theme in
+            XCTAssertGreaterThanOrEqual(ratio(PocketColor.background, on: PocketColor.toolkitCTA, scheme, theme), 4.5,
+                                        "toolkitCTA, \(theme.name), \(scheme)")
+        }
+    }
+
+    /// The Quizzes' group headings and a round's *Fretboard* line are Toolkit-coloured words at caption size.
+    func testToolkitTextMeetsAAOnTheBackground() {
+        eachLook { scheme, theme in
+            XCTAssertGreaterThanOrEqual(ratio(PocketColor.toolkit, on: PocketColor.background, scheme, theme), 4.5,
+                                        "toolkit, \(theme.name), \(scheme)")
+        }
+    }
+
     /// Practice colours small text across the app: "All 4 ›", a routine's block count, Edit goals.
     func testPracticeTextMeetsAAOnTheBackground() {
         eachLook { scheme, theme in
@@ -69,7 +86,7 @@ final class BrandColorContrastTests: XCTestCase {
     /// appearances, and the ratios could then pass on a fallback rather than on the real values.
     func testEachColourResolvesPerAppearance() {
         let colours = [PocketColor.practice, PocketColor.practiceCTA, PocketColor.library, PocketColor.waveformAccent,
-                       PocketColor.background, PocketColor.confirmText]
+                       PocketColor.background, PocketColor.confirmText, PocketColor.wrongMark]
         for colour in colours {
             XCTAssertNotEqual(components(colour, .light), components(colour, .dark))
         }
@@ -105,6 +122,33 @@ final class BrandColorContrastTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(ratio(PocketColor.confirmText, on: PocketColor.background, scheme, theme), 4.5,
                                         "on the background, \(theme.name), \(scheme)")
         }
+    }
+
+    /// A puzzle's answer card (ADR 0378 D4) is `surfaceStandard` over the background. Its mark says right or
+    /// wrong before a word is read, so the red ✗ is held to 4.5 : 1 there: system red was 2.36 : 1 in light.
+    /// The green headline, title-sized and bold, is large text, held to 3 : 1 (it's 4.04 in light).
+    func testTheAnswerCardsMarkAndHeadlineReadOnTheCard() {
+        eachLook { scheme, theme in
+            let card = ColorContrast.relativeLuminance(answerCard(scheme, theme))
+            let red = ColorContrast.relativeLuminance(components(PocketColor.wrongMark, scheme, theme))
+            let green = ColorContrast.relativeLuminance(components(PocketColor.confirmText, scheme, theme))
+            XCTAssertGreaterThanOrEqual(ColorContrast.ratio(red, card), 4.5, "the ✗, \(theme.name), \(scheme)")
+            XCTAssertGreaterThanOrEqual(ColorContrast.ratio(green, card), 3, "the green, \(theme.name), \(scheme)")
+        }
+    }
+
+    /// The answer card: `surfaceStandard`, ink at its opacity, over the background, composited in sRGB.
+    private func answerCard(_ scheme: ColorScheme, _ theme: MoonTheme) -> RGBComponents {
+        var environment = EnvironmentValues()
+        environment.colorScheme = scheme
+        environment.moonTheme = theme
+        let wash = PocketColor.surfaceStandard.resolve(in: environment)
+        let under = components(PocketColor.background, scheme, theme)
+        let alpha = Double(wash.opacity)
+        XCTAssertGreaterThan(alpha, 0.01, "the card has no wash to measure")
+        return RGBComponents(red: Double(wash.red) * alpha + under.red * (1 - alpha),
+                             green: Double(wash.green) * alpha + under.green * (1 - alpha),
+                             blue: Double(wash.blue) * alpha + under.blue * (1 - alpha))
     }
 
     /// A presented sheet's surface: the system background at the raised level.

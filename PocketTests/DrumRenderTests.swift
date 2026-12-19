@@ -130,7 +130,7 @@ final class DrumRenderTests: XCTestCase {
     }
 
     /// BS.1770's two pre-filter stages, a high shelf and a high pass, worked out for `rate`.
-    private static func kWeighted(_ samples: [Float], rate: Double) -> [Double] {
+    static func kWeighted(_ samples: [Float], rate: Double) -> [Double] {
         typealias Biquad = (b: [Double], a: [Double])
         func shelf(centre: Double, quality: Double, gain: Double) -> Biquad {
             let level = pow(10, gain / 40)

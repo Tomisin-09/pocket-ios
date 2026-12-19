@@ -5,9 +5,8 @@ import SwiftUI
 /// were still in `HomeView.swift`: they had ended up in three files for no reason but the 400-line
 /// cap, which meant nothing could see the map whole. Now one file owns it.
 ///
-/// **Six are reachable.** The sixth is the player's own: the tile beside Toolkit opens a Toolkit tool they
-/// pick, My tabs until they do (ADR 0235 D6). The Red Moon Oracle's door stays closed (ADR 0211).
-/// `learnRow` carries the reasoning.
+/// **Six are reachable.** The sixth is Quizzes, beside Toolkit (ADR 0378 D7), where the player's own tile
+/// was (ADR 0235 D6). The Red Moon Oracle's door stays closed (ADR 0211). `learnRow` carries the reasoning.
 ///
 /// ### Why tiles
 ///
@@ -133,8 +132,8 @@ extension HomeView {
 
     // MARK: - Learn
 
-    /// The **Learn** row: Toolkit, and beside it the player's own tile (ADR 0235 D6), in the half that
-    /// held the Oracle's tile, hidden (ADR 0211).
+    /// The **Learn** row: Toolkit, and beside it Quizzes (ADR 0378 D7, where the player's own tile was,
+    /// ADR 0235 D6), in the half that held the Oracle's tile, hidden (ADR 0211).
     ///
     /// The Oracle's mechanism is finished; its **voice is not**. The reading it draws was rejected
     /// on reading it — every guard passes and the prose still sounds like an engineer describing a
@@ -157,47 +156,28 @@ extension HomeView {
             toolkitTile
         } else {
             toolkitTile
-            homeToolTile
+            quizzesTile
         }
     }
 
-    /// **The tile beside Toolkit is the player's** (ADR 0235 D6): it opens the Toolkit tool they pick,
-    /// **My tabs** until they do, and takes that tool's name and glyph, so it always says where it goes.
-    /// It wears the Toolkit's colour, since whatever it opens is a Toolkit tool (ADR 0197 D1, as amended).
+    /// **Quizzes** (ADR 0378 D7): the door to the quizzes, beside Toolkit, in place of the tile the player
+    /// once picked a Toolkit tool for (ADR 0235 D6, as amended). Every tool that tile could open is still in
+    /// Toolkit. It wears the Toolkit's colour: the two are the Learn section's two doors, told apart by
+    /// glyph and name. The glyph stayed a question mark when the name became *Puzzles*: the puzzle piece
+    /// is already Map the song's (ADR 0232), which lays a song's loops out as pieces.
     ///
-    /// Two ways to change it, as Jump back in has (0193 D4): **hold it** and pick from the menu, or
-    /// **Settings ▸ Practice ▸ Beside Toolkit**. Both write one key, bound to the named default.
-    /// *Hold to change* sits under the name until it has been changed once (ADR 0197 D3, as amended).
-    ///
-    /// A link with a context menu, never a `Button` with a hold: that fires both. The spoken label is the
-    /// tool's Toolkit row, so the tile and the row say the same thing (ADR 0197 D2).
-    private var homeToolTile: some View {
-        let tool = AppSettings.resolvedHomeTool(storedValue: homeToolRaw)
-        // No lock: every Toolkit tool is free (ADR 0263 D1).
-        return NavigationLink { ToolkitDestination(section: tool) } label: {
-            HomeTile(icon: tool.info.icon, title: tool.info.title,
+    /// **No lock.** The list opens for everyone, with Name the note free inside (ADR 0378 D9, ADR 0263 D4:
+    /// no lock where nothing is locked); the seven quizzes on the plan draw their own locks there.
+    private var quizzesTile: some View {
+        NavigationLink { QuizzesView() } label: {
+            HomeTile(icon: "questionmark.app.fill", title: "Puzzles",
                      tint: PocketColor.toolkit,
                      cardWash: PocketColor.toolkitCardWash,
-                     circleWash: PocketColor.toolkitCircleWash,
-                     caption: AppSettings.homeToolCaption(chosen: homeToolChosen))
+                     circleWash: PocketColor.toolkitCircleWash)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tool.info.spoken)
-        .accessibilityIdentifier("home.toolTile")
-        // A bare picker, as Jump back in's: a menu draws no heading over it, so it names nothing on screen.
-        .contextMenu {
-            Picker("Beside Toolkit", selection: homeToolChoice) {
-                ForEach(ToolkitSection.allCases) { section in
-                    Label(section.info.title, systemImage: section.info.icon).tag(section)
-                }
-            }
-        }
-    }
-
-    /// Either door's choice: the tool, and that the tile has now been changed.
-    private var homeToolChoice: Binding<ToolkitSection> {
-        Binding(get: { AppSettings.resolvedHomeTool(storedValue: homeToolRaw) },
-                set: { homeToolRaw = $0.rawValue; homeToolChosen = true })
+        .accessibilityLabel("Puzzles, fretboard, intervals and progressions")
+        .accessibilityIdentifier(UITestHooks.quizzesTile)
     }
 
     /// The **Red Moon Oracle** (ADR 0187) — the reflective reading over the practice you have
@@ -256,8 +236,8 @@ extension HomeView {
 }
 
 /// The map alone, at phone width, in both appearances — the check the build cannot make: that the hues
-/// read as places rather than a swatch card, and, since ADR 0235, that two Toolkit tiles side by side
-/// read as one space with two doors.
+/// read as places rather than a swatch card, and, since ADR 0378, that Toolkit and Quizzes side by side
+/// read as the Learn section's two doors.
 #Preview("Home map") {
     ScrollView {
         VStack(alignment: .leading, spacing: 20) {
@@ -287,10 +267,9 @@ extension HomeView {
                     HomeTile(icon: "books.vertical.fill", title: "Toolkit",
                              tint: PocketColor.toolkit, cardWash: PocketColor.toolkitCardWash,
                              circleWash: PocketColor.toolkitCircleWash)
-                    // The player's own tile, as a fresh install draws it (ADR 0235 D6).
-                    HomeTile(icon: ToolkitSection.myTabs.info.icon, title: "My tabs",
+                    HomeTile(icon: "questionmark.app.fill", title: "Puzzles",
                              tint: PocketColor.toolkit, cardWash: PocketColor.toolkitCardWash,
-                             circleWash: PocketColor.toolkitCircleWash, caption: "Hold to change")
+                             circleWash: PocketColor.toolkitCircleWash)
                 }
             }
         }
