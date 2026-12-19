@@ -1,0 +1,124 @@
+import SwiftUI
+
+/// **The puzzles to tick** (ADR 0378 D3, ADR 0379): the eleven in their three groups, each with its tick, its
+/// picture, its name and its setting as the value line, and the arrow to its settings. The Puzzles list is this
+/// with Start below it (`QuizzesView`), and a saved round's puzzles are chosen on it too (ADR 0380 D2, D3), so
+/// both read the same. Without the plan the ten others draw the lock, a stored tick on one isn't shown, and a
+/// tap on one opens the wall, titled with the puzzle (D9). Its one sheet hangs at its root, never on a row (the
+/// iOS 18 row-sheet trap).
+struct QuizChoiceList<Foot: View>: View {
+    let intro: String
+    @Binding var ticks: Set<Quiz>
+    @Binding var settings: QuizSettings
+    /// The player's neck and spelling, for the value lines and the settings' strings and keys.
+    let instrument: Instrument
+    let spelling: NoteSpelling
+    /// Under the rows, inside the scroll: the list's length at the accessibility sizes.
+    let foot: Foot
+    var place: QuizRowPlace = .list
+
+    @Environment(PlanStore.self) private var plan: PlanStore?
+    @State private var sheet: QuizChoiceSheet?
+
+    init(intro: String, ticks: Binding<Set<Quiz>>, settings: Binding<QuizSettings>, instrument: Instrument,
+         spelling: NoteSpelling, place: QuizRowPlace = .list, @ViewBuilder foot: () -> Foot) {
+        self.intro = intro
+        self.place = place
+        _ticks = ticks
+        _settings = settings
+        self.instrument = instrument
+        self.spelling = spelling
+        self.foot = foot()
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(intro)
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 2)
+                ForEach(Quiz.Group.allCases, id: \.self) { group in
+                    Text(QuizCopy.name(group))
+                        .font(.futura(.footnote, weight: .bold))
+                        .foregroundStyle(PocketColor.toolkit)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.horizontal, 4)
+                        .padding(.top, 8)
+                        .padding(.bottom, 2)
+                    ForEach(Quiz.allCases.filter { $0.group == group }, id: \.self) { quiz in
+                        row(quiz)
+                    }
+                }
+                foot
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 12)
+            .readableWidth()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(PocketColor.background.ignoresSafeArea())
+        .sheet(item: $sheet) { sheet in sheetContent(sheet) }
+    }
+
+    private func row(_ quiz: Quiz) -> some View {
+        let locked = isLocked(quiz)
+        let value = QuizCopy.value(of: quiz, in: settings, on: instrument, preference: spelling)
+        return QuizRow(quiz: quiz, value: value,
+                       isTicked: !locked && ticks.contains(quiz), isLocked: locked,
+                       toggle: { toggle(quiz) }, options: { openSheet(quiz) }, place: place)
+    }
+
+    /// Locked while StoreKit says the plan is off, and never before it has said, and never Name the note.
+    private func isLocked(_ quiz: Quiz) -> Bool { !quiz.isFree && plan.showsPlanLocks }
+
+    private func isOpen(_ quiz: Quiz) -> Bool { quiz.isFree || plan.planIsOn }
+
+    private func toggle(_ quiz: Quiz) {
+        guard isOpen(quiz) else {
+            sheet = .wall(quiz)
+            return
+        }
+        haptic(.light)
+        if ticks.contains(quiz) { ticks.remove(quiz) } else { ticks.insert(quiz) }
+    }
+
+    private func openSheet(_ quiz: Quiz) {
+        sheet = isOpen(quiz) ? .settings(quiz) : .wall(quiz)
+    }
+
+    /// A puzzle's sheet is gated like any screen (D9): the ten's settings sit behind the plan, and their wall,
+    /// once the plan is bought there, ticks the puzzle tapped and closes, so the player stays where they were.
+    @ViewBuilder private func sheetContent(_ sheet: QuizChoiceSheet) -> some View {
+        switch sheet {
+        case .settings(let quiz) where quiz.isFree:
+            QuizSettingsSheet(quiz: quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
+                ticks.insert(quiz)
+            }
+        case .settings(let quiz):
+            PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {
+                QuizSettingsSheet(quiz: quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
+                    ticks.insert(quiz)
+                }
+            }
+        case .wall(let quiz):
+            PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {
+                ThemeArrives { ticks.insert(quiz) }
+            }
+        }
+    }
+}
+
+/// A puzzle's sheet: its settings, or the wall where it's one of the ten and the plan is off.
+private enum QuizChoiceSheet: Identifiable {
+    case settings(Quiz)
+    case wall(Quiz)
+
+    var id: String {
+        switch self {
+        case .settings(let quiz): "settings.\(quiz.rawValue)"
+        case .wall(let quiz): "wall.\(quiz.rawValue)"
+        }
+    }
+}

@@ -7,6 +7,8 @@ struct QuizEndView: View {
     let model: QuizRoundModel
     let anotherRound: () -> Void
     let done: () -> Void
+    /// *Save as exercise*, under *Another round* (ADR 0380 D2), on a round from the list only.
+    var save: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -131,6 +133,17 @@ struct QuizEndView: View {
         VStack(spacing: 8) {
             QuizWideButton(title: QuizCopy.anotherRound, action: anotherRound)
                 .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+            if let save {
+                Button(action: save) {
+                    Label(QuizCopy.saveAsExercise, systemImage: "plus.square.on.square")
+                        .font(.futura(.callout))
+                        .foregroundStyle(PocketColor.toolkit)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(UITestHooks.quizEndSave)
+            }
             Button(action: done) {
                 Text(QuizCopy.done)
                     .font(.futura(.callout))

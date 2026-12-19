@@ -184,6 +184,18 @@ enum UITestHooks {
     static let quizMissedRow = "quiz.missedRow"
     static let quizAnotherRound = "quiz.anotherRound"
     static let quizDone = "quiz.done"
+    /// *Save as exercise* (ADR 0380 D2): the list's toolbar button and the end's. New puzzles' name field is
+    /// `exerciseNameField`, as the drill form's is; then a puzzle's row by `Quiz.rawValue`, *Change puzzles* and
+    /// *Create*. Its length is the system's segmented control, found by its numbers.
+    static let quizSaveAsExercise = "quizzes.saveAsExercise"
+    static let quizEndSave = "quiz.saveAsExercise"
+    static func newPuzzlesRow(_ rawValue: String) -> String { "newPuzzles.row.\(rawValue)" }
+    static let newPuzzlesChange = "newPuzzles.change"
+    static let newPuzzlesCreate = "newPuzzles.create"
+    /// The list's rows where a saved round's puzzles are chosen, named apart from the list's, which a sheet
+    /// keeps in the tree beneath it.
+    static func puzzleChoiceRow(_ rawValue: String) -> String { "puzzleChoices.row.\(rawValue)" }
+    static func puzzleChoiceOptions(_ rawValue: String) -> String { "puzzleChoices.options.\(rawValue)" }
 
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"

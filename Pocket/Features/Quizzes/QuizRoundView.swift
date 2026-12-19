@@ -7,6 +7,9 @@ struct QuizRoundView: View {
     let model: QuizRoundModel
     /// The next round's questions, made from the list as it stands.
     let anotherRound: () -> [QuizRound.Item]
+    /// *Save as exercise* at the end (ADR 0380 D2): closes the round, then the list opens New puzzles. `nil`
+    /// where the round is already a saved exercise's.
+    var save: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -14,7 +17,7 @@ struct QuizRoundView: View {
         VStack(spacing: 0) {
             if model.progress.isOver {
                 QuizEndView(model: model, anotherRound: { model.restart(with: anotherRound()) },
-                            done: { dismiss() })
+                            done: { dismiss() }, save: save.map { save in { save(); dismiss() } })
             } else {
                 bar
                 GeometryReader { geometry in
