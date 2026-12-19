@@ -2,10 +2,12 @@ import SwiftUI
 
 /// A round's end (ADR 0378 D5): how many were right, once, and nowhere after; the questions missed, each to
 /// hear again; that they come back sooner, as slow answers do where the player asked (ADR 0379 D3); and that
-/// Red Moon keeps which were missed, not the score.
+/// Red Moon keeps which were missed, not the score. In a routine a block is one round, so there's no other: Done,
+/// alone, takes the wide button (ADR 0380 D5).
 struct QuizEndView: View {
     let model: QuizRoundModel
-    let anotherRound: () -> Void
+    let anotherRound: (() -> Void)?
+    var doneTitle = QuizCopy.done
     let done: () -> Void
     /// *Save as exercise*, under *Another round* (ADR 0380 D2), on a round from the list only.
     var save: (() -> Void)?
@@ -131,8 +133,13 @@ struct QuizEndView: View {
 
     private var buttons: some View {
         VStack(spacing: 8) {
-            QuizWideButton(title: QuizCopy.anotherRound, action: anotherRound)
-                .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+            if let anotherRound {
+                QuizWideButton(title: QuizCopy.anotherRound, action: anotherRound)
+                    .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+            } else {
+                QuizWideButton(title: doneTitle, action: done)
+                    .accessibilityIdentifier(UITestHooks.quizDone)
+            }
             if let save {
                 Button(action: save) {
                     Label(QuizCopy.saveAsExercise, systemImage: "plus.square.on.square")
@@ -144,15 +151,17 @@ struct QuizEndView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(UITestHooks.quizEndSave)
             }
-            Button(action: done) {
-                Text(QuizCopy.done)
-                    .font(.futura(.callout))
-                    .foregroundStyle(PocketColor.toolkit)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .contentShape(Rectangle())
+            if anotherRound != nil {
+                Button(action: done) {
+                    Text(doneTitle)
+                        .font(.futura(.callout))
+                        .foregroundStyle(PocketColor.toolkit)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(UITestHooks.quizDone)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier(UITestHooks.quizDone)
         }
     }
 }

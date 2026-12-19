@@ -18,4 +18,17 @@ extension QuizCopy {
     static let tickForExercise = "Tick the puzzles this exercise asks."
     /// Under Works on, which isn't chosen: it comes from the puzzles (D3).
     static let worksOnFromPuzzles = "From its puzzles, so it changes when they do."
+
+    // MARK: The saved exercise (D5)
+
+    /// Over its puzzles: "Each round · 15 questions, mixed".
+    static func eachRound(quizzes count: Int, length: Int) -> String {
+        "Each round · " + round(quizzes: count, length: length)
+    }
+
+    static let worksOn = "Works on"
+    /// In place of its puzzles where a newer Red Moon saved puzzles this one doesn't have, so it can't ask them.
+    static let newerVersionTitle = "Made in a newer version of Red Moon"
+    static let newerVersionDetail = "This version can't read its puzzles. Update Red Moon to play it. "
+        + "Nothing here will touch it."
 }

@@ -76,6 +76,10 @@ extension Exercise {
             guard playsFreeformClick else { return "" }
             return "Metronome \(clickBPM) BPM · \(timeSignatureLabel)"
         }
+        // Nor has a **Puzzles** exercise (ADR 0380 D5): it says what a round of it asks.
+        if template == .quiz {
+            return quizContent.map { QuizCopy.round(quizzes: $0.quizzes.count, length: $0.length) } ?? ""
+        }
         let tempos = includeReach ? "Command \(command) → \(reachTempo) BPM" : "Command \(command) BPM"
         guard let rate = commandNoteRate ?? noteRate else { return tempos }
         return "\(tempos) · \(rate.compactLabel)"

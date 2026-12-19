@@ -91,6 +91,10 @@ enum UITestHooks {
     /// stores, so a test can step a hold by the drill's phrase (ADR 0367). Without it, a `-uiTesting` launch
     /// takes the drill back out. Read app-side through `PhraseDrillSeed.action(for:)`.
     static let phraseDrillArgument = "-seedPhraseDrill"
+    /// `-seedPuzzlesRoutine`: puts in *Puzzles routine*, one Puzzles block of two reps, so a test can play a saved
+    /// round in a routine (ADR 0380 D5). Without it, a `-uiTesting` launch takes the routine and its exercise
+    /// back out. Read app-side through `PuzzlesRoutineSeed.action(for:)`.
+    static let puzzlesRoutineArgument = "-seedPuzzlesRoutine"
     /// `-receiveSongPack`: at launch, writes a sent song (*Pack test*, sent by *Tester*) as Send this song
     /// writes one, a `.redmoonpractice` with no audio (ADR 0355 D2), and opens it on the receive door the
     /// way a tapped file arrives. The name is from when it was a `.redmoonpack` (ADR 0236 D8). A UI test
@@ -196,6 +200,11 @@ enum UITestHooks {
     /// keeps in the tree beneath it.
     static func puzzleChoiceRow(_ rawValue: String) -> String { "puzzleChoices.row.\(rawValue)" }
     static func puzzleChoiceOptions(_ rawValue: String) -> String { "puzzleChoices.options.\(rawValue)" }
+    /// A saved Puzzles exercise's screen (ADR 0380 D5): its round's caption, a puzzle's row by `Quiz.rawValue`,
+    /// and Start.
+    static let savedPuzzlesRound = "savedPuzzles.round"
+    static func savedPuzzlesRow(_ rawValue: String) -> String { "savedPuzzles.row.\(rawValue)" }
+    static let savedPuzzlesStart = "savedPuzzles.start"
 
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"

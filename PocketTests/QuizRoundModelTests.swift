@@ -88,4 +88,46 @@ final class QuizRoundModelTests: XCTestCase {
         try answer(model, right: true, movingOnAt: 145, in: context)
         XCTAssertEqual(try runs(context).map(\.durationSeconds).sorted(), [40, 45])
     }
+
+    // MARK: - A saved exercise's round (ADR 0380 D5)
+
+    private func savedRound(_ frets: [Int], of exercise: Exercise, in routine: UUID?) -> QuizRoundModel {
+        QuizRoundModel(items: frets.map { QuizRound.Item(question: .nameTheNote(question($0)), isBack: false) },
+                       quizzes: [.nameTheNote], settings: QuizSettings(), spelling: .sharps, instrument: .guitar,
+                       run: QuizExerciseRun(exercise: exercise, routineUID: routine), startedAt: start)
+    }
+
+    func testASavedExercisesRoundLogsAsARunOfItAndMarksItPractisedAtItsEnd() throws {
+        let context = try makeContext()
+        let exercise = Exercise(name: "Fretboard puzzles", template: .quiz)
+        let routine = UUID()
+        let model = savedRound([3, 5], of: exercise, in: routine)
+        try answer(model, right: false, movingOnAt: 20, in: context)
+        XCTAssertNil(exercise.lastPracticed, "practised at its end, not before")
+        try answer(model, right: true, movingOnAt: 50, in: context)
+
+        let run = try XCTUnwrap(try runs(context).first)
+        XCTAssertEqual(try runs(context).count, 1)
+        XCTAssertEqual(run.kind, .exercise, "a run of the exercise, not Free play's")
+        XCTAssertEqual(run.unitUID, exercise.uid)
+        XCTAssertEqual(run.routineUID, routine)
+        XCTAssertEqual(run.unitLabel, "Fretboard puzzles")
+        XCTAssertNil(run.tempoBPM, "a round has no tempo")
+        XCTAssertEqual(run.durationSeconds, 50, accuracy: 0.001)
+        XCTAssertEqual(exercise.lastPracticed, start.addingTimeInterval(50))
+        XCTAssertEqual(MissedQuizKeeper.kept(in: context).map(\.question), [.nameTheNote(question(3))],
+                       "its missed questions are kept as any round's are")
+        XCTAssertNil(exercise.mastery, "the score never rates it")
+    }
+
+    func testASavedExercisesRoundLeftEarlyLogsNothingAndIsntPractised() throws {
+        let context = try makeContext()
+        let exercise = Exercise(name: "Fretboard puzzles", template: .quiz)
+        let model = savedRound([3, 5], of: exercise, in: nil)
+        try answer(model, right: true, movingOnAt: 20, in: context)
+        model.guitar.close()
+
+        XCTAssertTrue(try runs(context).isEmpty)
+        XCTAssertNil(exercise.lastPracticed)
+    }
 }

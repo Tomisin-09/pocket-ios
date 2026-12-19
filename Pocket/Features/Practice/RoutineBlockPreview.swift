@@ -22,10 +22,14 @@ enum RoutineBlockPreviewTarget: Identifiable, Hashable {
     /// an exercise rather than a loop — and the only preview that is *editable*, because a freeform
     /// block's content is the text you'd want to change while looking at it.
     case freeform(Exercise, block: RoutineItem)
+    /// A **Puzzles** exercise block (ADR 0380 D5): no tempo, no staircase, and no minutes to fit, since a block
+    /// is one round. It previews what a round of it asks.
+    case puzzles(Exercise)
 
     var id: PersistentIdentifier {
         switch self {
-        case .exercise(let exercise, _), .freeform(let exercise, _): return exercise.persistentModelID
+        case .exercise(let exercise, _), .freeform(let exercise, _), .puzzles(let exercise):
+            return exercise.persistentModelID
         case .loop(let loop, _), .rampLess(let loop, _, _): return loop.persistentModelID
         }
     }

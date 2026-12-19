@@ -62,4 +62,12 @@ final class QuizExerciseSeedTests: XCTestCase {
         XCTAssertNil(drill.quizContent)
         XCTAssertEqual(drill.skillIDs, [])
     }
+
+    /// The UI test's routine of one Puzzles block (`PuzzlesRoutineSeed`) is put in only when a launch asks, and
+    /// every other UI-test launch takes it out, so the rest of the suite finds the library it expects.
+    func testThePuzzlesRoutineSeedIsTakenOutUnlessAsked() {
+        XCTAssertEqual(PuzzlesRoutineSeed.action(for: ["-uiTesting", "-seedPuzzlesRoutine"]), .seed)
+        XCTAssertEqual(PuzzlesRoutineSeed.action(for: ["-uiTesting"]), .remove)
+        XCTAssertEqual(PuzzlesRoutineSeed.action(for: ["-seedPuzzlesRoutine"]), .none, "only under a UI test")
+    }
 }

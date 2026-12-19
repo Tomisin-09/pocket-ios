@@ -1,8 +1,9 @@
 import XCTest
 
-/// **Save as exercise**, driven (ADR 0380 D2). A `-uiTesting` launch resets the Puzzles list to Name the note
-/// and 15 questions, but the simulator keeps its library, so a name an earlier run saved may already be taken:
-/// the tests read the name the form suggests rather than expect one.
+/// **Save as exercise**, driven (ADR 0380 D2), and the saved exercise run, on its own and in a routine (D5). A
+/// `-uiTesting` launch resets the Puzzles list to Name the note and 15 questions, but the simulator keeps its
+/// library, so a name an earlier run saved may already be taken: the tests read the name the form suggests
+/// rather than expect one.
 final class SavePuzzlesUITests: UITestCase {
 
     /// Saved from the list: New puzzles opens named from the ticks, *Change puzzles* ticks another and the name
@@ -39,7 +40,50 @@ final class SavePuzzlesUITests: UITestCase {
         app.buttons[UITestHooks.newPuzzlesCreate].tap()
         XCTAssertTrue(app.navigationBars[saved].waitForExistence(timeout: Self.uiTimeout),
                       "Create didn't open \(saved)")
+        XCTAssertEqual(app.staticTexts[UITestHooks.savedPuzzlesRound].label, "Each round · 15 questions, mixed")
+        for quiz in ["nameTheNote", "findTheNote", "hearTheGap"] {
+            XCTAssertTrue(element(UITestHooks.savedPuzzlesRow(quiz), in: app).exists, "\(quiz) isn't on it")
+        }
         keep(app, "5 · the saved exercise")
+    }
+
+    /// A saved exercise runs as rounds (ADR 0380 D5): its screen says what a round asks, Start opens one, and its
+    /// end's Done goes on to the exercise's own Done screen, the rating the player's, then back to it.
+    @MainActor
+    func testASavedExerciseRunsARoundThenItsOwnDoneScreen() {
+        let app = launchApp()
+        openPuzzles(app)
+        app.buttons[UITestHooks.quizLength(10)].tap()
+        app.buttons[UITestHooks.quizSaveAsExercise].tap()
+        let create = app.buttons[UITestHooks.newPuzzlesCreate]
+        XCTAssertTrue(create.waitForExistence(timeout: Self.uiTimeout), "Save didn't open New puzzles")
+        create.tap()
+
+        let start = app.buttons[UITestHooks.savedPuzzlesStart]
+        XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Create didn't open the saved exercise")
+        XCTAssertEqual(app.staticTexts[UITestHooks.savedPuzzlesRound].label, "Each round · 10 questions")
+        XCTAssertTrue(element(UITestHooks.savedPuzzlesRow("nameTheNote"), in: app).exists)
+        XCTAssertEqual(start.label, "Start · 10 questions")
+        keep(app, "7 · a saved exercise")
+        start.tap()
+
+        answerEvery(10, in: app)
+        let done = app.buttons[UITestHooks.quizDone]
+        XCTAssertTrue(done.waitForExistence(timeout: Self.uiTimeout), "the round didn't end")
+        XCTAssertTrue(app.buttons[UITestHooks.quizAnotherRound].exists, "no Another round on its own")
+        XCTAssertFalse(app.buttons[UITestHooks.quizEndSave].exists, "a saved exercise's round offered to save it")
+        keep(app, "8 · a saved round's end")
+        done.tap()
+
+        // The rating's dots are exposed as plain elements, found by what VoiceOver says for them.
+        let rate = app.otherElements["Set mastery to 3"]
+        XCTAssertTrue(rate.waitForExistence(timeout: Self.uiTimeout), "Done didn't go on to its Done screen")
+        keep(app, "9 · its Done screen")
+        rate.tap()
+        app.buttons["Finish"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
+        XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].exists, "the round came back")
+        keep(app, "10 · back on it")
     }
 
     /// Saved from a round's end: the round closes, and New puzzles opens on that round, named from its puzzle.
@@ -50,15 +94,7 @@ final class SavePuzzlesUITests: UITestCase {
         openPuzzles(app)
         app.buttons[UITestHooks.quizLength(10)].tap()
         app.buttons[UITestHooks.quizStart].tap()
-        for question in 1...10 {
-            let chip = app.buttons[UITestHooks.quizChip(0)]
-            XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "question \(question) has no C")
-            chip.tap()
-            let next = app.buttons[UITestHooks.quizNext]
-            XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "question \(question) wasn't answered")
-            XCTAssertTrue(scrollIntoView(next, in: app), "question \(question)'s Next isn't reachable")
-            next.tap()
-        }
+        answerEvery(10, in: app)
         let save = app.buttons[UITestHooks.quizEndSave]
         XCTAssertTrue(save.waitForExistence(timeout: Self.uiTimeout), "the end has no Save as exercise")
         keep(app, "6 · a round's end")
@@ -76,7 +112,90 @@ final class SavePuzzlesUITests: UITestCase {
         XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].exists, "the round came back")
     }
 
+    /// In a routine a Puzzles block is a round a rep (ADR 0380 D5): the end has one button, the block's, and no
+    /// Another round. The seeded block has two reps, so two rounds, then the routine's own Done screen, which
+    /// has no tempo to offer, then the routine's finish.
+    @MainActor
+    func testInARoutineABlockIsARoundARepThenTheRoutinesDoneScreen() {
+        let app = launchApp(extraArguments: [UITestHooks.puzzlesRoutineArgument])
+        openRoutine("Puzzles routine", in: app)
+        let startRoutine = app.buttons["Start routine"]
+        XCTAssertTrue(startRoutine.waitForExistence(timeout: Self.uiTimeout), "the routine has no Start")
+        startRoutine.tap()
+        // ADR 0195 asks first, by default.
+        let notNow = app.buttons["Not now"]
+        if notNow.waitForExistence(timeout: Self.uiTimeout) { notNow.tap() }
+
+        for rep in 1...2 {
+            openTheRound(in: app, rep: rep)
+            answerEvery(10, in: app)
+            let finish = app.buttons[UITestHooks.quizDone]
+            XCTAssertTrue(finish.waitForExistence(timeout: Self.uiTimeout), "rep \(rep)'s round didn't end")
+            XCTAssertEqual(finish.label, "Finish", "the end's button isn't the block's")
+            XCTAssertFalse(app.buttons[UITestHooks.quizAnotherRound].exists, "a routine's round offered another")
+            keep(app, "11 · rep \(rep)'s end, in a routine")
+            finish.tap()
+        }
+
+        let rate = app.otherElements["Set mastery to 3"]
+        XCTAssertTrue(rate.waitForExistence(timeout: Self.uiTimeout), "no Done screen after the last rep")
+        XCTAssertTrue(app.staticTexts["Optional — an honest low rating brings it back sooner."].exists,
+                      "the Done screen offers a tempo a round hasn't got")
+        keep(app, "12 · the routine's Done screen")
+        rate.tap()
+        app.buttons["Finish"].tap()
+        XCTAssertTrue(app.staticTexts["Session complete"].waitForExistence(timeout: Self.uiTimeout),
+                      "the routine never reached its finish")
+    }
+
     // MARK: - Helpers
+
+    /// Home → Practice → Routines → the routine.
+    @MainActor
+    private func openRoutine(_ name: String, in app: XCUIApplication) {
+        let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice,")).firstMatch
+        XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "no Practice card on Home")
+        XCTAssertTrue(scrollIntoView(practice, in: app), "the Practice card isn't reachable")
+        XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "Practice never opened")
+        openPracticeLibrary("Routines", in: app)
+        let row = app.cells.containing(.staticText, identifier: name).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "\(name) isn't in the library")
+        XCTAssertTrue(scrollIntoView(row, in: app), "\(name) isn't reachable")
+        XCTAssertTrue(tap(row, until: app.navigationBars[name], in: app), "\(name) didn't open")
+    }
+
+    /// A block's round, opened by its Start. It never opens on its own, though blocks start themselves by default
+    /// (Settings): until Start, the routine's controls are in reach, and skip is what a planner session's test taps.
+    @MainActor
+    private func openTheRound(in app: XCUIApplication, rep: Int) {
+        let start = app.buttons[UITestHooks.savedPuzzlesStart]
+        XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "rep \(rep) has no Start")
+        let counter = app.staticTexts[UITestHooks.quizCounter]
+        XCTAssertFalse(counter.waitForExistence(timeout: 2), "rep \(rep)'s round opened on its own")
+        XCTAssertTrue(app.buttons["Skip to next block"].isHittable, "the routine's skip is out of reach on rep \(rep)")
+        start.tap()
+        XCTAssertTrue(counter.waitForExistence(timeout: Self.uiTimeout), "rep \(rep)'s round didn't open")
+    }
+
+    /// A Name the note round, every question answered C, right or not, and moved on from.
+    @MainActor
+    private func answerEvery(_ count: Int, in app: XCUIApplication) {
+        for question in 1...count {
+            let chip = app.buttons[UITestHooks.quizChip(0)]
+            XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "question \(question) has no C")
+            chip.tap()
+            let next = app.buttons[UITestHooks.quizNext]
+            XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "question \(question) wasn't answered")
+            XCTAssertTrue(scrollIntoView(next, in: app), "question \(question)'s Next isn't reachable")
+            next.tap()
+        }
+    }
+
+    /// An element by its identifier, whatever it's exposed as: a row whose words are combined.
+    @MainActor
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
 
     @MainActor
     private func openPuzzles(_ app: XCUIApplication) {

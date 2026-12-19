@@ -37,7 +37,9 @@ extension Exercise {
         guard value != mastery else { return }
         mastery = value
         previousMastery = nil   // a rating given now supersedes the one the last move set aside
-        guard value != nil else {
+        // A Puzzles exercise has no tempo or rhythm to be rated at (ADR 0380 D5): its rating is stamped
+        // with neither, so it reads with no conditions rather than at a tempo nothing plays.
+        guard value != nil, kind != .flashcard else {
             masteryTempo = nil
             masteryNotesPerBeat = nil
             return

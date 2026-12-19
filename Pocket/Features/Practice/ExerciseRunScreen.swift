@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The **one place** that decides which run screen an exercise gets (ADR 0136). Almost every template
 /// runs the tempo ramp in `ExerciseRunView`; a **freeform** block has no tempo and no ramp (F3), so it
-/// runs `FreeformRunView` instead.
+/// runs `FreeformRunView` instead, and a **Puzzles** exercise has neither either: it runs as rounds, in
+/// `PuzzlesRunView` (ADR 0380 D5).
 ///
 /// A router rather than three `if`s at three call sites — the routine player, the library's row, and
 /// the library's push-into-run-after-create. That is exactly the shape ADR 0128 had to unpick for
@@ -23,6 +24,8 @@ struct ExerciseRunScreen: View {
     @ViewBuilder private var gatedScreen: some View {
         if exercise.template == .freeform {
             FreeformRunView(exercise: exercise, routineContext: routineContext)
+        } else if exercise.template == .quiz {
+            PuzzlesRunView(exercise: exercise, routineContext: routineContext)
         } else {
             ExerciseRunView(exercise: exercise, routineContext: routineContext)
         }

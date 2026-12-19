@@ -59,6 +59,12 @@ final class RoutineModelTests: XCTestCase {
         XCTAssertFalse(RoutineItem.rest(order: 0).canRecordTake)
     }
 
+    /// A Puzzles block is answered on the screen, not played, so it has no recorder (ADR 0380 D5).
+    func testAPuzzlesBlockHasNothingToRecord() {
+        XCTAssertFalse(
+            RoutineItem.item(Exercise(name: "Fretboard puzzles", template: .quiz), order: 0).canRecordTake)
+    }
+
     // MARK: - String-backed enum round-trip
 
     func testKindRoundTripsThroughRawAndFoldsGarbageToRest() {

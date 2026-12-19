@@ -83,7 +83,10 @@ struct RoutinePlayerView: View {
                     finishedView
                 } else if player.state == .resting {
                     restView
-                } else if let stage = player.current {
+                } else if tuneUpDecided, let stage = player.current {
+                    // Not before the question is decided. The first frame comes before `onAppear` asks it,
+                    // and a block built there ran its auto-start under the question: a drill's Start, and a
+                    // Puzzles round's cover, which outlived the block the question then replaced (ADR 0380).
                     stageView(stage)
                 }
             }

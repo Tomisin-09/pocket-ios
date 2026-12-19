@@ -168,6 +168,34 @@ final class QuizExerciseTests: XCTestCase {
         XCTAssertEqual(exercise.skillIDs, [])
     }
 
+    /// Its rating is the player's, at no tempo (ADR 0380 D5): a drill's is stamped with the tempo it was given
+    /// at, and a Puzzles exercise has none, so it reads with no conditions.
+    func testAPuzzlesExercisesRatingIsStampedWithNoTempo() {
+        let exercise = Exercise(name: "Fretboard puzzles", template: .quiz)
+        exercise.setQuizContent(content([.nameTheNote]))
+        exercise.rateMastery(3)
+        XCTAssertEqual(exercise.mastery, 3)
+        XCTAssertNil(exercise.masteryTempo)
+        XCTAssertNil(exercise.masteryNotesPerBeat)
+        XCTAssertNil(exercise.masteryReading, "no \"Rated at 100 BPM\" for a round")
+        XCTAssertFalse(exercise.masteryIsStale)
+
+        let drill = Exercise(name: "Spider", template: .picking)
+        drill.rateMastery(3)
+        XCTAssertEqual(drill.masteryTempo, drill.command, "a drill's still is")
+    }
+
+    /// Where a drill's rows say its tempo, a Puzzles exercise's say its round (ADR 0380 D5).
+    func testAPuzzlesExercisesRowSaysItsRound() {
+        let exercise = Exercise(name: "Mixed puzzles", template: .quiz)
+        exercise.setQuizContent(content([.nameTheNote, .hearTheGap], length: 20))
+        XCTAssertEqual(exercise.commandProgressLabel, "20 questions, mixed")
+        exercise.setQuizContent(content([.findTheNote], length: 10))
+        XCTAssertEqual(exercise.commandProgressLabel, "10 questions")
+        exercise.templatePayload = Data(#"{"version":2,"quizzes":["sightReading"]}"#.utf8)
+        XCTAssertEqual(exercise.commandProgressLabel, "", "nothing it can't read")
+    }
+
     func testOnlyAPuzzlesExerciseTakesARound() {
         let drill = Exercise(name: "Spider", template: .picking)
         drill.skillIDs = ["technique.alternate-picking"]

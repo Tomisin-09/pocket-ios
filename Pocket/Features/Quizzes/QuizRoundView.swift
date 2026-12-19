@@ -5,19 +5,26 @@ import SwiftUI
 /// opens with the screen and closes with it.
 struct QuizRoundView: View {
     let model: QuizRoundModel
-    /// The next round's questions, made from the list as it stands.
-    let anotherRound: () -> [QuizRound.Item]
+    /// The next round's questions, made from the list as it stands, or from a saved exercise. `nil` in a
+    /// routine, where a block is one round and more reps are more rounds (ADR 0380 D5).
+    let anotherRound: (() -> [QuizRound.Item])?
     /// *Save as exercise* at the end (ADR 0380 D2): closes the round, then the list opens New puzzles. `nil`
     /// where the round is already a saved exercise's.
     var save: (() -> Void)?
+    /// What the end's Done says, and what it does where it isn't only closing: a saved exercise's goes on to its
+    /// Done screen, and in a routine it's the block's Done or Finish (ADR 0380 D5).
+    var doneTitle = QuizCopy.done
+    var done: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 0) {
             if model.progress.isOver {
-                QuizEndView(model: model, anotherRound: { model.restart(with: anotherRound()) },
-                            done: { dismiss() }, save: save.map { save in { save(); dismiss() } })
+                QuizEndView(model: model,
+                            anotherRound: anotherRound.map { next in { model.restart(with: next()) } },
+                            doneTitle: doneTitle, done: done ?? { dismiss() },
+                            save: save.map { save in { save(); dismiss() } })
             } else {
                 bar
                 GeometryReader { geometry in
