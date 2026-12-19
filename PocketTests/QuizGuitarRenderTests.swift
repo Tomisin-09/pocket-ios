@@ -228,9 +228,16 @@ final class QuizGuitarRenderTests: XCTestCase {
         var squares = [Double](repeating: 0, count: weighted.count + 1)
         for index in weighted.indices { squares[index + 1] = squares[index] + weighted[index] * weighted[index] }
         let block = Int(0.4 * rate)
-        let loudest = stride(from: 0, through: max(0, weighted.count - block), by: Int(0.01 * rate)).map { start in
-            (squares[min(weighted.count, start + block)] - squares[start]) / Double(block)
-        }.max() ?? 0
+        let step = Int(0.01 * rate)
+        let lastStart = max(0, weighted.count - block)
+        // A loop with typed lets: CI's Xcode 16.4 gave up type-checking this as one `map { … }.max() ?? 0`.
+        // Starting from 0 changes nothing: a sum of squares never falls, so no window's power is below it.
+        var loudest = 0.0
+        for start in stride(from: 0, through: lastStart, by: step) {
+            let end = min(weighted.count, start + block)
+            let power: Double = (squares[end] - squares[start]) / Double(block)
+            if power > loudest { loudest = power }
+        }
         return -0.691 + 10 * log10(loudest + 1e-20)
     }
 
