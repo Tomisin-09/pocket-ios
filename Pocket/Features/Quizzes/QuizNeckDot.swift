@@ -24,12 +24,16 @@ struct QuizNeckDot: View {
             shape.fill(PocketColor.background)
             shape.fill(fill)
             shape.strokeBorder(border, lineWidth: 2)
-            Text(dot.text)
-                .font(.custom("Futura-Bold", fixedSize: textSize ?? defaultTextSize))
-                .foregroundStyle(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 2)
+            // A label's line is taller than the options' small dots: one left in the stack, empty, would
+            // stretch them into pills.
+            if !dot.text.isEmpty {
+                Text(dot.text)
+                    .font(.custom("Futura-Bold", fixedSize: textSize ?? defaultTextSize))
+                    .foregroundStyle(ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 2)
+            }
         }
         .frame(width: size, height: size)
         .background { ring }
@@ -66,7 +70,7 @@ struct QuizNeckDot: View {
 
     private var fill: Color {
         switch dot.style {
-        case .landmark: .clear
+        case .landmark, .another: .clear
         case .pick: PocketColor.ink.opacity(0.29)
         default: colour(of: dot.style)
         }
@@ -75,6 +79,7 @@ struct QuizNeckDot: View {
     private var border: Color {
         switch dot.style {
         case .landmark: PocketColor.toolkit
+        case .another: PocketColor.ink
         case .pick: PocketColor.ink.opacity(0.43)
         default: colour(of: dot.style)
         }
@@ -83,6 +88,7 @@ struct QuizNeckDot: View {
     private var ink: Color {
         switch dot.style {
         case .landmark: PocketColor.toolkit
+        case .another: PocketColor.textPrimary
         case .pick: PocketColor.textPrimary
         default: PocketColor.background
         }
@@ -92,7 +98,7 @@ struct QuizNeckDot: View {
         switch style {
         case .focus, .landmark: PocketColor.toolkit
         case .answer: PocketColor.confirmText
-        case .note: PocketColor.ink
+        case .note, .another: PocketColor.ink
         case .pick: PocketColor.ink.opacity(0.43)
         }
     }

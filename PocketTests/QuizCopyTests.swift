@@ -1,15 +1,16 @@
 import XCTest
 @testable import Pocket
 
-/// What the quizzes say (ADR 0378 D3, D4, D5): each row's value line, a round's titles and how an answer
-/// reads, and the end screen's rows. The expected words are the mockup's where it gave them.
+/// What the puzzles say (ADR 0378 D3, D4, D5, ADR 0379): each row's value line, a round's titles and how an
+/// answer reads, and the end screen's rows. The expected words are the mockup's where it gave them. The
+/// route's are in `QuizRouteTests`, the new puzzles' in `QuizNewPuzzlesCopyTests`.
 final class QuizCopyTests: XCTestCase {
 
     private func spot(_ string: Int, _ fret: Int) -> NeckSpot { NeckSpot(string: string, fret: fret) }
 
-    private func nameTheNote(_ string: Int, _ fret: Int, _ range: NoteRange = .allTwelve,
+    private func nameTheNote(_ string: Int, _ fret: Int, _ options: NoteOptions = .everything,
                              on instrument: Instrument = .guitar) -> NameTheNoteQuestion {
-        NameTheNoteQuestion(spot: spot(string, fret), range: range, instrument: instrument)
+        NameTheNoteQuestion(spot: spot(string, fret), options: options, instrument: instrument)
     }
 
     // MARK: - The list
@@ -17,9 +18,9 @@ final class QuizCopyTests: XCTestCase {
     func testEachRowSaysItsSettingStartingWhereTheListStarts() {
         let settings = QuizSettings()
         XCTAssertEqual(Quiz.allCases.map { QuizCopy.value(of: $0, in: settings) }, [
-            "Naturals, frets 0–5", "Every interval to the octave", "Major and minor",
-            "3rds, 5ths, octave, both ways", "All five kinds", "All five kinds",
-            "Common progressions, hide 3", "Common progressions"
+            "Naturals, frets 0 to 5", "One string, naturals, frets 0 to 5", "Every interval to the octave",
+            "Major and minor", "3rds, 5ths, octave, both ways", "All five kinds", "All five kinds",
+            "Major and minor", "Add the vi, common keys", "Common progressions, hide 3", "Common progressions"
         ])
     }
 
@@ -65,35 +66,31 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.openStrings(on: .bass), "E A D G")
     }
 
-    func testANoteIsNamedBothWaysOnlyWhenTheQuizAsksAllTwelve() {
-        XCTAssertEqual(QuizCopy.note(1, range: .allTwelve), "C♯ / D♭")
-        XCTAssertEqual(QuizCopy.note(0, range: .allTwelve), "C")
-        XCTAssertEqual(QuizCopy.note(6, range: .gMajor), "F♯")
-        XCTAssertEqual(QuizCopy.noteChip(10, range: .allTwelve).flat, "B♭")
-        XCTAssertNil(QuizCopy.noteChip(9, range: .naturalsToFifth).flat)
+    func testANoteIsNamedBothWaysUnlessAKeySpellsIt() {
+        XCTAssertEqual(QuizCopy.note(1, in: .everything, preference: .sharps), "C♯ / D♭")
+        XCTAssertEqual(QuizCopy.note(0, in: .everything, preference: .sharps), "C")
+        XCTAssertEqual(QuizCopy.note(6, in: NoteRange.gMajor.options, preference: .flats), "F♯", "G major's own")
+        XCTAssertEqual(QuizCopy.noteChip(10, in: .everything, preference: .sharps).flat, "B♭")
+        XCTAssertEqual(QuizCopy.noteChip(10, in: NoteOptions(notes: .sharpsAndFlats), preference: .sharps).flat, "B♭")
+        XCTAssertNil(QuizCopy.noteChip(9, in: .openPosition, preference: .sharps).flat)
+        let fSharp = NoteOptions(notes: .key, key: 6)
+        XCTAssertEqual(QuizCopy.noteChip(5, in: fSharp, preference: .sharps).name, "E♯", "F♯ major's 7th is E♯")
+        XCTAssertNil(QuizCopy.noteChip(5, in: fSharp, preference: .sharps).flat, "a key names each note once")
+        XCTAssertEqual(QuizCopy.shortNote(10, in: .everything, preference: .flats), "B♭", "the player's own")
+        XCTAssertEqual(QuizCopy.shortNote(10, in: .everything, preference: .sharps), "A♯")
     }
 
     // MARK: - Name the note
 
-    func testNameTheNoteSaysWhereTheNoteIsAndHowToFindIt() {
+    func testNameTheNoteSaysWhereTheNoteIsAndNamesItAsAsked() {
         let third = nameTheNote(4, 3)
         XCTAssertEqual(QuizCopy.whereLine(third), "Fret 3 on the A string.")
-        XCTAssertEqual(QuizCopy.howLine(third, spelling: .sharps), "Up from the open A: A♯, B, C.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(5, 8), spelling: .sharps), "Down from E at fret 12: D♯, D, C♯, C.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(5, 8), spelling: .flats), "Down from E at fret 12: E♭, D, D♭, C.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(2, 4), spelling: .sharps),
-                       "On the G string, fret 4 is the same note as the open B.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(1, 5), spelling: .sharps),
-                       "Fret 5 here is the same note as the open high E string.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(3, 12), spelling: .sharps),
-                       "Fret 12 is the open string, an octave up.")
         XCTAssertEqual(QuizCopy.whereLine(nameTheNote(5, 0)), "The open low E string.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(5, 0), spelling: .sharps),
-                       "The open strings, low to high: E A D G B E.")
-        XCTAssertEqual(QuizCopy.howLine(nameTheNote(3, 0, on: .bass), spelling: .sharps),
-                       "The open strings, low to high: E A D G.")
-        XCTAssertEqual(QuizCopy.headline(third, right: true), "C")
-        XCTAssertEqual(QuizCopy.headline(nameTheNote(4, 1), right: false), "It's A♯ / B♭")
+        XCTAssertEqual(QuizCopy.headline(third, right: true, preference: .sharps), "C")
+        XCTAssertEqual(QuizCopy.headline(nameTheNote(4, 1), right: false, preference: .sharps), "It's A♯ / B♭")
+        let inEFlat = nameTheNote(4, 1, NoteOptions(notes: .key, key: 3))
+        XCTAssertEqual(QuizCopy.headline(inEFlat, right: true, preference: .sharps), "B♭", "E♭ major's 5th")
+        XCTAssertEqual(QuizCopy.slowAnswer, "It took a while, so it comes back in your next round.")
     }
 
     // MARK: - Two notes
@@ -185,7 +182,7 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.score(right: 12, answered: 20, asked: 20).words, "of 20")
         XCTAssertEqual(QuizCopy.score(right: 0, answered: 0, asked: 10).words, "heard, nothing hidden")
 
-        let note = QuizCopy.missed(.nameTheNote(nameTheNote(4, 3, .naturalsToFifth)), preference: .sharps)
+        let note = QuizCopy.missed(.nameTheNote(nameTheNote(4, 3, .openPosition)), preference: .sharps)
         XCTAssertEqual(note.name, "C")
         XCTAssertEqual(note.detail, "Fretboard · Fret 3 on the A string")
         let two = TwoNotesQuestion(ask: .whichInterval, root: spot(4, 3), interval: 7, from: nil,

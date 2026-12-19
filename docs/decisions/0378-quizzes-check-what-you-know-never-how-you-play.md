@@ -43,6 +43,12 @@
   answer has a red ✗ (D4), a note rings shorter (D6), and the notes' tiles under an answer play (D4).
   The code keeps *quiz*, as it keeps *Pocket*. See *Changed after the phone* under Slice 3.
 - **Date:** 2026-12-18
+- **Amended by:** ADR 0379 (2026-12-19) — **D2**: eleven puzzles, not eight. Name the note asks from its
+  options (notes, frets and strings) in place of its four settings, and Find the note, Which chord? and
+  Numbers in a key join the groups. **D4**: *No timer* now means no clock on screen; a right answer that
+  took a while can come back, when the player turns that on. **D9**: the other ten are the plan, not the
+  other seven, and Name the note is still the one free puzzle. **D12**: Find the note shows a bass's four
+  strings too. **Open**: *More for Name the note* is decided there. The rest of this ADR stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,
@@ -357,7 +363,9 @@ quizzes on bass, the guitar's neck for everyone, or this.
   that could extend to the other puzzles: the interval chips, the note names, the four progressions.
 - **More for Name the note** (Tomisin, 2026-12-19): sharps and flats, a string at a time, any key rather
   than G major alone, a stretch of frets of the player's own, and answering against time, which *"needs to
-  be given more thought"*. A bonus for speed would be a score, which D5 and 0094 T3 keep out.
+  be given more thought"*. A bonus for speed would be a score, which D5 and 0094 T3 keep out. **Decided
+  2026-12-19 by 0379:** options for the notes, frets and strings (its D1), and slow answers that come
+  back, with no clock on screen (its D3).
 - **The player's own music.** The mockup's *Your progressions*, in Fill the gaps and Which progression?,
   asks about the player's own progressions. Tomisin would like to explore it, and suspects it is *"a lot
   more work than it would seem"*. It stays open until they decide.

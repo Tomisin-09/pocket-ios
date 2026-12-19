@@ -24,8 +24,13 @@ final class QuizRoundModel {
     private(set) var pick: Int?
     private(set) var pickedInversion: TriadQuestion.Inversion?
     private(set) var pickedTone: ChordTone?
-    /// Two notes: the fret tapped as the answer.
+    private(set) var pickedKind: ChordGrip.Quality?
+    private(set) var pickedNumeral: Numeral?
+    /// Two notes and Find the note on one string: the fret tapped as the answer.
     private(set) var tapped: NeckSpot?
+    /// Find the note, every place: the places found, and the frets tapped that aren't one (ADR 0379 D4).
+    private(set) var found: [NeckSpot] = []
+    private(set) var strays: [NeckSpot] = []
     /// Fill the gaps: the chips put in the gaps, by place, and the gap a chip goes in next.
     private(set) var fills: [Int: Numeral] = [:]
     private(set) var activeGap: Int?
@@ -51,7 +56,9 @@ final class QuizRoundModel {
     var item: QuizRound.Item? { progress.current }
     var question: QuizQuestion? { progress.current?.question }
     var isAnswered: Bool { progress.currentAnswer != nil }
-    var wasRight: Bool { progress.currentAnswer == .right }
+    var wasRight: Bool { progress.currentAnswer?.isRight == true }
+    /// Right, but slow, so it comes back (ADR 0379 D3).
+    var wasSlow: Bool { progress.currentAnswer == .slow }
 
     // MARK: - Asking
 
@@ -61,10 +68,22 @@ final class QuizRoundModel {
         play(question.sound, chords: chordCount(question))
     }
 
-    /// *Hear it*, and the play button above a question: the question's sound, which is the answer's.
+    /// *Hear it*, and the play button above a question: the question's sound, which is the answer's. Find the
+    /// note on one string plays the place found, where it was found.
     func hearIt() {
         guard let question else { return }
-        play(question.sound, chords: chordCount(question))
+        if case .findTheNote(let asked) = question, !asked.isEveryPlace, let spot = findAnswer(asked) {
+            play(.note(asked.neck.played(spot)))
+        } else {
+            play(question.sound, chords: chordCount(question))
+        }
+    }
+
+    /// Find the note on one string, answered: the fret tapped where it's right, otherwise the place asked.
+    func findAnswer(_ question: FindTheNoteQuestion) -> NeckSpot? {
+        guard isAnswered else { return nil }
+        if let tapped, question.isRight(tapped) { return tapped }
+        return question.spot
     }
 
     /// *Hear yours*: what the player picked, played as the answer is.
@@ -87,6 +106,9 @@ final class QuizRoundModel {
         case .hearTheGap(let asked): return pick.map(asked.sound(ofPick:))
         case .fillTheGaps(let asked): return asked.sound(of: fills)
         case .whichProgression(let asked): return pick.flatMap(asked.sound(ofPick:))
+        case .findTheNote(let asked): return tapped.map { .note(asked.neck.played($0)) }
+        case .whichChord(let asked): return pickedKind.map(asked.sound(of:))
+        case .numbersInAKey(let asked): return pickedNumeral.map(asked.sound(of:))
         case .nameTheNote, .triads, .chordTones, .chordTonesByEar: return nil
         }
     }
@@ -99,8 +121,10 @@ final class QuizRoundModel {
 
     // MARK: - Answering
 
-    /// Name the note, *Which interval?*, Hear the gap and Which progression?: the answer tapped.
-    func choose(_ value: Int) {
+    /// Name the note, *Which interval?*, Hear the gap and Which progression?: the answer tapped. Name the
+    /// note's right answer is slow at `date` where the player asked for slow answers to come back (ADR 0379
+    /// D3).
+    func choose(_ value: Int, at date: Date = .now) {
         guard !isAnswered, let question else { return }
         let right: Bool
         switch question {
@@ -108,10 +132,24 @@ final class QuizRoundModel {
         case .twoNotes(let asked): right = asked.isRight(value)
         case .hearTheGap(let asked): right = asked.isRight(value)
         case .whichProgression(let asked): right = asked.isRight(value)
-        case .triads, .chordTones, .chordTonesByEar, .fillTheGaps: return
+        default: return
         }
         pick = value
-        settle(right)
+        settle(right, at: date, slowComesBack: question.quiz == .nameTheNote && settings.nameTheNote.slowComesBack)
+    }
+
+    /// Which chord?: the kind tapped.
+    func choose(_ kind: ChordGrip.Quality) {
+        guard !isAnswered, case .whichChord(let asked) = question else { return }
+        pickedKind = kind
+        settle(asked.isRight(kind))
+    }
+
+    /// Numbers in a key: the number tapped, or its chord.
+    func choose(_ numeral: Numeral) {
+        guard !isAnswered, case .numbersInAKey(let asked) = question else { return }
+        pickedNumeral = numeral
+        settle(asked.isRight(numeral))
     }
 
     func choose(_ inversion: TriadQuestion.Inversion) {
@@ -140,16 +178,17 @@ final class QuizRoundModel {
             tapped = spot
             settle(asked.isRight(tapped: spot))
         case .twoNotes(let asked): play(.note(asked.neck.played(spot)))
+        case .findTheNote(let asked): find(spot, in: asked)
         case .triads(let asked): play(.note(asked.neck.played(spot)))
-        case .chordTones, .chordTonesByEar: play(.note(spot))
+        case .chordTones, .chordTonesByEar, .whichChord: play(.note(spot))
         default: break
         }
     }
 
-    /// The answer shows: right or missed kept for the end, and the answer plays.
-    private func settle(_ right: Bool) {
-        progress.answer(right ? .right : .missed)
-        guard let question else { return }
+    /// The answer shows: right, slow or missed kept for the end, and the answer plays.
+    func settle(_ right: Bool, at date: Date = .now, slowComesBack: Bool = false, plays: Bool = true) {
+        progress.answer(right: right, at: date, slowComesBack: slowComesBack)
+        guard plays, let question else { return }
         play(question.sound, chords: chordCount(question))
     }
 
@@ -242,7 +281,11 @@ final class QuizRoundModel {
         pick = nil
         pickedInversion = nil
         pickedTone = nil
+        pickedKind = nil
+        pickedNumeral = nil
         tapped = nil
+        found = []
+        strays = []
         fills = [:]
         if case .fillTheGaps(let asked) = question { activeGap = asked.hidden.first } else { activeGap = nil }
         stopLighting()
@@ -287,4 +330,39 @@ final class QuizRoundModel {
         default: nil
         }
     }
+}
+
+// MARK: - Find the note
+
+extension QuizRoundModel {
+    /// A fret tapped (ADR 0379 D4). Every tap plays its note. On one string, a tap on that string answers, and
+    /// a wrong one is followed by the place asked. Every place: a place is found, any other fret is struck, and
+    /// the last place found answers, right where none was struck.
+    private func find(_ spot: NeckSpot, in asked: FindTheNoteQuestion) {
+        let note = GuitarPhrase.note(asked.neck.played(spot))
+        if !isAnswered, let place = asked.spot, asked.answers(spot) {
+            tapped = spot
+            let right = asked.isRight(spot)
+            settle(right, plays: false)
+            play(right ? note : note.then(.note(asked.neck.played(place)), after: Self.answerAfterTap))
+            return
+        }
+        play(note)
+        guard !isAnswered, asked.isEveryPlace, !found.contains(spot), !strays.contains(spot) else { return }
+        if asked.places.contains(spot) {
+            found.append(spot)
+            if found.count == asked.places.count { settle(strays.isEmpty, plays: false) }
+        } else {
+            strays.append(spot)
+        }
+    }
+
+    /// Every place: *Show the rest* gives up, and every place plays.
+    func showTheRest() {
+        guard !isAnswered, case .findTheNote(let asked) = question, asked.isEveryPlace else { return }
+        settle(false)
+    }
+
+    /// A wrong tap on one string, then the place asked, this long after.
+    static let answerAfterTap = 0.7
 }

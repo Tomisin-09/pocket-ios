@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A round's end (ADR 0378 D5): how many were right, once, and nowhere after; the questions missed, each to
-/// hear again; that they come back sooner; and that Red Moon keeps which were missed, not the score.
+/// hear again; that they come back sooner, as slow answers do where the player asked (ADR 0379 D3); and that
+/// Red Moon keeps which were missed, not the score.
 struct QuizEndView: View {
     let model: QuizRoundModel
     let anotherRound: () -> Void
@@ -25,6 +26,13 @@ struct QuizEndView: View {
                         .padding(.top, 8)
                 } else {
                     missed
+                }
+                if progress.slow > 0 {
+                    Text(QuizCopy.slowComeBack(progress.slow))
+                        .font(.futura(.subheadline))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(UITestHooks.quizSlowComeBack)
                 }
                 Text(QuizCopy.keepsMissedNotScore)
                     .font(.futura(.subheadline))

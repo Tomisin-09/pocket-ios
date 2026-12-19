@@ -17,7 +17,7 @@ final class QuizRoundModelTests: XCTestCase {
     }
 
     private func question(_ fret: Int) -> NameTheNoteQuestion {
-        NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), range: .allTwelve)
+        NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), options: .everything)
     }
 
     private func round(_ frets: [Int], at date: Date) -> QuizRoundModel {

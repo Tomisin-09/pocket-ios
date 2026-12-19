@@ -14,6 +14,9 @@ struct QuizChip: View {
     /// A chord's own colour, for Fill the gaps' chips; `nil` for the plain surface.
     var colour: Color?
     var spoken: String?
+    /// Once the answer shows, tapping the chip plays what it names (ADR 0379 D5, D6): a small play mark
+    /// says so.
+    var plays = false
     let action: () -> Void
 
     var body: some View {
@@ -29,7 +32,7 @@ struct QuizChip: View {
                 }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.4)
             .foregroundStyle(ink)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: height)
@@ -38,12 +41,22 @@ struct QuizChip: View {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(mark == .answer ? PocketColor.confirm : Color.clear, lineWidth: 2)
             }
+            .overlay(alignment: .topTrailing) {
+                if plays {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 8))
+                        .foregroundStyle(colour == nil ? PocketColor.textSecondary : PocketColor.chordInk)
+                        .padding(6)
+                        .accessibilityHidden(true)
+                }
+            }
             .opacity(mark == .wrongPick ? 0.5 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spoken ?? [top, bottom].compactMap { $0 }.joined(separator: " "))
         .accessibilityValue(value)
+        .accessibilityHint(plays ? "Plays it" : "")
     }
 
     private var fill: Color {

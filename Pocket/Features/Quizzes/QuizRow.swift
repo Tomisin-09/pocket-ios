@@ -131,6 +131,11 @@ struct QuizPicture: View {
             context.fill(dot(24, 24, 6.5), with: .color(PocketColor.toolkit))
             context.draw(Text("?").font(.custom("Futura-Bold", fixedSize: 10)).foregroundStyle(PocketColor.background),
                          at: CGPoint(x: 24, y: 24.5))
+        case .findTheNote:
+            for (across, down) in [(12.0, 8.0), (36, 16), (24, 32)] {
+                context.fill(dot(across, down, 5.5), with: .color(PocketColor.background))
+                context.stroke(dot(across, down, 4.5), with: .color(PocketColor.toolkit), lineWidth: 2)
+            }
         case .twoNotes:
             context.fill(Path(roundedRect: CGRect(x: 7, y: 27, width: 10, height: 10), cornerRadius: 2),
                          with: .color(PocketColor.toolkit))
@@ -160,6 +165,16 @@ struct QuizPicture: View {
                 context.fill(dot(across, down, 4), with: .color(PocketColor.ink))
             }
             context.stroke(dot(24, 24, 7.5), with: pink, lineWidth: 2)
+        case .whichChord:
+            context.fill(Path { path in
+                path.move(to: CGPoint(x: 10, y: 11))
+                path.addLine(to: CGPoint(x: 10, y: 29))
+                path.addLine(to: CGPoint(x: 24, y: 20))
+                path.closeSubpath()
+            }, with: pink)
+            for down in [10.0, 20, 30] {
+                context.fill(dot(38, down, 4), with: .color(PocketColor.ink))
+            }
         default:
             context.fill(Path { path in
                 path.move(to: CGPoint(x: 12, y: 11))
@@ -173,6 +188,17 @@ struct QuizPicture: View {
     }
 
     private static func drawProgressions(_ quiz: Quiz, in context: inout GraphicsContext) {
+        if quiz == .numbersInAKey {
+            for (index, chord) in [(1, "I"), (4, "IV"), (5, "V")].enumerated() {
+                let across = 3 + CGFloat(index) * 16.5
+                context.fill(Path(roundedRect: CGRect(x: across, y: 11, width: 13, height: 18), cornerRadius: 3),
+                             with: .color(PocketColor.chord(degree: chord.0)))
+                context.draw(Text(chord.1).font(.custom("Futura-Bold", fixedSize: chord.1.count > 1 ? 8 : 10))
+                                .foregroundStyle(PocketColor.chordInk),
+                             at: CGPoint(x: across + 6.5, y: 20))
+            }
+            return
+        }
         if quiz == .fillTheGaps {
             let gap = GraphicsContext.Shading.color(PocketColor.textSecondary)
             context.fill(Path(roundedRect: CGRect(x: 3, y: 13, width: 10, height: 14), cornerRadius: 2.5),

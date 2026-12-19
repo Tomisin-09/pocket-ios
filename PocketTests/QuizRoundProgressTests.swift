@@ -10,7 +10,7 @@ final class QuizRoundProgressTests: XCTestCase {
 
     private func items(_ count: Int) -> [QuizRound.Item] {
         (0..<count).map { index in
-            let question = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: index), range: .allTwelve)
+            let question = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: index), options: .everything)
             return QuizRound.Item(question: .nameTheNote(question), isBack: false)
         }
     }

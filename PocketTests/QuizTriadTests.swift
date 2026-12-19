@@ -87,7 +87,7 @@ final class QuizTriadTests: XCTestCase {
     }
 
     func testOnlyTheQuizzesWithTilesHaveTileSounds() {
-        let note = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 3), range: .naturalsToFifth)
+        let note = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 3), options: .openPosition)
         XCTAssertNil(QuizQuestion.nameTheNote(note).tileSound(0))
     }
 }

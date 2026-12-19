@@ -79,6 +79,7 @@ struct QuizRoundView: View {
         if let item = model.item {
             switch item.question {
             case .nameTheNote(let question): NameTheNotePage(model: model, question: question, isBack: item.isBack)
+            case .findTheNote(let question): FindTheNotePage(model: model, question: question, isBack: item.isBack)
             case .twoNotes(let question): TwoNotesPage(model: model, question: question, isBack: item.isBack)
             case .triads(let question): TriadsPage(model: model, question: question, isBack: item.isBack)
             case .hearTheGap(let question): HearTheGapPage(model: model, question: question, isBack: item.isBack)
@@ -86,6 +87,8 @@ struct QuizRoundView: View {
                 ChordTonesPage(model: model, question: question, byEar: false, isBack: item.isBack)
             case .chordTonesByEar(let question):
                 ChordTonesPage(model: model, question: question, byEar: true, isBack: item.isBack)
+            case .whichChord(let question): WhichChordPage(model: model, question: question, isBack: item.isBack)
+            case .numbersInAKey(let question): NumbersPage(model: model, question: question, isBack: item.isBack)
             case .fillTheGaps(let question): FillTheGapsPage(model: model, question: question, isBack: item.isBack)
             case .whichProgression(let question):
                 WhichProgressionPage(model: model, question: question, isBack: item.isBack)

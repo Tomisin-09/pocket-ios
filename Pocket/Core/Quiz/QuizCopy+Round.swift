@@ -46,6 +46,10 @@ extension QuizCopy {
     static let missedShown = 5
     static func andMore(_ count: Int) -> String { "and \(count) more" }
     static let comeBackSooner = "These come back sooner in your next rounds."
+    /// Under the count, where slow answers come back (ADR 0379 D3).
+    static func slowComeBack(_ count: Int) -> String {
+        count == 1 ? "One slow answer comes back too." : "\(count) slow answers come back too."
+    }
     static let noneMissed = "None missed this round."
     static let keepsMissedNotScore = "Red Moon keeps which questions you missed, not your score."
     static let anotherRound = "Another round"
@@ -56,7 +60,20 @@ extension QuizCopy {
         let group = name(question.quiz.group)
         switch question {
         case .nameTheNote(let asked):
-            return (note(asked.pitchClass, range: asked.range), "\(group) · \(whereLine(asked).dropLast())")
+            return (note(asked.pitchClass, in: asked.options, preference: preference),
+                    "\(group) · \(whereLine(asked).dropLast())")
+        case .findTheNote(let asked):
+            let scope = asked.spot.map { "on the \(string($0.string, on: asked.neck)) string" }
+                ?? "every place, \(fretsWords(asked.options))"
+            return (shortNote(asked.pitchClass, in: asked.options, preference: preference), "\(group) · \(scope)")
+        case .whichChord(let asked):
+            let chord = chordName(root: asked.root, quality: asked.quality, preference: preference)
+            return ("\(chord) · \(kindWord(asked.quality))", "\(group) · by ear, \(playsWords(asked.plays))")
+        case .numbersInAKey(let asked):
+            let key = keyName(asked.key, preference: preference)
+            let named = Self.chord(asked.numeral, in: asked, preference: preference)
+            let way = asked.asksFor == .chord ? "number to chord" : "chord to number"
+            return ("\(numeral(asked.numeral)) in \(key) · \(named)", "\(group) · \(way)")
         case .twoNotes(let asked):
             let from = place(asked.root, on: asked.neck), to = place(asked.target, on: asked.neck)
             return (headline(asked, right: true), "\(group) · \(from) to \(to)")
@@ -67,10 +84,8 @@ extension QuizCopy {
                     "\(group) · \(strings) strings")
         case .hearTheGap(let asked):
             return (gapHeadline(asked.interval, right: true), "\(group) · \(capitalised(direction(asked.direction)))")
-        case .chordTones(let asked):
-            return chordToneRow(asked, group: group, byEar: false, preference: preference)
-        case .chordTonesByEar(let asked):
-            return chordToneRow(asked, group: group, byEar: true, preference: preference)
+        case .chordTones(let asked), .chordTonesByEar(let asked):
+            return chordToneRow(asked, group: group, byEar: question.quiz == .chordTonesByEar, preference: preference)
         case .fillTheGaps(let asked):
             return progressionRow(asked.steps, in: asked.key, group: group, preference: preference)
         case .whichProgression(let asked):
@@ -81,11 +96,6 @@ extension QuizCopy {
     private static func progressionRow(_ steps: [ProgressionStep], in key: ProgressionKey, group: String,
                                        preference: NoteSpelling) -> (name: String, detail: String) {
         (steps.numerals, "\(group) · \(chordsLine(steps, in: key, preference: preference).dropLast())")
-    }
-
-    /// "A 3", "G open", "low E 8".
-    private static func place(_ spot: NeckSpot, on neck: QuizNeck) -> String {
-        "\(string(spot.string, on: neck)) \(spot.fret == 0 ? "open" : "\(spot.fret)")"
     }
 
     private static func direction(_ direction: GapQuestion.Direction) -> String {

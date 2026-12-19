@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// A quiz's neck (ADR 0378 D4, D6): the strings across, the highest on top as everywhere in the app, a
+/// A puzzle's neck (ADR 0378 D4, D6): the strings across, the highest on top as everywhere in the app, a
 /// run of frets with the nut where the open strings show, and the fingerboard's markers. Notes are dots:
-/// the root a square, green the answer, pink the root or the focus, grey a pick or where a move started.
-/// Strings not in play are crossed out.
+/// the root a square, green the answer, pink the root or the focus, grey a pick or where a move started, an
+/// ink ring the same note elsewhere. Strings not in play are crossed out.
 ///
 /// It's a picture with a fixed size, like the app's other necks, so its words don't scale with the text
 /// size; VoiceOver reads each note, and each fret that can be tapped.
@@ -35,6 +35,12 @@ struct QuizNeckView: View {
         var stringWidth: CGFloat?
         var showsNumbers = true
 
+        /// Name the note's and Find the note's: every fret to the 12th.
+        static let round = Metrics(rowHeight: 34, dotSize: 24, labelWidth: 16, openWidth: 24)
+        /// The options' small neck, its places as dots (ADR 0379 D1).
+        static let preview = Metrics(rowHeight: 14, dotSize: 9, labelWidth: 14, openWidth: 16, nutWidth: 2.5,
+                                     wireWidth: 1, markSize: 5, labelSize: 9, dotTextSize: 7, stringWidth: 1)
+
         static let mini = Metrics(rowHeight: 20, dotSize: 19, labelWidth: 14, openWidth: 20, nutWidth: 2.5,
                                   wireWidth: 1, markSize: 6, labelSize: 10, dotTextSize: 9, stringWidth: 1.5,
                                   showsNumbers: false)
@@ -47,14 +53,25 @@ struct QuizNeckView: View {
     var muted: Set<Int> = []
     /// The string a tap answers on, lit.
     var hot: Int?
-    /// Frets lit faintly: the stretch Name the note asks about.
-    var tinted: ClosedRange<Int>?
+    /// Places lit faintly: where Name the note and Find the note ask (ADR 0379 D1).
+    var tinted: Set<NeckSpot> = []
     /// Numbers under the markers' frets only, rather than under every fret.
     var numbersAtMarkers = false
     /// A tap on a fret, where the neck takes one.
     var onTap: ((NeckSpot) -> Void)?
 
     static let markerFrets: Set<Int> = [3, 5, 7, 9]
+
+    /// The way to an answer on the neck (ADR 0379 D2): each landmark outlined, named by its sharp as the dots
+    /// are learned.
+    static func landmarks(_ spots: [NeckSpot], on neck: QuizNeck) -> [NeckSpot: Dot] {
+        var dots: [NeckSpot: Dot] = [:]
+        for spot in spots {
+            let name = NoteSpelling.sharps.name(pitchClass: (neck.midi(spot) ?? 0) % 12)
+            dots[spot] = Dot(style: .landmark, text: name, spoken: "\(name), on the way")
+        }
+        return dots
+    }
 
     private var strings: [Int] { Array(neck.strings) }
     private var opensAtNut: Bool { frets.lowerBound == 0 }
@@ -156,7 +173,7 @@ struct QuizNeckView: View {
 
     private func tint(_ spot: NeckSpot) -> Color {
         if spot.string == hot { return PocketColor.toolkit.opacity(0.10) }
-        if let tinted, tinted.contains(spot.fret) { return PocketColor.toolkit.opacity(0.07) }
+        if tinted.contains(spot) { return PocketColor.toolkit.opacity(0.07) }
         return .clear
     }
 
@@ -233,10 +250,12 @@ enum QuizDotStyle: Equatable {
     case answer
     /// White: a note of the shape.
     case note
-    /// Pink outline: a note to count from.
+    /// Pink outline: a note the way to the answer starts from, or passes (ADR 0379 D2).
     case landmark
     /// Grey: a pick that was wrong, or where a move started.
     case pick
+    /// Ink outline: the same note somewhere else on the neck (ADR 0379 D4).
+    case another
 }
 
 /// The neck's lines and markers, from the ink so they hold in both appearances.

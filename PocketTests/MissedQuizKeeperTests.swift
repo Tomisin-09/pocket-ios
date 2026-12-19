@@ -14,7 +14,7 @@ final class MissedQuizKeeperTests: XCTestCase {
     }
 
     private func question(_ fret: Int) -> QuizQuestion {
-        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), range: .allTwelve))
+        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), options: .everything))
     }
 
     private func rows(_ context: ModelContext) throws -> [MissedQuizQuestion] {
@@ -63,7 +63,7 @@ final class MissedQuizKeeperTests: XCTestCase {
         let context = try makeContext()
         let outcomes = (0..<52).map { index in
             MissedQuestions.Outcome(question: .nameTheNote(NameTheNoteQuestion(
-                spot: NeckSpot(string: index % 6, fret: index / 6), range: .allTwelve)), wasRight: false)
+                spot: NeckSpot(string: index % 6, fret: index / 6), options: .everything)), wasRight: false)
         }
         MissedQuizKeeper.keep(Array(outcomes.prefix(2)), at: first, in: context)
         MissedQuizKeeper.keep(Array(outcomes.dropFirst(2)), at: first.addingTimeInterval(60), in: context)

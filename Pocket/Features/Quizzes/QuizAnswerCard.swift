@@ -171,26 +171,41 @@ struct QuizToneTiles: View {
     let tiles: [Tile]
     var caption: String?
     var play: ((Int) -> Void)?
+    /// What VoiceOver says a tile that plays does.
+    var hint = "Plays the chord, then this note"
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The tiles share one row, but a key's six wrap three to a row at the accessibility sizes, where six
+    /// in a row cut a chord's name to "…".
+    private var rows: [[Tile]] {
+        let perRow = typeSize.isAccessibilitySize && tiles.count > 4 ? 3 : max(tiles.count, 1)
+        return stride(from: 0, to: tiles.count, by: perRow).map { Array(tiles[$0..<min($0 + perRow, tiles.count)]) }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let caption {
                 Text(caption).font(.futura(.footnote)).foregroundStyle(PocketColor.textSecondary)
             }
-            HStack(spacing: 6) {
-                ForEach(tiles) { tile in
-                    if let play, !tile.isFaded {
-                        Button { play(tile.id) } label: { face(tile, plays: true) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("\(tile.note), \(tile.spoken)")
-                            .accessibilityHint("Plays the chord, then this note")
-                            .accessibilityIdentifier(UITestHooks.quizTile(tile.id))
-                    } else {
-                        face(tile, plays: false)
-                            .accessibilityElement(children: .combine)
-                    }
+            ForEach(rows, id: \.first?.id) { row in
+                HStack(spacing: 6) {
+                    ForEach(row) { tile in cell(tile) }
                 }
             }
+        }
+    }
+
+    @ViewBuilder private func cell(_ tile: Tile) -> some View {
+        if let play, !tile.isFaded {
+            Button { play(tile.id) } label: { face(tile, plays: true) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(tile.note), \(tile.spoken)")
+                .accessibilityHint(hint)
+                .accessibilityIdentifier(UITestHooks.quizTile(tile.id))
+        } else {
+            face(tile, plays: false)
+                .accessibilityElement(children: .combine)
         }
     }
 

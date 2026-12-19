@@ -77,8 +77,8 @@ enum PlanAccess: String, Equatable, Sendable {
 /// A screen behind the plan (ADR 0256 D2, as amended by ADR 0263). The case names the wall's title, so
 /// a player who tapped *Active listening* reads that at the top, not a generic "Upgrade".
 ///
-/// **Only the gated side is listed**: practising, the moon themes and their icons, and seven of the eight
-/// quizzes. A feature that plays or keeps is free (0263 D2), so the Journal, the Practice log and the
+/// **Only the gated side is listed**: practising, the moon themes and their icons, and ten of the eleven
+/// puzzles (ADR 0379 D7). A feature that plays or keeps is free (0263 D2), so the Journal, the Practice log and the
 /// whole Toolkit have no door; and Name the note is free for good (ADR 0378 D9), so it has none either.
 /// A free screen has no gate. The themes and their icons are the two doors that aren't practising
 /// (ADR 0312 D1, ADR 0314 D3): they change how the app looks, not what it keeps, and Blood Moon, the
@@ -100,8 +100,8 @@ enum PlanDoor: String, CaseIterable, Sendable {
     /// One moon's App Icon, other than Blood Moon's, kept whatever the theme (ADR 0314 D3). Like the
     /// Theme screen, the App Icon screen is open to everyone and the wall waits behind a tap.
     case appIcon
-    /// One of the seven quizzes on the plan (ADR 0378 D9). The Quizzes list is open to everyone, with Name
-    /// the note free inside, and the wall waits behind a tap on one of the seven, titled with that quiz.
+    /// One of the ten puzzles on the plan (ADR 0378 D9, ADR 0379 D7). The Puzzles list is open to everyone,
+    /// with Name the note free inside, and the wall waits behind a tap on one of the ten, titled with it.
     case quizzes
 
     /// The wall's navigation title: the name the player tapped, as the app spells it there.
@@ -228,13 +228,13 @@ enum PlanWallCopy {
                 + "plan, along with their themes, drills, routines, Today's session and the loop trainer."
         }
         if door == .quizzes {
-            return "Name the note is free for good. The other seven puzzles come with the plan, along with "
+            return "Name the note is free for good. The other ten puzzles come with the plan, along with "
                 + "drills, routines, Today's session and the loop trainer."
         }
         // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them). Settings ▸ Your plan and
         // Help & FAQs say the same.
         return "Your songs, loops, Journal and Toolkit are free for good, and so is Name the note. The plan is "
-            + "for practising: drills, routines, Today's session, the loop trainer and the other seven "
+            + "for practising: drills, routines, Today's session, the loop trainer and the other ten "
             + "puzzles. It brings the moon themes too."
     }
 

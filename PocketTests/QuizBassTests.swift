@@ -39,23 +39,24 @@ final class QuizBassTests: XCTestCase {
 
     func testNameTheNoteOnBassAsksTheFourStringsAndFindsTheNoteFromThem() {
         var generator = SeededGenerator(seed: 40)
-        for range in NoteRange.allCases {
+        for options in NoteOptions.presets + [NoteRange.naturalsFifthToTwelfth.options, NoteRange.gMajor.options] {
             for _ in 0..<100 {
-                let made = NameTheNoteQuestion.make(range: range, on: .bass, asked: [], using: &generator)
+                let made = NameTheNoteQuestion.make(options: options, on: .bass, asked: [], using: &generator)
                 XCTAssertEqual(made.instrument, .bass)
                 XCTAssertTrue(bass.strings.contains(made.spot.string))
-                XCTAssertTrue(range.frets.contains(made.spot.fret))
-                XCTAssertTrue(range.pitchClasses.contains(made.pitchClass))
+                XCTAssertTrue(options.strings(on: bass).contains(made.spot.string))
+                XCTAssertTrue(options.fretList.contains(made.spot.fret))
+                XCTAssertTrue(options.pitchClasses.contains(made.pitchClass))
                 XCTAssertEqual(made.sound, .note(bass.played(made.spot)))
             }
         }
-        let fifth = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 5), range: .allTwelve, instrument: .bass)
+        let fifth = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 5), options: .everything, instrument: .bass)
         XCTAssertEqual(fifth.pitchClass, 9, "the E string's 5th fret is A")
-        XCTAssertEqual(fifth.landmark, .nextStringOpen(NeckSpot(string: 2, fret: 0)), "the open A")
+        XCTAssertEqual(fifth.route?.way, .onADot, "a dot of the E string")
         XCTAssertEqual(fifth.sound, .note(NeckSpot(string: 5, fret: 5)), "A2 on the guitar's low E")
-        let gString = NameTheNoteQuestion(spot: NeckSpot(string: 0, fret: 5), range: .allTwelve, instrument: .bass)
-        XCTAssertEqual(gString.landmark, .counted(from: NeckSpot(string: 0, fret: 0), through: [8, 9, 10, 11, 0]),
-                       "the G string has no string above it")
+        let gString = NameTheNoteQuestion(spot: NeckSpot(string: 0, fret: 5), options: .everything, instrument: .bass)
+        XCTAssertEqual(gString.route?.way, .shape(.octaveSkippingAString, then: 0), "the A string's D, an octave up")
+        XCTAssertEqual(gString.route?.landmarks, [NeckSpot(string: 2, fret: 3)], "C, the A string's dot at 3")
     }
 
     func testTwoNotesOnBassStaysOnFourStringsWithNoGBStep() throws {
@@ -101,8 +102,8 @@ final class QuizBassTests: XCTestCase {
     }
 
     func testABassRoundAsksOnBassAndANeckQuestionMissedOnGuitarWaitsForTheGuitar() {
-        let onGuitar = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 1), range: .allTwelve)
-        let onBass = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 1), range: .allTwelve, instrument: .bass)
+        let onGuitar = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 1), options: .everything)
+        let onBass = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 1), options: .everything, instrument: .bass)
         let gap = GapQuestion(interval: 7, direction: .ascending, first: 45, choices: [3, 4, 7, 12])
         let missed = [QuizQuestion.nameTheNote(onGuitar), .nameTheNote(onBass), .hearTheGap(gap)].enumerated()
             .map { MissedQuestion(question: $1, missed: Date(timeIntervalSinceReferenceDate: Double($0))) }

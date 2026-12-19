@@ -2,50 +2,9 @@ import Foundation
 
 /// A round's words, question by question (ADR 0378 D4): the title, and how the answer reads. The headline
 /// always names the right answer; a wrong pick starts it with *It's* or *Here's*. Every answer explains
-/// itself by showing, so the lines here are short.
+/// itself by showing, so the lines here are short. Name the note and Find the note are in `QuizCopy+Notes`,
+/// Which chord? and Numbers in a key in `QuizCopy+Chords`.
 extension QuizCopy {
-    // MARK: - Name the note
-
-    static let nameTheNoteTitle = "Name this note"
-
-    /// Where the dot is: "The open A string." or "Fret 3 on the A string."
-    static func whereLine(_ question: NameTheNoteQuestion) -> String {
-        let onString = string(question.spot.string, on: question.neck)
-        let fret = question.spot.fret
-        return fret == 0 ? "The open \(onString) string." : "Fret \(fret) on the \(onString) string."
-    }
-
-    /// How to find it from a note the player knows (D4).
-    static func howLine(_ question: NameTheNoteQuestion, spelling: NoteSpelling) -> String {
-        let neck = question.neck
-        switch question.landmark {
-        case .openString:
-            return "The open strings, low to high: \(openStrings(on: neck))."
-        case .octave:
-            return "Fret 12 is the open string, an octave up."
-        case .nextStringOpen(let open):
-            let next = string(open.string, on: neck)
-            if question.spot.fret == 5 { return "Fret 5 here is the same note as the open \(next) string." }
-            return "On the \(string(question.spot.string, on: neck)) string, fret \(question.spot.fret) is the same "
-                + "note as the open \(next)."
-        case .counted(let from, let through):
-            let openName = spelling.name(pitchClass: neck.midi(NeckSpot(string: from.string, fret: 0)) ?? 0)
-            let names = through.map { spelling.name(pitchClass: $0) }.joined(separator: ", ")
-            return from.fret == 0
-                ? "Up from the open \(openName): \(names)." : "Down from \(openName) at fret 12: \(names)."
-        }
-    }
-
-    /// The spelling a Name the note question counts in: G major's sharps, or the player's own preference.
-    static func spelling(for range: NoteRange, preference: NoteSpelling) -> NoteSpelling {
-        range == .gMajor ? .sharps : preference
-    }
-
-    static func headline(_ question: NameTheNoteQuestion, right: Bool) -> String {
-        let name = note(question.pitchClass, range: question.range)
-        return right ? name : "It's \(name)"
-    }
-
     // MARK: - Two notes
 
     static let twoNotesSub = "The square is the root."

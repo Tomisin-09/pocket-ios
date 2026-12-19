@@ -1,12 +1,13 @@
 import Foundation
 
 /// Name the note (ADR 0378 D2): a dot on the neck, and which note it is.
-struct NameTheNoteQuestion: Equatable, Codable, Sendable {
+struct NameTheNoteQuestion: Equatable, Sendable {
     /// The dot.
     let spot: NeckSpot
-    /// What the quiz was set to, so the answers line up as they did when it was asked.
-    let range: NoteRange
-    /// The neck it was asked on: a bass player's has four strings (D12).
+    /// What the puzzle was set to (ADR 0379 D1), so the answers line up and are spelled as they were when it
+    /// was asked, and the neck lights where it asked.
+    let options: NoteOptions
+    /// The neck it was asked on: a bass player's has four strings (ADR 0378 D12).
     var instrument: Instrument = .guitar
 
     var neck: QuizNeck { .of(instrument) }
@@ -14,8 +15,8 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
     /// The note the dot is, as a pitch class.
     var pitchClass: Int { (neck.midi(spot) ?? 0) % 12 }
 
-    /// The answers offered: the range's notes (D2).
-    var choices: [Int] { range.pitchClasses }
+    /// The answers offered: the notes asked (D2).
+    var choices: [Int] { options.pitchClasses }
 
     func isRight(_ pick: Int) -> Bool { pick == pitchClass }
 
@@ -23,49 +24,42 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
     /// octave up (D12).
     var sound: GuitarPhrase { .note(neck.played(spot)) }
 
-    /// The way the answer shows to the note (D4), from one the player already knows.
-    enum Landmark: Equatable, Sendable {
-        /// An open string: the strings' own names.
-        case openString
-        /// The 12th fret: the open string, an octave up.
-        case octave(above: NeckSpot)
-        /// The same note as the next string up, open: the 5th fret, or the 4th on the G string.
-        case nextStringOpen(NeckSpot)
-        /// Counted a fret at a time from the open string up, or from the 12th fret down: the notes passed,
-        /// as pitch classes, the last of them the answer.
-        case counted(from: NeckSpot, through: [Int])
-    }
+    /// The way the answer shows to the note, from one the player already knows (ADR 0379 D2).
+    var route: NeckRoute? { NeckRoute(to: spot, on: neck) }
 
-    var landmark: Landmark {
-        let open = neck.openMidi
-        let string = spot.string, fret = spot.fret
-        guard open.indices.contains(string), fret > 0 else { return .openString }
-        if fret == 12 { return .octave(above: NeckSpot(string: string, fret: 0)) }
-        if string > 0, fret == open[string - 1] - open[string] {
-            return .nextStringOpen(NeckSpot(string: string - 1, fret: 0))
-        }
-        if fret <= 6 {
-            return .counted(from: NeckSpot(string: string, fret: 0),
-                            through: (1...fret).map { (open[string] + $0) % 12 })
-        }
-        return .counted(from: NeckSpot(string: string, fret: 12),
-                        through: (fret...11).reversed().map { (open[string] + $0) % 12 })
-    }
-
-    /// A dot somewhere in the range on a note it asks about, at a spot the round hasn't asked yet while one
-    /// is left.
-    static func make(range: NoteRange, on instrument: Instrument = .guitar, asked: [NeckSpot],
+    /// A place the options ask, at a spot the round hasn't asked yet while one is left.
+    static func make(options: NoteOptions, on instrument: Instrument = .guitar, asked: [NeckSpot],
                      using generator: inout some RandomNumberGenerator) -> NameTheNoteQuestion {
         let neck = QuizNeck.of(instrument)
-        let spots = neck.strings.flatMap { string in
-            range.frets.map { NeckSpot(string: string, fret: $0) }
-        }
-        let pool = spots.filter { spot in
-            neck.midi(spot).map { range.pitchClasses.contains($0 % 12) } ?? false
-        }
+        let pool = options.askedPlaces(on: neck)
         let fresh = pool.filter { !asked.contains($0) }
         let spot = (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
             ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
-        return NameTheNoteQuestion(spot: spot, range: range, instrument: instrument)
+        return NameTheNoteQuestion(spot: spot, options: options, instrument: instrument)
+    }
+}
+
+/// A question kept by slice 3 of ADR 0378 has the range it was asked from, not options: it reads back as the
+/// same notes, frets and strings.
+extension NameTheNoteQuestion: Codable {
+    private enum CodingKeys: String, CodingKey { case spot, options, range, instrument }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let options: NoteOptions
+        if let kept = try container.decodeIfPresent(NoteOptions.self, forKey: .options) {
+            options = kept
+        } else {
+            options = try container.decode(NoteRange.self, forKey: .range).options
+        }
+        try self.init(spot: container.decode(NeckSpot.self, forKey: .spot), options: options,
+                      instrument: container.decode(Instrument.self, forKey: .instrument))
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(spot, forKey: .spot)
+        try container.encode(options, forKey: .options)
+        try container.encode(instrument, forKey: .instrument)
     }
 }

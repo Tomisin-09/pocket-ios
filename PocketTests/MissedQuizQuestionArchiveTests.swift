@@ -9,7 +9,7 @@ final class MissedQuizQuestionArchiveTests: XCTestCase {
     private let date = Date(timeIntervalSince1970: 1_700_000_000)
 
     private func question(_ fret: Int) -> QuizQuestion {
-        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), range: .allTwelve))
+        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 4, fret: fret), options: .everything))
     }
 
     private func record(uid: UUID = UUID(), fret: Int = 3, missedAt: Date? = nil) throws -> MissedQuizQuestionRecord {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the Quizzes list remembers (ADR 0378 D3): the ticked quizzes, each quiz's setting and the round's
+/// What the Puzzles list remembers (ADR 0378 D3): the ticked puzzles, each puzzle's setting and the round's
 /// length, kept as three stored values. Every reading is forgiving: a value this build doesn't know, from a
 /// later one, falls back to where the list starts, never to an error.
 enum QuizChoices {
@@ -39,36 +39,52 @@ enum QuizChoices {
 
 /// Each setting decodes on its own, so a missing key or a value from a later build leaves that one setting
 /// where it starts and keeps the rest. Synthesized decoding would throw instead: a default on a declaration
-/// doesn't survive a missing key.
+/// doesn't survive a missing key. Name the note's range from before ADR 0379 reads as its options.
 extension QuizSettings: Codable {
     private enum CodingKeys: String, CodingKey {
-        case noteRange, twoNotesIntervals, triadKinds, gapIntervals, gapPlays, chordToneKinds,
-             chordTonesByEarKinds, fillChords, hide
+        case nameTheNote, findTheNote, twoNotesIntervals, triadKinds, gapIntervals, gapPlays, chordToneKinds,
+             chordTonesByEarKinds, whichChordKinds, whichChordPlays, numbers, numberKeys, numbersAsk, fillChords,
+             hide
+        /// Name the note's one setting before ADR 0379: read, never written.
+        case noteRange
     }
 
     init(from decoder: Decoder) throws {
         self.init()
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        noteRange = container.forgiving(.noteRange) ?? noteRange
+        let earlier: NoteRange? = container.forgiving(.noteRange)
+        nameTheNote = container.forgiving(.nameTheNote) ?? earlier?.options ?? nameTheNote
+        findTheNote = container.forgiving(.findTheNote) ?? findTheNote
         twoNotesIntervals = container.forgiving(.twoNotesIntervals) ?? twoNotesIntervals
         triadKinds = container.forgiving(.triadKinds) ?? triadKinds
         gapIntervals = container.forgiving(.gapIntervals) ?? gapIntervals
         gapPlays = container.forgiving(.gapPlays) ?? gapPlays
         chordToneKinds = container.forgiving(.chordToneKinds) ?? chordToneKinds
         chordTonesByEarKinds = container.forgiving(.chordTonesByEarKinds) ?? chordTonesByEarKinds
+        whichChordKinds = container.forgiving(.whichChordKinds) ?? whichChordKinds
+        whichChordPlays = container.forgiving(.whichChordPlays) ?? whichChordPlays
+        numbers = container.forgiving(.numbers) ?? numbers
+        numberKeys = container.forgiving(.numberKeys) ?? numberKeys
+        numbersAsk = container.forgiving(.numbersAsk) ?? numbersAsk
         fillChords = container.forgiving(.fillChords) ?? fillChords
         hide = container.forgiving(.hide) ?? hide
     }
 
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(noteRange, forKey: .noteRange)
+        try container.encode(nameTheNote, forKey: .nameTheNote)
+        try container.encode(findTheNote, forKey: .findTheNote)
         try container.encode(twoNotesIntervals, forKey: .twoNotesIntervals)
         try container.encode(triadKinds, forKey: .triadKinds)
         try container.encode(gapIntervals, forKey: .gapIntervals)
         try container.encode(gapPlays, forKey: .gapPlays)
         try container.encode(chordToneKinds, forKey: .chordToneKinds)
         try container.encode(chordTonesByEarKinds, forKey: .chordTonesByEarKinds)
+        try container.encode(whichChordKinds, forKey: .whichChordKinds)
+        try container.encode(whichChordPlays, forKey: .whichChordPlays)
+        try container.encode(numbers, forKey: .numbers)
+        try container.encode(numberKeys, forKey: .numberKeys)
+        try container.encode(numbersAsk, forKey: .numbersAsk)
         try container.encode(fillChords, forKey: .fillChords)
         try container.encode(hide, forKey: .hide)
     }
@@ -91,8 +107,9 @@ extension IntervalSet: Codable {
     }
 }
 
-private extension KeyedDecodingContainer {
-    /// The value, or `nil` when it's missing or this build can't read it.
+extension KeyedDecodingContainer {
+    /// The value, or `nil` when it's missing or this build can't read it: what the puzzles' stored settings
+    /// decode by, a setting at a time.
     func forgiving<Value: Decodable>(_ key: Key) -> Value? {
         (try? decodeIfPresent(Value.self, forKey: key)) ?? nil
     }

@@ -13,7 +13,7 @@ final class QuizRoundTests: XCTestCase {
     }
 
     private func note(_ fret: Int) -> QuizQuestion {
-        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: fret), range: .allTwelve))
+        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: fret), options: .everything))
     }
 
     private func gap(_ interval: Int) -> QuizQuestion {
@@ -24,15 +24,17 @@ final class QuizRoundTests: XCTestCase {
         MissedQuestion(question: question, missed: Date(timeIntervalSinceReferenceDate: seconds))
     }
 
-    func testTheEightQuizzesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
-        XCTAssertEqual(Quiz.allCases.map(\.rawValue), ["nameTheNote", "twoNotes", "triads", "hearTheGap", "chordTones",
-                                                       "chordTonesByEar", "fillTheGaps", "whichProgression"],
+    func testTheElevenPuzzlesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
+        XCTAssertEqual(Quiz.allCases.map(\.rawValue), ["nameTheNote", "findTheNote", "twoNotes", "triads",
+                                                       "hearTheGap", "chordTones", "chordTonesByEar", "whichChord",
+                                                       "numbersInAKey", "fillTheGaps", "whichProgression"],
                        "a missed question is kept under these")
-        XCTAssertEqual(Quiz.allCases.map(\.group), [.fretboard, .fretboard, .fretboard, .intervals, .intervals,
-                                                    .intervals, .progressions, .progressions])
-        XCTAssertEqual(Quiz.allCases.filter(\.isFree), [.nameTheNote])
+        XCTAssertEqual(Quiz.allCases.map(\.group), [.fretboard, .fretboard, .fretboard, .fretboard, .intervals,
+                                                    .intervals, .intervals, .intervals, .progressions, .progressions,
+                                                    .progressions])
+        XCTAssertEqual(Quiz.allCases.filter(\.isFree), [.nameTheNote], "ADR 0379 D7: the new three are on the plan")
         XCTAssertEqual(Quiz.allCases.filter(\.playsWhenAsked),
-                       [.hearTheGap, .chordTonesByEar, .fillTheGaps, .whichProgression])
+                       [.hearTheGap, .chordTonesByEar, .whichChord, .fillTheGaps, .whichProgression])
     }
 
     func testARoundAsksTheTickedQuizzesAndWithoutThePlanOnlyTheFreeOne() {

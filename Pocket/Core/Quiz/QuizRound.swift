@@ -15,8 +15,8 @@ enum QuizRound {
         let isBack: Bool
     }
 
-    /// The quizzes a round asks from, in the list's order: the ticked ones, and without the plan only the
-    /// free one. A tick on one of the seven is kept, but it never reaches a round without the plan (D9).
+    /// The puzzles a round asks from, in the list's order: the ticked ones, and without the plan only the
+    /// free one. A tick on one of the other ten is kept, but it never reaches a round without the plan (D9).
     static func quizzes(ticked: Set<Quiz>, hasPlan: Bool) -> [Quiz] {
         Quiz.allCases.filter { ticked.contains($0) && (hasPlan || $0.isFree) }
     }
@@ -84,38 +84,50 @@ enum QuizRound {
     }
 }
 
-/// What a round has asked so far, quiz by quiz, so a new question doesn't repeat one where it can help it.
+/// What a round has asked so far, puzzle by puzzle, so a new question doesn't repeat one where it can help it.
 struct QuizAsked: Sendable {
     var spots: [NeckSpot] = []
+    var findTheNote: [FindTheNoteQuestion] = []
     var twoNotes: [TwoNotesQuestion] = []
     var triads: [TriadQuestion] = []
     var gap: GapQuestion?
     var chordTones: [ChordToneQuestion] = []
     var chordTonesByEar: [ChordToneQuestion] = []
+    var whichChord: [WhichChordQuestion] = []
+    var numbers: [NumbersQuestion] = []
     var fill: FillQuestion?
     var which: WhichQuestion?
 
+    // swiftlint:disable:next cyclomatic_complexity
     mutating func record(_ question: QuizQuestion) {
         switch question {
         case .nameTheNote(let asked): spots.append(asked.spot)
+        case .findTheNote(let asked): findTheNote.append(asked)
         case .twoNotes(let asked): twoNotes.append(asked)
         case .triads(let asked): triads.append(asked)
         case .hearTheGap(let asked): gap = asked
         case .chordTones(let asked): chordTones.append(asked)
         case .chordTonesByEar(let asked): chordTonesByEar.append(asked)
+        case .whichChord(let asked): whichChord.append(asked)
+        case .numbersInAKey(let asked): numbers.append(asked)
         case .fillTheGaps(let asked): fill = asked
         case .whichProgression(let asked): which = asked
         }
     }
 }
 
-/// Makes a quiz's next question from its settings (D2).
+/// Makes a puzzle's next question from its settings (D2).
 enum QuizMaker {
+    // swiftlint:disable:next cyclomatic_complexity
     static func question(for quiz: Quiz, settings: QuizSettings, on instrument: Instrument = .guitar,
                          asked: QuizAsked, using generator: inout some RandomNumberGenerator) -> QuizQuestion {
         switch quiz {
         case .nameTheNote:
-            .nameTheNote(.make(range: settings.noteRange, on: instrument, asked: asked.spots, using: &generator))
+            .nameTheNote(.make(options: settings.nameTheNote, on: instrument, asked: asked.spots,
+                               using: &generator))
+        case .findTheNote:
+            .findTheNote(.make(options: settings.findTheNote, on: instrument, asked: asked.findTheNote,
+                               using: &generator))
         case .twoNotes:
             .twoNotes(.make(intervals: settings.twoNotesIntervals, on: instrument, asked: asked.twoNotes,
                             using: &generator))
@@ -129,6 +141,12 @@ enum QuizMaker {
         case .chordTonesByEar:
             .chordTonesByEar(.make(kinds: settings.chordTonesByEarKinds, asked: asked.chordTonesByEar,
                                    using: &generator))
+        case .whichChord:
+            .whichChord(.make(kinds: settings.whichChordKinds, plays: settings.whichChordPlays,
+                              asked: asked.whichChord, using: &generator))
+        case .numbersInAKey:
+            .numbersInAKey(.make(numbers: settings.numbers, keys: settings.numberKeys, asks: settings.numbersAsk,
+                                 asked: asked.numbers, using: &generator))
         case .fillTheGaps:
             .fillTheGaps(.make(chords: settings.fillChords, hide: settings.hide, previous: asked.fill,
                                using: &generator))

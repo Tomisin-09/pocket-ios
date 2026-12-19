@@ -160,6 +160,20 @@ enum UITestHooks {
     static func quizFillChip(_ numeral: String) -> String { "quiz.fill.\(numeral)" }
     static func quizSlot(_ place: Int) -> String { "quiz.slot.\(place)" }
     static let quizCheck = "quiz.check"
+    /// Find the note, every place: the count found, and *Show the rest* (ADR 0379 D4).
+    static let quizFound = "quiz.found"
+    static let quizShowTheRest = "quiz.showTheRest"
+    /// Which chord?'s chips, by the kind's raw value, and Numbers in a key's, by the numeral.
+    static func quizKindChip(_ kind: String) -> String { "quiz.kind.\(kind)" }
+    static func quizNumberChip(_ numeral: String) -> String { "quiz.number.\(numeral)" }
+    /// Numbers in a key: the number or chord the question shows.
+    static let quizNumbersShown = "quiz.numbersShown"
+    /// The options sheet of Name the note and Find the note (ADR 0379 D1).
+    static func quizOptionsPage(_ page: String) -> String { "quizzes.optionsPage.\(page)" }
+    static func quizPreset(_ index: Int) -> String { "quizzes.preset.\(index)" }
+    static let quizSlowToggle = "quizzes.slowToggle"
+    static let quizPlacesCaption = "quizzes.placesCaption"
+    static let quizSlowComeBack = "quiz.slowComeBack"
     /// The answer's card: its headline, *Hear it*, *Hear yours* and *Next*.
     static let quizHeadline = "quiz.headline"
     static let quizHearIt = "quiz.hearIt"

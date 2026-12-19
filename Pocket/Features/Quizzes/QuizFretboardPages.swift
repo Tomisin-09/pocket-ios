@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// Name the note (ADR 0378 D2): a dot on the neck, and which note it is. The answer shows the note, and a
-/// note to count from where there is one (D4).
+/// Name the note (ADR 0378 D2): a dot on the neck, and which note it is. The neck lights where the options
+/// ask. The answer shows the note and the way to it from a note the player knows, outlined on the neck (ADR
+/// 0379 D2).
 struct NameTheNotePage: View {
     let model: QuizRoundModel
     let question: NameTheNoteQuestion
@@ -9,24 +10,20 @@ struct NameTheNotePage: View {
 
     @Environment(\.modelContext) private var context
 
-    private var spelling: NoteSpelling { QuizCopy.spelling(for: question.range, preference: model.spelling) }
     private var right: Bool { model.wasRight }
+    private var options: NoteOptions { question.options }
 
     var body: some View {
         QuizPage {
             QuizQuestionHeader(quiz: .nameTheNote, isBack: isBack, title: QuizCopy.nameTheNoteTitle)
-            QuizNeckView(neck: question.neck, frets: QuizNeck.frets,
-                         metrics: .init(rowHeight: 34, dotSize: 24, labelWidth: 16, openWidth: 24),
-                         dots: dots, tinted: question.range.frets, numbersAtMarkers: true)
+            QuizNeckView(neck: question.neck, frets: QuizNeck.frets, metrics: .round, dots: dots,
+                         tinted: options.area(on: question.neck), numbersAtMarkers: true)
                 .padding(.horizontal, 16)
                 .padding(.top, 20)
         } bottom: {
             if model.isAnswered {
-                QuizAnswerCard(headline: QuizCopy.headline(question, right: right), wasRight: right,
-                               lines: [QuizLine(text: QuizCopy.whereLine(question)),
-                                       QuizLine(text: QuizCopy.howLine(question, spelling: spelling),
-                                                tone: .secondary)],
-                               isLast: model.progress.isLast, hasYours: false,
+                QuizAnswerCard(headline: QuizCopy.headline(question, right: right, preference: model.spelling),
+                               wasRight: right, lines: lines, isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
                                next: { model.next(in: context) })
                     .padding(.horizontal, 16)
@@ -34,11 +31,11 @@ struct NameTheNotePage: View {
             }
             QuizChipGrid(columns: question.choices.count > 7 ? 6 : question.choices.count) {
                 ForEach(question.choices, id: \.self) { pitchClass in
-                    let chip = QuizCopy.noteChip(pitchClass, range: question.range)
+                    let chip = QuizCopy.noteChip(pitchClass, in: options, preference: model.spelling)
                     QuizChip(top: chip.name, bottom: chip.flat,
                              mark: .of(pitchClass, answered: model.isAnswered, right: question.pitchClass,
                                        picked: model.pick),
-                             spoken: QuizCopy.note(pitchClass, range: question.range)) {
+                             spoken: QuizCopy.note(pitchClass, in: options, preference: model.spelling)) {
                         model.choose(pitchClass)
                     }
                     .accessibilityIdentifier(UITestHooks.quizChip(pitchClass))
@@ -49,28 +46,23 @@ struct NameTheNotePage: View {
         }
     }
 
+    private var lines: [QuizLine] {
+        var lines = [QuizLine(text: QuizCopy.whereLine(question)),
+                     QuizLine(text: QuizCopy.routeLine(to: question.spot, on: question.neck), tone: .secondary)]
+        if model.wasSlow { lines.append(QuizLine(text: QuizCopy.slowAnswer, tone: .secondary)) }
+        return lines
+    }
+
     private var dots: [NeckSpot: QuizNeckView.Dot] {
         guard model.isAnswered else {
             return [question.spot: .init(style: .focus, text: "?", spoken: "name this note")]
         }
-        var dots: [NeckSpot: QuizNeckView.Dot] = [:]
-        if let landmark {
-            let name = spelling.name(pitchClass: (question.neck.midi(landmark) ?? 0) % 12)
-            dots[landmark] = .init(style: .landmark, text: name, spoken: "a note to count from, \(name)")
-        }
-        let name = spelling.name(pitchClass: question.pitchClass)
-        dots[question.spot] = .init(style: .answer, text: name, spoken: name)
+        var dots = QuizNeckView.landmarks(question.route?.landmarks ?? [], on: question.neck)
+        dots[question.spot] = .init(style: .answer,
+                                    text: QuizCopy.shortNote(question.pitchClass, in: options,
+                                                             preference: model.spelling),
+                                    spoken: QuizCopy.note(question.pitchClass, in: options, preference: model.spelling))
         return dots
-    }
-
-    /// The note the answer counts from, shown on the neck.
-    private var landmark: NeckSpot? {
-        switch question.landmark {
-        case .openString: nil
-        case .octave(let open): open
-        case .nextStringOpen(let open): open
-        case .counted(let from, _): from
-        }
     }
 }
 

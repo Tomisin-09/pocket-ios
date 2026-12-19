@@ -1,18 +1,22 @@
 import Foundation
 
-/// What the quizzes say (ADR 0378): each quiz's name and the value line its row reads (D3, 0258), the
-/// sheets' choices, and the names a round gives notes, intervals and strings. Pure, so the words are tested
-/// where they're made. A round's titles and answers are in `QuizCopy+Answers`, the end screen's lines in
-/// `QuizCopy+Round`.
+/// What the puzzles say (ADR 0378, ADR 0379): each puzzle's name and the value line its row reads (D3, 0258),
+/// the sheets' choices, and the names a round gives notes, intervals and strings. Pure, so the words are
+/// tested where they're made. A round's titles and answers are in `QuizCopy+Answers`, `+Notes` and
+/// `+Chords`, the options' words in `+Options`, the end screen's lines in `+Round`.
 enum QuizCopy {
+    // swiftlint:disable:next cyclomatic_complexity
     static func name(_ quiz: Quiz) -> String {
         switch quiz {
         case .nameTheNote: "Name the note"
+        case .findTheNote: "Find the note"
         case .twoNotes: "Two notes"
         case .triads: "Triads"
         case .hearTheGap: "Hear the gap"
         case .chordTones: "Chord tones"
         case .chordTonesByEar: "Chord tones by ear"
+        case .whichChord: "Which chord?"
+        case .numbersInAKey: "Numbers in a key"
         case .fillTheGaps: "Fill the gaps"
         case .whichProgression: "Which progression?"
         }
@@ -29,32 +33,32 @@ enum QuizCopy {
     /// The list's first line.
     static let intro = "Tick one, or tick a few to mix them."
 
-    /// What a row says under its name: the quiz's setting (D3).
-    static func value(of quiz: Quiz, in settings: QuizSettings) -> String {
+    /// What a row says under its name: the puzzle's setting (D3), on the player's neck.
+    static func value(of quiz: Quiz, in settings: QuizSettings, on instrument: Instrument = .guitar,
+                      preference: NoteSpelling = .default) -> String {
         switch quiz {
-        case .nameTheNote: label(settings.noteRange)
-        case .twoNotes: intervals(settings.twoNotesIntervals, picks: twoNotesPicks)
-        case .triads: label(settings.triadKinds)
-        case .hearTheGap: intervals(settings.gapIntervals, picks: gapPicks) + ", " + valueWord(settings.gapPlays)
-        case .chordTones: label(settings.chordToneKinds)
-        case .chordTonesByEar: label(settings.chordTonesByEarKinds)
-        case .fillTheGaps: label(settings.fillChords) + ", " + valueWord(settings.hide)
-        case .whichProgression: commonProgressions
+        case .nameTheNote, .findTheNote:
+            let find = quiz == .findTheNote
+            return value(of: find ? settings.findTheNote : settings.nameTheNote, on: .of(instrument), find: find,
+                         preference: preference)
+        case .twoNotes: return intervals(settings.twoNotesIntervals, picks: twoNotesPicks)
+        case .triads: return label(settings.triadKinds)
+        case .hearTheGap:
+            return intervals(settings.gapIntervals, picks: gapPicks) + ", " + valueWord(settings.gapPlays)
+        case .chordTones: return label(settings.chordToneKinds)
+        case .chordTonesByEar: return label(settings.chordTonesByEarKinds)
+        case .whichChord:
+            let plays = settings.whichChordPlays
+            return label(settings.whichChordKinds) + (plays == .both ? "" : ", " + playsWords(plays))
+        case .numbersInAKey: return label(settings.numbers) + ", " + valueWord(settings.numberKeys)
+        case .fillTheGaps: return label(settings.fillChords) + ", " + valueWord(settings.hide)
+        case .whichProgression: return commonProgressions
         }
     }
 
     static let commonProgressions = "Common progressions"
 
     // MARK: - The sheets' choices
-
-    static func label(_ range: NoteRange) -> String {
-        switch range {
-        case .naturalsToFifth: "Naturals, frets 0–5"
-        case .naturalsFifthToTwelfth: "Naturals, frets 5–12"
-        case .allTwelve: "All twelve, whole neck"
-        case .gMajor: "Notes of G major"
-        }
-    }
 
     static func label(_ kinds: TriadKinds) -> String {
         switch kinds {
@@ -193,21 +197,6 @@ enum QuizCopy {
     /// The open strings, low to high: "E A D G B E".
     static func openStrings(on neck: QuizNeck) -> String {
         neck.strings.reversed().map { NoteSpelling.sharps.name(pitchClass: neck.openMidi[$0]) }.joined(separator: " ")
-    }
-
-    /// A note as Name the note names its answer: a natural's letter; both names when it asks all twelve
-    /// ("C♯ / D♭"); G major's own F♯.
-    static func note(_ pitchClass: Int, range: NoteRange) -> String {
-        let chip = noteChip(pitchClass, range: range)
-        return chip.flat.map { "\(chip.name) / \($0)" } ?? chip.name
-    }
-
-    /// Name the note's chip: the name, and under it the flat where it asks all twelve and the note is one
-    /// of the five between the naturals.
-    static func noteChip(_ pitchClass: Int, range: NoteRange) -> (name: String, flat: String?) {
-        let sharp = NoteSpelling.sharps.name(pitchClass: pitchClass)
-        let flat = NoteSpelling.flats.name(pitchClass: pitchClass)
-        return (sharp, range == .allTwelve && sharp != flat ? flat : nil)
     }
 
     /// "a", "a and b", "a, b and c".

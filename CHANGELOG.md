@@ -25,21 +25,28 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
-- **Puzzles** (ADR 0378). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eight short
-  puzzles in three groups. *Fretboard*: **Name the note**, **Two notes** and **Triads**. *Intervals*:
-  **Hear the gap**, **Chord tones** and **Chord tones by ear**. *Progressions*: **Fill the gaps** and
-  **Which progression?**. Tick one, or a few to mix them, pick 10, 15 or 20 questions, and start. Each
-  row says how it's set, and its arrow opens its settings: where on the neck, which intervals, how the
-  gap plays, which chords, how many to hide. You answer with a tap. A green ✓ or a red ✗ says whether
+- **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
+  short puzzles in three groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
+  **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
+  *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Tick one, or a few
+  to mix them, pick 10, 15 or 20 questions, and start. Each row says how it's set, and its arrow opens
+  its settings: which notes, frets and strings, which intervals, how the gap plays, which chords, which
+  keys, how many to hide. Name the note and Find the note start from four presets (**Open position**,
+  **The dots**, **Root strings**, **Everything**) or ask from your own notes (naturals, all twelve, only
+  sharps and flats, or a key), frets (your own range too) and strings, with a small neck showing every
+  place a round can ask. You answer with a tap. A green ✓ or a red ✗ says whether
   you got it, and the words beside it name the right answer. The right answer turns green and plays on
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
-  plays the chord, then that note. A note rings for 2.5 s on the low E down to 1.5 s at the top of the
-  neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
+  plays the chord, then that note. In Name the note and Find the note, the answer shows a way to the
+  place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
+  string. Turn on **Slow answers come back** and a right answer that took a while comes back in your next
+  round; there's no clock on screen, and no score. A note rings for 2.5 s on the low E down to 1.5 s at
+  the top of the neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
   octave up on the guitar. The end of a round says
   how many were right, once, and lists the ones you missed, which come back sooner in your next
   rounds: Red Moon keeps which questions you missed, not your score. A finished round goes in the
-  Practice log as **Puzzles**, at most a minute a question. **Name the note** is free; the other seven
+  Practice log as **Puzzles**, at most a minute a question. **Name the note** is free; the other ten
   come with the plan.
 - **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
   counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more

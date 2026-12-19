@@ -6,7 +6,7 @@ import XCTest
 final class QuizMissedTests: XCTestCase {
 
     private func note(_ fret: Int, string: Int = 5) -> QuizQuestion {
-        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: string, fret: fret), range: .allTwelve))
+        .nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: string, fret: fret), options: .everything))
     }
 
     private func gap(_ interval: Int) -> QuizQuestion {
@@ -79,7 +79,7 @@ final class QuizMissedTests: XCTestCase {
                 return question
             }
         }
-        XCTAssertEqual(Array(questions.map(\.quiz).prefix(8)), Quiz.allCases)
+        XCTAssertEqual(Array(questions.map(\.quiz).prefix(Quiz.allCases.count)), Quiz.allCases)
         let before = questions.enumerated().map { kept($1, Double($0)) }
         let read = try JSONDecoder().decode([MissedQuestion].self, from: JSONEncoder().encode(before))
         XCTAssertEqual(read, before)

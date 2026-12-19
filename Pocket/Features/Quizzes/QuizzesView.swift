@@ -1,10 +1,11 @@
 import SwiftData
 import SwiftUI
 
-/// **Quizzes** (ADR 0378 D3), from Home's Learn section: the eight quizzes in three groups. Tick one, or a few
-/// to mix them, pick how many questions, and start. The list remembers the ticks, each quiz's settings and the
-/// length. Name the note is free; without the plan the seven others draw the lock, a stored tick on one is
-/// kept but never reaches a round, and its tick and lock open the wall, titled with the quiz (D9).
+/// **Puzzles** (ADR 0378 D3, ADR 0379), from Home's Learn section: the eleven puzzles in three groups. Tick
+/// one, or a few to mix them, pick how many questions, and start. The list remembers the ticks, each puzzle's
+/// settings and the length. Name the note is free; without the plan the ten others draw the lock, a stored
+/// tick on one is kept but never reaches a round, and its tick and lock open the wall, titled with the puzzle
+/// (D9).
 struct QuizzesView: View {
     @AppStorage(AppSettings.Key.quizTicks) private var ticksRaw = AppSettings.quizTicksDefault
     @AppStorage(AppSettings.Key.quizSettings) private var settingsRaw = AppSettings.quizSettingsDefault
@@ -18,7 +19,7 @@ struct QuizzesView: View {
     @State private var sheet: QuizSheet?
     @State private var round: QuizRoundModel?
 
-    /// A quiz's sheet: its settings, or the wall where it's one of the seven and the plan is off.
+    /// A puzzle's sheet: its settings, or the wall where it's one of the ten and the plan is off.
     enum QuizSheet: Identifiable {
         case settings(Quiz)
         case wall(Quiz)
@@ -86,7 +87,8 @@ struct QuizzesView: View {
 
     private func row(_ quiz: Quiz) -> some View {
         let locked = isLocked(quiz)
-        return QuizRow(quiz: quiz, value: QuizCopy.value(of: quiz, in: settings),
+        let value = QuizCopy.value(of: quiz, in: settings, on: instrument, preference: spelling)
+        return QuizRow(quiz: quiz, value: value,
                        isTicked: !locked && ticks.contains(quiz), isLocked: locked,
                        toggle: { toggle(quiz) }, options: { openSheet(quiz) })
     }
@@ -119,15 +121,19 @@ struct QuizzesView: View {
         Binding(get: { settings }, set: { settingsRaw = QuizChoices.stored($0) })
     }
 
-    /// A quiz's sheet is gated like any screen (D9): the seven's settings sit behind the plan, and their wall,
-    /// once the plan is bought there, ticks the quiz tapped and closes, so the player stays where they were.
+    /// A puzzle's sheet is gated like any screen (D9): the ten's settings sit behind the plan, and their wall,
+    /// once the plan is bought there, ticks the puzzle tapped and closes, so the player stays where they were.
     @ViewBuilder private func sheetContent(_ sheet: QuizSheet) -> some View {
         switch sheet {
         case .settings(let quiz) where quiz.isFree:
-            QuizSettingsSheet(quiz: quiz, settings: settingsBinding) { tick(quiz) }
+            QuizSettingsSheet(quiz: quiz, settings: settingsBinding, neck: .of(instrument), spelling: spelling) {
+                tick(quiz)
+            }
         case .settings(let quiz):
             PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {
-                QuizSettingsSheet(quiz: quiz, settings: settingsBinding) { tick(quiz) }
+                QuizSettingsSheet(quiz: quiz, settings: settingsBinding, neck: .of(instrument), spelling: spelling) {
+                    tick(quiz)
+                }
             }
         case .wall(let quiz):
             PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {

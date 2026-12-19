@@ -1,9 +1,12 @@
 import Foundation
 
-/// What each quiz asks about (ADR 0378 D2), as its sheet sets it, starting where the mockup started. The
-/// list remembers these (D3); keeping them between visits is the list's job.
+/// What each puzzle asks about (ADR 0378 D2, ADR 0379), as its sheet sets it, starting where the mockup
+/// started. The list remembers these (D3); keeping them between visits is the list's job.
 struct QuizSettings: Equatable, Sendable {
-    var noteRange: NoteRange = .naturalsToFifth
+    /// Name the note's notes, frets and strings, and whether slow answers come back (ADR 0379 D1, D3).
+    var nameTheNote: NoteOptions = .openPosition
+    /// Find the note's, and whether it asks for every place (ADR 0379 D4).
+    var findTheNote: NoteOptions = .openPosition
     /// Two notes: every interval to start.
     var twoNotesIntervals: IntervalSet = .all
     var triadKinds: TriadKinds = .majorAndMinor
@@ -12,38 +15,15 @@ struct QuizSettings: Equatable, Sendable {
     var gapPlays: GapPlays = .both
     var chordToneKinds: ChordKinds = .allFive
     var chordTonesByEarKinds: ChordKinds = .allFive
+    /// Which chord? (ADR 0379 D5): major and minor to start, picked and then strummed.
+    var whichChordKinds: ChordKinds = .majorAndMinor
+    var whichChordPlays: ChordPlays = .both
+    /// Numbers in a key (ADR 0379 D6): I, IV, V and vi in the common keys to start, asked both ways.
+    var numbers: NumberSet = .addTheSix
+    var numberKeys: NumberKeys = .common
+    var numbersAsk: NumbersAsk = .both
     var fillChords: FillChords = .common
     var hide: Hide = .three
-}
-
-/// Which notes Name the note asks about, and where on the neck (D2).
-enum NoteRange: String, CaseIterable, Codable, Sendable {
-    /// The naturals, frets 0 to 5.
-    case naturalsToFifth
-    /// The naturals, frets 5 to 12.
-    case naturalsFifthToTwelfth
-    /// All twelve, the whole neck.
-    case allTwelve
-    /// The notes of G major, the whole neck.
-    case gMajor
-
-    var frets: ClosedRange<Int> {
-        switch self {
-        case .naturalsToFifth: 0...5
-        case .naturalsFifthToTwelfth: 5...12
-        case .allTwelve, .gMajor: QuizNeck.frets
-        }
-    }
-
-    /// The notes asked about, as pitch classes in the order the answers line up: rising from C, or G major
-    /// from G.
-    var pitchClasses: [Int] {
-        switch self {
-        case .naturalsToFifth, .naturalsFifthToTwelfth: [0, 2, 4, 5, 7, 9, 11]
-        case .allTwelve: Array(0...11)
-        case .gMajor: [7, 9, 11, 0, 2, 4, 6]
-        }
-    }
 }
 
 /// The intervals a quiz asks about, in semitones: any of the twelve from the minor 2nd (1) to the octave

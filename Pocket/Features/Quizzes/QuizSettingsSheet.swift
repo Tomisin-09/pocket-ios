@@ -1,10 +1,14 @@
 import SwiftUI
 
-/// A quiz's settings, all at once (ADR 0378 D2, D3), from the arrow on its row. Fill the gaps adds *Hide*.
-/// Any change ticks the quiz, since a player setting one up means to play it. The list keeps what's set.
+/// A puzzle's settings, all at once (ADR 0378 D2, D3), from the arrow on its row. Fill the gaps adds *Hide*;
+/// Name the note and Find the note open pages of their own (ADR 0379 D1). Any change ticks the puzzle, since a
+/// player setting one up means to play it. The list keeps what's set.
 struct QuizSettingsSheet: View {
     let quiz: Quiz
     @Binding var settings: QuizSettings
+    /// The player's neck and spelling, for the options' strings and keys.
+    let neck: QuizNeck
+    let spelling: NoteSpelling
     let tick: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -38,7 +42,9 @@ struct QuizSettingsSheet: View {
     @ViewBuilder private var content: some View {
         switch quiz {
         case .nameTheNote:
-            list(NoteRange.allCases, chosen: settings.noteRange, label: QuizCopy.label) { $0.noteRange = $1 }
+            QuizNoteOptionsForm(options: binding(\.nameTheNote), find: false, neck: neck, spelling: spelling)
+        case .findTheNote:
+            QuizNoteOptionsForm(options: binding(\.findTheNote), find: true, neck: neck, spelling: spelling)
         case .twoNotes:
             intervals(\.twoNotesIntervals, picks: QuizCopy.twoNotesPicks)
         case .triads:
@@ -56,6 +62,22 @@ struct QuizSettingsSheet: View {
             list(ChordKinds.allCases, chosen: settings.chordTonesByEarKinds, label: QuizCopy.label) {
                 $0.chordTonesByEarKinds = $1
             }
+        case .whichChord:
+            QuizSheetHeading(text: QuizCopy.kindsHeading)
+            list(ChordKinds.allCases, chosen: settings.whichChordKinds, label: QuizCopy.label) {
+                $0.whichChordKinds = $1
+            }
+            QuizSheetHeading(text: QuizCopy.howItPlaysHeading)
+            segments(ChordPlays.allCases, chosen: settings.whichChordPlays, words: QuizCopy.segment) {
+                $0.whichChordPlays = $1
+            }
+        case .numbersInAKey:
+            QuizSheetHeading(text: QuizCopy.numbersHeading)
+            list(NumberSet.allCases, chosen: settings.numbers, label: QuizCopy.label) { $0.numbers = $1 }
+            QuizSheetHeading(text: QuizCopy.keysHeading)
+            segments(NumberKeys.allCases, chosen: settings.numberKeys, words: QuizCopy.segment) { $0.numberKeys = $1 }
+            QuizSheetHeading(text: QuizCopy.askForHeading)
+            segments(NumbersAsk.allCases, chosen: settings.numbersAsk, words: QuizCopy.segment) { $0.numbersAsk = $1 }
         case .fillTheGaps:
             heading(QuizCopy.chordsHeading)
             list(FillChords.allCases, chosen: settings.fillChords, label: QuizCopy.label) { $0.fillChords = $1 }
@@ -78,50 +100,32 @@ struct QuizSettingsSheet: View {
         tick()
     }
 
-    private func heading(_ text: String) -> some View {
-        Text(text)
-            .font(.futura(.footnote, weight: .bold))
-            .foregroundStyle(PocketColor.textSecondary)
-            .padding(.horizontal, 4)
-            .padding(.top, 10)
-            .accessibilityAddTraits(.isHeader)
+    /// One puzzle's options, kept as they're changed, each change ticking the puzzle.
+    private func binding(_ path: WritableKeyPath<QuizSettings, NoteOptions>) -> Binding<NoteOptions> {
+        Binding(get: { settings[keyPath: path] }, set: { options in update { $0[keyPath: path] = options } })
     }
+
+    private func heading(_ text: String) -> some View { QuizSheetHeading(text: text) }
 
     /// Choices one under another, the chosen one ticked.
     private func list<Value: Hashable>(_ values: [Value], chosen: Value, label: @escaping (Value) -> String,
                                        set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
-        VStack(spacing: 0) {
+        QuizSheetGroup {
             ForEach(Array(values.enumerated()), id: \.element) { index, value in
-                Button {
-                    haptic(.light)
-                    update { set(&$0, value) }
-                } label: {
-                    HStack {
-                        Text(label(value))
-                            .font(.futura(.callout))
-                            .foregroundStyle(PocketColor.textPrimary)
-                        Spacer(minLength: 8)
-                        if value == chosen {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(PocketColor.toolkit)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(value == chosen ? [.isButton, .isSelected] : .isButton)
-                .overlay(alignment: .bottom) {
-                    if index < values.count - 1 {
-                        Rectangle().fill(PocketColor.surfaceStandard).frame(height: 1).padding(.leading, 14)
-                    }
-                }
+                if index > 0 { QuizSheetDivider() }
+                QuizCheckRow(title: label(value), isOn: value == chosen) { update { set(&$0, value) } }
             }
         }
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceSubtle))
+    }
+
+    /// Pills, one chosen: *How it plays*, *Keys*, *Ask for*.
+    private func segments<Value: Hashable>(_ values: [Value], chosen: Value,
+                                           words: @escaping (Value) -> (text: String, spoken: String),
+                                           set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
+        QuizSegments(options: values.map { value in
+            let said = words(value)
+            return QuizSegments<Value>.Option(value: value, text: said.text, spoken: said.spoken)
+        }, selection: chosen) { value in update { set(&$0, value) } }
     }
 
     /// The intervals: two quick picks, and the twelve each on or off.

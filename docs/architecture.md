@@ -532,14 +532,22 @@ It is heard first on Settings ▸ Developer ▸ *Quiz guitar* (`QuizGuitarDebugV
 tests render offline only: `QuizGuitarRenderTests` plays the real score and feed into a `NoteRenderer`
 with no engine.
 
-**The quizzes** (ADR 0378, slice 2). `Core/Quiz` is pure and Foundation-only. It holds the eight
-quizzes' questions and answers, how a round mixes them, and what becomes of a missed question. The
-screens are slice 3's, below.
+**The quizzes** (ADR 0378, slice 2; ADR 0379). `Core/Quiz` is pure and Foundation-only. It holds the
+eleven quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
+The screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
   Hear the gap and the two progression quizzes), it also plays the pick, *Hear yours*.
 - **`make(…using:)` draws a question from any `RandomNumberGenerator`**, so a test seeds it. A round's
   `QuizAsked` keeps a quiz from asking the same thing twice where it can.
+- **Where Name the note and Find the note ask is `NoteOptions`** (0379 D1): notes, frets and strings,
+  with four presets. `places(on:)` is every spot they cover; `askedPlaces(on:)` widens the frets to the
+  whole neck where those hold none of the notes, so a question can always be asked. Strings are kept
+  counted from the lowest, so a bass reads the same options on its four. Slice 3's one setting,
+  `NoteRange`, is only read now, as the same options, from a stored list or a kept question.
+- **`NeckRoute` is the way to a place** (0379 D2): from a landmark (an open string, fret 12, or a dot at
+  3, 5, 7 or 9 on the low E, the A or the high E) by at most one shape and one fret. `QuizRouteTests`
+  walks every place on both necks and checks each claim against the notes' MIDI.
 - **`QuizNeck` reads its strings' open notes**, so the bass is another neck, not other rules (D12).
   `QuizNeck.bass` has a bass's four strings and `playedUp: 12`: `played(_:)` sounds each note on the
   guitar's string an octave up at the same fret, so every note stays inside the recording and nothing new
@@ -553,7 +561,9 @@ screens are slice 3's, below.
   while another has questions left.
 - **What a missed question keeps:** `QuizQuestion`, `Codable` as its quiz and its question.
   `MissedQuestions.after` is D5's rule: answered right, it's gone; missed, it's kept as missed then;
-  each quiz keeps its 50 newest. The store's model is slice 3's, below.
+  each quiz keeps its 50 newest. A right answer that `QuizRoundProgress` counted slow (4 s or more from
+  the question showing, only where the player turned on *Slow answers come back*, 0379 D3) is kept the
+  same way; the time itself is never stored. The store's model is slice 3's, below.
 - **Every note a question or a *Hear yours* plays stays E2 to E5,** frets 0 to 12 (D6). *Which
   interval?* asks only where all four of its answers can be played there.
 
@@ -565,6 +575,10 @@ presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), 
 `QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes.
 - **One page per quiz**, on shared parts: `QuizNeckView` draws any window of a `QuizNeck`, with D4's
   fret markers stepping aside where a note would cover them, and taps reach the model as `NeckSpot`s.
+  Find the note's page (`QuizFindPage`) sends every tap to the model, which plays it and, on every place,
+  counts the found and the struck; Which chord? and Numbers in a key are `QuizChordPages`. Name the
+  note's and Find the note's settings are `QuizNoteOptionsForm`, its small neck drawn from
+  `NoteOptions.places(on:)`.
 - **What lights is what is heard.** A progression's chord slots light from `QuizGuitar.heard`: the play's
   number and the instant it reaches the ear, the scheduling lead and `outputLatency` included, so a slot
   lights with its chord rather than ahead of it (`docs/audio-gotchas.md`, *a screen shows what is heard*).

@@ -41,9 +41,9 @@ final class QuizRangeTests: XCTestCase {
 
     func testNameTheNoteTriadsAndChordTonesInEachSetting() {
         var count = 0
-        for range in NoteRange.allCases {
+        for options in QuizNameTheNoteTests.optionsToTry {
             var settings = QuizSettings()
-            settings.noteRange = range
+            settings.nameTheNote = options
             for question in questions(.nameTheNote, settings, seed: 1) { assertInside(question.sound, "\(question)") }
             count += 1
         }
@@ -62,7 +62,8 @@ final class QuizRangeTests: XCTestCase {
                 count += 1
             }
         }
-        XCTAssertEqual(count, 12)
+        XCTAssertEqual(count, QuizNameTheNoteTests.optionsToTry.count + TriadKinds.allCases.count
+                       + 2 * ChordKinds.allCases.count)
     }
 
     func testTwoNotesWithSampleSetsAndEveryPickAndTapHeard() {
@@ -129,9 +130,9 @@ final class QuizRangeTests: XCTestCase {
 
     func testTheNeckQuizzesOnBassPlayInsideTheRecordingToo() {
         var count = 0
-        for range in NoteRange.allCases {
+        for options in QuizNameTheNoteTests.optionsToTry {
             var settings = QuizSettings()
-            settings.noteRange = range
+            settings.nameTheNote = options
             for question in questions(.nameTheNote, settings, on: .bass, seed: 8) {
                 assertInside(question.sound, "\(question)")
                 count += 1
@@ -158,7 +159,8 @@ final class QuizRangeTests: XCTestCase {
                 count += 1
             }
         }
-        let expected = (NoteRange.allCases.count + intervalSets.count + TriadKinds.allCases.count) * Self.perSetting
+        let expected = (QuizNameTheNoteTests.optionsToTry.count + intervalSets.count + TriadKinds.allCases.count)
+            * Self.perSetting
         XCTAssertEqual(count, expected)
     }
 }

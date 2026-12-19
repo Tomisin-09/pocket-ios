@@ -305,9 +305,12 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   questions in the store and the backup) built on `pocket-557-quiz-learn-door` (2026-12-19), on top
   of slice 2, with its manual page. After Tomisin played it on the phone (2026-12-19) the app calls
   them **Puzzles** (the code keeps *quiz*), a wrong answer has a red ✗, a note rings 1.5 to 2.5 s, and
-  the notes' tiles under Triads' and the chord-tone answers play. Open from the same message: whether
-  every choice plays after the answer, Name the note's further options (sharps and flats, a string at
-  a time, any key, a stretch of frets of your own) and answering against time (ADR 0378, Open). The
+  the notes' tiles under Triads' and the chord-tone answers play. **Decided 2026-12-19 by ADR 0379,
+  after the design canvas was approved:** Name the note's options (notes, frets and strings, with four
+  presets), the way to a place from a landmark rather than counting from the nut, opt-in *Slow answers
+  come back* (no clock, no score; Tomisin's speed bonus would be a score), and three more puzzles on the
+  plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
+  whether the eight earlier puzzles' choices play after the answer (ADR 0378, Open). The
   full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
   site's lines are owed with the release. **Slice 4**, save as exercise, is next. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
   strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no

@@ -16,15 +16,20 @@ enum MissedQuestions {
     static let backPerRound = 5
 
     /// One question's outcome in a round: right, missed, or `nil` when there was nothing to get right, as
-    /// in Fill the gaps with nothing hidden.
+    /// in Fill the gaps with nothing hidden. A right answer can be slow too, where the player asked for slow
+    /// answers to come back (ADR 0379 D3).
     struct Outcome: Equatable, Sendable {
         let question: QuizQuestion
         let wasRight: Bool?
+        var wasSlow = false
+
+        /// Whether it comes back in a later round: missed, or right but slow.
+        var comesBack: Bool { wasRight == false || (wasRight == true && wasSlow) }
     }
 
     /// The missed questions a round brings back, given each of its quizzes' share (`QuizRound.shares`):
     /// theirs only, the longest waiting first, up to five, and no more of a quiz's than its share. Without
-    /// the plan a round has only the free quiz, so the seven's stay kept but don't come back.
+    /// the plan a round has only the free puzzle, so the other ten's stay kept but don't come back.
     static func comingBack(from kept: [MissedQuestion], within shares: [Quiz: Int]) -> [QuizQuestion] {
         let oldestFirst = kept.enumerated()
             .sorted { ($0.element.missed, $0.offset) < ($1.element.missed, $1.offset) }
@@ -40,13 +45,12 @@ enum MissedQuestions {
     }
 
     /// What's kept after a round: a question answered right is gone, one missed is kept as missed at `date`,
-    /// and each quiz keeps its 50 newest.
+    /// as is one right but slow (ADR 0379 D3), and each puzzle keeps its 50 newest.
     static func after(_ outcomes: [Outcome], at date: Date, kept: [MissedQuestion]) -> [MissedQuestion] {
         var missed = kept
-        for outcome in outcomes {
-            guard let wasRight = outcome.wasRight else { continue }
+        for outcome in outcomes where outcome.wasRight != nil {
             missed.removeAll { $0.question == outcome.question }
-            if !wasRight { missed.append(MissedQuestion(question: outcome.question, missed: date)) }
+            if outcome.comesBack { missed.append(MissedQuestion(question: outcome.question, missed: date)) }
         }
         let newestFirst = missed.enumerated()
             .sorted { ($0.element.missed, $0.offset) > ($1.element.missed, $1.offset) }
