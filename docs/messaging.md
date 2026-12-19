@@ -150,7 +150,7 @@ not headlines of their own.
 | Layer | Says |
 |---|---|
 | **Why** | Anyone can get better at an instrument when the method is their own, their practice carries over, and they can see it adding up. |
-| **How** | No path imposed and no verdict given. Red Moon remembers for you, you decide the method, and nothing grades you. |
+| **How** | No path imposed and no verdict on your playing. Red Moon remembers for you, you decide the method, and it checks what you know, never how you play. |
 | **What** | The four verbs; goals that schedule sessions; a metronome whose tempo you can keep. |
 
 **Two worked instances.**
@@ -242,9 +242,9 @@ Features are grouped by the problem a person already has. Lead with the problem,
 | "I waste the first ten minutes deciding what to practise." | Routines, Today's session, goals, drills | Open it and press play. |
 | "Tomorrow I start from nothing." | Saved loops that become routine blocks, resume tempo, per-loop mastery and last-practised speed | **Practice adds up.** |
 | "Every time I open the metronome, I start from zero." | Tap tempo, meters named for their music, the ramp, keeping a tempo you found as a drill with its command tempo | The tempo you reached is where you start next time. |
-| "I can't work out what they're playing." | Counting notes, naming notes on the neck, your own tabs, the song map | Your ear improves, and the app never marks an answer wrong. |
+| "I can't work out what they're playing." | Counting notes, naming notes on the neck, your own tabs, the song map, the ear puzzles | Your ear improves, and nothing judges how you play. |
 | "I forget what I worked on and what my teacher said." | Journal, takes, references (a link or file on any song, loop or drill), the practice log | The thread survives jumping between sources. |
-| "I don't know the fretboard." | Scale boxes, chord placer, saved chords, glossary, progressions | Theory shown where your hand goes. |
+| "I don't know the fretboard." | Scale boxes, chord placer, saved chords, glossary, progressions, the fretboard puzzles | Theory shown where your hand goes. |
 | "I just need the basics." | Tuner, metronome | No setup. |
 | "My teacher or bandmate should see this." | Send a routine or a song with its loops | A plan that plays at the other end. |
 | "Will it judge me, or sell my practice?" | No grading (ADR 0070), no account, no analytics (ADR 0239), nothing leaves the phone | Safe to practise badly. |

@@ -20,17 +20,26 @@ enum QuizSound {
     /// A chord's notes one at a time, low string to high, then strummed together.
     static func arpeggioThenChord(_ spots: [NeckSpot]) -> GuitarPhrase {
         let rising = spots.sorted { $0.string > $1.string }
-        let frets = ChordVoicing.openMidi.indices.map { string in rising.first { $0.string == string }?.fret }
         return rising.enumerated()
             .reduce(GuitarPhrase()) { phrase, step in
                 phrase.then(.note(step.element), after: Double(step.offset) * arpeggioGap)
             }
-            .then(.shape(frets), after: chordAfterArpeggio)
+            .then(.shape(frets(of: spots)), after: chordAfterArpeggio)
     }
 
     /// A chord strummed, then one of its notes.
     static func chordThenNote(_ frets: [Int?], _ note: NeckSpot) -> GuitarPhrase {
         GuitarPhrase.shape(frets).then(.note(note), after: noteAfterChord)
+    }
+
+    /// The same, the chord given as the spots it's played at: what a Triads tile plays.
+    static func chordThenNote(_ spots: [NeckSpot], _ note: NeckSpot) -> GuitarPhrase {
+        chordThenNote(frets(of: spots), note)
+    }
+
+    /// Spots as a shape: each string's fret, high e first, `nil` where no spot is on the string.
+    private static func frets(of spots: [NeckSpot]) -> [Int?] {
+        ChordVoicing.openMidi.indices.map { string in spots.first { $0.string == string }?.fret }
     }
 
     /// A progression in a key, each chord as the band voices it.

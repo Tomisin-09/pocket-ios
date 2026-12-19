@@ -37,6 +37,11 @@
   of what is kept (D5), the time a round logs (D10) and the build order (D11) were not. This ADR's pull
   request proposed them, and Tomisin accepted them: *"Yeah I accept the proposals"*. Every name is a
   working name (*"we'll come back on the names"*).
+
+  **Changed after the phone, 2026-12-19,** before slice 3 merged. Tomisin played the slice on the phone
+  and came back on the name and three details: the quizzes are **Puzzles** in the app (Open), a wrong
+  answer has a red ✗ (D4), a note rings shorter (D6), and the notes' tiles under an answer play (D4).
+  The code keeps *quiz*, as it keeps *Pocket*. See *Changed after the phone* under Slice 3.
 - **Date:** 2026-12-18
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
@@ -157,8 +162,16 @@ for everyone. Questions about the player's own music are left open (see Open).
 - **The right answer turns green.** A wrong pick stays where it is, grey and struck through, labelled
   with what it actually was: a fret tapped in Two notes shows its interval. Nothing turns red and nothing
   buzzes. What plays is the music, never a verdict sound.
+  - **Changed after the phone (2026-12-19):** the answer's headline starts with a mark, a green ✓ or a
+    red ✗, and a wrong answer's headline is in ink, not green. The ✗ is the one red; nothing buzzes, and
+    no sound says right or wrong. Before it, a wrong answer's headline was as green as a right one's,
+    with only the ✓ missing. Tomisin: *"There were times I was wrong but thought I was right"*.
 - **Every answer explains itself by showing:** the notes on the neck, the shape, or the chords' names in
   the key. *Hear it* plays the answer, and *Hear yours* plays the pick.
+  - **Added after the phone (2026-12-19):** under Triads' and the chord-tone quizzes' answers, each
+    note's tile plays the chord, then that note, as *Hear it* plays the ringed one. Tomisin asked for *"the
+    option to hear the other chord tones, by tapping the tone"* once the answer shows. A tile the shape
+    leaves out stays quiet. Whether the other quizzes' choices play after the answer is open (Open).
 - **Shape is the note's role, colour is its status.** The root is a square. Green is the answer, pink
   is the root or the focus, grey is the pick or where a move started.
 - **No timer.** The player answers by tapping where a note goes; dragging is left open.
@@ -191,6 +204,11 @@ for everyone. Questions about the player's own music are left open (see Open).
   - A chord plays the shape the question shows.
   - A progression plays each chord as the band voices it: an open shape where one fits, otherwise the
     lowest grip (0362 D3). It's strummed down, low to high, 11 ms per string (0362 D4).
+  - **A note rings for a time set by its pitch, then is let go** (changed after the phone, 2026-12-19):
+    2.5 s on the low E's open string down to 1.5 s at the high e's 12th fret, then 0.15 s to die away.
+    The recordings ring four to six seconds, and the high notes are brought up the most, up to 9.6 dB for
+    E5, their tails with them. Tomisin: *"the sustain on the single notes and chords especially on the
+    higher strings is just a bit too long"*.
 - **Quizzes get a guitar player of their own.** The band can't do this. It takes a root and a quality,
   not a shape, and it plays only on its transport.
   - The new player has its own small engine, as the metronome sound preview does (0114), over the
@@ -281,6 +299,24 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
    `site`.
 4. **Save as exercise:** the template, routines, goals and the planner.
 
+### D12 — Bass: four strings, at guitar pitch
+
+Decided on 2026-12-19, before slice 3, as Open asked. Tomisin chose this from three: hiding the neck
+quizzes on bass, the guitar's neck for everyone, or this.
+
+- **A bass player sees a bass's four strings** in Name the note, Two notes and Triads, read from the
+  player's instrument (`Profile.preferredInstrument`). Triads use the A-D-G strings. Hear the gap's
+  answer shape follows the neck too.
+- **The notes play on the guitar's four lowest strings, at the same fret,** an octave above a bass. A
+  bass's E, A, D and G are those strings an octave down, so every note stays inside the recording (D6),
+  and there's no new sound.
+- **Chord tones and Chord tones by ear keep the guitar's chord shapes** for everyone.
+- **Rejected:**
+  - Hiding the neck quizzes on bass. Name the note is the free quiz, so a free bass player would have
+    none.
+  - The guitar's neck for everyone.
+  - The guitar slowed to half speed to sound an octave down. It sounds like a slowed guitar.
+
 ### Rejected
 
 - **A quiz block of its own in routines.** 0066 R4: a block points at an exercise, a loop or a song.
@@ -315,13 +351,17 @@ One slice per branch. Each brings its manual pages and has the full UI suite dis
 ## Open
 
 - **Names.** *Quizzes* and each quiz's name are working names. *Learn* is already the name of Home's
-  section.
+  section. **The whole is *Puzzles* since 2026-12-19** (Tomisin, after the phone: *"I think we should call
+  it Puzzles instead of Quizzes"*); each puzzle's own name is still a working name.
+- **Every choice playing after the answer.** The tiles play (D4, 2026-12-19), and Tomisin asked whether
+  that could extend to the other puzzles: the interval chips, the note names, the four progressions.
+- **More for Name the note** (Tomisin, 2026-12-19): sharps and flats, a string at a time, any key rather
+  than G major alone, a stretch of frets of the player's own, and answering against time, which *"needs to
+  be given more thought"*. A bonus for speed would be a score, which D5 and 0094 T3 keep out.
 - **The player's own music.** The mockup's *Your progressions*, in Fill the gaps and Which progression?,
   asks about the player's own progressions. Tomisin would like to explore it, and suspects it is *"a lot
   more work than it would seem"*. It stays open until they decide.
-- **Bass.** A bass neck has four strings and no G–B step, and there are no recorded bass notes. The
-  choice is to hide the neck quizzes on bass, or draw four strings and play the guitar an octave down.
-  It's decided before slice 3.
+- **Bass** was decided on 2026-12-19, before slice 3: four strings at guitar pitch (D12).
 - **Drag** as a second way to answer Two notes.
 - **The new wording** of the listing's line (0279 D1) and of the site's lines, decided when quizzes
   ship.
@@ -477,10 +517,10 @@ together. Nothing is on screen yet.
     five missed could take most of a round, against D3's even share.
   - ***Which interval?*** asks only where all four answers can be played to the 12th fret, so *Hear
     yours* stays inside the recording (D6) whichever is picked.
-  - **A bass is not decided.** The neck's rules read its strings' open notes, so a bass would be
-    another `QuizNeck`: Name the note and Two notes would take it as they take the guitar's. Triads and
-    Chord tones use guitar shapes and would need bass ones. At guitar pitch, a bass's four strings are
-    the guitar's bottom four an octave up.
+  - **A bass is not decided** (since decided: D12). The neck's rules read its strings' open notes, so
+    a bass would be another `QuizNeck`: Name the note and Two notes would take it as they take the
+    guitar's. Triads and Chord tones use guitar shapes and would need bass ones. At guitar pitch, a
+    bass's four strings are the guitar's bottom four an octave up.
 - **Unit tests:** 10 classes, 60 tests.
   - Each quiz's rules:
     - `QuizNameTheNoteTests` (5): the ranges, no spot asked twice while one is left, and how the
@@ -517,3 +557,163 @@ together. Nothing is on screen yet.
   - a right chip played as a triad rather than as written;
   - Hear the gap asking the same interval twice running;
   - Chord tones asking the chord just asked.
+
+### Slice 3: the Learn door, the list, rounds, the log and the plan
+
+Built on `pocket-557-quiz-learn-door` on 2026-12-19, from slice 2's commit. Bass is D12's, decided before
+it started, and the engine's neck, Triads and Hear the gap's answer shape follow it here.
+
+- **What was built.**
+  - **The door (D7):** Home's tile beside Toolkit is *Quizzes*, in the Toolkit's colour and with no lock.
+    The hold menu, *Hold to change* and Settings ▸ Practice ▸ *Beside Toolkit* are gone, with
+    `HomeToolSection` and its tests. The stored key stays, read by nothing.
+  - **The list (D3):** `QuizzesView`, `QuizRow`, `QuizSettingsSheet` and `QuizSegments`. Three groups,
+    the eight rows, a sheet for each, Fill the gaps' *Hide*, and the bar: *Questions* 10 · 15 · 20 and
+    *Start · 15 questions*, *…, mixed* past one tick. `QuizChoices` keeps the ticks, the settings and the
+    length.
+  - **Rounds (D4, D6):** `QuizRoundModel` and `QuizRoundView`, a page for each quiz, the neck, the chips,
+    the chord slots, the answer card and the end. What lights up follows what the guitar is sounding
+    (`QuizGuitar.heard`), not a timer.
+  - **What's kept (D5):** `MissedQuizQuestion` in the store, kept by `MissedQuizKeeper`, and in the backup
+    as the archive's optional `missedQuizQuestions`, restored without duplicates and listed in the
+    restore's plan as *Missed quiz questions*.
+  - **The log (D10):** the `quiz` run kind, *Quizzes* in the Practice log. A round that reaches its end
+    logs its time, capped at a minute a question. A round left early logs nothing and keeps nothing.
+  - **The plan (D9):** the `quizzes` door. The seven draw the lock and read *Needs the plan*; their
+    sheets are behind `PlanGated`; the wall is titled with the quiz and, once bought, ticks it and
+    closes. A stored tick on one of the seven never reaches a round without the plan. The free line names
+    Name the note on the wall, in Settings ▸ Your plan and in Help & FAQs.
+  - **Copy that turned false:** `terms.md` and `messaging.md` now say *Red Moon checks what you know,
+    never how you play*. The listing's line is left as it is with a note: its words are Tomisin's (0279
+    D1). The site's lines are owed, in a pull request of their own on `site`.
+  - **Colour:** `toolkitCTA`, the Toolkit family's CTA, for Start and Next: `#D697C3` dark, `#9F4188`
+    light, 8.86:1 and 4.65:1 under the background's ink.
+- **Decided while building:**
+  - A new player starts with **Name the note ticked** and 15 questions. With nothing ticked, Start reads
+    *Tick a quiz to start* and does nothing.
+  - **Which progression?'s sheet has one row,** *Common progressions*: D2 gives it no other setting.
+  - **VoiceOver hears the answer as it shows,** in the headline's own words, with *Right.* before it where
+    the pick was right. It says what the green check shows, and nothing says *wrong*. (After the phone,
+    with the ✗, *Wrong.* comes before a wrong answer's headline, and the ✗ reads as *Wrong*.)
+  - **A missed question that can't be read is kept,** in the store and the backup, rather than dropped:
+    a later build may read it.
+  - **A wrong fill in Fill the gaps** keeps the right chord's name under its slot, and adds the pick
+    struck through under it, as *I · F*. The mockup struck the numeral alone, and a struck *I* read as
+    *Ɨ* and hid the chord.
+  - **Chord tones shows the shape's frets,** as Two notes and Triads do: at the nut where the shape fits,
+    otherwise around it. A neck fixed at frets 0–5 left part of D major 7's and D minor 7's shapes off
+    it, at times the ringed note too, and then the question couldn't be answered. Found in the
+    screenshots; `testTheNeckShowsEveryNoteOfEveryShape` holds it.
+  - **At the accessibility sizes the words get the room** (AX5 on the SE): a row drops its drawing and
+    wraps its name; *Questions* moves to the foot of the list, so only Start stays pinned; pills that don't
+    fit side by side stack; the interval chips take two columns; *Hear it* and *Hear yours* stack; the
+    round's count keeps one line; and the end's buttons follow the missed questions rather than covering
+    them. A word wider than its column still breaks in two (*Which progressi/on?*), as Home's tiles
+    already do. That's logged in `docs/backlog.md` as one decision for the app.
+  - **Not built here:** the mockup's *Play along*, which no decision asks for, and the routine footer and
+    *Save as exercise*, which are slice 4's.
+- **Unit tests:** seven new classes, and three with tests added: 49 tests added, and `HomeToolTests`' 5 gone
+  with the hold menu.
+  - `QuizCopyTests` (12): each row's value line, the quick picks, *Start*, the names of intervals,
+    strings, notes and chords, each quiz's answer lines, and the end screen's words.
+  - `QuizChoicesTests` (4): the ticks, every setting and the length kept and read back; a setting this
+    build can't read starts where the list starts and keeps the rest.
+  - `QuizRoundProgressTests` (3) and `QuizRoundModelTests` (3): a question answered once; the count from
+    the answers; a finished round logs its time once, capped at a minute a question, as a `quiz` run with
+    no exercise, and keeps its missed questions; a round left early logs and keeps nothing; *Another
+    round* logs again.
+  - `MissedQuizKeeperTests` (4): kept when missed, gone when answered right, 50 newest per quiz, and a
+    row this build can't read left as it is.
+  - `MissedQuizQuestionArchiveTests` (10): the export oldest first, the round trip, an archive from
+    before the quizzes, a restore with no duplicates and its line in the plan, an unreadable question
+    kept, and the store end to end.
+  - `QuizBassTests` (8): D12 in the engine.
+  - `PlanAccessTests` (+2): the wall keeps Name the note free and the free line names the quizzes.
+    `BrandColorContrastTests` (+2): `toolkitCTA` and the Toolkit's text meet AA in every look.
+    `QuizChordToneTests` (+1): every note of every chord's shape is on the neck.
+  - The whole unit-test plan ran 6,080 tests with 0 failures: slice 2's 6,036, 49 new and 5 gone. All
+    501 suites ran, diffed against slice 2's run by name.
+- **Each new test fails when what it guards is broken.** Fourteen one-line mutants were
+  tried. Each was caught by the tests aimed at it, read from the log by name:
+  - a restore landing a question the store already has;
+  - the export's order reversed;
+  - the store's export emptied, and its existing keys emptied;
+  - the restore's insert removed, and its line in the plan removed;
+  - a round's time logged uncapped (230 s for 110);
+  - a round logged against an exercise;
+  - the missed questions not kept at the end;
+  - *Another round* never logging its own end;
+  - the wall's free line and the FAQ's changed;
+  - `toolkitCTA` set to the card wash, which fails in all 16 looks;
+  - Chord tones' neck fixed at frets 0–6, which loses D major 7 and D minor 7.
+- **UI tests:** `QuizzesUITests` (7) covers:
+  - a Name the note round, from Start to the end screen's words and back to the list;
+  - Two notes answered with a tap on the neck;
+  - a second tick mixing the round;
+  - a sheet changing its row's value line;
+  - the length remembered;
+  - a locked quiz's wall titled with the quiz;
+  - the tile without a lock.
+
+  `HomeToolTileUITests` now opens the Quizzes from the tile, and `PocketLaunchUITests` hears the
+  tile's spoken label. All 7, and the PR's 13 smoke tests, passed locally on the first run, with no
+  retries. The whole UI suite is dispatched on the branch before the merge (D11).
+- **Screenshots:** light and dark on the iPhone 17, and AX5 on an SE, a simulator made for it and deleted
+  after. At AX5 the UI test's taps miss, so the pages and sheets it couldn't reach were drawn in a
+  hosted window at the SE's width, at AX5 and at the standard size. The last light pass, after every
+  fix, showed the standard size unmoved.
+- **The store upgrades in place** (D5's new model). On a throwaway simulator, `main`'s app (93d485ca, no
+  `MissedQuizQuestion` in its binary) made a real store, seeded with a library and history: 37 runs,
+  5 journal entries, 4 loops, a recording and more. This branch's app was then installed over it and
+  launched as a player would. Afterwards:
+  - every table's row UUIDs were byte-identical;
+  - the store's own UUID and the file's birth time were unchanged;
+  - its earliest history transaction predated the new app's first launch;
+  - `ZMISSEDQUIZQUESTION` had been added with the model's columns.
+
+  A Name the note round played on that store then kept its 8 missed questions there and logged one
+  `quiz` run beside the 37.
+- **The manual:** `puzzles.md` (written as `quizzes.md`, renamed after the phone), with the home, settings,
+  gestures, getting-started, terms and Practice log pages changed to match. `check-manual` passes.
+- **Changed after the phone (2026-12-19).** Tomisin played this build on the phone, with the plan
+  unlocked, and asked for four changes before the merge. Each is also in the decision it changes.
+  - **The name.** The app says *Puzzles*: Home's tile, which keeps its question mark (a puzzle piece
+    was tried, but it is already Map the song's glyph); the list's title; the wall's title and lines;
+    Settings ▸ Your plan; Help & FAQs; *Tick a puzzle to start*; *Mixed, from 3 puzzles*; the Practice
+    log's *Puzzles*; and the restore's *Missed puzzle questions*. The code keeps *quiz*: its types and
+    files, the `quiz` run kind, the store's model and the archive's keys. Nothing stored changes.
+  - **The ✗ (D4).** `QuizAnswerCard` starts each headline with a mark, and a wrong answer's headline is
+    in ink. The red is `PocketColor.wrongMark`. System red is 2.36:1 on the answer card in light, so light
+    is `#AD0900`, that red's hue made darker (4.97:1), and dark is system red's `#FF453A` (5.08:1). The
+    mark sits on the headline's first line: at AX5 a headline wraps to three, and a centred ✗ sat beside
+    the middle one.
+  - **The ring (D6).** `QuizGuitarScore.ringSeconds` gives each note 2.5 s at the low E down to 1.5 s at
+    E5, then 0.15 s to die away. Before, a note rang until its recording ran out or the next phrase
+    stopped it. The numbers were a first try, to be judged by ear: they passed on the phone (below).
+  - **The tiles (D4).** Under Triads' and both chord-tone quizzes' answers, each tile plays the chord,
+    then its note (`QuizQuestion.tileSound`). A chord tone plays from the highest string that sounds it,
+    and the answer's own tone from the ringed note. A tile the shape leaves out is faded, has no play
+    mark and doesn't play. VoiceOver reads each tile's note and role, then *Plays the chord, then this
+    note*.
+  - **Tests:** 8 added, and the tests that pinned a note's end now take it from `ringSeconds`.
+    `QuizGuitarScoreTests` (+3): each note's ring by pitch; a note that outlasts its recording; a strum
+    thinning out from the top. `QuizChordToneTests` (+2) and `QuizTriadTests` (+2): what each tile plays,
+    and that only the quizzes with tiles have tile sounds. `BrandColorContrastTests` (+1): the ✗ at 4.5:1
+    and the green headline at 3:1 on the card, in every look.
+  - The whole unit-test plan then ran 6,088 tests with 0 failures: the 6,080 above and these 8. The same
+    501 suites ran, diffed by name against that run.
+  - **Eight mutants, each caught by the tests aimed at it,** read from the log by name:
+    - the high e ringing as long as the low E;
+    - a let-go as quick as the hand's stop (0.06 s);
+    - a tile playing the lowest string with its tone;
+    - the answer's tile not playing the ringed note;
+    - a tone the shape leaves out playing anyway;
+    - every Triads tile playing the lowest note, and a Triads tile playing the next one;
+    - the light red set to system red, which fails in all eight light looks.
+  - **Screenshots,** drawn in a hosted window: Name the note, Chord tones and Triads, wrong and right, in
+    light and dark; the list; the SE at the standard size and at AX5, where the headline wraps beside its
+    mark and the four tiles fit; and Home's Learn row, with each glyph.
+  - **UI tests:** `QuizzesUITests` (7), `HomeToolTileUITests` (1) and `PocketLaunchUITests` (3), with
+    the new names: 11 tests, 0 failures, on the first run.
+  - **On the phone, the same day.** This build went on the phone with the plan unlocked, and Tomisin
+    checked the four changes there, the ring and the tiles by ear, and was happy with them.

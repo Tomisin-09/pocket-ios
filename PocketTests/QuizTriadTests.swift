@@ -67,4 +67,27 @@ final class QuizTriadTests: XCTestCase {
         XCTAssertEqual(triad.sound, QuizSound.arpeggioThenChord(notes))
         XCTAssertEqual(triad.sound.picks.map(\.spot), notes + notes)
     }
+
+    /// The tiles under an answer play (2026-12-19), low to high as they show: the three together, then that note.
+    func testEachTilePlaysTheTriadThenItsNote() throws {
+        let notes = [NeckSpot(string: 2, fret: 5), NeckSpot(string: 1, fret: 5), NeckSpot(string: 0, fret: 3)]
+        let triad = TriadQuestion(root: 0, isMinor: false, notes: notes)
+        let shape: [Int?] = [3, 5, 5, nil, nil, nil]
+        for (index, note) in notes.enumerated() {
+            let phrase = try XCTUnwrap(triad.sound(ofNote: index))
+            XCTAssertEqual(phrase, QuizSound.chordThenNote(shape, note), "tile \(index)")
+            XCTAssertEqual(QuizQuestion.triads(triad).tileSound(index), phrase)
+        }
+        XCTAssertNil(triad.sound(ofNote: 3), "three tiles")
+        XCTAssertNil(QuizQuestion.triads(triad).tileSound(-1))
+        let bass = TriadQuestion(root: 0, isMinor: false, notes: notes, instrument: .bass)
+        let onGuitar = notes.map { NeckSpot(string: $0.string + 2, fret: $0.fret) }
+        XCTAssertEqual(bass.sound(ofNote: 0), QuizSound.chordThenNote(onGuitar, onGuitar[0]),
+                       "a bass's notes play on the guitar's strings, as Hear it plays them (D12)")
+    }
+
+    func testOnlyTheQuizzesWithTilesHaveTileSounds() {
+        let note = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 3), range: .naturalsToFifth)
+        XCTAssertNil(QuizQuestion.nameTheNote(note).tileSound(0))
+    }
 }

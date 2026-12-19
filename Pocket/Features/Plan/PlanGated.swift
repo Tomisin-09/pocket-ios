@@ -25,16 +25,19 @@ struct PlanGated<Content: View>: View {
 
     let door: PlanDoor
     let presentation: Presentation
+    /// The wall's title where it's more particular than the door's (ADR 0378 D9: the quiz tapped).
+    let title: String?
     let content: () -> Content
 
     @Environment(PlanStore.self) private var plan: PlanStore?
     @Environment(\.dismiss) private var dismiss
     @State private var managingSubscriptions = false
 
-    init(_ door: PlanDoor, presentation: Presentation = .pushed,
+    init(_ door: PlanDoor, presentation: Presentation = .pushed, title: String? = nil,
          @ViewBuilder content: @escaping () -> Content) {
         self.door = door
         self.presentation = presentation
+        self.title = title
         self.content = content
     }
 
@@ -59,10 +62,10 @@ struct PlanGated<Content: View>: View {
     @ViewBuilder private var wall: some View {
         switch presentation {
         case .pushed:
-            PlanWallView(door: door) { managingSubscriptions = true }
+            PlanWallView(door: door, title: title) { managingSubscriptions = true }
         case .modal:
             NavigationStack {
-                PlanWallView(door: door) { managingSubscriptions = true }
+                PlanWallView(door: door, title: title) { managingSubscriptions = true }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Not now") { dismiss() }

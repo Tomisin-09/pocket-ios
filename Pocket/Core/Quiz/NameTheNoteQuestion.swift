@@ -6,17 +6,22 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
     let spot: NeckSpot
     /// What the quiz was set to, so the answers line up as they did when it was asked.
     let range: NoteRange
+    /// The neck it was asked on: a bass player's has four strings (D12).
+    var instrument: Instrument = .guitar
+
+    var neck: QuizNeck { .of(instrument) }
 
     /// The note the dot is, as a pitch class.
-    var pitchClass: Int { (QuizNeck.guitar.midi(spot) ?? 0) % 12 }
+    var pitchClass: Int { (neck.midi(spot) ?? 0) % 12 }
 
     /// The answers offered: the range's notes (D2).
     var choices: [Int] { range.pitchClasses }
 
     func isRight(_ pick: Int) -> Bool { pick == pitchClass }
 
-    /// What *Hear it* plays: the note at its string and fret (D6).
-    var sound: GuitarPhrase { .note(spot) }
+    /// What *Hear it* plays: the note at its string and fret (D6), on a bass the guitar's string an
+    /// octave up (D12).
+    var sound: GuitarPhrase { .note(neck.played(spot)) }
 
     /// The way the answer shows to the note (D4), from one the player already knows.
     enum Landmark: Equatable, Sendable {
@@ -32,7 +37,7 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
     }
 
     var landmark: Landmark {
-        let open = QuizNeck.guitar.openMidi
+        let open = neck.openMidi
         let string = spot.string, fret = spot.fret
         guard open.indices.contains(string), fret > 0 else { return .openString }
         if fret == 12 { return .octave(above: NeckSpot(string: string, fret: 0)) }
@@ -49,9 +54,9 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
 
     /// A dot somewhere in the range on a note it asks about, at a spot the round hasn't asked yet while one
     /// is left.
-    static func make(range: NoteRange, asked: [NeckSpot],
+    static func make(range: NoteRange, on instrument: Instrument = .guitar, asked: [NeckSpot],
                      using generator: inout some RandomNumberGenerator) -> NameTheNoteQuestion {
-        let neck = QuizNeck.guitar
+        let neck = QuizNeck.of(instrument)
         let spots = neck.strings.flatMap { string in
             range.frets.map { NeckSpot(string: string, fret: $0) }
         }
@@ -59,7 +64,8 @@ struct NameTheNoteQuestion: Equatable, Codable, Sendable {
             neck.midi(spot).map { range.pitchClasses.contains($0 % 12) } ?? false
         }
         let fresh = pool.filter { !asked.contains($0) }
-        let spot = (fresh.isEmpty ? pool : fresh).randomElement(using: &generator) ?? NeckSpot(string: 5, fret: 0)
-        return NameTheNoteQuestion(spot: spot, range: range)
+        let spot = (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
+            ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
+        return NameTheNoteQuestion(spot: spot, range: range, instrument: instrument)
     }
 }

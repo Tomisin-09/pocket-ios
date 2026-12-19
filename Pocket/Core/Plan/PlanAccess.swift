@@ -77,8 +77,9 @@ enum PlanAccess: String, Equatable, Sendable {
 /// A screen behind the plan (ADR 0256 D2, as amended by ADR 0263). The case names the wall's title, so
 /// a player who tapped *Active listening* reads that at the top, not a generic "Upgrade".
 ///
-/// **Only the gated side is listed**: practising, and the moon themes and their icons. A feature that
-/// plays or keeps is free (0263 D2), so the Journal, the Practice log and the whole Toolkit have no door.
+/// **Only the gated side is listed**: practising, the moon themes and their icons, and seven of the eight
+/// quizzes. A feature that plays or keeps is free (0263 D2), so the Journal, the Practice log and the
+/// whole Toolkit have no door; and Name the note is free for good (ADR 0378 D9), so it has none either.
 /// A free screen has no gate. The themes and their icons are the two doors that aren't practising
 /// (ADR 0312 D1, ADR 0314 D3): they change how the app looks, not what it keeps, and Blood Moon, the
 /// brand, stays free. `PlanAccessTests` pins this list exactly, so adding or removing a door is a deliberate
@@ -99,6 +100,9 @@ enum PlanDoor: String, CaseIterable, Sendable {
     /// One moon's App Icon, other than Blood Moon's, kept whatever the theme (ADR 0314 D3). Like the
     /// Theme screen, the App Icon screen is open to everyone and the wall waits behind a tap.
     case appIcon
+    /// One of the seven quizzes on the plan (ADR 0378 D9). The Quizzes list is open to everyone, with Name
+    /// the note free inside, and the wall waits behind a tap on one of the seven, titled with that quiz.
+    case quizzes
 
     /// The wall's navigation title: the name the player tapped, as the app spells it there.
     var title: String {
@@ -114,6 +118,7 @@ enum PlanDoor: String, CaseIterable, Sendable {
         case .routine: "Routine"
         case .theme: "Theme"
         case .appIcon: "App Icon"
+        case .quizzes: "Puzzles"
         }
     }
 }
@@ -205,6 +210,7 @@ enum PlanWallCopy {
         switch door {
         case .theme: return "The moon themes are part of the plan."
         case .appIcon: return "The moon icons are part of the plan."
+        case .quizzes: return "The puzzles are part of the plan."
         default: return "Practising is part of the plan."
         }
     }
@@ -221,8 +227,15 @@ enum PlanWallCopy {
             return "Blood Moon's icon is Red Moon's own, and it's free for good. The other seven come with the "
                 + "plan, along with their themes, drills, routines, Today's session and the loop trainer."
         }
-        return "Your songs, loops, Journal and Toolkit are free for good. The plan is for practising: drills, "
-            + "routines, Today's session and the loop trainer. It brings the moon themes too."
+        if door == .quizzes {
+            return "Name the note is free for good. The other seven puzzles come with the plan, along with "
+                + "drills, routines, Today's session and the loop trainer."
+        }
+        // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them). Settings ▸ Your plan and
+        // Help & FAQs say the same.
+        return "Your songs, loops, Journal and Toolkit are free for good, and so is Name the note. The plan is "
+            + "for practising: drills, routines, Today's session, the loop trainer and the other seven "
+            + "puzzles. It brings the moon themes too."
     }
 
     /// The promise's first line (D8), in the player's own currency.

@@ -108,12 +108,13 @@ final class PlanAccessTests: XCTestCase {
 
     // MARK: - D2: the free line (as ADR 0263 moved it)
 
-    /// The gated side, exactly: practising and nothing else (0263 D2). A door added here, or taken
-    /// away, is a change to the free line, and 0256 D8 makes taking one away permanent.
+    /// The gated side, exactly: practising and nothing else (0263 D2), the themes and their icons, and seven
+    /// of the eight quizzes (ADR 0378 D9). A door added here, or taken away, is a change to the free line,
+    /// and 0256 D8 makes taking one away permanent.
     func testOnlyPractisingIsBehindThePlan() {
         XCTAssertEqual(PlanDoor.allCases, [.practice, .todaysSession, .loopTrainer, .earTraining,
                                            .watchOnNeck, .improvise, .drill, .newDrill, .routine, .theme,
-                                           .appIcon])
+                                           .appIcon, .quizzes])
     }
 
     /// The themes are the one door that isn't practising (ADR 0312 D1), so their wall says so, and
@@ -357,5 +358,33 @@ final class PlanAccessTests: XCTestCase {
     func testRequiresUITesting() {
         XCTAssertNil(UITestRuntime.parsePlan(in: [plan, UITestHooks.planFree]))
         XCTAssertNil(UITestRuntime.parsePlan(in: []))
+    }
+}
+
+// MARK: - ADR 0378 D9: the quiz door
+
+extension PlanAccessTests {
+    /// The quiz door has its own two lines, as the theme door has (ADR 0378 D9): the quizzes are the plan,
+    /// and Name the note is free for good. A returning player still reads that nothing has gone (0256 D4).
+    func testTheQuizWallKeepsNameTheNoteFree() {
+        XCTAssertEqual(PlanDoor.quizzes.title, "Puzzles")
+        XCTAssertEqual(PlanWallCopy.headline(returning: false, door: .quizzes), "The puzzles are part of the plan.")
+        XCTAssertEqual(PlanWallCopy.explanation(returning: false, door: .quizzes),
+                       "Name the note is free for good. The other seven puzzles come with the plan, along with "
+                        + "drills, routines, Today's session and the loop trainer.")
+        XCTAssertEqual(PlanWallCopy.headline(returning: true, door: .quizzes), "Everything you made is still here.")
+    }
+
+    /// The free line names the puzzles in all three places it's said (ADR 0378 D9, the name since 2026-12-19):
+    /// the one free, the seven on the plan.
+    func testTheFreeLineNamesTheQuizzes() {
+        let general = PlanWallCopy.explanation(returning: false)
+        XCTAssertTrue(general.contains("Name the note"), general)
+        XCTAssertTrue(general.contains("the other seven puzzles"), general)
+        for question in ["What's free, and what is the plan for?", "What happens if I stop paying?"] {
+            let answer = FAQEntry.all.first { $0.question == question }?.answer ?? ""
+            XCTAssertTrue(answer.contains("Name the note"), question)
+            XCTAssertTrue(answer.contains("other seven puzzles") || answer.contains("the other puzzles"), question)
+        }
     }
 }

@@ -1,0 +1,135 @@
+import XCTest
+@testable import Pocket
+
+/// Bass (ADR 0378 D12): a bass player sees a bass's four strings in the neck quizzes, and hears each note on
+/// the guitar's four lowest strings at the same fret, an octave above a bass.
+final class QuizBassTests: XCTestCase {
+
+    private let bass = QuizNeck.bass
+
+    func testABassNeckIsTheGuitarsFourLowestStringsAnOctaveDown() {
+        XCTAssertEqual(bass.openMidi, [43, 38, 33, 28], "G2, D2, A1 and E1")
+        XCTAssertEqual(bass.strings, 0..<4)
+        XCTAssertEqual(bass.midi(NeckSpot(string: 3, fret: 0)), 28)
+        XCTAssertNil(bass.midi(NeckSpot(string: 4, fret: 0)), "it has no fifth string")
+        XCTAssertEqual(bass.openMidi.map { $0 + bass.playedUp }, Array(QuizNeck.guitar.openMidi[2...]))
+        XCTAssertEqual(QuizNeck.of(.bass), bass)
+        XCTAssertEqual(QuizNeck.of(.guitar), .guitar)
+        XCTAssertFalse(bass.strings.contains { first in bass.strings.contains { bass.crossesTheOddStep(first, $0) } },
+                       "4ths throughout, so no G–B step")
+        XCTAssertEqual(bass.pair(lower: 33, upper: 45)?.lower, NeckSpot(string: 2, fret: 0))
+        XCTAssertEqual(bass.pair(lower: 33, upper: 45)?.upper, NeckSpot(string: 0, fret: 2))
+    }
+
+    func testEachBassSpotPlaysOnTheGuitarStringTwoLowerAtTheSameFret() {
+        for string in bass.strings {
+            for fret in QuizNeck.frets {
+                let spot = NeckSpot(string: string, fret: fret)
+                let played = bass.played(spot)
+                XCTAssertEqual(played, NeckSpot(string: string + 2, fret: fret))
+                XCTAssertEqual(GuitarPhrase.midi(played), bass.midi(spot).map { $0 + 12 }, "an octave up")
+                XCTAssertEqual(bass.spot(playedAt: played), spot)
+            }
+        }
+        XCTAssertNil(bass.spot(playedAt: NeckSpot(string: 0, fret: 0)), "the high e isn't a bass string")
+        XCTAssertNil(bass.spot(playedAt: NeckSpot(string: 1, fret: 3)))
+        XCTAssertEqual(QuizNeck.guitar.played(NeckSpot(string: 1, fret: 3)), NeckSpot(string: 1, fret: 3))
+        XCTAssertEqual(QuizNeck.guitar.spot(playedAt: NeckSpot(string: 1, fret: 3)), NeckSpot(string: 1, fret: 3))
+    }
+
+    func testNameTheNoteOnBassAsksTheFourStringsAndFindsTheNoteFromThem() {
+        var generator = SeededGenerator(seed: 40)
+        for range in NoteRange.allCases {
+            for _ in 0..<100 {
+                let made = NameTheNoteQuestion.make(range: range, on: .bass, asked: [], using: &generator)
+                XCTAssertEqual(made.instrument, .bass)
+                XCTAssertTrue(bass.strings.contains(made.spot.string))
+                XCTAssertTrue(range.frets.contains(made.spot.fret))
+                XCTAssertTrue(range.pitchClasses.contains(made.pitchClass))
+                XCTAssertEqual(made.sound, .note(bass.played(made.spot)))
+            }
+        }
+        let fifth = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 5), range: .allTwelve, instrument: .bass)
+        XCTAssertEqual(fifth.pitchClass, 9, "the E string's 5th fret is A")
+        XCTAssertEqual(fifth.landmark, .nextStringOpen(NeckSpot(string: 2, fret: 0)), "the open A")
+        XCTAssertEqual(fifth.sound, .note(NeckSpot(string: 5, fret: 5)), "A2 on the guitar's low E")
+        let gString = NameTheNoteQuestion(spot: NeckSpot(string: 0, fret: 5), range: .allTwelve, instrument: .bass)
+        XCTAssertEqual(gString.landmark, .counted(from: NeckSpot(string: 0, fret: 0), through: [8, 9, 10, 11, 0]),
+                       "the G string has no string above it")
+    }
+
+    func testTwoNotesOnBassStaysOnFourStringsWithNoGBStep() throws {
+        var generator = SeededGenerator(seed: 41)
+        for _ in 0..<300 {
+            let made = TwoNotesQuestion.make(intervals: .all, on: .bass, asked: [], using: &generator)
+            XCTAssertEqual(made.instrument, .bass)
+            XCTAssertTrue(bass.strings.contains(made.root.string))
+            XCTAssertTrue(bass.strings.contains(made.target.string))
+            let rootNote = try XCTUnwrap(bass.midi(made.root)), note = try XCTUnwrap(bass.midi(made.target))
+            XCTAssertEqual(note - rootNote, made.interval)
+            XCTAssertFalse(made.crossesTheGBStep)
+            XCTAssertEqual(made.sound, QuizSound.twoNotes(bass.played(made.root), bass.played(made.target)))
+            for pick in made.choices { XCTAssertNotNil(made.sound(ofPick: pick)) }
+        }
+    }
+
+    func testTriadsOnBassUseTheADGStringsAndPlayOnTheGuitarsAtTheSameFrets() {
+        var generator = SeededGenerator(seed: 42)
+        var inversions = Set<TriadQuestion.Inversion>()
+        for kinds in TriadKinds.allCases {
+            for _ in 0..<150 {
+                let made = TriadQuestion.make(kinds: kinds, on: .bass, asked: [], using: &generator)
+                XCTAssertEqual(made.instrument, .bass)
+                XCTAssertEqual(made.notes.map(\.string), [2, 1, 0], "A, D and G")
+                XCTAssertEqual(Set(made.tones), [.root, made.isMinor ? .flatThird : .third, .fifth])
+                let guitar = made.notes.map { NeckSpot(string: $0.string + 2, fret: $0.fret) }
+                XCTAssertEqual(made.sound, QuizSound.arpeggioThenChord(guitar))
+                inversions.insert(made.inversion)
+            }
+        }
+        XCTAssertEqual(inversions, Set(TriadQuestion.Inversion.allCases))
+    }
+
+    func testHearTheGapsShapeIsTheSameOnBassItsAStringBeingItsSecondLowest() {
+        let third = GapQuestion(interval: 3, direction: .ascending, first: 50, choices: [])
+        XCTAssertEqual(third.shape(on: bass), GapQuestion.Shape(root: NeckSpot(string: 2, fret: 5),
+                                                                sameString: NeckSpot(string: 2, fret: 8),
+                                                                nextString: NeckSpot(string: 1, fret: 3)))
+        let sixth = GapQuestion(interval: 8, direction: .ascending, first: 50, choices: [])
+        XCTAssertEqual(sixth.shape(on: bass).nextString, NeckSpot(string: 0, fret: 3), "past a 5th, on the G")
+        XCTAssertEqual(sixth.shape(on: .guitar).nextString, NeckSpot(string: 2, fret: 3))
+    }
+
+    func testABassRoundAsksOnBassAndANeckQuestionMissedOnGuitarWaitsForTheGuitar() {
+        let onGuitar = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: 1), range: .allTwelve)
+        let onBass = NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 1), range: .allTwelve, instrument: .bass)
+        let gap = GapQuestion(interval: 7, direction: .ascending, first: 45, choices: [3, 4, 7, 12])
+        let missed = [QuizQuestion.nameTheNote(onGuitar), .nameTheNote(onBass), .hearTheGap(gap)].enumerated()
+            .map { MissedQuestion(question: $1, missed: Date(timeIntervalSinceReferenceDate: Double($0))) }
+        var generator = SeededGenerator(seed: 43)
+        let items = QuizRound.make(quizzes: [.nameTheNote, .twoNotes, .triads, .hearTheGap], settings: QuizSettings(),
+                                   length: 12, missed: missed, on: .bass, using: &generator)
+        XCTAssertEqual(items.count, 12)
+        let back = items.filter(\.isBack).map(\.question)
+        XCTAssertEqual(back.count, 2)
+        XCTAssertTrue(back.contains(.nameTheNote(onBass)))
+        XCTAssertTrue(back.contains(.hearTheGap(gap)), "Hear the gap has no neck of its own")
+        XCTAssertFalse(back.contains(.nameTheNote(onGuitar)))
+        for item in items where item.question.quiz != .hearTheGap {
+            XCTAssertEqual(item.question.instrument, .bass, "\(item.question)")
+        }
+    }
+
+    func testABassQuestionIsKeptWithItsInstrument() throws {
+        let question = QuizQuestion.twoNotes(TwoNotesQuestion(ask: .put, root: NeckSpot(string: 2, fret: 3),
+                                                              interval: 7, from: nil,
+                                                              target: NeckSpot(string: 1, fret: 5), choices: [],
+                                                              instrument: .bass))
+        let data = try JSONEncoder().encode(question)
+        XCTAssertEqual(try JSONDecoder().decode(QuizQuestion.self, from: data), question)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual((object["question"] as? [String: Any])?["instrument"] as? String, "bass")
+        XCTAssertNil(QuizQuestion.hearTheGap(GapQuestion(interval: 7, direction: .ascending, first: 45,
+                                                         choices: [])).instrument)
+    }
+}

@@ -136,6 +136,10 @@ made transposing a real feature, and it's a common search for apps like this one
 > gives you the tools to build your own from what you already learn from, and it keeps everything you
 > do, so your practice adds up instead of starting over. Nobody is marking you.
 >
+> *(Owed with the release that ships the quizzes, ADR 0378 and 0279 D1 as amended: "Nobody is
+> marking you" stops being true, because a quiz shows which answer is right. The new wording is
+> Tomisin's to choose; proposed: "Red Moon checks what you know, never how you play.")*
+>
 > Built for guitar, with drills, chords and the fretboard at its heart. Bass gets its own four-string
 > neck, tunings and shapes. Play something else? The song player, the metronome, routines and the
 > journal work for any instrument.

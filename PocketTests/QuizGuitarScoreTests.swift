@@ -2,13 +2,16 @@ import XCTest
 @testable import Pocket
 
 /// The quiz guitar's timeline (ADR 0378 D6), at 1 kHz so a frame is a millisecond: a phrase lands on its
-/// samples; a string struck again, or let go by a new chord, stops over 25 ms; a new phrase, or a stop,
-/// damps what sounds over 60 ms and drops what was still to come; notes the audio thread is done with are
-/// let go; and each note is read from the recording nearest it, with the medium pick, at the level that
-/// brings that recording to a note alone's loudness.
+/// samples; each note rings for its pitch's time, then is let go over 0.15 s; a string struck again, or let
+/// go by a new chord, stops over 25 ms; a new phrase, or a stop, damps what sounds over 60 ms and drops what
+/// was still to come; notes the audio thread is done with are let go; and each note is read from the
+/// recording nearest it, with the medium pick, at the level that brings that recording to a note alone's
+/// loudness.
 final class QuizGuitarScoreTests: XCTestCase {
 
     private let rate = 1_000.0
+    /// How many frames a note at `midi` rings before it's let go, at this rate.
+    private func rings(_ midi: Int) -> Int64 { Int64((QuizGuitarScore.ringSeconds(midi: midi) * rate).rounded()) }
     /// C3 on the A string and G3 on the D string.
     private let low = NeckSpot(string: 4, fret: 3)
     private let high = NeckSpot(string: 3, fret: 5)
@@ -22,8 +25,9 @@ final class QuizGuitarScoreTests: XCTestCase {
         XCTAssertEqual(score.notes.map(\.start), [5_000, 5_800])
         XCTAssertEqual(score.notes.map(\.midi), [48, 55], "C3, then G3")
         XCTAssertEqual(score.notes.map(\.string), [4, 3])
-        XCTAssertEqual(score.notes.map(\.end), [5_800, .max], "the first lets go as the second is picked")
-        XCTAssertEqual(score.notes[0].damp, 25)
+        XCTAssertEqual(score.notes.map(\.end), [5_800, 5_800 + rings(55)],
+                       "the first lets go as the second is picked, and the second rings its time")
+        XCTAssertEqual(score.notes.map(\.damp), [25, 150])
         XCTAssertEqual(score.notes.map(\.share), [1, 1], "each a note alone")
     }
 
@@ -40,8 +44,8 @@ final class QuizGuitarScoreTests: XCTestCase {
     func testAStringStruckAgainStopsItsLastNoteOver25Milliseconds() {
         var score = QuizGuitarScore(sampleRate: rate)
         score.place(.interval(NeckSpot(string: 3, fret: 2), high), at: 1_000)
-        XCTAssertEqual(score.notes.map(\.end), [1_800, .max], "stopped where its string is struck again")
-        XCTAssertEqual(score.notes[0].damp, 25)
+        XCTAssertEqual(score.notes.map(\.end), [1_800, 1_800 + rings(55)], "stopped where its string is struck again")
+        XCTAssertEqual(score.notes[0].damp, 25, "struck again before its time was up")
     }
 
     func testANewChordLetsGoOfTheStringsItLeavesOutAndStrikesTheRestAgain() {
@@ -82,7 +86,8 @@ final class QuizGuitarScoreTests: XCTestCase {
             }
         }
         XCTAssertEqual(kept.filter { $0.end == 2_000 }.count, 4, "D's four strings")
-        XCTAssertEqual(score.notes.last, QuizGuitarScore.Note(string: 0, midi: 64, start: 2_000, share: 1))
+        XCTAssertEqual(score.notes.last, QuizGuitarScore.Note(string: 0, midi: 64, start: 2_000, end: 2_000 + rings(64),
+                                                              damp: 150, share: 1))
     }
 
     func testStopDampsWhatSoundsOverSixtyMillisecondsAndDropsWhatWasStillToCome() {
@@ -105,10 +110,50 @@ final class QuizGuitarScoreTests: XCTestCase {
         score.letGo(before: 1_060)
         XCTAssertEqual(score.notes.map(\.start), [1_000], "60 ms after its stop")
         XCTAssertGreaterThan(score.version, version)
-        score.letGo(before: 9_999)
+        let gone = 1_000 + rings(55) + 150
+        score.letGo(before: gone - 1)
+        XCTAssertEqual(score.notes.count, 1, "G3 is still dying away")
+        score.letGo(before: gone)
+        XCTAssertTrue(score.notes.isEmpty, "G3 has rung its time and died away")
+    }
+
+    func testANoteThatOutlastsItsRecordingIsLetGoWhenTheRecordingEnds() {
+        var score = QuizGuitarScore(sampleRate: rate, ringSeconds: 1)
+        score.place(.note(high), at: 0)
+        score.letGo(before: 999)
         XCTAssertEqual(score.notes.count, 1)
-        score.letGo(before: 10_000)
-        XCTAssertTrue(score.notes.isEmpty, "G3 has rung out")
+        score.letGo(before: 1_000)
+        XCTAssertTrue(score.notes.isEmpty, "the recording has run out before the hand let go")
+    }
+
+    /// Tomisin, on the phone (2026-12-19): the recordings rang on too long, the high strings most. The low E's
+    /// open string rings 2.5 s and the high e's 12th fret 1.5 s, the notes between in proportion, then each is
+    /// let go over 0.15 s, slower than the hand landing.
+    func testEachNoteRingsForItsPitchsTimeThenIsLetGo() {
+        XCTAssertEqual(QuizGuitarScore.ringSeconds(midi: 40), 2.5, accuracy: 1e-9, "E2, the low E's open string")
+        XCTAssertEqual(QuizGuitarScore.ringSeconds(midi: 76), 1.5, accuracy: 1e-9, "E5, the high e's 12th fret")
+        XCTAssertEqual(QuizGuitarScore.ringSeconds(midi: 58), 2.0, accuracy: 1e-9, "half way")
+        XCTAssertEqual(QuizGuitarScore.ringSeconds(midi: 30), 2.5, accuracy: 1e-9, "held at the ends")
+        XCTAssertEqual(QuizGuitarScore.ringSeconds(midi: 90), 1.5, accuracy: 1e-9)
+        for midi in 40..<76 {
+            XCTAssertGreaterThan(QuizGuitarScore.ringSeconds(midi: midi), QuizGuitarScore.ringSeconds(midi: midi + 1),
+                                 "higher rings shorter, \(midi)")
+        }
+        var score = QuizGuitarScore(sampleRate: rate)
+        score.place(.note(NeckSpot(string: 5, fret: 0)), at: 1_000)
+        XCTAssertEqual(score.notes.map(\.end), [3_500], "the low E lets go 2.5 s on")
+        XCTAssertEqual(score.notes.map(\.damp), [150], "over 0.15 s")
+        score.place(.note(NeckSpot(string: 0, fret: 12)), at: 5_000)
+        XCTAssertEqual(score.notes.last?.end, 6_500, "the high e's 12th fret 1.5 s on")
+    }
+
+    func testAStrumThinsOutFromTheTop() {
+        var score = QuizGuitarScore(sampleRate: rate)
+        score.place(.shape([0, 0, 1, 2, 2, 0]), at: 0)
+        let ends = score.notes.map(\.end)
+        XCTAssertEqual(ends, score.notes.map { $0.start + rings($0.midi) })
+        XCTAssertEqual(ends, ends.sorted(by: >), "low E last, high e first: \(ends)")
+        XCTAssertTrue(score.notes.allSatisfy { $0.damp == 150 })
     }
 
     func testEachNoteIsReadFromTheNearestRecordingWithTheMediumPick() throws {
@@ -124,7 +169,9 @@ final class QuizGuitarScoreTests: XCTestCase {
         XCTAssertEqual(voice.samples[0], 0.25, "F♯3 from the medium G3, a semitone away, not E3, two")
         XCTAssertEqual(voice.rate, pow(2, -1.0 / 12) * 44_100 / 48_000, accuracy: 1e-12)
         XCTAssertEqual(voice.start, 100)
-        XCTAssertEqual(voice.end, .max)
+        XCTAssertEqual(voice.end, 100 + Int64((QuizGuitarScore.ringSeconds(midi: 54) * 48_000).rounded()),
+                       "the audio thread lets F♯3 go after its pitch's time")
+        XCTAssertEqual(voice.damp, 7_200, "over 0.15 s")
         XCTAssertEqual(voice.gain, QuizGuitarScore.level(recording: 55), "at G3's recording's level")
         XCTAssertTrue(score.voices(bank: nil, engineRate: 48_000).isEmpty, "nothing plays before the notes load")
     }

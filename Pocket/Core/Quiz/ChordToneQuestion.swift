@@ -75,8 +75,28 @@ struct ChordToneQuestion: Equatable, Sendable {
 
     func isRight(_ pick: ChordTone) -> Bool { pick == tone }
 
+    /// The first of the seven frets the neck shows, as Two notes and Triads show theirs: at the nut where
+    /// the whole shape fits, otherwise around it. The band's shapes reach past the 5th fret (D major 7 is
+    /// x-5-7-6-7-5), so a neck fixed at the nut can leave the ringed note off it.
+    var firstFret: Int { TwoNotesQuestion.window(around: frets.compactMap { $0 }) }
+
     /// What *Hear it* plays, and by ear what asks: the chord, then the ringed note.
     var sound: GuitarPhrase { QuizSound.chordThenNote(frets, ringedSpot) }
+
+    /// What a tone's tile plays once the answer shows (Tomisin, on the phone, 2026-12-19: to hear the other
+    /// tones): the chord, then that tone, as *Hear it* plays the ringed one. The answer's tile plays the ringed
+    /// note; another plays the highest string that sounds its tone. `nil` for a tone the shape leaves out,
+    /// which has no place on the neck.
+    func sound(of tone: ChordTone) -> GuitarPhrase? {
+        if tone == self.tone { return sound }
+        let spot = frets.indices.lazy.compactMap { string -> NeckSpot? in
+            guard let fret = frets[string] else { return nil }
+            let spot = NeckSpot(string: string, fret: fret)
+            let sounds = QuizNeck.guitar.midi(spot).flatMap { ChordTone(semitonesAboveRoot: $0 - root) }
+            return sounds == tone ? spot : nil
+        }.first
+        return spot.map { QuizSound.chordThenNote(frets, $0) }
+    }
 
     /// A chord of the kinds picked with one of its strings ringed, never the chord just asked and never a
     /// ringed note the round has asked, while there's another.

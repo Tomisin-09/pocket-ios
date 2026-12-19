@@ -516,7 +516,9 @@ places a phrase on a sample the audio thread hasn't reached. A string struck aga
 Each note is read from the nearest medium recording in `GuitarBank`. Every recording is brought from its
 measured loudness (`recordedLoudness`: G2 −15.3 to E5 −32.6 LUFS at the loudest 400 ms, K-weighted) to
 `noteLoudness`, −23, so every note alone is as loud as the next. The band plays the recordings as they
-are.
+are. Each note rings for `ringSeconds(midi:)`, 2.5 s at E2 down to 1.5 s at E5, then is let go over
+0.15 s: the recordings ring four to six seconds, which Tomisin heard on the phone as too long, the high
+strings most (2026-12-19).
 
 `QuizGuitar` (`@MainActor`, `@Observable`) runs the score on an `AVAudioEngine` of its own, with one
 `NoteVoice` and a `NotesFeed`, as the band does. It works like this:
@@ -531,25 +533,55 @@ tests render offline only: `QuizGuitarRenderTests` plays the real score and feed
 with no engine.
 
 **The quizzes** (ADR 0378, slice 2). `Core/Quiz` is pure and Foundation-only. It holds the eight
-quizzes' questions and answers, how a round mixes them, and what becomes of a missed question. Nothing
-is on screen yet.
+quizzes' questions and answers, how a round mixes them, and what becomes of a missed question. The
+screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
   Hear the gap and the two progression quizzes), it also plays the pick, *Hear yours*.
 - **`make(…using:)` draws a question from any `RandomNumberGenerator`**, so a test seeds it. A round's
   `QuizAsked` keeps a quiz from asking the same thing twice where it can.
-- **`QuizNeck` reads its strings' open notes**, so a four-string bass would be another neck, not other
-  rules. Only the guitar's is used. Triads take `TriadShapes`' close voicings (0313). The chord tones
-  and the progressions take the band's shapes, `ProgressionResolver.shape` (0362 D3).
+- **`QuizNeck` reads its strings' open notes**, so the bass is another neck, not other rules (D12).
+  `QuizNeck.bass` has a bass's four strings and `playedUp: 12`: `played(_:)` sounds each note on the
+  guitar's string an octave up at the same fret, so every note stays inside the recording and nothing new
+  is sampled. The neck quizzes take `QuizNeck.of(Profile.preferredInstrument)`; the chord-tone quizzes
+  keep the guitar's shapes for everyone. Triads take `TriadShapes`' close voicings (0313), on the bass's
+  A-D-G strings there. The chord tones and the progressions take the band's shapes,
+  `ProgressionResolver.shape` (0362 D3).
 - **`QuizRound.make` mixes a round.** It gives each ticked quiz an even share, any one-more shares
   going at random. Up to five missed questions come back, the oldest first, each inside its quiz's
   share (`MissedQuestions.comingBack`). `spread` then orders the round so no quiz asks twice running
   while another has questions left.
 - **What a missed question keeps:** `QuizQuestion`, `Codable` as its quiz and its question.
   `MissedQuestions.after` is D5's rule: answered right, it's gone; missed, it's kept as missed then;
-  each quiz keeps its 50 newest. The store's model is slice 3's.
+  each quiz keeps its 50 newest. The store's model is slice 3's, below.
 - **Every note a question or a *Hear yours* plays stays E2 to E5,** frets 0 to 12 (D6). *Which
   interval?* asks only where all four of its answers can be played there.
+
+**The Quizzes on screen**, which the app calls *Puzzles* (ADR 0378, slice 3; renamed 2026-12-19, the code
+unchanged). `Features/Quizzes`, pushed from Home's tile beside Toolkit
+(D7). The list, `QuizzesView`, keeps its ticks, each quiz's settings and the length in `@AppStorage`
+through `QuizChoices`, which reads a value it can't parse as the defaults rather than failing. Start
+presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), which owns the round's
+`QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes.
+- **One page per quiz**, on shared parts: `QuizNeckView` draws any window of a `QuizNeck`, with D4's
+  fret markers stepping aside where a note would cover them, and taps reach the model as `NeckSpot`s.
+- **What lights is what is heard.** A progression's chord slots light from `QuizGuitar.heard`: the play's
+  number and the instant it reaches the ear, the scheduling lead and `outputLatency` included, so a slot
+  lights with its chord rather than ahead of it (`docs/audio-gotchas.md`, *a screen shows what is heard*).
+- **Only a round that reaches its end writes** (D5, D10). `QuizRoundModel.keep` logs one `.quiz`
+  `PracticeRun`, from the first question to the start plus `QuizRoundProgress.loggedSeconds`, each
+  question capped at a minute, with no unit, so no goal claims it and the goals breakdown counts it as
+  Free play. It then runs `MissedQuizKeeper.keep`, which applies `MissedQuestions.after` to the store. A
+  round left early writes nothing. `QuizRoundModelTests` holds all three.
+- **`MissedQuizQuestion`** is the store's row: the quiz's raw value, the question's JSON as the engine
+  encoded it, and when it was missed. A row this build can't decode stays and waits, rather than failing
+  the read or being deleted. It is in `PocketStore.models`, a new entity and so a lightweight migration,
+  and in the backup as the optional `missedQuizQuestions`: an archive without it restores, a restore
+  skips a uid the store has, and the preview counts them on their own line.
+- **D9, the plan:** a paid quiz's tick and its sheet open `PlanGated(.quizzes, presentation: .modal,
+  title:)`, titled with the quiz; buying runs `ThemeArrives`, which ticks it and closes the sheet, as a
+  theme bought from its card applies. A stored tick on a paid quiz is kept, and
+  `QuizRound.quizzes(ticked:hasPlan:)` keeps it out of a round without the plan.
 
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
 place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece
@@ -2064,9 +2096,8 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   evaluates the rule read out of the built appex.
 
 The rows come from `ToolkitSection`, pushed through `ToolkitDestination`, which sets the Toolkit's tint
-itself so a tool opened from **the Home tile beside Toolkit** (ADR 0235 D6) looks as it does from here.
-That tile opens the section the player picks (`AppSettings.Key.homeTool`, My tabs by default), by a hold
-or in Settings ▸ Practice.
+itself. The Home tile beside Toolkit opened the section the player picked (ADR 0235 D6) until it became
+Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
 - **Glossary** (`GlossaryView`) is a searchable, area-grouped static terms sheet over the pure
   `GlossaryTerm` catalog (`GlossaryTerm.all`). Filtering is the pure `matches(_:)`/`matching(_:)` (case-
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective

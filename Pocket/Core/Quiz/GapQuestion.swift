@@ -38,18 +38,21 @@ struct GapQuestion: Equatable, Codable, Sendable {
     }
 
     /// The shape the answer shows (D4): from a root at the A string's 5th fret, the interval on the same
-    /// string where it fits by the 12th, and on the next string up, the D, or the G past a 5th.
+    /// string where it fits by the 12th, and on the next string up, the D, or the G past a 5th. A bass's
+    /// A, D and G are its three lowest strings but one, as the guitar's are, so the shape is the same (D12).
     struct Shape: Equatable, Sendable {
         let root: NeckSpot
         let sameString: NeckSpot?
         let nextString: NeckSpot
     }
 
-    var shape: Shape {
-        let root = NeckSpot(string: 4, fret: 5)
+    func shape(on neck: QuizNeck) -> Shape {
+        let aString = neck.strings.upperBound - 2
+        let root = NeckSpot(string: aString, fret: 5)
         let same = root.fret + interval <= QuizNeck.frets.upperBound
-            ? NeckSpot(string: 4, fret: root.fret + interval) : nil
-        let across = interval <= 7 ? NeckSpot(string: 3, fret: interval) : NeckSpot(string: 2, fret: interval - 5)
+            ? NeckSpot(string: aString, fret: root.fret + interval) : nil
+        let across = interval <= 7
+            ? NeckSpot(string: aString - 1, fret: interval) : NeckSpot(string: aString - 2, fret: interval - 5)
         return Shape(root: root, sameString: same, nextString: across)
     }
 

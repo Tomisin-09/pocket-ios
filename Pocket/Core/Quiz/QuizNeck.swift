@@ -1,17 +1,52 @@
 import Foundation
 
 /// The neck the quizzes' notes sit on (ADR 0378 D6): the strings' open notes, the highest string first as
-/// everywhere in the app, and frets 0 to 12, which keeps the guitar inside its recording, E2 to E5. Only
-/// the guitar's is used. Its rules read the strings' open notes rather than knowing the guitar's, so a
-/// four-string bass would be another value of this, not other rules.
+/// everywhere in the app, and frets 0 to 12, which keeps the guitar inside its recording, E2 to E5. Its
+/// rules read the strings' open notes rather than knowing the guitar's, so a bass is another value of
+/// this, not other rules (D12).
 struct QuizNeck: Equatable, Sendable {
     /// High string first.
     let openMidi: [Int]
+    /// How far above its own notes the recorded guitar plays this neck: nothing for the guitar, an octave
+    /// for a bass, whose strings are the guitar's four lowest an octave down (D12).
+    let playedUp: Int
+
+    init(openMidi: [Int], playedUp: Int = 0) {
+        self.openMidi = openMidi
+        self.playedUp = playedUp
+    }
 
     static let guitar = QuizNeck(openMidi: ChordVoicing.openMidi)
+    static let bass = QuizNeck(openMidi: Instrument.bass.engineOpenMidi, playedUp: 12)
     static let frets = 0...12
 
+    /// The neck a player of `instrument` sees.
+    static func of(_ instrument: Instrument) -> QuizNeck {
+        switch instrument {
+        case .guitar: .guitar
+        case .bass: .bass
+        }
+    }
+
     var strings: Range<Int> { openMidi.indices }
+
+    /// The guitar's spot that plays `spot`: the same fret, on the guitar string tuned to this string's
+    /// open note raised by `playedUp`. The guitar's own spots play as they are.
+    func played(_ spot: NeckSpot) -> NeckSpot {
+        guard strings.contains(spot.string),
+              let string = ChordVoicing.openMidi.firstIndex(of: openMidi[spot.string] + playedUp) else { return spot }
+        return NeckSpot(string: string, fret: spot.fret)
+    }
+
+    /// The spot on this neck that the guitar's `guitarSpot` plays: the inverse of `played(_:)`. `nil` where
+    /// no string of this neck is played on that guitar string.
+    func spot(playedAt guitarSpot: NeckSpot) -> NeckSpot? {
+        guard ChordVoicing.openMidi.indices.contains(guitarSpot.string),
+              let string = openMidi.firstIndex(of: ChordVoicing.openMidi[guitarSpot.string] - playedUp) else {
+            return nil
+        }
+        return NeckSpot(string: string, fret: guitarSpot.fret)
+    }
 
     /// The note a spot sounds, in MIDI; `nil` off the strings or past the 12th fret.
     func midi(_ spot: NeckSpot) -> Int? {
@@ -58,3 +93,7 @@ struct QuizNeck: Equatable, Sendable {
         return (high..<low).contains { openMidi[$0] - openMidi[$0 + 1] != 5 }
     }
 }
+
+/// A neck question keeps the instrument it was asked on, so a missed one comes back on the same neck
+/// (ADR 0378 D5, D12). Kept by its raw value, which never changes.
+extension Instrument: Codable {}

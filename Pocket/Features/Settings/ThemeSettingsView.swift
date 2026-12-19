@@ -61,8 +61,8 @@ extension MoonTheme: Identifiable {
 }
 
 /// What the wall's sheet becomes once the plan is on: nothing to look at. It applies the theme (or, on
-/// the App Icon screen, the icon) the player tapped and closes the sheet, so the screen behind it shows
-/// the choice made.
+/// the App Icon screen, the icon; on the Quizzes list, the quiz's tick, ADR 0378 D9) the player tapped and
+/// closes the sheet, so the screen behind it shows the choice made.
 struct ThemeArrives: View {
     let apply: () -> Void
     @Environment(\.dismiss) private var dismiss

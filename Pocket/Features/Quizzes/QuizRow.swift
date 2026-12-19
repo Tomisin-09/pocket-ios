@@ -1,0 +1,199 @@
+import SwiftUI
+
+/// A quiz on the list (ADR 0378 D3): a tick, a small picture of it, its name, and its setting as the value
+/// line (0258). The arrow opens its settings. One of the seven on the plan draws the lock where the arrow was,
+/// and reads *Needs the plan* (D9); its tick and lock both open the wall.
+struct QuizRow: View {
+    let quiz: Quiz
+    let value: String
+    let isTicked: Bool
+    let isLocked: Bool
+    let toggle: () -> Void
+    let options: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: toggle) {
+                HStack(spacing: 10) {
+                    tick
+                    // At the accessibility sizes the words take the room: the picture stays 52 points while they
+                    // grow, and on the SE at AX5 it left them *Name the n…*.
+                    if !typeSize.isAccessibilitySize { QuizPicture(quiz: quiz) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(QuizCopy.name(quiz))
+                            .font(.futura(.callout, weight: .bold))
+                            .foregroundStyle(PocketColor.textPrimary)
+                        Text(value)
+                            .font(.futura(.footnote))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.leading, 12)
+                .padding(.trailing, 4)
+                .padding(.vertical, 7)
+                .frame(minHeight: 54)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(QuizCopy.name(quiz))
+            .accessibilityValue(isLocked ? "Needs the plan" : value)
+            .accessibilityAddTraits(isTicked ? [.isButton, .isSelected] : .isButton)
+            .accessibilityIdentifier(UITestHooks.quizRow(quiz.rawValue))
+            Button(action: options) {
+                Group {
+                    if isLocked {
+                        PlanLockBadge()
+                    } else {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 6)
+            .accessibilityLabel("Options for \(QuizCopy.name(quiz))")
+            .planLockedValue(isLocked)
+            .accessibilityIdentifier(UITestHooks.quizOptions(quiz.rawValue))
+        }
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(isTicked ? PocketColor.toolkitCardWash : PocketColor.surfaceSubtle))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(isTicked ? PocketColor.toolkit : Color.clear, lineWidth: 2)
+        }
+    }
+
+    private var tick: some View {
+        ZStack {
+            Circle().fill(isTicked ? PocketColor.toolkit : Color.clear)
+            Circle().strokeBorder(isTicked ? PocketColor.toolkit : PocketColor.ink.opacity(0.43), lineWidth: 2)
+            if isTicked {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .heavy))
+                    .foregroundStyle(PocketColor.background)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A quiz's small picture on its row, 52 by 40: a corner of the neck, a sound, or a progression's chords.
+struct QuizPicture: View {
+    let quiz: Quiz
+
+    var body: some View {
+        Canvas { context, _ in
+            switch quiz.group {
+            case .fretboard: Self.drawFretboard(quiz, in: &context)
+            case .intervals: Self.drawIntervals(quiz, in: &context)
+            case .progressions: Self.drawProgressions(quiz, in: &context)
+            }
+        }
+        .frame(width: 52, height: 40)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(PocketColor.surfaceSubtle))
+        .accessibilityHidden(true)
+    }
+
+    private static func dot(_ across: CGFloat, _ down: CGFloat, _ radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: across - radius, y: down - radius, width: 2 * radius, height: 2 * radius))
+    }
+
+    /// Four strings, three frets and the nut.
+    private static func drawNeck(in context: inout GraphicsContext) {
+        var strings = Path()
+        for down in [8.0, 16, 24, 32] {
+            strings.move(to: CGPoint(x: 6, y: down))
+            strings.addLine(to: CGPoint(x: 48, y: down))
+        }
+        context.stroke(strings, with: .color(QuizNeckColor.string), lineWidth: 1)
+        var frets = Path()
+        for across in [18.0, 30, 42] {
+            frets.move(to: CGPoint(x: across, y: 4))
+            frets.addLine(to: CGPoint(x: across, y: 36))
+        }
+        context.stroke(frets, with: .color(QuizNeckColor.wire), lineWidth: 1)
+        context.stroke(Path { $0.move(to: CGPoint(x: 6, y: 4)); $0.addLine(to: CGPoint(x: 6, y: 36)) },
+                       with: .color(QuizNeckColor.nut), lineWidth: 2)
+    }
+
+    private static func drawFretboard(_ quiz: Quiz, in context: inout GraphicsContext) {
+        drawNeck(in: &context)
+        switch quiz {
+        case .nameTheNote:
+            context.fill(dot(24, 24, 6.5), with: .color(PocketColor.toolkit))
+            context.draw(Text("?").font(.custom("Futura-Bold", fixedSize: 10)).foregroundStyle(PocketColor.background),
+                         at: CGPoint(x: 24, y: 24.5))
+        case .twoNotes:
+            context.fill(Path(roundedRect: CGRect(x: 7, y: 27, width: 10, height: 10), cornerRadius: 2),
+                         with: .color(PocketColor.toolkit))
+            context.fill(dot(36, 16, 5), with: .color(PocketColor.ink))
+        default:
+            for (across, down) in [(36.0, 32.0), (24, 24), (30, 16)] {
+                context.fill(dot(across, down, 4.5), with: .color(PocketColor.ink))
+            }
+        }
+    }
+
+    private static func drawIntervals(_ quiz: Quiz, in context: inout GraphicsContext) {
+        let pink = GraphicsContext.Shading.color(PocketColor.toolkit)
+        switch quiz {
+        case .hearTheGap:
+            var stems = Path()
+            stems.move(to: CGPoint(x: 21, y: 29))
+            stems.addLine(to: CGPoint(x: 21, y: 10))
+            stems.move(to: CGPoint(x: 35, y: 23))
+            stems.addLine(to: CGPoint(x: 35, y: 5))
+            context.stroke(stems, with: pink, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            context.fill(Path(ellipseIn: CGRect(x: 13.5, y: 26.3, width: 8, height: 6.4)), with: pink)
+            context.fill(Path(ellipseIn: CGRect(x: 27.5, y: 20.3, width: 8, height: 6.4)), with: pink)
+        case .chordTones:
+            drawNeck(in: &context)
+            for (across, down) in [(12.0, 32.0), (24, 24), (36, 16)] {
+                context.fill(dot(across, down, 4), with: .color(PocketColor.ink))
+            }
+            context.stroke(dot(24, 24, 7.5), with: pink, lineWidth: 2)
+        default:
+            context.fill(Path { path in
+                path.move(to: CGPoint(x: 12, y: 11))
+                path.addLine(to: CGPoint(x: 12, y: 29))
+                path.addLine(to: CGPoint(x: 26, y: 20))
+                path.closeSubpath()
+            }, with: pink)
+            context.fill(dot(38, 20, 4), with: .color(PocketColor.ink))
+            context.stroke(dot(38, 20, 7.5), with: pink, lineWidth: 2)
+        }
+    }
+
+    private static func drawProgressions(_ quiz: Quiz, in context: inout GraphicsContext) {
+        if quiz == .fillTheGaps {
+            let gap = GraphicsContext.Shading.color(PocketColor.textSecondary)
+            context.fill(Path(roundedRect: CGRect(x: 3, y: 13, width: 10, height: 14), cornerRadius: 2.5),
+                         with: .color(PocketColor.chord(degree: 1)))
+            context.fill(Path(roundedRect: CGRect(x: 27, y: 13, width: 10, height: 14), cornerRadius: 2.5),
+                         with: .color(PocketColor.chord(degree: 5)))
+            for across in [15.5, 39.5] {
+                context.stroke(Path(roundedRect: CGRect(x: across, y: 13.5, width: 9, height: 13), cornerRadius: 2.5),
+                               with: gap, style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+            }
+            return
+        }
+        let rows: [(top: CGFloat, degrees: [Int])] = [(6, [1, 6, 4]), (24, [4, 5, 1])]
+        for row in rows {
+            for (index, degree) in row.degrees.enumerated() {
+                context.fill(Path(roundedRect: CGRect(x: 6 + CGFloat(index) * 14, y: row.top, width: 11, height: 9),
+                                  cornerRadius: 2),
+                             with: .color(PocketColor.chord(degree: degree)))
+            }
+        }
+        context.stroke(Path(roundedRect: CGRect(x: 2.5, y: 20.5, width: 47, height: 16), cornerRadius: 4),
+                       with: .color(PocketColor.toolkit), lineWidth: 1.5)
+    }
+}

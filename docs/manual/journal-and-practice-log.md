@@ -412,17 +412,18 @@ than in a quiet one. Days with nothing on them are a distinct neutral rather tha
 ### What you played
 
 Under both the week and the month, **What you played** shows where the time went: by kind —
-exercises, loops, active listening, improvising, play-alongs, the metronome — largest first. Tap a kind
-to open it and see the exercise, loop or song itself, with each loop's song underneath it.
-**Metronome** is the one kind with nothing inside it, so it doesn't open: the click isn't an
-exercise or a song, and its row is the whole of what there is to say.
+exercises, loops, active listening, improvising, play-alongs, the metronome, puzzles — largest first.
+Tap a kind to open it and see the exercise, loop or song itself, with each loop's song underneath it.
+**Metronome** and **Puzzles** are the kinds with nothing inside them, so they don't open: the click
+isn't an exercise or a song, a puzzle round keeps only its time, and each row is the whole of what there
+is to say.
 
 Under the heading, **By kind** and **By song** choose how the list is grouped. **By song** lists each
 song with the time you spent on it, largest first, and tapping a song shows how that time was spent:
 active listening, improvising, loops, play-alongs, and any exercise you have linked to that song and no
-other. Practice that isn't on a song keeps its own rows: **Exercises**, **Metronome**. A song that
-is the target of one of your long-term goals says so under its title. The list opens by kind, and
-remembers which you chose; the week and the month always use the same one.
+other. Practice that isn't on a song keeps its own rows: **Exercises**, **Metronome**, **Puzzles**. A
+song that is the target of one of your long-term goals says so under its title. The list opens by
+kind, and remembers which you chose; the week and the month always use the same one.
 
 Once you have a [long-term goal](sessions.md#long-term-goals), a third choice appears: **By goal**.
 It lists each goal with the time that went toward it, and **Free play** for everything no goal

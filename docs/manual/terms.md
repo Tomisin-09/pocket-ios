@@ -107,7 +107,10 @@ starting tempo and the tempo it reaches for are both derived from the number you
 
 ## What Red Moon does not measure
 
-There is no score, no grade and no assessment of your playing anywhere in the app — by design, and
-permanently. Mastery is a number you choose, not a number you are given.
+Nothing in the app scores, grades or assesses your playing — by design, and permanently. Mastery is
+a number you choose, not a number you are given.
+
+Red Moon checks what you know, never how you play. A [puzzle](puzzles.md) shows which answer is right,
+and the end of a round says how many you got right, once; the count is kept nowhere.
 
 **See Help & FAQs: "Does Red Moon score my playing?"**

@@ -63,8 +63,8 @@ enum PracticeBreakdown {
     struct Group: Identifiable, Equatable, Sendable {
         let kind: PracticeRunKind
         let seconds: Double
-        /// Largest first. **Empty for the metronome** (ADR 0242): its runs belong to no unit, so the
-        /// one row it could hold would say "Metronome" again under a heading that already says it.
+        /// Largest first. **Empty for the metronome** (ADR 0242) and for quizzes (ADR 0378 D10): their runs
+        /// belong to no unit, so the one row each could hold would say its heading again.
         /// A group with no items has nothing to open.
         let items: [Item]
 
@@ -104,7 +104,7 @@ enum PracticeBreakdown {
             }
             guard !resolved.isEmpty else { return nil }
             return Group(kind: kind, seconds: resolved.reduce(0) { $0 + $1.seconds },
-                         items: kind == .metronome ? [] : resolved)
+                         items: kind == .metronome || kind == .quiz ? [] : resolved)
         }
         .sorted { lhs, rhs in
             guard lhs.seconds != rhs.seconds else {
@@ -138,6 +138,8 @@ enum PracticeBreakdown {
             return record.unitUID.map { "unit:\($0.uuidString)" } ?? "unit:none"
         case .metronome:
             return "metronome"
+        case .quiz:
+            return "quiz"
         case .other:
             return "other"
         }
@@ -177,7 +179,7 @@ enum PracticeBreakdown {
             }
             return deleted(label: record.unitLabel, placeholder: "A deleted song", song: nil)
 
-        case .metronome:
+        case .metronome, .quiz:
             return Described(name: record.kind.label, detail: nil, isUnnamed: false)
 
         case .other:
@@ -317,6 +319,8 @@ extension PracticeBreakdown {
         /// Exercises that are for no one song. Opens onto the exercises themselves.
         case exercises
         case metronome
+        /// Quiz rounds (ADR 0378 D10), which are for no song.
+        case quizzes
         case other
 
         var opensOntoUnits: Bool { self == .exercises }
@@ -346,6 +350,8 @@ extension PracticeBreakdown {
             return record.unitUID.flatMap { names.exerciseSongs[$0] }.map(SongHome.song) ?? .exercises
         case .metronome:
             return .metronome
+        case .quiz:
+            return .quizzes
         case .other:
             return .other
         }
@@ -371,6 +377,10 @@ extension PracticeBreakdown {
         case .metronome:
             // Nothing to open, for the reason the grouping by kind gives (ADR 0242).
             return Row(id: "metronome", title: PracticeRunKind.metronome.groupLabel, detail: nil,
+                       isUnnamed: false, seconds: bucket.seconds, items: [])
+        case .quizzes:
+            // Nothing to open either: a round keeps its time and nothing else (ADR 0378 D5, D10).
+            return Row(id: "quizzes", title: PracticeRunKind.quiz.groupLabel, detail: nil,
                        isUnnamed: false, seconds: bucket.seconds, items: [])
         case .other:
             return Row(id: "other", title: PracticeRunKind.other.groupLabel, detail: nil,

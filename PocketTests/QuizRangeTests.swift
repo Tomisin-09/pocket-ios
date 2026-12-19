@@ -26,12 +26,14 @@ final class QuizRangeTests: XCTestCase {
     }
 
     /// Questions of `quiz` as rounds ask them, twenty at a time.
-    private func questions(_ quiz: Quiz, _ settings: QuizSettings, seed: UInt64) -> [QuizQuestion] {
+    private func questions(_ quiz: Quiz, _ settings: QuizSettings, on instrument: Instrument = .guitar,
+                           seed: UInt64) -> [QuizQuestion] {
         var generator = SeededGenerator(seed: seed)
         var asked = QuizAsked()
         return (0..<Self.perSetting).map { index in
             if index.isMultiple(of: 20) { asked = QuizAsked() }
-            let question = QuizMaker.question(for: quiz, settings: settings, asked: asked, using: &generator)
+            let question = QuizMaker.question(for: quiz, settings: settings, on: instrument, asked: asked,
+                                              using: &generator)
             asked.record(question)
             return question
         }
@@ -125,16 +127,38 @@ final class QuizRangeTests: XCTestCase {
         XCTAssertEqual(count, (FillChords.allCases.count * Hide.allCases.count + 1) * Self.perSetting)
     }
 
-    func testANeckReadsItsOwnStringsSoABassWouldBeAnotherNeckNotOtherRules() {
-        let bass = QuizNeck(openMidi: Instrument.bass.engineOpenMidi)
-        XCTAssertEqual(bass.strings, 0..<4)
-        XCTAssertEqual(bass.midi(NeckSpot(string: 3, fret: 0)), 28, "E1")
-        XCTAssertNil(bass.midi(NeckSpot(string: 4, fret: 0)), "it has no fifth string")
-        XCTAssertEqual(bass.spot(of: 33, on: 3), NeckSpot(string: 3, fret: 5))
-        XCTAssertEqual(bass.pair(lower: 33, upper: 45)?.lower, NeckSpot(string: 2, fret: 0))
-        XCTAssertEqual(bass.pair(lower: 33, upper: 45)?.upper, NeckSpot(string: 0, fret: 2))
-        XCTAssertFalse(bass.strings.contains { first in bass.strings.contains { bass.crossesTheOddStep(first, $0) } })
-        XCTAssertEqual(Instrument.bass.engineOpenMidi.map { $0 + 12 }, Array(QuizNeck.guitar.openMidi[2...]),
-                       "an octave up, a bass's strings are the guitar's bottom four")
+    func testTheNeckQuizzesOnBassPlayInsideTheRecordingToo() {
+        var count = 0
+        for range in NoteRange.allCases {
+            var settings = QuizSettings()
+            settings.noteRange = range
+            for question in questions(.nameTheNote, settings, on: .bass, seed: 8) {
+                assertInside(question.sound, "\(question)")
+                count += 1
+            }
+        }
+        for intervals in intervalSets {
+            var settings = QuizSettings()
+            settings.twoNotesIntervals = intervals
+            for case .twoNotes(let question) in questions(.twoNotes, settings, on: .bass, seed: 9) {
+                assertInside(question.sound, "\(question)")
+                for pick in question.choices { assertInside(question.sound(ofPick: pick), "\(question), \(pick)") }
+                for fret in QuizNeck.frets {
+                    let tap = NeckSpot(string: question.answerString, fret: fret)
+                    assertInside(question.sound(ofTap: tap), "\(question), \(tap)")
+                }
+                count += 1
+            }
+        }
+        for kinds in TriadKinds.allCases {
+            var settings = QuizSettings()
+            settings.triadKinds = kinds
+            for question in questions(.triads, settings, on: .bass, seed: 10) {
+                assertInside(question.sound, "\(question)")
+                count += 1
+            }
+        }
+        let expected = (NoteRange.allCases.count + intervalSets.count + TriadKinds.allCases.count) * Self.perSetting
+        XCTAssertEqual(count, expected)
     }
 }

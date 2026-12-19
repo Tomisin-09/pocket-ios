@@ -1,0 +1,61 @@
+import XCTest
+@testable import Pocket
+
+/// A round as it's played (ADR 0378 D5, D10): each question answered once, the count for the end screen,
+/// the outcomes the missed questions are kept by, and the time a finished round logs, a minute a question
+/// at most.
+final class QuizRoundProgressTests: XCTestCase {
+
+    private let start = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    private func items(_ count: Int) -> [QuizRound.Item] {
+        (0..<count).map { index in
+            let question = NameTheNoteQuestion(spot: NeckSpot(string: 5, fret: index), range: .allTwelve)
+            return QuizRound.Item(question: .nameTheNote(question), isBack: false)
+        }
+    }
+
+    private func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+
+    func testAQuestionIsAnsweredOnceAndTheRoundMovesOnOnlyOnceItIs() {
+        var progress = QuizRoundProgress(items: items(2), startedAt: start)
+        progress.next(at: at(5))
+        XCTAssertEqual(progress.index, 0, "not before it's answered")
+        progress.answer(.missed)
+        progress.answer(.right)
+        XCTAssertEqual(progress.currentAnswer, .missed, "a second tap changes nothing")
+        progress.next(at: at(5))
+        XCTAssertEqual(progress.index, 1)
+        XCTAssertFalse(progress.isOver)
+        progress.answer(.right)
+        progress.next(at: at(9))
+        XCTAssertTrue(progress.isOver)
+        XCTAssertNil(progress.current)
+    }
+
+    func testTheCountAndTheOutcomesComeFromTheAnswers() {
+        let asked = items(4)
+        var progress = QuizRoundProgress(items: asked, startedAt: start)
+        for (offset, answer) in [QuizRoundProgress.Answer.right, .missed, .heard, .missed].enumerated() {
+            progress.answer(answer)
+            progress.next(at: at(Double(offset + 1)))
+        }
+        XCTAssertEqual(progress.right, 1)
+        XCTAssertEqual(progress.answered, 3, "one heard has nothing to get right")
+        XCTAssertEqual(progress.missed, [asked[1].question, asked[3].question])
+        XCTAssertEqual(progress.outcomes.map(\.wasRight), [true, false, nil, false])
+    }
+
+    func testAFinishedRoundLogsEachQuestionsTimeAMinuteAtMost() {
+        var progress = QuizRoundProgress(items: items(3), startedAt: start)
+        progress.answer(.right)
+        progress.next(at: at(20))
+        progress.answer(.missed)
+        XCTAssertNil(progress.loggedSeconds, "a round left before its end logs nothing")
+        progress.next(at: at(20 + 600))
+        progress.answer(.right)
+        progress.next(at: at(20 + 600 + 45))
+        XCTAssertEqual(progress.loggedSeconds, 20 + 60 + 45, "the phone left on the table counts a minute")
+        XCTAssertEqual(progress.startedAt, start)
+    }
+}

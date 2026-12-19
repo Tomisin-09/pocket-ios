@@ -43,8 +43,19 @@ final class QuizGuitar {
     /// How many times, 5 ms apart, a start waits for the audio thread's first slice.
     static let firstSliceChecks = 200
 
+    /// When a phrase starts to be heard, and which call to `play` asked for it.
+    struct Heard: Equatable, Sendable {
+        let play: Int
+        let startsAt: ContinuousClock.Instant
+    }
+
     private(set) var state: State = .closed
     private(set) var readings = Readings()
+    /// The latest phrase placed: when it starts to be heard, by the clock. It's placed a little past what
+    /// the audio thread has rendered, and the route's output latency comes on top, so a screen that lights
+    /// what plays (a progression's chords, ADR 0378) reads this rather than the moment it asked
+    /// (`docs/audio-gotchas.md`: a screen shows what is heard). `nil` until a phrase is placed.
+    private(set) var heard: Heard?
     /// The voice's frames a second, which every frame count is in.
     var sampleRate: Double { voice.sampleRate }
 
@@ -54,7 +65,9 @@ final class QuizGuitar {
     @ObservationIgnored private var bank: GuitarBank?
     @ObservationIgnored private var claim = AudioSessionClaim()
     /// A phrase asked for while the notes were loading, played once they have.
-    @ObservationIgnored private var pending: GuitarPhrase?
+    @ObservationIgnored private var pending: (phrase: GuitarPhrase, play: Int)?
+    /// How many times `play` has been called, which numbers each call.
+    @ObservationIgnored private var plays = 0
     @ObservationIgnored private var placing: Task<Void, Never>?
     @ObservationIgnored private var closing: Task<Void, Never>?
 
@@ -80,21 +93,26 @@ final class QuizGuitar {
         state = .ready
         if let pending {
             self.pending = nil
-            play(pending)
+            placing = Task { [weak self] in await self?.place(pending.phrase, play: pending.play) }
         }
     }
 
     /// Play `phrase`, stopping whatever the last one left sounding. While the notes load it waits for them.
-    func play(_ phrase: GuitarPhrase) {
+    /// Returns the call's number, which `heard` names once the phrase is placed.
+    @discardableResult
+    func play(_ phrase: GuitarPhrase) -> Int {
+        plays += 1
+        let play = plays
         switch state {
         case .ready:
             placing?.cancel()
-            placing = Task { [weak self] in await self?.place(phrase) }
+            placing = Task { [weak self] in await self?.place(phrase, play: play) }
         case .opening:
-            pending = phrase
+            pending = (phrase, play)
         case .closed, .failed:
             break
         }
+        return play
     }
 
     /// Stop what sounds, as the hand lands on the strings, and drop what was still to be picked.
@@ -130,7 +148,7 @@ final class QuizGuitar {
         readings.keptSets = feed.keptStates
     }
 
-    private func place(_ phrase: GuitarPhrase) async {
+    private func place(_ phrase: GuitarPhrase, play: Int) async {
         if !engine.isRunning {
             guard await startEngine() else {
                 state = .failed
@@ -147,6 +165,8 @@ final class QuizGuitar {
         }
         readings.lead = lead
         refreshReadings()
+        let ahead = Double(lead ?? 0) / max(sampleRate, 1) + AVAudioSession.sharedInstance().outputLatency
+        heard = Heard(play: play, startsAt: .now + .seconds(ahead))
     }
 
     /// Start the engine and begin a timeline on it: the voice's own samples. `true` once the audio thread

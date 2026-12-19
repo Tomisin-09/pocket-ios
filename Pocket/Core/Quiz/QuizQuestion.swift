@@ -25,6 +25,16 @@ enum QuizQuestion: Equatable, Sendable {
         }
     }
 
+    /// The neck a neck question was asked on (D12); `nil` for the rest, which every player shares.
+    var instrument: Instrument? {
+        switch self {
+        case .nameTheNote(let question): question.instrument
+        case .twoNotes(let question): question.instrument
+        case .triads(let question): question.instrument
+        case .hearTheGap, .chordTones, .chordTonesByEar, .fillTheGaps, .whichProgression: nil
+        }
+    }
+
     /// What *Hear it* plays (D4). For the quizzes that play when asked (`Quiz.playsWhenAsked`), it's the
     /// question itself.
     var sound: GuitarPhrase {
@@ -36,6 +46,18 @@ enum QuizQuestion: Equatable, Sendable {
         case .chordTones(let question), .chordTonesByEar(let question): question.sound
         case .fillTheGaps(let question): question.sound
         case .whichProgression(let question): question.sound
+        }
+    }
+
+    /// What the tile at `index` under an answer plays, in the order the tiles show: a chord tone in the
+    /// chord-tone quizzes, a note low to high in Triads. `nil` where the answer has no tiles, or the tile no
+    /// place on the neck.
+    func tileSound(_ index: Int) -> GuitarPhrase? {
+        switch self {
+        case .chordTones(let question), .chordTonesByEar(let question):
+            question.choices.indices.contains(index) ? question.sound(of: question.choices[index]) : nil
+        case .triads(let question): question.sound(ofNote: index)
+        case .nameTheNote, .twoNotes, .hearTheGap, .fillTheGaps, .whichProgression: nil
         }
     }
 }

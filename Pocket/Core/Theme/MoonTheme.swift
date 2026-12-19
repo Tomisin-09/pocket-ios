@@ -194,7 +194,7 @@ enum ColorFamily: String, CaseIterable, Sendable {
 ///
 /// A role is a place (Practice, or a space) and a shade of that place's family. The constants below are
 /// the roles `PocketColor` draws; a place that has no filled button (the Library, the Journal, the
-/// Toolkit, the Oracle) never asks for one.
+/// Oracle) never asks for one. The Toolkit's colour has one since the Quizzes wear it (ADR 0378 D7).
 struct ThemeRole: Hashable, Sendable {
     enum Place: CaseIterable, Sendable {
         case practice, library, metronome, journal, toolkit, oracle
@@ -224,6 +224,8 @@ struct ThemeRole: Hashable, Sendable {
     static let toolkit = ThemeRole(place: .toolkit, shade: .text)
     static let toolkitCardWash = ThemeRole(place: .toolkit, shade: .cardWash)
     static let toolkitCircleWash = ThemeRole(place: .toolkit, shade: .circleWash)
+    /// The Quizzes' filled buttons (ADR 0378 D7).
+    static let toolkitButton = ThemeRole(place: .toolkit, shade: .button)
     static let oracle = ThemeRole(place: .oracle, shade: .text)
     static let oracleCardWash = ThemeRole(place: .oracle, shade: .cardWash)
     static let oracleCircleWash = ThemeRole(place: .oracle, shade: .circleWash)

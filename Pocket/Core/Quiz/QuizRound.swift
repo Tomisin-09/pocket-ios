@@ -21,24 +21,28 @@ enum QuizRound {
         Quiz.allCases.filter { ticked.contains($0) && (hasPlan || $0.isFree) }
     }
 
-    /// A round of `length` from `quizzes`: each quiz's share, its missed questions that are coming back
-    /// first and new ones for the rest, spread so no quiz asks twice running while another has questions
-    /// left.
+    /// A round of `length` from `quizzes`, on the player's `instrument`: each quiz's share, its missed
+    /// questions that are coming back first and new ones for the rest, spread so no quiz asks twice
+    /// running while another has questions left. A neck question missed on another instrument waits for
+    /// that neck (D12).
     static func make(quizzes: [Quiz], settings: QuizSettings, length: Int, missed: [MissedQuestion],
+                     on instrument: Instrument = .guitar,
                      using generator: inout some RandomNumberGenerator) -> [Item] {
         let quizzes = Quiz.allCases.filter(quizzes.contains)
         guard !quizzes.isEmpty, length > 0 else { return [] }
         let shares = Self.shares(of: length, among: quizzes, using: &generator)
+        let onThisNeck = missed.filter { ($0.question.instrument ?? instrument) == instrument }
         var asked = QuizAsked()
         var items: [Item] = []
-        for question in MissedQuestions.comingBack(from: missed, within: shares) {
+        for question in MissedQuestions.comingBack(from: onThisNeck, within: shares) {
             asked.record(question)
             items.append(Item(question: question, isBack: true))
         }
         for quiz in quizzes {
             let back = items.filter { $0.question.quiz == quiz }.count
             for _ in 0..<max(0, (shares[quiz] ?? 0) - back) {
-                let question = QuizMaker.question(for: quiz, settings: settings, asked: asked, using: &generator)
+                let question = QuizMaker.question(for: quiz, settings: settings, on: instrument, asked: asked,
+                                                  using: &generator)
                 asked.record(question)
                 items.append(Item(question: question, isBack: false))
             }
@@ -107,15 +111,16 @@ struct QuizAsked: Sendable {
 
 /// Makes a quiz's next question from its settings (D2).
 enum QuizMaker {
-    static func question(for quiz: Quiz, settings: QuizSettings, asked: QuizAsked,
-                         using generator: inout some RandomNumberGenerator) -> QuizQuestion {
+    static func question(for quiz: Quiz, settings: QuizSettings, on instrument: Instrument = .guitar,
+                         asked: QuizAsked, using generator: inout some RandomNumberGenerator) -> QuizQuestion {
         switch quiz {
         case .nameTheNote:
-            .nameTheNote(.make(range: settings.noteRange, asked: asked.spots, using: &generator))
+            .nameTheNote(.make(range: settings.noteRange, on: instrument, asked: asked.spots, using: &generator))
         case .twoNotes:
-            .twoNotes(.make(intervals: settings.twoNotesIntervals, asked: asked.twoNotes, using: &generator))
+            .twoNotes(.make(intervals: settings.twoNotesIntervals, on: instrument, asked: asked.twoNotes,
+                            using: &generator))
         case .triads:
-            .triads(.make(kinds: settings.triadKinds, asked: asked.triads, using: &generator))
+            .triads(.make(kinds: settings.triadKinds, on: instrument, asked: asked.triads, using: &generator))
         case .hearTheGap:
             .hearTheGap(.make(intervals: settings.gapIntervals, plays: settings.gapPlays, previous: asked.gap,
                               using: &generator))

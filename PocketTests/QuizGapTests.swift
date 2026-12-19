@@ -84,7 +84,7 @@ final class QuizGapTests: XCTestCase {
 
     func testTheAnswersShapeStartsAtTheAStringsFifthFret() {
         func shape(_ interval: Int) -> GapQuestion.Shape {
-            GapQuestion(interval: interval, direction: .ascending, first: 50, choices: []).shape
+            GapQuestion(interval: interval, direction: .ascending, first: 50, choices: []).shape(on: .guitar)
         }
         XCTAssertEqual(shape(3), GapQuestion.Shape(root: NeckSpot(string: 4, fret: 5),
                                                    sameString: NeckSpot(string: 4, fret: 8),

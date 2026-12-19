@@ -131,6 +131,46 @@ enum UITestHooks {
     /// finds the wall by this rather than by what it says.
     static let planWallHeadline = "plan.wallHeadline"
 
+    // MARK: The quizzes (ADR 0378). Found by these, never by their words, which are working names.
+
+    /// Home's Learn tile beside Toolkit.
+    static let quizzesTile = "home.quizzesTile"
+    /// A row's tick, and its arrow (or lock), by `Quiz.rawValue` (`nameTheNote`, `twoNotes`, …).
+    static func quizRow(_ rawValue: String) -> String { "quizzes.row.\(rawValue)" }
+    static func quizOptions(_ rawValue: String) -> String { "quizzes.options.\(rawValue)" }
+    /// The bar's length pills, by the number of questions, and *Start*.
+    static func quizLength(_ count: Int) -> String { "quizzes.length.\(count)" }
+    static let quizStart = "quizzes.start"
+    /// A settings sheet's *Done*, and an interval's chip in it, by semitones.
+    static let quizSheetDone = "quizzes.sheetDone"
+    static func quizIntervalChip(_ semitones: Int) -> String { "quizzes.interval.\(semitones)" }
+    /// A tile under an answer, by its place: a chord tone, or a Triads note.
+    static func quizTile(_ index: Int) -> String { "quiz.tile.\(index)" }
+    /// A round: its close button, counter, title, *From last round*, big play button and hint.
+    static let quizEndRound = "quiz.endRound"
+    static let quizCounter = "quiz.counter"
+    static let quizTitle = "quiz.title"
+    static let quizFromLastRound = "quiz.fromLastRound"
+    static let quizPlay = "quiz.play"
+    static let quizHint = "quiz.hint"
+    /// An answer, by its value: a note's pitch class, an interval's semitones, an inversion's or an option's
+    /// place, a chord tone's semitones.
+    static func quizChip(_ value: Int) -> String { "quiz.chip.\(value)" }
+    /// Fill the gaps: a chip by its numeral, a chord's place, and *Check*.
+    static func quizFillChip(_ numeral: String) -> String { "quiz.fill.\(numeral)" }
+    static func quizSlot(_ place: Int) -> String { "quiz.slot.\(place)" }
+    static let quizCheck = "quiz.check"
+    /// The answer's card: its headline, *Hear it*, *Hear yours* and *Next*.
+    static let quizHeadline = "quiz.headline"
+    static let quizHearIt = "quiz.hearIt"
+    static let quizHearYours = "quiz.hearYours"
+    static let quizNext = "quiz.next"
+    /// The end: the count, a missed question's row, *Another round* and *Done*.
+    static let quizScore = "quiz.score"
+    static let quizMissedRow = "quiz.missedRow"
+    static let quizAnotherRound = "quiz.anotherRound"
+    static let quizDone = "quiz.done"
+
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"
     /// A card on the Theme screen, by `MoonTheme.rawValue` (`blood`, `harvest`, …).

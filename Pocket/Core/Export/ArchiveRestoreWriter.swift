@@ -63,6 +63,7 @@ struct RestoredLibrary {
     var savedProgressions: [SavedProgression] = []
     var writtenTabs: [WrittenTab] = []
     var metronomePresets: [MetronomePreset] = []
+    var missedQuizQuestions: [MissedQuizQuestion] = []
     var routines: [(routine: Routine, items: [RoutineItem])] = []
     var goals: [Goal] = []
     var longTermGoals: [LongTermGoal] = []
@@ -95,7 +96,7 @@ struct RestoredLibrary {
     var rowCount: Int {
         songs.count + exercises.count + savedChords.count + savedProgressions.count + writtenTabs.count
             + routines.count + goals.count + longTermGoals.count + runs.count + journal.count + takes.count
-            + metronomePresets.count + (profile == nil ? 0 : 1)
+            + metronomePresets.count + missedQuizQuestions.count + (profile == nil ? 0 : 1)
     }
 
     /// Write the graph into `context`, in the one order that works.
@@ -130,6 +131,7 @@ struct RestoredLibrary {
         savedProgressions.forEach(context.insert)
         writtenTabs.forEach(context.insert)
         metronomePresets.forEach(context.insert)
+        missedQuizQuestions.forEach(context.insert)
         for (routine, items) in routines {
             let references = routine.references
             context.insert(routine)
@@ -185,6 +187,8 @@ enum ArchiveRestoreWriter {
         keys.savedProgressionUIDs = Set(((try? context.fetch(FetchDescriptor<SavedProgression>())) ?? []).map(\.uid))
         keys.writtenTabUIDs = Set(((try? context.fetch(FetchDescriptor<WrittenTab>())) ?? []).map(\.uid))
         keys.metronomePresetUIDs = Set(((try? context.fetch(FetchDescriptor<MetronomePreset>())) ?? []).map(\.uid))
+        keys.missedQuizQuestionUIDs = Set(((try? context.fetch(FetchDescriptor<MissedQuizQuestion>())) ?? [])
+            .map(\.uid))
         keys.routineUIDs = Set(((try? context.fetch(FetchDescriptor<Routine>())) ?? []).map(\.uid))
         keys.goalUIDs = Set(((try? context.fetch(FetchDescriptor<Goal>())) ?? []).map(\.uid))
         keys.longTermGoalUIDs = Set(((try? context.fetch(FetchDescriptor<LongTermGoal>())) ?? []).map(\.uid))
@@ -234,6 +238,7 @@ enum ArchiveRestoreWriter {
         addSavedProgressions(archive.savedProgressions ?? [], existing: existing, into: &landing)
         addWrittenTabs(archive.writtenTabs ?? [], existing: existing, into: &landing)
         addMetronomePresets(archive.metronomePresets ?? [], existing: existing, into: &landing)
+        addMissedQuizQuestions(archive.missedQuizQuestions ?? [], existing: existing, into: &landing)
         addRoutines(archive.routines, existing: existing, into: &landing, resolver: resolver)
         addGoals(archive, existing: existing, into: &landing, resolver: resolver)
         addRuns(archive.practiceRuns, existing: existing, into: &landing)

@@ -4,7 +4,12 @@ import Foundation
 /// plays it at, and where each stops. A string struck again stops its last note over 25 ms, and so does a
 /// string a phrase lets go of (ADR 0362 D4). A new phrase stops whatever the last left sounding, as the
 /// hand lands on the strings (60 ms), and drops whatever the last still had to play, so one question's
-/// sound never runs on under the next one's.
+/// sound never runs on under the next one's, beyond a note already being let go, which takes 0.15 s.
+///
+/// **A note rings for a time set by its pitch, then the hand lets it go** (`ringSeconds(midi:)`). The
+/// recordings ring on for four to six seconds, and on the phone (2026-12-19) Tomisin heard that as too
+/// long, single notes and chords alike, the high strings most: they're brought up the most to a note
+/// alone's loudness, up to 9.6 dB for E5, and their tails come up with them.
 ///
 /// **Every note alone is as loud as the next.** The recordings aren't: at their loudest 400 ms, G2 comes in
 /// at −15.3 LUFS and E5 at −32.6, the high notes the quietest. The band only ever strums them, and a strum
@@ -35,12 +40,28 @@ struct QuizGuitarScore: Sendable {
 
     private static let loudestRecording = recordedLoudness.values.max() ?? noteLoudness
 
+    /// How long the low E's open string rings before the hand lets it go, and the high e's 12th fret: the
+    /// two ends of the recording (D6). The notes between ring for times in proportion to their pitch, so a
+    /// strum thins out from the top, as a guitar's does.
+    static let lowestRing = 2.5
+    static let highestRing = 1.5
+    /// How long a note takes to die away once let go: slower than the hand landing on the strings (60 ms),
+    /// so a note fades rather than stops.
+    static let letGoSeconds = 0.15
+
+    /// How long a note at `midi` rings before it's let go: `lowestRing` at E2, `highestRing` at E5.
+    static func ringSeconds(midi: Int) -> Double {
+        let along = min(max(Double(midi - 40) / Double(76 - 40), 0), 1)
+        return lowestRing + (highestRing - lowestRing) * along
+    }
+
     /// One string sounding, on the timeline.
     struct Note: Equatable, Sendable {
         let string: Int
         let midi: Int
         let start: Int64
-        /// Where its damping begins: `Int64.max` until it is stopped.
+        /// Where its damping begins: where the hand lets it go (`ringSeconds(midi:)`), or sooner where it's
+        /// stopped. `Int64.max` would ring until stopped.
         var end: Int64 = .max
         /// How many frames it takes to die away once stopped: at least 1.
         var damp: Int64 = 1
@@ -86,6 +107,7 @@ struct QuizGuitarScore: Sendable {
                 < (rhs.element.sample, rhs.element.event.rank, rhs.offset)
         }
         let restrike = GuitarHand.frames(GuitarStrumming.restrikeSeconds, sampleRate)
+        let letGo = GuitarHand.frames(Self.letGoSeconds, sampleRate)
         for (_, timed) in ordered {
             switch timed.event {
             case .lift(let strings):
@@ -93,7 +115,9 @@ struct QuizGuitarScore: Sendable {
             case let .pick(spot, share):
                 guard let midi = GuitarPhrase.midi(spot) else { continue }
                 stop([spot.string], at: timed.sample, damp: restrike)
-                notes.append(Note(string: spot.string, midi: midi, start: timed.sample, share: share))
+                let rings = GuitarHand.frames(Self.ringSeconds(midi: midi), sampleRate)
+                notes.append(Note(string: spot.string, midi: midi, start: timed.sample, end: timed.sample + rings,
+                                  damp: letGo, share: share))
             }
         }
         version += 1

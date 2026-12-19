@@ -23,6 +23,10 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     let target: NeckSpot
     /// *Which interval?*: four, rising. Empty otherwise.
     let choices: [Int]
+    /// The neck it was asked on: a bass player's has four strings (D12).
+    var instrument: Instrument = .guitar
+
+    var neck: QuizNeck { .of(instrument) }
 
     /// The farthest the other note sits from the root's fret, so the two fit one hand.
     static let reach = 5
@@ -54,7 +58,8 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     var firstFret: Int { Self.window(around: [root.fret, target.fret] + (start.map { [$0.fret] } ?? [])) }
 
     /// Whether the two strings lie either side of the G and B, so the shape moves up a fret there (D4).
-    var crossesTheGBStep: Bool { QuizNeck.guitar.crossesTheOddStep(root.string, target.string) }
+    /// A bass has no such step.
+    var crossesTheGBStep: Bool { neck.crossesTheOddStep(root.string, target.string) }
 
     /// *Which interval?*: whether `pick` is the interval the two make.
     func isRight(_ pick: Int) -> Bool { ask == .whichInterval && pick == interval }
@@ -71,25 +76,24 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     /// What a tapped note is to the root, in semitones, negative below it: a wrong tap is labelled with
     /// what it actually was (D4).
     func interval(of tap: NeckSpot) -> Int? {
-        guard let note = QuizNeck.guitar.midi(tap), let rootNote = QuizNeck.guitar.midi(root) else { return nil }
+        guard let note = neck.midi(tap), let rootNote = neck.midi(root) else { return nil }
         return note - rootNote
     }
 
     /// What *Hear it* plays: the root, then the other note, then the two together.
-    var sound: GuitarPhrase { QuizSound.twoNotes(root, target) }
+    var sound: GuitarPhrase { QuizSound.twoNotes(neck.played(root), neck.played(target)) }
 
     /// *Hear yours* for *Which interval?*: the root and the interval picked, on the answer string where it
     /// fits, otherwise on the string nearest it.
     func sound(ofPick pick: Int) -> GuitarPhrase? {
-        let neck = QuizNeck.guitar
         guard let rootNote = neck.midi(root),
               let spot = neck.spot(of: rootNote + pick, on: target.string)
                 ?? neck.spot(of: rootNote + pick, beside: root) else { return nil }
-        return QuizSound.twoNotes(root, spot)
+        return QuizSound.twoNotes(neck.played(root), neck.played(spot))
     }
 
     /// *Hear yours* for a tap.
-    func sound(ofTap tap: NeckSpot) -> GuitarPhrase { QuizSound.twoNotes(root, tap) }
+    func sound(ofTap tap: NeckSpot) -> GuitarPhrase { QuizSound.twoNotes(neck.played(root), neck.played(tap)) }
 
     /// The first of seven frets that show every note: the nut when they all sit at or below the 6th,
     /// otherwise the notes as near the middle as the neck allows, so the 12th is the last fret shown.
@@ -101,6 +105,7 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
 
     /// Whether `other` asks the same as this: the choices aside, which are drawn at random.
     func asksTheSame(as other: TwoNotesQuestion) -> Bool {
-        (ask, root, interval, from, target) == (other.ask, other.root, other.interval, other.from, other.target)
+        (ask, root, interval, from, target, instrument)
+            == (other.ask, other.root, other.interval, other.from, other.target, other.instrument)
     }
 }

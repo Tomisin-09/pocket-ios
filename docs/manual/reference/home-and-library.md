@@ -39,19 +39,16 @@ three scales. The strip is not there at all until you have practised something �
 therefore, is the way in.
 
 **The destinations** are tiles, two to a row, under three headings. Each is a glyph and a name in its
-own colour, and the colour is how you find it again. The one exception is on purpose: the tile beside
-Toolkit wears the Toolkit's colour, because whatever it opens is a Toolkit tool.
+own colour, and the colour is how you find it again. The one exception is on purpose: `Puzzles`
+wears the Toolkit's colour, because the two are the Learn section's two doors.
 
 - **`Practice`** opens the [Practice hub](practice.md); **`Metronome`** beside it opens over the
   whole screen.
 - **`Your stuff`** holds **`Song library`** and **`Journal`**.
-- **`Learn`** holds **`Toolkit`** and, beside it, **a tile of your own**.
+- **`Learn`** holds **`Toolkit`** and, beside it, **`Puzzles`**.
 
-**The tile beside Toolkit** opens one of the Toolkit's tools: **`My tabs`** until you change it. It
-takes that tool's name and glyph, so it always says where it goes. **Hold it** and pick another
-from the menu: `My chords`, `My progressions`, `Tuner`, `Glossary` or `Help & FAQs`. The same choice
-is in [Settings ▸ Practice](settings.md#practice) under `Beside Toolkit`. Until you have changed it
-once, it carries `Hold to change` under its name.
+**`Puzzles`** opens the list of [puzzles](../puzzles.md) on the neck, intervals and progressions. It
+carries no lock: the list opens for everyone, and a puzzle that needs the plan shows its own.
 
 The tiles carry no description. VoiceOver still reads one — *Practice, your exercises and training
 runs* — so nothing was lost from the spoken screen. Before you have added a song, the `Song library`
