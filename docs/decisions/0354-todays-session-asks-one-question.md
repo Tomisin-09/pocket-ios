@@ -7,6 +7,9 @@
   work merged. Tomisin was offline for the build and asked for the details left open to be decided
   and written down here for review: those are marked **Decided in the build**.
 - **Date:** 2026-12-10
+- **Amended by:** ADR 0380 (2026-12-19) — **D2**: the away switch's line reads *Built from your loops and
+  saved puzzles*, since a saved round of puzzles can be in an away session. It is no wider than the line
+  below, so it is still one line.
 - **Amends:** ADR 0171 D6 (the ranked list's one editable surface moves into the Goals sheet, and its
   own screen goes, D7), D8 (*This session* becomes the *Today* tab, D3), D10 (*Build from* and the
   read-only long-term section give way to two switches and a sentence, D4) and D11 (*Clear* goes,

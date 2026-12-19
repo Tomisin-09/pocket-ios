@@ -128,7 +128,8 @@ way.
 
 Underneath, the block is just its own run screen. An exercise block is the exercise run screen with
 its settings and its staircase; a loop block is the loop; a song block plays the song, round and round
-until you tap **Done** (or once through, with **Loop song blocks** off). What
+until you tap **Done** (or once through, with **Loop song blocks** off); a block of saved puzzles asks a
+round of its [puzzles](puzzles.md), one round a run. What
 drops out is authoring and review: you cannot edit a block's shape or change its meter here, and the
 takes and journal bar is not on this screen either. A routine is where you play the thing. The
 **quick note** button stays, because a routine block is exactly where a note tends to be owed — and
@@ -140,7 +141,8 @@ block it sits under the play-along speed once the song is playing. On an active 
 **Your own practice** block it is at the bottom right, in a bar that also shows the time left when the
 block has a length. While you type a note, **Done** steps out of the way and the time left stays.
 
-Every block gets a **3 · 2 · 1** count-in, so an auto-started block never begins mid-stride.
+Every block gets a **3 · 2 · 1** count-in, so an auto-started block never begins mid-stride. A block of
+saved puzzles has no beat to count in, and waits for its **Start**.
 
 ### Tuning up
 
@@ -213,7 +215,8 @@ gives way to *Saved to your routines*.
 **Settings ▸ Routines** holds five:
 
 - **Auto-start blocks** — whether each block begins on its own. The first block always waits for a
-  deliberate start.
+  deliberate start, and so does a block of saved puzzles: a round needs no instrument, so there are no
+  hands to keep busy.
 - **Advance automatically** — whether to skip the between-blocks screen entirely.
 - **Rest length** — how long a rest lasts.
 - **Loop song blocks** — whether a song block repeats as an open jam rather than ending.

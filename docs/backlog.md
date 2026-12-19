@@ -312,7 +312,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
   whether the eight earlier puzzles' choices play after the answer (ADR 0378, Open). The
   full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
-  site's lines are owed with the release. **Slice 4**, save as exercise, is next. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
+  site's lines are owed with the release. **Slice 4, save as exercise, built** on `pocket-559-save-puzzles-as-exercise` (2026-12-19) and decided by **ADR 0380**: New puzzles, *Edit puzzles*, rounds as runs, a block that waits for its Start, away sessions, the planner's rounds and the goal fix. Open there: 12 s a question, the away outline's *listening work*, and the block Done screen's *How clean did that feel?*. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
   strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no
   new sound. A real bass would need a recording of its own: Karoryfer Growlybass is listed as CC0, not
   yet checked.

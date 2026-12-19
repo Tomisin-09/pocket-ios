@@ -146,3 +146,49 @@ Red Moon keeps which questions you missed, not your score. The missed ones are i
 everything else (Settings ▸ Your data). A round that reaches its end goes in the
 [Practice log](journal-and-practice-log.md) as **Puzzles**, with its time, at most a minute a
 question. It belongs to no goal, so a goal breakdown counts it under **Free play**.
+
+## Keeping a round as an exercise
+
+A round you come back to can live in your exercises: its puzzles, their settings and how many questions
+it asks, ready to start from the library, a routine or today's session.
+
+**Save as exercise** is in the list's toolbar, and under **Another round** at the end of a round. It
+opens **New puzzles**, named by its puzzles: one puzzle's own name, *Fretboard puzzles* for one group's,
+*Mixed puzzles* for more. Change the name there, or later in Exercise details. **Change puzzles** ticks
+others, **Questions** sets 10, 15 or 20, and **Works on** shows the skills its puzzles serve, which
+follow the puzzles rather than being chosen. **Create** adds it to your exercises and opens it. Saving
+makes an exercise, so it needs the plan, as **New exercise** does.
+
+<!-- shot: puzzles/new-puzzles | role: screen
+     | alt: New puzzles, named Two notes, with its puzzle, Change puzzles, Questions and Works on
+     | state: Home ▸ Puzzles, Two notes ticked alone, Save as exercise -->
+
+### Playing it
+
+It opens on its own screen: how many questions each round asks, its puzzles with their settings, what it
+works on, and **Start**. Its rounds are the list's rounds, and one that reaches its end counts as
+practising the exercise: it goes in your log against it, and the questions you missed come back as they
+do from the list. At the end, **Another round** asks again, and **Done** goes on to the exercise's Done
+screen, where you rate how it went and can leave a note. There is no tempo, and the rating is yours:
+Red Moon never marks a round.
+
+### Changing its puzzles
+
+**Edit puzzles**, under its puzzles, opens the list on the exercise's round: tick or untick puzzles,
+change their settings, pick how many questions. **Works on** follows the ticks, and **Done** keeps the
+change. The name stays as it is; rename it in Exercise details. A round saved by a newer version of
+Red Moon, with puzzles or settings this one doesn't know, isn't offered **Edit puzzles**, so nothing
+this version can't see is lost.
+
+### In routines and today's session
+
+In a routine, a block of saved puzzles asks one round a run, and waits for you to tap **Start**, even
+with **Auto-start blocks** on. See [Routines](routines.md).
+
+A saved round needs no instrument, so an **Away from your instrument** session can hold it beside your
+loops, and the session gives its block as many rounds as fill its time. A goal with note names or
+intervals that nothing in your library works on yet offers **New Puzzles exercise**, which opens New
+puzzles on **Name the note** or **Two notes**. See [Sessions](sessions.md).
+
+Sent to someone, it arrives as its puzzles, and they see which before they add it: see
+[Exercises](exercises.md).

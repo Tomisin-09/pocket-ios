@@ -20,6 +20,8 @@
 
   The words on screen are the canvas's, and every puzzle's name is still a working name (0378, Open).
 - **Date:** 2026-12-19
+- **Amended by:** ADR 0380 (2026-12-19) — **Open**: *Which skills the three serve when saved* is decided
+  there (its D4), as the likely mapping below had it.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when
