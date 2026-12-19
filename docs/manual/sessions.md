@@ -34,15 +34,17 @@ longest.
 ### Away from your instrument
 
 The switch under the lengths builds the session for a commute or a quiet room instead: listening
-work, drawn from your own loops, with nothing to hold and nothing to plug in. With it on, each length
-says how many blocks of listening work it builds, since there is no warm-up and no play-through away
-from the instrument.
+work, drawn from your own loops, and your saved puzzles, with nothing to hold and nothing to plug
+in. With it on, each length says how many blocks of listening work it builds, since there is no
+warm-up and no play-through away from the instrument.
 
 It is a fact about this afternoon rather than a setting, so it is off again next time you come here.
 
-Because that session is built from loops, it needs loops: if you have not marked any yet, the app
-says so rather than building something empty. A **Your own practice** exercise ticked as needing no
-instrument can turn up in one too — see [Exercises](exercises.md).
+Because that session is built from loops and saved puzzles, it needs one or the other: if you have
+neither yet, the app says so rather than building something empty. A saved round of puzzles needs
+nothing ticked, since nothing in it wants an instrument — see [Puzzles](puzzles.md). A **Your own
+practice** exercise ticked as needing no instrument can turn up in one too — see
+[Exercises](exercises.md).
 
 ## What steers it: your goals
 
@@ -136,8 +138,9 @@ all of them.
   **Save** stays unavailable until at least one is kept. Under each skill is what it would actually
   bring from your library — *2 exercises · 1 loop*, say — worked out exactly the way the session
   will be. A kept skill that brings nothing says *Nothing in your library yet*, and below it either
-  a button that makes the kind of exercise that works on it — **Write your own practice for it**,
-  for a skill no kind of drill works on, or one of your own — or a line saying what would. The **ⓘ**
+  a button that makes the kind of exercise that works on it — **New Puzzles exercise** for note
+  names or intervals, which opens New puzzles on the puzzle for it, or **Write your own practice for
+  it**, for a skill no kind of drill works on, or one of your own — or a line saying what would. The **ⓘ**
   beside any skill says what it is, which kinds of drill and loop work on it, and what comes
   before it.
 - **Target song** — this row appears only when you have kept a skill that needs a song to mean
@@ -244,7 +247,7 @@ an informed one; where they agree it stays quiet.
 
 If nothing resolves, the app says **Nothing to schedule yet** instead of pushing an empty session,
 and tells you which thing is missing — an exercise to draw from, a target song on a "learn a song"
-goal, or, for an away-from-your-instrument session, a loop.
+goal, or, for an away-from-your-instrument session, a loop or a saved round of puzzles.
 
 ## A quick session, without the questions
 

@@ -41,16 +41,49 @@ final class GoalSkillReachUITests: UITestCase {
         leave(by: app.buttons["Cancel"], in: app)
     }
 
+    /// ADR 0380 D6: under a knowledge skill that nothing reaches, the fix is a saved round of puzzles, not a
+    /// freeform block. *Intervals*, in *Learn the fretboard*, reaches nothing here: the saved-puzzles tests save
+    /// Name the note and Find the note, whose skill is note names, and nothing else states it. Its fix opens New
+    /// puzzles on Two notes, and Cancel leaves the store as it found it.
+    @MainActor
+    func testANoteNamesGoalsIntervalsOfferNewPuzzlesOnTwoNotes() {
+        let app = launchApp()
+        openNewGoalEditor(from: "Learn the fretboard, Know what note", in: app, keepingTheQuestion: true)
+
+        let skill = app.buttons["Intervals"]
+        XCTAssertTrue(skill.waitForExistence(timeout: Self.uiTimeout), "no Intervals row")
+        let fix = app.buttons[UITestHooks.goalSkillFix("know.intervals")]
+        XCTAssertTrue(fix.waitForExistence(timeout: Self.uiTimeout),
+                      "Intervals shows no fix, so it reaches '\(skill.value as? String ?? "")' in this store")
+        XCTAssertEqual(fix.label, "New Puzzles exercise")
+        XCTAssertTrue(scrollIntoReach(fix, in: app), "the fix never came into reach")
+        keep(app, "Learn the fretboard")
+        fix.tap()
+
+        let name = app.textFields[UITestHooks.exerciseNameField]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.uiTimeout), "the fix didn't open New puzzles")
+        XCTAssertTrue((name.value as? String ?? "").hasPrefix("Two notes"), "named \(String(describing: name.value))")
+        XCTAssertTrue(app.buttons[UITestHooks.newPuzzlesRow("twoNotes")].exists, "it isn't on Two notes")
+        XCTAssertFalse(app.buttons[UITestHooks.newPuzzlesRow("hearTheGap")].exists, "a second puzzle came with it")
+        keep(app, "New puzzles from a goal")
+
+        app.navigationBars["New puzzles"].buttons["Cancel"].tap()
+        XCTAssertTrue(fix.waitForExistence(timeout: Self.uiTimeout), "Cancel didn't go back to the goal")
+        leave(by: app.buttons["Cancel"], in: app)
+    }
+
     // MARK: - Steps
 
     /// Home → Practice → Start today's session → Edit goals → Add a goal for today → the named
     /// template, stopping on the editor.
+    /// `keepingTheQuestion` keeps a screenshot of the question screen on the way, for its away switch's line.
     @MainActor
-    private func openNewGoalEditor(from template: String, in app: XCUIApplication) {
+    private func openNewGoalEditor(from template: String, in app: XCUIApplication, keepingTheQuestion: Bool = false) {
         let practice = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Practice,")).firstMatch
         XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "no Practice card on Home")
         XCTAssertTrue(tap(practice, until: app.navigationBars["Practice"], in: app), "the Practice tap never landed")
         openTodaysSession(in: app)
+        if keepingTheQuestion { keep(app, "Today's session") }
         openGoalsSheet(in: app)
 
         let add = app.buttons["Add a goal for today"]
@@ -63,5 +96,14 @@ final class GoalSkillReachUITests: UITestCase {
         row.tap()
         XCTAssertTrue(app.buttons["Normal"].waitForExistence(timeout: Self.uiTimeout),
                       "the goal editor never opened")
+    }
+
+    /// A screenshot kept with the result, to look at what the test walked through.
+    @MainActor
+    private func keep(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 }

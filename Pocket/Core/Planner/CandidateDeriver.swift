@@ -103,7 +103,8 @@ enum CandidateDeriver {
     /// is the player. This is what makes an off-guitar session more than three ear blocks —
     /// transcription, note-name drilling, songwriting, a teacher's listening assignment all arrive
     /// this way. Nothing is inferred from the prose (ADR 0136 F8); an undeclared block is dropped like
-    /// any other exercise.
+    /// any other exercise. A saved round of puzzles survives without declaring anything: it's answered
+    /// with a tap, and nothing in it wants an instrument (ADR 0378 D8, ADR 0380 D6).
     static func constrained(_ candidates: [PlannerCandidate], to constraint: SessionConstraint,
                             library: PlannerLibrary) -> [PlannerCandidate] {
         guard constraint.isRestricted else { return candidates }

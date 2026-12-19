@@ -35,7 +35,7 @@ A button and three shelves. Each shelf is one row; swipe it sideways for more, a
   minutes and what it is built as, such as *A warm-up, six blocks and a play-through*. Tapping one
   builds the session and opens it on the review screen. The one matching how long you said you
   practise most days carries `Your usual`.
-- **`Away from your instrument`** — a switch, with `Listening work built from your own loops` under
+- **`Away from your instrument`** — a switch, with `Built from your loops and saved puzzles` under
   it. With it on, each length says how many blocks of listening work it builds. It resets each time.
 - **`Shaped by`**, pinned at the bottom — a sentence saying which goals the session will follow, and
   `Edit goals`, which opens the Goals sheet.

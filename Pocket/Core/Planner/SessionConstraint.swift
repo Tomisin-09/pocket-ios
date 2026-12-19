@@ -34,11 +34,13 @@ enum SessionConstraint: String, CaseIterable, Identifiable, Equatable {
 
     /// The line under the switch on the question screen (ADR 0354 D2): what the player gets, and
     /// honestly what it is built from. It replaced a two-sentence caption behind an ⓘ: the switch
-    /// sits under the lengths, and one line is what fits there without pushing them up.
+    /// sits under the lengths, and one line is what fits there without pushing them up. Saved puzzles
+    /// are in it since ADR 0380 D6, so it names them beside the loops, in no more width than the old
+    /// *Listening work built from your own loops* took.
     var subtitle: String {
         switch self {
         case .none: return "Drills, loops and a play-through"
-        case .offGuitar: return "Listening work built from your own loops"
+        case .offGuitar: return "Built from your loops and saved puzzles"
         }
     }
 

@@ -210,6 +210,8 @@ enum UITestHooks {
     static let editPuzzlesDone = "editPuzzles.done"
     static let editPuzzlesWorksOn = "editPuzzles.worksOn"
     static func editPuzzlesLength(_ count: Int) -> String { "editPuzzles.length.\(count)" }
+    /// A goal skill's fix button, by the skill's id: two skills can show the same words.
+    static func goalSkillFix(_ skillID: String) -> String { "goalSkill.fix.\(skillID)" }
 
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"

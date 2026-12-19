@@ -60,6 +60,9 @@ struct GoalSkillRow: View {
         switch fix {
         case .makeExercise(let template):
             fixButton("New \(template.displayName) exercise", fix)
+        case .savePuzzles:
+            // Said as a drill's fix is; New puzzles opens on the puzzle (ADR 0380 D6).
+            fixButton("New \(ExerciseTemplate.quiz.displayName) exercise", fix)
         case .makeFreeform:
             // The template's player-facing name, never the code's "freeform" (ADR 0216).
             fixButton("Write your own practice for it", fix)
@@ -79,6 +82,7 @@ struct GoalSkillRow: View {
                 .foregroundStyle(PocketColor.practice)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(UITestHooks.goalSkillFix(skillID))
     }
 
     private func hint(_ text: String) -> some View {

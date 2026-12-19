@@ -150,8 +150,32 @@ final class SkillAssociationTests: XCTestCase {
         XCTAssertEqual(SkillAssociation.fix(for: "rep.learn-song"), .pickTargetSong)
     }
 
+    /// ADR 0380 D6 (0378 D8 amending 0139 O7): the two skills only retired Theory served are offered a saved
+    /// round of puzzles, on the puzzle that works on each most centrally. A skill that a type the player can
+    /// create, or a loop, already answers keeps that answer, though puzzles serve it too.
+    func testAKnowledgeSkillNoDrillServesIsOfferedASavedRoundOfPuzzles() {
+        XCTAssertEqual(SkillAssociation.fix(for: "know.notes"), .savePuzzles(.nameTheNote))
+        XCTAssertEqual(SkillAssociation.fix(for: "know.intervals"), .savePuzzles(.twoNotes))
+        XCTAssertEqual(SkillAssociation.fix(for: "know.chord-construction"), .makeExercise(.chords),
+                       "a type the player can create comes first")
+        XCTAssertEqual(SkillAssociation.fix(for: "scale.major-minor"), .makeExercise(.scales))
+        XCTAssertEqual(SkillAssociation.fix(for: "ear.relative-pitch"), .runLoopIn(.ear), "a loop comes first")
+    }
+
+    func testThePreferredPuzzleListsTheSkillEarliest() {
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "know.notes"), .nameTheNote,
+                       "Find the note lists it first too: a tie goes to the list's order")
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "know.intervals"), .twoNotes,
+                       "Hear the gap lists it second, after relative pitch")
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "know.chord-construction"), .triads)
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "ear.relative-pitch"), .hearTheGap)
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "scale.major-minor"), .numbersInAKey)
+        XCTAssertNil(SkillAssociation.preferredPuzzle(forSkill: "create.songwriting"))
+    }
+
     func testEverythingElseIsAFreeformBlockThatStatesIt() {
-        XCTAssertEqual(SkillAssociation.fix(for: "know.notes"), .makeFreeform, "only retired Theory serves it")
+        XCTAssertEqual(SkillAssociation.fix(for: "create.songwriting"), .makeFreeform,
+                       "only retired Theory serves it, and no puzzle")
         XCTAssertEqual(SkillAssociation.fix(for: "rhythm.syncopation"), .makeFreeform, "only retired Rhythm")
         XCTAssertEqual(SkillAssociation.fix(for: "fret.vibrato"), .makeFreeform, "no type serves it")
         XCTAssertEqual(SkillAssociation.fix(for: SkillAssociation.customID(UUID())), .makeFreeform)
@@ -162,6 +186,9 @@ final class SkillAssociationTests: XCTestCase {
         for skill in TechniqueTaxonomy.all {
             if case .makeExercise(let template) = SkillAssociation.fix(for: skill.id) {
                 XCTAssertTrue(ExerciseTemplate.creatable.contains(template), "\(skill.id) offers \(template)")
+            }
+            if case .savePuzzles(let quiz) = SkillAssociation.fix(for: skill.id) {
+                XCTAssertTrue(quiz.skills.contains(skill.id), "\(skill.id) offers \(quiz), which doesn't serve it")
             }
         }
     }

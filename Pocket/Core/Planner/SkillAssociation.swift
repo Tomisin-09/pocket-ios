@@ -134,21 +134,37 @@ enum SkillAssociation {
         case runLoopIn(LoopRunMode)
         /// A repertoire skill — the goal's own **Target song** row is the fix, already on screen.
         case pickTargetSong
-        /// No type the player can create works on it by default: a retired type's skill (`know.*`
-        /// through Theory), one no type covers (bends, vibrato), or one the player made. A freeform
+        /// No type the player can create works on it, but a saved round of puzzles does (ADR 0378 D8,
+        /// amending 0139 O7): offer New puzzles on the puzzle that works on it most centrally
+        /// (ADR 0380 D6).
+        case savePuzzles(Quiz)
+        /// No type the player can create works on it by default, and no puzzle does: a retired type's
+        /// skill (Rhythm's, or songwriting through Theory), one no type covers (bends, vibrato), or one
+        /// the player made. A freeform
         /// block that **states** it is the route that always exists — the player writes the
         /// practice and says what it is for (ADR 0139 O6's *declared, never inferred*).
         case makeFreeform
     }
 
     /// The single fix to offer for `skillID`, in order of how directly it answers the skill: a drill
-    /// of a type that already works on it, then a way to run a loop, then a target song, and
-    /// otherwise a freeform block that states it. Every skill has one.
+    /// of a type that already works on it, then a way to run a loop, then a target song, then a saved
+    /// round of puzzles, and otherwise a freeform block that states it. Every skill has one.
     static func fix(for skillID: String) -> Fix {
         if let template = preferredTemplate(forSkill: skillID) { return .makeExercise(template) }
         if let mode = SkillFamilyMap.directLoopMode(forSkill: skillID) { return .runLoopIn(mode) }
         if TechniqueTaxonomy.mode(skillID)?.isRepertoire == true { return .pickTargetSong }
+        if let quiz = preferredPuzzle(forSkill: skillID) { return .savePuzzles(quiz) }
         return .makeFreeform
+    }
+
+    /// The puzzle that works on `skillID` **most centrally**, by `preferredTemplate`'s rule: the one whose
+    /// skills list it earliest, ties broken by the list's order. *Note names* gets Name the note, and
+    /// *Intervals* Two notes rather than Hear the gap, which is relative pitch first.
+    static func preferredPuzzle(forSkill skillID: String) -> Quiz? {
+        let serving = Quiz.allCases.enumerated().compactMap { offset, quiz in
+            quiz.skills.firstIndex(of: skillID).map { (rank: $0, offset: offset, quiz: quiz) }
+        }
+        return serving.min { ($0.rank, $0.offset) < ($1.rank, $1.offset) }?.quiz
     }
 
     /// The creatable type that works on `skillID` **most centrally**: the one whose family-map row
