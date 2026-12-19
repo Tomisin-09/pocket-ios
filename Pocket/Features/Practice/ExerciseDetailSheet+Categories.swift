@@ -12,7 +12,7 @@ extension ExerciseDetailSheet {
             songsRow
             referencesRow
             foldersRow
-            feelRow
+            if !isPuzzles { feelRow }
         }
     }
 
@@ -24,7 +24,8 @@ extension ExerciseDetailSheet {
                                    lastPracticed: exercise.lastPracticed,
                                    reading: exercise.masteryReading,
                                    trajectory: TempoTrajectory.reading(for: exercise.uid, in: sessionRecords),
-                                   runCount: TempoTrajectory.runCount(for: exercise.uid, in: sessionRecords))
+                                   runCount: TempoTrajectory.runCount(for: exercise.uid, in: sessionRecords),
+                                   tracksTempo: !isPuzzles)
         } label: {
             HubRow(icon: "chart.line.uptrend.xyaxis", title: "Progress") {
                 if let mastery {

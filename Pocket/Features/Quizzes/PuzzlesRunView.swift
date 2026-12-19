@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A saved **Puzzles** exercise (ADR 0380 D5): what each round asks, what it works on, and Start, which opens a
 /// round of it as the Puzzles list's Start does. No metronome, tempo or ramp: a round is answered, not played.
+/// In the library, *Edit puzzles* under its puzzles changes them, their settings and the length (D3).
 ///
 /// A round that reaches its end is a run of the exercise (`QuizExerciseRun`): logged to it, in its routine, and
 /// it marks it practised. Its missed questions are kept as any round's are. Standalone, the end's Done goes on to
@@ -25,7 +26,7 @@ struct PuzzlesRunView: View {
     @State private var round: QuizRoundModel?
     /// Whether the round closing was its end's Done, so a routine block moves on once it has closed.
     @State private var finishedRound = false
-    @State private var showingDetail = false
+    @State private var sheet: PuzzlesSheet?
 
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
     private var title: String { exercise.name.isEmpty ? ExerciseTemplate.quiz.displayName : exercise.name }
@@ -34,7 +35,8 @@ struct PuzzlesRunView: View {
         Group {
             if let content = exercise.quizContent {
                 ScrollView {
-                    SavedPuzzlesSummary(content: content, instrument: exercise.instrument, spelling: spelling)
+                    SavedPuzzlesSummary(content: content, instrument: exercise.instrument, spelling: spelling,
+                                        edit: canEdit ? { sheet = .edit } : nil)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 16)
                         .readableWidth()
@@ -50,19 +52,29 @@ struct PuzzlesRunView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showingDetail = true; haptic(.light) } label: { Image(systemName: "info.circle") }
+                Button { sheet = .details; haptic(.light) } label: { Image(systemName: "info.circle") }
                     .tint(PocketColor.practice)
                     .accessibilityLabel("Exercise details")
             }
         }
         .routineSessionChrome(routineContext)
-        .sheet(isPresented: $showingDetail) { ExerciseDetailSheet(exercise: exercise) }
+        .sheet(item: $sheet) { shown in
+            switch shown {
+            case .details: ExerciseDetailSheet(exercise: exercise)
+            case .edit:
+                if let content = exercise.quizContent { EditPuzzlesSheet(exercise: exercise, content: content) }
+            }
+        }
         .fullScreenCover(item: $round, onDismiss: roundClosed) { model in
             PuzzlesSitting(model: model, exercise: exercise, title: title, routineContext: routineContext,
                            anotherRound: routineContext == nil ? { items() } : nil,
                            finish: { finishedRound = true; round = nil })
         }
     }
+
+    /// Edit puzzles is the library's: a routine plays the exercise as saved, as a drill's shape is the library's
+    /// (ADR 0077). Never on a round this build reads only in part, since Done would drop what it can't read.
+    private var canEdit: Bool { routineContext == nil && !exercise.quizContentIsReadInPart }
 
     private func startBar(_ content: QuizExerciseContent) -> some View {
         QuizWideButton(title: QuizCopy.start(quizzes: content.quizzes.count, length: content.length)) { start() }
@@ -107,6 +119,13 @@ struct PuzzlesRunView: View {
         finishedRound = false
         routineContext?.onFinished()
     }
+}
+
+/// The run screen's one sheet, at its root.
+private enum PuzzlesSheet: String, Identifiable {
+    case details, edit
+
+    var id: String { rawValue }
 }
 
 /// A round of a saved Puzzles exercise, full screen (ADR 0380 D5). Standalone, its end's Done goes on to the

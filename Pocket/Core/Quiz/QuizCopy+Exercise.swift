@@ -27,6 +27,13 @@ extension QuizCopy {
     }
 
     static let worksOn = "Works on"
+
+    // MARK: Edit puzzles (D3)
+
+    /// Under a saved round's puzzles on its run screen, and the sheet it opens.
+    static let editPuzzles = "Edit puzzles"
+    /// Under the sheet's length: the name doesn't follow the ticks, and is changed where every exercise's is.
+    static func nameStays(_ name: String) -> String { "Its name stays \(name). Rename it in Exercise details." }
     /// In place of its puzzles where a newer Red Moon saved puzzles this one doesn't have, so it can't ask them.
     static let newerVersionTitle = "Made in a newer version of Red Moon"
     static let newerVersionDetail = "This version can't read its puzzles. Update Red Moon to play it. "

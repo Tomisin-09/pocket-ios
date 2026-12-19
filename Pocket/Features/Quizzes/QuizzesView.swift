@@ -104,22 +104,9 @@ struct QuizzesView: View {
     }
 
     /// *Questions 10 · 15 · 20*: beside Start in the bar, and at the accessibility sizes at the foot of the
-    /// list, its name over its pills, so the rows keep the screen and only Start stays pinned. On the SE at
-    /// AX5 the whole bar took half the screen and broke *Questions* mid-word.
-    @ViewBuilder private var lengthPicker: some View {
-        let name = Text(QuizCopy.questionsLabel)
-            .font(.futura(.subheadline))
-            .foregroundStyle(PocketColor.textSecondary)
-            .accessibilityHidden(true)
-        let pills = QuizSegments(options: QuizRound.lengths.map {
-            QuizSegments<Int>.Option(value: $0, text: "\($0)", spoken: "\($0) questions")
-        }, selection: length, monospaced: true, identifier: { UITestHooks.quizLength($0) },
-                                 choose: { storedLength = $0 })
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) { name; pills }
-        } else {
-            HStack(spacing: 12) { name; pills }
-        }
+    /// list, so the rows keep the screen and only Start stays pinned.
+    private var lengthPicker: some View {
+        QuizLengthPicker(length: length, choose: { storedLength = $0 })
     }
 
     private func start() {

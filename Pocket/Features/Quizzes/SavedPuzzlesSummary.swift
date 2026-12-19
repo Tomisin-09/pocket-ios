@@ -1,11 +1,14 @@
 import SwiftUI
 
 /// What a saved **Puzzles** exercise asks (ADR 0380 D5), as its screen and its routine block's preview show it:
-/// each round's length, its puzzles with their settings, and what it works on, which comes from them (D3).
+/// each round's length, its puzzles with their settings, and what it works on, which comes from them (D3). Its
+/// screen in the library has *Edit puzzles* under the puzzles (D3); a routine's block and its preview don't.
 struct SavedPuzzlesSummary: View {
     let content: QuizExerciseContent
     let instrument: Instrument
     let spelling: NoteSpelling
+    /// Opens Edit puzzles; `nil` where the puzzles can't be changed.
+    var edit: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -18,6 +21,7 @@ struct SavedPuzzlesSummary: View {
                 .padding(.top, 8)
                 .accessibilityIdentifier(UITestHooks.savedPuzzlesRound)
             puzzles
+            if let edit { editButton(edit) }
             worksOn
                 .padding(.horizontal, 4)
                 .padding(.top, 14)
@@ -58,6 +62,26 @@ struct SavedPuzzlesSummary: View {
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(UITestHooks.savedPuzzlesRow(quiz.rawValue))
+    }
+
+    /// *Edit puzzles*, centred under the card, as the mockup drew it.
+    private func editButton(_ edit: @escaping () -> Void) -> some View {
+        Button {
+            haptic(.light)
+            edit()
+        } label: {
+            Label(QuizCopy.editPuzzles, systemImage: "pencil")
+                .font(.futura(.callout, weight: .bold))
+                .foregroundStyle(PocketColor.practice)
+                .padding(.horizontal, 20)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(PocketColor.surfaceStandard))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 6)
+        .accessibilityIdentifier(UITestHooks.editPuzzles)
     }
 
     /// What it works on, by name: its puzzles', not chosen (D3).

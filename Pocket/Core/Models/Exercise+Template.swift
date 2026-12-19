@@ -115,12 +115,25 @@ extension Exercise {
         return try? JSONDecoder().decode(QuizExerciseContent.self, from: data)
     }
 
+    /// A saved round this build reads **only in part** (ADR 0380 D3): a newer Red Moon saved a puzzle, a setting
+    /// or a field this one doesn't know. The round runs on what this build knows, but writing it back would drop
+    /// the rest, so Edit puzzles isn't offered on it and `setQuizContent` leaves it alone. It's found by writing
+    /// out what was read and comparing that with what's stored: whatever reading dropped is the difference.
+    /// `false` with no round, and with none this build can read, which `hasUnreadableContent` says.
+    var quizContentIsReadInPart: Bool {
+        guard let data = templatePayload, let content = quizContent else { return false }
+        guard let written = try? JSONEncoder().encode(content),
+              let stored = try? JSONSerialization.jsonObject(with: data) as? NSDictionary,
+              let rewritten = try? JSONSerialization.jsonObject(with: written) as? NSDictionary else { return true }
+        return stored != rewritten
+    }
+
     /// Encode a saved round onto the payload, and set what the exercise works on from its puzzles: Works on
     /// follows the ticks (ADR 0380 D3), so the two are only ever written together. Only a Puzzles exercise
-    /// takes it, since it writes Works on too, and a payload this build can't read is left as it is
-    /// (`hasUnreadableContent`). Never touches the immutable template.
+    /// takes it, since it writes Works on too, and a payload this build can't read, in whole or in part, is left
+    /// as it is (`hasUnreadableContent`, `quizContentIsReadInPart`). Never touches the immutable template.
     func setQuizContent(_ content: QuizExerciseContent) {
-        guard kind == .flashcard, !hasUnreadableContent,
+        guard kind == .flashcard, !hasUnreadableContent, !quizContentIsReadInPart,
               let data = try? JSONEncoder().encode(content) else { return }
         templatePayload = data
         skillIDs = content.skills

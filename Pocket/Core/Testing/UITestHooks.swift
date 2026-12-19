@@ -205,6 +205,11 @@ enum UITestHooks {
     static let savedPuzzlesRound = "savedPuzzles.round"
     static func savedPuzzlesRow(_ rawValue: String) -> String { "savedPuzzles.row.\(rawValue)" }
     static let savedPuzzlesStart = "savedPuzzles.start"
+    /// Its *Edit puzzles* (ADR 0380 D3), and the sheet's Done and the line saying what it will work on.
+    static let editPuzzles = "savedPuzzles.edit"
+    static let editPuzzlesDone = "editPuzzles.done"
+    static let editPuzzlesWorksOn = "editPuzzles.worksOn"
+    static func editPuzzlesLength(_ count: Int) -> String { "editPuzzles.length.\(count)" }
 
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"

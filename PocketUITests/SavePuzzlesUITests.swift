@@ -84,6 +84,58 @@ final class SavePuzzlesUITests: UITestCase {
         XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
         XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].exists, "the round came back")
         keep(app, "10 · back on it")
+
+        // Its details (D3): no Feel & skills, and Progress counts the round without promising a tempo line.
+        app.buttons["Exercise details"].tap()
+        let progress = row(startingWith: "Progress", in: app)
+        XCTAssertTrue(progress.waitForExistence(timeout: Self.uiTimeout), "Exercise details didn't open")
+        XCTAssertTrue(row(startingWith: "Folders", in: app).exists, "the details' rows aren't all there")
+        XCTAssertFalse(row(startingWith: "Feel & skills", in: app).exists, "a Puzzles exercise has Feel & skills")
+        keep(app, "10a · its details")
+        XCTAssertTrue(tap(progress, until: app.navigationBars["Progress"], in: app), "Progress didn't open")
+        XCTAssertTrue(app.staticTexts["Practised once."].waitForExistence(timeout: Self.uiTimeout),
+                      "Progress didn't count the round as it is")
+        keep(app, "10b · its progress")
+    }
+
+    /// *Edit puzzles* (ADR 0380 D3), from the saved exercise: the list's rows, ticking its puzzle. Tick another
+    /// and pick 20, and Done changes its round and what it works on, and never its name.
+    @MainActor
+    func testEditPuzzlesChangesItsRoundAndKeepsItsName() {
+        let app = launchApp()
+        openPuzzles(app)
+        app.buttons[UITestHooks.quizSaveAsExercise].tap()
+        let field = app.textFields[UITestHooks.exerciseNameField]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "Save didn't open New puzzles")
+        XCTAssertTrue(reads(field, startingWith: "Name the note"), "named \(String(describing: field.value))")
+        let name = field.value as? String ?? ""
+        app.buttons[UITestHooks.newPuzzlesCreate].tap()
+
+        let edit = app.buttons[UITestHooks.editPuzzles]
+        XCTAssertTrue(edit.waitForExistence(timeout: Self.uiTimeout), "the saved exercise has no Edit puzzles")
+        edit.tap()
+        let find = app.buttons[UITestHooks.puzzleChoiceRow("findTheNote")]
+        XCTAssertTrue(find.waitForExistence(timeout: Self.uiTimeout), "Edit puzzles didn't open on the puzzles")
+        XCTAssertTrue(app.buttons[UITestHooks.puzzleChoiceRow("nameTheNote")].isSelected, "its puzzle isn't ticked")
+        XCTAssertFalse(find.isSelected, "a puzzle it doesn't ask is ticked")
+        find.tap()
+        app.buttons[UITestHooks.editPuzzlesLength(20)].tap()
+        let worksOn = app.staticTexts[UITestHooks.editPuzzlesWorksOn]
+        XCTAssertEqual(worksOn.label, "Works on Note names across the fretboard")
+        XCTAssertTrue(app.staticTexts["Its name stays \(name). Rename it in Exercise details."].exists,
+                      "the sheet doesn't say the name stays")
+        keep(app, "13 · Edit puzzles")
+        app.buttons[UITestHooks.editPuzzlesDone].tap()
+
+        let round = app.staticTexts[UITestHooks.savedPuzzlesRound]
+        let edited = expectation(for: NSPredicate(format: "label == %@", "Each round · 20 questions, mixed"),
+                                 evaluatedWith: round)
+        XCTAssertEqual(XCTWaiter().wait(for: [edited], timeout: Self.uiTimeout), .completed,
+                       "the round reads '\(round.label)'")
+        XCTAssertTrue(element(UITestHooks.savedPuzzlesRow("findTheNote"), in: app).exists, "the new puzzle isn't on it")
+        XCTAssertEqual(app.buttons[UITestHooks.savedPuzzlesStart].label, "Start · 20 questions, mixed")
+        XCTAssertTrue(app.navigationBars[name].exists, "its name changed with its puzzles")
+        keep(app, "14 · edited")
     }
 
     /// Saved from a round's end: the round closes, and New puzzles opens on that round, named from its puzzle.
@@ -173,6 +225,7 @@ final class SavePuzzlesUITests: UITestCase {
         let counter = app.staticTexts[UITestHooks.quizCounter]
         XCTAssertFalse(counter.waitForExistence(timeout: 2), "rep \(rep)'s round opened on its own")
         XCTAssertTrue(app.buttons["Skip to next block"].isHittable, "the routine's skip is out of reach on rep \(rep)")
+        XCTAssertFalse(app.buttons[UITestHooks.editPuzzles].exists, "a routine's block offered Edit puzzles")
         start.tap()
         XCTAssertTrue(counter.waitForExistence(timeout: Self.uiTimeout), "rep \(rep)'s round didn't open")
     }
@@ -189,6 +242,12 @@ final class SavePuzzlesUITests: UITestCase {
             XCTAssertTrue(scrollIntoView(next, in: app), "question \(question)'s Next isn't reachable")
             next.tap()
         }
+    }
+
+    /// A row of Exercise details, whose label starts with its title and goes on to say its value.
+    @MainActor
+    private func row(startingWith title: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
     /// An element by its identifier, whatever it's exposed as: a row whose words are combined.
