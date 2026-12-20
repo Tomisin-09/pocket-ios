@@ -130,7 +130,7 @@ As the mockup shows them:
 
 - **The song player** takes two columns when its own width is 900 pt or more. Speed, the waveform, the
   overview and the transport are on the left; loops, markers and snags are on the right. Below that it
-  stacks, as on the phone. The waveform is what stretches. An 11-inch iPad in portrait (834 pt) stacks,
+  stacks, as on the phone. The waveform is what widens. An 11-inch iPad in portrait (834 pt) stacks,
   as the mockup draws it: two columns there would leave the waveform about 410 pt beside a 360 pt list.
   In landscape, with the sidebar hidden, it has two. The number is tuned on the device.
 - **The waveform keeps its proportions** (Tomisin, 2026-12-20: *"It looks more proportional in the
