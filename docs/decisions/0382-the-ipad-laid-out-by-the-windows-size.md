@@ -133,6 +133,18 @@ As the mockup shows them:
   stacks, as on the phone. The waveform is what stretches. An 11-inch iPad in portrait (834 pt) stacks,
   as the mockup draws it: two columns there would leave the waveform about 410 pt beside a 360 pt list.
   In landscape, with the sidebar hidden, it has two. The number is tuned on the device.
+- **The waveform keeps its proportions** (Tomisin, 2026-12-20: *"It looks more proportional in the
+  earlier mock up than the latest one, could we ensure that it's proportional when built"*).
+  - It is drawn as the phone draws it (`WaveformCanvas`): the calmer bar heights of ADR 0049, and bars
+    grouped to the same spacing, so a wider waveform has more bars rather than wider gaps. The softer
+    reflection, 60% of the bar, sits under the line.
+  - Its height follows its width at about the first canvas's ratio, 262 pt for a 722 pt column, so about
+    2.8 : 1. It stays between the phone's 140 pt and a cap the player's slice sets. It doesn't stretch to
+    fill the column's spare height, as the phone's landscape waveform does; the spare height sits above
+    the transport.
+  - The second canvas draws it taller (340 pt at 754 pt) with mirrored bars, so it is not the reference
+    for the waveform. The player's slice puts the rule in a pure, tested function, and renders the
+    waveform at each width beside the first canvas.
 - **The song's tab beside the player** is wanted, but not a priority (Tomisin). It is not decided here.
   The mockup's tab column shows the room it would take.
 - **A running exercise and the routine player:** the step chart widens and the sidebar hides (D3).
