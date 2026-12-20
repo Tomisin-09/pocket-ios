@@ -176,24 +176,27 @@ struct DownbeatBar: View {
 /// A text field with a trailing clear (✕) button that appears once it has text.
 struct ClearableTextField: View {
     let placeholder: String
+    /// What VoiceOver calls the field where the placeholder isn't a name for it, as when it shows a suggested
+    /// name (New puzzles, ADR 0380 D2). The placeholder otherwise.
+    var label: String?
+    /// A UI test's handle on the text field itself, not the row around it.
+    var identifier: String?
     @Binding var text: String
 
-    init(_ placeholder: String, text: Binding<String>) {
+    init(_ placeholder: String, label: String? = nil, identifier: String? = nil, text: Binding<String>) {
         self.placeholder = placeholder
+        self.label = label
+        self.identifier = identifier
         self._text = text
     }
 
     var body: some View {
         HStack(spacing: 6) {
-            TextField(placeholder, text: $text)
-                // A placeholder is not a label. SwiftUI reads it as the field's **value** while the
-                // field is empty and drops it the moment anything is typed, so a named loop
-                // announced only "Verse riff" with nothing saying what that text was for. The
-                // visible `Name` beside it is a separate `Text` in the Form row and never attached
-                // to the field. Labelling here covers every `ClearableTextField` at once — loop
-                // names, marker names — which is why the fix belongs in the component and not at
-                // each call site (ADR 0213 D1).
-                .accessibilityLabel(placeholder)
+            if let identifier {
+                field.accessibilityIdentifier(identifier)
+            } else {
+                field
+            }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")
@@ -203,5 +206,17 @@ struct ClearableTextField: View {
                 .accessibilityLabel("Clear text")
             }
         }
+    }
+
+    private var field: some View {
+        TextField(placeholder, text: $text)
+            // A placeholder is not a label. SwiftUI reads it as the field's **value** while the
+            // field is empty and drops it the moment anything is typed, so a named loop
+            // announced only "Verse riff" with nothing saying what that text was for. The
+            // visible `Name` beside it is a separate `Text` in the Form row and never attached
+            // to the field. Labelling here covers every `ClearableTextField` at once — loop
+            // names, marker names — which is why the fix belongs in the component and not at
+            // each call site (ADR 0213 D1).
+            .accessibilityLabel(label ?? placeholder)
     }
 }

@@ -3,13 +3,16 @@ import Foundation
 /// The words around a round (ADR 0378 D3, D5): the list's Start button, the counter, and the end screen,
 /// which says how many were right once, lists the missed questions, and says what Red Moon keeps.
 extension QuizCopy {
-    /// The list's bar: what Start will do, from how many quizzes a round would ask and its length.
+    /// The list's bar: what Start will do, from how many quizzes a round would ask and its length. A saved
+    /// exercise's Start says the same (ADR 0380 D5).
     static func start(quizzes count: Int, length: Int) -> String {
-        switch count {
-        case 0: "Tick a puzzle to start"
-        case 1: "Start · \(length) questions"
-        default: "Start · \(length) questions, mixed"
-        }
+        count == 0 ? "Tick a puzzle to start" : "Start · " + round(quizzes: count, length: length)
+    }
+
+    /// What a round asks: "15 questions", or "15 questions, mixed" from more than one puzzle. Start says it, and
+    /// a saved exercise's caption and rows, where a drill's say its tempo (ADR 0380 D5).
+    static func round(quizzes count: Int, length: Int) -> String {
+        count > 1 ? "\(length) questions, mixed" : "\(length) questions"
     }
 
     static let questionsLabel = "Questions"

@@ -14,6 +14,8 @@
 - **Amended by:** ADR 0359 (2026-12-12) — Song details: the header keeps the slowest speed alone, so
   the dots and *N of M loops rated* go; on *Progress* the Mastery row goes and *Slowest loop* stays
   (0359 D1). The categories and the other sheets stand.
+- **Amended by:** ADR 0380 (2026-12-19) — **D4**: a Puzzles exercise's ⓘ has no **Feel & skills** row:
+  it has no feel, and what it works on follows its puzzles. Every other exercise's ⓘ keeps it.
 - **Amends:** ADR 0152 §1–§2 — the **Audio** section leaves the sheet for *Song details › Audio
   file*, a screen one tap down. It is still the per-song inspector's door, now a hold and a tap from
   where a wrong track is heard, and its rows and words are unchanged. ADR 0236 D3 and D4 — *Export

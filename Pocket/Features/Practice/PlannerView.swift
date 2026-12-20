@@ -234,13 +234,14 @@ struct PlannerView: View {
     // MARK: - Building
 
     /// What to do about an empty result — different advice for a different reason. An away session
-    /// is built **only** from the player's loops (ADR 0139), so telling them to add an exercise would
-    /// send them off to make something this session can't use.
+    /// is built from the player's loops and saved puzzles (ADR 0139, ADR 0380 D6), so telling them to add
+    /// a drill would send them off to make something this session can't use.
     private var emptyNoticeMessage: String {
         switch constraint {
         case .offGuitar:
-            return "An away-from-your-instrument session is built from your loops. "
-                 + "Set a loop over a section of one of your songs, then try again."
+            return "An away-from-your-instrument session is built from your loops and saved puzzles. "
+                 + "Set a loop over a section of one of your songs, or save a round of puzzles as an "
+                 + "exercise, then try again."
         case .none:
             return "Add an exercise, or give a \"learn a song\" goal a target song, then try again."
         }
@@ -250,7 +251,7 @@ struct PlannerView: View {
     /// and open it for review. Nothing is written until it is saved or started (ADR 0243).
     private func generate(_ length: SessionLength) {
         // The log's recency map is what gives a **loop** a time axis (ADR 0137). Both paths need it:
-        // an away Quick session is built entirely from loops.
+        // an away Quick session draws on loops.
         let recency = PracticeLog.lastPracticedByUnit(practiceRuns.map(\.record))
         // Both lists feed one derivation (ADR 0171 D3): today's goals lead the round-robin, and the
         // long-term list follows in the player's rank order.

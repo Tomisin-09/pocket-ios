@@ -111,6 +111,10 @@ struct ExerciseDetailSheet: View {
     /// identical; what changes is what it means to the player, and what belongs beside it.
     var isFreeform: Bool { exercise.template == .freeform }
 
+    /// A Puzzles exercise (ADR 0380 D3) has no meter or rhythm, and what it works on follows its puzzles: its run
+    /// screen shows that, and Edit puzzles changes it. So it has no Feel & skills, and no tempo in Progress.
+    var isPuzzles: Bool { exercise.template == .quiz }
+
     // MARK: - Name (editable)
 
     /// The drill's name, the first row of **About** (ADR 0339 D2), as a loop's is on Edit loop (ADR 0258

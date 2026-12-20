@@ -17,7 +17,8 @@ enum SettingsInfo {
         "For a strumming drill, the metronome plays the pattern's rhythm (down/up/accent). Turned "
         + "off, it's a plain click you strum the rhythm against."
     static let routineAutoStart =
-        "In a routine, each block after the first starts on its own — the first always waits for you."
+        "In a routine, each block after the first starts on its own — the first always waits for you, "
+        + "and so does a round of puzzles."
     static let routineAutoAdvance =
         "When a block finishes, a Done screen lets you rate how it felt and jot a note. Turn this on "
         + "to skip it and go straight to the next block."

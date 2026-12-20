@@ -28,6 +28,10 @@
   Basic and Your own practice, the two types with no skills of their own; the create form names the
   goals it serves. **D4**'s read-only Works on for a goal skill's fix becomes that section there. The
   rule (D1), the planner (D3) and the ⓘ's editing stand.
+- **Amended by:** ADR 0380 (2026-12-19) — **D4**: a fifth fix, *New Puzzles exercise*, for a skill no
+  kind of drill, loop or song works on but a puzzle does (note names, intervals). It opens New puzzles on
+  the puzzle that lists the skill earliest. *Write your own practice for it* is still the fix for every
+  other skill, so the fix enum has five cases, not four.
 
 ---
 

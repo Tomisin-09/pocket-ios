@@ -59,7 +59,8 @@ extension ConfigureExerciseForm {
         case .chords?: return .chords(chords)
         case .strumChords?: return .strumChords(sheet)
         case .run?, .scale?, .arpeggio?, .fretboardGrid?: return fretboard.map { .fretboard($0) }
-        case .freeform?, nil: return nil
+        // A Puzzles exercise is named from its puzzles, on its own form (`QuizExerciseName`, ADR 0380 D2).
+        case .freeform?, .quiz?, nil: return nil
         }
     }
 

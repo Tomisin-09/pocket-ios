@@ -597,6 +597,16 @@ presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), 
   theme bought from its card applies. A stored tick on a paid quiz is kept, and
   `QuizRound.quizzes(ticked:hasPlan:)` keeps it out of a round without the plan.
 
+**A saved round of puzzles** (ADR 0380). A Puzzles exercise is an `Exercise` with `ExerciseTemplate.quiz`,
+on 0065 T3's `flashcard` kind, and its round (`QuizExerciseContent`) is the template's payload: no new
+model and no migration. The backup and a shared file carry it as they carry every payload, as nested JSON
+in `ExerciseRecord.template`. `setQuizContent` writes the round and its skills (`Quiz.skills`) together,
+and leaves alone a round this build reads only in part (`quizContentIsReadInPart`). The planner prices a
+round by its questions rather than a ramp (`SessionEstimate.minutes(forQuestions:)`, about 12 s each),
+fills a generated block's share with rounds as reps (`rounds(toFill:roundMinutes:)`), and counts it as
+away work without a flag (`Exercise.declaresAwayFromInstrument`). A goal skill only a puzzle serves gets
+`SkillAssociation.Fix.savePuzzles`, which opens New puzzles on that puzzle.
+
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a one-bar table of hits, each a beat, a
 place in it (on the beat, the *and*, or `n` thirds through it, a triplet) and a `DrumSound`, a piece
 at a strength as the cut names them, with a trim that makes the grooves about as loud as each other

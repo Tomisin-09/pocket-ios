@@ -91,6 +91,10 @@ enum UITestHooks {
     /// stores, so a test can step a hold by the drill's phrase (ADR 0367). Without it, a `-uiTesting` launch
     /// takes the drill back out. Read app-side through `PhraseDrillSeed.action(for:)`.
     static let phraseDrillArgument = "-seedPhraseDrill"
+    /// `-seedPuzzlesRoutine`: puts in *Puzzles routine*, one Puzzles block of two reps, so a test can play a saved
+    /// round in a routine (ADR 0380 D5). Without it, a `-uiTesting` launch takes the routine and its exercise
+    /// back out. Read app-side through `PuzzlesRoutineSeed.action(for:)`.
+    static let puzzlesRoutineArgument = "-seedPuzzlesRoutine"
     /// `-receiveSongPack`: at launch, writes a sent song (*Pack test*, sent by *Tester*) as Send this song
     /// writes one, a `.redmoonpractice` with no audio (ADR 0355 D2), and opens it on the receive door the
     /// way a tapped file arrives. The name is from when it was a `.redmoonpack` (ADR 0236 D8). A UI test
@@ -184,6 +188,30 @@ enum UITestHooks {
     static let quizMissedRow = "quiz.missedRow"
     static let quizAnotherRound = "quiz.anotherRound"
     static let quizDone = "quiz.done"
+    /// *Save as exercise* (ADR 0380 D2): the list's toolbar button and the end's. New puzzles' name field is
+    /// `exerciseNameField`, as the drill form's is; then a puzzle's row by `Quiz.rawValue`, *Change puzzles* and
+    /// *Create*. Its length is the system's segmented control, found by its numbers.
+    static let quizSaveAsExercise = "quizzes.saveAsExercise"
+    static let quizEndSave = "quiz.saveAsExercise"
+    static func newPuzzlesRow(_ rawValue: String) -> String { "newPuzzles.row.\(rawValue)" }
+    static let newPuzzlesChange = "newPuzzles.change"
+    static let newPuzzlesCreate = "newPuzzles.create"
+    /// The list's rows where a saved round's puzzles are chosen, named apart from the list's, which a sheet
+    /// keeps in the tree beneath it.
+    static func puzzleChoiceRow(_ rawValue: String) -> String { "puzzleChoices.row.\(rawValue)" }
+    static func puzzleChoiceOptions(_ rawValue: String) -> String { "puzzleChoices.options.\(rawValue)" }
+    /// A saved Puzzles exercise's screen (ADR 0380 D5): its round's caption, a puzzle's row by `Quiz.rawValue`,
+    /// and Start.
+    static let savedPuzzlesRound = "savedPuzzles.round"
+    static func savedPuzzlesRow(_ rawValue: String) -> String { "savedPuzzles.row.\(rawValue)" }
+    static let savedPuzzlesStart = "savedPuzzles.start"
+    /// Its *Edit puzzles* (ADR 0380 D3), and the sheet's Done and the line saying what it will work on.
+    static let editPuzzles = "savedPuzzles.edit"
+    static let editPuzzlesDone = "editPuzzles.done"
+    static let editPuzzlesWorksOn = "editPuzzles.worksOn"
+    static func editPuzzlesLength(_ count: Int) -> String { "editPuzzles.length.\(count)" }
+    /// A goal skill's fix button, by the skill's id: two skills can show the same words.
+    static func goalSkillFix(_ skillID: String) -> String { "goalSkill.fix.\(skillID)" }
 
     /// Settings ▸ Appearance's Theme row (ADR 0311 D7). Its value is the theme's name, which changes.
     static let themeRow = "settings.appearance.theme"

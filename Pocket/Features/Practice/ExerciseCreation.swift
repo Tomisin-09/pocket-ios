@@ -97,6 +97,8 @@ extension NewExercisePlan {
         if let fretboard { exercise.setFretboardContent(fretboard) }
         if let chords { exercise.setChordProgression(chords) }
         if let strumChords { exercise.setStrumChordSheet(strumChords) }
+        // A Puzzles exercise's round, which also says what it works on (ADR 0380 D3).
+        if let quiz { exercise.setQuizContent(quiz) }
         // The rhythm is whatever the authored content states, so the command can only be bound to it
         // once the payload is on (ADR 0121).
         exercise.bindCommandRhythmToContent()

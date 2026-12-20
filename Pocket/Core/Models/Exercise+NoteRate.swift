@@ -24,7 +24,8 @@ extension Exercise {
         case .fretboard: fretboardContent.map { NoteRate(perBeat: $0.notesPerBeat) }
         case .strumming: strumPattern.map { NoteRate(perBeat: $0.slotsPerBeat) }
         case .strumChords: strumChordSheet.map { NoteRate(perBeat: $0.strumPattern.slotsPerBeat) }
-        case .chords, .metronome: nil
+        // Puzzles are answered, not played to a beat (ADR 0378 D8).
+        case .chords, .metronome, .flashcard: nil
         }
     }
 
@@ -74,6 +75,10 @@ extension Exercise {
         if template == .freeform {
             guard playsFreeformClick else { return "" }
             return "Metronome \(clickBPM) BPM · \(timeSignatureLabel)"
+        }
+        // Nor has a **Puzzles** exercise (ADR 0380 D5): it says what a round of it asks.
+        if template == .quiz {
+            return quizContent.map { QuizCopy.round(quizzes: $0.quizzes.count, length: $0.length) } ?? ""
         }
         let tempos = includeReach ? "Command \(command) → \(reachTempo) BPM" : "Command \(command) BPM"
         guard let rate = commandNoteRate ?? noteRate else { return tempos }

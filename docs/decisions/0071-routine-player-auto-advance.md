@@ -10,6 +10,9 @@
 - **Amended by:** ADR 0266 — §3's *"advances only on Skip"*: a looping song block now has a **Done**
   (**Finish** on the last block) that logs the play-along and advances. Skip still logs nothing, and
   the rest of §3 (one fixed speed, looping by default, play-through-once when off) stands.
+- **Amended by:** ADR 0380 (2026-12-19) — **Auto-start**: a block of saved puzzles waits for its Start
+  wherever it falls, as the first block does. A round needs no instrument, and an auto-started round
+  would cover the routine's skip, back and close. Every other block starts as before.
 
 ## Player & editor refinements (2026-07-08)
 

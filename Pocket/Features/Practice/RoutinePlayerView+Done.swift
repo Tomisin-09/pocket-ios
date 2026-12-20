@@ -170,6 +170,8 @@ extension RoutinePlayerView {
     func revisionOffer(for stage: RoutineStage) -> RevisionOffer? {
         switch stage.payload {
         case .exercise(let exercise):
+            // A Puzzles block has no tempo to move (ADR 0380 D5): its Done screen is the rating and the note.
+            guard exercise.template != .quiz else { return nil }
             let range = StandaloneMetronomeEngine.bpmRange
             return RevisionOffer(
                 anchors: .init(command: exercise.command,

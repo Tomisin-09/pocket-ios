@@ -37,7 +37,9 @@ extension Exercise {
         guard value != mastery else { return }
         mastery = value
         previousMastery = nil   // a rating given now supersedes the one the last move set aside
-        guard value != nil else {
+        // A Puzzles exercise has no tempo or rhythm to be rated at (ADR 0380 D5): its rating is stamped
+        // with neither, so it reads with no conditions rather than at a tempo nothing plays.
+        guard value != nil, kind != .flashcard else {
             masteryTempo = nil
             masteryNotesPerBeat = nil
             return
@@ -111,11 +113,14 @@ extension Exercise {
     /// when a run actually starts; deliberately does *not* touch `mastery` (self-rated only).
     func markPracticed(_ date: Date = .now) { lastPracticed = date }
 
-    /// Whether this unit can honestly be practised with nothing in your hands (ADR 0139 O6). Gated on
-    /// the template as well as the flag, so a value left behind on an exercise whose template somehow
-    /// isn't freeform can never leak into a constrained session — the declaration is meaningful only
-    /// where the app doesn't model the content.
-    var declaresAwayFromInstrument: Bool { template == .freeform && awayFromInstrument }
+    /// Whether this unit can honestly be practised with nothing in your hands (ADR 0139 O6). A saved round
+    /// of puzzles always can: it's answered with a tap, and nothing in it wants an instrument (ADR 0378 D8,
+    /// ADR 0380 D6), so it needs no flag. Otherwise it's gated on the template as well as the flag, so a value
+    /// left behind on an exercise whose template somehow isn't freeform can never leak into a constrained
+    /// session — the declaration is meaningful only where the app doesn't model the content.
+    var declaresAwayFromInstrument: Bool {
+        template == .quiz || (template == .freeform && awayFromInstrument)
+    }
 
     /// Whether this block should tick while it runs. Gated on the template for the same reason as
     /// `declaresAwayFromInstrument`: the click settings are only meaningful where the app models

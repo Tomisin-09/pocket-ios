@@ -381,10 +381,10 @@ final class RoutineItem {
     /// swipe that sets the flag, and `RoutineSessionPlayer.stage(for:)` that acts on it — and a badge
     /// promising a recording the player will never make is the exact failure. Every loop mode
     /// qualifies (D1). A **song** block has no recorder at all (ADR 0179 D6). A **freeform** exercise
-    /// records with a live start/stop button and has no armed state to pre-set, nor a start event to
-    /// hang a take on. A **rest** and an **orphan** carry no unit, and fall out of the same test.
+    /// records with a live start/stop button and has no armed state to pre-set, nor a start event to hang a
+    /// take on. A **Puzzles** one is answered, not played (ADR 0380 D5). A **rest** or **orphan** has no unit.
     var canRecordTake: Bool {
-        if let exercise { return exercise.template != .freeform }
+        if let exercise { return exercise.template != .freeform && exercise.template != .quiz }
         return loop != nil
     }
 

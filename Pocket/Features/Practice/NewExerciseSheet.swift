@@ -62,6 +62,9 @@ struct NewExercisePlan {
     /// this*, on a source's screen. Filed onto the new drill after the insert, moved if it was kept for
     /// later and copied if it is filed elsewhere (`ReferenceFiling`). `nil` everywhere else.
     var startedFromReference: UUID?
+    /// A Puzzles exercise's round (ADR 0380 D2): its puzzles, their settings and its length. What it works on
+    /// comes from them, so `skillIDs` gives way to them. `nil` for every other template.
+    var quiz: QuizExerciseContent?
 }
 
 /// Create a new exercise from within **Practice** (ADR 0046 / 0068 revised). Two steps: **pick a
@@ -157,7 +160,11 @@ struct NewExerciseSheet: View {
     @ViewBuilder private var gatedScreen: some View {
         NavigationStack {
             Group {
-                if let fixedTemplate {
+                if let puzzles = seed?.puzzles {
+                    // Saved puzzles have a form of their own (ADR 0380 D2): none of the drill form's tempo,
+                    // meter or editors apply.
+                    NewPuzzlesForm(name: initialName, round: puzzles, instrument: instrument, create: create)
+                } else if let fixedTemplate {
                     ConfigureExerciseForm(template: fixedTemplate, initialCommand: initialCommand,
                                           initialSignature: initialSignature,
                                           initialInstrument: instrument, initialSongs: initialSongs,

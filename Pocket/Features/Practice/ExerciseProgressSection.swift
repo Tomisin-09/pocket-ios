@@ -24,6 +24,9 @@ struct ExerciseProgressSection: View {
     /// How many times this drill has been run in total, at any tempo — the honest thing to say while
     /// there are too few points for a trajectory.
     var runCount: Int = 0
+    /// Whether runs have a tempo to draw. A Puzzles exercise's rounds haven't (ADR 0380 D3), so the line under
+    /// its runs doesn't promise a trajectory.
+    var tracksTempo = true
 
     var body: some View {
         Section {
@@ -61,7 +64,7 @@ struct ExerciseProgressSection: View {
             if let trajectory {
                 ExerciseTempoTrajectoryRow(reading: trajectory, runCount: runCount)
             } else if runCount > 0 {
-                Text(firstRunsLine)
+                Text(tracksTempo ? firstRunsLine : runsLine)
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
@@ -75,8 +78,12 @@ struct ExerciseProgressSection: View {
     /// other runs were at a different rhythm and so can't share a line (ADR 0121). States the fact and
     /// what would extend it, without implying the player is behind.
     private var firstRunsLine: String {
-        let runs = runCount == 1 ? "Practised once" : "Practised \(runCount) times"
-        return "\(runs). A tempo trajectory appears once there are two finished runs at the same rhythm."
+        "\(runsLine) A tempo trajectory appears once there are two finished runs at the same rhythm."
+    }
+
+    /// How many times it has been run, and nothing about a tempo: where there's none to follow.
+    private var runsLine: String {
+        runCount == 1 ? "Practised once." : "Practised \(runCount) times."
     }
 }
 

@@ -19,9 +19,10 @@ enum PracticePlanner {
     /// `materialise` to persist and run.
     ///
     /// Under an **off-guitar** constraint (ADR 0139 O3) the pool is the player's audible loops run as
-    /// ear work instead — the goal-less path needs the constraint too, because *"I have fifteen
-    /// minutes and no guitar"* is not a situation that waits for you to have written a goal. Loops
-    /// are ignored entirely when unconstrained, so the ordinary Quick session is unchanged.
+    /// ear work, with the exercises that need no instrument (ADR 0380 D6), instead — the goal-less path
+    /// needs the constraint too, because *"I have fifteen minutes and no guitar"* is not a situation that
+    /// waits for you to have written a goal. Loops are ignored entirely when unconstrained, so the
+    /// ordinary Quick session is unchanged.
     static func planQuickSession(length: SessionLength,
                                  exercises: [Exercise],
                                  loops: [Loop] = [],
@@ -29,9 +30,9 @@ enum PracticePlanner {
                                  lastPracticed: [UUID: Date] = [:],
                                  now: Date = .now) -> [SessionBlock] {
         guard !constraint.isRestricted else {
-            // Exercises are projected too now: a freeform block the player declared instrument-free
-            // (ADR 0139 O6) is the one exercise that belongs here, and it is what makes this session
-            // more than three ear blocks. `constrained` does the qualifying; this only offers.
+            // Exercises are projected too: a freeform block the player declared instrument-free (ADR 0139
+            // O6) and a saved round of puzzles (ADR 0380 D6) are the ones that belong here, and they are
+            // what make this session more than three ear blocks. `constrained` qualifies; this only offers.
             let library = library(exercises: exercises, loops: loops, lastPracticed: lastPracticed)
             let pool = library.loops.map { loop in
                 PlannerCandidate(unit: PlannerUnitRef(loop.uid, .loop),
@@ -157,10 +158,18 @@ enum PracticePlanner {
 
     /// A per-exercise time estimate from its **ramp staircase** (R3): how long the warm-up→dwell→
     /// summit→backoff plateaus actually take at their own tempos and meter, not a flat default. The
-    /// back-half still splits any over-long block against the focused cap (R2).
+    /// back-half still splits any over-long block against the focused cap (R2). A saved round of
+    /// puzzles has no staircase, and is priced by its questions instead (ADR 0380 D6).
     static func estimatedMinutes(for exercise: Exercise) -> Int {
         guard exercise.template != .freeform else { return freeformDefaultMinutes }
+        guard exercise.template != .quiz else { return puzzlesRoundMinutes(for: exercise) }
         return SessionEstimate.minutes(forRamp: exercise.ramp, beatsPerBar: exercise.beatsPerBar)
+    }
+
+    /// One round of a saved Puzzles exercise, in minutes: its questions, at `SessionEstimate`'s rate. A round
+    /// this build can't read is priced at the list's starting length. `nonisolated` for `materialise`.
+    nonisolated static func puzzlesRoundMinutes(for exercise: Exercise) -> Int {
+        SessionEstimate.minutes(forQuestions: exercise.quizContent?.length ?? QuizRound.startingLength)
     }
 
     /// What a **freeform** block is worth to the session builder before anything has allotted it a
@@ -239,6 +248,9 @@ enum PracticePlanner {
         guard exercise.template != .freeform else {
             return plannedMinutes ?? freeformDefaultMinutes
         }
+        // A round of puzzles ends when its questions do, so no allotment stretches it: a block given more
+        // time runs more rounds, which its reps carry (ADR 0380 D6).
+        guard exercise.template != .quiz else { return puzzlesRoundMinutes(for: exercise) }
         return SessionEstimate.effectiveMinutes(forRamp: exercise.ramp, plannedMinutes: plannedMinutes,
                                                 beatsPerBar: exercise.beatsPerBar, phrase: exercise.phrase)
     }
@@ -313,6 +325,10 @@ enum PracticePlanner {
     /// a length — ADR 0141's mode default, resolved by `RoutineItem.resolvedBlockMinutes` from the
     /// `nil` allotment rather than written here.
     ///
+    /// A focused **Puzzles** block can't fit a ramp to its share, since a round ends when its questions do,
+    /// so it takes as many rounds as fill the share instead (ADR 0380 D6): one round per rep, as in any
+    /// routine.
+    ///
     /// A **loop** block carries its planned run mode down (ADR 0135 B6a / 0139 O2a). Set only for
     /// loops: `loopRunModeRaw` is meaningless elsewhere, and writing to it on an exercise block would
     /// put a value in the store that reads as a claim.
@@ -326,7 +342,14 @@ enum PracticePlanner {
         case .none:
             RoutineItem.rest(order: order)
         case let ref? where ref.kind == .exercise:
-            exercises[ref.uid].map { RoutineItem.item($0, kind: block.kind, order: order) }
+            exercises[ref.uid].map { exercise in
+                let item = RoutineItem.item(exercise, kind: block.kind, order: order)
+                if exercise.template == .quiz, let planned {
+                    let round = puzzlesRoundMinutes(for: exercise)
+                    item.reps = SessionEstimate.rounds(toFill: planned, roundMinutes: round)
+                }
+                return item
+            }
         case let ref? where ref.kind == .loop:
             loops[ref.uid].map { loop in
                 let item = RoutineItem.item(loop, kind: block.kind, order: order)

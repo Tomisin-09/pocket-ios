@@ -19,4 +19,11 @@ extension AppSettings {
         store.removeObject(forKey: Key.quizSettings)
         store.removeObject(forKey: Key.quizLength)
     }
+
+    /// The list's settings and length as they stand, read as the list reads them: what a round saved from
+    /// somewhere else opens on (a goal skill's fix, ADR 0380 D6), so it asks what the list would.
+    static func quizSettingsAndLength(store: UserDefaults = .standard) -> (settings: QuizSettings, length: Int) {
+        (QuizChoices.settings(from: store.string(forKey: Key.quizSettings) ?? quizSettingsDefault),
+         QuizChoices.length(from: store.object(forKey: Key.quizLength) as? Int ?? quizLengthDefault))
+    }
 }

@@ -4,16 +4,34 @@ import Foundation
 /// opens on its template, instrument and name, with its content in place, and the player changes anything
 /// before saving it. Nothing is saved until they do.
 ///
-/// One door makes one today: *Practice as triads* on a progression in *My progressions*. Pure, so what it
-/// opens on is unit-tested (`PracticeAsTriadsTests`) and the two buttons that make it can't disagree.
+/// Two doors make one: *Practice as triads* on a progression in *My progressions*, and *Save as exercise* on
+/// the Puzzles list or a round's end (ADR 0380 D2). Pure, so what each opens on is unit-tested
+/// (`PracticeAsTriadsTests`, `QuizExerciseSeedTests`) and the buttons that make one can't disagree.
 struct NewExerciseSeed: Equatable, Sendable {
     let template: ExerciseTemplate
     /// Triads is guitar only (D2), so a seed fixes the neck rather than taking the profile's.
     let instrument: Instrument
     /// The name the form opens on.
     let name: String
-    /// The Triads run the Arpeggios editor opens on, under *Generate*.
-    let triads: TriadRun
+    /// What the form opens with in place: the one kind of content its door knows.
+    let content: Content
+
+    enum Content: Equatable, Sendable {
+        /// The Triads run the Arpeggios editor opens on, under *Generate*.
+        case triads(TriadRun)
+        /// A round of puzzles: its puzzles, their settings and its length (ADR 0380 D2).
+        case puzzles(QuizExerciseContent)
+    }
+
+    var triads: TriadRun? {
+        guard case .triads(let run) = content else { return nil }
+        return run
+    }
+
+    var puzzles: QuizExerciseContent? {
+        guard case .puzzles(let round) = content else { return nil }
+        return round
+    }
 }
 
 extension NewExerciseSeed {
@@ -34,13 +52,23 @@ extension NewExerciseSeed {
         run.source = .progression
         run.progression = TriadRun.Progression(name: trimmed, steps: steps)
         return NewExerciseSeed(template: .arpeggios, instrument: .guitar,
-                               name: practiceAsTriadsTitle(for: trimmed), triads: run)
+                               name: practiceAsTriadsTitle(for: trimmed), content: .triads(run))
     }
 
     /// "Verse changes as triads". A progression always has a name, but one being edited can be cleared.
     static func practiceAsTriadsTitle(for name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return (trimmed.isEmpty ? "Progression" : trimmed) + " as triads"
+    }
+}
+
+extension NewExerciseSeed {
+    /// *Save as exercise* (ADR 0380 D2): a Puzzles exercise on the player's neck, since the neck puzzles ask on
+    /// it (ADR 0378 D12), named from its puzzles and clear of the names in `library`.
+    static func puzzles(_ round: QuizExerciseContent, instrument: Instrument,
+                        among library: [String]) -> NewExerciseSeed {
+        NewExerciseSeed(template: .quiz, instrument: instrument,
+                        name: QuizExerciseName.suggested(for: round.quizzes, among: library), content: .puzzles(round))
     }
 }
 

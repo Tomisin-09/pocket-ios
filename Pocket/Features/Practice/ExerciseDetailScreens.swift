@@ -17,11 +17,13 @@ struct ExerciseProgressScreen: View {
     let reading: MasteryReading.Display?
     let trajectory: TempoTrajectory.Reading?
     let runCount: Int
+    /// `false` for an exercise with no tempo to follow: a Puzzles one (ADR 0380 D3).
+    var tracksTempo = true
 
     var body: some View {
         Form {
             ExerciseProgressSection(mastery: $mastery, lastPracticed: lastPracticed, reading: reading,
-                                    trajectory: trajectory, runCount: runCount)
+                                    trajectory: trajectory, runCount: runCount, tracksTempo: tracksTempo)
         }
         .navigationTitle("Progress")
         .navigationBarTitleDisplayMode(.inline)

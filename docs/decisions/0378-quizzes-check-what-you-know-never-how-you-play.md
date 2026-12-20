@@ -49,6 +49,10 @@
   took a while can come back, when the player turns that on. **D9**: the other ten are the plan, not the
   other seven, and Name the note is still the one free puzzle. **D12**: Find the note shows a bass's four
   strings too. **Open**: *More for Name the note* is decided there. The rest of this ADR stands.
+- **Amended by:** ADR 0380 (2026-12-19) — **D8**: the skills a saved round serves gain Find the note
+  (`know.notes`), Which chord? (`ear.relative-pitch`, `know.chord-construction`) and Numbers in a key
+  (`scale.major-minor`), the three puzzles 0379 added. How a saved round is named, edited, run and planned
+  is decided there. The rest of D8 is built as it stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

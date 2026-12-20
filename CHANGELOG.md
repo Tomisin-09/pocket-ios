@@ -48,6 +48,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   rounds: Red Moon keeps which questions you missed, not your score. A finished round goes in the
   Practice log as **Puzzles**, at most a minute a question. **Name the note** is free; the other ten
   come with the plan.
+- **Saved puzzles** (ADR 0380). A round of puzzles can be kept as an exercise. **Save as exercise**, in
+  the Puzzles list's toolbar and under **Another round**, opens **New puzzles**: a name from its puzzles
+  (*Two notes*, *Fretboard puzzles*, *Mixed puzzles*), **Change puzzles**, **Questions**, and **Works on**,
+  the skills its puzzles serve. The exercise opens on its own screen with **Start**. A round that reaches
+  its end is a run of it, and **Done** goes to its Done screen, where the rating is yours. **Edit puzzles**
+  changes its puzzles, their settings and its length, and **Works on** follows; the name stays. In a
+  routine, a block of saved puzzles asks one round a run and waits for its **Start**. Today's session uses
+  it too: an **Away from your instrument** session can hold it beside your loops, a generated block takes
+  as many rounds as fill its time, and a goal with note names or intervals offers **New Puzzles
+  exercise**. A shared one shows its puzzles before it lands, and a backup brings it back whole.
 - **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
   counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more
   at the end.*) with **Count the new part**. That opens the count on just the part you added, with a beat
@@ -315,6 +325,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The away switch's line says what the session is built from** (ADR 0380 D6, amending 0354 D2): *Built
+  from your loops and saved puzzles*, still one line. With nothing to build from, the notice names both.
+- **Auto-start blocks names its exception** (ADR 0380 D5): *…the first always waits for you, and so does a
+  round of puzzles.*
 - **The tile beside Toolkit is Puzzles** (ADR 0378 D7, amending 0235 D6). It no longer opens a Toolkit
   tool you pick, so its hold menu, *Hold to change* and Settings ▸ Practice ▸ **Beside Toolkit** are gone.
   Everything it could open is still in Toolkit.
@@ -542,6 +556,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Add this exercise? puts each value under its name at the largest text sizes.** Side by side, they
+  broke words in two (*Typ/e*).
+- **A routine that asks whether you've tuned up waits for the answer** before it builds its first block.
+  A block built under the question could start behind it.
 - **At the largest text sizes, rows put their control under their name.** The run editors broke words
   in two: their menus (Rhythm, Repeats, Scale and the rest) read *Repea/ts* beside *Eighth/s*, the
   picking run's steppers *Stagge/r per string* beside *Of/f*, and its Movement header *Movemen/t*.

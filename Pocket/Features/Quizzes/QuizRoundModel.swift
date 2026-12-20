@@ -14,6 +14,9 @@ final class QuizRoundModel {
     let spelling: NoteSpelling
     /// The player's neck (D12). Neck questions carry their own; Hear the gap's answer shape reads this.
     let instrument: Instrument
+    /// The saved Puzzles exercise this round is a run of, and the routine it's in (ADR 0380 D5). `nil` on the
+    /// Puzzles list, where a round is nobody's unit.
+    let run: QuizExerciseRun?
     let guitar = QuizGuitar()
 
     private(set) var progress: QuizRoundProgress
@@ -44,11 +47,12 @@ final class QuizRoundModel {
     @ObservationIgnored private var lightTask: Task<Void, Never>?
 
     init(items: [QuizRound.Item], quizzes: [Quiz], settings: QuizSettings, spelling: NoteSpelling,
-         instrument: Instrument, startedAt: Date = .now) {
+         instrument: Instrument, run: QuizExerciseRun? = nil, startedAt: Date = .now) {
         self.quizzes = quizzes
         self.settings = settings
         self.spelling = spelling
         self.instrument = instrument
+        self.run = run
         progress = QuizRoundProgress(items: items, startedAt: startedAt)
         resetQuestion()
     }
@@ -265,16 +269,22 @@ final class QuizRoundModel {
     }
 
     /// The end, once: its time to the log, capped a minute a question, and the missed questions kept.
-    /// Nothing of the count is kept anywhere.
+    /// Nothing of the count is kept anywhere. A saved exercise's round logs as a run of that exercise, in its
+    /// routine, and marks it practised; it keeps the missed questions as any round does (ADR 0380 D5).
     private func keep(in context: ModelContext) {
         guard progress.isOver, !isKept else { return }
         isKept = true
+        let ended = progress.endedAt ?? .now
         if let seconds = progress.loggedSeconds {
-            PracticeLogWriter.log(kind: .quiz, startedAt: progress.startedAt,
-                                  endedAt: progress.startedAt.addingTimeInterval(seconds), unitUID: nil,
-                                  into: context)
+            PracticeLogWriter.log(kind: run == nil ? .quiz : .exercise, startedAt: progress.startedAt,
+                                  endedAt: progress.startedAt.addingTimeInterval(seconds),
+                                  unitUID: run?.exercise.uid, routineUID: run?.routineUID,
+                                  unitLabel: run?.exercise.name, into: context)
         }
-        MissedQuizKeeper.keep(progress.outcomes, at: progress.endedAt ?? .now, in: context)
+        // At the end, not at Start as a drill's is: a round left early logs nothing (ADR 0378 D10), so it
+        // hasn't been practised either. The keeper's save below carries it.
+        run?.exercise.markPracticed(ended)
+        MissedQuizKeeper.keep(progress.outcomes, at: ended, in: context)
     }
 
     private func resetQuestion() {
@@ -330,6 +340,13 @@ final class QuizRoundModel {
         default: nil
         }
     }
+}
+
+/// A round played as a run of a saved Puzzles exercise (ADR 0380 D5): the exercise its end logs to and marks
+/// practised, and the routine it's playing in, if any, for the log's attribution (ADR 0117).
+struct QuizExerciseRun {
+    let exercise: Exercise
+    var routineUID: UUID?
 }
 
 // MARK: - Find the note

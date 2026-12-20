@@ -234,9 +234,12 @@ struct RoutineBlockDoneView: View {
                 }
             }
             // The invitation lives here because this is the only place the player learns that rating
-            // honestly does anything for them beyond scheduling (ADR 0134 §5). Stated once, quietly.
-            Text("Optional — an honest low rating brings the drill back sooner, and can settle it "
-                 + "to a tempo you own.")
+            // honestly does anything for them beyond scheduling (ADR 0134 §5). Stated once, quietly. Its
+            // tempo half only where there's a tempo offer: a Puzzles exercise has no tempo (ADR 0380 D5).
+            Text(anchors == nil
+                 ? "Optional — an honest low rating brings it back sooner."
+                 : "Optional — an honest low rating brings the drill back sooner, and can settle it "
+                   + "to a tempo you own.")
                 .font(.futura(.caption2))
                 .foregroundStyle(PocketColor.textSecondary.opacity(0.8))
                 .multilineTextAlignment(.center)

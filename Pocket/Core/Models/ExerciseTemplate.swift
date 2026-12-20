@@ -43,6 +43,10 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
     /// fallback — "the drill we couldn't parse" and "the drill the player defined" must not be the
     /// same value.
     case freeform
+    /// **A saved round of puzzles** (ADR 0378 D8, ADR 0380): puzzles answered with a tap, no click and no
+    /// tempo. Made only from the Puzzles list or a round's end, never from the create picker, so it's left out
+    /// of `creatable`. Stored as `quiz`, the puzzles' name in code; *Puzzles* is the name on screen.
+    case quiz
 
     var id: String { rawValue }
 
@@ -67,6 +71,7 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         case .earTraining: return "Ear Training"
         case .theory: return "Theory"
         case .freeform: return "Your own practice"
+        case .quiz: return "Puzzles"
         }
     }
 
@@ -89,6 +94,7 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         // Names what it is *for*, never what it lacks (F9) — the player is about to put the most
         // personal practice they have into it.
         case .freeform: return "Write your own — anything Red Moon doesn't cover."
+        case .quiz: return "Puzzles saved from the Puzzles list, asked a round at a time."
         }
     }
 
@@ -113,6 +119,8 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         case .earTraining: return "ear"
         case .theory: return "book"
         case .freeform: return "text.alignleft"
+        // The Puzzles tile's mark, in outline like the rest of this list.
+        case .quiz: return "questionmark.app"
         }
     }
 
@@ -131,6 +139,8 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         // Freeform runs no material at all — no click, no board. Its screen is its own (F3/F4); the
         // renderer is the honest fallback and is never reached.
         case .basic, .rhythm, .earTraining, .theory, .freeform: return .metronome
+        // ADR 0065 T3's reserved surface, taken up by ADR 0378 D8.
+        case .quiz: return .flashcard
         }
     }
 
@@ -144,7 +154,7 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
     /// by default today. Chords authors a `ChordProgression` from the voicing library. Strum & Chords
     /// authors a `StrumChordSheet` — both a `StrumPattern` and a `ChordProgression` together. The host
     /// sheet switches on this.
-    enum BespokeEditor { case strumming, run, scale, arpeggio, chords, strumChords, fretboardGrid, freeform }
+    enum BespokeEditor { case strumming, run, scale, arpeggio, chords, strumChords, fretboardGrid, freeform, quiz }
     var bespokeEditor: BespokeEditor? {
         switch self {
         case .strumming: return .strumming
@@ -157,6 +167,8 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         // musical structure, which is exactly why it needs its own branch instead of falling through
         // to the plain tempo settings it has no use for.
         case .freeform: return .freeform
+        // The puzzles and their settings, from the list's own rows (ADR 0380 D3).
+        case .quiz: return .quiz
         case .basic, .rhythm, .earTraining, .theory: return nil
         }
     }
@@ -184,7 +196,7 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
         case .scale: return .scale(.aMinorPentatonic)
         case .arpeggio: return .arpeggio(.aMinorSeventh)
         case .fretboardGrid: return .custom(.spiderWalk)
-        case .strumming, .chords, .strumChords, .freeform, .none: return nil
+        case .strumming, .chords, .strumChords, .freeform, .quiz, .none: return nil
         }
     }
 
@@ -223,7 +235,7 @@ enum ExerciseTemplate: String, CaseIterable, Identifiable, Codable {
     /// section even though the create picker no longer offers them.
     static let displayOrder: [ExerciseTemplate] = [
         .basic, .warmup, .strumming, .picking, .scales, .chords, .strumChords,
-        .arpeggios, .legato, .fingerstyle, .rhythm, .earTraining, .theory, .freeform
+        .arpeggios, .legato, .fingerstyle, .rhythm, .earTraining, .theory, .quiz, .freeform
     ]
 
     /// Where `template` sits in `displayOrder` — the sort key for anything that lists the kinds in

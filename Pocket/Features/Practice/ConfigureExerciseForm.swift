@@ -184,7 +184,8 @@ struct ConfigureExerciseForm: View {
             case .strumChords?: strumChordsSection
             case .fretboardGrid?: fretboardSection
             case .freeform?: instructionsSection
-            case nil: EmptyView()
+            // Puzzles are saved on their own form, `NewPuzzlesForm` (ADR 0380 D2), so never reach this one.
+            case .quiz?, nil: EmptyView()
             }
             // A freeform block has no tempo and no meter (ADR 0136 F3): most of what belongs in one —
             // sight-reading, transcribing, a teacher's assignment — has no BPM at all, and a stepper
@@ -373,7 +374,7 @@ extension ConfigureExerciseForm {
             if arpeggioMode == .draw { return .custom(customDrill) }
             return arpeggioShape == .triads && instrument == .guitar ? .triads(triads) : .arpeggio(arpeggio)
         case .fretboardGrid: return .custom(customDrill)
-        case .strumming, .chords, .strumChords, .freeform, .none: return nil
+        case .strumming, .chords, .strumChords, .freeform, .quiz, .none: return nil
         }
     }
 }

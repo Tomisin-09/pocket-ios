@@ -296,6 +296,9 @@ not offered there. Chords stays — bass chords are real.
 
 Those one-liners are the app's, taken from the picker itself.
 
+**Puzzles** isn't in this list: a round of puzzles becomes an exercise from the Puzzles list, with the
+puzzles already ticked. See [Puzzles](puzzles.md).
+
 ### Step two — the details
 
 The second step is titled for what you picked — **New warm-up**, **New scales**, and so on.
@@ -496,7 +499,8 @@ picker showing the practice files it can read and nothing else, which is the way
 been sitting in Files or iCloud Drive for a week.
 
 Either way, Red Moon shows you **what is in the file before it lands**: the drill's name, its kind,
-its meter and its tempo plan, the sender's version and the day they wrote it. Nothing is written
+its meter and its tempo plan (for a round of puzzles, its puzzles and how many questions each round
+asks), the sender's version and the day they wrote it. Nothing is written
 until you tap **Add**, and what lands is your own copy — nothing already in your library is changed
 or replaced. Adding the same file twice gives you two drills, which is the honest answer when the app
 cannot know whether you meant to.

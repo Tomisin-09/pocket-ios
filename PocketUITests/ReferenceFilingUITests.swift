@@ -229,16 +229,24 @@ final class ReferenceFilingUITests: UITestCase {
     /// ＋ ▸ Add a link, typed, saved with no name: the row then reads as its host, which is this run's own.
     ///
     /// ＋ is a toolbar `Menu`, tapped by coordinate: on CI's iOS 18 such a menu is found but never
-    /// reported hittable. The link field is a vertical `TextField`, found by identifier across every
-    /// element type, since iOS 18 calls it a text view and iOS 26 a text field.
+    /// reported hittable. An empty library has an *Add a link* of its own, which opens the same editor, and
+    /// with ＋'s menu open the two are one query that matches twice, so an empty library's own is tapped.
+    /// Each test here deletes its link, so the library is empty unless an earlier class left a reference
+    /// behind, as the full suite's evidently do; run on its own, it often is empty.
+    /// The link field is a vertical `TextField`, found by identifier across every element type, since
+    /// iOS 18 calls it a text view and iOS 26 a text field.
     @MainActor
     private func addLink(_ url: String, in app: XCUIApplication) {
         let add = app.navigationBars["References"].buttons["Add a reference"]
         XCTAssertTrue(add.waitForExistence(timeout: Self.uiTimeout), "no ＋ on References")
-        add.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        let addLink = app.buttons["Add a link"]
-        XCTAssertTrue(addLink.waitForExistence(timeout: Self.uiTimeout), "＋ didn't offer Add a link")
-        addLink.tap()
+        if app.staticTexts["No references yet"].exists {
+            app.buttons["Add a link"].tap()
+        } else {
+            add.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            let addLink = app.buttons["Add a link"]
+            XCTAssertTrue(addLink.waitForExistence(timeout: Self.uiTimeout), "＋ didn't offer Add a link")
+            addLink.tap()
+        }
 
         let field = app.descendants(matching: .any)[UITestHooks.referenceLinkField]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "the link editor didn't open")

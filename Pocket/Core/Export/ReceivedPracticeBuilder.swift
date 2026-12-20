@@ -57,6 +57,24 @@ struct ReceivedExercise: Equatable {
         let target = exercise.targetTempoOverride ?? exercise.targetTempo
         return "\(exercise.currentTempo) → \(target) BPM"
     }
+
+    /// A shared round of puzzles, read as the exercise will read it once it lands (ADR 0380 D5): `nil` for
+    /// a drill, and for a round with no puzzle this build knows. A round has no feel and no tempo plan, so
+    /// the preview shows its puzzles and its length where a drill's show those.
+    var puzzles: QuizExerciseContent? {
+        guard template == .quiz, let value = exercise.template,
+              let data = try? JSONEncoder().encode(value) else { return nil }
+        return try? JSONDecoder().decode(QuizExerciseContent.self, from: data)
+    }
+
+    /// The footer's account of what came across with it. A drill brings its rhythm and tempo plan; a round
+    /// of puzzles has neither, and brings its puzzles, their settings and its length.
+    var whatCrosses: String {
+        let shape = template == .quiz ? "its puzzles, their settings and its length come"
+                                      : "the drill, its rhythm and its tempo plan come"
+        return "It arrives unpractised: \(shape) across, but the sender's own ratings, history, linked "
+            + "songs and reference links stay with them."
+    }
 }
 
 /// The models a received drill becomes, **uninserted** (ADR 0209 D4).

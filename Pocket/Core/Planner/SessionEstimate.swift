@@ -42,6 +42,26 @@ enum SessionEstimate {
         max(1, perRun * max(1, reps))
     }
 
+    // MARK: - A saved round of puzzles (ADR 0380 D6)
+
+    /// What one question of a saved round of puzzles is taken to cost: reading it, a tap, and a look at the
+    /// answer. A round has no ramp, so its questions are all there is to price.
+    static let secondsPerPuzzleQuestion = 12.0
+
+    /// Whole minutes for one round of `questions`, floored at 1: 10 questions are 2, 15 are 3 and 20 are 4.
+    /// A round ends when its questions do, so this is its length wherever it runs.
+    static func minutes(forQuestions questions: Int) -> Int {
+        minutes(fromSeconds: Double(max(0, questions)) * secondsPerPuzzleQuestion)
+    }
+
+    /// How many rounds fill a block's `minutes`: the nearest count, and at least one. A round can't be fitted
+    /// to a block the way a ramp is, since it ends when its questions do, so a block given more time runs
+    /// more rounds instead.
+    static func rounds(toFill minutes: Int, roundMinutes: Int) -> Int {
+        guard roundMinutes > 0 else { return 1 }
+        return max(1, Int((Double(minutes) / Double(roundMinutes)).rounded()))
+    }
+
     // MARK: - Fitting a ramp to a block (ADR 0129)
 
     /// Seconds one **dwell interval** costs — `intervalCount` units held at the command tempo. The

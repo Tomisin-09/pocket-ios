@@ -48,6 +48,14 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.counter(2, of: 15), "3 / 15")
     }
 
+    /// A saved exercise's round, said where a drill's tempo would be (ADR 0380 D5), and over its puzzles.
+    func testASavedRoundSaysItsLengthAndWhetherItMixes() {
+        XCTAssertEqual(QuizCopy.round(quizzes: 1, length: 10), "10 questions")
+        XCTAssertEqual(QuizCopy.round(quizzes: 2, length: 15), "15 questions, mixed")
+        XCTAssertEqual(QuizCopy.eachRound(quizzes: 2, length: 15), "Each round · 15 questions, mixed")
+        XCTAssertEqual(QuizCopy.eachRound(quizzes: 1, length: 20), "Each round · 20 questions")
+    }
+
     // MARK: - Names
 
     func testIntervalsAndStringsAreNamedAsASentenceSaysThem() {

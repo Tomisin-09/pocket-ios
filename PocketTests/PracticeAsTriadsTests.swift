@@ -17,7 +17,7 @@ final class PracticeAsTriadsTests: XCTestCase {
         XCTAssertEqual(seed.instrument, .guitar, "Triads is guitar only (D2)")
         XCTAssertEqual(seed.name, "Verse changes as triads")
 
-        let run = seed.triads
+        let run = try XCTUnwrap(seed.triads)
         XCTAssertEqual(run.source, .progression)
         XCTAssertEqual(run.progression, TriadRun.Progression(name: "Verse changes", steps: verse))
         XCTAssertEqual(run.playedProgression?.steps, verse, "the run plays the progression, not the key's seven")
@@ -38,14 +38,14 @@ final class PracticeAsTriadsTests: XCTestCase {
         var steps = verse
         steps[1].bars = 2
         let seed = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Verse", steps: steps, tonic: 0))
-        XCTAssertEqual(seed.triads.progression?.steps.map(\.bars), [1, 2, 1, 1])
+        XCTAssertEqual(seed.triads?.progression?.steps.map(\.bars), [1, 2, 1, 1])
     }
 
     /// A progression that opens on its minor tonic reads minor (D5), and the run's own key follows, so
     /// switching *Chords* to the key's seven stays in that key.
     func testAMinorProgressionKeepsItsReadingForTheKeysSeven() throws {
         let minor = [ProgressionStep(0, .minor), ProgressionStep(8), ProgressionStep(3), ProgressionStep(10)]
-        var run = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Aeolian", steps: minor, tonic: 9)).triads
+        var run = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Aeolian", steps: minor, tonic: 9)?.triads)
         XCTAssertTrue(run.readsAsMinor)
         XCTAssertEqual(run.keyName(preference: .sharps), "A minor")
         run.source = .keysSeven
@@ -55,7 +55,7 @@ final class PracticeAsTriadsTests: XCTestCase {
     /// A progression saved before the key was stored has none: it opens where the builder would, in G.
     func testNoStoredKeyOpensInTheBuildersKey() throws {
         let seed = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Old", steps: verse, tonic: nil))
-        XCTAssertEqual(seed.triads.tonic, ProgressionDraft.defaultTonic)
+        XCTAssertEqual(seed.triads?.tonic, ProgressionDraft.defaultTonic)
     }
 
     /// No chord a triad plays, no seed: the button stays, disabled, rather than open a board that never
@@ -69,7 +69,7 @@ final class PracticeAsTriadsTests: XCTestCase {
 
     /// What the seed opens on actually plays: the progression expands to lit notes in frets 3 to 7.
     func testTheSeededRunPlaysInsideItsRange() throws {
-        let run = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Loop", steps: verse, tonic: 7)).triads
+        let run = try XCTUnwrap(NewExerciseSeed.practiceAsTriads(name: "Loop", steps: verse, tonic: 7)?.triads)
         let drill = run.expanded(beatsPerBar: 4)
         let lit = drill.notes.compactMap { $0 }
         XCTAssertFalse(lit.isEmpty, "the seeded run lit nothing")
@@ -80,7 +80,7 @@ final class PracticeAsTriadsTests: XCTestCase {
         XCTAssertEqual(NewExerciseSeed.practiceAsTriadsTitle(for: "  Bridge  "), "Bridge as triads")
         XCTAssertEqual(NewExerciseSeed.practiceAsTriadsTitle(for: " "), "Progression as triads")
         let seed = NewExerciseSeed.practiceAsTriads(name: "  Bridge ", steps: verse, tonic: 0)
-        XCTAssertEqual(seed?.triads.progression?.name, "Bridge", "the menu names it as the list does")
+        XCTAssertEqual(seed?.triads?.progression?.name, "Bridge", "the menu names it as the list does")
     }
 
     /// The menu item reads the progression as saved: its name, chords and key.
@@ -88,7 +88,7 @@ final class PracticeAsTriadsTests: XCTestCase {
         let saved = SavedProgression(ProgressionDraft(name: "Verse changes", tonic: 2, steps: verse))
         let seed = try XCTUnwrap(saved.practiceAsTriadsSeed)
         XCTAssertEqual(seed.name, "Verse changes as triads")
-        XCTAssertEqual(seed.triads.tonic, 2)
-        XCTAssertEqual(seed.triads.progression?.steps, verse)
+        XCTAssertEqual(seed.triads?.tonic, 2)
+        XCTAssertEqual(seed.triads?.progression?.steps, verse)
     }
 }

@@ -10,6 +10,8 @@ struct QuizRow: View {
     let isLocked: Bool
     let toggle: () -> Void
     let options: () -> Void
+    /// The list's, or a saved round's (ADR 0380 D2, D3), told apart for UI tests only.
+    var place: QuizRowPlace = .list
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -42,7 +44,8 @@ struct QuizRow: View {
             .accessibilityLabel(QuizCopy.name(quiz))
             .accessibilityValue(isLocked ? "Needs the plan" : value)
             .accessibilityAddTraits(isTicked ? [.isButton, .isSelected] : .isButton)
-            .accessibilityIdentifier(UITestHooks.quizRow(quiz.rawValue))
+            .accessibilityIdentifier(place == .list ? UITestHooks.quizRow(quiz.rawValue)
+                                     : UITestHooks.puzzleChoiceRow(quiz.rawValue))
             Button(action: options) {
                 Group {
                     if isLocked {
@@ -60,7 +63,8 @@ struct QuizRow: View {
             .padding(.trailing, 6)
             .accessibilityLabel("Options for \(QuizCopy.name(quiz))")
             .planLockedValue(isLocked)
-            .accessibilityIdentifier(UITestHooks.quizOptions(quiz.rawValue))
+            .accessibilityIdentifier(place == .list ? UITestHooks.quizOptions(quiz.rawValue)
+                                     : UITestHooks.puzzleChoiceOptions(quiz.rawValue))
         }
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(isTicked ? PocketColor.toolkitCardWash : PocketColor.surfaceSubtle))
@@ -86,6 +90,10 @@ struct QuizRow: View {
 }
 
 /// A quiz's small picture on its row, 52 by 40: a corner of the neck, a sound, or a progression's chords.
+/// Where a row is: the Puzzles list, or where a saved round's puzzles are chosen (*Change puzzles*, *Edit
+/// puzzles*). Those are sheets, and a sheet keeps the list beneath it in the tree, so a UI test needs them apart.
+enum QuizRowPlace { case list, savedRound }
+
 struct QuizPicture: View {
     let quiz: Quiz
 

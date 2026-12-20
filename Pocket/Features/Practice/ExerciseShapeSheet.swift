@@ -119,8 +119,9 @@ struct ExerciseShapeSheet: View {
                     // detail sheet's Instructions field (ADR 0136 F2a). It has no *shape*, and it never
                     // reaches this sheet in practice: the only door is `ExerciseRunView`, which
                     // `ExerciseRunScreen` never routes a freeform block to. Handled anyway rather than
-                    // left to `nil`, so the case is answered where the question is asked.
-                    case .freeform?, nil: EmptyView()
+                    // left to `nil`, so the case is answered where the question is asked. A Puzzles
+                    // exercise is the same: its puzzles are edited on its own run view (ADR 0380 D3).
+                    case .freeform?, .quiz?, nil: EmptyView()
                     }
                 }
             }
@@ -214,9 +215,9 @@ struct ExerciseShapeSheet: View {
         case .scale?: scaleMode == .draw ? customDrill.notesPerBeat : scale.notesPerBeat
         case .arpeggio?: arpeggioMode == .draw ? customDrill.notesPerBeat : generatedArpeggio.notesPerBeat
         case .fretboardGrid?: customDrill.notesPerBeat
-        // Neither chords nor freeform states a rhythm, so both report the drill's own and register
-        // as unchanged.
-        case .chords?, .freeform?, nil: exercise.notesPerBeat
+        // Neither chords, freeform nor puzzles states a rhythm, so each reports the drill's own and
+        // registers as unchanged.
+        case .chords?, .freeform?, .quiz?, nil: exercise.notesPerBeat
         }
     }
 
@@ -256,7 +257,7 @@ struct ExerciseShapeSheet: View {
         // An Arpeggios drill writes its generated box or triads or, in draw mode, the custom drill.
         case .arpeggio: content = arpeggioMode == .draw ? .custom(customDrill) : generatedArpeggio
         case .fretboardGrid: content = .custom(customDrill)
-        case .strumming, .chords, .strumChords, .freeform: return
+        case .strumming, .chords, .strumChords, .freeform, .quiz: return
         }
         guard content != exercise.fretboardContent else { return }
         exercise.setFretboardContent(content)

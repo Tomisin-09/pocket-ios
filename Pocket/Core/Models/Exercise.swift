@@ -222,9 +222,9 @@ final class Exercise {
     /// about a freeform block's content and does not guess from its prose, which would be quiet,
     /// undebuggable and mildly insulting when wrong. A player ticking the box is a statement.
     ///
-    /// Only a freeform block can carry it (read through `declaresAwayFromInstrument`, never raw): on
-    /// every other template the content *is* modelled, and every one of them wants the instrument in
-    /// your hands. Declaration default keeps the migration additive (CoreData 134110 rule).
+    /// Only a freeform block carries it (read through `declaresAwayFromInstrument`, never raw). Every other
+    /// template's content *is* modelled: Puzzles never wants the instrument (ADR 0380 D6), and the rest
+    /// always do. Declaration default keeps the migration additive (CoreData 134110 rule).
     var awayFromInstrument: Bool = false
 
     /// **An optional plain click on a freeform block** (ADR 0136 F3's parked follow-up, pulled in
