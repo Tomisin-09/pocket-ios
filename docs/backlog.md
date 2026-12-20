@@ -202,6 +202,11 @@ Techniques button, rhythm and ties, chords.
 
 ### Found while building
 
+- **The editors' board piles its string names at AX5** (found 2026-12-20 on `pocket-560`, in ADR 0381's
+  shots on the iPhone 17). Beside the walking board (`FretboardGrid`), *e B G D A E* grow with the text and
+  the strings' spacing doesn't, so at the largest sizes the six letters stack into one dark column at the
+  board's left edge. Older than 0381, which doesn't touch the board: the tab staff's names do the same (see
+  ADR 0375's AX5 shots above), and one pass could fix both.
 - **A library delete waits for SwiftData's autosave** (found 2026-12-05 on `pocket-513`). The rows'
   Delete (`PocketRowDelete`, `ExerciseLibraryView` and the other libraries on `.pocketRowActions`) calls
   `context.delete` when its Undo window closes and never saves, so the delete is only on disk once
