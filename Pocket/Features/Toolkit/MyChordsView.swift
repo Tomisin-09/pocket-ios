@@ -97,9 +97,10 @@ struct MyChordsView: View {
 }
 
 /// A saved chord's detail — its large diagram, a *Hear* preview, plus manage actions (rename, delete).
-/// Reached by tapping a cell in `MyChordsView`. Deleting pops back to the grid. *Hear* sounds the
-/// voicing as a block chord through the shared `ToneEngine` (ADR 0097 Slice 1); *Use in an exercise* /
-/// the identifier reading are deferred to later Toolkit slices (ADR 0096 §3.1).
+/// Reached by tapping a cell in `MyChordsView`. Deleting pops back to the grid. *Hear* strums the
+/// voicing on the recorded guitar, a bass voicing as a block chord through the shared `ToneEngine`
+/// (`ChordHearButton`, ADR 0381); *Use in an exercise* / the identifier reading are deferred to later
+/// Toolkit slices (ADR 0096 §3.1).
 struct MyChordDetailView: View {
     @Bindable var chord: SavedChord
 

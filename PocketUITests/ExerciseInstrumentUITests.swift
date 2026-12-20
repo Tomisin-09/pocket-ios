@@ -10,7 +10,8 @@ import XCTest
 ///
 /// Asserts on `FretboardGrid.stringCountIdentifier` rather than the string-name captions: "B" is a
 /// guitar string *and* a root-picker letter, and a query that can't tell them apart would pass on a
-/// broken build.
+/// broken build. The bar over the board follows the neck too: Hear on the guitar's, none on the bass's
+/// (ADR 0381 D1).
 final class ExerciseInstrumentUITests: UITestCase {
 
     /// Bass chosen on the picker step must reach the configure step's board — four strings, not six.
@@ -36,6 +37,11 @@ final class ExerciseInstrumentUITests: UITestCase {
                       generators (they are unit-tested).
                       """)
         XCTAssertFalse(guitarNeck.exists, "a guitar neck is on screen for a bass drill")
+        // No Hear over a bass board: there are no bass recordings (ADR 0381 D1). The bar's Display menu is
+        // found first, so the absence is read from a bar that's drawn.
+        XCTAssertTrue(displayOptions(in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "no Display menu over the bass board")
+        XCTAssertFalse(app.buttons["fretboard.hear"].exists, "Hear is offered over a bass drill's board")
 
         // Kept always: the identifier proves the string count, but a defect in *this* area is the kind
         // that reads correct in code and wrong on screen, so the board is worth a look after a change.
@@ -56,6 +62,10 @@ final class ExerciseInstrumentUITests: UITestCase {
         let guitarNeck = app.otherElements[FretboardGridIdentifiers.strings(6)]
         XCTAssertTrue(guitarNeck.waitForExistence(timeout: Self.uiTimeout),
                       "the configure step did not draw a guitar neck for the default instrument")
+        // …with Hear over it, on the recorded guitar (ADR 0381 D1).
+        let hear = app.buttons["fretboard.hear"]
+        XCTAssertTrue(hear.waitForExistence(timeout: Self.uiTimeout), "no Hear over the guitar board")
+        XCTAssertEqual(hear.label, "Hear the run")
     }
 
     /// A bass Chords drill draws **four-string** chord boxes and is offered the bass vocabulary
@@ -118,6 +128,13 @@ final class ExerciseInstrumentUITests: UITestCase {
         swapShot.name = "bass-swap-opens-on-the-chord"
         swapShot.lifetime = .keepAlways
         add(swapShot)
+    }
+
+    /// The Display menu over a board, found by its label: a menu's element type differs between iOS versions.
+    @MainActor
+    private func displayOptions(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Display options")).firstMatch
     }
 }
 

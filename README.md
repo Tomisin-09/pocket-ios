@@ -84,10 +84,10 @@ known:
 
 ```sh
 scripts/make-audition-standins.py              # twelve files in build/audition-standins, and what each should read
-scripts/cut-sounds.py                          # the band's 177 files from the CC0 libraries (ADR 0357); needs numpy
+scripts/cut-sounds.py                          # the band's 179 files from the CC0 libraries (ADR 0357); needs numpy
 python3 -I scripts/encode-keys.py <cut folder>  # the 17 keys the app ships, as AAC in Pocket/Resources/Keys (ADR 0358)
 python3 -I scripts/encode-drums.py <cut folder> # the grooves' 26 drum hits, lossless in Pocket/Resources/Drums (ADR 0361)
-python3 -I scripts/encode-guitar.py <cut folder> # the guitar's 26 notes, as AAC in Pocket/Resources/Guitar (ADR 0362)
+python3 -I scripts/encode-guitar.py <cut folder> # the guitar's 29 notes, as AAC in Pocket/Resources/Guitar (ADRs 0362, 0381)
 ```
 
 The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
@@ -98,8 +98,10 @@ own `Pocket/Resources/Keys/keys-provenance.json` tracing every shipped file back
 The drums followed: `encode-drums.py` does the same for the hits the grooves play, as Apple Lossless,
 checks that each decodes back to its cut file exactly, and writes
 `Pocket/Resources/Drums/drums-provenance.json`. Then the guitar: `encode-guitar.py` encodes 13 of the
-cut's guitar notes, medium and hard, as the keys are encoded, and writes
-`Pocket/Resources/Guitar/guitar-provenance.json`.
+cut's guitar notes, medium and hard, and G5, B♭5 and C6 with the medium pick alone for a note played
+above E5 (ADR 0381), as the keys are encoded, and writes `Pocket/Resources/Guitar/guitar-provenance.json`.
+A note already shipped is kept when the cut file it came from is unchanged: `afconvert` stamps what it
+writes, so encoding it again would change a binary and nothing it decodes to.
 
 ### Working on sound
 

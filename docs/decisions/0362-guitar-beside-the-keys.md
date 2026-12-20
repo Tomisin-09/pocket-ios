@@ -20,6 +20,9 @@
   of its D7 stands: the 14 notes, the three strengths and the tuning. · ADR 0358 — D7: asleep, the
   look-ahead also covers half a second of a fill waiting, and keeps that for 3 s after the phone wakes
   (D8 here). Its three slices, the margin and the rest of its D7 stand.
+- **Amended by:** ADR 0381 (2026-12-20) — **D6**: G5, B♭5 and C6 ship too, with the medium pick, for a note
+  played alone above E5: 29 files, 2.8 MB, about 35 MB in memory. The band's 13, with both picks, are
+  unchanged.
 - **Relates to:** 0358 (the chords this plays: its bars, key, comp rhythms, renderer and Sound credits)
   · 0360 (the count-in the chords wait out, and the take they turn down for) · 0357 (the CC0 libraries
   and the cut) · 0218 (`ProgressionResolver`, whose shapes the guitar plays) · 0071 (the strum patterns)

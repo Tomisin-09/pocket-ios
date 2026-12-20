@@ -171,14 +171,20 @@ final class GuitarStrummingTests: XCTestCase {
 
     // MARK: - The recorded notes (D6)
 
-    /// The cut's 13 notes from E2 to E5, three semitones apart, each with the medium and the hard pick.
+    /// The cut's 13 notes from E2 to E5, three semitones apart, each with the medium and the hard pick, and
+    /// G5, B♭5 and C6 with the medium alone (ADR 0381): C6 under its own name, not E6's.
     func testEachRecordedNoteShipsUnderItsNameAndPick() {
         XCTAssertEqual(GuitarBank.recorded, [40, 43, 46, 49, 52, 55, 58, 61, 64, 67, 70, 73, 76])
+        XCTAssertEqual(GuitarBank.mediumOnly, [79, 82, 84])
         XCTAssertEqual(GuitarBank.resourceName(midi: 40, hard: false), "guitar_e2_m")
         XCTAssertEqual(GuitarBank.resourceName(midi: 46, hard: true), "guitar_bb2_h")
         XCTAssertEqual(GuitarBank.resourceName(midi: 55, hard: false), "guitar_g3_m")
         XCTAssertEqual(GuitarBank.resourceName(midi: 73, hard: true), "guitar_cs5_h")
-        XCTAssertEqual(Set(GuitarBank.recorded.map { GuitarBank.resourceName(midi: $0, hard: false) }).count, 13)
+        XCTAssertEqual(GuitarBank.resourceName(midi: 79, hard: false), "guitar_g5_m")
+        XCTAssertEqual(GuitarBank.resourceName(midi: 82, hard: false), "guitar_bb5_m")
+        XCTAssertEqual(GuitarBank.resourceName(midi: 84, hard: false), "guitar_c6_m")
+        let medium = GuitarBank.recorded + GuitarBank.mediumOnly
+        XCTAssertEqual(Set(medium.map { GuitarBank.resourceName(midi: $0, hard: false) }).count, 16)
     }
 
     /// Every note of every shape is played from a recording a semitone or less away, whichever string

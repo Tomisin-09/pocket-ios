@@ -58,6 +58,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it too: an **Away from your instrument** session can hold it beside your loops, a generated block takes
   as many rounds as fill its time, and a goal with note names or intervals offers **New Puzzles
   exercise**. A shared one shows its puzzles before it lands, and a backup brings it back whole.
+- **Hear is back in the exercise editors, on the recorded guitar** (ADR 0381). Over the board in Scales,
+  Arpeggios, Triads, the warm-up and picking runs and *Draw your own*, **Hear** plays one pass of the drill
+  on the guitar the band and the puzzles play, at the pace the board walks (60 BPM, 30 for a broken triad),
+  and the board walks with it from the first note. Each note is held for as long as it's written and lets
+  go as the next is picked; a tie holds on, a bend sounds where it lands, and a Triads shape played
+  Together is strummed. It reads **Stop** while it plays, and stops for good when you tap it, leave the
+  editor, change the drill, leave the app or lock the phone, or a call comes in. Up the high e past the
+  12th fret, notes play from new recordings of G5, B♭5 and C6 rather than E5 sped up. A bass exercise has
+  no Hear yet. In Triads the bar sits under the chord's name, over the board, so Hear stays put as the walk
+  names each chord.
 - **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
   counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more
   at the end.*) with **Count the new part**. That opens the count on just the part you added, with a beat
@@ -325,6 +335,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A chord's Hear strums a guitar** (ADR 0381). On a saved chord in My chords and in the chord placer,
+  **Hear** strums the shape down on the recorded guitar, as **Which chord?** plays it, where it sounded the
+  built-in tone as a block. A bass chord, and the tuner's reference note, keep the tone.
 - **The away switch's line says what the session is built from** (ADR 0380 D6, amending 0354 D2): *Built
   from your loops and saved puzzles*, still one line. With nothing to build from, the notice names both.
 - **Auto-start blocks names its exception** (ADR 0380 D5): *…the first always waits for you, and so does a

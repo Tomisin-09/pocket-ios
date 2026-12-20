@@ -11,8 +11,9 @@ import SwiftUI
 extension View {
     /// Silence the shared `ToneEngine` when the view leaves the screen, so a Hear preview never keeps
     /// ringing after its chord sheet is dismissed. Replaces a hand-repeated
-    /// `.onDisappear { ToneEngine.shared.stop() }` across every Hear surface (ADR 0097). The exercise
-    /// editors no longer sound anything, so they no longer carry it (ADR 0253).
+    /// `.onDisappear { ToneEngine.shared.stop() }` across every Hear surface (ADR 0097). Only a bass chord
+    /// still sounds through it: the guitar's Hear plays the recordings and closes itself
+    /// (`closesWhenUnseen`, ADR 0381).
     func hearStopsOnDisappear() -> some View {
         onDisappear { ToneEngine.shared.stop() }
     }
@@ -37,23 +38,27 @@ enum FretboardSubdivisions {
     }
 }
 
-// MARK: - Display options bar (Watch · Display)
+// MARK: - Display options bar (Hear · Watch · Display)
 
-/// The header row every fretboard-family editor carries: **Watch** (a one-shot walk-through when the
-/// board isn't already animating) and a **Display** menu for the note-caption mode and the arrows between
-/// notes. Owns both preferences through `@AppStorage` so the menu stays correct; each editor reads the same
-/// keys for its own preview, and SwiftUI keeps them in step.
-///
-/// There was a **Hear** button first, sounding the run through the built-in tone; it came out until the
-/// app has real guitar audio (ADR 0253).
+/// The header row every fretboard-family editor carries: **Hear** (the run on the recorded guitar, the board
+/// walking with it, ADR 0381), **Watch** (a one-shot walk-through when the board isn't already animating) and
+/// a **Display** menu for the note-caption mode and the arrows between notes. Owns both preferences through
+/// `@AppStorage` so the menu stays correct; each editor reads the same keys for its own preview, and SwiftUI
+/// keeps them in step.
 struct FretboardDisplayOptionsBar: View {
-    /// The one-shot token Watch sets to restart the walk from note 0.
+    /// The one-shot token Hear and Watch set to restart the walk from note 0.
     @Binding var playToken: Date?
     var tint: Color = PocketColor.practice
     /// Whether this surface's drill names a tonal centre. `false` hides the **Interval** caption mode,
     /// which needs `FretboardDrill.rootPitchClass` and silently draws nothing without one — conditioned
     /// here, once, so a future rootless editor is covered without touching it (device feedback 2026-07-28).
     var hasRoot: Bool = true
+    /// The drill Hear plays: the one the board under the bar walks. `nil`, or a drill on the bass neck, leaves
+    /// Hear out (`FretboardHearButton.offers`).
+    var heard: FretboardDrill?
+    /// Hear's player, held here rather than in the button: the row measures both its layouts, so a player in
+    /// the button would be one in each.
+    @State private var hear = HearPlayer()
 
     @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
     private var labelMode: FretLabelMode {
@@ -70,13 +75,19 @@ struct FretboardDisplayOptionsBar: View {
     }
 
     var body: some View {
-        // Watch and Display share the line while both fit, and stack when they don't: side by side at the
-        // accessibility text sizes, "Display" broke as "Displa/y" (`LabeledControlRow`, measured).
+        // Hear and Watch share the line with Display while they fit, and stack when they don't: side by side
+        // at the accessibility text sizes, "Display" broke as "Displa/y" (`LabeledControlRow`, measured).
         LabeledControlRow(spacing: 16, stacksWhenTight: true) {
-            FretboardPlayOnceButton(playToken: $playToken, tint: tint)
+            HStack(spacing: 16) {
+                if let heard, FretboardHearButton.offers(heard) {
+                    FretboardHearButton(player: hear, drill: heard, tint: tint)
+                }
+                FretboardPlayOnceButton(playToken: $playToken, tint: tint)
+            }
         } control: {
             displayMenu
         }
+        .hearsAlong(hear, drill: heard, playToken: $playToken)
     }
 
     private var displayMenu: some View {

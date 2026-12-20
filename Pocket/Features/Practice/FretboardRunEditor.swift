@@ -69,14 +69,13 @@ struct FretboardRunEditor: View {
 
     // MARK: - Preview
 
-    /// Watch · Display over the walking board — one row, so the other rows coming and going never
+    /// Hear · Watch · Display over the walking board — one row, so the other rows coming and going never
     /// re-measure the board that redraws every frame.
     private var previewRow: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: false)
-            FretboardDrillPreview(drill: template.articulating(run.expanded(instrument: instrument,
-                                                                            beatsPerBar: beatsPerBar)),
-                                  tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
+        let drill = template.articulating(run.expanded(instrument: instrument, beatsPerBar: beatsPerBar))
+        return VStack(alignment: .leading, spacing: 18) {
+            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: false, heard: drill)
+            FretboardDrillPreview(drill: drill, tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
 

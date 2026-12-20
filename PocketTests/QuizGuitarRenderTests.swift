@@ -4,9 +4,9 @@ import XCTest
 /// The quiz guitar on the audio thread (ADR 0378 D6), rendered offline as the band's tests render the band,
 /// with no real-time engine: a phrase placed by the real score and feed lands a slice and a little past
 /// what has been rendered, reaches the output on its samples, and stops the last phrase over 60 ms. Then the
-/// shipped notes: every spot from the open strings to the 12th fret plays from a recording a semitone or less
-/// away, each recording is as loud as the score has it, every note alone is as loud as the next, and no
-/// phrase clips or hits harder or softer than a note alone.
+/// shipped notes: every spot a drill reaches, open to the 24th fret, plays from the recording nearest it,
+/// each recording is as loud as the score has it, every note alone is as loud as the next, and no phrase
+/// clips or hits harder or softer than a note alone.
 final class QuizGuitarRenderTests: XCTestCase {
 
     private let rate = 44_100.0
@@ -127,14 +127,19 @@ final class QuizGuitarRenderTests: XCTestCase {
 
     // MARK: - The shipped notes
 
-    func testEverySpotToTheTwelfthFretPlaysFromARecordingASemitoneOrLessAway() throws {
+    /// Every spot a drill reaches, open to the 24th fret, plays from a recording a semitone or less away up
+    /// to C♯6, the high e's 21st fret. Above it, C6 read faster: Meta recorded the high e no higher (ADR 0381).
+    func testEverySpotOnTheNeckPlaysFromTheRecordingNearestIt() throws {
         let bank = try XCTUnwrap(Self.shipped)
         for string in 0..<6 {
-            for fret in 0...12 {
+            for fret in DrillContentLimits.frets {
                 let midi = try XCTUnwrap(GuitarPhrase.midi(NeckSpot(string: string, fret: fret)))
-                XCTAssertTrue((40...76).contains(midi), "string \(string) fret \(fret): inside E2 to E5")
                 let (sample, readRate) = try XCTUnwrap(bank.note(midi: midi, hard: false, engineRate: rate))
-                XCTAssertLessThanOrEqual(abs(sample.midi - midi), 1, "string \(string) fret \(fret)")
+                if midi <= 85 {
+                    XCTAssertLessThanOrEqual(abs(sample.midi - midi), 1, "string \(string) fret \(fret)")
+                } else {
+                    XCTAssertEqual(sample.midi, 84, "string \(string) fret \(fret): from C6")
+                }
                 XCTAssertEqual(readRate, pow(2, Double(midi - sample.midi) / 12), accuracy: 1e-12)
             }
         }
@@ -144,7 +149,7 @@ final class QuizGuitarRenderTests: XCTestCase {
     /// loudness by the right amount: a note recorded again fails here until the table is measured again.
     func testEachRecordingIsAsLoudAsTheScoreHasIt() throws {
         let bank = try XCTUnwrap(Self.shipped)
-        XCTAssertEqual(bank.medium.map(\.midi), GuitarBank.recorded)
+        XCTAssertEqual(bank.medium.map(\.midi), GuitarBank.recorded + GuitarBank.mediumOnly)
         for sample in bank.medium {
             let values = Array(UnsafeBufferPointer(start: sample.samples, count: sample.frames))
             let measured = Self.loudestMoment(values, rate: sample.sampleRate)
@@ -153,19 +158,20 @@ final class QuizGuitarRenderTests: XCTestCase {
         }
     }
 
-    /// Every note from E2 to E5, played alone as a quiz plays it, hits within `noteSpread` of
-    /// `QuizGuitarScore.noteLoudness`, whichever recording it is read from and at whatever rate, and peaks
-    /// under −1 dBFS. A note sounds the same on any string that has it, so each is played once.
+    /// Every note from E2 to E6, the open low E to the high e's 24th fret, played alone as a quiz or Hear
+    /// plays it, hits within `noteSpread` of `QuizGuitarScore.noteLoudness`, whichever recording it is read
+    /// from and at whatever rate, and peaks under −1 dBFS. A note sounds the same on any string that has it,
+    /// so each is played once.
     func testEveryNoteAloneIsAsLoudAsTheNext() throws {
         let bank = try XCTUnwrap(Self.shipped)
         var spots: [Int: NeckSpot] = [:]
         for string in 0..<6 {
-            for fret in 0...12 {
+            for fret in DrillContentLimits.frets {
                 let spot = NeckSpot(string: string, fret: fret)
                 if let midi = GuitarPhrase.midi(spot), spots[midi] == nil { spots[midi] = spot }
             }
         }
-        XCTAssertEqual(spots.keys.sorted(), Array(40...76))
+        XCTAssertEqual(spots.keys.sorted(), Array(40...88))
         for (midi, spot) in spots.sorted(by: { $0.key < $1.key }) {
             let heard = heard(.note(spot), bank: bank)
             let loudness = Self.loudestMoment(heard, rate: rate)

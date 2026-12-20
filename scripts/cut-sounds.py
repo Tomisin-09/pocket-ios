@@ -5,9 +5,9 @@ The sounds were chosen by ear from comparison files on 2026-12-11. This turns th
 into the files the app reads, named the way the recording brief names them (ADR 0327), so the audition
 screen can play them on the metronome's clock: `kick_m_2.wav`, `keys_fs3_h.wav`, `bb2_s.wav`.
 
-Every file is mono, 44.1 kHz, 16-bit, starts 3 ms before its attack and ends in a fade, and every note
-is in tune with its name. Nothing is written unless every file passes the checks the phone's audition
-screen makes. Beside them,
+Every file is mono, 44.1 kHz, 16-bit, starts 3 ms before its attack and ends in a fade (the guitar's
+B-flat 5 and C6 in their recordings' own), and every note is in tune with its name. Nothing is written
+unless every file passes the checks the phone's audition screen makes. Beside them,
 `provenance.json` names the library, the file and the licence each one was made from: the app credits
 every source, and a shipped file has to be traceable to the recording it came from.
 
@@ -410,6 +410,11 @@ GUITAR_LAYERS = {"s": (2, -6.0), "m": (2, 0.0), "h": (3, 0.0)}
 # once a bar rings untouched to the next at 40 BPM. Kept to 4 s, Tomisin heard a chord at 60 BPM end
 # slightly too soon; Meta's low strings are still sounding at 8 s, 30 dB down.
 GUITAR_LONGEST, GUITAR_DIES_OVER = 8.0, 2.0
+# Two more, for a note played alone above E5 (ADR 0381 D6): B-flat 5 and C6, the high E's 18th and 20th frets,
+# with the brief's G5 at the 15th. Meta recorded the high E no higher than C6. Only the medium pick, the one a
+# note alone is played with, and each keeps Meta's own ending: these recordings die away to silence by
+# themselves, where the 2 s fade would start inside the 1.5 s a note this high rings (on C6, 0.41 s in).
+GUITAR_ALONE = [(82, "HighE"), (84, "HighE")]
 
 
 def in_tune(audio, cents_sharp):
@@ -426,25 +431,40 @@ def in_tune(audio, cents_sharp):
     return (np.fft.irfft(resized, n=length) * (length / len(padded)))[:int(round(len(audio) * stretch))]
 
 
+def piece_name(midi):
+    """A guitar note's name in the brief, without its strength: `bb5`."""
+    (brief, _), octave = note_name(midi)
+    return f"{brief}{octave}"
+
+
 def guitar(sources):
     """Meta's guitar runs sharp: its medium picks 0 to 12 cents, its hardest 1 to 6 more, as a hard pick
     pushes a string sharp. Heard against the player's tuned guitar or the drone, 19 cents beats about once
     a second on a low G, so every note is tuned to its name, read the way the audition reads it."""
     out = {}
+
+    def cut(midi, string, level, dies_over, why):
+        velocity, gain_db = GUITAR_LAYERS[level]
+        (_, meta), octave = note_name(midi)
+        relative = f"INSGuitarSteel_String{string}_Vel0{velocity}_{meta}{octave}_01.wav"
+        audio = trim_start(sources.load("metaguitar", relative))
+        sharp = cents_off(audio, midi)
+        if sharp is not None:
+            audio = in_tune(audio, sharp)
+        audio = audio[:int(GUITAR_LONGEST * RATE)]
+        if dies_over:
+            audio = decay_out(audio, dies_over)
+        tuned = "no clear pitch to tune" if sharp is None else f"tuned {-sharp:+.1f} cents"
+        out[f"{piece_name(midi)}_{level}"] = (audio * 10 ** (gain_db / 20),
+                                              [{"library": "metaguitar", "file": relative, "gain_db": gain_db,
+                                                "tuned_cents": None if sharp is None else round(-sharp, 2)}],
+                                              f"{string} string, recorded strength {velocity} of 3{why}; {tuned}")
+
     for midi, string in GUITAR_NOTES:
-        (brief, meta), octave = note_name(midi)
-        for level, (velocity, gain_db) in GUITAR_LAYERS.items():
-            relative = f"INSGuitarSteel_String{string}_Vel0{velocity}_{meta}{octave}_01.wav"
-            audio = trim_start(sources.load("metaguitar", relative))
-            sharp = cents_off(audio, midi)
-            if sharp is not None:
-                audio = in_tune(audio, sharp)
-            audio = decay_out(audio[:int(GUITAR_LONGEST * RATE)], GUITAR_DIES_OVER)
-            tuned = "no clear pitch to tune" if sharp is None else f"tuned {-sharp:+.1f} cents"
-            out[f"{brief}{octave}_{level}"] = (audio * 10 ** (gain_db / 20),
-                                               [{"library": "metaguitar", "file": relative, "gain_db": gain_db,
-                                                 "tuned_cents": None if sharp is None else round(-sharp, 2)}],
-                                               f"{string} string, recorded strength {velocity} of 3; {tuned}")
+        for level in GUITAR_LAYERS:
+            cut(midi, string, level, GUITAR_DIES_OVER, "")
+    for midi, string in GUITAR_ALONE:
+        cut(midi, string, "m", 0, ", for a note alone, with its own ending")
     return out
 
 
@@ -457,7 +477,7 @@ NAME_RULES = {   # the brief's forms, as SampleName reads them
     "guitar": re.compile(r"^[a-g](b|s)?[0-9]_[smh]$"),
 }
 EXPECTED = {"drums": 9 * 3 * 2 + 3 * 4 + 3 * 2 + 3 * 4,   # nine pieces at 2 takes, the closed hat at 4, clap, shaker
-            "keys": 17 * 3, "guitar": 14 * 3}
+            "keys": 17 * 3, "guitar": len(GUITAR_NOTES) * 3 + len(GUITAR_ALONE)}
 
 
 def pcm16(audio):
@@ -514,7 +534,15 @@ def check(sets):
         for name, (audio, _, _) in files.items():
             piece, level = re.match(r"^(.*)_([smh])(?:_\d)?$", name).groups()
             pieces.setdefault(piece, {}).setdefault(level, []).append(hit_loudness(audio))
+        alone = {piece_name(midi) for midi, _ in GUITAR_ALONE} if group == "guitar" else set()
         for piece, levels in pieces.items():
+            have = "".join(level for level in "smh" if level in levels)
+            if have != ("m" if piece in alone else "smh"):
+                problems.append(f"{group}/{piece}: has the strengths '{have}', not "
+                                + ("the medium pick alone" if piece in alone else "soft, medium and hard"))
+                continue
+            if piece in alone:
+                continue
             loudness = [np.mean(levels[level]) for level in "smh"]
             if not loudness[0] < loudness[1] < loudness[2]:
                 text = f"{group}/{piece}: soft, medium, hard at " + ", ".join(f"{v:.1f}" for v in loudness) + " LUFS"

@@ -493,7 +493,9 @@ it arrives. `MetronomeChords` loads a sound's bank when it is picked with Chords
 keeps only the bank of the sound it plays. `GuitarBank` holds Meta Steel Guitar's medium and hard
 picks: 13 notes, MIDI 40–76 three semitones apart, each ringing up to 8 s, from the AAC files in
 `Resources/Guitar/` (each traced in `guitar-provenance.json`, written by `scripts/encode-guitar.py`),
-decoded through `DecodedRecordings` like the keys', about 33 MB. It makes the two muted takes as it
+decoded through `DecodedRecordings` like the keys', about 35 MB. Three more, G5, B♭5 and C6, have the
+medium pick alone (`GuitarBank.mediumOnly`, ADR 0381 D6), for a note played alone up the high e: no chord
+shape reaches past F5, so the band never plays them. It makes the two muted takes as it
 loads, each medium note's first 120 ms falling away at 11 or 12 ms, though no rhythm the page offers
 plays them yet (D7). `GuitarRhythm.level` plays Reggae, all ups on three strings, 9 dB up, so every
 rhythm is about as loud. `ChordSchedule.ringSeconds` (9 s) lets a note go only once it has rung out:
@@ -531,6 +533,22 @@ strings most (2026-12-19).
 It is heard first on Settings ▸ Developer ▸ *Quiz guitar* (`QuizGuitarDebugView`, Debug only). Its
 tests render offline only: `QuizGuitarRenderTests` plays the real score and feed into a `NoteRenderer`
 with no engine.
+
+**Hear plays through it too** (ADR 0381). `HearPlayer` (`@MainActor`, `@Observable`) owns a `QuizGuitar`,
+opened on the first tap rather than as its screen appears, so an editor that's only looked at never takes
+the session from the player's music. It reports `startedAt`, from `QuizGuitar.heard(_:)`, when the placed
+phrase starts to be heard, and the board's walk starts there. It closes, for good, when its screen goes or
+the app reaches the background (`closesWhenUnseen`) and when an `AudioInterruptionObserver` reports a cut
+(ADR 0323); it claims no lock screen (amending ADR 0303 D1). Two surfaces hold one:
+- the exercise editors' bar, `FretboardDisplayOptionsBar`, outside the two layouts `LabeledControlRow`
+  measures, with `FretboardHearButton` inside reading it. It plays `GuitarPhrase.drill(_:bpm:)`: each slot
+  picked on its beat and **held** (`Pick.held`: the score sets no ring time, so a lift or the string struck
+  again ends it) for as long as it's written; a lift as the next string is picked, at a rest and at the
+  pass's end; ties held on; bends at their landing fret; Together slots strummed. The guitar's neck only,
+  by `FretboardDrill.editorOpenMidi`. `hearsAlong` keeps the walk's token and the sound together: Watch or a
+  changed drill stops the sound, and a stop clears the walk it started;
+- `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
+  `ToneEngine`.
 
 **The quizzes** (ADR 0378, slice 2; ADR 0379). `Core/Quiz` is pure and Foundation-only. It holds the
 eleven quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
@@ -782,12 +800,12 @@ A re-tap cancels any in-flight preview and retriggers cleanly (tracked note-on/o
 ringing-note set). The *what-sounds-when* arithmetic — block vs melodic timing, rests keeping their walk
 slot, absolute onset deadlines — is a pure, Foundation-only `HearPlan` (unit-tested), so the sequencer
 stays a thin dispatcher over it. `start()` never reconfigures the audio session off `.playAndRecord`, so
-a Hear tap can't steal the session from an in-flight recording take (ADR 0069). **The chord surfaces
-drive it** — block-chord Hear on My Chords and the custom chord sheet, through the shared
-`ChordHearButton` — and so does the tuner's reference tone. The scale, arpeggio, picking-run and
-custom-drill editors sounded their runs through it as well, until ADR 0253 took that out pending real
-guitar audio; `FretboardDisplayOptionsBar` in `FretboardEditorChrome` is now *Display*, plus *Watch* when the
-board isn't already walking (ADR 0077).
+a Hear tap can't steal the session from an in-flight recording take (ADR 0069). **What still drives it**
+is a bass chord's Hear, through `ChordHearButton`, and the tuner's reference tone. A guitar chord's Hear,
+and the exercise editors' Hear (taken out by ADR 0253 while this tone was all there was), play the recorded
+guitar through `HearPlayer` (ADR 0381), whose session call (`ensurePlaybackSession`) leaves `.playAndRecord`
+alone in the same way. `FretboardDisplayOptionsBar` reads *Hear*, *Watch* when the board isn't already
+walking (ADR 0077), and *Display*.
 
 **Deactivating the shared session is reference-counted** (`AudioPlumbing.retainSession` /
 `releaseSession` over the pure `AudioSessionLease`, plus the paired-by-construction

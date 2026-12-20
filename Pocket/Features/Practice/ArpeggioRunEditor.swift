@@ -61,12 +61,12 @@ struct ArpeggioRunEditor: View {
         .listRowSeparator(.hidden)
     }
 
-    /// Watch · Display over the walking board, as one row (see `ScaleRunEditor.previewRow`).
+    /// Hear · Watch · Display over the walking board, as one row (see `ScaleRunEditor.previewRow`).
     private var previewRow: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint)
-            FretboardDrillPreview(drill: run.expanded(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint,
-                                  labelMode: labelMode, playOnceToken: playOnceToken)
+        let drill = run.expanded(instrument: instrument, beatsPerBar: beatsPerBar)
+        return VStack(alignment: .leading, spacing: 18) {
+            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, heard: drill)
+            FretboardDrillPreview(drill: drill, tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
 

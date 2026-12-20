@@ -85,8 +85,8 @@ Every voicing you have saved, newest first, as a grid of diagrams.
 - **+** in the toolbar opens the chord placer to build one from scratch. Confirming with **Save**
   keeps it here rather than dropping it into a progression, and building the same shape twice does
   not stack a duplicate.
-- Tap a chord for its detail: a large diagram, **Hear** to sound it as a block chord, **Rename**, and
-  **Delete**.
+- Tap a chord for its detail: a large diagram, **Hear** to strum it on a guitar (a bass chord sounds as a
+  block chord), **Rename**, and **Delete**.
 - Empty, it says **No saved chords yet** and offers **Build a chord**.
 
 This is the **management** home for saved chords. The chord picker inside an exercise can insert one,

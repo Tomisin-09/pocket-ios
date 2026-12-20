@@ -36,9 +36,10 @@ struct FretboardDrillPreview: View {
     }
     var tint: Color = PocketColor.practice
     var labelMode: FretLabelMode = .none
-    /// Set (to a fresh `Date()`) by a `FretboardPlayOnceButton` to request a single walk-through,
-    /// independent of the global animate preference — a deliberate, user-requested pass rather than
-    /// sustained motion, so it plays even under Reduce Motion (ADR 0065). `nil` requests nothing.
+    /// Set by a `FretboardPlayOnceButton` (to a fresh `Date()`) or by Hear (to when its sound is heard) to
+    /// request a single walk-through from that moment, independent of the global animate preference — a
+    /// deliberate, user-requested pass rather than sustained motion, so it plays even under Reduce Motion
+    /// (ADR 0065). `nil` requests nothing.
     var playOnceToken: Date?
     /// On by default (ADR 0157) and forced off under Reduce Motion; off shows a static,
     /// fully-plotted board unless a one-shot play is in progress.
@@ -80,7 +81,9 @@ struct FretboardDrillPreview: View {
             guard let playOnceToken else { return }
             playOnceOrigin = playOnceToken
             isPlayingOnce = true
-            let seconds = drill.lengthInBeats * 60.0 / pace
+            // One pass from the walk's own start, which Hear dates to when its sound is heard: a moment after
+            // the tap, longer the first time, while the notes load (ADR 0381).
+            let seconds = drill.lengthInBeats * 60.0 / pace + playOnceToken.timeIntervalSinceNow
             try? await Task.sleep(for: .seconds(max(0.1, seconds)))
             isPlayingOnce = false
         }

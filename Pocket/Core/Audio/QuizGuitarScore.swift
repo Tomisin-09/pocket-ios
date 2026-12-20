@@ -9,10 +9,11 @@ import Foundation
 /// **A note rings for a time set by its pitch, then the hand lets it go** (`ringSeconds(midi:)`). The
 /// recordings ring on for four to six seconds, and on the phone (2026-12-19) Tomisin heard that as too
 /// long, single notes and chords alike, the high strings most: they're brought up the most to a note
-/// alone's loudness, up to 9.6 dB for E5, and their tails come up with them.
+/// alone's loudness, up to 9.6 dB for E5, and their tails come up with them. A note a phrase holds rings
+/// until a lift stops it instead: Hear's, for as long as the drill writes it (ADR 0381).
 ///
 /// **Every note alone is as loud as the next.** The recordings aren't: at their loudest 400 ms, G2 comes in
-/// at −15.3 LUFS and E5 at −32.6, the high notes the quietest. The band only ever strums them, and a strum
+/// at −15.3 LUFS and E5 at −32.6, and C6 back up at −17.8. The band only ever strums them, and a strum
 /// sounds like a guitar that way; a quiz plays a note alone, where E5 would come 17 LU under G2. So each
 /// recording is brought from its own loudness to `noteLoudness`, here only: the band plays them as they are.
 ///
@@ -24,11 +25,13 @@ struct QuizGuitarScore: Sendable {
     /// the band's guitar strums an open chord. A strum shares it between its strings (`GuitarPhrase`).
     static let noteLoudness = -23.0
 
-    /// Each medium recording's loudest 400 ms at full scale, K-weighted, in LUFS, as measured.
-    /// `QuizGuitarRenderTests` holds the recordings to it.
+    /// Each medium recording's loudest 400 ms at full scale, K-weighted, in LUFS, as measured: the 13 both
+    /// picks were recorded for, then G5, B♭5 and C6 (ADR 0381). `QuizGuitarRenderTests` holds the recordings
+    /// to it.
     static let recordedLoudness: [Int: Double] = [
         40: -21.9, 43: -15.3, 46: -20.2, 49: -23.2, 52: -20.7, 55: -18.0, 58: -23.8,
-        61: -24.3, 64: -25.7, 67: -24.5, 70: -26.5, 73: -27.3, 76: -32.6
+        61: -24.3, 64: -25.7, 67: -24.5, 70: -26.5, 73: -27.3, 76: -32.6,
+        79: -24.6, 82: -23.2, 84: -17.8
     ]
 
     /// What the recording of `midi` is played at, so a note alone lands at `noteLoudness`. One the table
@@ -49,7 +52,7 @@ struct QuizGuitarScore: Sendable {
     /// so a note fades rather than stops.
     static let letGoSeconds = 0.15
 
-    /// How long a note at `midi` rings before it's let go: `lowestRing` at E2, `highestRing` at E5.
+    /// How long a note at `midi` rings before it's let go: `lowestRing` at E2, `highestRing` at E5 and above.
     static func ringSeconds(midi: Int) -> Double {
         let along = min(max(Double(midi - 40) / Double(76 - 40), 0), 1)
         return lowestRing + (highestRing - lowestRing) * along
@@ -84,7 +87,7 @@ struct QuizGuitarScore: Sendable {
     /// What happens at a moment of a phrase.
     private enum Event {
         case lift([Int])
-        case pick(NeckSpot, share: Float)
+        case pick(NeckSpot, share: Float, held: Bool)
 
         /// At one moment, the hand lets go before a string is picked.
         var rank: Int {
@@ -101,7 +104,9 @@ struct QuizGuitarScore: Sendable {
         let rate = sampleRate
         let sample = { (seconds: Double) in start + Int64((seconds * rate).rounded()) }
         var events = phrase.lifts.map { (sample: sample($0.time), event: Event.lift($0.strings)) }
-        events += phrase.picks.map { (sample: sample($0.time), event: Event.pick($0.spot, share: $0.share)) }
+        events += phrase.picks.map {
+            (sample: sample($0.time), event: Event.pick($0.spot, share: $0.share, held: $0.held))
+        }
         let ordered = events.enumerated().sorted { lhs, rhs in
             (lhs.element.sample, lhs.element.event.rank, lhs.offset)
                 < (rhs.element.sample, rhs.element.event.rank, rhs.offset)
@@ -112,12 +117,12 @@ struct QuizGuitarScore: Sendable {
             switch timed.event {
             case .lift(let strings):
                 stop(Set(strings), at: timed.sample, damp: restrike)
-            case let .pick(spot, share):
+            case let .pick(spot, share, held):
                 guard let midi = GuitarPhrase.midi(spot) else { continue }
                 stop([spot.string], at: timed.sample, damp: restrike)
                 let rings = GuitarHand.frames(Self.ringSeconds(midi: midi), sampleRate)
-                notes.append(Note(string: spot.string, midi: midi, start: timed.sample, end: timed.sample + rings,
-                                  damp: letGo, share: share))
+                notes.append(Note(string: spot.string, midi: midi, start: timed.sample,
+                                  end: held ? .max : timed.sample + rings, damp: letGo, share: share))
             }
         }
         version += 1
