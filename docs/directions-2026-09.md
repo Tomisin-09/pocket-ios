@@ -335,6 +335,11 @@ constraints, written down now:
 
 ### iPad
 
+**2026-12-20: taken up as ADR 0382 (Proposed).** Item 4 below no longer holds. For an app built with the
+iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized (Apple TN3192), so the iPad
+takes any window size and all four orientations. The counts below are from September; 0382 has the
+counts from 2026-12-20.
+
 Current position, stated plainly: `TARGETED_DEVICE_FAMILY: "1"`, **zero** runtime
 size-class branches, **zero** `NavigationSplitView`, **zero** idiom checks. The five
 `horizontalSizeClass` hits are all inside `#Preview` blocks. The only real adaptivity is
@@ -630,6 +635,6 @@ act*.
 **Tier 3 is therefore empty**, and nothing above Tier 4 is now waiting. The next thing picked up
 comes either from Tier 4 or from the six-item list in §5 that this ranking was drawn against.
 
-**Tier 4 — not now:** the tempo map (ADR 0168), notation, the iPad root, Android, the Oracle's
+**Tier 4 — not now:** the tempo map (ADR 0168), notation, the iPad root (taken up 2026-12-20 as ADR 0382), Android, the Oracle's
 ADR 0187 S2–S5, and — as of 2026-09-07 — the bar-ruler **seek**, whatever is left of it once the
 readout above ships.

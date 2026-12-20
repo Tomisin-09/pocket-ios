@@ -638,6 +638,10 @@ small branch of its own.
   against delete-and-reinstall. The costs are permanent: song, take and reference files live outside
   SwiftData (ADR 0148), and a production CloudKit schema can only grow. App Store Connect's device split
   after launch would size the iPad demand. Not decided.
+- **2026-12-20: the iPad is taken up as ADR 0382 (Proposed).** Layout follows the window's size, and the
+  iPad is built behind Debug until Tomisin gives the go to switch it on. Sync waits. The backup is the
+  way to a second device, without song audio (Tomisin: *"I think a restore is good enough at this
+  point"*). The Duo's inner display gets the same layouts.
 - **A reference beside the exercise** (an image or PDF while playing) would reverse ADR 0167's "not on
   run screens". That ADR's second reason, leaving the app, doesn't apply to an in-app image. It suits the
   Duo's inner display or an iPad. Not decided.
@@ -808,7 +812,7 @@ bug goes under **After the freeze** at the end of this entry, not into 1.4.
   *counting the bar* from the proposal (item 11 widened, item 11b added). Then 5–7, then Phase 3.
 - **The beat map gets no spike.** Build it, then try it. The proposal is the artifact
   https://claude.ai/artifact/B36SDYybPBQgP9CksnxJrL.
-- **iPad** stays parked ("practice workbench").
+- **iPad** stays parked ("practice workbench"). *(Taken up 2026-12-20 as ADR 0382.)*
 - **The beat map is cut for 1.4** (2026-11-02, Tomisin: *"Could we soley do b4 + ui interface
   settings? We'll add a warning that it only works well with tracks with a steady tempo"*). 1.4 takes
   B1, B2, B3a, then B4 with the tempo sheet's layout (hear the click inside the sheet) and a
