@@ -8,7 +8,9 @@
 │   UI       — shared components + design tokens (PocketColor; the Practice and space tokens follow the
 │              moon theme through a trait-bridged \.moonTheme, ADR 0311/0312; the App Icon is the theme's
 │              or one kept moon's, AppIconChoice, ADR 0314) · AdaptiveLayout (ADR 0105 iPad groundwork:
-│              PocketLayout readable-width cap + readableWidth() modifier — dormant while TARGETED_DEVICE_FAMILY=1)
+│              PocketLayout readable-width cap + readableWidth() modifier) · WindowLayout (ADR 0382 D2:
+│              the window's size → Short / Phone / Wide column / Sidebar, pure; onWindowLayoutChange
+│              measures it). Release is iPhone-only; Debug runs on iPad (TARGETED_DEVICE_FAMILY=1,2)
 │              · PocketRowActions — the one row-affordance modifier every list adopts (long-press menu →
 │                Favourite → Delete, plus leading/trailing swipes); RowDeletionCoordinator + the
 │                \.rowDeletion environment seam back its deferred, undoable delete; UndoToastView is shared
@@ -1977,7 +1979,9 @@ memory. An opening is a launch, or a return after `GestureHintPolicy.openingGap`
 is gated to this screen alone by `OrientationGate.swift` (an `AppDelegate` answering
 `supportedInterfaceOrientationsFor` from a mask that a `.landscapeEnabled()` modifier
 widens through a counted claim, `OrientationLease`, and narrows when the last claim goes) — ADR
-0042, the lease ADR 0226 D4. Each loop has a per-loop **automator**
+0042, the lease ADR 0226 D4. On an iPad the gate allows all four orientations and stands aside (ADR
+0382 D5). The side rail itself follows the window's size, `WindowLayout.short`, not
+`verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). Each loop has a per-loop **automator**
 (speed trainer, ADR 0013): the engine publishes `loopIteration` (loop wraps counted
 in *source* frames, so it's stable across rate changes), the view feeds it to
 `WaveformPracticeModel.automatorAdvance`, which sets `speed` from the pure

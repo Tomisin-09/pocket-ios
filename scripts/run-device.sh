@@ -21,6 +21,11 @@
 # POCKET_DEVICECTL_ID, POCKET_BUNDLE_ID) if the hardware ever changes — confirm IDs
 # with: xcrun devicectl list devices
 #
+# The iPad (ADR 0382 D7): a Debug build is universal, so the same script runs on a development
+# iPad given its two IDs — `POCKET_DEST_UDID` from `xcrun xctrace list devices` (or Xcode's
+# Devices window) and `POCKET_DEVICECTL_ID` from `xcrun devicectl list devices`. The first build
+# for a new device registers it to the team through `-allowProvisioningUpdates`.
+#
 set -euo pipefail
 
 export PATH="/opt/homebrew/bin:$PATH"

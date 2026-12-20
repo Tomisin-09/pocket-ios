@@ -631,6 +631,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **A window's size picks its layout** (ADR 0382 D2, slice 1). `WindowLayout` is a pure function of the
+  window's size: *Short* under 500 pt tall, *Phone* under 700 pt wide, *Wide column* to 999 pt,
+  *Sidebar* from 1000 pt. `View.onWindowLayoutChange` measures the window, safe areas included. The
+  practice screen's side rail now follows *Short* instead of `verticalSizeClass == .compact`, which an
+  iPad never reports. On an iPhone that is the same answer in both orientations, and
+  `WindowLayoutTests` pins it at every iPhone size iOS 17 runs on. On an iPad the orientation gate
+  allows all four orientations (D5); the Info.plist lists them under `~ipad` and allows one window
+  (D1). Nothing changes on the iPhone.
 - **Recordings can be heard on the metronome's clock before they're built in** (ADR 0327). Debug
   builds only: Settings ▸ Developer ▸ *Audition recordings* takes the recording session's files from
   Files, groups them by drum or note from the brief's names, and plays a group in time against the
@@ -678,6 +686,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **Debug builds run on the iPad** (ADR 0382 D7, slice 1). Debug sets `TARGETED_DEVICE_FAMILY` to
+  `1,2` for the app and the share extension, so the iPad build exists on the simulator and a
+  development iPad while its screens are built. Release stays `1`: TestFlight and the App Store still
+  get the iPhone app, which runs on an iPad in compatibility mode. Release changes only on Tomisin's
+  go (D9).
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The
   whole suite takes about two hours now, and a branch dispatched before merging ran it twice: once on
   the branch and once more on the same tree on `main`. When a dispatched run passed on the exact tree a

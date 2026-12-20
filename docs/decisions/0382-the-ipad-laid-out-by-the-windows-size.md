@@ -5,7 +5,7 @@
   Sync waits, and the backup is the way to a second device (D6): *"I think a restore is good enough at
   this point. i'm okay with restore bringing no song audio"*. The scope proposed in chat stands: *"That's
   fine"*. The song's tab beside the player is *"a cool feature, but not a priority"* (D4). Drafted on
-  `pocket-561-ipad-adr`. Nothing is built.
+  `pocket-561-ipad-adr`. Slice 1 (foundations) is built on `pocket-562-ipad-foundations`.
 - **Date:** 2026-12-20
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build

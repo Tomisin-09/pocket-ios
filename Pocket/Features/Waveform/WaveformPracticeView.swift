@@ -14,9 +14,10 @@ import UniformTypeIdentifiers
 struct WaveformPracticeView: View {
 
     @State private var model: WaveformPracticeModel
-    // Landscape on iPhone reports a compact vertical size class — the signal the practice
-    // screen uses to switch to its side-rail layout (ADR 0042).
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    // The window's layout (ADR 0382 D2): `.short` is the side-rail layout (ADR 0042). On an iPhone
+    // that is landscape, as `verticalSizeClass` said before; an iPad never reports a compact one,
+    // so it reads the window's size instead. Measured on this screen, which fills the window.
+    @State private var windowLayout: WindowLayout = .phone
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     // Landscape only: the loops/markers reference is a slide-in drawer (ADR 0042), closed by
@@ -31,7 +32,7 @@ struct WaveformPracticeView: View {
         _model = State(initialValue: WaveformPracticeModel(song: song, context: context))
     }
 
-    private var isLandscape: Bool { verticalSizeClass == .compact }
+    private var isLandscape: Bool { windowLayout == .short }
 
     /// A one-shot message about a relink — the failure, or the success that needs a caveat.
     struct RelinkAlert {
@@ -108,6 +109,8 @@ struct WaveformPracticeView: View {
                     .transition(.opacity)
             }
         }
+        // The window's layout (ADR 0382 D2), from the space this screen is offered, not its content.
+        .onWindowLayoutChange { windowLayout = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isLoadingAudio)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.audioLoadFailed)
         .gestureHintLayer { model.gestureHintsCanShow }   // hold tips (ADR 0244)
