@@ -41,6 +41,9 @@ for the iPad (option B) and ranked the iPad in Tier 4, *not now*. Three things h
 3. **The mockup.** A [canvas](https://claude.ai/artifact/BPZkTyN5HysDbsTwZJhZkx) of eight boards at
    the 11-inch iPad's 1194 × 834 pt: Home, the Library, the song player in landscape and in portrait,
    Practice, a running exercise, the Journal and the Metronome. It is the reference for D3 and D4.
+   A second [canvas](https://claude.ai/artifact/BaiWuCfY8RhHRPjYNU3anD), drawn from the code on
+   `main` rather than from screenshots, has 29 boards: every sidebar destination, the main sheets,
+   and Home at four window sizes. Its boards are marked as taken from the code or as proposals.
 
 What the code uses today (checked 2026-12-20):
 
@@ -91,7 +94,7 @@ function gives today's answers:** portrait is Phone and landscape is Short, the 
 `verticalSizeClass` makes there. That is tested, not assumed.
 
 Each screen picks its own columns from its own width, not the window's. For example, the player takes
-two columns at 800 pt of its own width (D4), so it changes when the sidebar shows or hides.
+two columns at 900 pt of its own width (D4), so it changes when the sidebar shows or hides.
 
 Nothing reads `userInterfaceIdiom`, `verticalSizeClass` or the device's orientation to choose a layout.
 The orientation gate (D5) is a policy about devices, not a layout, so it may read the idiom.
@@ -125,9 +128,11 @@ must not fall back to Home.
 
 As the mockup shows them:
 
-- **The song player** takes two columns when its own width is 800 pt or more. Speed, the waveform, the
+- **The song player** takes two columns when its own width is 900 pt or more. Speed, the waveform, the
   overview and the transport are on the left; loops, markers and snags are on the right. Below that it
-  stacks, as on the phone. The waveform is what stretches.
+  stacks, as on the phone. The waveform is what stretches. An 11-inch iPad in portrait (834 pt) stacks,
+  as the mockup draws it: two columns there would leave the waveform about 410 pt beside a 360 pt list.
+  In landscape, with the sidebar hidden, it has two. The number is tuned on the device.
 - **The song's tab beside the player** is wanted, but not a priority (Tomisin). It is not decided here.
   The mockup's tab column shows the room it would take.
 - **A running exercise and the routine player:** the step chart widens and the sidebar hides (D3).
@@ -275,3 +280,11 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
   `docs/backlog.md` (*iPhone Duo, iPad and sync*) now point here.
 - Still open, and not decided here: sync, more than one window, the tab beside the player, and panels
   the person arranges.
+- Questions the second canvas raised, for the slice that builds each screen:
+  - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
+    closing it ends the session. As a sidebar row it has no Back, and picking another row would remove
+    it and stop the click. Whether it keeps playing is that slice's decision.
+  - **The toolbar at Wide column** (slice 2), where the sidebar is hidden. The canvas proposes the
+    sidebar button and *Add a song*, with Settings in the sidebar.
+  - **The band's Ramp tile at Sidebar width** (slice 5). With the automator on the right (D4), the tile
+    that opens it as a sheet repeats it.
