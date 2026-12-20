@@ -177,14 +177,16 @@ final class QuizGuitarScoreTests: XCTestCase {
     }
 
     func testEachRecordingIsPlayedAtTheLevelThatBringsItToANoteAlonesLoudness() throws {
-        XCTAssertEqual(QuizGuitarScore.recordedLoudness.keys.sorted(), GuitarBank.recorded, "every recording")
-        for midi in GuitarBank.recorded {
+        let medium = GuitarBank.recorded + GuitarBank.mediumOnly
+        XCTAssertEqual(QuizGuitarScore.recordedLoudness.keys.sorted(), medium, "every medium recording")
+        for midi in medium {
             let recorded = try XCTUnwrap(QuizGuitarScore.recordedLoudness[midi])
             let level = Double(QuizGuitarScore.level(recording: midi))
             XCTAssertEqual(recorded + 20 * log10(level), QuizGuitarScore.noteLoudness, accuracy: 1e-4, "MIDI \(midi)")
         }
         XCTAssertGreaterThan(QuizGuitarScore.level(recording: 76), 1, "E5, the quietest, brought up")
         XCTAssertLessThan(QuizGuitarScore.level(recording: 43), 1, "G2, the loudest, brought down")
+        XCTAssertLessThan(QuizGuitarScore.level(recording: 84), 1, "C6, recorded louder than E5, brought down")
         XCTAssertEqual(QuizGuitarScore.level(recording: 41), QuizGuitarScore.level(recording: 43),
                        "one the table doesn't know, taken to be as loud as the loudest")
     }

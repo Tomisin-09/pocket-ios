@@ -4,17 +4,23 @@ import Foundation
 /// medium and hard picks, 13 notes three semitones apart from E2 to E5, each recorded on one string, cut
 /// by `scripts/cut-sounds.py` (ADR 0357) and shipped as AAC by `scripts/encode-guitar.py`. A note on any
 /// string is played from the nearest, a semitone or less away, as the keys are: Tomisin heard it as good
-/// as every string recorded at five frets. The two takes of a muted string are made from the medium notes
-/// as they load: each note's first 120 ms, choked (D4). No rhythm the page offers mutes yet (D7).
+/// as every string recorded at five frets. Above E5 a note played alone carries on up the high e to C6,
+/// from three more recorded with the medium pick alone (ADR 0381). The two takes of a muted string are
+/// made from the medium notes as they load: each note's first 120 ms, choked (D4). No rhythm the page
+/// offers mutes yet (D7).
 ///
-/// Loaded when the guitar plays the chords, off the main thread, and let go with it: decoded they take
-/// about 33 MB, each note ringing up to 8 s. Read only through raw pointers once loaded; the memory is
+/// Loaded when the guitar plays the chords, a puzzle or Hear, off the main thread, and let go with them:
+/// decoded they take about 35 MB, each note ringing up to 8 s. Read only through raw pointers once loaded; the memory is
 /// freed when the bank is, and `NotesFeed` keeps a bank alive until the audio thread has moved past every
 /// note that points into it.
 final class GuitarBank: @unchecked Sendable {
 
-    /// The notes recorded: MIDI 40 (E2) to 76 (E5), every three semitones. No shape reaches past F5.
+    /// The notes recorded with both picks: MIDI 40 (E2) to 76 (E5), every three semitones. No chord shape
+    /// reaches past F5.
     static let recorded = Array(stride(from: 40, through: 76, by: 3))
+    /// Three more with the medium pick alone, the one a note alone plays with (ADR 0381): G5, B♭5 and C6, the
+    /// high e's 15th, 18th and 20th frets. Meta recorded the high e no higher.
+    static let mediumOnly = [79, 82, 84]
 
     /// Each string's share of the mix before the Chords fader.
     static let noteGain: Float = 0.3
@@ -49,7 +55,7 @@ final class GuitarBank: @unchecked Sendable {
 
     /// The file name a recorded note ships as: `guitar_e2_m`, E2 with the medium pick.
     static func resourceName(midi: Int, hard: Bool) -> String {
-        let names = [1: "cs", 4: "e", 7: "g", 10: "bb"]
+        let names = [0: "c", 1: "cs", 4: "e", 7: "g", 10: "bb"]
         return "guitar_\(names[midi % 12] ?? "e")\(midi / 12 - 1)_\(hard ? "h" : "m")"
     }
 
@@ -57,8 +63,8 @@ final class GuitarBank: @unchecked Sendable {
     /// missing or unreadable.
     static func load(bundle: Bundle = .main) -> GuitarBank? {
         let bank = GuitarBank()
-        for midi in recorded {
-            for hard in [false, true] {
+        for midi in recorded + mediumOnly {
+            for hard in recorded.contains(midi) ? [false, true] : [false] {
                 guard let url = bundle.url(forResource: resourceName(midi: midi, hard: hard), withExtension: "m4a"),
                       let recording = try? bank.memory.decode(url) else { return nil }
                 let sample = Sample(midi: midi, recording)

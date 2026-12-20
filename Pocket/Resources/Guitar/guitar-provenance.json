@@ -1,8 +1,8 @@
 {
- "made": "2026-12-12",
+ "made": "2026-12-20",
  "by": "scripts/encode-guitar.py (ADR 0362 D6)",
  "cut_by": "scripts/cut-sounds.py (ADR 0357)",
- "cut_commit": "3d5104e0",
+ "cut_commit": "e12bebc4",
  "library": {
   "title": "Meta Steel Guitar (Meta Open Sound)",
   "by": "Meta Platforms",
@@ -684,6 +684,84 @@
       }
      ],
      "note": "HighE string, recorded strength 3 of 3; tuned -6.2 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_g5_m.m4a",
+   "sha256": "a01e30342a8deba10a2ed73c9121e098e9e8ea6e173c551bc25738a850563c03",
+   "midi": 79,
+   "pick": "medium",
+   "frames": 216029,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/g5_m.wav",
+    "sha256": "a819a46293d6ea9f270c5a390676683dc7d326bf378c3df3826d398e5195adae",
+    "cut": {
+     "file": "guitar/g5_m.wav",
+     "sha256": "a819a46293d6ea9f270c5a390676683dc7d326bf378c3df3826d398e5195adae",
+     "seconds": 4.899,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_G5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": 2.0
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3; tuned +2.0 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_bb5_m.m4a",
+   "sha256": "f3c76b8c82fadd153fa4bb1b4bf326c71b75fd136d2206d045c7d7acce8a0e56",
+   "midi": 82,
+   "pick": "medium",
+   "frames": 164497,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/bb5_m.wav",
+    "sha256": "40ba37c14264162ca46a1c34343eb81ba522aa360f08e7d36679ae181c22058d",
+    "cut": {
+     "file": "guitar/bb5_m.wav",
+     "sha256": "40ba37c14264162ca46a1c34343eb81ba522aa360f08e7d36679ae181c22058d",
+     "seconds": 3.73,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_As5_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": 2.56
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3, for a note alone, with its own ending; tuned +2.6 cents; set gain +5.97 dB"
+    }
+   }
+  },
+  {
+   "file": "guitar_c6_m.m4a",
+   "sha256": "a899f449c999f5139b58da0a304d3ef09cd7672679568e7e18d6b66bfbf1efdd",
+   "midi": 84,
+   "pick": "medium",
+   "frames": 106478,
+   "encoded": "afconvert -f m4af -d aac -b 128000",
+   "made_from": {
+    "file": "guitar/c6_m.wav",
+    "sha256": "42ed4f6693a16b381b5a61fa5d3c41b1db2a36f37128035eb5100197336d86fb",
+    "cut": {
+     "file": "guitar/c6_m.wav",
+     "sha256": "42ed4f6693a16b381b5a61fa5d3c41b1db2a36f37128035eb5100197336d86fb",
+     "seconds": 2.414,
+     "made_from": [
+      {
+       "library": "metaguitar",
+       "file": "INSGuitarSteel_StringHighE_Vel02_C6_01.wav",
+       "gain_db": 0.0,
+       "tuned_cents": 6.28
+      }
+     ],
+     "note": "HighE string, recorded strength 2 of 3, for a note alone, with its own ending; tuned +6.3 cents; set gain +5.97 dB"
     }
    }
   }

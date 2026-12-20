@@ -41,17 +41,19 @@ final class GuitarRenderTests: XCTestCase {
 
     // MARK: - The shipped notes
 
-    /// The 13 notes, each with the medium and the hard pick, load from the app, mono, each the length its
-    /// provenance says it was cut to. Played a semitone down, the longest still ends before the chords'
+    /// The 13 notes, each with the medium and the hard pick, and G5, B♭5 and C6 with the medium alone
+    /// (ADR 0381), load from the app, mono, each the length its provenance says it was cut to. Played a semitone down, the longest still ends before the chords'
     /// schedule lets a note go, as the keys' longest does.
     func testTheShippedNotesLoadAtTheirCutLengthAndRingOut() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "guitar-provenance", withExtension: "json"))
         let provenance = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
         let files = try XCTUnwrap(provenance?["files"] as? [[String: Any]])
-        XCTAssertEqual(files.count, 26)
+        XCTAssertEqual(files.count, 29)
         let bank = try XCTUnwrap(GuitarBank.load())
-        for (pick, samples) in [("medium", bank.medium), ("hard", bank.hard)] {
-            XCTAssertEqual(samples.map(\.midi), GuitarBank.recorded, pick)
+        let picks = [("medium", bank.medium, GuitarBank.recorded + GuitarBank.mediumOnly),
+                     ("hard", bank.hard, GuitarBank.recorded)]
+        for (pick, samples, notes) in picks {
+            XCTAssertEqual(samples.map(\.midi), notes, pick)
             for sample in samples {
                 let entry = files.first { $0["midi"] as? Int == sample.midi && $0["pick"] as? String == pick }
                 XCTAssertEqual(sample.frames, entry?["frames"] as? Int, "\(pick) MIDI \(sample.midi)")

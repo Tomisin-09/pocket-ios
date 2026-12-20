@@ -12,7 +12,7 @@ import Foundation
 /// alone's loudness, up to 9.6 dB for E5, and their tails come up with them.
 ///
 /// **Every note alone is as loud as the next.** The recordings aren't: at their loudest 400 ms, G2 comes in
-/// at −15.3 LUFS and E5 at −32.6, the high notes the quietest. The band only ever strums them, and a strum
+/// at −15.3 LUFS and E5 at −32.6, and C6 back up at −17.8. The band only ever strums them, and a strum
 /// sounds like a guitar that way; a quiz plays a note alone, where E5 would come 17 LU under G2. So each
 /// recording is brought from its own loudness to `noteLoudness`, here only: the band plays them as they are.
 ///
@@ -24,11 +24,13 @@ struct QuizGuitarScore: Sendable {
     /// the band's guitar strums an open chord. A strum shares it between its strings (`GuitarPhrase`).
     static let noteLoudness = -23.0
 
-    /// Each medium recording's loudest 400 ms at full scale, K-weighted, in LUFS, as measured.
-    /// `QuizGuitarRenderTests` holds the recordings to it.
+    /// Each medium recording's loudest 400 ms at full scale, K-weighted, in LUFS, as measured: the 13 both
+    /// picks were recorded for, then G5, B♭5 and C6 (ADR 0381). `QuizGuitarRenderTests` holds the recordings
+    /// to it.
     static let recordedLoudness: [Int: Double] = [
         40: -21.9, 43: -15.3, 46: -20.2, 49: -23.2, 52: -20.7, 55: -18.0, 58: -23.8,
-        61: -24.3, 64: -25.7, 67: -24.5, 70: -26.5, 73: -27.3, 76: -32.6
+        61: -24.3, 64: -25.7, 67: -24.5, 70: -26.5, 73: -27.3, 76: -32.6,
+        79: -24.6, 82: -23.2, 84: -17.8
     ]
 
     /// What the recording of `midi` is played at, so a note alone lands at `noteLoudness`. One the table
@@ -49,7 +51,7 @@ struct QuizGuitarScore: Sendable {
     /// so a note fades rather than stops.
     static let letGoSeconds = 0.15
 
-    /// How long a note at `midi` rings before it's let go: `lowestRing` at E2, `highestRing` at E5.
+    /// How long a note at `midi` rings before it's let go: `lowestRing` at E2, `highestRing` at E5 and above.
     static func ringSeconds(midi: Int) -> Double {
         let along = min(max(Double(midi - 40) / Double(76 - 40), 0), 1)
         return lowestRing + (highestRing - lowestRing) * along
