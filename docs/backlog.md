@@ -261,7 +261,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   **Decided: ADR 0336** (2026-12-04, on `pocket-506`), in three slices: Draw your own on the shared
   editor, then Bend and Vibrato, then the guitar neck. Tomisin chose: a new subdivision keeps the notes;
   Legato's automatic joins stay and a drawn one overrides; when Hear returns (ADR 0253), it plays a bent
-  note where it lands. Open: how a part-full last bar plays (built as a whole bar, to confirm); whether
+  note where it lands (it does: ADR 0381 D2). Open: how a part-full last bar plays (built as a whole bar, to confirm); whether
   Draw your own wants the release join between two taps (left out: see 0336 D6); the Names switch's
   default and scope (built as proposed, one switch on by default, to confirm). **Slice 1 built** on
   `pocket-506` (PR #494); **slice 2 built** on `pocket-507`; **slice 3 built** on `pocket-508`. Name the
@@ -274,7 +274,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   12-03). Mockup: https://claude.ai/artifact/XqpL8uPYqC3T1QR5jpU6ZU. Owed to the ADR: does changing the
   subdivision keep the notes or the timing; do drawn joins replace the Legato template's automatic
   ones (ADR 0251); techniques are new stored data on `FretboardDrill`, and the run screen and Hear
-  have to show and play them. Found while reviewing: Tomisin was copying a five-bar tab of eighths
+  have to show and play them (Hear: ADR 0381 D2). Found while reviewing: Tomisin was copying a five-bar tab of eighths
   into Draw your own as Quarters, which is about 40 notes, more than the 32 that 8 bars of quarters
   holds.
 - **The chord picker as pages.** **Built: ADR 0335** (12-03, on `pocket-504`). One page per set (My
@@ -2186,6 +2186,12 @@ snapshot builder should call them rather than reimplement the sort.
 
 ## Real guitar audio for chords and strums (parked 2026-08-20)
 
+**Overtaken, mostly (2026-12-20).** The band plays Meta Steel Guitar's recorded notes (ADRs 0357, 0362),
+the puzzles play them a note or a chord at a time (ADR 0378 D6), and so does Hear: in the exercise editors
+and on a guitar chord, through `HearPlayer` rather than a SoundFont behind `ToneEngine` (ADR 0381). The
+tuner's reference and a bass chord still sound the built-in tone. The design below is the one from before
+the recordings, kept for its strumming notes.
+
 **The app ships zero audio bytes.** Every sound is synthesised at runtime — the click from
 `ClickTimbre`, every pitch from an `AVAudioUnitSampler` with **no sound bank loaded**. That was
 deliberate ([ADR 0097](decisions/0097-hear-synthesized-tone-preview.md) D4.2 — an unloaded sampler is
@@ -2209,11 +2215,10 @@ changes are fine as blocks.
 real recording the synth doesn't sound close enough for the player to judge a match. They come back
 with this, not before.
 
-**So does the exercise editors' Hear** ([ADR 0253](decisions/0253-hear-comes-out-of-the-exercise-editors.md),
-2026-10-04). Scales, arpeggios, the warm-up and picking runs, and *Draw your own* sounded their run
-through the same tone; it came out of all four. It was fed MIDI like every other Hear surface, so
-bringing it back is a revert of that change's code (`FretboardHearButton`, the `heardMidi(for:)`
-helpers, `Instrument.midi(of:)`), once the bank below exists.
+**The exercise editors' Hear came back on the recorded guitar** ([ADR 0381](decisions/0381-hear-comes-back-on-the-recorded-guitar.md),
+2026-12-20), not as the revert [ADR 0253](decisions/0253-hear-comes-out-of-the-exercise-editors.md)
+expected: the recordings play through the band's renderer, so it is new code over `QuizGuitar`. Bass
+exercises have no Hear until there are bass recordings.
 
 ### Recording: ~32 WAVs, not every note
 
@@ -2276,7 +2281,8 @@ only because no such file exists. Build the SF2 in Polyphone, drop it in `Pocket
 (`project.yml`'s `- path: Pocket` already covers it), `xcodegen generate`.
 
 Every Hear surface improves at once with **no Swift changes** — `ChordHearButton` and the tuner.
-(`FretboardHearButton` was the third until ADR 0253; restoring it is the revert above.) Check the tuner deliberately: `TunerView:375` shares the engine
+(`FretboardHearButton` was the third until ADR 0253; it came back on the recorded guitar, ADR 0381, and so
+did a guitar chord's Hear.) Check the tuner deliberately: `TunerView:375` shares the engine
 for its reference pitch, and a nylon-guitar reference tone is a different proposition from a neutral
 one.
 

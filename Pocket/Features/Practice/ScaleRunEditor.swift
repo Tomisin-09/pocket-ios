@@ -12,7 +12,7 @@ import SwiftUI
 ///
 /// A thin skin over `ScaleRun` — each control rebuilds the bound recipe (whose init clamps the
 /// position/octaves), and the preview reads `run.expanded()`; no timing logic here (T5). **T10** —
-/// every colour is a semantic `PocketColor` role. Shared chrome (Watch/Display bar, field labels,
+/// every colour is a semantic `PocketColor` role. Shared chrome (Hear/Watch/Display bar, field labels,
 /// stepper, root picker, badge, subdivision row) lives in `FretboardEditorChrome`.
 struct ScaleRunEditor: View {
     @Binding var run: ScaleRun
@@ -65,13 +65,13 @@ struct ScaleRunEditor: View {
         .listRowSeparator(.hidden)
     }
 
-    /// Watch · Display over the walking board: one row, so the rows under it coming and going never
+    /// Hear · Watch · Display over the walking board: one row, so the rows under it coming and going never
     /// re-measure the board that redraws every frame.
     private var previewRow: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint)
-            FretboardDrillPreview(drill: run.expanded(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint,
-                                  labelMode: labelMode, playOnceToken: playOnceToken)
+        let drill = run.expanded(instrument: instrument, beatsPerBar: beatsPerBar)
+        return VStack(alignment: .leading, spacing: 18) {
+            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, heard: drill)
+            FretboardDrillPreview(drill: drill, tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
 

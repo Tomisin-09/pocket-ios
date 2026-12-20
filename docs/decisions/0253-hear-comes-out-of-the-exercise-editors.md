@@ -6,6 +6,10 @@
   picking runs no longer have a surface, so the slices that wired them into the exercise editors
   (3 and 4) are undone. D4.1–D4.5 stand, as do the chord row and the tuner's reference tone, which
   were never in the table.
+- **Amended by:** ADR 0381 (2026-12-20) — **D1** and **D3**: the exercise editors have Hear again, on the
+  recorded guitar, and not as a revert: the recordings play through the band's renderer, not behind
+  `ToneEngine`, so Hear is new code over them. A chord's Hear moved to the guitar too; the tuner's tone
+  stands.
 - **Relates to:** 0227 D8 (the same tone, withdrawn from *Name the notes*) · 0065 (the editors' *Watch*
   preview, which stays)
 - **Schema:** none. Hear never stored anything.

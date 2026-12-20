@@ -11,8 +11,9 @@ import Observation
 /// audio thread has rendered. Nothing is queued ahead on a timer, so the fills that wait with the screen
 /// off (`docs/audio-gotchas.md`) never come into it.
 ///
-/// Open it as a quiz screen opens and close it as the screen goes. The notes, about 33 MB, stay loaded
-/// until the player itself is let go.
+/// Open it as a quiz screen opens and close it as the screen goes. The notes, about 35 MB, stay loaded
+/// until the player itself is let go. An exercise editor's Hear plays through one too (`HearPlayer`,
+/// ADR 0381), opened on the first tap rather than as its screen opens.
 @MainActor
 @Observable
 final class QuizGuitar {
@@ -113,6 +114,17 @@ final class QuizGuitar {
             break
         }
         return play
+    }
+
+    /// When the phrase the call numbered `play` starts to be heard, once it's placed: `nil` if it never is,
+    /// because a later call, a stop or a close came first, or the engine wouldn't start. A phrase asked for
+    /// while the notes load is placed once they have.
+    func heard(_ play: Int) async -> Heard? {
+        while pending?.play == play, state == .opening, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        await placing?.value
+        return heard?.play == play ? heard : nil
     }
 
     /// Stop what sounds, as the hand lands on the strings, and drop what was still to be picked.

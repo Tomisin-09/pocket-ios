@@ -9,7 +9,8 @@ import XCTest
 /// Everything from there to the screen is the real code. One test per engine owner a player sees most:
 /// the song player (`PracticeAudioEngine` itself), Active listening (through `LoopRunModel` and
 /// `ContinuousLoopPlayer`), and the Metronome (`StandaloneMetronomeEngine`). The engines' own rules are
-/// unit-tested (`InterruptionPausesTheTransportTests`).
+/// unit-tested (`InterruptionPausesTheTransportTests`). And an exercise editor's Hear (`HearPlayer`, ADR 0381),
+/// which stops rather than pauses.
 final class InterruptionUITests: UITestCase {
 
     /// The player loads the song's audio before it shows; generous, as the shoot's is.
@@ -81,7 +82,29 @@ final class InterruptionUITests: UITestCase {
         app.buttons["Stop and reset"].tap()
     }
 
+    /// Hear stops, for good (ADR 0381 D4). The default scale plays for longer than this waits, so it's the
+    /// call that ends it, not the end of the pass.
+    @MainActor
+    func testACallStopsHear() {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        chooseTemplate("scales", in: app)
+        let hear = app.buttons["fretboard.hear"]
+        XCTAssertTrue(hear.waitForExistence(timeout: Self.uiTimeout), "no Hear over the scale's board")
+        hear.tap()
+        XCTAssertTrue(wait(for: hear, label: "Stop", timeout: Self.uiTimeout), "Hear didn't start")
+        ring()
+        XCTAssertTrue(wait(for: hear, label: "Hear the run", timeout: 3), "Hear still read Stop after the call")
+        attach(app, named: "interruption-hear")
+    }
+
     // MARK: - Helpers
+
+    @MainActor
+    private func wait(for element: XCUIElement, label: String, timeout: TimeInterval) -> Bool {
+        let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
+        return XCTWaiter().wait(for: [read], timeout: timeout) == .completed
+    }
 
     /// The seeded *Naming test* song, whose *Verse riff* is a real loop of real audio (`-seedNamingPiece`).
     @MainActor

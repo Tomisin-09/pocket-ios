@@ -4,7 +4,8 @@ import Foundation
 /// the recorded guitar. A note plays at its string and fret. An interval plays its two notes one after the
 /// other, or together. A chord plays the shape the question shows, strummed down, low to high, 11 ms a
 /// string, and a progression plays each chord as the band voices it (ADR 0362 D3, D4). Phrases join with
-/// `then`, so a question's sound is built from these.
+/// `then`, so a question's sound is built from these. An exercise editor's **Hear** plays a drill
+/// (`drill(_:bpm:)`, ADR 0381), each note held for as long as it's written.
 ///
 /// **Every phrase is about as loud as one note.** Strings picked together share a note's power, so a strum
 /// of six strings plays each at a sixth of it, and a round that goes from a note to a chord doesn't jump in
@@ -19,6 +20,9 @@ struct GuitarPhrase: Equatable, Sendable {
         let spot: NeckSpot
         let time: Double
         let share: Float
+        /// Rings on until a lift or the string struck again stops it, as a drill's note does for its written
+        /// length (ADR 0381), not for its pitch's time (`QuizGuitarScore.ringSeconds(midi:)`).
+        var held = false
     }
 
     /// The fretting hand letting go: these strings stop at `time`, as a new chord's strum stops the strings it
@@ -104,9 +108,61 @@ struct GuitarPhrase: Equatable, Sendable {
     /// strikes its string again or lets it go.
     func then(_ next: GuitarPhrase, after seconds: Double) -> GuitarPhrase {
         var joined = self
-        joined.picks += next.picks.map { Pick(spot: $0.spot, time: $0.time + seconds, share: $0.share) }
+        joined.picks += next.picks.map {
+            Pick(spot: $0.spot, time: $0.time + seconds, share: $0.share, held: $0.held)
+        }
         joined.lifts += next.lifts.map { Lift(strings: $0.strings, time: $0.time + seconds) }
         return joined
+    }
+
+    // MARK: - A drill, as Hear plays it (ADR 0381)
+
+    /// One pass of `drill` at `bpm`, as an exercise editor's **Hear** plays it with the board's walk: each slot
+    /// picked on its beat and held for as long as it's written, so a note sounds for as long as the board
+    /// lights it. A slot's notes sound together, strummed down, as a Triads run played Together lights them.
+    /// A note lets go as the next is picked on another string, as an interval's first note does, and at a
+    /// rest and the end of the pass; picked again on its own string, it's struck again. A tie holds the note
+    /// before it on, unpicked. A bend sounds where it lands, the note it's named as, since a recording can't
+    /// be bent; vibrato and the joins into a note (hammer-on, pull-off, slide) are picked like any note.
+    /// Nothing for a drill on another neck than the guitar's.
+    static func drill(_ drill: FretboardDrill, bpm: Int) -> GuitarPhrase {
+        guard drill.editorOpenMidi == FretboardDrill.guitarOpenMidi else { return GuitarPhrase() }
+        let beat = 60 / Double(max(1, bpm))
+        var phrase = GuitarPhrase()
+        var ringing: [Int] = []
+        var holdable: FretNote?
+        for index in drill.notes.indices {
+            let time = drill.beatOffset(ofNote: index) * beat
+            let notes = drill.sounding(at: index)
+            if notes.count == 1, let note = notes.first, note.tied == true,
+               holdable?.string == note.string, holdable?.fret == note.fret {
+                continue
+            }
+            let spots = notes.map(landing)
+            let struck = Set(spots.map(\.string))
+            let lifted = ringing.filter { !struck.contains($0) }
+            if !lifted.isEmpty { phrase.lifts.append(Lift(strings: lifted, time: time)) }
+            ringing = struck.sorted()
+            holdable = notes.count == 1 ? notes.first : nil
+            guard let first = spots.first else { continue }
+            phrase = phrase.then((spots.count == 1 ? note(first) : strum(spots)).holding, after: time)
+        }
+        if !ringing.isEmpty {
+            phrase.lifts.append(Lift(strings: ringing, time: drill.lengthInBeats * beat))
+        }
+        return phrase
+    }
+
+    /// Where a drawn note sounds: on its fret, or where its bend lands.
+    private static func landing(_ note: FretNote) -> NeckSpot {
+        let fretted = note.fretted
+        return NeckSpot(string: note.string, fret: fretted.fret + (fretted.releases ? 0 : fretted.bend))
+    }
+
+    /// The same, every pick held until a lift stops it.
+    private var holding: GuitarPhrase {
+        GuitarPhrase(picks: picks.map { Pick(spot: $0.spot, time: $0.time, share: $0.share, held: true) },
+                     lifts: lifts)
     }
 
     /// Spots picked as a down-strum crosses them, the lowest string first, sharing a lone note's power.

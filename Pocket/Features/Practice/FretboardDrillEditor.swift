@@ -120,12 +120,13 @@ struct FretboardDrillEditor: View {
 
     // MARK: - Rows
 
-    /// Watch · Display over the walking preview, alone in its row (ADR 0293 D1), and last (ADR 0337 D1).
+    /// Hear · Watch · Display over the walking preview, alone in its row (ADR 0293 D1), and last (ADR 0337 D1).
     private var previewRow: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: drill.rootPitchClass != nil)
-            FretboardDrillPreview(drill: template.articulating(drill), tint: tint, labelMode: labelMode,
-                                  playOnceToken: playOnceToken)
+        let walked = template.articulating(drill)
+        return VStack(alignment: .leading, spacing: 14) {
+            FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, hasRoot: drill.rootPitchClass != nil,
+                                       heard: walked)
+            FretboardDrillPreview(drill: walked, tint: tint, labelMode: labelMode, playOnceToken: playOnceToken)
         }
     }
 

@@ -120,9 +120,10 @@ struct CustomChordSheet: View {
         }
     }
 
-    /// Sound the shape as it's being built (ADR 0097 Slice 2) — a block chord through the shared
-    /// `ToneEngine`, gated only on a *soundable* voicing (≥1 sounded string), not on naming: hearing
-    /// the intervals is what helps you name it. Sits beside Display, both compact "inspect" controls.
+    /// Sound the shape as it's being built (ADR 0097 Slice 2) — strummed on the recorded guitar (ADR 0381),
+    /// a bass shape as a block chord through the shared `ToneEngine` — gated only on a *soundable* voicing
+    /// (≥1 sounded string), not on naming: hearing the intervals is what helps you name it. Sits beside
+    /// Display, both compact "inspect" controls.
     private var hearButton: some View {
         ChordHearButton(voicing: voicing, style: .compact, tint: PocketColor.practice,
                         gatesOnValidity: true)

@@ -48,6 +48,18 @@ final class QuizGuitarScoreTests: XCTestCase {
         XCTAssertEqual(score.notes[0].damp, 25, "struck again before its time was up")
     }
 
+    /// Hear's notes (ADR 0381) ring for as long as the drill writes them, past their pitch's time: each until
+    /// its string is struck again or the next string's pick lets it go, the last until the pass ends.
+    func testANoteAPhraseHoldsRingsUntilItsStringIsStruckAgainOrLetGo() {
+        var score = QuizGuitarScore(sampleRate: rate)
+        let drill = FretboardDrill(notesPerBeat: 1, notes: [FretNote(string: 5, fret: 3), FretNote(string: 5, fret: 5),
+                                                            FretNote(string: 4, fret: 3)])
+        score.place(.drill(drill, bpm: 20), at: 0)
+        XCTAssertEqual(score.notes.map(\.start), [0, 3_000, 6_000])
+        XCTAssertEqual(score.notes.map(\.end), [3_000, 6_000, 9_000], "3 s each, past the 2.4 s a low G rings alone")
+        XCTAssertEqual(score.notes.map(\.damp), [25, 25, 25])
+    }
+
     func testANewChordLetsGoOfTheStringsItLeavesOutAndStrikesTheRestAgain() {
         var score = QuizGuitarScore(sampleRate: rate)
         score.place(.progression(Array(chords.prefix(2))), at: 0)

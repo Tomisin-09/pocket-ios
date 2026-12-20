@@ -213,8 +213,8 @@ struct TriadRunEditor: View {
 
 // MARK: - The board row
 
-/// Watch · Display over the walking board, as one row (see `ScaleRunEditor.previewRow`), with the chord
-/// under the hand named at its head and the run's chords in order under it (D8).
+/// Hear · Watch · Display over the walking board, as one row (see `ScaleRunEditor.previewRow`), with the chord
+/// under the hand named at its head, above the bar, and the run's chords in order under the board (D8).
 ///
 /// **It owns the chord being played**, so a chord change redraws this row alone. While the editor held it,
 /// every change re-ran the editor's whole body, and with it the shape finder three times (the board, the
@@ -232,9 +232,12 @@ private struct TriadPreviewRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
-                DrillChordLine(drill: drill, chord: playingChord).layoutPriority(1)
-                FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint)
+            // The chord line heads the row and the bar goes under it, over the board, as in every other editor
+            // (ADR 0381). Beside the line, Hear moved at every chord the walk named, as it was reached for, and
+            // at the larger text sizes Hear and Display broke a letter to a line.
+            VStack(alignment: .leading, spacing: 12) {
+                DrillChordLine(drill: drill, chord: playingChord)
+                FretboardDisplayOptionsBar(playToken: $playOnceToken, tint: tint, heard: drill)
             }
             FretboardDrillPreview(drill: drill, tint: tint, labelMode: labelMode, playOnceToken: playOnceToken,
                                   playingChord: $playingChord)

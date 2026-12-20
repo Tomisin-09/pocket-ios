@@ -14,6 +14,9 @@
 - **Amended by:** ADR 0362 (2026-12-12) — D7's guitar notes ring 8 s, their last 2 s dying away
   evenly in decibels, instead of ending at 2.5 s with a 0.3 s fade, so a chord rings through a slow
   bar; the app ships 13 of the 14, medium and hard (0362 D6). The notes, strengths and tuning stand.
+- **Amended by:** ADR 0381 (2026-12-20) — **D7**: B♭5 and C6 are cut too, with the medium pick alone and
+  their recordings' own endings, for a note played alone above E5. The 14, their strengths and the tuning
+  stand.
 - **Relates to:** 0097 (D4.3 named a redistributable CC0 guitar as the only way a licence question
   could enter; this is that question, answered for 1.7's band, not for that preview) · 0353 (the
   metronome's playing view, its slice 2, waits for keys files) · 0352 (the drone, synthesised, so not

@@ -336,12 +336,15 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   **Pre-bend** and **Release**) and **Vibrato** go on the note itself, as in Name the notes: the row
   writes them after the fret as tab does, *7b9*, *7b9r*, *7pb9*, *7~*, and the board draws them on the
   note being played.
-  The bend is shown, not heard: nothing here sounds the notes. Tap **Guide**, beside **Names**, to pick a
-  key and a scale or arpeggio on one sheet: its notes are marked across the neck, roots ringed, and the
-  next drawing opens on the guide you last picked. Either way
+  **Hear** plays a bend where it lands, as the note it's named: a recording can't be bent. Tap **Guide**,
+  beside **Names**, to pick a key and a scale or arpeggio on one sheet: its notes are marked across the
+  neck, roots ringed, and the next drawing opens on the guide you last picked. Either way
   the board walks it through, above the editor when you generate and at the bottom when you draw, or,
   with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
-  walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. Each jump from one note to the next shows
+  walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. **Hear** plays one pass on a
+  guitar at that pace, the board walking with it from the first note, each note held for as long as it's
+  written. It reads **Stop** while it plays, and stops for good when you leave the editor, change the
+  drill or leave the app. A bass exercise has no **Hear** yet. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is
