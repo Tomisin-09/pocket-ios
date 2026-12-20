@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build, install, and launch Pocket on the physical iPhone.
+# Build, install, and launch Pocket on the physical iPhone (or a development iPad, below).
 #
 # xcodebuild does an *incremental* build, so the compile step is skipped when
 # no source has changed — the default path is effectively "rebuild only if
@@ -22,9 +22,14 @@
 # with: xcrun devicectl list devices
 #
 # The iPad (ADR 0382 D7): a Debug build is universal, so the same script runs on a development
-# iPad given its two IDs — `POCKET_DEST_UDID` from `xcrun xctrace list devices` (or Xcode's
-# Devices window) and `POCKET_DEVICECTL_ID` from `xcrun devicectl list devices`. The first build
-# for a new device registers it to the team through `-allowProvisioningUpdates`.
+# iPad given its UDID as `POCKET_DEST_UDID` (from `xcrun devicectl list devices`). The first build
+# for a new device registers it to the team through `-allowProvisioningUpdates`, which needs the
+# team's account signed in to Xcode (Settings ▸ Accounts); without one it fails "No Accounts".
+#
+# One ID per device: `devicectl --device` takes the UDID as well as CoreDevice's own identifier, so
+# the UDID does for both tools. Since the CoreDevice update that Xcode 27's first launch installed
+# (2026-12-20), `devicectl list devices` prints the UDID and no longer that identifier, so a precheck
+# looking for the identifier found nothing, on the iPhone too.
 #
 set -euo pipefail
 
@@ -33,8 +38,8 @@ export PATH="/opt/homebrew/bin:$PATH"
 SCHEME="Pocket"
 BUNDLE_ID="${POCKET_BUNDLE_ID:-click.decooperations.pocket}"
 TEAM="${POCKET_TEAM:-2L35PZ86GP}"   # Deco Operations Ltd (paid); NOT the free personal team YX426B7RZR — free-team builds expire in 7 days
-DEST_UDID="${POCKET_DEST_UDID:-00008140-0014684A2284801C}"          # xcodebuild -destination id
-DEVICECTL_ID="${POCKET_DEVICECTL_ID:-9328B690-0B53-55B3-978F-C6B3603767B7}"  # devicectl --device
+DEST_UDID="${POCKET_DEST_UDID:-00008140-0014684A2284801C}"   # the iPhone's UDID: xcodebuild -destination id
+DEVICECTL_ID="${POCKET_DEVICECTL_ID:-$DEST_UDID}"            # devicectl --device: the same UDID unless overridden
 SKIP_BUILD=false
 UNLOCK_PLAN=true
 while [[ $# -gt 0 ]]; do
@@ -57,9 +62,12 @@ else
 fi
 APP="$DERIVED/Build/Products/Debug-iphoneos/$SCHEME.app"
 
-# --- Precheck: is the iPhone connected? ---
-if ! xcrun devicectl list devices 2>/dev/null | grep -q "$DEVICECTL_ID"; then
-  echo "✗ iPhone not found (looking for $DEVICECTL_ID)."
+# --- Precheck: is the device connected? ---
+# Read the whole list before searching it. Under pipefail, `grep -q` stops at its first match and
+# the list, long now that it includes simulators, dies of SIGPIPE (141), which read as "not found".
+devices="$(xcrun devicectl list devices 2>/dev/null || true)"
+if ! grep -q "$DEVICECTL_ID" <<<"$devices"; then
+  echo "✗ Device not found (looking for $DEVICECTL_ID)."
   echo "  Plug it in, unlock it, and make sure Developer Mode is on."
   echo "  See what's connected with: xcrun devicectl list devices"
   exit 1
@@ -89,4 +97,4 @@ xcrun devicectl device install app --device "$DEVICECTL_ID" "$APP"
 echo "▸ Launching ${BUNDLE_ID}…"
 xcrun devicectl device process launch --device "$DEVICECTL_ID" "$BUNDLE_ID"
 
-echo "✓ Pocket is running on your iPhone."
+echo "✓ Pocket is running on the device ($DEVICECTL_ID)."

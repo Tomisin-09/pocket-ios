@@ -691,6 +691,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   development iPad while its screens are built. Release stays `1`: TestFlight and the App Store still
   get the iPhone app, which runs on an iPad in compatibility mode. Release changes only on Tomisin's
   go (D9).
+- **`scripts/run-device.sh` finds a connected device again, and takes one ID per device.** The
+  CoreDevice update that Xcode 27's first launch installs makes `devicectl list devices` print each
+  device's UDID instead of CoreDevice's own identifier, and list the simulators too. The script looked
+  for the identifier, and under `pipefail` its `grep -q` stopped at the match and killed the longer
+  list (SIGPIPE), so a connected iPhone or iPad read as missing. It now reads the whole list and gives
+  `devicectl` the UDID, so the iPad needs only `POCKET_DEST_UDID`.
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The
   whole suite takes about two hours now, and a branch dispatched before merging ran it twice: once on
   the branch and once more on the same tree on `main`. When a dispatched run passed on the exact tree a
