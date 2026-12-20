@@ -37,7 +37,16 @@ final class IPadSupportTests: XCTestCase {
                                    "UIInterfaceOrientationLandscapeRight"])
     }
 
-    /// D1: one Red Moon window at a time. Read from the running app, which is what iPadOS asks.
+    /// D1 as declared: the key itself, read from the built file, so a flip fails on any simulator.
+    /// This is the check the required job's iPhone runs.
+    func testTheBuildDeclaresOneWindow() throws {
+        let manifest = try XCTUnwrap(builtInfoPlist()["UIApplicationSceneManifest"] as? [String: Any])
+        XCTAssertEqual(manifest["UIApplicationSupportsMultipleScenes"] as? Bool, false)
+    }
+
+    /// D1 as iPadOS reads it, from the running app. **Only an iPad proves anything here:** an iPhone
+    /// reports `false` whatever the key says. A build with the key flipped to `true` passed this on the
+    /// iPhone 17 simulator (2026-12-20), which is why `testTheBuildDeclaresOneWindow` exists.
     func testOnlyOneWindowAtATime() {
         XCTAssertFalse(UIApplication.shared.supportsMultipleScenes)
     }
