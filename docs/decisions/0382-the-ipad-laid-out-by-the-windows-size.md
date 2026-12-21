@@ -20,6 +20,8 @@
   ADR 0188, the backup and its restore (D6). ADR 0255 and ADR 0294, the UI jobs that run beside the
   required check (D8). `docs/directions-2026-09.md` §2 and §3, option B and the iPad.
   `docs/backlog.md`, *iPhone Duo, iPad and sync*.
+- **Slice 0:** ADR 0384, *Built with the iOS 27 SDK* (Proposed 2026-12-21, on
+  `pocket-563-ios27-sdk`). It started after slice 1 had merged, and it merges after 1.7 is cut.
 
 ## Context
 

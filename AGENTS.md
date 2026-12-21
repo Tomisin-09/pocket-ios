@@ -31,9 +31,9 @@ Run these before every commit that touches app code. Do not push until all pass.
 > surface locally instead of as a follow-up "Fix CI" commit. Tiers via
 > `POCKET_PREPUSH`: `fast` (default) · `full` (runs the `PocketAll` plan) ·
 > `skip`. Bypass once with `git push --no-verify`. The steps below are the
-> manual equivalent. Note CI runs an **older** toolchain (Xcode 16 / macOS-15)
-> that is stricter than local Xcode 26.5 — the hook narrows but can't fully
-> close that gap.
+> manual equivalent. CI and this Mac both build with **Xcode 27** (ADR 0384):
+> 27.2 on GitHub's `xcode-27` runner, 27.3 here. Until then CI's Xcode 16 was
+> stricter than the Mac's 26.5, the gap this hook was built to narrow.
 >
 > **Docs-only changes are nearly free.** If a push touches only `**/*.md`,
 > `docs/**` or `LICENSE`, the hook and CI skip lint/build/test (~20s instead of

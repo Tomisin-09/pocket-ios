@@ -697,6 +697,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **Built with Xcode 27 and the iOS 27 SDK** (ADR 0384, slice 0 of ADR 0382). App Store Connect
+  takes only iOS 27 SDK builds from April 2027. The deployment target stays iOS 17.0. CI moves from
+  `macos-15` and Xcode 16.4 to GitHub's `xcode-27` runner, with Xcode pinned to 27.2. It tests on
+  the iPhone 17 on iOS 27.2 instead of the iPhone 16 Pro on iOS 18.5, which amends ADR 0255 D4.
+  How iOS 17 and 18 are covered now is open, raising the minimum to iOS 26 included (0384 D4). Xcode 27's compiler asked for two code changes:
+  - eleven files now import what they use: ten views that read `\.modelContext` import SwiftData,
+    and the ramp's chrome imports Combine for its timer;
+  - `HomeView`'s `@Query` argument is renamed `recentLoopRunsDescriptor`, because it shared its
+    property's name and the new compiler resolved it in a circle.
+  On the iPhone Duo's inner display, the app now fills most of the screen instead of drawing
+  iPhone-shaped.
 - **Debug builds run on the iPad** (ADR 0382 D7, slice 1). Debug sets `TARGETED_DEVICE_FAMILY` to
   `1,2` for the app and the share extension, so the iPad build exists on the simulator and a
   development iPad while its screens are built. Release stays `1`: TestFlight and the App Store still

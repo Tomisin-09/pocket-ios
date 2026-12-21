@@ -12,4 +12,4 @@ Run the AGENTS.md pre-push checklist for Pocket and report a concise pass/fail s
 2. **Build** — `xcodebuild build -scheme Pocket -destination 'generic/platform=iOS Simulator'`. Fix all errors AND warnings.
 3. **Tests** — `xcodebuild test -scheme Pocket -destination 'platform=iOS Simulator,name=iPhone 17'`. (The iPhone 15 Pro sim in AGENTS.md isn't installed — use iPhone 17.)
 
-Note: CI runs Swift 6 / Xcode 16 and is stricter than local — main-actor isolation issues can pass locally but fail CI. End with a one-line pass/fail summary for each of the three steps.
+Note: CI runs Swift 6 on Xcode 27.2 and this Mac Xcode 27.3 (ADR 0384). Before that, CI's Xcode 16 was stricter than local, and main-actor isolation issues could pass locally but fail CI. End with a one-line pass/fail summary for each of the three steps.

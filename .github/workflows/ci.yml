@@ -21,11 +21,16 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# The simulator both macOS jobs test on, pinned by name and iOS version (ADR 0255).
-# `scripts/ci-simulator.sh` fails and lists what the runner has if the image drops it.
+# The simulator both macOS jobs test on, pinned by name and iOS version (ADR 0255 D4), and the
+# Xcode that builds for it, pinned by path (ADR 0384). The image's default Xcode moves when the
+# image is updated, and the SDK moves with it. 27.2 is the newest Xcode on the `xcode-27` image
+# that also has its simulator runtime there; one without fails "iOS NN.0 is not installed".
+# A missing Xcode fails at its first `xcrun`; a missing simulator fails in
+# `scripts/ci-simulator.sh`, which lists what the runner has.
 env:
-  SIM_NAME: iPhone 16 Pro
-  SIM_OS: "18.5"
+  SIM_NAME: iPhone 17
+  SIM_OS: "27.2"
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
   # Decide whether this change can skip the expensive checks. Kept as a separate
@@ -87,7 +92,7 @@ jobs:
     # is safe where a paths filter is not (ADR 0133), because it never skips the job on a pull
     # request, and a pull request is the only place the check is required.
     if: github.event_name != 'push'
-    runs-on: ${{ needs.scope.outputs.docs_only == 'true' && 'ubuntu-latest' || 'macos-15' }}
+    runs-on: ${{ needs.scope.outputs.docs_only == 'true' && 'ubuntu-latest' || 'xcode-27' }}
     # A backstop for a hung run, not a budget. Since ADR 0255 this job runs the unit tests only (the
     # UI tests moved to `ui-tests` below), and on main's last combined run the build and unit tests
     # took about 6 minutes of its 28. Was 60 while it carried the UI tests too.
@@ -113,9 +118,7 @@ jobs:
       - name: Check the manual
         run: scripts/check-manual.py
 
-      # Use the runner's default Xcode — it has iOS simulator runtimes
-      # pre-installed. Pinning a specific Xcode_*.app can select a version whose
-      # simulator runtime isn't installed (the "iOS NN.0 is not installed" error).
+      # Which Xcode built and tested this run: the one `DEVELOPER_DIR` pins above (ADR 0384).
       - name: Show Xcode
         if: needs.scope.outputs.docs_only != 'true'
         run: xcodebuild -version
@@ -220,7 +223,7 @@ jobs:
     name: ${{ github.event_name == 'pull_request' && 'UI smoke' || 'UI tests' }}
     needs: scope
     if: needs.scope.outputs.docs_only != 'true'
-    runs-on: ${{ needs.scope.outputs.ui_tested_by != '' && 'ubuntu-latest' || 'macos-15' }}
+    runs-on: ${{ needs.scope.outputs.ui_tested_by != '' && 'ubuntu-latest' || 'xcode-27' }}
     env:
       UI_PLAN: ${{ github.event_name == 'pull_request' && 'PocketSmoke' || 'PocketUI' }}
       # The run that already passed the suite on this tree (ADR 0377), or empty: then every step runs.

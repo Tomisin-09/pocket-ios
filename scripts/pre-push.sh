@@ -4,10 +4,10 @@
 #
 # CI (.github/workflows/ci.yml) runs, in order:
 #   xcodegen generate → swiftlint --strict → xcodebuild test -testPlan PocketAll
-# on an OLDER toolchain (macOS-15 / Xcode 16, Swift 6 strict) than this Mac
-# (Xcode 26.5), which is why lint/build/test can pass locally and fail on CI.
-# We can't downgrade the compiler, but we can run the same --strict lint, the
-# same PocketAll plan, and force complete concurrency checking to surface most
+# on Xcode 27 (ADR 0384): 27.2 on GitHub's `xcode-27` runner, 27.3 on this Mac.
+# Until ADR 0384, CI's Xcode 16 was stricter than this Mac's 26.5, which is why
+# lint/build/test could pass locally and fail on CI. The hook runs the same --strict
+# lint, the same PocketAll plan, and forces complete concurrency checking to surface
 # main-actor-isolation drift early.
 #
 # Tiers (set POCKET_PREPUSH):

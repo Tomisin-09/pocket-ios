@@ -11,6 +11,11 @@
   `PocketSmoke`, on pull requests as `UI smoke`, and the whole suite on `main` only, so the "UI tests
   on `main` only" alternative below was taken after all, with a smoke run in the gap. D3's release
   rule, the check names, D4 and D5 stand.
+- **Amended by:** ADR 0384 (2026-12-21, Proposed), the iOS 27 SDK. **D4**'s simulator moves from
+  the iPhone 16 Pro on iOS 18.5 to the iPhone 17 on iOS 27.2, on GitHub's `xcode-27` runner, and
+  the Xcode that builds for it is pinned to 27.2 as well. Pinning by name and version, failing
+  loudly when the image drops the simulator, and letting it settle before the run all stand. What
+  covers iOS 17 and 18 now is 0384's D4.
 - **Relates to:** 0133 (the required check always reports, and a docs-only change skips the work, not
   the check; both still hold for the required job) · 0146 (the retry allowance and the report that
   names every retry, now in both jobs) · 0165 D8 (the manual check stays inside the required job)

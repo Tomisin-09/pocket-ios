@@ -195,7 +195,7 @@ extension HomeFeed {
         let startedAt: Date
     }
 
-    /// How many of the newest loop-mode runs Home reads to find one (`HomeView.recentLoopRuns`).
+    /// How many of the newest loop-mode runs Home reads to find one (`HomeView.recentLoopRunsDescriptor`).
     ///
     /// A bound rather than the whole log, which Home refuses to query. Rows inside a routine, and
     /// rows on loops deleted since, are skipped after the fetch; if every one of the newest fifty is
