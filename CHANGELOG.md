@@ -335,6 +335,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Try the demo brings in Binta** (ADR 0383, amending 0219 §9). The empty library's **Try the demo**
+  adds *Binta*, the song Home's **A song to start on** card offers, the same way the card does, and
+  opens it, so a new player lands in the first-song guide on real music from either door. It used to add
+  *Slow Bend*, a song with its loops already made over a generated arpeggio. A spinner sits beside the
+  button for the second it takes to read the song. A Binta deleted a moment before, its Undo still
+  showing, is removed for good first, so its delete can't take the new copy's audio with it.
 - **A chord's Hear strums a guitar** (ADR 0381). On a saved chord in My chords and in the chord placer,
   **Hear** strums the shape down on the recorded guitar, as **Which chord?** plays it, where it sounded the
   built-in tone as a block. A bass chord, and the tuner's reference note, keep the tone.
@@ -631,6 +637,19 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **A window's size picks its layout** (ADR 0382 D2, slice 1). `WindowLayout` is a pure function of the
+  window's size: *Short* under 500 pt tall, *Phone* under 700 pt wide, *Wide column* to 999 pt,
+  *Sidebar* from 1000 pt. `View.onWindowLayoutChange` measures the window, safe areas included. The
+  practice screen's side rail now follows *Short* instead of `verticalSizeClass == .compact`, which an
+  iPad never reports. On an iPhone that is the same answer in both orientations, and
+  `WindowLayoutTests` pins it at every iPhone size iOS 17 runs on. On an iPad the orientation gate
+  allows all four orientations (D5); the Info.plist lists them under `~ipad` and allows one window
+  (D1). Nothing changes on the iPhone.
+- **The Start here smoke test waits for Markers to stop moving.** It folded Loops and tapped Markers
+  while Markers was still sliding up, so on a busy simulator the tap opened Snags. It now waits for
+  the fold and for the header to settle (`UITestCase.settled`, moved up from the export tests).
+  Chasing it found UIKit re-laying out the player's navigation stack thousands of times a visit when
+  the CPU is starved, on `main` as well; that's in `docs/backlog.md`.
 - **Recordings can be heard on the metronome's clock before they're built in** (ADR 0327). Debug
   builds only: Settings ▸ Developer ▸ *Audition recordings* takes the recording session's files from
   Files, groups them by drum or note from the brief's names, and plays a group in time against the
@@ -678,6 +697,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **Debug builds run on the iPad** (ADR 0382 D7, slice 1). Debug sets `TARGETED_DEVICE_FAMILY` to
+  `1,2` for the app and the share extension, so the iPad build exists on the simulator and a
+  development iPad while its screens are built. Release stays `1`: TestFlight and the App Store still
+  get the iPhone app, which runs on an iPad in compatibility mode. Release changes only on Tomisin's
+  go (D9).
+- **`scripts/run-device.sh` finds a connected device again, and takes one ID per device.** The
+  CoreDevice update that Xcode 27's first launch installs makes `devicectl list devices` print each
+  device's UDID instead of CoreDevice's own identifier, and list the simulators too. The script looked
+  for the identifier, and under `pipefail` its `grep -q` stopped at the match and killed the longer
+  list (SIGPIPE), so a connected iPhone or iPad read as missing. It now reads the whole list and gives
+  `devicectl` the UDID, so the iPad needs only `POCKET_DEST_UDID`.
 - **`main` doesn't run the UI suite again on a tree a dispatched run already passed** (ADR 0377). The
   whole suite takes about two hours now, and a branch dispatched before merging ran it twice: once on
   the branch and once more on the same tree on `main`. When a dispatched run passed on the exact tree a

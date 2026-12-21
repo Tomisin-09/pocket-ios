@@ -146,15 +146,30 @@ enum SongImporter {
                         sourceID: StarterTrack.sourceID, audioFileName: audioFileName)
     }
 
+    /// Adopt the starter track: `prepareStarterTrack` off the main actor, then `importStarterTrack`.
+    ///
+    /// The one path both of its doors take, Home's **A song to start on** card and the Library's
+    /// **Try the demo** (ADR 0383), so the song can't arrive two different ways. The decode runs off the
+    /// main actor because `WaveformExtractor` reads the whole file, and eighty seconds of AAC on the
+    /// main thread is a visible stall.
+    @MainActor
+    static func adoptStarterTrack(into context: ModelContext) async throws -> Song {
+        let prepared = try await Task.detached(priority: .userInitiated) {
+            try prepareStarterTrack()
+        }.value
+        return importStarterTrack(prepared, into: context)
+    }
+
     /// Insert the starter track, carrying the metadata `persist` doesn't take.
     ///
     /// The extra fields are set after the insert rather than by widening `persist`'s signature:
     /// every other import learns its artist and key from the player, and a `persist` that took
     /// eight optional arguments to serve one caller would make the common path worse to read.
     ///
-    /// **The caller is responsible for not calling this twice** — `HomeFeed.shouldOfferStarterTrack`
-    /// is that check. Nothing here dedupes, because deduping needs a fetch and this deliberately
-    /// stays a plain insert.
+    /// **The caller is responsible for not calling this twice.** Each door has its check: Home's card
+    /// asks `HomeFeed.shouldOfferStarterTrack`, and the Library's *Try the demo* only shows in an empty
+    /// library. Nothing here dedupes, because deduping needs a fetch and this deliberately stays a
+    /// plain insert.
     @MainActor
     @discardableResult
     static func importStarterTrack(_ prepared: Prepared, into context: ModelContext) -> Song {

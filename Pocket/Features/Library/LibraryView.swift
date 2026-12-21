@@ -24,6 +24,8 @@ struct LibraryView: View {
     @State private var waveformAfterDetails: Song?
     /// The song a single-file import just created — pushed to its waveform ("open on create").
     @State private var openingSong: Song?
+    /// While *Try the demo* adopts *Binta*, about a second: the button can't add it twice.
+    @State private var addingDemo = false
     /// The collection to build a practice session from (ADR 0118) — set by the filtered-Library
     /// banner, drives the `CollectionSessionSheet` configurator.
     @State private var sessionCollection: String?
@@ -52,7 +54,7 @@ struct LibraryView: View {
     var body: some View {
         Group {
             if presentSongs.isEmpty {
-                LibraryEmptyState(onImport: { importing = true }, onTryDemo: addDemo)
+                LibraryEmptyState(onImport: { importing = true }, onTryDemo: addDemo, addingDemo: addingDemo)
             } else {
                 libraryContent
                     .searchable(text: $searchText, prompt: "Songs and artists")
@@ -304,7 +306,21 @@ struct LibraryView: View {
         }
     }
 
-    private func addDemo() { context.insert(Song.sample()) }
+    /// *Try the demo* adds *Binta*, the starter track (ADR 0383): Home's card's song, adopted by the same
+    /// call, and opened as a one-song import is. A delete still waiting on Undo goes through first: the
+    /// starter track's file is named for its frozen id, so a Binta deleted a moment ago would otherwise
+    /// take the new one's audio with it when its own delete ran.
+    private func addDemo() {
+        guard !addingDemo else { return }
+        rowDeletion.commitPending()
+        addingDemo = true
+        Task {
+            defer { addingDemo = false }
+            do { openingSong = try await SongImporter.adoptStarterTrack(into: context) } catch {
+                importError = error.localizedDescription
+            }
+        }
+    }
 }
 
 /// Shown when the active collection filter excludes every song — a clear message and
@@ -335,11 +351,12 @@ private struct NoMatchesState: View {
     }
 }
 
-/// First-run / empty library: offer import or the bundled demo — ADR 0011 retires
+/// First-run / empty library: offer import or the bundled demo, *Binta* (ADR 0383) — ADR 0011 retires
 /// the auto-seed in favour of this explicit choice.
 private struct LibraryEmptyState: View {
     let onImport: () -> Void
     let onTryDemo: () -> Void
+    var addingDemo = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -366,6 +383,15 @@ private struct LibraryEmptyState: View {
                 Button("Try the demo", action: onTryDemo)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .disabled(addingDemo)
+                    // Beside the label, not in it, so the button keeps its name and its place: a frame of no width on
+                    // its trailing edge, the spinner hanging out of it 8 pt along. (An alignment guide drew it on the "o".)
+                    .overlay(alignment: .trailing) {
+                        if addingDemo {
+                            ProgressView().controlSize(.small).padding(.leading, 8).fixedSize()
+                                .frame(width: 0, alignment: .leading)
+                        }
+                    }
             }
             .padding(.top, 4)
         }

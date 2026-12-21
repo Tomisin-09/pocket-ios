@@ -281,20 +281,6 @@ final class ExportUITests: UITestCase {
         return element.exists && element.isHittable && element.frame.maxY < floor && settled(element)
     }
 
-    /// Wait until `element` stops moving. A list still coasting from a swipe takes the next tap as
-    /// "stop scrolling", so a tap on a row mid-glide never reaches the row.
-    @MainActor
-    private func settled(_ element: XCUIElement) -> Bool {
-        var last = element.frame
-        for _ in 0..<10 {
-            usleep(300_000)
-            let now = element.frame
-            if now == last { return true }
-            last = now
-        }
-        return false
-    }
-
     /// The Practice log's ⋯ menu offers **Export spreadsheet…** (ADR 0351 D8), and it reaches the
     /// share sheet on a CSV. What the file holds is `PracticeLogSpreadsheetTests`'; this is the door.
     @MainActor

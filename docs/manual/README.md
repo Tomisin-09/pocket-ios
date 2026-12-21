@@ -197,9 +197,10 @@ human, and it is the first thing to reread when a page starts to feel thin.
 - **Instruments beyond guitar and 4-string bass.** Ukulele and the rest are parked (ADR 0116).
 - **Take sharing.** Parked pending legal advice (ADR 0150).
 - ~~**The bundled demo song.**~~ **Resolved 2026-08-13, and it is not parked.** Walked in the
-  build: `LibraryView`'s empty state still offers **Try the demo** beside **Import a song**, and it
-  inserts `Song.sample()` — Slow Bend, with loops and markers already on it. ADR 0148 §7 does not
-  describe what shipped. `songs.md` documents it.
+  build: `LibraryView`'s empty state still offers **Try the demo** beside **Import a song**. Since
+  ADR 0383 (2026-12-20) it adds *Binta*, the starter track, and opens it; until then it inserted
+  `Song.sample()`, Slow Bend, with loops and markers already on it. ADR 0148 §7 does not describe
+  what shipped. `songs.md` documents it.
 
 ## The shot markers
 

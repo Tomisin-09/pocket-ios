@@ -228,5 +228,29 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+
+	<!-- The iPad's own list (ADR 0382 D1, D5); an iPhone never reads a ~ipad key. All four,
+	     upside down included: an iPad window can be resized and turned (from the iOS 27 SDK
+	     the app can't opt out, Apple TN3192), and App Store validation 90474 asks for all
+	     four. Release is still iPhone-only (`TARGETED_DEVICE_FAMILY` in project.yml), so
+	     today only a Debug build reaches an iPad. OrientationGate allows all four there. -->
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- One Red Moon window at a time (ADR 0382 D1). The app has one audio engine, one
+	     Now Playing owner, one root sheet and one deep-link router; a second window would be
+	     a second player over all of them. Stated rather than left to a default, and checked
+	     by IPadSupportTests against the running app. No scene configurations: SwiftUI's
+	     WindowGroup supplies its own. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 </dict>
 </plist>

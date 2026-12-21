@@ -7,6 +7,12 @@ import UserNotifications
 // landscape); this gate narrows them per screen by driving the app delegate's
 // `supportedInterfaceOrientationsFor` from app state. Without the gate every screen would
 // become rotatable the moment landscape is added to `Info.plist`.
+//
+// **iPhone only (ADR 0382 D5).** On an iPad the window turns with the device in all four
+// orientations, and the gate allows every one of them: iPadOS doesn't promise to honour an
+// orientation lock, and a window there can be any shape anyway. Layout follows the window's size
+// (`WindowLayout`), not its orientation. An iPhone app running on an iPad in compatibility mode
+// reports the phone idiom, so it keeps the iPhone's gate.
 
 /// App delegate: answers UIKit's orientation query from a mutable mask, and — since ADR 0186 D6 —
 /// receives notification taps.
@@ -20,13 +26,16 @@ import UserNotifications
 /// `NotificationRouter`.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     /// The orientations currently allowed. Defaults to portrait — only a screen that opts
-    /// in (via `.landscapeEnabled()`) widens it, through `OrientationLease`.
+    /// in (via `.landscapeEnabled()`) widens it, through `OrientationLease`. On an iPad it is
+    /// set to all four at launch and stays there (ADR 0382 D5).
     static var orientationMask: UIInterfaceOrientationMask = .portrait
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        // First, before any window asks which orientations it may take: on an iPad, all four.
+        AppDelegate.orientationMask = OrientationLease.mask(holders: 0, onPad: OrientationLease.onPad)
         // Install the global Futura navigation-title appearance once, before any bar is built
         // (ADR 0110). Isolated here so the whole feature is this call plus `NavigationBarStyle`.
         NavigationBarStyle.apply()
@@ -93,9 +102,15 @@ enum OrientationLease {
     /// process-global across a run.
     static var holderCount: Int { holders }
 
-    /// The whole decision, pure: landscape is allowed while anyone asks, and only then.
-    static func mask(holders: Int) -> UIInterfaceOrientationMask {
-        holders > 0 ? [.portrait, .landscape] : .portrait
+    /// Whether this is an iPad, where the gate stands aside (ADR 0382 D5). An orientation policy is
+    /// about the device, so it may read the idiom; a layout never does (ADR 0382 D2).
+    static var onPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// The whole decision, pure. On an iPhone, landscape is allowed while anyone asks, and only then.
+    /// On an iPad, every orientation, always.
+    static func mask(holders: Int, onPad: Bool = false) -> UIInterfaceOrientationMask {
+        if onPad { return .all }
+        return holders > 0 ? [.portrait, .landscape] : .portrait
     }
 
     static func retain() {
@@ -113,7 +128,7 @@ enum OrientationLease {
     /// Writes only on a change, so a second holder arriving or one of two leaving asks the scene for
     /// nothing — a geometry request is a rotation the player may see.
     private static func apply() {
-        let next = mask(holders: holders)
+        let next = mask(holders: holders, onPad: onPad)
         guard next != AppDelegate.orientationMask else { return }
         OrientationGate.set(next)
     }
