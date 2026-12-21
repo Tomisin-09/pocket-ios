@@ -22,6 +22,10 @@
   stand: the track still ships, arrives by tap and carries the walkthrough, and D6 was right that the
   card is about an empty library. It is onboarding now, not a free taste (0237 D4). The frozen id
   stays, and `Song.isStarterTrack` now lives in `StarterTrack`.
+- **Amended by:** ADR 0383 (2026-12-20) — **§9**'s *"Try the demo is untouched"* no longer holds: the
+  Library's **Try the demo** adds this track, through the same call as Home's card, and opens it. The
+  rest of §9 stands: `Song.sample()` stays for the previews, the seeds and the manual's figures, and
+  the two stay distinct.
 - **Relates to:** ADR 0011 (the auto-seed this does not reinstate, D2), ADR 0112 / ADR 0144 D4 (the
   wall this stands in front of), ADR 0149 (whose §2 trigger this makes fire — **unamended**, D3),
   ADR 0090 (why the destination is bool-bound), ADR 0001 (why a local file is the only option)

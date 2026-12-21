@@ -23,17 +23,17 @@ extension Song {
     var playsGeneratedSample: Bool { !hasImportedAudio && Song.generatedSampleIDs.contains(sourceID) }
 
     /// In-memory demo song — the generated arpeggio (`SampleToneGenerator`) is its
-    /// audio. Seeded into the store on first launch and used by previews.
+    /// audio. Used by previews and the DEBUG seeds; nothing inserts it at launch.
     /// `bookmark == nil` flags it as the sample (no real file behind it).
     ///
-    /// **Every field here is fabricated on purpose, and names nobody real.** This is the
-    /// only invented record that *ships* — `LibraryView.addDemo` inserts it behind
-    /// **Try the demo**, so whatever it claims to be, a released build claims on our
-    /// behalf. It used to be "Little Wing" by Jimi Hendrix, album "Axis: Bold as Love",
-    /// in a collection called "Hendrix study". The audio was always a generated arpeggio,
-    /// so nothing was ever reproduced — but a real artist's name and album carried as
-    /// commercial demo content is a trademark and publicity question rather than a
-    /// copyright one, and it is not one worth having. Keep this attributed to us.
+    /// **Every field here is fabricated on purpose, and names nobody real.** It ships in the
+    /// binary, though since ADR 0383 no button inserts it: **Try the demo** adds *Binta*, the
+    /// starter track, and this stays the song of the previews, the seeds and the manual's
+    /// figures, which show it under our name. It used to be "Little Wing" by Jimi Hendrix,
+    /// album "Axis: Bold as Love", in a collection called "Hendrix study". The audio was
+    /// always a generated arpeggio, so nothing was ever reproduced — but a real artist's name
+    /// and album carried as commercial demo content is a trademark and publicity question
+    /// rather than a copyright one, and it is not one worth having. Keep this attributed to us.
     ///
     /// The loop and marker names are deliberately generic (`Verse riff`, `Chorus bend`,
     /// `Intro turnaround`, `Tricky bend`): the user manual navigates by them in roughly

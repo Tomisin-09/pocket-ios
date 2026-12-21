@@ -4,6 +4,30 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## The player's screen re-lays out thousands of times when the device is slow (found 2026-12-20, on main)
+
+Opening a song while the simulator is starved of CPU makes UIKit log, once a frame:
+*Observation tracking feedback loop detected! … Object receiving repeated [layout] invalidations:
+NavigationStackHostingController<AnyView> HostingView (402 × 874)*, then stops on its own. **It's on
+main** (`8e1ee0fe`). Nine loaded runs of `StarterTrackUITests.testTheStarterTrackArrivesSignposted`,
+three each on main and on pocket-562 with and without its window-size reader, logged it over 5,000
+times in six (up to 11,419). Main's three: 5,968, 57 and 5,166. Without the burners it happened once
+in ten runs, 2,199 times over 17.6 s: the first test after a full build, while CoreAudio was logging
+*skipping cycle due to overload*. The app logs nothing of its own in that time.
+
+**What it cost:** an app that busy takes a tap late. The Binta test folded Loops, then tapped Markers
+while Markers was still sliding up, and the tap opened Snags (the run's video shows it). The test now
+waits for the header to stop moving (`UITestCase.settled`), but a player on a slow or hot phone would
+feel the same delay.
+
+**To reproduce:** run that test with eight `yes > /dev/null` burners going, then
+`xcrun simctl spawn <sim> log show --predicate 'process == "Pocket"'` and count the lines. **To
+find the cause:** in a Debug run under the same load, break on `UIObservationTrackingInvalidated`
+(UIKit names it in the message) to see which `@Observable` property invalidates the hosting view's
+layout, and on `UIObservationTrackingFeedbackLoopDetected`. The suspect is a model property read
+while SwiftUI lays out the screen and written again every frame while the song opens. Then check
+it on the phone with Instruments before calling it a device problem.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -74,6 +98,12 @@ slice-3 branch drops it at the accessibility sizes). Giving the words more room 
 choice is the type: cap it past a size, as ADR 0363 capped the chord card's, or let a long word shrink.
 One decision for the app, not each screen. Slice 3 fixed what it brought otherwise: the list's bar, the
 round's counter, the rows, the pills, the interval chips, the answer card and the end screen.
+
+**The empty Library may cut off at AX5** (seen 2026-12-21, building ADR 0383; **not checked on a real
+screen**). A hosted render of `LibraryEmptyState`, 402 × 640 pt, cut *No songs yet*, its line and
+*Import a song* to *No songs…*, *Import an audio…* and *Import…*. The empty state isn't in a scroll
+view. That window is shorter than the screen the Library gets, so look at full height on the iPhone 17
+and the SE before changing anything. *Try the demo* and its spinner fit.
 
 ## The band behind another app (logged 2026-12-13, from ADR 0362's phone passes)
 

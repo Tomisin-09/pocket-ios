@@ -73,10 +73,10 @@ extension HomeView {
 
     /// Open the starter track, adopting it first if this is the first tap.
     ///
-    /// The decode runs off the main actor for the same reason import's does — `WaveformExtractor`
-    /// reads the whole file, and eighty seconds of AAC on the main thread is a visible stall.
-    /// A failure surfaces through the same `importError` alert a real import uses rather than a
-    /// second notice: from the player's side this *is* an import that didn't work.
+    /// Adoption is `SongImporter.adoptStarterTrack`, the path the Library's *Try the demo* takes too
+    /// (ADR 0383), and it decodes off the main actor. A failure surfaces through the same
+    /// `importError` alert a real import uses rather than a second notice: from the player's side
+    /// this *is* an import that didn't work.
     func openStarterTrack() {
         if let existing = starterTrack {
             openingSong = existing
@@ -86,10 +86,7 @@ extension HomeView {
         Task {
             defer { adoptingStarterTrack = false }
             do {
-                let prepared = try await Task.detached(priority: .userInitiated) {
-                    try SongImporter.prepareStarterTrack()
-                }.value
-                openingSong = SongImporter.importStarterTrack(prepared, into: context)
+                openingSong = try await SongImporter.adoptStarterTrack(into: context)
             } catch {
                 importError = error.localizedDescription
             }

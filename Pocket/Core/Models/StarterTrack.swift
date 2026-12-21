@@ -7,8 +7,9 @@ import Foundation
 /// generated arpeggio behind it (`SampleToneGenerator`), and it exists so previews,
 /// `ScreenshotSeed` and roughly twenty manual figures have something stable to point at. It is
 /// preview scaffolding, and thirty seconds of synthesised arpeggio cannot carry *"loop the part
-/// you want to play"*. The two are easy to conflate and must not be: `Song.sample()` stays exactly
-/// where it is, and nothing here replaces it.
+/// you want to play"*. The two are easy to conflate and must not be. `Song.sample()` stays where it
+/// is for the previews, the seeds and the figures; since ADR 0383 it is just no longer behind the
+/// Library's **Try the demo**, which adds this track too.
 ///
 /// *Binta* is a real eighty-one-second recording, the author's own composition, so nothing in it is
 /// licensed from anyone — the point ADR 0148 §7's own 2026-08-09 correction had already conceded
@@ -16,7 +17,8 @@ import Foundation
 ///
 /// **It arrives by tap, never by seeding.** ADR 0011 retired the first-run auto-seed, and ADR 0148
 /// §7 objected that "every player receives the same song, which none of them chose". A song the
-/// player asked for answers both, so nothing inserts this at launch.
+/// player asked for answers both, so nothing inserts this at launch. There are two taps, Home's
+/// card and the Library's *Try the demo*, and both go through `SongImporter.adoptStarterTrack`.
 ///
 /// It was also a free taste while Red Moon had a paywall; since ADR 0237 it is onboarding alone (D4).
 ///

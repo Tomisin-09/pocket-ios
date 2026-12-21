@@ -156,6 +156,22 @@ class UITestCase: XCTestCase {
         return XCTWaiter().wait(for: [settled], timeout: timeout) == .completed
     }
 
+    /// Wait until `element` stops moving: two reads of its frame, 0.3 s apart, that agree. A tap is
+    /// aimed at the frame read just before it, so a moving target is missed. A list still coasting from
+    /// a swipe takes the tap as "stop scrolling". A panel header sliding up while the panel above it
+    /// folds is tapped where it *was*, which is wherever the next header has slid to.
+    @MainActor
+    func settled(_ element: XCUIElement) -> Bool {
+        var last = element.frame
+        for _ in 0..<10 {
+            usleep(300_000)
+            let now = element.frame
+            if now == last { return true }
+            last = now
+        }
+        return false
+    }
+
     /// Tap `control` until `destination` appears. A freshly launched Home can take a tap and do
     /// nothing — the card is in the tree and hittable, the touch lands before the screen settles, and
     /// the app is left where it was — so a single tap and a wait for the next screen fails on

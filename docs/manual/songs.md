@@ -47,8 +47,10 @@ while you still remember what it was.
 ### The empty library
 
 Before you have imported anything, the library offers **Import a song** and, under it, **Try the
-demo** — a short built-in track with loops and markers already on it, there to have something to
-poke at before committing your own music.
+demo**. The demo is *Binta*, the same song as **A song to start on** on Home: eighty-one seconds,
+written and recorded by us. It opens straight away, with its tempo and two markers set and no loop
+yet, because the first loop is yours to make, and the guide that comes with your first song shows you
+how.
 
 <!-- shot: songs/empty-library | role: screen
      | alt: The empty song library showing "No songs yet", Import a song, and Try the demo
