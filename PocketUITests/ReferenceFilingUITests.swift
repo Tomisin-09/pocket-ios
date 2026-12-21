@@ -66,10 +66,12 @@ final class ReferenceFilingUITests: UITestCase {
 
     /// **Without the plan** (D6): the start button wears the lock and leads to the wall, and the picker
     /// offers songs and loops only, saying why. The rules are unit-tested; this is the screen reading
-    /// the player's real standing from `PlanStore`.
+    /// the player's real standing from `PlanStore`. It brings its own song: with none in the library the
+    /// picker says *Nowhere to attach it yet* instead.
     @MainActor
     func testWithoutThePlanThePickerOffersSongsAndLoopsAndStartingShowsTheWall() {
-        let app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree])
+        let app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree,
+                                             UITestHooks.namingPieceArgument])
         let host = "free\(String(UUID().uuidString.prefix(6)).lowercased()).example.com"
 
         openReferences(in: app)

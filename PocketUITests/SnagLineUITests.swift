@@ -9,9 +9,6 @@ import XCTest
 /// with no snags and no notes, so the snag this makes, and its line, are new on every run.
 final class SnagLineUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows; generous, as the shoot's is.
-    private let playerTimeout: TimeInterval = 90
-
     @MainActor
     func testHoldingASnagRowLeavesALineUnderIt() {
         let app = openSnagsPanel()
@@ -77,8 +74,7 @@ final class SnagLineUITests: UITestCase {
                       file: file, line: line)
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable", file: file, line: line)
         song.tap()
-        XCTAssertTrue(app.buttons["Back to library"].waitForExistence(timeout: playerTimeout),
-                      "the song player never opened", file: file, line: line)
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened", file: file, line: line)
 
         let play = app.buttons["Play Verse riff"]
         XCTAssertTrue(play.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row", file: file, line: line)

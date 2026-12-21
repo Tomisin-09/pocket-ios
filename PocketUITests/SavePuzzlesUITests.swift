@@ -82,7 +82,7 @@ final class SavePuzzlesUITests: UITestCase {
         rate.tap()
         app.buttons["Finish"].tap()
         XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
-        XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].exists, "the round came back")
+        XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].waitForExistence(timeout: 1), "the round came back")
         keep(app, "10 · back on it")
 
         // Its details (D3): no Feel & skills, and Progress counts the round without promising a tempo line.
@@ -161,7 +161,7 @@ final class SavePuzzlesUITests: UITestCase {
         app.navigationBars["New puzzles"].buttons["Cancel"].tap()
         XCTAssertTrue(app.buttons[UITestHooks.quizStart].waitForExistence(timeout: Self.uiTimeout),
                       "Cancel didn't go back to the list")
-        XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].exists, "the round came back")
+        XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].waitForExistence(timeout: 1), "the round came back")
     }
 
     /// In a routine a Puzzles block is a round a rep (ADR 0380 D5): the end has one button, the block's, and no

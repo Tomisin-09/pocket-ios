@@ -27,7 +27,7 @@ final class MetronomePresetUITests: UITestCase {
         let chip = app.staticTexts["Preset \(name)"]
         XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not loaded")
         let update = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Update preset:")).firstMatch
-        XCTAssertFalse(update.exists, "nothing has changed, so there is nothing to update")
+        XCTAssertFalse(update.waitForExistence(timeout: 1), "nothing has changed, so there is nothing to update")
 
         app.buttons["Increase tempo"].tap()
         XCTAssertTrue(update.waitForExistence(timeout: Self.uiTimeout), "no Update after moving the tempo")
@@ -129,7 +129,7 @@ final class MetronomePresetUITests: UITestCase {
         XCTAssertTrue(tap(app.buttons["Stop and reset"], until: app.buttons["Start"], in: app), "Stop didn't stop")
         XCTAssertTrue(app.staticTexts["Preset \(name)"].waitForExistence(timeout: Self.uiTimeout),
                       "stopped, the preset is still loaded")
-        XCTAssertFalse(update.exists, "and the screen is the preset again")
+        XCTAssertFalse(update.waitForExistence(timeout: 1), "and the screen is the preset again")
 
         openPresets(in: app)
         row.swipeLeft()

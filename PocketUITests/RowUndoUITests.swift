@@ -120,7 +120,8 @@ final class RowUndoUITests: UITestCase {
         let deleteButton = app.buttons["Delete"]
         XCTAssertTrue(deleteButton.waitForExistence(timeout: Self.uiTimeout), "the trailing swipe offered no Delete")
         // The swipe alone removed nothing: no toast, and the note is still there.
-        XCTAssertFalse(app.buttons["Undo"].exists, "a full swipe on its own started a delete (it must be off)")
+        XCTAssertFalse(app.buttons["Undo"].waitForExistence(timeout: 1),
+                       "a full swipe on its own started a delete (it must be off)")
         XCTAssertTrue(note.exists, "a full swipe on its own removed the note")
         // Kept, so the row with its Delete showing can be looked at, not only asserted on.
         let shot = XCTAttachment(screenshot: app.screenshot())

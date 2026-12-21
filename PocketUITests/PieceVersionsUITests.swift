@@ -10,8 +10,6 @@ import XCTest
 /// song ▸ hold *Verse riff* ▸ Edit loop ▸ *Active listening*. The seed takes the copy away on the next launch.
 final class PieceVersionsUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows; generous, as the shoot's is.
-    private let playerTimeout: TimeInterval = 90
     /// The loop's own audio loads on the first play.
     private let audioTimeout: TimeInterval = 30
     /// Watch's title, which its navigation bar is found by: the UI test target can't see the app's.
@@ -113,8 +111,7 @@ final class PieceVersionsUITests: UITestCase {
                       file: file, line: line)
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable", file: file, line: line)
         song.tap()
-        XCTAssertTrue(app.buttons["Back to library"].waitForExistence(timeout: playerTimeout),
-                      "the song player never opened", file: file, line: line)
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened", file: file, line: line)
 
         let loop = app.buttons["Play Verse riff"]
         XCTAssertTrue(loop.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row", file: file, line: line)

@@ -32,6 +32,7 @@ final class StarterTrackUITests: UITestCase {
         XCTAssertTrue(tap(card, until: metronome, in: app)
                       || metronome.waitForExistence(timeout: Self.uiTimeout),
                       "The starter track opened without a beat grid")
+        XCTAssertTrue(songPlayerIsReady(in: app), "The starter track never loaded")
         // An `Other`, not a button — see `ManualPlayerShots.testCarryTempo`. Full speed on open, so
         // the readout is the stored tempo itself: 83, not 0219's 104.
         XCTAssertTrue(app.descendants(matching: .any)["83 beats per minute"].exists)
@@ -42,7 +43,8 @@ final class StarterTrackUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["No loops yet"].exists, "The starter track arrived with a loop")
         // `-uiTesting` alone keeps the first-song walkthrough off this screen (ADR 0149): it would sit
         // over the controls every other test here drives. `SongWalkthroughUITests` asks for it by name.
-        XCTAssertFalse(app.buttons["Close the guide"].exists, "The walkthrough ran without -walkthrough")
+        XCTAssertFalse(app.buttons["Close the guide"].waitForExistence(timeout: 1),
+                       "The walkthrough ran without -walkthrough")
 
         // Loops opens expanded and Markers collapsed (`WaveformPracticeModel`, per visit, never
         // persisted), which leaves the marker rows below the fold where SwiftUI has not built them.
@@ -111,6 +113,7 @@ final class StarterTrackUITests: UITestCase {
     private func assertTheDemoOpensBinta(_ demo: XCUIElement, in app: XCUIApplication) {
         let back = app.buttons["Back to library"]
         XCTAssertTrue(tap(demo, until: back, in: app), "Try the demo didn't open a song")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the demo's song never loaded")
         XCTAssertTrue(app.descendants(matching: .any)["83 beats per minute"].waitForExistence(timeout: Self.uiTimeout),
                       "the song Try the demo opened isn't Binta (no 83 BPM)")
     }

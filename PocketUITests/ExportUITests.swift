@@ -59,6 +59,7 @@ final class ExportUITests: UITestCase {
         let title = app.buttons["Binta, Jack Trader"]
         XCTAssertTrue(tap(card, until: title, in: app) || title.waitForExistence(timeout: Self.uiTimeout),
                       "the starter track didn't open")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the starter track never loaded")
 
         // Holding the title on the practice screen opens Song details: the door a hold and a tap from
         // where a song is heard (`SongAudioScreen`, ADR 0258).
@@ -116,7 +117,7 @@ final class ExportUITests: UITestCase {
         song.tap()
 
         let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test,")).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 90), "the song player never opened")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         title.press(forDuration: 1.0)
         let map = app.buttons["Map the song"]
         XCTAssertTrue(reveal(map, in: app), "Song details has no Map the song")
@@ -144,6 +145,7 @@ final class ExportUITests: UITestCase {
         let title = app.buttons["Binta, Jack Trader"]
         XCTAssertTrue(tap(card, until: title, in: app) || title.waitForExistence(timeout: Self.uiTimeout),
                       "the starter track didn't open")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the starter track never loaded")
         title.press(forDuration: 1.0)
         openAudioFile(in: app)
 
@@ -210,10 +212,9 @@ final class ExportUITests: UITestCase {
                       "the song never landed")
         let open = added.buttons["Open"]
         XCTAssertTrue(open.exists, "the Added alert has no Open for a song that arrived without audio")
-        open.tap()
 
         let find = app.buttons["Find the file"]
-        XCTAssertTrue(find.waitForExistence(timeout: Self.uiTimeout), "the received song didn't open on Find the file")
+        XCTAssertTrue(tap(open, until: find, in: app), "the received song didn't open on Find the file")
         // The notice's words are one combined element (so VoiceOver reads them in a breath), so any type.
         let words = "A song someone sends you arrives without its recording"
         let why = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words))

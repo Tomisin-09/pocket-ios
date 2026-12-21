@@ -1077,7 +1077,9 @@ root. The pieces, from the audio up:
   number, so Clear's Undo can't collide. `CountTheNotesModel` (owned by `EarTrainingView`) holds them
   for the visit, so they outlast the count sheet (0374 D5); nothing is stored until Save. The core, not
   the sheet, tells the model when the loop starts and stops (`onChange(of: player.isPlaying)`), so a
-  loop started before the sheet opens counts from the right pass.
+  loop started before the sheet opens counts from the right pass. The sheet's live row tells it which
+  pass of the run is playing. That pass's number is worked out from both, never stored, because SwiftUI
+  doesn't promise which of the two reports first.
 - **Beats, for display only.** `CountGrid` builds the region's beats from `BeatGrid` (tempo + anchors)
   on first read, and `TapTally.perBeatCounts` splits taps with a 12%-of-a-beat early tolerance. Because
   taps are seconds, a 0154 anchor re-divides the same taps with nothing rewritten.
@@ -3347,7 +3349,9 @@ No analytics event: ADR 0214 D7's `review_requested` went with analytics (ADR 02
   (`PocketUITests/UITestCase.swift`), whose `launchApp()` waits on `UITestHooks.homeSeedingComplete`
   — an accessibility identifier the app raises when first-launch seeding finishes, since Home paints
   *before* that `.task` completes. That one wait replaces the per-test guesses that used to flake
-  (ADR 0146). `Pocket/Core/Testing/` holds the two halves: `UITestHooks` (strings, compiled into
+  (ADR 0146). `waitForExistence(timeout:)` in these tests is the target's own
+  (`WaitForExistence.swift`), not XCTest's: XCTest's waits a second before its first look, and this
+  one looks at once (ADR 0385). `Pocket/Core/Testing/` holds the two halves: `UITestHooks` (strings, compiled into
   **both** targets — a UI test cannot `@testable import` the app) and `UITestRuntime.isActive`, the
   single answer to "is XCUITest driving this process?".
 - **Accessibility (ADR 0213):** the shoot doubles as the audit. With `POCKET_SHOOT_AX=1` every

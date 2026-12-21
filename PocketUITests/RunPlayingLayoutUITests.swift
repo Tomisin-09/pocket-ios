@@ -114,8 +114,9 @@ final class RunPlayingLayoutUITests: UITestCase {
         XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library")
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
         song.tap()
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         let loop = app.buttons["Play Verse riff"]
-        XCTAssertTrue(loop.waitForExistence(timeout: audioTimeout), "no Verse riff row")
+        XCTAssertTrue(loop.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row")
         loop.press(forDuration: 1.0)
         XCTAssertTrue(app.navigationBars["Edit loop"].waitForExistence(timeout: Self.uiTimeout),
                       "holding the loop didn't open Edit loop")

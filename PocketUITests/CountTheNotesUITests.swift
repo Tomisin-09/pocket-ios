@@ -9,9 +9,6 @@ import XCTest
 /// takes away what this test saves on the next launch.
 final class CountTheNotesUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows; generous, as the naming tests' is.
-    private let playerTimeout: TimeInterval = 90
-
     /// Before a piece the card says counting is next (D1, D2). A counted pass outlasts Cancel, and the card
     /// says so (D5). Save, with the loop playing, makes it the piece, stops the loop and moves the card on.
     @MainActor
@@ -199,8 +196,7 @@ final class CountTheNotesUITests: UITestCase {
                       file: file, line: line)
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable", file: file, line: line)
         song.tap()
-        XCTAssertTrue(app.buttons["Back to library"].waitForExistence(timeout: playerTimeout),
-                      "the song player never opened", file: file, line: line)
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened", file: file, line: line)
 
         let loop = app.buttons["Play \(loopName)"]
         XCTAssertTrue(loop.waitForExistence(timeout: Self.uiTimeout), "no \(loopName) row", file: file, line: line)
