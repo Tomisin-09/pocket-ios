@@ -8,6 +8,10 @@
 - **Amended by:** ADR 0359 (2026-12-12) — while a loop is armed, the compact speed bar carries the
   command line too (*Command 85%*, *Set 92% as command*), one row taller in landscape (D3). It still
   drops the preset pills, and the landscape policy stands.
+- **Amended by:** ADR 0382 (Proposed 2026-12-20) — on the iPad only. The window turns with the device
+  there, so the gate allows all four orientations on an iPad. The practice screen chooses its landscape
+  layout from the window's size, not from `verticalSizeClass`, which gives the iPhone the same answers as
+  today. On the iPhone the policy and the lease stand.
 
 ## Context
 
