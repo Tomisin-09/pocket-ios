@@ -19,7 +19,7 @@ final class SharedAudioUITests: UITestCase {
 
         let title = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Shared tone")).firstMatch
         XCTAssertTrue(title.waitForExistence(timeout: 30), "the shared file didn't open as a song")
-        XCTAssertFalse(app.alerts["Added"].exists, "the song opened, so nothing needs saying")
+        XCTAssertFalse(app.alerts["Added"].waitForExistence(timeout: 1), "the song opened, so nothing needs saying")
         XCTAssertFalse(app.alerts["Couldn’t open that file"].exists, "the tone was read as something else")
         // Not walked back to the library: a first import arms the song walkthrough (ADR 0149) over this
         // screen. The waveform is of a stored song, so its opening is the evidence it was kept.

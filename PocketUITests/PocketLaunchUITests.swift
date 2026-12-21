@@ -11,6 +11,10 @@ final class PocketLaunchUITests: UITestCase {
         // The app launches into the home hub (HomeView, ADR 0044). Assert a stable element
         // present whether or not there's any practice history yet: the greeting headline.
         XCTAssertTrue(app.staticTexts["Ready to practice?"].waitForExistence(timeout: Self.uiTimeout))
+        XCTAssertGreaterThan(XCUIElement.waitsThatLookAtOnce, 0, """
+            the UI tests are back on XCTest's own waitForExistence, which looks a second late every time. \
+            See PocketUITests/WaitForExistence.swift (ADR 0385).
+            """)
     }
 
     /// **The map labels, in one place** (ADR 0197 D2).

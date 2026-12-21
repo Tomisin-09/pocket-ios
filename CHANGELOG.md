@@ -700,6 +700,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **The UI tests look at once** (ADR 0385). XCTest's `waitForExistence(timeout:)` waits a second before its
+  first look, even when the thing is already on screen, and the suite makes about 2,000 of those waits:
+  35 of its 94 minutes on CI. The UI tests now have their own version, which looks at once and hands over
+  to XCTest's if nothing is there after 0.6 s. Every existing call uses it unchanged. `launchApp()` rests
+  for one second on purpose, where the slow waits used to by accident, and `testAppLaunches` fails if the
+  tests ever go back to XCTest's version unnoticed. Thirteen checks that something *doesn't* turn up (an
+  alert, the Undo banner, a round opening again) keep looking for a full second, since looking too soon
+  would pass. Tests that touch the song player right after opening it now wait for *Loading song* to go
+  first (`songPlayerIsReady`): the slow waits had been covering for that. One that counted on an earlier
+  test's song now brings its own.
 - **Debug builds run on the iPad** (ADR 0382 D7, slice 1). Debug sets `TARGETED_DEVICE_FAMILY` to
   `1,2` for the app and the share extension, so the iPad build exists on the simulator and a
   development iPad while its screens are built. Release stays `1`: TestFlight and the App Store still

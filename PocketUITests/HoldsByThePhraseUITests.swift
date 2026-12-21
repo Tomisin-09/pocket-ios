@@ -24,7 +24,7 @@ final class HoldsByThePhraseUITests: UITestCase {
         XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "no Practice Settings row")
         // Reading 16 stored bars as 15 isn't an edit (D6): only a step arms Save.
         let save = app.buttons["Save changes to this exercise"]
-        XCTAssertFalse(save.exists, "opening the drill armed Save changes with nothing changed")
+        XCTAssertFalse(save.waitForExistence(timeout: 1), "opening the drill armed Save changes with nothing changed")
         let sheet = app.navigationBars["Practice Settings"]
         XCTAssertTrue(tap(row, until: sheet, in: app), "the row didn't open the sheet")
 

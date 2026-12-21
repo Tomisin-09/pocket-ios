@@ -13,8 +13,8 @@ import XCTest
 /// which stops rather than pauses.
 final class InterruptionUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows; generous, as the shoot's is.
-    private let playerTimeout: TimeInterval = 90
+    /// The loop's own audio loads on the first play.
+    private let audioTimeout: TimeInterval = 90
 
     /// The stand-in for a call.
     private func ring() {
@@ -53,7 +53,7 @@ final class InterruptionUITests: UITestCase {
         XCTAssertTrue(play.waitForExistence(timeout: Self.uiTimeout), "no Play the loop")
         play.tap()
         let stop = app.buttons["Stop the loop"].firstMatch
-        XCTAssertTrue(stop.waitForExistence(timeout: playerTimeout), "the loop didn't start")
+        XCTAssertTrue(stop.waitForExistence(timeout: audioTimeout), "the loop didn't start")
         ring()
         XCTAssertTrue(app.buttons["Play the loop"].firstMatch.waitForExistence(timeout: Self.uiTimeout),
                       "Active listening still offered Stop the loop after the call")
@@ -117,8 +117,7 @@ final class InterruptionUITests: UITestCase {
         XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library")
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
         song.tap()
-        XCTAssertTrue(app.buttons["Back to library"].waitForExistence(timeout: playerTimeout),
-                      "the song player never opened")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         return app
     }
 

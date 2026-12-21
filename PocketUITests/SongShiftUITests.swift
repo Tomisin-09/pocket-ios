@@ -8,9 +8,6 @@ import XCTest
 /// every launch, so a run that stops halfway leaves nothing raised for the next test.
 final class SongShiftUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows.
-    private let playerTimeout: TimeInterval = 90
-
     @MainActor
     func testRaisingTheSongMarksThePlayerAndTheMarkOpensEditSong() {
         let app = launchApp(extraArguments: ["-seedWatchPiece"])
@@ -69,7 +66,7 @@ final class SongShiftUITests: UITestCase {
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
         song.tap()
         let heading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test,")).firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: playerTimeout), "the song player never opened")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         return heading
     }
 

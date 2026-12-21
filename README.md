@@ -140,7 +140,7 @@ See `AGENTS.md`. In short: `swiftlint` → `xcodebuild build` → `xcodebuild te
 the ~498 unit tests, no coverage — for a fast local loop (~59s vs ~123s for the
 full suite). **`PocketAll`** is both suites, for running everything locally. CI runs
 `PocketLogic` in its required job and **`PocketUI`**, the UI tests alone, in a second
-job beside it (`docs/decisions/0255`), on `main`; a pull request runs **`PocketSmoke`**, 13 of
+job beside it (`docs/decisions/0255`), on `main`; a pull request runs **`PocketSmoke`**, 14 of
 those UI tests, in its place (`docs/decisions/0294`). A fifth plan, **`PocketShoot`**, holds the user
 manual's screenshot classes; it is driven only by `scripts/shoot-manual.sh` and no
 other plan reaches it. See `docs/decisions/0053`.

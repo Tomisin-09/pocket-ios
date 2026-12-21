@@ -34,6 +34,10 @@ class UITestCase: XCTestCase {
     /// because it is the only wait covering genuinely variable work.
     static let seedingTimeout: TimeInterval = 60
 
+    /// A freshly launched Home can take a tap and do nothing (`tap(_:until:in:)`), so it gets a moment before
+    /// the first touch. XCTest's slow waits used to give it one by accident (ADR 0385).
+    static let launchRest: TimeInterval = 1
+
     /// Launch the app and return only once first-launch seeding has actually finished.
     ///
     /// Every test starts here. A test that queried the app before seeding completed is what pass 1
@@ -62,6 +66,7 @@ class UITestCase: XCTestCase {
             failed after it.
             """,
             file: file, line: line)
+        RunLoop.current.run(until: Date().addingTimeInterval(Self.launchRest))
         return app
     }
 

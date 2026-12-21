@@ -3349,7 +3349,9 @@ No analytics event: ADR 0214 D7's `review_requested` went with analytics (ADR 02
   (`PocketUITests/UITestCase.swift`), whose `launchApp()` waits on `UITestHooks.homeSeedingComplete`
   — an accessibility identifier the app raises when first-launch seeding finishes, since Home paints
   *before* that `.task` completes. That one wait replaces the per-test guesses that used to flake
-  (ADR 0146). `Pocket/Core/Testing/` holds the two halves: `UITestHooks` (strings, compiled into
+  (ADR 0146). `waitForExistence(timeout:)` in these tests is the target's own
+  (`WaitForExistence.swift`), not XCTest's: XCTest's waits a second before its first look, and this
+  one looks at once (ADR 0385). `Pocket/Core/Testing/` holds the two halves: `UITestHooks` (strings, compiled into
   **both** targets — a UI test cannot `@testable import` the app) and `UITestRuntime.isActive`, the
   single answer to "is XCUITest driving this process?".
 - **Accessibility (ADR 0213):** the shoot doubles as the audit. With `POCKET_SHOOT_AX=1` every

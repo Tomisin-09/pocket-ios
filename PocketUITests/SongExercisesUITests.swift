@@ -93,8 +93,7 @@ final class SongExercisesUITests: UITestCase {
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
         song.tap()
         let heading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test,")).firstMatch
-        // CI's simulator can take most of a minute to open the player, as `WatchOnNeckUITests` found.
-        XCTAssertTrue(heading.waitForExistence(timeout: 90), "the song player never opened")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         heading.press(forDuration: 1.0)
         XCTAssertTrue(app.navigationBars["Song details"].waitForExistence(timeout: Self.uiTimeout),
                       "holding the title didn't open Song details")

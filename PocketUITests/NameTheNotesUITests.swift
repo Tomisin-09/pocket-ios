@@ -353,8 +353,7 @@ extension NameTheNotesUITests {
                       file: file, line: line)
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable", file: file, line: line)
         song.tap()
-        XCTAssertTrue(app.buttons["Back to library"].waitForExistence(timeout: playerTimeout),
-                      "the song player never opened", file: file, line: line)
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened", file: file, line: line)
 
         let loop = app.buttons["Play Verse riff"]
         XCTAssertTrue(loop.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row", file: file, line: line)
