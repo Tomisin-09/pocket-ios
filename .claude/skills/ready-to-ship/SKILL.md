@@ -42,6 +42,12 @@ xcodebuild test -scheme Pocket -destination 'platform=iOS Simulator,name=iPhone 
   in a CI job that is not required (ADR 0255), so a red one can sit on `main`,
   and the release rule is **no release build until main's UI job is green**. A
   non-zero exit is a 🔴 Blocker, whatever else passes.
+- **The UI suite on iOS 27:** CI tests on iOS 18.5, but the release is built with the
+  iOS 27 SDK (ADR 0384 D3), so the suite must also have passed on iOS 27, on the code
+  being released. `gh run list --workflow ui-ios27.yml --branch main --limit 1` shows the
+  last run and its commit. If that isn't a success on main's head, or on a commit that only
+  docs changes follow, start one: `gh workflow run ui-ios27.yml --ref main`, nearly three
+  hours. A failure, or no such run, is a 🔴 Blocker.
 - Sim destination is **iPhone 17** (iPhone 15 Pro from AGENTS.md isn't installed).
 
 ### Phase 2 — Fragility audit (static)

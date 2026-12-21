@@ -25,7 +25,7 @@ whatever they already learn from — a lesson, a teacher, a course — and never
 move it here. Full argument, competitor roster and the surfaces still contradicting it:
 **`docs/positioning.md`** (2026-08-16).
 
-- **Platform:** iOS 17+, phone-first, Swift / SwiftUI, built with the iOS 27 SDK (Xcode 27, ADR 0384).
+- **Platform:** iOS 17+, phone-first, Swift / SwiftUI. Releases are built with the iOS 27 SDK (Xcode 27, ADR 0384).
 - **Name:** **Red Moon Practice Studio** on the App Store (renamed from *Red Moon Practice*
   for 1.4, after ADR 0276); **Red Moon** on the home screen; **Pocket** everywhere in the
   code. The Xcode target, the bundle id and this repo keep the internal name —

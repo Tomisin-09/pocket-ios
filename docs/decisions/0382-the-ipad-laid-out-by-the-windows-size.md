@@ -22,6 +22,7 @@
   `docs/backlog.md`, *iPhone Duo, iPad and sync*.
 - **Slice 0:** ADR 0384, *Built with the iOS 27 SDK* (Proposed 2026-12-21, on
   `pocket-563-ios27-sdk`). It started after slice 1 had merged, and it merges after 1.7 is cut.
+  CI stays on `macos-15` and iOS 18.5 (0384 D2), so D8's iPad job runs there too.
 
 ## Context
 

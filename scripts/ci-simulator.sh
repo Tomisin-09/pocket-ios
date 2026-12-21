@@ -1,7 +1,7 @@
 #!/bin/sh
 # Boot the simulator CI tests on. One answer, shared by both macOS jobs in ci.yml.
 #
-#   scripts/ci-simulator.sh "iPhone 17" 27.2
+#   scripts/ci-simulator.sh "iPhone 16 Pro" 18.5
 #
 # Finds the named iPhone on the named iOS runtime, boots it and waits until it has
 # settled (ADR 0146), then hands its UDID to the later steps as `SIM_UDID` through
@@ -9,13 +9,10 @@
 #
 # **Pinned by name and iOS version** (ADR 0255). It used to take the first iPhone
 # `simctl` listed, so a runner image update could move CI to another OS without a line
-# changing here. A miss fails, and lists what the runner does have, because a silent
-# fallback is how the OS would drift.
-#
-# Until ADR 0384 (the iOS 27 SDK) the pin was iOS 18.5, on purpose: older than the iOS 26
-# run locally and on the phone, and two bugs that passed on both only showed up on it (a
-# `.sheet` on a List row losing its write; a toolbar Menu that was never hittable). The
-# `xcode-27` image carries iOS 27 runtimes only; ADR 0384 D4 decides what covers iOS 17 and 18.
+# changing here. iOS 18 is deliberate: it is older than the iOS 26 run locally and on
+# the phone, and two bugs that passed on both only showed up on it (a `.sheet` on a List
+# row losing its write; a toolbar Menu that was never hittable). A miss fails, and lists
+# what the runner does have, because a silent fallback is how the OS would drift.
 
 set -eu
 

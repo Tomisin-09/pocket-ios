@@ -31,7 +31,7 @@ fi
 #   Test Case '-[PocketUITests.PracticeRunUITests testRunsARamp]' failed (21.004 seconds).
 # Matching the raw stream rather than the result bundle keeps this working across
 # Xcode versions — `xcresulttool`'s JSON schema has changed shape more than once,
-# and CI's Xcode need not be this Mac's (27.2 against 27.3 since ADR 0384; 16 against 26.5 before).
+# and CI's Xcode (16, macOS-15) is older than local (27, ADR 0384).
 # "No failures" and "no test results at all" look identical if you only grep for
 # failures, and the second one reported as the first is exactly the false
 # reassurance this script exists to prevent — a build that died before running a

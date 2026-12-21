@@ -1,15 +1,14 @@
 # ADR 0384 — Built with the iOS 27 SDK
 
 - **Status:** Proposed 2026-12-21. Slice 0 of ADR 0382, started on Tomisin's *"yes, start the SDK
-  move"*, the day 0382's slice 1 merged. Built on `pocket-563-ios27-sdk`. D4 is Tomisin's call and still
-  open. It has included raising the minimum to iOS 26 since Tomisin asked why iOS 18.5 mattered and then
-  said *"yes, add the iOS 26 option"*. The branch merges only after 1.7 is cut (D6).
+  move"*, the day 0382's slice 1 merged. Built on `pocket-563-ios27-sdk`. The branch first moved CI to
+  Xcode 27 as well. The first full run there took an hour longer, on *"a ci I already think is too
+  long"*, so CI stays where it was: *"yes, put CI back on the old runner"* (D2). The branch merges only
+  after 1.7 is cut (D6).
 - **Date:** 2026-12-21
-- **Amends:** ADR 0255 — **D4**: CI's pinned simulator moves from the iPhone 16 Pro on iOS 18.5 to the
-  iPhone 17 on iOS 27.2, and the Xcode that builds for it is pinned too (D2, D3). The pin by name and
-  version, the loud failure when the image drops it, and the settle before the run all stand.
 - **Relates to:** ADR 0382 (this is slice 0 of its D7), ADR 0105 (the iPad groundwork the iOS 27 SDK
-  changes), ADR 0377 (a dispatched run on the branch's final tree spares `main` the suite)
+  changes), ADR 0255 (CI's pinned simulator, its D4, which stands), ADR 0377 (a dispatched run on the
+  branch's final tree spares `main` the suite)
 
 ## Context
 
@@ -31,7 +30,7 @@ Liquid Glass. Two such changes are already known for iOS 27:
 
 **ADR 0382 put this first.** Its slice 0 is the SDK move, *"so the iPad is judged on the SDK it will ship
 with"*: on its own branch, and never inside a release cut. Slice 1 went first anyway and merged on
-2026-12-21 (`efefbeb1`); every slice after it is now built on the new SDK.
+2026-12-21 (`efefbeb1`). Slices built after this one merges are built on the new SDK.
 
 **The toolchain today.**
 
@@ -56,67 +55,67 @@ with"*: on its own branch, and never inside a release cut. Slice 1 went first an
 - **`macos-15`**: GitHub begins deprecating the macOS 15 images on 2 August 2027.
 
 **The SDK doesn't force the deployment target up.** Xcode 27.3's iOS SDK deploys back to iOS 15.0, so the
-app's iOS 17.0 can stay. Whether it should is D4.
+app's iOS 17.0 can stay (D4).
 
 ## Decision
 
-**D1. Xcode 27 everywhere.** The Mac's builds, the pre-push hook, CI and the release archives all use
-Xcode 27 and the iOS 27 SDK from the merge on. The deployment target stays iOS 17.0 unless D4 settles
-on (d), and the Swift language mode stays 6.
+**D1. The Mac moves to Xcode 27.** Its builds, the pre-push hook and the release archives use Xcode 27 and
+the iOS 27 SDK from the merge on. That is all Apple's deadline asks for: it applies to the build that is
+uploaded, and releases are archived by hand on the Mac. The deployment target stays iOS 17.0, and the
+Swift language mode stays 6.
 
-**D2. CI runs on GitHub's `xcode-27` runner, with Xcode pinned to 27.2.** `ci.yml` pins Xcode by setting
-`DEVELOPER_DIR` to its path:
+**D2. CI stays where it was:** `macos-15`, Xcode 16.4, and the iPhone 16 Pro on iOS 18.5. `ci.yml` is
+unchanged, and ADR 0255 D4 stands. This branch first moved both of its macOS jobs to GitHub's `xcode-27`
+runner. Everything passed there, more slowly:
 
-- **27.2** is the newest Xcode on the image whose simulator runtime is there too. An Xcode without its
-  runtime fails with *"iOS NN.0 is not installed"*, which is why `ci.yml` used to take the default.
-- **A pin, not the default**, because the image's default (27.1 today) moves when the image is updated,
-  and the SDK moves with it. ADR 0255 pinned the simulator against exactly that kind of drift.
-- **The Mac stays on 27.3**, one point ahead. When the image carries a 27.3 runtime, the pin moves to
-  match.
-- **A missing Xcode fails loudly** at its first `xcrun`.
+| | `macos-15`, iOS 18.5 | `xcode-27`, iOS 27.2 |
+|---|---|---|
+| The whole UI suite's job | 104–109 min (3 runs) | 165 min (1 run) |
+| A pull request's checks | 14–21 min (4 runs) | 31 min (1 run) |
+| One app launch in a UI test, median | 5.0–5.4 s | 12.9 s |
 
-**D3. CI's simulator is the iPhone 17 on iOS 27.2** (amends ADR 0255 D4). The iPhone 17 is the model the
-Mac tests on, and 27.2 is the newest runtime the image has.
+- **Where the hour goes.** The suite launches the app 150 times, so the launches alone add about 20
+  minutes. The rest of each test took 1.2 to 1.5 times as long. macOS, Xcode and iOS changed together, so
+  which of them is responsible isn't known.
+- **What staying keeps.** The iOS 18.5 run, which is there on purpose (D4).
+- **What staying costs.**
+  - CI never builds with the SDK a release uses. The pre-push hook does, on every push that touches code.
+  - The app has to keep compiling on Xcode 16.4. A call that needs a newer SDK goes behind
+    `#if compiler(…)`, as three do today.
+- **It isn't for good.** GitHub begins deprecating the macOS 15 images on 2 August 2027.
 
-**D4. iOS 17 and 18: where they're tested, or whether they're still supported. Open, Tomisin's call.**
+**D3. iOS 27 gets the UI suite before each release.** `.github/workflows/ui-ios27.yml` runs `PocketUI` on
+the `xcode-27` runner, on the iPhone 17 on iOS 27.2. It only runs by hand:
+`gh workflow run ui-ios27.yml --ref main`. `/ready-to-ship` asks for a passing run on the code being
+released.
 
-- **The versions.** The app supports iOS 17 and up. iOS 18 is the last release before iOS 26's
-  redesign, and the iPhone XS and XR can't go past it.
-- **What CI covered.** CI's iOS 18.5 run stood in for both versions; nothing has ever tested on
-  iOS 17.
-- **What changes.** The `xcode-27` image has no iOS 18 runtime, so CI loses that run unless something
-  replaces it.
+- **Xcode is pinned to 27.2** through `DEVELOPER_DIR`. The image's default (27.1 today) moves when the
+  image is updated, and the SDK moves with it. 27.2 is the newest Xcode on the image whose simulator
+  runtime is there too; one without fails with *"iOS NN.0 is not installed"*. A missing Xcode fails
+  loudly at its first `xcrun`.
+- **A workflow of its own, not a switch in `ci.yml`.** A pass here can't be taken for `main`'s suite,
+  because `scripts/ui-suite-passed-on-tree.sh` reads only `ci.yml`'s runs and `scripts/main-ui-green.sh`
+  looks for the job named `UI tests`. Starting one can't cancel a CI run either.
+- **When CI has to leave `macos-15`,** these pins are the starting point, already proven.
 
-The options:
+**D4. iOS 17 and 18 stay supported, and stay tested as they were.** CI's iOS 18.5 run stands in for both
+versions; nothing has ever tested on iOS 17. Moving CI would have lost that run, because the `xcode-27`
+image has no iOS 18 runtime. It has earned its place: two UI bugs that passed on iOS 26 showed up only
+there.
 
-- **(a) Let it go.** It's the cheapest option, but a bug that shows only on iOS 17 or 18 reaches the
-  people on those versions.
-- **(b) Download iOS 18.5 on the runner, for the UI job only.** This keeps today's split: the UI tests run
-  on the old OS on CI and on the new one locally, while the required job stays on 27.2. Each UI run pays
-  for the download, and how long that takes is unmeasured until a run on the branch.
-- **(c) Keep it on the Mac.** Before each release, run the smoke tests on the Mac's iOS 18.5 simulator
-  with Xcode 27, as a step of `/ready-to-ship`. That needs the 18.5 runtime kept on the Mac (about 8 GB)
-  and the time at each release.
-- **(d) Stop supporting iOS 17 and 18: raise the deployment target to iOS 26.**
-  - **What it removes.** No release from before the redesign is left to test. The `#available`
-    branches and workarounds kept for iOS 17 and 18 can go, and so can the Mac's 18.5 runtime (about
-    8 GB).
-  - **What it leaves.** iOS 26 isn't on the `xcode-27` image either, but it shares iOS 27's design.
-    Both caught bugs came from the old design.
-  - **Who it costs.** People on iOS 17 and 18 keep the version they have but get no more updates, and
-    new people on those phones can't get the app.
-  - **Undoing it.** The target can be lowered again later, but code written for iOS 26 alone would need
-    its guards back.
+**Raising the minimum to iOS 26 is still an option, and isn't decided here.** Tomisin asked for it to be
+weighed, after asking why iOS 18.5 mattered:
 
-Both (b) and (c) still work. On 2026-12-21, Xcode 27.3 built the app and ran its UI tests on the
-Mac's iOS 18.5 simulator.
-
-The answer turns on how many people are on iOS 17 and 18. App Store Connect's App Analytics, split by
-iOS version, should show that for the people who share analytics.
-
-- **If it's a sliver,** the recommendation is (d), in this move.
-- **If it's a real share,** it's (b) if a run shows the download costs a few minutes, and otherwise (c).
-  Both caught bugs were UI bugs.
+- **What it removes.** No release from before the redesign is left to test. The `#available` branches and
+  workarounds kept for iOS 17 and 18 can go, and so can the Mac's 18.5 runtime (about 8 GB).
+- **Who it costs.** People on iOS 17 and 18 keep the version they have but get no more updates, and new
+  people on those phones can't get the app. The iPhone XS and XR can't go past iOS 18.
+- **It moves CI too.** An app that needs iOS 26 can't run on an iOS 18.5 simulator. CI would have to go to
+  `xcode-27`, at the cost above, or to `macos-26`, whose speed isn't measured.
+- **Undoing it.** The target can be lowered again later, but code written for iOS 26 alone would need its
+  guards back.
+- **What decides it** is how many people are on iOS 17 and 18. App Store Connect's App Analytics, split by
+  iOS version, should show that for the people who share analytics.
 
 **D5. What the new compiler asked for.** Xcode 27.3 refused two things that Xcode 26.5 let through:
 
@@ -131,7 +130,7 @@ iOS version, should show that for the people who share analytics.
 **D6. When it merges.** It goes on its own pull request, after 1.7 is cut and archived on Xcode 26.5,
 never inside a cut. Before it merges:
 
-- the whole UI suite passes on the branch (`gh workflow run CI --ref`, ADR 0377);
+- the whole UI suite passes on the branch's final commit (`gh workflow run CI --ref`, ADR 0377);
 - every screen has been looked at on iOS 27 (the shoot harness on the iOS 27.3 simulator, beside the
   26.5 shots), the iPhone Duo simulator's inner display included;
 - the build has had a device pass on the iPhone and the iPad, both on iOS 27.2.1.
@@ -139,7 +138,7 @@ never inside a cut. Before it merges:
 A green build doesn't prove a look.
 
 **D7. Xcode 26.5 leaves the Mac** once the last release built with it is out and this has merged. It is
-about 4.8 GB. The simulator runtimes are separate and stay until D4 says otherwise.
+about 4.8 GB. The simulator runtimes are separate and stay.
 
 ## Verification so far
 
@@ -153,34 +152,44 @@ On the Mac, with Xcode 27.3, on 2026-12-21:
 - **`PocketSmoke`** passed all 14 UI tests on the same simulator, each on its first attempt.
 - **On iOS 18.5** (the iPhone 16 Pro), the *Start here* class passed. The first test of a fresh boot
   lost its tap once, then passed three times out of three.
-- **`swiftlint --strict`** found nothing, and `check-manual.py` passed. Removing the back edge from 0255
-  made C16 fail, so the check really reads it.
+- **`swiftlint --strict`** found nothing, and `check-manual.py` passed.
+
+On GitHub's `xcode-27` runner, with Xcode 27.2 and iOS 27.2, on the same day. Every test passed on its
+first attempt:
+
+- **`PocketLogic`:** 6,214 tests, in two separate runs.
+- **`PocketSmoke`:** 14 tests.
+- **`PocketUI`, the whole suite:** 148 tests
+  ([run 50769688031](https://github.com/Tomisin-09/pocket-ios/actions/runs/50769688031)).
 
 Not yet verified:
 
-- CI on the `xcode-27` runner, which needs a push;
-- the whole UI suite;
+- the branch on CI's own setup, Xcode 16.4, which its pull request's checks will show;
+- `ui-ios27.yml` as a file of its own: GitHub only starts a workflow by hand once its file is on `main`.
+  Its steps and pins are the ones that passed in the run above;
 - every screen looked at on iOS 27 (D6);
 - the devices.
 
 ## Consequences
 
-- **The toolchain gap closes.** CI and the Mac run the same major Xcode, one point release apart, so the
-  hook's build is nearly CI's. The comments that cite CI's Xcode 16 stay as history. The `#if compiler`
-  gates written for it can go in a follow-up.
+- **The toolchain gap widens.** CI is on Xcode 16.4 and the Mac on 27.3. The hook narrows it, as before,
+  and the `#if compiler` gates stay.
 - **Uploads stop warning.** The first release after the merge is built with the iOS 27 SDK.
 - **The iPhone Duo changes.** On its inner display, that release fills most of the screen instead of
   drawing iPhone-shaped. Screens keep ADR 0105's width cap until their own slice (ADR 0382 D7).
 - **`testflight.yml` still selects Xcode 16.** It has been unusable since App Store Connect stopped
   taking Xcode 16 builds, and releases are archived by hand, so it is left alone here.
-- **The docs follow.** AGENTS.md, the README, PROJECT.md and the comments in the hook and CI's scripts now
-  name Xcode 27.
+- **The docs follow.** AGENTS.md, the README, PROJECT.md and the comments in the hook and
+  `report-test-retries.sh` name Xcode 27 as the Mac's. CI's description is what it was, plus the iOS 27
+  run before a release.
 
 ## Alternatives
 
 - **Stay on Xcode 26.5 until March.** The iPad would be built and judged on an SDK it won't ship with,
   and the move would meet the deadline with little room for review rounds.
-- **CI on the image's default Xcode.** It moves without a line changing here.
-- **CI on Xcode 27.3 now, to match the Mac.** The image has no 27.3 runtime to test on.
+- **Move CI too.** Built on this branch, measured, and taken back out (D2).
+- **Test iOS 27 on the Mac before a release.** It needs no second workflow. But the 14 smoke tests took
+  6 minutes there, so the whole suite would tie the Mac up for more than two hours, by estimate. While
+  the repo is public, the runner costs nothing.
 - **Raise the deployment target because the SDK needs it.** It doesn't, since 27.3 deploys back to
-  iOS 15.0. Raising it for its own sake is D4 (d).
+  iOS 15.0. Raising it for its own sake is weighed in D4.

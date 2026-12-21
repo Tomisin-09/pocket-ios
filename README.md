@@ -39,7 +39,7 @@ worked on in one place.
 
 ## Getting set up
 
-Requires Xcode 27, which builds with the iOS 27 SDK (ADR 0384), and these tools (install via Homebrew / Mint):
+Requires Xcode 16+ (releases are built with Xcode 27, ADR 0384) and these tools (install via Homebrew / Mint):
 
 ```sh
 brew install xcodegen swiftlint
@@ -187,8 +187,11 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
   first, then dispatch), `UI tests` on `main` names it and reports green instead of running the
   suite again (`scripts/ui-suite-passed-on-tree.sh`, `docs/decisions/0377`). `PocketUI` skips
   `PracticeRunUITests`, which the smoke runs and the suite proves twice more.
-- **Everywhere:** both jobs run on GitHub's `xcode-27` runner with Xcode 27.2, and test on a pinned
-  simulator, iPhone 17 on iOS 27.2 (`scripts/ci-simulator.sh`, ADR 0384), and each fails if its plan ran no tests (`scripts/assert-tests-ran.sh`).
+- **Before a release, by hand:** `gh workflow run ui-ios27.yml --ref main` runs the whole UI suite on
+  iOS 27, built with Xcode 27.2 (`docs/decisions/0384`). It takes nearly three hours, about an hour longer
+  than on CI's setup, which is why it isn't CI's.
+- **Everywhere:** both jobs test on a pinned simulator, iPhone 16 Pro on iOS 18.5
+  (`scripts/ci-simulator.sh`), and each fails if its plan ran no tests (`scripts/assert-tests-ran.sh`).
   A documentation-only change (`**/*.md`, `docs/**`, `LICENSE`) skips lint, build and tests and finishes in
   ~20s on a Linux runner — the required check still reports, it just has nothing to do, and the
   UI job is skipped. The rule lives in `scripts/docs-only.sh` and is shared with the pre-push hook. See `docs/decisions/0133`;
