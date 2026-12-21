@@ -116,6 +116,10 @@ enum UITestHooks {
     /// background instead of at launch, so a test can leave another screen open first and see the *Added*
     /// alert's **Open** (ADR 0273 D3).
     static let receiveSharedAudioOnReturnArgument = "-receiveSharedAudioOnReturn"
+    /// `-tapReminderOnReturn`: the first time the app comes back from the background, a practice reminder
+    /// for *Morning Routine* has just been tapped (ADR 0186 D6), over whichever screen the test left open.
+    /// A UI test can't be sure of a real banner. Read app-side through `ReminderTapSeed`.
+    static let tapReminderOnReturnArgument = "-tapReminderOnReturn"
     /// `-seedSongMap`: with `-seedScreenshots`, the shoot's Slow Bend is the one `SongMapPreview` lays out
     /// (sections, chords and notes pieces, a named riff) with three snags on it, one carrying a line. The
     /// manual's song map, Name the notes, Pieces and Snags figures are all of that song. Its own pass, so
@@ -134,6 +138,15 @@ enum UITestHooks {
     /// The wall's headline (ADR 0256 D3). Its words change for a returning player (D4), so a test
     /// finds the wall by this rather than by what it says.
     static let planWallHeadline = "plan.wallHeadline"
+
+    // MARK: The iPad's sidebar (ADR 0382 D3).
+
+    static let sidebar = "sidebar"
+    /// A row, by the name it draws (`Song library`, `Settings`, …).
+    static func sidebarRow(_ title: String) -> String { "sidebar.row.\(title)" }
+    /// The button that opens it, on whichever screen is up, and the one on the sidebar that closes it.
+    static let showSidebar = "sidebar.show"
+    static let hideSidebar = "sidebar.hide"
 
     // MARK: The quizzes (ADR 0378). Found by these, never by their words, which are working names.
 

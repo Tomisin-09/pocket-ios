@@ -59,7 +59,7 @@ extension HomeView {
     ///    cover; ADR 0237 removed the paywall, and the rule stands on the first reason alone.
     /// 2. **No reminder landing.** A tapped practice reminder pushes a routine on this very
     ///    appearance (ADR 0186 D6, wired in `HomeView.body`).
-    /// 3. **Nothing else pushing** — an import's "open on create", or the library.
+    /// 3. **Nothing else pushing** — an import's "open on create", or one of the places.
     ///
     /// **`.onAppear` on the stack root does not re-fire when a cover dismisses**, and this rung
     /// depends on that: the ask lands on the first Home *return*, which after five sittings is
@@ -71,7 +71,7 @@ extension HomeView {
             && notificationRouter.pendingRoutineUID == nil
             && openingRoutine == nil
             && openingSong == nil
-            && !showingLibrary
+            && root.path.isEmpty
     }
 
     /// How many practice **sittings** the log holds.

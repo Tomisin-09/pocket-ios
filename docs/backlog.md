@@ -28,6 +28,20 @@ layout, and on `UIObservationTrackingFeedbackLoopDetected`. The suspect is a mod
 while SwiftUI lays out the screen and written again every frame while the song opens. Then check
 it on the phone with Instruments before calling it a device problem.
 
+## A second reminder tapped while the first one's routine is open (found 2026-12-21, on main)
+
+Building ADR 0382's sidebar, a small hosted test showed that a screen pushed by
+`navigationDestination(isPresented:)` stays as it is when what it was opened with changes: a second song left
+the first song's screen up. The song's destination now goes through `navigationDestination(opening:)`
+(`UI/OpeningDestination.swift`), which fixes it there.
+
+A tapped reminder's routine is opened the same way (`HomeView`'s `openingRoutine`), and `RoutineDetailView`
+keeps its routine in `State`. So with one reminder's routine open, tapping another's should leave the first on
+screen. **That is read from the code and that test, not seen in the app.** It isn't fixed in 0382's slice
+because it isn't only a matter of using the same modifier: if the open routine is being edited, replacing it
+would drop the edits without asking. To check: `-tapReminderOnReturn` taps one for *Morning Routine*, and it
+would need a second.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -671,7 +685,8 @@ small branch of its own.
 - **2026-12-20: the iPad is taken up as ADR 0382 (Proposed).** Layout follows the window's size, and the
   iPad is built behind Debug until Tomisin gives the go to switch it on. Sync waits. The backup is the
   way to a second device, without song audio (Tomisin: *"I think a restore is good enough at this
-  point"*). The Duo's inner display gets the same layouts.
+  point"*). The Duo's inner display gets the same layouts. *2026-12-21:* slices 1 and 2 are built, the
+  layouts and the sidebar. The song player is next.
 - **A reference beside the exercise** (an image or PDF while playing) would reverse ADR 0167's "not on
   run screens". That ADR's second reason, leaving the app, doesn't apply to an in-app image. It suits the
   Duo's inner display or an iPad. Not decided.

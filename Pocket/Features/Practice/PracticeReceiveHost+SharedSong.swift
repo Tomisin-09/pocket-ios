@@ -24,12 +24,14 @@ struct SharedSongCover: ViewModifier {
 #if DEBUG
 /// The UI tests' ways in to the receive door, each opened as a tapped file is: a sent song or routine
 /// written at launch (ADR 0236 D4, D6), and an audio file shared from another app (ADR 0273), at launch
-/// or on the first return from the background, over whatever screen the test left open.
+/// or on the first return from the background, over whatever screen the test left open. A tapped reminder
+/// (`ReminderTapSeed`) comes in on that return too: it isn't a file, but it arrives the same way.
 struct ReceiveDoorTestFiles: ViewModifier {
     let open: @MainActor (URL) -> Void
     /// The app has been in the background since launch, so the next return is the share arriving.
     @State private var wentToBackground = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
         content
@@ -37,9 +39,9 @@ struct ReceiveDoorTestFiles: ViewModifier {
             .task { if let audio = SharedAudioSeed.fileIfAsked() { open(audio) } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { wentToBackground = true }
-                guard phase == .active, wentToBackground,
-                      let audio = SharedAudioSeed.fileOnReturnIfAsked() else { return }
-                open(audio)
+                guard phase == .active, wentToBackground else { return }
+                ReminderTapSeed.tapOnReturnIfAsked(in: context)
+                if let audio = SharedAudioSeed.fileOnReturnIfAsked() { open(audio) }
             }
     }
 }

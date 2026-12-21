@@ -75,6 +75,24 @@ struct HomeTile: View {
     /// Whether the door opens onto the plan's wall (ADR 0256 D3: locked, not hidden). A corner lock
     /// rather than a changed glyph or a dimmed tile, so the map reads the same either way.
     var locked = false
+    @Environment(\.homeTilesAreNarrow) private var narrow
+
+    init(icon: String, title: String, tint: Color, cardWash: Color, circleWash: Color,
+         caption: String? = nil, locked: Bool = false) {
+        self.icon = icon
+        self.title = title
+        self.tint = tint
+        self.cardWash = cardWash
+        self.circleWash = circleWash
+        self.caption = caption
+        self.locked = locked
+    }
+
+    /// One of Home's destinations, in the look the sidebar draws it in too (`HomeDoor`).
+    init(door: HomeDoor, caption: String? = nil, locked: Bool = false) {
+        self.init(icon: door.icon, title: door.title, tint: door.tint, cardWash: door.cardWash,
+                  circleWash: door.circleWash, caption: caption, locked: locked)
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -85,7 +103,7 @@ struct HomeTile: View {
                 .background(Circle().fill(circleWash))
             VStack(spacing: 3) {
                 Text(title)
-                    .font(.futura(.subheadline, weight: .semibold))
+                    .font(.futura(narrow ? .footnote : .subheadline, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
                     .lineLimit(2)
                 if let caption {
@@ -106,11 +124,24 @@ struct HomeTile: View {
         // line and does lift the Journal beside it.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 16)
-        .padding(.horizontal, 10)
+        .padding(.horizontal, narrow ? 4 : 10)
         .background(RoundedRectangle(cornerRadius: 16).fill(cardWash))
         .overlay(alignment: .topTrailing) {
             if locked { PlanLockBadge().padding(10) }
         }
+    }
+}
+
+private struct HomeTilesAreNarrowKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Six tiles share a row, on an iPad with room for the sidebar (ADR 0382 D3), about 100 pt each. Their
+    /// names go one text step down with less space either side, or *Metronome* breaks in the middle.
+    var homeTilesAreNarrow: Bool {
+        get { self[HomeTilesAreNarrowKey.self] }
+        set { self[HomeTilesAreNarrowKey.self] = newValue }
     }
 }
 

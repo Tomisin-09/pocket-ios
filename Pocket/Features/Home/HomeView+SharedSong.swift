@@ -12,9 +12,9 @@ extension HomeView {
     /// destination, and swapping the song under it would leave that screen's state on the wrong song.
     var canOpenSharedSong: Bool {
         homeIsOnTop
-            && openingSong == nil && openingRoutine == nil && !showingLibrary
-            && !showingMetronome && !showingNamePrompt && !showingIntake
-            && !importing && importModel.progress == nil && !adoptingStarterTrack
+            && openingSong == nil && openingRoutine == nil && root.path.isEmpty
+            && !root.showingMetronome && !showingNamePrompt && !showingIntake
+            && !root.importingSong && importModel.progress == nil && !adoptingStarterTrack
             && notificationRouter.pendingRoutineUID == nil
     }
 

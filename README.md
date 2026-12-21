@@ -141,7 +141,8 @@ the ~498 unit tests, no coverage — for a fast local loop (~59s vs ~123s for th
 full suite). **`PocketAll`** is both suites, for running everything locally. CI runs
 `PocketLogic` in its required job and **`PocketUI`**, the UI tests alone, in a second
 job beside it (`docs/decisions/0255`), on `main`; a pull request runs **`PocketSmoke`**, 13 of
-those UI tests, in its place (`docs/decisions/0294`). A fifth plan, **`PocketShoot`**, holds the user
+those UI tests, in its place (`docs/decisions/0294`). **`PocketiPad`** is the iPad's UI tests, which a
+pull request runs on an iPad simulator (`docs/decisions/0382`). A sixth plan, **`PocketShoot`**, holds the user
 manual's screenshot classes; it is driven only by `scripts/shoot-manual.sh` and no
 other plan reaches it. See `docs/decisions/0053`.
 
@@ -174,10 +175,11 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
 
 ## CI/CD
 
-- **On a PR:** two jobs side by side (`.github/workflows/ci.yml`, `docs/decisions/0255`,
-  `docs/decisions/0294`). **`Lint · Build · Test`**, the one required check, runs the manual check,
+- **On a PR:** three jobs side by side (`.github/workflows/ci.yml`, `docs/decisions/0255`,
+  `docs/decisions/0294`, `docs/decisions/0382`). **`Lint · Build · Test`**, the one required check, runs the manual check,
   SwiftLint, the build and the unit tests (`PocketLogic`). **`UI smoke`** runs `PocketSmoke`, 13 UI
-  tests, on a second runner and is *not* required.
+  tests, on a second runner and is *not* required. **`iPad smoke`** runs `PocketiPad`, the sidebar's
+  tests, on an iPad Pro 11-inch and is not required either: the iPad is Debug only for now.
 - **On `main`:** **`UI tests`** runs `PocketUI`, the whole UI suite, once per merge. The required
   job does not run again, because a PR must be up to date to merge and its run already tested that
   tree. A UI break outside the smoke is therefore found after the merge, and the guard is on the

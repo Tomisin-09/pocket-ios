@@ -1,9 +1,9 @@
 #!/bin/sh
-# Boot the simulator CI tests on. One answer, shared by both macOS jobs in ci.yml.
+# Boot the simulator CI tests on. One answer, shared by the macOS jobs in ci.yml.
 #
 #   scripts/ci-simulator.sh "iPhone 16 Pro" 18.5
 #
-# Finds the named iPhone on the named iOS runtime, boots it and waits until it has
+# Finds the named device on the named iOS runtime, boots it and waits until it has
 # settled (ADR 0146), then hands its UDID to the later steps as `SIM_UDID` through
 # `$GITHUB_ENV`. Outside Actions it prints the UDID instead.
 #

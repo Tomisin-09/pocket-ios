@@ -9,7 +9,8 @@ import SwiftUI
 /// chromatic mode / reference-pitch calibration arrive with the Tune Settings sheet in Slice 4.
 ///
 /// **Mic hygiene:** the engine starts on appear (after permission) and stops on disappear *and* when
-/// the scene leaves `.active`, so the mic is never held open in the background.
+/// the scene leaves `.active`, so the mic is never held open in the background. An iPad's sidebar can open the
+/// Metronome over it, and it stops for that too.
 struct TunerView: View {
     @State private var engine = TunerEngine()
     @State private var permission = MicPermission.status
@@ -75,6 +76,7 @@ struct TunerView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { begin() } else { engine.stop() }
         }
+        .onMetronomeOver({ engine.stop(); stopReference() }, uncovered: begin)
         // Reference pitch is read live by the engine at map time, so pushing it on change re-names
         // pitches immediately — no need to re-install the tap (ADR 0115).
         .onChange(of: referenceA) { _, newHz in engine.referenceA = Double(newHz) }

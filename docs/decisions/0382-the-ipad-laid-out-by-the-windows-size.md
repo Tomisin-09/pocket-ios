@@ -5,7 +5,9 @@
   Sync waits, and the backup is the way to a second device (D6): *"I think a restore is good enough at
   this point. i'm okay with restore bringing no song audio"*. The scope proposed in chat stands: *"That's
   fine"*. The song's tab beside the player is *"a cool feature, but not a priority"* (D4). Drafted on
-  `pocket-561-ipad-adr`. Slice 1 (foundations) is built on `pocket-562-ipad-foundations`.
+  `pocket-561-ipad-adr`. Slice 1 (foundations) is built on `pocket-562-ipad-foundations`. Slice 2 (the
+  sidebar) is built on `pocket-566-ipad-sidebar`, which rewrote D3 on 2026-12-21: the sidebar stands
+  beside Home's stack and no root is swapped. Tomisin settled two of its questions the same day (D3).
 - **Date:** 2026-12-20
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
@@ -16,6 +18,8 @@
   gate allows all four orientations on an iPad. The practice screen chooses its landscape layout from
   the window's size, not from `verticalSizeClass` (D2, D5). On the iPhone the policy stands, and so
   does 0226's lease.
+- **Amends:** ADR 0053 — a sixth plan, `PocketiPad`: the iPad's own UI tests, from the `PocketUITests`
+  target (D8). The other plans and the target boundary stand.
 - **Relates to:** ADR 0090, the root `.sheet(item:)`, which the sidebar keeps (D3). ADR 0181 and
   ADR 0188, the backup and its restore (D6). ADR 0255 and ADR 0294, the UI jobs that run beside the
   required check (D8). `docs/directions-2026-09.md` §2 and §3, option B and the iPad.
@@ -73,6 +77,18 @@ all of them. The slice that turns the iPad on (slice 1) checks on the device tha
 can't be opened. It sets `UIApplicationSupportsMultipleScenes` to NO in the Info.plist rather than
 relying on a default. Allowing more than one window is not decided here.
 
+**The window's own buttons** (found in slice 2, 2026-12-21). In a window, iPadOS 26 draws its close,
+minimise and full-screen buttons in the window's leading corner. A navigation bar moves its items out of
+their way by itself; a bar the app draws itself doesn't. Two of ours are drawn: the sidebar's header,
+and the song player's, which hides the navigation bar. In a real window on the iOS 26.5 simulator the
+song's Back sat under those buttons, and a tap on it opened them instead.
+Both bars now keep clear of them (`clearOfWindowControls()`, iOS 26's `containerCornerOffset`). Checked in
+a window resized to 1099, 375, 587 and 1087 pt with a song playing: it played on, and Back closed it. In
+a maximized window, in full screen and on the phone, the bars sit where they did before. A screen that
+draws its own bar later needs the same. No test in the repo holds this: CI's iPadOS 18.5 doesn't draw
+these buttons, which came with iPadOS 26, and a test would have to switch the simulator's Settings to
+*Windowed Apps* to see them.
+
 ### D2 — Layout follows the window's size, never the device or orientation
 
 One pure function, Foundation-only and unit-tested, sits beside `PocketLayout`. It turns the window's
@@ -99,30 +115,69 @@ two columns at 900 pt of its own width (D4), so it changes when the sidebar show
 Nothing reads `userInterfaceIdiom`, `verticalSizeClass` or the device's orientation to choose a layout.
 The orientation gate (D5) is a policy about devices, not a layout, so it may read the idiom.
 
-### D3 — At the widest layout the root becomes a sidebar (option B)
+### D3 — A sidebar stands beside Home's own stack (option B, rewritten 2026-12-21)
 
-At **Sidebar**, the root is a `NavigationSplitView`. It lists Home first, then the sections of the Home
+At **Sidebar** a sidebar stands beside the screen. It lists Home first, then the sections of the Home
 map, then Settings:
 
 - *Practice*: Practice and Metronome
 - *Your stuff*: Song library and Journal
 - *Learn*: Toolkit and Puzzles
 
-At **Wide column** the root is the same split view with the sidebar hidden behind its button, as iPad
-apps do in portrait. At **Phone** and **Short** the root is today's `NavigationStack` Home, unchanged.
-The phone never shows a collapsed sidebar.
+At **Wide column** it opens over the screen from its button, as iPad apps do in portrait, and closes
+when a row is picked or the screen outside it is tapped. At **Phone** and **Short** there is no sidebar
+and no button for one: the app is today's Home.
 
 The song player and a running exercise hide the sidebar when they open, to give them room. The sidebar
 button brings it back.
 
-Three things must keep working whichever root is showing, and slice 2 tests them:
+**There is one root, at every size.** Home's `NavigationStack` is always there, and its path is a list of
+`HomePlace`s. A sidebar row and a Home tile write the same path. `RootShell` draws the sidebar beside
+that stack, over it, or not at all, and never touches the stack. So resizing the window can't close or
+rebuild what is open. This matters most to someone playing along with a video: Red Moon beside YouTube
+takes an 11-inch window from 1194 pt to about 590, and the song has to keep playing.
+
+This ADR first said the root would *be* a `NavigationSplitView` at the wide sizes, and that the swap at
+700 pt *"must keep the open screen"*. A throwaway app tried three containers, with a counting player open
+and the window resized 1194 → 590 → 1194:
+
+| Container | iOS 26.5 | iOS 18.5 |
+|---|---|---|
+| Swap the root at 700 pt (as first written) | A second player was built and typed text was lost; back at 1194 it was on Home | The same |
+| One `NavigationSplitView` at every size | Kept the player | Kept it, but Home's `onAppear` fired with the player open, and UIKit logged unbalanced appearance transitions |
+| One stack, the sidebar drawn beside it | Kept the player | Kept the player |
+
+`RootShellTests` holds the third one to it: it hosts the real `RootShell`, resizes its window through all
+four layouts and fails if the open screen is made twice.
+
+How the rows behave:
+
+- **A row replaces what is open.** One place at a time, never one on top of another.
+- **The marked row goes back to its own screen.** With a song open from the Song library, *Song library*
+  returns to the list as it was left.
+- **The sidebar's own screens have no Back**, because Home is a row beside them. Screens opened from them
+  keep theirs.
+- **A row asks before it loses work.** It is a second way out of every screen, so it asks what that
+  screen's own Back asks (ADR 0343).
+- **+** in the sidebar asks the same question before the files open, but nothing is left until a song has
+  come in. Closing the files without picking one goes back to the editor, work and all.
+- **The Metronome row opens the phone's full-screen cover** until slice 5 decides what it becomes. A song or
+  a run under it is paused as the lock screen would pause it, and the tuner lets go of the microphone:
+  on the phone the Metronome only opens from Home, where nothing is playing.
+- **The keyboard doesn't change the layout.** With it up, an 11-inch window on its side has 464 pt left,
+  which would read as **Short**. The shell measures the whole window.
+
+**Home keeps its tiles** beside a sidebar that lists the same places, with the three sections in one row
+(Tomisin, 2026-12-21). At **Wide column** Home's bar has the sidebar button and **+**; Settings and the
+wordmark are in the sidebar (Tomisin, same day). Six tiles in a row leave each about 100 pt, so their
+names go one text step down, and above the default text size the sections stack again. At the
+accessibility sizes the sidebar is wider (340 pt, from 270) and its rows drop their icons.
+
+Three things must keep working beside the sidebar, and slice 2 tests them:
 
 - the root `.sheet(item:)` (ADR 0090);
 - deep links and taps on notifications;
 - *Jump back in*.
-
-Resizing the window across 700 pt swaps the root, so the swap must keep the open screen. The player
-must not fall back to Home.
 
 ### D4 — What each screen does with the room
 
@@ -218,15 +273,19 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   D2's function is pure, so its tests run there.
 - **A new job, `iPad smoke`**, runs on pull requests. It is not required, like `UI smoke` (ADR 0255,
   ADR 0294). It boots an iPad Pro 11-inch simulator through `scripts/ci-simulator.sh` and runs a new
-  test plan, `PocketiPad`, of about five UI tests:
+  test plan, `PocketiPad`. The job arrives with slice 2, and its tests (`IPadSidebarUITests`) check that:
   - each sidebar destination opens;
-  - the player shows two columns in landscape and stacks in portrait;
-  - a sheet saves;
-  - an exercise runs.
+  - upright, the sidebar opens over the screen and closes on a pick;
+  - a song hides the sidebar, and turning the iPad keeps the song;
+  - an exercise runs, a sheet saves over it, and the marked row goes back to the list;
+  - *Jump back in* and a tapped reminder land beside the sidebar;
+  - a row asks before it loses work, with the keyboard up.
 
-  The job arrives with slice 2.
-- **The phone's UI suite stays on the iPhone.** It walks the phone's Home, which the iPad's
-  **Sidebar** layout doesn't show. The iPad's tests grow in their own plan.
+  That the player shows two columns in landscape and stacks in portrait joins them with slice 3. No UI
+  test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job.
+- **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own
+  screens don't have, and turns the phone for its landscape layout, which an iPad's window doesn't use.
+  The iPad's tests grow in their own plan.
 - **The toolchain:** the SDK move needs a runner whose Xcode has the iOS 27 SDK. That image may not
   still carry the iOS 18 runtime CI deliberately tests on; the SDK move settles that.
 - Docs-only pushes still skip the build (`scripts/docs-only.sh`), and `ci.yml` still has no
@@ -269,7 +328,11 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 - **Lay out by device (`userInterfaceIdiom`).** That gives the wrong layout in Slide Over, Split View, a
   resized window, and on the Duo's inner display.
 - **A split view at every width.** At phone width it collapses to its sidebar list, which would replace
-  the phone's Home. The phone keeps its Home.
+  the phone's Home. The phone keeps its Home. Keeping Home as the collapsed column was tried on
+  2026-12-21 (D3): on iOS 18.5 it told Home it had appeared while a song was open, and Home's launch
+  moments and shared songs hang on that signal.
+- **A split view at the wide widths only**, which D3 first chose. The swap at 700 pt loses what is open
+  (D3).
 - **More than one window.** Not now (D1).
 - **Panels the person arranges.** Not now (D4).
 - **Turn the iPad on in Release straight away.** Rejected: an update can't take iPad support away
@@ -296,7 +359,6 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
   - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
     closing it ends the session. As a sidebar row it has no Back, and picking another row would remove
     it and stop the click. Whether it keeps playing is that slice's decision.
-  - **The toolbar at Wide column** (slice 2), where the sidebar is hidden. The canvas proposes the
-    sidebar button and *Add a song*, with Settings in the sidebar.
+  - **The toolbar at Wide column** (slice 2). Settled 2026-12-21: the sidebar button and **+** (D3).
   - **The band's Ramp tile at Sidebar width** (slice 5). With the automator on the right (D4), the tile
     that opens it as a sheet repeats it.
