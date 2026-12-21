@@ -71,7 +71,7 @@ final class TemporarySessionUITests: UITestCase {
         // replacing the first must leave the second's blocks pointing at them. Deleting the first
         // through the wrong context turned every shared block into *Unit removed* (`Routine.
         // deleteTemporaries`). Only bites when they overlap — they did on every run while building.
-        XCTAssertFalse(app.staticTexts["Unit removed"].exists,
+        XCTAssertFalse(app.staticTexts["Unit removed"].waitForExistence(timeout: 1),
                        "replacing the first session unlinked blocks the second shares with it")
         goBack(from: second, to: "Today's session", in: app)
         goBack(from: "Today's session", to: "Practice", in: app)

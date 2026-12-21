@@ -48,7 +48,7 @@ extension MyTabsUITests {
         leave.tap()
         XCTAssertTrue(app.navigationBars["My tabs"].waitForExistence(timeout: Self.uiTimeout), "Leave didn't leave")
         let kept = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", title))
-        XCTAssertEqual(kept.count, 0, "the tab left without saving was kept")
+        XCTAssertFalse(kept.firstMatch.waitForExistence(timeout: 1), "the tab left without saving was kept")
         app.navigationBars["My tabs"].buttons.element(boundBy: 0).tap()
     }
 }

@@ -259,6 +259,15 @@ Techniques button, rhythm and ties, chords.
   the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
   0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
   branch, to keep it to the rename.
+- **A song you add waits about 12 seconds for SwiftData's autosave** (found 2026-12-21 on `pocket-565`).
+  `SongImporter` inserts the song and doesn't save it, so a file you pick, Home's **A song to start on** and
+  the Library's **Try the demo** all wait for autosave. On the iOS 18.5 simulator the starter track reached
+  the store 11.6 s after its player was ready. A crash before then loses the song, and leaves its audio file
+  behind for *Reclaim space*. Going to the background in those seconds wasn't tested. A song shared in from
+  another app is saved at once (`PracticeReceiveHost.save`). Doing the same here is a `saveOrLog()`, and
+  deciding what the import sheet and the two doors say when it fails (ADR 0318). The faster UI tests found
+  it (ADR 0385): two of them now close the app before the song is saved. Not fixed there, to keep that
+  branch to the waits.
 - **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
   on the phone with #501: "even on the first note there's still a chance you can slide into it, it
   shouldn't be none right?"). **Decided 12-06, below.** Two things are tangled in that question:

@@ -31,6 +31,7 @@ final class SongWalkthroughUITests: UITestCase {
         let leadIn = app.staticTexts["Press play. It stops where the chords come in."]
         XCTAssertTrue(tap(card, until: leadIn, in: app) || leadIn.waitForExistence(timeout: Self.uiTimeout),
                       "The walkthrough did not start on the starter track")
+        XCTAssertTrue(songPlayerIsReady(in: app), "The starter track never loaded")
 
         // Full speed, whatever an earlier run left: the pauses are waits on the song itself.
         app.buttons["Reset"].tap()
@@ -114,7 +115,7 @@ final class SongWalkthroughUITests: UITestCase {
                       "Saving did not bring the ceremony")
         let hint = app.descendants(matching: .any).matching(NSPredicate(
             format: "label CONTAINS %@", "to change its name, its range or how you practise it")).firstMatch
-        XCTAssertFalse(hint.exists, "The hint talked over the ceremony (0220)")
+        XCTAssertFalse(hint.waitForExistence(timeout: 1), "The hint talked over the ceremony (0220)")
         app.buttons["Close the guide"].tap()
 
         XCTAssertTrue(hint.waitForExistence(timeout: Self.uiTimeout), "No pointer at the kept loop")
@@ -178,5 +179,6 @@ final class SongWalkthroughUITests: UITestCase {
         }
         XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library")
         _ = tap(song, until: app.buttons["Back to library"], in: app)
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
     }
 }

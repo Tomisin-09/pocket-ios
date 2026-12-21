@@ -140,7 +140,7 @@ final class ExerciseBandUITests: UITestCase {
         setChords(on: false, in: app)
         XCTAssertTrue(tap(start, until: stop, in: app), "the drill didn't start")
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "the drill isn't playing")
-        XCTAssertFalse(card.exists, "a card for chords that are off")
+        XCTAssertFalse(card.waitForExistence(timeout: 1), "a card for chords that are off")
         XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
 
         setChords(on: true, in: app)

@@ -9,8 +9,6 @@ import XCTest
 /// takes out any copy the map made on each launch, so a run that fails before removing it leaves nothing.
 final class SongMapCopyUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows.
-    private let playerTimeout: TimeInterval = 90
     private let notesPiece = NSPredicate(format: "label ENDSWITH %@", ", notes")
 
     @MainActor
@@ -42,7 +40,8 @@ final class SongMapCopyUITests: UITestCase {
                       "a copy the map just made offers no Remove copy")
         attach(app, named: "copy-hold-menu")
         remove.tap()
-        // The question's own button, once the menu has gone.
+        // The question's own button, once the menu has gone: the two are called the same.
+        XCTAssertTrue(waitForDisappearance(of: app.buttons["Pick pieces…"]), "the hold menu stayed open")
         let confirm = app.buttons["Remove copy"]
         XCTAssertTrue(confirm.waitForExistence(timeout: Self.uiTimeout), "Remove copy didn't ask first")
         confirm.tap()
@@ -69,7 +68,7 @@ final class SongMapCopyUITests: UITestCase {
         XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
         song.tap()
         let heading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test,")).firstMatch
-        XCTAssertTrue(heading.waitForExistence(timeout: playerTimeout), "the song player never opened")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
         heading.press(forDuration: 1.0)
         let map = app.buttons["Map the song"]
         XCTAssertTrue(map.waitForExistence(timeout: Self.uiTimeout), "Song details has no Map the song")
