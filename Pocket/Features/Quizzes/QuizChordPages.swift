@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Which chord? (ADR 0379 D5): a chord plays as it's asked, and which kind it is. The answer shows its shape

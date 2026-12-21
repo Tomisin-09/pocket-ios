@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The screen a `JournalOwnerRoute` opens (ADR 0142) — the view half of the owner-caption link, kept

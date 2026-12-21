@@ -5,7 +5,7 @@
 # CI (.github/workflows/ci.yml) runs, in order:
 #   xcodegen generate → swiftlint --strict → xcodebuild test -testPlan PocketAll
 # on an OLDER toolchain (macOS-15 / Xcode 16, Swift 6 strict) than this Mac
-# (Xcode 26.5), which is why lint/build/test can pass locally and fail on CI.
+# (Xcode 27, ADR 0384), which is why lint/build/test can pass locally and fail on CI.
 # We can't downgrade the compiler, but we can run the same --strict lint, the
 # same PocketAll plan, and force complete concurrency checking to surface most
 # main-actor-isolation drift early.

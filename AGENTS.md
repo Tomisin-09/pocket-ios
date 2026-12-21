@@ -32,8 +32,8 @@ Run these before every commit that touches app code. Do not push until all pass.
 > `POCKET_PREPUSH`: `fast` (default) · `full` (runs the `PocketAll` plan) ·
 > `skip`. Bypass once with `git push --no-verify`. The steps below are the
 > manual equivalent. Note CI runs an **older** toolchain (Xcode 16 / macOS-15)
-> that is stricter than local Xcode 26.5 — the hook narrows but can't fully
-> close that gap.
+> that is stricter than local Xcode 27 (ADR 0384) — the hook narrows but can't
+> fully close that gap.
 >
 > **Docs-only changes are nearly free.** If a push touches only `**/*.md`,
 > `docs/**` or `LICENSE`, the hook and CI skip lint/build/test (~20s instead of
@@ -63,6 +63,9 @@ Run these before every commit that touches app code. Do not push until all pass.
 > names that run and goes green in a minute or two (ADR 0377). The guard is on
 > the release: **no release build until main's UI job is green.**
 > `scripts/main-ui-green.sh` checks it, and `/ready-to-ship` runs that script.
+> CI tests on iOS 18.5 while releases are built with the iOS 27 SDK, so before a
+> release the suite also runs once on iOS 27: `gh workflow run ui-ios27.yml --ref
+> main` (ADR 0384 D3).
 
 1. **Lint** — `swiftlint`. Fix all errors. Suppress only with
    `// swiftlint:disable:next <rule>` on the exact line, never file-wide.

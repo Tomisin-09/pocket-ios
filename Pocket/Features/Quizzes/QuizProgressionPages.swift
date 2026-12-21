@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Fill the gaps (ADR 0378 D2): a progression plays with chords hidden, and the player fills them from the

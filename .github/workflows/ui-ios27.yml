@@ -1,0 +1,86 @@
+name: UI suite on iOS 27
+
+# The whole UI suite on the iOS the release is built for (ADR 0384 D3). Run it by hand, before a
+# release:
+#
+#   gh workflow run ui-ios27.yml --ref main
+#
+# CI (`ci.yml`) stays on `macos-15`, Xcode 16.4 and iOS 18.5, because the same tests took an hour
+# longer on this setup. This covers what CI can't see, once per release instead of once per merge.
+#
+# A workflow of its own, not an option on `ci.yml`: `scripts/ui-suite-passed-on-tree.sh` reads only
+# `ci.yml`'s runs, so a pass here is never taken for main's suite (ADR 0377), and its own concurrency
+# group means that starting one can't cancel a CI run.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ui-ios27-${{ github.ref }}
+  cancel-in-progress: true
+
+# The simulator is pinned by name and iOS version, as `ci.yml`'s is (ADR 0255 D4), and so is the
+# Xcode that builds for it. The image's default Xcode moves when the image is updated, and the SDK
+# moves with it. 27.2 is the newest Xcode on the image that also has its simulator runtime there;
+# one without fails "iOS NN.0 is not installed".
+env:
+  SIM_NAME: iPhone 17
+  SIM_OS: "27.2"
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+
+jobs:
+  ui-tests:
+    # Not `UI tests`: that is main's job, and the release gate (`scripts/main-ui-green.sh`) looks it
+    # up by name.
+    name: UI tests on iOS 27
+    runs-on: xcode-27
+    # A backstop for a hung run, not a budget. The first full run on this setup took 165 minutes
+    # (2026-12-21, 148 tests, no retries).
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Install tools
+        run: brew install xcodegen xcbeautify
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot the simulator
+        run: scripts/ci-simulator.sh "$SIM_NAME" "$SIM_OS"
+
+      # The same retry allowance as `ci.yml` (ADR 0146): one retry, and the last step names every one.
+      - name: Build & UI test
+        shell: bash
+        run: |
+          set -euo pipefail   # without pipefail, '| xcbeautify' masks xcodebuild failures
+          xcodebuild test \
+            -scheme Pocket \
+            -testPlan PocketUI \
+            -destination "id=$SIM_UDID" \
+            -resultBundlePath UITestResults.xcresult \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee xcodebuild-raw.log | xcbeautify
+          scripts/assert-tests-ran.sh xcodebuild-raw.log
+        env:
+          NSUnbufferedIO: YES
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: UITestResults-iOS27
+          path: |
+            UITestResults.xcresult
+            xcodebuild-raw.log
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Report retried tests
+        if: always()
+        shell: bash
+        run: scripts/report-test-retries.sh xcodebuild-raw.log

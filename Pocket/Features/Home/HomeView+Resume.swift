@@ -31,7 +31,7 @@ extension HomeView {
     /// query over the log twice (`HomeStatsStrip`, `completedSittingCount`). And a live `@Query`, not a
     /// fetch on appear: ear training and improvise log in `.onDisappear`, which can land after Home's
     /// `.onAppear`, and a fetch would then miss the run the player just finished.
-    nonisolated static var recentLoopRuns: FetchDescriptor<PracticeRun> {
+    nonisolated static var recentLoopRunsDescriptor: FetchDescriptor<PracticeRun> {
         let kinds = PracticeRunKind.allCases.filter { $0.loopRunMode != nil }.map(\.rawValue)
         var descriptor = FetchDescriptor<PracticeRun>(
             predicate: #Predicate { kinds.contains($0.kindRaw) },

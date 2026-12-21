@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// The song's **Practise** section (ADR 0258): **Map the song**, the **Exercises** row, then **Build a
