@@ -575,6 +575,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Count the notes keeps the pass you counted when you play the loop again** (ADR 0374 D5). Now and then,
+  pressing play after counting took the pass off the list and switched **Save** off until the loop came
+  round. A note tapped before then started a pass that Save would have kept instead.
 - **Add this exercise? puts each value under its name at the largest text sizes.** Side by side, they
   broke words in two (*Typ/e*).
 - **A routine that asks whether you've tuned up waits for the answer** before it builds its first block.

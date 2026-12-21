@@ -74,9 +74,13 @@ final class CountTheNotesModel: Identifiable {
     private(set) var passes = TapPasses()
     /// The pass the player picked by tapping its row, if any.
     var selectedPassID: Int?
-    /// The pass the loop is playing now, while it plays. Set by the live row, which is the only view
-    /// that reads the clock every frame (ADR 0153).
-    private(set) var livePassID: Int?
+    /// Which pass of this run the loop is playing now, from 0, while it plays. Set by the live row, which is
+    /// the only view that reads the clock every frame (ADR 0153).
+    private var liveRunPass: Int?
+    /// The number of the pass playing now. **Worked out each time, never stored**: the live row, on the sheet,
+    /// can report before the screen behind it says a run has started, and a number stored then was the last
+    /// run's. It named the pass just counted, so that left the list and Save turned off.
+    var livePassID: Int? { liveRunPass.map { passes.id(forRunPass: $0) } }
     /// What the last Clear removed, until the next tap makes Undo meaningless.
     private(set) var cleared: [TapPasses.Pass]?
     /// The sheet's subject while it's open.
@@ -162,12 +166,10 @@ final class CountTheNotesModel: Identifiable {
     /// A new run of the loop: its passes number on from the last.
     func loopStarted() { passes.beginRun() }
 
-    func loopStopped() { livePassID = nil }
+    func loopStopped() { liveRunPass = nil }
 
     /// Called by the live row whenever the pass it's drawing changes.
-    func noteLive(runPass: Int?) {
-        livePassID = runPass.map { passes.id(forRunPass: $0) }
-    }
+    func noteLive(runPass: Int?) { liveRunPass = runPass }
 
     /// The tap pad's touch-down. Counts only while the loop plays, and counting a new part, only in the part
     /// (ADR 0376 D3); otherwise it says why.

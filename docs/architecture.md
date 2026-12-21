@@ -1077,7 +1077,9 @@ root. The pieces, from the audio up:
   number, so Clear's Undo can't collide. `CountTheNotesModel` (owned by `EarTrainingView`) holds them
   for the visit, so they outlast the count sheet (0374 D5); nothing is stored until Save. The core, not
   the sheet, tells the model when the loop starts and stops (`onChange(of: player.isPlaying)`), so a
-  loop started before the sheet opens counts from the right pass.
+  loop started before the sheet opens counts from the right pass. The sheet's live row tells it which
+  pass of the run is playing. That pass's number is worked out from both, never stored, because SwiftUI
+  doesn't promise which of the two reports first.
 - **Beats, for display only.** `CountGrid` builds the region's beats from `BeatGrid` (tempo + anchors)
   on first read, and `TapTally.perBeatCounts` splits taps with a 12%-of-a-beat early tolerance. Because
   taps are seconds, a 0154 anchor re-divides the same taps with nothing rewritten.
