@@ -43,7 +43,9 @@ final class IPadSidebarUITests: UITestCase {
             row(title, in: app).tap()
             XCTAssertTrue(app.navigationBars[bar].waitForExistence(timeout: Self.uiTimeout), "\(title) didn't open")
             XCTAssertTrue(row(title, in: app).isSelected, "\(title) isn't marked")
-            XCTAssertFalse(app.navigationBars[bar].buttons["Red Moon"].exists, "\(title) has a Back beside the sidebar")
+            // A second, since the bar can be found while it is still sliding in (ADR 0385).
+            XCTAssertFalse(app.navigationBars[bar].buttons["Red Moon"].waitForExistence(timeout: 1),
+                           "\(title) has a Back beside the sidebar")
             keepScreenshot("sidebar-\(title)")
         }
 
@@ -98,6 +100,7 @@ final class IPadSidebarUITests: UITestCase {
 
         let back = app.buttons["Back to library"]
         XCTAssertTrue(back.waitForExistence(timeout: 30), "the song didn't open")
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song never loaded")
         let show = app.buttons[UITestHooks.showSidebar]
         XCTAssertTrue(show.waitForExistence(timeout: Self.uiTimeout), "the song has no way to the sidebar")
         XCTAssertFalse(row("Home", in: app).waitForExistence(timeout: 1), "the sidebar stayed beside the song")
@@ -116,7 +119,8 @@ final class IPadSidebarUITests: UITestCase {
         row("Home", in: app).tap()
         XCTAssertTrue(app.staticTexts["Ready to practice?"].waitForExistence(timeout: Self.uiTimeout),
                       "Home in the sidebar didn't leave the song")
-        XCTAssertTrue(row("Home", in: app).exists, "the sidebar didn't come back after the song")
+        XCTAssertTrue(row("Home", in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "the sidebar didn't come back after the song")
     }
 
     /// A run opened from a library, with a sheet that saves over it, then that library's own row: back to the
@@ -158,7 +162,7 @@ final class IPadSidebarUITests: UITestCase {
         row("Practice", in: app).tap()
         XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: Self.uiTimeout),
                       "the marked row didn't go back to its screen")
-        XCTAssertFalse(app.buttons["Start training routine"].exists, "the run is still open")
+        XCTAssertTrue(waitForDisappearance(of: app.buttons["Start training routine"]), "the run is still open")
 
         row("Journal", in: app).tap()
         let kept = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", note)).firstMatch
@@ -190,7 +194,7 @@ final class IPadSidebarUITests: UITestCase {
         row("Song library", in: app).tap()
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: Self.uiTimeout),
                       "a row didn't replace the reminder's routine")
-        XCTAssertFalse(routine.exists)
+        XCTAssertTrue(waitForDisappearance(of: routine), "a row left the reminder's routine open")
     }
 
     /// The sidebar is a second way out of every screen, so it asks what Back asks (ADR 0343).
