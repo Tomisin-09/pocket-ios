@@ -96,8 +96,7 @@ struct WaveformPracticeView: View {
             case .phone, .stacked:
                 portraitLayout(model: model, layout: layout)
             case .columns:
-                PracticeColumns(model: model,
-                                listWidth: SongPlayerLayout.listWidth(playerWidth: playerSize.width),
+                PracticeColumns(model: model, playerSize: playerSize,
                                 waveform: layout.waveform(playerSize: playerSize))
             }
 

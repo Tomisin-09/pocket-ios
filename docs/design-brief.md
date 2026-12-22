@@ -500,9 +500,13 @@ song-details sheet (hold the title).
 sidebar beside it takes 270 pt of it:
 
 - **From 900 pt** it has **two columns**: the song strip across the top; the speed bar, mode line,
-  waveform, ruler, overview and transport on the left; the loops, markers and snags on the right,
-  about a third of the width (360 to 420 pt), behind a hairline. The spare height sits above the
-  transport, which stays at the bottom, as the first mockup drew it.
+  waveform, ruler, overview and transport on the left; the loops on the right, about a third of the
+  width (360 to 420 pt), behind a hairline. The transport sits **straight under the overview**, and
+  **markers and snags stand side by side under it** (Tomisin, on the iPad, 2026-12-22: the mockup's
+  transport pinned to the bottom left about 150 pt empty above it on an 11-inch). They take the rest of
+  the column, at least 104 pt, a panel's name and one row. Each is open while it holds something and says
+  *None* while it doesn't, and a first marker opens it. In a window under 640 pt tall they stay under the
+  loops. The corner under the loops is kept for the song's tab (D4).
 - **Narrower, from a 700 pt window,** it is the phone's stack, wider: an 11-inch iPad upright.
 - **A phone-sized or short window** gets the phone's player, upright or the side rail.
 
@@ -510,7 +514,8 @@ The waveform **keeps its proportions** (Tomisin, 2026-12-20): about 2.76 times a
 the first mockup's 262 pt for a 722 pt column, never under the phone's 140 pt and never over 300. It is
 drawn as the phone draws it, at the same bar spacing, so a wider waveform has more bars, not wider ones.
 It never stretches to fill spare height. Stacked, it takes at most 30% of the height, so the list keeps
-room; in a column short of height it gives way, down to 140 pt, before anything else is squeezed.
+room; in a column short of height it gives way, down to 140 pt, before anything else is squeezed, markers
+and snags' least height included: an iPad mini on its side gives about 9 pt.
 
 While a loop is being created or its range adjusted, the cockpit enters **edit
 mode**: the transport greys out and locks, and the mode line becomes the edit

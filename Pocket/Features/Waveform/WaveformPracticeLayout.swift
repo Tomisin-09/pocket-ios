@@ -9,7 +9,7 @@ import SwiftUI
 /// waveform, ruler, minimap, and transport. The short window's `.rail` tightens the rhythm, slims the
 /// speed + transport bars, and lets the waveform flex to fill the leftover height so the
 /// transport always pins to the bottom (ADR 0042). At `.columns` the waveform keeps its proportions and
-/// the spare height goes above the transport instead, which pins to the bottom too (ADR 0382 D4).
+/// the transport sits straight under the overview: the spare height is `PracticeColumns`' (ADR 0382 D4).
 struct PracticeCockpit<Header: View>: View {
     @Bindable var model: WaveformPracticeModel
     var layout: SongPlayerLayout = .phone
@@ -80,9 +80,6 @@ struct PracticeCockpit<Header: View>: View {
                                 activeLoop: activeLoop,
                                 markers: markers)
             }
-            if layout == .columns {
-                Spacer(minLength: 0)    // the spare height, above the transport (ADR 0382 D4)
-            }
             transport                                                   // 8
         }
     }
@@ -151,6 +148,9 @@ struct PracticeReference: View {
     @Bindable var model: WaveformPracticeModel
     /// Landscape drawer: render the loop rows in their tighter form (ADR 0042).
     var compact: Bool = false
+    /// The loops alone: on an iPad's columns, with room under the transport, markers and snags are there
+    /// (`PracticeMarkersAndSnags`, ADR 0382 D4).
+    var loopsOnly: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -171,7 +171,7 @@ struct PracticeReference: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
                     .transition(.move(edge: .top).combined(with: .opacity))
-            } else if model.markerSelection.isActive {
+            } else if model.markerSelection.isActive, !loopsOnly {
                 MarkerSelectionBar(model: model)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
@@ -189,17 +189,13 @@ struct PracticeReference: View {
                                selection: model.loopSelectionSeam,               // ADR 0125
                                hintedLoopID: model.walkthroughHintedLoopID,      // ADR 0220 D4
                                compact: compact)
-                    MarkersPanel(markers: model.markers, expanded: $model.markersExpanded, // 11
-                                 onSeek: model.seekToMarker, onEdit: { model.editingMarker = StableRef(value: $0) },
-                                 onDelete: model.deleteMarker,
-                                 selection: model.markerSelectionSeam)
-                    // 12. Snags (ADR 0202) — last, and folded by default: the marks are made and
-                    // read on the waveform, and this is where you reach one to remove it, or hold it
-                    // to leave a line on it (ADR 0238).
-                    SnagsPanel(snags: model.snagsByTime, loopNames: model.loopNamesByUID,
-                               lines: model.snagLinesByUID,
-                               expanded: $model.snagsExpanded,
-                               onSeek: model.seekToSnag, onEdit: model.editSnagLine, onDelete: model.deleteSnag)
+                    if !loopsOnly {
+                        PracticeMarkersPanel(model: model, expanded: $model.markersExpanded) // 11
+                        // 12. Snags (ADR 0202) — last, and folded by default: the marks are made and
+                        // read on the waveform, and this is where you reach one to remove it, or hold it
+                        // to leave a line on it (ADR 0238).
+                        PracticeSnagsPanel(model: model, expanded: $model.snagsExpanded)
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -213,31 +209,30 @@ struct PracticeReference: View {
     }
 }
 
-/// The iPad's two columns (ADR 0382 D4), from `SongPlayerLayout.columnsFromWidth` of the player's own width:
-/// the header across the top, the cockpit on the left, and the loops, markers and snags on the right at
-/// `SongPlayerLayout.listWidth`. The waveform is what widens; the list stays about a phone's width.
-struct PracticeColumns: View {
-    @Bindable var model: WaveformPracticeModel
-    let listWidth: CGFloat
-    let waveform: WaveformHeight
+/// The song's markers panel, wired to the player: in the list under the loops, or under an iPad's transport
+/// (`PracticeMarkersAndSnags`). Each place keeps its own fold.
+struct PracticeMarkersPanel: View {
+    let model: WaveformPracticeModel
+    @Binding var expanded: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
-            SongPlayerHeader(model: model)
-                .padding(.horizontal, SongPlayerLayout.cockpitPadding)
-                .padding(.top, 4)
-                .padding(.bottom, 12)
-            HStack(spacing: 0) {
-                PracticeCockpit(model: model, layout: .columns, waveform: waveform) { EmptyView() }
-                    .padding(.horizontal, SongPlayerLayout.cockpitPadding)
-                    .padding(.bottom, 12)
-                Rectangle()
-                    .fill(PocketColor.surfaceSubtle)
-                    .frame(width: 1)
-                PracticeReference(model: model)
-                    .frame(width: listWidth)
-            }
-        }
+        MarkersPanel(markers: model.markers, expanded: $expanded,
+                     onSeek: model.seekToMarker, onEdit: { model.editingMarker = StableRef(value: $0) },
+                     onDelete: model.deleteMarker,
+                     selection: model.markerSelectionSeam)
+    }
+}
+
+/// The song's snags panel, wired to the player, wherever it sits (see `PracticeMarkersPanel`).
+struct PracticeSnagsPanel: View {
+    let model: WaveformPracticeModel
+    @Binding var expanded: Bool
+
+    var body: some View {
+        SnagsPanel(snags: model.snagsByTime, loopNames: model.loopNamesByUID,
+                   lines: model.snagLinesByUID,
+                   expanded: $expanded,
+                   onSeek: model.seekToSnag, onEdit: model.editSnagLine, onDelete: model.deleteSnag)
     }
 }
 

@@ -1952,8 +1952,13 @@ that observes and binds to it (ADR 0007). Its cockpit and loops/markers referenc
 list are extracted as `PracticeCockpit` / `PracticeReference`
 (`WaveformPracticeLayout.swift`) so the portrait (stacked) and landscape (full-width
 cockpit + a slide-in loops/markers drawer) layouts compose the same pieces, and so do the
-iPad's (ADR 0382 D4): a wider stack, and from 900 pt of the player's own width `PracticeColumns`,
-the cockpit beside the reference list. The pure `SongPlayerLayout` picks among the four from the
+iPad's (ADR 0382 D4): a wider stack, and from 900 pt of the player's own width `PracticeColumns`
+(its own file), the cockpit beside the loops. There the transport sits straight under the overview,
+and markers and snags stand side by side under it (`PracticeMarkersAndSnags`), at least 104 pt tall,
+which the waveform gives way to; each is open while it holds something, with a fold of its own, apart
+from the list's. In a player under 640 pt tall they stay under the loops, from the player's height and
+not from what the cockpit leaves, which swings while the window settles. The panels' wiring to the model
+is shared as `PracticeMarkersPanel` / `PracticeSnagsPanel`. The pure `SongPlayerLayout` picks among the four from the
 window's `WindowLayout` and the player's own size, which the sidebar narrows when it stands beside
 it, and sets the waveform's height (`WaveformHeight`): the phone's fixed 140 pt, the rail's leftover
 height, or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
@@ -1979,9 +1984,11 @@ click and backing-track hints, and the walkthrough now ends only when no beat is
 no hint is showing. The **hold tips** (ADR 0244) come after it: six controls report their bounds
 through one anchor preference (`.gestureHintTarget`, `Pocket/UI/GestureHintLayer.swift`) only while
 their tip is still in play, the panels' scroll view reports its visible frame (`.gestureHintViewport`),
-and one `.gestureHintLayer` over the whole screen asks the pure `GestureHintPolicy`
-(`Pocket/Core/Help/GestureHint.swift`) which tip, if any, to draw. Drawn there rather than on the
-control because a row's overlay is clipped by its scroll view and covered by the next row. The
+which holds each row to the scroll view round it (an iPad's columns have two: markers and snags under
+the transport, the loops beside them), and one `.gestureHintLayer` over the whole screen asks the pure
+`GestureHintPolicy` (`Pocket/Core/Help/GestureHint.swift`) which tip, if any, to draw. Drawn there
+rather than on the control because a row's overlay is clipped by its scroll view and covered by the
+next row. The
 retired set and the switch are two `UserDefaults` keys (`AppSettings+GestureHints`); the
 one-per-opening latch and the walkthrough-ran flag are the observable `GestureHintOpening`, in
 memory. An opening is a launch, or a return after `GestureHintPolicy.openingGap` (the practice log's

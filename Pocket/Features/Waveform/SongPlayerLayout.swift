@@ -20,7 +20,8 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// Wider than a phone but under `columnsFromWidth`: the phone's stack, with a waveform kept in proportion
     /// to its width (`waveformHeight`). An 11-inch iPad upright.
     case stacked
-    /// From `columnsFromWidth`: the cockpit on the left and the loops, markers and snags beside it.
+    /// From `columnsFromWidth`: the cockpit on the left and the loops beside it. Markers and snags go under the
+    /// transport when there's room (`listsUnderTransport`), and beside it, under the loops, when there isn't.
     case columns
 
     /// From this width of its own the player takes two columns. An 11-inch iPad upright (834 pt) stacks: two
@@ -71,9 +72,15 @@ enum SongPlayerLayout: Equatable, Sendable {
     static let cockpitPadding: CGFloat = 16
 
     /// The waveform's height for a waveform this wide: in proportion, between the phone's height and the cap.
-    /// It never stretches to fill the column's spare height; that sits above the transport.
+    /// It never stretches to fill the column's spare height; at `.columns` that goes to markers and snags.
     static func waveformHeight(forWidth width: CGFloat) -> CGFloat {
         (width / waveformAspect).clamped(to: phoneWaveformHeight...waveformHeightCap)
+    }
+
+    /// The cockpit's width at `.columns`: the player less the list beside it, its hairline, and the cockpit's
+    /// padding.
+    static func cockpitWidth(playerWidth: CGFloat) -> CGFloat {
+        playerWidth - listWidth(playerWidth: playerWidth) - 1 - 2 * cockpitPadding
     }
 
     /// The waveform's height in a player of this size.
@@ -91,10 +98,38 @@ enum SongPlayerLayout: Equatable, Sendable {
             let share = max(Self.phoneWaveformHeight, size.height * Self.stackedHeightShare)
             return .upTo(min(proportional, share))
         case .columns:
-            // The cockpit's column: the player less the list beside it, its hairline, and the cockpit's padding.
-            let column = size.width - Self.listWidth(playerWidth: size.width) - 1 - 2 * Self.cockpitPadding
-            return .upTo(Self.waveformHeight(forWidth: column))
+            return .upTo(Self.waveformHeight(forWidth: Self.cockpitWidth(playerWidth: size.width)))
         }
+    }
+
+    // MARK: - Markers and snags under the transport
+
+    /// At `.columns` the transport sits straight under the overview, and markers and snags take the height
+    /// under it, at least this much: a panel's name and one row. The waveform gives way to it first, as it does
+    /// to anything else in a short column. Tomisin, on the iPad, 2026-12-22: the waveform keeps its proportions,
+    /// so an 11-inch on its side had about 150 pt empty between the overview and a transport pinned to the
+    /// bottom. It leaves 166 pt now; an iPad mini on its side leaves 95, so its waveform gives about 9.
+    static let listsMinimumHeight: CGFloat = 104
+
+    /// From this height of its own the player has markers and snags under the transport. In a shorter window
+    /// they stay under the loops. The cockpit's rows besides the waveform measured about 300 pt (an iPad mini,
+    /// 2026-12-22), and the player's header 43, so a 140 pt waveform and `listsMinimumHeight` need about 590:
+    /// the rest is for larger text. Every full-screen iPad on its side is taller; a mini is 700.
+    static let listsUnderTransportFromHeight: CGFloat = 640
+
+    /// Whether markers and snags sit under the transport, in a player this tall. From its height and not from
+    /// what the cockpit leaves, which swings by 100 pt while the window settles, on launch and on turning, and
+    /// would move the panels between the columns (measured 2026-12-22).
+    static func listsUnderTransport(playerHeight: CGFloat) -> Bool {
+        playerHeight >= listsUnderTransportFromHeight
+    }
+
+    /// The least width each of the two panels gets side by side. Narrower, markers go over snags.
+    static let listsPanelMinimumWidth: CGFloat = 280
+
+    /// Whether markers and snags stand side by side under the transport, in a player this wide.
+    static func listsSideBySide(playerWidth: CGFloat) -> Bool {
+        cockpitWidth(playerWidth: playerWidth) >= 2 * listsPanelMinimumWidth + 16
     }
 }
 

@@ -66,10 +66,14 @@ extension View {
         modifier(GestureHintTargetModifier(hint: hint, isEligible: isEligible, scrolls: scrolls))
     }
 
-    /// Mark the scroll view whose rows report `scrolls: true`: the part of them that is visible.
+    /// Mark the scroll view whose rows report `scrolls: true`: the part of them that is visible. Each row
+    /// is held to its own scroll view, the nearest one round it: an iPad's columns have two, markers and
+    /// snags under the transport and the loops beside them (ADR 0382 D4).
     func gestureHintViewport() -> some View {
         transformAnchorPreference(key: GestureHintGeometryKey.self, value: .bounds) { geometry, anchor in
-            geometry.viewport = anchor
+            for (hint, target) in geometry.targets where target.scrolls && target.viewport == nil {
+                geometry.targets[hint]?.viewport = anchor
+            }
         }
     }
 
@@ -90,10 +94,11 @@ struct GestureHintGeometry {
     struct Target {
         var anchor: Anchor<CGRect>
         var scrolls: Bool
+        /// The scroll view it scrolls in, set by that scroll view's `.gestureHintViewport`.
+        var viewport: Anchor<CGRect>?
     }
 
     var targets: [GestureHint: Target] = [:]
-    var viewport: Anchor<CGRect>?
 }
 
 struct GestureHintGeometryKey: PreferenceKey {
@@ -103,7 +108,6 @@ struct GestureHintGeometryKey: PreferenceKey {
     static func reduce(value: inout GestureHintGeometry, nextValue: () -> GestureHintGeometry) {
         let next = nextValue()
         value.targets.merge(next.targets) { first, _ in first }
-        value.viewport = value.viewport ?? next.viewport
     }
 }
 
@@ -193,12 +197,11 @@ private struct GestureHintLayer: ViewModifier {
     /// scroll view. A tag pointing at something half off the edge points at nothing the player can hold.
     private func onScreen(_ geometry: GestureHintGeometry, in proxy: GeometryProxy,
                           bounds: CGRect) -> Set<GestureHint> {
-        let viewport = geometry.viewport.map { proxy[$0] }
-        return Set(geometry.targets.compactMap { hint, target -> GestureHint? in
+        Set(geometry.targets.compactMap { hint, target -> GestureHint? in
             let rect = proxy[target.anchor].insetBy(dx: 1, dy: 1)
             guard bounds.contains(rect) else { return nil }
             if target.scrolls {
-                guard let viewport, viewport.contains(rect) else { return nil }
+                guard let viewport = target.viewport.map({ proxy[$0] }), viewport.contains(rect) else { return nil }
             }
             return hint
         })

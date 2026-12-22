@@ -171,4 +171,44 @@ final class SongPlayerLayoutTests: XCTestCase {
         XCTAssertEqual(SongPlayerLayout.listWidth(playerWidth: 1376), 420)
         XCTAssertEqual(SongPlayerLayout.listWidth(playerWidth: 1100), 374, accuracy: 0.01)
     }
+
+    // MARK: - Markers and snags under the transport (2026-12-22)
+
+    /// Every full-screen iPad with columns has them under the transport: on its side, the 11-inches, the mini
+    /// (the shortest, a 700 pt player) and the 13-inch, and the 13-inch upright too.
+    func testEveryFullScreenIPadWithColumnsHasThemUnderTheTransport() {
+        let iPads: [(width: CGFloat, height: CGFloat)] = [(1194, 834), (1210, 834), (1133, 744), (1376, 1032),
+                                                          (1032, 1376)]
+        for iPad in iPads {
+            let place = "\(iPad.width) × \(iPad.height)"
+            XCTAssertEqual(player(iPad.width, iPad.height).layout, .columns, place)
+            XCTAssertTrue(SongPlayerLayout.listsUnderTransport(playerHeight: iPad.height - 24 - 20), place)
+        }
+    }
+
+    /// A window made short keeps them under the loops, where a 140 pt waveform, the cockpit's other rows (about
+    /// 300 pt), the header (43) and their least height no longer fit.
+    func testAShortWindowKeepsThemUnderTheLoops() {
+        let edge = SongPlayerLayout.listsUnderTransportFromHeight
+        XCTAssertTrue(SongPlayerLayout.listsUnderTransport(playerHeight: edge))
+        XCTAssertFalse(SongPlayerLayout.listsUnderTransport(playerHeight: edge - 0.5))
+        XCTAssertFalse(SongPlayerLayout.listsUnderTransport(playerHeight: 560), "a short window with columns")
+        XCTAssertGreaterThanOrEqual(edge, 43 + 300 + 140 + SongPlayerLayout.listsMinimumHeight)
+    }
+
+    /// Side by side where each panel gets 280 pt; markers over snags below that, as beside the sidebar on an
+    /// 11-inch on its side. On the main actor, and read into a constant first: the sidebar's width is a view's.
+    @MainActor
+    func testTheyStandSideBySideWhereEachHasRoom() {
+        let sidebar = HomeSidebar.width
+        XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 1194), "an 11-inch on its side")
+        XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 1133), "a mini on its side")
+        XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 1032), "a 13-inch upright")
+        XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 1376 - sidebar), "a 13-inch beside the sidebar")
+        XCTAssertFalse(SongPlayerLayout.listsSideBySide(playerWidth: 1194 - sidebar), "an 11-inch beside it")
+        // The edge: a 576 pt cockpit holds two 280 pt panels and the 16 pt between them.
+        XCTAssertEqual(SongPlayerLayout.cockpitWidth(playerWidth: 969), 576, accuracy: 0.01)
+        XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 969))
+        XCTAssertFalse(SongPlayerLayout.listsSideBySide(playerWidth: 968.5))
+    }
 }

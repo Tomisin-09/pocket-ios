@@ -9,7 +9,9 @@
   sidebar) is built on `pocket-566-ipad-sidebar`, which rewrote D3 on 2026-12-21: the sidebar stands
   beside Home's stack and no root is swapped. Tomisin settled two of its questions the same day (D3).
   Slice 3 (the song player) is built on `pocket-568-ipad-player`, from slice 2's branch, on 2026-12-22.
-  It set the numbers D4 left to it.
+  It set the numbers D4 left to it. The same day, on the iPad, Tomisin moved the player's transport up,
+  with markers and snags under it (built on `pocket-569-ipad-transport-up`), and decided how the song's tab
+  sits beside the player, for a slice of its own (both D4).
 - **Date:** 2026-12-20
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
@@ -192,9 +194,25 @@ As the mockup shows them:
   In landscape, with the sidebar hidden, it has two. The number is tuned on the device.
   - *Set in slice 3:* the list column takes 34% of the player's width, between 360 and 420 pt (the
     mockup gave it 404 of 1194). The header runs across both columns. The spare height in the left
-    column sits above the transport, which stays at the bottom, as the mockup draws it. The pure
+    column sat above the transport, which stayed at the bottom, as the mockup draws it, until the change
+    below. The pure
     `SongPlayerLayout` holds all of it, and on an iPhone gives the player it had: upright, a 140 pt
     waveform; on its side, the rail.
+  - *Changed on the iPad, 2026-12-22* (`pocket-569-ipad-transport-up`). Tomisin, of the 11-inch on its
+    side: the waveform's proportions leave *"a lot of space between it and the transport bar"*, about
+    150 pt, more with the overview off. *"I'm thinking maybe we could move the transport bar up, then put
+    the markers and snag panels side by side below it."* So at columns the transport sits straight under
+    the overview, and markers and snags stand side by side under it, with the rest of the column, at least
+    104 pt: a panel's name and one row. The waveform gives way to that, as to anything else in a short
+    column; an iPad mini on its side gives about 9 pt. They are side by side where each gets 280 pt, and
+    one over the other below that, as beside the sidebar on an 11-inch. Each is open while it holds
+    something, since there an open panel pushes nothing down, and says *None* while it doesn't, so a first
+    marker opens it; it folds apart from the list's panel. A player under 640 pt tall keeps them under the
+    loops. That is decided from its height and not from what the cockpit leaves, which swung by about
+    100 pt while the window settled, on launch and on turning, and would have moved the panels between the
+    columns (measured on the simulators). The loops have the right-hand column to themselves, and the
+    corner under them is the tab's (below). What was traded: the transport no longer sits in one place at
+    the bottom; it moves with the overview and the window.
 - **The waveform keeps its proportions** (Tomisin, 2026-12-20: *"It looks more proportional in the
   earlier mock up than the latest one, could we ensure that it's proportional when built"*).
   - It is drawn as the phone draws it (`WaveformCanvas`): the calmer bar heights of ADR 0049, and bars
@@ -202,8 +220,8 @@ As the mockup shows them:
     reflection, 60% of the bar, sits under the line.
   - Its height follows its width at about the first canvas's ratio, 262 pt for a 722 pt column, so about
     2.8 : 1. It stays between the phone's 140 pt and a cap the player's slice sets. It doesn't stretch to
-    fill the column's spare height, as the phone's landscape waveform does; the spare height sits above
-    the transport.
+    fill the column's spare height, as the phone's landscape waveform does; the spare height is markers'
+    and snags', under the transport (since 2026-12-22, above).
   - The second canvas draws it taller (340 pt at 754 pt) with mirrored bars, so it is not the reference
     for the waveform. The player's slice puts the rule in a pure, tested function, and renders the
     waveform at each width beside the first canvas.
@@ -213,8 +231,23 @@ As the mockup shows them:
     an 11-inch upright still gets its full 291 pt. In a column short of height the waveform gives way,
     down to 140 pt, before anything else is squeezed. On an 11-inch iPad on its side the built waveform
     is 278 pt in a 766 pt column (the M5 simulator's 1210 pt window), the canvas's 262 in 722.
-- **The song's tab beside the player** is wanted, but not a priority (Tomisin). It is not decided here.
-  The mockup's tab column shows the room it would take.
+- **The song's tab beside the player** was wanted, but not a priority (Tomisin, 2026-12-20). Decided on
+  2026-12-22, for a slice of its own, which writes its own ADR for how it's built. Tomisin, with markers
+  and snags under the transport: *"if we leave the loops panel where it is, the tabs panel could fit into
+  the bottom right quadrant"*. The song's tab (`SongTabView`, ADR 0232 D10) draws rows of 4 bars at a
+  phone's width, so the 360–420 pt column fits it unchanged. Five calls, Tomisin's answers *"Yes, I'm happy with
+  this"*, *"Yes this makes sense"*, *"I agree"*, *"I agree"*, and *"yes"* to the recommendation for the
+  third:
+  1. **It follows the playhead:** it scrolls to the row being played and marks it.
+  2. **It shares the column with the loops:** the loops take what they need up to half the column, then
+     scroll; the tab gets the rest, at least one row.
+  3. **A song with no notes worked out has no panel:** one folded row under the loops, *Tab · None*, as
+     Snags says it. Open, it is one line, that notes worked out in Active listening show here as tab, and
+     **Active listening** for the loop being played (the line alone with no loop). Once any loop has notes
+     the row becomes the panel; stretches not worked out are thin empty rows, as on the map. Nothing is
+     filled in for the player: a tab is never typed, imported or detected (0225, as 0235 amends it).
+  4. **It is read-only there:** a tap on a row jumps the song to it, and writing stays in the map.
+  5. **Only with two columns:** stacked, there is no corner for it.
 - **A running exercise and the routine player:** the step chart widens and the sidebar hides (D3).
 - **The Metronome:** the tempo on the left; the band, the chord card and the automator on the right.
 - **The Journal:** the timeline, with the practice log beside it at **Sidebar**.
@@ -368,8 +401,8 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 - This change writes the back edges in 0105 (§2 no longer holds; §4 and §5 are scheduled) and in 0042
   (the iPad). `docs/directions-2026-09.md` §3, whose item 4 still says *`UIRequiresFullScreen`*, and
   `docs/backlog.md` (*iPhone Duo, iPad and sync*) now point here.
-- Still open, and not decided here: sync, more than one window, the tab beside the player, and panels
-  the person arranges.
+- Still open, and not decided here: sync, more than one window, and panels the person arranges. The tab
+  beside the player is decided (D4) and not built.
 - Questions the second canvas raised, for the slice that builds each screen:
   - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
     closing it ends the session. As a sidebar row it has no Back, and picking another row would remove
@@ -382,3 +415,5 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
     a 560 pt waveform in a column 1300 pt tall. Stacked, it would get a 300 pt waveform across the width
     and the list below. Columns only when the player is also wider than it is tall would do that; every
     other full-screen iPad gets the same answer either way. Built as D4 says until Tomisin decides.
+    Since 2026-12-22 that height holds markers and snags, under the transport (D4), so it is no longer
+    empty; the stacked alternative stays unbuilt unless Tomisin wants it.

@@ -35,6 +35,11 @@ final class WaveformPracticeModel {
     /// Snags start folded (ADR 0202 D2): the panel is a way to reach and remove marks, not a list
     /// anyone opens the screen to read, and an open one would push Loops and Markers down.
     var snagsExpanded = false
+    /// Under an iPad's transport (`PracticeMarkersAndSnags`, ADR 0382 D4) markers and snags are open whenever
+    /// they hold something, since side by side an open panel pushes nothing down; empty, they say *None*, as
+    /// the list does. `nil` until the player folds or opens one there, which then stays, apart from the list's.
+    var markersOpenUnderTransport: Bool?
+    var snagsOpenUnderTransport: Bool?
 
     /// Pinch-to-zoom: the fraction of the song the detail waveform shows (`1` =
     /// whole song). Paired with `viewportStart` to form the `viewport` window.
