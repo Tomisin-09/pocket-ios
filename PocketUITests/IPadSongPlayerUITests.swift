@@ -12,8 +12,9 @@ import XCTest
 /// real iPad's window, both ways up.
 final class IPadSongPlayerUITests: UITestCase {
 
-    /// What the test reads on the player.
-    private struct Player {
+    /// What the test reads on the player. On the main actor: CI's Xcode 16.4 holds `XCUIApplication`'s queries
+    /// to it, and refused this struct without it (2026-12-22); Xcode 26.5 lets it through.
+    @MainActor private struct Player {
         let app: XCUIApplication
         var waveform: XCUIElement { app.otherElements["Waveform"] }
         /// The panels' headers, whose labels go on with their state. Not the phone's drawer button.
