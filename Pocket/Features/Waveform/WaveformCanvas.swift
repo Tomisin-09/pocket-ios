@@ -122,10 +122,10 @@ struct WaveformView: View {
     /// component previews/call sites that don't care opt out for free.
     var onTouchBegan: () -> Void = {}
     var onTouchEnded: () -> Void = {}
-    /// When true the waveform flexes to fill the available vertical space instead of its
-    /// fixed portrait height — landscape gives it the leftover room so the transport still
-    /// pins to the bottom (ADR 0042). The canvas is geometry-driven, so it adapts for free.
-    var fillsHeight: Bool = false
+    /// How tall it's drawn: the phone's fixed 140 pt; the short window's leftover height, so the transport
+    /// still pins to the bottom (ADR 0042); or in proportion to its width on a wider screen (ADR 0382 D4).
+    /// The canvas is geometry-driven, so it adapts for free: more width is more bars at the same spacing.
+    var height: WaveformHeight = .fixed(SongPlayerLayout.phoneWaveformHeight)
     /// Whether the active marker's label floats over the timeline (P2 setting, default on).
     /// Off ⇒ triangles / count chips still draw, but labels live only in the Markers panel.
     var showsMarkerLabels: Bool = true
@@ -177,7 +177,7 @@ struct WaveformView: View {
             .gesture(dragGesture(width: geo.size.width))
             .simultaneousGesture(magnifyGesture)
         }
-        .frame(minHeight: fillsHeight ? 120 : 140, maxHeight: fillsHeight ? .infinity : 140)
+        .frame(minHeight: height.minimum, maxHeight: height.maximum)
         .accessibilityElement()
         .accessibilityLabel("Waveform")
         .accessibilityHint("Tap to seek, drag to scrub, hold-drag to set a loop, pinch to zoom")

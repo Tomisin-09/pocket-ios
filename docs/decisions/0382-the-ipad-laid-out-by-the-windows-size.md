@@ -8,6 +8,8 @@
   `pocket-561-ipad-adr`. Slice 1 (foundations) is built on `pocket-562-ipad-foundations`. Slice 2 (the
   sidebar) is built on `pocket-566-ipad-sidebar`, which rewrote D3 on 2026-12-21: the sidebar stands
   beside Home's stack and no root is swapped. Tomisin settled two of its questions the same day (D3).
+  Slice 3 (the song player) is built on `pocket-568-ipad-player`, from slice 2's branch, on 2026-12-22.
+  It set the numbers D4 left to it.
 - **Date:** 2026-12-20
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
@@ -188,6 +190,11 @@ As the mockup shows them:
   stacks, as on the phone. The waveform is what widens. An 11-inch iPad in portrait (834 pt) stacks,
   as the mockup draws it: two columns there would leave the waveform about 410 pt beside a 360 pt list.
   In landscape, with the sidebar hidden, it has two. The number is tuned on the device.
+  - *Set in slice 3:* the list column takes 34% of the player's width, between 360 and 420 pt (the
+    mockup gave it 404 of 1194). The header runs across both columns. The spare height in the left
+    column sits above the transport, which stays at the bottom, as the mockup draws it. The pure
+    `SongPlayerLayout` holds all of it, and on an iPhone gives the player it had: upright, a 140 pt
+    waveform; on its side, the rail.
 - **The waveform keeps its proportions** (Tomisin, 2026-12-20: *"It looks more proportional in the
   earlier mock up than the latest one, could we ensure that it's proportional when built"*).
   - It is drawn as the phone draws it (`WaveformCanvas`): the calmer bar heights of ADR 0049, and bars
@@ -200,6 +207,12 @@ As the mockup shows them:
   - The second canvas draws it taller (340 pt at 754 pt) with mirrored bars, so it is not the reference
     for the waveform. The player's slice puts the rule in a pure, tested function, and renders the
     waveform at each width beside the first canvas.
+  - *Set in slice 3:* the ratio is the first canvas's exactly, 722 : 262 (about 2.76 : 1), and the cap
+    is **300 pt**, under the second canvas's 340. A 13-inch iPad on its side reaches it. Upright, the
+    stacked waveform takes at most 30% of the player's height, so the list keeps room in a short window;
+    an 11-inch upright still gets its full 291 pt. In a column short of height the waveform gives way,
+    down to 140 pt, before anything else is squeezed. On an 11-inch iPad on its side the built waveform
+    is 278 pt in a 766 pt column (the M5 simulator's 1210 pt window), the canvas's 262 in 722.
 - **The song's tab beside the player** is wanted, but not a priority (Tomisin). It is not decided here.
   The mockup's tab column shows the room it would take.
 - **A running exercise and the routine player:** the step chart widens and the sidebar hides (D3).
@@ -281,8 +294,10 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   - *Jump back in* and a tapped reminder land beside the sidebar;
   - a row asks before it loses work, with the keyboard up.
 
-  That the player shows two columns in landscape and stacks in portrait joins them with slice 3. No UI
-  test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job.
+  That the player shows two columns in landscape and stacks in portrait joined them with slice 3
+  (`IPadSongPlayerUITests`), which also measures the waveform against D4's ratio both ways up. No UI
+  test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and
+  the player's at every width are `SongPlayerLayoutTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own
   screens don't have, and turns the phone for its landscape layout, which an iPad's window doesn't use.
   The iPad's tests grow in their own plan.

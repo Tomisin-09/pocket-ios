@@ -1,9 +1,10 @@
+import SwiftData
 import SwiftUI
 
 // Component-level previews for the waveform practice screen. Each one isolates a
 // single section so it can be iterated on its own (brief §5 wants each section's
-// states designed, not just the happy-path screen). The full-screen preview
-// lives next to the screen in `WaveformPracticeView.swift`.
+// states designed, not just the happy-path screen). The phone's full-screen preview
+// lives next to the screen in `WaveformPracticeView.swift`; the iPad's are at the end.
 //
 // Tip: in Xcode, "pin" any of these (the pin icon in the canvas) so it stays
 // live while files are edited elsewhere.
@@ -306,4 +307,24 @@ private extension TempoEstimator.Reading {
         AudioLoadingOverlay()
     }
     .preferredColorScheme(.dark)
+}
+
+// An 11-inch iPad both ways up (ADR 0382 D4): two columns on its side, the phone's stack upright with the
+// waveform in proportion. The player reads the size it's given, so a frame is enough.
+#Preview("Song player — iPad on its side") {
+    songPlayerPreview(width: 1194, height: 834)
+}
+
+#Preview("Song player — iPad upright") {
+    songPlayerPreview(width: 834, height: 1194)
+}
+
+@MainActor private func songPlayerPreview(width: CGFloat, height: CGFloat) -> some View {
+    // swiftlint:disable:next force_try
+    let container = try! ModelContainer(for: Song.self, configurations: .init(isStoredInMemoryOnly: true))
+    let song = Song.sample()
+    container.mainContext.insert(song)
+    return WaveformPracticeView(song: song, context: container.mainContext)
+        .modelContainer(container)
+        .frame(width: width, height: height)
 }

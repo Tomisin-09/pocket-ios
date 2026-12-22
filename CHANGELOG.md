@@ -640,6 +640,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **The song player on an iPad** (ADR 0382 D4, slice 3; Debug builds only). From 900 pt of its own width
+  the player takes two columns: the speed bar, the waveform, the overview and the transport on the left,
+  and the loops, markers and snags beside them, about a third of the width. An 11-inch iPad on its side
+  has two, with the sidebar hidden or shown; upright it keeps the phone's stack. The waveform keeps its
+  proportions: about 2.76 times as wide as it is tall, the first mockup's, never under the phone's
+  140 pt or over 300, so a wider screen shows more bars rather than taller ones. The spare height sits
+  above the transport, which stays at the bottom. `SongPlayerLayout` is the pure rule
+  (`SongPlayerLayoutTests`), and `iPad smoke` gains `IPadSongPlayerUITests`, which turns an 11-inch
+  iPad both ways. On an iPhone the player is as it was, upright and on its side.
 - **The iPad's sidebar** (ADR 0382 D3, slice 2; Debug builds only). On an 11-inch iPad on its side, a
   sidebar stands beside the screen: Home, Practice, Metronome, Song library, Journal, Toolkit, Puzzles and
   Settings, with **+** in its header. Upright, it opens over the screen from its button. A song or a run

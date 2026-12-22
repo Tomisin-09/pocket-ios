@@ -1,17 +1,19 @@
 import SwiftUI
 
-// Portrait and landscape (ADR 0042) compose the same two pieces — the fixed practice
-// cockpit and the loops/markers reference list — so the layout lives here as shared views
-// rather than duplicated inline in `WaveformPracticeView`.
+// Every layout of the player — the phone upright and on its side (ADR 0042), and the iPad's stack and
+// columns (ADR 0382 D4) — composes the same two pieces, the fixed practice cockpit and the loops/markers
+// reference list, so they live here as shared views rather than duplicated inline in `WaveformPracticeView`.
 
 /// The fixed practice cockpit (brief items 3–8): a header slot (the song strip in portrait,
 /// a compact back/title/menu bar in landscape), speed bar, the mode/AB status line, the
-/// waveform, ruler, minimap, and transport. `landscape` tightens the rhythm, slims the
+/// waveform, ruler, minimap, and transport. The short window's `.rail` tightens the rhythm, slims the
 /// speed + transport bars, and lets the waveform flex to fill the leftover height so the
-/// transport always pins to the bottom (ADR 0042).
+/// transport always pins to the bottom (ADR 0042). At `.columns` the waveform keeps its proportions and
+/// the spare height goes above the transport instead, which pins to the bottom too (ADR 0382 D4).
 struct PracticeCockpit<Header: View>: View {
     @Bindable var model: WaveformPracticeModel
-    var landscape: Bool = false
+    var layout: SongPlayerLayout = .phone
+    var waveform: WaveformHeight = .fixed(SongPlayerLayout.phoneWaveformHeight)
     @ViewBuilder var header: () -> Header
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// P1c — hide the full-song minimap strip when the user turns it off (default on).
@@ -20,6 +22,8 @@ struct PracticeCockpit<Header: View>: View {
     /// P2 — float a marker's label over the timeline as the playhead nears it (default on).
     @AppStorage(AppSettings.Key.waveformMarkerLabels)
     private var markerLabelsVisible = AppSettings.waveformMarkerLabelsDefault
+
+    private var landscape: Bool { layout == .rail }
 
     var body: some View {
         // Derived once per *real* change, not once per display frame. `loops` and `markers`
@@ -64,14 +68,20 @@ struct PracticeCockpit<Header: View>: View {
                              markers: waveformMarkers,
                              snags: snagFractions,
                              beats: model.beatGrid,
-                             landscape: landscape,
+                             height: waveform,
                              showsMarkerLabels: markerLabelsVisible)
+                // Short of room, a proportional waveform gives up height before anything else is squeezed:
+                // it is sized first, from 140 pt up to its proportion, and the rest share what's left.
+                .layoutPriority(waveform.isProportional ? 1 : 0)
             TimeRuler(start: model.viewport.start * model.duration,      // 6
                       end: model.viewport.end * model.duration)
             if minimapVisible {
                 PlayheadMinimap(model: model,                            // 7
                                 activeLoop: activeLoop,
                                 markers: markers)
+            }
+            if layout == .columns {
+                Spacer(minLength: 0)    // the spare height, above the transport (ADR 0382 D4)
             }
             transport                                                   // 8
         }
@@ -200,5 +210,67 @@ struct PracticeReference: View {
         .opacity(model.isRangeEditing ? 0.25 : 1)
         .disabled(model.isRangeEditing)
         .animation(.easeOut(duration: 0.2), value: model.isRangeEditing)
+    }
+}
+
+/// The iPad's two columns (ADR 0382 D4), from `SongPlayerLayout.columnsFromWidth` of the player's own width:
+/// the header across the top, the cockpit on the left, and the loops, markers and snags on the right at
+/// `SongPlayerLayout.listWidth`. The waveform is what widens; the list stays about a phone's width.
+struct PracticeColumns: View {
+    @Bindable var model: WaveformPracticeModel
+    let listWidth: CGFloat
+    let waveform: WaveformHeight
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SongPlayerHeader(model: model)
+                .padding(.horizontal, SongPlayerLayout.cockpitPadding)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
+            HStack(spacing: 0) {
+                PracticeCockpit(model: model, layout: .columns, waveform: waveform) { EmptyView() }
+                    .padding(.horizontal, SongPlayerLayout.cockpitPadding)
+                    .padding(.bottom, 12)
+                Rectangle()
+                    .fill(PocketColor.surfaceSubtle)
+                    .frame(width: 1)
+                PracticeReference(model: model)
+                    .frame(width: listWidth)
+            }
+        }
+    }
+}
+
+/// The player's header everywhere but the short window's rail: Back, the sidebar's button where there is one,
+/// and the song strip. The navigation bar is hidden, so Back is drawn here, inline, letting the title sit
+/// just under the status bar.
+struct SongPlayerHeader: View {
+    let model: WaveformPracticeModel
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            SongPlayerBackButton()
+            SidebarRoomButton()
+            SongStrip(song: model.song, onHoldTitle: model.holdTitle,
+                      onTapShift: { model.showingSongEdit = true })
+        }
+        .clearOfWindowControls()    // in an iPad's window, its buttons sit where Back is
+    }
+}
+
+/// The compact circular back chevron every layout draws, now that the system nav bar is hidden.
+struct SongPlayerBackButton: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button { dismiss() } label: {
+            Image(systemName: "chevron.left")
+                .font(.futura(size: 16, weight: .semibold))
+                .foregroundStyle(PocketColor.textPrimary)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(PocketColor.surfaceStandard))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Back to library")
     }
 }
