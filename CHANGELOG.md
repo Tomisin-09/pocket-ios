@@ -575,6 +575,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **On iOS 18, a marker shows the moment you drop it.** With the song stopped, a new marker took 3 to 6
+  seconds to reach the Markers panel and the waveform. A snag is added the same way now.
 - **Count the notes keeps the pass you counted when you play the loop again** (ADR 0374 D5). Now and then,
   pressing play after counting took the pass off the list and switched **Save** off until the loop came
   round. A note tapped before then started a pass that Save would have kept instead.
@@ -640,13 +642,19 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **On an iPad, the transport sits under the overview, with markers and snags under it** (ADR 0382 D4;
+  Debug builds only). With two columns the transport no longer stays at the bottom: an 11-inch on its side
+  had about 150 pt empty between it and the overview. Markers and snags stand side by side in that height
+  instead, and the loops have the right-hand column to themselves. Each panel is open while it holds
+  something and says *None* while it doesn't, so a first marker opens it; it folds apart from the list's
+  panel. They take at least 104 pt, which the waveform gives way to: about 9 pt on an iPad mini on its side.
+  A window under 640 pt tall keeps them under the loops. `IPadSongPlayerUITests` drops a marker there.
 - **The song player on an iPad** (ADR 0382 D4, slice 3; Debug builds only). From 900 pt of its own width
   the player takes two columns: the speed bar, the waveform, the overview and the transport on the left,
   and the loops, markers and snags beside them, about a third of the width. An 11-inch iPad on its side
   has two, with the sidebar hidden or shown; upright it keeps the phone's stack. The waveform keeps its
   proportions: about 2.76 times as wide as it is tall, the first mockup's, never under the phone's
-  140 pt or over 300, so a wider screen shows more bars rather than taller ones. The spare height sits
-  above the transport, which stays at the bottom. `SongPlayerLayout` is the pure rule
+  140 pt or over 300, so a wider screen shows more bars rather than taller ones. `SongPlayerLayout` is the pure rule
   (`SongPlayerLayoutTests`), and `iPad smoke` gains `IPadSongPlayerUITests`, which turns an 11-inch
   iPad both ways. On an iPhone the player is as it was, upright and on its side.
 - **The iPad sidebar's tests wait for the sidebar to arrive.** On iPadOS 18.5 a row tapped while the

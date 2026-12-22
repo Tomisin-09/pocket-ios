@@ -67,6 +67,17 @@ tuition.
       Found as a CI flake in My tabs (`MyTabsUITests`, 2026-11-20): the tap on a
       tab just written opened nothing, on a list at rest.
 
+## When you attach a new row to a model the screen is showing
+
+- [ ] **Attach it from the parent's side: `song.markers.append(marker)`, not
+      `marker.song = song`.** Both persist the same. But on iOS 18 setting the
+      child's to-one side doesn't announce the parent's to-many property to the
+      views observing it, and nothing redraws. A marker dropped with the song
+      stopped reached the Markers panel and the waveform 3 to 6 seconds late;
+      on iOS 26 it showed at once, so only CI's iOS 18.5 iPad would have seen it.
+      `createLoop` hides the same gap by also setting `activeLoopID`, which redraws
+      the screen. Found 2026-12-22 by `IPadSongPlayerUITests` on iOS 18.5.
+
 ## When two contexts write rows that point at the same model
 
 - [ ] **Delete in the context that inserted the rows sharing a target, never a sibling.** A sandbox

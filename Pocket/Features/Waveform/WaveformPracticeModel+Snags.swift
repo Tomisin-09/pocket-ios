@@ -19,7 +19,9 @@ extension WaveformPracticeModel {
                         speed: speed,
                         loopUID: activeLoop?.uid)
         context.insert(snag)
-        snag.song = song           // attach → persists, and cascades with the song
+        // From the song's side, as a marker is (`dropMarkerAtPlayhead`): on iOS 18 setting `snag.song`
+        // didn't announce `song.snags`, which the Snags panel observes.
+        song.snags.append(snag)    // attach → persists, and cascades with the song
         haptic(.medium)
     }
 

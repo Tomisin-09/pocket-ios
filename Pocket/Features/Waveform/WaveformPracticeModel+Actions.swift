@@ -134,7 +134,9 @@ extension WaveformPracticeModel {
         let label = AutoName.nextMarker(existing: markers.map(\.label))
         let marker = Marker(seconds: playheadFraction * duration, label: label)
         context.insert(marker)
-        marker.song = song          // attach → shows in `markers`, persists
+        // Attached from the song's side: `song.markers` is what the screen observes. On iOS 18 setting
+        // `marker.song` didn't announce it, and a marker dropped at rest showed 3 to 6 seconds late.
+        song.markers.append(marker)     // attach → shows in `markers`, persists
         haptic(.medium)
     }
 
