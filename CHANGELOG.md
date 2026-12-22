@@ -652,6 +652,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   Done screen and the session's end stand in a centred 700 pt column. `RunScreenLayout` is the pure rule
   (`RunScreenLayoutTests`), and `iPad smoke` gains `IPadRunUITests`, which measures the chart both ways up
   and paused under a drill's fretboard. On an iPhone the run screens are as they were.
+- **The iPad sidebar's tests pass on every iPad the simulator has.** They were written on an 11-inch, and two
+  failed elsewhere, on main too. *Upright it opens over the screen* has nothing to open over on a 13-inch,
+  which is 1032 pt wide upright and keeps the sidebar beside it (`WindowLayout.sidebarFromWidth`, 1000 pt):
+  there it checks the sidebar is beside and skips the rest. *A row asks before losing work* tapped Journal
+  while typing, and on an iPad mini on its side the keyboard squeezes the sidebar to Home, Practice and
+  Settings; it asks from Practice instead. To stay, it taps outside the question on the writer's title: the
+  fixed point it used landed on the tab's Rhythm row on a mini, whose sheet then covered the sidebar. Its
+  taps that open something are tried again if the simulator loses one, as Toolkit's first tap was, which
+  left no *My tabs* to find, and it types into the tab's title once the field holds the keyboard. *Jump
+  back in and a reminder land with the sidebar* waits for the sidebar to slide away before asking for it
+  back: until then it lies over the button that brings it back, which has no point to tap.
 - **On an iPad, the transport sits under the overview, with markers and snags under it** (ADR 0382 D4;
   Debug builds only). With two columns the transport no longer stays at the bottom: an 11-inch on its side
   had about 150 pt empty between it and the overview. Markers and snags stand side by side in that height
