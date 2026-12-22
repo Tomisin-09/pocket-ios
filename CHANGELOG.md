@@ -649,6 +649,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   above the transport, which stays at the bottom. `SongPlayerLayout` is the pure rule
   (`SongPlayerLayoutTests`), and `iPad smoke` gains `IPadSongPlayerUITests`, which turns an 11-inch
   iPad both ways. On an iPhone the player is as it was, upright and on its side.
+- **The iPad sidebar's tests wait for the sidebar to arrive.** On iPadOS 18.5 a row tapped while the
+  sidebar was still sliding in did nothing, so *Upright it opens over the screen* failed every time on a
+  Home left seeded by the test before it, which slows the slide; slice 2's own build failed the same way.
+  The row is now tapped once it stops moving. *A row asks before losing work* taps *Toolkit* again if the
+  tap straight after *Leave* is lost, and still fails if the row asks a second time.
 - **The iPad's sidebar** (ADR 0382 D3, slice 2; Debug builds only). On an 11-inch iPad on its side, a
   sidebar stands beside the screen: Home, Practice, Metronome, Song library, Journal, Toolkit, Puzzles and
   Settings, with **+** in its header. Upright, it opens over the screen from its button. A song or a run
