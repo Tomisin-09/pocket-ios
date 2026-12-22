@@ -71,6 +71,8 @@ struct LoopRunView: View {
     /// Practice-take recording over this loop (ADR 0069, slice 2) — mic-only capture that rides the
     /// running transport, owned so it can be finalized on run-stop / screen exit.
     @State var recorder = RecordingController()
+    /// What sizes an iPad's step chart: the screen, and the room it has left (ADR 0382 D4).
+    @State private var stairsMeasure = RunStairsMeasure()
 
     var current: LoopSetupState {
         LoopSetupState(working: working, command: command, shape: shape,
@@ -114,7 +116,9 @@ struct LoopRunView: View {
                                             onOpen: openSettings)
                     }
                     // Shown stopped or paused; while it plays the line under the tempo (ADR 0371 D1, D4).
-                    if model.transport != .playing { stairs }
+                    if model.transport != .playing {
+                        stairs.barHeight(stairsMeasure.bars)
+                    }
                     if !isRunning, isDirty { saveChangesButton }
                     if isRunning { runNoteCard }
                     if showsReviewBar {
@@ -127,7 +131,14 @@ struct LoopRunView: View {
                 }
                 .padding(24)
                 .animation(.easeInOut(duration: 0.2), value: isDirty)
+                // With the chart in it, the room the chart has; without, it says nothing about the chart.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    if model.transport != .playing { stairsMeasure.laidOut(content: height) }
+                }
             }
+            // What the screen shows between its navigation bar, or the routine's strip, and its transport: the
+            // scroll view's own height, without its insets, which are the window's (`ExerciseRunView`).
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stairsMeasure.shown = $0 }
             .scrollDismissesKeyboard(.interactively)
         }
         .background(PocketColor.background.ignoresSafeArea())
@@ -144,6 +155,8 @@ struct LoopRunView: View {
         }
         .routineSessionChrome(routineContext)
         .safeAreaInset(edge: .bottom) { transport }
+        // Read, not laid out: the screen under the navigation bar, transport and all.
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { stairsMeasure.screen = $0 }
         .overlay { if showCountIn { RoutineCountInOverlay(onComplete: countInFinished) } }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         .onAppear { seedIfNeeded(); armIfBlockRecords() }
@@ -292,5 +305,15 @@ struct LoopRunView: View {
     let loop = Loop(name: "Chorus solo", start: 0.2, end: 0.4, speed: 0.7, repeats: 0)
     loop.commandTempo = 0.85
     return NavigationStack { LoopRunView(loop: loop) }
+        .preferredColorScheme(.dark)
+}
+
+// An 11-inch iPad on its side (ADR 0382 D4): the step chart as tall as its share of the screen's height, or the
+// room it has left.
+#Preview("Loop run — iPad on its side") {
+    let loop = Loop(name: "Chorus solo", start: 0.2, end: 0.4, speed: 0.7, repeats: 0)
+    loop.commandTempo = 0.85
+    return NavigationStack { LoopRunView(loop: loop) }
+        .frame(width: 1194, height: 834)
         .preferredColorScheme(.dark)
 }

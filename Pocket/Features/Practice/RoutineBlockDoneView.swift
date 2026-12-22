@@ -151,6 +151,7 @@ struct RoutineBlockDoneView: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 48)
                 .padding(.bottom, 24)
+                .readableWidth()   // a column, not the width of an iPad (ADR 0382 D4)
             }
         }
         // A rating tap can re-lean the row (ADR 0134 §2), so the editable value has to be re-seeded —
@@ -311,6 +312,7 @@ struct RoutineBlockDoneView: View {
                 .pocketRunButton
         }
         .padding(.horizontal, 24)
+        .readableWidth()
         .padding(.vertical, 12)
         .background(PocketColor.background)
     }
@@ -372,4 +374,18 @@ private let previewCompanions = CompanionTempos(warmup: 85, reach: 106, reachPin
                          unit: .percent,
                          isLast: true,
                          upNext: nil) { _, _, _, _ in }
+}
+
+/// An 11-inch iPad on its side (ADR 0382 D4): the card stands in 0105's centred column, the bar's button with it.
+#Preview("Block done · iPad on its side") {
+    RoutineBlockDoneView(title: "Alternate picking · 8ths",
+                         initialMastery: 4,
+                         anchors: .init(command: 100, floor: 30, ceiling: 300,
+                                        raiseTarget: 106, settleTarget: 94),
+                         companions: previewCompanions,
+                         isLast: false,
+                         upNext: .init(title: "A Minor Pentatonic",
+                                       detail: "Command 92 → 98 BPM",
+                                       symbol: "point.topleft.down.curvedto.point.bottomright.up")) { _, _, _, _ in }
+        .frame(width: 1194, height: 834)
 }

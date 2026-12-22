@@ -79,6 +79,8 @@ struct ExerciseRunView: View {
     /// Set from `onRampFinished` on natural completion; drives the completion screen. Never set in a
     /// routine — there the player's Done screen carries the offer instead (ADR 0079 §7).
     @State var completion: RunCompletion?
+    /// What sizes an iPad's step chart: the screen, and the room it has left (ADR 0382 D4).
+    @State private var stairsMeasure = RunStairsMeasure()
 
     /// The persistable setup as it stands now — what Start / Save would write. Its holds are the bars as
     /// they stand; a save writes them read in whole phrases of the drill (ADR 0367 D6).
@@ -145,7 +147,9 @@ struct ExerciseRunView: View {
                 }
                 // The staircase plans a run: shown stopped or paused, under the tempo; while it plays the line
                 // and the step marks say what it does next and how far it has come (ADR 0371 D1, D7).
-                if showsStairs { stairs }
+                if showsStairs {
+                    stairs.barHeight(stairsMeasure.bars)
+                }
                 if !isRunning, routineContext == nil, isDirty { saveChangesButton }
                 if showsReviewBar {
                     PracticeReviewBar(journalCount: exercise.journal.count,
@@ -157,7 +161,15 @@ struct ExerciseRunView: View {
             }
             .padding(24)
             .animation(.easeInOut(duration: 0.2), value: isDirty)
+            // With the chart in it, the room the chart has; without, it says nothing about the chart.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                if showsStairs { stairsMeasure.laidOut(content: height) }
+            }
         }
+        // What the screen shows between its navigation bar, or the routine's strip, and its transport: the scroll
+        // view's own height. It is laid out between them, and the insets it reports are the window's, so taking
+        // them off as well took the navigation bar and the transport off twice (iPadOS 26.5 and 18.5, 2026-12-22).
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stairsMeasure.shown = $0 }
         .scrollDismissesKeyboard(.interactively)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(exercise.name.isEmpty ? "Exercise" : exercise.name)
@@ -181,6 +193,8 @@ struct ExerciseRunView: View {
         .routineSessionChrome(routineContext)
         .linkedSongPlayer($songRoute)
         .safeAreaInset(edge: .bottom) { transport }
+        // Read, not laid out: the screen under the navigation bar, transport and all.
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { stairsMeasure.screen = $0 }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // Arm **before** `maybeAutoStart()`, never after — see `armIfBlockRecords()`.
         .onAppear { seedIfNeeded(); armIfBlockRecords(); maybeAutoStart() }
@@ -352,5 +366,24 @@ struct ExerciseRunView: View {
         ExerciseRunView(exercise: Exercise(name: "Alternating picking",
                                            currentTempo: 70, commandTempo: 96))
     }
+    .preferredColorScheme(.dark)
+}
+
+// An 11-inch iPad both ways up (ADR 0382 D4): the step chart in proportion to its width upright, and on its
+// side as tall as its share of the screen's height, or the room it has left. The screen reads the size it's
+// given, so a frame is enough.
+#Preview("Exercise run — iPad on its side") {
+    NavigationStack {
+        ExerciseRunView(exercise: Exercise(name: "Alternating picking", currentTempo: 70, commandTempo: 96))
+    }
+    .frame(width: 1194, height: 834)
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Exercise run — iPad upright") {
+    NavigationStack {
+        ExerciseRunView(exercise: Exercise(name: "Alternating picking", currentTempo: 70, commandTempo: 96))
+    }
+    .frame(width: 834, height: 1194)
     .preferredColorScheme(.dark)
 }

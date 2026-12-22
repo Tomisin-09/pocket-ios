@@ -1821,7 +1821,17 @@ routine staircase (the shared `RoutineStairs`), and on **Start** commits the edi
 `Exercise`-shaped `CommandRamp` via `engine.run(ramp:)`, then shows a live BPM / beat / session
 readout. While a run plays, `RoutineStairs` **lights the live plateau** — fed by the engine's
 `currentRampPlateau` (the pure `CommandRamp.currentPlateauIndex(…)` over the accrued elapsed) —
-instead of the old permanent dwell highlight. When a standalone run **finishes naturally** (the ramp's
+instead of the old permanent dwell highlight. **On an iPad** (ADR 0382 D4) the chart keeps the iPhone 17's
+proportions. Each run screen reads three heights with `onGeometryChange`, which lays nothing out: the
+screen, what its scroll view shows between the navigation bar (or the routine's strip) and the transport,
+and its content. The pure `RunScreenLayout` turns them into the bars' height: the phone's 96 pt on a
+screen narrower than 700 pt or shorter than 500 (D2's lines); otherwise about 3.7 : 1 to the width, at
+most 30% of the screen's height and 300 pt, and no more than the room the content leaves (`stairsRoom`),
+never under 96. `RoutineStairs.barHeight(_:)` draws it. `RunStairsMeasure` keeps the bars the content was
+laid out with, so the room comes out the same whatever the bars and the chart settles in one pass. The
+scroll view's own height is the room: the insets its geometry reports are the window's, and taking them
+off as well left 446 pt of a 640 pt room (iPadOS 26.5 and 18.5). `RoutineBlockDoneView` and the routine
+player's tune-up and finish screens take 0105's readable column. When a standalone run **finishes naturally** (the ramp's
 own `onRampFinished`, never a manual stop), it presents the **same `RoutineBlockDoneView`** a routine
 block finishes on (`upNext: nil` — ADR 0079 §2, reusing the integrated surface rather than a bespoke
 one): completion beat + optional mastery + note + an editable **Move command to {value}** promote toggle
