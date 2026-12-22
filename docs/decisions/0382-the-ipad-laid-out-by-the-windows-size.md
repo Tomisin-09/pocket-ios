@@ -377,3 +377,8 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
   - **The toolbar at Wide column** (slice 2). Settled 2026-12-21: the sidebar button and **+** (D3).
   - **The band's Ramp tile at Sidebar width** (slice 5). With the automator on the right (D4), the tile
     that opens it as a sheet repeats it.
+  - **A 13-inch iPad upright** (raised by slice 3, 2026-12-22, not decided). At 1032 pt it is past D4's
+    900 pt, so the player has columns, and the left column leaves about 640 pt empty above the transport:
+    a 560 pt waveform in a column 1300 pt tall. Stacked, it would get a 300 pt waveform across the width
+    and the list below. Columns only when the player is also wider than it is tall would do that; every
+    other full-screen iPad gets the same answer either way. Built as D4 says until Tomisin decides.
