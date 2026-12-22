@@ -1,0 +1,30 @@
+{
+  "configurations": [
+    {
+      "id": "B7D0E3C2-41A9-4F6B-9C58-2E8A7F1D6035",
+      "name": "iPad",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {
+    "codeCoverage": false,
+    "targetForVariableExpansion": {
+      "containerPath": "container:Pocket.xcodeproj",
+      "identifier": "7D169845C7D92117E36B994A",
+      "name": "Pocket"
+    }
+  },
+  "testTargets": [
+    {
+      "selectedTests": [
+        "IPadSidebarUITests"
+      ],
+      "target": {
+        "containerPath": "container:Pocket.xcodeproj",
+        "identifier": "23D16638A9045581F3F038B5",
+        "name": "PocketUITests"
+      }
+    }
+  ],
+  "version": 1
+}

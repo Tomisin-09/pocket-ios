@@ -21,7 +21,11 @@ struct ExerciseRunScreen: View {
         PlanGated(.drill) { gatedScreen }
     }
 
-    @ViewBuilder private var gatedScreen: some View {
+    private var gatedScreen: some View {
+        run.takesSidebarRoom()      // every run hides an iPad's sidebar (ADR 0382 D3)
+    }
+
+    @ViewBuilder private var run: some View {
         if exercise.template == .freeform {
             FreeformRunView(exercise: exercise, routineContext: routineContext)
         } else if exercise.template == .quiz {

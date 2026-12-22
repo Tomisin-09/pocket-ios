@@ -640,6 +640,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **The iPad's sidebar** (ADR 0382 D3, slice 2; Debug builds only). On an 11-inch iPad on its side, a
+  sidebar stands beside the screen: Home, Practice, Metronome, Song library, Journal, Toolkit, Puzzles and
+  Settings, with **+** in its header. Upright, it opens over the screen from its button. A song or a run
+  hides it, and its button brings it back. A row asks before it leaves unsaved work, as Back does. The
+  app keeps one navigation stack at every size and the sidebar is drawn beside it, so resizing the window
+  never closes or restarts a song. On an iPhone nothing looks different: Home's tiles, gear and **+** are
+  where they were, now written through `RootNavigation`'s path, and the import overlay covers the
+  navigation bar too. In a window, the sidebar's header and the song player's Back sit after iPadOS's own
+  close, minimise and full-screen buttons rather than under them.
 - **A window's size picks its layout** (ADR 0382 D2, slice 1). `WindowLayout` is a pure function of the
   window's size: *Short* under 500 pt tall, *Phone* under 700 pt wide, *Wide column* to 999 pt,
   *Sidebar* from 1000 pt. `View.onWindowLayoutChange` measures the window, safe areas included. The
@@ -700,6 +709,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **Pull requests run the iPad's own UI tests** (ADR 0382 D8). A third job, `iPad smoke`, runs a new test
+  plan, `PocketiPad`, on an iPad Pro 11-inch on iOS 18.5. It isn't a required check. The required job and
+  `UI smoke` stay on the iPhone and don't change.
 - **The UI tests look at once** (ADR 0385). XCTest's `waitForExistence(timeout:)` waits a second before its
   first look, even when the thing is already on screen, and the suite makes about 2,000 of those waits:
   35 of its 94 minutes on CI. The UI tests now have their own version, which looks at once and hands over

@@ -295,7 +295,7 @@ schemes:
       # and with `-s` they read the real sandbox.
       storeKitConfiguration: Configuration/RedMoon.storekit
     test:
-      # Five test plans (see docs/decisions/0053). The default is the fast
+      # Six test plans (see docs/decisions/0053). The default is the fast
       # logic-only plan (unit tests, no coverage) run on local pre-push.
       # `PocketAll` is both suites, for running everything locally.
       #
@@ -306,6 +306,10 @@ schemes:
       # Since ADR 0294 `PocketUI` runs on pushes to `main` only. A pull request runs
       # `PocketSmoke` in its place: the same target, narrowed by `selectedTests` to the
       # few classes that prove the app launches and its main doors open.
+      #
+      # `PocketiPad` is the iPad's own tests (ADR 0382 D8), run on an iPad simulator by CI's
+      # `iPad smoke` job. The classes are in `PocketUITests`, so `PocketUI` and `PocketAll` hold them
+      # too, and on an iPhone they skip themselves.
       #
       # `PocketShoot` is the manual's screenshot run (ADR 0165 Phase 5) and exists
       # because those four classes are not tests. They photograph an erased device
@@ -324,4 +328,5 @@ schemes:
         - path: PocketAll.xctestplan
         - path: PocketUI.xctestplan
         - path: PocketSmoke.xctestplan
+        - path: PocketiPad.xctestplan
         - path: PocketShoot.xctestplan

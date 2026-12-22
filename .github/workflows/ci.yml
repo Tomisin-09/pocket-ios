@@ -2,7 +2,7 @@ name: CI
 
 # What runs when (ADRs 0294, 0377):
 #
-#   pull request      `Lint · Build · Test` (required) and `UI smoke`
+#   pull request      `Lint · Build · Test` (required), `UI smoke`, and `iPad smoke` (ADR 0382)
 #   push to `main`    `UI tests`, the whole UI suite, and nothing else; not even that when a
 #                     dispatched run already passed the suite on the same tree (ADR 0377)
 #   manual dispatch   `Lint · Build · Test` and `UI tests`, on any branch
@@ -21,7 +21,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# The simulator both macOS jobs test on, pinned by name and iOS version (ADR 0255).
+# The simulator the iPhone jobs test on, pinned by name and iOS version (ADR 0255). `iPad smoke` names
+# its own iPad.
 # `scripts/ci-simulator.sh` fails and lists what the runner has if the image drops it.
 env:
   SIM_NAME: iPhone 16 Pro
@@ -307,5 +308,68 @@ jobs:
 
       - name: Report retried tests
         if: always() && env.TESTED_BY == ''
+        shell: bash
+        run: scripts/report-test-retries.sh xcodebuild-raw.log
+
+  ipad-smoke:
+    # The iPad's own UI tests, `PocketiPad`, on an iPad simulator (ADR 0382 D8). The phone's UI suite stays
+    # on the iPhone: nothing else in CI draws the sidebar, or the app in a window wider than a phone.
+    #
+    # Pull requests only, and not a required check, like `UI smoke` and for its reasons (ADRs 0255, 0294).
+    # It runs on `main` too from the change that turns the iPad on in Release (D9), when the release rule
+    # starts to read it. Until then no build a player holds has an iPad in it.
+    name: iPad smoke
+    needs: scope
+    if: github.event_name == 'pull_request' && needs.scope.outputs.docs_only != 'true'
+    runs-on: macos-15
+    # A backstop for a hung run, not a budget: six tests, about 4 minutes on a Mac of our own, and a build.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Install tools
+        run: brew install xcodegen xcbeautify
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Boot the simulator
+        run: scripts/ci-simulator.sh "iPad Pro 11-inch (M4)" "$SIM_OS"
+
+      # One retry, and every retry named, as in the jobs above (ADR 0146). On anything but an iPad these
+      # tests skip themselves, which `assert-tests-ran.sh` counts as nothing having run.
+      - name: Build & iPad test
+        shell: bash
+        run: |
+          set -euo pipefail   # without pipefail, '| xcbeautify' masks xcodebuild failures
+          xcodebuild test \
+            -scheme Pocket \
+            -testPlan PocketiPad \
+            -destination "id=$SIM_UDID" \
+            -resultBundlePath IPadTestResults.xcresult \
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee xcodebuild-raw.log | xcbeautify
+          scripts/assert-tests-ran.sh xcodebuild-raw.log
+        env:
+          NSUnbufferedIO: YES
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IPadTestResults
+          path: |
+            IPadTestResults.xcresult
+            xcodebuild-raw.log
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Report retried tests
+        if: always()
         shell: bash
         run: scripts/report-test-retries.sh xcodebuild-raw.log

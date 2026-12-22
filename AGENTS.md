@@ -54,6 +54,8 @@ Run these before every commit that touches app code. Do not push until all pass.
 > required check, `Lint · Build · Test`, runs the unit tests (`PocketLogic`). On
 > a PR a second job, `UI smoke`, runs `PocketSmoke` beside it: 14 UI tests, not
 > the suite (ADR 0294). If a PR's smoke has gone red, read why before merging.
+> A third job, `iPad smoke`, runs `PocketiPad` on an iPad simulator (ADR 0382),
+> and is not required either: read its red the same way.
 > The whole suite (`PocketUI`) runs as `UI tests` on the push to `main`, once
 > per merge, and the required job does not run there. So a UI break outside the
 > smoke shows up after the merge: when a change reworks a screen, run the suite
@@ -81,7 +83,8 @@ Run these before every commit that touches app code. Do not push until all pass.
 3. **Tests** — `xcodebuild test -scheme Pocket -destination 'platform=iOS Simulator,name=iPhone 17'`.
    (Use `-testPlan PocketAll` to include `PocketUITests`, or `-testPlan PocketUI`
    for those alone, as CI's `UI tests` job does on `main`. `-testPlan PocketSmoke`
-   is the 14 a PR runs.)
+   is the 14 a PR runs. `-testPlan PocketiPad` is the iPad's, for an iPad
+   simulator: on an iPhone its tests skip themselves.)
    When adding or changing a feature, update the relevant test. When adding a
    new module with non-trivial logic, add a test under `PocketTests/`. Pure,
    UI-free logic (tempo math, slider mapping, automator stepping, planner

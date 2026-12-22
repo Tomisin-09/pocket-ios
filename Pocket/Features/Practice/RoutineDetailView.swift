@@ -239,6 +239,8 @@ struct RoutineDetailView: View {
         .navigationTitle(routine.name.isEmpty ? "Routine" : routine.name)
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isEditing)
+        // Back is gone while editing, but an iPad's sidebar isn't (ADR 0382 D3).
+        .holdsUnsavedWork(isEditing, losing: LeaveWarning.changes, onLeave: discardUnsavedReferenceImages)
         // Rest-insert mode borrows the list: drag handles and swipe-delete would fight the gap
         // taps, so edit mode is suspended (not exited) for its duration.
         .environment(\.editMode, .constant(isEditing && !insertingRests ? .active : .inactive))

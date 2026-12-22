@@ -128,6 +128,7 @@ struct WaveformPracticeView: View {
         // song strip (no title set → wasted space). Hiding it lets the header rise to just
         // under the status bar (P1a; ADR 0042).
         .toolbar(.hidden, for: .navigationBar)
+        .takesSidebarRoom(inBar: false)     // its header has the button (ADR 0382 D3)
         // Practice is the one screen that rotates (ADR 0042): more width = sharper
         // waveform + more precise A/B drag. Reverts to portrait-only on exit.
         .landscapeEnabled()
@@ -252,9 +253,11 @@ struct WaveformPracticeView: View {
                 // lets the title sit just under the status bar.
                 HStack(alignment: .top, spacing: 12) {
                     backButton
+                    SidebarRoomButton()
                     SongStrip(song: model.song, onHoldTitle: model.holdTitle,
                               onTapShift: { model.showingSongEdit = true })
                 }
+                .clearOfWindowControls()    // in an iPad's window, its buttons sit where Back is
             }
             .padding(.horizontal, 16)
             .padding(.top, 4)
@@ -316,6 +319,7 @@ struct WaveformPracticeView: View {
     private func landscapeTopBar(model: WaveformPracticeModel) -> some View {
         HStack(spacing: 14) {
             backButton
+            SidebarRoomButton()
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(model.song.title)
@@ -354,6 +358,7 @@ struct WaveformPracticeView: View {
             .accessibilityLabel("Loops and markers")
             .accessibilityValue(drawerOpen ? "Open" : "Closed")
         }
+        .clearOfWindowControls()
     }
 }
 

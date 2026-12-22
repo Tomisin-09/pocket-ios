@@ -12,6 +12,8 @@
 - **Amended by:** ADR 0377 (2026-12-17) — `PocketUI` skips one class, `PracticeRunUITests`, which
   stays in `PocketSmoke`: the full suite proves its path twice more. The other plans and the target
   boundary stand.
+- **Amended by:** ADR 0382 (2026-12-21) — a sixth plan, `PocketiPad`: the iPad's own UI tests, which a
+  pull request runs on an iPad simulator. They are in `PocketUITests` and skip themselves on an iPhone.
 
 ## Context
 

@@ -37,8 +37,15 @@ extension HomeView {
 
     /// The three sections, in the order ADR 0102 fixed: what you do, what you own, what you learn
     /// from. Sections breathe at the 20-pt rhythm; the two tiles inside one stay tight at 10.
+    ///
+    /// With the sidebar's width the three sit side by side (ADR 0382 D3, and Tomisin's call on 2026-12-21 to
+    /// keep the tiles though the sidebar lists the same places). Six tiles in one row leave each about 100 pt,
+    /// which *Metronome* fits at the default text size and no larger, so above it they stack there too.
     var homeMap: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        let sideBySide = root.sidebar.layout == .sidebar && typeSize <= .large
+        let sections = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+                                  : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
+        return sections {
             HomeSection(title: "Practice") {
                 HomeTileRow {
                     practiceTile
@@ -55,6 +62,7 @@ extension HomeView {
                 HomeTileRow { learnRow }
             }
         }
+        .environment(\.homeTilesAreNarrow, sideBySide)
     }
 
     // MARK: - Practice
@@ -63,12 +71,8 @@ extension HomeView {
     /// command-anchored runs happen. A push (it's a *place* with its own list and run screens),
     /// in the brand terracotta accent (`PocketColor.practice`, the brand hero).
     private var practiceTile: some View {
-        NavigationLink { PracticeView() } label: {
-            HomeTile(icon: "figure.run", title: "Practice",
-                     tint: PocketColor.practice,
-                     cardWash: PocketColor.practiceCardWash,
-                     circleWash: PocketColor.practiceCircleWash,
-                     locked: plan.showsPlanLocks)
+        NavigationLink(value: HomePlace.practice) {
+            HomeTile(door: .practice, locked: plan.showsPlanLocks)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Practice, your exercises and training runs")
@@ -79,12 +83,9 @@ extension HomeView {
     /// hue), presented full-screen (it owns its own navigation + dismiss, ADR 0043).
     private var metronomeTile: some View {
         Button {
-            showingMetronome = true
+            root.show(.metronome)
         } label: {
-            HomeTile(icon: "metronome.fill", title: "Metronome",
-                     tint: PocketColor.metronome,
-                     cardWash: PocketColor.metronomeCardWash,
-                     circleWash: PocketColor.metronomeCircleWash)
+            HomeTile(door: .metronome)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Metronome, standalone click and tempo trainer")
@@ -101,12 +102,8 @@ extension HomeView {
     /// song (ADR 0112) — the count line read *Add a song to get started* and was Home's only word about
     /// it. The toolbar's green **+** is still the door; this keeps the sentence that points at it.
     private var songLibraryTile: some View {
-        NavigationLink { LibraryView() } label: {
-            HomeTile(icon: "music.note.list", title: "Song library",
-                     tint: PocketColor.library,
-                     cardWash: PocketColor.libraryCardWash,
-                     circleWash: PocketColor.libraryCircleWash,
-                     caption: songs.isEmpty ? librarySubtitle : nil)
+        NavigationLink(value: HomePlace.library) {
+            HomeTile(door: .library, caption: songs.isEmpty ? librarySubtitle : nil)
         }
         .buttonStyle(.plain)
         // Still the whole sentence, count included — `ManualLibraryShots`, `ManualBareShots`,
@@ -120,11 +117,8 @@ extension HomeView {
     /// (`PocketColor.journal`), a fifth home hue kept clear of the terracotta · plum · teal triad and
     /// the Toolkit's reference hub. Free, so it draws no lock (ADR 0263 D1).
     private var journalTile: some View {
-        NavigationLink { JournalTabView() } label: {
-            HomeTile(icon: "book.closed.fill", title: "Journal",
-                     tint: PocketColor.journal,
-                     cardWash: PocketColor.journalCardWash,
-                     circleWash: PocketColor.journalCircleWash)
+        NavigationLink(value: HomePlace.journal) {
+            HomeTile(door: .journal)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Journal, your notes and practice takes")
@@ -169,11 +163,8 @@ extension HomeView {
     /// **No lock.** The list opens for everyone, with Name the note free inside (ADR 0378 D9, ADR 0263 D4:
     /// no lock where nothing is locked); the seven quizzes on the plan draw their own locks there.
     private var quizzesTile: some View {
-        NavigationLink { QuizzesView() } label: {
-            HomeTile(icon: "questionmark.app.fill", title: "Puzzles",
-                     tint: PocketColor.toolkit,
-                     cardWash: PocketColor.toolkitCardWash,
-                     circleWash: PocketColor.toolkitCircleWash)
+        NavigationLink(value: HomePlace.puzzles) {
+            HomeTile(door: .puzzles)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Puzzles, fretboard, intervals and progressions")
@@ -224,11 +215,8 @@ extension HomeView {
     /// more, and it survives where the subtitle went: `ToolkitUITests` and `ManualToolkitShots` both
     /// match `Toolkit,` as a prefix, so the copy after the comma can still move.
     private var toolkitTile: some View {
-        NavigationLink { ToolkitView() } label: {
-            HomeTile(icon: "books.vertical.fill", title: "Toolkit",
-                     tint: PocketColor.toolkit,
-                     cardWash: PocketColor.toolkitCardWash,
-                     circleWash: PocketColor.toolkitCircleWash)
+        NavigationLink(value: HomePlace.toolkit) {
+            HomeTile(door: .toolkit)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Toolkit, tuner, your chords and a glossary")
@@ -243,33 +231,20 @@ extension HomeView {
         VStack(alignment: .leading, spacing: 20) {
             HomeSection(title: "Practice") {
                 HomeTileRow {
-                    HomeTile(icon: "figure.run", title: "Practice", tint: PocketColor.practice,
-                             cardWash: PocketColor.practiceCardWash,
-                             circleWash: PocketColor.practiceCircleWash)
-                    HomeTile(icon: "metronome.fill", title: "Metronome", tint: PocketColor.metronome,
-                             cardWash: PocketColor.metronomeCardWash,
-                             circleWash: PocketColor.metronomeCircleWash)
+                    HomeTile(door: .practice)
+                    HomeTile(door: .metronome)
                 }
             }
             HomeSection(title: "Your stuff") {
                 HomeTileRow {
-                    HomeTile(icon: "music.note.list", title: "Song library",
-                             tint: PocketColor.library, cardWash: PocketColor.libraryCardWash,
-                             circleWash: PocketColor.libraryCircleWash,
-                             caption: "Add a song to get started")
-                    HomeTile(icon: "book.closed.fill", title: "Journal", tint: PocketColor.journal,
-                             cardWash: PocketColor.journalCardWash,
-                             circleWash: PocketColor.journalCircleWash)
+                    HomeTile(door: .library, caption: "Add a song to get started")
+                    HomeTile(door: .journal)
                 }
             }
             HomeSection(title: "Learn") {
                 HomeTileRow {
-                    HomeTile(icon: "books.vertical.fill", title: "Toolkit",
-                             tint: PocketColor.toolkit, cardWash: PocketColor.toolkitCardWash,
-                             circleWash: PocketColor.toolkitCircleWash)
-                    HomeTile(icon: "questionmark.app.fill", title: "Puzzles",
-                             tint: PocketColor.toolkit, cardWash: PocketColor.toolkitCardWash,
-                             circleWash: PocketColor.toolkitCircleWash)
+                    HomeTile(door: .toolkit)
+                    HomeTile(door: .puzzles)
                 }
             }
         }

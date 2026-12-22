@@ -50,17 +50,21 @@ private struct HomePreviewSeed {
 }
 
 #Preview("Home — with history") {
-    HomeView().modelContainer(HomePreviewSeed.seededContainer())
+    HomeView(root: RootNavigation()).modelContainer(HomePreviewSeed.seededContainer())
 }
 
-// Regular-width variant (ADR 0105): the layout is dormant on the iPhone-only v1 build, so
-// this forces the regular horizontal size class in a wide frame to inspect how the hub caps
-// to a centred readable column at iPad / landscape width without an iPad build.
-#Preview("Home — regular width (iPad groundwork)") {
-    HomeView()
+// An 11-inch iPad both ways up (ADR 0382): the sidebar beside Home with its sections in one row, and Home
+// with the sidebar behind its button. The layout reads the size it's given, so a frame is enough.
+#Preview("iPad — on its side") {
+    RootView()
         .modelContainer(HomePreviewSeed.seededContainer())
-        .environment(\.horizontalSizeClass, .regular)
-        .frame(width: 1024, height: 900)
+        .frame(width: 1194, height: 834)
+}
+
+#Preview("iPad — upright") {
+    RootView()
+        .modelContainer(HomePreviewSeed.seededContainer())
+        .frame(width: 834, height: 1194)
 }
 
 #Preview("Home — first launch") {
@@ -68,5 +72,5 @@ private struct HomePreviewSeed {
     let container = try! ModelContainer(
         for: Song.self, Routine.self, RoutineItem.self, Exercise.self, Loop.self,
         configurations: .init(isStoredInMemoryOnly: true))
-    return HomeView().modelContainer(container)
+    return HomeView(root: RootNavigation()).modelContainer(container)
 }

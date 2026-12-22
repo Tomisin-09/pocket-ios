@@ -572,9 +572,25 @@ followed. (*Hold to change*, under the player's tile, was the other, ADR 0235; i
 tile, ADR 0378 D7.)
 
 **Navigation:** the home hub is the **app root**; every other space is reached from it and
-comes back to it. There is no tab bar on the phone — ADR 0102 deferred that decision and
-§2 of `docs/directions-2026-09.md` takes it up again at the iPad, where the same six become
-a sidebar.
+comes back to it. There is no tab bar on the phone (ADR 0102 deferred that decision). On an iPad
+the same six are also a **sidebar**.
+
+**On an iPad** (ADR 0382, Debug builds only until its D9) the window's width decides, not the device:
+
+- **From 1000 pt wide** the sidebar stands beside the screen. Home keeps its six tiles, with the map's
+  three sections side by side in one row. Each tile is about 100 pt wide there, so its name goes one
+  text step down; above the default text size the sections stack again.
+- **700 to 999 pt** has no sidebar until its button is tapped. Then it lies over the screen, which dims
+  behind it, and it closes on a pick or a tap outside. Home's bar has the sidebar button and **+**; the
+  wordmark and Settings are in the sidebar.
+- **Below 700 pt, or under 500 pt tall,** Home is the phone's.
+
+The sidebar is a rounded `surfaceStandard` panel, 270 pt wide, 10 pt in from the window's edges. From the
+top: its own button and **+**, the wordmark, Home, the map's sections in the map's order, and Settings
+pinned to the bottom. A row is the tile's glyph in its washed circle beside the name, 44 pt tall, and the
+open place's row is filled with `surfaceStandard`. At the accessibility text sizes the panel is 340 pt and
+the rows drop their glyphs. The song player and a run hide it to use the room. In a window, its header and
+the song player's start after the close, minimise and full-screen buttons iPadOS draws in the corner.
 
 ### 4.3 Analytics consent — removed
 

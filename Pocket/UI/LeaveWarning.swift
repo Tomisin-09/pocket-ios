@@ -73,6 +73,8 @@ extension View {
     /// the system's own is back, swipe and all.
     func leaveWarningBack(unsaved: Bool, losing: String, leave: @escaping () -> Void) -> some View {
         navigationBarBackButtonHidden(unsaved)
+            // The sidebar is the other way out on an iPad, and it asks too (ADR 0382 D3).
+            .holdsUnsavedWork(unsaved, losing: losing)
             .toolbar {
                 if unsaved {
                     ToolbarItem(placement: .topBarLeading) {

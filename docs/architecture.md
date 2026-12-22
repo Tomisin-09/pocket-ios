@@ -11,6 +11,9 @@
 │              PocketLayout readable-width cap + readableWidth() modifier) · WindowLayout (ADR 0382 D2:
 │              the window's size → Short / Phone / Wide column / Sidebar, pure; onWindowLayoutChange
 │              measures it). Release is iPhone-only; Debug runs on iPad (TARGETED_DEVICE_FAMILY=1,2)
+│              · SidebarVisibility (pure: when the iPad's sidebar shows) · SidebarRoom (what a screen
+│              tells it: I'm one of your rows, I need the room, I hold unsaved work; and
+│              clearOfWindowControls, for a bar the app draws itself) (ADR 0382 D1, D3)
 │              · PocketRowActions — the one row-affordance modifier every list adopts (long-press menu →
 │                Favourite → Delete, plus leading/trailing swipes); RowDeletionCoordinator + the
 │                \.rowDeletion environment seam back its deferred, undoable delete; UndoToastView is shared
@@ -2179,12 +2182,43 @@ built. `TunerEngine` also stops restoring `.playback` unconditionally: it now re
 the thing that flipped the category, so a future call site with a take armed underneath cannot reach the
 same trap. Tuning **during** a block is declined; the honest answer is a `Tune up` block type.
 
+**The app's root is `RootView`, and it has one navigation stack at every size** (ADR 0382 D3). Home owns
+the `NavigationStack`. `RootNavigation` (`App/`) holds its path, a list of `HomePlace`s, which Home's
+tiles and the iPad's sidebar rows both write. `RootShell` draws the sidebar beside that stack in a window
+of 1000 pt or more, over it from 700, and not at all on a phone. It never rebuilds the stack, so a song
+keeps playing while its window is resized (`RootShellTests`). Three rules for anything that navigates
+from Home, each found by experiment on iOS 18.5 and 26.5:
+
+- Writing a **different** path removes everything above it, including screens pushed off the path
+  (`isPresented` destinations and `NavigationLink { }` views), and resets their flags.
+- Writing the **same** path does nothing, so the marked row's *go back to your screen* is a UIKit
+  `popToViewController` on the stack `EnclosingStack` reports.
+- Raising one of Home's `isPresented` destinations clears the path by itself. **Never empty the path and
+  raise one in the same step**: it leaves a blank screen.
+
+A screen says what the sidebar has to know about it, and all of it does nothing in a sheet or a cover:
+
+- `.takesSidebarRoom()`: hide while I'm open (the song player, a run, a loop's mode).
+- `.holdsUnsavedWork(…)`: ask before you leave me. `leaveWarningBack` says it for every editor that uses it.
+- `.onMetronomeOver(…)`: your Metronome opens over me and I don't disappear, so stop my sound or
+  microphone (the tuner, Hear). Anything that claims the lock screen needs nothing: the row pauses it through
+  `NowPlayingHub`.
+
+A bar the app draws itself takes `.clearOfWindowControls()`: the sidebar's header and the song player's,
+which hides the navigation bar. In an iPad's window, iPadOS 26 draws its close, minimise and full-screen
+buttons in the leading corner. A navigation bar moves for them by itself; without this, the song's Back
+sat under them and couldn't be tapped (ADR 0382 D1).
+
+A song opens through `navigationDestination(opening:)` (`UI/OpeningDestination.swift`), which gives the
+screen the song's identity. The sidebar's **+** works with a song already open, and without that SwiftUI
+kept the first song's player up.
+
 The home destinations (Practice / Metronome · Song library / Journal · Toolkit — and the Red Moon
 Oracle, **drawn but hidden** since ADR 0211 closed its door)
 share one presentational `HomeTile` component — a glyph in a washed circle over a centred title, on a
-washed card, two to a row inside the `HomeSection` each belongs to (ADR 0197). Each tile supplies its
-copy and its `PocketColor` hue trio, keeping the owning link/button and the **accessibility label** in
-`HomeView+Map`. That file is the whole map: it replaced `HomeNavCard`'s full-width strip, whose
+washed card, two to a row inside the `HomeSection` each belongs to (ADR 0197). Each tile takes its name,
+glyph and `PocketColor` hue trio from `HomeDoor`, which the iPad's sidebar rows read too, keeping the
+owning link/button and the **accessibility label** in `HomeView+Map`. That file is the whole map: it replaced `HomeNavCard`'s full-width strip, whose
 subtitle and chevron went with it, and it gathered the six from the three files SwiftLint's 400-line
 cap had scattered them across. The labels did not change with the layout — they are ADR 0102 §1's
 UI-test contract and six shoot classes read them — so the description a strip showed is now spoken

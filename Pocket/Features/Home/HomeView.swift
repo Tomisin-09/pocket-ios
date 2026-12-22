@@ -16,7 +16,11 @@ import SwiftUI
 /// strips put that unchanging half in the player's way every launch — ADR 0197 is what shrank it
 /// back to an index. (Six are reachable: the sixth, beside Toolkit, is Quizzes since ADR 0378 D7, and the
 /// Oracle's door stays closed; `quizzesTile` in `HomeView+Map` holds the reasoning.)
+///
+/// Its stack is the app's one stack at every window size (ADR 0382 D3): `RootNavigation` holds the path, and
+/// on an iPad the sidebar beside it writes the same path the tiles do.
 struct HomeView: View {
+    @Bindable var root: RootNavigation
     /// Internal, not private: `HomeView+Seeding` writes the first-run content through it.
     @Environment(\.modelContext) var context
     /// Practice reminders (ADR 0186). Home owns the launch sweep (D3) and the tap landing (D6),
@@ -31,6 +35,7 @@ struct HomeView: View {
     /// read it: each screen behind one carries its own gate.
     @Environment(PlanStore.self) var plan: PlanStore?
     @Environment(\.moonTheme) var theme
+    @Environment(\.dynamicTypeSize) var typeSize
     /// The mailbox `AppDelegate` posts a tapped reminder's routine into (ADR 0186 D6). A shared
     /// instance rather than an environment value because the delegate that fills it lives outside
     /// the SwiftUI environment entirely; `@Observable` still tracks it from here.
@@ -66,8 +71,6 @@ struct HomeView: View {
     @State var showingNamePrompt = false
     /// Drives the first-launch curation intake sheet.
     @State var showingIntake = false
-    /// Drives the file importer — non-private for the add-song button in `HomeView+Actions`.
-    @State var importing = false
     /// Non-private since ADR 0219: adopting the starter track reports failure through this same
     /// alert. From the player's side that *is* an import that didn't work, and a second notice
     /// saying the same thing in different words is how two error surfaces drift apart.
@@ -79,22 +82,14 @@ struct HomeView: View {
     /// behaviour with the library's + button).
     /// Internal since ADR 0273: a shared song mustn't open while one of Home's own imports is running.
     @State var importModel = SongImportModel()
-    /// Pushes the library after a home-screen import lands songs, so the user sees
-    /// where they went (from the library itself there's nowhere to go).
-    /// Internal since ADR 0214: `screenIsSettled` in `HomeView+ProfileMoment` reads it, because a
-    /// review ask must not fire one frame before a push takes the screen.
-    @State var showingLibrary = false
     /// The song a single-file import just created — pushed straight to its waveform instead of the
     /// library ("open on create"). A batch still lands in the library.
     /// Non-private since ADR 0219: the starter-track card lands here too, because adopting it *is*
     /// an import and should arrive on the waveform the same way one does.
     @State var openingSong: Song?
     /// The routine a tapped reminder asked for (ADR 0186 D6), resolved out of the store; `nil` when
-    /// none. Bool-bound below for the same reason `openingSong` is — see that destination.
+    /// none. Bool-bound below for the same reason `openingSong` is (`OpeningDestination`).
     @State var openingRoutine: Routine?
-    /// Drives the full-screen metronome — non-private since ADR 0197, because the tile that sets
-    /// it lives in `HomeView+Map`.
-    @State var showingMetronome = false
     /// Set when `seedFirstRunContent()` finishes, purely so `seedingMarker` can publish it to the UI
     /// tests (ADR 0146 pass 2). Nothing the player sees depends on it — seeded content appears
     /// through `@Query` as each seeder commits, exactly as before. Internal, not private, because
@@ -110,7 +105,7 @@ struct HomeView: View {
     @State var homeIsOnTop = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $root.path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     greeting
@@ -155,64 +150,14 @@ struct HomeView: View {
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Red Moon")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // The wordmark graphic (with its hidden half-note "d", ADR 0061) replaces the
-                // plain title text; `navigationTitle` above still backs VoiceOver/back-button
-                // labels. Light/dark artwork adapts on its own (ADR 0062).
-                ToolbarItem(placement: .topBarLeading) {
-                    NavigationLink {
-                        SettingsView()
-                    } label: {
-                        Image(systemName: "gearshape")
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                    .accessibilityLabel("Settings")
-                }
-                ToolbarItem(placement: .principal) {
-                    // The wordmark follows the moon theme (ADR 0312 D2).
-                    Image(theme.wordmarkImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 22)
-                        .accessibilityLabel("Red Moon")
-                }
-                // Drop iOS 26's shared-glass toolbar background so the green add disc
-                // reads as a solid fill. The modifier is iOS-26-SDK-only, so `#if compiler`
-                // gates it out of Xcode 16 CI (a runtime `#available` can't — symbol absent).
-                #if compiler(>=6.2)
-                if #available(iOS 26.0, *) {
-                    ToolbarItem(placement: .topBarTrailing) { addSongButton }
-                        .sharedBackgroundVisibility(.hidden)
-                } else { ToolbarItem(placement: .topBarTrailing) { addSongButton } }
-                #else
-                ToolbarItem(placement: .topBarTrailing) { addSongButton }
-                #endif
-            }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.audio],
-                          allowsMultipleSelection: true, onCompletion: handleImport)
-            .alert("Couldn’t import", isPresented: importErrorBinding) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(importError ?? "")
-            }
-            .songImportFeedback(importModel, open: { openingSong = $0 }, afterBatch: { showingLibrary = true })
-            .navigationDestination(isPresented: $showingLibrary) { LibraryView() }
-            // Import a single song from the hub and it opens for practice. Bool-bound, not
-            // `item:`-bound: a just-inserted `Song`'s `persistentModelID` flips on the first autosave
-            // and would pop an item-based destination (ADR 0090; `docs/swiftdata-gotchas.md`).
-            .navigationDestination(isPresented: Binding(get: { openingSong != nil },
-                                                        set: { if !$0 { openingSong = nil } })) {
-                if let song = openingSong {
-                    WaveformPracticeView(song: song, context: context)
-                }
-            }
+            .toolbar { homeToolbar }
+            .navigationDestination(for: HomePlace.self) { placeDestination($0) }
+            // Import a single song from the hub and it opens for practice.
+            .navigationDestination(opening: $openingSong) { WaveformPracticeView(song: $0, context: context) }
             // Where a tapped reminder lands (ADR 0186 D6) — see `HomeView+Routines`.
             .navigationDestination(isPresented: Binding(get: { openingRoutine != nil },
                                                         set: { if !$0 { openingRoutine = nil } })) {
                 openedRoutineDestination
-            }
-            .fullScreenCover(isPresented: $showingMetronome) {
-                MetronomeView()
             }
             // The "you've earned a name" invitation (ADR 0113). Offered once, full-screen, only
             // after the player has completed an exercise or captured a loop, and only if they
@@ -242,7 +187,25 @@ struct HomeView: View {
             .onChange(of: canOpenSharedSong, initial: true) { _, can in sharedSongArrival?.homeCanOpen = can }
             .onChange(of: sharedSongArrival?.pending == nil) { _, _ in openSharedSong() }
             .overlay(alignment: .topLeading) { seedingMarker }
+            .background { EnclosingStack { root.stack = $0 } }
         }
+        // On the stack, not on Home's screen: the sidebar's + imports with any screen on top (ADR 0382 D3).
+        .fileImporter(isPresented: $root.importingSong, allowedContentTypes: [.audio],
+                      allowsMultipleSelection: true, onCompletion: handleImport)
+        .alert("Couldn’t import", isPresented: importErrorBinding) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(importError ?? "")
+        }
+        // A batch lands in the library, so the player sees where the songs went.
+        .songImportFeedback(importModel, open: openImported, afterBatch: { root.show(.place(.library)) })
+    }
+
+    /// A song from **+** opens over whatever is there, which with a sidebar can be a screen holding work.
+    /// The person agreed to lose it when they tapped **+**; it goes now, not when the files opened.
+    private func openImported(_ song: Song) {
+        root.leaveHeldWork()
+        openingSong = song
     }
 
     // MARK: - Greeting
@@ -290,7 +253,7 @@ struct HomeView: View {
                 // One song: open it — importing a single file is the start of practising it. A batch
                 // reads under the import sheet, and closing it lands the user in the library to see
                 // what was added (`afterBatch`); if nothing was, the sheet has said why.
-                if let song = importModel.takeSongToOpen(after: outcome) { openingSong = song }
+                if let song = importModel.takeSongToOpen(after: outcome) { openImported(song) }
             }
         case .failure(let error):
             importError = error.localizedDescription

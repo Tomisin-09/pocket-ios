@@ -13,6 +13,10 @@ struct LoopModeScreen: View {
     let mode: LoopRunMode
 
     var body: some View {
+        screen.takesSidebarRoom()   // every run hides an iPad's sidebar (ADR 0382 D3)
+    }
+
+    @ViewBuilder private var screen: some View {
         switch mode {
         case .trainer: LoopRunView(loop: loop)
         case .ear: EarTrainingScreen(loop: loop)
