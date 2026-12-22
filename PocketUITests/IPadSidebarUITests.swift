@@ -4,8 +4,8 @@ import XCTest
 /// An iPhone has no sidebar, so there every test here skips.
 ///
 /// Sideways, an 11-inch window is wide enough for the sidebar to stand beside the screen; upright, it opens
-/// over it. No test can put the app in Split View, so a window crossing into the phone's width is
-/// `RootShellTests`' job.
+/// over it. A 13-inch is wide enough both ways (1032 pt upright), so its upright test only checks that.
+/// No test can put the app in Split View, so a window crossing into the phone's width is `RootShellTests`' job.
 final class IPadSidebarUITests: UITestCase {
 
     @MainActor
@@ -72,6 +72,14 @@ final class IPadSidebarUITests: UITestCase {
     @MainActor
     func testUprightItOpensOverTheScreenAndClosesOnAPick() throws {
         let app = try launchOnIPad(.portrait)
+        // From 1000 pt (`WindowLayout.sidebarFromWidth`) the sidebar stays beside, and a 13-inch is 1032 pt
+        // upright: there it has nothing to open over (ADR 0382 D3).
+        let width = app.windows.firstMatch.frame.width
+        if width >= 1000 {
+            XCTAssertTrue(row("Home", in: app).waitForExistence(timeout: Self.uiTimeout),
+                          "\(Int(width)) pt upright: the sidebar isn't beside the screen")
+            throw XCTSkip("\(Int(width)) pt upright keeps the sidebar beside; it opens over the screen under 1000 pt")
+        }
         let show = app.buttons[UITestHooks.showSidebar]
         XCTAssertTrue(show.waitForExistence(timeout: Self.uiTimeout), "no sidebar button upright")
         XCTAssertFalse(row("Home", in: app).waitForExistence(timeout: 1), "the sidebar is open without being asked")
@@ -190,6 +198,9 @@ final class IPadSidebarUITests: UITestCase {
         card.tap()
         let show = app.buttons[UITestHooks.showSidebar]
         XCTAssertTrue(show.waitForExistence(timeout: Self.uiTimeout), "Jump back in didn't open what it offered")
+        // The sidebar slides away over the button that brings it back: asked for it before it had gone, the button
+        // had no point to tap, and the test failed there (an 11-inch, 2026-12-22).
+        XCTAssertTrue(waitForDisappearance(of: row("Home", in: app)), "the sidebar stayed beside what it opened")
         XCTAssertTrue(showSidebar(show, until: row("Song library", in: app), in: app))
         row("Song library", in: app).tap()
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: Self.uiTimeout),
@@ -212,33 +223,41 @@ final class IPadSidebarUITests: UITestCase {
     func testARowAsksBeforeLosingWork() throws {
         let app = try launchOnIPad(.landscapeLeft)
         XCTAssertTrue(row("Toolkit", in: app).waitForExistence(timeout: Self.uiTimeout))
-        row("Toolkit", in: app).tap()
+        // A tap that should open something is tried again if it's lost: now and then the simulator drops a touch's
+        // lift (backboardd logs `skipping event`, 2026-12-22), and a lost tap on Toolkit left no My tabs to find.
         let myTabs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "My tabs")).firstMatch
+        XCTAssertTrue(tap(row("Toolkit", in: app), until: myTabs, in: app), "Toolkit didn't open")
         XCTAssertTrue(tap(myTabs, until: app.navigationBars["My tabs"], in: app), "My tabs didn't open")
-        app.navigationBars["My tabs"].buttons["New tab"].tap()
         let writer = app.navigationBars["New tab"]
-        XCTAssertTrue(writer.waitForExistence(timeout: Self.uiTimeout), "the writer didn't open")
+        XCTAssertTrue(tap(app.navigationBars["My tabs"].buttons["New tab"], until: writer, in: app),
+                      "the writer didn't open")
+        // Typed into once it holds the keyboard, which a lost tap leaves it without (a 13-inch, 2026-12-22).
         let title = app.textFields["tab.title"]
-        title.tap()
+        let focused = app.textFields.matching(NSPredicate(format: "hasKeyboardFocus == 1")).firstMatch
+        XCTAssertTrue(tap(title, until: focused, in: app), "the tab's title never took the keyboard")
         title.typeText("Left by the sidebar")
         XCTAssertTrue(writer.buttons["Back"].waitForExistence(timeout: Self.uiTimeout), "nothing to lose yet")
 
-        row("Journal", in: app).tap()
+        // Practice: on a mini on its side the keyboard squeezes the sidebar to Home, Practice and Settings.
+        let away = row("Practice", in: app)
         let leave = app.buttons["Leave"]
-        XCTAssertTrue(leave.waitForExistence(timeout: Self.uiTimeout), "the sidebar dropped the tab without asking")
+        XCTAssertTrue(tap(away, until: leave, in: app), "the sidebar dropped the tab without asking")
         keepScreenshot("row-asks")
-        // The dialog is a popover here with no Keep editing: a tap outside it stays. High up on the right,
-        // clear of the keyboard, which is over the lower half.
+        // The dialog is a popover here with no Keep editing: a tap outside it stays. On the writer's title, which
+        // does nothing: a fixed point lower down landed on the tab's Rhythm row on a mini (2026-12-22), and its
+        // sheet then covered the sidebar.
         let stay = app.buttons["Keep editing"]
-        if stay.exists { stay.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.3)).tap() }
+        if stay.exists {
+            stay.tap()
+        } else {
+            writer.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
         XCTAssertTrue(waitForDisappearance(of: leave), "the question didn't go")
         XCTAssertTrue(writer.exists, "staying left the writer")
 
-        row("Journal", in: app).tap()
-        XCTAssertTrue(leave.waitForExistence(timeout: Self.uiTimeout))
-        leave.tap()
-        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: Self.uiTimeout), "Leave didn't leave")
-        // Tapped again if it's lost: straight after Leave, Journal is still arriving, and on iPadOS 18.5 a row
+        XCTAssertTrue(tap(away, until: leave, in: app), "the row didn't ask again")
+        XCTAssertTrue(tap(leave, until: app.navigationBars["Practice"], in: app), "Leave didn't leave")
+        // Tapped again if it's lost: straight after Leave, Practice is still arriving, and on iPadOS 18.5 a row
         // tapped then could do nothing (2026-12-22). Asking again would show Leave, which no tap gets past.
         XCTAssertTrue(tap(row("Toolkit", in: app), until: app.navigationBars["Toolkit"], in: app),
                       "Toolkit didn't open after the work was gone")
