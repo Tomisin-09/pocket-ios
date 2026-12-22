@@ -18,6 +18,9 @@ struct WaveformPracticeView: View {
     // that is landscape, as `verticalSizeClass` said before; an iPad never reports a compact one,
     // so it reads the window's size instead. Measured on this screen, which fills the window.
     @State private var windowLayout: WindowLayout = .phone
+    // The space this screen has, which is less than the window when the sidebar stands beside it: the
+    // player picks its columns from its own width (ADR 0382 D2, D4).
+    @State private var playerSize: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     // Landscape only: the loops/markers reference is a slide-in drawer (ADR 0042), closed by
@@ -32,7 +35,8 @@ struct WaveformPracticeView: View {
         _model = State(initialValue: WaveformPracticeModel(song: song, context: context))
     }
 
-    private var isLandscape: Bool { windowLayout == .short }
+    private var playerLayout: SongPlayerLayout { SongPlayerLayout(window: windowLayout, width: playerSize.width) }
+    private var isLandscape: Bool { playerLayout == .rail }
 
     /// A one-shot message about a relink — the failure, or the success that needs a caveat.
     struct RelinkAlert {
@@ -85,10 +89,16 @@ struct WaveformPracticeView: View {
         ZStack {
             PocketColor.background.ignoresSafeArea()
 
-            if isLandscape {
+            let layout = playerLayout
+            switch layout {
+            case .rail:
                 landscapeLayout(model: model)
-            } else {
-                portraitLayout(model: model)
+            case .phone, .stacked:
+                portraitLayout(model: model, layout: layout)
+            case .columns:
+                PracticeColumns(model: model,
+                                listWidth: SongPlayerLayout.listWidth(playerWidth: playerSize.width),
+                                waveform: layout.waveform(playerSize: playerSize))
             }
 
             // Dim + spinner while the audio opens, so a slow file read reads as
@@ -109,6 +119,8 @@ struct WaveformPracticeView: View {
                     .transition(.opacity)
             }
         }
+        // Inside the window's reader, which frames this to exactly the offer: the player's own size.
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { playerSize = $0 }
         // The window's layout (ADR 0382 D2), from the space this screen is offered, not its content.
         .onWindowLayoutChange { windowLayout = $0 }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isLoadingAudio)
@@ -241,27 +253,20 @@ struct WaveformPracticeView: View {
         }
     }
 
-    // MARK: - Layouts (ADR 0042)
+    // MARK: - Layouts (ADR 0042, ADR 0382 D4; the iPad's columns are `PracticeColumns`)
 
-    /// Portrait: the cockpit (headed by the song strip) stacked over the loops/markers
-    /// reference list, split by a hairline.
-    private func portraitLayout(model: WaveformPracticeModel) -> some View {
+    /// Portrait, and an iPad too narrow for columns: the cockpit (headed by the song strip) stacked over the
+    /// loops/markers reference list, split by a hairline. At `.stacked` the waveform keeps its proportions,
+    /// and the cockpit is sized before the list, which takes what's left.
+    private func portraitLayout(model: WaveformPracticeModel, layout: SongPlayerLayout) -> some View {
         VStack(spacing: 0) {
-            PracticeCockpit(model: model) {
-                // Compact back button inline to the left of the song strip — the system nav
-                // bar is hidden (it reserved a tall empty band above the header), so this
-                // lets the title sit just under the status bar.
-                HStack(alignment: .top, spacing: 12) {
-                    backButton
-                    SidebarRoomButton()
-                    SongStrip(song: model.song, onHoldTitle: model.holdTitle,
-                              onTapShift: { model.showingSongEdit = true })
-                }
-                .clearOfWindowControls()    // in an iPad's window, its buttons sit where Back is
+            PracticeCockpit(model: model, layout: layout, waveform: layout.waveform(playerSize: playerSize)) {
+                SongPlayerHeader(model: model)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, SongPlayerLayout.cockpitPadding)
             .padding(.top, 4)
             .padding(.bottom, 12)
+            .layoutPriority(layout == .stacked ? 1 : 0)
             Rectangle()
                 .fill(PocketColor.surfaceSubtle)
                 .frame(height: 1)
@@ -274,7 +279,7 @@ struct WaveformPracticeView: View {
     /// menu button and closed by default so the waveform keeps the width until you need it.
     private func landscapeLayout(model: WaveformPracticeModel) -> some View {
         ZStack(alignment: .topTrailing) {
-            PracticeCockpit(model: model, landscape: true) {
+            PracticeCockpit(model: model, layout: .rail, waveform: .fills) {
                 landscapeTopBar(model: model)
             }
             .padding(.horizontal, 16)
@@ -300,25 +305,11 @@ struct WaveformPracticeView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: drawerOpen)
     }
 
-    /// The compact circular back chevron used by both orientations now that the system nav
-    /// bar is hidden (portrait draws it inline with the song strip, landscape in its top bar).
-    private var backButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "chevron.left")
-                .font(.futura(size: 16, weight: .semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(PocketColor.surfaceStandard))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Back to library")
-    }
-
     /// Landscape top bar: a compact back chevron, the song title/artist (hold for details,
     /// like the portrait strip), and the menu button that toggles the loops/markers drawer.
     private func landscapeTopBar(model: WaveformPracticeModel) -> some View {
         HStack(spacing: 14) {
-            backButton
+            SongPlayerBackButton()
             SidebarRoomButton()
 
             VStack(alignment: .leading, spacing: 1) {

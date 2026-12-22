@@ -21,6 +21,13 @@ final class IPadSidebarUITests: UITestCase {
         app.buttons[UITestHooks.sidebarRow(title)]
     }
 
+    /// Opens the sidebar from its button, and waits for `row` to stop moving before anything taps it. On iPadOS
+    /// 18.5 a row tapped while the sidebar was still sliding in did nothing (2026-12-22): upright over a seeded
+    /// Home, which slows the slide, 7 runs of 7 failed, slice 2's own build among them; with this wait, none.
+    @MainActor private func showSidebar(_ show: XCUIElement, until row: XCUIElement, in app: XCUIApplication) -> Bool {
+        tap(show, until: row, in: app) && settled(row)
+    }
+
     @MainActor private func keepScreenshot(_ name: String) {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name
@@ -70,7 +77,8 @@ final class IPadSidebarUITests: UITestCase {
         XCTAssertFalse(row("Home", in: app).waitForExistence(timeout: 1), "the sidebar is open without being asked")
         keepScreenshot("upright-home")
 
-        XCTAssertTrue(tap(show, until: row("Song library", in: app), in: app), "the button didn't open the sidebar")
+        XCTAssertTrue(showSidebar(show, until: row("Song library", in: app), in: app),
+                      "the button didn't open the sidebar")
         keepScreenshot("upright-sidebar-open")
         row("Song library", in: app).tap()
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: Self.uiTimeout))
@@ -78,7 +86,7 @@ final class IPadSidebarUITests: UITestCase {
         keepScreenshot("upright-library")
 
         // Tapping outside closes it and goes nowhere.
-        XCTAssertTrue(tap(show, until: row("Home", in: app), in: app))
+        XCTAssertTrue(showSidebar(show, until: row("Home", in: app), in: app))
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.6)).tap()
         XCTAssertTrue(waitForDisappearance(of: row("Home", in: app)), "a tap outside didn't close it")
         XCTAssertTrue(app.navigationBars["Library"].exists)
@@ -113,7 +121,8 @@ final class IPadSidebarUITests: UITestCase {
             keepScreenshot("song-turned-\(orientation.rawValue)")
         }
 
-        XCTAssertTrue(tap(show, until: row("Home", in: app), in: app), "the button didn't bring the sidebar back")
+        XCTAssertTrue(showSidebar(show, until: row("Home", in: app), in: app),
+                      "the button didn't bring the sidebar back")
         XCTAssertTrue(back.exists, "the sidebar replaced the song")
         keepScreenshot("song-with-sidebar")
         row("Home", in: app).tap()
@@ -158,7 +167,8 @@ final class IPadSidebarUITests: UITestCase {
         stop.tap()
 
         let show = app.buttons[UITestHooks.showSidebar]
-        XCTAssertTrue(tap(show, until: row("Practice", in: app), in: app), "no way back to the sidebar from a run")
+        XCTAssertTrue(showSidebar(show, until: row("Practice", in: app), in: app),
+                      "no way back to the sidebar from a run")
         row("Practice", in: app).tap()
         XCTAssertTrue(app.navigationBars["Practice"].waitForExistence(timeout: Self.uiTimeout),
                       "the marked row didn't go back to its screen")
@@ -180,7 +190,7 @@ final class IPadSidebarUITests: UITestCase {
         card.tap()
         let show = app.buttons[UITestHooks.showSidebar]
         XCTAssertTrue(show.waitForExistence(timeout: Self.uiTimeout), "Jump back in didn't open what it offered")
-        XCTAssertTrue(tap(show, until: row("Song library", in: app), in: app))
+        XCTAssertTrue(showSidebar(show, until: row("Song library", in: app), in: app))
         row("Song library", in: app).tap()
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: Self.uiTimeout),
                       "a row didn't replace what Jump back in opened")
@@ -228,8 +238,10 @@ final class IPadSidebarUITests: UITestCase {
         XCTAssertTrue(leave.waitForExistence(timeout: Self.uiTimeout))
         leave.tap()
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: Self.uiTimeout), "Leave didn't leave")
-        row("Toolkit", in: app).tap()
-        XCTAssertTrue(app.navigationBars["Toolkit"].waitForExistence(timeout: Self.uiTimeout),
-                      "the row asked again after the work was gone")
+        // Tapped again if it's lost: straight after Leave, Journal is still arriving, and on iPadOS 18.5 a row
+        // tapped then could do nothing (2026-12-22). Asking again would show Leave, which no tap gets past.
+        XCTAssertTrue(tap(row("Toolkit", in: app), until: app.navigationBars["Toolkit"], in: app),
+                      "Toolkit didn't open after the work was gone")
+        XCTAssertFalse(leave.exists, "the row asked again after the work was gone")
     }
 }

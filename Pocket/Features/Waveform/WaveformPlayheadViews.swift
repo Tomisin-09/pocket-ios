@@ -48,7 +48,8 @@ struct PlayheadWaveform: View {
     /// them, never read off `model` here: this view is on the 120 Hz playhead path.
     let snags: [Double]
     let beats: [BeatGrid.Beat]
-    let landscape: Bool
+    /// How tall it's drawn (ADR 0382 D4), from `SongPlayerLayout`.
+    let height: WaveformHeight
     let showsMarkerLabels: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -83,7 +84,7 @@ struct PlayheadWaveform: View {
                      onDownbeatEnded: model.endDownbeatDrag,
                      onTouchBegan: model.beginWaveformTouch,
                      onTouchEnded: model.endWaveformTouch,
-                     fillsHeight: landscape,
+                     height: height,
                      showsMarkerLabels: showsMarkerLabels)
             // Fit / 1× reset — only while zoomed; sits above the waveform's gestures so
             // its tap wins (ADR 0010). Pinned bottom-trailing, clear of the time bubble.

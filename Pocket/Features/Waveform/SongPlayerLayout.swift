@@ -1,0 +1,133 @@
+import Foundation
+
+/// How the song player lays itself out, from the window's layout and its own size (ADR 0382 D4).
+///
+/// **Its own width, not the window's.** The sidebar can stand beside the player, so the same window gives the
+/// player 1194 pt with the sidebar hidden and 924 pt with it shown. The player picks its columns from what it
+/// has, and changes when the sidebar comes or goes (D2).
+///
+/// **On an iPhone it is the player as it was.** A phone's window is `.phone` upright and `.short` on its side,
+/// and those are `.phone` and `.rail` here, with the 140 pt waveform and the side drawer they always had.
+/// The wide layouts start at ADR 0382's wide column (700 pt), which no iPhone reaches.
+///
+/// Pure (Foundation only) so the rule is unit-tested: `SongPlayerLayoutTests`.
+enum SongPlayerLayout: Equatable, Sendable {
+    /// The window is short (D2's `.short`): the phone's landscape layout, the waveform filling the height and
+    /// the loops in a drawer from the side (ADR 0042).
+    case rail
+    /// The phone, upright: the cockpit over the loops, a 140 pt waveform.
+    case phone
+    /// Wider than a phone but under `columnsFromWidth`: the phone's stack, with a waveform kept in proportion
+    /// to its width (`waveformHeight`). An 11-inch iPad upright.
+    case stacked
+    /// From `columnsFromWidth`: the cockpit on the left and the loops, markers and snags beside it.
+    case columns
+
+    /// From this width of its own the player takes two columns. An 11-inch iPad upright (834 pt) stacks: two
+    /// columns there would leave the waveform about 410 pt beside a 360 pt list. On its side it has two, with
+    /// the sidebar hidden (1194 pt) or shown (924 pt). A starting value, to be tuned on the device.
+    static let columnsFromWidth: CGFloat = 900
+
+    init(window: WindowLayout, width: CGFloat) {
+        switch window {
+        case .short: self = .rail
+        case .phone: self = .phone
+        case .wideColumn, .sidebar: self = width < Self.columnsFromWidth ? .stacked : .columns
+        }
+    }
+
+    // MARK: - The list column
+
+    /// The loops column's share of the player's width at `.columns`: the first canvas gave it 404 of 1194 pt.
+    static let listShare: CGFloat = 0.34
+    /// The list column never goes narrower than a phone's list (360 pt), or wider than 420 pt: past that, the
+    /// waveform should get the room.
+    static let listWidthRange: ClosedRange<CGFloat> = 360...420
+
+    /// How wide the loops column is beside the cockpit, for a player this wide.
+    static func listWidth(playerWidth: CGFloat) -> CGFloat {
+        (playerWidth * listShare).clamped(to: listWidthRange)
+    }
+
+    // MARK: - The waveform
+
+    /// The phone's waveform height, and the least a waveform gets anywhere but the short window's rail.
+    static let phoneWaveformHeight: CGFloat = 140
+
+    /// Width to height, from the first canvas, which Tomisin picked as the one that looked proportional
+    /// (2026-12-20): a 262 pt waveform in a 722 pt column, about 2.76 : 1.
+    static let waveformAspect: CGFloat = 722.0 / 262.0
+
+    /// The tallest a waveform grows, on a 13-inch iPad on its side. It stays under the second canvas's 340 pt,
+    /// which drew it too tall.
+    static let waveformHeightCap: CGFloat = 300
+
+    /// At `.stacked` the cockpit sits over the list, and a tall waveform would push the list off the window.
+    /// So the waveform takes at most this share of the player's height. An 11-inch iPad upright still gets
+    /// its proportional height (291 pt of 1150); a wide, short window gets less.
+    static let stackedHeightShare: CGFloat = 0.3
+
+    /// The cockpit's padding each side, inside the player: the phone's 16 pt.
+    static let cockpitPadding: CGFloat = 16
+
+    /// The waveform's height for a waveform this wide: in proportion, between the phone's height and the cap.
+    /// It never stretches to fill the column's spare height; that sits above the transport.
+    static func waveformHeight(forWidth width: CGFloat) -> CGFloat {
+        (width / waveformAspect).clamped(to: phoneWaveformHeight...waveformHeightCap)
+    }
+
+    /// The waveform's height in a player of this size.
+    ///
+    /// At `.stacked` and `.columns` the answer is the most it takes: with less height to spare it gives up the
+    /// difference, down to the phone's 140 pt, before anything else on the screen is squeezed.
+    func waveform(playerSize size: CGSize) -> WaveformHeight {
+        switch self {
+        case .rail:
+            return .fills
+        case .phone:
+            return .fixed(Self.phoneWaveformHeight)
+        case .stacked:
+            let proportional = Self.waveformHeight(forWidth: size.width - 2 * Self.cockpitPadding)
+            let share = max(Self.phoneWaveformHeight, size.height * Self.stackedHeightShare)
+            return .upTo(min(proportional, share))
+        case .columns:
+            // The cockpit's column: the player less the list beside it, its hairline, and the cockpit's padding.
+            let column = size.width - Self.listWidth(playerWidth: size.width) - 1 - 2 * Self.cockpitPadding
+            return .upTo(Self.waveformHeight(forWidth: column))
+        }
+    }
+}
+
+/// How tall the song player's waveform is drawn (ADR 0382 D4). Pure, beside `SongPlayerLayout`.
+enum WaveformHeight: Equatable, Sendable {
+    /// Exactly this tall: the phone's 140 pt.
+    case fixed(CGFloat)
+    /// The short window's rail: whatever height is left, so the transport stays at the bottom (ADR 0042).
+    case fills
+    /// In proportion to its width, at most this tall, and down to the phone's height if the room runs out.
+    case upTo(CGFloat)
+
+    /// The least the waveform takes.
+    var minimum: CGFloat {
+        switch self {
+        case .fixed(let height): height
+        case .fills: 120
+        case .upTo: SongPlayerLayout.phoneWaveformHeight
+        }
+    }
+
+    /// Drawn in proportion to its width, which a short column may cut down.
+    var isProportional: Bool {
+        if case .upTo = self { return true }
+        return false
+    }
+
+    /// The most the waveform takes.
+    var maximum: CGFloat {
+        switch self {
+        case .fixed(let height): height
+        case .fills: .infinity
+        case .upTo(let height): height
+        }
+    }
+}

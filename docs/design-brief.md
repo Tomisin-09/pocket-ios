@@ -496,6 +496,22 @@ the ☰ button and closed by default. The song-info panel that used to sit at th
 of the scroll area was removed (ADR 0042) — its key / mastery / collections live in the
 song-details sheet (hold the title).
 
+**On an iPad** (ADR 0382 D4, Debug builds only until its D9) the player's own width decides, and the
+sidebar beside it takes 270 pt of it:
+
+- **From 900 pt** it has **two columns**: the song strip across the top; the speed bar, mode line,
+  waveform, ruler, overview and transport on the left; the loops, markers and snags on the right,
+  about a third of the width (360 to 420 pt), behind a hairline. The spare height sits above the
+  transport, which stays at the bottom, as the first mockup drew it.
+- **Narrower, from a 700 pt window,** it is the phone's stack, wider: an 11-inch iPad upright.
+- **A phone-sized or short window** gets the phone's player, upright or the side rail.
+
+The waveform **keeps its proportions** (Tomisin, 2026-12-20): about 2.76 times as wide as it is tall,
+the first mockup's 262 pt for a 722 pt column, never under the phone's 140 pt and never over 300. It is
+drawn as the phone draws it, at the same bar spacing, so a wider waveform has more bars, not wider ones.
+It never stretches to fill spare height. Stacked, it takes at most 30% of the height, so the list keeps
+room; in a column short of height it gives way, down to 140 pt, before anything else is squeezed.
+
 While a loop is being created or its range adjusted, the cockpit enters **edit
 mode**: the transport greys out and locks, and the mode line becomes the edit
 toolbar (▶ audition · state label · Y/N). **Y** creates the loop **instantly** — it's

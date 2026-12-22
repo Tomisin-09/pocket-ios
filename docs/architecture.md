@@ -1951,8 +1951,13 @@ The practice screen's state and handlers live in an `@Observable`
 that observes and binds to it (ADR 0007). Its cockpit and loops/markers reference
 list are extracted as `PracticeCockpit` / `PracticeReference`
 (`WaveformPracticeLayout.swift`) so the portrait (stacked) and landscape (full-width
-cockpit + a slide-in loops/markers drawer) layouts compose the same pieces; the view
-branches on `verticalSizeClass`. **Only a view that draws a moving playhead may read one**
+cockpit + a slide-in loops/markers drawer) layouts compose the same pieces, and so do the
+iPad's (ADR 0382 D4): a wider stack, and from 900 pt of the player's own width `PracticeColumns`,
+the cockpit beside the reference list. The pure `SongPlayerLayout` picks among the four from the
+window's `WindowLayout` and the player's own size, which the sidebar narrows when it stands beside
+it, and sets the waveform's height (`WaveformHeight`): the phone's fixed 140 pt, the rail's leftover
+height, or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
+the column is short. **Only a view that draws a moving playhead may read one**
 (ADR 0153): the per-frame dependency on `engine.currentTime` is confined to three leaves in
 `WaveformPlayheadViews.swift` — `PlayheadWatcher` (page-mode + the throttled lock-screen push,
 drawing nothing), `PlayheadWaveform` and `PlayheadMinimap` — while the sorted loops, mapped
@@ -1985,8 +1990,8 @@ is gated to this screen alone by `OrientationGate.swift` (an `AppDelegate` answe
 `supportedInterfaceOrientationsFor` from a mask that a `.landscapeEnabled()` modifier
 widens through a counted claim, `OrientationLease`, and narrows when the last claim goes) — ADR
 0042, the lease ADR 0226 D4. On an iPad the gate allows all four orientations and stands aside (ADR
-0382 D5). The side rail itself follows the window's size, `WindowLayout.short`, not
-`verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). Each loop has a per-loop **automator**
+0382 D5). The side rail itself follows the window's size, `WindowLayout.short` (as
+`SongPlayerLayout.rail`), not `verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). Each loop has a per-loop **automator**
 (speed trainer, ADR 0013): the engine publishes `loopIteration` (loop wraps counted
 in *source* frames, so it's stable across rate changes), the view feeds it to
 `WaveformPracticeModel.automatorAdvance`, which sets `speed` from the pure
