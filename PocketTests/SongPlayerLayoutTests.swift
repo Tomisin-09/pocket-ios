@@ -75,21 +75,27 @@ final class SongPlayerLayoutTests: XCTestCase {
     }
 
     /// The 13-inch upright is wide enough for columns, with the sidebar hidden; shown beside it, it stacks.
+    /// On the main actor, and read into a constant first: the sidebar's width is a view's, and Xcode 16.4 won't
+    /// read it inside an assertion's autoclosure.
+    @MainActor
     func testThirteenInchesUprightHasColumnsUntilTheSidebarShows() {
+        let sidebar = HomeSidebar.width
         XCTAssertEqual(player(1024, 1366).layout, .columns)
         XCTAssertEqual(player(1032, 1376).layout, .columns)
-        XCTAssertEqual(player(1024, 1366, besideIt: HomeSidebar.width).layout, .stacked)
+        XCTAssertEqual(player(1024, 1366, besideIt: sidebar).layout, .stacked)
     }
 
     /// On its side every iPad has two columns with the sidebar hidden, which the player does when it opens.
     /// With it brought back, the 11- and 13-inch keep them and the mini stacks.
+    @MainActor
     func testAnIPadOnItsSideHasColumns() {
+        let sidebar = HomeSidebar.width
         for (width, height) in [(1133, 744), (1194, 834), (1210, 834), (1376, 1032)] as [(CGFloat, CGFloat)] {
             XCTAssertEqual(player(width, height).layout, .columns, "\(width) × \(height)")
         }
-        XCTAssertEqual(player(1194, 834, besideIt: HomeSidebar.width).layout, .columns)
-        XCTAssertEqual(player(1376, 1032, besideIt: HomeSidebar.width).layout, .columns)
-        XCTAssertEqual(player(1133, 744, besideIt: HomeSidebar.width).layout, .stacked)
+        XCTAssertEqual(player(1194, 834, besideIt: sidebar).layout, .columns)
+        XCTAssertEqual(player(1376, 1032, besideIt: sidebar).layout, .columns)
+        XCTAssertEqual(player(1133, 744, besideIt: sidebar).layout, .stacked)
     }
 
     func testANarrowOrShortIPadWindowIsThePhonesPlayer() {
