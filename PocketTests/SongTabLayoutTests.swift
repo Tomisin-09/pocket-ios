@@ -203,4 +203,102 @@ final class SongTabLayoutTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(placed[index], placed[index - 1] + 2 + SongTabLayout.gap - 1e-9)
         }
     }
+
+    // MARK: - Broken to fit a width (ADR 0386 D5)
+
+    /// Notes on the neck every `step` seconds from 0, two characters and a gap each: 32 in 16 s is 95 characters.
+    private func riff(_ count: Int, every step: TimeInterval, grid: SongMapInput.Grid? = nil) -> SongTab {
+        let taps = (0..<count).map { (Double($0) * step, PieceLabel?.some(.fretted(string: 3, fret: 10 + $0 % 5))) }
+        return tab(duration: 16, grid: grid, loops: [loop(0, 16, type: .riff, piece: piece(taps, openMidi: standard))])
+    }
+
+    func testARowThatFitsIsLeftAlone() {
+        let sparse = riff(8, every: 1, grid: grid(duration: 16))
+        XCTAssertEqual(SongTabLayout.fitting(sparse, width: 44), sparse)
+    }
+
+    /// 16 notes in 4 bars are too many for 44 characters, and 8 in 2 aren't.
+    func testACrowdedRowIsBrokenInHalfAtABarLine() throws {
+        let rows = SongTabLayout.fitting(riff(32, every: 0.5, grid: grid(duration: 16)), width: 44).sections[0].rows
+        XCTAssertEqual(rows.map(\.start), [0, 4, 8, 12])
+        XCTAssertEqual(rows.map(\.end), [4, 8, 12, 16])
+        XCTAssertEqual(rows.map { $0.ticks.map(\.bar) }, [[1, 2], [3, 4], [5, 6], [7, 8]])
+        XCTAssertEqual(rows.map(\.widthFraction), [1, 1, 1, 1], "each as wide as a full row")
+        XCTAssertEqual(rows.map { $0.lines[0].columns.count }, [8, 8, 8, 8], "no note lost, and none twice")
+        XCTAssertEqual(rows[1].lines[0].columns[0].time, 4, "a note on the bar line starts the second half")
+        for row in rows { XCTAssertLessThanOrEqual(SongTabLayout.width(of: row, available: 0), 44) }
+    }
+
+    /// Twice as many again, and a half is too much as well.
+    func testAHalfThatsStillCrowdedIsBrokenAgain() {
+        let rows = SongTabLayout.fitting(riff(64, every: 0.25, grid: grid(duration: 16)), width: 44).sections[0].rows
+        XCTAssertEqual(rows.map(\.start), [0, 2, 4, 6, 8, 10, 12, 14])
+    }
+
+    /// Eight notes a bar are too many for 14 characters, and four aren't. The first half keeps the bar's number
+    /// and isn't closed by a bar line, and the second is closed by the one at the bar's end.
+    func testABarThatsTooFullIsBrokenAtItsMiddleNote() {
+        let rows = SongTabLayout.fitting(riff(64, every: 0.25, grid: grid(duration: 16)), width: 14).sections[0].rows
+        XCTAssertEqual(rows.count, 16)
+        XCTAssertEqual(rows.prefix(4).map(\.start), [0, 1, 2, 3])
+        XCTAssertEqual(rows.prefix(4).map { $0.ticks.map(\.bar) }, [[1], [], [2], []])
+        XCTAssertEqual(rows.prefix(4).map(\.endsMidBar), [true, false, true, false])
+        XCTAssertEqual(rows.map { $0.lines[0].columns.count }, Array(repeating: 4, count: 16))
+        let halves = SongTabLayout.fitting(riff(64, every: 0.25, grid: grid(duration: 16)), width: 44).sections[0].rows
+        XCTAssertFalse(halves.contains(where: \.endsMidBar), "a row broken at its bar lines ends at one")
+    }
+
+    /// All the notes are in the bar's last half second, so breaking it at its middle would leave an empty line.
+    func testABarIsBrokenWhereItsNotesAre() {
+        let taps = (0..<4).map { (1.5 + Double($0) * 0.125, PieceLabel?.some(.fretted(string: 3, fret: 10))) }
+        let bar = tab(duration: 2, grid: grid(duration: 2),
+                      loops: [loop(0, 2, type: .riff, piece: piece(taps, openMidi: standard))])
+        let rows = SongTabLayout.fitting(bar, width: 8).sections[0].rows
+        XCTAssertEqual(rows.map(\.start), [0, 1.75])
+        XCTAssertEqual(rows.map { $0.lines.first?.columns.count }, [2, 2])
+    }
+
+    /// A line of one note has nowhere to break, and neither do two things at one time: a repeat sign and the tap
+    /// it stands in front of. Those rows scroll sideways, as on the map.
+    func testWhatHappensAtOnceIsKeptTogether() {
+        let one = SongTabLayout.fitting(riff(32, every: 0.5, grid: grid(duration: 16)), width: 1).sections[0].rows
+        XCTAssertEqual(one.count, 32)
+        XCTAssertEqual(one.map { $0.lines[0].columns.count }, Array(repeating: 1, count: 32))
+        let uid = UUID()
+        let columns = [SongTab.Mark.repeats(8), .slash].map { SongTab.Column(time: 1, piece: uid, mark: $0, name: nil) }
+        let line = SongTab.Line(layer: .notes, lane: 0, strings: [], columns: columns)
+        let row = SongTab.Row(start: 0, end: 2, widthFraction: 1, ticks: [], lines: [line], pieces: [uid])
+        XCTAssertEqual(SongTabLayout.broken(row, width: 2), [row])
+    }
+
+    /// A song's first downbeat can come after its start, and the bar line inside the row is where it breaks.
+    func testARowThatStartsMidBarBreaksAtTheBarLineInside() {
+        let taps = (0..<16).map { (Double($0) * 0.25, PieceLabel?.some(.fretted(string: 3, fret: 10))) }
+        let columns = taps.map { SongTab.Column(time: $0.0, piece: UUID(), mark: .slash, name: nil) }
+        let line = SongTab.Line(layer: .notes, lane: 0, strings: [], columns: columns)
+        let row = SongTab.Row(start: 0, end: 4, widthFraction: 1, ticks: [SongMap.Tick(time: 1, bar: 1)], lines: [line],
+                              pieces: [])
+        let rows = SongTabLayout.broken(row, width: 30)
+        XCTAssertEqual(rows.map(\.start), [0, 1])
+        XCTAssertEqual(rows.map(\.endsMidBar), [false, false])
+    }
+
+    func testWithoutAGridItBreaksAtTheTimeMarks() {
+        let rows = SongTabLayout.fitting(riff(32, every: 0.5), width: 44).sections[0].rows
+        XCTAssertEqual(rows.map(\.start), [0, 4, 8, 12])
+        XCTAssertEqual(rows[1].ticks.map(\.time), [4, 6])
+    }
+
+    /// Three bars break after the second, and only the lanes with something in a half are drawn in it.
+    func testAShortRowBreaksAfterItsLongerHalf() {
+        let run = (0..<12).map { (Double($0) * 0.25, PieceLabel?.some(.fretted(string: 3, fret: 10))) }
+        let chord = piece([(4.5, .chord(root: 7, suffix: "m7"))])
+        let short = tab(duration: 6, grid: grid(duration: 6),
+                        loops: [loop(0, 4, type: .riff, piece: piece(run, openMidi: standard)),
+                                loop(4, 6, type: .chords, piece: chord)])
+        let rows = SongTabLayout.fitting(short, width: 30).sections[0].rows
+        XCTAssertEqual(rows.map(\.start), [0, 2, 4])
+        XCTAssertEqual(rows.map { $0.lines.map(\.layer) }, [[.notes], [.notes], [.chords]])
+        XCTAssertEqual(rows.map(\.pieces.count), [1, 1, 1])
+    }
 }

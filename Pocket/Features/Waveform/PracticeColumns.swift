@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The iPad's two columns (ADR 0382 D4), from `SongPlayerLayout.columnsFromWidth` of the player's own width:
-/// the header across the top, the cockpit on the left and the loops on the right, at
-/// `SongPlayerLayout.listWidth`. The waveform is what widens; the list stays about a phone's width.
+/// the header across the top, the cockpit on the left, and the loops on the right with the song's tab under them
+/// (`PracticeSideColumn`, ADR 0386), at `SongPlayerLayout.listWidth`. The waveform is what widens; the list stays
+/// about a phone's width.
 ///
 /// **The transport sits straight under the overview, and markers and snags go under it** (Tomisin, on the
 /// iPad, 2026-12-22). The waveform keeps its proportions, so with the transport pinned to the bottom an
@@ -41,8 +42,8 @@ struct PracticeColumns: View {
                 Rectangle()
                     .fill(PocketColor.surfaceSubtle)
                     .frame(width: 1)
-                PracticeReference(model: model, loopsOnly: listsUnder)
-                    .frame(width: SongPlayerLayout.listWidth(playerWidth: playerSize.width))
+                PracticeSideColumn(model: model, loopsOnly: listsUnder,
+                                   width: SongPlayerLayout.listWidth(playerWidth: playerSize.width))
             }
         }
     }

@@ -211,4 +211,27 @@ final class SongPlayerLayoutTests: XCTestCase {
         XCTAssertTrue(SongPlayerLayout.listsSideBySide(playerWidth: 969))
         XCTAssertFalse(SongPlayerLayout.listsSideBySide(playerWidth: 968.5))
     }
+
+    // MARK: - The song's tab under the loops (ADR 0386)
+
+    /// Open, the tab takes what the loops leave, and never less than half the column.
+    func testAnOpenTabTakesWhatTheLoopsLeave() {
+        let few = SongPlayerLayout.sideColumn(height: 700, loops: 180, tab: nil)
+        XCTAssertEqual(few.loops, 180, "three loops need no more than their own height")
+        XCTAssertEqual(few.tab, 520)
+        let many = SongPlayerLayout.sideColumn(height: 700, loops: 1400, tab: nil)
+        XCTAssertEqual(many.loops, 350, "thirty scroll in their half")
+        XCTAssertEqual(many.tab, 350)
+    }
+
+    /// Folded, or saying *None*, the tab is its own height straight under the loops, which have the rest.
+    func testAFoldedTabLeavesTheLoopsTheColumn() {
+        let few = SongPlayerLayout.sideColumn(height: 700, loops: 180, tab: 60)
+        XCTAssertEqual(few.loops, 180, "it stands under the last loop, not at the bottom of the column")
+        XCTAssertEqual(few.tab, 60)
+        let many = SongPlayerLayout.sideColumn(height: 700, loops: 1400, tab: 60)
+        XCTAssertEqual(many.loops, 640)
+        XCTAssertEqual(many.loops + many.tab, 700, "and never past the bottom")
+        XCTAssertEqual(SongPlayerLayout.sideColumn(height: 40, loops: 180, tab: 60).loops, 0)
+    }
 }

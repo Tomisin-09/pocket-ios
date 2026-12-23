@@ -77,7 +77,7 @@ struct SongMapView: View {
         let input = SongMapInput(song: song)
         let map = SongMapLayout.build(input)
         let loops = Dictionary(song.loops.map { ($0.uid, $0) }, uniquingKeysWith: { first, _ in first })
-        let tab = mode == .tab ? SongTabLayout.build(map, spelling: spelling) : nil
+        let tab = mode == .tab ? SongTabLayout.build(map, spelling: song.heardSpelling) : nil
         let sources = SectionWatch.sources(of: map)
         NavigationStack {
             ScrollViewReader { proxy in
@@ -209,11 +209,6 @@ struct SongMapView: View {
             do { try await Task.sleep(for: .seconds(6)) } catch { return }
             withAnimation(.easeOut(duration: 0.2)) { made = nil }
         }
-    }
-
-    /// The key you hear spells its names, as it does everywhere a piece is read (ADR 0123, 0305 D5).
-    private var spelling: NoteSpelling {
-        NoteSpelling.forMusicalKey(song.heardKey) ?? AppSettings.accidentalPreference
     }
 
     // MARK: - Pieces | Tab

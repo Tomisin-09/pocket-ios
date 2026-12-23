@@ -44,6 +44,9 @@ struct SongTab: Equatable, Sendable {
         /// Where those pieces are on the board when all the row draws is written out from the section it's
         /// the same as (D19): that section's matching stretch. `nil` when it goes to its own stretch.
         var sourceStart: TimeInterval?
+        /// Its last bar goes on in the row after it, so no bar line closes it: a bar too full for one line of the
+        /// tab beside an iPad's player (ADR 0386 D5). Never on the map.
+        var endsMidBar = false
         var id: TimeInterval { start }
 
         /// Where `time` falls across the row, 0 at its start and 1 at its end.

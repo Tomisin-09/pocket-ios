@@ -19,7 +19,8 @@
       "selectedTests": [
         "IPadRunUITests",
         "IPadSidebarUITests",
-        "IPadSongPlayerUITests"
+        "IPadSongPlayerUITests",
+        "IPadSongTabUITests"
       ],
       "target": {
         "containerPath": "container:Pocket.xcodeproj",

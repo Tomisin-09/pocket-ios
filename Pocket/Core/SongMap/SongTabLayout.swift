@@ -208,11 +208,12 @@ enum SongTabLayout {
     /// just wide enough for it. The row then scrolls sideways, and its bar lines stretch with it, so a
     /// fast run is never squeezed into overprinting.
     static func width(of row: SongTab.Row, available: Double) -> Double {
-        let needed = row.lines.map { line -> Double in
-            let widths = line.columns.map { Double($0.width) }.reduce(0, +)
-            let gaps = gap * Double(max(line.columns.count - 1, 0))
-            return lead + widths + gaps
-        }
-        return max(available, needed.max() ?? 0)
+        max(available, row.lines.map(needed(by:)).max() ?? 0)
+    }
+
+    /// The least a line can be drawn in: its columns, and a gap between each.
+    static func needed(by line: SongTab.Line) -> Double {
+        let widths = line.columns.map { Double($0.width) }.reduce(0, +)
+        return lead + widths + gap * Double(max(line.columns.count - 1, 0))
     }
 }

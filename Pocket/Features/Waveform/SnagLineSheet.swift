@@ -97,8 +97,9 @@ struct SnagLineSheet: View {
     }
 }
 
-/// The sheets a hold on a reference-panel row opens: a marker's edit sheet, and a snag's line (ADR 0238).
-/// Presented from the waveform's body root like its other sheets, and kept out of that body for its length.
+/// The sheets the reference panels open: a hold on a marker's row, its edit sheet; a hold on a snag's, its line
+/// (ADR 0238); and *Active listening*, from the tab's panel on an iPad (ADR 0386). Presented from the
+/// waveform's body root like its other sheets, and kept out of that body for its length.
 struct PanelRowSheets: ViewModifier {
     @Bindable var model: WaveformPracticeModel
 
@@ -114,5 +115,6 @@ struct PanelRowSheets: ViewModifier {
                               onSave: { model.saveSnagLine($0, for: snag) },
                               onRetry: model.commitSnagLine)
             }
+            .sheet(item: $model.listeningTo) { EarTrainingSheet(loop: $0.value) }
     }
 }

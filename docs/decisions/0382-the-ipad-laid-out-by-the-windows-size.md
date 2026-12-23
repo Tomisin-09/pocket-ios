@@ -15,8 +15,12 @@
   player) is built on `pocket-571-ipad-run-screens`, from main, the same day. It set the step chart's
   numbers (D4). That evening Tomisin accepted three boards for a run on its side in two panes, built on
   `pocket-572-run-two-panes` (D4), and tried it on the iPad the same night: *"Awesome, I'm happy with
-  this!"*
+  this!"* Tomisin then handed over the slices that were left, for the night: *"I give you full permissions to
+  test, open pr's and merge where necessary"*. The song's tab beside the player is built on
+  `pocket-573-song-tab-beside-player`, on 2026-12-23, with an ADR of its own (0386).
 - **Date:** 2026-12-20
+- **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
+  shares with the loops has its rule.
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
   takes any window size and all four orientations (D1, D5). The root sidebar that **§4** listed as a
@@ -259,6 +263,9 @@ As the mockup shows them:
      filled in for the player: a tab is never typed, imported or detected (0225, as 0235 amends it).
   4. **It is read-only there:** a tap on a row jumps the song to it, and writing stays in the map.
   5. **Only with two columns:** stacked, there is no corner for it.
+
+  *Built 2026-12-23:* ADR 0386 has how, and what these five left open: when it moves, what a tap does while a
+  loop goes round, and a line too full for the column.
 - **A running exercise and the routine player:** the sidebar hides (D3). Upright a run has one column; on its
   side it has two panes, the drill and what goes with it.
   - *Set in slice 4,* in one column: the chart keeps the iPhone 17's proportions, 354 pt wide to 96 pt of
@@ -393,9 +400,9 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   (`IPadSongPlayerUITests`), which also measures the waveform against D4's ratio both ways up. Slice 4's
   `IPadRunUITests` measures a run's step chart the same way and the tune-up offer's column. On its side it
   checks that Start and Pause move nothing, that a loop's paused chart stays in its pane, and that a tap on a
-  routine's block goes there. No UI test can put the app in Split View, so windows narrower than the iPad are
-  `RootShellTests`' job, and the player's and a run's at every size are `SongPlayerLayoutTests`' and
-  `RunPanesTests`'.
+  routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player. No UI
+  test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and the
+  player's and a run's at every size are `SongPlayerLayoutTests`' and `RunPanesTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own
   screens don't have, and turns the phone for its landscape layout, which an iPad's window doesn't use.
   The iPad's tests grow in their own plan.
@@ -457,7 +464,8 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 ## Consequences
 
 - Nothing changes for iPhone users through slices 1 to 7. D2 gives today's answers at iPhone sizes, and
-  its tests pin that. The Duo's inner display gets each finished screen once the SDK move has shipped.
+  its tests pin that. The Duo's inner display gets each finished screen once the SDK move has shipped. One
+  repair did reach the phone: the song map's tab at text sizes above the default (ADR 0386 D5).
 - The iPad build exists from slice 1, in Debug, on the simulator and Tomisin's iPad. It never reaches
   TestFlight or the App Store before D9.
 - From slice 2, CI runs one more macOS job on each pull request, and it is not required. The required
@@ -466,8 +474,7 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 - This change writes the back edges in 0105 (§2 no longer holds; §4 and §5 are scheduled) and in 0042
   (the iPad). `docs/directions-2026-09.md` §3, whose item 4 still says *`UIRequiresFullScreen`*, and
   `docs/backlog.md` (*iPhone Duo, iPad and sync*) now point here.
-- Still open, and not decided here: sync, more than one window, and panels the person arranges. The tab
-  beside the player is decided (D4) and not built.
+- Still open, and not decided here: sync, more than one window, and panels the person arranges.
 - Questions the second canvas raised, for the slice that builds each screen:
   - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
     closing it ends the session. As a sidebar row it has no Back, and picking another row would remove

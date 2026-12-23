@@ -179,7 +179,7 @@ struct WaveformPracticeView: View {
                     }
             }
         }
-        .modifier(PanelRowSheets(model: model))     // a marker's edit sheet, a snag's line (ADR 0238)
+        .modifier(PanelRowSheets(model: model))     // a marker's edit sheet, a snag's line, Active listening
         .sheet(item: $model.editingAutomatorLoop) { ref in
             let loop = ref.value
             // The ramp runs with the sheet up (ADR 0260 D3), so the sheet reads the engine's pass
@@ -227,8 +227,8 @@ struct WaveformPracticeView: View {
         // engine alive via the global command center.
         .onDisappear { model.endPlaybackSession() }
         // Page-mode + the lock-screen clock ride the playhead, which moves once per display
-        // frame. Reading it *here* would make this body — and with it all **ten** presentations
-        // declared above (two in `PanelRowSheets`; the snag line, ADR 0238, is the tenth) — re-evaluate at 120 Hz,
+        // frame. Reading it *here* would make this body — and with it all **eleven** presentations
+        // declared above (three in `PanelRowSheets`; the tab's, ADR 0386, is the last) — re-evaluate at 120 Hz,
         // which is what made opening song or loop settings mid-playback feel heavy. `PlayheadWatcher` owns that dependency instead.
         .background { PlayheadWatcher(model: model) }
         // Crisp deep-zoom (ADR 0020): re-downsample the visible window when the

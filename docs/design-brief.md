@@ -506,7 +506,14 @@ sidebar beside it takes 270 pt of it:
   transport pinned to the bottom left about 150 pt empty above it on an 11-inch). They take the rest of
   the column, at least 104 pt, a panel's name and one row. Each is open while it holds something and says
   *None* while it doesn't, and a first marker opens it. In a window under 640 pt tall they stay under the
-  loops. The corner under the loops is kept for the song's tab (D4).
+  loops.
+- **The song's tab stands under the loops** there (ADR 0386), in a panel of the same kind. The loops take their own
+  height up to half the column and then scroll; the tab has the rest. The line being played is marked as a playing
+  loop's row is, green down its leading edge, with a faint green wash. The tab holds still and turns like a page:
+  it moves only when the line playing, or the next, isn't all on show, and in a loop whose lines fit it never does.
+  A line too full for the column breaks at a bar line, since nobody can scroll sideways and play. A tap on a line
+  goes there without starting or stopping the song. Folded it says *From 2 loops*. With no notes worked out it is
+  one row, *Tab · None*, which opens on where they come from.
 - **Narrower, from a 700 pt window,** it is the phone's stack, wider: an 11-inch iPad upright.
 - **A phone-sized or short window** gets the phone's player, upright or the side rail.
 

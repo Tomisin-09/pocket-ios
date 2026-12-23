@@ -646,8 +646,22 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **A PDF you attach stays a PDF** (ADR 0331). It was being saved as a picture of its first page, so
   a tab of several pages kept only page one, at a size too small to read. PDFs attached before this
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
+- **The song map's tab stays readable at larger text sizes.** Each string's name and notes printed over the
+  next string's, and the chords and bar numbers over the top one. The lines now grow with your text size, so
+  everything keeps its own row.
 
 ### Internal
+- **The song's tab stands beside an iPad's player** (ADR 0386; Debug builds only). With two columns it sits under
+  the loops, drawn from the same notes as the map's Tab view. The line being played is marked, and the tab holds
+  still until that line or the next isn't all on show, then turns to it like a page. In a loop whose lines fit it
+  never moves. A tap on a line goes there without starting or stopping the song; a line the armed loop doesn't
+  reach lets the loop go. A line that holds more than the column fits is broken at a bar line, where the map's
+  scrolls sideways. The loops take their own height up to half the column and then scroll, and the tab has the
+  rest. With no notes worked out it's one folded row, *Tab · None*, which says where they come from and offers
+  **Active listening** on the loop being played. `SongTabFollow`, `SongTabLayout.fitting` and
+  `SongPlayerLayout.sideColumn` are the pure rules (`SongTabFollowTests`, `SongTabLayoutTests`,
+  `SongPlayerLayoutTests`). `SongTabPanelTests` measures the shared column on a real screen, `SongTabPlayerTests`
+  taps its lines on a real player, and `iPad smoke` gains `IPadSongTabUITests`.
 - **A run on an iPad on its side has two panes** (ADR 0382 D4; Debug builds only). The drill takes about 60% of
   the width, where its fretboard, strumming lane, chords and step chart used to stretch across all of it: a
   four-fret board drew each fret about 11 times as wide as its strings are apart. The shape now stands in a card

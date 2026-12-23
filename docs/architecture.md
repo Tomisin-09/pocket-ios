@@ -1320,6 +1320,19 @@ sideways. Nothing about the tab is stored, so there is nothing to keep in sync. 
 its pieces needs the board row to exist, so the board is a plain `VStack` (not lazy) with typed
 `SongMapAnchor` ids.
 
+**Beside an iPad's song player the same tab follows the song** (ADR 0386, `SongTabPanel.swift`; Debug builds only
+until ADR 0382 D9). `SongTab.drawn(from:hiding:)` builds it from the song less any loop or marker whose delete is
+waiting out its Undo, and `SongTabLayout.fitting(_:width:)` breaks a row that holds more characters than the column
+at its bar lines, in halves, where the map's scrolls sideways. `SongTabColumn`, a `Layout`, shares the column by the
+pure `SongPlayerLayout.sideColumn`: it asks the loops' list for its natural height (a scroll view asked with no
+height answers with its content's), gives it that up to half the column, and gives the tab the rest. Folded, or
+saying *None*, the tab is its own height under the last loop. The pure `SongTabFollow` holds the rest: which line is
+playing (in a loop, only lines the loop plays more than 0.5 s of), when the tab moves (when that line, or the next,
+isn't all on show) and where a tap goes (`WaveformPracticeModel+Tab` lets a saved loop go when it doesn't reach the
+line, never an unsaved one). `SongTabPlayhead` is the fourth leaf that may read the playhead: it draws nothing and
+writes the line playing to `SongTabReader`, which each line reads for itself. Lines report whether they're all on
+show through `onGeometryChange` and `bounds(of: .scrollView)`.
+
 **Each mode gates on what it needs** (ADR 0138). Both surfaces that decide which loops a player can
 reach — `LoopLibraryView` and `AddRoutineUnitSheet` — applied one test, `commandTempo != nil`, written
 for the *trainer* and inherited by every mode after it. That put ear training, the one mode you can do
@@ -1988,14 +2001,16 @@ and markers and snags stand side by side under it (`PracticeMarkersAndSnags`), a
 which the waveform gives way to; each is open while it holds something, with a fold of its own, apart
 from the list's. In a player under 640 pt tall they stay under the loops, from the player's height and
 not from what the cockpit leaves, which swings while the window settles. The panels' wiring to the model
-is shared as `PracticeMarkersPanel` / `PracticeSnagsPanel`. The pure `SongPlayerLayout` picks among the four from the
+is shared as `PracticeMarkersPanel` / `PracticeSnagsPanel`. The other column is `PracticeSideColumn`: the
+loops, and **the song's tab** under them (ADR 0386, below). The pure `SongPlayerLayout` picks among the four from the
 window's `WindowLayout` and the player's own size, which the sidebar narrows when it stands beside
 it, and sets the waveform's height (`WaveformHeight`): the phone's fixed 140 pt, the rail's leftover
 height, or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
 the column is short. **Only a view that draws a moving playhead may read one**
 (ADR 0153): the per-frame dependency on `engine.currentTime` is confined to three leaves in
 `WaveformPlayheadViews.swift` — `PlayheadWatcher` (page-mode + the throttled lock-screen push,
-drawing nothing), `PlayheadWaveform` and `PlayheadMinimap` — while the sorted loops, mapped
+drawing nothing), `PlayheadWaveform` and `PlayheadMinimap` — and, on an iPad, the tab's
+`SongTabPlayhead` (ADR 0386), while the sorted loops, mapped
 markers and `beatGrid` are derived by the cockpit body and passed down. Reading the playhead on
 the root body instead put all seven sheet presentations on a 120 Hz rebuild; `beatGrid` is
 memoised on a value key (tempo, the 1, time signature, duration) in
