@@ -580,6 +580,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Restore brings a copy back.** In Settings ▸ Your data, *Restore this copy?* closed itself about a second after
+  it opened, so nothing could be restored. It now stays until you choose. Afterwards the sizes on that page count
+  what came back, and a reference picture is no longer counted as a recording. If your iPhone hasn't room for the
+  copy's recordings, nothing is added and it says so, so you can make room and restore again.
 - **Contact Support opens and stays open.** The form in Settings ▸ Help & About could slide up and close
   itself half a second later. The row also ignored a tap in the space between its words and its envelope. One
   tap anywhere on the row now opens the form.
@@ -676,6 +680,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **A UI test restores a copy** (`RestoreUITests`). No test had ever opened *Restore*, so nothing noticed that it
+  didn't work. The test is handed its files in place of the system's picker (`RestoreCopySeed`): one that isn't an
+  archive, then a copy for a restore that can't be saved and one for a restore that can. What a restore opens hangs
+  on the page now (`RestoreHost`), not on the section, where every row presents it (`docs/swiftdata-gotchas.md`).
+- **UI tests bring back a row that one swipe took past the top** (`pullBack`). `scrollIntoView` only swiped up, so
+  the row was gone for good, and the test said the drill wasn't in the library.
 - **Red Moon's first server** (ADR 0350). `infrastructure/support/` is one route on API Gateway and a Lambda
   in London that emails a support message through Amazon SES. It stores nothing, and its logs hold a request
   ID, a status and a reason code. In the app `SupportServerSender` replaces `FormspreeSender`, behind the same

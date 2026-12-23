@@ -237,6 +237,10 @@ applies to reference attachments on a restore and is the reason the leaf name ha
 attachment files are `<uid>.<ext>` in one flat directory, so a preserved uid collides with an
 existing attachment and a new uid means `attachmentFileName` is rewritten as the row is made.
 
+*Since 2026-12-23 a restore writes the files out first, into its own folder in `tmp/`, and moves them in
+after the rows are saved, so a phone with no room for them adds nothing (S3, below). A file still never
+reaches `Recordings/` alone.*
+
 ### D8 — the zip reader is ours, and it only ever reads archives we wrote
 
 `NSFileCoordinator` gives zip-**out** and has no read side; Foundation has no public unzip on iOS.
@@ -405,6 +409,19 @@ main actor and does the encoding, staging and zipping off it. A restore inverts 
 inflate are detached, the plan and the insert are on the actor because they touch the store, and the
 file write is detached again *after* the save — which keeps D7's ordering while stopping a library of
 recordings from hanging the UI.
+
+**Corrected 2026-12-23** (`pocket-582-restore-closes-itself`). As built, this door never worked: the
+preview was a `.sheet` on the *Restore* section, SwiftUI gives that one presenter per row, and it closed
+itself about a second after it opened, before anyone could confirm. No test opened it. The page presents
+it now (`RestoreHost`), and `RestoreUITests` restores a copy from the tap to the receipt. The receipt also
+counted reference pictures as recordings, because one pass writes both.
+
+**And D7's order lost a recording that didn't fit.** The rows were saved, then the files were written, and
+nothing said when one failed. Its take was in the library by then, so the next restore of the same copy
+skipped it: the recording couldn't be brought back. An app closed while the files were being written left the
+same thing. The files now come out of the zip first, into the restore's own folder in `tmp/`, and move into
+the library after the save. If they don't fit, nothing is added, which is what *Couldn’t restore* already
+said. D7 stands: no file is in the library before its row.
 
 **Restore is deliberately not Pro-gated, and S2's receive door deliberately is.** That looks
 inconsistent and is not:

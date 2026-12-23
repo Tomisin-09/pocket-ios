@@ -83,6 +83,9 @@ class UITestCase: XCTestCase {
     /// few points of it showing under the home indicator, and the tap there goes to the system. A leftover
     /// drill one row long put *Alternate Picking* there on CI, and four tests tapped nothing.
     ///
+    /// A row at the foot of the screen can be flung past the top by one swipe, and is pulled back
+    /// (`pullBack`).
+    ///
     /// Returns whether it ended up in reach, or, once the view stops moving, whether it's hittable where it
     /// rests (a control pinned to the foot of the screen can't be scrolled any higher), so callers can
     /// assert with their own message.
@@ -95,8 +98,9 @@ class UITestCase: XCTestCase {
         var lastFrame = element.frame
         for _ in 0..<maxSwipes {
             app.swipeUp()
-            guard element.exists else { return false }
             if inReach(element, in: app) { return true }
+            if flungPast(element, from: lastFrame, in: app) { return pullBack(to: element, in: app) }
+            guard element.exists else { return false }
             // The frame not moving means the scroll view is already at its limit; more swipes would
             // only rubber-band. Bail rather than spend the rest of the budget on a foregone result.
             if element.frame == lastFrame { return element.isHittable }
@@ -124,20 +128,6 @@ class UITestCase: XCTestCase {
         guard element.exists, element.isHittable else { return false }
         let window = app.windows.firstMatch.frame
         return element.frame.minY >= window.minY && element.frame.maxY <= window.maxY - Self.homeIndicatorClearance
-    }
-
-    /// Scroll back up until `element` is clear of `bar`. Content scrolled up slides under a floating bar,
-    /// where `inReach` still passes but a tap lands on the bar. On a 375-point phone, placing notes in
-    /// Name the notes scrolls the neck into view and the strip under the bar. The drag starts in the
-    /// margin, since a drag that starts on a control never scrolls.
-    @MainActor
-    func backUp(to element: XCUIElement, under bar: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<6 where element.frame.minY < bar.frame.maxY {
-            let below = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.75))
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.35))
-                .press(forDuration: 0.05, thenDragTo: below, withVelocity: .default, thenHoldForDuration: 0.3)
-        }
-        return element.frame.minY >= bar.frame.maxY && inReach(element, in: app)
     }
 
     /// The strip at the foot of the screen a touch can't reach an app through.

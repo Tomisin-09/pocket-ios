@@ -22,6 +22,9 @@ import SwiftUI
 /// published privacy page's "no audio upload path" line stays true.
 struct ExportSection: View {
 
+    /// What a restore on this page last did. The size is measured again when it changes.
+    var restored: RestoreOutcome?
+
     /// Where the export is up to. `ExportedArchive` is `Equatable`, so the whole thing compares.
     private enum Phase: Equatable {
         case idle
@@ -57,7 +60,7 @@ struct ExportSection: View {
         } footer: {
             Text(footer)
         }
-        .task { await measure() }
+        .task(id: restored) { await measure() }
         // `tmp/` is invisible to the player and a stranded archive is a second copy of the library,
         // so leaving the screen throws it away. Preparing again is cheap; a full disk is not.
         .onDisappear { discard() }
