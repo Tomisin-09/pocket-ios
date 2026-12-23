@@ -72,6 +72,13 @@ terraform apply .build/support.tfplan
 
 Terraform 1.10 or newer. On Tomisin's Mac that's `mise exec terraform@1.10.5 -- terraform`.
 
+**After changing a provider's version,** record its checksums for GitHub's Linux machines as well as the Mac's,
+or the `Support server` check fails with *missing or corrupted provider plugins*:
+
+```sh
+terraform providers lock -platform=darwin_arm64 -platform=linux_amd64
+```
+
 **Then check it from outside.** The first sends a real email to the support inbox. The second is refused with
 a reason and sends nothing:
 
