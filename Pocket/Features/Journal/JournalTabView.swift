@@ -120,6 +120,9 @@ struct JournalTabView: View {
     var thread: JournalTimeline.UnitRef?
     @State var threadScope = JournalTimeline.Scope.all
     @State var openingThread: JournalTimeline.UnitRef?
+    /// The window, and the text size: what decides whether the practice log stands beside the timeline.
+    @Environment(RootNavigation.self) private var root: RootNavigation?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Whether the journal holds anything at all, **before** any filter. Gates the month rail: a
     /// fresh install should not meet a filter control before it has met an entry (ADR 0207 D6).
@@ -131,14 +134,7 @@ struct JournalTabView: View {
     var body: some View {
         // Built once per render and handed down (`Feed`, in `JournalTabView+List.swift`).
         let feed = makeFeed()
-        screen(feed)
-            // Above the list-vs-empty-state branch on purpose: deleting the last row swaps the `List` for
-            // the empty state, and a host applied inside either branch would take the toast with it.
-            .pocketRowUndoHost(rowDeletion)
-            .renameTakeAlert($renaming, context: modelContext)
-            // Cap to a readable column at regular width (iPad / landscape); no-op at compact
-            // width, dormant on the iPhone-only v1 build (ADR 0105).
-            .readableWidth()
+        columns(feed)
             .navigationBarTitleDisplayMode(.inline)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationDestination(item: $openingOwner) { route in
@@ -172,6 +168,28 @@ struct JournalTabView: View {
             }
             .sheet(item: $watching) { WatchOnNeckSheet(loop: $0.value) }
             .onDisappear { player.stop() }
+    }
+
+    /// The practice log stands beside the timeline in a window with room for the sidebar (ADR 0382 D4). Not beside a
+    /// thread, which is one unit's rows, nor at the accessibility text sizes, whose words a column is too narrow for.
+    nonisolated static func showsLog(in window: WindowLayout?, isThread: Bool, largeText: Bool) -> Bool {
+        window == .sidebar && !isThread && !largeText
+    }
+
+    private func columns(_ feed: Feed) -> some View {
+        HStack(spacing: 0) {
+            screen(feed)
+                // Above the list-vs-empty-state branch on purpose: deleting the last row swaps the `List` for
+                // the empty state, and a host applied inside either branch would take the toast with it.
+                .pocketRowUndoHost(rowDeletion)
+                .renameTakeAlert($renaming, context: modelContext)
+                // A readable column in a wide window; on a phone, all of it (ADR 0105).
+                .readableWidth()
+            if Self.showsLog(in: root?.sidebar.layout, isThread: thread != nil,
+                             largeText: typeSize.isAccessibilitySize) {
+                PracticeLogColumn()
+            }
+        }
     }
 
     /// The feed, or one unit's thread (ADR 0286): what differs is above the list (`JournalTabView+Thread`).
@@ -290,23 +308,33 @@ extension JournalTabView {
         .preferredColorScheme(.dark)
 }
 
-// Regular-width variant (ADR 0105): caps to a centred column at iPad / landscape width.
-#Preview("Journal — regular width (iPad groundwork)") {
+// An iPad's window with room for the sidebar (ADR 0382 D4): the practice log beside the timeline.
+#Preview("Journal — iPad, the log beside it", traits: .fixedLayout(width: 914, height: 790)) {
     NavigationStack { JournalTabView() }
         .modelContainer(JournalTabPreview.container())
-        .environment(\.horizontalSizeClass, .regular)
-        .frame(width: 1024, height: 900)
+        .environment(JournalTabPreview.window(.sidebar))
+}
+
+#Preview("Journal — iPad, upright", traits: .fixedLayout(width: 834, height: 1150)) {
+    NavigationStack { JournalTabView() }
+        .modelContainer(JournalTabPreview.container())
+        .environment(JournalTabPreview.window(.wideColumn))
 }
 
 /// Seeds an in-memory store with a mixed feed (loop + exercise notes and a take) for the preview.
 /// Kept in a helper so the `#Preview` body stays a single view expression.
 private enum JournalTabPreview {
+    /// A window of this size, as `RootShell` measures it.
+    @MainActor static func window(_ layout: WindowLayout) -> RootNavigation {
+        let root = RootNavigation()
+        root.windowBecame(layout)
+        return root
+    }
+
     @MainActor static func container() -> ModelContainer {
         // swiftlint:disable:next force_try
-        let container = try! ModelContainer(
-            for: Song.self, Loop.self, Exercise.self, JournalEntry.self, Recording.self, TakeNote.self,
-            PracticeRun.self,
-            configurations: .init(isStoredInMemoryOnly: true))
+        let container = try! ModelContainer(for: Schema(PocketStore.models),
+                                            configurations: .init(isStoredInMemoryOnly: true))
         let context = container.mainContext
         let now = Date()
 

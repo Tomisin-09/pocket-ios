@@ -654,6 +654,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The Journal on an iPad has the Practice log beside it** (ADR 0382 D4, slice 5; Debug builds only). In a window
+  with room for the sidebar, the log is a 380 pt column to the right of the timeline, with its name and its ⋯ at
+  the top. A thread, and the accessibility text sizes, have the timeline alone, and so has an 11-inch upright,
+  where Home's *This week* still opens the log. `JournalTabView.showsLog` is the pure rule
+  (`JournalColumnsTests`), and `iPad smoke` gains `IPadJournalUITests`. On a phone nothing changed.
 - **The Metronome on an iPad** (ADR 0382 D4, slice 5; Debug builds only). One screen, stopped and playing alike,
   where a phone swaps one for the other. On its side the beats, the tempo and its tape stand on the left over
   **TAP**, **Start** and ●, with the chord card, the band and the ramp's settings on the right. Upright, and at

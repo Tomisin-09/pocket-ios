@@ -20,6 +20,9 @@
   show. This ADR's other finding — that **a destination reached only from a menu is one most players
   never find** — is what ADR 0207 D7 applies to *Jump to…*, giving it the pinned day header as a
   second, discoverable door.
+- **Amended by:** ADR 0382 (2026-12-23) — on an iPad only (its D4), in a window with room for the sidebar: the
+  Practice log also stands beside the Journal's timeline, as a column. D3's refusal of a summary *above* the
+  timeline stands, and so does the log's own screen.
 - **Relates to:** ADR 0070 (Pocket never grades the player), ADR 0100 (the Journal is the
   read-only, cross-cutting practice-history space), ADR 0126 (toolbar grammar), ADR 0144 (one
   app, one price — the Journal is free forever), ADR 0155 (the Journal's ＋, and the toolbar

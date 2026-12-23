@@ -17,6 +17,7 @@
   "testTargets": [
     {
       "selectedTests": [
+        "IPadJournalUITests",
         "IPadMetronomeUITests",
         "IPadRunUITests",
         "IPadSidebarUITests",

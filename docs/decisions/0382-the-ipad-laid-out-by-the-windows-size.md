@@ -20,7 +20,8 @@
   `pocket-573-song-tab-beside-player`, on 2026-12-23, with an ADR of its own (0386). Slice 5's Metronome is
   built on `pocket-574-ipad-metronome`, the same day. Three things in it are my calls, for Tomisin to confirm or
   overturn: leaving the Metronome ends its session (D3), a *Click* tile stands where the canvas drew a *Ramp*
-  one, and *Start ramp* is at the top of the ramp's settings (both D4).
+  one, and *Start ramp* is at the top of the ramp's settings (both D4). Its Journal is built on
+  `pocket-575-ipad-journal`, the same day.
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
@@ -47,6 +48,8 @@
   row of switches (0363's D5).
 - **Amends:** ADR 0353 — from D2's Wide column only (D4). The ramp's settings stand open on the screen, so it has
   no tile and no sheet, and the click has a tile (0353's D3 and D4).
+- **Amends:** ADR 0176 — at D2's Sidebar width only (D4). The Practice log also stands beside the Journal's
+  timeline there. Its screen, and its door on Home (0208), stand.
 - **Relates to:** ADR 0090, the root `.sheet(item:)`, which the sidebar keeps (D3). ADR 0181 and
   ADR 0188, the backup and its restore (D6). ADR 0255 and ADR 0294, the UI jobs that run beside the
   required check (D8). `docs/directions-2026-09.md` §2 and §3, option B and the iPad.
@@ -349,6 +352,14 @@ As the mockup shows them:
        own staircase, and a chord name too long for the card shrinks inside it without shortening it. The phone
        has both.
 - **The Journal:** the timeline, with the practice log beside it at **Sidebar**.
+  - *Set in slice 5,* 2026-12-23: the log is a column of 380 pt, about a phone's width, which is what its bars and
+    its month are drawn for. The timeline keeps its readable width in the rest. The column has its name and its ⋯
+    at the top, since the bar over it is the Journal's.
+    1. **The window decides, not the Journal's own width** (`WindowLayout.sidebar`), so hiding the sidebar doesn't
+       bring the log in or take it away. An 11-inch upright has the timeline alone, and a 13-inch has both.
+    2. **A thread has the screen to itself,** since it is one unit's rows, and so does the timeline at the
+       accessibility text sizes, whose words a column is too narrow for.
+    3. Home's *This week* strip still opens the whole log (0208). It's the only way to it upright.
 - **The Library, Practice, Toolkit, Puzzles and Settings:** 0105's readable-width cap, with more
   columns in their grids.
 - **Sheets:** the content-heavy ones take `.presentationSizing(.page)`. 0105 gave the chord picker, the
@@ -430,7 +441,8 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   `IPadRunUITests` measures a run's step chart the same way and the tune-up offer's column. On its side it
   checks that Start and Pause move nothing, that a loop's paused chart stays in its pane, and that a tap on a
   routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player, and
-  `IPadMetronomeUITests` that the metronome's buttons move nothing, on its side and upright. No UI
+  `IPadMetronomeUITests` that the metronome's buttons move nothing, on its side and upright.
+  `IPadJournalUITests` checks that the log stands beside the timeline and pages there. No UI
   test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and the
   player's and a run's at every size are `SongPlayerLayoutTests`' and `RunPanesTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own

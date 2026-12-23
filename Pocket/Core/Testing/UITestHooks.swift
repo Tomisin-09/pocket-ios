@@ -333,4 +333,6 @@ enum UITestHooks {
     static let monthRecapShare = "monthRecap.share"
     /// The Practice log's ⋯ menu (ADR 0351 D8), which holds *Export spreadsheet…*.
     static let practiceLogActions = "practiceLog.actions"
+    /// The log as a column beside the Journal's timeline, on an iPad (ADR 0382 D4).
+    static let practiceLogColumn = "practiceLog.column"
 }
