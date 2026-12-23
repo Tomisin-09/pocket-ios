@@ -31,7 +31,13 @@ import SwiftUI
 /// The view does no arithmetic — it queries, maps to values, and hands them to `PracticeProgress`,
 /// which keeps its name because `PracticeLog` is already taken by the windowing layer beneath it
 /// (ADR 0176): the screen was renamed, the two pure types under it were not.
+///
+/// **On an iPad it also stands beside the Journal's timeline** (ADR 0382 D4), as a column with its name and its
+/// menu at the top in place of a navigation bar.
 struct PracticeLogView: View {
+    /// Beside the Journal's timeline, rather than a screen of its own.
+    var isColumn = false
+
     // Unfiltered queries, mapped and windowed in memory — an optional `#Predicate` starves the main
     // thread (`docs/swiftdata-gotchas.md`), and the aggregation is pure by design anyway.
     @Query(sort: \PracticeRun.startedAt) private var runs: [PracticeRun]
@@ -98,6 +104,8 @@ struct PracticeLogView: View {
         let records = runs.map(\.record)
         let library = records.isEmpty ? PracticeBreakdown.Names() : self.names
         let now = Date.now
+        let menu = records.isEmpty ? nil : PracticeLogActionsMenu(file: PracticeLogSpreadsheetFile(
+            records: records, names: library, fileName: PracticeLogSpreadsheet.fileName(now: now)))
         ScrollView {
             let since = records.first?.startedAt
             let allTime = PracticeProgress.allTime(records: records, inventory: inventory)
@@ -127,21 +135,10 @@ struct PracticeLogView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 24)
+            .padding(.vertical, isColumn ? 12 : 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .readableWidth()
-        .navigationTitle("Practice log")
-        .navigationBarTitleDisplayMode(.inline)
-        .background(PocketColor.background.ignoresSafeArea())
-        .toolbar {
-            if !records.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    PracticeLogActionsMenu(file: PracticeLogSpreadsheetFile(
-                        records: records, names: library, fileName: PracticeLogSpreadsheet.fileName(now: now)))
-                }
-            }
-        }
+        .modifier(PracticeLogFrame(isColumn: isColumn, menu: menu))
     }
 
     // MARK: - ‹Month›, in full
@@ -263,5 +260,54 @@ struct PracticeLogView: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(PocketColor.surfaceStandard))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(value) \(label)")
+    }
+}
+
+/// The log beside the Journal's timeline. It takes nothing from the timeline, so SwiftUI leaves it alone when that
+/// changes: without it, every letter typed in the Journal's search worked the whole log out again.
+struct PracticeLogColumn: View {
+    var body: some View { PracticeLogView(isColumn: true) }
+}
+
+/// What the log stands in: a screen's bar and readable width, or a column's heading beside the Journal's timeline.
+private struct PracticeLogFrame: ViewModifier {
+    let isColumn: Bool
+    /// `nil` with nothing logged yet, and so nothing to export.
+    let menu: PracticeLogActionsMenu?
+
+    /// The column's width: a phone's, which is what the log's bars and month are drawn for.
+    private static var columnWidth: CGFloat { 380 }
+
+    func body(content: Content) -> some View {
+        if isColumn {
+            HStack(spacing: 0) {
+                Rectangle().fill(PocketColor.surfaceSubtle).frame(width: 1)
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Practice log")
+                            .font(.futura(.headline))
+                            .foregroundStyle(PocketColor.textPrimary)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 8)
+                        menu.tint(PocketColor.textPrimary).frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .padding(.leading, 20)
+                    .padding(.trailing, 12)
+                    .frame(minHeight: 48)
+                    content.accessibilityIdentifier(UITestHooks.practiceLogColumn)
+                }
+            }
+            .frame(width: Self.columnWidth)
+        } else {
+            content
+                .readableWidth()
+                .navigationTitle("Practice log")
+                .navigationBarTitleDisplayMode(.inline)
+                .background(PocketColor.background.ignoresSafeArea())
+                .toolbar {
+                    if let menu { ToolbarItem(placement: .topBarTrailing) { menu } }
+                }
+        }
     }
 }

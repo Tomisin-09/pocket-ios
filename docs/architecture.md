@@ -2661,7 +2661,10 @@ empty, because that line was Home's only word about adding a first song.
   month's own **typical** practised day — the upper quartile, nearest rank, in the pure
   `PracticeProgress.Month.shade(of:)` — rather than its busiest, so one long day can't turn every
   ordinary day pale (ADR 0268). An absolute scale would need a number to be absolute against, and
-  picking one would be setting a daily goal by the back door.
+  picking one would be setting a daily goal by the back door. **On an iPad** (ADR 0382 D4) the same view also
+  stands beside the Journal's timeline as a column (`PracticeLogColumn`), where the window has room for the
+  sidebar. The column takes nothing from the timeline, so a letter typed in the Journal's search doesn't work the
+  log out again.
 
 - **Reviewing the feed** (ADR 0190). The Journal's read-back controls are three independent filters
   and a jump, all resolved in the pure `JournalTimeline` and composed in one place (`JournalTabView.items`):
