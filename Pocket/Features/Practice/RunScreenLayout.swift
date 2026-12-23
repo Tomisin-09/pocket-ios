@@ -13,8 +13,8 @@ import Foundation
 /// **From the screen's own size, not the window's** (D2). The sidebar can come back beside a run, which
 /// takes the screen from 1194 pt to 924 on an 11-inch on its side, and the chart follows.
 ///
-/// **On an iPhone it is the screen as it was.** The run screens don't turn on a phone (ADR 0042), and a phone
-/// upright is narrower than D2's wide column (700 pt): there the bars are 96 pt whatever the width.
+/// **On an iPhone it is the screen as it was.** A phone upright is narrower than D2's wide column (700 pt), and on its
+/// side, which only a run opened from the song player can be (ADR 0042), it's short: the bars are 96 pt either way.
 ///
 /// Pure (Foundation only) so the rule is unit-tested: `RunScreenLayoutTests`.
 enum RunScreenLayout: Equatable, Sendable {

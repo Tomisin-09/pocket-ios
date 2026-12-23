@@ -143,7 +143,8 @@ Each screen picks its own columns from its own width, not the window's. For exam
 two columns at 900 pt of its own width (D4), so it changes when the sidebar shows or hides.
 
 Nothing reads `userInterfaceIdiom`, `verticalSizeClass` or the device's orientation to choose a layout.
-The orientation gate (D5) is a policy about devices, not a layout, so it may read the idiom.
+The orientation gate (D5) is a policy about devices, not a layout, so it may read the idiom. The readable
+column reads `verticalSizeClass` for one thing: to leave a phone on its side alone (D4, slice 6).
 
 ### D3 — A sidebar stands beside Home's own stack (option B, rewritten 2026-12-21)
 
@@ -373,6 +374,11 @@ As the mockup shows them:
     2. **A bar pinned to a list stands in the column with it,** as *Start* does under a routine's blocks, on a ground
        as wide as the window.
     3. **My chords is the one grid among them:** two columns on a phone, four in the readable width.
+    4. **A phone on its side keeps its own width.** The song player is the one screen a phone turns on (0042), and what
+       it opens turns with it: *Active listening*, *Improvise*, a take, its settings. There a phone is 750 pt wide
+       between its safe areas, or 832, and those pages line up with the player's panels. So the column stands aside
+       where `verticalSizeClass` is compact, which is a phone on its side and never an iPad. The player's settings had
+       0105's cap there, and now line up with the rest: 25 pt wider at each side on an iPhone 17.
 - **Sheets:** the content-heavy ones take `.presentationSizing(.page)`. 0105 gave the chord picker, the
   automator and the routine picker as examples. The modifier needs iOS 18, and the app supports iOS 17,
   so it sits behind `#available`. The other sheets stay form sheets.
@@ -519,7 +525,8 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 
 - Nothing changes for iPhone users through slices 1 to 7. D2 gives today's answers at iPhone sizes, and
   its tests pin that. The Duo's inner display gets each finished screen once the SDK move has shipped. One
-  repair did reach the phone: the song map's tab at text sizes above the default (ADR 0386 D5).
+  repair did reach the phone: the song map's tab at text sizes above the default (ADR 0386 D5). So did a
+  small change to the song player's settings with the phone on its side (D4, slice 6).
 - The iPad build exists from slice 1, in Debug, on the simulator and Tomisin's iPad. It never reaches
   TestFlight or the App Store before D9.
 - From slice 2, CI runs one more macOS job on each pull request, and it is not required. The required

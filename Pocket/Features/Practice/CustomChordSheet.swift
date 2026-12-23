@@ -87,7 +87,7 @@ struct CustomChordSheet: View {
                 Spacer(minLength: 0)
             }
             .padding()
-            .readableWidth()
+            .readableWidthExceptTurnedPhone()
             .interactiveDismissDisabled(hasUnkeptShape)
             .navigationTitle("Custom chord")
             .navigationBarTitleDisplayMode(.inline)

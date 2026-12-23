@@ -12,7 +12,7 @@ final class ReadablePageTests: XCTestCase {
     /// An 11-inch on its side, less its sidebar.
     private let size = CGSize(width: 914, height: 790)
     private var container: ModelContainer!
-    private var context: ModelContext { container.mainContext }
+    var context: ModelContext { container.mainContext }
 
     override func setUp() async throws {
         container = try ModelContainer(for: Schema(PocketStore.models),
@@ -175,7 +175,7 @@ final class ReadablePageTests: XCTestCase {
     // MARK: - Reading the picture
 
     /// What the app hands every screen (`PocketApp`).
-    private func handed(_ screen: some View) -> some View {
+    func handed(_ screen: some View) -> some View {
         screen.modelContainer(container)
             .environment(PlanStore(preview: .payOnce))
             .environment(PracticeReminder(defaults: UserDefaults(suiteName: "ReadablePageTests") ?? .standard,
@@ -228,9 +228,10 @@ final class ReadablePageTests: XCTestCase {
         return view.subviews.reduce(own) { max($0, widestScroller(in: $1)) }
     }
 
-    /// The first and last column of points where anything but the page's own colour is drawn.
-    private func reach(of window: UIWindow, in rows: Range<Int>) throws -> ClosedRange<Int>? {
-        let width = Int(size.width), height = Int(size.height)
+    /// The first and last column of points where anything but the page's own colour is drawn. `inside` looks between two
+    /// points across, for a bar whose ground is a colour of its own.
+    func reach(of window: UIWindow, in rows: Range<Int>, inside: Range<Int>? = nil) throws -> ClosedRange<Int>? {
+        let size = window.bounds.size, width = Int(size.width), height = Int(size.height)
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -241,11 +242,12 @@ final class ReadablePageTests: XCTestCase {
                                             bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
                                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         sheet.draw(try XCTUnwrap(picture.cgImage), in: CGRect(x: 0, y: 0, width: width, height: height))
+        let across = inside ?? 0..<width
         func differs(_ col: Int, _ row: Int) -> Bool {
-            let here = (row * width + col) * 4, page = (rows.lowerBound * width + 2) * 4
+            let here = (row * width + col) * 4, page = (rows.lowerBound * width + across.lowerBound + 2) * 4
             return (0..<3).contains { abs(Int(pixels[here + $0]) - Int(pixels[page + $0])) > 8 }
         }
-        let drawn = (0..<width).filter { col in rows.contains { differs(col, $0) } }
+        let drawn = across.filter { col in rows.contains { differs(col, $0) } }
         guard let first = drawn.first, let last = drawn.last else { return nil }
         return first...last
     }

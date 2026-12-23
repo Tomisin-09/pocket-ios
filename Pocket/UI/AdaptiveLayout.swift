@@ -62,26 +62,47 @@ extension View {
             .frame(maxWidth: .infinity)
     }
 
+    /// `readableWidth()`, leaving a phone on its side the width it has. For what the song player can open: a phone turns
+    /// there and nowhere else (ADR 0042), and what opens lines up with the player's panels (ADR 0382 D4).
+    func readableWidthExceptTurnedPhone() -> some View {
+        modifier(ReadableWidthExceptTurnedPhone())
+    }
+
     /// Holds a list's or a form's rows to that same column (ADR 0382 D4). The list keeps the whole window, so its ground
     /// fills it, and a drag that starts beside the rows scrolls them, as it does in a scroll view whose content takes
-    /// `readableWidth()`. A phone's lists keep the margins they had.
+    /// `readableWidth()`. A phone's lists keep the margins they had, upright and on its side.
     ///
     /// It goes straight on the list. What's pinned over it, a bar or a toast, takes `readableWidth()` of its own.
     ///
-    /// - Parameter inset: 0 for a plain list, whose rows reach the column's edges.
+    /// - Parameter inset: 0 for a plain list or a scroll view, whose content reaches the column's edges.
     func readableRows(inset: CGFloat = PocketLayout.groupedInset) -> some View {
         modifier(ReadableRows(inset: inset))
+    }
+}
+
+/// The vertical size class is compact on a phone on its side and nowhere else: never on an iPad, whatever its window. So
+/// the two modifiers here read it to leave that phone alone, and nothing reads it to choose a layout (ADR 0382 D2).
+private struct ReadableWidthExceptTurnedPhone: ViewModifier {
+    @Environment(\.verticalSizeClass) private var heightClass
+
+    func body(content: Content) -> some View {
+        content.readableWidth(heightClass == .compact ? .infinity : PocketLayout.readableContentWidth)
     }
 }
 
 /// `readableRows`: margins, worked out from the width the list was given.
 private struct ReadableRows: ViewModifier {
     let inset: CGFloat
+    @Environment(\.verticalSizeClass) private var heightClass
     @State private var width: CGFloat = 0
+
+    private var margin: CGFloat? {
+        heightClass == .compact ? nil : PocketLayout.rowMargin(available: width, inset: inset)
+    }
 
     func body(content: Content) -> some View {
         content
-            .contentMargins(.horizontal, PocketLayout.rowMargin(available: width, inset: inset), for: .scrollContent)
+            .contentMargins(.horizontal, margin, for: .scrollContent)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }

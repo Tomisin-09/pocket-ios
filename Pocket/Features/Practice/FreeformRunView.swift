@@ -64,8 +64,8 @@ struct FreeformRunView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
-                .readableWidth()
             }
+            .readableRows(inset: 0)
             .scrollDismissesKeyboard(.interactively)
         }
         .background(PocketColor.background)
