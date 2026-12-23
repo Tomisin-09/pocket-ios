@@ -120,6 +120,7 @@ struct MyTabsView: View {
         guard trimmed != tab.title else { return }
         tab.title = trimmed
         tab.changedAt = .now
+        modelContext.saveOrLog()
     }
 }
 

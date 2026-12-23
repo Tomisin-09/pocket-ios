@@ -61,15 +61,17 @@ extension WaveformPracticeModel {
         guard !targets.isEmpty else { return }
         let favorite = LoopSelectionSummary.favoriteAction(for: targets)
         targets.forEach { $0.isFavorite = favorite }
+        context.saveOrLog()
         haptic(.light)
     }
 
-    /// Apply the bulk sheet's partial edit. Writing straight to the `@Model`s persists
-    /// via autosave, like every other loop edit on this screen.
+    /// Apply the bulk sheet's partial edit straight to the `@Model`s, and save it, like every other loop
+    /// edit on this screen (ADR 0318 D9).
     func applyBulkEdit(_ edit: LoopBulkEdit) {
         let targets = selectedLoops
         guard !targets.isEmpty, !edit.isEmpty else { return }
         targets.forEach(edit.apply(to:))
+        context.saveOrLog()
         haptic(.light)
     }
 }

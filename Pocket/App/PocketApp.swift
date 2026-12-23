@@ -34,6 +34,7 @@ struct PocketApp: App {
     private let store = PocketStore.container()
 
     init() {
+        store.clearRowsWhenAutosaveFails()
         // The Journal's list filters persist (ADR 0190 D8), and a simulator keeps its `UserDefaults`
         // between runs — so a driven test starts from whatever the last one left behind unless the
         // state is cleared here. See `AppSettings.resetJournalFilters` for the figure it silently

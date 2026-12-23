@@ -49,19 +49,20 @@ final class SongMapCopyWriterTests: XCTestCase {
         let before = try XCTUnwrap(copy.transcription)
         XCTAssertEqual(before.taps.map(\.seconds), [24.25, 28.25, 32.25, 36.25])
 
-        let undo = try XCTUnwrap(SongMapWriter.shift(copy.uid, by: 1, grid: grid, in: song))
+        let undo = try XCTUnwrap(SongMapWriter.shift(copy.uid, by: 1, grid: grid, in: song, context: context))
         XCTAssertEqual(copy.transcription?.taps.map(\.seconds), [24.75, 28.75, 32.75, 36.75])
         XCTAssertTrue(isTheMaps(copy), "a shift is the map's own, so the copy is still the map's")
         XCTAssertEqual(undo, before)
 
-        SongMapWriter.restore(undo, to: copy.uid, in: song)
+        SongMapWriter.restore(undo, to: copy.uid, in: song, context: context)
         XCTAssertEqual(copy.transcription, before)
         XCTAssertTrue(isTheMaps(copy))
     }
 
     func testOnlyTheMapsCopyShifts() throws {
         try prepare()
-        XCTAssertNil(SongMapWriter.shift(verse.uid, by: 1, grid: grid, in: song), "a loop the player counted")
+        XCTAssertNil(SongMapWriter.shift(verse.uid, by: 1, grid: grid, in: song, context: context),
+                     "a loop the player counted")
         XCTAssertEqual(verse.transcription?.taps.map(\.seconds), [8.25, 12.25])
     }
 
@@ -88,7 +89,7 @@ final class SongMapCopyWriterTests: XCTestCase {
         copy.transcription = piece
         XCTAssertFalse(isTheMaps(copy))
         XCTAssertFalse(SongMapWriter.removeCopy(copy.uid, held: nil, from: song, context: context))
-        XCTAssertNil(SongMapWriter.shift(copy.uid, by: 1, grid: grid, in: song))
+        XCTAssertNil(SongMapWriter.shift(copy.uid, by: 1, grid: grid, in: song, context: context))
     }
 
     func testTheLoopTheWaveformIsPlayingIsNeverRemoved() throws {

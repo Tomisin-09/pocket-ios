@@ -288,7 +288,10 @@ struct ExerciseLibraryView: View {
     }
 
     private func favorite(for exercise: Exercise) -> PocketRowFavorite {
-        PocketRowFavorite(isFavorite: exercise.isFavorite) { exercise.isFavorite.toggle() }
+        PocketRowFavorite(isFavorite: exercise.isFavorite) {
+            exercise.isFavorite.toggle()
+            context.saveOrLog()
+        }
     }
 
     /// Its references stay, not filed (ADR 0264 D2), and the toast says so.

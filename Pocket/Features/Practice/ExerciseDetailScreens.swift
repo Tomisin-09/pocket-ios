@@ -205,7 +205,7 @@ struct ExerciseFoldersScreen: View {
                           current: exercise.folders,
                           namespace: PracticeFolderStore.namespace(in: modelContext),
                           onAdd: { PracticeFolderStore.file(exercise, into: $0, in: modelContext) },
-                          onRemove: { exercise.folders = FolderPath.removing($0, from: exercise.folders) },
+                          onRemove: { PracticeFolderStore.unfile(exercise, from: $0, in: modelContext) },
                           onCreate: { name in
             guard let created = PracticeFolderStore.createFolder(named: name, at: "",
                                                                  in: modelContext) else { return }

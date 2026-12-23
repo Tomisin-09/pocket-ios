@@ -1,7 +1,10 @@
 # ADR 0318 — A save says when it fails
 
 - **Status:** Accepted on 2026-11-24, for 1.6.1, and built on `pocket-477-save-errors`. Tomisin asked
-  about saves that "ignore their errors", and took the split proposed here (D3) as written.
+  about saves that "ignore their errors", and took the split proposed here (D3) as written. **D9 and D10
+  added on 2026-12-23**, on `pocket-578-saved-as-its-made`. Tomisin asked for a new exercise to be
+  saved as it's made, then for the same everywhere else (D9). Which of those saves say so, and what *Cancel*
+  does, are Claude's calls. D10 is a fault found while testing it.
 - **Date:** 2026-11-24
 - **Relates to:** 0188 D7 (a restore writes its rows before its files; D6 here is what happens when the
   rows can't be written) · 0239 (no analytics, so a failure is logged on the device and nowhere else) ·
@@ -111,7 +114,8 @@ live in `RoutineDetailView+Saving.swift`, which also keeps the main file under 4
 
 `rollback()`, not deleting the rows: after a failed save, deleting the inserted rows doesn't cancel
 them, and a rollback does (`SaveOrLogTests`). A rollback drops every unsaved change in the context,
-which the failed save had already failed to keep.
+which the failed save had already failed to keep. **Corrected on 2026-12-23:** a rollback alone didn't either, and
+D10 is what makes this true.
 
 ### D7 — The Journal sheet writes its own entries
 
@@ -128,8 +132,80 @@ once (`SaveFailureDrill`). `SaveFailedUITests` uses it on the quick note: the al
 stays open, and *Try again* saves the note once and closes it. No build a player holds can fail a save
 this way.
 
+### D9 — What you make is saved as you make it (2026-12-23)
+
+D1 to D8 are about saves that fail. This is about ones that were never made. Much of the app changed a model
+and left the writing to SwiftData's autosave. An app killed 1 second after *Create* came back without the
+exercise, and so did one killed after 5. Killed after 16 seconds it had it, and so it did when the player went by
+way of Home (iOS 26.5, on a simulator).
+
+Each of these now saves as it happens:
+
+- **Exercises, routines and folders:** a new exercise, a copy of either, a folder made, renamed or deleted,
+  what goes in and out of one, and a star. *Create* on a new exercise only put it in memory. Every door that
+  makes one opens `NewExerciseSheet`, so its one save covers them all.
+- **Chords, progressions and tabs:** a chord kept, renamed or deleted, a progression written or edited, and a
+  tab's new name.
+- **Songs:** one you add, *Edit song*, and a song's notes, which said *Saved* before they were.
+- **The song player:** a loop, a marker or a snag made or deleted, a loop's new range, *Edit loop*, *Edit
+  marker*, an edit to several loops, the tempo, the 1, a beat map, the grid lines, and any *Undo*.
+- **The song map:** everything it writes.
+
+**Which of them say so.** By D3's split, *Couldn’t save* comes up where the player has filled something in or
+brought something in: a new exercise, a progression, *Edit song*, a song's notes, and adding songs. The rest is
+on screen already, so it saves and only logs, as *Set as command* does (0359 D4).
+
+- **Cancel on a new exercise closes the sheet, and the exercise opens.** D2 leaves a sheet up, but this one has
+  made its exercise, and another *Create* on it would make a second.
+- **A song that couldn't be saved doesn't open**, which would say that it had been. *Try again* saves it, and
+  then it opens. Several are saved one by one as they're read, so an app closed part-way keeps those, and
+  *Couldn’t save* comes up once, at the end, since a save takes in everything before it.
+
+**Cancel on a song's notes kept them,** found while checking this on the screen. *Cancel* and *Update* share a row
+of a form, and with no style of their own a tap on either fired both. *Update* closed the editor before the save,
+too, so *Couldn’t save* came up over notes that looked saved. Both are `.borderless` now.
+
+**A delete comes off its parent first.** The song player and the song map take the thing off its song, delete
+it, then save, since a deleted row left in the song's list is still drawn from it. A saved chord's own screen
+shows the chord, so the chord goes once that screen has. Reading a model that the same context has deleted and
+saved is safe on iOS 18.5 and 26.5, where it was tried. iOS 17 has no simulator here.
+
+**What still waits for autosave** is what the app writes for itself: when a song was last opened, the speed it
+was left at, and a loop's automator, which arms and disarms itself as its ramp plays.
+
+### D10 — What couldn't be saved is written once when it can be (2026-12-23)
+
+Found by D9's tests, and older than this ADR. When a save really fails, SwiftData's store keeps a copy of each
+new row it couldn't write. Every failure adds another, and the next save that works writes them all. After two
+failures and a *Try again* there were three of a song, and three of a loop, two of them on no song. Edits and
+deletes came out right. **Autosave does it by itself:** a phone with no room for 40 seconds ended up with four
+extra copies of one song. All of it is the same on iOS 18.5 and 26.5.
+
+Nothing had shown it. D8's switch fails a save before SwiftData is asked, and `ReadOnlyStore` refuses every save,
+so no test had a save fail and then work. `FullPhone` does: it stops the process's files growing, saves, and lets
+them grow again.
+
+A fetch or a count in the same context clears the copies. Counting straight after the failure isn't enough: with
+no room at all, the count fails too. So it comes just before the next save.
+
+- **`saveOrLog()` counts one row before it saves** (`clearRowsThatFailed()`). It's a fraction of a millisecond.
+- **`clearRowsWhenAutosaveFails()` does it for autosave.** The main context posts `willSave` before every save and
+  `didSave` after one that worked. When the last never got there, the next counts first, inside `willSave`. That's
+  from iOS 18: counting inside a save hasn't been tried on 17.
+
+This also makes D6 true. A rollback on its own didn't cancel a restore's rows: the next save of something else
+wrote them, without their files.
+
 ## Alternatives considered
 
+- **Check for free space before saving,** for D10. Rejected: it guesses at the cause, it needs a privacy-manifest
+  reason, and a save can fail with room left.
+- **Turn autosave off and save on a timer of our own,** for D10. Rejected: it replaces every quiet save in the app
+  to fix a failure that a count fixes.
+
+- **Lean on autosave, and save when the app leaves the screen.** One line instead of forty, for D9. Rejected: a
+  crash, or an app the system closes in the background, doesn't wait for it, and nothing could say that a save
+  had failed.
 - **One alert at the app's root.** One modifier instead of thirty. Rejected: an alert at the root
   can't present over a sheet, and most of these saves happen on one.
 - **`assertionFailure` in Debug.** Rejected: it would stop a UI test on any failing save and still
@@ -146,12 +222,14 @@ this way.
 
 - A failure is now in the device's log under `click.decooperations.pocket`, category `store`, with the
   file and line. It isn't in the app's Diagnostics screen, which reads only crashes and hangs.
-- **After a failed restore, the screen can show the restored rows until a relaunch.** After a failed
-  save and a rollback, SwiftData's fetches in that context are unreliable: its count and its fetch
-  disagree. Nothing is pending and nothing is stored, so the rows go at the next launch.
+- **After a failed restore, the screen can show the restored rows until the next save.** After a failed save and a
+  rollback, SwiftData's fetch and its count in that context disagree. The fetch finds the copies D10 describes.
+  Nothing is pending and nothing is stored, and the next save clears them.
 - A save that fails in the background (a backfill, the practice log) is logged and retried at the next
   launch or the next save. None of them say so, by D3.
 - Tests: `SaveOrLogTests` (works, fails without throwing, a rollback after a failed save, a temporary
   session's save, the switch's parsing), `RestoreCoordinatorTests.testARestoreThatCantSaveAddsNothing`,
   `SaveFailedUITests`. The lint rule, the helper and both new tests were each broken on purpose and
-  caught.
+  caught. D9: `SavedAsItsMadeTests` asks a second context for each change, `SongImportSavingTests` adds a song
+  with no room for it and then with some, and `NewExerciseSavedUITests` and `SongPlayerSavedUITests` close the app
+  straight after and open it again. `SongNotesUITests` taps both of the notes' buttons. D10: `SaveOrLogTests`, for a save, a rollback and an autosave that failed.

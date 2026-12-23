@@ -13,13 +13,16 @@ import SwiftData
 ///   *Verse riff*, no piece on *Chorus bend* and no earlier versions (the counting test saves one, ADR
 ///   0374, and the versions test keeps a copy, ADR 0375), no snags, no notes in its loops' Journals (the
 ///   snag line test writes one, ADR 0238), no drills linked (the Exercises row test links one, ADR 0309),
-///   no copy the map made (the copy test makes one, ADR 0310), and *Verse riff*'s tempos as the demo has
-///   them, so no command (the *Set as command* test sets one, ADR 0359);
+///   no loop or marker but the demo's own (the saving test makes one of each, ADR 0318, and the copy test a
+///   copy, ADR 0310), and *Verse riff*'s tempos as the demo has them, so no command (the *Set as command*
+///   test sets one, ADR 0359);
 /// - under `-uiTesting -seedWatchPiece` the same, with the six placed on the neck, since *Watch it on the
 ///   neck* has no door for a piece with nothing on it;
 /// - under `-uiTesting -seedGrownLoop` the same song, the piece counted over only the first half of *Verse
 ///   riff* with the three notes there, as if the loop had grown since (ADR 0376); under `-seedOverhang`, the
 ///   six notes and two more past the loop's end, as if it had been shortened;
+/// - under `-uiTesting -keepSeededSong` it's left as the last launch left it, for a test that closes the app
+///   and opens it again (ADR 0318 D9);
 /// - under `-uiTesting` alone it is **taken out**. The *Start here* card shows only in an empty library,
 ///   and two tests start from it, so a song left behind by a naming run that failed halfway would fail
 ///   them too. Every other test's launch cleans up, whatever the last run did.
@@ -37,7 +40,8 @@ enum NamingPieceSeed {
     /// What this launch does with the seed. Split out so it's tested: the removal is what keeps the rest
     /// of the suite clean, and nothing else would notice if it stopped.
     static func action(for arguments: [String]) -> Action {
-        guard arguments.contains(UITestHooks.launchArgument) else { return .none }
+        guard arguments.contains(UITestHooks.launchArgument),
+              !arguments.contains(UITestHooks.keepSeededSongArgument) else { return .none }
         if arguments.contains(UITestHooks.watchPieceArgument) { return .seedFretted }
         if arguments.contains(UITestHooks.grownLoopArgument) { return .seedGrown }
         if arguments.contains(UITestHooks.overhangArgument) { return .seedOverhang }
@@ -118,11 +122,15 @@ enum NamingPieceSeed {
             // No drills linked (ADR 0309 D3): a test that linked one and then failed mustn't change the
             // next one's count. Unlinking never deletes a drill.
             song.linkedExercises = []
-            // No copy the map made (ADR 0310 D5): a test that copied the riff and then failed before removing
-            // the copy mustn't leave it for the next. Only a copy carries the stamp; the song's own loops stay.
-            let copies = song.loops.filter { $0.transcription?.copiedAt != nil }
-            song.loops.removeAll { $0.transcription?.copiedAt != nil }
-            copies.forEach(context.delete)
+            // No loop or marker but the demo's own (ADR 0310 D5, ADR 0318 D9): a test that made one and then
+            // failed before removing it mustn't leave it for the next.
+            let own = Song.sample()
+            let loops = song.loops.filter { loop in !own.loops.contains { $0.name == loop.name } }
+            song.loops.removeAll { loop in loops.contains { $0.uid == loop.uid } }
+            loops.forEach(context.delete)
+            let markers = song.markers.filter { marker in !own.markers.contains { $0.label == marker.label } }
+            song.markers.removeAll { marker in markers.contains { $0.uid == marker.uid } }
+            markers.forEach(context.delete)
             // One piece, on *Verse riff*, with no earlier versions (ADR 0374, ADR 0375): the counting test saves a
             // pass on the other loop, a pass saved over a piece keeps the old one, and the versions test keeps a
             // copy, so the next test mustn't find a second piece or a second version.
@@ -135,7 +143,7 @@ enum NamingPieceSeed {
                                                    placed: action == .seedFretted), for: action)
                 // The demo's tempos (ADR 0359 D4): the *Set as command* test sets one, and the next test
                 // mustn't find the loop arming at that command or ramping from the warm-up it moved.
-                if let demo = Song.sample().loops.first(where: { $0.name == loopName }) {
+                if let demo = own.loops.first(where: { $0.name == loopName }) {
                     LoopTempoSnapshot(demo).restore(to: loop)
                 }
             }

@@ -46,12 +46,14 @@ extension WaveformPracticeModel {
     }
 
     /// Tapped Undo — run the restore and dismiss the toast. The commit is deliberately
-    /// *not* run: that's the whole point.
+    /// *not* run: that's the whole point. What it undoes was saved as it happened, so this is too
+    /// (ADR 0318 D9).
     func performUndo() {
         undoDismiss?.cancel()
         let toast = undoToast
         withAnimation(.easeOut(duration: 0.2)) { undoToast = nil }
         toast?.undo()
+        context.saveOrLog()
         haptic(.light)
     }
 

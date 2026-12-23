@@ -55,6 +55,8 @@ struct SongDetailsSheet: View {
     @State private var draftComment = ""
     @FocusState private var notesFocused: Bool
     @State private var savedPulse = false
+    /// The notes couldn't be saved (ADR 0318 D9): *Couldn’t save*, over an editor that stays open.
+    @State private var saveFailed = false
 
     var body: some View {
         NavigationStack {
@@ -111,6 +113,7 @@ struct SongDetailsSheet: View {
         .sheet(isPresented: $editing) {
             SongEditSheet(song: song)
         }
+        .saveFailedAlert(isPresented: $saveFailed, retry: commitNotes)
     }
 
     // MARK: - Sections
@@ -174,6 +177,9 @@ struct SongDetailsSheet: View {
                         .fontWeight(.semibold)
                         .disabled(draftComment == song.comment)
                 }
+                // Without a style of their own, a tap on either of two buttons in a form's row fires both, so
+                // Cancel saved the notes and Update closed the editor before they were.
+                .buttonStyle(.borderless)
             } else if song.comment.isEmpty {
                 Text("No notes yet — tap the pencil to add tuning, capo, or anything "
                     + "worth remembering.")
@@ -215,7 +221,13 @@ struct SongDetailsSheet: View {
     }
 
     private func saveNotes() {
-        song.comment = draftComment   // mutating the @Model persists
+        song.comment = draftComment
+        commitNotes()
+    }
+
+    /// Says *Saved* only once they are; *Try again* repeats it (ADR 0318 D9).
+    private func commitNotes() {
+        guard modelContext.saveOrLog() else { saveFailed = true; return }
         endNotesEditing()
         withAnimation { savedPulse = true }
         Task {

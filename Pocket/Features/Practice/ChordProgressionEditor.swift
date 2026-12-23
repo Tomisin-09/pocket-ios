@@ -110,8 +110,7 @@ struct ChordProgressionEditor: View {
 
     /// Persist an authored voicing to the "My chords" library, de-duping identical shapes (ADR 0095 S3).
     private func save(_ voicing: ChordVoicing) {
-        guard !SavedChord.isAlreadySaved(voicing, among: savedChords.map(\.voicing)) else { return }
-        modelContext.insert(SavedChord(voicing))
+        SavedChord.keep(voicing, among: savedChords, in: modelContext)
     }
 
     /// The chord a swap replaces, so the picker opens on its root with its shape marked (ADR 0297).

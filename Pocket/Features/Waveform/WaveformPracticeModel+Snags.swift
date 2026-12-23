@@ -23,6 +23,7 @@ extension WaveformPracticeModel {
         // didn't announce `song.snags`, which the Snags panel observes.
         song.snags.append(snag)    // attach → persists, and cascades with the song
         haptic(.medium)
+        context.saveOrLog()        // now, not at the next autosave (ADR 0318 D9)
     }
 
     /// Every snag on this song as a song fraction, for the waveform's tick band.
@@ -145,7 +146,10 @@ extension WaveformPracticeModel {
     /// the snag, so it stays, an ordinary note on its loop. The words are the authored part, and they
     /// aren't lost.
     func deleteSnag(_ snag: Snag) {
+        // Off the song first, so nothing drawn from it can reach one that's gone.
+        song.snags.removeAll { $0.uid == snag.uid }
         context.delete(snag)
+        context.saveOrLog()
         haptic(.light)
     }
 }

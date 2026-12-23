@@ -12,6 +12,7 @@ struct MarkerEditSheet: View {
     let onDelete: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @State private var label: String
     @State private var startsSection: Bool
     @State private var sameAs: UUID?
@@ -73,6 +74,7 @@ struct MarkerEditSheet: View {
                         marker.startsSection = startsSection
                         // Only a section repeats one; a marker that stops starting one lets go of it.
                         marker.sameAsUID = startsSection ? sameAs : nil
+                        modelContext.saveOrLog()
                         dismiss()
                     }
                 }

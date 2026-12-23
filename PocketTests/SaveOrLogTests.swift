@@ -34,10 +34,8 @@ final class SaveOrLogTests: XCTestCase {
         XCTAssertTrue(context.hasChanges)
     }
 
-    /// What a restore relies on after its save fails (ADR 0318): `rollback()` leaves nothing pending, so
-    /// no later save can write the rows, and nothing was stored. What the same context then *fetches* is
-    /// not asserted: after a failed save and a rollback SwiftData's fetch and count disagree there, and
-    /// neither is what decides whether a row reaches the store.
+    /// What a restore relies on after its save fails (ADR 0318): `rollback()` leaves nothing pending, and
+    /// nothing was stored. That no later save writes the rows is `testWhatWasRolledBackIsNeverWritten`'s.
     func testARollbackAfterAFailedSaveLeavesNothingToSave() throws {
         let store = try ReadOnlyStore.container(for: [CustomSkill.self])
         let context = ModelContext(store)
@@ -66,6 +64,70 @@ final class SaveOrLogTests: XCTestCase {
         XCTAssertFalse(other.isTemporary, "saved in memory, so the next save that works keeps it")
     }
 
+    // MARK: - A save that failed, then one that works (D10)
+
+    /// No room for two saves, then room. SwiftData kept a copy of each new row at every failure and wrote them
+    /// all with the save that worked: three of each here, two of the loops on no song.
+    func testWhatCouldNotBeSavedIsWrittenOnceWhenItCan() throws {
+        let store = try FullPhone.store()
+        let context = ModelContext(store)
+        let song = Song(title: "Slow Bend", duration: 64, ref: SongRef(id: "s1", source: .localFile, bookmark: nil))
+        context.insert(song)
+        XCTAssertTrue(context.saveOrLog())
+
+        let loop = Loop(name: "Verse", start: 0.1, end: 0.2, speed: 1, repeats: 4)
+        context.insert(loop)
+        song.loops.append(loop)
+        context.insert(Exercise(name: "Spider"))
+        FullPhone.fill()
+        XCTAssertEqual([context.saveOrLog(), context.saveOrLog()], [false, false])
+        FullPhone.makeRoom()
+
+        XCTAssertTrue(context.saveOrLog())
+        let reader = ModelContext(store)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<Loop>()).map { $0.song?.title }, ["Slow Bend"])
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<Exercise>()).map(\.name), ["Spider"])
+    }
+
+    /// A restore's rows, rolled back when they couldn't be saved. The next save of something else used to write
+    /// them, without their files.
+    func testWhatWasRolledBackIsNeverWritten() throws {
+        let store = try FullPhone.store()
+        let context = ModelContext(store)
+        let kept = CustomSkill(name: "Hybrid picking")
+        context.insert(kept)
+        XCTAssertTrue(context.saveOrLog())
+
+        context.insert(Exercise(name: "Spider"))
+        FullPhone.fill()
+        XCTAssertFalse(context.saveOrLog())
+        FullPhone.makeRoom()
+        context.rollback()
+        kept.name = "Sweep picking"         // an edit: there's nothing new to write
+        XCTAssertTrue(context.saveOrLog())
+        let reader = ModelContext(store)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<Exercise>()), 0)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<CustomSkill>()).map(\.name), ["Sweep picking"])
+    }
+
+    /// SwiftData's autosave calls `save()` itself, with nothing here to catch it. So does this.
+    func testAnAutosaveWritesOnceWhatEarlierOnesCouldNot() throws {
+        guard #available(iOS 18, *) else { throw XCTSkip("autosave is watched from iOS 18") }
+        let store = try FullPhone.store()
+        store.clearRowsWhenAutosaveFails()
+        let context = store.mainContext
+        context.autosaveEnabled = false
+        context.insert(CustomSkill(name: "Hybrid picking"))
+        try context.save()
+
+        context.insert(Exercise(name: "Spider"))
+        FullPhone.fill()
+        for _ in 0..<2 { XCTAssertThrowsError(try context.save()) }
+        FullPhone.makeRoom()
+        try context.save()
+        XCTAssertEqual(try ModelContext(store).fetch(FetchDescriptor<Exercise>()).map(\.name), ["Spider"])
+    }
+
     // MARK: - The switch a UI test fails a save with
 
     /// `-failSaveIn <file>` names a file only under `-uiTesting`, so no other launch fails a save.
@@ -76,6 +138,32 @@ final class SaveOrLogTests: XCTestCase {
         XCTAssertNil(UITestRuntime.parseFailSaveIn(in: ["app", "-uiTesting", "-failSaveIn"]), "not without a file")
         XCTAssertNil(UITestRuntime.parseFailSaveIn(in: ["app", "-uiTesting"]))
         XCTAssertNil(UITestRuntime.failingSaveFile, "the unit-test host names no file")
+    }
+}
+
+/// A phone with no room left, for a test of a save that fails and then works. `ReadOnlyStore` never works again, and
+/// `-failSaveIn` fails before SwiftData is asked, so neither shows what a failed save leaves behind (ADR 0318 D10).
+/// While it's full, no file this process writes can grow past a kilobyte, and the store's write fails as it would there.
+@MainActor
+enum FullPhone {
+    private static var room = rlimit()
+
+    static func fill() {
+        signal(SIGXFSZ, SIG_IGN)        // or the first write past the limit ends the process
+        getrlimit(RLIMIT_FSIZE, &room)
+        var none = room
+        none.rlim_cur = 1024
+        setrlimit(RLIMIT_FSIZE, &none)
+    }
+
+    static func makeRoom() { setrlimit(RLIMIT_FSIZE, &room) }
+
+    /// A store with the app's models on disk, since one in memory writes no file.
+    static func store() throws -> ModelContainer {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("FullPhone-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return try ModelContainer(for: Schema(PocketStore.models),
+                                  configurations: ModelConfiguration(url: folder.appendingPathComponent("full.store")))
     }
 }
 

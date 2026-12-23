@@ -24,13 +24,10 @@ extension ExerciseLibraryView {
     }
 
     /// Fork a drill into an editable copy — the cheapest way to make a variant of a template you've
-    /// already tuned (Slice 3). The copy is inserted before its song links are assigned — a
-    /// relationship can't be set on an un-inserted model.
+    /// already tuned (Slice 3).
     private func duplicate(_ exercise: Exercise) {
-        let name = CopyNaming.copyName(of: exercise.name, existing: exercises.map(\.name))
-        let copy = exercise.duplicated(named: name)
-        context.insert(copy)
-        copy.linkedSongs = exercise.linkedSongs
+        exercise.duplicate(named: CopyNaming.copyName(of: exercise.name, existing: exercises.map(\.name)),
+                           in: context)
         haptic(.medium)
     }
 }

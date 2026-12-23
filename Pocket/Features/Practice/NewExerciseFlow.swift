@@ -12,7 +12,7 @@ import SwiftUI
 /// Open on create: a drill you just authored pushes straight to its run screen, so creating and
 /// playing are one move instead of "create, find it in the list, tap it". The push is a `Bool`
 /// rather than `.navigationDestination(item:)`, because a just-inserted model's `persistentModelID`
-/// flips temporary→permanent on the first autosave and item-based presentation reads that as an
+/// flips temporary→permanent on its first save and item-based presentation reads that as an
 /// identity change and pops the screen (ADR 0090; `docs/swiftdata-gotchas.md`).
 struct NewExerciseFlow: ViewModifier {
     @Binding var isPresented: Bool
