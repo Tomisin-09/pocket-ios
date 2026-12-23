@@ -233,7 +233,8 @@ As built (slice 4):
 
 ### D9 — Send my summary is not in this build
 
-It belongs to ADR 0349 and arrives with it, as a link on the recap screen.
+It belonged to ADR 0349 and was to arrive with it, as a link on the recap screen. 0349 was withdrawn on
+2026-12-10, so it isn't coming.
 
 ### D10 — Headings for the three periods
 

@@ -335,6 +335,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Contact Support goes through Red Moon's own server** (ADR 0350, amending 0161). A message from
+  Settings ▸ Help & About ▸ Contact Support went to Formspree, a form service in the US, which emailed it to
+  the support inbox. It now goes to a small server of our own in London, which emails it to the same inbox
+  and keeps no copy. The form and what it sends haven't changed. When the reply address can't be right, the
+  form says *that email address doesn't look right*, where it said *should be an email*.
 - **Try the demo brings in Binta** (ADR 0383, amending 0219 §9). The empty library's **Try the demo**
   adds *Binta*, the song Home's **A song to start on** card offers, the same way the card does, and
   opens it, so a new player lands in the first-song guide on real music from either door. It used to add
@@ -575,6 +580,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Contact Support opens and stays open.** The form in Settings ▸ Help & About could slide up and close
+  itself half a second later. The row also ignored a tap in the space between its words and its envelope. One
+  tap anywhere on the row now opens the form.
 - **Link exercises opens on your exercises.** From a song's details it nearly always opened on *No exercises in
   your library yet*, however many you had.
 - **The metronome's beats and tempo stay put as the chords change.** A long chord name made the chord card
@@ -668,6 +676,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **Red Moon's first server** (ADR 0350). `infrastructure/support/` is one route on API Gateway and a Lambda
+  in London that emails a support message through Amazon SES. It stores nothing, and its logs hold a request
+  ID, a status and a reason code. In the app `SupportServerSender` replaces `FormspreeSender`, behind the same
+  `SupportSending`, and `SupportRequest.payload` takes the server's field names. The app's tests and the
+  server's share one sample message (`PocketTests/Fixtures/support-message.json`), so neither side can change
+  the fields alone. The daily practice summary the server was first planned for (ADR 0349) is recorded as
+  withdrawn, and its brief is gone from `infrastructure/`.
 - **The iPad's bigger sheets take a page** (ADR 0382 D4, slice 7; Debug builds only). The chord picker, the
   progression picker, adding to a routine, *New exercise*, *Edit shape*, a song's details, *Active listening*,
   *Improvise* and *Name the notes* open at the page size in place of the small form sheet (`pageSheet`, iOS 18 and
@@ -826,6 +841,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **The support server has a check** (ADR 0350 D6). `support-server.yml` runs the server's tests and
+  validates its Terraform when a pull request touches `infrastructure/` or the shared sample message. It isn't
+  a required check, and it can't reach AWS: changes go live by hand, from a signed-in Mac.
 - **Pull requests run the iPad's own UI tests** (ADR 0382 D8). A third job, `iPad smoke`, runs a new test
   plan, `PocketiPad`, on an iPad Pro 11-inch on iOS 18.5. It isn't a required check. The required job and
   `UI smoke` stay on the iPhone and don't change.

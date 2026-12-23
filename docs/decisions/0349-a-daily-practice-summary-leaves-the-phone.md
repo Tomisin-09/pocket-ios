@@ -1,33 +1,18 @@
 # ADR 0349 — A daily practice summary leaves the phone, and the player can read every line of it
 
-- **Status:** **Proposed.** The direction is Tomisin's call, 2026-12-08, before any public release:
-  *"I'm happy to walk back on the public promise now while the app hasn't been publicly released.
-  Also happy to include an install ID, the consent by region. I'd also be happy to do automatic
-  sending, via consent of course"*; *"let's go with AWS serverless"*; and *"go with labelled count and
-  tempo changes"*, and on 2026-12-09 *"could we include routine data i.e. if a routine is created used
-  etc..."* (D2, *Routines*). Everything else here was drafted on those two days. It waits for Tomisin's review and
-  the professional check (D14). Nothing is built.
+- **Status:** **Withdrawn** by Tomisin on 2026-12-10, before anything was built. *"People really don't
+  like their data being collected or processed. I aim to build a community of users who will learn from
+  each other, using the app as a means to exchange ideas, and it's a community that needs a foundation of
+  trust… I will not go ahead with my data processing plans."* Red Moon still counts nothing (0239).
+  Learning how people practise goes through asking them, where they choose what to say. **Everything below
+  is the proposal as it was drafted,** kept for the reasoning and the law. The brief and the schemas it
+  points to are in git at `0b25dbf0`, under `infrastructure/practice-summaries/`.
 - **Date:** 2026-12-08 (`pocket-522-practice-summaries-adr`)
-- **Supersedes:** ADR 0239 — **D1** (Red Moon makes no network call on its own) and **D5**'s claim
-  that Red Moon doesn't count what you do in it. The app sends a daily summary of the practice log by
-  itself, to players who said yes or were told and didn't object (D1, D7).
-- **Amends:** ADR 0239 — **D2**. *Settings ▸ Privacy*, a sheet after a first practice, a note under
-  the first-run questions and a rung of Home's ladder come back, rebuilt for summaries (D7, D8). The
-  SDK, the analytics module, the send sites, Aptabase and the event lint rule stay gone. **D4
-  stands**: the four retired keys stay inert, and none of their names is reused (D9).
-- **Amends:** ADR 0214 — **D2**'s ladder gets back a rung before the review ask: the summaries sheet
-  after a first practice (D7). The review ask stays last. D1 and D3–D6 stand.
-- **Amends:** ADR 0162 — **D2**'s *Privacy* destination returns, and **D3** gives its row a value
-  (D8). D7's argument, that a control two taps away is a simple, free means of objecting, is the one
-  this relies on again.
-- **Amends:** ADR 0113 — the profile's *explicit, later, opt-in decision of its own* is taken for
-  **Your sound** (D6), as 0236 took it for the artist name. The artist name still never goes in a
-  summary.
-- **Amended by:** ADR 0350 (proposed 2026-12-09) — **D12**'s server also carries the in-app support
-  form: a `/v1/support` route that emails messages through SES. Support has its own App Attest keys,
-  never tied to an install ID, so a support message's email address can't be joined to a practice
-  record.
-- **Revives:** 0147 §1–§4 (the region split, the note under the first-run questions, the sheet's two
+- **Would have changed:** 0239 D1, D2 and part of D5 · 0214 D2 · 0162 D2 and D3 · 0113, for *Your sound*.
+  Each of those stands as written.
+- **Outlived by:** 0350, the support form on our own server, which was drafted as a route on this one and
+  now has a small server to itself.
+- **Would have revived:** 0147 §1–§4 (the region split, the note under the first-run questions, the sheet's two
   modes, declining at equal weight) and 0120 §3 (asking after a first practice) and §4 (a payload type
   that cannot carry a player's text). Both were superseded by 0239, and 0239 D6 named them as where
   to start if counting came back.

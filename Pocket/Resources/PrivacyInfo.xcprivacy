@@ -22,8 +22,9 @@
 	<array>
 		<!-- ADR 0161: the in-app contact form (Settings ▸ About ▸ Contact Support).
 		     Collected ONLY when the player fills the form in and taps Send — there is
-		     no background send and no other caller. Delivered to our support inbox
-		     via Formspree; see the privacy policy's processor table.
+		     no background send and no other caller. Emailed to our support inbox by
+		     Red Moon's own server on AWS, which keeps nothing (ADR 0350); see the
+		     privacy policy's processor table.
 
 		     Linked = true for all three, and deliberately so: the message and the
 		     device details arrive attached to a reply address the player chose to

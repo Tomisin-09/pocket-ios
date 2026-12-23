@@ -80,23 +80,24 @@ final class SupportRequestTests: XCTestCase {
     // MARK: - The payload
 
     func testPayloadCarriesTheMessageAndAddress() {
-        let payload = request().formspreePayload
-        XCTAssertEqual(payload["email"], "player@example.com")
+        let payload = request().payload
+        XCTAssertEqual(payload["replyAddress"], "player@example.com")
         XCTAssertEqual(payload["message"], "The loop keeps jumping back a bar.")
     }
 
     func testPayloadTrimsBothFields() {
-        let payload = request(message: "\n  it drifts  \n", address: " player@example.com ")
-            .formspreePayload
+        let payload = request(message: "\n  it drifts  \n", address: " player@example.com ").payload
         XCTAssertEqual(payload["message"], "it drifts")
-        XCTAssertEqual(payload["email"], "player@example.com")
+        XCTAssertEqual(payload["replyAddress"], "player@example.com")
     }
 
-    func testPayloadCarriesTheVersionInTheSubjectForTriage() {
-        // `_subject` is a Formspree special field — it becomes the email's subject line, which is the
-        // triage signal the old `mailto:` carried and the reason to keep the version in it.
-        XCTAssertEqual(request().formspreePayload["_subject"],
-                       "Red Moon Practice 1.2 (4) — support")
+    /// The server's tests read this same file (`infrastructure/support/test_handler.py`), so a field
+    /// renamed, added or dropped on one side fails on the other (ADR 0350 D4).
+    func testThePayloadIsTheMessageTheServerIsTestedWith() throws {
+        let file = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "support-message",
+                                                            withExtension: "json"))
+        let expected = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))
+        XCTAssertEqual(request(diagnostics: withDiagnosticLine).payload, expected)
     }
 
     /// **The disclosure promise.** Every value in the payload is either something the player typed or
@@ -108,15 +109,15 @@ final class SupportRequestTests: XCTestCase {
     /// ADR 0161 D3's rule is honoured by the line being bounded rather than a log, and the privacy
     /// manifest's `OtherDiagnosticData` comment was widened to name it.
     func testPayloadCarriesNothingTheSheetDoesNotShow() {
-        let payload = request(diagnostics: withDiagnosticLine).formspreePayload
-        let typed = ["email", "message"]
-        let disclosed = ["app_version", "ios_version", "device_model", "_subject", "diagnostics"]
+        let payload = request(diagnostics: withDiagnosticLine).payload
+        let typed = ["message", "replyAddress"]
+        let disclosed = ["appVersion", "iosVersion", "deviceModel", "diagnostics"]
         XCTAssertEqual(Set(payload.keys), Set(typed + disclosed),
                        "A payload key was added or removed — if it is new, the sheet must show it "
                         + "and ADR 0161 D3 plus the privacy manifest must be updated with it")
 
         let summary = withDiagnosticLine.summary
-        for key in ["app_version", "ios_version", "device_model", "diagnostics"] {
+        for key in disclosed {
             guard let value = payload[key] else { return XCTFail("\(key) missing from the payload") }
             XCTAssertTrue(summary.contains(value),
                           "\(key) is sent but does not appear in the summary shown to the player")
@@ -127,17 +128,17 @@ final class SupportRequestTests: XCTestCase {
     /// An empty `diagnostics` field would put a row in the support inbox implying something was
     /// collected and found nothing, which is a different claim from "they did not opt in".
     func testNoDiagnosticsKeyWhenThePlayerDidNotOptIn() {
-        let payload = request().formspreePayload
+        let payload = request().payload
         XCTAssertNil(payload["diagnostics"])
         XCTAssertEqual(Set(payload.keys),
-                       ["email", "message", "app_version", "ios_version", "device_model", "_subject"])
+                       ["message", "replyAddress", "appVersion", "iosVersion", "deviceModel"])
     }
 
     func testTheAttachedLineIsTheLineOnScreen() {
         // Not "contains a similar line" — the same string, reached by the same property. This is the
         // invariant ADR 0161 relies on and ADR 0183 had to keep while adding a field.
         let attached = withDiagnosticLine
-        XCTAssertEqual(request(diagnostics: attached).formspreePayload["diagnostics"],
+        XCTAssertEqual(request(diagnostics: attached).payload["diagnostics"],
                        attached.diagnosticLine)
         XCTAssertTrue(attached.summary.hasSuffix(attached.diagnosticLine ?? "—"))
     }
@@ -149,7 +150,7 @@ final class SupportRequestTests: XCTestCase {
     func testPayloadNeverCarriesAnIdentifier() {
         // Blunt, and deliberately so. No IDFV, no IDFA, no account id — ADR 0120's rule that the app
         // sends nothing linked to an identity survives the app gaining its first real network call.
-        let joined = request().formspreePayload.values.joined(separator: " ").lowercased()
+        let joined = request().payload.values.joined(separator: " ").lowercased()
         for forbidden in ["idfa", "idfv", "vendor", "advertis", "uuid"] {
             XCTAssertFalse(joined.contains(forbidden), "Payload mentions \(forbidden)")
         }

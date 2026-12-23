@@ -1,0 +1,49 @@
+name: Support server
+
+# The server behind the app's Contact Support form (ADR 0350): its tests, and whether its Terraform is
+# valid. Nothing here signs in to AWS, and nothing on GitHub may. This repo is public, and the account
+# also holds Docket's customer data, so changes go live by hand (`infrastructure/support/README.md`).
+#
+# It runs only when these paths change, which is fine because it isn't a required check. The required
+# one must never filter by path (ADR 0133).
+on:
+  pull_request:
+    paths:
+      - "infrastructure/**"
+      - "PocketTests/Fixtures/support-message.json"
+      - ".github/workflows/support-server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: support-server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Support server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"   # the function's own runtime (`main.tf`)
+
+      - name: Tests
+        run: python -m unittest discover infrastructure/support
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.10.5
+          terraform_wrapper: false
+
+      - name: Terraform
+        working-directory: infrastructure/support
+        run: |
+          terraform fmt -check -diff
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
