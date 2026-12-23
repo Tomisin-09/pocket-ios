@@ -14,6 +14,10 @@ import SwiftUI
 /// `StorageUsage`: pure, injectable, and unit-tested against a throwaway container.
 struct StorageSection: View {
 
+    /// What a restore on this page last did. The sizes are measured again when it changes, so a recording
+    /// it brought back is counted while the page still says it came.
+    var restored: RestoreOutcome?
+
     @Environment(\.modelContext) private var context
 
     @State private var usage: StorageUsage = .none
@@ -59,7 +63,7 @@ struct StorageSection: View {
         } footer: {
             Text(sweepResult ?? footer)
         }
-        .task { await measure() }
+        .task(id: restored) { await measure() }
     }
 
     /// Says where the number came from, so it can be compared against the one the system reports

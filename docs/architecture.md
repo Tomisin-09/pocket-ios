@@ -3122,17 +3122,23 @@ true (ADR 0150 §118-121).
     sheet ends (a restore in flight discards its own, because the write is still reading it). Reading
     and the file write are both detached; only the plan and the insert are on the main actor, which is
     ADR 0181's export split run in the other direction.
-  - **`RestoreCoordinator` is ordered by D7**: build the rows, insert, **save**, and only then write
-    files out of the zip. ADR 0182's `OrphanSweep` builds its referenced set from every row in the
+  - **`RestoreCoordinator` is ordered by D7**: build the rows, insert, **save**, and only then put the
+    files in the library. ADR 0182's `OrphanSweep` builds its referenced set from every row in the
     store, so a take written before its row exists is an orphan by the sweep's own definition, and
-    *Reclaim space* is a button the player can press while a restore is running. `ArchiveRestoreFiles`
+    *Reclaim space* is a button the player can press while a restore is running. The files come out of
+    the zip before all of that, into the restore's own folder in `tmp/` (`ArchiveRestoreFiles.stage`),
+    and move into place after the save. So a phone with no room for them adds nothing. Written after the
+    rows, a recording that didn't fit was lost: the next restore skipped it as already here. `ArchiveRestoreFiles`
     never overwrites a file already on disk: a leaf is `<uid>.<ext>`, so a name already there is that
     row's own audio, and overwriting truncates the real file first.
   - **The door is the picker only**, in `RestoreSection` under Export on the same screen. A
     `.redmoonpractice` file is a type this app owns and declares (D3); an archive is a plain zip, and
     declaring the app a handler for every zip would put Red Moon in the Open-with list for a folder of
     holiday photos — the over-broad capability AGENTS.md forbids and D3 spends its length defending
-    against.
+    against. The section draws the row and the receipt. The picker, *Restore this copy?* and the two
+    alerts hang on the page (`RestoreHost`), because SwiftUI gives a `.sheet` on a `Section` one
+    presenter per row, and it closes itself. The page also hands the restore's outcome to Export and
+    Storage, which measure their sizes again when it changes.
 - **Two things S3 corrected in ADR 0188**, both written back into it. **D7's attachment leaf-name
   rewrite is the receive door's problem, not the restore door's**: it assumes a minted uid, and a
   preserved one cannot collide on name without colliding on uid, which the owner's skip has already

@@ -62,6 +62,7 @@ extension HomeView {
         PuzzlesRoutineSeed.apply(to: context)
         ReceivedPackSeed.removeLeftovers(from: context)
         SharedAudioSeed.removeLeftovers(from: context)
+        RestoreCopySeed.removeLeftovers(from: context)
         #endif
         seedingComplete = true
     }

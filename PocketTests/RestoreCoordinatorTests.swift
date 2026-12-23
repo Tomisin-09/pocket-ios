@@ -120,6 +120,70 @@ final class RestoreCoordinatorTests: XCTestCase {
         XCTAssertEqual(try saving.fetchCount(FetchDescriptor<Exercise>()), 1)
     }
 
+    /// A copy with one drill, a take of it and a reference picture, as the real exporter writes it.
+    private func pickedArchiveWithFiles() throws -> URL {
+        let from = root.appending(path: "Before", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: from, withIntermediateDirectories: true)
+        for name in ["take.m4a", "picture.jpg"] {
+            try Data(repeating: 0x37, count: 5000).write(to: from.appending(path: name, directoryHint: .notDirectory))
+        }
+        let drill = UUID()
+        var archive = PracticeArchive(exportedAt: ArchiveFixture.date, appVersion: "1.2 (5)", includesTakeAudio: true)
+        archive.exercises = [ArchiveFixture.exercise(uid: drill, references: [
+            ArchiveFixture.reference(uid: UUID(), attachmentFileName: "picture.jpg")
+        ])]
+        archive.takes = [ArchiveFixture.take(uid: UUID(), fileName: "take.m4a", exerciseUID: drill)]
+        return try ArchiveWriter.write(archive, takesDirectory: from, attachmentsDirectory: from,
+                                       temporaryDirectory: root).zipURL
+    }
+
+    /// **A phone with no room for the recordings adds nothing, and restoring again brings them** (0188 S3).
+    /// The rows went in first, and they fitted, so the takes stayed without their sound: the next restore of
+    /// the same copy skipped them as already here.
+    @MainActor
+    func testARestoreThatDoesNotFitAddsNothing() async throws {
+        let library = root.appending(path: "After", directoryHint: .isDirectory)
+        let context = try makeContext()
+        guard case let .success(pending) = await RestoreCoordinator.inspect(try pickedArchiveWithFiles(), in: context)
+        else { return XCTFail("a real export should open") }
+        defer { RestoreCoordinator.discard(pending.workingDirectory) }
+
+        FullPhone.fill()
+        let refused = await RestoreCoordinator.restore(pending, in: context, takesDirectory: library,
+                                                       attachmentsDirectory: library)
+        FullPhone.makeRoom()
+        XCTAssertFalse(refused.saved)
+        XCTAssertEqual(refused.rowsAdded, 0)
+        XCTAssertFalse(context.hasChanges)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Exercise>()), 0)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Recording>()), 0)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: library.path), "no file either")
+
+        let restored = await RestoreCoordinator.restore(pending, in: context, takesDirectory: library,
+                                                        attachmentsDirectory: library)
+        XCTAssertTrue(restored.saved)
+        XCTAssertEqual(restored.rowsAdded, 2)
+        XCTAssertEqual(restored.takeFilesWritten, 1, "the recording came with its row")
+    }
+
+    /// **A picture isn't a recording.** The files pass writes both, and the line a restore ends on says how many
+    /// *recordings* came back: a copy with one take and one reference picture used to say two.
+    @MainActor
+    func testAReferencePictureIsNotCountedAsARecording() async throws {
+        let library = root.appending(path: "After", directoryHint: .isDirectory)
+        let context = try makeContext()
+        guard case let .success(pending) = await RestoreCoordinator.inspect(try pickedArchiveWithFiles(), in: context)
+        else { return XCTFail("a real export should open") }
+        defer { RestoreCoordinator.discard(pending.workingDirectory) }
+        let outcome = await RestoreCoordinator.restore(pending, in: context, takesDirectory: library,
+                                                       attachmentsDirectory: library)
+
+        XCTAssertEqual(outcome.takeFilesWritten, 1)
+        XCTAssertEqual(outcome.rowsAdded, 2, "the drill and its take; a reference comes with its drill")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: library.path).sorted(),
+                       ["picture.jpg", "take.m4a"], "both files came back, so there was a picture to miscount")
+    }
+
     @MainActor
     func testDiscardingRemovesTheCopy() async throws {
         let context = try makeContext()

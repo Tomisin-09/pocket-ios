@@ -575,6 +575,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Restore brings a copy back.** In Settings ▸ Your data, *Restore this copy?* closed itself about a second after
+  it opened, so nothing could be restored. It now stays until you choose. Afterwards the sizes on that page count
+  what came back, and a reference picture is no longer counted as a recording. If your iPhone hasn't room for the
+  copy's recordings, nothing is added and it says so, so you can make room and restore again.
 - **Link exercises opens on your exercises.** From a song's details it nearly always opened on *No exercises in
   your library yet*, however many you had.
 - **The metronome's beats and tempo stay put as the chords change.** A long chord name made the chord card
@@ -668,6 +672,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **A UI test restores a copy** (`RestoreUITests`). No test had ever opened *Restore*, so nothing noticed that it
+  didn't work. The test is handed its files in place of the system's picker (`RestoreCopySeed`): one that isn't an
+  archive, then a copy for a restore that can't be saved and one for a restore that can. What a restore opens hangs
+  on the page now (`RestoreHost`), not on the section, where every row presents it (`docs/swiftdata-gotchas.md`).
+- **UI tests bring back a row that one swipe took past the top** (`pullBack`). `scrollIntoView` only swiped up, so
+  the row was gone for good, and the test said the drill wasn't in the library.
 - **The iPad's bigger sheets take a page** (ADR 0382 D4, slice 7; Debug builds only). The chord picker, the
   progression picker, adding to a routine, *New exercise*, *Edit shape*, a song's details, *Active listening*,
   *Improvise* and *Name the notes* open at the page size in place of the small form sheet (`pageSheet`, iOS 18 and

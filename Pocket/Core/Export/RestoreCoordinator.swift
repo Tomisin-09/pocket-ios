@@ -22,8 +22,9 @@ struct PendingRestore: Identifiable {
 /// What a restore actually did.
 @MainActor
 struct RestoreOutcome: Equatable {
-    /// False when the rows couldn't be saved (ADR 0318). Then nothing was added: the rows are taken back
-    /// out and no file is written, since a file with no saved row is what *Reclaim space* deletes (D7).
+    /// False when there was no room for the files, or the rows couldn't be saved (ADR 0318). Then nothing was
+    /// added: the rows are taken back out and no file reaches the library, since a file with no saved row is
+    /// what *Reclaim space* deletes (D7).
     var saved = true
     var rowsAdded: Int = 0
     var takeFilesWritten: Int = 0
@@ -46,11 +47,13 @@ struct OpenedArchive: Sendable {
 ///
 /// The order below is D7's, and it is the whole of this type's job:
 ///
-/// 1. rows are built (`ArchiveRestoreWriter.materialize`),
-/// 2. inserted and **saved**,
-/// 3. and only then are the files written out of the zip.
+/// 1. the files come out of the zip into the restore's own folder (`ArchiveRestoreFiles.stage`),
+/// 2. rows are built (`ArchiveRestoreWriter.materialize`),
+/// 3. inserted and **saved**,
+/// 4. and only then do the files move into the library's folders.
 ///
-/// ADR 0182's `OrphanSweep.run` builds its referenced set from every row in the store, so a take
+/// The first step is there so that a phone with no room for the recordings adds nothing at all. The rest
+/// is because ADR 0182's `OrphanSweep.run` builds its referenced set from every row in the store, so a take
 /// written into `Recordings/` before its row exists is an orphan by the sweep's own definition — and
 /// *Reclaim space* is a button the player can press at any moment, including while a restore is
 /// running. Saving between the two is what closes that window rather than narrowing it.
@@ -148,13 +151,26 @@ enum RestoreCoordinator {
                         takesDirectory: URL? = try? RecordingStore.directory(),
                         attachmentsDirectory: URL? = try? ReferenceAttachmentStore.directory())
         async -> RestoreOutcome {
-        let landing = ArchiveRestoreWriter.materialize(pending.read,
+        // Off the main actor, because inflating a library's worth of recordings is the long part. On an
+        // archive that is mostly recordings this is the difference between a restore that spins and one
+        // that hangs. Everything it is handed is plain values: `ReadArchive` and `URL` are `Sendable`.
+        let read = pending.read
+        let staged = pending.workingDirectory.appending(path: "Staged", directoryHint: .isDirectory)
+        let fits = await Task.detached(priority: .userInitiated) {
+            ArchiveRestoreFiles.stage(read, in: staged, takesDirectory: takesDirectory,
+                                      attachmentsDirectory: attachmentsDirectory)
+        }.value
+        guard fits else { return RestoreOutcome(saved: false) }
+
+        // Everything from here to the save is in one go, with the keys and the links read after the wait:
+        // the player can still delete an exercise while the files are written.
+        let landing = ArchiveRestoreWriter.materialize(read,
                                                        existing: ArchiveRestoreWriter.existingKeys(in: context),
                                                        resolver: RestoreResolver(existing: context))
         var outcome = RestoreOutcome(rowsAdded: landing.rowCount)
 
         landing.insert(into: context)
-        // Saved before a single byte is written, which is D7's rule stated as code. A save that fails
+        // Saved before a file reaches the library, which is D7's rule stated as code. A save that fails
         // stops here (ADR 0318), and the rows come back out rather than wait in memory to be saved later
         // without their files. `rollback()` drops every unsaved change in the context, which the failed save
         // had already failed to keep. SwiftData still has its own copies of the rows, and the next
@@ -167,19 +183,16 @@ enum RestoreCoordinator {
         // rather than at the next launch, so it doesn't read *Take* until then (0307 D8).
         TakeNumberBackfill.run(into: context)
 
-        // Everything below is plain values — `ZipArchiveReader`, `ZipEntry` and `URL` are all
-        // `Sendable` — so inflating and writing a library's worth of take audio happens off the main
-        // actor, with the rows it belongs to already safely in the store. On an archive that is
-        // mostly recordings this is the difference between a restore that spins and one that hangs.
+        // The rows are safely in the store, so their files can join them.
         let takes = landing.takeAudio
         let attachments = landing.referenceImages
-        let zip = pending.read.zip
         let files = await Task.detached(priority: .userInitiated) {
-            ArchiveRestoreFiles.write(takes: takes, attachments: attachments, from: zip,
+            ArchiveRestoreFiles.write(takes: takes, attachments: attachments, from: read.zip, staged: staged,
                                       takesDirectory: takesDirectory,
                                       attachmentsDirectory: attachmentsDirectory)
         }.value
-        outcome.takeFilesWritten = files.written.count
+        // Reference pictures go out in the same pass, and a picture isn't a recording.
+        outcome.takeFilesWritten = files.written.filter { takes[$0] != nil }.count
         outcome.filesFailed = files.failed.count
         return outcome
     }

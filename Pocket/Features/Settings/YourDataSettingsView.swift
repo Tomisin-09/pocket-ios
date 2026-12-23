@@ -19,13 +19,17 @@ import SwiftUI
 /// Preferences, because what it changes is your *material* and not the app's behaviour — the same
 /// distinction that puts importing a song in the Library and not in Settings.
 struct YourDataSettingsView: View {
+    @State private var restoring: RestorePhase = .idle
+    @State private var choosingACopy = false
+
     var body: some View {
         Form {
-            ExportSection()
-            RestoreSection()
-            StorageSection()
+            ExportSection(restored: restoring.outcome)
+            RestoreSection(phase: restoring) { choosingACopy = true }
+            StorageSection(restored: restoring.outcome)
         }
         .settingsScreen(title: "Your data")
+        .restoresACopy(phase: $restoring, isChoosing: $choosingACopy)
     }
 }
 

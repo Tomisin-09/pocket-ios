@@ -74,6 +74,13 @@ tuition.
       out of 76 on iOS 18.5 and 26.5. The list came once something else redrew the screen, so
       `SongExercisesUITests`, which waits for a drill, usually passed all the same. It asks for the empty
       message by name now.
+- [ ] **Never hang a `.sheet` on a `Section`. Put it on the `Form` or `List`, or on one row.** SwiftUI gives
+      what hangs on a section to its rows, its header and its footer alike, so one sheet has several
+      presenters: it opens, then closes itself within about a second, on iOS 18.5 and 26.5. An `.alert`, a
+      `.fileImporter` and a `.task` there behave. *Restore this copy?* closed itself that way from the day it
+      was built, so no copy could be restored, and *Contact support*'s form did it too
+      ([ADR 0350](decisions/0350-support-messages-go-through-our-own-server.md)). A test that only waits for
+      the sheet passes: check that it's still there a few seconds later (`RestoreUITests`).
 
 ## When you attach a new row to a model the screen is showing
 

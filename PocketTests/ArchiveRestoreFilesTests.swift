@@ -116,6 +116,75 @@ final class ArchiveRestoreFilesTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appending(path: "escape.m4a").path))
     }
 
+    // MARK: - Out of the zip first, into place once the rows are saved
+
+    private func opened(_ files: [String: Data]) throws -> ReadArchive {
+        let (zip, _) = try archiveHolding(files)
+        return try ArchiveRestoreReader.read(zip: zip).get()
+    }
+
+    private func names(in folder: URL) -> [String] {
+        ((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []).sorted()
+    }
+
+    /// Nothing is in the library until its row is, and then the file moves: a second copy would need the
+    /// room twice.
+    func testAStagedFileMovesIntoPlace() throws {
+        let bytes = Data(repeating: 0x37, count: 5000)
+        let archive = try opened(["take.m4a": bytes])
+        let staged = root.appending(path: "Staged", directoryHint: .isDirectory)
+
+        XCTAssertTrue(ArchiveRestoreFiles.stage(archive, in: staged, takesDirectory: destination,
+                                                attachmentsDirectory: nil))
+        XCTAssertEqual(names(in: staged.appending(path: "takes")), ["take.m4a"])
+        XCTAssertEqual(names(in: destination), [], "not in the library yet")
+
+        let outcome = ArchiveRestoreFiles.write(takes: archive.takeAudio, attachments: [:], from: archive.zip,
+                                                staged: staged, takesDirectory: destination,
+                                                attachmentsDirectory: nil)
+        XCTAssertEqual(outcome.written, ["take.m4a"])
+        XCTAssertEqual(try Data(contentsOf: destination.appending(path: "take.m4a")), bytes)
+        XCTAssertEqual(names(in: staged.appending(path: "takes")), [], "moved, not copied")
+    }
+
+    /// A copy that is mostly here already doesn't come out of the zip again.
+    func testOnlyWhatTheLibraryIsMissingIsStaged() throws {
+        let archive = try opened(["here.m4a": Data(repeating: 1, count: 64), "gone.m4a": Data(repeating: 2, count: 64)])
+        try FileManager.default.createDirectory(at: destination, withIntermediateDirectories: true)
+        try Data("the real recording".utf8).write(to: destination.appending(path: "here.m4a"))
+        let staged = root.appending(path: "Staged", directoryHint: .isDirectory)
+
+        XCTAssertTrue(ArchiveRestoreFiles.stage(archive, in: staged, takesDirectory: destination,
+                                                attachmentsDirectory: nil))
+        XCTAssertEqual(names(in: staged.appending(path: "takes")), ["gone.m4a"])
+    }
+
+    /// A take deleted while its restore was being written out is wanted after all, and wasn't staged.
+    func testAFileThatWasNotStagedComesOutOfTheZip() throws {
+        let bytes = Data(repeating: 0x37, count: 5000)
+        let archive = try opened(["take.m4a": bytes])
+
+        let outcome = ArchiveRestoreFiles.write(takes: archive.takeAudio, attachments: [:], from: archive.zip,
+                                                staged: root.appending(path: "Nothing here"),
+                                                takesDirectory: destination, attachmentsDirectory: nil)
+        XCTAssertEqual(outcome.written, ["take.m4a"])
+        XCTAssertEqual(try Data(contentsOf: destination.appending(path: "take.m4a")), bytes)
+    }
+
+    @MainActor
+    func testStagingSaysWhenThereIsNoRoom() throws {
+        let archive = try opened(["take.m4a": Data((0..<5000).map { UInt8($0 % 251) })])
+        let staged = root.appending(path: "Staged", directoryHint: .isDirectory)
+
+        FullPhone.fill()
+        let fits = ArchiveRestoreFiles.stage(archive, in: staged, takesDirectory: destination,
+                                             attachmentsDirectory: nil)
+        FullPhone.makeRoom()
+
+        XCTAssertFalse(fits)
+        XCTAssertEqual(names(in: destination), [])
+    }
+
     /// Pictures and audio go to different directories, and a caller that has one container and not the
     /// other writes only what it can.
     func testAttachmentsGoToTheirOwnDirectory() throws {

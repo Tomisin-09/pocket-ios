@@ -119,6 +119,10 @@ enum UITestHooks {
     /// background instead of at launch, so a test can leave another screen open first and see the *Added*
     /// alert's **Open** (ADR 0273 D3).
     static let receiveSharedAudioOnReturnArgument = "-receiveSharedAudioOnReturn"
+    /// `-restoreSampleCopy`: **Restore from a copy…** is handed files without opening the system's picker, first
+    /// one that isn't an archive, then two copies with a drill and a take in each (ADR 0188 S3). Every
+    /// `-uiTesting` launch takes those drills back out. Read app-side through `RestoreCopySeed`.
+    static let restoreCopyArgument = "-restoreSampleCopy"
     /// `-tapReminderOnReturn`: the first time the app comes back from the background, a practice reminder
     /// for *Morning Routine* has just been tapped (ADR 0186 D6), over whichever screen the test left open.
     /// A UI test can't be sure of a real banner. Read app-side through `ReminderTapSeed`.

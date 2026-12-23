@@ -166,7 +166,8 @@ restoring the same archive twice changes nothing the second time.
 Songs come back with their loops, markers, tempo grid and notes, and without their audio: the files
 themselves never travel in an archive, so you point each song at your own copy again. Recordings come
 back with their audio when the archive was made with `Include recordings` on; when it wasn't, their
-notes and moments still come back and the sheet says how many are without sound.
+notes and moments still come back and the sheet says how many are without sound. If your iPhone hasn't
+room for the recordings, nothing is added at all: free some space and restore again.
 
 An archive is a plain zip, so it does not open by tapping it — you come here and choose it. A shared
 routine is a different thing and does open by tapping; see [routines](../routines.md).
