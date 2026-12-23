@@ -8,7 +8,7 @@
  * The id on §2 is load-bearing: the shipped 1.4 app and App Store Connect link to
  * decooperations.co.uk/privacy#red-moon-practice, and that page keeps a stub with the same id.
  */
-export const RED_MOON_POLICY_UPDATED = '16 November 2026'
+export const RED_MOON_POLICY_UPDATED = '23 December 2026'
 
 export default function RedMoonPrivacyBody() {
   return (
@@ -149,8 +149,8 @@ export default function RedMoonPrivacyBody() {
           </ul>
           <p>
             Nothing is attached from your library: not your songs, your recordings, your journal notes or your
-            artist name. The form is delivered by Formspree, Inc. (see §12), which passes it to our support
-            inbox.
+            artist name. The form goes to our own server, which Amazon Web Services runs for us in London
+            (see §12). It emails your message to our support inbox and keeps no copy.
           </p>
           <p>
             <strong>By email.</strong> If you email us instead, we receive your address and whatever you write,
@@ -289,13 +289,19 @@ export default function RedMoonPrivacyBody() {
             </thead>
             <tbody>
               <tr>
-                <td>Formspree, Inc.</td>
+                <td>Amazon Web Services</td>
                 <td>Delivery of a support message you send from the app</td>
-                <td>US (standard contractual clauses)</td>
+                <td>UK (London)</td>
+              </tr>
+              <tr>
+                <td>Google Workspace</td>
+                <td>Our inbox, where support messages and your emails to us are kept</td>
+                <td>Any country where Google has facilities, under its data protection terms</td>
               </tr>
               <tr>
                 <td>Vercel, Inc.</td>
-                <td>Hosting of redmoonpracticestudio.co.uk</td>
+                {/* The breaks let the address wrap. Unbroken, it pushed the last column off a phone's screen. */}
+                <td>Hosting of redmoon<wbr />practice<wbr />studio.co.uk</td>
                 <td>EU / US (standard contractual clauses)</td>
               </tr>
               <tr>

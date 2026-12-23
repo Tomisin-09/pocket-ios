@@ -1,7 +1,7 @@
 # Red Moon Practice Studio — website
 
 The site at **https://www.redmoonpracticestudio.co.uk**: the landing page, the story, support, the
-privacy policy, the user manual and the closed-beta guide.
+privacy policy and the user manual.
 
 This is the `site` branch of `pocket-ios`. It shares no history with `main`, which holds the iOS app,
 and the two never merge. Why it lives here, and how it got here from `laundry-pickup-project@uk-site`,
@@ -13,7 +13,6 @@ is ADR 0306 on `main` (`docs/decisions/0306-the-site-lives-on-its-own-branch.md`
 - **Fonts** via `next/font/google`: Jost (the web fallback for Futura, which Apple devices have),
   plus Cormorant Garamond and DM Sans for a few shared prose rules.
 - **`marked`** (exact-pinned) renders the manual at build time only.
-- **Formspree** takes the beta guide's feedback (Deco Operations' form, `mbdweqar`).
 - **Vercel** hosts it, deploying every push to `site` to production.
 
 ## Working on it
@@ -40,10 +39,14 @@ here it runs this site's check, and from the app's checkout it would run the iOS
 | `/support` | `app/support/page.tsx`: App Review opens this |
 | `/privacy` | `app/privacy/page.tsx` + `RedMoonPrivacyBody.tsx`: App Review opens this too |
 | `/manual`, `/manual/…` | `app/manual/`, rendered from `content/manual/` (below). **Off the site since 2026-11-24**: no link to it, and both addresses redirect to `/support` (`next.config.ts`, `HIDDEN`) |
-| `/beta/14675668e46224e5773801fc` | `app/beta/…/BetaGuide.tsx`: unlisted; section anchors are frozen |
 
-Old `/redmoon/…` page addresses redirect to these (`next.config.ts`). Images, the starter track and
-the manual's figures are served from `/redmoon/…` on purpose: that is where they have always been.
+Old `/redmoon/…` page addresses redirect to these (`next.config.ts`). Images and the manual's figures
+are served from `/redmoon/…` on purpose: that is where they have always been.
+
+The closed-beta guide lived at `/beta/14675668e46224e5773801fc` until it came down in December 2026
+(ADR 0350 on `main`). Testers were sent that address, so it redirects to `/support` (`RETIRED`).
+
+Nothing on the site takes input, and the privacy policy says so (§10). A page with a form changes that.
 
 ## The manual is exported, never edited here
 
@@ -70,8 +73,7 @@ Red Moon's pages take the app's Blood Moon values (pocket-ios ADR 0292) as `--rm
 | `--rm-cream` | `#F0E3D8` | Reading pages' background (the app's light background) |
 | `--rm-ink` | `#000000` | Landing and story background; the app captures sit on it |
 
-The landing page and the story are dark (`.rm-dark`); support, privacy, manual and the beta guide are
-cream.
+The landing page and the story are dark (`.rm-dark`); support, privacy and the manual are cream.
 
 The landing page wears the moon picked in its *Pick your moon*: accents, logos and every phone's
 screenshot. Each screen is in `app/_media/shots/<moon>/<screen>.png`, listed in `app/_media/shots.ts`
@@ -92,12 +94,13 @@ Vercel deploys within a minute or two. Check the live site, not a preview (previ
 Vercel's login, and are a different deployment):
 
 ```sh
-for p in / /support /story /privacy /beta/14675668e46224e5773801fc; do
+for p in / /support /story /privacy; do
   curl -s -o /dev/null -w "%{http_code} $p\n" "https://www.redmoonpracticestudio.co.uk$p"
 done
 ```
 
-While the manual is off the site, `/manual` should answer `307` to `/support`.
+`/beta/14675668e46224e5773801fc` should answer `307` to `/support`, and so should `/manual` while the
+manual is off the site.
 
 A phrase grepped in the live HTML appears twice: once in the page, once in the RSC payload. That is
 normal.

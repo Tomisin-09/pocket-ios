@@ -1,8 +1,8 @@
 /* Red Moon Practice Studio's styles. Until ADR 0306 this file was shared with Deco Operations'
-   site; what is left of that half is only what these pages use: the base, the plain top bar
-   (beta guide), the section label and heading, the footer element, the privacy-page prose
-   classes (support, privacy, manual and the beta guide all borrow them) and the reveal
-   animation. `.rm-page` re-points the shared tokens, so those rules wear Red Moon's colours. */
+   site; what is left of that half is only what these pages use: the base, the section label and
+   heading, the footer element, the privacy-page prose classes (support, privacy and the manual
+   all borrow them) and the reveal animation. `.rm-page` re-points the shared tokens, so those
+   rules wear Red Moon's colours. */
 
 :root {
   --stone-50:  #fafaf9;
@@ -48,31 +48,7 @@ body {
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
 
-/* ---- TOP BAR ---- */
-.topbar {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.4rem var(--gutter);
-  background: color-mix(in oklab, var(--paper) 86%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid transparent;
-  transition: border-color .3s ease, padding .3s ease;
-}
-.topbar.scrolled { border-bottom-color: var(--stone-200); padding-block: 1rem; }
 
-.topbar-mark {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: 1.15rem;
-  color: var(--stone-900);
-  letter-spacing: .005em;
-  text-decoration: none;
-}
 
 
 .section-label {
@@ -287,7 +263,7 @@ footer {
   .rm-land { transition: none; }
 }
 
-/* Reading pages (support, privacy, manual, beta) are cream, like the app in light appearance. The
+/* Reading pages (support, privacy, manual) are cream, like the app in light appearance. The
    shared classes they borrow read these tokens, so re-pointing them here re-colours the prose without
    touching Deco Operations' own pages. Body greys are darkened to hold 4.5:1 on cream. */
 .rm-page {
@@ -309,7 +285,6 @@ footer {
 body:has(.rm-page) { background: var(--rm-cream); }
 body:has(.rm-dark) { background: var(--rm-ink); }
 
-.rm-page .topbar-mark,
 .rm-page .section-label,
 .rm-page .section-heading,
 .rm-page .section-body,
@@ -1073,234 +1048,10 @@ body:has(.rm-dark) { background: var(--rm-ink); }
 }
 .rm-story-listen-links a:hover { color: var(--rm-ember-soft); border-color: var(--rm-ember-soft); }
 
-/* ---- RED MOON — CLOSED BETA GUIDE (unlisted route) ----
-   Scoped entirely to .rm-beta-*, so nothing here can reach the public pages. */
-.rm-beta-gate {
-  margin: 2rem 0 .5rem;
-  padding: 1.75rem;
-  border: 1px solid var(--stone-200);
-  background: var(--stone-50);
-  border-radius: 2px;
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-}
-.rm-beta-gate label { font-size: .85rem; font-weight: 500; }
-.rm-beta-gate input[type="text"],
-.rm-beta-gate input[type="email"],
-.rm-beta-gate input:not([type]) {
-  padding: .6rem .7rem;
-  border: 1px solid var(--stone-200);
-  border-radius: 2px;
-  background: #fff;
-  font: inherit;
-  margin-bottom: .6rem;
-}
-.rm-beta-agree {
-  display: flex;
-  align-items: flex-start;
-  gap: .6rem;
-  margin: .5rem 0 1rem;
-  font-weight: 400;
-  line-height: 1.45;
-}
-.rm-beta-agree input { margin-top: .25rem; flex: 0 0 auto; }
-.rm-beta-gate button,
-.rm-beta-report-actions button {
-  align-self: flex-start;
-  padding: .65rem 1.4rem;
-  border: 0;
-  border-radius: 2px;
-  background: var(--rm-ink);
-  color: var(--rm-moon);
-  font: inherit;
-  cursor: pointer;
-  transition: opacity .2s ease;
-}
-.rm-beta-gate button:disabled,
-.rm-beta-report-actions button:disabled { opacity: .4; cursor: not-allowed; }
-
-/* Per-step tick + report */
-.rm-beta-step {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .75rem 1.25rem;
-  margin: 1rem 0 1.75rem;
-  padding-top: .9rem;
-  border-top: 1px solid var(--stone-200);
-}
-.rm-beta-step-check { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
-.rm-beta-report {
-  border: 1px solid var(--stone-200);
-  background: transparent;
-  border-radius: 2px;
-  padding: .35rem .8rem;
-  font: inherit;
-  font-size: .8rem;
-  color: var(--stone-500);
-  cursor: pointer;
-  transition: color .2s ease, border-color .2s ease;
-}
-.rm-beta-report:hover { color: var(--rm-ink); border-color: var(--stone-500); }
-.rm-beta-report-form { flex: 1 1 100%; display: flex; flex-direction: column; gap: .5rem; }
-.rm-beta-report-form textarea {
-  width: 100%;
-  padding: .6rem .7rem;
-  border: 1px solid var(--stone-200);
-  border-radius: 2px;
-  font: inherit;
-  resize: vertical;
-}
-.rm-beta-report-actions { display: flex; gap: .6rem; }
-.rm-beta-cancel { background: transparent !important; color: var(--stone-500) !important; }
-.rm-beta-sent { font-size: .85rem; color: var(--stone-500); margin: 0; }
-.rm-beta-error { font-size: .85rem; color: #a4402f; margin: .4rem 0 0; }
-
-/* Callout — the first-loop moment, the one bit of ceremony in the guide */
-.rm-beta-callout {
-  margin: 1.75rem 0;
-  padding: 1.4rem 1.6rem;
-  background: var(--rm-ink);
-  color: #EFE6DE;
-  border-radius: 2px;
-}
-.rm-beta-callout p { margin: 0 0 .6rem; }
-.rm-beta-callout p:last-child { margin-bottom: 0; }
-.rm-page .rm-beta-callout p { color: #EFE6DE; }
-
-/* Contents. The guide runs to fifteen screenshots, so landing at the top with no map means
-   thumbing past the whole first-session walkthrough to reach the tuner. Anchor ids are frozen
-   once a tester cites one — the same rule the checklist ids follow. */
-.rm-beta-toc {
-  margin: 0 0 2.5rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--stone-200);
-  border-radius: 2px;
-}
-.rm-beta-toc h2 {
-  margin: 0 0 .8rem;
-  font-size: .78rem;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--stone-500);
-}
-.rm-beta-toc ol { margin: 0; padding-left: 1.2rem; }
-.rm-beta-toc > ol > li { margin: .35rem 0; }
-.rm-beta-toc a { text-decoration: none; border-bottom: 1px solid transparent; }
-.rm-beta-toc a:hover { border-bottom-color: currentColor; }
-/* The seven features run inline, unnumbered, so they read as a detail of "The rest of it"
-   rather than as a second sequence competing with the numbered sections. */
-.rm-beta-toc-sub {
-  margin: .3rem 0 .2rem;
-  padding-left: 0;
-  list-style: none;
-  font-size: .88rem;
-  line-height: 1.9;
-}
-.rm-beta-toc-sub li { display: inline; margin: 0; }
-.rm-beta-toc-sub li::after { content: " · "; color: var(--stone-500); }
-.rm-beta-toc-sub li:last-child::after { content: ""; }
-/* A jumped-to heading otherwise sits flush against the viewport edge. */
-.privacy-section[id], .rm-beta-figure + h3[id], h3[id] { scroll-margin-top: 1.25rem; }
-
-/* Per-section footer. In the flow rather than pinned, so it never covers a screenshot — the
-   objection that ruled out a floating button. Three grid columns hold "Contents" centred even
-   when one end has no link. */
-.rm-beta-sectionnav {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: .75rem;
-  margin: 2.5rem 0 0;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--stone-200);
-  font-size: .85rem;
-}
-.rm-beta-sectionnav a { text-decoration: none; border-bottom: 1px solid transparent; }
-.rm-beta-sectionnav a:hover { border-bottom-color: currentColor; }
-.rm-beta-sectionnav-prev { justify-self: start; text-align: left; }
-.rm-beta-sectionnav-top { justify-self: center; color: var(--stone-500); white-space: nowrap; }
-.rm-beta-sectionnav-next { justify-self: end; text-align: right; }
-/* On a phone three columns of section titles is unreadable — stack, and let Contents lead. */
-@media (max-width: 560px) {
-  .rm-beta-sectionnav {
-    grid-template-columns: 1fr;
-    justify-items: start;
-    gap: .55rem;
-  }
-  .rm-beta-sectionnav-prev,
-  .rm-beta-sectionnav-top,
-  .rm-beta-sectionnav-next { justify-self: start; text-align: left; }
-  .rm-beta-sectionnav-top { order: -1; }
-}
-
-/* Gesture tables — must scroll inside themselves rather than widen the page on a phone */
-.rm-beta-table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
-.rm-beta-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-.rm-beta-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--stone-200); vertical-align: top; }
-.rm-beta-table td:first-child { width: 42%; }
-.rm-beta-aside { font-size: .85rem; color: var(--stone-500); }
-
-/* Checklist */
-.rm-beta-progress { font-size: .85rem; color: var(--stone-500); }
-.rm-beta-checklist { list-style: none; padding: 0; margin: .5rem 0 0; }
-.rm-beta-checklist li { margin-bottom: .55rem; }
-.rm-beta-checklist label { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
-
-/* Screenshots with numbered callout pins. Pins are positioned in percentages, so they track the
-   image at any width — no baked-in annotations to redo when a shot is replaced. */
-.rm-beta-figure { margin: 1.75rem auto; max-width: 300px; }
-.rm-beta-shot {
-  position: relative;
-  line-height: 0;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid var(--stone-200);
-  background: var(--rm-ink);
-}
-.rm-beta-shot img { width: 100%; height: auto; display: block; }
-.rm-beta-ring {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  border: 2px solid var(--rm-flare);
-  border-radius: 7px;
-  /* Dark halo outside, dark line inside: the ring has to read against both the black chrome and
-     the pale waveform, and a single colour loses one or the other. */
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .65), inset 0 0 0 1.5px rgba(0, 0, 0, .65);
-  pointer-events: none;
-}
-.rm-beta-ring-round { border-radius: 50%; }
-.rm-beta-ring b {
-  position: absolute;
-  left: -9px;
-  top: -9px;
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--rm-flare);
-  color: #1A0A04;
-  font-size: .66rem;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .65);
-}
-.rm-beta-figure figcaption {
-  margin-top: .7rem;
-  font-size: .8rem;
-  line-height: 1.5;
-  color: var(--stone-500);
-  text-align: left;
-}
-.rm-page .rm-beta-figure figcaption { color: var(--stone-500); }
-
 /* ---- USER MANUAL ---- */
 /* Canonical prose lives in the app repo at `docs/manual/`; these routes render it. Prose, tables
-   and section rhythm reuse the `.privacy-*` classes — the same reuse the beta guide makes — so the
-   only thing the manual needs of its own is its figures.
+   and section rhythm reuse the `.privacy-*` classes, so the only thing the manual needs of its own is
+   its figures.
 
    A figure is sized by its marker's `role` (ADR 0165 D7): an image is sized by what is inside it,
    not by what kind of thing it is, and the role carries the display width because `build-figures.py`
@@ -1358,5 +1109,7 @@ body:has(.rm-dark) { background: var(--rm-ink); }
   padding: .15rem 0 .15rem 1rem;
   border-left: 2px solid var(--stone-200);
 }
-.privacy-section h2[id] { scroll-margin-top: 1.25rem; }
+/* A jumped-to heading otherwise sits flush against the top of the window. `.privacy-section[id]` is the
+   privacy policy's §2, which the shipped 1.4 app and App Store Connect link to. */
+.privacy-section[id], .privacy-section h2[id], h3[id] { scroll-margin-top: 1.25rem; }
 .rm-page .section-label a { color: inherit; text-decoration: none; }

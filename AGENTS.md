@@ -42,8 +42,7 @@ The decision is ADR 0306 on `main`. Read `README.md` for the layout.
   review. Check them live after every merge.
 - **The manual is exported, never edited here** (`content/manual/`, `public/redmoon/manual/`). Change
   `docs/manual/` on `main`, then export (README ▸ *The manual*).
-- **Frozen addresses:** the beta guide's URL and its section anchors (`before-you-start`,
-  `what-this-is`, `first-session`, `holds`, `build-a-drill`, `planner`, `the-rest`, `feedback`,
-  `checklist`, `routines`, `journal`, `progress`, `toolkit`, `metronome`, `settings`, `help-faqs`) went
-  to testers. Asset paths under `/redmoon/` stay where they are.
+- **Frozen addresses:** testers were sent the beta guide's address. The page is gone (ADR 0350), and
+  its two redirects to `/support` stay (`next.config.ts`, `RETIRED`). Asset paths under `/redmoon/` stay
+  where they are.
 - **Copy the logo SVGs from the app** (`scripts/derive-brand-svgs.py` on `main`); don't edit them here.
