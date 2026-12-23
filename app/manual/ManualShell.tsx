@@ -3,8 +3,8 @@ import type { ReactNode } from 'react'
 import { RedMoonFooter, RedMoonNav } from '../_components/brand'
 import { BASE } from './manual'
 
-/* The frame every manual page shares, taken from the privacy page's prose layout — the beta guide
- * already reuses those classes, and the manual is the same kind of long-form reading. */
+/* The frame every manual page shares, taken from the privacy page's prose layout: the manual is the
+ * same kind of long-form reading. */
 export default function ManualShell({
   title,
   isIndex = false,

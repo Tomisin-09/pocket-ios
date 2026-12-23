@@ -12,7 +12,7 @@ import { createContext, useContext, useMemo, useState, type ComponentProps, type
  *
  * Only the landing page wears it, by wrapping itself in `MoonPage`. Every other page stays Blood Moon,
  * nav included: the liner notes because they're the story of the song's red moon, the cream pages
- * (support, privacy, the beta guide) because they're for reading. They're not wrapped, so the logos
+ * (support, privacy, the manual) because they're for reading. They're not wrapped, so the logos
  * inside them read the default below.
  */
 

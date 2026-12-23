@@ -30,7 +30,7 @@ const jost = Jost({
 })
 
 // Link previews, og:image and canonical URLs resolve against the site's own domain. A page that sets
-// none of its own (the beta guide, a 404) gets Red Moon's name, not another company's.
+// none of its own (a 404) gets Red Moon's name, not another company's.
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.redmoonpracticestudio.co.uk'),
   title: 'Red Moon Practice Studio',
