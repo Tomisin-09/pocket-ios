@@ -34,6 +34,7 @@ struct SongEditSheet: View {
         FormFields(title, artist, album, genre, year, key, pitchShift, bpm, downbeat, collections, comment)
     }
     private var songChanged: Bool { opened.map { $0 != fields } ?? false }
+    @State private var saveFailed = false
 
     init(song: Song) {
         self.song = song
@@ -82,6 +83,7 @@ struct SongEditSheet: View {
             }
         }
         .presentationDetents([.large])
+        .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 
     // MARK: - Sections
@@ -201,6 +203,12 @@ struct SongEditSheet: View {
         song.downbeatSeconds = Double(downbeat.trimmingCharacters(in: .whitespaces))
         song.collections = collections
         song.comment = comment
+        commit()
+    }
+
+    /// The save and the close, which *Try again* repeats (ADR 0318 D9).
+    private func commit() {
+        guard modelContext.saveOrLog() else { saveFailed = true; return }
         dismiss()
     }
 }

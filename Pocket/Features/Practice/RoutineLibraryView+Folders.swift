@@ -111,7 +111,7 @@ extension RoutineLibraryView {
                               current: routine.folders,
                               namespace: folderNamespace,
                               onAdd: { PracticeFolderStore.file(routine, into: $0, in: context) },
-                              onRemove: { routine.folders = FolderPath.removing($0, from: routine.folders) },
+                              onRemove: { PracticeFolderStore.unfile(routine, from: $0, in: context) },
                               onCreate: { name in
                 guard let created = PracticeFolderStore.createFolder(named: name, at: "",
                                                                      in: context) else { return }

@@ -580,6 +580,18 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **The metronome's beats and tempo stay put as the chords change.** A long chord name made the chord card
   shorter, and everything under it moved. The card now keeps its height, and the name shrinks to fit it. At the
   largest text sizes the band's tiles keep their names in one piece, where they read *Dron/e* and *Chor/ds*.
+- **What you make is kept the moment you make it** (ADR 0318 D9). A new exercise, a copy, a folder, a saved
+  chord, a progression, a song you'd just added, and a loop, a marker or a snag in the song player were written
+  to your iPhone some seconds after you made them, and an app that closed before then came back without them.
+  They're saved as you make them now, and so are edits, stars and deletes in the same places. If a new exercise,
+  a progression, a song's details or notes, or a song you're adding can't be saved, Red Moon says **Couldn’t
+  save**, with **Try again**.
+- **Cancel on a song's notes leaves them as they were.** It kept what you'd typed, and said *Saved*: a tap on
+  either button pressed both.
+- **What couldn't be saved is saved once** (ADR 0318 D10). With your iPhone full, each save that failed left an
+  extra copy of anything new. Once there was room they were all saved, so *Try again* could leave two or three
+  of the same thing. It leaves one now. A restore that couldn't be saved could leave its exercises and songs
+  behind the same way, and doesn't now.
 - **Leaving a loop while it counts in doesn't start it.** If you went back during the *3, 2, 1*, the loop
   started anyway, and played on with its screen gone. It now stays silent. A song in a routine counts in the
   same way, and had the same fault.

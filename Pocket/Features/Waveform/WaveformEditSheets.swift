@@ -141,7 +141,7 @@ struct LoopEditSheet: View {
         }
     }
 
-    /// Write the local edits straight to the @Model (mutation persists). Shared by **Done** and
+    /// Write the local edits straight to the @Model, and save them (ADR 0318 D9). Shared by **Done** and
     /// **Practice now** (ADR 0082, in `+Fields`) so launching a run commits the edits you just made —
     /// a command tempo set moments ago takes before the run seeds from the loop.
     func writeEdits() {
@@ -155,6 +155,7 @@ struct LoopEditSheet: View {
         loop.isFavorite = isFavorite
         loop.isBackingTrack = isBackingTrack
         applyColorChoice()
+        modelContext.saveOrLog()
     }
 
     /// What the loop is: its name, the pin, its type, and where it sits. The pin sits with the name, not

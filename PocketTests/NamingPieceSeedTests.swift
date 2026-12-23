@@ -29,6 +29,13 @@ final class NamingPieceSeedTests: XCTestCase {
                                                     UITestHooks.shotHourArgument, "9"]), .remove)
     }
 
+    /// A test that closes the app and opens it again asks for the song as it left it, whatever else it asks for.
+    func testAReopenedAppFindsTheSongAsItWas() {
+        let keep = UITestHooks.keepSeededSongArgument
+        XCTAssertEqual(NamingPieceSeed.action(for: [uiTesting, keep]), NamingPieceSeed.Action.none)
+        XCTAssertEqual(NamingPieceSeed.action(for: [uiTesting, seed, keep]), NamingPieceSeed.Action.none)
+    }
+
     /// A player's launch touches nothing, and a stray argument without `-uiTesting` can't seed a song.
     func testAPlayersLaunchLeavesTheStoreAlone() {
         XCTAssertEqual(NamingPieceSeed.action(for: []), NamingPieceSeed.Action.none)

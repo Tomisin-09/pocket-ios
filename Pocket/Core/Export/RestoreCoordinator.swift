@@ -156,9 +156,9 @@ enum RestoreCoordinator {
         landing.insert(into: context)
         // Saved before a single byte is written, which is D7's rule stated as code. A save that fails
         // stops here (ADR 0318), and the rows come back out rather than wait in memory to be saved later
-        // without their files. `rollback()`, because after a failed save deleting the inserted rows
-        // doesn't cancel them and a rollback does (`SaveOrLogTests`). It drops every unsaved change in the
-        // context, which the failed save had already failed to keep.
+        // without their files. `rollback()` drops every unsaved change in the context, which the failed save
+        // had already failed to keep. SwiftData still has its own copies of the rows, and the next
+        // `saveOrLog()` lets go of them before it writes (0318 D10).
         guard context.saveOrLog() else {
             context.rollback()
             return RestoreOutcome(saved: false)

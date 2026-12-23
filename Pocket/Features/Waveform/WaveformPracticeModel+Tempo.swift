@@ -69,6 +69,7 @@ extension WaveformPracticeModel {
         // Time signature (ADR 0051) — groups the beat grid into bars; default 4/4.
         if let beatsPerBar { song.beatsPerBar = max(1, beatsPerBar) }
         if let noteValue { song.noteValue = max(1, noteValue) }
+        context.saveOrLog()
         settingBPM = false
         if bpm != nil || downbeat != nil || beatsPerBar != nil { haptic(.medium) }
         if metronomeOn { pushMetronomeGrid() }   // grid changed — keep the click in sync (ADR 0026)
@@ -161,6 +162,7 @@ extension WaveformPracticeModel {
     /// together can't both be a 1, `BeatGrid` would discard the later one anyway, and storing it
     /// would leave a correction in the song that provably does nothing.
     func addDownbeatCorrection(at seconds: TimeInterval) {
+        defer { context.saveOrLog() }
         guard let bpm = song.tempoBPM, bpm > 0 else {
             song.downbeatSeconds = seconds
             return
@@ -186,6 +188,7 @@ extension WaveformPracticeModel {
         let removed = song.extraDownbeatSeconds
         guard !removed.isEmpty else { return }
         song.extraDownbeatSeconds = []
+        context.saveOrLog()
         if metronomeOn { pushMetronomeGrid() }
         haptic(.medium)
         presentUndo("Cleared \(removed.count) correction\(removed.count == 1 ? "" : "s")") { [weak self] in

@@ -55,7 +55,12 @@ extension WaveformPracticeModel {
             }
         } commit: { [weak self] in
             guard let self else { return }
-            for loop in self.song.loops where uids.contains(loop.uid) { self.context.delete(loop) }
+            let gone = self.song.loops.filter { uids.contains($0.uid) }
+            // Off the song first, so nothing drawn from it can reach one that's gone. Then saved, not left to
+            // autosave: an app closed before that ran would bring the loop back (ADR 0318 D9).
+            self.song.loops.removeAll { uids.contains($0.uid) }
+            for loop in gone { self.context.delete(loop) }
+            self.context.saveOrLog()
             self.pendingDeletedLoopUIDs.subtract(uids)
         }
     }
@@ -84,7 +89,10 @@ extension WaveformPracticeModel {
             withAnimation(.easeOut(duration: 0.2)) { self.pendingDeletedMarkerUIDs.subtract(uids) }
         } commit: { [weak self] in
             guard let self else { return }
-            for marker in self.song.markers where uids.contains(marker.uid) { self.context.delete(marker) }
+            let gone = self.song.markers.filter { uids.contains($0.uid) }
+            self.song.markers.removeAll { uids.contains($0.uid) }     // off the song first, as a loop is
+            for marker in gone { self.context.delete(marker) }
+            self.context.saveOrLog()
             self.pendingDeletedMarkerUIDs.subtract(uids)
         }
     }

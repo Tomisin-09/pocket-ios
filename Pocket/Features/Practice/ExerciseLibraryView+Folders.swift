@@ -123,7 +123,7 @@ extension ExerciseLibraryView {
                               current: exercise.folders,
                               namespace: folderNamespace,
                               onAdd: { PracticeFolderStore.file(exercise, into: $0, in: context) },
-                              onRemove: { exercise.folders = FolderPath.removing($0, from: exercise.folders) },
+                              onRemove: { PracticeFolderStore.unfile(exercise, from: $0, in: context) },
                               onCreate: { name in
                 guard let created = PracticeFolderStore.createFolder(named: name, at: "",
                                                                      in: context) else { return }

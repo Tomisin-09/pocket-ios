@@ -2302,7 +2302,12 @@ empty, because that line was Home's only word about adding a first song.
   returns whether the save worked. `.swiftlint.yml`'s `save_error_discarded` bans `try? ….save()`. Where
   the player has just asked for something to be kept, the caller reads the result: the screen stays as
   it was and `saveFailedAlert` (`UI/SaveFailedAlert.swift`) says *Couldn’t save*, with *Try again*
-  repeating the save and never the edit. A take is `RecordingController.unsavedTake` until its save
+  repeating the save and never the edit. What the player makes, changes or deletes is saved as it happens
+  and not left to autosave (0318 D9), and a delete comes off its parent first (`docs/swiftdata-gotchas.md`).
+  Before it saves, `saveOrLog()` clears the copies SwiftData keeps of rows that an earlier save couldn't write,
+  which this one would write as well (0318 D10). `clearRowsWhenAutosaveFails()`, from `PocketApp`, does it for
+  autosave.
+  A take is `RecordingController.unsavedTake` until its save
   works (`reportsUnsavedTake` beside `endsTakeOnInterruption`). A restore whose save fails rolls back
   and writes no file (0188 D7). `-failSaveIn <file>` fails one save in a Debug `-uiTesting` build
   (`SaveFailureDrill`), for `SaveFailedUITests`.

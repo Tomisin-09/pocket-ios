@@ -93,8 +93,7 @@ struct MyChordsView: View {
     /// Persist an authored voicing, skipping an exact duplicate (same name + geometry) so building the
     /// same shape twice doesn't stack identical entries — the ADR 0095 dedupe rule the editor uses.
     private func save(_ voicing: ChordVoicing) {
-        guard !SavedChord.isAlreadySaved(voicing, among: savedChords.map(\.voicing)) else { return }
-        modelContext.insert(SavedChord(voicing))
+        SavedChord.keep(voicing, among: savedChords, in: modelContext)
     }
 }
 
@@ -112,6 +111,8 @@ struct MyChordDetailView: View {
     @State private var renaming = false
     @State private var draftName = ""
     @State private var confirmingDelete = false
+    /// *Delete* was confirmed. The chord goes once this screen has, which shows it until then.
+    @State private var deleting = false
 
     var body: some View {
         ScrollView {
@@ -149,7 +150,7 @@ struct MyChordDetailView: View {
                     .confirmationDialog("Delete this chord?", isPresented: $confirmingDelete,
                                         titleVisibility: .visible) {
                         Button("Delete", role: .destructive) {
-                            modelContext.delete(chord)
+                            deleting = true
                             dismiss()
                         }
                         Button("Cancel", role: .cancel) {}
@@ -168,10 +169,18 @@ struct MyChordDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(PocketColor.toolkit)
         .hearStopsOnDisappear()
+        .onDisappear {
+            guard deleting else { return }
+            modelContext.delete(chord)
+            modelContext.saveOrLog()     // not left to autosave: an app closed first would bring it back
+        }
         .alert("Rename chord", isPresented: $renaming) {
             TextField("Name", text: $draftName)
                 .autocorrectionDisabled()
-            Button("Save") { chord.rename(to: draftName) }
+            Button("Save") {
+                chord.rename(to: draftName)
+                modelContext.saveOrLog()
+            }
             Button("Cancel", role: .cancel) {}
         }
     }

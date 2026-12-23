@@ -66,7 +66,7 @@ enum SongImporter {
     }
 
     /// Insert a prepared import as a `Song`. Cheap and `@MainActor` — the decode
-    /// already happened in `prepare`.
+    /// already happened in `prepare`. Whoever calls it saves, and says so if that fails (ADR 0318 D9).
     @MainActor
     @discardableResult
     static func persist(_ prepared: Prepared, into context: ModelContext) -> Song {
@@ -157,7 +157,10 @@ enum SongImporter {
         let prepared = try await Task.detached(priority: .userInitiated) {
             try prepareStarterTrack()
         }.value
-        return importStarterTrack(prepared, into: context)
+        let song = importStarterTrack(prepared, into: context)
+        // It opens straight away, and a tap adds it again, so a save that fails is only logged (ADR 0318 D9).
+        context.saveOrLog()
+        return song
     }
 
     /// Insert the starter track, carrying the metadata `persist` doesn't take.

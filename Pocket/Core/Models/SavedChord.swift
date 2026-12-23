@@ -69,4 +69,12 @@ extension SavedChord {
     static func isAlreadySaved(_ voicing: ChordVoicing, among existing: [ChordVoicing]) -> Bool {
         existing.contains(voicing)
     }
+
+    /// Keep an authored voicing in *My chords*, once, and save it as it's kept (ADR 0318 D9). It's in the
+    /// list either way, so a save that fails is only logged.
+    static func keep(_ voicing: ChordVoicing, among saved: [SavedChord], in context: ModelContext) {
+        guard !isAlreadySaved(voicing, among: saved.map(\.voicing)) else { return }
+        context.insert(SavedChord(voicing))
+        context.saveOrLog()
+    }
 }

@@ -79,8 +79,9 @@ extension WaveformPracticeModel {
         guard case .set(let start, let end) = abSpan else { return }
         if let loop = abEditingLoop {
             recordSpanChange(on: loop, toStart: start, end: end)   // before the overwrite (ADR 0199)
-            loop.start = start          // mutating the @Model persists the new range
+            loop.start = start
             loop.end = end
+            context.saveOrLog()
             abSpan = .idle
             abEditingLoop = nil
             activeLoopID = loop.uid

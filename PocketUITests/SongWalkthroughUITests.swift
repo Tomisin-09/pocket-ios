@@ -151,20 +151,6 @@ final class SongWalkthroughUITests: UITestCase {
         app.buttons["Back to library"].tap()
     }
 
-    /// Hold `row` until `sheet` opens: once more if the first press opened nothing and the row is still
-    /// there to press. Seen 2026-10-03 on the loop just saved, playing: one 1.5 s press opened nothing,
-    /// and the same press on the next run did. A press that opened something else covers the row, and
-    /// then this stops rather than pressing blind.
-    @MainActor
-    private func hold(_ row: XCUIElement, opening sheet: XCUIElement) -> Bool {
-        for _ in 0..<2 {
-            row.press(forDuration: 1.5)
-            if sheet.waitForExistence(timeout: 8) { return true }
-            guard row.exists, row.isHittable else { return false }
-        }
-        return false
-    }
-
     /// Home ▸ Song library ▸ the naming seed's song, swiped into view on a used simulator.
     @MainActor
     private func openNamingSong(in app: XCUIApplication) {

@@ -16,7 +16,7 @@ final class SnagLineUITests: UITestCase {
         XCTAssertTrue(hint.waitForExistence(timeout: Self.uiTimeout), "no hint while no snag has a line")
 
         let time = app.staticTexts.matching(identifier: "snags.time").firstMatch
-        XCTAssertTrue(reveal(time, in: app), "the snag's row isn't in reach")
+        XCTAssertTrue(revealInPanels(time, in: app), "the snag's row isn't in reach")
         time.press(forDuration: 1.0)
 
         // Any type: a vertical-axis `TextField` is exposed as a text field on iOS 26 and as a text view on
@@ -36,7 +36,7 @@ final class SnagLineUITests: UITestCase {
         attach(app, named: "snag-line-saved")
 
         // Back in, the sheet holds what was written.
-        XCTAssertTrue(reveal(time, in: app), "the snag's row isn't in reach")
+        XCTAssertTrue(revealInPanels(time, in: app), "the snag's row isn't in reach")
         time.press(forDuration: 1.0)
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "a second hold didn't open the sheet")
         XCTAssertEqual(field.value as? String, words, "the sheet didn't open on the line")
@@ -46,10 +46,10 @@ final class SnagLineUITests: UITestCase {
 
         // The marker's sheet moved into the same modifier (`PanelRowSheets`), and no test opened it before.
         let markers = app.buttons["Markers, collapsed"]
-        XCTAssertTrue(reveal(markers, in: app), "no Markers panel")
+        XCTAssertTrue(revealInPanels(markers, in: app), "no Markers panel")
         markers.tap()
         let marker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Go to ")).firstMatch
-        XCTAssertTrue(reveal(marker, in: app), "no marker row in reach")
+        XCTAssertTrue(revealInPanels(marker, in: app), "no marker row in reach")
         marker.press(forDuration: 1.0)
         XCTAssertTrue(app.navigationBars["Edit marker"].waitForExistence(timeout: Self.uiTimeout),
                       "holding a marker row didn't open Edit marker")
@@ -63,18 +63,7 @@ final class SnagLineUITests: UITestCase {
     private func openSnagsPanel(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
         let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument], file: file, line: line)
 
-        let library = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Song library,")).firstMatch
-        XCTAssertTrue(library.waitForExistence(timeout: Self.uiTimeout), "no Song library on Home",
-                      file: file, line: line)
-        XCTAssertTrue(tap(library, until: app.navigationBars["Library"], in: app), "the library didn't open",
-                      file: file, line: line)
-
-        let song = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test")).firstMatch
-        XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library",
-                      file: file, line: line)
-        XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable", file: file, line: line)
-        song.tap()
-        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened", file: file, line: line)
+        openSeededSong(in: app, file: file, line: line)
 
         let play = app.buttons["Play Verse riff"]
         XCTAssertTrue(play.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row", file: file, line: line)
@@ -88,26 +77,11 @@ final class SnagLineUITests: UITestCase {
         if pause.waitForExistence(timeout: 2) { pause.tap() }
 
         let header = app.buttons["Snags, collapsed"]
-        XCTAssertTrue(reveal(header, in: app), "no Snags panel", file: file, line: line)
+        XCTAssertTrue(revealInPanels(header, in: app), "no Snags panel", file: file, line: line)
         header.tap()
         XCTAssertTrue(app.buttons["Snags, expanded"].waitForExistence(timeout: Self.uiTimeout),
                       "the Snags panel didn't open", file: file, line: line)
         return app
-    }
-
-    /// Drag the panels up until `element` is drawn and in reach. The drag starts low, in the panels' own
-    /// scroll view: a swipe across the middle of the screen lands on the waveform, which scrubs.
-    @MainActor
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        _ = element.waitForExistence(timeout: 2)
-        for _ in 0..<8 {
-            if inReach(element, in: app) { return true }
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
-                .press(forDuration: 0.05,
-                       thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)),
-                       withVelocity: .default, thenHoldForDuration: 0.3)
-        }
-        return inReach(element, in: app)
     }
 
     @MainActor

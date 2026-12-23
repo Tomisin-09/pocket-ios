@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 /// Names for a duplicated unit — "Spider" → "Spider copy" → "Spider copy 2" (Slice 3).
 ///
@@ -62,8 +63,8 @@ extension Exercise {
     ///   loses the seeded-preset marker.
     /// - `journal` / `recordings` — takes and dated entries belong to the sessions that made them.
     ///
-    /// `linkedSongs` is a relationship, so it can't be set before insertion: assign it from the
-    /// caller after `context.insert` (a copy is *for* the same repertoire, ADR 0111).
+    /// `linkedSongs` is a relationship, so it can't be set before insertion: `duplicate(named:in:)` sets it
+    /// after (a copy is *for* the same repertoire, ADR 0111).
     func duplicated(named name: String) -> Exercise {
         let copy = Exercise(name: name,
                             currentTempo: currentTempo,
@@ -102,13 +103,24 @@ extension Exercise {
         copy.skillIDs = skillIDs
         return copy
     }
+
+    /// The library's **Duplicate**: a copy in `context`, saved as it's made (ADR 0318 D9). It's in the list
+    /// either way, so a save that fails is only logged.
+    @discardableResult
+    func duplicate(named name: String, in context: ModelContext) -> Exercise {
+        let copy = duplicated(named: name)
+        context.insert(copy)
+        copy.linkedSongs = linkedSongs
+        context.saveOrLog()
+        return copy
+    }
 }
 
 extension Routine {
     /// A duplicate of this routine under `name`, plus its blocks cloned in play order and
     /// **renumbered** from 0 (so a routine whose `order` values have drifted copies clean).
     ///
-    /// Both are returned **uninserted** and are assembled by the caller — a `RoutineItem` is a
+    /// Both are returned **uninserted**, and `duplicate(named:in:)` assembles them — a `RoutineItem` is a
     /// `@Model` in its own right, so the parent has to be inserted before its blocks are attached.
     ///
     /// `lastPracticed`, `isFavorite` and `presetSlug` are not carried, for the same reasons as
@@ -117,6 +129,17 @@ extension Routine {
     func duplicated(named name: String) -> (routine: Routine, blocks: [RoutineItem]) {
         let blocks = orderedItems.enumerated().map { RoutineItem.copying($1, order: $0) }
         return (Routine(name: name), blocks)
+    }
+
+    /// The library's **Duplicate**, saved as it's made, as an exercise's is (ADR 0318 D9). The blocks
+    /// reference the **same** units; only the session is forked.
+    @discardableResult
+    func duplicate(named name: String, in context: ModelContext) -> Routine {
+        let (copy, blocks) = duplicated(named: name)
+        context.insert(copy)
+        copy.items = blocks
+        context.saveOrLog()
+        return copy
     }
 }
 
