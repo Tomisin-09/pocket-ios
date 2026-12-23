@@ -8,7 +8,7 @@ import SwiftUI
 /// first week is never gone. Nothing leaves the phone unless the player shares the picture, and
 /// nothing on it compares the month with another (ADR 0186, as 0351 amends it).
 ///
-/// *Send my summary* is not here (D9): it arrives with ADR 0349.
+/// *Send my summary* is not here and isn't coming (D9): it belonged to ADR 0349, which was withdrawn.
 struct MonthRecapView: View {
     let records: [SessionRecord]
     let names: PracticeBreakdown.Names

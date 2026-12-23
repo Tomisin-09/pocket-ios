@@ -129,9 +129,9 @@ struct SupportRequest: Equatable, Sendable {
 
     /// A deliberately loose check — one `@`, something either side of it, and a dot in the domain.
     ///
-    /// **This is not validation and must not grow into it.** Formspree does the authoritative check and
-    /// rejects the message if it disagrees; this exists so the common typo ("me@gmail" and a missing
-    /// `@` are the two that actually happen) is caught before the round trip. Every serious attempt to
+    /// **This is not validation and must not grow into it.** The server checks the same shape and no more
+    /// (ADR 0350 D4); this exists so the common typo ("me@gmail" and a missing `@` are the two that
+    /// actually happen) is caught before the round trip. Every serious attempt to
     /// match RFC 5322 with a pattern ends up rejecting addresses that genuinely work, and a player
     /// locked out of the support form by our own regex has no way left to tell us about it.
     static func looksLikeEmailAddress(_ candidate: String) -> Bool {
@@ -144,24 +144,22 @@ struct SupportRequest: Equatable, Sendable {
         return domain.last != "."
     }
 
-    /// The JSON body Formspree receives.
-    ///
-    /// `_subject` is a Formspree special field — it sets the subject line of the email that lands in the
-    /// support inbox, so the version is legible before the message is opened (the same triage signal the
-    /// old `mailto:` subject carried). Every other key is an ordinary field and appears as a labelled
-    /// row in that email.
+    /// The JSON body the server receives. It builds the email's subject from the version, so the version
+    /// is still legible before the message is opened.
     ///
     /// Values are trimmed, because a message that is mostly a trailing newline reads as an empty one.
     /// `diagnostics` appears **only when the player opted in** — an absent key rather than an empty
-    /// one, so the support inbox shows a row for it exactly when there was something to say.
-    var formspreePayload: [String: String] {
+    /// one, so the email has a line for it exactly when there was something to say.
+    ///
+    /// `PocketTests/Fixtures/support-message.json` is one of these, written down. The server's tests read
+    /// the same file, so a field renamed here fails there too (ADR 0350 D4).
+    var payload: [String: String] {
         var payload = [
-            "email": replyAddress.trimmingCharacters(in: .whitespacesAndNewlines),
             "message": message.trimmingCharacters(in: .whitespacesAndNewlines),
-            "app_version": diagnostics.appVersion,
-            "ios_version": diagnostics.systemVersion,
-            "device_model": diagnostics.deviceModel,
-            "_subject": "Red Moon Practice \(diagnostics.appVersion) — support"
+            "replyAddress": replyAddress.trimmingCharacters(in: .whitespacesAndNewlines),
+            "appVersion": diagnostics.appVersion,
+            "iosVersion": diagnostics.systemVersion,
+            "deviceModel": diagnostics.deviceModel
         ]
         if let diagnosticLine = diagnostics.diagnosticLine {
             payload["diagnostics"] = diagnosticLine

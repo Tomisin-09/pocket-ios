@@ -7,10 +7,6 @@
   local and editable* waits for, for the artist name only. It travels in a file the player sends, and
   the send screen shows it before anything is sent (0236 D7). Sound, influences, goal and minutes
   still never leave the device.
-- **Amended by:** ADR 0349 (proposed 2026-12-08) — the same explicit, later decision, for **Your
-  sound**: what you play, experience, genres, dream and time most days can go in the daily practice
-  summary, behind a switch of their own that is off until the player turns it on, in every region.
-  The artist name and the long-term goals still never go.
 - **Amended by:** ADR 0354 D2 (2026-12-10) — the *session length* that *How long most days?* seeds
   (Slice 2's *session defaults*): the planner has no selected length any more, because each length
   is a button, so the answer marks the one it points at **Your usual** instead. *It varies* marks none.

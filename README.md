@@ -168,7 +168,7 @@ Configuration/    Per-config .xcconfig (the backend base URL)
 PocketTests/      Unit tests (pure logic)
 PocketUITests/    XCUITest flows
 PocketShootUITests/  The user manual's screenshot run — not tests (ADR 0165)
-infrastructure/  Terraform for the Phase 4 Claude proxy (prod)
+infrastructure/  The support form's server on AWS (ADR 0350), and notes for the parked Claude proxy
 (branch `site`)  Red Moon's website, a Next.js app with no history in common with main (ADR 0306)
 docs/          architecture.md, positioning.md (who we're up against and the line we take), messaging.md (how it is said, to whom), decisions/ (ADRs), manual/ (user manual), practice-techniques.md, research/ (3rd-party refs, git-ignored raw)
 ```
@@ -221,4 +221,7 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
 - **TestFlight:** Fastlane (`.github/workflows/testflight.yml`), run by hand (`workflow_dispatch`),
   never on merge, because it distributes to the external beta group. Release builds are archived by
   hand in Xcode's Organizer.
-- Backend prod is AWS (Lambda + API Gateway); dev runs locally / off-AWS.
+- **The support server** (`infrastructure/support/`, `docs/decisions/0350`) is the one backend that
+  exists: a Lambda behind API Gateway, in London. `.github/workflows/support-server.yml` runs its tests
+  and validates its Terraform when a PR touches it, and isn't a required check. Nothing on GitHub can
+  reach AWS: changes go live by hand, from a signed-in Mac.

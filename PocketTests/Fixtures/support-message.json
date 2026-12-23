@@ -1,0 +1,8 @@
+{
+  "message": "The loop keeps jumping back a bar.",
+  "replyAddress": "player@example.com",
+  "appVersion": "1.2 (4)",
+  "iosVersion": "18.5",
+  "deviceModel": "iPhone17,1",
+  "diagnostics": "2 crashes since 12 Aug · EXC_BAD_ACCESS · iOS 18.5"
+}
