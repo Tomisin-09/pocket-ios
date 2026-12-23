@@ -85,12 +85,12 @@ final class SongMapWriterTests: XCTestCase {
     func testRepeatsSetTheSwitchAndHowFarAndClearBoth() throws {
         try prepare()
         let chorus = UUID()
-        SongMapWriter.setRepeats(verse.uid, .through(chorus), in: song)
+        SongMapWriter.setRepeats(verse.uid, .through(chorus), in: song, context: context)
         XCTAssertTrue(verse.repeatsToSectionEnd)
         XCTAssertEqual(verse.repeatsTo, chorus.uuidString)
-        SongMapWriter.setRepeats(verse.uid, .sectionEnd, in: song)
+        SongMapWriter.setRepeats(verse.uid, .sectionEnd, in: song, context: context)
         XCTAssertNil(verse.repeatsTo, "its own section is stored as nothing")
-        SongMapWriter.setRepeats(verse.uid, nil, in: song)
+        SongMapWriter.setRepeats(verse.uid, nil, in: song, context: context)
         XCTAssertFalse(verse.repeatsToSectionEnd)
         XCTAssertNil(verse.repeatsTo)
     }

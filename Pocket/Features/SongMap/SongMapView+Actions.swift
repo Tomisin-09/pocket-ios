@@ -40,7 +40,7 @@ extension SongMapView {
     /// How far a piece repeats (D14, D15), from its hold menu.
     func setRepeats(_ uid: UUID, _ reach: SongMap.RepeatsTo?) {
         made = nil
-        SongMapWriter.setRepeats(uid, reach, in: song)
+        SongMapWriter.setRepeats(uid, reach, in: song, context: modelContext)
     }
 
     /// Offered once per song (D7): it has markers, none of them starts a section, and the offer hasn't
@@ -99,7 +99,7 @@ extension SongMapView {
             UndoToastView(message: made.message,
                           hint: made.restore == nil ? "Removes what was just made" : "Puts the piece back as it was") {
                 if let restore = made.restore {
-                    SongMapWriter.restore(restore.piece, to: restore.uid, in: song)
+                    SongMapWriter.restore(restore.piece, to: restore.uid, in: song, context: modelContext)
                 } else {
                     SongMapWriter.takeBack(made.uids, from: song, context: modelContext)
                 }

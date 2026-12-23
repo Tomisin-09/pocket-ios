@@ -44,6 +44,7 @@ struct SongMapSectionsSheet: View {
     let onUse: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @State private var ticked: Set<UUID>
 
     init(markers: [Marker], duration: TimeInterval, onUse: @escaping () -> Void) {
@@ -106,6 +107,7 @@ struct SongMapSectionsSheet: View {
 
     private func use() {
         for marker in markers where ticked.contains(marker.uid) { marker.startsSection = true }
+        modelContext.saveOrLog()
         onUse()
         dismiss()
     }

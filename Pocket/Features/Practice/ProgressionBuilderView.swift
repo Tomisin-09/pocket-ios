@@ -32,6 +32,9 @@ struct ProgressionBuilderView: View {
     @State private var opened: ProgressionDraft?
     private var progressionChanged: Bool { opened.map { $0 != draft } ?? false }
     private var losing: String { progression == nil ? LeaveWarning.new("progression") : LeaveWarning.changes }
+    /// The new progression once Save has written it, so another Save edits it rather than writing a second.
+    @State private var written: SavedProgression?
+    @State private var saveFailed = false
 
     init(progression: SavedProgression? = nil, tint: Color = PocketColor.practice, showsCancel: Bool = false,
          onSaved: @escaping (SavedProgression) -> Void = { _ in }) {
@@ -85,6 +88,7 @@ struct ProgressionBuilderView: View {
         .onAppear { if opened == nil { opened = draft } }
         // At the screen, never on the section's row: a sheet raised from a row loses its write on iOS 18.
         .newExerciseFlow(isPresented: $practisingAsTriads, seed: triadsSeed)
+        .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 
     /// What *Practice as triads* opens on: the chords on screen, in the key they're written in. An edit not
@@ -254,14 +258,20 @@ struct ProgressionBuilderView: View {
 
     private func save() {
         guard draft.canSave else { return }
-        if let progression {
-            progression.update(from: draft)
-            onSaved(progression)
+        if let kept = progression ?? written {
+            kept.update(from: draft)
         } else {
-            let written = SavedProgression(draft)
-            modelContext.insert(written)
-            onSaved(written)
+            let made = SavedProgression(draft)
+            modelContext.insert(made)
+            written = made
         }
+        commit()
+    }
+
+    /// The save and the close, which *Try again* repeats without writing it twice (ADR 0318 D9).
+    private func commit() {
+        guard modelContext.saveOrLog() else { saveFailed = true; return }
+        if let kept = progression ?? written { onSaved(kept) }
         dismiss()
     }
 

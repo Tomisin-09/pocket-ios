@@ -8,7 +8,8 @@ extension SongMapView {
     /// puts the piece back as it was.
     func shift(_ uid: UUID, by beats: Int, grid: SongMapInput.Grid?) {
         guard let grid, let loop = song.loops.first(where: { $0.uid == uid }),
-              let before = SongMapWriter.shift(uid, by: beats, grid: grid, in: song) else { return }
+              let before = SongMapWriter.shift(uid, by: beats, grid: grid, in: song,
+                                               context: modelContext) else { return }
         highlighted = [uid]
         let way = beats < 0 ? "earlier" : "later"
         withAnimation(.easeOut(duration: 0.2)) {

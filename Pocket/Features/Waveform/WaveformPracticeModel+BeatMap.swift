@@ -51,6 +51,7 @@ extension WaveformPracticeModel {
         } else {
             song.downbeatSeconds = map.first
         }
+        context.saveOrLog()
         settingBPM = false
         haptic(.medium)
         if metronomeOn { pushMetronomeGrid() }
@@ -64,6 +65,7 @@ extension WaveformPracticeModel {
         guard !song.beatTimes.isEmpty else { return }
         let before = TempoSnapshot(song)
         song.beatTimes = []
+        context.saveOrLog()
         if metronomeOn { pushMetronomeGrid() }
         haptic(.medium)
         presentUndo("Back to one tempo") { [weak self] in self?.restore(before) }

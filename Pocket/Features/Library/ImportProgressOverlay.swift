@@ -53,6 +53,9 @@ extension View {
     ///   - open: a song tapped in the sheet, called once the sheet has gone, since a push can't start
     ///     under a sheet.
     ///   - afterBatch: the sheet closed with *Done* after at least one song was added.
+    ///
+    /// *Couldn’t save* (ADR 0318 D9) is on the import sheet while that's up, since an alert at the root can't
+    /// show over a sheet. For one file it's at the root, and *Try again* opens the song once it's saved.
     func songImportFeedback(_ model: SongImportModel, open: @escaping (Song) -> Void,
                             afterBatch: @escaping () -> Void = {}) -> some View {
         sheet(isPresented: Binding(get: { model.showingSheet }, set: { model.showingSheet = $0 }),
@@ -64,9 +67,23 @@ extension View {
                   }
               },
               content: {
-                  if let batch = model.batch { SongImportSheet(batch: batch, onOpen: model.open) }
+                  if let batch = model.batch {
+                      SongImportSheet(batch: batch, onOpen: model.open)
+                          .saveFailedAlert(isPresented: model.unsaved(underSheet: true),
+                                           retry: { model.saveAgain() })
+                  }
               })
+        .saveFailedAlert(isPresented: model.unsaved(underSheet: false),
+                         retry: { if let song = model.saveAgain() { open(song) } })
         .overlay { if let progress = model.progress { ImportProgressOverlay(progress: progress) } }
+    }
+}
+
+private extension SongImportModel {
+    /// Whether *Couldn’t save* shows on the import sheet, or at the root while the sheet isn't up.
+    func unsaved(underSheet: Bool) -> Binding<Bool> {
+        Binding(get: { self.saveFailed && self.showingSheet == underSheet },
+                set: { if !$0 { self.saveFailed = false } })
     }
 }
 

@@ -26,6 +26,7 @@ struct LoopLibraryView: View {
         self.song = song
     }
 
+    @Environment(\.modelContext) private var context
     @Query private var storedLoops: [Loop]
 
     /// Every loop this screen may show, before any filter: all of them, or one song's. Each gate below
@@ -329,7 +330,10 @@ struct LoopLibraryView: View {
     /// The favourite pin (ADR 0119) — what surfaces this passage in the cross-song "my key
     /// passages" view.
     private func favorite(for loop: Loop) -> PocketRowFavorite {
-        PocketRowFavorite(isFavorite: loop.isFavorite) { loop.isFavorite.toggle() }
+        PocketRowFavorite(isFavorite: loop.isFavorite) {
+            loop.isFavorite.toggle()
+            context.saveOrLog()
+        }
     }
 }
 

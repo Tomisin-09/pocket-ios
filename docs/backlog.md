@@ -42,6 +42,14 @@ because it isn't only a matter of using the same modifier: if the open routine i
 would drop the edits without asking. To check: `-tapReminderOnReturn` taps one for *Morning Routine*, and it
 would need a second.
 
+## The keyboard's ✓ covers *Update* on a song's notes (found 2026-12-23, on main)
+
+While you type a song's notes in *Song details*, *Cancel* and *Update* sit just above the keyboard, and the
+floating ✓ (ADR 0223 D1) lies over the right half of *Update*. A tap there only puts the keyboard away, so it
+takes a second one to save. Seen on the iPhone 17 at the usual text size; it has been like this since the ✓ came
+in. `scrollsIntoViewWhenFocused` lifts the field clear of the keyboard, but not the row under it.
+`SongNotesUITests` puts the keyboard away first. Other forms with a button beside the ✓ haven't been checked.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -206,23 +214,6 @@ Techniques button, rhythm and ties, chords.
   the strings' spacing doesn't, so at the largest sizes the six letters stack into one dark column at the
   board's left edge. Older than 0381, which doesn't touch the board: the tab staff's names do the same (see
   ADR 0375's AX5 shots above), and one pass could fix both.
-- **A library delete waits for SwiftData's autosave** (found 2026-12-05 on `pocket-513`). The rows'
-  Delete (`PocketRowDelete`, `ExerciseLibraryView` and the other libraries on `.pocketRowActions`) calls
-  `context.delete` when its Undo window closes and never saves, so the delete is only on disk once
-  autosave runs. A UI test that deleted a drill and left the screen found it still in the store
-  afterwards. In use autosave comes a moment later, but a delete followed straight away by quitting
-  the app could bring the drill back. A `saveOrLog()` in the coordinator's commit would close it (ADR
-  0318's rule is about a save's error; this is a save that never happens). Not fixed on the rename
-  branch, to keep it to the rename.
-- **A song you add waits about 12 seconds for SwiftData's autosave** (found 2026-12-21 on `pocket-565`).
-  `SongImporter` inserts the song and doesn't save it, so a file you pick, Home's **A song to start on** and
-  the Library's **Try the demo** all wait for autosave. On the iOS 18.5 simulator the starter track reached
-  the store 11.6 s after its player was ready. A crash before then loses the song, and leaves its audio file
-  behind for *Reclaim space*. Going to the background in those seconds wasn't tested. A song shared in from
-  another app is saved at once (`PracticeReceiveHost.save`). Doing the same here is a `saveOrLog()`, and
-  deciding what the import sheet and the two doors say when it fails (ADR 0318). The faster UI tests found
-  it (ADR 0385): two of them now close the app before the song is saved. Not fixed there, to keep that
-  branch to the waits.
 - **A slide into the first note, and a hammer-on from nowhere, in Draw your own** (Tomisin, 12-05,
   on the phone with #501: "even on the first note there's still a chance you can slide into it, it
   shouldn't be none right?"). **Decided 12-06, below.** Two things are tangled in that question:

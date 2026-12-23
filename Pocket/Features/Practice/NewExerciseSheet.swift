@@ -102,7 +102,8 @@ struct NewExerciseSheet: View {
     /// Pre-fills the name on whichever form follows: a metronome preset's, when one is made into an
     /// exercise (ADR 0346 D4). Unlike `seed` it leaves the template picker in place.
     var initialName = ""
-    /// Called with the assembled plan when the user confirms. The caller inserts the model.
+    /// Called with the assembled plan when the user confirms. The caller inserts the model, and the sheet
+    /// saves it (`commit`).
     let onCreate: (NewExercisePlan) -> Void
 
     /// **What the picker step hands to the configure step** — the template *and* the instrument it was
@@ -125,6 +126,8 @@ struct NewExerciseSheet: View {
     }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @State private var saveFailed = false
     @State private var chosen: TemplateChoice?
     /// The Guitar/Bass axis for the drill being created (ADR 0116 S6) — chosen on the picker step, then
     /// handed to the configure form as its fixed instrument. Seeded from the profile's `defaultInstrument`.
@@ -155,6 +158,7 @@ struct NewExerciseSheet: View {
     /// until the plan is on.
     var body: some View {
         PlanGated(.newDrill, presentation: .modal) { gatedScreen }
+            .saveFailedAlert(isPresented: $saveFailed, retry: commit, onCancel: { dismiss() })
     }
 
     @ViewBuilder private var gatedScreen: some View {
@@ -199,6 +203,15 @@ struct NewExerciseSheet: View {
 
     private func create(_ plan: NewExercisePlan) {
         onCreate(plan)
+        commit()
+    }
+
+    /// The save and the close, which *Try again* repeats without making the exercise twice (ADR 0318 D9).
+    /// Saved here rather than left to autosave, which can come over 5 seconds later: an app that closed before
+    /// then came back without the exercise. *Cancel* closes the sheet too. The exercise is made by now, so a
+    /// sheet left open would make another on its next Create.
+    private func commit() {
+        guard context.saveOrLog() else { saveFailed = true; return }
         dismiss()
     }
 }

@@ -11,9 +11,6 @@ import XCTest
 /// so each test starts with nothing retired.
 final class GestureHintUITests: UITestCase {
 
-    /// The player loads the song's audio before it shows; generous, as the shoot's is.
-    private let playerTimeout: TimeInterval = 90
-
     /// `GestureHint.loopRow.text`. Written out: the UI-test target can't see the app's types, and a tag
     /// that says something else should fail here.
     private let loopTip = "Hold a loop to edit it: its name, its range and how you practise it."
@@ -133,36 +130,9 @@ final class GestureHintUITests: UITestCase {
         let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument, UITestHooks.gestureHintsArgument],
                             file: file, line: line)
         openSeededSong(in: app, file: file, line: line)
-        return app
-    }
-
-    /// Home ▸ Song library ▸ the seeded song, idle.
-    @MainActor
-    private func openSeededSong(in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        let library = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Song library,")).firstMatch
-        XCTAssertTrue(library.waitForExistence(timeout: Self.uiTimeout), "no Song library on Home",
-                      file: file, line: line)
-        XCTAssertTrue(tap(library, until: app.navigationBars["Library"], in: app), "the library didn't open",
-                      file: file, line: line)
-
-        let song = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test")).firstMatch
-        // A simulator that has run the shoot holds more songs, and the list draws only the rows on
-        // screen: on CI's clean one the song is in view, on a used one it is a few swipes down.
-        var swipes = 0
-        while !song.waitForExistence(timeout: 2), swipes < 6 {
-            app.swipeUp()
-            swipes += 1
-        }
-        XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library",
-                      file: file, line: line)
-        // `tap(_:until:)`, not a bare tap: on a simulator's first launch the library can take the touch
-        // and stay put (seen here, 2026-10-03). The player's back button is drawn before its audio loads.
-        let back = app.buttons["Back to library"]
-        _ = tap(song, until: back, in: app)
-        XCTAssertTrue(back.waitForExistence(timeout: playerTimeout),
-                      "the song player never opened", file: file, line: line)
         XCTAssertTrue(app.buttons["Play Verse riff"].waitForExistence(timeout: Self.uiTimeout),
                       "no Verse riff row", file: file, line: line)
+        return app
     }
 
     @MainActor

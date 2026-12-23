@@ -94,6 +94,16 @@ final class SongImportModel {
     private var songsByFile: [Int: Song] = [:]
     /// A song tapped in the sheet, opened once the sheet has gone: a push can't start under a sheet.
     private var opening: Song?
+    /// What came in couldn't be saved, so *Couldn’t save* is up (ADR 0318 D9).
+    var saveFailed = false
+    /// Where the last run put its songs, for *Try again*.
+    private var context: ModelContext?
+    /// How a file is read. A test has no picked file to read, so it gives its own.
+    private let prepare: @Sendable (URL) throws -> SongImporter.Prepared
+
+    init(prepare: @escaping @Sendable (URL) throws -> SongImporter.Prepared = SongImporter.prepare(from:)) {
+        self.prepare = prepare
+    }
 
     /// Import `urls` into `context`. Good files still import when others fail; the
     /// failures are collected into `summary`. Extraction is off-main so the UI stays
@@ -105,6 +115,8 @@ final class SongImportModel {
         importedSongs = []
         songsByFile = [:]
         opening = nil
+        saveFailed = false
+        self.context = context
         guard !urls.isEmpty else { return SongImportSummary(imported: 0, failedNames: []) }
         let names = urls.map(SongImporter.title(for:))
         batch = SongImportBatch(names: names)
@@ -114,14 +126,18 @@ final class SongImportModel {
             showingSheet = true
         }
 
+        var saved = true
         for (index, url) in urls.enumerated() {
             progress?.current = names[index]
             batch?.reading(index)
             do {
-                let prepared = try await Task.detached(priority: .userInitiated) {
-                    try SongImporter.prepare(from: url)
+                let prepared = try await Task.detached(priority: .userInitiated) { [prepare] in
+                    try prepare(url)
                 }.value
                 let song = SongImporter.persist(prepared, into: context)
+                // As each one lands, so an app closed part-way keeps those. A save takes in everything
+                // before it, so the last one says whether they're all kept.
+                saved = context.saveOrLog()
                 importedSongs.append(song)
                 songsByFile[index] = song
                 batch?.added(index)
@@ -134,6 +150,7 @@ final class SongImportModel {
         progress = nil
         let outcome = batch?.summary ?? SongImportSummary(imported: 0, failedNames: [])
         lastOutcome = outcome
+        saveFailed = !saved
         // One file that was skipped says why in the sheet, where a batch would.
         if urls.count == 1, !outcome.failedNames.isEmpty { showingSheet = true }
         return outcome
@@ -153,10 +170,18 @@ final class SongImportModel {
     }
 
     /// The song to **open** after a finished import, or `nil` when the batch shouldn't open one
-    /// (`SongImportSummary.isSingleCleanImport`). The waveform screen appearing *is* the confirmation, so
-    /// a single clean import shows nothing else.
+    /// (`SongImportSummary.isSingleCleanImport`), or when it isn't saved yet. The waveform screen appearing
+    /// *is* the confirmation, so a single clean import shows nothing else.
     func takeSongToOpen(after outcome: SongImportSummary) -> Song? {
-        guard outcome.isSingleCleanImport, let song = importedSongs.first else { return nil }
+        guard outcome.isSingleCleanImport, !saveFailed, let song = importedSongs.first else { return nil }
         return song
+    }
+
+    /// *Try again* on *Couldn’t save*: the save, never the import. Returns the song a one-file import opens,
+    /// now that it's saved.
+    @discardableResult
+    func saveAgain() -> Song? {
+        saveFailed = context?.saveOrLog() == false
+        return lastOutcome.flatMap(takeSongToOpen)
     }
 }

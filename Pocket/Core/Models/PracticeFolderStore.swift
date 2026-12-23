@@ -89,6 +89,7 @@ enum PracticeFolderStore {
         guard let path = FolderPath.appending(rawName, to: prefix) else { return nil }
         let folded = FolderPath.folding(path, into: namespace(in: context))
         ensureMarker(for: folded, in: context)
+        context.saveOrLog()
         return folded
     }
 
@@ -100,6 +101,7 @@ enum PracticeFolderStore {
         guard !folded.isEmpty else { return }
         exercise.folders = FolderPath.adding(folded, to: exercise.folders)
         ensureMarker(for: folded, in: context)
+        context.saveOrLog()
     }
 
     /// File `routine` into `path`, minting the marker if the folder is new.
@@ -108,6 +110,19 @@ enum PracticeFolderStore {
         guard !folded.isEmpty else { return }
         routine.folders = FolderPath.adding(folded, to: routine.folders)
         ensureMarker(for: folded, in: context)
+        context.saveOrLog()
+    }
+
+    /// Take `exercise` out of `path`, and of that folder only (D1).
+    static func unfile(_ exercise: Exercise, from path: String, in context: ModelContext) {
+        exercise.folders = FolderPath.removing(path, from: exercise.folders)
+        context.saveOrLog()
+    }
+
+    /// Take `routine` out of `path`, and of that folder only (D1).
+    static func unfile(_ routine: Routine, from path: String, in context: ModelContext) {
+        routine.folders = FolderPath.removing(path, from: routine.folders)
+        context.saveOrLog()
     }
 
     // MARK: - Renaming
@@ -142,6 +157,7 @@ enum PracticeFolderStore {
                 marker.path = moved
             }
         }
+        context.saveOrLog()
         return target
     }
 
@@ -164,5 +180,6 @@ enum PracticeFolderStore {
         for marker in fetchMarkers(in: context) where FolderPath.isUnder(marker.path, prefix: path) {
             context.delete(marker)
         }
+        context.saveOrLog()
     }
 }

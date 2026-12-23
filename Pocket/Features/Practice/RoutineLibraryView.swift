@@ -258,7 +258,10 @@ struct RoutineLibraryView: View {
     }
 
     private func favorite(for routine: Routine) -> PocketRowFavorite {
-        PocketRowFavorite(isFavorite: routine.isFavorite) { routine.isFavorite.toggle() }
+        PocketRowFavorite(isFavorite: routine.isFavorite) {
+            routine.isFavorite.toggle()
+            context.saveOrLog()
+        }
     }
 
     /// Deleting a routine cancels its reminders (ADR 0186 D3).
@@ -288,9 +291,7 @@ struct RoutineLibraryView: View {
     /// The blocks reference the **same** units; only the session is forked.
     private func duplicate(_ routine: Routine) {
         let name = CopyNaming.copyName(of: routine.name, existing: Routine.saved(routines).map(\.name))
-        let (copy, blocks) = routine.duplicated(named: name)
-        context.insert(copy)
-        copy.items = blocks
+        routine.duplicate(named: name, in: context)
         haptic(.medium)
     }
 

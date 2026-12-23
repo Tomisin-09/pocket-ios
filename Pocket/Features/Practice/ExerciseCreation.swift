@@ -78,6 +78,9 @@ extension NewExercisePlan {
     /// straight into the run screen); `nil` when there's nothing to create. The form already gates
     /// Create on a non-empty name, so the guard is belt-and-braces — but it belongs on the shared
     /// path rather than in one host's copy.
+    ///
+    /// It doesn't save. `NewExerciseSheet` does, as soon as its host has called this, because the sheet is
+    /// what can say *Couldn’t save* (ADR 0318 D9).
     @MainActor
     @discardableResult
     func finalise(in context: ModelContext) -> Exercise? {

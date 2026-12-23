@@ -87,6 +87,9 @@ enum UITestHooks {
     /// `-seedOverhang`: the same song, with two notes of *Verse riff*'s piece past the loop's end, as if the
     /// loop had been made shorter since, so a test can **Take them out** (ADR 0376 D6).
     static let overhangArgument = "-seedOverhang"
+    /// `-keepSeededSong`: leaves that song as the last launch left it, so a test can close the app and open it
+    /// again to see what was saved (ADR 0318 D9). Every other launch puts the song back or takes it out.
+    static let keepSeededSongArgument = "-keepSeededSong"
     /// `-seedPhraseDrill`: puts in *Phrase test*, a drawn drill five bars long with the holds every new drill
     /// stores, so a test can step a hold by the drill's phrase (ADR 0367). Without it, a `-uiTesting` launch
     /// takes the drill back out. Read app-side through `PhraseDrillSeed.action(for:)`.

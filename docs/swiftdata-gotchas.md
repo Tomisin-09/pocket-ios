@@ -86,6 +86,28 @@ tuition.
       `createLoop` hides the same gap by also setting `activeLoopID`, which redraws
       the screen. Found 2026-12-22 by `IPadSongPlayerUITests` on iOS 18.5.
 
+## When the player makes, changes or deletes something
+
+- [ ] **Save it there, with `saveOrLog()`.** Autosave comes later: an app killed 5 seconds after *Create*
+      came back without the exercise, and one killed after 16 had it.
+      → [ADR 0318](decisions/0318-a-save-says-when-it-fails.md) D9
+- [ ] **Off its parent first, then delete, then save.** A deleted row left in its parent's array is still
+      drawn from it until something else redraws the list (`TakeMomentSheet`). Where a screen shows the very
+      thing it deletes, delete it once the screen has gone (`MyChordDetailView`).
+- [ ] **A model that another context has deleted and saved can't be read for the first time here.** It's a
+      fatal error, *its backing data could no longer be found the store*. One that this context deleted and
+      saved keeps its values and is safe to read. Both on iOS 18.5 and 26.5.
+
+## When a save fails
+
+- [ ] **Count before the next one, or it writes the new rows twice.** SwiftData's store keeps a copy of each new
+      row at every save that fails, and the next save that works writes them all. A `rollback()` doesn't clear
+      them, and neither does `processPendingChanges()`. A fetch or a count does, but not while there's no room at
+      all, so do it just before the save. `saveOrLog()` does, and `clearRowsWhenAutosaveFails()` for autosave.
+      → [ADR 0318](decisions/0318-a-save-says-when-it-fails.md) D10
+- [ ] **Make it fail for real in a test, with `FullPhone`** (`SaveOrLogTests`). `-failSaveIn` never reaches
+      SwiftData, and `ReadOnlyStore` never works again, so neither can show what a failure leaves behind.
+
 ## When two contexts write rows that point at the same model
 
 - [ ] **Delete in the context that inserted the rows sharing a target, never a sibling.** A sandbox

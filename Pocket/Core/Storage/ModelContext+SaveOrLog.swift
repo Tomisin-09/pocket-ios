@@ -29,6 +29,7 @@ extension ModelContext {
             #if DEBUG
             if SaveFailureDrill.fails(in: "\(fileID)") { throw SaveFailureDrill.Failure() }
             #endif
+            clearRowsThatFailed()
             try save()
             return true
         } catch {
@@ -41,6 +42,49 @@ extension ModelContext {
             return false
         }
     }
+
+    /// Lets go of the copies SwiftData keeps of new rows it couldn't write, so the save that follows writes each
+    /// row once (ADR 0318 D10). Every save that fails leaves another copy, and the next that worked wrote them
+    /// all: two failures and a *Try again* made three of a song. Any count clears them, once there's room for
+    /// one, so it comes before the save and not after the failure. One row is enough, of a type that's about to
+    /// be written, which the store is sure to hold.
+    func clearRowsThatFailed() {
+        func count<Model: PersistentModel>(_ row: Model) {
+            var one = FetchDescriptor<Model>()
+            one.fetchLimit = 1
+            _ = try? fetchCount(one)
+        }
+        if let row = insertedModelsArray.first ?? changedModelsArray.first ?? deletedModelsArray.first { count(row) }
+    }
+}
+
+extension ModelContainer {
+    /// The same for SwiftData's own autosave, which on a full phone fails every few seconds with nothing of ours to
+    /// catch it (ADR 0318 D10). The main context posts `willSave` before each save and `didSave` after one that
+    /// worked. When the last never got there, the next counts first. Until one fails, this does nothing.
+    ///
+    /// Not on iOS 17, where a count inside a save has never been tried: `saveOrLog()` still counts there.
+    @MainActor
+    func clearRowsWhenAutosaveFails() {
+        guard #available(iOS 18, *) else { return }
+        let last = LastSave()
+        let center = NotificationCenter.default
+        center.addObserver(forName: ModelContext.willSave, object: mainContext, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                if last.failed { self?.mainContext.clearRowsThatFailed() }
+                last.failed = true
+            }
+        }
+        center.addObserver(forName: ModelContext.didSave, object: mainContext, queue: .main) { _ in
+            MainActor.assumeIsolated { last.failed = false }
+        }
+    }
+}
+
+/// Whether the main context's last save failed. True from the moment it starts until it says it worked.
+@MainActor
+private final class LastSave {
+    var failed = false
 }
 
 #if DEBUG

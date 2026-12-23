@@ -138,6 +138,7 @@ extension WaveformPracticeModel {
         // `marker.song` didn't announce it, and a marker dropped at rest showed 3 to 6 seconds late.
         song.markers.append(marker)     // attach → shows in `markers`, persists
         haptic(.medium)
+        context.saveOrLog()             // now, not at the next autosave (ADR 0318 D9)
     }
 
     // MARK: Hold-drag spatial A/B set (ADR 0041, secondary to play-along)
@@ -209,6 +210,7 @@ extension WaveformPracticeModel {
         applyActiveLoopToEngine()
         engine.seek(toSeconds: loop.startSeconds)
         engine.play()
+        context.saveOrLog()       // now, not at the next autosave (ADR 0318 D9), once it's sounding
     }
 
     /// **Widen back** to an earlier recorded span (ADR 0201): activate the loop and lift it into
