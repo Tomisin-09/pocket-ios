@@ -41,7 +41,8 @@ final class SongNotesUITests: UITestCase {
         XCTAssertTrue(tap(edit, until: app.buttons["Update"], in: app), "the notes' editor didn't open")
         XCTAssertTrue(keyboard.waitForExistence(timeout: Self.uiTimeout), "the editor opened with no keyboard")
         app.typeText(words)
-        app.buttons["Dismiss keyboard"].firstMatch.tap()
+        // By coordinate, for the reason `KeyboardDismissUITests.tapCheckmark` gives.
+        app.buttons["Dismiss keyboard"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(waitForDisappearance(of: keyboard), "the keyboard stayed up")
     }
 

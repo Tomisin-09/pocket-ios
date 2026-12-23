@@ -80,8 +80,9 @@ final class SaveOrLogTests: XCTestCase {
         song.loops.append(loop)
         context.insert(Exercise(name: "Spider"))
         FullPhone.fill()
-        XCTAssertEqual([context.saveOrLog(), context.saveOrLog()], [false, false])
+        let saves = [context.saveOrLog(), context.saveOrLog()]
         FullPhone.makeRoom()
+        XCTAssertEqual(saves, [false, false])
 
         XCTAssertTrue(context.saveOrLog())
         let reader = ModelContext(store)
@@ -100,8 +101,9 @@ final class SaveOrLogTests: XCTestCase {
 
         context.insert(Exercise(name: "Spider"))
         FullPhone.fill()
-        XCTAssertFalse(context.saveOrLog())
+        let saved = context.saveOrLog()
         FullPhone.makeRoom()
+        XCTAssertFalse(saved)
         context.rollback()
         kept.name = "Sweep picking"         // an edit: there's nothing new to write
         XCTAssertTrue(context.saveOrLog())
@@ -122,8 +124,9 @@ final class SaveOrLogTests: XCTestCase {
 
         context.insert(Exercise(name: "Spider"))
         FullPhone.fill()
-        for _ in 0..<2 { XCTAssertThrowsError(try context.save()) }
+        let saves = (0..<2).map { _ in (try? context.save()) != nil }
         FullPhone.makeRoom()
+        XCTAssertEqual(saves, [false, false])
         try context.save()
         XCTAssertEqual(try ModelContext(store).fetch(FetchDescriptor<Exercise>()).map(\.name), ["Spider"])
     }
@@ -144,9 +147,13 @@ final class SaveOrLogTests: XCTestCase {
 /// A phone with no room left, for a test of a save that fails and then works. `ReadOnlyStore` never works again, and
 /// `-failSaveIn` fails before SwiftData is asked, so neither shows what a failed save leaves behind (ADR 0318 D10).
 /// While it's full, no file this process writes can grow past a kilobyte, and the store's write fails as it would there.
+///
+/// Core Data prints each of those failures as an error, and CI showed every one as a failed test. So nothing this
+/// process prints to stderr is kept until `makeRoom()`. **Assert after it**, or a real failure isn't printed either.
 @MainActor
 enum FullPhone {
     private static var room = rlimit()
+    private static var stderrKept: Int32 = -1
 
     static func fill() {
         signal(SIGXFSZ, SIG_IGN)        // or the first write past the limit ends the process
@@ -154,9 +161,19 @@ enum FullPhone {
         var none = room
         none.rlim_cur = 1024
         setrlimit(RLIMIT_FSIZE, &none)
+        fflush(stderr)
+        stderrKept = dup(STDERR_FILENO)
+        let nowhere = open("/dev/null", O_WRONLY)
+        dup2(nowhere, STDERR_FILENO)
+        close(nowhere)
     }
 
-    static func makeRoom() { setrlimit(RLIMIT_FSIZE, &room) }
+    static func makeRoom() {
+        setrlimit(RLIMIT_FSIZE, &room)
+        fflush(stderr)
+        dup2(stderrKept, STDERR_FILENO)
+        close(stderrKept)
+    }
 
     /// A store with the app's models on disk, since one in memory writes no file.
     static func store() throws -> ModelContainer {

@@ -49,12 +49,15 @@ final class SongImportSavingTests: XCTestCase {
         let model = importer()
         FullPhone.fill()
         let outcome = await model.run(urls: files("Binta"), into: ModelContext(store))
-        XCTAssertTrue(model.saveFailed)
-        XCTAssertNil(model.takeSongToOpen(after: outcome))
+        let saidSo = model.saveFailed
+        let opened = model.takeSongToOpen(after: outcome)
         model.saveFailed = false        // the alert closing, before Try again runs
-        XCTAssertNil(model.saveAgain())
-        XCTAssertTrue(model.saveFailed)
+        let openedOnRetry = model.saveAgain()
         FullPhone.makeRoom()
+        XCTAssertTrue(saidSo)
+        XCTAssertNil(opened)
+        XCTAssertNil(openedOnRetry)
+        XCTAssertTrue(model.saveFailed, "and Try again says so too")
 
         XCTAssertEqual(model.saveAgain()?.title, "Binta")
         XCTAssertFalse(model.saveFailed)
