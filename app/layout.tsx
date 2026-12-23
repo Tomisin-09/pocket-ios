@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, DM_Sans, Jost } from 'next/font/google'
+import localFont from 'next/font/local'
 import { MoonProvider } from './_components/moon'
 import './globals.css'
 
@@ -7,25 +7,32 @@ import './globals.css'
 // they were so nothing re-renders. Futura itself is a system font on Apple devices (see
 // `--font-futura`); Jost is its web fallback. Cormorant and DM Sans are still reached by a few shared
 // prose rules that `.rm-page` doesn't re-point (`.privacy-table th`, for one).
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  style: ['normal', 'italic'],
+//
+// They are files in this repo, not `next/font/google`, which downloads them from Google on every build:
+// one failed download stopped a merge from going live (2026-12-23). Each file is Google's own for the
+// Latin alphabet, the only part the pages take from it, and holds every weight. Its licence is beside it.
+const cormorant = localFont({
+  src: [
+    { path: './_fonts/cormorant-garamond-latin.woff2', weight: '300 600', style: 'normal' },
+    { path: './_fonts/cormorant-garamond-latin-italic.woff2', weight: '300 600', style: 'italic' },
+  ],
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-cormorant',
 })
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
+const dmSans = localFont({
+  src: './_fonts/dm-sans-latin.woff2',
+  weight: '300 500',
   variable: '--font-dm-sans',
 })
 
-// Futura clone, used as the web fallback for the brand type
-const jost = Jost({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  // Italic for the landing headline and the story lyric; a browser only fetches the faces a page uses.
-  style: ['normal', 'italic'],
+// Futura clone, used as the web fallback for the brand type. Italic for the landing headline and the
+// story lyric.
+const jost = localFont({
+  src: [
+    { path: './_fonts/jost-latin.woff2', weight: '300 700', style: 'normal' },
+    { path: './_fonts/jost-latin-italic.woff2', weight: '300 700', style: 'italic' },
+  ],
   variable: '--font-jost',
 })
 

@@ -304,11 +304,6 @@ export default function RedMoonPrivacyBody() {
                 <td>Hosting of redmoon<wbr />practice<wbr />studio.co.uk</td>
                 <td>EU / US (standard contractual clauses)</td>
               </tr>
-              <tr>
-                <td>Google Fonts</td>
-                <td>Web fonts (self-hosted at build time)</td>
-                <td>No runtime requests to Google</td>
-              </tr>
             </tbody>
           </table>
           <p>The app uses no other processor. Nothing is sold, and nothing is shared for advertising.</p>

@@ -15,23 +15,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-# A cold fetch of the Google fonts sometimes fails the build with this one message, and the same tree
-# then builds clean (seen locally on 2026-11-16 and 2026-11-17). Retry once for that message only;
-# any other failure fails at once. If it ever fails twice, host the fonts in the site (ADR 0306).
-FONT_FLAKE='next/font/google queries have exactly one entry'
-LOG=$(mktemp)
-trap 'rm -f "$LOG"' EXIT
-if ! npm run build >"$LOG" 2>&1; then
-  cat "$LOG"
-  if grep -q "$FONT_FLAKE" "$LOG"; then
-    echo "check: the build failed on the cold Google-font fetch; building once more." >&2
-    npm run build
-  else
-    exit 1
-  fi
-else
-  cat "$LOG"
-fi
+npm run build
 
 OUT=.next/server/app
 RENDERED=$(find "$OUT" -name '*.html' | wc -l | tr -d ' ')
