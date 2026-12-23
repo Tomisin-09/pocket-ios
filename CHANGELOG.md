@@ -575,6 +575,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Link exercises opens on your exercises.** From a song's details it nearly always opened on *No exercises in
+  your library yet*, however many you had.
 - **The metronome's beats and tempo stay put as the chords change.** A long chord name made the chord card
   shorter, and everything under it moved. The card now keeps its height, and the name shrinks to fit it. At the
   largest text sizes the band's tiles keep their names in one piece, where they read *Dron/e* and *Chor/ds*.
