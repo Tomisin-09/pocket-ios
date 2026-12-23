@@ -7,11 +7,12 @@ import SwiftUI
 /// trading one 344-line file for nine small ones that quietly drift apart.
 extension View {
     /// The standard Settings-screen presentation: transparent form background over the app
-    /// background, capped to a readable column at regular width (ADR 0105), inline title.
-    func settingsScreen(title: String) -> some View {
+    /// background, its rows held to a readable column at regular width (ADR 0105), inline title.
+    /// `inset` is 0 for the two grids, which pad themselves.
+    func settingsScreen(title: String, inset: CGFloat = PocketLayout.groupedInset) -> some View {
         self
             .scrollContentBackground(.hidden)
-            .readableWidth()
+            .readableRows(inset: inset)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)

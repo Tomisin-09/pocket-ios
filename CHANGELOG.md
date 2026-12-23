@@ -654,6 +654,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The iPad's lists and forms stand in a readable column** (ADR 0382 D4, slice 6; Debug builds only). The exercise,
+  routine and loop lists, a routine's page, the Toolkit's lists, Help, the glossary and the run screens without a
+  step chart stretched their rows across the whole window. They take ADR 0105's 700 pt now. The list itself keeps the
+  window, so a drag that starts beside the rows scrolls them (`readableRows`, `ReadablePageTests`,
+  `IPadPagesUITests`). The Library, Settings, the Journal and the practice log do the same now, and My chords shows
+  four diagrams across. On a phone nothing changed but one sheet: with the phone on its side, the song player's
+  settings line up with the other sheets there.
 - **The Journal on an iPad has the Practice log beside it** (ADR 0382 D4, slice 5; Debug builds only). In a window
   with room for the sidebar, the log is a 380 pt column to the right of the timeline, with its name and its ⋯ at
   the top. A thread, and the accessibility text sizes, have the timeline alone, and so has an 11-inch upright,

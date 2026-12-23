@@ -612,6 +612,10 @@ the same six are also a **sidebar**.
   behind it, and it closes on a pick or a tap outside. Home's bar has the sidebar button and **+**; the
   wordmark and Settings are in the sidebar.
 - **Below 700 pt, or under 500 pt tall,** Home is the phone's.
+- **At any of those widths** a list, a form or a page of text keeps its rows in one column of 700 pt at most, in the
+  middle. The page behind the rows is the window's: its ground reaches the edges, and a drag that starts beside the rows
+  scrolls them. A bar pinned over a list stands in the column too. A phone on its side, over the song player, keeps its
+  own width.
 
 The sidebar is a rounded `surfaceStandard` panel, 270 pt wide, 10 pt in from the window's edges. From the
 top: its own button and **+**, the wordmark, Home, the map's sections in the map's order, and Settings

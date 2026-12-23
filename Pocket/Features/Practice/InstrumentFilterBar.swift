@@ -25,6 +25,7 @@ struct InstrumentFilterBar: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
+        .readableWidth()
         .background(PocketColor.background)
     }
 

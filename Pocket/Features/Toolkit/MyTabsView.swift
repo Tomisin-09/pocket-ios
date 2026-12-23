@@ -64,6 +64,7 @@ struct MyTabsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
     }
 
     /// Its title and when it last changed, then how many notes and sections it has, and on what.

@@ -29,6 +29,7 @@ struct FolderBrowseBar: View {
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
+        .readableWidth()
         // **No `.defaultScrollAnchor(.trailing)`.** The first draft had one, reasoning that a deep
         // trail should arrive scrolled to where you are — and it also pins a *short* trail against
         // the right margin, so `Exercises › chords` rendered on the far side of an empty bar. A

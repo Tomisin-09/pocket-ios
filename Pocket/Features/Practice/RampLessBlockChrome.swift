@@ -50,6 +50,8 @@ struct RampLessBlockChrome: ViewModifier {
     /// one mistap from ending the block mid-note. The time left stays: typing a note is exactly when
     /// the player most needs warning that the block is about to move on without them.
     @State private var keyboardUp = false
+    /// Compact on a phone on its side, and nowhere else.
+    @Environment(\.verticalSizeClass) private var heightClass
 
     /// One second is enough for a countdown that shows whole seconds, and cheap enough to leave
     /// running for the length of a block.
@@ -128,9 +130,10 @@ struct RampLessBlockChrome: ViewModifier {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
-            // Down to the screen's edge, and not out under the routine's list beside it (ADR 0382 D4).
-            .background(.ultraThinMaterial, ignoresSafeAreaEdges: .bottom)
+            .readableWidthExceptTurnedPhone()
+            // Down to the screen's edge, and not out under the routine's list beside it (ADR 0382 D4). A phone on its
+            // side has no list there, and the ground runs on to both edges.
+            .background(.ultraThinMaterial, ignoresSafeAreaEdges: heightClass == .compact ? .all : .bottom)
             .overlay(alignment: .top) { Divider() }
         }
     }

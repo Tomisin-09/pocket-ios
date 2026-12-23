@@ -161,6 +161,7 @@ struct LoopLibraryView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(backingOnly ? "Backing tracks" : (song?.title ?? "Loops"))
         .navigationBarTitleDisplayMode(.inline)

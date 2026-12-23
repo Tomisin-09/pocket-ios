@@ -80,6 +80,7 @@ struct ReferencesLibraryView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
     }
 
     private func rows(_ sources: [ReferenceSource]) -> some View {

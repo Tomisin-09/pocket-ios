@@ -55,17 +55,13 @@ struct LibraryView: View {
         Group {
             if presentSongs.isEmpty {
                 LibraryEmptyState(onImport: { importing = true }, onTryDemo: addDemo, addingDemo: addingDemo)
+                    .readableWidth()
             } else {
                 libraryContent
                     .searchable(text: $searchText, prompt: "Songs and artists")
                     .safeAreaInset(edge: .top, spacing: 0) { collectionSessionBar }
             }
         }
-        // Cap the list/empty state to a readable column so it doesn't stretch a single
-        // narrow run of rows across the full width at regular width (iPad / iPhone Pro Max
-        // landscape). Dormant on the iPhone-only v1 build — a no-op at compact width (ADR 0105).
-        // The background stays full-bleed behind the centred column.
-        .readableWidth()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         // Deferred delete + the Undo toast for every row on this screen (Slice 3).
@@ -160,6 +156,7 @@ struct LibraryView: View {
             .foregroundStyle(PocketColor.practice)
             .padding(.horizontal)
             .padding(.vertical, 8)
+            .readableWidth()
             .background(PocketColor.background)
         }
     }

@@ -137,6 +137,7 @@ struct PracticeLogView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, isColumn ? 12 : 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .readableWidth()
         }
         .modifier(PracticeLogFrame(isColumn: isColumn, menu: menu))
     }
@@ -301,7 +302,6 @@ private struct PracticeLogFrame: ViewModifier {
             .frame(width: Self.columnWidth)
         } else {
             content
-                .readableWidth()
                 .navigationTitle("Practice log")
                 .navigationBarTitleDisplayMode(.inline)
                 .background(PocketColor.background.ignoresSafeArea())

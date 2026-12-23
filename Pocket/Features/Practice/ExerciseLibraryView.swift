@@ -176,6 +176,7 @@ struct ExerciseLibraryView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         // Deferred delete + the Undo toast for every row on this screen (Slice 3).
         .pocketRowUndoHost(rowDeletion)

@@ -58,6 +58,7 @@ extension JournalTabView {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 12)
+            .readableWidth()
             if feed.sections.isEmpty { threadEmpty(unit) } else { list(feed) }
         }
         .navigationTitle(threadName(unit))

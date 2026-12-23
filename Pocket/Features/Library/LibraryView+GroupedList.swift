@@ -34,6 +34,7 @@ extension LibraryView {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .readableRows(inset: 0)
     }
 
     /// Whether a section shows its songs. Collapse is stored **per grouping key**: this library

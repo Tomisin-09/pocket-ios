@@ -115,6 +115,7 @@ struct ExerciseBlockPreview: View {
                 }
             }
             .padding(24)
+            .readableWidth()
         }
         .background(PocketColor.background.ignoresSafeArea())
         // At the root, not on the card inside the `ScrollView` — the rule `ReferenceLinkEditing`

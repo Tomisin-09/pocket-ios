@@ -92,6 +92,7 @@ struct ReferenceSourceView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { editControl(source) }
         }

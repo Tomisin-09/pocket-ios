@@ -23,6 +23,7 @@ extension RoutineDetailView {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 8)
+            .readableWidth()
             .accessibilityLabel("Start routine")
         }
     }

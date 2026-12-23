@@ -113,6 +113,7 @@ struct EarTrainingView: View {
                     showingWatch = true
                 } : nil, heard: heard)
             }
+            .readableRows()
         }
         .onAppear {
             // The lock screen's stop finishes the take before the bed stops, as ■ does (ADR 0304).

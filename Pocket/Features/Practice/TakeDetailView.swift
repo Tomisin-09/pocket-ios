@@ -65,6 +65,7 @@ struct TakeDetailView: View {
             }
             .padding(20)
         }
+        .readableRows(inset: 0)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(take.displayTitle)
         .navigationBarTitleDisplayMode(.inline)

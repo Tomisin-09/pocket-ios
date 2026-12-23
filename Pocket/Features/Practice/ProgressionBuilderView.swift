@@ -63,6 +63,7 @@ struct ProgressionBuilderView: View {
                 deleteSection
             }
         }
+        .readableRows()
         .navigationTitle(progression == nil ? "New progression" : "Edit progression")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

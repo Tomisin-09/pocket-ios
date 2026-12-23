@@ -65,8 +65,8 @@ struct WhenYouPlayView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .readableWidth()
         }
-        .readableWidth()
         .navigationTitle("When you play")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())
