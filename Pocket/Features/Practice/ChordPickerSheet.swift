@@ -108,7 +108,14 @@ struct ChordPickerSheet: View {
     /// Root order C … B (pitch class 0 … 11), the way a key is spoken.
     var rootNames: [String] { (0..<12).map { spelling.name(pitchClass: $0) } }
 
-    let columns = Array(repeating: GridItem(.flexible(), spacing: 9), count: 3)
+    /// The sheet's width, which says how many chips stand in a row. A phone on its side has a phone's three: it's the
+    /// one place the height is compact, and it's as wide as an iPad's page.
+    @State private var width: CGFloat = 0
+    @Environment(\.verticalSizeClass) private var heightClass
+    var columns: [GridItem] {
+        let count = ChordPicker.columnCount(in: width, turnedPhone: heightClass == .compact)
+        return Array(repeating: GridItem(.flexible(), spacing: 9), count: count)
+    }
 
     /// The page showing, settled or not.
     var shownPage: ChordPickerPage { page ?? pages[0] }
@@ -236,6 +243,7 @@ struct ChordPickerSheet: View {
                     pager
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -247,6 +255,7 @@ struct ChordPickerSheet: View {
         }
         .tint(PocketColor.practice)
         .presentationDetents([.large])
+        .pageSheet()
         .fullScreenCover(isPresented: $showCustomBuilder) {
             CustomChordSheet(onInsert: { insert($0, from: nil) }, onSave: onSave, instrument: instrument)
         }

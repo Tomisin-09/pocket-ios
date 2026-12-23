@@ -150,6 +150,7 @@ struct ImproviseSheet: View {
                 }
         }
         .presentationDetents([.large])
+        .pageSheet()
     }
 }
 

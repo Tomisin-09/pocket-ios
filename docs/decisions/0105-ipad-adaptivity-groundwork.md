@@ -5,9 +5,9 @@
 - **Amended by:** ADR 0382 (Proposed 2026-12-20) — **§2** no longer holds. For an app built with the iOS 27
   SDK, `UIRequiresFullScreen` no longer stops the window being resized (Apple TN3192), so the iPad build
   takes any window size and all four orientations. The root sidebar that **§4** listed as a candidate
-  becomes the plan, and **§5**'s two deferrals are now slices. The *Consequences* line describing the
-  flip as flag + `UIRequiresFullScreen` + screenshots is out of date. §1, §3 and the readable-width
-  cap stand.
+  becomes the plan, and **§5**'s two deferrals are now slices. Of the three sheets §5 named, the automator
+  stays a form. The *Consequences* line describing the flip as flag + `UIRequiresFullScreen` + screenshots
+  is out of date. §1, §3 and the readable-width cap stand.
 
 ## Context
 

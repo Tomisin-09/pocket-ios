@@ -194,6 +194,7 @@ struct NewExerciseSheet: View {
                 }
             }
         }
+        .pageSheet()
     }
 
     private func create(_ plan: NewExercisePlan) {

@@ -74,6 +74,7 @@ struct AddRoutineUnitSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
+            .readableRows()
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Add to routine")
             .navigationBarTitleDisplayMode(.inline)
@@ -93,6 +94,7 @@ struct AddRoutineUnitSheet: View {
         // On the stack, not a level's list, so the running tally follows you into every drill-in.
         .safeAreaInset(edge: .bottom) { addedTally }
         .presentationDetents([.large])
+        .pageSheet()
     }
 
     /// The running tally of what this sheet session has put in the routine — the receipt for a

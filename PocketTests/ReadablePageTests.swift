@@ -185,9 +185,9 @@ final class ReadablePageTests: XCTestCase {
 
     /// Under the bars and above a search field at the bottom, unless the screen says where to look.
     /// - Parameter toTheRight: false for a bar whose chips start at the column's left and stop where they stop.
-    private func fillsTheColumn(_ screen: some View, _ name: String, rows: Range<Int> = 200..<660, scrolls: Bool = true,
-                                toTheRight: Bool = true,
-                                file: StaticString = #filePath, line: UInt = #line) async throws {
+    func fillsTheColumn(_ screen: some View, _ name: String, rows: Range<Int> = 200..<660, scrolls: Bool = true,
+                        toTheRight: Bool = true,
+                        file: StaticString = #filePath, line: UInt = #line) async throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.overrideUserInterfaceStyle = .dark

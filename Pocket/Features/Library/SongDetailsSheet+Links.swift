@@ -105,6 +105,7 @@ struct SongExercisesScreen: View {
                      + "run it.")
             }
         }
+        .readableRows()
         .navigationTitle("Exercises")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingPicker) {

@@ -77,6 +77,7 @@ struct GroupPickList: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -106,6 +107,7 @@ struct UnitPickList: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)

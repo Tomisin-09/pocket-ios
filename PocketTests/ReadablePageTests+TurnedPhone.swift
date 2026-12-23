@@ -59,9 +59,9 @@ extension ReadablePageTests {
     }
 
     /// A page's own padding is 16 or 20 pt in from the safe area. The column's edge, 25 pt further in, won't pass for it.
-    private func fillsATurnedPhone(_ screen: some View, _ name: String, rows: Range<Int> = 130..<330,
-                                   inside: Range<Int>? = nil, fromTheLeft: Bool = true,
-                                   line: UInt = #line) async throws {
+    func fillsATurnedPhone(_ screen: some View, _ name: String, rows: Range<Int> = 130..<330,
+                           inside: Range<Int>? = nil, fromTheLeft: Bool = true,
+                           line: UInt = #line) async throws {
         let window = try turnedPhone(screen)
         defer { window.isHidden = true }
         let left = 74...86, right = 788...800

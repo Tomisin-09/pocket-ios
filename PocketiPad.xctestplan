@@ -21,6 +21,7 @@
         "IPadMetronomeUITests",
         "IPadPagesUITests",
         "IPadRunUITests",
+        "IPadSheetUITests",
         "IPadSidebarUITests",
         "IPadSongPlayerUITests",
         "IPadSongTabUITests"

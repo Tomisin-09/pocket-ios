@@ -22,6 +22,8 @@
   overturn: leaving the Metronome ends its session (D3), a *Click* tile stands where the canvas drew a *Ramp*
   one, and *Start ramp* is at the top of the ramp's settings (both D4). Its Journal is built on
   `pocket-575-ipad-journal`, and slice 6 (the lists and forms) on `pocket-576-ipad-readable-pages`, the same day.
+  Slice 7 (sheets) is built on `pocket-577-ipad-sheets`, the same day. Which sheets take a page is my call, for
+  Tomisin to confirm or overturn (D4).
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
@@ -382,6 +384,24 @@ As the mockup shows them:
 - **Sheets:** the content-heavy ones take `.presentationSizing(.page)`. 0105 gave the chord picker, the
   automator and the routine picker as examples. The modifier needs iOS 18, and the app supports iOS 17,
   so it sits behind `#available`. The other sheets stay form sheets.
+  - *Set in slice 7,* 2026-12-23, from pictures of 17 sheets at both sizes, upright and on the side (`pageSheet`): **a
+    page** for the ones a player chooses, builds or practises in. Those are the chord picker, the progression picker,
+    adding to a routine, *New exercise*, *Edit shape*, a song's details, *Active listening*, *Improvise* and *Name the
+    notes*. Each of them scrolls in a form.
+    1. **A page is 936 pt wide at most,** and 740 tall on an 11-inch on its side, where a form is 580 by 650. So the
+       lists and forms in one, and the screens they push, stand in slice 6's column. The chord picker and *Name the
+       notes* have the whole width: one for its grid, the other for its neck, all 22 frets of it.
+    2. **The chord picker shows six shapes to a row in a page,** and three in anything narrower, or on a phone on its
+       side. A family of movable shapes is six of them, so each family is one row, at about the size a shape is on a
+       phone.
+    3. **A sheet that sets something stays a form,** so what it changes stays in view: *Time & feel*, the band's, an
+       exercise's details, *Edit loop*, *Edit song*, the Journal's, and the automator, against 0105's example. The
+       whole automator fits a form, and a page would be half empty. *My call, for Tomisin.*
+    4. **Watch stays a form, and it's the close one.** A form cuts its neck at the 15th fret, as a phone does. A page
+       shows all of it, but upright more than half of that page is empty. *My call, for Tomisin.*
+    5. A window with no room for a page gets the sheet it had, and so does iPadOS 17. *New exercise* opened from the
+       song player's tempo (0170) stays a form as well: it takes over the small sheet it was chosen in, which grows
+       taller and no wider.
 
 The person doesn't arrange the panels: no dragging the player's panels, no choosing what sits where.
 Each size has a fixed layout. If arranging is asked for later, the cheapest version is a panel the
@@ -459,8 +479,8 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   checks that Start and Pause move nothing, that a loop's paused chart stays in its pane, and that a tap on a
   routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player, and
   `IPadMetronomeUITests` that the metronome's buttons move nothing, on its side and upright.
-  `IPadJournalUITests` checks that the log stands beside the timeline and pages there, and `IPadPagesUITests` that
-  a drag beside a list's rows scrolls them. No UI
+  `IPadJournalUITests` checks that the log stands beside the timeline and pages there, `IPadPagesUITests` that a drag
+  beside a list's rows scrolls them, and `IPadSheetUITests` that *New exercise* and the chord picker are pages. No UI
   test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and the
   player's and a run's at every size are `SongPlayerLayoutTests`' and `RunPanesTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own

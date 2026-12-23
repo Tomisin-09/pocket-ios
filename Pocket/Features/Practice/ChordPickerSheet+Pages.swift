@@ -129,6 +129,7 @@ extension ChordPickerSheet {
             }
             .onAppear { scrollToCurrent(proxy) }
             .onChange(of: root) { withAnimation { scrollToCurrent(proxy) } }
+            .onChange(of: columns.count) { scrollToCurrent(proxy) }
         }
     }
 
