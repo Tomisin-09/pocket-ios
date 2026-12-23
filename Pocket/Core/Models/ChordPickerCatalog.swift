@@ -14,6 +14,12 @@ enum ChordPicker {
     /// (family, then quality) lays each family out on exactly two rows of the three-column grid.
     static let insertMovableGrips: [ChordGrip] = ChordGrip.tier1
 
+    /// How many chips stand in a row across a picker this wide: three on a phone, upright or on its side, and six on an
+    /// iPad's page, where each family of movable shapes is one row (ADR 0382 D4).
+    static func columnCount(in width: CGFloat, turnedPhone: Bool = false) -> Int {
+        turnedPhone || width < 600 ? 3 : 6
+    }
+
     /// The player-facing subtitle for a movable Insert chip — the shape family it belongs to ("E-shape
     /// barre"). The chip's title is the quality (`grip.quality.displayName`); together they read
     /// root-agnostically, because the root is chosen on tap. A **power chord is not a barre** (root + 5th,

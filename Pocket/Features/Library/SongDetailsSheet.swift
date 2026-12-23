@@ -68,6 +68,7 @@ struct SongDetailsSheet: View {
                     practiseSection
                     categoriesSection
                 }
+                .readableRows()
             }
             .navigationTitle("Song details")
             .navigationBarTitleDisplayMode(.inline)
@@ -103,6 +104,7 @@ struct SongDetailsSheet: View {
             }
         }
         .presentationDetents([.large])
+        .pageSheet()
         // Edit is a nested sheet over the details so dismissing it returns here; the
         // edited values write straight back to the persisted `Song`, which this view
         // observes, so the read view refreshes on save.

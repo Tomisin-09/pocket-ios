@@ -52,6 +52,7 @@ struct ExerciseTemplatePicker: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("New exercise")
         .navigationBarTitleDisplayMode(.inline)

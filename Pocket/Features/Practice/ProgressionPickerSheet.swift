@@ -201,6 +201,7 @@ struct ProgressionPickerSheet: View {
                 holdSection
                 if tab == .progressions { myChordsSection }
             }
+            .readableRows()
             .navigationTitle("Use a progression")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -212,6 +213,7 @@ struct ProgressionPickerSheet: View {
         }
         .tint(PocketColor.practice)
         .presentationDetents([.large])
+        .pageSheet()
         .onChange(of: tab) { source = nil }
         .onChange(of: source) { swaps = [:] }
         .onChange(of: tonic) { swaps = [:] }
@@ -285,6 +287,7 @@ struct ProgressionPickerSheet: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+        .readableWidthExceptTurnedPhone()
         .background(.bar)
         .accessibilityIdentifier("progression.add")
     }

@@ -68,6 +68,12 @@ extension View {
         modifier(ReadableWidthExceptTurnedPhone())
     }
 
+    /// A sheet with a lot to show takes a page on an iPad, not the small form sheets are there (ADR 0382 D4). It goes
+    /// inside the sheet, beside its detents. On a phone it changes nothing, and iOS 17 keeps the form.
+    @ViewBuilder func pageSheet() -> some View {
+        if #available(iOS 18, *) { presentationSizing(.page) } else { self }
+    }
+
     /// Holds a list's or a form's rows to that same column (ADR 0382 D4). The list keeps the whole window, so its ground
     /// fills it, and a drag that starts beside the rows scrolls them, as it does in a scroll view whose content takes
     /// `readableWidth()`. A phone's lists keep the margins they had, upright and on its side.

@@ -39,6 +39,7 @@ struct SongProgressScreen: View {
                 statRow("Annotations", song.annotationCount)
             }
         }
+        .readableRows()
         .navigationTitle("Progress")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -65,6 +66,7 @@ struct SongCollectionsScreen: View {
                 Text("Change a song's collections in Edit.")
             }
         }
+        .readableRows()
         .navigationTitle("Collections")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -74,6 +74,7 @@ struct NewPuzzlesForm: View {
             }
             worksOn
         }
+        .readableRows()
         .navigationTitle("New \(ExerciseTemplate.quiz.displayName.lowercased())")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

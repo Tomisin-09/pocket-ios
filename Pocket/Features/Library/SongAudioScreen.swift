@@ -51,6 +51,7 @@ struct SongAudioScreen: View {
             replaceSection
             leaveSection(song.exportedAudioFile())
         }
+        .readableRows()
         .navigationTitle("Audio file")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $sendingSong) { SendSongSheet(song: song) }

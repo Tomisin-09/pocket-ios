@@ -616,6 +616,8 @@ the same six are also a **sidebar**.
   middle. The page behind the rows is the window's: its ground reaches the edges, and a drag that starts beside the rows
   scrolls them. A bar pinned over a list stands in the column too. A phone on its side, over the song player, keeps its
   own width.
+- **A sheet** the player chooses, builds or practises in takes a page, and its lists and forms stand in that column.
+  One that sets something stays the small form, so what it changes stays in view.
 
 The sidebar is a rounded `surfaceStandard` panel, 270 pt wide, 10 pt in from the window's edges. From the
 top: its own button and **+**, the wordmark, Home, the map's sections in the map's order, and Settings

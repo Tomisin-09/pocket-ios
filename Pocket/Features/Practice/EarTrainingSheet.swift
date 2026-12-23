@@ -295,6 +295,7 @@ struct EarTrainingSheet: View {
                 }
         }
         .presentationDetents([.large])
+        .pageSheet()
     }
 }
 

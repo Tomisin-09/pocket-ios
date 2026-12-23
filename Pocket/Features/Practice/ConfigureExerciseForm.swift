@@ -196,6 +196,7 @@ struct ConfigureExerciseForm: View {
             templateSection
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableRows()
         .navigationTitle("New \(template.displayName.lowercased())")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: suggestedName) { old, new in

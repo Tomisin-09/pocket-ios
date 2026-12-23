@@ -21,6 +21,7 @@ struct ReferencesScreen<Owner: ReferenceLinkOwner & AnyObject>: View {
         Form {
             ReferencesSection(owner: owner, accent: accent, editing: $editing, presenting: $presenting)
         }
+        .readableRows()
         .navigationTitle("References")
         .navigationBarTitleDisplayMode(.inline)
         .referenceLinkEditing($editing, owner: owner, accent: accent)

@@ -282,6 +282,7 @@ struct NameTheNotesSheet: View {
         .background { namingWatchers }
         .saveFailedAlert(isPresented: $saveFailed, retry: retrySave)
         .presentationDetents([.large])
+        .pageSheet()
         .interactiveDismissDisabled(taps != request.taps)
         .onChange(of: active) { chipChanged() }
         .onChange(of: mode) {

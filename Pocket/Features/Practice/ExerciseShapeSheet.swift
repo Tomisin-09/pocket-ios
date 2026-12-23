@@ -126,6 +126,7 @@ struct ExerciseShapeSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .readableRows()
             .interactiveDismissDisabled(shapeChanged)
             .onAppear { if opened == nil { opened = shapeFields } }
             .navigationTitle("Edit shape")
@@ -145,6 +146,7 @@ struct ExerciseShapeSheet: View {
                                 onReMeasure: { resolveRhythmChange(keepingNoteSpeed: false) })
         }
         .saveFailedAlert(isPresented: $saveFailed, retry: closeIfSaved)
+        .pageSheet()
     }
 
     /// Whether Done may write. The run editor's finger pattern is clearable to empty now (that is what

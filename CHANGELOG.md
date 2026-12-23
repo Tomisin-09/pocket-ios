@@ -654,6 +654,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The iPad's bigger sheets take a page** (ADR 0382 D4, slice 7; Debug builds only). The chord picker, the
+  progression picker, adding to a routine, *New exercise*, *Edit shape*, a song's details, *Active listening*,
+  *Improvise* and *Name the notes* open at the page size in place of the small form sheet (`pageSheet`, iOS 18 and
+  later). Their lists and forms stand in the readable column, and the chord picker has six shapes to a row
+  (`ChordPicker.columnCount`, `ChordPickerColumnsTests`). `iPad smoke` gains `IPadSheetUITests`. On a phone nothing
+  changed.
 - **The iPad's lists and forms stand in a readable column** (ADR 0382 D4, slice 6; Debug builds only). The exercise,
   routine and loop lists, a routine's page, the Toolkit's lists, Help, the glossary and the run screens without a
   step chart stretched their rows across the whole window. They take ADR 0105's 700 pt now. The list itself keeps the

@@ -8,7 +8,8 @@
 │   UI       — shared components + design tokens (PocketColor; the Practice and space tokens follow the
 │              moon theme through a trait-bridged \.moonTheme, ADR 0311/0312; the App Icon is the theme's
 │              or one kept moon's, AppIconChoice, ADR 0314) · AdaptiveLayout (ADR 0105 iPad groundwork:
-│              PocketLayout readable-width cap + readableWidth(), and readableRows() for a list or a form) · WindowLayout (ADR 0382 D2:
+│              PocketLayout readable-width cap + readableWidth(), readableRows() for a list or a form, and
+│              pageSheet() for a sheet with a lot to show, ADR 0382 D4) · WindowLayout (ADR 0382 D2:
 │              the window's size → Short / Phone / Wide column / Sidebar, pure; onWindowLayoutChange
 │              measures it). Release is iPhone-only; Debug runs on iPad (TARGETED_DEVICE_FAMILY=1,2)
 │              · SidebarVisibility (pure: when the iPad's sidebar shows) · SidebarRoom (what a screen
