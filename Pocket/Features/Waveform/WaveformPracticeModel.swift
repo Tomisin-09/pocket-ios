@@ -40,6 +40,10 @@ final class WaveformPracticeModel {
     /// the list does. `nil` until the player folds or opens one there, which then stays, apart from the list's.
     var markersOpenUnderTransport: Bool?
     var snagsOpenUnderTransport: Bool?
+    /// The song's tab under the loops on an iPad (ADR 0386): open once any loop has notes, until it's folded.
+    var tabOpen = true
+    /// *Tab · None*, opened to say where its notes come from.
+    var tabHelpOpen = false
 
     /// Pinch-to-zoom: the fraction of the song the detail waveform shows (`1` =
     /// whole song). Paired with `viewportStart` to form the `viewport` window.
@@ -140,6 +144,8 @@ final class WaveformPracticeModel {
     var editingMarker: StableRef<Marker>?
     /// The snag whose line is being written, from a hold on its *Snags* row (ADR 0238).
     var editingSnag: StableRef<Snag>?
+    /// The loop *Active listening* is open on, from *Tab · None* (ADR 0386).
+    var listeningTo: StableRef<Loop>?
 
     /// Open the loop edit sheet, resolving its auto colour up front (see `editingLoopAutoColor`).
     func editLoop(_ loop: Loop) {

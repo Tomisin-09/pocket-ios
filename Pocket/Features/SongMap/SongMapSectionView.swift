@@ -71,8 +71,8 @@ struct SongMapSectionHeading: View {
             } else {
                 headingRow(Text("Start").foregroundStyle(PocketColor.textSecondary), name: "Start")
             }
-        case .marker(let uid, let label):
-            let name = label.isEmpty ? "Section" : label
+        case .marker(let uid, _):
+            let name = heading.name ?? "Section"
             if let mark, let onPick {
                 headingRow(pickButton(name, mark: mark, action: onPick), name: name)
             } else {
@@ -127,7 +127,7 @@ struct SongMapSectionHeading: View {
             // The section's own door (ADR 0310 D1), in sight rather than behind a hold, and before the bars so
             // every section's bars keep one right edge. Not while picking, when a tap on the name picks.
             if mark == nil, let onWatch { watchButton(name, action: onWatch) }
-            Text(range)
+            Text(Self.range(bars: bars, start: start, end: end))
                 .font(.pocketMono(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
         }
@@ -181,7 +181,7 @@ struct SongMapSectionHeading: View {
     }
 
     /// *Bars 5–12*, or *0:23–0:45* when the map is in seconds.
-    private var range: String {
+    nonisolated static func range(bars: ClosedRange<Int>?, start: TimeInterval, end: TimeInterval) -> String {
         if let bars {
             return bars.count == 1 ? "Bar \(bars.lowerBound)" : "Bars \(bars.lowerBound)–\(bars.upperBound)"
         }

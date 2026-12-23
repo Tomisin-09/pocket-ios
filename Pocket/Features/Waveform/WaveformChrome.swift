@@ -28,9 +28,12 @@ struct CollapsiblePanel<Content: View>: View {
             if !isSelecting { browseHeader }
             if expanded { content }
         }
-        .padding(14)
+        .padding(Self.padding)
         .background(panelBackground)
     }
+
+    /// Between the panel's edge and what's in it.
+    static var padding: CGFloat { 14 }
 
     /// **Not a `Button`.** A button fires its action on the release of a *long* press too,
     /// so holding an open panel entered selection mode and collapsed it on the way in

@@ -72,6 +72,15 @@ struct SongMap: Equatable, Sendable {
         case start
         /// A section a marker starts.
         case marker(uid: UUID, label: String)
+
+        /// What it reads: the marker's label, or *Start*. `nil` for a song with no sections, which has none.
+        var name: String? {
+            switch self {
+            case .none: nil
+            case .start: "Start"
+            case .marker(_, let label): label.isEmpty ? "Section" : label
+            }
+        }
     }
 
     /// One line of the board: 8 bars, or 16 seconds (D2).

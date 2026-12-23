@@ -25,6 +25,10 @@
   the first bar the piece fits in; without bars nothing changes. **D17**: the map can remove a copy it made
   while the copy is just as it made it, and shift one by a beat. Undo, and no delete for a loop made on the
   waveform, stand.
+- **Amended by:** ADR 0386 (2026-12-23) — **D10**: on an iPad the Tab view has a second home, beside the song
+  player. There it follows the song, a tap on a row goes to that spot rather than to the board, and a row too
+  crowded for the width is broken at a bar line rather than scrolled sideways. The map's own Tab view stands,
+  and its rows now grow with larger text, where its strings used to print over each other.
 - **Amends:** ADR 0229 D2 — under the **Pieces** scope a piece sits under its song, not on the day it
   last changed (D20). *All* keeps the day, and D1's one row per loop stands.
 - **Schema:** four additive fields: `Marker.startsSection` (D6, slice 1), `Marker.sameAsUID` (D8,

@@ -178,8 +178,8 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
 - **On a PR:** three jobs side by side (`.github/workflows/ci.yml`, `docs/decisions/0255`,
   `docs/decisions/0294`, `docs/decisions/0382`). **`Lint · Build · Test`**, the one required check, runs the manual check,
   SwiftLint, the build and the unit tests (`PocketLogic`). **`UI smoke`** runs `PocketSmoke`, 13 UI
-  tests, on a second runner and is *not* required. **`iPad smoke`** runs `PocketiPad`, the sidebar's
-  and the song player's tests, on an iPad Pro 11-inch and is not required either: the iPad is Debug only for now.
+  tests, on a second runner and is *not* required. **`iPad smoke`** runs `PocketiPad`, the iPad's own
+  UI tests, on an iPad Pro 11-inch and is not required either: the iPad is Debug only for now.
 - **On `main`:** **`UI tests`** runs `PocketUI`, the whole UI suite, once per merge. The required
   job does not run again, because a PR must be up to date to merge and its run already tested that
   tree. A UI break outside the smoke is therefore found after the merge, and the guard is on the

@@ -131,6 +131,21 @@ enum SongPlayerLayout: Equatable, Sendable {
     static func listsSideBySide(playerWidth: CGFloat) -> Bool {
         cockpitWidth(playerWidth: playerWidth) >= 2 * listsPanelMinimumWidth + 16
     }
+
+    // MARK: - The song's tab under the loops
+
+    /// How the right-hand column is shared by the loops and the song's tab under them (ADR 0386 D1).
+    ///
+    /// Open, the tab takes what the loops leave, and the loops take what they need up to half the column, then
+    /// scroll. `tab` is the height of a tab that isn't open on anything, folded or saying *None*: it stands
+    /// straight under the loops, which scroll only when there's no room for both.
+    static func sideColumn(height: CGFloat, loops: CGFloat, tab: CGFloat?) -> (loops: CGFloat, tab: CGFloat) {
+        guard let tab else {
+            let taken = min(loops, height / 2)
+            return (taken, height - taken)
+        }
+        return (min(loops, max(0, height - tab)), tab)
+    }
 }
 
 /// How tall the song player's waveform is drawn (ADR 0382 D4). Pure, beside `SongPlayerLayout`.
