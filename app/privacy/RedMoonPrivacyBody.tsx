@@ -296,11 +296,12 @@ export default function RedMoonPrivacyBody() {
               <tr>
                 <td>Google Workspace</td>
                 <td>Our inbox, where support messages and your emails to us are kept</td>
-                <td>EU / US (standard contractual clauses)</td>
+                <td>Any country where Google has facilities, under its data protection terms</td>
               </tr>
               <tr>
                 <td>Vercel, Inc.</td>
-                <td>Hosting of redmoonpracticestudio.co.uk</td>
+                {/* The breaks let the address wrap. Unbroken, it pushed the last column off a phone's screen. */}
+                <td>Hosting of redmoon<wbr />practice<wbr />studio.co.uk</td>
                 <td>EU / US (standard contractual clauses)</td>
               </tr>
               <tr>
