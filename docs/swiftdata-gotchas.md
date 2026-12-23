@@ -67,6 +67,14 @@ tuition.
       Found as a CI flake in My tabs (`MyTabsUITests`, 2026-11-20): the tap on a
       tab just written opened nothing, on a list at rest.
 
+- [ ] **Hand a sheet what it opens on: `.sheet(isPresented:) { [candidates] in … }`.** Where a tap sets a
+      `@State` and opens the sheet, and only the sheet's closure reads it, the sheet opens on the value from
+      before the tap: the body doesn't read it, so nothing says it changed. Capturing it makes the body read
+      it. *Link exercises* opened on *No exercises in your library yet* over a full library that way, 75 times
+      out of 76 on iOS 18.5 and 26.5. The list came once something else redrew the screen, so
+      `SongExercisesUITests`, which waits for a drill, usually passed all the same. It asks for the empty
+      message by name now.
+
 ## When you attach a new row to a model the screen is showing
 
 - [ ] **Attach it from the parent's side: `song.markers.append(marker)`, not

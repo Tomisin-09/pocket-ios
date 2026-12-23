@@ -32,7 +32,9 @@ final class SongExercisesUITests: UITestCase {
         XCTAssertTrue(tap(link, until: app.navigationBars["Link exercises"], in: app),
                       "Link exercises opened no picker")
         let candidate = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", drill)).firstMatch
-        XCTAssertTrue(candidate.waitForExistence(timeout: Self.uiTimeout), "\(drill) isn't in the picker")
+        XCTAssertFalse(app.staticTexts["No exercises in your library yet."].waitForExistence(timeout: 1),
+                       "the picker says the library is empty")
+        XCTAssertTrue(findByScrolling(candidate, in: app), "\(drill) isn't in the picker")
         candidate.tap()
         let picker = app.navigationBars["Link exercises"]
         picker.buttons["Done"].tap()
