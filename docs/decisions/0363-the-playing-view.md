@@ -15,6 +15,9 @@
   unchanged* ends: the playing view shows the chord card (D2 here). · ADR 0361 — its open question,
   the drums in the playing view, is settled: the Groove is a switch in the band row, with no lanes
   (D5 here).
+- **Amended by:** ADR 0382 (2026-12-23) — on an iPad only (its D4): one screen, stopped and playing alike. The
+  chord card is up whenever Chords is on, Start and Pause move nothing, and the band's tiles stand in place of
+  D5's row of switches. On a phone all of this stands.
 - **Relates to:** 0326 (the beat row, still its editor while playing) · 0287 (the take arm, still
   offered only while stopped) · 0325 (the heard position the card reads, D8) · 0362 (the guitar, and
   the look-ahead the card must not show) · 0360 (the chords and the drone wait out a count-in) · 0043

@@ -15,42 +15,55 @@ extension MetronomeView {
     /// red dot and timer above the buttons say so.
     var transport: some View {
         VStack(spacing: 10) {
-            RecordingStatusView(recorder: recorder,
-                                bleedNudge: "The click is in the take. Headphones record just your playing.")
-            HStack(spacing: 10) {
-                tapButton
-                if engine.transport != .stopped {
-                    Button { endSession(); haptic(.medium) } label: {
-                        Image(systemName: "stop.fill")
-                            .font(.futura(.title3))
-                            .foregroundStyle(PocketColor.textPrimary)
-                            .frame(width: 56, height: 56)
-                            .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Stop and reset")
-                }
-                Button { primaryTapped(); haptic(.medium) } label: {
-                    Label(primaryLabel, systemImage: primarySymbol)
-                        .font(.futura(.headline))
-                        .foregroundStyle(PocketColor.background)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 56)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCTA))
-                }
-                .buttonStyle(.plain)
-                if engine.transport == .stopped {
-                    RecordArmToggle(recorder: recorder,
-                                    armedHint: "A take will record when you start the click")
-                }
-            }
-            if engine.transport == .stopped {
-                RecordSetupHint(recorder: recorder, startPhrase: "when the click starts",
-                                bleedNote: "the click will be in the take")
-                MetronomeTakesLine(recorder: recorder) { showingTakes = true }
-            }
+            recordingStatus
+            transportButtons
+            transportNotes
         }
         .animation(.easeInOut(duration: 0.2), value: recorder.isArmed)
+    }
+
+    var recordingStatus: some View {
+        RecordingStatusView(recorder: recorder,
+                            bleedNudge: "The click is in the take. Headphones record just your playing.")
+    }
+
+    var transportButtons: some View {
+        HStack(spacing: 10) {
+            tapButton
+            if engine.transport != .stopped {
+                Button { endSession(); haptic(.medium) } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.futura(.title3))
+                        .foregroundStyle(PocketColor.textPrimary)
+                        .frame(width: 56, height: 56)
+                        .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Stop and reset")
+            }
+            Button { primaryTapped(); haptic(.medium) } label: {
+                Label(primaryLabel, systemImage: primarySymbol)
+                    .font(.futura(.headline))
+                    .foregroundStyle(PocketColor.background)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 56)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCTA))
+            }
+            .buttonStyle(.plain)
+            if engine.transport == .stopped {
+                RecordArmToggle(recorder: recorder,
+                                armedHint: "A take will record when you start the click")
+            }
+        }
+    }
+
+    /// Under the buttons while stopped: what arming a take will do, and the way back to the takes recorded here.
+    @ViewBuilder var transportNotes: some View {
+        if engine.transport == .stopped {
+            RecordSetupHint(recorder: recorder, startPhrase: "when the click starts",
+                            bleedNote: "the click will be in the take")
+            MetronomeTakesLine(recorder: recorder) { showingTakes = true }
+        }
     }
 
     /// Stopped → start the click, through `startClick` so an armed take begins first. Otherwise the

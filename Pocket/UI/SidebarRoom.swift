@@ -1,8 +1,8 @@
 import SwiftUI
 
 // What a screen in Home's stack says to the sidebar (ADR 0382 D3): I'm one of its rows; I need the room;
-// I'm holding work; your Metronome mustn't open over my sound. All of them do nothing on a phone, and
-// nothing in a sheet or a cover, which the sidebar is behind.
+// I'm holding work. All of them do nothing on a phone, and nothing in a sheet or a cover, which the sidebar is
+// behind.
 
 extension View {
     /// One of the sidebar's own screens. Where there's a sidebar there is no Back, since Home is a row in it,
@@ -20,12 +20,6 @@ extension View {
     /// `inBar: false` for a screen that hides the navigation bar and places `SidebarRoomButton` itself.
     func takesSidebarRoom(inBar: Bool = true) -> some View {
         modifier(TakesSidebarRoom(inBar: inBar))
-    }
-
-    /// The sidebar's Metronome opens over this screen, which doesn't disappear under it. For a sound or a
-    /// microphone the lock screen can't pause (`NowPlayingHub` pauses the rest).
-    func onMetronomeOver(_ covered: @escaping () -> Void, uncovered: @escaping () -> Void = {}) -> some View {
-        modifier(OnMetronomeOver(covered: covered, uncovered: uncovered))
     }
 
     /// While `unsaved`, a sidebar row asks *Leave without saving?* before it leaves this screen. `onLeave`
@@ -69,18 +63,6 @@ private struct TakesSidebarRoom: ViewModifier {
         guard let root, wants != holdsRoom else { return }
         holdsRoom = wants
         if wants { root.takeRoom() } else { root.giveRoom() }
-    }
-}
-
-private struct OnMetronomeOver: ViewModifier {
-    let covered: () -> Void
-    let uncovered: () -> Void
-    @Environment(RootNavigation.self) private var root: RootNavigation?
-
-    func body(content: Content) -> some View {
-        content.onChange(of: root?.showingMetronome == true) { _, isOver in
-            if isOver { covered() } else { uncovered() }
-        }
     }
 }
 

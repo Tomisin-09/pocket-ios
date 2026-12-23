@@ -11,9 +11,7 @@ final class IPadSidebarUITests: UITestCase {
     @MainActor
     private func launchOnIPad(_ orientation: UIDeviceOrientation, extraArguments: [String] = []) throws
         -> XCUIApplication {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar is the iPad's")
-        XCUIDevice.shared.orientation = orientation
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        try onIPad(orientation)
         return launchApp(extraArguments: extraArguments)
     }
 
@@ -28,16 +26,10 @@ final class IPadSidebarUITests: UITestCase {
         tap(show, until: row, in: app) && settled(row)
     }
 
-    @MainActor private func keepScreenshot(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
     /// The nav bar title each row leads to. The sidebar says *Song library*; the screen has always said *Library*.
-    private let places = [("Practice", "Practice"), ("Song library", "Library"), ("Journal", "Journal"),
-                          ("Toolkit", "Toolkit"), ("Puzzles", "Puzzles"), ("Settings", "Settings")]
+    private let places = [("Practice", "Practice"), ("Metronome", "Metronome"), ("Song library", "Library"),
+                          ("Journal", "Journal"), ("Toolkit", "Toolkit"), ("Puzzles", "Puzzles"),
+                          ("Settings", "Settings")]
 
     @MainActor
     func testEveryRowOpensItsScreen() throws {
@@ -55,15 +47,6 @@ final class IPadSidebarUITests: UITestCase {
                            "\(title) has a Back beside the sidebar")
             keepScreenshot("sidebar-\(title)")
         }
-
-        // A cover until its own slice (ADR 0382 D7): it opens over Settings and leaves Settings there.
-        row("Metronome", in: app).tap()
-        let presets = app.buttons["Presets"]
-        XCTAssertTrue(presets.waitForExistence(timeout: Self.uiTimeout), "the Metronome didn't open")
-        keepScreenshot("metronome")
-        app.buttons["Back"].firstMatch.tap()
-        XCTAssertTrue(waitForDisappearance(of: presets), "the Metronome didn't close")
-        XCTAssertTrue(row("Settings", in: app).isSelected, "the Metronome moved the screen under it")
 
         row("Home", in: app).tap()
         XCTAssertTrue(app.staticTexts["Ready to practice?"].waitForExistence(timeout: Self.uiTimeout))
@@ -105,10 +88,8 @@ final class IPadSidebarUITests: UITestCase {
     /// which is how a tapped reminder and *Jump back in* open too.
     @MainActor
     func testASongHidesTheSidebarAndSurvivesTurning() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar is the iPad's")
+        try onIPad()
         continueAfterFailure = false
-        XCUIDevice.shared.orientation = .landscapeLeft
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         let app = XCUIApplication()
         // Not `launchApp`: the song opens over Home and takes the seeding marker with it (`SharedAudioUITests`).
         app.launchArguments += [UITestHooks.launchArgument, UITestHooks.receiveSharedAudioArgument]

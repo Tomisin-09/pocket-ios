@@ -36,6 +36,19 @@ extension MetronomeView {
         }
     }
 
+    /// The same beside an iPad's tempo, in one row, so *Update* coming or going as a ramp climbs moves nothing.
+    @ViewBuilder
+    var loadedPresetRow: some View {
+        if let preset = loadedPreset {
+            HStack(spacing: 10) {
+                loadedChip(preset.name.isEmpty ? "Untitled" : preset.name)
+                if let change = MetronomePresetChange(preset: preset.setting, screen: screenSetting) {
+                    updateButton(preset, change: change).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+        }
+    }
+
     private func loadedChip(_ name: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: "bookmark.fill")

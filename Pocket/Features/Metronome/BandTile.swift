@@ -26,6 +26,8 @@ struct BandTile: View {
                     Text(name)
                         .font(.futura(.body))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)   // or a large text size breaks it mid-word
                 }
                 // Two lines, not one: "+5 every 4 bars, to 110" is the whole of what the ramp will
                 // do, and cut at the comma it lost the limit.

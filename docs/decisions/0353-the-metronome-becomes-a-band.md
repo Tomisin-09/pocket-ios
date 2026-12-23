@@ -23,6 +23,8 @@
   ADR 0364 (2026-12-13) — slice 3 is decided: a preset keeps the whole band, every part's switch,
   settings and level, the click's switch included, with the subdivision and the swing (0364 D1–D3).
   D7's rule that a visit always opens clicking stands. The rest stands.
+  ADR 0382 (2026-12-23) — on an iPad only (its D4): the ramp's settings stand open on the screen, so it has no
+  tile (D3) and no sheet (D4), and the click has a tile. The rest stands.
 - **Relates to:** 0352 (the drone: its synth, its schedule and its renderer, which this puts in the
   metronome) · 0325 (the timeline, which now reports downbeats as well as clicks, D5) · 0326 (the beat
   row and Time & feel, unchanged) · 0346 (presets, which save the band in slice 3) · 0287 (the take

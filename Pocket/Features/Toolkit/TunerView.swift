@@ -76,7 +76,6 @@ struct TunerView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { begin() } else { engine.stop() }
         }
-        .onMetronomeOver({ engine.stop(); stopReference() }, uncovered: begin)
         // Reference pitch is read live by the engine at map time, so pushing it on change re-names
         // pitches immediately — no need to re-install the tap (ADR 0115).
         .onChange(of: referenceA) { _, newHz in engine.referenceA = Double(newHz) }

@@ -12,8 +12,7 @@ struct RootView: View {
         } content: {
             HomeView(root: root)
         }
-        // Raised here rather than on Home's screen: a sidebar row opens it with any screen on top, and a
-        // cover can't rise from a screen that's covered.
+        // A phone's Metronome, over Home. An iPad's window can turn into a phone's and back with it up.
         .fullScreenCover(isPresented: $root.showingMetronome) { MetronomeView() }
         .environment(root)
     }

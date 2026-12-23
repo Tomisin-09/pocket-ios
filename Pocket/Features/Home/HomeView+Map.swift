@@ -80,10 +80,11 @@ extension HomeView {
     }
 
     /// The standalone metronome (plum, `PocketColor.metronome` — the one theme-invariant home
-    /// hue), presented full-screen (it owns its own navigation + dismiss, ADR 0043).
+    /// hue). On a phone it's presented full-screen, with its own navigation and dismiss (ADR 0043); where
+    /// there's a sidebar it's a place beside it (ADR 0382 D3).
     private var metronomeTile: some View {
         Button {
-            root.show(.metronome)
+            root.openMetronome()
         } label: {
             HomeTile(door: .metronome)
         }

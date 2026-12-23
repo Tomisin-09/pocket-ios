@@ -9,6 +9,7 @@ extension HomeView {
         Group {
             switch place {
             case .practice: PracticeView()
+            case .metronome: MetronomeView(isCover: false)
             case .library: LibraryView()
             case .journal: JournalTabView()
             case .toolkit: ToolkitView()

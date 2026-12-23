@@ -39,8 +39,8 @@ extension SidebarRow {
     var door: HomeDoor {
         switch self {
         case .home: .home
-        case .metronome: .metronome
         case .place(.practice): .practice
+        case .place(.metronome): .metronome
         case .place(.library): .library
         case .place(.journal): .journal
         case .place(.toolkit): .toolkit

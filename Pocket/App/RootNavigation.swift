@@ -13,7 +13,7 @@ final class RootNavigation {
     /// Home's stack, as far as the places go. A song, a run or a routine is pushed on top by the screen that
     /// opens it and isn't in here, which is why `show` pops as well as writing it.
     var path: [HomePlace] = []
-    /// The Metronome's cover, raised at the root so a sidebar row can open it over any screen.
+    /// A phone's Metronome, full screen over Home. Where there's a sidebar it's one of the places instead.
     var showingMetronome = false
     /// The file importer behind both **+** buttons, Home's and the sidebar's.
     var importingSong = false
@@ -45,19 +45,17 @@ final class RootNavigation {
     /// A sidebar row. The caller has already asked about unsaved work (`losing`).
     func show(_ row: SidebarRow) {
         sidebar.closeIfOver()
+        leaveHeldWork()
         switch row {
-        case .metronome:
-            // A cover, over whatever is open: nothing is left, so nothing is lost. But a song or a run under it
-            // would play on against the click, so it's paused, as the lock screen's pause does it.
-            NowPlayingHub.shared.perform(.pause)
-            showingMetronome = true
-        case .home:
-            leaveHeldWork()
-            go(to: [])
-        case .place(let place):
-            leaveHeldWork()
-            go(to: [place])
+        case .home: go(to: [])
+        case .place(let place): go(to: [place])
         }
+    }
+
+    /// Home's Metronome tile. Where there's a sidebar the Metronome is a place beside it, like the others: leaving
+    /// it ends the click, as Back does on a phone (ADR 0382 D3).
+    func openMetronome() {
+        if sidebar.isAvailable { show(.place(.metronome)) } else { showingMetronome = true }
     }
 
     /// The sidebar's **+**. The song that comes in opens over what's there, so the caller asks about unsaved

@@ -67,6 +67,8 @@ enum TempoReadout: CaseIterable {
     case stage
     /// While the click plays with no card, grown into its place (ADR 0363 D3).
     case stageAlone
+    /// On an iPad, stopped and playing (ADR 0382 D4).
+    case wide
 
     /// The digits' size, in points.
     var size: CGFloat {
@@ -74,6 +76,7 @@ enum TempoReadout: CaseIterable {
         case .stopped: 76
         case .stage: 72
         case .stageAlone: 88
+        case .wide: 120
         }
     }
 
@@ -83,6 +86,7 @@ enum TempoReadout: CaseIterable {
         case .stopped: 172
         case .stage: 136
         case .stageAlone: 176
+        case .wide: 236
         }
     }
 
