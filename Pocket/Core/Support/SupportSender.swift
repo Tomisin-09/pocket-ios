@@ -6,19 +6,19 @@ import Foundation
 /// sheet offers a different next step for each. Both carry a sentence written for a player rather than
 /// a log line, because this error is displayed — there is nowhere else for it to go.
 enum SupportSendError: Error, Equatable {
-    /// The request never reached Formspree: no connection, a timeout, a DNS failure.
+    /// The request never reached the server: no connection, a timeout, a DNS failure.
     case network
-    /// Formspree answered and refused — a malformed address, a tripped spam rule, or the monthly
-    /// submission cap reached. `detail` is its own message when it sent one.
+    /// The server answered and it didn't send: a malformed address, too many messages at once, or a
+    /// fault of ours. `detail` is its reason, when it gave one.
     case rejected(detail: String?)
 
     /// What the sheet shows. Both endings point at the plain-text address, which is the fallback that
     /// works when every other part of this feature doesn't (ADR 0161 D5).
     ///
-    /// The refusal **repeats Formspree's own reason when it gave one**. Verified against the live
-    /// endpoint, a bad address comes back as `"should be an email"` — which is correctable, so telling
-    /// the player only "trying again won't help" would be actively wrong. The reason is quoted rather
-    /// than rewritten because we cannot enumerate what it might say.
+    /// The refusal **repeats the server's own reason when it gave one**. A bad address comes back as
+    /// `"that email address doesn't look right"`, which the player can fix, so telling them only
+    /// "trying again won't help" would be actively wrong. The reason is quoted rather than rewritten so
+    /// that the server can say something new without an app update.
     var playerFacingMessage: String {
         switch self {
         case .network:
@@ -33,11 +33,9 @@ enum SupportSendError: Error, Equatable {
 
 /// Where a `SupportRequest` goes when the player taps Send (ADR 0161).
 ///
-/// **This protocol is the whole point of the Formspree decision being reversible.** ADR 0161 picks
-/// Formspree because no backend exists to extend and standing one up would still mean a third-party
-/// email vendor, a key to hold and a rate limiter to write. If that trade ever stops paying — the
-/// submission cap bites, or the endpoint gets scraped out of the binary and abused — replacing it is a
-/// second conformance and a different URL. No view, no test and no ADR has to move.
+/// **This seam is why replacing Formspree touched no view.** ADR 0161 took a form service to get a closed
+/// beta out, on the understanding that leaving it would be another conformance and another URL. ADR 0350
+/// was that: `SupportServerSender` took its place before the app went on sale.
 ///
 /// `Sendable` and free of the main actor: the send is awaited off the main thread from a `Task` the
 /// sheet owns, and the only main-actor work is the state the sheet flips when it returns.
@@ -45,32 +43,28 @@ protocol SupportSending: Sendable {
     func send(_ request: SupportRequest) async throws
 }
 
-/// Posts a support message to the Formspree form that already backs the marketing site's contact form
-/// and the beta guide's confusion reports (ADR 0161).
+/// Posts a support message to Red Moon's own server, which emails it to the support inbox and keeps
+/// nothing (ADR 0350). The other end is `infrastructure/support/handler.py`.
 ///
-/// **The endpoint is a public form URL that ships inside the binary**, and that is understood rather
-/// than overlooked — it is the same exposure the marketing site has had all along, and it holds no
-/// secret. It is not the parked `POCKET_API_HOST` and must not be pointed at it: that host is the
-/// Phase 4 Claude proxy, still a placeholder (`api.pocket.example.com`), and this feature deliberately
-/// does not wait on it.
+/// **The address ships inside the binary and holds no secret.** Someone who reads it out can send us
+/// junk, and the server's rate limit is what caps that. It is not `POCKET_API_BASE_URL`, which belongs to
+/// the parked Claude proxy and is empty in Release on purpose (`OracleEndpoint`).
 ///
-/// **The contract below was verified against the live endpoint on 2026-08-12**, not inferred from
-/// docs — worth doing, because the two callers that already use this form (the marketing site and the
-/// beta guide) both post `FormData`, so JSON was genuinely unproven here:
+/// What it answers:
 ///
-/// - Accepted: `200` with `{"next":"/thanks","ok":true}`
-/// - Refused:  `422` with
-///   `{"error":"Validation errors","errors":[{"code":"TYPE_EMAIL","field":"email","message":"should be an email"}]}`
-struct FormspreeSender: SupportSending {
-    /// The same form the site's contact page and the beta guide post to, so support messages from every
-    /// surface land in one inbox in one format. A valid compile-time literal.
-    static let defaultEndpoint = URL(string: "https://formspree.io/f/mbdweqar")!
+/// - Sent: `204`, with no body.
+/// - Refused: `422` with `{"errors": [{"field": "replyAddress", "message": "that email address …"}]}`.
+/// - Too many at once, or the email couldn't be sent: `429` or `502`, with no reason to show.
+struct SupportServerSender: SupportSending {
+    /// Every copy of the app carries this, so it has to go on answering for as long as any copy is in
+    /// use. A valid compile-time literal.
+    static let defaultEndpoint = URL(string: "https://api.redmoonpracticestudio.co.uk/v1/support")!
 
     let endpoint: URL
     /// Injected so the tests can drive a stubbed protocol without reaching the network.
     let session: URLSession
 
-    init(endpoint: URL = FormspreeSender.defaultEndpoint, session: URLSession = .shared) {
+    init(endpoint: URL = SupportServerSender.defaultEndpoint, session: URLSession = .shared) {
         self.endpoint = endpoint
         self.session = session
     }
@@ -78,12 +72,8 @@ struct FormspreeSender: SupportSending {
     func send(_ request: SupportRequest) async throws {
         var urlRequest = URLRequest(url: endpoint)
         urlRequest.httpMethod = "POST"
-        // Without `Accept: application/json` Formspree answers a *redirect to an HTML thank-you page*
-        // rather than a JSON verdict, which `URLSession` follows and reports as a 200 — every failure
-        // would look like a success. The header is what makes the response readable.
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Accept")
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.httpBody = try JSONEncoder().encode(request.formspreePayload)
+        urlRequest.httpBody = try JSONEncoder().encode(request.payload)
         urlRequest.timeoutInterval = 30
 
         let data: Data
@@ -102,17 +92,17 @@ struct FormspreeSender: SupportSending {
         }
     }
 
-    /// Formspree's failure body is `{"errors": [{"message": "…"}, …]}`. Best-effort by design: the
-    /// status code has already decided the outcome, and this only sharpens what the player is told.
+    /// A refusal's body is `{"errors": [{"message": "…"}, …]}`. Best-effort by design: the status code
+    /// has already decided the outcome, and this only sharpens what the player is told.
     static func firstErrorMessage(in data: Data) -> String? {
-        try? JSONDecoder().decode(FormspreeFailure.self, from: data).errors?
+        try? JSONDecoder().decode(SupportRefusal.self, from: data).errors?
             .compactMap(\.message).first
     }
 }
 
-/// Formspree's failure body: `{"errors": [{"message": "…"}, …]}`. File-scoped rather than nested
-/// inside `firstErrorMessage` only because the nesting depth trips SwiftLint.
-private struct FormspreeFailure: Decodable {
+/// A refusal's body: `{"errors": [{"message": "…"}, …]}`. File-scoped rather than nested inside
+/// `firstErrorMessage` only because the nesting depth trips SwiftLint.
+private struct SupportRefusal: Decodable {
     struct Item: Decodable { let message: String? }
     let errors: [Item]?
 }

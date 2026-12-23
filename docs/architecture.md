@@ -2630,7 +2630,7 @@ empty, because that line was Home's only word about adding a first song.
   bare host). The row's subtitle is the host, derived locally: **nothing here touches the network**.
   Fetching a page title or a favicon would be a new outbound request made against the player's
   private practice data — a privacy-policy change, not a nicety — and the app's one outbound request
-  (Formspree, ADR 0161) stays one.
+  (the contact form, ADR 0161) stays one.
   The **clipboard** is treated the same way. The paste affordance is a SwiftUI `PasteButton`, not a
   `Button` that reads `UIPasteboard`: the first build read the pasteboard *inside `body`* so the
   control could name the site it would paste, which raises the system **Allow Paste?** prompt on
@@ -3360,7 +3360,7 @@ limits drawing a **new** one, never re-reading the one you have.
 **The only door is Home ▸ Learn** (D16). Not the Journal, whose ADR 0144 D2 trust argument a paid
 door would undo; not the Toolkit, whose whole proposition is being gate-free.
 
-## Outbound network (Core/Support, ADR 0161)
+## Outbound network (Core/Support, ADRs 0161 and 0350)
 
 The app makes exactly one kind of outbound call, and only when the player types it and taps Send:
 **a support message**, from Settings ▸ Help & About ▸ Contact Support. (Until ADR 0239 there was a
@@ -3368,10 +3368,19 @@ second, the Aptabase analytics of ADR 0120 / 0147.)
 
 `SupportRequest` is the pure value type (message, reply address, `SupportDiagnostics`) carrying
 validation and the payload; it has no SwiftUI and no `URLSession`, so both are unit-tested away from
-the form and the network. `SupportSending` is the one-method seam; `FormspreeSender` posts JSON to the
-shared Formspree form (the same one the marketing site and beta guide use), and `RecordingSupportSender`
-backs tests and previews. Swapping Formspree for our own endpoint is a second conformance and a
-different URL — that reversibility is the reason ADR 0161 could defer building a backend.
+the form and the network. `SupportSending` is the one-method seam; `SupportServerSender` posts JSON to
+Red Moon's own server, and `RecordingSupportSender` backs tests and previews.
+
+**The server** (`infrastructure/support/`, ADR 0350) is the only one Red Moon runs:
+
+    app → API Gateway (rate limit) → Lambda in London (`handler.py`) → SES → support@decooperations.co.uk
+
+It emails the message and stores nothing, and its logs hold a request ID, a status and a reason code. The
+player's address is only ever the Reply-To, and the function's role can email that one inbox and nobody
+else. Its address, `https://api.redmoonpracticestudio.co.uk/v1/support`, is built into every copy of the
+app, so it can't change. It isn't `POCKET_API_BASE_URL`, which is the parked proxy's and empty in Release.
+The app's tests and the server's share one sample message, `PocketTests/Fixtures/support-message.json`, so
+neither side can change the fields alone.
 
 **The diagnostics are shown on screen before sending**, and the sheet and the payload both read
 `SupportDiagnostics.summary` so they cannot drift. Nothing from the library is ever attached.

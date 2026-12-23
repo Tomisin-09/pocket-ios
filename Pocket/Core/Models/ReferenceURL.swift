@@ -7,7 +7,7 @@ import Foundation
 /// predicate that breaks silently.
 ///
 /// **No network, ever.** Nothing in this type fetches a title, a favicon or a thumbnail. ADR 0167
-/// records why: the app makes exactly one outbound request today (Formspree, ADR 0161), and
+/// records why: the app makes exactly one outbound request today (the contact form, ADR 0161), and
 /// resolving link metadata would be a new network call made against the player's private practice
 /// data — a privacy-policy change, not a nicety. The subtitle is derived from the string in hand.
 enum ReferenceURL {

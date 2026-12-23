@@ -13,32 +13,13 @@ import SwiftUI
 /// two doors (ADR 0145 D1). Still true one level deeper.
 struct AboutSection: View {
     @Environment(\.moonTheme) private var theme
-    /// Injected so previews drive a `RecordingSupportSender` rather than the live endpoint. The
-    /// default is the real one, so `SettingsView` stays a plain `AboutSection()`.
-    var sender: SupportSending = FormspreeSender()
-
-    /// The sheet is hosted **here** because the row that presents it lives in this file. It was
-    /// originally here to keep `SettingsView` under SwiftLint's 400-line ceiling; that reason expired
-    /// with ADR 0162's hub split, and the better one it always also had is the one that remains.
-    @State private var showingContactSupport = false
+    /// Opens the contact form. The page presents it, not this section (`AboutSettingsView` says why).
+    let contactSupport: () -> Void
 
     /// Optional on purpose. The recorder is a `@State` at the `PocketApp` root and reaches here
     /// through the environment; the non-optional form **traps** in every preview and in the settings
     /// UI tests, which build this section without an app root above it (ADR 0183).
     @Environment(DiagnosticsRecorder.self) private var recorder: DiagnosticsRecorder?
-
-    /// The literal is `AppSettings.attachDiagnosticsDefault`, not `false`, because a `@AppStorage`
-    /// uses the value it declares for an unset key and does not consult the accessor beside it.
-    @AppStorage(AppSettings.Key.attachDiagnostics)
-    private var attachDiagnostics = AppSettings.attachDiagnosticsDefault
-
-    /// What travels with a support message, and the **only** route a diagnostic ever takes off the
-    /// device: the setting is on, and there is something to report. Read here rather than inside the
-    /// sheet so the sheet stays presentable with neither the recorder nor the preference present.
-    private var diagnosticLine: String? {
-        guard attachDiagnostics else { return nil }
-        return recorder?.supportLine
-    }
 
     var body: some View {
         Section {
@@ -59,13 +40,15 @@ struct AboutSection: View {
             // in the "How do I get help?" answer (ADR 0145) and matters more now, not less: the form
             // can fail *out loud*, and when it does it needs somewhere to send the player.
             Button {
-                showingContactSupport = true
+                contactSupport()
             } label: {
                 LabeledContent("Contact Support") {
                     Image(systemName: "envelope")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                // Without it only the words and the envelope take a tap, and the space between them doesn't.
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isButton)
@@ -132,9 +115,6 @@ struct AboutSection: View {
                 .padding(.top, 16)
                 .accessibilityLabel("Red Moon")
         }
-        .sheet(isPresented: $showingContactSupport) {
-            ContactSupportSheet(sender: sender, diagnosticLine: diagnosticLine)
-        }
     }
 
     /// Marketing version from the bundle (`MARKETING_VERSION`), e.g. "0.0.1".
@@ -171,6 +151,6 @@ struct AboutSection: View {
 
 #Preview {
     NavigationStack {
-        Form { AboutSection() }
+        Form { AboutSection(contactSupport: {}) }
     }
 }

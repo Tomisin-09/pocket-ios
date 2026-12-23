@@ -1,6 +1,6 @@
 # Privacy Policy — Red Moon Practice
 
-_Last updated: 9 December 2026_
+_Last updated: 23 December 2026_
 
 Red Moon Practice ("the app") is a guitar and bass practice tool, free to download with one optional
 paid plan, published by **Deco
@@ -96,10 +96,11 @@ you tap Send, and it sends only these things:
   the form, in full, before you send.
 - **One optional line about crashes**, described next.
 
-The form is delivered by Formspree, which passes it to our support inbox. Because
-your message arrives attached to an address you chose to give us, we treat all of
-it as linked to you: you can ask us to delete it, at the address at the foot of
-this policy.
+The form goes to our own server, which Amazon Web Services runs for us in London. It
+emails your message to our support inbox, which Google hosts, and keeps no copy.
+Because your message arrives attached to an address you chose to give us, we treat
+all of it as linked to you: you can ask us to delete it, at the address at the foot
+of this policy.
 
 ### Crash and freeze reports
 

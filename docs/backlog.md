@@ -150,34 +150,6 @@ ADR 0354 made Today's session one question and put the goals on one sheet. Left 
   `sessions/goal-editor`, `sessions/review`, `reference/practice-hub`, `reference/long-term-goals`,
   and `getting-started/goals-card` (its subtitle now names *Today's session ▸ Edit goals*).
 
-## The Practice log revamp, then daily practice summaries (decided 2026-12-08, ADR 0349)
-
-Tomisin's order: start once PR #507 (`pocket-521`) merges, which it did on 2026-12-09. Mockups are on the canvas's *Lighter*
-page, https://claude.ai/artifact/9TxjkhSYJUQ9WT5c2q7m1Q: boards 1, 2, 4 and 5. Board 3, *Send my
-summary*, is **not** built, because sending is automatic under ADR 0349. Its printed lines become
-*Settings ▸ Privacy ▸ What's sent*.
-
-1. **The Practice log revamp.** Its own branch and its own ADR. That ADR reopens 0186's rejected
-   summary (*November, in full*) and amends 0171 D6/D7 and 0295 D1 (Goals, with time, and no bars).
-   It sends nothing. It builds what the summary reuses: the parts of the day (*When you play*) and
-   minutes by template. One definition each, used by both.
-2. **The backend.** Handed to a cloud engineer: `infrastructure/practice-summaries/README.md`, with
-   `summary.schema.json` and `support.schema.json`. Settle that file's nine questions with them first.
-   The dev stage comes first. The support route (ADR 0350) follows the summary routes on dev. It can go
-   live before summaries do, because it needs only its own privacy policy change. Then
-   `FormspreeSender` is replaced and deleted. The website's form stays on Formspree.
-3. **Summaries in the app, against dev.**
-   - `PracticeSummary`, the closed type, with the schema test and the lint rule;
-   - App Attest;
-   - sending when the app opens;
-   - the sheet after a first practice, in two modes;
-   - the note under the first-run questions;
-   - *Settings ▸ Privacy*.
-4. **The professional check** (0349 D14), before anything goes to prod.
-5. **The server's prod stage, then the texts:** the privacy policy (`docs/` and the `site` branch's
-   `app/privacy/`), `PrivacyInfo.xcprivacy`, the App Store label, the listing copy, the FAQ, the
-   manual and the review notes. Only then the build that sends.
-
 ## A UI flake: *Spider Walk isn't in the picker* (logged 2026-12-06, to fix)
 
 `SongExercisesUITests.testTheExercisesRowOpensTheListLinksADrillAndCountsIt`
@@ -4477,8 +4449,8 @@ not code. Re-run the audit any time with the `/ready-to-ship` skill.
   make an Oracle call at all until ADR 0187 S4 fills it in. An absent address is a
   stronger guard than a fake hostname somebody has to remember to replace.
   **The "zero `URLSession` in V1" line is retired** (ADR 0161): the in-app contact
-  form posts to Formspree, which is a fixed third-party form endpoint and
-  deliberately *not* `POCKET_API_HOST`. The narrower rule that replaces it: the
+  form posts to Red Moon's own support server (ADR 0350; Formspree until 1.7), at
+  a fixed address that is deliberately *not* `POCKET_API_HOST`. The narrower rule that replaces it: the
   only outbound calls are opt-in analytics and a support message the player typed
   and sent by hand. Any third — especially one that sends without an explicit tap
   — needs its own ADR, its own `NSPrivacyCollectedDataTypes` entry **and** a

@@ -74,7 +74,7 @@ final class SettingsHubUITests: UITestCase {
     /// XCUITest cannot go. Nor can any test assert the *other* half of ADR 0214 — whether iOS drew the
     /// system prompt — because `requestReview()` never reports back.
     @MainActor
-    func testHelpAndAboutOffersAWayToRate() throws {
+    func testHelpAndAboutOffersAWayToRateAndToWriteToUs() throws {
         let app = launchApp()
 
         let gear = app.buttons["Settings"].firstMatch
@@ -100,6 +100,14 @@ final class SettingsHubUITests: UITestCase {
         shot.name = "help-and-about"
         shot.lifetime = .keepAlways
         add(shot)
+
+        // Contact Support opens from the middle of its row, where `tap()` lands: a plain button takes a tap
+        // only where it draws something, so this row did nothing between its words and its envelope.
+        let contactRow = app.buttons["Contact Support"].firstMatch
+        XCTAssertTrue(contactRow.exists, "Contact Support row missing from Help & About")
+        contactRow.tap()
+        XCTAssertTrue(app.navigationBars["Contact support"].waitForExistence(timeout: Self.uiTimeout),
+                      "the middle of the Contact Support row didn't open the form")
     }
 
     /// The first element of any type whose accessibility label begins with `prefix` — robust to whether

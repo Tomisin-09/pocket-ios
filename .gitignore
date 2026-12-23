@@ -47,6 +47,7 @@ infrastructure/**/*.tfstate
 infrastructure/**/*.tfstate.*
 infrastructure/**/*.tfvars
 !infrastructure/**/*.example.tfvars
+infrastructure/**/backend.hcl
 
 # macOS
 .DS_Store

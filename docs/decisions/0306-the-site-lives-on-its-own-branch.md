@@ -10,6 +10,8 @@
   `site` branch, not `laundry-pickup-project@uk-site`, and the pages answer at `/manual/…`, not
   `/redmoon/manual/…`. D5's reasoning stands with `site` where it says `uk-site`, and a pull request
   into `site` is now the gate: a push to a work branch no longer publishes. D1–D4 otherwise stand.
+- **Amended by:** ADR 0350 (2026-12-23) — the beta guide is off the site and its addresses redirect to
+  Support, so its feedback no longer posts to Formspree. The support address is unchanged.
 - **Relates to:** ADR 0165 (the manual quotes the app; the site renders it) · ADR 0133 (why `main`'s
   CI must not grow a paths filter; this keeps the site out of `main` altogether instead) ·
   ADR 0292 (the Blood Moon tokens the site takes from the app)

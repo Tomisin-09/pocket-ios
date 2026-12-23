@@ -1,19 +1,19 @@
 import XCTest
 @testable import Pocket
 
-/// `FormspreeSender`'s half of ADR 0161 — the request it builds and the verdict it reads back.
+/// `SupportServerSender`'s half of ADR 0350 — the request it builds and the verdict it reads back. The
+/// server's half is `infrastructure/support/test_handler.py`.
 ///
-/// Driven through a stubbed `URLProtocol`, so **no test here touches the network**. That matters more
-/// than usual: the live endpoint delivers to a real support inbox on a 50-submission monthly plan, and
-/// a test suite that posted to it would burn the allowance and spam the inbox on every CI run.
+/// Driven through a stubbed `URLProtocol`, so **no test here touches the network**. The live address
+/// emails a real support inbox, and a suite that posted to it would fill that inbox on every CI run.
 ///
-/// The case worth understanding is `testAnHTTPFailureIsRejectedNotNetwork`. Formspree answers a refusal
+/// The case worth understanding is `testAnHTTPFailureIsRejectedNotNetwork`. The server answers a refusal
 /// with a 4xx *response*, not a transport error, so a sender that only caught thrown errors would call
 /// every refusal a success. The two are told apart because the sheet offers a different next step for
 /// each.
-final class FormspreeSenderTests: XCTestCase {
+final class SupportServerSenderTests: XCTestCase {
 
-    private let endpoint = URL(string: "https://formspree.example/f/test")!
+    private let endpoint = URL(string: "https://support.example/v1/support")!
 
     private var request: SupportRequest {
         SupportRequest(
@@ -25,10 +25,10 @@ final class FormspreeSenderTests: XCTestCase {
         )
     }
 
-    private func sender() -> FormspreeSender {
+    private func sender() -> SupportServerSender {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
-        return FormspreeSender(endpoint: endpoint, session: URLSession(configuration: configuration))
+        return SupportServerSender(endpoint: endpoint, session: URLSession(configuration: configuration))
     }
 
     override func tearDown() {
@@ -38,8 +38,8 @@ final class FormspreeSenderTests: XCTestCase {
 
     // MARK: - The request that goes out
 
-    func testSendsJSONByPOSTAndAsksForAJSONVerdict() async throws {
-        StubURLProtocol.respond(status: 200, body: Data(#"{"ok":true}"#.utf8))
+    func testSendsJSONByPOST() async throws {
+        StubURLProtocol.respond(status: 204, body: Data())
 
         try await sender().send(request)
 
@@ -47,25 +47,22 @@ final class FormspreeSenderTests: XCTestCase {
         XCTAssertEqual(sent.httpMethod, "POST")
         XCTAssertEqual(sent.url, endpoint)
         XCTAssertEqual(sent.value(forHTTPHeaderField: "Content-Type"), "application/json")
-        // Without this header Formspree redirects to an HTML thank-you page instead of answering
-        // with a verdict, and `URLSession` follows the redirect — every refusal would read as a 200.
-        XCTAssertEqual(sent.value(forHTTPHeaderField: "Accept"), "application/json")
     }
 
     func testTheBodyIsThePayload() async throws {
-        StubURLProtocol.respond(status: 200, body: Data(#"{"ok":true}"#.utf8))
+        StubURLProtocol.respond(status: 204, body: Data())
 
         try await sender().send(request)
 
         let body = try XCTUnwrap(StubURLProtocol.lastBody)
         let decoded = try XCTUnwrap(try JSONSerialization.jsonObject(with: body) as? [String: String])
-        XCTAssertEqual(decoded, request.formspreePayload)
+        XCTAssertEqual(decoded, request.payload)
     }
 
     // MARK: - The verdict that comes back
 
-    func testATwoHundredIsASuccess() async throws {
-        StubURLProtocol.respond(status: 200, body: Data(#"{"ok":true}"#.utf8))
+    func testAnEmptyTwoOhFourIsASuccess() async throws {
+        StubURLProtocol.respond(status: 204, body: Data())
         try await sender().send(request)
     }
 
@@ -77,11 +74,15 @@ final class FormspreeSenderTests: XCTestCase {
                                           .rejected(detail: "Email is invalid"))
     }
 
-    func testARejectionWithNoReadableBodyStillRejects() async {
-        // The status code decides the outcome; the detail only sharpens the wording.
-        StubURLProtocol.respond(status: 500, body: Data("<html>nope</html>".utf8))
+    func testARejectionWithNoReasonStillRejects() async {
+        // The status code decides the outcome; the detail only sharpens the wording. The first is what
+        // the server answers when the email can't be sent, the second what API Gateway answers over the
+        // rate limit: its `message` is for a developer, and must not reach the player.
+        for (status, body) in [(502, ""), (429, #"{"message":"Too Many Requests"}"#)] {
+            StubURLProtocol.respond(status: status, body: Data(body.utf8))
 
-        await XCTAssertThrowsSupportError(try await sender().send(request), .rejected(detail: nil))
+            await XCTAssertThrowsSupportError(try await sender().send(request), .rejected(detail: nil))
+        }
     }
 
     func testATransportFailureIsNetwork() async {
@@ -106,33 +107,33 @@ final class FormspreeSenderTests: XCTestCase {
     }
 
     func testRejectionRepeatsTheReasonWhenThereIsOne() {
-        // Verified against the live endpoint: a bad address returns "should be an email", which the
-        // player *can* fix. Swallowing it and saying only "that didn't send" would hide the fix.
-        let message = SupportSendError.rejected(detail: "should be an email").playerFacingMessage
-        XCTAssertTrue(message.contains("should be an email"))
+        // A bad address is something the player *can* fix. Swallowing the reason and saying only "that
+        // didn't send" would hide the fix.
+        let reason = "that email address doesn't look right"
+        XCTAssertTrue(SupportSendError.rejected(detail: reason).playerFacingMessage.contains(reason))
     }
 
     func testTheLiveErrorBodyIsDecoded() {
-        // The exact 422 body the live endpoint returned for an invalid address, pinned verbatim so a
-        // change in Formspree's error shape fails here rather than silently blanking the reason.
-        let body = Data(#"{"error":"Validation errors","errors":[{"code":"TYPE_EMAIL","#.utf8)
-            + Data(#""field":"email","message":"should be an email"}]}"#.utf8)
-        XCTAssertEqual(FormspreeSender.firstErrorMessage(in: body), "should be an email")
+        // The exact 422 body the live server returned for an invalid address, pinned verbatim so a
+        // change in its shape fails here rather than silently blanking the reason.
+        let body = Data(#"{"errors": [{"field": "replyAddress", "#.utf8)
+            + Data(#""message": "that email address doesn't look right"}]}"#.utf8)
+        XCTAssertEqual(SupportServerSender.firstErrorMessage(in: body),
+                       "that email address doesn't look right")
     }
 
     func testAnUnreadableErrorBodyYieldsNoReason() {
-        XCTAssertNil(FormspreeSender.firstErrorMessage(in: Data("<html>nope</html>".utf8)))
+        XCTAssertNil(SupportServerSender.firstErrorMessage(in: Data("<html>nope</html>".utf8)))
     }
 
     // MARK: - The live endpoint
 
-    func testTheDefaultEndpointIsTheSharedFormOverHTTPS() {
-        // The same form the marketing site's contact page and the beta guide post to — one inbox, one
-        // format. HTTPS is asserted because an http:// endpoint would be blocked by ATS at runtime
-        // and would ship a support message in the clear.
-        XCTAssertEqual(FormspreeSender.defaultEndpoint.scheme, "https")
-        XCTAssertEqual(FormspreeSender.defaultEndpoint.absoluteString,
-                       "https://formspree.io/f/mbdweqar")
+    func testTheDefaultEndpointIsOurOwnServerOverHTTPS() {
+        // Written out rather than read back: every copy of the app that ships carries this address, so a
+        // change to it strands them. Terraform's `domain` is the other half
+        // (`infrastructure/support/variables.tf`).
+        XCTAssertEqual(SupportServerSender.defaultEndpoint.absoluteString,
+                       "https://api.redmoonpracticestudio.co.uk/v1/support")
     }
 
     /// `XCTAssertThrowsError` has no async form that reads well, and the failure this checks is a typed

@@ -4,12 +4,11 @@
 - **Date:** 2026-08-12
 - **Supersedes:** the `mailto:` Contact Support row introduced with ADR 0145. The plain-text address
   that ADR 0145 required in the "How do I get help?" answer **stands, and matters more** — see D5.
-- **Amended by:** ADR 0350 (proposed 2026-12-09, waiting on the server its companion ADR proposes).
-  **D4**: in-app support messages go to Red Moon's own server, which emails them to the same inbox
-  through Amazon SES, and `FormspreeSender` is deleted at the switch. The website's form stays on
-  Formspree. **D2**'s last address check moves to our server and is still only a shape check. **D7**'s
-  order (policy first, then the build) and **D8**'s live verification apply again. D1, D3, D5 and D6
-  stand.
+- **Amended by:** ADR 0350 (2026-12-23, before the app went on sale). **D4**: in-app support messages go
+  to Red Moon's own server, which emails them to the support inbox through Amazon SES.
+  `FormspreeSender` is gone. **D2**'s last address check moves to our server and is still only a shape
+  check. **D7**'s order (policy first, then the build) and **D8**'s live verification applied again. D1,
+  D3, D5 and D6 stand.
 - **Relates to:** ADR 0120 / ADR 0147 (analytics, and the only other thing this app sends anywhere) ·
   ADR 0002 (the AI proxy backend, which this deliberately does **not** wait for) · ADR 0092 (the AI
   charter's "audio never leaves the device" promise, which this does not touch) · **ADR 0183**
@@ -209,7 +208,8 @@ See D2.
   message the player typed and sent by hand.**
 - `AboutSection` grows a `sender` dependency, defaulted to `FormspreeSender()` so `SettingsView` is
   unchanged. The sheet is hosted there rather than in `SettingsView`, which sits just under
-  SwiftLint's 400-line ceiling.
+  SwiftLint's 400-line ceiling. *(Since ADR 0350 both are `AboutSettingsView`'s: a sheet on a `Section` has
+  one presenter for each row, and the form could close itself as it opened.)*
 - A failed send **keeps the sheet open with every character intact**. Losing a written message to a
   dropped connection would be a second failure on top of the first, and the player would have no idea
   the first had happened.
