@@ -44,6 +44,7 @@ struct FreeformBlockPreview: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        .readableRows()
         .navigationTitle(exercise.name.isEmpty ? "Your own practice" : exercise.name)
         .navigationBarTitleDisplayMode(.inline)
         .tint(PocketColor.practice)

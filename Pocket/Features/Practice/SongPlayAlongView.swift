@@ -47,6 +47,7 @@ struct SongPlayAlongView: View {
             Spacer()
         }
         .padding(24)
+        .readableWidth()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
@@ -167,6 +168,7 @@ struct SongPlayAlongView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 16)
         .padding(.top, 8)
+        .readableWidth()
         .background(PocketColor.background.opacity(0.95))
     }
 

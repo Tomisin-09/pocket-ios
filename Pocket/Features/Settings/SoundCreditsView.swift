@@ -62,6 +62,7 @@ struct SoundCreditsView: View {
                 Text("None of these makers is connected with Red Moon or endorses it.")
             }
         }
+        .readableRows()
         .navigationTitle("Sound credits")
         .navigationBarTitleDisplayMode(.inline)
     }

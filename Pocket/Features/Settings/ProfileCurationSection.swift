@@ -147,6 +147,7 @@ struct GenreMultiSelectView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Genres")
         .navigationBarTitleDisplayMode(.inline)

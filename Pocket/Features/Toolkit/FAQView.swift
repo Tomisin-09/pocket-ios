@@ -57,6 +57,7 @@ struct FAQView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Help & FAQs")
         .navigationBarTitleDisplayMode(.inline)

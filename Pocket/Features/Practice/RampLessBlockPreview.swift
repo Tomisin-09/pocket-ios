@@ -90,6 +90,7 @@ struct RampLessBlockPreview: View {
                 }
             }
             .padding(24)
+            .readableWidth()
         }
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(loop.name.isEmpty ? mode.label : loop.name)

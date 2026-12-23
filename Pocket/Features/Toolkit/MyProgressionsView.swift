@@ -64,6 +64,7 @@ struct MyProgressionsView: View {
             }
         }
         .scrollContentBackground(.hidden)
+        .readableRows()
     }
 
     /// Its name, the chords in the key it was written in, and the numerals that move it anywhere.

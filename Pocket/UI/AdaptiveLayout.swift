@@ -21,6 +21,16 @@ enum PocketLayout {
     static func contentWidth(available: CGFloat, cap: CGFloat = readableContentWidth) -> CGFloat {
         min(available, cap)
     }
+
+    /// What a form or a grouped list, which is `List`'s own style, keeps at its sides on an iPad.
+    static let groupedInset: CGFloat = 20
+
+    /// The margin a list leaves on each side to hold its rows to that column, or nil where the window is no wider than
+    /// it, so the system's own margins stand there. `inset` is what the list's style keeps inside the column.
+    static func rowMargin(available: CGFloat, inset: CGFloat) -> CGFloat? {
+        let beside = (available - contentWidth(available: available)) / 2
+        return beside > 0 ? beside + inset : nil
+    }
 }
 
 extension View {
@@ -50,6 +60,29 @@ extension View {
     func readableWidth(_ cap: CGFloat = PocketLayout.readableContentWidth) -> some View {
         frame(maxWidth: cap)
             .frame(maxWidth: .infinity)
+    }
+
+    /// Holds a list's or a form's rows to that same column (ADR 0382 D4). The list keeps the whole window, so its ground
+    /// fills it, and a drag that starts beside the rows scrolls them, as it does in a scroll view whose content takes
+    /// `readableWidth()`. A phone's lists keep the margins they had.
+    ///
+    /// It goes straight on the list. What's pinned over it, a bar or a toast, takes `readableWidth()` of its own.
+    ///
+    /// - Parameter inset: 0 for a plain list, whose rows reach the column's edges.
+    func readableRows(inset: CGFloat = PocketLayout.groupedInset) -> some View {
+        modifier(ReadableRows(inset: inset))
+    }
+}
+
+/// `readableRows`: margins, worked out from the width the list was given.
+private struct ReadableRows: ViewModifier {
+    let inset: CGFloat
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.horizontal, PocketLayout.rowMargin(available: width, inset: inset), for: .scrollContent)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 }
 

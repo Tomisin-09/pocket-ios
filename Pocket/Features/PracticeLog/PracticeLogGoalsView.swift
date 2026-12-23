@@ -46,8 +46,8 @@ struct PracticeLogGoalsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .readableWidth()
         }
-        .readableWidth()
         .navigationTitle("Goals")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())

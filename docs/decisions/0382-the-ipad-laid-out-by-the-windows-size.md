@@ -21,7 +21,7 @@
   built on `pocket-574-ipad-metronome`, the same day. Three things in it are my calls, for Tomisin to confirm or
   overturn: leaving the Metronome ends its session (D3), a *Click* tile stands where the canvas drew a *Ramp*
   one, and *Start ramp* is at the top of the ramp's settings (both D4). Its Journal is built on
-  `pocket-575-ipad-journal`, the same day.
+  `pocket-575-ipad-journal`, and slice 6 (the lists and forms) on `pocket-576-ipad-readable-pages`, the same day.
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
@@ -362,6 +362,17 @@ As the mockup shows them:
     3. Home's *This week* strip still opens the whole log (0208). It's the only way to it upright.
 - **The Library, Practice, Toolkit, Puzzles and Settings:** 0105's readable-width cap, with more
   columns in their grids.
+  - *Set in slice 6,* 2026-12-23: those five had the cap already. What they open didn't, and stretched its rows
+    across the whole window: the exercise, routine and loop lists, a routine's page, My tabs, My progressions,
+    References, the glossary, Help, and the forms and run screens around them. They all take 0105's 700 pt now.
+    1. **The column is the rows', and the page is the window's.** A list keeps the whole window and holds its rows in
+       with margins (`readableRows`), so its ground has no edges and a drag that starts beside the rows scrolls them.
+       An iPad is held by its edges, and there are 107 pt beside the column on an 11-inch on its side, 198 on a
+       13-inch. A scroll view does the same with the cap inside it. The Library, Settings, the Journal and the
+       practice log had the cap outside what scrolls, so they changed with the rest.
+    2. **A bar pinned to a list stands in the column with it,** as *Start* does under a routine's blocks, on a ground
+       as wide as the window.
+    3. **My chords is the one grid among them:** two columns on a phone, four in the readable width.
 - **Sheets:** the content-heavy ones take `.presentationSizing(.page)`. 0105 gave the chord picker, the
   automator and the routine picker as examples. The modifier needs iOS 18, and the app supports iOS 17,
   so it sits behind `#available`. The other sheets stay form sheets.
@@ -442,7 +453,8 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   checks that Start and Pause move nothing, that a loop's paused chart stays in its pane, and that a tap on a
   routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player, and
   `IPadMetronomeUITests` that the metronome's buttons move nothing, on its side and upright.
-  `IPadJournalUITests` checks that the log stands beside the timeline and pages there. No UI
+  `IPadJournalUITests` checks that the log stands beside the timeline and pages there, and `IPadPagesUITests` that
+  a drag beside a list's rows scrolls them. No UI
   test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and the
   player's and a run's at every size are `SongPlayerLayoutTests`' and `RunPanesTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own

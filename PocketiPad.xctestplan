@@ -19,6 +19,7 @@
       "selectedTests": [
         "IPadJournalUITests",
         "IPadMetronomeUITests",
+        "IPadPagesUITests",
         "IPadRunUITests",
         "IPadSidebarUITests",
         "IPadSongPlayerUITests",

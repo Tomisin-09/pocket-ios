@@ -59,8 +59,8 @@ struct MonthRecapView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            .readableWidth()
         }
-        .readableWidth()
         .navigationTitle("\(monthName), in full")
         .navigationBarTitleDisplayMode(.inline)
         .background(PocketColor.background.ignoresSafeArea())

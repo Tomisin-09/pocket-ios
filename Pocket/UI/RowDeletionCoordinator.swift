@@ -168,6 +168,7 @@ private struct PocketRowUndoHost: ViewModifier {
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
+                    .readableWidth()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

@@ -151,6 +151,7 @@ extension JournalTabView {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .readableRows(inset: 0)
             // Cleared as it is consumed, so asking for the same day twice scrolls twice — with the
             // value left set, the second request would be no change at all and simply not fire.
             .onChange(of: scrollTarget) { _, day in

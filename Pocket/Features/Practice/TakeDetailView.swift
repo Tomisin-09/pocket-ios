@@ -64,6 +64,7 @@ struct TakeDetailView: View {
                 detailsSection
             }
             .padding(20)
+            .readableWidth()
         }
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(take.displayTitle)

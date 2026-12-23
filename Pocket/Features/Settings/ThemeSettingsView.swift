@@ -32,7 +32,7 @@ struct ThemeSettingsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }
-        .settingsScreen(title: "Theme")
+        .settingsScreen(title: "Theme", inset: 0)
         // One sheet at the body root, never on a card (the iOS 18 row-sheet trap).
         .sheet(item: $wallFor) { theme in
             PlanGated(.theme, presentation: .modal) {

@@ -35,6 +35,7 @@ struct GlossaryView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .readableRows()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Glossary")
         .navigationBarTitleDisplayMode(.inline)
@@ -60,6 +61,11 @@ struct GlossaryView: View {
 }
 
 #Preview("Glossary") {
+    NavigationStack { GlossaryView() }
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Glossary — iPad, beside the sidebar", traits: .fixedLayout(width: 914, height: 790)) {
     NavigationStack { GlossaryView() }
         .preferredColorScheme(.dark)
 }

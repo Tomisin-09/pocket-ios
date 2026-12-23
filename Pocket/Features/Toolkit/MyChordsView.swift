@@ -24,8 +24,9 @@ struct MyChordsView: View {
 
     @State private var building = false
 
-    /// Two columns of diagrams read as a library without crowding the four-fret boxes.
-    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    /// Two columns of diagrams on any iPhone, which read as a library without crowding the four-fret boxes, and
+    /// four in an iPad's readable column (ADR 0382 D4).
+    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 14)]
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
@@ -71,6 +72,7 @@ struct MyChordsView: View {
                 }
             }
             .padding(20)
+            .readableWidth()
         }
     }
 
@@ -158,6 +160,7 @@ struct MyChordDetailView: View {
                 .font(.futura(.subheadline, weight: .semibold))
             }
             .padding(20)
+            .readableWidth()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())

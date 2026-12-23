@@ -58,6 +58,7 @@ struct ImproviseView: View {
                                     placeholder: "What came out? "
                                         + "(e.g. the b5 works over the turnaround)")
             }
+            .readableRows()
         }
         // The lock screen's stop finishes the take before the bed stops, as ■ does (ADR 0304).
         .onAppear { player.onRemoteStop = finishTake }

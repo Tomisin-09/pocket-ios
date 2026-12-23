@@ -128,7 +128,7 @@ struct RampLessBlockChrome: ViewModifier {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+            .readableWidth()
             // Down to the screen's edge, and not out under the routine's list beside it (ADR 0382 D4).
             .background(.ultraThinMaterial, ignoresSafeAreaEdges: .bottom)
             .overlay(alignment: .top) { Divider() }

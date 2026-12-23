@@ -183,8 +183,6 @@ struct JournalTabView: View {
                 // the empty state, and a host applied inside either branch would take the toast with it.
                 .pocketRowUndoHost(rowDeletion)
                 .renameTakeAlert($renaming, context: modelContext)
-                // A readable column in a wide window; on a phone, all of it (ADR 0105).
-                .readableWidth()
             if Self.showsLog(in: root?.sidebar.layout, isThread: thread != nil,
                              largeText: typeSize.isAccessibilitySize) {
                 PracticeLogColumn()
@@ -203,10 +201,10 @@ struct JournalTabView: View {
 
     private func feedScreen(_ feed: Feed) -> some View {
         VStack(spacing: 0) {
-            scopePicker
+            scopePicker.readableWidth()
             // Above the practice-log row and always on when there is history, because it carries the
             // Show chip — the thing ADR 0190 D8 requires to be legible without opening anything.
-            monthRail(feed)
+            monthRail(feed).readableWidth()
             // **No Practice log row** since ADR 0208 — Home's *This week* strip is the door now, and
             // two doors to one screen is what ADR 0176 was tidying up. The band it occupied is the
             // band the month rail spends, so the screen carries the same amount above the list as it
