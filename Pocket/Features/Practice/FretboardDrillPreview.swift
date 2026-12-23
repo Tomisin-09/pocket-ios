@@ -55,9 +55,21 @@ struct FretboardDrillPreview: View {
     var playingChord: Binding<Int?>?
 
     private var isAnimating: Bool { (animates && !reduceMotion) || isPlayingOnce }
+    @Environment(\.runShapeSize) private var size
+
+    /// Between the board and the line under it.
+    static let paceSpacing: CGFloat = 8
+
+    /// The line itself, a step larger in an iPad's card (`RunShapeCardFrame`, which keeps its place while a run
+    /// plays).
+    static func paceLine(bpm: Int, isInPanes: Bool) -> some View {
+        Text(paceNote(bpm: bpm))
+            .font(.futura(isInPanes ? .footnote : .caption))
+            .foregroundStyle(PocketColor.textSecondary)
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Self.paceSpacing) {
             Group {
                 if isAnimating {
                     TimelineView(.animation) { context in
@@ -69,9 +81,7 @@ struct FretboardDrillPreview: View {
             }
             // Outside the timeline, so it isn't redrawn every frame. Hidden, not removed, while the board
             // stands still, so a Play once doesn't push the rows under it down and back.
-            Text(Self.paceNote(bpm: Int(pace)))
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
+            Self.paceLine(bpm: Int(pace), isInPanes: size.isInPanes)
                 .opacity(isAnimating ? 1 : 0)
                 .accessibilityHidden(!isAnimating)
                 .accessibilityIdentifier("fretboard.previewPace")

@@ -9,31 +9,15 @@ import SwiftUI
 struct PracticeSettingsRow: View {
     /// `RampSummary.header` — *76 → 90 · reach 95 · back to 85 BPM*.
     let summary: String
+    /// In the card beside the drill, on an iPad on its side (`RunSettingRow`).
+    var inCard = false
     let onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Practice Settings")
-                        .font(.futura(.subheadline, weight: .semibold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                    Text(summary)
-                        .font(.futura(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            // The whole row is the target, the gap between the words and the chevron included.
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Practice settings")
-        .accessibilityValue(summary)
-        .accessibilityHint("Shapes each phase of the run")
+        RunSettingRow(title: "Practice Settings", detail: summary, inCard: inCard, onOpen: onOpen)
+            .accessibilityLabel("Practice settings")
+            .accessibilityValue(summary)
+            .accessibilityHint("Shapes each phase of the run")
     }
 }
 

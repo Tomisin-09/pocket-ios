@@ -34,18 +34,22 @@ struct RoutineStairs: View {
     /// clips the tallest bar. The phone's 96 pt everywhere but a run screen on an iPad, which keeps the bars in
     /// proportion to their width (`RunScreenLayout`, ADR 0382 D4) through `barHeight(_:)`.
     var barAreaHeight: CGFloat = RunScreenLayout.phoneStairsHeight
+    /// Its words a step larger, in a run's two panes on an iPad, which is read from further away.
+    var hasLargeWords = false
 
-    /// The same staircase with its bars this tall.
-    func barHeight(_ height: CGFloat) -> RoutineStairs {
+    /// The same staircase with its bars this tall, and its words a step larger in two panes.
+    func barHeight(_ height: CGFloat, largeWords: Bool = false) -> RoutineStairs {
         var stairs = self
         stairs.barAreaHeight = height
+        stairs.hasLargeWords = largeWords
         return stairs
     }
 
-    private static let labelStripHeight: CGFloat = 15
+    private var wordStyle: Font.TextStyle { hasLargeWords ? .footnote : .caption2 }
+    private var labelStripHeight: CGFloat { hasLargeWords ? 18 : 15 }
     /// Height of the phase-caption row below the bars — a touch taller than the top signpost strip so
     /// descenders ("warm-up") don't clip.
-    private static let captionHeight: CGFloat = 18
+    private var captionHeight: CGFloat { hasLargeWords ? 21 : 18 }
 
     /// How bright a given bar reads: the plateau reached is lit and the rest dim while paused; in the
     /// stopped preview every bar sits at one even weight. ADR 0131's pre-light of the next plateau went with
@@ -76,7 +80,7 @@ struct RoutineStairs: View {
     /// is a single interval.
     private var dwellIndex: Int? { phaseRanges[.command]?.lowerBound }
 
-    private var chartHeight: CGFloat { barAreaHeight + Self.labelStripHeight + 4 }
+    private var chartHeight: CGFloat { barAreaHeight + labelStripHeight + 4 }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -108,7 +112,7 @@ struct RoutineStairs: View {
             captionRow
             if let lengthLine {
                 Text(lengthLine)
-                    .font(.futura(.caption2))
+                    .font(.futura(wordStyle))
                     .monospacedDigit()
                     .foregroundStyle(PocketColor.textSecondary)
                     .accessibilityLabel("Run length \(lengthLine)")
@@ -150,7 +154,7 @@ struct RoutineStairs: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .frame(height: Self.captionHeight)
+        .frame(height: captionHeight)
     }
 
     /// How a phase's caption reads. With a row open, only that phase's is in the tint; otherwise
@@ -177,7 +181,7 @@ struct RoutineStairs: View {
         let width = Self.groupWidth(of: range, widths: metrics.widths, spacing: metrics.spacing)
         if width >= Self.minCaptionWidth {
             Text(text)
-                .font(.futura(.caption2, weight: weight))
+                .font(.futura(wordStyle, weight: weight))
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -253,9 +257,9 @@ struct RoutineStairs: View {
     private func dwellLabel(low: Int, span: Int, widths: [CGFloat], spacing: CGFloat) -> some View {
         if let dwell = dwellIndex {
             let barTop = chartHeight - barAreaHeight * heightFraction(plateaus[dwell].bpm, low, span)
-            let labelY = max(Self.labelStripHeight / 2, barTop - Self.labelStripHeight / 2 - 2)
+            let labelY = max(labelStripHeight / 2, barTop - labelStripHeight / 2 - 2)
             Text(unit.signpost(plateaus[dwell].bpm))
-                .font(.futura(.caption2, weight: .semibold))
+                .font(.futura(wordStyle, weight: .semibold))
                 .foregroundStyle(tint)
                 .fixedSize()
                 .position(x: Self.centerX(of: dwell..<(dwell + 1), widths: widths, spacing: spacing),
@@ -269,29 +273,6 @@ struct RoutineStairs: View {
     private static func centerX(of range: Range<Int>, widths: [CGFloat], spacing: CGFloat) -> CGFloat {
         let leading = (0..<range.lowerBound).reduce(CGFloat(0)) { $0 + widths[$1] + spacing }
         return leading + groupWidth(of: range, widths: widths, spacing: spacing) / 2
-    }
-}
-
-/// What a run screen measures to size its step chart on an iPad (ADR 0382 D4), through `RunScreenLayout`: its
-/// own size, the height it shows between its navigation bar (or the routine's strip) and its transport, and its
-/// content's height with the bars that content was laid out with. On a phone it comes to the phone's 96 pt.
-struct RunStairsMeasure: Equatable {
-    var screen: CGSize = .zero
-    var shown: CGFloat = 0
-    private var content: CGFloat = 0
-    private var contentBars: CGFloat = 0
-
-    /// The bars' height, the phone's until the content has been measured with the chart in it.
-    var bars: CGFloat {
-        let room = content > 0 ? RunScreenLayout.stairsRoom(shown: shown, content: content, bars: contentBars) : 0
-        return RunScreenLayout(screen: screen).stairsHeight(screen: screen, room: room)
-    }
-
-    /// The content measured `height` tall, with the chart in it at the bars it has now: those it was laid out with.
-    mutating func laidOut(content height: CGFloat) {
-        let laidOutBars = bars
-        content = height
-        contentBars = laidOutBars
     }
 }
 

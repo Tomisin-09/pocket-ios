@@ -9,7 +9,7 @@ extension LoopRunView {
     var transport: some View {
         VStack(spacing: 10) {
             // See the twin comment in `ExerciseRunView` — a readout, not a control (ADR 0179).
-            if routineContext?.recordsTake == true { RecordingStatusView(recorder: recorder) }
+            if routineContext?.recordsTake == true || panes != nil { RecordingStatusView(recorder: recorder) }
             transportControls
         }
         .padding(.horizontal, 24)

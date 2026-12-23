@@ -23,6 +23,7 @@ struct LoopRunView: View {
     var routineContext: RoutineRunContext?
     @State var model: LoopRunModel
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dynamicTypeSize) var typeSize
 
     // Local edit state (percent of original), seeded on appear, committed only on Start.
     @State var working = 0
@@ -48,6 +49,8 @@ struct LoopRunView: View {
     @State var openPhase: RampPhase? = .command
     /// Whether the routine count-in overlay is showing (routine mode only) — gates the run start.
     @State var showCountIn = false
+    /// The block starts itself and hasn't yet: its audio is still loading (`maybeAutoStart`).
+    @State var awaitsAutoStart: Bool
     @State var seeded = false
     /// The practice journal sheet — authoring lives here now (ADR 0058), reachable from the nav bar.
     @State var showingJournal = false
@@ -71,14 +74,16 @@ struct LoopRunView: View {
     /// Practice-take recording over this loop (ADR 0069, slice 2) — mic-only capture that rides the
     /// running transport, owned so it can be finalized on run-stop / screen exit.
     @State var recorder = RecordingController()
-    /// What sizes an iPad's step chart: the screen, and the room it has left (ADR 0382 D4).
-    @State private var stairsMeasure = RunStairsMeasure()
+    /// What lays the screen out on an iPad: its size, and the room its transport leaves (ADR 0382 D4).
+    @State var measure = RunScreenMeasure()
+    /// Plays the last take from the right pane, on an iPad on its side.
+    @State var takePlayback = TakePlayback()
 
     var current: LoopSetupState {
         LoopSetupState(working: working, command: command, shape: shape,
                        targetOverride: targetOverride, backoffOverride: backoffOverride)
     }
-    private var isDirty: Bool { baseline.map { $0 != current } ?? false }
+    var isDirty: Bool { baseline.map { $0 != current } ?? false }
 
     /// Playback-speed bounds as integer percent — `TempoMath`'s axis, so this ceiling moves with the
     /// waveform slider and the automator ramp rather than diverging from them (ADR 0124).
@@ -88,6 +93,7 @@ struct LoopRunView: View {
         self.loop = loop
         self.routineContext = routineContext
         _model = State(initialValue: LoopRunModel(loop: loop))
+        _awaitsAutoStart = State(initialValue: routineContext?.autoStart == true)
     }
 
     var isRunning: Bool { model.isRunning }
@@ -103,51 +109,52 @@ struct LoopRunView: View {
     }
 
     @ViewBuilder private var gatedScreen: some View {
+        let panes = panes
         // The wrapper is what lets the running note card scroll clear of the keyboard (N5) — the
         // composer is nested two levels down and reaches its scroll container through the environment.
         KeyboardFollowingScroll {
             ScrollView {
-                VStack(spacing: 22) {
+                VStack(spacing: RunPanes.spacing) {
                     if isRunning {
-                        liveReadout
-                        RecordingStatusView(recorder: recorder)
-                    } else {
-                        PracticeSettingsRow(summary: practiceSettings.summary.header,
-                                            onOpen: openSettings)
+                        liveReadout(in: panes)
+                        if panes == nil { RecordingStatusView(recorder: recorder) }
+                    } else if panes == nil {
+                        PracticeSettingsRow(summary: practiceSettings.summary.header, onOpen: openSettings)
                     }
-                    // Shown stopped or paused; while it plays the line under the tempo (ADR 0371 D1, D4).
-                    if model.transport != .playing {
-                        stairs.barHeight(stairsMeasure.bars)
+                    // Shown stopped or paused; while it plays the line under the tempo (ADR 0371 D1, D4). In two
+                    // panes a paused run's stands beside the tempo, which stays where it is (ADR 0382 D4).
+                    if showsStairs, !isRunning || panes == nil {
+                        stairs.barHeight(measure.bars(in: panes), largeWords: panes != nil)
+                            .runScreenChart(in: panes, measure: $measure)
                     }
-                    if !isRunning, isDirty { saveChangesButton }
-                    if isRunning { runNoteCard }
-                    if showsReviewBar {
-                        PracticeReviewBar(journalCount: loop.journal.count,
-                                          takesCount: loop.recordings.count,
-                                          onJournal: { showingJournal = true },
-                                          onTakes: { showingTakes = true })
-                            .padding(.top, 4)
+                    if panes == nil {
+                        if !isRunning, isDirty { saveChangesButton }
+                        if isRunning { runNoteCard }
+                        if showsReviewBar {
+                            PracticeReviewBar(journalCount: loop.journal.count,
+                                              takesCount: loop.recordings.count,
+                                              onJournal: openJournal, onTakes: openTakes)
+                                .padding(.top, 4)
+                        }
                     }
                 }
-                .padding(24)
+                .runScreenContent(in: panes, measure: $measure, hasChart: showsStairs)
                 .animation(.easeInOut(duration: 0.2), value: isDirty)
-                // With the chart in it, the room the chart has; without, it says nothing about the chart.
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                    if model.transport != .playing { stairsMeasure.laidOut(content: height) }
-                }
             }
             // What the screen shows between its navigation bar, or the routine's strip, and its transport: the
             // scroll view's own height, without its insets, which are the window's (`ExerciseRunView`).
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stairsMeasure.shown = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measure.shown = $0 }
             .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(panes == nil ? .automatic : .basedOnSize)
         }
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Capture wherever the review bar's Journal isn't (ADR 0221 D7): while running, and inside
-            // a routine, where there was once no way to write anything at all (ADR 0142).
-            if !showsReviewBar {
+            // a routine, where there was once no way to write anything at all (ADR 0142) — unless the
+            // right pane has a field for it.
+            if !showsReviewBar, panes == nil || routineContext != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     QuickJournalButton(isPresented: $showingQuickNote)
                 }
@@ -155,8 +162,8 @@ struct LoopRunView: View {
         }
         .routineSessionChrome(routineContext)
         .safeAreaInset(edge: .bottom) { transport }
-        // Read, not laid out: the screen under the navigation bar, transport and all.
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { stairsMeasure.screen = $0 }
+        .runScreenSide(in: panes, measure: $measure) { sidePane(in: panes) }
+        .reportsAside(aside, to: routineContext, openSettings: openSettings, save: saveChanges)
         .overlay { if showCountIn { RoutineCountInOverlay(onComplete: countInFinished) } }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         .onAppear { seedIfNeeded(); armIfBlockRecords() }
@@ -168,7 +175,7 @@ struct LoopRunView: View {
             // nothing here to reorder.
             if !running { finishTakeIfNeeded() }   // run stopped ⇒ never leave a take recording
         }
-        .onDisappear { finishTakeIfNeeded(); model.stop() }
+        .onDisappear { finishTakeIfNeeded(); model.stop(); takePlayback.stop() }
         .endsTakeOnInterruption(finishTakeIfNeeded)
         .reportsUnsavedTake(recorder)
         .sheet(isPresented: $showingJournal) {
@@ -200,104 +207,8 @@ struct LoopRunView: View {
         }
     }
 
-    // MARK: - Live readout (running)
-
-    private var liveReadout: some View {
-        VStack(spacing: 18) {
-            VStack(spacing: 2) {
-                // At the metronome's size, as the exercise's (ADR 0371 D4, D5).
-                RunTempoFigure("\(model.currentPercent)%")
-                Text("of original tempo")
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-                Text("loop \(model.elapsedReps + 1)")
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.practice)
-                    .contentTransition(.numericText())
-                // What the ramp does next, in passes and % of original (ADR 0371 D4).
-                if let words = RunRampWords.of(routine, elapsedBars: Double(model.elapsedReps), passes: true) {
-                    RampLineText(words: words).padding(.top, 6)
-                }
-                // How far through the run, while it plays; paused, the staircase says it (D1, D7).
-                if model.transport == .playing,
-                   let marks = RunStepMarks(steps: routine.plateaus.count, current: model.currentPlateau(in: routine)) {
-                    RunStepMarksRow(marks: marks).padding(.top, 12)
-                }
-            }
-            if model.isLoading {
-                ProgressView().tint(PocketColor.practice)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Playing at \(model.currentPercent) percent of original tempo")
-    }
-
-    /// Inline capture **while the loop is playing** (ADR 0142). The trainer's running screen is one
-    /// number, a caption and a staircase — there is room here, and the note you want is usually the
-    /// one you'd otherwise lose between this pass and the Done screen. The sheet stays available in
-    /// the nav bar for the drills whose running screen has no room (a fretboard board, a chord grid).
-    private var runNoteCard: some View {
-        JournalNoteComposer(owner: .loop(loop), kind: .note,
-                            header: "Note this run",
-                            placeholder: "What's working, what's fighting back?",
-                            style: .card)
-    }
-
-    // MARK: - Setup (stopped)
-
-    /// **Practice Settings**, a row per phase in % of original and passes (ADR 0221 D8) — the exercise
-    /// run's rows and sheet (ADR 0366 D6), so the two can't word a phase differently. The edits still
-    /// live in this view's state until Start or Save (ADR 0057).
-    ///
-    /// The command hold it reports as played is read off `routine`, not `shape`, so inside a generated
-    /// session it describes the ramp fitted to the block rather than the stored recipe (ADR 0129).
-    private var practiceSettings: PracticeSettingsPanel {
-        PracticeSettingsPanel(
-            openPhase: $openPhase, shape: $shape,
-            startAt: PhaseTempoControl(value: working, onStep: { adjustWorking(by: $0) },
-                                       onType: { setWorking($0) }),
-            command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
-                                       onType: { setCommand($0) }),
-            reach: reachControl, settleAt: settleAtControl,
-            playedDwell: routine.dwellIntervals,
-            tempoUnit: .percent, holdUnit: .passes,
-            unitsPerInterval: LoopCommandRamp.passesPerInterval,
-            tint: PocketColor.practice, onToggle: { haptic(.light) })
-    }
-
-    private func openSettings() {
-        showSettings = true
-        haptic(.light)
-    }
-
-    /// The run's staircase in % of original: on the screen while stopped or paused (ADR 0371 D1), and pinned
-    /// in the Practice Settings sheet, which lights the open row's phase on its copy (ADR 0366 D2, D3).
-    private var stairs: RoutineStairs {
-        RoutineStairs(plateaus: routine.plateaus, command: routine.command,
-                      tint: PocketColor.practice, unit: .percent,
-                      currentIndex: model.currentPlateau(in: routine),
-                      lengthLine: RunLength.loop(routine, regionSeconds: loop.regionSeconds))
-    }
-
-    /// Persist the tuning without starting a run (ADR 0057) — shown only while the setup differs
-    /// from what's stored. A subtle filled capsule, distinct from the outlined Promote and the
-    /// filled Start pill. Leaving still discards *unsaved* edits.
-    private var saveChangesButton: some View {
-        Button(action: saveChanges) {
-            Label("Save changes", systemImage: "checkmark.circle.fill")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Capsule().fill(PocketColor.practiceCircleWash))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Save changes to this loop")
-        .transition(.opacity.combined(with: .move(edge: .top)))
-    }
-
-    // The bottom transport lives in `LoopRunView+Transport.swift` — this file's struct body is
+    // What the screen shows while the loop plays and before Start is in `LoopRunView+Readout.swift`, the right pane of
+    // two in `+Panes` and the bottom transport in `+Transport`: this file's struct body is
     // at the 250-line cap CI's `--strict` lint enforces.
 }
 
@@ -308,8 +219,7 @@ struct LoopRunView: View {
         .preferredColorScheme(.dark)
 }
 
-// An 11-inch iPad on its side (ADR 0382 D4): the step chart as tall as its share of the screen's height, or the
-// room it has left.
+// An 11-inch iPad on its side (ADR 0382 D4): two panes, the speed and the step chart on the left.
 #Preview("Loop run — iPad on its side") {
     let loop = Loop(name: "Chorus solo", start: 0.2, end: 0.4, speed: 0.7, repeats: 0)
     loop.commandTempo = 0.85

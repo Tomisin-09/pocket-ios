@@ -41,8 +41,11 @@ struct RoutineSessionCursor: Equatable {
     /// 0-based index of the current block; equals `total` once every block has run.
     private(set) var index: Int
     /// 1-based run within the current block — the "2" in "Rep 2 of 3". Resets to `1` on every block
-    /// change (advance past the last rep, skip, or retreat).
+    /// change (advance past the last rep, skip, retreat, or jump).
     private(set) var rep: Int
+    /// The blocks that ran to the end of their last rep: what an iPad's list of a routine's blocks ticks (ADR
+    /// 0382 D4). A block skipped or jumped away from isn't one, and one gone back to stays one.
+    private(set) var finished: Set<Int> = []
 
     /// Number of playable blocks — never negative.
     var total: Int { reps.count }
@@ -84,7 +87,13 @@ struct RoutineSessionCursor: Equatable {
     /// complete, so the cursor never runs past the end.
     mutating func advance() {
         guard !isComplete else { return }
-        if rep < reps[index] { rep += 1 } else { rep = 1; index += 1 }
+        if rep < reps[index] {
+            rep += 1
+        } else {
+            finished.insert(index)
+            rep = 1
+            index += 1
+        }
     }
 
     /// **User skip** — jump to the next block, abandoning any remaining reps of the current one.
@@ -99,5 +108,14 @@ struct RoutineSessionCursor: Equatable {
     mutating func retreat() {
         if index > 0 { index -= 1 }
         rep = 1
+    }
+
+    /// **User jump** — to any block, from its first rep, leaving the current one as `skip` does (ADR 0382 D4: a
+    /// tap on a block in an iPad's list). A no-op on the current block, on one that isn't there, and once the
+    /// session is complete.
+    mutating func jump(to target: Int) {
+        guard !isComplete, target != index, reps.indices.contains(target) else { return }
+        rep = 1
+        index = target
     }
 }

@@ -122,6 +122,45 @@ final class FretboardDrillTests: XCTestCase {
                        FretWindow(lowestFret: narrow.displayLowestFret, span: narrow.displayFretSpan))
     }
 
+    // MARK: - A wider board (ADR 0382 D4)
+
+    /// The neck a wide board adds goes half each side, and never past either end of the neck.
+    func testAWidenedWindowAddsNeckEachSide() {
+        func widened(_ low: Int, _ span: Int, to fewest: Int) -> [Int] {
+            let window = FretWindow(lowestFret: low, span: span).widened(toAtLeast: fewest)
+            return [window.lowestFret, window.lowestFret + window.span - 1]
+        }
+        XCTAssertEqual(widened(5, 4, to: 6), [4, 9], "a box on 5 to 8 sits in the middle")
+        XCTAssertEqual(widened(5, 4, to: 7), [4, 10], "an odd one goes above")
+        XCTAssertEqual(widened(1, 4, to: 6), [1, 6], "at the nut it all goes above")
+        XCTAssertEqual(widened(2, 4, to: 8), [1, 8], "or as much as the nut leaves no room for")
+        XCTAssertEqual(widened(21, 4, to: 6), [19, 24], "at the top of the neck it goes below")
+        XCTAssertEqual(widened(20, 4, to: 6), [19, 24])
+        XCTAssertEqual(widened(22, 4, to: 6), [20, 25], "a window already past the 24th keeps its own top")
+    }
+
+    func testAWindowWithEnoughFretsIsLeftAlone() {
+        for window in [FretWindow(lowestFret: 5, span: 4), FretWindow(lowestFret: 3, span: 8)] {
+            for fewest in 0...window.span { XCTAssertEqual(window.widened(toAtLeast: fewest), window) }
+        }
+        XCTAssertLessThanOrEqual(6, FretboardDrill.comfortableFretSpan, "a board that follows the hand stays as it is")
+    }
+
+    /// Whatever it adds, every note the window showed is still in it, and so is an open string.
+    func testAWidenedWindowStillShowsTheShape() {
+        for low in 1...21 {
+            for span in 1...4 {
+                let window = FretWindow(lowestFret: low, span: span), wider = window.widened(toAtLeast: 6)
+                XCTAssertEqual(wider.span, 6)
+                for fret in low..<(low + span) {
+                    XCTAssertTrue(wider.shows(FretNote(string: 0, fret: fret)), "fret \(fret) of \(window)")
+                }
+                let open = FretNote(string: 0, fret: 0)
+                if window.shows(open) { XCTAssertTrue(wider.shows(open)) }
+            }
+        }
+    }
+
     func testGentleClimbThatFitsTheComfortableBoardNeverFollows() {
         // The reported case: a 1-2-3-4 pattern climbing +1 fret per pass over 4 passes lives entirely
         // in frets 1–7 (≤ the comfortable board), so the window must stay static the whole walk — no

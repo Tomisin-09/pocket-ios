@@ -20,12 +20,13 @@ struct MoveArrow: Shape {
     /// The centre of the note lit now, and how far its dot reaches.
     var to: CGPoint
     var toRadius: CGFloat
+    /// Over the phone's size, on a larger board (`RunShapeSize`).
+    var scale: CGFloat = 1
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        guard let head = Self.head(from: from, fromRadius: fromRadius, to: to, toRadius: toRadius) else {
-            return path
-        }
+        guard let head = Self.head(from: from, fromRadius: fromRadius, to: to, toRadius: toRadius, scale: scale)
+        else { return path }
         path.move(to: head.left)
         path.addLine(to: head.tip)
         path.addLine(to: head.right)
@@ -50,7 +51,9 @@ struct MoveArrow: Shape {
     /// Where the head goes for a move from one dot to another, or `nil` when it doesn't fit in the gap
     /// between their edges (or the two are the same place). It is centred in that gap, not between the
     /// centres, since the lit dot is drawn larger than the one left behind.
-    static func head(from: CGPoint, fromRadius: CGFloat, to: CGPoint, toRadius: CGFloat) -> Head? {
+    static func head(from: CGPoint, fromRadius: CGFloat, to: CGPoint, toRadius: CGFloat,
+                     scale: CGFloat = 1) -> Head? {
+        let depth = Self.depth * scale, halfWidth = Self.halfWidth * scale, clearance = Self.clearance * scale
         let deltaX = to.x - from.x, deltaY = to.y - from.y
         let distance = (deltaX * deltaX + deltaY * deltaY).squareRoot()
         guard distance > 0 else { return nil }

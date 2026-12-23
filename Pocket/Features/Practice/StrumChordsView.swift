@@ -33,6 +33,7 @@ struct StrumChordsView: View {
     @State private var anchoredBeat = -1
     @AppStorage(AppSettings.Key.exerciseAnimates) private var animates = AppSettings.exerciseAnimatesDefault
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.runShapeSize) private var size
 
     /// The active chord index, measured from the anchored origin, or `nil` before it's anchored.
     private var activeChordIndex: Int? {
@@ -41,8 +42,9 @@ struct StrumChordsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 18) {
-            chordSurface
+        VStack(spacing: RunShapeSize.laneSpacing) {
+            ChordNowAndNext(progression: sheet.chordProgression, activeIndex: activeChordIndex, withLane: true,
+                            tint: tint)
             strumSurface
         }
         .onChange(of: engine.currentBeat) { _, newValue in
@@ -70,46 +72,18 @@ struct StrumChordsView: View {
         beatOnset = .now
     }
 
-    // MARK: - Chord surface (borrows `ChordChangeView`'s layout, sharing this view's origin)
-
-    @ViewBuilder
-    private var chordSurface: some View {
-        let index = activeChordIndex ?? 0
-        let progression = sheet.chordProgression
-        let current = progression.change(at: index)?.voicing
-        let next = progression.nextIndex(after: index).flatMap { progression.change(at: $0)?.voicing }
-        let isRunning = activeChordIndex != nil
-
-        HStack(alignment: .top, spacing: 24) {
-            if let current {
-                ChordDiagramView(voicing: current, isActive: isRunning, tint: tint)
-                    .frame(maxWidth: 190)
-                    .animation(.easeInOut(duration: 0.15), value: current)
-            }
-            if let next {
-                VStack(spacing: 6) {
-                    Text(isRunning ? "Next" : "Get ready")
-                        .font(.futura(.caption, weight: .semibold))
-                        .foregroundStyle(PocketColor.textSecondary)
-                    ChordDiagramView(voicing: next, isActive: false, tint: tint)
-                        .frame(maxWidth: 120)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .animation(.easeInOut(duration: 0.15), value: index)
-    }
-
     // MARK: - Strum surface (borrows `StrummingLaneView`'s sub-beat interpolation, same origin)
 
     @ViewBuilder
     private var strumSurface: some View {
+        let scale = size.laneScale(withChords: true)
         if animates && !reduceMotion {
             TimelineView(.animation) { context in
-                StrumLane(pattern: sheet.strumPattern, activeIndex: activeSlot(at: context.date), tint: tint)
+                StrumLane(pattern: sheet.strumPattern, activeIndex: activeSlot(at: context.date), tint: tint,
+                          scale: scale)
             }
         } else {
-            StrumLane(pattern: sheet.strumPattern, activeIndex: nil, tint: tint)
+            StrumLane(pattern: sheet.strumPattern, activeIndex: nil, tint: tint, scale: scale)
         }
     }
 

@@ -226,6 +226,18 @@ final class RoutineSessionPlayer {
         beginCurrentStage()
     }
 
+    /// Jump to the block at `index` (user-initiated, ADR 0382 D4), leaving this one as `skip` does: nothing is
+    /// logged, no Done screen, and a rest's countdown stops. No-op on the block the session is on.
+    func jump(to index: Int) {
+        guard !isFinished, index != cursor.index, stages.indices.contains(index) else { return }
+        stopRestTimer()
+        cursor.jump(to: index)
+        beginCurrentStage()
+    }
+
+    /// Whether the block at `index` has run to its end in this session.
+    func hasFinished(blockAt index: Int) -> Bool { cursor.finished.contains(index) }
+
     private func beginCurrentStage() {
         guard let stage = current else { state = .finished; return }
         if stage.kind == .rest { beginRest() } else { state = .running }

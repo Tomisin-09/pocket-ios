@@ -32,15 +32,48 @@ struct ChordChangeView: View {
     }
 
     var body: some View {
+        ChordNowAndNext(progression: progression, activeIndex: activeIndex, tint: tint)
+            .onChange(of: engine.automatorCountdown) { _, countdown in
+                // The count-in just cleared → this beat is the first musical downbeat; anchor the progression.
+                if countdown == nil { anchorToDownbeat() }
+            }
+            .onAppear {
+                // No count-in (or already cleared before this appeared) → anchor now; else wait, above.
+                if engine.automatorCountdown == nil { anchorToDownbeat() }
+            }
+    }
+
+    /// Pin the progression's origin to the beat the count-in clears (or on appear when there is none),
+    /// so chord 1 gets its full hold starting on the first musical downbeat. Idempotent.
+    private func anchorToDownbeat() {
+        guard originBeat == nil else { return }
+        originBeat = max(0, engine.currentBeat)
+    }
+}
+
+/// The chord playing, large, and the next one small beside it. `ChordChangeView`'s whole surface and the upper
+/// half of `StrumChordsView`'s, which keep the time: this only draws which change is active.
+struct ChordNowAndNext: View {
+    let progression: ChordProgression
+    /// The change playing, or `nil` before the run's first downbeat, when the first stands waiting.
+    let activeIndex: Int?
+    /// Whether a strumming lane shares the card, and its height, on an iPad on its side.
+    var withLane = false
+    var tint: Color = PocketColor.practice
+    @Environment(\.runShapeSize) private var size
+
+    var body: some View {
         let index = activeIndex ?? 0
         let current = progression.change(at: index)?.voicing
         let next = progression.nextIndex(after: index).flatMap { progression.change(at: $0)?.voicing }
         let isRunning = activeIndex != nil
+        let height = size.isInPanes ? size.chordsHeight(withLane: withLane) : nil
+        let widths = size.playingChordWidths(rowHeight: height)
 
-        return HStack(alignment: .top, spacing: 24) {
+        HStack(alignment: .top, spacing: 24) {
             if let current {
                 ChordDiagramView(voicing: current, isActive: isRunning, tint: tint)
-                    .frame(maxWidth: 190)
+                    .frame(maxWidth: widths.now)
                     .animation(.easeInOut(duration: 0.15), value: current)
             }
             if let next {
@@ -49,27 +82,13 @@ struct ChordChangeView: View {
                         .font(.futura(.caption, weight: .semibold))
                         .foregroundStyle(PocketColor.textSecondary)
                     ChordDiagramView(voicing: next, isActive: false, tint: tint)
-                        .frame(maxWidth: 120)
+                        .frame(maxWidth: widths.next)
                 }
             }
         }
         .frame(maxWidth: .infinity)
+        .frame(height: height)
         .animation(.easeInOut(duration: 0.15), value: index)
-        .onChange(of: engine.automatorCountdown) { _, countdown in
-            // The count-in just cleared → this beat is the first musical downbeat; anchor the progression.
-            if countdown == nil { anchorToDownbeat() }
-        }
-        .onAppear {
-            // No count-in (or already cleared before this appeared) → anchor now; else wait, above.
-            if engine.automatorCountdown == nil { anchorToDownbeat() }
-        }
-    }
-
-    /// Pin the progression's origin to the beat the count-in clears (or on appear when there is none),
-    /// so chord 1 gets its full hold starting on the first musical downbeat. Idempotent.
-    private func anchorToDownbeat() {
-        guard originBeat == nil else { return }
-        originBeat = max(0, engine.currentBeat)
     }
 }
 

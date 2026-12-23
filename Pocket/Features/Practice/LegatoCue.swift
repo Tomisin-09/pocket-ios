@@ -16,6 +16,8 @@ struct LegatoCue: View {
     /// The string row's y.
     let stringY: CGFloat
     var tint: Color = PocketColor.practice
+    /// Over the phone's size, on a larger board (`RunShapeSize`).
+    var scale: CGFloat = 1
 
     /// Where the curve leaves the string: just under the line, so the dots at each end cover its ends.
     private static let drop: CGFloat = 4
@@ -38,15 +40,15 @@ struct LegatoCue: View {
     var body: some View {
         if let letter = Self.letter(for: technique) {
             ZStack {
-                Arc(fromX: fromX, toX: toX, stringY: stringY, drop: Self.drop, depth: Self.depth)
-                    .stroke(tint.opacity(0.95), style: StrokeStyle(lineWidth: 1.75, lineCap: .round))
+                Arc(fromX: fromX, toX: toX, stringY: stringY, drop: Self.drop * scale, depth: Self.depth * scale)
+                    .stroke(tint.opacity(0.95), style: StrokeStyle(lineWidth: 1.75 * scale, lineCap: .round))
                 Text(letter)
-                    .font(.system(size: 8, weight: .bold, design: .monospaced))
+                    .font(.system(size: 8 * scale, weight: .bold, design: .monospaced))
                     .foregroundStyle(tint)
-                    .frame(width: Self.ring, height: Self.ring)
+                    .frame(width: Self.ring * scale, height: Self.ring * scale)
                     .background(Circle().fill(PocketColor.background))
                     .overlay(Circle().stroke(tint, lineWidth: 1))
-                    .position(x: (fromX + toX) / 2, y: stringY + Self.depth)
+                    .position(x: (fromX + toX) / 2, y: stringY + Self.depth * scale)
             }
         }
     }

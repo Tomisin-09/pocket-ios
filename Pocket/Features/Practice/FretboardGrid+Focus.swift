@@ -41,6 +41,8 @@ struct JustLeftRing: View {
     let isShown: Bool
     /// The dot it rings, which it clears by a few points.
     let dotDiameter: CGFloat
+    /// Over the phone's size, on a larger board (`RunShapeSize`).
+    var scale: CGFloat = 1
 
     /// How far the ring sits outside its dot, so it reads as a ring around the grey dot, not its edge.
     static let clearance: CGFloat = 7
@@ -50,7 +52,7 @@ struct JustLeftRing: View {
             Circle()
                 .strokeBorder(PocketColor.textPrimary.opacity(0.55),
                               style: StrokeStyle(lineWidth: 1.3, dash: [2.5, 2.5]))
-                .frame(width: dotDiameter + Self.clearance, height: dotDiameter + Self.clearance)
+                .frame(width: dotDiameter + Self.clearance * scale, height: dotDiameter + Self.clearance * scale)
                 .allowsHitTesting(false)
         }
     }

@@ -15,6 +15,7 @@ import SwiftUI
 struct RoutinePlayerView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The routine being run — held so we can stamp `lastPracticed` when the session starts (the
     /// home hub's "recent routines" rail reads it), and so the summary screen can name the session it
     /// writes a journal entry about (ADR 0143). The player itself is a pure conductor over stages.
@@ -58,6 +59,10 @@ struct RoutinePlayerView: View {
     @State var confirmingExit = false
     /// *Save as a routine* failed to save (ADR 0318).
     @State var saveFailed = false
+    /// The player's own size, which decides whether the routine's blocks stand beside the one playing (ADR 0382 D4).
+    @State private var screen = RunScreenSize()
+    /// What the block on stage adds under that list.
+    @State private var aside = RoutineBlockAside()
 
     init(routine: Routine) {
         self.routine = routine
@@ -67,7 +72,9 @@ struct RoutinePlayerView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
+            // A stack rather than a `Group`, which would hand the list beside it to each phase in turn: this way it is
+            // one list from the first block to the last, and keeps its place through the rests.
+            ZStack {
                 if showingTuneUpOffer {
                     // Ahead of every other phase, because it is the thing that happens before the
                     // session does — and the session has not been started underneath it (ADR 0195).
@@ -90,6 +97,14 @@ struct RoutinePlayerView: View {
                     stageView(stage)
                 }
             }
+            // The whole screen, so the list stands at its edge beside a rest too, which is only as wide as its words.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .trailing, spacing: 0) {
+                if let panes, isOnBlockOrRest {
+                    RoutineSetList(player: player, panes: panes, aside: aside.content(for: runID))
+                }
+            }
+            .onRunScreenSize { screen = $0 }
             .navigationBarTitleDisplayMode(.inline)
             .background(PocketColor.background.ignoresSafeArea())
         }
@@ -114,6 +129,20 @@ struct RoutinePlayerView: View {
             Text("Blocks you've finished stay in your practice log.")
         }
         .onDisappear(perform: player.end)
+    }
+
+    /// The two panes, on an iPad on its side (ADR 0382 D4): the block on the left, the routine's blocks on the right.
+    private var panes: RunPanes? { screen.panes(at: typeSize) }
+
+    /// Whether a block or a rest has the screen. The tune-up question, a Done screen and the end have it whole.
+    private var isOnBlockOrRest: Bool {
+        !showingTuneUpOffer && !showingTuneUpPrompt && tuneUpDecided && doneStage == nil && !player.isFinished
+    }
+
+    /// Which run of which block is on stage. Each run screen is keyed on the block **and** the rep, so a multi-rep
+    /// block restarts the drill from scratch on every rep rather than SwiftUI reusing the finished one (ADR 0076).
+    private var runID: String {
+        player.current.map { "\($0.id.uuidString)-rep\(player.currentRep)" } ?? ""
     }
 
     /// Begin the session: run the first block, and stamp the routine as practised. One call because
@@ -158,35 +187,7 @@ struct RoutinePlayerView: View {
     /// rests / nothing remain. Keeps `RoutineBlockDoneView` SwiftData-free.
     func upNextDescriptor() -> RoutineBlockDoneView.UpNext? {
         guard let next = player.nextUnitStage(after: player.currentIndex) else { return nil }
-        return RoutineBlockDoneView.UpNext(title: next.title,
-                                           detail: detailLine(for: next),
-                                           symbol: symbol(for: next))
-    }
-
-    /// The upcoming unit's supporting line — its command→reach (exercise), song (loop), or artist
-    /// (song). Mirrors `RoutineItemRow`.
-    private func detailLine(for stage: RoutineStage) -> String? {
-        if let exercise = stage.exercise {
-            let label = exercise.commandProgressLabel
-            return label.isEmpty ? nil : label
-        }
-        if let loop = stage.loop {
-            if stage.kind == .earLoop {
-                return loop.song.map { "Active listening · \($0.title)" } ?? "Active listening"
-            }
-            return loop.song?.title
-        }
-        if let song = stage.song { return song.artist.isEmpty ? "Play-along" : song.artist }
-        return nil
-    }
-
-    /// The upcoming unit's type glyph — the exercise's template icon, else a loop/ear/song symbol.
-    private func symbol(for stage: RoutineStage) -> String {
-        if let exercise = stage.exercise { return exercise.template.iconName }
-        if stage.kind == .earLoop { return "ear" }
-        if stage.loop != nil { return "repeat" }
-        if stage.song != nil { return "music.note" }
-        return "questionmark"
+        return RoutineBlockDoneView.UpNext(title: next.title, detail: next.detailLine, symbol: next.symbolName)
     }
 
     func owner(for stage: RoutineStage) -> JournalOwner? {
@@ -212,6 +213,7 @@ struct RoutinePlayerView: View {
                           repLabel: player.repLabel,
                           plannedMinutes: player.current?.plannedMinutes,
                           recordsTake: player.current?.recordsTake ?? false,
+                          panes: panes, aside: aside, runID: runID,
                           onBack: { player.back(); haptic(.light) },
                           onSkip: { player.skip(); haptic(.light) },
                           onFinished: { finishedBlock() },
@@ -222,9 +224,6 @@ struct RoutinePlayerView: View {
 
     @ViewBuilder
     private func stageView(_ stage: RoutineStage) -> some View {
-        // Key each run screen on the block **and** the current rep, so a multi-rep block restarts the
-        // drill from scratch on every rep rather than SwiftUI reusing the finished one (ADR 0076).
-        let runID = "\(stage.id.uuidString)-rep\(player.currentRep)"
         Group {
             switch stage.payload {
             case .exercise(let exercise):

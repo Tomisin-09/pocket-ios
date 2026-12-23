@@ -29,6 +29,15 @@ final class RunWordingTests: XCTestCase {
         XCTAssertEqual(RunLength.duration(seconds: .nan), "≈ 5 s")
     }
 
+    /// A list of lengths leaves the ≈ out and rounds the same way.
+    func testAPlainLengthIsTheSameWordsWithoutTheSign() {
+        XCTAssertEqual(RunLength.plain(seconds: 100), "1 min 40 s")
+        XCTAssertEqual(RunLength.plain(seconds: 20), "20 s")
+        for seconds in [0, 44, 65.2, 119, 190, 597, 598, 719, 3_600] {
+            XCTAssertEqual("≈ \(RunLength.plain(seconds: seconds))", RunLength.duration(seconds: seconds))
+        }
+    }
+
     func testTheCountIsExactAndPluralised() {
         XCTAssertEqual(RunLength.label(seconds: 65, count: 16, unit: .bars), "≈ 1 min 5 s · 16 bars")
         XCTAssertEqual(RunLength.label(seconds: 160, count: 12, unit: .passes), "≈ 2 min 40 s · 12 passes")

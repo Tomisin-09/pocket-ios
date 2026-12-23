@@ -16,10 +16,11 @@ struct ExerciseRunView: View {
     /// Plays the exercise's band with its click (ADR 0368), in a routine as on its own.
     @State var engine = StandaloneMetronomeEngine(band: .exercise)
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dynamicTypeSize) var typeSize
     /// The global note-caption preference (set from the exercise editors) — read so the live board
     /// captions notes the same way the creation preview did.
     @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
-    private var labelMode: FretLabelMode { FretLabelMode(rawValue: storedLabelMode) ?? .none }
+    var labelMode: FretLabelMode { FretLabelMode(rawValue: storedLabelMode) ?? .none }
 
     // Local edit state — seeded from the exercise on appear, committed only on Start.
     @State var working = 0
@@ -79,8 +80,10 @@ struct ExerciseRunView: View {
     /// Set from `onRampFinished` on natural completion; drives the completion screen. Never set in a
     /// routine — there the player's Done screen carries the offer instead (ADR 0079 §7).
     @State var completion: RunCompletion?
-    /// What sizes an iPad's step chart: the screen, and the room it has left (ADR 0382 D4).
-    @State private var stairsMeasure = RunStairsMeasure()
+    /// What lays the screen out on an iPad: its size, and the room its transport leaves (ADR 0382 D4).
+    @State var measure = RunScreenMeasure()
+    /// Plays the last take from the right pane, on an iPad on its side.
+    @State var takePlayback = TakePlayback()
 
     /// The persistable setup as it stands now — what Start / Save would write. Its holds are the bars as
     /// they stand; a save writes them read in whole phrases of the drill (ADR 0367 D6).
@@ -88,13 +91,6 @@ struct ExerciseRunView: View {
         ExerciseSetupState(working: working, command: command, shape: shape, click: engine.feel,
                            band: engine.exerciseBand, targetOverride: targetOverride,
                            backoffOverride: backoffOverride)
-    }
-
-    /// True when the setup has unsaved edits — drives the Save Changes button. Both setups are compared with
-    /// their holds read in the drill's phrase as it is now, so a hold that reads differently only because the
-    /// phrase moved, or a step there and back, isn't an edit (ADR 0367 D6).
-    private var isDirty: Bool {
-        baseline.map { $0.readIn(phrase: phrase) != current.readIn(phrase: phrase) } ?? false
     }
 
     /// The **auto** reach derived from the (local) command — proportional + clamped (ADR 0045), the
@@ -107,77 +103,62 @@ struct ExerciseRunView: View {
 
     var isRunning: Bool { engine.transport != .stopped }
 
-    /// Whether the screen draws its staircase: stopped, to plan the run, or paused, to see where it got to.
-    /// Never while it plays (ADR 0371 D1).
-    private var showsStairs: Bool { engine.transport != .playing }
-
     /// Whether the review bar shows — and so, inverted, whether the quick-note pencil does (ADR 0221 D7).
     private var showsReviewBar: Bool {
         PracticeReviewBar.isShown(isRunning: isRunning, inRoutine: routineContext != nil)
     }
 
     var body: some View {
+        let panes = panes
         ScrollView {
-            VStack(spacing: 22) {
+            VStack(spacing: RunPanes.spacing) {
                 if isRunning {
-                    liveReadout
-                    RecordingStatusView(recorder: recorder)
+                    liveReadout(in: panes)
+                    if panes == nil { RecordingStatusView(recorder: recorder) }
                 } else {
-                    // Shape editing lives on the board now (ADR 0077), not on the ⓘ reference sheet —
-                    // tucked into each preview card's header. Library-only: in a routine an exercise
-                    // is tempo-only, so no edit affordance (the closure stays `nil`).
-                    if let pattern = exercise.strumPattern {
-                        StrumPatternPreview(pattern: pattern, editShape: editShapeAction)
+                    shapePreview
+                    // Practice Settings in every context: a row that opens its sheet (ADR 0366). In a routine it's
+                    // the *ramp shape* you tune — tempo + steps; the library-only affordances (promote, Save,
+                    // journal, meter) still drop out below (ADR 0077). In two panes the rows stand beside the drill.
+                    if panes == nil {
+                        PracticeSettingsRow(summary: practiceSettings.summary.header, onOpen: openSettings)
+                        // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
+                        if routineContext == nil { backingSection() }
                     }
-                    if let drill = exercise.fretboardDrill {
-                        FretboardExercisePreview(drill: drill, editShape: editShapeAction)
-                    }
-                    if let progression = exercise.chordProgression {
-                        ChordProgressionPreview(progression: progression, editShape: editShapeAction)
-                    }
-                    if let sheet = exercise.strumChordSheet {
-                        StrumChordsPreview(sheet: sheet, editShape: editShapeAction)
-                    }
-                    // Practice Settings in every context: a row that opens its sheet (ADR 0366). In a
-                    // routine it's the *ramp shape* you tune — tempo + steps; the library-only
-                    // affordances (promote, Save, journal, meter) still drop out below (ADR 0077).
-                    PracticeSettingsRow(summary: practiceSettings.summary.header, onOpen: openSettings)
-                    // What plays under the drill (ADR 0365 D2): edited here, played as saved in a routine.
-                    if routineContext == nil { backingSection }
                 }
                 // The staircase plans a run: shown stopped or paused, under the tempo; while it plays the line
-                // and the step marks say what it does next and how far it has come (ADR 0371 D1, D7).
-                if showsStairs {
-                    stairs.barHeight(stairsMeasure.bars)
+                // and the step marks say what it does next and how far it has come (ADR 0371 D1, D7). In two panes
+                // a paused run's stands beside the drill, and the tempo stays where it is (ADR 0382 D4).
+                if showsStairs, !isRunning || panes == nil {
+                    stairs.barHeight(measure.bars(in: panes), largeWords: panes != nil)
+                        .runScreenChart(in: panes, measure: $measure)
                 }
-                if !isRunning, routineContext == nil, isDirty { saveChangesButton }
-                if showsReviewBar {
-                    PracticeReviewBar(journalCount: exercise.journal.count,
-                                      takesCount: exercise.recordings.count,
-                                      onJournal: { showingJournal = true },
-                                      onTakes: { showingTakes = true })
-                        .padding(.top, 4)
+                if panes == nil {
+                    if !isRunning, routineContext == nil, isDirty { saveChangesButton }
+                    if showsReviewBar {
+                        PracticeReviewBar(journalCount: exercise.journal.count,
+                                          takesCount: exercise.recordings.count,
+                                          onJournal: openJournal, onTakes: openTakes)
+                            .padding(.top, 4)
+                    }
                 }
             }
-            .padding(24)
+            .runScreenContent(in: panes, measure: $measure, hasChart: showsStairs)
             .animation(.easeInOut(duration: 0.2), value: isDirty)
-            // With the chart in it, the room the chart has; without, it says nothing about the chart.
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                if showsStairs { stairsMeasure.laidOut(content: height) }
-            }
         }
         // What the screen shows between its navigation bar, or the routine's strip, and its transport: the scroll
         // view's own height. It is laid out between them, and the insets it reports are the window's, so taking
         // them off as well took the navigation bar and the transport off twice (iPadOS 26.5 and 18.5, 2026-12-22).
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stairsMeasure.shown = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measure.shown = $0 }
         .scrollDismissesKeyboard(.interactively)
+        .scrollBounceBehavior(panes == nil ? .automatic : .basedOnSize)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(exercise.name.isEmpty ? "Exercise" : exercise.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Capture wherever the review bar's Journal isn't (ADR 0221 D7) — a running drill and a
-            // routine block, where most notes are owed (ADR 0142).
-            if !showsReviewBar {
+            // routine block, where most notes are owed (ADR 0142) — unless the right pane has a field for it.
+            if !showsReviewBar, panes == nil || routineContext != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     QuickJournalButton(isPresented: $showingQuickNote)
                 }
@@ -193,8 +174,8 @@ struct ExerciseRunView: View {
         .routineSessionChrome(routineContext)
         .linkedSongPlayer($songRoute)
         .safeAreaInset(edge: .bottom) { transport }
-        // Read, not laid out: the screen under the navigation bar, transport and all.
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { stairsMeasure.screen = $0 }
+        .runScreenSide(in: panes, measure: $measure) { sidePane(in: panes) }
+        .reportsAside(aside, to: routineContext, openSettings: openSettings, save: saveChanges)
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // Arm **before** `maybeAutoStart()`, never after — see `armIfBlockRecords()`.
         .onAppear { seedIfNeeded(); armIfBlockRecords(); maybeAutoStart() }
@@ -211,7 +192,7 @@ struct ExerciseRunView: View {
             // `LoopRunView`. `RecordingController`'s own lease is what keeps the take alive across it.
             if !running { finishTakeIfNeeded() }   // run stopped ⇒ never leave a take recording
         }
-        .onDisappear { finishTakeIfNeeded(); engine.stop() }
+        .onDisappear { finishTakeIfNeeded(); engine.stop(); takePlayback.stop() }
         .endsTakeOnInterruption(finishTakeIfNeeded)
         .reportsUnsavedTake(recorder)
         .sheet(isPresented: $showingJournal) {
@@ -248,116 +229,8 @@ struct ExerciseRunView: View {
         }
     }
 
-    // MARK: - Live readout (running)
-
-    /// Playing or paused: the chord card, the board, then the tempo under it (ADR 0371 D5, as amended).
-    private var liveReadout: some View {
-        VStack(spacing: 18) {
-            // The chord the band plays now and the next, above the board as row 6 drew it (ADR 0369 D5).
-            if let chords = engine.chords, chords.settings.isOn {
-                RunChordCardView(engine: engine, chords: chords)
-            }
-            ExerciseTemplateSurface(engine: engine, exercise: exercise, labelMode: labelMode)
-            liveTempo
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
-    }
-
-    /// The tempo under the board at the metronome's size, its caption, the line and the step marks (ADR 0371).
-    /// The count-in's countdown holds the same place at the same size, so nothing moves when the climb begins.
-    @ViewBuilder private var liveTempo: some View {
-        if let countdown = engine.automatorCountdown {
-            // Count-in before the climb engages (ADR 0052) — the beat dots keep flashing above.
-            VStack(spacing: 2) {
-                RunTempoFigure("\(countdown)", tint: PocketColor.practice)
-                Text("Counting in")
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-        } else {
-            VStack(spacing: 2) {
-                RunTempoFigure("\(engine.bpm)")
-                Text(liveTempoCaption)
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-                // What the ramp does next, and the tempo-change warning in its window (ADR 0371 D2, ADR
-                // 0131). Its own view so the per-tick read doesn't re-render the drill surface.
-                RunRampLine(engine: engine)
-                    .padding(.top, 6)
-                // How far through the run, while it plays; paused, the staircase under this says it (D1, D7).
-                if !showsStairs {
-                    RunEngineStepMarks(engine: engine)
-                        .padding(.top, 12)
-                }
-            }
-        }
-    }
-
-    // MARK: - Setup (stopped)
-
-    /// **Practice Settings**, a row per phase (ADR 0221): the screen's row says its summary, and its
-    /// sheet holds the rows (ADR 0366). The edits still live in this view's state until Start or Save
-    /// (ADR 0057).
-    ///
-    /// The command hold it reports as played is read off `routine`, not `shape`, so inside a generated
-    /// session it describes the ramp fitted to the block rather than the stored recipe (ADR 0129).
-    private var practiceSettings: PracticeSettingsPanel {
-        PracticeSettingsPanel(
-            openPhase: $openPhase, shape: playedShapeBinding,
-            startAt: PhaseTempoControl(value: working, onStep: { adjustWorking(by: $0) },
-                                       onType: { setWorking($0) }),
-            command: PhaseTempoControl(value: command, onStep: { adjustCommand(by: $0) },
-                                       onType: { setCommand($0) }),
-            reach: reachControl, settleAt: settleAtControl,
-            playedDwell: routine.dwellIntervals, inStep: heldPhrase, keepInStep: keepInStepControl,
-            tint: PocketColor.practice, onToggle: { haptic(.light) })
-    }
-
-    private func openSettings() {
-        showSettings = true
-        haptic(.light)
-    }
-
-    /// The run's staircase: on the screen while stopped or paused (ADR 0371 D1), and pinned in the Practice
-    /// Settings sheet (ADR 0366 D2), which lights the open row's phase on its copy. The screen's own never
-    /// lights one (D3).
-    private var stairs: RoutineStairs {
-        RoutineStairs(plateaus: routine.plateaus, command: command, tint: PocketColor.practice,
-                      currentIndex: isRunning ? engine.currentRampPlateau : nil,
-                      lengthLine: RunLength.exercise(routine, beatsPerBar: signature.beats))
-    }
-
-    /// The "Edit shape" action handed to the template preview cards (ADR 0077) — opens the
-    /// per-template content editor that used to live on the ⓘ sheet, now surfaced from the board's own
-    /// header. `nil` in a routine (an exercise is tempo-only) or for a template with no bespoke editor,
-    /// so no edit affordance renders there.
-    private var editShapeAction: (() -> Void)? {
-        guard routineContext == nil, exercise.template.bespokeEditor != nil else { return nil }
-        return {
-            showingShape = true
-            haptic(.light)
-        }
-    }
-
-    /// Persist the tuning without starting a run (ADR 0057) — shown only while the setup differs
-    /// from what's stored. A subtle filled capsule, distinct from the filled Start pill below.
-    /// Leaving still discards *unsaved* edits.
-    private var saveChangesButton: some View {
-        Button(action: saveChanges) {
-            Label("Save changes", systemImage: "checkmark.circle.fill")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Capsule().fill(PocketColor.practiceCircleWash))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Save changes to this exercise")
-        .transition(.opacity.combined(with: .move(edge: .top)))
-    }
-
-    // The bottom transport lives in `ExerciseRunView+Transport.swift` — this file is at the
+    // What the screen shows before Start is in `ExerciseRunView+Setup.swift`, what it shows while a run plays in
+    // `+Playing`, the right pane of two in `+Panes` and the bottom transport in `+Transport`: this file is at the
     // 400-line cap CI's `--strict` lint enforces.
 }
 
@@ -369,9 +242,8 @@ struct ExerciseRunView: View {
     .preferredColorScheme(.dark)
 }
 
-// An 11-inch iPad both ways up (ADR 0382 D4): the step chart in proportion to its width upright, and on its
-// side as tall as its share of the screen's height, or the room it has left. The screen reads the size it's
-// given, so a frame is enough.
+// An 11-inch iPad both ways up (ADR 0382 D4): two panes on its side, and one column upright. The screen reads the
+// size it's given, so a frame is enough.
 #Preview("Exercise run — iPad on its side") {
     NavigationStack {
         ExerciseRunView(exercise: Exercise(name: "Alternating picking", currentTempo: 70, commandTempo: 96))

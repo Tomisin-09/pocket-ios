@@ -14,6 +14,11 @@
   wherever it falls, as the first block does. A round needs no instrument, and an auto-started round
   would cover the routine's skip, back and close. Every other block starts as before.
 
+- **Amended by:** ADR 0382 (2026-12-22) — D4: on an iPad on its side a list of the routine's blocks stands
+  beside the one playing, in place of the **progress strip**, with *Previous* and *Skip* under it. A tap on a
+  block goes there, and leaves the one playing as Skip does. In one column, and on the iPhone, the strip
+  stands.
+
 ## Player & editor refinements (2026-07-08)
 
 A round of device feedback added the following, all consistent with the decisions below:
