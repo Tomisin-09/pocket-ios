@@ -22,6 +22,9 @@
   longer shows, because nothing draws a staircase while the run plays. The caption carrier is now the
   line under the tempo, not the tempo's caption (D2). It is still text, so still the accessible carrier
   (§3a). The drill-surface edge, the window (§2) and the words are unchanged.
+- **Amended by:** ADR 0382 (2026-12-22) — D4: on an iPad on its side a run has two panes. Paused there, the
+  staircase stands beside the drill, not under the tempo (D1, D5), and the step marks stay under it (D7). The
+  tempo grows with the drill's card, past 76 pt (D5). In one column, and on the iPhone, all of it stands.
 - **Relates to:** 0363 D7 (the metronome's playing view: *+2 in 3 bars, to 120*, whose words this shares)
   · 0221 (the four phases and their names) · 0367 (holds in whole phrases, which the line counts down) ·
   0052 (the count-in, unchanged) · 0353 D1 (the metronome's tempo size, which the run's tempo takes, D5) ·

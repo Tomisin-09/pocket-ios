@@ -55,9 +55,11 @@ struct RunTempoCaption: View {
 struct TempoWarningEdge: View {
     let engine: StandaloneMetronomeEngine
     var tint: Color = PocketColor.practice
+    /// The card's own, where the shape stands in one (`RunShapeCardFrame`).
+    var cornerRadius: CGFloat = 12
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: cornerRadius)
             .strokeBorder(tint, lineWidth: 2)
             .opacity(engine.tempoWarning == nil ? 0 : 1)
             .allowsHitTesting(false)
@@ -74,11 +76,12 @@ struct TempoWarningEdge: View {
 struct RunRampLine: View {
     let engine: StandaloneMetronomeEngine
     var tint: Color = PocketColor.practice
+    @Environment(\.runReadoutSize) private var size
 
     var body: some View {
         if let warning = engine.tempoWarning {
             Text(warning.caption)
-                .font(.futura(.subheadline, weight: .semibold))
+                .font(.futura(.subheadline, weight: .semibold, scaledBy: size.words))
                 .foregroundStyle(tint)
                 .multilineTextAlignment(.center)
         } else if let words = engine.runRampWords {
@@ -92,10 +95,11 @@ struct RunRampLine: View {
 struct RampLineText: View {
     let words: RunRampWords
     var tint: Color = PocketColor.practice
+    @Environment(\.runReadoutSize) private var size
 
     var body: some View {
         Text(styled)
-            .font(.futura(.subheadline))
+            .font(.futura(.subheadline, scaledBy: size.words))
             .foregroundStyle(PocketColor.textSecondary)
             .multilineTextAlignment(.center)
             .accessibilityLabel(words.text)
@@ -105,7 +109,7 @@ struct RampLineText: View {
         guard let phase = words.phase else { return AttributedString(words.words) }
         var line = AttributedString(phase.title)
         line.foregroundColor = tint
-        line.font = .futura(.subheadline, weight: .semibold)
+        line.font = .futura(.subheadline, weight: .semibold, scaledBy: size.words)
         line.append(AttributedString(" · \(words.words)"))
         return line
     }

@@ -127,6 +127,55 @@ final class RoutineSessionCursorTests: XCTestCase {
         XCTAssertEqual(cursor.rep, 1)
     }
 
+    // MARK: - Jumping to a block, and the blocks that finished (ADR 0382 D4)
+
+    func testJumpGoesEitherWayAndStartsTheBlockOver() {
+        var cursor = RoutineSessionCursor(reps: [1, 3, 1, 2])
+        cursor.advance(); cursor.advance()   // block 1, rep 2
+        cursor.jump(to: 3)
+        XCTAssertEqual(cursor.index, 3)
+        XCTAssertEqual(cursor.repLabel, "Rep 1 of 2")
+        cursor.jump(to: 0)
+        XCTAssertEqual(cursor.progressLabel, "1 of 4")
+    }
+
+    /// The block the session is on keeps its rep, and a block that isn't there does nothing.
+    func testJumpToTheCurrentBlockOrToNoneDoesNothing() {
+        var cursor = RoutineSessionCursor(reps: [3, 1])
+        cursor.advance()                     // block 0, rep 2
+        for target in [0, -1, 2, 99] {
+            let before = cursor
+            cursor.jump(to: target)
+            XCTAssertEqual(cursor, before, "\(target)")
+        }
+    }
+
+    func testAFinishedSessionCantBeJumpedBackInto() {
+        var cursor = RoutineSessionCursor(total: 2)
+        cursor.advance(); cursor.advance()
+        cursor.jump(to: 0)
+        XCTAssertTrue(cursor.isComplete)
+    }
+
+    /// Only a block that ran to the end of its last rep is finished.
+    func testOnlyABlockThatRanToItsEndIsFinished() {
+        var cursor = RoutineSessionCursor(reps: [1, 2, 1, 1, 1])
+        XCTAssertEqual(cursor.finished, [])
+        cursor.advance()                     // block 0 ran
+        XCTAssertEqual(cursor.finished, [0])
+        cursor.advance()                     // block 1, one rep of two
+        XCTAssertEqual(cursor.finished, [0])
+        cursor.skip()                        // and left
+        XCTAssertEqual(cursor.finished, [0])
+        cursor.jump(to: 4)                   // past 2 and 3, which never ran
+        XCTAssertEqual(cursor.finished, [0])
+        cursor.retreat()
+        cursor.advance()                     // block 3 ran
+        XCTAssertEqual(cursor.finished, [0, 3])
+        cursor.jump(to: 0)
+        XCTAssertEqual(cursor.finished, [0, 3], "gone back to, it still ran")
+    }
+
     func testRepsAreClampedToAtLeastOne() {
         let cursor = RoutineSessionCursor(reps: [0, -2])
         XCTAssertEqual(cursor.repsForCurrent, 1)

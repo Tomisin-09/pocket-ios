@@ -126,6 +126,7 @@ extension ExerciseRunView {
 
     /// Persist the edits and hand the routine to this screen's own engine in one tap.
     func commitAndStart() {
+        takePlayback.stop()
         persist()
         // Stamp the exercise as practised now, so the planner's dueness / warm-up LRU advance
         // (V2 planner Slice 1). Persist() already saved; this rides the next context save.

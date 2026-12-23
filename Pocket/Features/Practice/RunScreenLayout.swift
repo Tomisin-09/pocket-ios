@@ -20,14 +20,23 @@ import Foundation
 enum RunScreenLayout: Equatable, Sendable {
     /// Narrower than D2's wide column, or short: the phone's run screen.
     case phone
-    /// From D2's wide column: the step chart in proportion to its width.
+    /// From D2's wide column: the phone's column, with the step chart in proportion to its width.
     case wide
+    /// Wide, and wider than it is tall: the drill, and beside it what goes with the run (`RunPanes`). An iPad on
+    /// its side. A 13-inch upright is as wide (1032 pt), but its height goes further in one column.
+    case panes
 
     /// D2's layouts, read on the screen's own size: `.phone` and `.short` are the phone's.
-    init(screen size: CGSize) {
-        switch WindowLayout(width: size.width, height: size.height) {
+    ///
+    /// `bottomInset` is what the size leaves out at the bottom: the home indicator, or the keyboard while it's up.
+    /// It is added back, since the keyboard doesn't change a layout (D2): without it, a note typed on a 13-inch
+    /// upright would make the screen wider than it is tall and put it in two panes under the player's hands.
+    init(screen size: CGSize, bottomInset: CGFloat = 0) {
+        let height = size.height + bottomInset
+        switch WindowLayout(width: size.width, height: height) {
         case .phone, .short: self = .phone
-        case .wideColumn, .sidebar: self = .wide
+        case .wideColumn, .sidebar:
+            self = size.width >= RunPanes.fromWidth && size.width > height ? .panes : .wide
         }
     }
 
@@ -50,8 +59,8 @@ enum RunScreenLayout: Equatable, Sendable {
     static let screenPadding: CGFloat = 24
 
     /// The bars' height on a screen this size: the phone's 96 pt, or in proportion to the chart's width (the
-    /// screen less its padding), held under the cap, the share of the screen's height and `room`, and never
-    /// under 96.
+    /// screen less its padding, or the drill's pane), held under the cap, the share of the screen's height and
+    /// `room`, and never under 96.
     ///
     /// `room` is what the screen has left for the bars above its transport once everything else it shows has
     /// its height: a drill's board, a loop's note, the Journal and Takes bar. On an iPad on its side those
@@ -62,10 +71,16 @@ enum RunScreenLayout: Equatable, Sendable {
         case .phone:
             return Self.phoneStairsHeight
         case .wide:
-            let proportional = (size.width - 2 * Self.screenPadding) / Self.stairsAspect
-            let ceiling = min(Self.stairsHeightCap, size.height * Self.stairsHeightShare, room)
-            return min(proportional, ceiling).clamped(to: Self.phoneStairsHeight...Self.stairsHeightCap)
+            return Self.proportionalStairs(width: size.width - 2 * Self.screenPadding, screen: size, room: room)
+        case .panes:
+            let width = RunPanes.drillWidth(screenWidth: size.width)
+            return Self.proportionalStairs(width: width, screen: size, room: room)
         }
+    }
+
+    private static func proportionalStairs(width: CGFloat, screen size: CGSize, room: CGFloat) -> CGFloat {
+        let ceiling = min(stairsHeightCap, size.height * stairsHeightShare, room)
+        return min(width / stairsAspect, ceiling).clamped(to: phoneStairsHeight...stairsHeightCap)
     }
 
     /// The room for the bars: the height the screen shows between its navigation bar and its transport, less

@@ -23,33 +23,19 @@ struct ExerciseBackingSection: View {
     var droneKey = DroneSettings().pitchClass
     /// What the chords play: the drill's, or the loop playing (ADR 0369 D6). `nil` reads the band's loop.
     var chords: BackingWords.ChordsHeard?
+    /// In the card beside the drill, on an iPad on its side (`RunSettingRow`).
+    var inCard = false
     let onOpen: () -> Void
 
     var body: some View {
-        Button(action: onOpen) {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Backing")
-                        .font(.futura(.subheadline, weight: .semibold))
-                        .foregroundStyle(PocketColor.textPrimary)
-                    Text(BackingWords.line(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                           band: band, droneKey: droneKey, chords: chords))
-                        .font(.futura(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            // The whole row is the target, the gap between the words and the chevron included.
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Backing")
-        .accessibilityValue(BackingWords.spoken(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                                band: band, droneKey: droneKey, chords: chords))
-        .accessibilityHint("Sets this exercise's click, drone, chords and drums")
+        RunSettingRow(title: "Backing",
+                      detail: BackingWords.line(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
+                                                band: band, droneKey: droneKey, chords: chords),
+                      inCard: inCard, onOpen: onOpen)
+            .accessibilityLabel("Backing")
+            .accessibilityValue(BackingWords.spoken(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
+                                                    band: band, droneKey: droneKey, chords: chords))
+            .accessibilityHint("Sets this exercise's click, drone, chords and drums")
     }
 }
 
@@ -133,12 +119,14 @@ extension ExerciseRunView {
     var signature: TimeSignature { engine.timeSignature }
 
     /// The Backing row (ADR 0365 D2, 0368 D2), opening its sheet.
-    var backingSection: some View {
+    func backingSection(inCard: Bool = false) -> some View {
         ExerciseBackingSection(click: engine.feel, clickOn: !engine.clickMuted,
                                playsStrumPattern: runStrumPattern != nil, band: engine.exerciseBand,
                                droneKey: engine.drone?.playedKey ?? DroneSettings().pitchClass,
                                chords: engine.chords.map { $0.followsDrillChords ? .drills : .loop($0.playedLoop) },
+                               inCard: inCard,
                                onOpen: {
+                                   takePlayback.stop()   // its pages play what they set
                                    showingBacking = true
                                    haptic(.light)
                                })

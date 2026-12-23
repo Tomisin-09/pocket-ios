@@ -17,6 +17,9 @@
 - **Amended by:** ADR 0228 — **J5a**: a loop caption on a note written in one mode (an ear or a
   transcribed note, an improvise note) opens that mode when the loop still qualifies for it. The
   precedence below stays as the fallback and for every other note, take and session pill.
+- **Amended by:** ADR 0382 (2026-12-22) — D4: on an iPad on its side a run of its own always shows a field
+  to write a note beside the drill, so **J1**'s pencil isn't in its bar while it runs either. In a routine
+  it is. The field opens J2's sheet, and capture is still reachable in every state.
 
 ## Context
 

@@ -14,6 +14,9 @@ struct StrumLane: View {
     /// The slot lit now, or `nil` for a static (nothing-lit) read.
     var activeIndex: Int?
     var tint: Color = PocketColor.practice
+    /// Over the phone's size: a lane across a run's card on an iPad is drawn as tall for its width as a phone's
+    /// (`RunShapeSize.laneScale`, ADR 0382 D4).
+    var scale: CGFloat = 1
 
     var body: some View {
         HStack(spacing: 5) {
@@ -23,7 +26,7 @@ struct StrumLane: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 52)
+        .frame(height: RunShapeSize.phoneLane * scale)
     }
 
     /// A slot's glyph, with a reserved row above it for the literal `>` accent mark (opacity-toggled,
@@ -34,15 +37,15 @@ struct StrumLane: View {
     private func slotCell(_ slot: StrumSlot, isActive: Bool) -> some View {
         VStack(spacing: 0) {
             Text(">")
-                .font(.futura(.caption2, weight: .heavy))
+                .font(.futura(.caption2, weight: .heavy, scaledBy: scale))
                 .opacity(slot.accented ? 1 : 0)
             if slot.isStroke {
                 Image(systemName: slot.symbolName)
-                    .font(.futura(.title3, weight: slot.accented ? .heavy : .semibold))
+                    .font(.futura(.title3, weight: slot.accented ? .heavy : .semibold, scaledBy: scale))
             } else {
                 // A rest: a small dot the hand passes through without sounding.
                 Image(systemName: slot.symbolName)
-                    .font(.system(size: 6))
+                    .font(.system(size: 6 * scale))
             }
         }
         .foregroundStyle(color(for: slot, isActive: isActive))
@@ -64,7 +67,7 @@ struct StrumLane: View {
     private var beatSeparator: some View {
         RoundedRectangle(cornerRadius: 1)
             .fill(PocketColor.surfaceBorder)
-            .frame(width: 1, height: 20)
+            .frame(width: 1, height: 20 * scale)
     }
 }
 
@@ -98,15 +101,17 @@ struct StrummingLaneView: View {
     /// system Reduce Motion setting. Off shows a static, fully-plotted lane.
     @AppStorage(AppSettings.Key.exerciseAnimates) private var animates = AppSettings.exerciseAnimatesDefault
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.runShapeSize) private var size
 
     var body: some View {
+        let scale = size.laneScale(withChords: false)
         Group {
             if animates && !reduceMotion {
                 TimelineView(.animation) { context in
-                    StrumLane(pattern: pattern, activeIndex: activeSlot(at: context.date), tint: tint)
+                    StrumLane(pattern: pattern, activeIndex: activeSlot(at: context.date), tint: tint, scale: scale)
                 }
             } else {
-                StrumLane(pattern: pattern, activeIndex: nil, tint: tint)
+                StrumLane(pattern: pattern, activeIndex: nil, tint: tint, scale: scale)
             }
         }
         .onChange(of: engine.currentBeat) { _, newValue in

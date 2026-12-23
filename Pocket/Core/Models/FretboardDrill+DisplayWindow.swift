@@ -21,6 +21,21 @@ struct FretWindow: Equatable {
     func shows(_ note: FretNote) -> Bool {
         note.fret == 0 ? lowestFret <= 1 : (note.fret >= lowestFret && note.fret < lowestFret + span)
     }
+
+    /// The top of a real neck, which no widened window goes past (`DrillContentLimits` lets a note sit there).
+    static let lastFret = 24
+
+    /// The same window with at least `fewest` columns, for a board wide enough that the frets a shape needs would
+    /// be drawn stretched (ADR 0382 D4). The neck it adds goes half each side, the odd fret above; what one side
+    /// has no neck for goes to the other. A window with as many already is itself, so a board that follows the
+    /// hand (`comfortableFretSpan`) is never touched.
+    func widened(toAtLeast fewest: Int) -> FretWindow {
+        let extra = fewest - span
+        guard extra > 0 else { return self }
+        let top = max(Self.lastFret, lowestFret + span - 1)
+        let low = min(max(1, lowestFret - extra / 2), max(1, top - fewest + 1))
+        return FretWindow(lowestFret: low, span: fewest)
+    }
 }
 
 extension FretboardDrill {

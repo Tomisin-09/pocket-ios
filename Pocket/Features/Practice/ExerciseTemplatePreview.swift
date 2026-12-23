@@ -12,10 +12,11 @@ struct StrumPatternPreview: View {
     /// Optional "Edit shape" action, tucked into the card header (ADR 0077). Passed only from the
     /// library run screen; `nil` in a routine preview, where an exercise is read-only.
     var editShape: (() -> Void)?
+    @Environment(\.runShapeSize) private var size
 
     var body: some View {
-        templatePreviewCard("Strum pattern", editShape: editShape) {
-            StrumLane(pattern: pattern, tint: PocketColor.practice)
+        TemplatePreviewCard(title: "Strum pattern", editShape: editShape) {
+            StrumLane(pattern: pattern, tint: PocketColor.practice, scale: size.laneScale(withChords: false))
         }
     }
 }
@@ -29,7 +30,7 @@ struct FretboardExercisePreview: View {
     private var labelMode: FretLabelMode { FretLabelMode(rawValue: storedLabelMode) ?? .none }
 
     var body: some View {
-        templatePreviewCard("Fretboard", editShape: editShape) {
+        TemplatePreviewCard(title: "Fretboard", editShape: editShape) {
             FretboardDrillPreview(drill: drill, tint: PocketColor.practice, labelMode: labelMode)
         }
     }
@@ -42,19 +43,39 @@ struct ChordProgressionPreview: View {
     var editShape: (() -> Void)?
 
     var body: some View {
-        templatePreviewCard("Chord progression", editShape: editShape) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
-                    ForEach(Array(progression.changes.enumerated()), id: \.offset) { index, change in
-                        ChordDiagramView(voicing: change.voicing, isActive: index == 0,
-                                         tint: PocketColor.practice)
-                            .frame(width: 78)
-                    }
-                }
-                .padding(.vertical, 2)
-            }
-            .frame(height: 120)
+        TemplatePreviewCard(title: "Chord progression", editShape: editShape) {
+            ChordRowPreview(progression: progression)
         }
+    }
+}
+
+/// A progression's chords in a row, in order, the first shown active: the set-up half of both chord cards. On a
+/// phone it scrolls; across an iPad's card the chords take the width between them, as tall as they play
+/// (`RunShapeSize.chordWidth`, ADR 0382 D4).
+private struct ChordRowPreview: View {
+    let progression: ChordProgression
+    /// Whether the strumming lane shares the card, and its height.
+    var withLane = false
+    @Environment(\.runShapeSize) private var size
+
+    var body: some View {
+        let height = size.isInPanes ? size.chordsHeight(withLane: withLane) : nil
+        let width = size.chordWidth(count: progression.changes.count, rowHeight: height ?? RunShapeSize.leastChords)
+        // Across the card's own padding, so a dot on the first chord's outside string is drawn whole.
+        let margin = size.isInPanes ? RunPanes.cardPadding : 0
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: RunShapeSize.chordSpacing) {
+                ForEach(Array(progression.changes.enumerated()), id: \.offset) { index, change in
+                    ChordDiagramView(voicing: change.voicing, isActive: index == 0, tint: PocketColor.practice)
+                        .frame(width: width)
+                }
+            }
+            .padding(.vertical, 2)
+            .frame(minWidth: size.width, minHeight: height)
+        }
+        .contentMargins(.horizontal, margin, for: .scrollContent)
+        .padding(.horizontal, -margin)
+        .frame(height: height ?? RunShapeSize.leastChords)
     }
 }
 
@@ -63,23 +84,14 @@ struct ChordProgressionPreview: View {
 struct StrumChordsPreview: View {
     let sheet: StrumChordSheet
     var editShape: (() -> Void)?
+    @Environment(\.runShapeSize) private var size
 
     var body: some View {
-        templatePreviewCard("Strum & chords", editShape: editShape) {
-            VStack(alignment: .leading, spacing: 10) {
-                StrumLane(pattern: sheet.strumPattern, tint: PocketColor.practice)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 14) {
-                        ForEach(Array(sheet.chordProgression.changes.enumerated()),
-                                id: \.offset) { index, change in
-                            ChordDiagramView(voicing: change.voicing, isActive: index == 0,
-                                             tint: PocketColor.practice)
-                                .frame(width: 78)
-                        }
-                    }
-                    .padding(.vertical, 2)
-                }
-                .frame(height: 120)
+        TemplatePreviewCard(title: "Strum & chords", editShape: editShape) {
+            VStack(alignment: .leading, spacing: size.isInPanes ? RunShapeSize.laneSpacing : 10) {
+                StrumLane(pattern: sheet.strumPattern, tint: PocketColor.practice,
+                          scale: size.laneScale(withChords: true))
+                ChordRowPreview(progression: sheet.chordProgression, withLane: true)
             }
         }
     }
@@ -100,12 +112,13 @@ struct ExerciseTemplateSurface: View {
     let engine: StandaloneMetronomeEngine
     let exercise: Exercise
     var labelMode: FretLabelMode = .none
+    @Environment(\.runShapeSize) private var size
 
     var body: some View {
         // The tempo-change warning edge lands here, on the one view every run configuration passes
         // through, so all five branches below are covered by a single modifier and none of the drill
-        // views has to know the feature exists (ADR 0131 §3a).
-        surface.overlay { TempoWarningEdge(engine: engine) }
+        // views has to know the feature exists (ADR 0131 §3a). In a card the edge is the card's.
+        surface.overlay { if !size.isInPanes || exercise.shapeTitle == nil { TempoWarningEdge(engine: engine) } }
             // One element to find the board by, its parts still read one by one: the tempo sits under it
             // while a run plays (ADR 0371 D5).
             .accessibilityElement(children: .contain)
@@ -124,42 +137,7 @@ struct ExerciseTemplateSurface: View {
         } else if exercise.kind == .strumChords, let sheet = exercise.strumChordSheet {
             StrumChordsView(engine: engine, sheet: sheet, tint: PocketColor.practice)
         } else {
-            BeatIndicator(engine: engine, tint: PocketColor.practice)
+            BeatIndicator(engine: engine, tint: PocketColor.practice, size: size.isInPanes ? .stage : .standard)
         }
     }
-}
-
-/// A titled, rounded card every preview shares. The header carries the title on the left and, when an
-/// `editShape` action is supplied (library run screen only, ADR 0077), a compact **Edit shape**
-/// affordance on the right — so shape editing sits in the card's own header rather than eating a
-/// full-width button below the board.
-@MainActor @ViewBuilder
-private func templatePreviewCard<Content: View>(_ title: String,
-                                                editShape: (() -> Void)? = nil,
-                                                @ViewBuilder content: () -> Content) -> some View {
-    VStack(spacing: 8) {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-            Spacer(minLength: 8)
-            if let editShape {
-                Button {
-                    editShape()
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "slider.horizontal.3")
-                        Text("Edit shape")
-                    }
-                    .font(.futura(.caption, weight: .semibold))
-                    .foregroundStyle(PocketColor.practice)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit the shape of this exercise")
-            }
-        }
-        content()
-    }
-    .padding(14)
-    .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.surfaceSubtle))
 }

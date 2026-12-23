@@ -153,6 +153,57 @@ final class RoutineSessionPlayerTests: XCTestCase {
         XCTAssertEqual(player.currentRep, 1)
     }
 
+    // MARK: - Jumping to a block (ADR 0382 D4)
+
+    /// A tap on a block in an iPad's list leaves the one it's on the way Skip does: no reps left behind, and not
+    /// finished.
+    func testJumpLeavesTheBlockAsSkipDoes() {
+        let first = RoutineItem.item(Exercise(name: "Spider"), order: 0); first.reps = 3
+        let player = RoutineSessionPlayer(routine: routine([
+            first, .item(Exercise(name: "Scales"), order: 1), .item(Exercise(name: "Triads"), order: 2)
+        ]))
+        player.advance()                              // rep 2 of 3
+        player.jump(to: 2)
+        XCTAssertEqual(player.current?.title, "Triads")
+        XCTAssertFalse(player.hasFinished(blockAt: 0))
+        player.jump(to: 0)
+        XCTAssertEqual(player.current?.title, "Spider")
+        XCTAssertEqual(player.currentRep, 1)
+    }
+
+    /// A rest is a block like the others: jumped to it counts down, and jumped away from it stops.
+    func testJumpIntoARestAndOutOfIt() {
+        let player = RoutineSessionPlayer(routine: routine([
+            .item(Exercise(name: "Spider"), order: 0), .rest(order: 1), .item(Exercise(name: "Scales"), order: 2)
+        ]))
+        player.jump(to: 1)
+        XCTAssertEqual(player.state, .resting)
+        XCTAssertEqual(player.restRemaining, AppSettings.routineRestSeconds)
+        player.jump(to: 0)
+        XCTAssertEqual(player.state, .running)
+        XCTAssertEqual(player.current?.title, "Spider")
+        XCTAssertFalse(player.hasFinished(blockAt: 1), "a rest cut short")
+        // A countdown left running would go on taking seconds off, and at nothing it would move the session on.
+        let left = player.restRemaining
+        RunLoop.main.run(until: .now + 1.3)
+        XCTAssertEqual(player.restRemaining, left)
+        player.end()
+    }
+
+    func testAJumpToTheSameBlockOrOutOfTheListDoesNothing() {
+        let first = RoutineItem.item(Exercise(name: "Spider"), order: 0); first.reps = 2
+        let player = RoutineSessionPlayer(routine: routine([first, .item(Exercise(name: "Scales"), order: 1)]))
+        player.advance()                              // rep 2 of 2
+        for index in [0, -1, 2] { player.jump(to: index) }
+        XCTAssertEqual(player.current?.title, "Spider")
+        XCTAssertEqual(player.currentRep, 2)
+        player.advance(); player.advance()
+        XCTAssertTrue(player.isFinished)
+        player.jump(to: 0)
+        XCTAssertTrue(player.isFinished)
+        XCTAssertTrue(player.hasFinished(blockAt: 0) && player.hasFinished(blockAt: 1))
+    }
+
     /// The block progress label counts blocks, not reps, so a repeated block never inflates "N of M".
     func testProgressLabelUnaffectedByReps() {
         let drill = Exercise(name: "Warm-up")

@@ -12,8 +12,9 @@ extension ExerciseRunView {
             // A readout, never a control (ADR 0179): a marked block's take was armed on appearance,
             // so there is nothing here to tap — the red dot and running timer only say that it is
             // happening. `RecordingStatusView` draws nothing when not recording, so an unmarked
-            // block's transport is unchanged.
-            if routineContext?.recordsTake == true { RecordingStatusView(recorder: recorder) }
+            // block's transport is unchanged. In two panes an exercise on its own says it here too: over the
+            // tempo there is no room for it that Start wouldn't have to make (ADR 0382 D4).
+            if routineContext?.recordsTake == true || panes != nil { RecordingStatusView(recorder: recorder) }
             transportControls
         }
         .padding(.horizontal, 24)

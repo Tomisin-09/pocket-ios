@@ -24,7 +24,7 @@ struct FretboardGrid: View {
     /// a frame, each walking every note of the run. A Triads progression up the neck, played Together, is
     /// 96 slots of three notes, and that took 106 ms a frame in a Debug build against a 120 Hz budget of
     /// 8: the sheet around the board stuttered as it scrolled.
-    private let window: FretWindow
+    private let neededWindow: FretWindow
 
     init(drill: FretboardDrill, activeIndex: Int? = nil, tint: Color = PocketColor.practice,
          labelMode: FretLabelMode = .none) {
@@ -32,8 +32,11 @@ struct FretboardGrid: View {
         self.activeIndex = activeIndex
         self.tint = tint
         self.labelMode = labelMode
-        self.window = drill.displayWindow(activeIndex: activeIndex)
+        self.neededWindow = drill.displayWindow(activeIndex: activeIndex)
     }
+
+    /// A phone's sizes, or the larger ones a run's card takes on an iPad on its side (ADR 0382 D4).
+    @Environment(\.runShapeSize) var size
 
     /// The **rootless** fallback spelling (ADR 0123). A drill that carries a key spells by that key;
     /// one that doesn't — a spider walk, a picking pattern, or a key the circle of fifths leaves open —
@@ -48,22 +51,19 @@ struct FretboardGrid: View {
     }
 
     var stringCount: Int { max(1, drill.stringCount) }
-    private var span: Int { max(1, window.span) }
-    private var lowestFret: Int { window.lowestFret }
+    /// The frets the drill needs, and on a wide card enough of the neck beside them that none is drawn stretched.
+    /// A few sums, so it can be read as often as it is.
+    private var window: FretWindow {
+        neededWindow.widened(toAtLeast: size.fewestFrets(strings: stringCount,
+                                                         gutter: Self.labelGutter + Self.labelSpacing))
+    }
+    var span: Int { max(1, window.span) }
+    var lowestFret: Int { window.lowestFret }
 
     /// Whether a note falls inside the visible window (`FretWindow.shows`): an open note only while the
     /// nut is in view, a fretted note within `[lowestFret, lowestFret + span)`. In the static full-window
     /// case this is true for every plotted note, so the at-rest board is unchanged.
     private func isVisible(_ note: FretNote) -> Bool { window.shows(note) }
-
-    /// Width of the string-label gutter, and the spacing to the board — shared by the fret-number row so
-    /// its numbers line up under the board columns.
-    private static let labelGutter: CGFloat = 16
-    private static let labelSpacing: CGFloat = 8
-
-    /// Height of the fret-number row under the board — the labels column reserves the same below its
-    /// names so it shares the board's height exactly (see `body`).
-    private static let fretNumberRowHeight: CGFloat = 12
 
     var body: some View {
         // Two columns — labels and board — each a VStack of [content, a fixed-height spacer matching the
@@ -76,14 +76,14 @@ struct FretboardGrid: View {
                 // Both dimensions fixed: width to the label gutter (a loose width would let this column
                 // expand and push the board right), height to the fret-number row (so labels share the
                 // board's height without a flexible filler compressing it).
-                Color.clear.frame(width: Self.labelGutter, height: Self.fretNumberRowHeight)
+                Color.clear.frame(width: Self.labelGutter, height: fretNumberRowHeight)
             }
             VStack(spacing: 4) {
                 board
                 fretNumbers
             }
         }
-        .frame(height: 168)
+        .frame(height: RunPanes.boardHeight * size.scale)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Fretboard drill: \(accessibilitySummary)")
         // The neck's string count, stated where a UI test can read it. Which instrument a board is
@@ -91,19 +91,6 @@ struct FretboardGrid: View {
         // can't distinguish from a root picker's letters — and "the create sheet drew a guitar neck
         // for a bass drill" is exactly the defect this identifier exists to catch (ADR 0116).
         .accessibilityIdentifier(Self.stringCountIdentifier(stringCount))
-    }
-
-    /// The string names down the left edge (high e at top … low E at bottom), aligned to the rows.
-    private var stringLabels: some View {
-        GeometryReader { geo in
-            ForEach(0..<stringCount, id: \.self) { row in
-                Text(Self.stringName(row, of: stringCount))
-                    .font(.futura(.caption2, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .position(x: 8, y: rowY(row, in: geo.size.height))
-            }
-        }
-        .frame(width: Self.labelGutter)
     }
 
     /// The board itself: string lines, fret separators + nut, inlay markers, and the plotted / active
@@ -137,10 +124,10 @@ struct FretboardGrid: View {
         let visible = lowestFret..<(lowestFret + span)
         return ForEach(Array(visible), id: \.self) { fret in
             if Self.doubleInlayFrets.contains(fret) {
-                inlayDot(diameter: 6, at: CGPoint(x: noteX(fret, in: width), y: height * 0.3))
-                inlayDot(diameter: 6, at: CGPoint(x: noteX(fret, in: width), y: height * 0.7))
+                inlayDot(at: CGPoint(x: noteX(fret, in: width), y: height * 0.3))
+                inlayDot(at: CGPoint(x: noteX(fret, in: width), y: height * 0.7))
             } else if Self.singleInlayFrets.contains(fret) {
-                inlayDot(diameter: 6, at: CGPoint(x: noteX(fret, in: width), y: height / 2))
+                inlayDot(at: CGPoint(x: noteX(fret, in: width), y: height / 2))
             }
         }
     }
@@ -173,19 +160,18 @@ struct FretboardGrid: View {
             let isSlide = to.technique == .slide && from.string == to.string
             Group {
                 if isSlide {
-                    SlideCue(fromX: fromPoint.x, toX: toPoint.x, midY: toPoint.y)
-                        .stroke(tint.opacity(0.95),
-                                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    SlideCue(fromX: fromPoint.x, toX: toPoint.x, midY: toPoint.y, scale: size.scale)
+                        .stroke(tint.opacity(0.95), style: cueStroke)
                 } else if from.string == to.string, let technique = to.technique,
                           LegatoCue.letter(for: technique) != nil {
                     // A hammer-on or pull-off (ADR 0251) is a move along one string too: its curve and letter.
                     LegatoCue(technique: technique, fromX: fromPoint.x, toX: toPoint.x, stringY: toPoint.y,
-                              tint: tint)
+                              tint: tint, scale: size.scale)
                 } else if showsMoves {
                     MoveArrow(from: fromPoint, fromRadius: dotDiameter(isActive: false, isRoot: isRoot(from)) / 2,
-                              to: toPoint, toRadius: dotDiameter(isActive: true, isRoot: isRoot(to)) / 2)
-                        .stroke(tint.opacity(0.9),
-                                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                              to: toPoint, toRadius: dotDiameter(isActive: true, isRoot: isRoot(to)) / 2,
+                              scale: size.scale)
+                        .stroke(tint.opacity(0.9), style: cueStroke)
                 }
             }
             .allowsHitTesting(false)
@@ -207,10 +193,10 @@ struct FretboardGrid: View {
         }
     }
 
-    private func inlayDot(diameter: CGFloat, at point: CGPoint) -> some View {
+    private func inlayDot(at point: CGPoint) -> some View {
         Circle()
             .fill(PocketColor.gridLine)
-            .frame(width: diameter, height: diameter)
+            .frame(width: 6 * size.scale, height: 6 * size.scale)
             .position(point)
     }
 
@@ -232,12 +218,16 @@ struct FretboardGrid: View {
         }
     }
 
-    /// A thicker rule at the left edge — the nut open strings hang off of.
-    private func nut(height: CGFloat) -> some View {
-        Rectangle()
-            .fill(PocketColor.textSecondary)
-            .frame(width: 2.5, height: height)
-            .position(x: 0, y: height / 2)
+    /// A thicker rule at the left edge — the nut open strings hang off of. In a run's card on an iPad it's drawn
+    /// only where there is one: the card shows neck to the left of the shape too, and a rule there would say the
+    /// neck starts at fret 4. A phone's board has always drawn it.
+    @ViewBuilder private func nut(height: CGFloat) -> some View {
+        if !size.isInPanes || lowestFret == 1 {
+            Rectangle()
+                .fill(PocketColor.textSecondary)
+                .frame(width: 2.5 * size.scale, height: height)
+                .position(x: 0, y: height / 2)
+        }
     }
 
     /// Every note the drill uses, plotted faintly; the active one lit and enlarged. Root notes (a
@@ -270,7 +260,8 @@ struct FretboardGrid: View {
                     .overlay(rootRing(isRoot: isRoot, isActive: isActive, chord: shade))
                     .overlay(noteLabel(entry.note, isActive: isActive, isRoot: isRoot, chord: shade,
                                        root: readingRoot))
-                    .background(JustLeftRing(isShown: justLeft.contains(entry.note), dotDiameter: diameter))
+                    .background(JustLeftRing(isShown: justLeft.contains(entry.note), dotDiameter: diameter,
+                                             scale: size.scale))
                     .opacity(focus)
                     .position(x: noteX(entry.note.fret, in: width),
                               y: rowY(entry.note.string, in: height))
@@ -280,13 +271,6 @@ struct FretboardGrid: View {
         }
         // Keep the enlarged active dot on top even where notes share a cell.
         .zIndex(active == nil ? 0 : 1)
-    }
-
-    /// Dot size — enlarged when captions are on so a "♭7" fits, and enlarged again when lit.
-    private func dotDiameter(isActive: Bool, isRoot: Bool) -> CGFloat {
-        let hasLabel = labelMode != .none
-        if isActive { return hasLabel ? 21 : 18 }
-        return hasLabel ? 18 : (isRoot ? 13 : 12)
     }
 
     /// The dot fill. A root reads as a **hollow amber ring** at rest (board-coloured centre so the
@@ -306,7 +290,7 @@ struct FretboardGrid: View {
     private func noteLabel(_ note: FretNote, isActive: Bool, isRoot: Bool, chord: Color?, root: Int?) -> some View {
         if let text = label(for: note, root: root) {
             Text(text)
-                .font(.system(size: 9, weight: .bold))
+                .font(.system(size: 9 * size.scale, weight: .bold))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
                 .foregroundStyle(labelColor(isActive: isActive, isRoot: isRoot, chord: chord))
@@ -358,22 +342,10 @@ struct FretboardGrid: View {
         return drill.pitchClass(of: note) == root
     }
 
-    private var fretNumbers: some View {
-        GeometryReader { geo in
-            ForEach(0..<span, id: \.self) { column in
-                Text("\(lowestFret + column)")
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.7))
-                    .position(x: (CGFloat(column) + 0.5) / CGFloat(span) * geo.size.width, y: 6)
-            }
-        }
-        .frame(height: Self.fretNumberRowHeight)
-    }
-
     // MARK: - Pure layout helpers
 
     /// Vertical centre of a string row.
-    private func rowY(_ row: Int, in height: CGFloat) -> CGFloat {
+    func rowY(_ row: Int, in height: CGFloat) -> CGFloat {
         (CGFloat(row) + 0.5) / CGFloat(stringCount) * height
     }
 
@@ -384,5 +356,4 @@ struct FretboardGrid: View {
         let column = fret - lowestFret
         return (CGFloat(column) + 0.5) / CGFloat(span) * width
     }
-
 }

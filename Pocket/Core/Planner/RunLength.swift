@@ -37,18 +37,22 @@ enum RunLength {
     /// `≈ 45 s`, `≈ 3 min 10 s`, `≈ 2 min`, `≈ 12 min`. Never `≈ 0 s`: a run shorter than the step
     /// reads as the step. A value that rounds up to ten minutes switches to whole minutes, so it reads
     /// `≈ 10 min` rather than `≈ 10 min 0 s`.
-    static func duration(seconds: Double) -> String {
+    static func duration(seconds: Double) -> String { "≈ \(plain(seconds: seconds))" }
+
+    /// The same words without the ≈, for a list of lengths, where one in every row says nothing: a routine's
+    /// blocks beside a run (ADR 0382 D4).
+    static func plain(seconds: Double) -> String {
         let raw = max(0, seconds.isFinite ? seconds : 0)
         let step = Double(secondsStep)
         let stepped = (raw / step).rounded() * step
         if stepped >= wholeMinutesFrom {
-            return "≈ \(Int((raw / 60).rounded())) min"
+            return "\(Int((raw / 60).rounded())) min"
         }
         let total = max(secondsStep, Int(stepped))
         let minutes = total / 60
         let remainder = total % 60
-        if minutes == 0 { return "≈ \(remainder) s" }
-        return remainder == 0 ? "≈ \(minutes) min" : "≈ \(minutes) min \(remainder) s"
+        if minutes == 0 { return "\(remainder) s" }
+        return remainder == 0 ? "\(minutes) min" : "\(minutes) min \(remainder) s"
     }
 
     /// The whole line: the duration, then the exact count.

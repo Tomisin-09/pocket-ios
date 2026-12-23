@@ -16,6 +16,8 @@ struct SlideCue: Shape {
     var fromX: CGFloat
     var toX: CGFloat
     var midY: CGFloat
+    /// Over the phone's size, on a larger board (`RunShapeSize`).
+    var scale: CGFloat = 1
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -24,7 +26,7 @@ struct SlideCue: Shape {
         path.move(to: start)
         path.addLine(to: end)
         // A small arrowhead at the destination, pointing in the direction of travel.
-        let head: CGFloat = 5
+        let head = 5 * scale
         let direction: CGFloat = toX >= fromX ? -1 : 1   // barbs trail back toward the start
         path.move(to: end)
         path.addLine(to: CGPoint(x: end.x + direction * head, y: end.y - head * 0.7))

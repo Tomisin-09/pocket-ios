@@ -6,6 +6,7 @@ import XCTest
 /// First, that the phone keeps its chart: 96 pt at every iPhone size, upright and, should a run screen ever
 /// turn, on its side. Then the iPad: the bars grow with the chart's width at the iPhone 17's proportion, up to
 /// 300 pt and never past 30% of the screen's height, from D2's wide column (700 pt of the screen's own width).
+/// Upright the chart is as wide as the screen; on its side, as wide as the drill's pane (`RunPanesTests`).
 ///
 /// A screen's size is the window less the status bar and the navigation bar, as a full-screen window offers it
 /// to a run (no inset at either side). The sidebar beside a run takes 270 pt of its width.
@@ -50,17 +51,12 @@ final class RunScreenLayoutTests: XCTestCase {
         let width: CGFloat, height: CGFloat, bars: CGFloat
     }
 
-    func testAnIPadDrawsItInProportionOrToItsShareOfTheHeight() {
-        // Proportional where the width sets it, else 30% of the screen.
+    func testAnIPadUprightDrawsItInProportion() {
         let cases = [
-            Case(width: 1194, height: 834, bars: 228),       // an 11-inch on its side: 311 in proportion, 30% of 760
-            Case(width: 834, height: 1194, bars: 213.15),    // upright: in proportion, 786 / 3.6875
-            Case(width: 1133, height: 744, bars: 201),       // a mini on its side: 30% of 670
-            Case(width: 744, height: 1133, bars: 188.75),    // upright: in proportion
-            Case(width: 1376, height: 1032, bars: 287.4),    // a 13-inch on its side: 30% of 958, under the cap
-            Case(width: 1032, height: 1376, bars: 266.85),   // upright: in proportion
-            Case(width: 1024, height: 768, bars: 208.2),     // 1024 by 768: 30% of 694
-            Case(width: 1024, height: 1366, bars: 264.68),   // 1024 by 1366: in proportion
+            Case(width: 834, height: 1194, bars: 213.15),    // an 11-inch: 786 / 3.6875
+            Case(width: 744, height: 1133, bars: 188.75),    // a mini
+            Case(width: 1032, height: 1376, bars: 266.85),   // a 13-inch, as wide as an iPad on its side
+            Case(width: 1024, height: 1366, bars: 264.68),
             Case(width: 756, height: 1024, bars: 192)        // 756 pt wide, just past the wide column
         ]
         for each in cases {
@@ -70,13 +66,43 @@ final class RunScreenLayoutTests: XCTestCase {
         }
     }
 
-    /// The sidebar beside a run narrows it, and the chart follows: on a 13-inch on its side its width sets it.
+    /// On its side the chart stands in the drill's pane, and its width there sets it.
+    func testAnIPadOnItsSideDrawsItInProportionToTheDrillsPane() {
+        let cases = [
+            Case(width: 1194, height: 834, bars: 194.18),    // an 11-inch: 716 / 3.6875
+            Case(width: 1133, height: 744, bars: 183.26),    // a mini
+            Case(width: 1376, height: 1032, bars: 239.73),   // a 13-inch
+            Case(width: 1024, height: 768, bars: 160.54)
+        ]
+        for each in cases {
+            let result = bars(on: screen(each.width, each.height))
+            XCTAssertEqual(result.layout, .panes, "\(each.width) × \(each.height)")
+            XCTAssertEqual(result.height, each.bars, accuracy: 0.05, "\(each.width) × \(each.height)")
+        }
+    }
+
+    /// A wide window without much height: the share of the height holds the bars.
+    func testAWideShortScreenHoldsItToItsShareOfTheHeight() {
+        XCTAssertEqual(bars(on: CGSize(width: 1376, height: 600)).height, 180, accuracy: 0.001)
+        XCTAssertEqual(bars(on: CGSize(width: 880, height: 600)).height, 180, accuracy: 0.001)
+    }
+
+    /// The sidebar beside a run narrows it, and the chart follows: a 13-inch on its side keeps its two panes, and
+    /// a mini goes to one column.
     func testTheSidebarBesideARunNarrowsTheChart() {
         let alone = bars(on: screen(1376, 1032)).height
         let beside = bars(on: screen(1376, 1032, besideIt: 270))
-        XCTAssertEqual(beside.layout, .wide)
-        XCTAssertEqual(beside.height, (1106 - 48) / RunScreenLayout.stairsAspect, accuracy: 0.05)
+        XCTAssertEqual(beside.layout, .panes)
         XCTAssertLessThan(beside.height, alone)
+        XCTAssertEqual(bars(on: screen(1133, 744, besideIt: 270)).layout, .wide)
+    }
+
+    /// Two panes need the width for both, and a screen wider than it is tall.
+    func testTwoPanesStartAt900() {
+        XCTAssertEqual(RunScreenLayout(screen: CGSize(width: 899, height: 700)), .wide)
+        XCTAssertEqual(RunScreenLayout(screen: CGSize(width: 900, height: 700)), .panes)
+        XCTAssertEqual(RunScreenLayout(screen: CGSize(width: 1000, height: 1000)), .wide)
+        XCTAssertEqual(RunScreenLayout(screen: CGSize(width: 1000, height: 999)), .panes)
     }
 
     func testItNeverPassesTheCap() {
@@ -98,16 +124,18 @@ final class RunScreenLayoutTests: XCTestCase {
         XCTAssertEqual(bars(on: .zero).height, 96)
     }
 
-    /// An 11-inch on its side shows about 643 pt above its transport. A drill's board and the tempo over the chart
-    /// can leave less room than its share: the bars take what's left, never under the phone's.
+    /// What stands over the chart can leave less room than its share: a board and Practice Settings on a mini
+    /// with its sidebar, or a fretboard's card in a pane. The bars take what's left, never under the phone's.
     func testTheBarsTakeOnlyTheRoomLeft() {
-        let side = CGSize(width: 1210, height: 728)
-        let layout = RunScreenLayout(screen: side)
-        XCTAssertEqual(layout.stairsHeight(screen: side), 218.4, accuracy: 0.05)
-        XCTAssertEqual(layout.stairsHeight(screen: side, room: 400), 218.4, accuracy: 0.05, "room to spare")
-        XCTAssertEqual(layout.stairsHeight(screen: side, room: 150), 150)
-        XCTAssertEqual(layout.stairsHeight(screen: side, room: 40), 96, "under the phone's, the screen scrolls")
-        XCTAssertEqual(layout.stairsHeight(screen: side, room: -80), 96)
+        for size in [CGSize(width: 863, height: 658), CGSize(width: 1210, height: 723)] {
+            let layout = RunScreenLayout(screen: size)
+            let full = layout.stairsHeight(screen: size)
+            XCTAssertGreaterThan(full, 190, "\(size)")
+            XCTAssertEqual(layout.stairsHeight(screen: size, room: 400), full, "room to spare")
+            XCTAssertEqual(layout.stairsHeight(screen: size, room: 150), 150)
+            XCTAssertEqual(layout.stairsHeight(screen: size, room: 40), 96, "under the phone's, the screen scrolls")
+            XCTAssertEqual(layout.stairsHeight(screen: size, room: -80), 96)
+        }
     }
 
     func testAPhoneIgnoresTheRoom() {
@@ -125,8 +153,9 @@ final class RunScreenLayoutTests: XCTestCase {
     /// leaves the bars out, the chart goes straight to its height and stays there, rather than feeding on the
     /// room it took (the song player's lesson, 2026-12-20, ADR 0382 D2).
     func testAChartSizedByItsRoomSettlesAtOnce() {
-        let side = CGSize(width: 1210, height: 728)
+        let side = CGSize(width: 863, height: 658)
         let layout = RunScreenLayout(screen: side)
+        let full = layout.stairsHeight(screen: side)
         for rest: CGFloat in [300, 470, 600] {
             var bars = RunScreenLayout.phoneStairsHeight
             var heights = [bars]
@@ -135,7 +164,7 @@ final class RunScreenLayoutTests: XCTestCase {
                 bars = layout.stairsHeight(screen: side, room: room)
                 heights.append(bars)
             }
-            let settled = min(218.4, max(96, 643 - rest))
+            let settled = min(full, max(96, 643 - rest))
             XCTAssertEqual(heights[1], settled, accuracy: 0.05, "\(rest) pt besides the bars")
             XCTAssertEqual(heights[1], heights[3], "\(rest) pt besides the bars: \(heights)")
         }

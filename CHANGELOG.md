@@ -575,6 +575,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Leaving a loop while it counts in doesn't start it.** If you went back during the *3, 2, 1*, the loop
+  started anyway, and played on with its screen gone. It now stays silent. A song in a routine counts in the
+  same way, and had the same fault.
+- **Up next says when the next block is Improvise.** On a routine block's Done screen, an improvise block
+  showed only its song, under a training loop's icon. It now says *Improvise* before the song, with
+  Improvise's icon, as its row in the routine does.
 - **On iOS 18, a marker shows the moment you drop it.** With the song stopped, a new marker took 3 to 6
   seconds to reach the Markers panel and the waveform. A snag is added the same way now.
 - **Count the notes keeps the pass you counted when you play the loop again** (ADR 0374 D5). Now and then,
@@ -642,16 +648,27 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **A run on an iPad on its side has two panes** (ADR 0382 D4; Debug builds only). The drill takes about 60% of
+  the width, where its fretboard, strumming lane, chords and step chart used to stretch across all of it: a
+  four-fret board drew each fret about 11 times as wide as its strings are apart. The shape now stands in a card
+  about 1.4 times a phone's size, a fretboard shows at least six frets so none is stretched, and the tempo under
+  it is about 116 pt. Beside a run of its own stand its notes, with a field to write one, its last take, which
+  plays there, and Practice Settings and Backing. Beside a routine's block stand the routine's blocks: a tap on
+  one goes there, a block that ran to its end is ticked, and *Previous* and *Skip* sit under them in place of
+  the progress strip. Start and Pause move nothing on the left but the chart. While paused it stands on the
+  right, and the tempo and the step marks stay where they were. Upright, in a window under 900 pt wide, and at
+  the accessibility text sizes, a run keeps its one column. `RunPanes` is the pure rule (`RunPanesTests`),
+  `RunShapeCardTests` measures the cards it counts on, and `IPadRunUITests` checks the real screen.
 - **A run on an iPad draws its step chart in proportion** (ADR 0382 D4, slice 4; Debug builds only). An
   exercise or a loop, stopped or paused, drew the phone's 96 pt chart across the whole screen: about 12
   times as wide as its bars were tall on an 11-inch on its side. It now keeps the iPhone 17's proportions,
-  about 3.7 to 1, with its bars at most 30% of the screen's height and never over 300 pt: about 218 pt on
-  an 11-inch on its side and 213 upright. They grow only into room the screen has spare: under a drill's
-  fretboard, a loop's note card or a routine's progress strip they take what is left above the transport,
-  down to the phone's 96, where the screen scrolls as it did. The routine player's tune-up offer, a block's
-  Done screen and the session's end stand in a centred 700 pt column. `RunScreenLayout` is the pure rule
-  (`RunScreenLayoutTests`), and `iPad smoke` gains `IPadRunUITests`, which measures the chart both ways up
-  and paused under a drill's fretboard. On an iPhone the run screens are as they were.
+  about 3.7 to 1, with its bars at most 30% of the screen's height and never over 300 pt: about 213 pt on
+  an 11-inch upright. They grow only into room the screen has spare: under a drill's fretboard, a loop's note
+  card or a routine's progress strip they take what is left above the transport, down to the phone's 96,
+  where the screen scrolls as it did. The routine player's tune-up offer, a block's Done screen and the
+  session's end stand in a centred 700 pt column. `RunScreenLayout` is the pure rule
+  (`RunScreenLayoutTests`), and `iPad smoke` gains `IPadRunUITests`, which measures the chart both ways up.
+  On an iPhone the run screens are as they were.
 - **The iPad sidebar's tests pass on every iPad the simulator has.** They were written on an 11-inch, and two
   failed elsewhere, on main too. *Upright it opens over the screen* has nothing to open over on a 13-inch,
   which is 1032 pt wide upright and keeps the sidebar beside it (`WindowLayout.sidebarFromWidth`, 1000 pt):

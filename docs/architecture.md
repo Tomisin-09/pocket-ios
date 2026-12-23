@@ -1822,16 +1822,36 @@ routine staircase (the shared `RoutineStairs`), and on **Start** commits the edi
 readout. While a run plays, `RoutineStairs` **lights the live plateau** — fed by the engine's
 `currentRampPlateau` (the pure `CommandRamp.currentPlateauIndex(…)` over the accrued elapsed) —
 instead of the old permanent dwell highlight. **On an iPad** (ADR 0382 D4) the chart keeps the iPhone 17's
-proportions. Each run screen reads three heights with `onGeometryChange`, which lays nothing out: the
-screen, what its scroll view shows between the navigation bar (or the routine's strip) and the transport,
-and its content. The pure `RunScreenLayout` turns them into the bars' height: the phone's 96 pt on a
-screen narrower than 700 pt or shorter than 500 (D2's lines); otherwise about 3.7 : 1 to the width, at
-most 30% of the screen's height and 300 pt, and no more than the room the content leaves (`stairsRoom`),
-never under 96. `RoutineStairs.barHeight(_:)` draws it. `RunStairsMeasure` keeps the bars the content was
-laid out with, so the room comes out the same whatever the bars and the chart settles in one pass. The
-scroll view's own height is the room: the insets its geometry reports are the window's, and taking them
-off as well left 446 pt of a 640 pt room (iPadOS 26.5 and 18.5). `RoutineBlockDoneView` and the routine
-player's tune-up and finish screens take 0105's readable column. When a standalone run **finishes naturally** (the ramp's
+proportions. Each run screen reads its sizes with `onGeometryChange`, which lays nothing out, into a
+`RunScreenMeasure`: the screen, what its scroll view shows between the navigation bar (or the routine's
+strip) and the transport, and its content. The pure `RunScreenLayout` turns them into the bars' height: the
+phone's 96 pt on a screen narrower than 700 pt or shorter than 500 (D2's lines); otherwise about 3.7 : 1 to
+the width, at most 30% of the screen's height and 300 pt, and no more than the room the content leaves
+(`stairsRoom`), never under 96. `RoutineStairs.barHeight(_:)` draws it. The measure keeps the bars the
+content was laid out with, so the room comes out the same whatever the bars and the chart settles in one
+pass. The scroll view's own height is the room: the insets its geometry reports are the window's, and taking
+them off as well left 446 pt of a 640 pt room (iPadOS 26.5 and 18.5). `RoutineBlockDoneView` and the routine
+player's tune-up and finish screens take 0105's readable column.
+
+**A run in two panes** (ADR 0382 D4): from 900 pt of its own width, on a screen wider than it is tall,
+`RunScreenLayout` says `.panes`, and the pure `RunPanes` works out every size from the screen, the height
+shown and the height of what stands over the tempo. `RunScreenSize.panes(at:)` is where a run screen and the
+routine player both ask, and it answers one column at the accessibility text sizes. The sizes go down the
+environment (`runShapeSize`, `runReadoutSize`), whose defaults are the phone's, so the fretboard, the lane,
+the chords and the tempo are the same views on both. They are set on the scroll view's content, so a sheet
+opened from the screen keeps the phone's. The left pane is the run screen itself, with `RunShapeCardFrame` around its shape. The right one is a
+trailing `safeAreaInset` put on **outside** the transport's (`runScreenSide`), so the transport stands under
+the left pane alone and the live surface isn't rebuilt when the pane arrives: it holds the beat its walk
+started on, and a new one would start over in the middle of a run. On a run of its own the pane is
+`RunSidePane`: the notes, the last take, played by `TakePlayback`, and the settings, with the paused run's
+`RunChart` in their place. In the routine player, `RoutinePlayerView` puts `RoutineSetList` there and hands
+its own `RunPanes` to each block through `RoutineRunContext`, because the block's screen is only as wide as
+what's left. A block says what stands under the list, its settings or its paused chart, through
+`RoutineBlockAside`, kept with the run it's about so the list never draws the last block's.
+`RoutineSessionPlayer.jump(to:)` goes to a tapped block, and the cursor's `finished` holds the ones that ran
+to their end.
+
+When a standalone run **finishes naturally** (the ramp's
 own `onRampFinished`, never a manual stop), it presents the **same `RoutineBlockDoneView`** a routine
 block finishes on (`upNext: nil` — ADR 0079 §2, reusing the integrated surface rather than a bespoke
 one): completion beat + optional mastery + note + an editable **Move command to {value}** promote toggle

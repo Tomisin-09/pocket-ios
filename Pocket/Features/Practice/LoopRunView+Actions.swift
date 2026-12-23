@@ -63,6 +63,7 @@ extension LoopRunView {
     /// standalone run when the Count-in setting is on (device feedback 2026-07-17: loops deserve the
     /// same lead-in exercises get). With the setting off standalone, start immediately.
     func startTapped() {
+        takePlayback.stop()   // before the count-in, not over it
         if routineContext != nil || AppSettings.countInEnabled {
             showCountIn = true
             haptic(.light)
@@ -74,6 +75,7 @@ extension LoopRunView {
     /// Auto-start on arrival when the context asks for it (Settings-gated; never the first block) and
     /// the audio is ready — routes through the same count-in as a tapped Start.
     func maybeAutoStart() {
+        awaitsAutoStart = false
         if routineContext?.autoStart == true, !isRunning, !model.isLoading, !model.loadFailed {
             showCountIn = true
         }

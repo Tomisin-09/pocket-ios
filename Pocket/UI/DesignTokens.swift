@@ -300,11 +300,14 @@ extension Font {
     /// face: Futura ships **Medium** (base) and **Bold** — semibold/bold/heavy/black map
     /// to Futura-Bold, everything else to Futura-Medium. `.headline` defaults to Bold to
     /// preserve its emphasis. Falls back to the system font if Futura is unavailable.
-    static func futura(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> Font {
+    ///
+    /// `scaledBy` draws the style larger where the screen has the room (a run in two panes on an iPad, ADR
+    /// 0382 D4), and it still follows the text size.
+    static func futura(_ style: Font.TextStyle, weight: Font.Weight? = nil, scaledBy factor: CGFloat = 1) -> Font {
         let bold: Bool
         if let weight { bold = Self.isBold(weight) } else { bold = (style == .headline) }
         return .custom(bold ? "Futura-Bold" : "Futura-Medium",
-                       size: Self.uiSize(style), relativeTo: style)
+                       size: Self.uiSize(style) * factor, relativeTo: style)
     }
 
     /// Fixed-size Futura, for the handful of `.system(size:)` call sites that need an

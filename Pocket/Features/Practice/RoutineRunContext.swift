@@ -40,6 +40,14 @@ struct RoutineRunContext {
     /// still letting a player hear back the one block worth hearing. Defaulted so every existing call
     /// site is unchanged.
     var recordsTake = false
+    /// The routine player in two panes, on an iPad on its side (ADR 0382 D4), or `nil` in one column. Its list of
+    /// the routine's blocks stands beside this screen, so the progress strip has nothing left to say.
+    var panes: RunPanes?
+    /// What the list shows under its blocks for this one: its settings while it's stopped, its chart while it's
+    /// paused. `nil` where there is no list.
+    var aside: RoutineBlockAside?
+    /// Which run of which block this is, so the list only shows what the block on stage says.
+    var runID = ""
     /// Step back to the previous block (user-initiated).
     let onBack: () -> Void
     /// Jump to the next block now (user-initiated).
@@ -74,7 +82,8 @@ extension View {
             }
         }
         .safeAreaInset(edge: .top) {
-            if let context {
+            // In two panes the list of the routine's blocks says all the strip does (ADR 0382 D4).
+            if let context, context.panes == nil {
                 RoutineProgressStrip(index: context.stageIndex, count: context.stageCount,
                                      canGoBack: context.canGoBack, repLabel: context.repLabel,
                                      onBack: context.onBack, onNext: context.onSkip)
@@ -180,11 +189,13 @@ struct RoutineCountInOverlay: View {
         .task { await countDown() }
     }
 
+    /// A block left while it counts in starts nothing. Leaving cancels this, and a cancelled sleep returns at once,
+    /// so the rest of the count would run out there and then and start a run with no screen to stop it from.
     private func countDown() async {
         for count in stride(from: 3, through: 1, by: -1) {
             withAnimation { value = count }
             haptic(.medium)
-            try? await Task.sleep(for: .seconds(0.8))
+            do { try await Task.sleep(for: .seconds(0.8)) } catch { return }
         }
         onComplete()
     }

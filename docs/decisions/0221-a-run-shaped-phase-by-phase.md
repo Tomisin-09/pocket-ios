@@ -15,6 +15,8 @@
   the sheet, still one open at a time, under a staircase of the sheet's own that lights the open
   phase. The run screen's staircase stops lighting a phase. Command is still the row open first. The
   rows and their controls stand, as do D2 to D10 and where each edit goes.
+- **Amended by:** ADR 0382 (2026-12-22) — D4: **D7**'s pencil isn't in the bar of a run of its own on an iPad
+  on its side, running or stopped, because a field to write a note is always beside the drill there.
 - **Amends:** ADR 0045 — the four-phase profile stands, but only **command** is mandatory: the
   warm-up and the summit become optional, as the back-off already is (D2), and every phase gets a
   hold of its own where 0045 held all but command for one interval (D3). The warm-up is stored as a
