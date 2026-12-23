@@ -108,7 +108,9 @@ struct SongExercisesScreen: View {
         .readableRows()
         .navigationTitle("Exercises")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingPicker) {
+        // `candidates` is handed to the sheet, which makes this body read it. Read only in the sheet's own closure, it
+        // was the list from before the tap: an empty one, which said the library had no exercises.
+        .sheet(isPresented: $showingPicker) { [candidates] in
             LinkPickerSheet(
                 title: "Link exercises",
                 prompt: "Search exercises",
