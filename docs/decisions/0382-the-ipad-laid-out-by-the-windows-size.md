@@ -17,7 +17,10 @@
   `pocket-572-run-two-panes` (D4), and tried it on the iPad the same night: *"Awesome, I'm happy with
   this!"* Tomisin then handed over the slices that were left, for the night: *"I give you full permissions to
   test, open pr's and merge where necessary"*. The song's tab beside the player is built on
-  `pocket-573-song-tab-beside-player`, on 2026-12-23, with an ADR of its own (0386).
+  `pocket-573-song-tab-beside-player`, on 2026-12-23, with an ADR of its own (0386). Slice 5's Metronome is
+  built on `pocket-574-ipad-metronome`, the same day. Three things in it are my calls, for Tomisin to confirm or
+  overturn: leaving the Metronome ends its session (D3), a *Click* tile stands where the canvas drew a *Ramp*
+  one, and *Start ramp* is at the top of the ramp's settings (both D4).
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
@@ -39,6 +42,11 @@
   in place of the progress strip, and a tap on a block goes there.
 - **Amends:** ADR 0142 and ADR 0221 — in two panes only (D4). A run of its own always shows a field to write a
   note, so its bar has no pencil while it runs either (0142's J1, 0221's D7).
+- **Amends:** ADR 0363 — from D2's Wide column only (D4). The metronome has one screen, stopped and playing
+  alike, with the chord card up whenever Chords is on (0363's D1 and D3) and the band's tiles in place of its
+  row of switches (0363's D5).
+- **Amends:** ADR 0353 — from D2's Wide column only (D4). The ramp's settings stand open on the screen, so it has
+  no tile and no sheet, and the click has a tile (0353's D3 and D4).
 - **Relates to:** ADR 0090, the root `.sheet(item:)`, which the sidebar keeps (D3). ADR 0181 and
   ADR 0188, the backup and its restore (D6). ADR 0255 and ADR 0294, the UI jobs that run beside the
   required check (D8). `docs/directions-2026-09.md` §2 and §3, option B and the iPad.
@@ -180,9 +188,11 @@ How the rows behave:
   screen's own Back asks (ADR 0343).
 - **+** in the sidebar asks the same question before the files open, but nothing is left until a song has
   come in. Closing the files without picking one goes back to the editor, work and all.
-- **The Metronome row opens the phone's full-screen cover** until slice 5 decides what it becomes. A song or
-  a run under it is paused as the lock screen would pause it, and the tuner lets go of the microphone:
-  on the phone the Metronome only opens from Home, where nothing is playing.
+- **The Metronome is a place like the others** (slice 5, 2026-12-23). Its row closes what's open, and asks
+  first if that holds unsaved work. Leaving it ends its session, as Back does on a phone: the click stops and
+  the minutes are logged. *My call, for Tomisin.* The other answer is a click that plays on while you look
+  something up, and then every screen it plays over needs a way to stop it. Without a sidebar it opens from
+  Home, full screen, as it always has.
 - **The keyboard doesn't change the layout.** With it up, an 11-inch window on its side has 464 pt left,
   which would read as **Short**. The shell measures the whole window.
 
@@ -319,6 +329,25 @@ As the mockup shows them:
     700 pt column, with no list. While a run plays there is no chart (ADR 0371 D1); the first canvas, drawn
     before that, shows one.
 - **The Metronome:** the tempo on the left; the band, the chord card and the automator on the right.
+  - *Set in slice 5,* 2026-12-23: **one screen, stopped and playing alike.** A phone has room for the band's
+    tiles or for the chord card, so it swaps one for the other when the click starts (0363 D1). An iPad has room
+    for both, so Start, Pause, Resume and Stop move nothing.
+    1. **On its side,** from 820 pt of its own width: the beats, the tempo (120 pt) and its tape on the left, over
+       TAP, Start and ●. On the right, as wide as the song player's loops column, the chord card, the band's
+       tiles and the ramp's settings. The song player and a run take two columns from 900. The metronome's fit
+       in less, and a mini beside its sidebar has 853.
+    2. **Upright, and at the accessibility text sizes,** those stand in one column at the readable width, in that
+       order, with the buttons pinned under it. The band is four tiles across there, and two at the largest text.
+    3. The pure `MetronomeLayout` holds the rule and reads the screen's own size. The keyboard doesn't change it.
+    4. **The band has a *Click* tile and no *Ramp* one.** The canvas drew *Ramp* over the ramp's own open
+       settings, where it says the same thing twice. *Click* says its level, opens Mix and switches the click,
+       which on a phone is done from the playing screen. *My call, for Tomisin.*
+    5. **The ramp's staircase and *Start ramp* are at the top of its settings.** The canvas drew them at the foot,
+       with no chord card over them. Under the card the foot is below the fold on an 11-inch, and those two are
+       what you press and watch. *My call, for Tomisin.*
+    6. **What changes as it plays keeps its height,** since it stands over something: the ramp counts in over its
+       own staircase, and a chord name too long for the card shrinks inside it without shortening it. The phone
+       has both.
 - **The Journal:** the timeline, with the practice log beside it at **Sidebar**.
 - **The Library, Practice, Toolkit, Puzzles and Settings:** 0105's readable-width cap, with more
   columns in their grids.
@@ -400,7 +429,8 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   (`IPadSongPlayerUITests`), which also measures the waveform against D4's ratio both ways up. Slice 4's
   `IPadRunUITests` measures a run's step chart the same way and the tune-up offer's column. On its side it
   checks that Start and Pause move nothing, that a loop's paused chart stays in its pane, and that a tap on a
-  routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player. No UI
+  routine's block goes there. `IPadSongTabUITests` (ADR 0386) checks the song's tab beside the player, and
+  `IPadMetronomeUITests` that the metronome's buttons move nothing, on its side and upright. No UI
   test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and the
   player's and a run's at every size are `SongPlayerLayoutTests`' and `RunPanesTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own
@@ -478,10 +508,10 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 - Questions the second canvas raised, for the slice that builds each screen:
   - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
     closing it ends the session. As a sidebar row it has no Back, and picking another row would remove
-    it and stop the click. Whether it keeps playing is that slice's decision.
+    it and stop the click. Built that way on 2026-12-23, for Tomisin to confirm (D3).
   - **The toolbar at Wide column** (slice 2). Settled 2026-12-21: the sidebar button and **+** (D3).
   - **The band's Ramp tile at Sidebar width** (slice 5). With the automator on the right (D4), the tile
-    that opens it as a sheet repeats it.
+    that opens it as a sheet repeats it. Built without it on 2026-12-23, for Tomisin to confirm (D4).
   - **A 13-inch iPad upright** (raised by slice 3, 2026-12-22, not decided). At 1032 pt it is past D4's
     900 pt, so the player has columns, and the left column leaves about 640 pt empty above the transport:
     a 560 pt waveform in a column 1300 pt tall. Stacked, it would get a 300 pt waveform across the width

@@ -755,7 +755,9 @@ Italian tempo marking is the pure `TempoMarking` lookup. The **tempo tape** (`Te
 D2) replaced the logarithmic slider (`TempoSliderScale`): a `Canvas` ruler with a fixed
 `pointsPerBPM` (8 pt), dragged left for faster, with each marking written where `TempoMarking.starts`
 says the readout starts saying it, so the two never disagree; it is adjustable for VoiceOver. The
-steppers, the typed readout and tap-tempo still set absolute BPM. The stopped screen's **band**
+steppers, the typed readout and tap-tempo still set absolute BPM. **On an iPad** (ADR 0382 D4) one screen serves
+stopped and playing: `MetronomeLayout` picks it from the screen's own size, and `MetronomeView+Wide` draws it from
+the phone's parts, with the ramp's panel open in place of its tile. The stopped screen's **band**
 (`MetronomeView+Band`) is a `BandTile` per working part; the ramp's panel moved into
 `MetronomeRampSheet` and the drone's settings into `MetronomeBandSheet` (Mix · Click · Drone · Chords · Groove, Chords since ADR 0358 and Groove since ADR 0361; on an exercise the same five since ADR 0369, its Click page Time & feel's chips as `TimeAndFeelForm`, ADR 0368, its Chords page with *Follow the drill's chords* (`BandChordsDrill`) and the exercise's tint through `bandTint`). **While the click plays the screen is the stage view** (`MetronomeView+Stage`, ADR 0363): the chord card (`ChordCardView`, saying what the pure `ChordCard` works out from the bar heard) with Chords on, the beat row and the tempo larger (`BeatIndicator(size:)`), the line under the tempo saying what a ramp does next (`StageTempoCaption`, `MetronomeStageWords`), and pinned above the buttons the band's switches (`StageBandRow`); paused and stopped it is A. The metronome is a **pure free-play tool** (ADR 0046): its in-screen exercise UI
 (save/load presets, the library sheet, the command-anchored Training Mode) has been removed —
@@ -2257,9 +2259,10 @@ A screen says what the sidebar has to know about it, and all of it does nothing 
 
 - `.takesSidebarRoom()`: hide while I'm open (the song player, a run, a loop's mode).
 - `.holdsUnsavedWork(…)`: ask before you leave me. `leaveWarningBack` says it for every editor that uses it.
-- `.onMetronomeOver(…)`: your Metronome opens over me and I don't disappear, so stop my sound or
-  microphone (the tuner, Hear). Anything that claims the lock screen needs nothing: the row pauses it through
-  `NowPlayingHub`.
+
+**The Metronome is a place in that path where there's a sidebar, and a full-screen cover where there isn't**
+(`RootNavigation.openMetronome`, ADR 0382 D3). Either way the click stops when the screen goes, through its own
+`onDisappear`.
 
 A bar the app draws itself takes `.clearOfWindowControls()`: the sidebar's header and the song player's,
 which hides the navigation bar. In an iPad's window, iPadOS 26 draws its close, minimise and full-screen

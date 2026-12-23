@@ -6,32 +6,33 @@ extension MetronomeView {
 
     var bandSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("THE BAND")
-                .font(.futura(.footnote, weight: .bold))
-                .tracking(2)
-                .foregroundStyle(PocketColor.textSecondary)
-                .accessibilityAddTraits(.isHeader)
+            BandHeading()
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 BandTile(name: "Ramp", symbol: "stairs", value: rampSummary,
                          isOn: engine.automatorMode != .off,
                          open: { showingRamp = true }, toggle: toggleRamp)
-                if let drone = engine.drone {
-                    BandTile(name: "Drone", symbol: "waveform", value: drone.settings.summary,
-                             isOn: drone.settings.isOn,
-                             open: { bandPage = .drone }, toggle: { drone.change { $0.isOn.toggle() } })
-                }
-                if let chords = engine.chords {
-                    BandTile(name: "Chords", symbol: chords.settings.loop.sound == .guitar ? "guitars" : "pianokeys",
-                             value: chords.settings.loop.summary,
-                             isOn: chords.settings.isOn,
-                             open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
-                }
-                if let groove = engine.groove {
-                    BandTile(name: "Groove", symbol: "music.quarternote.3",
-                             value: groove.summary(meter: engine.timeSignature), isOn: groove.settings.isOn,
-                             open: { bandPage = .groove }, toggle: { groove.change { $0.isOn.toggle() } })
-                }
+                bandTiles
             }
+        }
+    }
+
+    /// A tile for each part that plays along: the drone, the chords and the groove.
+    @ViewBuilder var bandTiles: some View {
+        if let drone = engine.drone {
+            BandTile(name: "Drone", symbol: "waveform", value: drone.settings.summary,
+                     isOn: drone.settings.isOn,
+                     open: { bandPage = .drone }, toggle: { drone.change { $0.isOn.toggle() } })
+        }
+        if let chords = engine.chords {
+            BandTile(name: "Chords", symbol: chords.settings.loop.sound == .guitar ? "guitars" : "pianokeys",
+                     value: chords.settings.loop.summary,
+                     isOn: chords.settings.isOn,
+                     open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
+        }
+        if let groove = engine.groove {
+            BandTile(name: "Groove", symbol: "music.quarternote.3",
+                     value: groove.summary(meter: engine.timeSignature), isOn: groove.settings.isOn,
+                     open: { bandPage = .groove }, toggle: { groove.change { $0.isOn.toggle() } })
         }
     }
 

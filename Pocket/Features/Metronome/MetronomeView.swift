@@ -13,12 +13,18 @@ import UIKit
 /// **While the click plays it is the stage view** (ADR 0363, `+Stage`): the chord card, the beat row and
 /// the tempo larger, and the band's switches above the buttons. Pause goes back to A.
 ///
+/// **On an iPad it is one screen**, stopped and playing alike (ADR 0382 D4, `+Wide`), picked by the room it has
+/// (`MetronomeLayout`).
+///
 /// A pure **free-play tool** (ADR 0046): exercises and command-anchored training routines now
 /// live in the top-level **Practice** space, not here. The automator's role is *discovery* —
 /// ramp until your hands break down — and the toolbar's bookmark opens **Presets** (ADR 0346): saved
 /// tempos and bars to load back, and the two ways of saving the one on screen. The metronome feeds
 /// Practice; it never owns an exercise.
 struct MetronomeView: View {
+    /// Full screen over what opened it, with a bar and a Back of its own: a phone's, and the song player's tempo
+    /// carried here (ADR 0170). `false` where it's one of Home's places, beside the sidebar.
+    let isCover: Bool
     @State var engine: StandaloneMetronomeEngine
     /// Wall-clock times of recent taps for tap-tempo (`TempoMath.bpm(fromTapTimes:)`).
     @State private var taps: [TimeInterval] = []
@@ -43,7 +49,8 @@ struct MetronomeView: View {
     /// Whether the keyboard is up, for the tempo or an automator field. The pinned transport steps
     /// aside while it is: the field being typed into otherwise ends up squeezed against the Start
     /// button, half hidden, and the keyboard's checkmark floats over Start's trailing edge.
-    @State private var keyboardUp = false
+    @State var keyboardUp = false
+    @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.modelContext) var modelContext
     /// When the click started, so that ending it can log the time as practice (ADR 0242). See
     /// `endSession()`.
@@ -74,61 +81,16 @@ struct MetronomeView: View {
     /// tempo meets the **same clamp** every other way in meets — a song at 1.5× can read past 300.
     /// Its two side effects are both `transport`-guarded and this engine is `.stopped`: there is no
     /// phase to re-anchor and nothing to publish to Now Playing.
-    init(initialBPM: Int? = nil) {
+    init(initialBPM: Int? = nil, isCover: Bool = true) {
+        self.isCover = isCover
         let engine = StandaloneMetronomeEngine(band: .metronome)
         if let initialBPM { engine.setBPM(initialBPM) }
         _engine = State(initialValue: engine)
     }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                // Playing is the stage view; stopped and paused are A, where Pause reaches the setup
-                // (ADR 0363 D1). `BeatIndicator` is an isolated struct so the engine's ~50 Hz
-                // `currentBeat` updates re-render only it — not this body, which would otherwise rebuild
-                // the controls (and dismiss the time-signature menu) on every beat.
-                if engine.transport == .playing {
-                    stage
-                } else {
-                    controls
-                }
-                // The buttons stay pinned below — except while typing. Playing, the band row sits above
-                // them, so the chord card coming or going moves neither (ADR 0363 D5).
-                if !keyboardUp {
-                    VStack(spacing: 14) {
-                        if engine.transport == .playing {
-                            StageBandRow(engine: engine) { bandPage = .mix }
-                        }
-                        transport
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 24)
-                    .padding(.top, 12)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(PocketColor.background.ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // Back arrow + title + bookmark — one control either side, so the title sits centred.
-                // The meter used to be the second trailing control, and the pair was wide enough
-                // that iOS moved the title off centre to fit it; it now sits under the beat dots.
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.backward")
-                    }
-                    .tint(PocketColor.metronome)
-                    .accessibilityLabel("Back")
-                }
-                ToolbarItem(placement: .principal) {
-                    MetronomeTitle(engine: engine)
-                }
-                // **Presets** (ADR 0346 D5) — the journal pencil's old slot, then *Save as exercise*'s
-                // (ADR 0260), which is now a row in the sheet.
-                ToolbarItem(placement: .topBarTrailing) {
-                    presetsButton
-                }
-            }
+        Group {
+            if isCover { NavigationStack { screen } } else { screen.navigationTitle("Metronome") }
         }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // The free-play metronome is the **only** host that offers click withdrawal (ADR 0132 §4, as
@@ -169,6 +131,69 @@ struct MetronomeView: View {
         .saveFailedAlert(isPresented: $updateFailed) { updateFailed = !modelContext.saveOrLog() }
     }
 
+    /// The screen in its bar, laid out for the room it's offered (`MetronomeLayout`).
+    private var screen: some View {
+        GeometryReader { space in
+            let layout = MetronomeLayout(size: space.size, bottomInset: space.safeAreaInsets.bottom,
+                                         largeText: typeSize.isAccessibilitySize)
+            Group {
+                if layout == .phone { phone } else { wide(layout, in: space.size) }
+            }
+            .frame(width: space.size.width, height: space.size.height)
+        }
+        .background(PocketColor.background.ignoresSafeArea())
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // Back arrow + title + bookmark — one control either side, so the title sits centred.
+            // The meter used to be the second trailing control, and the pair was wide enough
+            // that iOS moved the title off centre to fit it; it now sits under the beat dots.
+            if isCover {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.backward")
+                    }
+                    .tint(PocketColor.metronome)
+                    .accessibilityLabel("Back")
+                }
+            }
+            ToolbarItem(placement: .principal) {
+                MetronomeTitle(engine: engine)
+            }
+            // **Presets** (ADR 0346 D5) — the journal pencil's old slot, then *Save as exercise*'s
+            // (ADR 0260), which is now a row in the sheet.
+            ToolbarItem(placement: .topBarTrailing) {
+                presetsButton
+            }
+        }
+    }
+
+    /// A phone's: playing is the stage view; stopped and paused are A, where Pause reaches the setup
+    /// (ADR 0363 D1). `BeatIndicator` is an isolated struct so the engine's ~50 Hz `currentBeat` updates
+    /// re-render only it — not this body, which would otherwise rebuild the controls (and dismiss the
+    /// time-signature menu) on every beat.
+    private var phone: some View {
+        VStack(spacing: 0) {
+            if engine.transport == .playing {
+                stage
+            } else {
+                controls
+            }
+            // The buttons stay pinned below — except while typing. Playing, the band row sits above
+            // them, so the chord card coming or going moves neither (ADR 0363 D5).
+            if !keyboardUp {
+                VStack(spacing: 14) {
+                    if engine.transport == .playing {
+                        StageBandRow(engine: engine) { bandPage = .mix }
+                    }
+                    transport
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
+                .padding(.top, 12)
+            }
+        }
+    }
+
     /// Layout A (ADR 0353 D1): the beat row and Time & feel, the tempo and its tape, and the band's tiles.
     /// Stopped and paused (ADR 0363 D1).
     private var controls: some View {
@@ -179,10 +204,7 @@ struct MetronomeView: View {
                 VStack(spacing: 8) {
                     VStack(spacing: 2) {
                         BeatIndicator(engine: engine, editable: true)
-                        Text("Tap a beat to change it")
-                            .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                            .accessibilityHidden(true)   // each beat's hint says it
+                        beatHint
                     }
                     meterChip
                     loadedPresetControls
@@ -196,6 +218,13 @@ struct MetronomeView: View {
             .padding(24)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    var beatHint: some View {
+        Text("Tap a beat to change it")
+            .font(.futura(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
+            .accessibilityHidden(true)   // each beat's hint says it
     }
 
     /// The instrument a drill saved from here picks up (ADR 0116) — the profile's preferred

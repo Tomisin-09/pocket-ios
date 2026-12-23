@@ -45,33 +45,50 @@ struct StageBandRow: View {
 
     private func header(hint: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("THE BAND")
-                .font(.futura(.footnote, weight: .bold))
-                .tracking(2)
-                .accessibilityAddTraits(.isHeader)
+            BandHeading()
             if hint {
                 Text("Tap to turn on or off")
                     .font(.futura(.footnote))
             }
             Spacer(minLength: 8)
-            Button(action: openMix) {
-                HStack(spacing: 4) {
-                    Text("Mix")
-                    Image(systemName: "chevron.forward")
-                        .font(.futura(.caption, weight: .bold))
-                }
-                .font(.futura(.callout))
-                .foregroundStyle(PocketColor.metronome)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Mix")
-            .accessibilityHint("Every part's level")
+            BandMixButton(openMix: openMix)
         }
         .foregroundStyle(PocketColor.textSecondary)
         .lineLimit(1)
         .minimumScaleFactor(0.5)    // past the hint's dropping, the header shrinks rather than being cut (D9)
+    }
+}
+
+/// *THE BAND*, over its tiles and its switches.
+struct BandHeading: View {
+    var body: some View {
+        Text("THE BAND")
+            .font(.futura(.footnote, weight: .bold))
+            .tracking(2)
+            .foregroundStyle(PocketColor.textSecondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// *Mix ›*, which opens the band sheet on its levels.
+struct BandMixButton: View {
+    let openMix: () -> Void
+
+    var body: some View {
+        Button(action: openMix) {
+            HStack(spacing: 4) {
+                Text("Mix")
+                Image(systemName: "chevron.forward")
+                    .font(.futura(.caption, weight: .bold))
+            }
+            .font(.futura(.callout))
+            .foregroundStyle(PocketColor.metronome)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Mix")
+        .accessibilityHint("Every part's level")
     }
 }
 

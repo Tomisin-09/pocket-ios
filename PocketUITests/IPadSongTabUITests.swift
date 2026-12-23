@@ -26,18 +26,9 @@ final class IPadSongTabUITests: UITestCase {
         }
     }
 
-    @MainActor private func keepScreenshot(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
     @MainActor private func onItsSide() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the columns are the iPad's")
+        try onIPad()
         continueAfterFailure = false
-        XCUIDevice.shared.orientation = .landscapeLeft
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
     }
 
     @MainActor private func waitForValue(_ value: String, on element: XCUIElement) -> Bool {
@@ -129,12 +120,9 @@ final class IPadSongTabUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: sheet), "Active listening didn't close")
 
         // The turn takes a moment to start, so wait for the window and not only for the screen to hold still.
-        XCUIDevice.shared.orientation = .portrait
-        let window = app.windows.firstMatch
-        for _ in 0..<20 where window.frame.width > window.frame.height { usleep(200_000) }
-        XCTAssertLessThan(window.frame.width, window.frame.height, "the iPad never stood up")
+        let window = turn(app, .portrait)
         XCTAssertTrue(settled(player.loops), "the player kept moving after turning")
-        XCTAssertEqual(player.tab.waitForExistence(timeout: 1), window.frame.width >= 900,
+        XCTAssertEqual(player.tab.waitForExistence(timeout: 1), window.width >= 900,
                        "the tab is for two columns only")
     }
 }

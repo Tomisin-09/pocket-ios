@@ -27,17 +27,19 @@ struct ChordCardView: View {
                                                               beatsPerBar: stage.beatsPerBar))
     }
 
+    var body: some View { ChordCardFace(card: card) }
+}
+
+/// The card, drawn from what it says.
+struct ChordCardFace: View {
+    let card: ChordCard
+
     var body: some View {
-        let card = self.card
         VStack(spacing: 10) {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     label("Now")
-                    // Shrinks to fit the room beside Next rather than being cut short (D2, D9).
-                    Text(card.now ?? "—")
-                        .font(.futura(size: 72, weight: .bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.4)
+                    now
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 0) {
@@ -57,7 +59,7 @@ struct ChordCardView: View {
                 }
             }
             .frame(height: 34)
-            if card.namesLine { line(card) }
+            if card.namesLine { line }
         }
         .foregroundStyle(PocketColor.metronomeStageInk)
         // Already a display: past the third accessibility size Next and its label grew so wide on a small
@@ -69,6 +71,17 @@ struct ChordCardView: View {
         .accessibilityLabel(card.spoken)
         .accessibilityAddTraits(.updatesFrequently)     // it changes every beat: read when reached, not announced
         .accessibilityIdentifier("Chord card")
+    }
+
+    /// A long name shrinks to fit the room beside Next rather than being cut short (D2, D9). It keeps a short one's
+    /// line and height, so the card doesn't grow and shrink under the chords as they change.
+    private var now: some View {
+        ZStack(alignment: .leadingFirstTextBaseline) {
+            Text("♯♭").hidden().fixedSize().frame(width: 0)
+            Text(card.now ?? "—").minimumScaleFactor(0.25)
+        }
+        .font(.futura(size: 72, weight: .bold))
+        .lineLimit(1)
     }
 
     private func label(_ text: String) -> some View {
@@ -92,11 +105,11 @@ struct ChordCardView: View {
             .background(alignment: .leading) {
                 GeometryReader { space in
                     Rectangle()
-                        .fill(.white.opacity(Self.playedWash))
+                        .fill(.white.opacity(ChordCardView.playedWash))
                         .frame(width: space.size.width * bar.filled)
                 }
             }
-            .background(bar.chord == nil ? .clear : .white.opacity(Self.barWash))
+            .background(bar.chord == nil ? .clear : .white.opacity(ChordCardView.barWash))
             .clipShape(shape)
             .overlay {
                 if bar.isNow {
@@ -108,7 +121,7 @@ struct ChordCardView: View {
     }
 
     /// *Line 2 of 3*, with a dot a line up to eight (D2).
-    private func line(_ card: ChordCard) -> some View {
+    private var line: some View {
         HStack(spacing: 6) {
             if card.showsLineDots {
                 ForEach(0..<card.lines, id: \.self) { index in

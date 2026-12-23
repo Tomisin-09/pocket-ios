@@ -575,6 +575,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **The metronome's beats and tempo stay put as the chords change.** A long chord name made the chord card
+  shorter, and everything under it moved. The card now keeps its height, and the name shrinks to fit it. At the
+  largest text sizes the band's tiles keep their names in one piece, where they read *Dron/e* and *Chor/ds*.
 - **Leaving a loop while it counts in doesn't start it.** If you went back during the *3, 2, 1*, the loop
   started anyway, and played on with its screen gone. It now stays silent. A song in a routine counts in the
   same way, and had the same fault.
@@ -651,6 +654,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The Metronome on an iPad** (ADR 0382 D4, slice 5; Debug builds only). One screen, stopped and playing alike,
+  where a phone swaps one for the other. On its side the beats, the tempo and its tape stand on the left over
+  **TAP**, **Start** and ●, with the chord card, the band and the ramp's settings on the right. Upright, and at
+  the accessibility text sizes, they stand in one column. **Start** and **Pause** move nothing. The ramp's settings
+  are always open there, with **Start ramp** at the top, so the band has a *Click* tile where the *Ramp* one was.
+  In the sidebar the Metronome is now a place like the others: its row closes what's open, asking first if that
+  holds unsaved work, and leaving it stops the click and logs the minutes. `MetronomeLayout` is the pure rule
+  (`MetronomeLayoutTests`), and `iPad smoke` gains `IPadMetronomeUITests`. A phone keeps its two screens.
 - **The song's tab stands beside an iPad's player** (ADR 0386; Debug builds only). With two columns it sits under
   the loops, drawn from the same notes as the map's Tab view. The line being played is marked, and the tab holds
   still until that line or the next isn't all on show, then turns to it like a page. In a loop whose lines fit it

@@ -98,6 +98,5 @@ private struct ClosesWhenUnseen: ViewModifier {
                 if phase == .background { player.close() }
             }
             .onDisappear { player.close() }
-            .onMetronomeOver { player.close() }
     }
 }

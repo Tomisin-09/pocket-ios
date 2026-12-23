@@ -28,13 +28,6 @@ final class IPadSongPlayerUITests: UITestCase {
         }
     }
 
-    @MainActor private func keepScreenshot(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
     /// The first canvas's waveform, 262 pt for a 722 pt column (ADR 0382 D4), capped at 300 pt. Where the
     /// window is short, an iPad mini's on its side, it gives way to markers and snags: never more, never under
     /// the phone's 140 pt.
@@ -54,10 +47,8 @@ final class IPadSongPlayerUITests: UITestCase {
 
     @MainActor
     func testItHasColumnsWhenWideAndStacksWhenNot() throws {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the columns are the iPad's")
+        try onIPad()
         continueAfterFailure = false
-        XCUIDevice.shared.orientation = .landscapeLeft
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         let app = XCUIApplication()
         // Not `launchApp`: the song opens over Home and takes the seeding marker with it (`SharedAudioUITests`).
         app.launchArguments += [UITestHooks.launchArgument, UITestHooks.receiveSharedAudioArgument]

@@ -13,6 +13,10 @@ import SwiftUI
 /// only while the automator was armed, and one door that is always visible replaced it.
 struct MetronomeAutomatorPanel: View {
     let engine: StandaloneMetronomeEngine
+    /// **Start ramp**, where the panel stands open beside an iPad's tempo (ADR 0382 D4). It's at the top there with
+    /// what the ramp is doing: under the chord card, the foot of the panel is off the screen. `nil` in the phone's
+    /// sheet, which pins the button to its bottom edge.
+    var startRamp: (() -> Void)?
 
     private typealias Mode = StandaloneMetronomeEngine.AutomatorMode
 
@@ -25,6 +29,10 @@ struct MetronomeAutomatorPanel: View {
             .tint(PocketColor.metronome)
 
             if engine.automatorMode != .off {
+                if let startRamp {
+                    progress
+                    RampStartButton(engine: engine, startRamp: startRamp)
+                }
                 Picker("Ramp by", selection: Binding(get: { engine.automatorMode },
                                                      set: { engine.setAutomatorMode($0) })) {
                     Text("By Bars").tag(Mode.bars)
@@ -33,7 +41,7 @@ struct MetronomeAutomatorPanel: View {
                 .pickerStyle(.segmented)
                 fields
                 noLimitToggle
-                progress
+                if startRamp == nil { progress }
             }
         }
         .padding(12)
@@ -52,20 +60,18 @@ struct MetronomeAutomatorPanel: View {
         .tint(PocketColor.metronome)
     }
 
-    /// What sits above the Start button: the live **count-in** number while settling in, a
-    /// "climbing to max" readout in infinite mode, or the ramp staircase otherwise.
-    @ViewBuilder private var progress: some View {
-        if let countdown = engine.automatorCountdown {
-            VStack(spacing: 4) {
-                Text("\(countdown)")
-                    .font(.pocketMono(.largeTitle))
-                    .foregroundStyle(PocketColor.metronome)
-                Text("Counting in")
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            .frame(maxWidth: .infinity)
-        } else if engine.automatorNoLimit {
+    /// What sits above the Start button: the ramp staircase, or a "climbing to max" readout in infinite mode. The
+    /// **count-in** is drawn over it, in its room, so starting a ramp doesn't move the button that started it.
+    private var progress: some View {
+        let countdown = engine.automatorCountdown
+        return climb
+            .opacity(countdown == nil ? 1 : 0)
+            .accessibilityHidden(countdown != nil)
+            .overlay { if let countdown { countIn(countdown) } }
+    }
+
+    @ViewBuilder private var climb: some View {
+        if engine.automatorNoLimit {
             VStack(spacing: 4) {
                 Text("\(engine.bpm)")
                     .font(.pocketMono(.title))
@@ -78,6 +84,19 @@ struct MetronomeAutomatorPanel: View {
         } else {
             MetronomeRampTracker(engine: engine)
         }
+    }
+
+    /// The live **count-in** number while settling in.
+    private func countIn(_ countdown: Int) -> some View {
+        VStack(spacing: 4) {
+            Text("\(countdown)")
+                .font(.pocketMono(.largeTitle))
+                .foregroundStyle(PocketColor.metronome)
+            Text("Counting in")
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+        .fixedSize()
     }
 
     private var fields: some View {
@@ -127,6 +146,8 @@ struct MetronomeAutomatorPanel: View {
             Text(suffix)
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
                 .frame(width: 34, alignment: .leading)
         }
     }

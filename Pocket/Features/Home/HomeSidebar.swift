@@ -92,9 +92,7 @@ struct HomeSidebar: View {
     private func row(_ row: SidebarRow) -> some View {
         let selected = root.row == row
         let locked = row == .place(.practice) && plan.showsPlanLocks
-        // The Metronome is a cover over what's open, so it leaves nothing and asks nothing.
-        let losing = row == .metronome ? nil : root.losing
-        return LeaveButton(unsaved: losing != nil, losing: losing ?? "", leave: { root.show(row) }, label: {
+        return LeaveButton(unsaved: root.losing != nil, losing: root.losing ?? "", leave: { root.show(row) }, label: {
             SidebarRowLabel(door: row.door, selected: selected, locked: locked)
         })
         .buttonStyle(.plain)

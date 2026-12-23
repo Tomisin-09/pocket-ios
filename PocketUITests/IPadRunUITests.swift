@@ -9,17 +9,8 @@ import XCTest
 /// them in a real iPad's window.
 final class IPadRunUITests: UITestCase {
 
-    @MainActor private func keepScreenshot(_ name: String) {
-        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        shot.name = name
-        shot.lifetime = .keepAlways
-        add(shot)
-    }
-
     @MainActor private func launchOnIPad(extraArguments: [String] = []) throws -> XCUIApplication {
-        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the iPad's")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        try onIPad()
         return launchApp(extraArguments: extraArguments)
     }
 

@@ -20,28 +20,20 @@ final class RootNavigationTests: XCTestCase {
         XCTAssertEqual(root.path, [])
     }
 
-    func testTheMetronomeIsACoverAndLeavesNothing() {
-        let root = RootNavigation()
-        root.show(.place(.toolkit))
-        root.hold(UUID(), losing: "This tab won’t be kept.") { XCTFail("nothing was left") }
-        root.show(.metronome)
-        XCTAssertTrue(root.showingMetronome)
-        XCTAssertEqual(root.path, [.toolkit])
-        XCTAssertNotNil(root.losing, "the work is still held")
-    }
+    /// A phone's Metronome opens over Home, full screen. Where there's a sidebar it's one of the places in it.
+    func testTheMetronomeIsAPlaceWhereThereIsASidebar() {
+        let phone = RootNavigation()
+        phone.openMetronome()
+        XCTAssertTrue(phone.showingMetronome)
+        XCTAssertEqual(phone.path, [])
 
-    /// The song or run it opens over would sound against its click, so it's paused as the lock screen pauses it.
-    func testTheMetronomePausesWhatIsPlaying() {
-        let song = NowPlayingController()
-        var paused = 0
-        song.activate(onPlay: { XCTFail("nothing asked it to play") }, onPause: { paused += 1 },
-                      onToggle: { XCTFail("a toggle would start a paused song") })
-        defer { song.teardown() }
-        let root = RootNavigation()
-        root.show(.place(.journal))
-        XCTAssertEqual(paused, 0)
-        root.show(.metronome)
-        XCTAssertEqual(paused, 1)
+        let wide = RootNavigation()
+        wide.windowBecame(.wideColumn)
+        wide.show(.place(.toolkit))
+        wide.openMetronome()
+        XCTAssertFalse(wide.showingMetronome)
+        XCTAssertEqual(wide.path, [.metronome])
+        XCTAssertEqual(wide.row, .place(.metronome))
     }
 
     /// Picking **+** and then no file: the editor is still there, so its work is too, and so is the question.
@@ -117,7 +109,6 @@ final class RootNavigationTests: XCTestCase {
         let rows = SidebarRow.sections.flatMap(\.rows) + [.home, .place(.settings)]
         XCTAssertEqual(Set(rows).count, rows.count)
         for place in HomePlace.allCases { XCTAssertTrue(rows.contains(.place(place)), "\(place)") }
-        XCTAssertTrue(rows.contains(.metronome))
     }
 }
 
@@ -218,13 +209,6 @@ final class RootShellTests: XCTestCase {
         XCTAssertEqual(root.stack?.viewControllers.count, 2, "one song at a time")
         XCTAssertEqual(root.sidebar.roomTakers, 1, "the first song still holds the sidebar's room")
 
-        // And the sidebar's Metronome, which opens over it without it disappearing.
-        root.show(.metronome)
-        try await settle { doors.covered == 1 }
-        root.showingMetronome = false
-        try await settle { doors.uncovered == 1 }
-        XCTAssertEqual([doors.covered, doors.uncovered], [1, 1])
-
         root.show(.home)
         try await settle { root.sidebar.roomTakers == 0 }
         XCTAssertNil(doors.song, "leaving by the sidebar left the song marked open")
@@ -235,8 +219,6 @@ final class RootShellTests: XCTestCase {
 
     @MainActor @Observable fileprivate final class Doors {
         var song: Song?
-        @ObservationIgnored var covered = 0
-        @ObservationIgnored var uncovered = 0
     }
 
     /// Keeps the title it was made with, as the song player keeps the song it was made with.
@@ -255,7 +237,6 @@ final class RootShellTests: XCTestCase {
                     .navigationDestination(opening: $doors.song) { song in
                         Player(song)
                             .takesSidebarRoom()
-                            .onMetronomeOver({ doors.covered += 1 }, uncovered: { doors.uncovered += 1 })
                     }
                     .background { EnclosingStack { root.stack = $0 } }
             }
