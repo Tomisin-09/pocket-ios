@@ -148,6 +148,10 @@ enum UITestHooks {
     static let showSidebar = "sidebar.show"
     static let hideSidebar = "sidebar.hide"
 
+    /// A run's step chart, the bars and the tempo over them (`RoutineStairs`), which an iPad draws in proportion
+    /// to its width (ADR 0382 D4).
+    static let runStairs = "run.stairs"
+
     // MARK: The quizzes (ADR 0378). Found by these, never by their words, which are working names.
 
     /// Home's Learn tile beside Toolkit.

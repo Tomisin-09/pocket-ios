@@ -11,7 +11,9 @@
   Slice 3 (the song player) is built on `pocket-568-ipad-player`, from slice 2's branch, on 2026-12-22.
   It set the numbers D4 left to it. The same day, on the iPad, Tomisin moved the player's transport up,
   with markers and snags under it (built on `pocket-569-ipad-transport-up`), and decided how the song's tab
-  sits beside the player, for a slice of its own (both D4).
+  sits beside the player, for a slice of its own (both D4). Slice 4 (a running exercise and the routine
+  player) is built on `pocket-571-ipad-run-screens`, from main, the same day. It set the step chart's
+  numbers (D4).
 - **Date:** 2026-12-20
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
@@ -249,6 +251,24 @@ As the mockup shows them:
   4. **It is read-only there:** a tap on a row jumps the song to it, and writing stays in the map.
   5. **Only with two columns:** stacked, there is no corner for it.
 - **A running exercise and the routine player:** the step chart widens and the sidebar hides (D3).
+  - *Set in slice 4:* the chart keeps the iPhone 17's proportions, 354 pt wide to 96 pt of bars (about
+    3.7 : 1). The first canvas draws about the same, 300 pt at about 1120. Its bars take at most 30% of the
+    screen's height and never more than 300 pt, nor less than the phone's 96. On an 11-inch on its side
+    that is about 218 pt; upright, about 213. The screen is the run's own, under its navigation bar and
+    with its transport. It is read, not laid out (`onGeometryChange`), and the pure `RunScreenLayout`
+    holds the rule, with D2's lines: on a screen narrower than 700 pt or shorter than 500, the chart is
+    the phone's. A loop's run draws the same chart, and so does a block in the routine player.
+  - The bars grow only into room the screen has spare above its transport. A drill's fretboard, a loop's
+    note card or the routine's progress strip can hold them down to the phone's 96, where the screen
+    scrolls as it always did. At a flat 30%, a paused drill's chart went under the transport on an iPad
+    mini on its side, and its run length did on an 11-inch.
+  - Only the chart grows. The rows, *Journal* and *Takes* and the transport keep the screen's width.
+    The routine player's tune-up offer, a block's Done screen and the session's end stand in 0105's
+    centred 700 pt column. While a run plays there is no chart (ADR 0371 D1). The first canvas, drawn
+    before that, shows one.
+  - Not built, since D4 doesn't decide them: the second canvas's settings and backing side by side,
+    with Start centred under them; the first canvas's 116 pt tempo while a run plays; the routine's
+    progress strip at 760 pt. Each would be a call of its own.
 - **The Metronome:** the tempo on the left; the band, the chord card and the automator on the right.
 - **The Journal:** the timeline, with the practice log beside it at **Sidebar**.
 - **The Library, Practice, Toolkit, Puzzles and Settings:** 0105's readable-width cap, with more
@@ -328,7 +348,9 @@ iPad, in portrait and in a resized window. A green build doesn't prove a layout.
   - a row asks before it loses work, with the keyboard up.
 
   That the player shows two columns in landscape and stacks in portrait joined them with slice 3
-  (`IPadSongPlayerUITests`), which also measures the waveform against D4's ratio both ways up. No UI
+  (`IPadSongPlayerUITests`), which also measures the waveform against D4's ratio both ways up. Slice 4's
+  `IPadRunUITests` measures a run's step chart the same way, holds a paused drill's to the room above
+  its transport, and measures the tune-up offer's column. No UI
   test can put the app in Split View, so windows narrower than the iPad are `RootShellTests`' job, and
   the player's at every width are `SongPlayerLayoutTests`'.
 - **The phone's UI suite stays on the iPhone.** It walks back to Home with Back, which the sidebar's own
@@ -417,3 +439,9 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
     other full-screen iPad gets the same answer either way. Built as D4 says until Tomisin decides.
     Since 2026-12-22 that height holds markers and snags, under the transport (D4), so it is no longer
     empty; the stacked alternative stays unbuilt unless Tomisin wants it.
+  - **A run on its side, in two columns** (raised by Tomisin's check of slice 4 on the iPad, 2026-12-22,
+    not decided). The chart and the card over it (a fretboard, chord diagrams, a strum pattern) still take
+    the screen's whole width. A four-fret board draws each fret 273 pt wide on strings 25 pt apart, about
+    11 : 1, where a phone's is about 3 : 1. Tomisin wants what's on the screen in proportion, at half to
+    two thirds of the width, and the rest given to something that belongs there: in a routine, its other
+    blocks. Boards come first, and D4's "the step chart widens" changes with the one Tomisin picks.

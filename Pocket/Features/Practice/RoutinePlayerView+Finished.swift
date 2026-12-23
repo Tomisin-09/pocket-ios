@@ -45,7 +45,7 @@ extension RoutinePlayerView {
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 32)
-                .frame(maxWidth: .infinity)
+                .readableWidth()   // a column, not the width of an iPad (ADR 0382 D4)
             }
         }
         .keepAwakeDuringPractice()   // the summary lingers on screen after the last block (ADR 0050)

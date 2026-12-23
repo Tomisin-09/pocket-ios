@@ -92,6 +92,7 @@ extension RoutinePlayerView {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 40)
         }
+        .frame(maxWidth: PocketLayout.readableContentWidth)   // a column on an iPad (ADR 0382 D4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

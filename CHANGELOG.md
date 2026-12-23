@@ -642,6 +642,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   update stay as those pictures: attach the PDF again to get every page, sharp at any zoom.
 
 ### Internal
+- **A run on an iPad draws its step chart in proportion** (ADR 0382 D4, slice 4; Debug builds only). An
+  exercise or a loop, stopped or paused, drew the phone's 96 pt chart across the whole screen: about 12
+  times as wide as its bars were tall on an 11-inch on its side. It now keeps the iPhone 17's proportions,
+  about 3.7 to 1, with its bars at most 30% of the screen's height and never over 300 pt: about 218 pt on
+  an 11-inch on its side and 213 upright. They grow only into room the screen has spare: under a drill's
+  fretboard, a loop's note card or a routine's progress strip they take what is left above the transport,
+  down to the phone's 96, where the screen scrolls as it did. The routine player's tune-up offer, a block's
+  Done screen and the session's end stand in a centred 700 pt column. `RunScreenLayout` is the pure rule
+  (`RunScreenLayoutTests`), and `iPad smoke` gains `IPadRunUITests`, which measures the chart both ways up
+  and paused under a drill's fretboard. On an iPhone the run screens are as they were.
 - **The iPad sidebar's tests pass on every iPad the simulator has.** They were written on an 11-inch, and two
   failed elsewhere, on main too. *Upright it opens over the screen* has nothing to open over on a 13-inch,
   which is 1032 pt wide upright and keeps the sidebar beside it (`WindowLayout.sidebarFromWidth`, 1000 pt):

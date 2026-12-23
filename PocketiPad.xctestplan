@@ -17,6 +17,7 @@
   "testTargets": [
     {
       "selectedTests": [
+        "IPadRunUITests",
         "IPadSidebarUITests",
         "IPadSongPlayerUITests"
       ],
