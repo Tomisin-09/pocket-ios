@@ -10,8 +10,9 @@ is ADR 0306 on `main` (`docs/decisions/0306-the-site-lives-on-its-own-branch.md`
 ## Stack
 
 - **Next.js 16** (App Router), TypeScript, plain CSS (`app/globals.css`). Every page is static.
-- **Fonts** via `next/font/google`: Jost (the web fallback for Futura, which Apple devices have),
-  plus Cormorant Garamond and DM Sans for a few shared prose rules.
+- **Fonts** are files in `app/_fonts/`, so no build waits on Google for them: Jost (the web fallback
+  for Futura, which Apple devices have), plus Cormorant Garamond and DM Sans for a few shared prose rules.
+  They hold the Latin alphabet only. Each font's licence (SIL OFL 1.1) stays beside it.
 - **`marked`** (exact-pinned) renders the manual at build time only.
 - **Vercel** hosts it, deploying every push to `site` to production.
 
