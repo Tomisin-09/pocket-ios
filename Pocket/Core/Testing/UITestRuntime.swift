@@ -50,6 +50,21 @@ enum UITestRuntime {
             || arguments.contains(UITestHooks.gestureHintsArgument)
     }
 
+    /// Whether the send screens may offer a link (ADR 0392 D8), in a Debug build. The walkthrough's shape again.
+    static let practiceLinksAreOn = parsePracticeLinks(in: CommandLine.arguments)
+
+    static func parsePracticeLinks(in arguments: [String]) -> Bool {
+        !arguments.contains(UITestHooks.launchArgument)
+            || arguments.contains(UITestHooks.practiceLinksArgument)
+    }
+
+    /// The address to open at launch (`UITestHooks.openPracticeLinkArgument`), or `nil`.
+    static func parsePracticeLink(in arguments: [String]) -> URL? {
+        guard let flag = arguments.firstIndex(of: UITestHooks.openPracticeLinkArgument),
+              arguments.indices.contains(flag + 1) else { return nil }
+        return URL(string: arguments[flag + 1])
+    }
+
     /// The plan a `-uiTesting` launch runs on (ADR 0256 D9): **Pay once**, unless `-plan` names
     /// another. `nil` outside UI testing, where StoreKit decides. `PlanStore` reads it in Debug
     /// builds only, so no launch argument can open the plan on a build a player holds.

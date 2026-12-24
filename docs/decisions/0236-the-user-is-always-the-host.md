@@ -3,6 +3,9 @@
 - **Status:** Accepted. Built on `pocket-342-export`, all five slices of the build order (2026-10-01).
 - **Date:** 2026-10-01 (decided 2026-09-30 and 2026-10-01; the design sketch is the artifact
   *Red Moon Export*)
+- **Amended by:** ADR 0392 (A practice travels in a link, 2026-12-24) — **D1**: *"No import from a link"* is about media, and
+  a practice link carries none. **D6**, **D7**: while links are on a routine with no songs opens the send screen too, so its
+  artist name can travel. The rest stands.
 - **Amended by:** ADR 0258 (2026-10-18) — **D3** and **D4**: both rows now sit on *Song details ›
   Audio file* rather than in a section of the sheet. The rest stands.
 - **Amended by:** ADR 0307 (2026-11-18) — **D2**: a take with no name of the player's exports as its

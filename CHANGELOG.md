@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Send a routine as a link** (ADR 0392; Debug builds only for now). **Send this routine** starts with **Link | File**. A link
+  holds the whole routine inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the
+  message and Red Moon offers to add it. A routine too big for a link goes as a file, and the screen says so. A song's loops
+  go the same way from **Send this song**, and an exercise from **Exercise details**. It stays off in the App Store until the
+  page a link opens on is live.
 - **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
   play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
 - **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
@@ -583,6 +588,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Send this routine says that descriptions go** (ADR 0392). The routine's own description and each exercise's have always gone
+  with it, but the screen listed *Your notes* under **Stays with you**.
 - **A reminder opens its routine whatever you have open** (ADR 0387). With one reminder's routine on screen, tapping
   another's did nothing, and with the Metronome up the routine opened behind it. A tapped reminder could also close a
   tab you were writing, a routine you were editing or one you were playing. It now opens its routine in place of

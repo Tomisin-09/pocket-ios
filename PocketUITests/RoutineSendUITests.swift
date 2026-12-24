@@ -55,7 +55,7 @@ final class RoutineSendUITests: UITestCase {
 
     /// The receive preview, then **Add**, then the confirmation.
     @MainActor
-    private func receiveRoutine(in app: XCUIApplication) throws {
+    func receiveRoutine(in app: XCUIApplication) throws {
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
         // The name as the file gives it, said as the sender's word (ADR 0356 D4).
@@ -83,7 +83,7 @@ final class RoutineSendUITests: UITestCase {
 
     /// Home → Practice → Routines → *Pack routine*.
     @MainActor
-    private func openReceivedRoutine(in app: XCUIApplication) throws {
+    func openReceivedRoutine(in app: XCUIApplication) throws {
         let practice = app.buttons["Practice, your exercises and training runs"]
         XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "no Practice card on Home")
         XCTAssertTrue(scrollIntoView(practice, in: app), "the Practice card isn't reachable")

@@ -305,6 +305,16 @@ final class SharedPracticeTests: XCTestCase {
         XCTAssertEqual(decoded, shared)
     }
 
+    /// A file is laid out to be read by a person; a link's contents are the same thing without the spaces (ADR 0392).
+    func testAFileIsLaidOutToBeReadAndALinksContentsArent() throws {
+        let payload = SharedPracticeBuilder.exercise(makeExercise(), appVersion: "1.7 (16)", exportedAt: fixedDate)
+        let file = try ArchiveCoding.encode(payload), link = try ArchiveCoding.encode(payload, readable: false)
+        XCTAssertTrue(try XCTUnwrap(String(bytes: file, encoding: .utf8)).contains("\n  \"appVersion\""))
+        XCTAssertFalse(try XCTUnwrap(String(bytes: link, encoding: .utf8)).contains("\n"))
+        XCTAssertEqual(try ArchiveCoding.decode(SharedPractice.self, from: link),
+                       try ArchiveCoding.decode(SharedPractice.self, from: file))
+    }
+
     /// Dates go out with fractional seconds. Foundation's stock `.iso8601` truncates, which moves every
     /// timestamp by up to a second on the way back in.
     func testDatesSurviveToTheMillisecond() throws {

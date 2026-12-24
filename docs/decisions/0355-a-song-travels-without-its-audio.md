@@ -5,6 +5,8 @@
   the loops and annotations but to get the file itself, they'd have to do it outside of Red Moon or at
   least it wouldn't be enabled by us."* Built on `pocket-529-loops-travel-without-audio`.
 - **Date:** 2026-12-10
+- **Amended by:** ADR 0392 (2026-12-24) — **D2**, **D3**: a second carrier beside `.redmoonpractice`, a link, with the same
+  contents. D1 stands: no audio.
 - **Amends:** ADR 0236 — **D1**: a third thing Red Moon is not, a courier (D1 here). **D4**: a song
   goes with its loops, markers and tempo and without its audio, and can be sent whether or not Red Moon
   keeps a copy (D2). **D6**: a routine's songs go the same way, and every song a block plays can go

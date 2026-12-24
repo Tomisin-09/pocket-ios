@@ -28,6 +28,17 @@ final class ReceivedPracticeLimitsTests: XCTestCase {
         XCTAssertEqual(Limits.applied(to: payload), payload)
     }
 
+    /// Nothing longer than a day, and nothing at all from a file that says nothing (ADR 0392 D3).
+    func testHowLongItTakesIsHeldToADay() {
+        var payload = ReceivedRoutineFixture.shared(ReceivedRoutineFixture.routine().routine)
+        for (sent, held) in [(Int.max, 1_440), (-3, 1), (7, 7)] {
+            payload.minutes = sent
+            XCTAssertEqual(Limits.applied(to: payload).minutes, held)
+        }
+        payload.minutes = nil
+        XCTAssertNil(Limits.applied(to: payload).minutes)
+    }
+
     // MARK: - A drill's numbers
 
     func testADrillsNumbersAreHeldToTheirEditorsRanges() {

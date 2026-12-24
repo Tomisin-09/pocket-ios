@@ -1,0 +1,35 @@
+import Foundation
+
+/// How a piece of practice is sent (ADR 0392): packed inside a link, or as a `.redmoonpractice` file.
+enum SendWay: Hashable, CaseIterable, Sendable {
+    case link, file
+
+    var title: String { self == .link ? "Link" : "File" }
+    var symbol: String { self == .link ? "link" : "doc" }
+
+    /// What is being sent, for the line under the choice.
+    enum What: Sendable { case routine, song }
+
+    /// How it will go: as chosen, or as a file when it's too long for a link.
+    static func used(chosen: SendWay, fitsInALink: Bool) -> SendWay { fitsInALink ? chosen : .file }
+
+    /// The line under **Link | File**.
+    static func note(_ what: What, chosen: SendWay, fitsInALink: Bool, fitsWithoutSongs: Bool = false) -> String {
+        guard fitsInALink else {
+            let noun = what == .routine ? "This routine is" : "This song’s loops are"
+            return "\(noun) too big for a link, so \(what == .routine ? "it goes" : "they go") as a file."
+                + (fitsWithoutSongs ? " Without its songs it would fit." : "")
+        }
+        switch (chosen, what) {
+        case (.link, .routine):
+            return "The routine is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case (.link, .song):
+            return "The loops and markers are packed inside the link itself. Nothing is uploaded, and Red Moon "
+                + "keeps no copy."
+        case (.file, .routine):
+            return "A Red Moon file, for AirDrop, Mail and Files. Use it for a routine too big for a link."
+        case (.file, .song):
+            return "A Red Moon file, for AirDrop, Mail and Files. Use it for a song too big for a link."
+        }
+    }
+}

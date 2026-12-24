@@ -27,11 +27,37 @@ extension ExerciseDetailSheet {
     var shareToolbarItem: some ToolbarContent {
         // Leading, so the bar's title can centre between it and Done (ADR 0339 D1).
         ToolbarItem(placement: .topBarLeading) {
-            ShareLink(item: handover, preview: SharePreview(shareTitle)) {
-                Image(systemName: "square.and.arrow.up")
+            if PracticeLinkSending.isOn {
+                sendMenu
+            } else {
+                ShareLink(item: handover, preview: SharePreview(shareTitle)) {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .tint(PocketColor.practice)
             }
-            .tint(PocketColor.practice)
         }
+    }
+
+    /// A link or a file (ADR 0392). A menu rather than a send screen of its own: a drill has nothing to leave out,
+    /// and goes without a name (ADR 0236 D7), so the way it goes is the only question. A `ShareLink` works in a
+    /// menu, as in the take menus; the link goes through `SharePresenter`, which gives each app the right half.
+    private var sendMenu: some View {
+        Menu {
+            Button("Send a link", systemImage: "link") {
+                if let link = PracticeLinkMessage(handover.payload) {
+                    SharePresenter.present(link)
+                } else {
+                    tooBigForALink = true
+                }
+            }
+            ShareLink(item: handover, preview: SharePreview(shareTitle)) {
+                Label("Send a file", systemImage: "doc")
+            }
+        } label: {
+            Image(systemName: "square.and.arrow.up")
+        }
+        .accessibilityLabel("Send this exercise")
+        .tint(PocketColor.practice)
     }
 
     /// What the share sheet calls it: the name **on screen** (ADR 0339 D3). Falls back rather than

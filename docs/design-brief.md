@@ -213,6 +213,11 @@ Elsewhere, don't reach for a literal hex in views; go through
   on a segmented `Picker`. Medium in both states, since Bold would change a label's width as the
   selection moves. 13 pt, scaled with Dynamic Type up to 17 pt so a five-segment control doesn't
   truncate. Until 2026-11-15 every segmented control drew in the system font.
+- **Segments the app draws itself**, for what a system one can't do: a picture beside the word, or one
+  choice greyed while the other stays. They are `QuizSegments`, `MarkSegments` and, on the send screens,
+  **Link | File** (`SendWaySection`, ADR 0392): a `surfaceStandard` track, the chosen one on
+  `surfaceEmphasis` with its word in bold, 38 pt tall. Its words never truncate, and it stacks when the
+  two don't fit side by side.
 
 ### 3.3 Motion
 

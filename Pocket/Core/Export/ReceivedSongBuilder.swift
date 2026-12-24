@@ -105,6 +105,9 @@ enum ReceivedSongBuilder {
         song.markers = markers
         let loops = record.loops.map { ($0.uid, loop(from: $0, markers: markerUIDs)) }
         song.loops = loops.map(\.1)
+        // The other side too: SwiftData doesn't promise to fill it in before a loop is saved, and a loop that doesn't
+        // know its song has no length to price.
+        for (_, loop) in loops where loop.song == nil { loop.song = song }
         // A file that names one uid twice keeps the first: a block bound to either reaches a loop of this
         // song, which is all the receiver can ask of a file it didn't write.
         return Dictionary(loops, uniquingKeysWith: { first, _ in first })

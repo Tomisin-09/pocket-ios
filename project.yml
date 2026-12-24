@@ -248,6 +248,8 @@ targets:
       # and a rename that breaks the match doesn't fail fast, it waits out the full timeout and then
       # blames the wrong assertion. Strings only; the file deliberately holds no app types.
       - path: Pocket/Core/Testing/UITestHooks.swift
+      # A link that was sent once and must open for ever (ADR 0392 D2): the unit tests read it, and a UI test taps it.
+      - path: PocketTests/PracticeLinkFixture.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"

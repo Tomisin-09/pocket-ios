@@ -39,6 +39,7 @@ struct ReceiveDoorTestFiles: ViewModifier {
         content
             .task { if let pack = ReceivedPackSeed.packIfAsked() { open(pack) } }
             .task { if let audio = SharedAudioSeed.fileIfAsked() { open(audio) } }
+            .task { if let link = UITestRuntime.parsePracticeLink(in: CommandLine.arguments) { open(link) } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { wentToBackground = true }
                 guard phase == .active, wentToBackground else { return }

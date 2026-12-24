@@ -32,9 +32,11 @@ enum ArchiveCoding {
     /// Sorted keys and readable dates, both so the output is stable and legible: a person opening
     /// `practice.json` gets dates they can read rather than seconds since 2001, and a diff between
     /// two files shows what changed rather than what the encoder felt like ordering differently.
-    static func encode(_ value: some Encodable) throws -> Data {
+    /// `readable: false` leaves out the line breaks and the indents, for a link, which nobody reads (ADR 0392).
+    static func encode(_ value: some Encodable, readable: Bool = true) throws -> Data {
         let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+        if readable { encoder.outputFormatting.insert(.prettyPrinted) }
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
             try container.encode(date.formatted(dateStyle))

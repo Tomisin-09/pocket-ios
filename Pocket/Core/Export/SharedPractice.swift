@@ -98,6 +98,11 @@ struct SharedPractice: Codable, Equatable, Sendable {
     /// song the receiver already has (D5). `nil` when they have none. Optional for the same reason.
     var senderName: String?
 
+    /// About how long the routine takes, in minutes, as it will be for whoever gets it (ADR 0392 D3). For the words
+    /// sent with a link and the web page, neither of which can. `nil` on anything but a routine, and on a file from
+    /// before this. Optional for the same reason.
+    var minutes: Int?
+
     /// The typed payload kind, or `nil` if this file names one this build does not know.
     var kind: SharedPracticeKind? { SharedPracticeKind(rawValue: kindRaw) }
 
@@ -113,6 +118,7 @@ struct SharedPractice: Codable, Equatable, Sendable {
         case placeholders
         case songs
         case senderName
+        case minutes
     }
 }
 
