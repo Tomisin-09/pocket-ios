@@ -20,9 +20,9 @@ import QuartzCore
 /// **wall-clock** session timer (`elapsed`, accumulated across pause/resume) is the ephemeral
 /// tracker and a tempo change never resets it. The **sample-clock** grid starts fresh on a start or
 /// a resume; a tempo change splices into it and a meter change waits for the next downbeat, so
-/// nothing already queued is ever taken back (ADR 0325). Lock-screen / Control Center play-pause is wired through the shared
-/// `NowPlayingController`, and the `audio` background mode (ADR 0025) keeps the click sounding while
-/// locked. The beat math is the unit-tested `MetronomeBeats` / `TimeSignature`.
+/// nothing already queued is ever taken back (ADR 0325). Lock-screen / Control Center play-pause is wired through the
+/// shared `NowPlayingController`, and the `audio` background mode (ADR 0025) keeps the click sounding while locked.
+/// The beat math is the unit-tested `MetronomeBeats` / `TimeSignature`.
 @MainActor
 @Observable
 final class StandaloneMetronomeEngine {
@@ -351,7 +351,7 @@ final class StandaloneMetronomeEngine {
         let meterChanged = next.signature != feel.signature
         feel = next
         syncTimeline()
-        if meterChanged { pushNowPlaying() }
+        if meterChanged { meterDidChange() }
     }
 
     // MARK: - Driving

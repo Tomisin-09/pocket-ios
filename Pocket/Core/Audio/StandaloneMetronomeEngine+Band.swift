@@ -12,8 +12,8 @@ extension StandaloneMetronomeEngine {
         /// The free-play metronome: the drone, the chords and the drums, and the click's level, kept in app
         /// settings so it opens as it was left (ADR 0353 D7).
         case metronome
-        /// An exercise's run (ADR 0368, 0369): the drone, the chords and the drums. Its band is the exercise's own, put on the
-        /// engine by `setBand(of:)` and written back by the run screen on *Save changes* or Start; nothing
+        /// An exercise's run (ADR 0368, 0369): the drone, the chords and the drums. Its band is the exercise's own,
+        /// put on the engine by `setBand(of:)` and written back by the run screen on *Save changes* or Start; nothing
         /// is kept in app settings (D6).
         case exercise
 
@@ -30,13 +30,10 @@ extension StandaloneMetronomeEngine {
         guard bandHost == .exercise else { return }
         // The click goes off only while another part plays (ADR 0368 D5, 0369 D7): turning the last of
         // them off brings it back.
-        let keepTheClick: () -> Void = { [weak self] in
-            guard let self, clickMuted, !clickCanGoOff else { return }
-            setClickMuted(false)
-        }
-        drone?.changed = keepTheClick
-        chords?.changed = keepTheClick
-        groove?.changed = keepTheClick
+        let keep: () -> Void = { [weak self] in self?.keepTheClick() }
+        drone?.changed = keep
+        chords?.changed = keep
+        groove?.changed = keep
     }
 
     /// The band as a play stretch begins.
@@ -71,11 +68,26 @@ extension StandaloneMetronomeEngine {
         clickVoice.volume = muted ? 0 : clickLevel
     }
 
-    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone,
-    /// the chords or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5, 0369 D7).
+    /// The meter changed: the lock screen says so, and an exercise's click comes back if its drums rest in the new
+    /// one (ADR 0389 D3).
+    func meterDidChange() {
+        pushNowPlaying()
+        keepTheClick()
+    }
+
+    /// The click goes off only while another part plays (ADR 0368 D5, 0369 D7), and comes back when the last stops.
+    private func keepTheClick() {
+        guard bandHost == .exercise, clickMuted, !clickCanGoOff else { return }
+        setClickMuted(false)
+    }
+
+    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone, the
+    /// chords or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5, 0369 D7). Drums that
+    /// rest in the exercise's meter don't count (ADR 0389 D3).
     var clickCanGoOff: Bool {
-        bandHost != .exercise || drone?.settings.isOn == true || chords?.settings.isOn == true
-            || groove?.settings.isOn == true
+        guard bandHost == .exercise else { return true }
+        let drums = groove.map { $0.settings.isOn && $0.fits(beatsPerBar: timeSignature.beats) } ?? false
+        return drone?.settings.isOn == true || chords?.settings.isOn == true || drums
     }
 
     /// The click's sound was changed while the band sheet is open: heard from the next click queued,

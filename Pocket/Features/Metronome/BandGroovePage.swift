@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The drums (ADR 0361 D9): on or off, and the groove, picked rather than edited, each with a line
-/// saying what it plays. A new groove is heard from the next downbeat. In a meter no groove is written
-/// in yet, the page says so (D2). The click under the drums is set where it always is (D6), and the
-/// list's footer says where: on an exercise, its own doors (ADR 0368 D3).
+/// saying what it plays. A new groove is heard from the next downbeat. The list is the grooves that play in
+/// the meter, and when the one picked doesn't, a line says why (ADR 0389 D2). The click under the drums is set where
+/// it always is (D6), and the list's footer says where: on an exercise, its own doors (ADR 0368 D3).
 struct BandGroovePage: View {
     let engine: StandaloneMetronomeEngine
     let groove: MetronomeGroove
@@ -22,16 +22,11 @@ struct BandGroovePage: View {
                 Text(onExercise ? "Plays the count-in with the click, then under the drill."
                                 : "Comes in at the next downbeat, and plays the count-in with the click.")
             }
-            if !groove.fits(beatsPerBar: meter.beats) {
-                Section {
-                    Text(onExercise
-                         ? "No grooves in \(meter.name) yet, so the drums rest under this exercise."
-                         : "No grooves in \(meter.name) yet. The drums rest until the metronome is back in 4/4.")
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+            if let line = groove.standing(in: meter).line(in: meter.name, onExercise: onExercise) {
+                Section { Text(line).foregroundStyle(PocketColor.textSecondary) }
             }
             Section {
-                ForEach(DrumGroove.all) { choice in row(choice) }
+                ForEach(DrumGroove.choices(beatsPerBar: meter.beats)) { choice in row(choice) }
             } header: {
                 Text("Groove")
             } footer: {

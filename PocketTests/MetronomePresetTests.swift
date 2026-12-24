@@ -139,6 +139,15 @@ final class MetronomePresetTests: XCTestCase {
                        "a groove with none in 3/4 doesn't play, so it isn't named")
     }
 
+    /// ADR 0389 D1: it rests, so it isn't named, and reading it changes nothing to update.
+    func testAGrooveFromANewerRedMoonIsntNamedAndOffersNoUpdate() throws {
+        var newer = band(groove: true)
+        newer.groove.groove = DrumGroove.Name("samba")
+        let preset = try banded(band: newer)
+        XCTAssertEqual(preset.summary, "96 BPM · 4/4")
+        XCTAssertNil(MetronomePresetChange(preset: preset, screen: preset))
+    }
+
     func testUpdateNamesTheSubdivisionOrTheSwing() throws {
         let straight = try banded(band: band())
         let eighths = try banded(subdivision: .eighths, band: band())

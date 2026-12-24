@@ -69,7 +69,9 @@ final class BandSetupTests: XCTestCase {
         XCTAssertEqual(band.drone.sound, .organ, "a sound this build doesn't know is the default")
         XCTAssertEqual(band.drone.voicing, .rootFifthOctave, "…and the drone's other settings are kept")
         XCTAssertEqual(band.drone.level, 0.5)
-        XCTAssertEqual(band.groove.groove, .rock)
+        XCTAssertEqual(band.groove.groove, DrumGroove.Name("samba"), "a groove this build hasn't got keeps its name")
+        let again = try JSONSerialization.jsonObject(with: JSONEncoder().encode(band)) as? [String: Any]
+        XCTAssertEqual((again?["groove"] as? [String: Any])?["name"] as? String, "samba", "and goes back as it came")
         XCTAssertEqual(band.groove.level, GrooveSettings.defaultLevel)
         XCTAssertTrue(band.groove.isOn)
         XCTAssertEqual(band.chords, unusual().chords, "the other parts are untouched")

@@ -81,6 +81,8 @@ final class MetronomeBandTests: XCTestCase {
         XCTAssertEqual(drums.summary(meter: .standard), "Jazz")
         let waltz = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
         XCTAssertEqual(drums.summary(meter: waltz), "None in 3/4 yet")
+        drums.change { $0.groove = DrumGroove.Name("samba") }
+        XCTAssertEqual(drums.summary(meter: .standard), "Needs a newer Red Moon")
     }
 
     @MainActor

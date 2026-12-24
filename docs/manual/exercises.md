@@ -157,7 +157,8 @@ opens on **Click**, and has five pages:
 
 - **Mix**: a fader and a power button for the click, the drone, the chords and the drums. The click
   can go off only while the drone, the chords or the drums play, so a drill is never saved silent: with
-  nothing else on, its button is dimmed.
+  nothing else playing, its button is dimmed. Drums that rest don't count: if only they were playing, changing the
+  drill to a meter their groove isn't in brings the click back on.
 - **Click**: the metronome's **Time & feel**, set for this drill. Its beat row is at the top, where
   tapping a beat changes how it sounds, then **Time signature**, **Grouping**, **Subdivision**,
   **Pattern** and **Swing**, which work as they do on [the metronome](metronome.md#time--feel). The

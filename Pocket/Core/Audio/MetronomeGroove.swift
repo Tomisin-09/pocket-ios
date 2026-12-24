@@ -46,13 +46,16 @@ final class MetronomeGroove {
     /// The groove picked.
     var groove: DrumGroove { DrumGroove.named(settings.groove) }
 
-    /// Whether the groove is written in a meter of `beatsPerBar`: 4/4 only, for now (D2).
+    /// Whether the groove plays in a meter of `beatsPerBar`. One that doesn't rests.
     func fits(beatsPerBar: Int) -> Bool { groove.fits(beatsPerBar: beatsPerBar) }
 
-    /// What the tile says: the groove, or that there's none in the meter yet.
-    func summary(meter: TimeSignature) -> String {
-        fits(beatsPerBar: meter.beats) ? groove.title : "None in \(meter.name) yet"
+    /// How the groove picked stands in the meter, for the tile and the page (ADR 0389 D2).
+    func standing(in meter: TimeSignature) -> GrooveStanding {
+        GrooveStanding(settings.groove, beatsPerBar: meter.beats)
     }
+
+    /// What the tile says: the groove, or why the drums rest.
+    func summary(meter: TimeSignature) -> String { standing(in: meter).tile(in: meter.name) }
 
     /// A play stretch's drums, with the recorded hits if they've loaded. Drums still loading come in at
     /// the first downbeat after.
