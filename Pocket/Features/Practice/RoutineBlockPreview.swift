@@ -54,8 +54,8 @@ struct ExerciseBlockPreview: View {
     /// flipping it here is what a marked block reads at run time.
     @Binding var recordsTake: Bool
     @Environment(\.modelContext) private var modelContext
-    @State private var preview = CommandTempoPreviewPlayer()
-    @State private var strumPreview = StrumPatternPreviewPlayer()
+    @MadeOnce private var preview = CommandTempoPreviewPlayer()
+    @MadeOnce private var strumPreview = StrumPatternPreviewPlayer()
     @State private var showingDetail = false
     /// Whether the Practice Settings sheet is showing (ADR 0366) — purely local UI; the edits
     /// themselves write straight to the model (see the actions below).
@@ -118,7 +118,7 @@ struct ExerciseBlockPreview: View {
         .referenceAttachmentViewing($referenceAttachments)
         .navigationTitle(exercise.name.isEmpty ? "Exercise" : exercise.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onDisappear { preview.stop(); strumPreview.stop() }
+        .onDisappear { $preview?.stop(); $strumPreview?.stop() }    // the `$`: only one of them is ever made
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingDetail = true; haptic(.light) } label: {

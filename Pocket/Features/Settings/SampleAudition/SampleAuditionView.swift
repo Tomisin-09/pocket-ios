@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// Debug-only, like everything behind the Developer row. It is for the day of the session: the test
 /// batch is AirDropped to the phone, added here, and listened to before the rest is recorded.
 struct SampleAuditionView: View {
-    @State private var model = SampleAuditionModel()
+    @MadeOnce private var model = SampleAuditionModel()
     @State private var picking = false
     @State private var confirmingRemove = false
 

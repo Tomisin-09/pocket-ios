@@ -16,9 +16,16 @@ struct MadeOnce<Value>: DynamicProperty {
     /// Publishes nothing, so filling it while a body runs sets nothing off.
     private final class Box: ObservableObject {
         private let make: () -> Value
-        private(set) lazy var value = make()
+        private(set) var made: Value?
 
         init(_ make: @escaping () -> Value) { self.make = make }
+
+        var value: Value {
+            if let made { return made }
+            let value = make()
+            made = value
+            return value
+        }
     }
 
     @StateObject private var box: Box
@@ -28,4 +35,8 @@ struct MadeOnce<Value>: DynamicProperty {
     }
 
     @MainActor var wrappedValue: Value { box.value }
+
+    /// What's been made so far, or `nil` if nothing has used it yet. For a screen that's closing: `$click?.stop()` has
+    /// nothing to stop then, where `click.stop()` would make one first.
+    @MainActor var projectedValue: Value? { box.made }
 }

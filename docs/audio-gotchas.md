@@ -101,7 +101,11 @@ that paid for it.
 - [ ] **Make an engine when its screen opens, never in a view's `init` or a stored default.** SwiftUI makes a
       `NavigationLink`'s destination along with the row it's in, and runs a sheet's closure again with every change to
       the screen under it. The Library made an engine for every song on screen, and all of them again after each save.
-      Hold it with `@MadeOnce` (`Pocket/UI/MadeOnce.swift`), and let `EnginesMadeOnOpeningTests` say so. → ADR 0388
+      Hold it with `@MadeOnce` (`Pocket/UI/MadeOnce.swift`), and let `EnginesMadeOnOpeningTests` say so. The lint fails on
+      a `@State` holding one of the types it knows: add a new type to it. → ADR 0388
+- [ ] **An engine thrown away as headphones connect can take the app with it.** One let go a tenth of a second before it
+      was told its hardware had changed is the likeliest cause of a crash on 2026-12-24. Every spare engine is another
+      chance, so make none you won't use, and on closing ask first: `$click?.stop()`. → ADR 0388
 
 ## Testing
 

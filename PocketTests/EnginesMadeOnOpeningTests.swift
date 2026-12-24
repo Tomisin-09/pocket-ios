@@ -126,6 +126,71 @@ final class EnginesMadeOnOpeningTests: XCTestCase {
         }
     }
 
+    // MARK: - The click's engine
+
+    private func drill(_ name: String, _ template: ExerciseTemplate = .basic) -> Exercise {
+        let drill = Exercise(name: name, template: template)
+        context.insert(drill)
+        return drill
+    }
+
+    func testTheClicksScreensMakeNoneUntilTheyOpen() {
+        let spider = drill("Spider Walk"), words = drill("Own words", .freeform)
+        let screens: [(name: String, make: () -> Void)] = [
+            ("The Metronome", { _ = MetronomeView() }),
+            ("The Metronome, at a song's tempo", { _ = MetronomeView(initialBPM: 96) }),
+            ("An exercise", { _ = ExerciseRunView(exercise: spider) }),
+            ("A block in your own words", { _ = FreeformRunView(exercise: words) }),
+            ("An exercise's block", { _ = ExerciseBlockPreview(exercise: spider, usesAuthoredLength: .constant(false),
+                                                               recordsTake: .constant(false)) })
+        ]
+        for screen in screens {
+            let before = StandaloneMetronomeEngine.madeSoFar
+            for _ in 0..<3 { screen.make() }
+            XCTAssertEqual(StandaloneMetronomeEngine.madeSoFar - before, 0, screen.name)
+        }
+    }
+
+    /// Each redraw made another and threw the last away, and one thrown away as the headphones changed took the app with it.
+    func testAnOpenClickHasOneEngineHoweverOftenItsScreenIsMade() async throws {
+        let spider = drill("Spider Walk"), words = drill("Own words", .freeform)
+        try context.save()
+        try await visit("The Metronome", makes: 1) { MetronomeView(initialBPM: 96, isCover: false) }
+        try await visit("An exercise", makes: 1) { ExerciseRunView(exercise: spider) }
+        try await visit("An exercise's block", makes: 1) {
+            ExerciseBlockPreview(exercise: spider, usesAuthoredLength: .constant(false), recordsTake: .constant(false))
+        }
+        // Nobody asked this one for a click.
+        try await visit("A block in your own words", makes: 0) { FreeformRunView(exercise: words) }
+    }
+
+    /// Opens `page`, draws what's behind it five times over, and closes it. Closing mustn't make one only to stop it.
+    private func visit(_ name: String, makes engines: Int,
+                       @ViewBuilder _ page: @escaping () -> some View) async throws {
+        let doors = Doors()
+        let window = try window(UIHostingController(rootView: handed(Behind(doors: doors, page: page))))
+        defer { window.isHidden = true }
+        try await settle { doors.stack != nil }
+        let before = StandaloneMetronomeEngine.madeSoFar
+        func made() -> Int { StandaloneMetronomeEngine.madeSoFar - before }
+
+        doors.showing = true
+        try await settle { doors.isOpen }
+        XCTAssertTrue(doors.isOpen, "\(name) never opened, so this proves nothing")
+        for _ in 0..<5 {
+            let drawn = doors.drawn
+            doors.redraws += 1
+            try await settle { doors.drawn > drawn }
+            XCTAssertGreaterThan(doors.drawn, drawn, "the screen behind never changed")
+        }
+        XCTAssertEqual(made(), engines, name)
+        doors.showing = false
+        try await settle { !doors.isOpen }
+        XCTAssertFalse(doors.isOpen, "\(name) never closed")
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(made(), engines, "\(name), closed")
+    }
+
     // MARK: - Hosting
 
     private func rowsDrawn(in host: UIViewController) -> Int {
@@ -158,8 +223,10 @@ final class EnginesMadeOnOpeningTests: XCTestCase {
 @MainActor @Observable
 private final class Doors {
     var song: Song?
+    var showing = false
     var redraws = 0
     @ObservationIgnored var drawn = 0
+    @ObservationIgnored var isOpen = false
     @ObservationIgnored weak var stack: UINavigationController?
     /// Adds nothing to the words it's in: it counts the times they're drawn.
     func draw() -> String { drawn += 1; return "" }
@@ -173,6 +240,22 @@ private struct Home: View {
         NavigationStack {
             Text("Home \(doors.redraws)" + doors.draw())
                 .navigationDestination(opening: $doors.song) { WaveformPracticeView(song: $0, context: context) }
+                .background { EnclosingStack { doors.stack = $0 } }
+        }
+    }
+}
+
+/// Home with any page over it, made again each time Home is drawn, as an iPad's sidebar does.
+private struct Behind<Page: View>: View {
+    @Bindable var doors: Doors
+    @ViewBuilder let page: () -> Page
+
+    var body: some View {
+        NavigationStack {
+            Text("Home \(doors.redraws)" + doors.draw())
+                .navigationDestination(isPresented: $doors.showing) {
+                    page().onAppear { doors.isOpen = true }.onDisappear { doors.isOpen = false }
+                }
                 .background { EnclosingStack { doors.stack = $0 } }
         }
     }

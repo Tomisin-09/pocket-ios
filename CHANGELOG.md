@@ -633,6 +633,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   each with its own audio engine, and make them all again after every save. Active listening, Improvise, the loop
   trainer and *Watch it on the neck* did the same behind the screens that open them. Each is now made once, when it
   opens.
+- **Connecting headphones with an exercise open is less likely to close Red Moon** (ADR 0388). The Metronome, an exercise and
+  the tuner made a new audio engine each time anything behind them changed, and threw the last one away. The one crash we've
+  seen came as headphones connected just after. Each screen now makes one, when it opens.
 - **Restore brings a copy back.** In Settings ▸ Your data, *Restore this copy?* closed itself about a second after
   it opened, so nothing could be restored. It now stays until you choose. Afterwards the sizes on that page count
   what came back, and a reference picture is no longer counted as a recording. If your iPhone hasn't room for the

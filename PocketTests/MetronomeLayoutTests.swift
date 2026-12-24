@@ -125,7 +125,6 @@ final class MetronomePlaceTests: XCTestCase {
         let root = RootNavigation()
         root.windowBecame(.sidebar)
         let metronome = MetronomeView(initialBPM: 100, isCover: false)
-        let engine = metronome.engine
         let window = UIWindow(windowScene: scene)
         window.rootViewController = UIHostingController(rootView: Stack(root: root, metronome: metronome)
             .modelContainer(container))
@@ -135,6 +134,8 @@ final class MetronomePlaceTests: XCTestCase {
         root.openMetronome()
         XCTAssertEqual(root.path, [.metronome])
         try await Task.sleep(for: .milliseconds(800))
+        let engine = try XCTUnwrap(StandaloneMetronomeEngine.lastMade, "the Metronome didn't open")
+        XCTAssertEqual(engine.bpm, 100, "it opened at another tempo")
         engine.start()
         XCTAssertEqual(engine.transport, .playing)
         root.show(.place(.journal))

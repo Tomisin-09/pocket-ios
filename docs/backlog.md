@@ -39,15 +39,6 @@ that test with eight `yes > /dev/null` burners going, then `xcrun simctl spawn <
 "Pocket" AND subsystem == "com.apple.UIKit" AND category == "ObservationTracking"'`. On a Mac short of memory eight burners
 stop the app launching at all: four are enough to slow it. Then Instruments on the phone, before calling it a device problem.
 
-## The metronome's screens still make their engine early (found 2026-12-24, on main)
-
-ADR 0388 stopped the song player and eleven loop and song screens making an audio engine every time SwiftUI made their
-view. Five more do it with a `StandaloneMetronomeEngine`: `ExerciseRunView`, `FreeformRunView`, two previews in
-`RoutineBlockPreview.swift`, and `MetronomeView`. They're in no list, so it's one or two at a time and not one a row, but an
-iPad's sidebar makes a Metronome again each time Home redraws while it's open. The first four are one word each (`@State` to
-`@MadeOnce`); `MetronomeView` sets its tempo in `init`, which has to move inside what it makes. `EnginesMadeOnOpeningTests`
-lists its screens by name, so add them there, and a new screen isn't caught until it's added.
-
 ## Links: switch on (2026-12-24, ADR 0392)
 
 Sending a practice as a link is built and on in Debug builds only (`PracticeLinkSending.isOn`). What comes first, in order:

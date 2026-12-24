@@ -21,7 +21,7 @@ struct ExerciseTempoSection: View {
 
     /// A self-contained metronome audio preview — owns its own engine, so it never disturbs a live
     /// practice engine, and auto-stops after a few seconds.
-    @State private var preview = CommandTempoPreviewPlayer()
+    @MadeOnce private var preview = CommandTempoPreviewPlayer()
 
     /// The **auto** reach derived from the held command — the reset-to-auto fallback (ADR 0075).
     private var autoReach: Int { exercise.autoReach(forCommand: command) }

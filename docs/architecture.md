@@ -1613,10 +1613,10 @@ gesture that opened the tempo editor from ADR 0024 until now — lifts the **eff
 (`song.bpm × speed`, the number on screen, so a slowed reading carries slowed) into
 `WaveformPracticeModel.carryingTempo`, a per-hold snapshot with a minted identity, and
 `CarryTempoSheet` offers two destinations. **To the metronome:** `MetronomeView(initialBPM:)` seeds
-a fresh `StandaloneMetronomeEngine` through `setBPM` in the view's `init` — through `setBPM` because
+a fresh `StandaloneMetronomeEngine` through `setBPM` as it's made — through `setBPM` because
 this is the first tempo to reach the metronome from outside its own controls and the song player's
-range is wider (a 300 BPM song at 1.5× carries 450), and in `init` because the body reads
-`engine.bpm` on its first pass; the song is paused first via the existing `pauseForNestedAudio`
+range is wider (a 300 BPM song at 1.5× carries 450), and as it's made (`@MadeOnce`, ADR 0388) because the body
+reads `engine.bpm` on its first pass; the song is paused first via the existing `pauseForNestedAudio`
 seam. **Into a new exercise:** `NewExerciseSheet` seeded with the tempo, the song's meter
 (`TimeSignature.forStored` off `Song.beatsPerBar`/`noteValue`) and the new `initialSongs`, which
 pre-ticks the ADR 0111 link picker so a drill born from a song arrives tied to it; the template
@@ -2011,6 +2011,8 @@ The practice screen's state and handlers live in an `@Observable`
 `WaveformPracticeModel` (not the view); `WaveformPracticeView` is the thin body
 that observes and binds to it (ADR 0007). It holds the model with `@MadeOnce`, which makes it, and its audio
 engine, when the screen first draws: `@State` made one for every row of the Library, on every redraw (ADR 0388).
+Every screen that owns an engine holds it that way, the metronome's and the tuner's too, and
+`audio_engine_made_with_state` in `.swiftlint.yml` keeps it so.
 Its cockpit and loops/markers reference
 list are extracted as `PracticeCockpit` / `PracticeReference`
 (`WaveformPracticeLayout.swift`) so the portrait (stacked) and landscape (full-width

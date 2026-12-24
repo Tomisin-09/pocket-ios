@@ -27,7 +27,7 @@ import SwiftUI
 struct MetronomeSoundSection: View {
     @AppStorage(AppSettings.Key.clickTimbre) private var clickTimbre = ClickTimbre.default
     /// Owns a private engine so an audition never touches the real metronome; stopped on disappear.
-    @State private var preview = MetronomeSoundPreviewPlayer()
+    @MadeOnce private var preview = MetronomeSoundPreviewPlayer()
     /// The metronome, when this list is its band sheet's Click page (ADR 0353 D5). Playing, a choice is
     /// heard from its next click rather than auditioned over it; stopped, it auditions as in Settings.
     var liveClick: StandaloneMetronomeEngine?

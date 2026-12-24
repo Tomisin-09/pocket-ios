@@ -190,6 +190,7 @@ final class StandaloneMetronomeEngine {
         }
         interruptions = AudioInterruptionObserver(onCut: { [weak self] in self?.wasInterrupted() },
                                                   onRouteChange: { [weak self] in self?.readOutputDelay() })
+        countMade()
     }
 
     // MARK: - Transport

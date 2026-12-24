@@ -25,7 +25,7 @@ struct MetronomeView: View {
     /// Full screen over what opened it, with a bar and a Back of its own: a phone's, and the song player's tempo
     /// carried here (ADR 0170). `false` where it's one of Home's places, beside the sidebar.
     let isCover: Bool
-    @State var engine: StandaloneMetronomeEngine
+    @MadeOnce var engine: StandaloneMetronomeEngine
     /// Wall-clock times of recent taps for tap-tempo (`TempoMath.bpm(fromTapTimes:)`).
     @State private var taps: [TimeInterval] = []
     @Environment(\.dismiss) private var dismiss
@@ -85,9 +85,13 @@ struct MetronomeView: View {
     /// phase to re-anchor and nothing to publish to Now Playing.
     init(initialBPM: Int? = nil, isCover: Bool = true) {
         self.isCover = isCover
+        _engine = MadeOnce(wrappedValue: Self.engine(at: initialBPM))
+    }
+
+    private static func engine(at bpm: Int?) -> StandaloneMetronomeEngine {
         let engine = StandaloneMetronomeEngine(band: .metronome)
-        if let initialBPM { engine.setBPM(initialBPM) }
-        _engine = State(initialValue: engine)
+        if let bpm { engine.setBPM(bpm) }
+        return engine
     }
 
     var body: some View {
