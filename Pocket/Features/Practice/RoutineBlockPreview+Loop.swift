@@ -25,7 +25,7 @@ struct LoopBlockPreview: View {
     /// flipping it here is what a marked block reads at run time.
     @Binding var recordsTake: Bool
     @Environment(\.modelContext) private var modelContext
-    @State private var preview: LoopAudioPreviewPlayer
+    @MadeOnce private var preview: LoopAudioPreviewPlayer
     /// Whether the Practice Settings sheet is showing (ADR 0366) — purely local UI; the edits
     /// themselves write straight to the model.
     @State private var showSettings = false
@@ -42,7 +42,7 @@ struct LoopBlockPreview: View {
         self.plannedMinutes = plannedMinutes
         _usesAuthoredLength = usesAuthoredLength
         _recordsTake = recordsTake
-        _preview = State(initialValue: LoopAudioPreviewPlayer(loop: loop))
+        _preview = MadeOnce(wrappedValue: LoopAudioPreviewPlayer(loop: loop))
     }
 
     /// The staircase this block will actually run — the loop's recipe, fitted to its allotted minutes

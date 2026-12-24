@@ -21,7 +21,7 @@ struct LoopRunView: View {
     let loop: Loop
     /// Routine-session chrome (progress, Skip, auto-advance) when a block in a routine; `nil` standalone.
     var routineContext: RoutineRunContext?
-    @State var model: LoopRunModel
+    @MadeOnce var model: LoopRunModel
     @Environment(\.modelContext) var modelContext
     @Environment(\.dynamicTypeSize) var typeSize
 
@@ -92,7 +92,7 @@ struct LoopRunView: View {
     init(loop: Loop, routineContext: RoutineRunContext? = nil) {
         self.loop = loop
         self.routineContext = routineContext
-        _model = State(initialValue: LoopRunModel(loop: loop))
+        _model = MadeOnce(wrappedValue: LoopRunModel(loop: loop))
         _awaitsAutoStart = State(initialValue: routineContext?.autoStart == true)
     }
 

@@ -21,7 +21,7 @@ struct RampLessBlockPreview: View {
     /// outside a routine, where there is no block to mark.
     var recordsTake: Binding<Bool>?
 
-    @State private var preview: LoopAudioPreviewPlayer
+    @MadeOnce private var preview: LoopAudioPreviewPlayer
 
     init(loop: Loop, mode: LoopRunMode, block: RoutineItem? = nil,
          runsOpenEnded: Binding<Bool>? = nil, recordsTake: Binding<Bool>? = nil) {
@@ -30,7 +30,7 @@ struct RampLessBlockPreview: View {
         self.block = block
         self.runsOpenEnded = runsOpenEnded
         self.recordsTake = recordsTake
-        _preview = State(initialValue: LoopAudioPreviewPlayer(loop: loop))
+        _preview = MadeOnce(wrappedValue: LoopAudioPreviewPlayer(loop: loop))
     }
 
     /// The one-line description of what this block is — the mode's job, in the player's words.

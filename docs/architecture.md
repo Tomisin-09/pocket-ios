@@ -1995,7 +1995,9 @@ bundle the panels bind to. Selections key on `uid`, never `persistentModelID` (A
 
 The practice screen's state and handlers live in an `@Observable`
 `WaveformPracticeModel` (not the view); `WaveformPracticeView` is the thin body
-that observes and binds to it (ADR 0007). Its cockpit and loops/markers reference
+that observes and binds to it (ADR 0007). It holds the model with `@MadeOnce`, which makes it, and its audio
+engine, when the screen first draws: `@State` made one for every row of the Library, on every redraw (ADR 0388).
+Its cockpit and loops/markers reference
 list are extracted as `PracticeCockpit` / `PracticeReference`
 (`WaveformPracticeLayout.swift`) so the portrait (stacked) and landscape (full-width
 cockpit + a slide-in loops/markers drawer) layouts compose the same pieces, and so do the

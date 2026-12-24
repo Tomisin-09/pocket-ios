@@ -6,27 +6,47 @@ closes off an alternative) when it's time to act.
 
 ## The player's screen re-lays out thousands of times when the device is slow (found 2026-12-20, on main)
 
-Opening a song while the simulator is starved of CPU makes UIKit log, once a frame:
-*Observation tracking feedback loop detected! … Object receiving repeated [layout] invalidations:
-NavigationStackHostingController<AnyView> HostingView (402 × 874)*, then stops on its own. **It's on
-main** (`8e1ee0fe`). Nine loaded runs of `StarterTrackUITests.testTheStarterTrackArrivesSignposted`,
-three each on main and on pocket-562 with and without its window-size reader, logged it over 5,000
-times in six (up to 11,419). Main's three: 5,968, 57 and 5,166. Without the burners it happened once
-in ten runs, 2,199 times over 17.6 s: the first test after a full build, while CoreAudio was logging
-*skipping cycle due to overload*. The app logs nothing of its own in that time.
+Opening a song while the simulator is starved of CPU can make UIKit log *Observation tracking feedback loop detected! …
+Object receiving repeated [layout] invalidations: NavigationStackHostingController<AnyView> HostingView (402 × 874)*,
+thousands of times over some seconds, then stop on its own. **It's on main** (`8e1ee0fe`).
 
-**What it cost:** an app that busy takes a tap late. The Binta test folded Loops, then tapped Markers
-while Markers was still sliding up, and the tap opened Snags (the run's video shows it). The test now
-waits for the header to stop moving (`UITestCase.settled`), but a player on a slow or hot phone would
-feel the same delay.
+**What a line means** (read from the iOS 26.5 simulator's UIKitCore on 2026-12-24; Apple doesn't document it): one view was
+laid out again more than 40 times **within a single frame**, because something it was watching kept changing. In the run
+that was timed each of those layouts took under 0.2 ms, so none of our screens' bodies ran in them. This entry used to
+suspect a model property written once a frame, which can't do that, and reading the player's code found none that is.
 
-**To reproduce:** run that test with eight `yes > /dev/null` burners going, then
-`xcrun simctl spawn <sim> log show --predicate 'process == "Pocket"'` and count the lines. **To
-find the cause:** in a Debug run under the same load, break on `UIObservationTrackingInvalidated`
-(UIKit names it in the message) to see which `@Observable` property invalidates the hosting view's
-layout, and on `UIObservationTrackingFeedbackLoopDetected`. The suspect is a model property read
-while SwiftUI lays out the screen and written again every frame while the song opens. Then check
-it on the phone with Instruments before calling it a device problem.
+**Where it's been seen:** only on the **iOS 27.3** simulator, which the first version of this entry didn't say. On 12-20
+nine loaded runs of `StarterTrackUITests.testTheStarterTrackArrivesSignposted`, three each on main and on pocket-562 with
+and without its window-size reader, logged it over 5,000 times in six (up to 11,419), and one run in ten did without the
+load. On 12-24 iOS 26.5 never did, in two runs under four burners. Nor did the one run on 27.3 that finished, but UIKit was
+asked to name what changed while the song opened, and 14 of its 20 lines named `ScrollPocketCollectorModel`: UIKit's own
+state for the edge a list fades under a bar. Nothing of ours was named.
+
+**What it cost:** an app that busy takes a tap late. The Binta test folded Loops, then tapped Markers while Markers was
+still sliding up, and the tap opened Snags (the run's video shows it). The test now waits for the header to stop moving
+(`UITestCase.settled`), but a player on a slow or hot phone would feel the same delay.
+
+**It isn't the audio engines** the Library made for every row. ADR 0388 ended those, and an engine takes about a hundred
+times as long as one of these layouts.
+
+**What to try first:** the song player hides its navigation bar and has a list under it, which is what that UIKit state is
+about. Turn the list's edge effect off (`scrollEdgeEffectHidden(true)`, iOS 26 and later, gated as `HomeView+Places.swift`
+does) and count **how many of three loaded runs loop**, with it and without, on the same night. Keep it only if fewer do.
+
+**To measure:** on the iOS 27.3 simulator, with nothing else running on the Mac,
+`xcrun simctl spawn <sim> defaults write click.decooperations.pocket UIObservationTrackingLoggingEnabled -bool YES`, then
+that test with eight `yes > /dev/null` burners going, then `xcrun simctl spawn <sim> log show --predicate 'process ==
+"Pocket" AND subsystem == "com.apple.UIKit" AND category == "ObservationTracking"'`. On a Mac short of memory eight burners
+stop the app launching at all: four are enough to slow it. Then Instruments on the phone, before calling it a device problem.
+
+## The metronome's screens still make their engine early (found 2026-12-24, on main)
+
+ADR 0388 stopped the song player and eleven loop and song screens making an audio engine every time SwiftUI made their
+view. Five more do it with a `StandaloneMetronomeEngine`: `ExerciseRunView`, `FreeformRunView`, two previews in
+`RoutineBlockPreview.swift`, and `MetronomeView`. They're in no list, so it's one or two at a time and not one a row, but an
+iPad's sidebar makes a Metronome again each time Home redraws while it's open. The first four are one word each (`@State` to
+`@MadeOnce`); `MetronomeView` sets its tempo in `init`, which has to move inside what it makes. `EnginesMadeOnOpeningTests`
+lists its screens by name, so add them there, and a new screen isn't caught until it's added.
 
 ## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
 

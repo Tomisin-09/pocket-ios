@@ -123,12 +123,12 @@ struct ImproviseView: View {
 struct ImproviseSheet: View {
     let loop: Loop
     @Environment(\.dismiss) private var dismiss
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
 
     init(loop: Loop) {
         self.loop = loop
-        _player = State(initialValue: .improvising(over: loop))
+        _player = MadeOnce(wrappedValue: .improvising(over: loop))
     }
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
@@ -159,12 +159,12 @@ struct ImproviseSheet: View {
 /// sheet's twin, without the modal chrome, and gated like it since ADR 0267 (see `EarTrainingScreen`).
 struct ImproviseScreen: View {
     let loop: Loop
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
 
     init(loop: Loop) {
         self.loop = loop
-        _player = State(initialValue: .improvising(over: loop))
+        _player = MadeOnce(wrappedValue: .improvising(over: loop))
     }
 
     var body: some View {

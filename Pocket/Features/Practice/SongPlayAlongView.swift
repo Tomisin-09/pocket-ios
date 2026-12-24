@@ -17,7 +17,7 @@ struct SongPlayAlongView: View {
     let song: Song
     /// Routine-session chrome (progress, Skip, auto-advance) when a block in a routine; `nil` standalone.
     var routineContext: RoutineRunContext?
-    @State private var model: SongPlayAlongModel
+    @MadeOnce private var model: SongPlayAlongModel
     @Environment(\.modelContext) private var modelContext
 
     /// Whether the routine count-in overlay is showing (routine mode only) — gates playback start.
@@ -27,7 +27,7 @@ struct SongPlayAlongView: View {
     init(song: Song, routineContext: RoutineRunContext? = nil) {
         self.song = song
         self.routineContext = routineContext
-        _model = State(initialValue: SongPlayAlongModel(song: song))
+        _model = MadeOnce(wrappedValue: SongPlayAlongModel(song: song))
     }
 
     private var isRunning: Bool { model.isRunning }

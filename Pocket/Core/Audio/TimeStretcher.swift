@@ -96,7 +96,16 @@ final class TimeStretcher {
     /// §3 compensates whatever it is.
     var latency: TimeInterval { backend.unit.auAudioUnit.latency }
 
+    #if DEBUG
+    /// How many have been made since launch. Each `PracticeAudioEngine` makes one and nothing else in the app does,
+    /// so a test can tell that drawing a list made no engine (ADR 0388).
+    private(set) static var madeSoFar = 0
+    #endif
+
     init(kind requested: Kind = .configured) {
+        #if DEBUG
+        Self.madeSoFar += 1
+        #endif
         switch requested {
         case .highQuality:
             if let unit = Self.makeHighQualityUnit() {

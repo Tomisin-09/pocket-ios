@@ -31,7 +31,7 @@ struct WatchOnNeckSheet: View {
     private let subject: Subject
     @Environment(\.dismiss) private var dismiss
     /// Its own player, so the tempo starts at the loop's command (D6) and stopping here stops nothing else.
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     /// The tap being heard while the loop plays.
     @State private var heard: Int?
     /// The fret the board centres on: the middle of the lick, then wherever following takes it.
@@ -73,10 +73,11 @@ struct WatchOnNeckSheet: View {
                   chords: SectionWatch.chords(sources, from: watch.start, to: watch.end))
     }
 
-    private init(subject: Subject, player: ContinuousLoopPlayer, shown: Shown, version: PieceVersion = .inUse,
-                 spelling: NoteSpelling, noun: String, chords: [SectionWatch.Chord] = []) {
+    private init(subject: Subject, player: @autoclosure @escaping () -> ContinuousLoopPlayer, shown: Shown,
+                 version: PieceVersion = .inUse, spelling: NoteSpelling, noun: String,
+                 chords: [SectionWatch.Chord] = []) {
         self.subject = subject
-        _player = State(initialValue: player)
+        _player = MadeOnce(wrappedValue: player())
         _shown = State(initialValue: shown)
         _chosen = State(initialValue: version)
         self.spelling = spelling
@@ -85,8 +86,7 @@ struct WatchOnNeckSheet: View {
         _centre = State(initialValue: shown.centre)
     }
 
-    /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
-    /// until the plan is on.
+    /// Behind the plan (ADR 0256 D3), which every route here meets. Nothing below is made until it's on.
     var body: some View {
         PlanGated(.watchOnNeck, presentation: .modal) { gatedScreen }
     }

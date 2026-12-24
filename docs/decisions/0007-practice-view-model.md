@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-06-16
+- **Amended by:** ADR 0388 — the view still owns the model, and makes it when it first draws, not in `init`. The rest
+  stands.
 
 ## Context
 
