@@ -1,7 +1,8 @@
 # ADR 0388 — A screen makes its audio engine when it opens
 
-- **Status:** Proposed. Built on `pocket-585-a-player-made-once` and, for the click's screens (D3) and the lint (D5),
-  `pocket-597-the-clicks-engine-when-it-opens`, both 2026-12-24, for Tomisin to confirm after trying it on the phone.
+- **Status:** Accepted 2026-12-24, once Tomisin had tried it on the phone (iPhone 16 Pro, iOS 27.2.1): the Library scrolled, a
+  song's loop started as before, and AirPods connecting during an exercise and during a loop didn't close the app. Built on
+  `pocket-585-a-player-made-once` and, for the click's screens (D3) and the lint (D5), `pocket-597-the-clicks-engine-when-it-opens`.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0007: the song player's view still owns its model, and now makes it when it first draws, not in `init`.
 - **Relates to:** 0025 and 0140 (a new engine for each visit, still so), 0029 (clean on entry, wiped on exit), 0153 (only
