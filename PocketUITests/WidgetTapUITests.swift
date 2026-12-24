@@ -8,10 +8,7 @@ import XCTest
 final class WidgetTapUITests: UITestCase {
 
     @MainActor
-    private func tapWidget(in app: XCUIApplication) {
-        XCUIDevice.shared.press(.home)
-        app.activate()
-    }
+    private func tapWidget(in app: XCUIApplication) { leaveAndComeBack(to: app) }
 
     @MainActor
     private func launch(tapping widget: String, and more: String...) -> XCUIApplication {

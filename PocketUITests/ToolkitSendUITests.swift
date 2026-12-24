@@ -42,8 +42,7 @@ final class ToolkitSendUITests: UITestCase {
         app.buttons["Play"].firstMatch.tap()
         let pause = app.buttons["Pause"].firstMatch
         XCTAssertTrue(pause.waitForExistence(timeout: Self.uiTimeout), "the song didn't play")
-        XCUIDevice.shared.press(.home)
-        app.activate()
+        leaveAndComeBack(to: app)
 
         let preview = app.navigationBars["Add this chord?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the chord never arrived")

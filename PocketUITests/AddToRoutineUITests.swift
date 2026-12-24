@@ -27,8 +27,7 @@ final class AddToRoutineUITests: UITestCase {
         try openExercisesLibrary(in: app)
 
         let drill = app.cells.containing(.staticText, identifier: Self.seededDrill).firstMatch
-        XCTAssertTrue(drill.waitForExistence(timeout: Self.uiTimeout), "no seeded drill to hold")
-        scrollIntoView(drill, in: app)
+        XCTAssertTrue(findByScrolling(drill, in: app), "no seeded drill to hold")
         drill.press(forDuration: 1.2)
 
         let entry = app.buttons["Add to routine…"]

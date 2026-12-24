@@ -38,8 +38,7 @@ final class SharedAudioUITests: UITestCase {
         XCTAssertTrue(tap(library, until: app.navigationBars["Library"], in: app), "the library didn't open")
 
         // Away to another app and back, as a share from one is.
-        XCUIDevice.shared.press(.home)
-        app.activate()
+        leaveAndComeBack(to: app)
 
         let added = app.alerts["Added"]
         XCTAssertTrue(added.waitForExistence(timeout: 30), "a song shared over the library said nothing")

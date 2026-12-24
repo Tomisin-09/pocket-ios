@@ -93,8 +93,7 @@ final class ReceiveLoopsUITests: UITestCase {
         app.buttons["Play"].firstMatch.tap()
         let pause = app.buttons["Pause"].firstMatch
         XCTAssertTrue(pause.waitForExistence(timeout: Self.uiTimeout), "the song didn't play")
-        XCUIDevice.shared.press(.home)
-        app.activate()
+        leaveAndComeBack(to: app)
 
         let added = app.alerts["Added"]
         XCTAssertTrue(added.waitForExistence(timeout: 30), "a recording shared over a song said nothing")

@@ -65,8 +65,7 @@ final class SentExerciseUITests: UITestCase {
         let routine = app.navigationBars["Pack routine"]
         XCTAssertTrue(routine.waitForExistence(timeout: Self.uiTimeout), "the routine didn't open")
 
-        XCUIDevice.shared.press(.home)
-        app.activate()
+        leaveAndComeBack(to: app)
         try addTheExercise(in: app, then: "Open")
         XCTAssertTrue(app.navigationBars["Pack drill"].waitForExistence(timeout: Self.uiTimeout),
                       "Open didn't open the exercise over a routine")

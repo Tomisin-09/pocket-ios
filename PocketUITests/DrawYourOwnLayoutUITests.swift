@@ -57,8 +57,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         let techniques = app.buttons["drill.techniques"]
         XCTAssertTrue(scrollDown(to: techniques, in: app), "Techniques isn't reachable by scrolling")
         let intoIt = app.staticTexts["Into it"]
-        XCTAssertTrue(scrollDown(to: intoIt, in: app, clearOfTheFoot: true),
-                      "Into it isn't shown under Techniques in a Legato drill")
+        XCTAssertTrue(scrollDown(to: intoIt, in: app), "Into it isn't shown under Techniques in a Legato drill")
         XCTAssertGreaterThan(intoIt.frame.minY, techniques.frame.maxY, "Into it isn't under Techniques")
         attach(app, named: "Draw your own in a Legato drill, Techniques open")
     }
@@ -198,12 +197,12 @@ final class DrawYourOwnLayoutUITests: UITestCase {
 
     /// ↶'s row is under the neck and the row, past the fold, and a `Form` row past the fold isn't built until
     /// it's scrolled to, so it can't be waited for first. The drag starts in the left margin, since one that
-    /// starts on the neck's spots is a tap and never scrolls. `clearOfTheFoot` scrolls on until it's well above
-    /// the home indicator: for what's tapped next, since iOS 18 calls a sliver there hittable, and for what a
-    /// screenshot should show, since a row just under the fold is already in the tree.
+    /// starts on the neck's spots is a tap and never scrolls. It scrolls on until the element is well above the
+    /// home indicator: iOS 18 calls a sliver there hittable and keeps the tap (*Eighth* was picked and stayed at
+    /// Quarter, 2026-12-24), and a row just under the fold is in the tree but not in a screenshot.
     @MainActor
-    private func scrollDown(to element: XCUIElement, in app: XCUIApplication, clearOfTheFoot: Bool = false) -> Bool {
-        let floor = clearOfTheFoot ? app.windows.firstMatch.frame.maxY - 100 : .greatestFiniteMagnitude
+    private func scrollDown(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let floor = app.windows.firstMatch.frame.maxY - 100
         func inReach() -> Bool { element.exists && element.isHittable && element.frame.maxY < floor }
         for _ in 0..<5 {
             if inReach() { return true }
@@ -287,8 +286,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         XCTAssertLessThan(length.frame.maxY, undo.frame.minY, "Length isn't above ↶")
 
         let techniques = app.buttons["drill.techniques"]
-        XCTAssertTrue(scrollDown(to: techniques, in: app, clearOfTheFoot: true),
-                      "Techniques isn't reachable by scrolling")
+        XCTAssertTrue(scrollDown(to: techniques, in: app), "Techniques isn't reachable by scrolling")
         XCTAssertGreaterThan(techniques.frame.minY, undo.frame.maxY, "Techniques isn't under the row and ↶")
         XCTAssertEqual(techniques.value as? String, "None on note 1", "the shut row misreads the note just placed")
         let display = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Display options")).firstMatch
@@ -300,7 +298,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
 
         techniques.tap()
         let vibrato = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Vibrato")).firstMatch
-        XCTAssertTrue(scrollDown(to: vibrato, in: app, clearOfTheFoot: true), "Vibrato isn't reachable by scrolling")
+        XCTAssertTrue(scrollDown(to: vibrato, in: app), "Vibrato isn't reachable by scrolling")
         XCTAssertTrue(vibrato.isEnabled, "Vibrato is off with a note placed")
         XCTAssertGreaterThan(vibrato.frame.minY, techniques.frame.maxY, "the marks aren't under Techniques")
         attach(app, named: "Draw your own, a note placed, Techniques open")

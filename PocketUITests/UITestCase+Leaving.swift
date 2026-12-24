@@ -58,6 +58,20 @@ extension UITestCase {
                       file: file, line: line)
     }
 
+    /// Out to the Home Screen and back, as a tapped widget or reminder brings you, and on once Red Moon fills its
+    /// window again. It grows out of its icon for 0.7 s, from a third of its size. That's the Home Screen's doing and
+    /// the app is idle, so XCTest doesn't wait for it: a button tapped meanwhile is pressed in one place and let go in
+    /// another, and does nothing.
+    @MainActor
+    func leaveAndComeBack(to app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let window = app.windows.firstMatch, whole = window.frame
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        let deadline = Date().addingTimeInterval(Self.uiTimeout)
+        while window.frame != whole, Date() < deadline { usleep(50_000) }
+        XCTAssertEqual(window.frame, whole, "Red Moon never filled its window again", file: file, line: line)
+    }
+
     /// Drags a sheet down from its bar, the way a person closes it.
     @MainActor
     func swipeSheetDown(in app: XCUIApplication) {

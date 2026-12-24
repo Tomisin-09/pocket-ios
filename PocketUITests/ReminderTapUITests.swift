@@ -16,10 +16,7 @@ final class ReminderTapUITests: UITestCase {
     }
 
     @MainActor
-    func tapReminder(in app: XCUIApplication) {
-        XCUIDevice.shared.press(.home)
-        app.activate()
-    }
+    func tapReminder(in app: XCUIApplication) { leaveAndComeBack(to: app) }
 
     /// The first reminder's routine, opened from Home.
     @MainActor
