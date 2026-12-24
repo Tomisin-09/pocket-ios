@@ -81,6 +81,10 @@ final class ReadablePageTests: XCTestCase {
         try await fillsTheColumn(page, "Start, under it", rows: 720..<780)
         try await fillsTheColumn(SentExerciseView(exercise: drill), "An exercise that came in it", rows: 100..<300)
         try await fillsTheColumn(PracticeView(), "Practice's wall, with what was sent above it", rows: 100..<300)
+        drill.receivedFrom = ""
+        let read = ExerciseRunScreen(exercise: drill)
+        try await fillsTheColumn(read, "An exercise sent on its own", rows: 200..<300)
+        try await fillsTheColumn(read, "Start, under that", rows: 720..<780)
     }
 
     func testALoopsOtherScreens() async throws {

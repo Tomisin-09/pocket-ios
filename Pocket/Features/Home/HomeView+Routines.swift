@@ -13,7 +13,7 @@ extension HomeView {
 
     // MARK: - Reminders (ADR 0186)
 
-    /// Resolve a pending reminder tap into a routine and push it.
+    /// Resolve what a tap asked for, a reminder's routine or something just sent (ADR 0399), and push it.
     ///
     /// Called from both `onChange` (a tap while the app is running) and `onAppear` (a **cold**
     /// launch, where the delegate is handed the tap before any view exists) — one path, so the
@@ -28,11 +28,24 @@ extension HomeView {
     /// (ADR 0387): an edit, a tab being written, a routine being played. There's nothing to do for someone
     /// already in its routine, reading, editing or playing it: a reminder comes at the time you practise. With one
     /// of its blocks open over it, the tap goes back to the routine.
-    func openRoutineFromReminder() {
-        guard let uid = notificationRouter.consumeRoutineUID() else { return }
+    func openWhatWasTapped() {
+        switch notificationRouter.consume() {
+        case .routine(let uid): openRoutine(uid)
+        case .exercise(let uid): openExercise(uid)
+        case nil: return
+        }
+    }
+
+    private func openRoutine(_ uid: UUID) {
         let all = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
         guard let routine = all.first(where: { $0.uid == uid }), !root.isBusy(with: uid) else { return }
         root.leaveFromOutside { openingRoutine = routine }
+    }
+
+    private func openExercise(_ uid: UUID) {
+        let found = try? context.fetch(FetchDescriptor<Exercise>(predicate: #Predicate { $0.uid == uid }))
+        guard let exercise = found?.first else { return }
+        root.leaveFromOutside { openingExercise = exercise }
     }
 
     /// The launch sweep (D3): drop every pending reminder whose routine no longer exists.

@@ -20,6 +20,7 @@ extension ArchiveBuilder {
             // the order the Works on section lists them in.
             skillIDs: exercise.skillIDs,
             presetSlug: exercise.presetSlug,
+            receivedFrom: exercise.receivedFrom,
             isFavorite: exercise.isFavorite,
             dateAdded: exercise.dateAdded,
             lastPracticed: exercise.lastPracticed,

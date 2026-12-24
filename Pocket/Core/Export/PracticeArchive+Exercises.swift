@@ -31,6 +31,8 @@ struct ExerciseRecord: Codable, Equatable, Sendable {
     /// type*.
     var skillIDs: [String]?
     var presetSlug: String?
+    /// `Exercise.receivedFrom` (ADR 0399). `Optional` for `folders`' reason. In a backup only: sending one on clears it.
+    var receivedFrom: String?
     var isFavorite: Bool
     var dateAdded: Date
     var lastPracticed: Date?

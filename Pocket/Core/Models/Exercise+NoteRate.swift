@@ -80,9 +80,18 @@ extension Exercise {
         if template == .quiz {
             return quizContent.map { QuizCopy.round(quizzes: $0.quizzes.count, length: $0.length) } ?? ""
         }
-        let tempos = includeReach ? "Command \(command) → \(reachTempo) BPM" : "Command \(command) BPM"
-        guard let rate = commandNoteRate ?? noteRate else { return tempos }
-        return "\(tempos) · \(rate.compactLabel)"
+        return "Command \(tempoLine)"
+    }
+
+    /// Where a run of it starts and what it's aiming at: *70 → 77 BPM*, or *70 BPM* with Reach off.
+    var tempoPlan: String { includeReach ? "\(command) → \(reachTempo) BPM" : "\(command) BPM" }
+
+    /// The page of a drill somebody sent (ADR 0399): *70 → 77 BPM · 8ths*, the tempo that came with it as a place to start
+    /// (ADR 0398) and not only the one it's heading for. One with no tempo says what it says everywhere else.
+    var tempoLine: String {
+        guard template != .freeform, template != .quiz else { return commandProgressLabel }
+        guard let rate = commandNoteRate ?? noteRate else { return tempoPlan }
+        return "\(tempoPlan) · \(rate.compactLabel)"
     }
 
     /// What someone who was sent this drill reads (ADR 0393): the tempo it's heading for, *Target 74 BPM · 8ths*. The

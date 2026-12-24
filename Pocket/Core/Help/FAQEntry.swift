@@ -249,7 +249,7 @@ extension FAQEntry {
                 + "your loops and markers. So are the Metronome, your Journal and Practice log, "
                 + "everything in the Toolkit (My chords, My progressions, My tabs, the Tuner, the "
                 + "Glossary and this help) and the Name the note puzzle. You can also read and keep any "
-                + "routine you’re sent. The plan is for practising: "
+                + "routine or exercise you’re sent. The plan is for practising: "
                 + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
                 + "Watch it on the neck and the other ten puzzles. It "
                 + "also brings the moon themes: Blood Moon is free, and the other seven come with the "
@@ -270,7 +270,8 @@ extension FAQEntry {
         .init(question: "What happens if I stop paying?",
               answer: "Nothing you made is deleted. Your songs, loops and markers, your Journal, the "
                 + "Toolkit and Name the note stay open, and the practice screens and the other puzzles "
-                + "wait behind the plan, just as you left them. Routines you were sent still open to read. "
+                + "wait behind the plan, just as you left them. Routines and exercises you were sent "
+                + "still open to read. "
                 + "Settings ▸ Your data can always export everything, plan or not.",
               area: .plan),
         .init(question: "I paid once, but my monthly plan is still renewing",

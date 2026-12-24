@@ -4,7 +4,8 @@ import SwiftData
 
 /// A sent song to receive, for the UI test of the receive door (ADR 0236 D4): *Pack test* by Jack Trader,
 /// with a section marker and a loop, sent by *Tester*. Or, under `-receiveRoutinePack`, the routine *Pack
-/// routine* with that song (D6): *Pack drill*, a block on its loop and a block playing the whole song.
+/// routine* with that song (D6): *Pack drill*, a block on its loop and a block playing the whole song. Or, under
+/// `-receiveExercise`, *Pack drill* alone (ADR 0399).
 ///
 /// Written by the code that writes a real one (`SharedSongBuilder`, `SharedPracticeBuilder`, then
 /// `ExportStaging.write`, as the send screens do), so it's a `.redmoonpractice` with no audio in it (ADR
@@ -40,13 +41,26 @@ enum ReceivedPackSeed {
         let sitting = Routine(name: name)
         sitting.items = [RoutineItem.item(riff, order: 1), RoutineItem.item(song, order: 2)]
         // Not in the manual's shoot, which has a routine of its own.
-        if !shooting {
-            let drill = Exercise.commandAnchored(name: drillName, command: 80, notesPerBeat: 2)
-            sitting.items.append(RoutineItem.item(drill, order: 0))
-        }
+        if !shooting { sitting.items.append(RoutineItem.item(drill(), order: 0)) }
         let payload = SharedPracticeBuilder.routine(sitting, appVersion: version, senderName: from,
                                                     songs: [song])
         return write(payload, named: SharedPracticeFile.fileName(for: name))
+    }
+
+    /// Whether the return-from-background drill has been handed over yet: once per launch.
+    @MainActor private static var handedOverOnReturn = false
+
+    /// *Pack drill* on its own, when the launch asks for it: at launch, or on the app's first return.
+    @MainActor
+    static func exerciseIfAsked(onReturn: Bool = false, arguments: [String] = CommandLine.arguments) -> URL? {
+        let hook = onReturn ? UITestHooks.receiveExerciseOnReturnArgument : UITestHooks.receiveExerciseArgument
+        guard arguments.contains(UITestHooks.launchArgument), arguments.contains(hook) else { return nil }
+        if onReturn {
+            guard !handedOverOnReturn else { return nil }
+            handedOverOnReturn = true
+        }
+        return write(SharedPracticeBuilder.exercise(drill(), appVersion: "UI test"),
+                     named: SharedPracticeFile.fileName(for: drillName, fallback: "exercise"))
     }
 
     private static func write(_ payload: SharedPractice, named fileName: String) -> URL? {
@@ -63,6 +77,10 @@ enum ReceivedPackSeed {
     static let shootRoutineName = "Low Road, start to finish"
     /// The song that's sent. Not Slow Bend, so the preview is of a song the library doesn't have.
     static let shootRoutineSong = "Low Road"
+
+    private static func drill() -> Exercise {
+        Exercise.commandAnchored(name: drillName, command: 80, notesPerBeat: 2)
+    }
 
     private static func testSong() -> Song {
         let song = Song(title: title, artist: "Jack Trader", bpm: 120, duration: 8,
@@ -97,8 +115,8 @@ enum ReceivedPackSeed {
     @MainActor
     static func removeLeftovers(from context: ModelContext, arguments: [String] = CommandLine.arguments) {
         guard arguments.contains(UITestHooks.launchArgument),
-              !arguments.contains(UITestHooks.receivePackArgument),
-              !arguments.contains(UITestHooks.receiveRoutinePackArgument) else { return }
+              ![UITestHooks.receivePackArgument, UITestHooks.receiveRoutinePackArgument,
+                UITestHooks.receiveExerciseArgument].contains(where: arguments.contains) else { return }
         takeOut(from: context)
     }
 

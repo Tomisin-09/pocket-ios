@@ -16,9 +16,14 @@ struct ExerciseRunScreen: View {
     var routineContext: RoutineRunContext?
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
-    /// until the plan is on.
+    /// until the plan is on. One somebody sent has a page to read in front of it (ADR 0399), except as a block being
+    /// played, which has nowhere to put a page.
     var body: some View {
-        PlanGated(.drill) { gatedScreen }
+        if routineContext == nil {
+            SentExerciseGate(exercise: exercise) { gatedScreen }
+        } else {
+            PlanGated(.drill) { gatedScreen }
+        }
     }
 
     private var gatedScreen: some View {

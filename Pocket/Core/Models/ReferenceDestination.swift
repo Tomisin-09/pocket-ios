@@ -15,8 +15,8 @@ struct ReferenceDestination: Identifiable, Equatable, Codable, Sendable {
     /// When it was last practised, or `nil` if it never has been. A loop keeps no date of its own and
     /// takes its song's, as the routine editor's *Recently Added* does.
     var lastPracticed: Date?
-    /// A routine somebody sent, which opens to be read without the plan (ADR 0393 D3). `nil` for everything else, and in
-    /// an owner snapshot written before it was known.
+    /// A routine or an exercise somebody sent, which opens to be read without the plan (ADR 0393 D3, 0399). `nil` for
+    /// everything else, and in an owner snapshot written before it was known.
     var isSent: Bool?
 
     /// The row's second line, in *Where it's used*'s grammar (`ReferencePlace.detail`): *Exercise*,

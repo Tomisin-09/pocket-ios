@@ -30,6 +30,8 @@
   snapshot, the pattern D9 here follows) · 0183 D1 (a snapshot holds only what it renders) · 0235 D2
   and D6 (the Toolkit's rows, and the tile beside Toolkit) · 0128 (one insert path for a new
   exercise) · 0126 (toolbar grammar) · 0181 (Your data) · 0019 (the undo toast)
+- **Amended by:** ADR 0399 (2026-12-24, Proposed) — **D6**: when the plan has ended, an exercise you were sent says *references
+  show with the plan*, as a routine you were sent does (0393).
 - **Amended by:** ADR 0393 — **D6**: a routine somebody sent opens to read without the plan, so its locked row says what
   waits: *references show with the plan*. Every other locked row still says *opens with the plan*.
 - **Schema:** none in shape. Four delete rules change (D2), which 0151 showed leaves the store as it

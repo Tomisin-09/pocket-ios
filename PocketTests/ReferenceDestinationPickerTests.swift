@@ -72,6 +72,16 @@ final class ReferenceDestinationPickerTests: XCTestCase {
         XCTAssertEqual(ReferenceDestinationPicker.rows(places, for: .onPlan).map(\.detail), ["Routine", "Routine"])
     }
 
+    /// The same for one exercise (ADR 0399).
+    func testAnExerciseSomebodySentSaysWhatWaitsForThePlan() {
+        let sent = Exercise(name: "Triads"), mine = Exercise(name: "Spider Walk")
+        sent.receivedFrom = ""
+        let places = [ReferenceDestination(exercise: sent), ReferenceDestination(exercise: mine)]
+        XCTAssertEqual(ReferenceDestinationPicker.rows(places, for: .lapsed).map(\.detail),
+                       ["Exercise · references show with the plan", "Exercise · opens with the plan"])
+        XCTAssertEqual(ReferenceDestinationPicker.rows(places, for: .onPlan).map(\.detail), ["Exercise", "Exercise"])
+    }
+
     // MARK: - Recent
 
     func testRecentIsWhatWasPractisedNewestFirst() {

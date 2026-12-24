@@ -54,10 +54,7 @@ struct ReceivedExercise: Equatable {
     /// Where the drill starts and what it is aiming at, in one line, **read off the drill that will land**. Never the
     /// stored `targetTempo`: it's written once, when a drill is made, and nothing keeps it up (ADR 0075), so it promised a
     /// tempo the drill that landed didn't climb to.
-    @MainActor var tempoPlan: String {
-        let drill = ReceivedRoutineBuilder.exercise(from: exercise)
-        return drill.includeReach ? "\(drill.command) → \(drill.reachTempo) BPM" : "\(drill.command) BPM"
-    }
+    @MainActor var tempoPlan: String { ReceivedRoutineBuilder.exercise(from: exercise).tempoPlan }
 
     /// A shared round of puzzles, read as the exercise will read it once it lands (ADR 0380 D5): `nil` for
     /// a drill, and for a round with no puzzle this build knows. A round has no feel and no tempo plan, so
@@ -75,6 +72,11 @@ struct ReceivedExercise: Equatable {
                                       : "the drill, its rhythm and its tempo plan come"
         return "It arrives unpractised: \(shape) across, but the sender's own ratings, history, linked "
             + "songs and reference links stay with them."
+    }
+
+    /// The *Added* alert's words. `planIsOff` decides where it says the exercise is, as a routine's does.
+    func added(planIsOff: Bool) -> String {
+        "“\(displayName)” is \(planIsOff ? "in Practice, under Sent to you" : "in your exercises")."
     }
 }
 
@@ -173,7 +175,12 @@ enum ReceivedPracticeBuilder {
     /// Hands straight off to `ReceivedRoutineBuilder.exercise(from:)`. A drill that arrives on its
     /// own is the same drill that arrives inside a routine, and ADR 0188 D5 already decided what it
     /// keeps: the shape, the rhythm, the ramp and the words; none of the sender's practice.
+    ///
+    /// **It's marked as sent** (ADR 0399), which is what lets it be read without the plan. One that came in a routine
+    /// isn't: it's read from that routine.
     static func materialize(_ received: ReceivedExercise) -> HydratedExercise {
-        HydratedExercise(exercise: ReceivedRoutineBuilder.exercise(from: received.exercise))
+        let drill = ReceivedRoutineBuilder.exercise(from: received.exercise)
+        drill.receivedFrom = ""
+        return HydratedExercise(exercise: drill)
     }
 }

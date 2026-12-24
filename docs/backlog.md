@@ -63,13 +63,6 @@ carry your artist name, as `docs/privacy-policy.md` does.
 `practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
 the first release that sends any. After it, never.
 
-## An exercise sent on its own still needs the plan to open (logged 2026-12-24, ADR 0393)
-
-A routine somebody sends can be read and kept without the plan. An exercise on its own can't: its preview is still behind the
-wall. The same rule would free it. It needs a marker of its own (`Exercise.receivedFrom`, with its archive, restore and
-sending lines), the look-only page in front of `ExerciseRunScreen`'s wall, and its row under **Sent to you**. Most of the
-rest is built.
-
 ## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
 
 Found checking what a tapped reminder would lose (ADR 0387, which now asks about all four). Their own way out doesn't

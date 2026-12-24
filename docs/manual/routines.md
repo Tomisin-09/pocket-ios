@@ -427,7 +427,7 @@ app never guesses that two things with the same name are the same thing.
 **You can keep a routine you were sent without the plan.** It's in **Practice**, under **Sent to you**.
 Open it to read through its blocks, look at its exercises, open its songs and loops, send it on, or
 delete it. **Start** needs the plan, and so does changing it. Once the plan starts, the same page has
-both.
+both. [An exercise sent on its own](exercises.md#receiving-one) works the same way.
 
 **See Help & FAQs: "What's free, and what is the plan for?"**
 

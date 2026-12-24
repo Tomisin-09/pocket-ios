@@ -110,15 +110,17 @@ extension HomeView {
                 }
                 .planLockedValue(locked)
             case .exercise(let exercise):
+                // The same for one sent on its own (ADR 0399).
+                let locked = plan.showsPlanLocks && !exercise.wasReceived
                 NavigationLink {
                     // Through `ExerciseRunScreen`, never `ExerciseRunView` — it is the one place
                     // that decides which run screen a drill gets, so a freeform block gets its own
                     // (ADR 0136).
                     ExerciseRunScreen(exercise: exercise)
                 } label: {
-                    JumpBackInCard(content: Self.content(exercise), locked: plan.showsPlanLocks)
+                    JumpBackInCard(content: Self.content(exercise), locked: locked)
                 }
-                .planLockedValue(plan.showsPlanLocks)
+                .planLockedValue(locked)
             case .loop(let loop, let mode, let date):
                 NavigationLink {
                     // The pushed host for the mode, which gates itself (ADR 0256 D3): all three of a

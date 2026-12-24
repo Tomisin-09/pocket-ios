@@ -2,8 +2,8 @@
 
 Reached from the `Practice` card on Home.
 
-Without the plan, Practice shows what the plan adds. Any routine somebody has sent you stands above that,
-under `Sent to you`: tap one to read it.
+Without the plan, Practice shows what the plan adds. Any routine or exercise somebody has sent you stands
+above that, under `Sent to you`: tap one to read it.
 
 ## The hub
 

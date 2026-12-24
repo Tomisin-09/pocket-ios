@@ -12,6 +12,8 @@
   Toolkit's rows and the tile beside Toolkit no longer draw a lock, and the wall's sentence changes
   (D4). **D9**: the free-path UI test opens the Journal and My chords instead of meeting the wall
   there (D5). Everything else in 0256 stands, D8's promise above all.
+- **Amended by:** ADR 0399 (2026-12-24, Proposed) — **D1** and **D2**: the same for an exercise you were sent. Practising it and
+  changing it are the plan.
 - **Amended by:** ADR 0393 (2026-12-24) — **D1**: keeping a routine you were sent is keeping, so it's free. **D2**: what waits
   for the plan is running a routine or changing it, not reading one somebody sent.
 - **Amended by:** ADR 0312 (2026-11-22) — **D2**: the moon themes are behind the plan, an exception to

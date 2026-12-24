@@ -41,8 +41,8 @@ private struct PracticeReceiveHost: ViewModifier {
     @State private var landedSong: Song?
     /// What just went on a song of the player's own, while the *Added* alert can still take it back (ADR 0395 D8).
     @State private var justAdded: LoopsAdded?
-    /// The routine it can open, by id: Home opens it, the way it opens a tapped reminder's (ADR 0393 D5).
-    @State private var landedRoutine: UUID?
+    /// The routine or exercise it can open: Home opens it, as it opens a tapped reminder's (ADR 0393 D5, 0399).
+    @State private var landedUnit: NotificationRouter.Arrival?
     /// What to say once what landed is saved. Kept through a save that fails, so **Try again** says it too.
     @State private var onceSaved: (() -> Void)?
     /// Whether any of it is up. A widget's tap leaves it, and what's under it, alone (ADR 0396 D4).
@@ -84,7 +84,7 @@ private struct PracticeReceiveHost: ViewModifier {
                 Button("OK", role: .cancel) {
                     justAdded = nil
                     landedSong = nil
-                    landedRoutine = nil
+                    landedUnit = nil
                 }
             } message: {
                 Text(landed ?? "")
@@ -94,8 +94,7 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// What arrived, before any of it is written.
     ///
-    /// A routine somebody sent is read and kept without the plan, and so is a song (ADR 0393 D1, ADR 0256 D2). A shared
-    /// drill still waits behind it. Closing the wall discards the arrival, as closing the preview always has.
+    /// None of it waits for the plan: what somebody sent is read and kept without it, whatever it is (ADR 0393 D1, 0399).
     @ViewBuilder private func preview(_ arrival: PendingReceive) -> some View {
         switch arrival.practice {
         case let .routine(received):
@@ -104,9 +103,7 @@ private struct PracticeReceiveHost: ViewModifier {
                 add(received, songTitles: arrival.songTitles)
             }
         case let .exercise(received):
-            PlanGated(.drill, presentation: .modal) {
-                ReceivedExercisePreviewSheet(received: received) { add(received) }
-            }
+            ReceivedExercisePreviewSheet(received: received) { add(received) }
         case let .song(received):
             let title = arrival.songTitles.first ?? received.displayTitle
             if arrival.ownSongs.isEmpty {
@@ -121,8 +118,8 @@ private struct PracticeReceiveHost: ViewModifier {
         }
     }
 
-    /// The *Added* alert's **Open**, for a song that landed over another screen (ADR 0273 D3) and for a routine. Home
-    /// opens a routine, and asks first about anything the player hasn't saved (ADR 0387 D1).
+    /// The *Added* alert's **Open**, for a song that landed over another screen (ADR 0273 D3), a routine or an exercise.
+    /// Home opens the last two, and asks first about anything the player hasn't saved (ADR 0387 D1).
     @ViewBuilder private var openWhatLanded: some View {
         if let song = landedSong {
             Button("Open") {
@@ -133,10 +130,10 @@ private struct PracticeReceiveHost: ViewModifier {
                 root?.playingShared = song
             }
         }
-        if let uid = landedRoutine {
+        if let unit = landedUnit {
             Button("Open") {
-                landedRoutine = nil
-                NotificationRouter.shared.open(routineUID: uid)
+                landedUnit = nil
+                NotificationRouter.shared.open(unit)
             }
         }
     }
@@ -276,7 +273,7 @@ private extension PracticeReceiveHost {
         let landing = ReceivedRoutineBuilder.landing(received, songTitles: songTitles)
         landing.insert(into: context)
         save {
-            landedRoutine = landing.routine.uid
+            landedUnit = .routine(landing.routine.uid)
             landed = ReceivedRoutineContents.added(name: received.displayName, songs: landing.songs.count,
                                                    planIsOff: plan.showsPlanLocks)
             haptic(.medium)
@@ -293,7 +290,8 @@ private extension PracticeReceiveHost {
         let landing = ReceivedPracticeBuilder.materialize(received)
         landing.insert(into: context)
         save {
-            landed = "“\(received.displayName)” is in your exercises."
+            landedUnit = .exercise(landing.exercise.uid)
+            landed = received.added(planIsOff: plan.showsPlanLocks)
             haptic(.medium)
         }
     }

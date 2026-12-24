@@ -513,7 +513,13 @@ or replaced. Adding the same file twice gives you two drills, which is the hones
 cannot know whether you meant to.
 
 The two pickers are not fussy about which is which: a shared exercise picked from the Routines screen
-still lands in your exercises, and Red Moon says where it went.
+still lands in your exercises, and Red Moon says where it went. **Open**, on that message, goes straight to it.
+
+**You can keep an exercise you were sent without the plan.** It's in **Practice**, under **Sent to you**.
+Open it to read its tempo, the notes that came with it and what it plays, send it on, or delete it.
+**Start** needs the plan, and so does changing it. Once the plan starts, the same page is the whole exercise.
+
+**See Help & FAQs: "What's free, and what is the plan for?"**
 
 ## Your own practice
 

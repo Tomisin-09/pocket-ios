@@ -289,15 +289,15 @@ final class Exercise {
     /// pre-0119 exercises with `false` — additive, no store wipe (CoreData 134110 rule).
     var isFavorite: Bool = false
 
-    /// **Provenance**: the stable slug of the seeded preset this exercise was created from (ADR 0112,
-    /// e.g. `"a-minor-pentatonic"`) — `nil` for a user-authored drill. A plain optional `String`, not
-    /// an enum, so the add is a **lightweight, non-lossy** migration: rows saved before this field
-    /// decode to `nil` (CoreData 134110 rule, ADR 0012/0036). It records *where the drill came from*,
-    /// and nothing else: it once also fed a free-taste run allowance, which went with the paywall
-    /// (ADR 0237). The slug remains provenance, and remains frozen. **Never** filter it in a
-    /// `#Predicate` (`presetSlug != nil` starves the main thread — the optional-predicate freeze);
-    /// read it per-object in memory.
+    /// **Provenance**: the frozen slug of the seeded preset this exercise was created from (ADR 0112, e.g.
+    /// `"a-minor-pentatonic"`); `nil` for a player's own. An optional `String` and not an enum, so the add was additive
+    /// (CoreData 134110, ADR 0012/0036), and nothing reads it as anything else (ADR 0237). **Never** filter it in a
+    /// `#Predicate` (`!= nil` starves the main thread); read it per-object in memory.
     var presetSlug: String?
+
+    /// Who sent it, on one that came on its own in a file or a link (ADR 0399): `Routine.receivedFrom`, by the same rules.
+    /// An exercise is sent without a name, so it's empty for now. **Never** filter it in a `#Predicate` either.
+    var receivedFrom: String?
 
     /// The exercise's practice journal — dated, context-snapshotting entries (ADR 0038/0058),
     /// mirroring `Loop.journal`. **Nullified, not cascaded** (ADR 0151): deleting the exercise leaves

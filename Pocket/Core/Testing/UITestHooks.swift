@@ -123,6 +123,10 @@ enum UITestHooks {
     /// routine*, a block on *Pack test*'s loop and a block playing the song. Without it, a `-uiTesting` launch takes
     /// any received *Pack routine* back out with the song.
     static let receiveRoutinePackArgument = "-receiveRoutinePack"
+    /// `-receiveExercise`: the same, for *Pack drill* sent on its own (ADR 0399). `-receiveExerciseOnReturn` opens it the
+    /// first time the app comes back from the background instead, over whatever the test left open.
+    static let receiveExerciseArgument = "-receiveExercise"
+    static let receiveExerciseOnReturnArgument = "-receiveExerciseOnReturn"
     /// `-receiveToolkit chord` (or `progression`, or `tab`): the same, for one of those (ADR 0394). Without it, a
     /// `-uiTesting` launch takes any that landed back out. Read app-side through `ReceivedToolkitSeed`.
     static let receiveToolkitArgument = "-receiveToolkit"

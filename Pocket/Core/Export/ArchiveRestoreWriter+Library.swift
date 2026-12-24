@@ -229,6 +229,8 @@ extension ArchiveRestoreWriter {
             drill.lastPracticed = record.lastPracticed
             drill.isFavorite = record.isFavorite
             drill.presetSlug = record.presetSlug
+            // A backup can be edited by hand, so the name meets the rule a received file's does (ADR 0356 D4).
+            drill.receivedFrom = record.receivedFrom.map { ReceivedPracticeLimits.senderName($0) ?? "" }
             drill.targetTempoOverride = record.targetTempoOverride
             drill.commandTempo = record.commandTempo
             drill.commandNotesPerBeat = record.commandNotesPerBeat

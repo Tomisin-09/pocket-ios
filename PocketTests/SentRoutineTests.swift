@@ -104,20 +104,6 @@ final class SentRoutineTests: XCTestCase {
         XCTAssertFalse(mine.opensToRead(planIsOff: false))
     }
 
-    /// Above Practice's wall: the ones somebody sent, newest first. A session you haven't kept isn't one.
-    func testSentToYouIsNewestFirstAndOnlyTheSentOnes() {
-        let oldestFirst: [(name: String, sender: String?)] = [("Older", "Ade"), ("Mine", nil), ("Newer", "")]
-        let routines = oldestFirst.enumerated().map { day, one in
-            let routine = Routine(name: one.name, dateAdded: Date(timeIntervalSince1970: Double(day) * 86_400))
-            routine.receivedFrom = one.sender
-            return routine
-        }
-        let session = Routine(name: "Today", dateAdded: Date(timeIntervalSince1970: 4 * 86_400))
-        session.receivedFrom = "Ade"
-        session.isTemporary = true
-        XCTAssertEqual(Routine.sent(routines + [session]).map(\.name), ["Newer", "Older"])
-    }
-
     func testStartIsThereOnlyWhenSomethingWouldPlay() {
         let routine = Routine(name: "Open mic")
         let gone = RoutineItem(kind: .focused, order: 0)
@@ -139,10 +125,10 @@ final class SentRoutineTests: XCTestCase {
         }
         let now = try date(2026, 12, 24)
         func page(_ sender: String?, _ added: Date) -> String {
-            SentRoutineLine.page(from: sender, added: added, now: now, calendar: calendar, locale: locale)
+            SentLine.page(from: sender, added: added, now: now, calendar: calendar, locale: locale)
         }
         func row(_ sender: String?, _ added: Date) -> String {
-            SentRoutineLine.row(from: sender, added: added, now: now, calendar: calendar, locale: locale)
+            SentLine.row(from: sender, added: added, now: now, calendar: calendar, locale: locale)
         }
         XCTAssertEqual(page("Ade", now), "From Ade · added today")
         XCTAssertEqual(page("Ade", try date(2026, 12, 23)), "From Ade · added yesterday")
