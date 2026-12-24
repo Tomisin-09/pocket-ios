@@ -92,8 +92,10 @@ targets:
         # The share extension's own sources and plists (ADR 0264 D10). They live under `Pocket/` so
         # the "Red Moon, never Pocket" lint rule and check-manual's C9 read them with no widening,
         # and they are excluded here because they belong to `PocketShare`, below.
+        # The widgets' (ADR 0396 D7) are here for the same reason and belong to `PocketWidgets`.
         excludes:
           - "ShareExtension/**"
+          - "Widgets/**"
     # No `info:` block on purpose: the Info.plist is hand-maintained (it carries
     # documented usage strings, background modes and the portrait lock). An
     # `info:` block makes XcodeGen *generate* — i.e. overwrite — that file on
@@ -163,6 +165,7 @@ targets:
     # graph and nothing else (ADR 0264 D10.3), so CI and the pre-push hook compile it through this.
     dependencies:
       - target: PocketShare
+      - target: PocketWidgets
 
   # *Save to Red Moon*, the share extension (ADR 0264 D8–D10). It never opens the store: it reads the
   # owner snapshot the app writes to the App Group and writes saves to an inbox there, which the app
@@ -216,6 +219,48 @@ targets:
     # the extension and the app meet (D9): the snapshot and the inbox, never the store.
     entitlements:
       path: Pocket/ShareExtension/PocketShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.click.decooperations.pocket
+
+  # The widgets and the Control Center buttons (ADR 0396). They never open the store: they draw one small file the
+  # app writes to the App Group (0186 D9), and a tap opens the app.
+  #
+  # Its sources are its own folder plus the shared files listed by name, as `PocketShare`'s are.
+  PocketWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Pocket/Widgets
+      # What they say, where a tap leads, and what a Control Center button does.
+      - path: Pocket/Core/Widgets/WidgetSnapshot.swift
+      - path: Pocket/Core/Widgets/WidgetSnapshot+Example.swift
+      - path: Pocket/Core/Widgets/WidgetDay.swift
+      - path: Pocket/Core/Widgets/WidgetDoor.swift
+      - path: Pocket/Core/Widgets/OpenToolIntent.swift
+      - path: Pocket/Core/Sharing/ShareContainer.swift
+      # How they're drawn, which the app compiles too so a test can look at one.
+      - path: Pocket/UI/Widgets
+      - path: Pocket/UI/DesignTokens.swift
+      - path: Pocket/UI/ThemeColor.swift
+      - path: Pocket/UI/HexColor.swift
+      - path: Pocket/Core/Audio/ColorContrast.swift
+      - path: Pocket/Core/Theme/MoonTheme.swift
+      - path: Pocket/Resources/Colors.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: click.decooperations.pocket.widgets
+        INFOPLIST_FILE: Pocket/Widgets/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Manual
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        # A second target doesn't inherit the app's, so it says the same thing itself.
+        Debug:
+          SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+          TARGETED_DEVICE_FAMILY: "1,2"
+    entitlements:
+      path: Pocket/Widgets/PocketWidgets.entitlements
       properties:
         com.apple.security.application-groups:
           - group.click.decooperations.pocket

@@ -2153,101 +2153,34 @@ listening"* — as a feature.
 ### 5. A reason to come back that isn't a streak
 
 **Promoted to [ADR 0186](decisions/0186-a-reason-to-come-back.md) (2026-09-01). The reminder half
-shipped 2026-09-02 (`2267881`, #283); the widget half is parked — see *The widget half of ADR 0186*
+shipped 2026-09-02 (`2267881`, #283), and the first widgets are built (ADR 0396): see *The widgets that are left*
 below.** The warning below turned out to be the entire design rather than a caveat on it, so it is
 a decision now: the only legal trigger is a date the player chose, and the widget reads a bounded
 snapshot rather than moving the SwiftData store. Original note preserved.
 
-There is no entry anywhere in this file for notifications, widgets or App Intents. Two facts make
-this cheaper than it looks, and one makes it dangerous:
+Written before any of it was built. Two facts made this cheaper than it looked, and one makes it dangerous:
 
 - **The notification permission is already exercised** — by the practice reminders,
   `Pocket/Core/Notifications/PracticeReminder.swift` (ADR 0186; the trial reminder that first used it
   went with the paywall, ADR 0237) — so this adds no new permission class (AGENTS.md: never add a permission the app doesn't use).
-- **There is no WidgetKit or App Intents target.** `project.yml` has `Pocket`, `PocketTests`,
-  `PocketUITests`, `PocketShootUITests`. A widget is a new target, not a new file.
+- **There was no WidgetKit or App Intents target**, so a widget was a new target and not a new file. There is one now,
+  `PocketWidgets`.
 - ⚠ **The no-shame line is the entire design problem.** A nudge that counts days missed is exactly
   what `docs/positioning.md` §3 rejects and what AxeLog ships. Facts only — what is next, never how
   you are doing.
 
-## The widget half of ADR 0186 (parked 2026-09-03)
+## The widgets that are left (ADR 0396, 2026-12-24)
 
-**The design is not here.** [ADR 0186](decisions/0186-a-reason-to-come-back.md) D8–D11 hold what the
-widget is and why — pull rather than push, a bounded JSON snapshot rather than a relocated SwiftData
-store, and a Pro wall it has to draw itself. That does not need restating and must not be copied.
-**The Pro wall is moot since ADR 0237** (Red Moon is free): a widget draws no locked state, so
-D10's locked case and the paywall landing in item 5 below are gone from the cost.
+The last song, the Metronome and the Tuner are built, with Control Center buttons for the two tools. What was parked here
+until then, the cost of a second target, is paid. Left, in the order the mock-up drew them:
 
-This entry holds what the ADR does **not**: what a second target costs in this repo. It was scoped
-on 2026-09-03 and deferred, and everything below was verified against the source that day. Without
-it, all of it gets re-derived.
-
-### Three things decided before deferring
-
-- **What it shows: the next reminder if one is set, otherwise the most recent material.** D11 says
-  the widget "says what Home already says" — and Home says three different things. This settles it.
-- **`systemSmall` + `systemMedium` only.** No lock-screen accessories in a first slice.
-- The reminder half's **device pass is still owed** (ADR 0186's closing section) and is *not* a
-  blocker for this.
-
-### Six things that will bite
-
-> **Since ADR 0264 slice 4 (2026-10-21), the share extension has paid most of these.** The App
-> Group `group.click.decooperations.pocket` exists on the app, so a widget joins it rather than
-> making one (1, still needing its own bundle id and profile). The extension's sources sit under
-> `Pocket/ShareExtension/`, the pattern for 2. It is embedded as a dependency, the pattern for 3.
-> The colours are their own `Colors.xcassets`, which a widget includes as the extension does (4).
-> The snapshot store takes its folder injected, the pattern for 6. And one more that bit:
-> SwiftData's default moves the store into the group (`PocketStore`, `docs/swiftdata-gotchas.md`),
-> now pinned. The notes below are as written in 2026-09.
-
-1. **The signing wall — the reason this is parked, and the only part that cannot be done in code.**
-   `fastlane/Matchfile:7` and `fastlane/Appfile:2` each pin the single id
-   `click.decooperations.pocket`, and `fastlane/Fastfile:29` is
-   `match(type: "appstore", readonly: true)`. A widget is a second bundle id with no profile in the
-   match repo, and `readonly: true` means the lane **fails rather than provisions**. Before any
-   device build: register the App Group, create the second app id, regenerate both profiles,
-   repopulate the match repo. CI is unaffected — `ci.yml:127` and both pre-push tiers pass
-   `CODE_SIGNING_ALLOWED=NO`.
-2. ⚠ **The Red Moon lint rule would not cover the widget.** `.swiftlint.yml`'s
-   `internal_name_in_user_copy` is scoped `included: ".*/Pocket/.*\.swift"` — a path component
-   *exactly* `Pocket`. A `PocketWidget/` directory does not match, so widget copy would be unguarded
-   by the rule that exists precisely because that bug shipped twice, invisibly to every other check.
-   Widen the regex or put the sources under `Pocket/`. `scripts/check-manual.py` has the same shape:
-   `SOURCE` is `<repo>/Pocket` (`:54`) and `source_files()` walks it only (`:150-153`), so widget
-   literals are invisible to C9.
-3. **An unattached target is compiled by nothing.** The scheme is `build: targets: {Pocket: all}`
-   (`project.yml:172-176`), so neither CI nor the pre-push hook builds anything outside the `Pocket`
-   target's dependency graph — the widget must be an embedded dependency or it silently isn't built
-   at all. Related: `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES` sits on the **Pocket target's Debug
-   config** (`project.yml:100`) rather than the command line, so a second target does not inherit
-   it. SwiftLint is the opposite — `.swiftlint.yml` has no `included:` key, so a new directory is
-   linted automatically, and the default 400-line file-length warning is an error under `--strict`.
-4. **`PocketColor` is 33 asset-catalog named colours** (`Pocket/UI/DesignTokens.swift` —
-   `Color("Teal")`, `Color("Background")`, …), and an asset catalog does not cross a target
-   boundary. They are already grouped under `Assets.xcassets/Colors/`, so splitting them into their
-   own catalog included by both targets is the cheap route; a second definition of Teal is exactly
-   the drift this repo keeps writing ADRs against. **`Font.futura` costs nothing** — it is
-   `.custom("Futura-Medium")` and Futura ships with iOS, so there is no font file to embed.
-5. **The deep link is new plumbing.** There is **no `CFBundleURLTypes` in
-   `Pocket/Resources/Info.plist`**. The app's one `onOpenURL` is `PracticeReceiveHost`'s, whose `arrive(_:)` takes files
-   and practice links and leaves any other address alone (ADR 0392).
-   A widget's `widgetURL(_:)` needs a scheme to open, and D10's locked case needs one that lands on
-   the paywall rather than Home. `NotificationRouter`
-   (`Pocket/Core/Notifications/NotificationRouter.swift` — *"a mailbox, not a state"*) is the
-   landing pattern, already carrying the reminder's tap.
-6. **The obvious test seam does not reach an App Group.**
-   `PocketTests/TempContainerFileManager.swift:19-25` overrides
-   `url(for:in:appropriateFor:create:)` to redirect `.applicationSupportDirectory` — how every
-   existing file store is tested. An App Group container comes from
-   `containerURL(forSecurityApplicationGroupIdentifier:)`, which that override does **not**
-   intercept. Either add a second override or give the snapshot store an injected directory.
-
-### One thing already built
-
-`HomeFeed.mostRecentlyPracticed` / `recentlyPracticed` (`Pocket/Core/Models/HomeFeed.swift:56-80`)
-are pure, Foundation-only and already compute "what Home shows", including the tie-break. The
-snapshot builder should call them rather than reimplement the sort.
+- **The next reminder**, small and medium, on the plan: what's next, when, and its blocks. It draws a lock for anyone who
+  isn't on it (0186 D10), so `WidgetSnapshot` needs the plan's standing, as `ShareOwnerSnapshot` has, and a new file when it
+  changes.
+- **The click from Control Center with the app closed**: a toggle that's lit while it runs, with the tempo on it. The click
+  lives in the Metronome's screen today, so it needs an owner that outlasts one.
+- **Lock Screen widgets** round the clock.
+- **Whether the Metronome should open where it was left.** `LastPlayedClick` keeps it now, for the widget only.
 
 ## Real guitar audio for chords and strums (parked 2026-08-20)
 

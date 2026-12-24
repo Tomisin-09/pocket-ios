@@ -171,6 +171,7 @@ Pocket/
   Core/        Audio (engine + pure tempo math) · Models · Services · Export and restore (ADRs 0181, 0188) · Storage · Diagnostics (MetricKit, ADR 0183) · Oracle (ADR 0187) · Theme (moon themes, ADR 0311/0312) · Quiz (the quizzes' engine, ADRs 0378, 0379)
   UI/          Shared components, design tokens
   Resources/   Info.plist, PrivacyInfo.xcprivacy, Assets.xcassets, Colors.xcassets (shared with the extension), the band's recordings (Keys/, Drums/)
+  Widgets/         The Home Screen widgets and Control Center buttons: their own target, PocketWidgets (ADR 0396)
   ShareExtension/  Save to Red Moon, the share extension: its own target, PocketShare (ADR 0264 D8–D10)
 Configuration/    Per-config .xcconfig (the backend base URL)
 PocketTests/      Unit tests (pure logic)

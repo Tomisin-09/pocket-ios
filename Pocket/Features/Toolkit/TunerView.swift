@@ -168,7 +168,7 @@ struct TunerView: View {
     /// detected pitch stays highlighted as the tuning target; a sounding circle fills in the accent.
     private var stringRow: some View {
         HStack(spacing: 12) {
-            ForEach(Array(tuning.noteNames.enumerated()), id: \.offset) { index, name in
+            ForEach(Array(tuning.stringLabels.enumerated()), id: \.offset) { index, name in
                 stringButton(index: index, name: name)
             }
         }
@@ -185,7 +185,7 @@ struct TunerView: View {
         return Button {
             playReference(midi: tuning.midiNotes[index], stringIndex: index)
         } label: {
-            Text(stringLabel(name, index: index))
+            Text(name)
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(isSounding ? PocketColor.background
                                  : (isTarget ? accent : PocketColor.textSecondary))
@@ -199,14 +199,7 @@ struct TunerView: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Hear the \(stringLabel(name, index: index)) string")
-    }
-
-    /// The string's letter, with the **highest (thinnest) string lowercased** — so the high *e* reads
-    /// distinctly from the low *E* (the standard EADGB*e* convention). Tunings are lowest-first, so the
-    /// highest string is always the last index.
-    private func stringLabel(_ name: String, index: Int) -> String {
-        index == tuning.midiNotes.count - 1 ? name.lowercased() : name
+        .accessibilityLabel("Hear the \(name) string")
     }
 
     /// Chromatic mode has no string circles, so it keeps a single explicit **Hear** control that sounds

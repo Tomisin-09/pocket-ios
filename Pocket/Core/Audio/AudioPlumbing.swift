@@ -126,6 +126,9 @@ enum AudioPlumbing {
         }
     }
 
+    /// Give up a claim and leave the session as it is. For the tuner, whose close has always left it active.
+    @MainActor static func leaveSession() { lease.release() }
+
     /// Test seam — how many producers currently hold the session.
     @MainActor static var sessionHolders: Int { lease.holders }
 }
@@ -167,5 +170,12 @@ struct AudioSessionClaim {
         guard held else { return }
         held = false
         AudioPlumbing.releaseSession(label: label)
+    }
+
+    /// Give it up without letting the session go (`AudioPlumbing.leaveSession`).
+    mutating func drop() {
+        guard held else { return }
+        held = false
+        AudioPlumbing.leaveSession()
     }
 }

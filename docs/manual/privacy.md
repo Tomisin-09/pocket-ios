@@ -25,8 +25,12 @@ Two consequences worth knowing before you rely on them:
 **Save to Red Moon**, the piece that appears in other apps' share sheets, can't read any of that. To
 show you where a link can go, Red Moon leaves it a list of the names of your songs, loops, exercises
 and routines, and when you last practised each: no notes, no history, no tempos. That list and
-whatever you save sit in a folder on this phone that only Red Moon and its share sheet can open,
+whatever you save sit in a folder on this phone that only Red Moon can open, with its share sheet and its widgets,
 until Red Moon next opens and files what you saved. See [Where you learned it](references.md).
+
+The [widgets](getting-started.md#on-your-home-screen) can't read your practice either. Red Moon leaves them the song you
+practised last, with its waveform and loops, the tempo and time signature the metronome last played, how the tuner is set, and
+your moon theme, in the same folder.
 
 Imported audio is **copied into the app**, so a song keeps playing whether or not the file it came
 from is still where you found it. Deleting a song from Red Moon removes Red Moon's copy and leaves

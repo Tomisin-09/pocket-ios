@@ -140,6 +140,7 @@ struct WaveformPracticeView: View {
         // under the status bar (P1a; ADR 0042).
         .toolbar(.hidden, for: .navigationBar)
         .takesSidebarRoom(inBar: false)     // its header has the button (ADR 0382 D3)
+        .showsSong(model.song.sourceID)
         // Practice is the one screen that rotates (ADR 0042): more width = sharper
         // waveform + more precise A/B drag. Reverts to portrait-only on exit.
         .landscapeEnabled()

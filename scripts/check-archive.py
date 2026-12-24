@@ -117,6 +117,7 @@ FIRST_VERSION = {
     "WrittenTabPayload": "labels",
     # Settings and small files.
     "DiagnosticEvent": "id kind date",
+    "LastPlayedClick": "bpm beatsPerBar noteValue accentBeats",
     "OracleReadingText": "paragraphs source",
     "OracleReadingText.Paragraph": "text isQuotedFromPlayer",
     "PracticeReminderPlan.Schedule": "isOn weekdays hour minute",
@@ -124,11 +125,16 @@ FIRST_VERSION = {
     "ReviewPromptPlan.Ask": "askedAt version",
     "ShareInboxItem": "id savedAt title note",
     "ShareOwnerSnapshot": "standing appearance places fullOfFiles",
+    "WidgetSnapshot": "theme click tuner",
+    "WidgetSnapshot.LastClick": "bpm marking meter",
+    "WidgetSnapshot.LastSong": "id title artist practised bars loops",
+    "WidgetSnapshot.LoopMark": "start end slot",
+    "WidgetSnapshot.TunerSetting": "line strings",
 }
 
 # What a property can be that the app doesn't declare. Any other name the walk can't find is a failure, so a
 # type it lost can't pass as a type with nothing in it.
-SWIFT_TYPES = set("Bool Data Date Double Float Int Set String TimeInterval URL UUID".split())
+SWIFT_TYPES = set("Bool Data Date Double Float Int Set String TimeInterval UInt8 URL UUID".split())
 
 NOISE = re.compile(r'//[^\n]*|/\*.*?\*/|"""(?:\\.|[^\\])*?"""|"(?:\\.|[^"\\\n])*"', re.S)
 DECLARATION = re.compile(r"\b(struct|class|enum|actor|extension)\s+([A-Z][\w.]*)\s*(<[^{]*?>)?\s*(:[^{]*?)?\{")

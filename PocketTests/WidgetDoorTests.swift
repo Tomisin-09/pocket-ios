@@ -1,0 +1,154 @@
+import XCTest
+@testable import Pocket
+
+/// Where a widget's tap leads (ADR 0396 D4), before any screen: the addresses, the mailbox and the click asked for.
+@MainActor
+final class WidgetDoorTests: XCTestCase {
+
+    func testEachDoorReadsBackFromItsAddress() throws {
+        for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner] {
+            XCTAssertEqual(WidgetDoor(try XCTUnwrap(door.url)), door)
+        }
+    }
+
+    func testOtherAddressesOpenNothing() throws {
+        for address in ["https://redmoonpractice.com/r/abc", "file:///song/x", "other://metronome", "redmoon-widget://",
+                        "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song"] {
+            XCTAssertNil(WidgetDoor(try XCTUnwrap(URL(string: address))), address)
+        }
+    }
+
+    /// The address isn't registered, so no page and no message can open one of these doors (D4).
+    func testTheAddressIsntRegisteredForAnythingElseToOpen() throws {
+        let types = Bundle.main.object(forInfoDictionaryKey: "CFBundleURLTypes") as? [[String: Any]] ?? []
+        let schemes = types.flatMap { $0["CFBundleURLSchemes"] as? [String] ?? [] }
+        XCTAssertFalse(schemes.contains(try XCTUnwrap(WidgetDoor.tuner.url?.scheme)))
+    }
+
+    func testADoorOpensOnce() {
+        let doors = WidgetDoors()
+        XCTAssertNil(doors.take())
+        doors.open(.tuner)
+        doors.open(.metronome)
+        XCTAssertEqual(doors.take(), .metronome, "the last tap is the one meant")
+        XCTAssertNil(doors.take())
+    }
+
+    /// The Control Center buttons ask for the same two doors the widgets do.
+    func testEachButtonLeadsToItsTool() {
+        XCTAssertEqual(ControlTool.metronome.door, .metronome)
+        XCTAssertEqual(ControlTool.tuner.door, .tuner)
+        XCTAssertFalse(OpenToolIntent.isDiscoverable)
+    }
+
+    // MARK: - What's open
+
+    func testASongIsShowingForAsLongAsItsPlayerIs() {
+        let root = RootNavigation(), song = "binta", first = UUID(), second = UUID()
+        XCTAssertFalse(root.isShowing(song: song))
+        root.songAppeared(song, on: first)
+        root.songAppeared(song, on: second)     // the same song, opened again as the first leaves
+        root.songDisappeared(on: first)
+        XCTAssertTrue(root.isShowing(song: song))
+        XCTAssertFalse(root.isShowing(song: "another"))
+        root.songDisappeared(on: second)
+        XCTAssertFalse(root.isShowing(song: song))
+    }
+
+    /// Left listening when it's already up. One under a cover isn't: the cover goes, and the tuner opens again.
+    func testTheTunerIsShowingUnlessSomethingCoversIt() {
+        let root = RootNavigation(), tuner = UUID()
+        XCTAssertFalse(root.isShowingTuner)
+        root.tunerAppeared(on: tuner)
+        XCTAssertTrue(root.isShowingTuner)
+        root.showingMetronome = true
+        XCTAssertFalse(root.isShowingTuner)
+        root.showingMetronome = false
+        root.tunerDisappeared(on: tuner)
+        XCTAssertFalse(root.isShowingTuner)
+    }
+
+    /// Nothing starts behind a screen that's still up, and nothing starts later if it never goes.
+    func testADoorWaitsForWhatWasOpenToGo() async throws {
+        let root = RootNavigation(), stack = UINavigationController(rootViewController: UIViewController())
+        root.stack = stack
+        var opened = 0
+        stack.pushViewController(UIViewController(), animated: false)
+        root.onceHomeIsClear(within: 20) { opened += 1 }
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(opened, 0, "it opened over a screen that was still there")
+        stack.popToRootViewController(animated: false)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(opened, 1)
+
+        stack.pushViewController(UIViewController(), animated: false)
+        root.onceHomeIsClear(within: 2) { opened += 1 }
+        try await Task.sleep(for: .milliseconds(250))
+        stack.popToRootViewController(animated: false)
+        try await Task.sleep(for: .milliseconds(150))
+        XCTAssertEqual(opened, 1, "it opened by itself long after the tap")
+    }
+
+    func testTheClickAskedForIsTakenOnce() {
+        let root = RootNavigation()
+        XCTAssertNil(root.takeClickRequest())
+        root.startClick(.asLastPlayed)
+        XCTAssertEqual(root.takeClickRequest(), .asLastPlayed)
+        XCTAssertNil(root.takeClickRequest())
+    }
+
+    func testTheMetronomeIsShowingAsACoverOrAsAPlace() {
+        let root = RootNavigation()
+        XCTAssertFalse(root.isShowingMetronome)
+        root.showingMetronome = true
+        XCTAssertTrue(root.isShowingMetronome)
+        root.showingMetronome = false
+        root.path = [.metronome]
+        XCTAssertTrue(root.isShowingMetronome)
+        root.playingShared = Song.sample()      // over it, or the click would start under a song
+        XCTAssertFalse(root.isShowingMetronome)
+    }
+
+    // MARK: - What a tap comes to
+
+    private let doors: [WidgetDoor] = [.song("binta"), .metronome, .tuner]
+
+    /// Nothing opens behind a question, so nothing is closed for it either.
+    func testATapLeavesEverythingAloneWhileAQuestionWaits() {
+        let root = RootNavigation()
+        XCTAssertEqual(doors.map(root.answer(to:)), [.open, .open, .open])
+        root.isReceiving = true
+        XCTAssertEqual(doors.map(root.answer(to:)), [.nothing, .nothing, .nothing])
+        root.isReceiving = false
+        root.importingSong = true
+        XCTAssertEqual(doors.map(root.answer(to:)), [.nothing, .nothing, .nothing])
+    }
+
+    func testATapOnWhatIsAlreadyThere() {
+        let root = RootNavigation()
+        root.tunerAppeared(on: UUID())
+        root.songAppeared("binta", on: UUID())
+        XCTAssertEqual(doors.map(root.answer(to:)), [.comeForward, .open, .nothing])
+        root.showingMetronome = true
+        XCTAssertEqual(doors.map(root.answer(to:)), [.comeForward, .clickHere, .open])
+        XCTAssertEqual(root.answer(to: .song("another")), .open)
+    }
+
+    /// Home appears on the way, and holds back its invitation and its App Store question until the tool has been.
+    func testHomeKnowsAToolIsOnItsWay() async {
+        let root = RootNavigation()
+        XCTAssertFalse(root.isOpeningTool)
+        let opened = expectation(description: "it opened")
+        root.onceHomeIsClear {
+            XCTAssertTrue(root.isOpeningTool)
+            opened.fulfill()
+        }
+        XCTAssertTrue(root.isOpeningTool)
+        await fulfillment(of: [opened], timeout: 2)
+        XCTAssertFalse(root.isOpeningTool)
+
+        root.onceHomeIsClear(within: 0) { XCTFail("it had no tries") }
+        for _ in 0..<50 where root.isOpeningTool { await Task.yield() }
+        XCTAssertFalse(root.isOpeningTool, "one that never opened holds Home back for good")
+    }
+}

@@ -68,7 +68,7 @@ extension MetronomeView {
 
     /// Stopped → start the click, through `startClick` so an armed take begins first. Otherwise the
     /// engine's own pause / resume.
-    private func primaryTapped() {
+    func primaryTapped() {
         if engine.transport == .stopped {
             startClick(engine.start)
         } else {
@@ -92,6 +92,7 @@ extension MetronomeView {
     /// the app switcher is the one that goes unlogged: no seam runs.
     func endSession() {
         let sounded = engine.elapsed
+        if engine.transport == .playing { keepAsLastPlayed() }
         engine.stop()
         finishTake()
         guard let run = runLog.finish(soundedSeconds: sounded) else { return }

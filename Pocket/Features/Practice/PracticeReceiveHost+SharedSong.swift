@@ -27,7 +27,8 @@ struct SharedSongCover: ViewModifier {
 /// The UI tests' ways in to the receive door, each opened as a tapped file is: a sent song or routine
 /// written at launch (ADR 0236 D4, D6), and an audio file shared from another app (ADR 0273), at launch
 /// or on the first return from the background, over whatever screen the test left open. A tapped reminder
-/// (`ReminderTapSeed`) comes in on that return too: it isn't a file, but it arrives the same way.
+/// (`ReminderTapSeed`) comes in on that return too: it isn't a file, but it arrives the same way. So does a tapped
+/// widget (`WidgetTapSeed`), at launch or on each return.
 struct ReceiveDoorTestFiles: ViewModifier {
     let open: @MainActor (URL) -> Void
     /// The app has been in the background since launch, so the next return is the share arriving.
@@ -45,10 +46,12 @@ struct ReceiveDoorTestFiles: ViewModifier {
             .task { if let item = ReceivedToolkitSeed.fileIfAsked() { open(item) } }
             .task { if let audio = SharedAudioSeed.fileIfAsked() { open(audio) } }
             .task { if let link = UITestRuntime.parsePracticeLink(in: CommandLine.arguments) { open(link) } }
+            .task { if let tap = WidgetTapSeed.addressAtLaunch(in: context) { open(tap) } }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { wentToBackground = true }
                 guard phase == .active, wentToBackground else { return }
                 ReminderTapSeed.tapOnReturnIfAsked(in: context)
+                if let tap = WidgetTapSeed.addressOnReturn(in: context) { open(tap) }
                 if let audio = SharedAudioSeed.fileOnReturnIfAsked() { open(audio) }
                 if let item = ReceivedToolkitSeed.fileOnReturnIfAsked() { open(item) }
             }

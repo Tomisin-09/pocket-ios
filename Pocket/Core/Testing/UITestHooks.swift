@@ -147,6 +147,11 @@ enum UITestHooks {
     /// `-seedPuzzlesRoutine`, every return after that taps one for *Puzzles routine*. A UI test can't be sure of
     /// a real banner. Read app-side through `ReminderTapSeed`.
     static let tapReminderOnReturnArgument = "-tapReminderOnReturn"
+    /// `-tapWidget <song|metronome|tuner>`: at launch, that widget has just been tapped (ADR 0396 D4), and
+    /// `-tapWidgetOnReturn` the same on each return from the background. A UI test can't be sure of the Home Screen.
+    /// Read app-side through `WidgetTapSeed`.
+    static let tapWidgetArgument = "-tapWidget"
+    static let tapWidgetOnReturnArgument = "-tapWidgetOnReturn"
     /// `-seedSongMap`: with `-seedScreenshots`, the shoot's Slow Bend is the one `SongMapPreview` lays out
     /// (sections, chords and notes pieces, a named riff) with three snags on it, one carrying a line. The
     /// manual's song map, Name the notes, Pieces and Snags figures are all of that song. Its own pass, so

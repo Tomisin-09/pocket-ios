@@ -132,6 +132,12 @@ struct Tuning: Equatable, Identifiable {
         midiNotes.map { GuitarScale.noteName(forPitchClass: (($0 % 12) + 12) % 12) }
     }
 
+    /// The strings' letters as the tuner shows them, with the **highest (thinnest) string lowercased**, so the high
+    /// *e* reads distinctly from the low *E* (the standard EADGB*e*).
+    var stringLabels: [String] {
+        noteNames.enumerated().map { index, name in index == noteNames.count - 1 ? name.lowercased() : name }
+    }
+
     /// Compact label for a settings row, e.g. `"EADGBE"`.
     var compactLabel: String { noteNames.joined() }
 

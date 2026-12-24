@@ -35,6 +35,8 @@ struct CarryTempoSheet: View {
     var onOpenNestedAudio: () -> Void = {}
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Environment(RootNavigation.self) private var root: RootNavigation?
     /// The local profile (ADR 0113 S2) — a drill created from here should open on the instrument you
     /// actually play, for the reason the automator's save seam reads it (ADR 0116).
     @Query private var profiles: [Profile]
@@ -69,6 +71,8 @@ struct CarryTempoSheet: View {
             }
         }
         .presentationDetents([.medium, .large], selection: $detent)
+        // The song's own widget was tapped (ADR 0396 D4). The metronome makes way; a drill being written doesn't.
+        .onChange(of: root?.songCalls) { if destination == .metronome { dismiss() } }
     }
 
     // MARK: - The chooser
