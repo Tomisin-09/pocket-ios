@@ -92,7 +92,7 @@ final class ReceivedRoutineHydrationTests: XCTestCase {
         let exercises = try landed(Fixture.shared(Fixture.routine().routine)).exercises
         let drill = try XCTUnwrap(exercises.first)
 
-        XCTAssertEqual(drill.currentTempo, 96)
+        XCTAssertEqual(drill.currentTempo, 128, "the tempo it's practised at (ADR 0398), and not the warm-up below it")
         XCTAssertEqual(drill.targetTempo, 144)
         XCTAssertEqual(drill.targetTempoOverride, 160)
         XCTAssertEqual(drill.beatsPerBar, 6)

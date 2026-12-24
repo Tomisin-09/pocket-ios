@@ -5,6 +5,8 @@
   on a server, was put to them and not answered**: this builds the long one. Built on `pocket-589-a-practice-in-a-link`, **on
   in Debug builds only** (D8).
 - **Date:** 2026-12-24
+- **Amended by:** ADR 0398 (2026-12-24, Proposed) — **D3**: a drill arrives at the tempo the sender practises it at, so that no
+  longer makes the minutes differ. A warm-up they moved by hand does, and a block whose song stayed behind.
 - **Amended by:** ADR 0394 (2026-12-24, Proposed) — **D2**: the addresses `/c`, `/p` and `/t`, and the words both ends know
   remade with one of each, before any release had sent a link.
 - **Amends:** ADR 0188 — **D3**: a file is no longer the only way a practice goes from one phone to another. Its trust rules

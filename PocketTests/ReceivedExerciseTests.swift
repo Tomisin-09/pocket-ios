@@ -81,7 +81,7 @@ final class ReceivedExerciseTests: XCTestCase {
         let record = try XCTUnwrap(shared(drill()).exercises.first)
 
         XCTAssertEqual(record.name, "Spider Walk")
-        XCTAssertEqual(record.currentTempo, 62)
+        XCTAssertEqual(record.currentTempo, 88, "the tempo it's practised at, not the warm-up below it (ADR 0398)")
         XCTAssertEqual(record.targetTempo, 120)
         XCTAssertEqual(record.targetTempoOverride, 108, "A pinned reach is a goal, not a measurement")
         XCTAssertEqual(record.beatsPerBar, 3)
@@ -166,10 +166,10 @@ final class ReceivedExerciseTests: XCTestCase {
 
         XCTAssertEqual(value.displayName, "Spider Walk")
         XCTAssertEqual(value.feel, "3/4 · Eighths")
-        XCTAssertEqual(value.tempoPlan, "62 → 108 BPM", "The pinned reach wins over the target")
+        XCTAssertEqual(value.tempoPlan, "88 → 108 BPM", "The pinned reach wins over the target")
         var flat = shared(drill())
         flat.exercises[0].includeReach = false
-        XCTAssertEqual(try received(flat).tempoPlan, "62 BPM", "with Reach off it climbs no higher")
+        XCTAssertEqual(try received(flat).tempoPlan, "88 BPM", "with Reach off it climbs no higher")
         XCTAssertEqual(value.appVersion, "1.2 (7)")
         // A fixture date with a **real fractional part**, which is what makes this assertion mean
         // anything: the routine door's equivalent uses a whole second, so it would pass with the
@@ -213,7 +213,7 @@ final class ReceivedExerciseTests: XCTestCase {
         let landing = ReceivedPracticeBuilder.materialize(try received(shared(drill())))
 
         XCTAssertEqual(landing.exercise.name, "Spider Walk")
-        XCTAssertEqual(landing.exercise.currentTempo, 62)
+        XCTAssertEqual(landing.exercise.currentTempo, 88)
         XCTAssertEqual(landing.exercise.targetTempoOverride, 108)
         XCTAssertEqual(landing.exercise.beatsPerBar, 3)
         XCTAssertEqual(landing.exercise.notes, "One finger per fret.")
@@ -223,6 +223,26 @@ final class ReceivedExerciseTests: XCTestCase {
         XCTAssertFalse(landing.exercise.isFavorite)
         XCTAssertTrue(landing.exercise.linkedSongs.isEmpty,
                       "The sender's songs are files on their phone — there is nothing to point at")
+    }
+
+    /// The sender's 88 is somewhere to start (ADR 0398). Nobody has measured it here, so the warm-up is worked out under
+    /// it, as it is for any drill nobody has, and isn't the sender's own 62.
+    func testTheSendersTempoIsWhereItStarts() throws {
+        let sender = drill()
+        let landed = ReceivedPracticeBuilder.materialize(try received(shared(sender))).exercise
+
+        XCTAssertEqual(landed.command, sender.command)
+        XCTAssertEqual(landed.reachTempo, sender.reachTempo)
+        XCTAssertFalse(landed.hasMeasuredCommand, "the sender's tempo arrived as something this player had reached")
+        XCTAssertEqual(landed.rampFloor, TempoStretch.warmupFloorBPM(forCommand: 88))
+    }
+
+    /// One the sender never measured has one tempo, and it goes as it always has.
+    func testADrillTheSenderNeverMeasuredGoesAtItsOwnTempo() throws {
+        let sender = drill()
+        sender.commandTempo = nil
+
+        XCTAssertEqual(ReceivedPracticeBuilder.materialize(try received(shared(sender))).exercise.currentTempo, 62)
     }
 
     /// A received drill is a **new** row, never a claim on one of the sender's. The uid in the file is

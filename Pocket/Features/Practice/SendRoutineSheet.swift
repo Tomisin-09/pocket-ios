@@ -71,7 +71,7 @@ struct SendRoutineSheet: View {
                 } header: {
                     Text("Goes with it")
                 } footer: {
-                    if hasDescriptions { note("Its description goes with it, and so does each exercise’s.") }
+                    if let line = Self.going(with: routine) { note(line) }
                 }
 
                 Section {
@@ -118,18 +118,37 @@ struct SendRoutineSheet: View {
         .onChange(of: includeSongs, initial: true) { pack() }
     }
 
-    // MARK: - The songs
+    // MARK: - What goes, and what stays
+
+    /// What goes that somebody might not expect to: the tempo they practise each exercise at (ADR 0398 D3), and anything
+    /// they wrote about the routine or an exercise, which under their own fields is called a note to yourself. One you
+    /// play your own way has no tempo, and nor has a round of puzzles.
+    static func going(with routine: Routine) -> String? {
+        let exercises = routine.items.compactMap(\.exercise)
+        let hasTempos = exercises.contains { $0.template != .freeform && $0.template != .quiz }
+        let hasDescriptions = !routine.notes.isEmpty || exercises.contains { !$0.notes.isEmpty }
+        return switch (hasTempos, hasDescriptions) {
+        case (true, true):
+            "Each exercise goes with your tempo for it, as a place to start. Its description goes too, and so does the "
+                + "routine’s."
+        case (true, false): "Each exercise goes with your tempo for it, as a place to start."
+        case (false, true): "Its description goes with it, and so does each exercise’s."
+        case (false, false): nil
+        }
+    }
 
     /// What stays with the sender: every song's audio first (ADR 0355 D3), then their own practice. **Not "your
     /// notes"**, which *Send this song* can say and this can't: the routine's description goes, and each
-    /// exercise's (ADR 0188 D4).
+    /// exercise's (ADR 0188 D4). Nor *the speeds you've reached*, since each exercise's tempo goes too.
     static func staying(songs: Bool) -> [String] {
         (songs ? ["The songs’ audio files", "Their pieces and tab, and your notes on them"] : [])
-            + ["Mastery, and the speeds you’ve reached",
+            + ["Mastery, and your progress",
                "Takes and journal notes",
                "Your folders, collections and links",
                "When you last practised"]
     }
+
+    // MARK: - The songs
 
     /// Every song a block plays, in the order the sitting reaches them. All of them go when the switch is
     /// on: a song goes as its record, so none needs Red Moon's copy of its audio (ADR 0355 D3).
@@ -180,12 +199,6 @@ struct SendRoutineSheet: View {
         }
         return played.isEmpty ? "They see this name."
             : "They see this name, and it labels their copy of a song they already have."
-    }
-
-    /// Whether the sender wrote anything about the routine or its exercises. It goes, so the screen says so: under
-    /// their own fields, both are called a note to yourself.
-    private var hasDescriptions: Bool {
-        !routine.notes.isEmpty || routine.items.contains { $0.exercise?.notes.isEmpty == false }
     }
 
     private var exerciseCount: Int {

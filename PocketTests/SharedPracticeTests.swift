@@ -163,6 +163,7 @@ final class SharedPracticeTests: XCTestCase {
         XCTAssertNil(record.masteryNotesPerBeat)
         XCTAssertNil(record.commandTempo, "A command tempo is a measured number (ADR 0045/0070)")
         XCTAssertNil(record.commandNotesPerBeat)
+        XCTAssertEqual(record.currentTempo, 128, "it goes as somewhere to start, and nothing says it was measured")
         XCTAssertNil(record.lastPracticed)
         XCTAssertFalse(record.isFavorite)
         XCTAssertNil(record.presetSlug)

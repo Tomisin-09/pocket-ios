@@ -2962,7 +2962,8 @@ true (ADR 0150 §118-121).
   - **What it subtracts is the point.** The sender's practice (`lastPracticed`, `isFavorite`,
     `presetSlug`) and the sender's *measurements* (`mastery*`, `commandTempo`,
     `commandNotesPerBeat`, `linkedSongIDs`) both stay behind — a command tempo is a measured number
-    (ADR 0045), and inheriting one you did not measure is ADR 0070 through a side door. No
+    (ADR 0045), and inheriting one you did not measure is ADR 0070 through a side door. **The tempo itself goes in
+    `currentTempo`, unmeasured, as somewhere to start** (ADR 0398): that field used to carry the warm-up below it. No
     `Recording` ever crosses in a routine (ADR 0188 D4; a take exports on its own since ADR 0236 D2). References do not cross in S1.
     Since ADR 0210 the sender's **folders** stay behind too — those paths are positions in the
     sender's tree, and reproducing `Students/2026/Beginner/Warm-ups` on a stranger's phone hands over

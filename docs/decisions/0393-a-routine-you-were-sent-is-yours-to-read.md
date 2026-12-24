@@ -4,6 +4,8 @@
   sent"*, 2026-12-23), and so is the mock-up it was drawn on. The rest are the builder's calls, made overnight, for Tomisin to
   confirm. Built on `pocket-590-a-routine-you-were-sent`.
 - **Date:** 2026-12-24
+- **Amended by:** ADR 0398 (2026-12-24, Proposed) — **D2**: the tempo in the preview is the sender's own, since it goes with the
+  drill now. It's still read off the drill that will land.
 - **Amends:** ADR 0188 — **D9**: a routine's preview lists its blocks, where it counted them. It's still shown before
   anything lands, and it still says what won't play here.
 - **Amends:** ADR 0256 — **D2**: a shared routine is received, read and kept without the plan; a shared exercise still waits.
@@ -76,8 +78,7 @@ stay, as they do when any routine is deleted.
 
 ## Not decided here
 
-- **What tempo a sent drill should arrive at.** One line would send the sender's measured tempo as a starting point, and it
-  goes against 0188 D5, so it needs Tomisin's yes. In the backlog.
+- **What tempo a sent drill should arrive at.** Decided the same day: the sender's, as a start (0398).
 - **An exercise sent on its own** still waits behind the plan. The same rule could free it.
 - *From Ade* on the whole routine screen, for somebody on the plan.
 - *Receive a routine…*, which picks a file, is inside Practice, so without the plan the way in is tapping the file.

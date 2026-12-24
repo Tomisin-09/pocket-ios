@@ -72,17 +72,6 @@ carry your artist name, as `docs/privacy-policy.md` does.
 `practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
 the first release that sends any. After it, never.
 
-## What tempo should an exercise you're sent start at? (logged 2026-12-24, ADR 0393)
-
-**One line, and it needs Tomisin's yes.** An exercise is made with a tempo you've measured and a warm-up about 15% below it.
-Sending leaves the measured tempo out (ADR 0188 D5), and the phone that gets it takes the warm-up for the tempo. So every
-exercise arrives one warm-up slower: *Pop Changes* is 70 → 77 BPM on the sender's phone and 59 → 65 on the other. The new
-preview prints what lands, so nothing is untrue, but a teacher's *77* is a student's *65*.
-
-The change: in `SharedPracticeBuilder.shareable(_ exercise:)`, send `record.currentTempo = exercise.command`, the tempo to
-practise it at, as a starting point. It amends 0188 D5 and 0209 D2, moves three test values, and can't reach files already sent.
-The tempo a teacher chose is part of the drill, and the tempo they can play isn't. Today they are one number.
-
 ## An exercise sent on its own still needs the plan to open (logged 2026-12-24, ADR 0393)
 
 A routine somebody sends can be read and kept without the plan. An exercise on its own can't: its preview is still behind the

@@ -2,6 +2,8 @@
 
 - **Status:** Accepted — both slices built (2026-09-09, `pocket-310-share-an-exercise`).
 - **Date:** 2026-09-09 (`pocket-310-share-an-exercise`)
+- **Amended by:** ADR 0398 (2026-12-24, Proposed) — **D2**: a drill goes with the tempo you practise it at, as a number to
+  start from. It still doesn't arrive as something the receiver has measured.
 - **Amended by:** ADR 0394 (2026-12-24, Proposed) — **D1**: three more kinds, a chord, a progression and a tab. The version
   number still doesn't change for one.
 - **Amended by:** ADR 0392 (2026-12-24) — **D3**: while links are on, the share control in *Exercise details* is a menu,
