@@ -35,6 +35,9 @@ final class GrooveStandingTests: XCTestCase {
                        "No grooves in 3/4 yet. The drums rest until the metronome is back in 4/4.")
         XCTAssertEqual(standing.line(in: "3/4", onExercise: true),
                        "No grooves in 3/4 yet, so the drums rest under this exercise.")
+        let shuffle = groove("Shuffle", in: 12)
+        XCTAssertEqual(GrooveStanding(shuffle.id, beatsPerBar: 5, among: [shuffle]).line(in: "5/4", onExercise: false),
+                       "No grooves in 5/4 yet. The drums rest until the metronome is back in 12/8 or 4/4.")
     }
 
     func testAGrooveFromANewerRedMoonSaysSo() {
@@ -49,9 +52,11 @@ final class GrooveStandingTests: XCTestCase {
     }
 
     func testThePageListsTheMetersOwnGroovesOrEveryOne() {
-        let both = [DrumGroove.rock, groove("Shuffle", in: 12)]
-        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 12, among: both).map(\.title), ["Shuffle"])
-        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 4, among: both).map(\.title), ["Rock"])
-        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 5, among: both).map(\.title), ["Rock", "Shuffle"])
+        let all = [DrumGroove.rock, groove("Shuffle", in: 12), groove("Waltz", in: 3)]
+        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 12, among: all).map(\.title), ["Shuffle"])
+        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 3, among: all).map(\.title), ["Waltz"])
+        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 4, among: all).map(\.title), ["Rock", "Shuffle"],
+                       "a 12/8 groove plays in four too (ADR 0390 D3)")
+        XCTAssertEqual(DrumGroove.choices(beatsPerBar: 5, among: all).map(\.title), ["Rock", "Shuffle", "Waltz"])
     }
 }

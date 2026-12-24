@@ -214,6 +214,10 @@ struct MetronomeTimeline: Sendable {
         /// What click withdrawal leaves of the beat's bar (ADR 0132): the drums thin with the click
         /// (ADR 0361 D4). `.full` with no withdrawal running.
         var withdrawal: ClickWithdrawal.Level = .full
+        /// The click's ticks to a beat, and where the second of each pair of them lands (0.5 when it doesn't swing):
+        /// where it plays sixteenths, a groove's land on them (ADR 0390 D2).
+        var ticksPerBeat = 1
+        var swing = 0.5
 
         var isDownbeat: Bool { indexInBar == 0 }
     }
@@ -259,7 +263,8 @@ struct MetronomeTimeline: Sendable {
         let counted = current.firstBeat + tick / perBeat
         return Beat(sample: sample, indexInBar: (tick / perBeat) % grid.beatsPerBar,
                     beatsPerBar: grid.beatsPerBar, andSample: and, countsIn: countInBeats?.contains(counted) ?? false,
-                    framesPerBeat: perTick * Double(perBeat), withdrawal: withdrawalLevel(forTick: tick))
+                    framesPerBeat: perTick * Double(perBeat), withdrawal: withdrawalLevel(forTick: tick),
+                    ticksPerBeat: perBeat, swing: grid.swings ? grid.swing : 0.5)
     }
 
     /// The withdrawal level of the bar `tick` is in, as `level(forTick:)` decided it: `.full` with no

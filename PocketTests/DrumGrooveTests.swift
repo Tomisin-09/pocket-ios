@@ -5,17 +5,21 @@ import XCTest
 /// kick each one names, their trims, and settings that open as they were left.
 final class DrumGrooveTests: XCTestCase {
 
-    /// Beat by beat, what a groove plays: "1 on ride_m".
-    private func written(_ groove: DrumGroove) -> [String] {
-        groove.hits.map { hit in
+    /// Beat by beat, what a groove plays: "1 on ride_m", and "bar 2, 1 on ride_m" in its second bar.
+    private func written(_ hits: [DrumGroove.Hit]) -> [String] {
+        hits.map { hit in
             let place = switch hit.place {
             case .onBeat: "on"
             case .and: "and"
             case .thirds(let thirds): "\(thirds)/3"
+            case .fourths(let fourths): "\(fourths)/4"
             }
-            return "\(hit.beat + 1) \(place) \(hit.sound.piece.rawValue)_\(hit.sound.strength.rawValue)"
+            return (hit.bar == 0 ? "" : "bar \(hit.bar + 1), ")
+                + "\(hit.beat + 1) \(place) \(hit.sound.piece.rawValue)_\(hit.sound.strength.rawValue)"
         }.sorted()
     }
+
+    private func written(_ groove: DrumGroove) -> [String] { written(groove.hits) }
 
     func testRockIsTheBeatTomisinApproved() {
         XCTAssertEqual(written(.rock), [
@@ -65,6 +69,56 @@ final class DrumGrooveTests: XCTestCase {
     func testAGrooveIsFoundByName() {
         XCTAssertEqual(DrumGroove.named(.jazz), .jazz)
         XCTAssertEqual(DrumGroove.all.map { DrumGroove.named($0.id) }, DrumGroove.all)
+    }
+
+    // MARK: - The producer's grooves (ADR 0390)
+
+    func testEveryHitFallsInsideItsGroove() {
+        for groove in DrumGroove.all + DrumGroove.sample {
+            XCTAssertTrue((1...2).contains(groove.bars), groove.title)
+            for hit in groove.hits {
+                XCTAssertTrue((0..<groove.beatsPerBar).contains(hit.beat), "\(groove.title), beat \(hit.beat + 1)")
+                XCTAssertTrue((0..<groove.bars).contains(hit.bar), "\(groove.title), bar \(hit.bar + 1)")
+                switch hit.place {
+                case .onBeat, .and: break
+                case .thirds(let third): XCTAssertTrue((1...2).contains(third), groove.title)
+                case .fourths(let fourth): XCTAssertTrue([1, 3].contains(fourth), groove.title)
+                }
+            }
+        }
+    }
+
+    /// The converter reads Rock and Jazz back out of MIDI as they're written here, so a producer's file is read as
+    /// carefully (ADR 0390 D5).
+    func testTheConverterWritesRockAndJazzAsTheyAre() {
+        XCTAssertEqual(written(DrumGroove.sample[0]), written(.rock))
+        XCTAssertEqual(written(DrumGroove.sample[1]), written(.jazz))
+    }
+
+    func testATwelveEightGrooveAlsoPlaysInFour() throws {
+        let shuffle = DrumGroove.sample[2]
+        XCTAssertEqual(shuffle.beatsPerBar, 12)
+        let inFour = written(try XCTUnwrap(shuffle.hits(beatsPerBar: 4)))
+        XCTAssertEqual(inFour.count, 16)
+        for hit in ["1 1/3 hat_closed_s", "2 on snare_h", "3 on kick_h"] { XCTAssertTrue(inFour.contains(hit), hit) }
+        XCTAssertEqual(written(try XCTUnwrap(shuffle.hits(beatsPerBar: 12))), written(shuffle))
+        for beats in [3, 6] { XCTAssertNil(shuffle.hits(beatsPerBar: beats), "\(beats) in a bar") }
+    }
+
+    /// Four in a bar has nowhere to put a hit between two of the twelve.
+    func testOneThatGoesBetweenTheEighthsStaysInTwelveEight() {
+        let shuffle = DrumGroove.sample[2]
+        let busier = DrumGroove(id: shuffle.id, title: shuffle.title, detail: "", beatsPerBar: 12,
+                                hits: shuffle.hits + [DrumGroove.Hit(2, .and, .snare, .soft)], trimDecibels: 0)
+        XCTAssertNil(busier.hits(beatsPerBar: 4))
+        XCTAssertNotNil(busier.hits(beatsPerBar: 12))
+    }
+
+    func testAWrittenGrooveTakesItsStandInsPlace() {
+        let jazz = DrumGroove.sample[1]
+        let joined = DrumGroove.joined(written: [jazz], standIns: [.rock, .jazz])
+        XCTAssertEqual(joined.map(\.title), ["Jazz", "Rock"])
+        XCTAssertEqual(joined.first, jazz, "the producer's, not the stand-in")
     }
 
     // MARK: - Settings (D9)

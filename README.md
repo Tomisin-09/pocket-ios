@@ -88,6 +88,8 @@ scripts/cut-sounds.py                          # the band's 179 files from the C
 python3 -I scripts/encode-keys.py <cut folder>  # the 17 keys the app ships, as AAC in Pocket/Resources/Keys (ADR 0358)
 python3 -I scripts/encode-drums.py <cut folder> # the grooves' 26 drum hits, lossless in Pocket/Resources/Drums (ADR 0361)
 python3 -I scripts/encode-guitar.py <cut folder> # the guitar's 29 notes, as AAC in Pocket/Resources/Guitar (ADRs 0362, 0381)
+python3 -I scripts/grooves-from-midi.py ~/Documents/redmoon-sound-sources/grooves  # the producer's grooves, from MIDI to tables in Swift (ADR 0390)
+python3 -I scripts/test_grooves_from_midi.py   # its tests; the pre-push hook and CI run them
 ```
 
 The band's sounds are cut from CC0 sample libraries kept outside the repo (ADR 0357), and so are the
@@ -102,6 +104,12 @@ cut's guitar notes, medium and hard, and G5, B♭5 and C6 with the medium pick a
 above E5 (ADR 0381), as the keys are encoded, and writes `Pocket/Resources/Guitar/guitar-provenance.json`.
 A note already shipped is kept when the cut file it came from is unchanged: `afconvert` stamps what it
 writes, so encoding it again would change a binary and nothing it decodes to.
+
+The producer's grooves come as MIDI files, which stay out of the repo too. `grooves-from-midi.py` reads them from
+the folder it's given, with what each one is in `scripts/grooves.json`, and writes
+`Pocket/Core/Audio/DrumGroove+Written.swift`. It writes nothing unless every file passes, and says what is wrong with one
+by bar and beat. Don't edit what it writes: `--check`, which the pre-push hook and CI run, fails if it isn't what the
+script would make.
 
 ### Working on sound
 

@@ -1,0 +1,29 @@
+{
+  "about": "What each of the producer's MIDI files is, for scripts/grooves-from-midi.py (ADR 0390 D5). bpm counts dotted quarters in 12/8 and 6/8, as the brief does. kick is kick (Big Rusty's) or kick_jazz (Virtuosity's own). swing is the producer's word: straight, light, medium or hard. detail is the line under the title on the Groove page. trim is in decibels, from DrumRenderTests. notes, if there, maps a note the brief doesn't list to a drum.",
+  "grooves": [
+    {"file": "rock.mid", "name": "rock", "title": "Rock", "detail": null,
+     "meter": "4/4", "bpm": [70, 140], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "funk.mid", "name": "funk", "title": "Funk", "detail": null,
+     "meter": "4/4", "bpm": [85, 115], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "rnb.mid", "name": "rnb", "title": "R&B", "detail": null,
+     "meter": "4/4", "bpm": [70, 100], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "boom_bap.mid", "name": "boom_bap", "title": "Boom bap", "detail": null,
+     "meter": "4/4", "bpm": [85, 95], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "lofi.mid", "name": "lofi", "title": "Lo-fi", "detail": null,
+     "meter": "4/4", "bpm": [70, 90], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "afrobeats.mid", "name": "afrobeats", "title": "Afrobeats", "detail": null,
+     "meter": "4/4", "bpm": [95, 110], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "jazz_swing.mid", "name": "jazz", "title": "Jazz", "detail": null,
+     "meter": "4/4", "bpm": [100, 240], "kick": "kick_jazz", "swing": null, "trim": 0},
+    {"file": "bossa_nova.mid", "name": "bossa_nova", "title": "Bossa nova", "detail": null,
+     "meter": "4/4", "bpm": [110, 140], "kick": "kick_jazz", "swing": null, "trim": 0},
+    {"file": "slow_blues.mid", "name": "slow_blues", "title": "Slow blues", "detail": null,
+     "meter": "12/8", "bpm": [45, 70], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "shuffle.mid", "name": "shuffle", "title": "Shuffle", "detail": null,
+     "meter": "12/8", "bpm": [90, 140], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "ballad_6_8.mid", "name": "ballad", "title": "Ballad", "detail": null,
+     "meter": "6/8", "bpm": [40, 70], "kick": "kick", "swing": null, "trim": 0},
+    {"file": "jazz_waltz.mid", "name": "jazz_waltz", "title": "Jazz waltz", "detail": null,
+     "meter": "3/4", "bpm": [90, 180], "kick": "kick_jazz", "swing": null, "trim": 0}
+  ]
+}
