@@ -113,6 +113,12 @@ enum UITestHooks {
     /// needs an empty library, still shows for the tests that want it. Read app-side through
     /// `ReceivedPackSeed`.
     static let receivePackArgument = "-receiveSongPack"
+    /// `-receiveLoopsForMySong`: beside `-receiveSongPack`, never instead of it, puts a *Pack test* of the player's own in
+    /// the library first (ADR 0395), two seconds longer than the one that arrives and with one loop, *Mine*. So the test
+    /// can put the sent loops on it. Read app-side through `ReceivedPackSeed.prepareLibrary(in:)`.
+    static let loopsForMySongArgument = "-receiveLoopsForMySong"
+    /// The same, with the player's *Pack test* as long as the one that arrives, so there's nothing to line up.
+    static let loopsForMySongSameLengthArgument = "-receiveLoopsForMySongSameLength"
     /// `-receiveRoutinePack`: the same, for a routine sent with its song (ADR 0236 D6, ADR 0355 D3): *Pack
     /// routine*, a block on *Pack test*'s loop and a block playing the song. Without it, a `-uiTesting` launch takes
     /// any received *Pack routine* back out with the song.

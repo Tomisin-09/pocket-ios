@@ -57,7 +57,9 @@ enum SongRelinker {
         /// None is stranded past the end, and none falls silent; they land on different bars. That
         /// is a musical problem for the player to judge, which is exactly why this warns rather
         /// than repairing anything.
-        var durationChangedMaterially: Bool { abs(newDuration - previousDuration) > 1 }
+        var durationChangedMaterially: Bool {
+            abs(newDuration - previousDuration) > SongMatch.materialDifference
+        }
     }
 
     /// Read the new file and copy it in: the expensive half, safe to run off the main actor because

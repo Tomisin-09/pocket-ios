@@ -3,6 +3,9 @@
 - **Status:** Accepted. Built on `pocket-342-export`, all five slices of the build order (2026-10-01).
 - **Date:** 2026-10-01 (decided 2026-09-30 and 2026-10-01; the design sketch is the artifact
   *Red Moon Export*)
+- **Amended by:** ADR 0395 (Loops you're sent can go on the song you already have, 2026-12-24) — **D4**, **D5**: the
+  receiver gets a new song unless it's one they have. Then they're asked, and its loops and markers can go on their own. The
+  separate song and its name stand.
 - **Amended by:** ADR 0392 (A practice travels in a link, 2026-12-24) — **D1**: *"No import from a link"* is about media, and
   a practice link carries none. **D6**, **D7**: while links are on a routine with no songs opens the send screen too, so its
   artist name can travel. The rest stands.

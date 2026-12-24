@@ -5,6 +5,8 @@
   the loops and annotations but to get the file itself, they'd have to do it outside of Red Moon or at
   least it wouldn't be enabled by us."* Built on `pocket-529-loops-travel-without-audio`.
 - **Date:** 2026-12-10
+- **Amended by:** ADR 0395 (2026-12-24) — *Not decided here*: putting received loops onto a song the receiver already has
+  is decided, and built. **D4** stands for a song they don't have.
 - **Amended by:** ADR 0392 (2026-12-24) — **D2**, **D3**: a second carrier beside `.redmoonpractice`, a link, with the same
   contents. D1 stands: no audio.
 - **Amends:** ADR 0236 — **D1**: a third thing Red Moon is not, a courier (D1 here). **D4**: a song

@@ -112,8 +112,10 @@ marker grammar in [README.md](README.md).
 | `song-player/portrait-idle` | `screen` | `looping` | seeded library, Binta, idle at full speed, no loop active |  |
 | `songs/empty-library` | `screen` | `songs` | fresh install, Song library, no songs |  |
 | `songs/library-row` | `detail` | `songs` | seeded library, Library screen, row "Feels" |  |
+| `songs/line-up` | `screen` | `songs` | seeded library, a Slow Bend sent by Jack Trader opened, Next tapped |  |
 | `songs/missing-audio` | `panel` | `songs` | seeded library, a song whose file cannot be found, opened for practice |  |
-| `songs/receive-song` | `screen` | `songs` | seeded library, a Slow Bend sent by Jack Trader opened, before Add |  |
+| `songs/receive-loops` | `screen` | `songs` | seeded library, a Slow Bend with loops of its own sent by Jack Trader opened, before Next |  |
+| `songs/receive-song` | `screen` | `songs` | seeded library, a Low Road sent by Jack Trader opened, before Add |  |
 | `songs/send-song` | `screen` | `songs` | seeded library, Feels played once, Song details ▸ Audio file ▸ Send this song… |  |
 | `songs/song-edit` | `screen` | `songs` | seeded library, song "Slow Bend", edit sheet open, scrolled to Collections |  |
 | `songs/song-map` | `screen` | `songs` | seeded song with sections, counted and named pieces, map open full screen |  |
@@ -130,4 +132,4 @@ marker grammar in [README.md](README.md).
 | `toolkit/tune-settings` | `screen` | `toolkit` | Toolkit ▸ Tuner, Tune settings tapped, top of the sheet |  |
 | `toolkit/tuner` | `screen` | `toolkit` | Toolkit ▸ Tuner, microphone allowed, a string sounding | iPhone — the tuner needs a microphone hearing a real string; a simulator has none and photographs an idle gauge |
 
-114 shots across 19 pages.
+116 shots across 19 pages.

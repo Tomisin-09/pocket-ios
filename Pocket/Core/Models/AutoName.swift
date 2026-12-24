@@ -27,6 +27,9 @@ enum AutoName {
         "M\(highest(in: existing, leads: ["M", "Marker "]) + 1)"
     }
 
+    /// Whether `name` is one this type hands out for `prefix`, so it says nothing about what it's on.
+    static func isOne(_ name: String, prefix: String) -> Bool { number(in: name, after: prefix + " ") != nil }
+
     /// The highest number among `names` that are one of `leads` followed by digits and nothing else.
     private static func highest(in names: [String], leads: [String]) -> Int {
         names.compactMap { name in leads.lazy.compactMap { number(in: name, after: $0) }.first }.max() ?? 0

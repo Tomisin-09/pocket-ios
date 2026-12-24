@@ -90,20 +90,9 @@ enum ReceivedSongBuilder {
         // chip says so on arrival. Absent in a file from before it.
         song.pitchShift = record.pitchShift ?? 0
 
-        // Markers first, so a loop that repeats through a section and a section that's the same as
-        // another can be pointed at the new uids.
-        var markerUIDs: [UUID: UUID] = [:]
-        let markers = record.markers.map { saved -> Marker in
-            let marker = Marker(seconds: saved.seconds, label: saved.label)
-            markerUIDs[saved.uid] = marker.uid
-            marker.startsSection = saved.startsSection ?? false
-            return marker
-        }
-        for (marker, saved) in zip(markers, record.markers) {
-            marker.sameAsUID = saved.sameAsUID.flatMap { markerUIDs[$0] }
-        }
-        song.markers = markers
-        let loops = record.loops.map { ($0.uid, loop(from: $0, markers: markerUIDs)) }
+        let made = markers(from: record.markers)
+        song.markers = made.markers
+        let loops = record.loops.map { ($0.uid, loop(from: $0, markers: made.uids)) }
         song.loops = loops.map(\.1)
         // The other side too: SwiftData doesn't promise to fill it in before a loop is saved, and a loop that doesn't
         // know its song has no length to price.
@@ -111,6 +100,22 @@ enum ReceivedSongBuilder {
         // A file that names one uid twice keeps the first: a block bound to either reaches a loop of this
         // song, which is all the receiver can ask of a file it didn't write.
         return Dictionary(loops, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The markers with new uids, and each one's new uid by the file's. Made before the loops, so a loop that repeats
+    /// through a section, and a section that's the same as another, can be pointed at the new ones.
+    static func markers(from records: [MarkerRecord]) -> (markers: [Marker], uids: [UUID: UUID]) {
+        var uids: [UUID: UUID] = [:]
+        let made = records.map { saved -> Marker in
+            let marker = Marker(seconds: saved.seconds, label: saved.label)
+            uids[saved.uid] = marker.uid
+            marker.startsSection = saved.startsSection ?? false
+            return marker
+        }
+        for (marker, saved) in zip(made, records) {
+            marker.sameAsUID = saved.sameAsUID.flatMap { uids[$0] }
+        }
+        return (made, uids)
     }
 
     /// One loop's settings, with a new uid. Mastery, speeds reached, the command tempo, the piece and its

@@ -44,8 +44,8 @@ final class ManualSendShots: ManualShotCase {
                 alsoRequiring: ["Send…"])
     }
 
-    /// `songs/receive-song` — **Add this song?** for a Slow Bend sent by Jack Trader, with the copy-name
-    /// note, since the library already has one. Cancelled: nothing lands.
+    /// `songs/receive-song` — **Add this song?** for a Low Road sent by Jack Trader, which the library doesn't have.
+    /// Cancelled: nothing lands.
     @MainActor
     func testReceiveSong() {
         let app = seededThenRelaunched(with: UITestHooks.receivePackArgument)
@@ -56,6 +56,22 @@ final class ManualSendShots: ManualShotCase {
                 orBeginningWith: ["Sent from Red Moon"])
         preview.buttons["Cancel"].tap()
         note("cancelled")
+    }
+
+    /// `songs/receive-loops` · `songs/line-up` — the same door, for the Slow Bend the library does have (ADR 0395): where
+    /// its loops should go, then **Check they line up**, since theirs is three seconds shorter. Nothing lands.
+    @MainActor
+    func testReceiveLoops() {
+        let app = seededThenRelaunched(with: UITestHooks.receivePackArgument, UITestHooks.loopsForMySongArgument)
+        let preview = app.navigationBars["Add these loops?"]
+        XCTAssertTrue(preview.waitForExistence(timeout: Self.shootTimeout),
+                      "the song didn't open as one the library has.\n\(stepLog)")
+        capture(app, slug: "songs/receive-loops", assertingOnScreen: "Add these loops?",
+                orBeginningWith: ["Put them on my Slow Bend"])
+        tap(preview.buttons["Next"], labelled: "Next", revealing: app.navigationBars["Check they line up"],
+            called: "Check they line up")
+        capture(app, slug: "songs/line-up", assertingOnScreen: "Check they line up",
+                alsoRequiring: ["Earlier", "Later"])
     }
 
     /// `routines/receive-routine` · `routines/send-routine` — **Add this routine?** with its Songs list,
@@ -100,10 +116,10 @@ final class ManualSendShots: ManualShotCase {
     /// launch task, and on a first launch it could be read before Slow Bend is in the store, which would
     /// lose the copy-name note.
     @MainActor
-    private func seededThenRelaunched(with pack: String) -> XCUIApplication {
+    private func seededThenRelaunched(with arguments: String...) -> XCUIApplication {
         let first = launchForShoot()
         first.terminate()
-        note("seeded, then relaunched with \(pack)")
-        return launchForShoot(seeding: [pack])
+        note("seeded, then relaunched with \(arguments.joined(separator: " "))")
+        return launchForShoot(seeding: arguments)
     }
 }

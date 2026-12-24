@@ -80,6 +80,10 @@ for the rule above; the same receive host takes both types and tells them apart 
 with its loops and markers and **without its audio**, and the receiver adds their own copy. The type
 stays declared so a pack builds 1.4 to 1.6.1 sent still opens, and only its `practice.json` is read.
 
+**A song somebody sends can go on one the player has (ADR 0395)**: its loops and markers, onto their own recording, asked and
+never assumed. `SongMatch` and `LoopsOntoSong` are the rules, in `Pocket/Core/Export/`; the two screens are
+`ReceivedLoopsSheet` and `LineUpView`, in `Pocket/Features/Library/`.
+
 **A practice can also travel in a link (ADR 0392)**, packed after the `#` of an address on the site, so nothing is
 uploaded and nothing is stored. **Sending one is on in Debug builds only** (`PracticeLinkSending`): it needs the page live, and
 the Associated Domains entitlement, **which isn't declared yet** and must not be before that, for the rule above. What both

@@ -138,7 +138,10 @@ The rest is behind a row each, and each row says what is behind it:
   holds its own copy of the song, which an older linked song gets the first time it plays;
   `Send this song…` is on every song. A song someone sends you opens on `Add this song?`, with
   `Cancel` and `Add`, and lands with no audio: `Open` on the confirmation shows it with
-  `Find the file`.
+  `Find the file`. One you already have opens on `Add these loops?` instead: put its loops and markers
+  on your own song, or `Add as a separate song`. `Next`, when the two recordings differ in length,
+  opens `Check they line up` (`Earlier`, `Later`, and `Play` with the loop's name). The confirmation has
+  `Open`, `Undo` and `OK`.
 - **`Collections`** — their names. Shown only when the song is in one.
 
 ### `Edit song`
