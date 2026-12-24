@@ -133,6 +133,13 @@ jobs:
         if: needs.scope.outputs.docs_only != 'true'
         run: swiftlint --strict
 
+      # A groove's table is written from its MIDI file, and an edit by hand would be lost the next time (ADR 0390).
+      - name: The grooves are what the script would write
+        if: needs.scope.outputs.docs_only != 'true'
+        run: |
+          python3 -I scripts/test_grooves_from_midi.py
+          python3 -I scripts/grooves-from-midi.py --check
+
       # Booted and settled before the timed run (ADR 0146), on the pinned device (ADR 0255).
       - name: Boot the simulator
         if: needs.scope.outputs.docs_only != 'true'

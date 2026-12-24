@@ -84,6 +84,11 @@ xcodegen generate >/dev/null
 echo "pre-push: swiftlint --strict…"
 swiftlint --strict
 
+# --- The grooves are what the script would write (ADR 0390) ------------------
+echo "pre-push: the grooves' tables…"
+python3 -I scripts/test_grooves_from_midi.py
+python3 -I scripts/grooves-from-midi.py --check
+
 # Optional prettifier; fall back to a plain pipe if xcbeautify isn't installed.
 if command -v xcbeautify >/dev/null 2>&1; then
   PRETTY="xcbeautify"

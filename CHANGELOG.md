@@ -25,6 +25,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
+  play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
 - **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
   short puzzles in three groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.

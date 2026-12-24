@@ -452,6 +452,10 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 
    **Built: ADR 0361** (2026-12-12), on `pocket-537-grooves`: two stand-ins, Rock and Jazz in 4/4,
    until the producer's grooves join them as more tables; any other meter shows *None in 3/4 yet*.
+   **Ready for the producer's files: ADR 0390** (2026-12-24, Proposed): sixteenths, two bars, a clap, a shaker, an open
+   hi-hat and a ride bell, a groove's own swing, 12/8 grooves in 4/4, and a script that turns their MIDI into tables. When
+   they arrive, put them in `~/Documents/redmoon-sound-sources/grooves/`, fill in `scripts/grooves.json`, run
+   `python3 -I scripts/grooves-from-midi.py ~/Documents/redmoon-sound-sources/grooves`, and listen.
    No click setting of their own (0361 D6, Tomisin): the Mix page's click fader and the beat row's
    *Downbeat* already do it, and the Groove page says so.
 6. **Chord loops**: a progression from My progressions, in a key or the exercise's key, with a rhythm,

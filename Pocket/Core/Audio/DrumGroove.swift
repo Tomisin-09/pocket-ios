@@ -13,9 +13,13 @@ struct DrumSound: Hashable, Sendable {
         case hatClosed = "hat_closed"
         case hatFoot = "hat_foot"
         case ride
+        case hatOpen = "hat_open"
+        case rideBell = "ride_bell"
+        case clap
+        case shaker
 
         /// The hi-hat is one instrument: a stroke of it stops the one before (ADR 0361 D7).
-        var isHat: Bool { self == .hatClosed || self == .hatFoot }
+        var isHat: Bool { self == .hatClosed || self == .hatFoot || self == .hatOpen }
     }
 
     enum Strength: String, CaseIterable, Sendable {
@@ -36,8 +40,8 @@ struct DrumSound: Hashable, Sendable {
     var fileStem: String { "drum_\(piece.rawValue)_\(strength.rawValue)" }
 }
 
-/// A drum groove (ADR 0361 D1): picked, not edited, and nothing but data, a table of hits in one bar.
-/// The producer's grooves join these as more tables.
+/// A drum groove (ADR 0361 D1): picked, not edited, and nothing but data, a table of hits in one bar or two.
+/// The producer's grooves join these as more tables (`DrumGroove+Written.swift`, ADR 0390 D5).
 struct DrumGroove: Identifiable, Equatable, Sendable {
 
     /// A groove's name, as the app settings, presets and exercises store it (ADR 0389 D1). Not a closed list: a name
@@ -67,6 +71,13 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
         case and
         /// `n` thirds of the way through the beat: a triplet, played as written whatever the swing.
         case thirds(Int)
+        /// `n` quarters of the way through: the *e* (1) or the *a* (3) of sixteenths (ADR 0390 D1).
+        case fourths(Int)
+
+        var isSixteenth: Bool {
+            if case .fourths = self { return true }
+            return false
+        }
     }
 
     struct Hit: Equatable, Sendable {
@@ -74,11 +85,14 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
         let beat: Int
         let place: Place
         let sound: DrumSound
+        /// Which of the groove's bars it's in, 0 for the first (ADR 0390 D4).
+        let bar: Int
 
-        init(_ beat: Int, _ place: Place, _ piece: DrumSound.Piece, _ strength: DrumSound.Strength) {
+        init(_ beat: Int, _ place: Place, _ piece: DrumSound.Piece, _ strength: DrumSound.Strength, bar: Int = 0) {
             self.beat = beat
             self.place = place
             sound = DrumSound(piece, strength)
+            self.bar = bar
         }
     }
 
@@ -86,12 +100,16 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     let title: String
     /// What it plays, in a line, for the Groove page.
     let detail: String
-    /// The meter it's written in: 4/4 for every groove so far (ADR 0361 D2).
+    /// The meter it's written in, by its beats as the metronome counts them: 12 in 12/8.
     let beatsPerBar: Int
     let hits: [Hit]
     /// How far the groove is turned up or down, so every groove sounds about as loud as the others
     /// (ADR 0361 D7): measured with BS.1770 loudness on renders from the cut, at 120 BPM.
     let trimDecibels: Double
+    /// How many bars it is before it comes round: one or two (ADR 0390 D4).
+    var bars = 1
+    /// Its own swing, on the smallest notes it writes, heard where the click plays none of them (ADR 0390 D2).
+    var swing: Swing = .straight
 
     /// The trim as a gain.
     var gain: Float { Float(pow(10, trimDecibels / 20)) }
@@ -99,7 +117,12 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     /// Every sound the groove plays.
     var sounds: Set<DrumSound> { Set(hits.map(\.sound)) }
 
-    static let all: [DrumGroove] = [.rock, .jazz]
+    /// The producer's grooves, in `scripts/grooves.json`'s order, then each stand-in none of them replaces.
+    static let all = joined(written: written, standIns: [.rock, .jazz])
+
+    static func joined(written: [DrumGroove], standIns: [DrumGroove]) -> [DrumGroove] {
+        written + standIns.filter { standIn in !written.contains { $0.id == standIn.id } }
+    }
 
     /// The groove by its stored name. One this build hasn't got comes back empty and in no meter, so it rests
     /// wherever a groove is asked whether it fits, and keeps its name.
@@ -108,12 +131,30 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
             ?? DrumGroove(id: name, title: "", detail: "", beatsPerBar: 0, hits: [], trimDecibels: 0)
     }
 
-    /// Whether it's written in a meter of `beats` a bar: 4/4 only, for now (ADR 0361 D2). A groove that
-    /// doesn't fit doesn't play.
-    func fits(beatsPerBar beats: Int) -> Bool { beatsPerBar == beats }
+    /// The hits as they fall in a bar of `beats`, or `nil` where the groove rests (ADR 0390 D3): its own meter as
+    /// written, and for 12/8 also 4/4, its eighths the triplets of four beats. One that goes between 12/8's eighths
+    /// stays in 12/8.
+    func hits(beatsPerBar beats: Int) -> [Hit]? {
+        if beats == beatsPerBar { return hits.isEmpty ? nil : hits }
+        guard beatsPerBar == 12, beats == 4, hits.allSatisfy({ $0.place == .onBeat }) else { return nil }
+        return hits.map { hit in
+            let third = hit.beat % 3
+            return Hit(hit.beat / 3, third == 0 ? .onBeat : .thirds(third), hit.sound.piece, hit.sound.strength,
+                       bar: hit.bar)
+        }
+    }
+
+    /// Whether it plays in a meter of `beats` a bar. One that doesn't rests.
+    func fits(beatsPerBar beats: Int) -> Bool { hits(beatsPerBar: beats) != nil }
 
     /// Its meter by name, "4/4", for the Groove page.
     var meterName: String { TimeSignature.presets.first { $0.beats == beatsPerBar }?.name ?? "" }
+
+    /// Every meter it plays in, its own first: "12/8 or 4/4".
+    var meterNames: String {
+        let others = TimeSignature.presets.filter { $0.beats != beatsPerBar && fits(beatsPerBar: $0.beats) }
+        return ([meterName] + others.map(\.name)).joined(separator: " or ")
+    }
 
     /// What the Groove page lists in a meter (ADR 0389 D2): the grooves that play in it, or every one where none do.
     static func choices(beatsPerBar: Int, among grooves: [DrumGroove] = DrumGroove.all) -> [DrumGroove] {

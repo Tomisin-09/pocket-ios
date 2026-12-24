@@ -46,7 +46,7 @@ enum GrooveStanding: Equatable {
         case .noneYet(let groove):
             return onExercise
                 ? "No grooves in \(meter) yet, so the drums rest under this exercise."
-                : "No grooves in \(meter) yet. The drums rest until the metronome is back in \(groove.meterName)."
+                : "No grooves in \(meter) yet. The drums rest until the metronome is back in \(groove.meterNames)."
         case .newer(let othersToPick):
             return "This groove came from a newer Red Moon, so the drums rest. Update the app to hear it"
                 + (othersToPick ? ", or pick another below." : ".")

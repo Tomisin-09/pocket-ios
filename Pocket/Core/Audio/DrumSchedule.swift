@@ -18,6 +18,9 @@ import Foundation
 /// **Nothing is placed where the audio thread has been.** A hit due before `Reach.safe` is left out and
 /// counted (`missedHits`): on time or not at all (D3).
 ///
+/// **A groove of two bars keeps its place** (ADR 0390 D4): the bars are counted from the play's first, or from the first
+/// after the count-in it opened with.
+///
 /// Pure: the scheduler calls it from its own thread under its lock.
 struct DrumSchedule: Sendable {
 
@@ -51,6 +54,11 @@ struct DrumSchedule: Sendable {
     private(set) var playing = false
     private var finishing = false
     private var takes: [DrumSound: Int] = [:]
+    /// Which bar the groove is on (ADR 0390 D4).
+    private var bar = 0
+    private var lastDownbeat: MetronomeTimeline.Beat?
+    /// In the count-in the play opened with.
+    private var openingCountIn = false
     private(set) var hits: [Hit] = []
     /// Moves on whenever `hits` changes, so the scheduler knows to hand the audio thread a new set.
     private(set) var version = 0
@@ -120,14 +128,32 @@ struct DrumSchedule: Sendable {
     }
 
     private mutating func take(_ beat: MetronomeTimeline.Beat, reach: Reach) {
-        if beat.isDownbeat { downbeat(beat, reach: reach) }
-        guard playing, beat.beatsPerBar == groove.beatsPerBar, beat.withdrawal != .silent else { return }
-        let placed = groove.hits
-            .filter { $0.beat == beat.indexInBar }
+        if beat.isDownbeat {
+            countBar(beat)
+            downbeat(beat, reach: reach)
+        }
+        let groove = self.groove
+        guard playing, beat.withdrawal != .silent, let written = groove.hits(beatsPerBar: beat.beatsPerBar) else {
+            return
+        }
+        let now = bar % max(1, groove.bars)
+        let placed = written
+            .filter { $0.bar == now && $0.beat == beat.indexInBar }
             .filter { beat.withdrawal == .full || ($0.beat == 0 && $0.place == .onBeat) }
-            .map { (sample: Self.sample(of: $0.place, in: beat), sound: $0.sound) }
+            .map { (sample: groove.sample(of: $0.place, in: beat), sound: $0.sound) }
             .sorted { $0.sample < $1.sample }
         for hit in placed { place(hit.sound, at: hit.sample, reach: reach) }
+    }
+
+    /// Counts bars at every downbeat, whether or not the drums are on, so a groove turned on or changed keeps the
+    /// music's place, as the chords do. The bar after the count-in the play opened with, and the first of a new meter,
+    /// are its first. A ramp started while the click plays counts in over the music, and that moves nothing.
+    private mutating func countBar(_ beat: MetronomeTimeline.Beat) {
+        let opens = lastDownbeat == nil
+        let countInEnds = openingCountIn && !beat.countsIn
+        openingCountIn = (opens || openingCountIn) && beat.countsIn
+        bar = opens || countInEnds || lastDownbeat?.beatsPerBar != beat.beatsPerBar ? 0 : bar + 1
+        lastDownbeat = beat
     }
 
     /// Come in, or take a waiting groove, at a downbeat.
@@ -139,15 +165,6 @@ struct DrumSchedule: Sendable {
         guard !playing else { return }
         guard isOn, ready, !finishing, beat.sample >= reach.safe else { return }
         playing = true
-    }
-
-    /// Where a place in the beat falls: the *and* where the click's does, a triplet by the beat's length.
-    static func sample(of place: DrumGroove.Place, in beat: MetronomeTimeline.Beat) -> Int64 {
-        switch place {
-        case .onBeat: return beat.sample
-        case .and: return beat.andSample
-        case .thirds(let thirds): return beat.sample + Int64((Double(thirds) / 3 * beat.framesPerBeat).rounded())
-        }
     }
 
     private mutating func place(_ sound: DrumSound, at sample: Int64, reach: Reach) {
