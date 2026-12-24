@@ -70,10 +70,11 @@ extension HomeView {
     /// it must not be on.
     private var screenIsSettled: Bool {
         homeHasAppearedThisLaunch
-            && notificationRouter.pendingRoutineUID == nil
+            && notificationRouter.pending == nil
             && widgetDoors.pending == nil
             && !openingTuner
             && openingRoutine == nil
+            && openingExercise == nil
             && openingSong == nil
             && root.path.isEmpty
     }

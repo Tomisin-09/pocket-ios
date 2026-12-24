@@ -3083,6 +3083,11 @@ true (ADR 0150 §118-121).
     routines above its wall. Both hang their sheets and pushes on a `ZStack` outside the `if`, because
     the plan can start while they're up and the view inside changes. `SentRoutineGateTests` hosts them and
     starts and lapses the plan underneath (`PlanStore.pretend`, Debug only).
+  - **One exercise sent on its own is the same again** (ADR 0399): `Exercise.receivedFrom`, by the same three
+    rules, and set by `ReceivedPracticeBuilder.materialize` alone, so the exercises a routine brings aren't
+    marked. `ExerciseRunScreen` wraps itself in `SentExerciseGate` unless it's a block being played, and
+    `SentToYou` is the one list Practice shows, routines and exercises together. The *Added* message's **Open**
+    goes through `NotificationRouter`, which carries either (`Arrival`).
 - **A chord, a progression or a tab** (ADR 0394) is one value on its way across, `ToolkitContent`, so all three share a send
   screen (`SendToolkitSheet`), a preview (`ReceivedToolkitPreviewSheet`) and a landing (`ReceivedToolkitBuilder`). The file
   carries the record a backup writes, in `savedChords`, `savedProgressions` or `writtenTabs`.
@@ -3126,10 +3131,8 @@ true (ADR 0150 §118-121).
     four template accessors in `Exercise+Template.swift` and `MetronomeSetup.decoding` apply it, and
     they are the only decodes of that content, so the receive door, the archive door and the store
     all read held content. Stored bytes are not rewritten.
-  - **A received drill waits behind the plan** (ADR 0256 D2): the host wraps its preview sheet in
-    `PlanGated`, so the file is still read and closing the wall discards it as closing the preview
-    always has. A received song never waits, and since ADR 0393 neither does a routine. (0237 had removed the old Pro gate,
-    which 0209 D5 had moved behind the read.) A drill on a template this build cannot name is added like any other, its raw template
+  - **Nothing received waits behind the plan.** A song never has, and since ADRs 0393 and 0399 neither does a
+    routine or an exercise: the wall is on practising them. A drill on a template this build cannot name is added like any other, its raw template
     kept for a build that can read it, and sends no `exercise_received` rather than a guessed one.
   - **The send control is ungated and reads the sheet's in-flight description.**
     `ExerciseDetailSheet` keeps `notes` in `@State` until Done, so the payload takes it as a

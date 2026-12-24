@@ -175,6 +175,7 @@ enum SharedPracticeBuilder {
     static func shareable(_ exercise: Exercise) -> ExerciseRecord {
         var record = ArchiveBuilder.exerciseRecord(exercise)
         record.folders = nil
+        record.receivedFrom = nil       // nor who sent it to them (ADR 0399), as a routine doesn't say (0393 D4)
         // What the drill works on crosses, in the shared vocabulary only (ADR 0216 D7). A skill the
         // sender made names a row on the sender's phone; the receiver drops it too, and this side
         // doesn't rely on that — but the sender's own words shouldn't leave the device unasked.

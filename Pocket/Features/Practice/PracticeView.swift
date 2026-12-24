@@ -24,6 +24,7 @@ struct PracticeView: View {
     /// Read only for a routine card's *Next:* line (ADR 0257 D3). Optional so a preview or a test
     /// host without one still draws the hub, with no reminder lines.
     @Environment(PracticeReminder.self) var practiceReminder: PracticeReminder?
+    @Environment(PlanStore.self) private var plan: PlanStore?
     @Query var exercises: [Exercise]
     @Query var allLoops: [Loop]
     @Query var routines: [Routine]
@@ -40,9 +41,12 @@ struct PracticeView: View {
     @State var creatingExercise = false
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
-    /// until the plan is on. The routines somebody sent stand above it (ADR 0393 D5).
+    /// until the plan is on. What somebody sent stands above it (ADR 0393 D5, 0399), worked out only where there's a
+    /// wall to stand above.
     var body: some View {
-        PracticeGate(sent: Routine.sent(routines)) { gatedScreen }
+        PracticeGate(sent: plan.showsPlanLocks ? SentToYou.all(routines: routines, exercises: exercises) : []) {
+            gatedScreen
+        }
     }
 
     @ViewBuilder private var gatedScreen: some View {

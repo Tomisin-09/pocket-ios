@@ -91,6 +91,8 @@ struct HomeView: View {
     /// The routine a tapped reminder asked for (ADR 0186 D6), resolved out of the store; `nil` when
     /// none. Bool-bound below for the same reason `openingSong` is (`OpeningDestination`).
     @State var openingRoutine: Routine?
+    /// The exercise somebody just sent, asked for by its *Added* message (ADR 0399).
+    @State var openingExercise: Exercise?
     /// The tuner, asked for by its widget (ADR 0396 D4).
     @State var openingTuner = false
     /// Set when `seedFirstRunContent()` finishes, purely so `seedingMarker` can publish it to the UI
@@ -161,6 +163,7 @@ struct HomeView: View {
             .navigationDestination(opening: $openingRoutine) {
                 RoutineDetailView(container: context.container, existing: $0)
             }
+            .navigationDestination(opening: $openingExercise) { ExerciseRunScreen(exercise: $0) }
             .navigationDestination(isPresented: $openingTuner) { TunerView().showsTuner() }
             // The "you've earned a name" invitation (ADR 0113). Offered once, full-screen, only
             // after the player has completed an exercise or captured a loop, and only if they
@@ -186,8 +189,8 @@ struct HomeView: View {
             // Seeding first, then the reminder sweep — the ordering is load-bearing, see
             // `sweepOrphanedReminders`.
             .task { await seedFirstRunContent(); await sweepOrphanedReminders() }
-            .onChange(of: notificationRouter.pendingRoutineUID) { _, _ in openRoutineFromReminder() }
-            .onAppear(perform: openRoutineFromReminder)
+            .onChange(of: notificationRouter.pending) { _, _ in openWhatWasTapped() }
+            .onAppear(perform: openWhatWasTapped)
             // A widget or a Control Center button (ADR 0396): see `HomeView+Widgets`.
             .onChange(of: widgetDoors.pending) { _, _ in openFromWidget() }
             .onAppear(perform: openFromWidget)

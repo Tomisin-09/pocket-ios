@@ -61,8 +61,8 @@ enum ReferenceAttachRules {
         }
     }
 
-    /// What a locked row says under its name, after its kind: *Exercise · opens with the plan*, as drawn. A routine
-    /// somebody sent opens to be read without it (ADR 0393 D3), but its page shows no references.
+    /// What a locked row says under its name, after its kind: *Exercise · opens with the plan*, as drawn. What
+    /// somebody sent opens to be read without it (ADR 0393 D3, 0399), but its page shows no references.
     static func lockedCaption(for destination: ReferenceDestination) -> String {
         destination.isSent == true ? "references show with the plan" : "opens with the plan"
     }

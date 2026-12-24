@@ -39,7 +39,7 @@ struct ReceiveDoorTestFiles: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task {
-                guard let pack = ReceivedPackSeed.packIfAsked() else { return }
+                guard let pack = ReceivedPackSeed.packIfAsked() ?? ReceivedPackSeed.exerciseIfAsked() else { return }
                 ReceivedPackSeed.prepareLibrary(in: context)
                 open(pack)
             }
@@ -53,7 +53,8 @@ struct ReceiveDoorTestFiles: ViewModifier {
                 ReminderTapSeed.tapOnReturnIfAsked(in: context)
                 if let tap = WidgetTapSeed.addressOnReturn(in: context) { open(tap) }
                 if let audio = SharedAudioSeed.fileOnReturnIfAsked() { open(audio) }
-                if let item = ReceivedToolkitSeed.fileOnReturnIfAsked() { open(item) }
+                let sent = ReceivedToolkitSeed.fileOnReturnIfAsked() ?? ReceivedPackSeed.exerciseIfAsked(onReturn: true)
+                if let sent { open(sent) }
             }
     }
 }

@@ -42,6 +42,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   Without the plan you can add it, look through its blocks, open its songs and loops, and send it on. It's in **Practice**,
   under **Sent to you**. **Start** needs the plan, and so does changing it. The *Added* message has an **Open** button now,
   too.
+- **And an exercise someone sends you** (ADR 0399). One sent on its own is yours to read and keep without the plan too: its
+  tempo, the notes that came with it, and what it plays, drawn. It's in the same place, and you can send it on.
 - **Send a routine as a link** (ADR 0392; Debug builds only for now). **Send this routine** starts with **Link | File**. A link
   holds the whole routine inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the
   message and Red Moon offers to add it. A routine too big for a link goes as a file, and the screen says so. A song's loops

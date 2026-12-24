@@ -106,11 +106,7 @@ struct ExerciseDetailSheet: View {
         // On the stack, not its root: a pushed screen inherits the stack's environment and none of the
         // root's modifiers, so a tint on the root left every category screen in the system blue.
         .tint(PocketColor.practice)
-        .alert("Too big for a link", isPresented: $tooBigForALink) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("This exercise is too big for a link. Choose Send a file instead.")
-        }
+        .saysTooBigForALink($tooBigForALink)
         // For a tapped reminder only (ADR 0387). The swipe isn't held: Done is this sheet's one button.
         .holdsUnsavedWork(hasUnkeptDetails, losing: LeaveWarning.changes)
     }

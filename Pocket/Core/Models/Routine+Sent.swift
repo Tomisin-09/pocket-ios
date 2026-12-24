@@ -9,16 +9,11 @@ extension Routine {
 
     /// Whether anything in it would play: a block whose unit still resolves.
     var hasPlayableBlock: Bool { items.contains { $0.kind.carriesUnit && $0.hasResolvableUnit } }
-
-    /// What Practice lists above its wall, newest first.
-    static func sent(_ routines: [Routine]) -> [Routine] {
-        saved(routines).filter(\.wasReceived).sorted { $0.dateAdded > $1.dateAdded }
-    }
 }
 
-/// Where a routine came from and when. The name is the sender's own word (ADR 0356 D4), so it only ever says where the
-/// routine is from.
-enum SentRoutineLine {
+/// Where a routine or an exercise came from and when. The name is the sender's own word (ADR 0356 D4), so it only ever
+/// says where it's from.
+enum SentLine {
     /// On its page: *From Ade · added today*, or *Sent to you · added today* when the file gave no name.
     static func page(from sender: String?, added: Date, now: Date = .now, calendar: Calendar = .current,
                      locale: Locale = .current) -> String {
@@ -38,7 +33,8 @@ enum SentRoutineLine {
     }
 
     /// *today*, *yesterday*, *15 Dec*: lower-cased where it's a word, since it's inside a sentence.
-    private static func day(_ added: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
+    static func day(_ added: Date, now: Date = .now, calendar: Calendar = .current,
+                    locale: Locale = .current) -> String {
         let label = ShortDay.label(added, now: now, calendar: calendar, locale: locale)
         return ["Today", "Yesterday"].contains(label) ? label.lowercased() : label
     }

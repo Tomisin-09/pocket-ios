@@ -81,6 +81,7 @@ enum ArchiveFixture {
                        notes: "Slow, even, no buzz.",
                        tags: ["warm-up"],
                        presetSlug: "spider-walk",
+                       receivedFrom: "Ade",
                        isFavorite: true,
                        dateAdded: date,
                        lastPracticed: date,

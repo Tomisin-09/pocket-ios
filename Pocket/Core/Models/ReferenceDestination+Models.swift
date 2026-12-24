@@ -6,7 +6,8 @@ import Foundation
 extension ReferenceDestination {
     init(exercise: Exercise) {
         self.init(id: Self.key(.exercise, exercise.uid.uuidString), kind: .exercise,
-                  name: Self.displayName(exercise.name), lastPracticed: exercise.lastPracticed)
+                  name: Self.displayName(exercise.name), lastPracticed: exercise.lastPracticed,
+                  isSent: exercise.wasReceived ? true : nil)
     }
 
     init(routine: Routine) {

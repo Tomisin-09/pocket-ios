@@ -27,48 +27,11 @@ extension ExerciseDetailSheet {
     var shareToolbarItem: some ToolbarContent {
         // Leading, so the bar's title can centre between it and Done (ADR 0339 D1).
         ToolbarItem(placement: .topBarLeading) {
-            if PracticeLinkSending.isOn {
-                sendMenu
-            } else {
-                ShareLink(item: handover, preview: SharePreview(shareTitle)) {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .tint(PocketColor.practice)
-            }
+            ExerciseSendControl(file: handover, name: sharedName, tooBig: $tooBigForALink)
         }
     }
 
-    /// A link or a file (ADR 0392). A menu rather than a send screen of its own: a drill has nothing to leave out,
-    /// and goes without a name (ADR 0236 D7), so the way it goes is the only question. A `ShareLink` works in a
-    /// menu, as in the take menus; the link goes through `SharePresenter`, which gives each app the right half.
-    private var sendMenu: some View {
-        Menu {
-            Button("Send a link", systemImage: "link") {
-                if let link = PracticeLinkMessage(handover.payload) {
-                    SharePresenter.present(link)
-                } else {
-                    tooBigForALink = true
-                }
-            }
-            ShareLink(item: handover, preview: SharePreview(shareTitle)) {
-                Label("Send a file", systemImage: "doc")
-            }
-        } label: {
-            Image(systemName: "square.and.arrow.up")
-        }
-        .accessibilityLabel("Send this exercise")
-        .tint(PocketColor.practice)
-    }
-
-    /// What the share sheet calls it: the name **on screen** (ADR 0339 D3). Falls back rather than
-    /// showing an empty preview title — a drill can legitimately be saved unnamed, the same way a
-    /// routine can.
-    var shareTitle: String {
-        let title = sharedName.trimmingCharacters(in: .whitespaces)
-        return title.isEmpty ? "Practice exercise" : title
-    }
-
-    /// The name as the sheet shows it: the field, or the stored name while the field is empty, which is
+    /// The name as the sheet shows it (ADR 0339 D3): the field, or the stored name while the field is empty, which is
     /// what Done would keep.
     var sharedName: String { ExerciseRename.onScreen(typed: name, stored: exercise.name) }
 
@@ -83,13 +46,5 @@ extension ExerciseDetailSheet {
     /// Rebuilt on every pass of the view's body, which is why `SharedPracticeFile` holds the payload
     /// rather than encoded bytes: this maps one drill and stops. The JSON is written once, later,
     /// only if the player actually picks a destination.
-    var handover: SharedPracticeFile {
-        SharedPracticeFile(
-            payload: SharedPracticeBuilder.exercise(
-                exercise,
-                appVersion: SupportDiagnostics.currentAppVersion(bundle: Bundle.main),
-                name: sharedName,
-                notes: notes),
-            fileName: SharedPracticeFile.fileName(for: sharedName, fallback: "exercise"))
-    }
+    var handover: SharedPracticeFile { .exercise(exercise, name: sharedName, notes: notes) }
 }

@@ -39,7 +39,9 @@ struct SentRoutineView: View {
             }
         }
         .tint(PocketColor.practice)
-        .safeAreaInset(edge: .bottom) { if routine.hasPlayableBlock { panel } }
+        .safeAreaInset(edge: .bottom) {
+            if routine.hasPlayableBlock { SentStartPanel(kind: .routine, start: onStart) }
+        }
         .sheet(isPresented: $sending) { SendRoutineSheet(routine: routine) }
         // It asks nothing. It says which routine is being read, so that one's own reminder leaves it be (ADR 0387 D3).
         .asksBeforeLeaving(nil, in: routine.uid)
@@ -55,7 +57,7 @@ struct SentRoutineView: View {
 
     @ViewBuilder private var about: some View {
         Section {
-            Text(SentRoutineLine.page(from: routine.receivedFrom, added: routine.dateAdded))
+            Text(SentLine.page(from: routine.receivedFrom, added: routine.dateAdded))
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
                 .listRowBackground(PocketColor.background)
@@ -120,7 +122,9 @@ struct SentRoutineView: View {
     /// The only other delete is in the library, which is the plan's: without this one a routine kept could never go.
     private var deleteRow: some View {
         Section {
-            if typeSize.isAccessibilitySize, routine.hasPlayableBlock { sentence }
+            if typeSize.isAccessibilitySize, routine.hasPlayableBlock {
+                SentStartPanel.sentence(for: .routine).listRowBackground(PocketColor.background)
+            }
             Button("Delete routine", role: .destructive) { confirmingDelete = true }
                 .font(.futura(.body))
                 .listRowBackground(PocketColor.background)
@@ -134,42 +138,5 @@ struct SentRoutineView: View {
                     Text("Its songs and exercises stay in your library.")
                 }
         }
-    }
-
-    // MARK: - Start, and what it needs
-
-    private var panel: some View {
-        VStack(spacing: 12) {
-            // At the largest sizes the sentence goes into the list, so the blocks keep the screen and only Start stays.
-            if !typeSize.isAccessibilitySize {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "lock.fill")
-                        .foregroundStyle(PocketColor.practice)
-                        .accessibilityHidden(true)
-                    sentence
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Button(action: onStart) { RoutineStartLabel(systemImage: "lock.fill") }
-                .accessibilityLabel("Start routine")
-                .planLockedValue(true)
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 8)
-        .readableWidth()
-        .frame(maxWidth: .infinity)
-        .background(PocketColor.background)
-        .overlay(alignment: .top) {
-            Rectangle().fill(PocketColor.surfaceStandard).frame(height: 1)
-        }
-    }
-
-    private var sentence: some View {
-        Text("Practising is part of the plan. Reading this routine and keeping it are free.")
-            .font(.futura(.footnote))
-            .foregroundStyle(PocketColor.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .listRowBackground(PocketColor.background)
     }
 }

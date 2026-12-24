@@ -4,6 +4,8 @@
   (pricing, the Practice hub, the detail sheets). Built on `pocket-367-one-plan`. Still owed, outside
   the repo: App Store Connect, the sandbox device pass and the site (Consequences).
 - **Date:** 2026-10-17
+- **Amended by:** ADR 0399 (2026-12-24, Proposed) — **D2**: a shared exercise no longer waits: it's received, read and kept
+  without the plan, like a routine. **D3** and **D4** as 0393 has them, for its page.
 - **Amended by:** ADR 0393 (2026-12-24) — **D2**: a routine somebody sends is received, read and kept without the plan;
   running and changing it is the plan, and a shared exercise still waits. **D3**: a received routine's page isn't a wall, and
   its Start is. **D4**: *"no read-only mode"* has that one exception.

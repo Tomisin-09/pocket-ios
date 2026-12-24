@@ -94,7 +94,8 @@ ends unpack it with, `Pocket/Resources/practice-link-1.txt`, is frozen from the 
 every number to its editor's range, lists and text to a length, and no file read past 16 MB. The
 preview gives the sender's name as their own word, and a name claiming to be Red Moon isn't shown.
 **A routine somebody sent is read and kept without the plan (ADR 0393)**: `Routine.receivedFrom` marks it, `SentRoutineGate`
-opens it on a page to read in place of the wall, and `PracticeGate` lists it above Practice's.
+opens it on a page to read in place of the wall, and `PracticeGate` lists it above Practice's. One exercise sent on its own
+is the same (ADR 0399): `Exercise.receivedFrom`, `SentExerciseGate`, and a row in the same list (`SentToYou`).
 A drill's own content (its run, drawn notes, chords, strum pattern and beat row) is held to its
 editors' ranges wherever it is read (ADR 0356 D7, `DrillContentLimits`, applied by `Exercise`'s
 template accessors and `MetronomeSetup.decoding`), so a received file, a restored archive and the

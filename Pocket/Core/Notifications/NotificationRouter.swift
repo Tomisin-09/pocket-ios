@@ -21,16 +21,23 @@ import Observation
 final class NotificationRouter {
     static let shared = NotificationRouter()
 
-    /// The routine a tap asked for, until someone takes it. Observable, so a view already on screen
+    /// What there is to open: a reminder's routine, or the routine or exercise somebody just sent, from its *Added*
+    /// message (ADR 0393 D5, 0399).
+    enum Arrival: Equatable {
+        case routine(UUID)
+        case exercise(UUID)
+    }
+
+    /// What a tap asked for, until someone takes it. Observable, so a view already on screen
     /// reacts; readable on appear, so a **cold launch** — where the tap is delivered before any view
     /// exists — is the same code path rather than a second one.
-    private(set) var pendingRoutineUID: UUID?
+    private(set) var pending: Arrival?
 
     private init() {}
 
-    func open(routineUID: UUID) {
-        pendingRoutineUID = routineUID
-    }
+    func open(routineUID: UUID) { open(.routine(routineUID)) }
+
+    func open(_ arrival: Arrival) { pending = arrival }
 
     /// Take the pending route, if any, and clear it.
     ///
@@ -38,8 +45,8 @@ final class NotificationRouter {
     /// route means the routine is gone, and the correct behaviour is Home saying nothing (D6). This
     /// is D3's failure mode after the sweep has been missed, and it must degrade quietly rather
     /// than trap.
-    func consumeRoutineUID() -> UUID? {
-        defer { pendingRoutineUID = nil }
-        return pendingRoutineUID
+    func consume() -> Arrival? {
+        defer { pending = nil }
+        return pending
     }
 }

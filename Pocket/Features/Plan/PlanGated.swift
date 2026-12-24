@@ -4,7 +4,8 @@ import SwiftUI
 /// **A screen behind the plan** (ADR 0256 D3). The gated screen wraps its own body in this, so
 /// every route to it meets the same wall: a Home tile, a song's link, a reminder's tap, a shared
 /// exercise, and any door added later that nobody remembered to gate. Its callers don't change. A routine
-/// somebody sent has a page to read in front of its wall (`SentRoutineGate`, ADR 0393).
+/// or an exercise somebody sent has a page to read in front of its wall (`SentRoutineGate`, ADR 0393; `SentExerciseGate`,
+/// ADR 0399).
 ///
 /// Without the plan it draws the wall **in place of** the screen, and builds nothing behind it: the
 /// content closure is never called, so no audio starts, no task runs and no row is written. With the
