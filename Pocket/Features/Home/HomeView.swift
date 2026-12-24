@@ -155,9 +155,8 @@ struct HomeView: View {
             // Import a single song from the hub and it opens for practice.
             .navigationDestination(opening: $openingSong) { WaveformPracticeView(song: $0, context: context) }
             // Where a tapped reminder lands (ADR 0186 D6) — see `HomeView+Routines`.
-            .navigationDestination(isPresented: Binding(get: { openingRoutine != nil },
-                                                        set: { if !$0 { openingRoutine = nil } })) {
-                openedRoutineDestination
+            .navigationDestination(opening: $openingRoutine) {
+                RoutineDetailView(container: context.container, existing: $0)
             }
             // The "you've earned a name" invitation (ADR 0113). Offered once, full-screen, only
             // after the player has completed an exercise or captured a loop, and only if they
@@ -204,7 +203,7 @@ struct HomeView: View {
     /// A song from **+** opens over whatever is there, which with a sidebar can be a screen holding work.
     /// The person agreed to lose it when they tapped **+**; it goes now, not when the files opened.
     private func openImported(_ song: Song) {
-        root.leaveHeldWork()
+        root.makeWay()
         openingSong = song
     }
 

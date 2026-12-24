@@ -301,7 +301,8 @@ down against last week, and nothing anywhere that remarks on a gap.
 
 A saved routine can carry a **Reminder**: switch on **Remind me**, pick the days, pick the **Time**.
 Red Moon then says, on those days at that time, what is waiting — the routine's name and how many
-blocks it holds. Tapping it opens that routine.
+blocks it holds. Tapping it opens that routine. If that would close something
+you'd lose, a routine you're playing or words you haven't saved, Red Moon asks first.
 
 The footer tells you when the next one is due. Nothing else is ever said about it. **If you miss
 one, nothing happens** — no second reminder, no note of it, no number on the app icon, and nothing

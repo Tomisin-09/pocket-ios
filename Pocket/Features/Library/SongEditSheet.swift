@@ -67,7 +67,6 @@ struct SongEditSheet: View {
                 notesSection
                 statsSection
             }
-            .interactiveDismissDisabled(songChanged)
             .onAppear { if opened == nil { opened = fields } }
             .navigationTitle("Edit song")
             .navigationBarTitleDisplayMode(.inline)
@@ -82,6 +81,7 @@ struct SongEditSheet: View {
                 }
             }
         }
+        .sheetHoldsWork(songChanged, losing: LeaveWarning.changes)
         .presentationDetents([.large])
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }

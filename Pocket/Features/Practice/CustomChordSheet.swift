@@ -88,7 +88,6 @@ struct CustomChordSheet: View {
             }
             .padding()
             .readableWidthExceptTurnedPhone()
-            .interactiveDismissDisabled(hasUnkeptShape)
             .navigationTitle("Custom chord")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -104,6 +103,7 @@ struct CustomChordSheet: View {
                 }
             }
         }
+        .sheetHoldsWork(hasUnkeptShape, losing: LeaveWarning.new("chord"))
         .tint(PocketColor.practice)
         .hearStopsOnDisappear()
     }

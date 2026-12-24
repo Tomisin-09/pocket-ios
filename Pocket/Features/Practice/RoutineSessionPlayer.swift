@@ -86,6 +86,8 @@ final class RoutineSessionPlayer {
     var stageCount: Int { stages.count }
     var progressLabel: String { cursor.progressLabel }
     var isFinished: Bool { state == .finished }
+    /// Between the first block and the finish screen: what ✕ asks before it ends (ADR 0272).
+    var isInProgress: Bool { started && !isFinished }
 
     /// 1-based run within the current block, and whether another rep remains (ADR 0076). The player
     /// view keys each run screen on `currentRep` so a fresh rep restarts the drill, and shows

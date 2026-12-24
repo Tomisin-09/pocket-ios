@@ -152,7 +152,6 @@ struct ReferenceLinkEditor: View {
                 }
             }
             .disabled(written)
-            .interactiveDismissDisabled(linkChanged)
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .tint(accent)
@@ -176,6 +175,7 @@ struct ReferenceLinkEditor: View {
                 }
             }
         }
+        .sheetHoldsWork(linkChanged, losing: LeaveWarning.writing)
         .saveFailedAlert(isPresented: $saveFailed) { keep(retry()) }
     }
 

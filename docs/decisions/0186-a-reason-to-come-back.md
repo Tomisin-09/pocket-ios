@@ -6,6 +6,9 @@
   reminder does not, and D8 says plainly that they ship second on cost alone.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
+- **Amended by:** ADR 0387 (2026-12-24) — **D6**: what a tapped reminder does when something is already open. It
+  takes its place, and asks first when that would lose an edit or end a routine being played. The tap still lands
+  on the routine, by `uid`.
 - **Amended by:** ADR 0351 (2026-12-09) — the rejected alternative *a weekly or annual
   summary* is taken up for one month at a time: a recap on the Practice log, opened by the player and
   shared as a picture only if they choose. Tomisin reopened it. The objection is answered by what the

@@ -208,7 +208,6 @@ struct LoopEditSheet: View {
             // The backing-track hint's pointer (ADR 0220 D4): the toggle sits below the medium
             // detent's fold, so the sheet brings it into view rather than asking for a scroll.
             .modifier(ScrollsIntoView(id: Self.backingTrackRowID, when: pointsAtBackingTrack))
-            .interactiveDismissDisabled(loopChanged)
             .onAppear { if opened == nil { opened = fields } }
             .navigationTitle("Edit loop")
             .navigationBarTitleDisplayMode(.inline)
@@ -232,6 +231,7 @@ struct LoopEditSheet: View {
                 }
             }
         }
+        .sheetHoldsWork(loopChanged, losing: LeaveWarning.changes)
         .presentationDetents([.medium, .large])
         .sheet(isPresented: $showingJournal) {
             // Authorable again from song loops (ADR 0088, reversing 0058's waveform read-only) —

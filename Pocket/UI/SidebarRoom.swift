@@ -1,8 +1,8 @@
 import SwiftUI
 
-// What a screen in Home's stack says to the sidebar (ADR 0382 D3): I'm one of its rows; I need the room;
-// I'm holding work. All of them do nothing on a phone, and nothing in a sheet or a cover, which the sidebar is
-// behind.
+// What a screen says to the root (ADR 0382 D3): I'm one of the sidebar's rows; I need the room; I'm holding work.
+// The first two do nothing on a phone, and nothing in a sheet or a cover, which the sidebar is behind. The third
+// counts everywhere: a tapped reminder leaves any screen (ADR 0387).
 
 extension View {
     /// One of the sidebar's own screens. Where there's a sidebar there is no Back, since Home is a row in it,
@@ -22,10 +22,27 @@ extension View {
         modifier(TakesSidebarRoom(inBar: inBar))
     }
 
-    /// While `unsaved`, a sidebar row asks *Leave without saving?* before it leaves this screen. `onLeave`
-    /// runs if the person does, for anything the screen's own Cancel would have cleared up.
-    func holdsUnsavedWork(_ unsaved: Bool, losing: String, onLeave: @escaping () -> Void = {}) -> some View {
-        modifier(HoldsUnsavedWork(unsaved: unsaved, losing: losing, onLeave: onLeave))
+    /// While `unsaved`, a sidebar row or a tapped reminder asks *Leave without saving?* before it leaves this
+    /// screen. `onLeave` runs if the person does, for anything the screen's own Cancel would have cleared up.
+    func holdsUnsavedWork(_ unsaved: Bool, losing: String, in routineUID: UUID? = nil,
+                          onLeave: @escaping () -> Void = {}) -> some View {
+        asksBeforeLeaving(unsaved ? .unsaved(losing) : nil, in: routineUID, onLeave: onLeave)
+    }
+
+    /// The same, for something that isn't work to save and asks in words of its own: a routine being played. `nil`
+    /// asks nothing, but a routine's own screen says which it is for as long as it's up, whatever it asks.
+    func asksBeforeLeaving(_ question: LeaveQuestion?, in routineUID: UUID? = nil,
+                           onLeave: @escaping () -> Void = {}) -> some View {
+        modifier(AsksBeforeLeaving(question: question, routineUID: routineUID, onLeave: onLeave))
+    }
+
+    /// A sheet that keeps its work only on *Save* or *Done*. With some in it, a swipe can't close it (ADR 0343)
+    /// and a tapped reminder asks before it does (ADR 0387). Its *Cancel* asks for itself (`LeaveButton`).
+    ///
+    /// **Outside the sheet's own `NavigationStack`, never on the page in it**: a page that has another pushed over
+    /// it has disappeared, and what it held goes with it.
+    func sheetHoldsWork(_ unsaved: Bool, losing: String) -> some View {
+        interactiveDismissDisabled(unsaved).holdsUnsavedWork(unsaved, losing: losing)
     }
 }
 
@@ -66,19 +83,25 @@ private struct TakesSidebarRoom: ViewModifier {
     }
 }
 
-private struct HoldsUnsavedWork: ViewModifier {
-    let unsaved: Bool
-    let losing: String
+private struct AsksBeforeLeaving: ViewModifier {
+    let question: LeaveQuestion?
+    let routineUID: UUID?
     let onLeave: () -> Void
     @Environment(RootNavigation.self) private var root: RootNavigation?
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: unsaved, initial: true) { _, unsaved in
-                if unsaved { root?.hold(id, losing: losing, onLeave: onLeave) } else { root?.release(id) }
-            }
+            // Every time it appears, not only the first: a page pushed over this one lets go of it, and Back brings
+            // it here again with nothing changed.
+            .onAppear { hold(question) }
+            .onChange(of: question) { _, question in hold(question) }
             .onDisappear { root?.release(id) }
+    }
+
+    private func hold(_ question: LeaveQuestion?) {
+        guard question != nil || routineUID != nil else { root?.release(id); return }
+        root?.hold(id, asking: question, in: routineUID, onLeave: onLeave)
     }
 }
 

@@ -127,7 +127,6 @@ struct ExerciseShapeSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .readableRows()
-            .interactiveDismissDisabled(shapeChanged)
             .onAppear { if opened == nil { opened = shapeFields } }
             .navigationTitle("Edit shape")
             .navigationBarTitleDisplayMode(.inline)
@@ -145,6 +144,7 @@ struct ExerciseShapeSheet: View {
                                 onKeep: { resolveRhythmChange(keepingNoteSpeed: true) },
                                 onReMeasure: { resolveRhythmChange(keepingNoteSpeed: false) })
         }
+        .sheetHoldsWork(shapeChanged, losing: LeaveWarning.changes)
         .saveFailedAlert(isPresented: $saveFailed, retry: closeIfSaved)
         .pageSheet()
     }

@@ -116,6 +116,7 @@ struct ContactSupportSheet: View {
             .onAppear { focus = .message }
         }
         .interactiveDismissDisabled(state.isSending || hasMessage)
+        .holdsUnsavedWork(hasMessage, losing: LeaveWarning.writing)
     }
 
     /// Sends, and on failure **keeps the sheet open with every character intact**. Losing a written

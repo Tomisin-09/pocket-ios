@@ -66,7 +66,7 @@ struct EditPuzzlesSheet: View {
             }
         }
         .tint(PocketColor.practice)
-        .interactiveDismissDisabled(hasChanged)
+        .sheetHoldsWork(hasChanged, losing: LeaveWarning.changes)
         .saveFailedAlert(isPresented: $saveFailed, retry: closeIfSaved)
     }
 

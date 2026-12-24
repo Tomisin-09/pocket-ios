@@ -57,7 +57,6 @@ struct QuickJournalSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(PocketColor.background.ignoresSafeArea())
-            .interactiveDismissDisabled(hasWords)
             .navigationTitle("Quick note")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -69,6 +68,7 @@ struct QuickJournalSheet: View {
                 }
             }
         }
+        .sheetHoldsWork(hasWords, losing: LeaveWarning.writing)
         // Medium by default so the run screen stays half-visible behind it — this is an aside, not a
         // destination — and draggable to large for a longer note.
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)

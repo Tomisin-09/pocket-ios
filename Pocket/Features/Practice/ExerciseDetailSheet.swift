@@ -104,6 +104,13 @@ struct ExerciseDetailSheet: View {
         // On the stack, not its root: a pushed screen inherits the stack's environment and none of the
         // root's modifiers, so a tint on the root left every category screen in the system blue.
         .tint(PocketColor.practice)
+        // For a tapped reminder only (ADR 0387). The swipe isn't held: Done is this sheet's one button.
+        .holdsUnsavedWork(hasUnkeptDetails, losing: LeaveWarning.changes)
+    }
+
+    /// Something Done would keep. Not a freeform block's instructions, which save themselves.
+    private var hasUnkeptDetails: Bool {
+        name != exercise.name || mastery != exercise.mastery || (!isFreeform && notes != exercise.notes)
     }
 
     /// A freeform block's `notes` is not a note *about* an exercise — it **is** the exercise

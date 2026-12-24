@@ -35,6 +35,7 @@ private struct PendingReceive: Identifiable {
 /// making the pickers kind-specific would mean four doors to keep in step instead of one.
 private struct PracticeReceiveHost: ViewModifier {
     @Environment(\.modelContext) private var context
+    @Environment(RootNavigation.self) private var root: RootNavigation?
 
     @State private var pending: PendingReceive?
     @State private var failure: String?
@@ -50,8 +51,6 @@ private struct PracticeReceiveHost: ViewModifier {
     /// The song the *Added* alert can open: a shared audio file that landed somewhere Home couldn't open
     /// it (ADR 0273 D3), or a song somebody sent, which opens on Find the file (ADR 0355 D4).
     @State private var landedSong: Song?
-    /// The shared song open over whatever screen the player was on, after **Open** (D3).
-    @State private var playingShared: Song?
 
     func body(content: Content) -> some View {
         content
@@ -101,14 +100,14 @@ private struct PracticeReceiveHost: ViewModifier {
                 if let song = landedSong {
                     Button("Open") {
                         landedSong = nil
-                        playingShared = song
+                        root?.playingShared = song
                     }
                 }
                 Button("OK", role: .cancel) { landedSong = nil }
             } message: {
                 Text(landed ?? "")
             }
-            .modifier(SharedSongCover(song: $playingShared))
+            .modifier(SharedSongCover())
     }
 
     /// Read a file and offer what is in it — or say why not.

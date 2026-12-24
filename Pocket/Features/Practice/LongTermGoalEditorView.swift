@@ -83,7 +83,6 @@ struct LongTermGoalEditorView: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .interactiveDismissDisabled(goalChanged)
             .navigationTitle(existing == nil ? "New long-term goal" : "Edit long-term goal")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -101,6 +100,7 @@ struct LongTermGoalEditorView: View {
                 }
             }
         }
+        .sheetHoldsWork(goalChanged, losing: losing)
         .onAppear {
             loadExisting()
             if opened == nil { opened = fields }

@@ -53,9 +53,9 @@ struct RoutinePlayerView: View {
     /// *Save as a routine*. Fixed at the start, not read live: after a save the flag is `false`, and
     /// the place the button was is where the line saying it's in Routines goes.
     @State var startedTemporary: Bool
-    /// Whether **Leave this routine?** is up (ADR 0272). Every way out of a session in progress — the ✕
-    /// on a block or a rest, the exit on the Done screen — raises this rather than dismissing, so one
-    /// alert at the root serves them all.
+    /// Whether **Leave this routine?** is up (ADR 0272). Every way out on this screen — the ✕ on a block or a rest,
+    /// the exit on the Done screen — raises this rather than dismissing, so one alert at the root serves them all.
+    /// A tapped reminder isn't on this screen, and asks through `LeaveAlert`.
     @State var confirmingExit = false
     /// *Save as a routine* failed to save (ADR 0318).
     @State var saveFailed = false
@@ -122,12 +122,15 @@ struct RoutinePlayerView: View {
         // An alert, not a confirmation dialog (ADR 0272 D4): on iOS 26 a dialog is a popover pointing
         // at whatever it is attached to, and this one has three exits to serve. Centred, its Leave is
         // also not under the finger that just tapped ✕.
-        .alert("Leave this routine?", isPresented: $confirmingExit) {
-            Button("Keep practising", role: .cancel) {}
-            Button("Leave", role: .destructive) { dismiss() }
+        .alert(LeaveQuestion.routine.title, isPresented: $confirmingExit) {
+            Button(LeaveQuestion.routine.stay, role: .cancel) {}
+            Button(LeaveWarning.leave, role: .destructive) { dismiss() }
         } message: {
-            Text("Blocks you've finished stay in your practice log.")
+            Text(LeaveQuestion.routine.losing)
         }
+        // A tapped reminder is a way out too, and asks the same thing (ADR 0387). Its own reminder has nothing to
+        // open, from the tune-up question to the finish screen.
+        .asksBeforeLeaving(player.isInProgress ? .routine : nil, in: routine.uid)
         .onDisappear(perform: player.end)
     }
 

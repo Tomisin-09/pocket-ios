@@ -344,6 +344,18 @@ class UITestCase: XCTestCase {
         return inReach(element, in: app)
     }
 
+    /// Put the keyboard away via the app's own accessory button, so the nav bar is unobstructed and
+    /// the field has resigned first responder before anything is committed.
+    @MainActor
+    func dismissKeyboard(in app: XCUIApplication) {
+        let done = app.buttons["Dismiss keyboard"]
+        guard done.exists else { return }
+        // By coordinate: the checkmark lives in a window of its own (`KeyboardDismissAccessory`), which
+        // CI's XCTest finds but never judges hittable — gating on `isHittable` here made this a silent
+        // no-op on CI. See `KeyboardDismissUITests.tapCheckmark`.
+        done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    }
+
     // MARK: - The create flow (shared by the instrument and progression tests)
 
     @MainActor

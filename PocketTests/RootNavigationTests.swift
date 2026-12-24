@@ -40,7 +40,7 @@ final class RootNavigationTests: XCTestCase {
     func testAddingASongLeavesNothingUntilItComesIn() {
         let root = RootNavigation()
         var left = 0
-        root.hold(UUID(), losing: "form") { left += 1 }
+        root.hold(UUID(), asking: .unsaved("form")) { left += 1 }
         root.addSong()
         XCTAssertTrue(root.importingSong)
         XCTAssertEqual(left, 0, "opening the files threw the work away")
@@ -64,10 +64,10 @@ final class RootNavigationTests: XCTestCase {
         let form = UUID(), tab = UUID()
         var left: [String] = []
         XCTAssertNil(root.losing)
-        root.hold(form, losing: "form") { left.append("form") }
-        root.hold(tab, losing: "tab") { left.append("tab") }
-        XCTAssertEqual(root.losing, "tab", "the newest is the one on screen")
-        root.hold(tab, losing: "tab, changed") { left.append("tab") }
+        root.hold(form, asking: .unsaved("form")) { left.append("form") }
+        root.hold(tab, asking: .unsaved("tab")) { left.append("tab") }
+        XCTAssertEqual(root.losing, "tab form", "everything that would go, the newest first")
+        root.hold(tab, asking: .unsaved("tab, changed")) { left.append("tab") }
         root.release(form)
         XCTAssertEqual(root.losing, "tab, changed")
         root.show(.home)
@@ -215,17 +215,81 @@ final class RootShellTests: XCTestCase {
         XCTAssertEqual(root.sidebar.roomTakers, 0)
     }
 
+    /// A tapped reminder's routine has a door of its own beside the song's, and a song can be open when it comes
+    /// (ADR 0387).
+    func testARoutineOpensOverASong() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation()
+        let doors = Doors()
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: OpeningStack(root: root, doors: doors))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let title = { root.stack?.topViewController?.navigationItem.title }
+
+        try await settle { root.stack != nil }
+        doors.song = Song("Song")
+        try await settle { title() == "Song" }
+        doors.routine = Song("Routine")
+        try await settle { title() == "Routine" }
+        XCTAssertEqual(title(), "Routine")
+        // And back: whatever is under it, the routine isn't left marked open.
+        root.stack?.popViewController(animated: true)
+        try await settle { doors.routine == nil }
+        XCTAssertNil(doors.routine)
+        XCTAssertNotEqual(title(), "Routine")
+    }
+
+    /// With a screen the first routine pushed, a block, still on top of it: SwiftUI left the block standing over
+    /// the second routine.
+    func testARoutineOpensOverWhatTheLastOnePushed() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation()
+        let doors = Doors()
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: OpeningStack(root: root, doors: doors))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let titles = { root.stack?.viewControllers.dropFirst().map { $0.navigationItem.title } ?? [] }
+
+        try await settle { root.stack != nil }
+        root.leaveFromOutside { doors.routine = Song("First") }
+        try await settle { titles() == ["First"] }
+        doors.blocksOpened += 1
+        try await settle { titles() == ["First", "First's block"] }
+        XCTAssertEqual(titles(), ["First", "First's block"])
+        root.leaveFromOutside { doors.routine = Song("Second") }
+        try await settle { titles() == ["Second"] }
+        XCTAssertEqual(titles(), ["Second"])
+        // The second one's blocks open as the first's did.
+        doors.blocksOpened += 1
+        try await settle { titles() == ["Second", "Second's block"] }
+        XCTAssertEqual(titles(), ["Second", "Second's block"])
+    }
+
     fileprivate final class Song { let title: String; init(_ title: String) { self.title = title } }
 
     @MainActor @Observable fileprivate final class Doors {
         var song: Song?
+        var routine: Song?
+        /// Counted up to open a block of whatever is open.
+        var blocksOpened = 0
     }
 
     /// Keeps the title it was made with, as the song player keeps the song it was made with.
     private struct Player: View {
         @State private var title: String
+        @State private var showsBlock = false
+        @Environment(Doors.self) private var doors
         init(_ song: Song) { _title = State(initialValue: song.title) }
-        var body: some View { Text(title).navigationTitle(title) }
+        var body: some View {
+            Text(title)
+                .navigationTitle(title)
+                .onChange(of: doors.blocksOpened) { showsBlock = true }
+                .navigationDestination(isPresented: $showsBlock) {
+                    Text("Block").navigationTitle(title + "'s block")
+                }
+        }
     }
 
     private struct OpeningStack: View {
@@ -238,9 +302,11 @@ final class RootShellTests: XCTestCase {
                         Player(song)
                             .takesSidebarRoom()
                     }
+                    .navigationDestination(opening: $doors.routine) { Player($0) }
                     .background { EnclosingStack { root.stack = $0 } }
             }
             .environment(root)
+            .environment(doors)
         }
     }
 }

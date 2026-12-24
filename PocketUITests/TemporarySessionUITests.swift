@@ -209,12 +209,4 @@ final class TemporarySessionUITests: UITestCase {
         }
         XCTFail("the name field never took keyboard focus")
     }
-
-    /// By coordinate, for the reason `RoutineLibraryUITests.dismissKeyboard` gives.
-    @MainActor
-    private func dismissKeyboard(in app: XCUIApplication) {
-        let done = app.buttons["Dismiss keyboard"]
-        guard done.exists else { return }
-        done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    }
 }
