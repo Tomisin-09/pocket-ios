@@ -4,6 +4,38 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
+## Links: switch on — top priority (2026-12-24, ADR 0392)
+
+**The next thing to pick up** (Tomisin, 2026-12-24: *"We'll put this in the backlog as a top priority"*). Whether it makes 1.7
+isn't decided: 1.7 can go out sending files only, as it's built now.
+
+Sending a practice as a link is built and on in Debug builds only (`PracticeLinkSending.isOn`). What comes first, in order:
+
+1. **Two real phones.** Send a long link (one near 1,800 characters) through Messages, WhatsApp, Mail and whatever players
+   use. Is the whole address still one link, and does it arrive ending in the same eight characters? Nothing on a Mac can say.
+   **Started 2026-12-24:** Tomisin sent a routine to themselves in WhatsApp and in Messages from the iPhone, and each kept it
+   as one link to its last letter. Still to try: one near the limit, Mail, and reading it on a second device. The iPad can be
+   that device, and a `run-device.sh -s` build there also shows what someone without the plan sees.
+2. ~~**Say yes to the long link**, and to keeping the routine's own id in it (D3)~~, which can't be added to links already sent.
+   **Done 2026-12-24** (*"Long, nothing stored"*).
+3. **The website**, in one PR into `site`: the pages `/r`, `/e`, `/s`, `/c`, `/p` and `/t` (a routine, an exercise, a song, a
+   chord, a progression and a tab), `practice-link-1.txt` byte for byte, the association
+   file at `/.well-known/apple-app-site-association` with no redirect, and the privacy words. No canonical address and nothing
+   from anyone else on those pages: some apps swap a link for the canonical one, and any script there could read the practice.
+   **Built and tested** on `pocket-595-site-link-pages`, one commit on top of `site`, not pushed. Merging it puts it live.
+4. **Apple's portal:** tick Associated Domains on `click.decooperations.pocket`, then remake the App Store profile.
+5. **The entitlement** in `project.yml`, `applinks:www.redmoonpracticestudio.co.uk`. **Not before 4**: `run-device.sh` signs
+   automatically and would change the portal by itself, a release build would stop signing, and CI would show neither.
+6. Try it on a phone: Red Moon shut, open, and with a sheet up. Then turn it on in Release, with the manual, both privacy texts
+   and an amendment to 0392.
+
+**One thing on the site doesn't wait for links.** Sending a chord, a progression or a tab as a file goes out with the first
+release that has ADR 0394, and its privacy page (`app/privacy/` on `site`) must say by then that the three can be sent and
+carry your artist name, as `docs/privacy-policy.md` does.
+
+`practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
+the first release that sends any. After it, never.
+
 ## The player's screen re-lays out thousands of times when the device is slow (found 2026-12-20, on main)
 
 Opening a song while the simulator is starved of CPU can make UIKit log *Observation tracking feedback loop detected! …
@@ -38,30 +70,6 @@ does) and count **how many of three loaded runs loop**, with it and without, on 
 that test with eight `yes > /dev/null` burners going, then `xcrun simctl spawn <sim> log show --predicate 'process ==
 "Pocket" AND subsystem == "com.apple.UIKit" AND category == "ObservationTracking"'`. On a Mac short of memory eight burners
 stop the app launching at all: four are enough to slow it. Then Instruments on the phone, before calling it a device problem.
-
-## Links: switch on (2026-12-24, ADR 0392)
-
-Sending a practice as a link is built and on in Debug builds only (`PracticeLinkSending.isOn`). What comes first, in order:
-
-1. **Two real phones.** Send a long link (one near 1,800 characters) through Messages, WhatsApp, Mail and whatever players
-   use. Is the whole address still one link, and does it arrive ending in the same eight characters? Nothing on a Mac can say.
-2. **Say yes to the long link**, and to keeping the routine's own id in it (D3), which can't be added to links already sent.
-3. **The website**, in one PR into `site`: the pages `/r`, `/e`, `/s`, `/c`, `/p` and `/t` (a routine, an exercise, a song, a
-   chord, a progression and a tab), `practice-link-1.txt` byte for byte, the association
-   file at `/.well-known/apple-app-site-association` with no redirect, and the privacy words. No canonical address and nothing
-   from anyone else on those pages: some apps swap a link for the canonical one, and any script there could read the practice.
-4. **Apple's portal:** tick Associated Domains on `click.decooperations.pocket`, then remake the App Store profile.
-5. **The entitlement** in `project.yml`, `applinks:www.redmoonpracticestudio.co.uk`. **Not before 4**: `run-device.sh` signs
-   automatically and would change the portal by itself, a release build would stop signing, and CI would show neither.
-6. Try it on a phone: Red Moon shut, open, and with a sheet up. Then turn it on in Release, with the manual, both privacy texts
-   and an amendment to 0392.
-
-**One thing on the site doesn't wait for links.** Sending a chord, a progression or a tab as a file goes out with the first
-release that has ADR 0394, and its privacy page (`app/privacy/` on `site`) must say by then that the three can be sent and
-carry your artist name, as `docs/privacy-policy.md` does.
-
-`practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
-the first release that sends any. After it, never.
 
 ## The keyboard's ✓ covers *Update* on a song's notes (found 2026-12-23, on main)
 
