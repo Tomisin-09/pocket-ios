@@ -10,6 +10,8 @@ struct PlanWallView: View {
     /// The title, where it's more particular than the door's: a quiz's wall is titled with the quiz
     /// (ADR 0378 D9).
     var title: String?
+    /// What the player keeps without the plan, first (ADR 0393 D5).
+    var kept: AnyView?
     /// After Pay once over a renewing monthly (D5 step 2). The host presents Apple's manage sheet,
     /// because this view is replaced by the screen it guards the moment the purchase lands.
     let onPayOnceOverRenewal: () -> Void
@@ -24,6 +26,7 @@ struct PlanWallView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                if let kept { kept }
                 VStack(alignment: .leading, spacing: 10) {
                     Text(PlanWallCopy.headline(returning: returning, door: door))
                         .font(.futura(.title, weight: .semibold))

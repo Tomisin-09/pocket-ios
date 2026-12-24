@@ -4,7 +4,7 @@ import SwiftData
 
 /// A sent song to receive, for the UI test of the receive door (ADR 0236 D4): *Pack test* by Jack Trader,
 /// with a section marker and a loop, sent by *Tester*. Or, under `-receiveRoutinePack`, the routine *Pack
-/// routine* with that song (D6): a block on its loop and a block playing the whole song.
+/// routine* with that song (D6): *Pack drill*, a block on its loop and a block playing the whole song.
 ///
 /// Written by the code that writes a real one (`SharedSongBuilder`, `SharedPracticeBuilder`, then
 /// `ExportStaging.write`, as the send screens do), so it's a `.redmoonpractice` with no audio in it (ADR
@@ -15,6 +15,7 @@ enum ReceivedPackSeed {
 
     static let title = "Pack test"
     static let routineName = "Pack routine"
+    static let drillName = "Pack drill"
     static let sender = "Tester"
 
     /// The file to open at launch, when the launch asks for one.
@@ -35,7 +36,12 @@ enum ReceivedPackSeed {
         }
         let name = shooting ? shootRoutineName : routineName
         let sitting = Routine(name: name)
-        sitting.items = [RoutineItem.item(riff, order: 0), RoutineItem.item(song, order: 1)]
+        sitting.items = [RoutineItem.item(riff, order: 1), RoutineItem.item(song, order: 2)]
+        // Not in the manual's shoot, which has a routine of its own.
+        if !shooting {
+            let drill = Exercise.commandAnchored(name: drillName, command: 80, notesPerBeat: 2)
+            sitting.items.append(RoutineItem.item(drill, order: 0))
+        }
         let payload = SharedPracticeBuilder.routine(sitting, appVersion: version, senderName: from,
                                                     songs: [song])
         return write(payload, named: SharedPracticeFile.fileName(for: name))
@@ -77,7 +83,7 @@ enum ReceivedPackSeed {
         return song
     }
 
-    /// Take any received *Pack test* and *Pack routine* back out on a UI-test launch that didn't ask for
+    /// Take any received *Pack test*, *Pack routine* and *Pack drill* back out on a UI-test launch that didn't ask for
     /// one, so the next test finds the library it expects. By name, since a received song's id is minted
     /// fresh.
     @MainActor
@@ -87,8 +93,10 @@ enum ReceivedPackSeed {
               !arguments.contains(UITestHooks.receiveRoutinePackArgument) else { return }
         let songs = ((try? context.fetch(FetchDescriptor<Song>())) ?? []).filter { $0.title.hasPrefix(title) }
         let routines = ((try? context.fetch(FetchDescriptor<Routine>())) ?? []).filter { $0.name == routineName }
-        guard !songs.isEmpty || !routines.isEmpty else { return }
+        let drills = ((try? context.fetch(FetchDescriptor<Exercise>())) ?? []).filter { $0.name == drillName }
+        guard !songs.isEmpty || !routines.isEmpty || !drills.isEmpty else { return }
         routines.forEach(context.delete)
+        drills.forEach(context.delete)
         songs.forEach(context.delete)
         context.saveOrLog()
     }

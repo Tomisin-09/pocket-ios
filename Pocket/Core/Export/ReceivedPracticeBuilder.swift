@@ -49,13 +49,12 @@ struct ReceivedExercise: Equatable {
         return "\(meter) · \(subdivision.label)"
     }
 
-    /// Where the drill starts and what it is aiming at, in one line.
-    ///
-    /// `targetTempoOverride` wins where the author pinned one — it is a goal somebody set, not a
-    /// number anybody measured, which is why it crosses at all (ADR 0188 D5).
-    var tempoPlan: String {
-        let target = exercise.targetTempoOverride ?? exercise.targetTempo
-        return "\(exercise.currentTempo) → \(target) BPM"
+    /// Where the drill starts and what it is aiming at, in one line, **read off the drill that will land**. Never the
+    /// stored `targetTempo`: it's written once, when a drill is made, and nothing keeps it up (ADR 0075), so it promised a
+    /// tempo the drill that landed didn't climb to.
+    @MainActor var tempoPlan: String {
+        let drill = ReceivedRoutineBuilder.exercise(from: exercise)
+        return drill.includeReach ? "\(drill.command) → \(drill.reachTempo) BPM" : "\(drill.command) BPM"
     }
 
     /// A shared round of puzzles, read as the exercise will read it once it lands (ADR 0380 D5): `nil` for

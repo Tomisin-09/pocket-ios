@@ -46,6 +46,8 @@ enum SharedPracticeBuilder {
         // Where the sender kept it is not part of the routine (ADR 0210 D8) — the same call
         // `shareable(_ exercise:)` makes, for the same reason.
         record.folders = nil
+        // Nor is who sent it to them (ADR 0393 D4).
+        record.receivedFrom = nil
         // References do not cross in S1. Half of them are attachments (ADR 0167 phase 2) whose bytes
         // stay on the sender's device, and carrying only the URL-backed half would be a decision
         // ADR 0188's D4 table does not make. A link that ought to travel can be added here in one

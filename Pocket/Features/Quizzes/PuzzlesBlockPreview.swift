@@ -6,23 +6,32 @@ import SwiftUI
 struct PuzzlesBlockPreview: View {
     let exercise: Exercise
 
-    @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
-
     var body: some View {
         ScrollView {
-            if let content = exercise.quizContent {
-                SavedPuzzlesSummary(content: content, instrument: exercise.instrument,
-                                    spelling: NoteSpelling(rawValue: accidentalRaw) ?? .default)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 16)
-                    .readableWidth()
-            } else {
-                SavedPuzzlesNewerVersion()
-            }
+            PuzzlesRoundSummary(exercise: exercise)
+                .padding(.horizontal, exercise.quizContent == nil ? 0 : 16)
+                .padding(.bottom, exercise.quizContent == nil ? 0 : 16)
+                .readableWidth()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(exercise.name.isEmpty ? ExerciseTemplate.quiz.displayName : exercise.name)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// What a round of it asks, or that a newer app made it. Shared with the page a sent one is looked at on (ADR 0393 D6).
+struct PuzzlesRoundSummary: View {
+    let exercise: Exercise
+
+    @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
+
+    var body: some View {
+        if let content = exercise.quizContent {
+            SavedPuzzlesSummary(content: content, instrument: exercise.instrument,
+                                spelling: NoteSpelling(rawValue: accidentalRaw) ?? .default)
+        } else {
+            SavedPuzzlesNewerVersion()
+        }
     }
 }

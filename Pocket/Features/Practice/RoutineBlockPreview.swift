@@ -79,12 +79,7 @@ struct ExerciseBlockPreview: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
-                if let pattern = exercise.strumPattern { StrumPatternPreview(pattern: pattern) }
-                if let drill = exercise.fretboardDrill { FretboardExercisePreview(drill: drill) }
-                if let progression = exercise.chordProgression {
-                    ChordProgressionPreview(progression: progression)
-                }
-                if let sheet = exercise.strumChordSheet { StrumChordsPreview(sheet: sheet) }
+                ExerciseContentCards(exercise: exercise)
 
                 PracticeSettingsRow(summary: settingsPanel.summary.header, onOpen: openSettings)
                 stairs

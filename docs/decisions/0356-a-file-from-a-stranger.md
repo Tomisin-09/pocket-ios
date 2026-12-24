@@ -6,6 +6,9 @@
   **Slice 2 (D7), 2026-12-11:** a drill's own content is held too, decided by Tomisin (*"let's close
   the drill templates gap"*), built on `pocket-531-drill-template-ceilings`.
 - **Date:** 2026-12-10
+- **Amended by:** ADR 0393 (2026-12-24) — **D4**: a routine's preview gives the name without the build and the date when there
+  is a name, and a routine you keep says *From Ade*, which is where it's from and not who wrote it. A name claiming to be Red
+  Moon is still never shown.
 - **Amended by:** ADR 0392 (2026-12-24) — **D3**: a link has a cap of its own, 256 KB unpacked, and the same limits on every
   value past it. D6 stands, and is why a link holds its practice and nothing is stored.
 - **Amends:** ADR 0188 — **D1**: the receive door's distrust covers a file's **values** as well as its

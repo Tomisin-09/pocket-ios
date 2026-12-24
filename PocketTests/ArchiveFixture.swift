@@ -123,6 +123,7 @@ enum ArchiveFixture {
                       lastPracticed: date,
                       isFavorite: true,
                       presetSlug: nil,
+                      receivedFrom: "Ade",
                       items: items,
                       references: [])
     }

@@ -398,15 +398,16 @@ shared drill picked here lands in your exercises rather than your routines, and 
 loops lands in your library, and Red Moon says so.
 See [Handing one to somebody else](exercises.md#handing-one-to-somebody-else).
 
-Either way, the same thing happens next: Red Moon shows you **what is in the file before it lands** —
-its name, how many blocks and how many exercises, the sender's version and the day they wrote it, the
-name the sender gave (when they have an artist name), a **Songs** list when songs came with it, and a
-**Won't come across** list if any block plays a song that wasn't sent. **Add** puts it in your library;
-**Cancel** leaves nothing behind. Red Moon can't check who wrote a file, so the name is the sender's
+Either way, the same thing happens next: Red Moon shows you **what is in it before it lands**. You see
+its name, how many blocks it has and about how long they take, then every block in order, with an
+exercise's target tempo or the song a loop comes from. Under that is a **Songs** list when songs came
+with it, the sender's notes, and the name the sender gave (when they have an artist name). **Add** puts
+it in your library, and the message after it can **Open** it; **Cancel** leaves nothing behind. Red Moon
+can't check who wrote a file, so the name is the sender's
 own word, and every number in the file is held to what Red Moon's own screens allow before you see it.
 
 <!-- shot: routines/receive-routine | role: screen
-     | alt: Add this routine? for Low Road, start to finish, sent by Jack Trader, with its blocks, the sender's version and day, and Low Road under Songs
+     | alt: Add this routine? for Low Road, start to finish, sent by Jack Trader, with its two blocks listed, how long they take, and Low Road under Songs
      | state: seeded library, a routine sent with its song opened, before Add -->
 
 Songs that came with it land in your library too, with their loops and markers and without their
@@ -420,6 +421,13 @@ add.
 own ids, so renaming or reworking them touches nothing the sender has, and nothing already in your
 library is changed, merged over or replaced. Add the same file twice and you get two routines — the
 app never guesses that two things with the same name are the same thing.
+
+**You can keep a routine you were sent without the plan.** It's in **Practice**, under **Sent to you**.
+Open it to read through its blocks, look at its exercises, open its songs and loops, send it on, or
+delete it. **Start** needs the plan, and so does changing it. Once the plan starts, the same page has
+both.
+
+**See Help & FAQs: "What's free, and what is the plan for?"**
 
 Blocks whose songs weren't sent arrive as **skipped blocks that still say what they were** — *Chorus —
 Slow Bend*, in the sender's words, under *Skipped — not on this device*. The routine keeps its shape and

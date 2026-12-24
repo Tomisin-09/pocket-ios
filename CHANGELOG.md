@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **You can read and keep a routine someone sends you, with or without the plan** (ADR 0393). **Add this routine?** now lists
+  what's inside: every block with its target tempo or its song, about how long it takes, and the songs that come with it.
+  Without the plan you can add it, look through its blocks, open its songs and loops, and send it on. It's in **Practice**,
+  under **Sent to you**. **Start** needs the plan, and so does changing it. The *Added* message has an **Open** button now,
+  too.
 - **Send a routine as a link** (ADR 0392; Debug builds only for now). **Send this routine** starts with **Link | File**. A link
   holds the whole routine inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the
   message and Red Moon offers to add it. A routine too big for a link goes as a file, and the screen says so. A song's loops
@@ -588,6 +593,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **An exercise somebody sends you said the wrong target before you added it** (ADR 0393). *Add this exercise?* printed a
+  tempo from when the exercise was first made, and the one you got aimed lower. It says the one you get.
 - **Send this routine says that descriptions go** (ADR 0392). The routine's own description and each exercise's have always gone
   with it, but the screen listed *Your notes* under **Stays with you**.
 - **A reminder opens its routine whatever you have open** (ADR 0387). With one reminder's routine on screen, tapping

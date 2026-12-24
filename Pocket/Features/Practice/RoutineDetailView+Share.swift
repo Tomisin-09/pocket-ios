@@ -30,27 +30,38 @@ extension RoutineDetailView {
     var shareToolbarItem: some ToolbarContent {
         if !isEditing && isSaved {
             ToolbarItem(placement: .topBarTrailing) {
-                if SharedPracticeBuilder.songsPlayed(by: routine).isEmpty && !PracticeLinkSending.isOn {
-                    ShareLink(item: handover, preview: SharePreview(shareTitle)) {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .tint(PocketColor.practice)
-                } else {
-                    Button {
-                        sendingRoutine = true
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel("Send this routine")
-                    .tint(PocketColor.practice)
-                }
+                RoutineSendControl(routine: routine) { sendingRoutine = true }
             }
+        }
+    }
+}
+
+/// The send button, on the routine's own screen and on the page one you were sent is read on (ADR 0393): a routine goes on
+/// to somebody else with or without the plan (ADR 0209 D3).
+struct RoutineSendControl: View {
+    let routine: Routine
+    /// Opens **Send this routine**, where there's something to choose first.
+    let choosing: () -> Void
+
+    var body: some View {
+        if SharedPracticeBuilder.songsPlayed(by: routine).isEmpty && !PracticeLinkSending.isOn {
+            ShareLink(item: handover, preview: SharePreview(shareTitle)) {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .accessibilityLabel("Send this routine")
+            .tint(PocketColor.practice)
+        } else {
+            Button(action: choosing) {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .accessibilityLabel("Send this routine")
+            .tint(PocketColor.practice)
         }
     }
 
     /// What the share sheet calls it. Falls back rather than showing an empty preview title — a
     /// routine can legitimately be saved unnamed.
-    var shareTitle: String {
+    private var shareTitle: String {
         let name = routine.name.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? "Practice routine" : name
     }
@@ -61,10 +72,9 @@ extension RoutineDetailView {
     /// rather than encoded bytes: this walks the blocks and the exercises they name, and stops there.
     /// The JSON is written once, later, only if the player actually picks a destination.
     ///
-    /// Reads `routine` out of the **editing sandbox**, which is where this screen's routine always
-    /// lives — and is safe precisely because the control is hidden in edit mode, so what the sandbox
-    /// holds here is what the store holds.
-    var handover: SharedPracticeFile {
+    /// On the routine's own screen `routine` is the **editing sandbox's** copy, which is safe precisely because the
+    /// control is hidden in edit mode, so what the sandbox holds here is what the store holds.
+    private var handover: SharedPracticeFile {
         SharedPracticeFile(
             payload: SharedPracticeBuilder.routine(
                 routine,

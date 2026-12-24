@@ -7,6 +7,8 @@
   in the text below — D7's attachment rewrite and an unstated fact about song audio — and both
   corrections are recorded in its slice note rather than edited silently into the decisions.**
 - **Date:** 2026-09-03 (`pocket-293-import-both-doors`)
+- **Amended by:** ADR 0393 (A routine you were sent is yours to read, 2026-12-24) — **D9**: a routine's preview lists its
+  blocks, where it counted them. It's still shown before anything lands, and still says what won't play here.
 - **Amended by:** ADR 0392 (A practice travels in a link, 2026-12-24) — **D3**: a file is no longer the only way a practice
   goes from one phone to another. D1, D2, D4, D5 and D9 hold for a link too. Debug builds only until Tomisin says so.
 - **Amended by:** ADR 0236 — **D3**: a second file type, `.redmoonpack`, a zip for practice that

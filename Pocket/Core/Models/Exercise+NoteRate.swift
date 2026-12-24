@@ -85,6 +85,16 @@ extension Exercise {
         return "\(tempos) · \(rate.compactLabel)"
     }
 
+    /// What someone who was sent this drill reads (ADR 0393): the tempo it's heading for, *Target 74 BPM · 8ths*. The
+    /// number a run climbs to (`summitTempo`), never the old stored `targetTempo`, which nothing keeps up (ADR 0075). A
+    /// block of your own and a Puzzles exercise have no tempo to aim at, and say what they say everywhere else.
+    var targetLabel: String {
+        guard template != .freeform, template != .quiz else { return commandProgressLabel }
+        let target = "Target \(summitTempo) BPM"
+        guard let rate = commandNoteRate ?? noteRate else { return target }
+        return "\(target) · \(rate.compactLabel)"
+    }
+
     // MARK: - Rhythm changes (ADR 0121)
 
     /// The tempos a rhythm change has to carry across — the pure rescaler's input.

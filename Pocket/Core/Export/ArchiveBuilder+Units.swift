@@ -110,6 +110,7 @@ extension ArchiveBuilder {
             isFavorite: routine.isFavorite,
             presetSlug: routine.presetSlug,
             folders: routine.folders.sorted(),
+            receivedFrom: routine.receivedFrom,
             // `orderedItems` is the model's own play order (ADR 0066 R2) — `order`, with `uid` breaking
             // ties. Reusing it keeps the archive in the sequence the player authored rather than a
             // second opinion about it.

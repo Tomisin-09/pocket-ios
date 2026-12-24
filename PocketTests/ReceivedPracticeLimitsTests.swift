@@ -192,6 +192,15 @@ final class ReceivedPracticeLimitsTests: XCTestCase {
         XCTAssertFalse(unnamed.contains("gave their name"), unnamed)
     }
 
+    /// Under a routine's own list the name is enough, and with none the build and the date are all there is (ADR 0393 D2).
+    func testTheShortLineIsTheNameWhereThereIsOne() {
+        let date = ReceivedRoutineFixture.fixedDate
+        XCTAssertEqual(ReceivedProvenance.shortLine(senderName: "Ade", appVersion: "1.7 (16)", exportedAt: date),
+                       "The sender gave their name as Ade.")
+        XCTAssertEqual(ReceivedProvenance.shortLine(senderName: nil, appVersion: "1.7 (16)", exportedAt: date),
+                       ReceivedProvenance.line(senderName: nil, appVersion: "1.7 (16)", exportedAt: date))
+    }
+
     // MARK: - A drill's own content
 
     func testContentNestedPastAnyTemplateIsDropped() {

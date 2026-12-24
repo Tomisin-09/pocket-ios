@@ -101,12 +101,14 @@ extension HomeView {
                     JumpBackInCard(content: Self.content(song))
                 }
             case .routine(let routine):
+                // One somebody sent opens to read without the plan, so it wears no lock (ADR 0393).
+                let locked = plan.showsPlanLocks && !routine.wasReceived
                 NavigationLink {
                     RoutineDetailView(container: context.container, existing: routine)
                 } label: {
-                    JumpBackInCard(content: Self.content(routine), locked: plan.showsPlanLocks)
+                    JumpBackInCard(content: Self.content(routine), locked: locked)
                 }
-                .planLockedValue(plan.showsPlanLocks)
+                .planLockedValue(locked)
             case .exercise(let exercise):
                 NavigationLink {
                     // Through `ExerciseRunScreen`, never `ExerciseRunView` — it is the one place

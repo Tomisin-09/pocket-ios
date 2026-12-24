@@ -11,7 +11,8 @@ extension ReferenceDestination {
 
     init(routine: Routine) {
         self.init(id: Self.key(.routine, routine.uid.uuidString), kind: .routine,
-                  name: Self.displayName(routine.name), lastPracticed: routine.lastPracticed)
+                  name: Self.displayName(routine.name), lastPracticed: routine.lastPracticed,
+                  isSent: routine.wasReceived ? true : nil)
     }
 
     init(song: Song) {

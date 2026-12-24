@@ -46,6 +46,7 @@ final class ReferenceAttachRulesTests: XCTestCase {
         XCTAssertEqual(ReferenceAttachRules.footer(for: .lapsed),
                        "Your drills and routines are just as you left them. They open again with the plan.")
         XCTAssertNil(ReferenceAttachRules.footer(for: .onPlan))
-        XCTAssertEqual(ReferenceAttachRules.lockedCaption, "opens with the plan")
+        let drill = ReferenceDestination(id: "exercise:e", kind: .exercise, name: "Triad climb")
+        XCTAssertEqual(ReferenceAttachRules.lockedCaption(for: drill), "opens with the plan")
     }
 }
