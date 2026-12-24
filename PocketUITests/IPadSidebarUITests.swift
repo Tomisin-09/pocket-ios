@@ -187,8 +187,7 @@ final class IPadSidebarUITests: UITestCase {
         XCTAssertTrue(app.navigationBars["Library"].waitForExistence(timeout: Self.uiTimeout),
                       "a row didn't replace what Jump back in opened")
 
-        XCUIDevice.shared.press(.home)
-        app.activate()
+        leaveAndComeBack(to: app)
         let routine = app.navigationBars["Morning Routine"]
         XCTAssertTrue(routine.waitForExistence(timeout: Self.uiTimeout), "the reminder's routine didn't open")
         XCTAssertTrue(row("Home", in: app).isSelected, "the routine is one step from Home, and Home isn't marked")

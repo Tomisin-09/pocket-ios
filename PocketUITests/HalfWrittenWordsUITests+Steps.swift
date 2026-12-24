@@ -38,13 +38,15 @@ extension HalfWrittenWordsUITests {
         return app
     }
 
-    /// Then *Practice now*.
+    /// Then *Practice now*, and wait for its Start: it's greyed out until the loop has loaded, and a tap then is lost.
     @MainActor
     func openTheLoopTrainer() -> XCUIApplication {
         let app = openEditLoop()
-        let practise = app.buttons["Practice this loop now"]
+        let practise = app.buttons["Practice this loop now"], start = app.buttons["Start training routine"]
         XCTAssertTrue(scrollIntoReach(practise, in: app), "no Practice now in Edit loop")
-        XCTAssertTrue(tap(practise, until: app.buttons["Start training routine"], in: app), "the trainer didn't open")
+        XCTAssertTrue(tap(practise, until: start, in: app), "the trainer didn't open")
+        let loaded = expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: start)
+        XCTAssertEqual(XCTWaiter().wait(for: [loaded], timeout: 90), .completed, "the loop never loaded")
         return app
     }
 
