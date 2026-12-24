@@ -15,7 +15,7 @@ struct EarLoopRunView: View {
     let loop: Loop
     var routineContext: RoutineRunContext?
     @Environment(\.modelContext) private var modelContext
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     /// Takes are on in a routine ear block, matching the improvise block (ADR 0069 amendment): the
     /// ramped run screens keep their `routineContext == nil` gate because a take there belongs to a
     /// ramp, but a hummed line is worth hearing back wherever it was hummed.
@@ -24,7 +24,7 @@ struct EarLoopRunView: View {
     init(loop: Loop, routineContext: RoutineRunContext? = nil) {
         self.loop = loop
         self.routineContext = routineContext
-        _player = State(initialValue: ContinuousLoopPlayer(loop: loop))
+        _player = MadeOnce(wrappedValue: ContinuousLoopPlayer(loop: loop))
     }
 
     var body: some View {

@@ -268,12 +268,12 @@ struct EarTrainingView: View {
 struct EarTrainingSheet: View {
     let loop: Loop
     @Environment(\.dismiss) private var dismiss
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
 
     init(loop: Loop) {
         self.loop = loop
-        _player = State(initialValue: ContinuousLoopPlayer(loop: loop))
+        _player = MadeOnce(wrappedValue: ContinuousLoopPlayer(loop: loop))
     }
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
@@ -312,13 +312,13 @@ struct EarTrainingScreen: View {
     /// Open Name the notes at this note once the screen is up: a snag's line in the Journal leads here
     /// (ADR 0234 D7).
     var namingAt: Int?
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
 
     init(loop: Loop, namingAt: Int? = nil) {
         self.loop = loop
         self.namingAt = namingAt
-        _player = State(initialValue: ContinuousLoopPlayer(loop: loop))
+        _player = MadeOnce(wrappedValue: ContinuousLoopPlayer(loop: loop))
     }
 
     var body: some View {

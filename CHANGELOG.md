@@ -584,6 +584,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   another's did nothing, and with the Metronome up the routine opened behind it. A tapped reminder could also close a
   tab you were writing, a routine you were editing or one you were playing. It now opens its routine in place of
   what's there, and asks first if that would lose something.
+- **A song's player is made when you open the song** (ADR 0388). The Library used to make one for every song on screen,
+  each with its own audio engine, and make them all again after every save. Active listening, Improvise, the loop
+  trainer and *Watch it on the neck* did the same behind the screens that open them. Each is now made once, when it
+  opens.
 - **Restore brings a copy back.** In Settings ▸ Your data, *Restore this copy?* closed itself about a second after
   it opened, so nothing could be restored. It now stays until you choose. Afterwards the sizes on that page count
   what came back, and a reference picture is no longer counted as a recording. If your iPhone hasn't room for the

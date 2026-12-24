@@ -21,7 +21,7 @@ instead of playing the song through. The intent for this screen is the opposite:
 practice opens on the **whole song**, and you arm a loop deliberately.
 
 The model is recreated on each screen entry (it's `@State` built in the view's
-`init`) and torn down on exit, so "wipe on exit" is mostly handled by deallocation
+`init`; since ADR 0388 it's made when the screen first draws, still once a visit) and torn down on exit, so "wipe on exit" is mostly handled by deallocation
 today. But the lifecycle contract wasn't expressed anywhere, leaving it fragile to
 any future change that caches or reuses the model.
 

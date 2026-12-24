@@ -13,7 +13,7 @@ import UniformTypeIdentifiers
 /// `WaveformSections.swift`; shared chrome in `WaveformChrome.swift`.
 struct WaveformPracticeView: View {
 
-    @State private var model: WaveformPracticeModel
+    @MadeOnce private var model: WaveformPracticeModel
     // The window's layout (ADR 0382 D2): `.short` is the side-rail layout (ADR 0042). On an iPhone
     // that is landscape, as `verticalSizeClass` said before; an iPad never reports a compact one,
     // so it reads the window's size instead. Measured on this screen, which fills the window.
@@ -32,7 +32,7 @@ struct WaveformPracticeView: View {
     @State private var relinkAlert: RelinkAlert?
 
     init(song: Song, context: ModelContext) {
-        _model = State(initialValue: WaveformPracticeModel(song: song, context: context))
+        _model = MadeOnce(wrappedValue: WaveformPracticeModel(song: song, context: context))
     }
 
     private var playerLayout: SongPlayerLayout { SongPlayerLayout(window: windowLayout, width: playerSize.width) }

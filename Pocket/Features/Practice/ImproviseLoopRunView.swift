@@ -21,7 +21,7 @@ struct ImproviseLoopRunView: View {
     let loop: Loop
     var routineContext: RoutineRunContext?
     @Environment(\.modelContext) private var modelContext
-    @State private var player: ContinuousLoopPlayer
+    @MadeOnce private var player: ContinuousLoopPlayer
     /// Takes are on **inside the routine** here (ADR 0069 amendment): an improvise block is
     /// open-ended by construction, so the take is its only record. Ramped blocks stay gated.
     @State private var recorder = RecordingController()
@@ -29,7 +29,7 @@ struct ImproviseLoopRunView: View {
     init(loop: Loop, routineContext: RoutineRunContext? = nil) {
         self.loop = loop
         self.routineContext = routineContext
-        _player = State(initialValue: .improvising(over: loop))
+        _player = MadeOnce(wrappedValue: .improvising(over: loop))
     }
 
     var body: some View {

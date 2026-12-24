@@ -96,6 +96,13 @@ that paid for it.
       loudness averages every gated block, so two notes read 4 LU over the second alone only because
       they have two attacks. The loudest moment is what's heard as a level jumping. → ADR 0378 D6
 
+## Owning an engine
+
+- [ ] **Make an engine when its screen opens, never in a view's `init` or a stored default.** SwiftUI makes a
+      `NavigationLink`'s destination along with the row it's in, and runs a sheet's closure again with every change to
+      the screen under it. The Library made an engine for every song on screen, and all of them again after each save.
+      Hold it with `@MadeOnce` (`Pocket/UI/MadeOnce.swift`), and let `EnginesMadeOnOpeningTests` say so. → ADR 0388
+
 ## Testing
 
 - [ ] **Offline manual rendering has a race:** an event scheduled on a player node that is already
