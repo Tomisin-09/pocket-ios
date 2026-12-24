@@ -39,22 +39,25 @@ struct BandSetup: Equatable, Sendable {
     }
 
     /// The band as an exercise keeps and plays it (ADR 0368, 0369): the click on unless another part plays
-    /// (0368 D5, 0369 D7), so an exercise never keeps silence. Its drone follows the drill, never the chords
-    /// (0368 D4, 0369 D1), so it is kept saying so: read back, it keeps its own key, which the metronome's
-    /// rule for a drone that follows the chords would otherwise move to theirs.
-    var forExercise: BandSetup {
+    /// in its meter (0368 D5, 0369 D7, 0389 D3), so an exercise never keeps silence. Its drone follows the drill,
+    /// never the chords (0368 D4, 0369 D1), so it is kept saying so: read back, it keeps its own key, which the
+    /// metronome's rule for a drone that follows the chords would otherwise move to theirs.
+    func forExercise(beatsPerBar: Int) -> BandSetup {
         var kept = self
-        if !clickCanGoOff { kept.clickOn = true }
+        if !clickCanGoOff(beatsPerBar: beatsPerBar) { kept.clickOn = true }
         kept.drone.followsChords = false
         return kept
     }
 
     /// The band every exercise starts with (ADR 0368 D6): the click alone at full.
-    static let exerciseStart = BandSetup().forExercise
+    static let exerciseStart = BandSetup().forExercise(beatsPerBar: TimeSignature.standard.beats)
 
-    /// Whether the click may be off on an exercise (ADR 0368 D5, 0369 D7): only while the drone, the chords
-    /// or the drums play.
-    var clickCanGoOff: Bool { drone.isOn || chords.isOn || groove.isOn }
+    /// Whether the click may be off on an exercise of `beatsPerBar` (ADR 0368 D5, 0369 D7): only while the drone,
+    /// the chords or the drums play. Drums whose groove isn't in this meter rest, so they don't count (ADR 0389 D3).
+    func clickCanGoOff(beatsPerBar: Int) -> Bool {
+        drone.isOn || chords.isOn
+            || (groove.isOn && DrumGroove.named(groove.groove).fits(beatsPerBar: beatsPerBar))
+    }
 
     /// The parts by name, in the Mix page's order, for the words a preset is described in (D7, D8).
     enum Part: CaseIterable {

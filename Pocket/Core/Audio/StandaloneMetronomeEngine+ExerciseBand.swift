@@ -1,8 +1,9 @@
 import Foundation
 
 /// **An exercise's band on its run's engine** (ADR 0368, 0369): put on as stored, its drone and its chords
-/// following the drill, and read back for the run screen to keep. Only an engine built for an exercise (`BandHost.exercise`)
-/// takes it; the tempo preview and a freeform block share the engine type and keep the click alone (D8).
+/// following the drill, and read back for the run screen to keep. Only an engine built for an exercise
+/// (`BandHost.exercise`) takes it; the tempo preview and a freeform block share the engine type and keep the click
+/// alone (D8).
 extension StandaloneMetronomeEngine {
 
     /// Put an exercise's band on the engine: the drums, the drone in the drill's key while it follows the
@@ -53,7 +54,7 @@ extension StandaloneMetronomeEngine {
 
     /// The band as the exercise would keep it (`BandSetup.forExercise`): what *Save changes* compares and
     /// Start writes. The band every exercise starts with on an engine that doesn't play one.
-    var exerciseBand: BandSetup { bandSetup?.forExercise ?? .exerciseStart }
+    var exerciseBand: BandSetup { bandSetup?.forExercise(beatsPerBar: timeSignature.beats) ?? .exerciseStart }
 
     /// The Drone page's *Follow the drill's key* (D4). Turned off, the drone keeps the key it was playing,
     /// as the metronome's does when it stops following the chords: nothing jumps, and the key grid starts

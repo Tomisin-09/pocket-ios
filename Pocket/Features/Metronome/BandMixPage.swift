@@ -4,7 +4,7 @@ import SwiftUI
 /// parts against each other; the phone's volume sets the whole band.
 ///
 /// On an exercise (ADR 0368 D5, 0369 D7) the click goes off only while another part plays: with nothing
-/// else on, its power button is dimmed and a line under the first says why.
+/// else playing, its power button is dimmed and a line under the first says why (`clickStaysOnLine`).
 ///
 /// At the accessibility text sizes the page scrolls, with the faders at their shortest: the lines are read
 /// whole there, rather than cut short to leave the faders their room.
@@ -32,9 +32,7 @@ struct BandMixPage: View {
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Set each part against the others. Your phone's volume sets the whole band.")
-                if !engine.clickCanGoOff {
-                    Text("The click turns off while the drone, the chords or the drums play.")
-                }
+                if let line = engine.clickStaysOnLine { Text(line) }
             }
             .font(.futura(.footnote))
             .foregroundStyle(PocketColor.textSecondary)
@@ -149,5 +147,16 @@ private struct MixFader: View {
             @unknown default: break
             }
         }
+    }
+}
+
+extension StandaloneMetronomeEngine {
+    /// Why the click's button on the Mix page does nothing, or `nil` where it works. Drums that are switched on but
+    /// rest in this meter don't count as playing (ADR 0389 D3), and their own button is lit, so the line says so.
+    var clickStaysOnLine: String? {
+        if clickCanGoOff { return nil }
+        return groove?.settings.isOn == true
+            ? "The drums are resting, so the click stays on."
+            : "The click turns off while the drone, the chords or the drums play."
     }
 }

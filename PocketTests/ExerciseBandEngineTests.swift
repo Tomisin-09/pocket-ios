@@ -37,7 +37,8 @@ final class ExerciseBandEngineTests: XCTestCase {
         XCTAssertEqual(engine.groove?.settings, droneAndDrums().groove)
         XCTAssertEqual(engine.clickLevel, 0.4)
         XCTAssertTrue(engine.clickMuted, "the click off under the band")
-        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise, "what Save would write is what was stored")
+        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise(beatsPerBar: 4),
+                       "what Save would write is what was stored")
     }
 
     /// The drone plays the drill's key, never stored (D4): Save compares and writes its own key, so the
@@ -55,7 +56,7 @@ final class ExerciseBandEngineTests: XCTestCase {
                                                      notesPerBeat: 2)))
         engine.followDrill(of: exercise)
         XCTAssertEqual(drone.playedKey, 7, "the drill moved to G and the drone stayed")
-        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise, "a moved drill armed Save")
+        XCTAssertEqual(engine.exerciseBand, droneAndDrums().forExercise(beatsPerBar: 4), "a moved drill armed Save")
     }
 
     /// Turned off, the drone keeps the key it was playing, as the metronome's does when it stops following
@@ -83,6 +84,42 @@ final class ExerciseBandEngineTests: XCTestCase {
         let engine = StandaloneMetronomeEngine(band: .exercise)
         engine.setBand(of: exercise)
         XCTAssertEqual(engine.drone?.playedKey, 9)
+    }
+
+    /// A meter the drums rest in would leave nothing playing (ADR 0389 D3), so the click comes back.
+    func testAMeterTheDrumsRestInBringsTheClickBack() throws {
+        let engine = StandaloneMetronomeEngine(band: .exercise)
+        var band = BandSetup(clickOn: false, clickLevel: 0.4)
+        band.groove.isOn = true
+        engine.setBand(of: scaleInC(band: band))
+        XCTAssertTrue(engine.clickMuted, "under the drums the click may be off")
+        engine.setTimeSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
+        XCTAssertFalse(engine.clickMuted, "the exercise went silent")
+        XCTAssertEqual(engine.clickVoice.volume, engine.clickLevel, "and the click is heard again")
+        engine.setClickMuted(true)
+        XCTAssertFalse(engine.clickMuted, "it went off with nothing playing")
+    }
+
+    /// The drone keeps playing where the drums rest, so the click the player turned off stays off.
+    func testAMeterTheDrumsRestInLeavesTheClickOffUnderTheDrone() throws {
+        let engine = StandaloneMetronomeEngine(band: .exercise)
+        var band = BandSetup(clickOn: false, clickLevel: 0.4)
+        band.groove.isOn = true
+        band.drone.isOn = true
+        engine.setBand(of: scaleInC(band: band))
+        engine.setTimeSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
+        XCTAssertTrue(engine.clickMuted)
+    }
+
+    /// The Mix page's line about the click's dead button says which of the two reasons it is (ADR 0389 D3).
+    func testTheMixPageSaysWhyTheClickStaysOn() throws {
+        let engine = StandaloneMetronomeEngine(band: .exercise)
+        engine.setBand(of: scaleInC())
+        XCTAssertEqual(engine.clickStaysOnLine, "The click turns off while the drone, the chords or the drums play.")
+        try XCTUnwrap(engine.groove).change { $0.isOn = true }
+        XCTAssertNil(engine.clickStaysOnLine, "the drums play in 4/4, so the button works")
+        engine.setTimeSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
+        XCTAssertEqual(engine.clickStaysOnLine, "The drums are resting, so the click stays on.")
     }
 
     /// D5: with nothing else on the click can't go off, and turning the last other part off brings it back.

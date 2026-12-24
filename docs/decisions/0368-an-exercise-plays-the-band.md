@@ -9,6 +9,8 @@
   ramp view is hidden and I'm thinking its better as one row.."*); D2, D3 and D12 say so. The rest is
   mine, to settle with screenshots.
 - **Date:** 2026-12-14
+- **Amended by:** ADR 0389 (2026-12-24, Proposed) — D5: drums that rest in the exercise's meter don't count as playing, so
+  the click comes back.
 - **Amends:** ADR 0365 — D2's open question, what Backing becomes when a second row joins it, is
   answered: one row, Backing, opening the band sheet (D2); D3's Time & feel for an exercise becomes
   that sheet's Click page (D3); and D5's *the band still stays behind* ends for the click's mix, the

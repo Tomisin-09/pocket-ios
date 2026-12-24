@@ -13,15 +13,22 @@ final class MetronomeGrooveUITests: UITestCase {
         add(shot)
     }
 
+    /// Opens the metronome from Home and brings its Groove tile into view.
     @MainActor
-    func testAGroovePickedIsMarkedIsWhatTheTileSaysAndHasAFader() {
-        let app = launchApp()
+    private func openMetronome(in app: XCUIApplication) -> XCUIElement {
         let card = app.buttons["Metronome, standalone click and tempo trainer"]
         XCTAssertTrue(card.waitForExistence(timeout: Self.uiTimeout), "no Metronome tile on Home")
         XCTAssertTrue(scrollIntoView(card, in: app), "Metronome tile not reachable by scrolling")
         XCTAssertTrue(tap(card, until: app.buttons["Start"], in: app), "the metronome did not open")
         let tile = app.buttons["Groove settings"]
         XCTAssertTrue(scrollIntoView(tile, in: app), "no Groove tile in the band")
+        return tile
+    }
+
+    @MainActor
+    func testAGroovePickedIsMarkedIsWhatTheTileSaysAndHasAFader() {
+        let app = launchApp()
+        let tile = openMetronome(in: app)
         let play = app.switches["Play a groove"]
         XCTAssertTrue(tap(tile, until: play, in: app), "the Groove page did not open")
 
@@ -55,5 +62,33 @@ final class MetronomeGrooveUITests: UITestCase {
         app.navigationBars["The band"].buttons["Done"].tap()
         XCTAssertTrue(scrollIntoView(tile, in: app))
         XCTAssertEqual(tile.value as? String, "Off", "off again, as an earlier run found it")
+    }
+
+    /// A groove this Red Moon doesn't have isn't swapped for Rock: the tile and the page say so, and another can be
+    /// picked (ADR 0389). The launch arguments stand in for what a newer app left in the settings.
+    @MainActor
+    func testAGrooveFromANewerAppSaysSoAndCanBeReplaced() {
+        let app = launchApp(extraArguments: ["-metronomeGroove", "samba", "-metronomeGrooveOn", "YES"])
+        let tile = openMetronome(in: app)
+        XCTAssertEqual(tile.value as? String, "Needs a newer Red Moon")
+        snapshot("groove-newer-tile", in: app)
+        let play = app.switches["Play a groove"]
+        XCTAssertTrue(tap(tile, until: play, in: app), "the Groove page did not open")
+        let line = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH 'This groove came from a newer Red Moon'")).firstMatch
+        XCTAssertTrue(line.waitForExistence(timeout: Self.uiTimeout), "the page doesn't say why the drums rest")
+        let rock = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rock'")).firstMatch
+        XCTAssertFalse(rock.isSelected, "Rock isn't what was picked")
+        snapshot("groove-newer-page", in: app)
+
+        rock.tap()
+        XCTAssertTrue(rock.isSelected, "Rock is marked once picked")
+        XCTAssertTrue(waitForDisappearance(of: line), "the line stays once a groove it has is picked")
+        app.navigationBars["The band"].buttons["Done"].tap()
+        XCTAssertTrue(scrollIntoView(tile, in: app))
+        XCTAssertEqual(tile.value as? String, "Rock")
+
+        XCTAssertTrue(tap(tile, until: play, in: app), "the Groove page did not open again")
+        XCTAssertTrue(turnOff(play, in: app), "the drums didn't turn off")
     }
 }

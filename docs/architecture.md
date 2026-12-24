@@ -641,7 +641,9 @@ beats `MetronomeTimeline.Fill.beats` reports: an *and* on `Beat.andSample`, so r
 the click's do, and a triplet by `Beat.framesPerBeat`, so jazz's skip stays where it is written.
 Unlike the drone and the chords, the drums come in on the first downbeat **including** a count-in's:
 the count-in is the click and the drums. Turned on, or given a new groove, while playing, they wait
-for the next downbeat; in a meter the groove isn't written in they rest. `Beat.withdrawal`, what click
+for the next downbeat; in a meter the groove isn't written in they rest, and so does a groove this build hasn't
+got, which keeps its name (`DrumGroove.Name` is open, ADR 0389). `GrooveStanding` (pure) says which, for the tile and
+the page, and on an exercise drums that rest don't let the click go off. `Beat.withdrawal`, what click
 withdrawal leaves of the beat's bar, read from the click's own cycle origin, thins them as it thins
 the click: a bar kept to its downbeat keeps the groove's hits on beat 1, and a silent bar has none.
 The hi-hat is one instrument, so a stroke stops the one before over 30 ms; off, Pause and Stop stop

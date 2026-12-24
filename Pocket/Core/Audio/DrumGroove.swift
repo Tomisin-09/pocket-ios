@@ -40,9 +40,23 @@ struct DrumSound: Hashable, Sendable {
 /// The producer's grooves join these as more tables.
 struct DrumGroove: Identifiable, Equatable, Sendable {
 
-    enum Name: String, CaseIterable, Sendable {
-        case rock
-        case jazz
+    /// A groove's name, as the app settings, presets and exercises store it (ADR 0389 D1). Not a closed list: a name
+    /// this build hasn't got is kept as it came, so a newer Red Moon's groove rests here and is written back unchanged.
+    struct Name: RawRepresentable, Hashable, Sendable {
+        let rawValue: String
+
+        /// One of the app's own names.
+        init(_ name: String) { rawValue = name }
+
+        /// A stored name, from app settings, a backup or a file someone sent: held to a sensible length (ADR 0356
+        /// D7). `nil` reads as the default, as an unreadable field does.
+        init?(rawValue: String) {
+            guard (1...40).contains(rawValue.utf8.count) else { return nil }
+            self.rawValue = rawValue
+        }
+
+        static let rock = Name("rock")
+        static let jazz = Name("jazz")
     }
 
     /// Where in its beat a hit falls.
@@ -87,13 +101,25 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
 
     static let all: [DrumGroove] = [.rock, .jazz]
 
+    /// The groove by its stored name. One this build hasn't got comes back empty and in no meter, so it rests
+    /// wherever a groove is asked whether it fits, and keeps its name.
     static func named(_ name: Name) -> DrumGroove {
-        all.first { $0.id == name } ?? .rock
+        all.first { $0.id == name }
+            ?? DrumGroove(id: name, title: "", detail: "", beatsPerBar: 0, hits: [], trimDecibels: 0)
     }
 
     /// Whether it's written in a meter of `beats` a bar: 4/4 only, for now (ADR 0361 D2). A groove that
     /// doesn't fit doesn't play.
     func fits(beatsPerBar beats: Int) -> Bool { beatsPerBar == beats }
+
+    /// Its meter by name, "4/4", for the Groove page.
+    var meterName: String { TimeSignature.presets.first { $0.beats == beatsPerBar }?.name ?? "" }
+
+    /// What the Groove page lists in a meter (ADR 0389 D2): the grooves that play in it, or every one where none do.
+    static func choices(beatsPerBar: Int, among grooves: [DrumGroove] = DrumGroove.all) -> [DrumGroove] {
+        let here = grooves.filter { $0.fits(beatsPerBar: beatsPerBar) }
+        return here.isEmpty ? grooves : here
+    }
 
     /// Every sound any groove plays: what the drums' bank loads.
     static var allSounds: Set<DrumSound> { all.reduce(into: []) { $0.formUnion($1.sounds) } }

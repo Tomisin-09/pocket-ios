@@ -324,7 +324,8 @@ The page has:
 Rock's *ands* swing when the click's eighths do: set **Subdivision** to **Eighths** and choose a
 **Swing** in **Time & feel** for a shuffle. Jazz always swings. Both grooves are in 4/4: in any other
 meter the tile says so, *None in 3/4 yet*, and so does the page, and the drums rest until the
-metronome is back in 4/4.
+metronome is back in 4/4. A groove from a newer Red Moon rests as well, and the tile says it needs a newer Red Moon:
+update the app, or pick another.
 
 With click withdrawal on, the drums thin out with the click: a bar that keeps only its downbeat keeps
 only the groove's hits on beat 1, and a bar the click leaves silent is silent for the drums too. While

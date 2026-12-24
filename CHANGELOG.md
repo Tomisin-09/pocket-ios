@@ -123,7 +123,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   with a root) the drone follows it: **Follow the drill's key** is on, and moving the drill to another
   key in **Edit shape** takes the drone with it. Turned off, or on a drill with no key, the drone keeps
   a key of its own. **Mix** sets the click against the drone and the drums, and the click can go off
-  only while one of them plays. As on the metronome, the drone comes in after the count-in, the drums
+  only while one of them plays. If only the drums do, a meter they rest in brings it back on (ADR 0389). As on the metronome, the drone comes in after the count-in, the drums
   play the count-in, and recording a take through the speaker turns the drone down. The changes wait
   for **Save changes** or Start, and the drill then plays its band wherever it runs, a routine's block
   included. An exercise's band is its own: changing it leaves the metronome's alone. **Save as
@@ -181,7 +181,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   come in at the next downbeat. Rock's *ands* swing when the click's eighths do, and jazz always
   swings. With click withdrawal on, the drums thin out with the click; while a take records they keep
   their level, as the click does. Both grooves are in 4/4: in another meter the drums rest, and the
-  tile says so. **Mix** has a fader for the drums. It starts on Rock, at 80%, and off. Free.
+  tile says so. A groove from a newer Red Moon, in a backup or an exercise someone sent you, rests too: the tile says it
+  needs a newer Red Moon, and the exercise keeps it (ADR 0389). **Mix** has a fader for the drums. It starts on Rock, at 80%, and off. Free.
 - **Set a loop's command tempo from the song player** (ADR 0359). While a loop is running, a line
   under the speed slider shows its command tempo, the fastest speed you play it cleanly, and a button
   names the speed you're playing at: **Set 92% as command**. Tap it when the loop sounds clean, and

@@ -64,7 +64,7 @@ final class DrumGrooveTests: XCTestCase {
 
     func testAGrooveIsFoundByName() {
         XCTAssertEqual(DrumGroove.named(.jazz), .jazz)
-        XCTAssertEqual(DrumGroove.Name.allCases.map { DrumGroove.named($0).id }, DrumGroove.Name.allCases)
+        XCTAssertEqual(DrumGroove.all.map { DrumGroove.named($0.id) }, DrumGroove.all)
     }
 
     // MARK: - Settings (D9)
@@ -90,10 +90,26 @@ final class DrumGrooveTests: XCTestCase {
         XCTAssertEqual(GrooveSettings.load(from: store), GrooveSettings(isOn: true, level: 0.35, groove: .jazz))
     }
 
-    func testAGrooveThisBuildDoesntKnowFallsBackAlone() throws {
+    /// ADR 0389 D1: it used to read as Rock, play it, and be written back as Rock.
+    func testAGrooveThisBuildHasntGotKeepsItsNameAndRests() throws {
         let store = try defaults("unknown")
         GrooveSettings(isOn: true, level: 0.5, groove: .jazz).save(to: store)
-        store.set("bossa", forKey: AppSettings.Key.groove)
-        XCTAssertEqual(GrooveSettings.load(from: store), GrooveSettings(isOn: true, level: 0.5, groove: .rock))
+        store.set("samba", forKey: AppSettings.Key.groove)
+        let settings = GrooveSettings.load(from: store)
+        XCTAssertEqual(settings, GrooveSettings(isOn: true, level: 0.5, groove: DrumGroove.Name("samba")))
+        XCTAssertFalse((0...16).contains { DrumGroove.named(settings.groove).fits(beatsPerBar: $0) && $0 > 0 })
+        XCTAssertTrue(DrumGroove.named(settings.groove).hits.isEmpty)
+        store.removeObject(forKey: AppSettings.Key.groove)
+        settings.save(to: store)
+        XCTAssertEqual(store.string(forKey: AppSettings.Key.groove), "samba", "written back as it came")
+    }
+
+    func testANameThatIsEmptyOrTooLongReadsAsRock() throws {
+        let store = try defaults("odd")
+        for name in ["", String(repeating: "a", count: 41)] {
+            store.set(name, forKey: AppSettings.Key.groove)
+            XCTAssertEqual(GrooveSettings.load(from: store).groove, .rock, name)
+        }
+        XCTAssertNotNil(DrumGroove.Name(rawValue: String(repeating: "a", count: 40)))
     }
 }

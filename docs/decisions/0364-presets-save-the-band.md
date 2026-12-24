@@ -7,6 +7,8 @@
   agreed on 2026-12-09 when the redesign was chosen: *a metronome preset saves all the band settings,
   not only the tempo and the bar*.
 - **Date:** 2026-12-13
+- **Amended by:** ADR 0389 (2026-12-24, Proposed) — D9: a groove this build doesn't know keeps its name and rests, rather
+  than reading as its default. The rest of D9 stands.
 - **Amends:** ADR 0346 — D1: a preset keeps the band, the subdivision and the swing as well as the
   tempo and the bar, which settles D1's open question about the subdivision. D3: loading puts all of
   it on the metronome, not only the tempo and the meter; a running ramp still stops. D4: *Update*

@@ -8,6 +8,8 @@
 - **Date:** 2026-12-12
 - **Amended by:** ADR 0363 (2026-12-13) — its open question, the drums in the playing view, is settled:
   the Groove is a switch in the band row, and its lanes are not drawn (0363 D5). The rest stands.
+- **Amended by:** ADR 0389 (2026-12-24, Proposed) — D1: a groove's name is no longer a closed list. D9: what the tile and
+  the page say when the groove picked rests. Rock, Jazz and the rest stand.
 - **Relates to:** 0353 (the band: its Groove tile and page join D3 and D5) · 0357 (the CC0 kit and the
   cut it ships from) · 0358 (the keys' renderer and voice, which the drums now share, and Sound credits)
   · 0360 (the count-in and the take, whose *Not decided here* left the drums to this ADR) · 0132 (click

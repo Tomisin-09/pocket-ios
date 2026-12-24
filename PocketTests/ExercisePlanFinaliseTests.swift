@@ -201,7 +201,7 @@ final class ExercisePlanFinaliseTests: XCTestCase {
         let exercise = try XCTUnwrap(plan.finalise(in: context))
         try context.save()
 
-        XCTAssertEqual(exercise.band, carried.forExercise)
+        XCTAssertEqual(exercise.band, carried.forExercise(beatsPerBar: 4))
         XCTAssertTrue(exercise.band.chords.isOn, "the metronome's chords stayed behind")
         XCTAssertEqual(exercise.band.chords.loop, band.chords.loop)
         XCTAssertTrue(exercise.band.drone.isOn)
