@@ -7,7 +7,8 @@ extension Song {
     /// The ids the generated arpeggio plays under: the demo's, and in a debug build the copy of it
     /// `NamingPieceSeed` seeds for the UI tests, under an id of its own.
     #if DEBUG
-    static let generatedSampleIDs: Set<String> = [sampleSourceID, NamingPieceSeed.sourceID]
+    static let generatedSampleIDs: Set<String> = [sampleSourceID, NamingPieceSeed.sourceID,
+                                                  ReceivedPackSeed.ownSourceID]
     #else
     static let generatedSampleIDs: Set<String> = [sampleSourceID]
     #endif

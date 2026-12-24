@@ -43,9 +43,7 @@ struct ReceivedSongPreviewSheet: View {
                 }
 
                 Section {
-                    Text("Its loops come with their speeds and ramps. The audio doesn’t come with it: open the "
-                         + "song and choose your own copy of the recording to play it. The sender’s pieces, "
-                         + "mastery and practice history stayed with them.")
+                    Text(Self.comesWithoutAudio)
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textSecondary)
                         .listRowBackground(PocketColor.background)
@@ -69,6 +67,11 @@ struct ReceivedSongPreviewSheet: View {
             }
         }
     }
+
+    /// Said wherever a song can land as one of its own.
+    static let comesWithoutAudio = "Its loops come with their speeds and ramps. The audio doesn’t come with it: open "
+        + "the song and choose your own copy of the recording to play it. The sender’s pieces, mastery and practice "
+        + "history stayed with them."
 
     /// *Sent from Red Moon 1.3 on …. The sender gave their name as Tomisin.*: on this door, the only
     /// provenance there is (D7). The name is the file's word, not a fact, and reads as one (ADR 0356 D4).

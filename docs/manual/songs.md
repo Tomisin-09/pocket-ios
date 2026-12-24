@@ -209,14 +209,42 @@ copy is a different length from the sender's, Red Moon says the loops may not li
 a different version or edit. A *practice pack* from an older version of Red Moon opens the same way,
 and any audio inside it isn't used.
 
-Nothing you already have is changed. If you already have a song with the same title, the new one is
-named after whoever sent it, like *Low Road - Tomisin copy*, or *Low Road - copy* if they have no
+Nothing you already have is changed. If you already have a song with the same title and add this one
+beside it, the new one is named after whoever sent it, like *Low Road - Tomisin copy*, or *Low Road - copy* if they have no
 artist name, and the screen says so before you add it. Receive the same song again and it's numbered:
 *Low Road - Tomisin copy 2*.
 
 <!-- shot: songs/receive-song | role: screen
-     | alt: Add this song? for Slow Bend sent by Jack Trader, with its loops, markers and tempo, and a note that it will be added as a copy since the library already has a Slow Bend
-     | state: seeded library, a Slow Bend sent by Jack Trader opened, before Add -->
+     | alt: Add this song? for Low Road sent by Jack Trader, with its loops, markers and tempo, and a note that the audio doesn't come with it
+     | state: seeded library, a Low Road sent by Jack Trader opened, before Add -->
+
+### If you already have the song
+
+Red Moon asks where its loops and markers should go. **Put them on my Binta** adds them to your own song, so
+you can play them straight away: your recording is already there. Your own loops, markers, tempo and
+practice stay as they are. **Add as a separate song** does what's described above. Red Moon goes by the
+title, the artist and the length, so if it isn't sure it says *You have a song called Binta* and leaves
+**Add as a separate song** picked.
+
+Everything in the file is ticked. Untick anything you don't want. One you already have, by name and place,
+starts unticked and says *You have this one*. A loop whose name you already use is named after the sender,
+like *Loop 1 - Ade copy*.
+
+<!-- shot: songs/receive-loops | role: screen
+     | alt: Add these loops? for Slow Bend, with Put them on my Slow Bend picked over Add as a separate song, and the sender's loops and markers ticked
+     | state: seeded library, a Slow Bend with loops of its own sent by Jack Trader opened, before Next -->
+
+If your recording is more than a second longer or shorter than theirs, **Next** opens **Check they line
+up**. Play a loop, then tap **Earlier** or **Later** until it starts where it should. Everything moves
+together, a tenth of a second at a time, and you can hold the button to keep going. Tap another of their loops in the list
+to hear that one. One move can't fix a recording at another speed, such as a live version: add that one as
+a separate song.
+
+**Undo** on the confirmation takes back what was just added, and nothing else.
+
+<!-- shot: songs/line-up | role: screen
+     | alt: Check they line up, with the sent loops drawn over the player's own recording, Earlier and Later either side of how far they've moved, Play, and the list of what the song will have
+     | state: seeded library, a Slow Bend sent by Jack Trader opened, Next tapped -->
 
 ## Mapping the song
 

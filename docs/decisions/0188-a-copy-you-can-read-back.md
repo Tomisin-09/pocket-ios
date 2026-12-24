@@ -7,6 +7,9 @@
   in the text below — D7's attachment rewrite and an unstated fact about song audio — and both
   corrections are recorded in its slice note rather than edited silently into the decisions.**
 - **Date:** 2026-09-03 (`pocket-293-import-both-doors`)
+- **Amended by:** ADR 0395 (Loops you're sent can go on the song you already have, 2026-12-24) — **D1**: an id in a file
+  may be compared with the library's, to choose what to ask. It's still never written, and what lands still has ids of its
+  own. **D6** stands.
 - **Amended by:** ADR 0393 (A routine you were sent is yours to read, 2026-12-24) — **D9**: a routine's preview lists its
   blocks, where it counted them. It's still shown before anything lands, and still says what won't play here.
 - **Amended by:** ADR 0392 (A practice travels in a link, 2026-12-24) — **D3**: a file is no longer the only way a practice

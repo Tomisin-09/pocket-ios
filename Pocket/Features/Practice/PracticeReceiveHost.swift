@@ -1,25 +1,6 @@
 import SwiftData
 import SwiftUI
 
-/// A decoded file waiting for the player's yes (ADR 0188 D9).
-///
-/// A wrapper with its own `id` rather than making the payload `Identifiable`: two files can hold
-/// byte-identical practice, and `.sheet(item:)` reads identity as "is this the same presentation". A
-/// per-arrival id means opening the same file twice presents twice, which is what D1's "produces a
-/// second copy, on purpose" implies at the presentation layer too.
-private struct PendingReceive: Identifiable {
-    let id = UUID()
-    let practice: ReceivedPractice
-    /// What each received song will be called here (ADR 0236 D5), worked out against the library once,
-    /// when the preview opens: the one song of a song share, or a routine's songs in the order it carries
-    /// them. Empty for anything else.
-    var songTitles: [String] = []
-    /// What a routine will hold once it's added (ADR 0393 D2), worked out once too. Empty for anything else.
-    var contents = ReceivedRoutineContents()
-    /// What **Add** will do with a chord, a progression or a tab (ADR 0394 D5), worked out once too. `nil` for anything else.
-    var toolkit: ToolkitLanding?
-}
-
 /// The app's **inbound door** for `.redmoonpractice` files (ADR 0188 S2, ADR 0209 D4) — both doors,
 /// every payload kind — for `.redmoonpack`s a build from 1.4 to 1.6.1 sent, read for their practice and
 /// never their audio (ADR 0355 D5), and for a plain audio file shared from another app, which lands as a
@@ -58,8 +39,12 @@ private struct PracticeReceiveHost: ViewModifier {
     /// The song the *Added* alert can open: a shared audio file that landed somewhere Home couldn't open
     /// it (ADR 0273 D3), or a song somebody sent, which opens on Find the file (ADR 0355 D4).
     @State private var landedSong: Song?
+    /// What just went on a song of the player's own, while the *Added* alert can still take it back (ADR 0395 D8).
+    @State private var justAdded: LoopsAdded?
     /// The routine it can open, by id: Home opens it, the way it opens a tapped reminder's (ADR 0393 D5).
     @State private var landedRoutine: UUID?
+    /// What to say once what landed is saved. Kept through a save that fails, so **Try again** says it too.
+    @State private var onceSaved: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
@@ -77,9 +62,7 @@ private struct PracticeReceiveHost: ViewModifier {
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
             .sheet(item: $pending) { preview($0) }
-            .saveFailedAlert(isPresented: $saveFailed) {
-                if context.saveOrLog() { haptic(.medium) } else { saveFailed = true }
-            }
+            .saveFailedAlert(isPresented: $saveFailed, retry: saveWhatLanded)
             .alert("Couldn’t open that file", isPresented: presenting($failure)) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -92,7 +75,11 @@ private struct PracticeReceiveHost: ViewModifier {
             }
             .alert("Added", isPresented: presenting($landed)) {
                 openWhatLanded
+                if let added = justAdded {
+                    Button("Undo") { takeBack(added) }
+                }
                 Button("OK", role: .cancel) {
+                    justAdded = nil
                     landedSong = nil
                     landedRoutine = nil
                 }
@@ -119,7 +106,12 @@ private struct PracticeReceiveHost: ViewModifier {
             }
         case let .song(received):
             let title = arrival.songTitles.first ?? received.displayTitle
-            ReceivedSongPreviewSheet(received: received, title: title) { add(received, as: title) }
+            if arrival.ownSongs.isEmpty {
+                ReceivedSongPreviewSheet(received: received, title: title) { add(received, as: title) }
+            } else {
+                ReceivedLoopsSheet(received: received, songs: arrival.ownSongs, separateTitle: title,
+                                   onAddTo: addOnto, onAddSeparately: { add(received, as: title) })
+            }
         case let .toolkit(received):
             let landing = arrival.toolkit ?? ToolkitLanding(name: received.displayName)
             ReceivedToolkitPreviewSheet(received: received, landing: landing) { add(received, as: landing.name) }
@@ -131,6 +123,9 @@ private struct PracticeReceiveHost: ViewModifier {
     @ViewBuilder private var openWhatLanded: some View {
         if let song = landedSong {
             Button("Open") {
+                // What's playing underneath would go on under the cover, and it can be this very song.
+                NowPlayingHub.shared.perform(.pause)
+                justAdded = nil
                 landedSong = nil
                 root?.playingShared = song
             }
@@ -164,16 +159,7 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// Offer what arrived, whichever door it came through.
     private func present(_ practice: ReceivedPractice) {
-        var arrival = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
-        if case let .routine(received) = practice {
-            arrival.contents = ReceivedRoutineContents(
-                ReceivedRoutineBuilder.landing(received, songTitles: arrival.songTitles))
-        }
-        if case let .toolkit(received) = practice {
-            let shelf = ReceivedToolkitBuilder.shelf(for: received.content.kind, in: context)
-            arrival.toolkit = ReceivedToolkitBuilder.landing(received, among: shelf)
-        }
-        pending = arrival
+        pending = PendingReceive(practice, in: context)
     }
 
     /// Read a file and offer what is in it — or say why not.
@@ -274,13 +260,14 @@ private struct PracticeReceiveHost: ViewModifier {
             do {
                 let prepared = try await Task.detached { try SongImporter.prepareReceived(from: copy) }.value
                 let song = SongImporter.persist(prepared, into: context)
-                guard save() else { return }
-                if arrival.homeCanOpen {
-                    arrival.open(song)
-                } else {
-                    landedSong = song
-                    landed = SharedAudio.landed(title: song.title)
-                    haptic(.medium)
+                save {
+                    if arrival.homeCanOpen {
+                        arrival.open(song)
+                    } else {
+                        landedSong = song
+                        landed = SharedAudio.landed(title: song.title)
+                        haptic(.medium)
+                    }
                 }
             } catch {
                 failure = SharedAudio.unreadable
@@ -288,18 +275,11 @@ private struct PracticeReceiveHost: ViewModifier {
         }
     }
 
-    /// Each received song's name here (ADR 0236 D5): its own, or a copy's when the library, or a song
-    /// arriving beside it, has that title.
-    private func songTitles(for practice: ReceivedPractice) -> [String] {
-        let songs: [ReceivedSong] = switch practice {
-        case let .song(received): [received]
-        case let .routine(received): received.songs
-        case .exercise, .toolkit: []
-        }
-        guard !songs.isEmpty else { return [] }
-        let library = ((try? context.fetch(FetchDescriptor<Song>())) ?? []).map(\.title)
-        return SongCopyName.titles(for: songs.map(\.record.title), sender: songs[0].senderName, existing: library)
-    }
+}
+
+// MARK: - Writing what arrived
+
+private extension PracticeReceiveHost {
 
     /// Write a routine — one of the places in the receiving path that touch the store.
     ///
@@ -311,11 +291,12 @@ private struct PracticeReceiveHost: ViewModifier {
     private func add(_ received: ReceivedRoutine, songTitles: [String]) {
         let landing = ReceivedRoutineBuilder.landing(received, songTitles: songTitles)
         landing.insert(into: context)
-        guard save() else { return }
-        landedRoutine = landing.routine.uid
-        landed = ReceivedRoutineContents.added(name: received.displayName, songs: landing.songs.count,
-                                               planIsOff: plan.showsPlanLocks)
-        haptic(.medium)
+        save {
+            landedRoutine = landing.routine.uid
+            landed = ReceivedRoutineContents.added(name: received.displayName, songs: landing.songs.count,
+                                                   planIsOff: plan.showsPlanLocks)
+            haptic(.medium)
+        }
     }
 
     /// Write a drill (ADR 0209 D4). One row, and the asymmetry with the routine's three is the point
@@ -327,9 +308,10 @@ private struct PracticeReceiveHost: ViewModifier {
     private func add(_ received: ReceivedExercise) {
         let landing = ReceivedPracticeBuilder.materialize(received)
         landing.insert(into: context)
-        guard save() else { return }
-        landed = "“\(received.displayName)” is in your exercises."
-        haptic(.medium)
+        save {
+            landed = "“\(received.displayName)” is in your exercises."
+            haptic(.medium)
+        }
     }
 
     /// Land a received song (ADR 0236 D4): its loops and markers under the name the preview showed, and no
@@ -338,28 +320,58 @@ private struct PracticeReceiveHost: ViewModifier {
     private func add(_ received: ReceivedSong, as title: String) {
         let song = ReceivedSongBuilder.song(from: received, title: title)
         context.insert(song)
-        guard save() else { return }
-        landedSong = song
-        landed = "“\(title)” is in your songs. Open it and choose your copy of the recording to play it."
-        haptic(.medium)
+        save {
+            landedSong = song
+            landed = "“\(title)” is in your songs. Open it and choose your copy of the recording to play it."
+            haptic(.medium)
+        }
+    }
+
+    /// Put the picked loops and markers on the player's own song (ADR 0395). Nothing else about it is written.
+    private func addOnto(_ mine: OwnSong) {
+        let added = ReceivedSongBuilder.add(mine.plan.landing(), to: mine.song, in: context)
+        save {
+            justAdded = added
+            landedSong = mine.song
+            landed = LoopsOntoSong.addedLine(loops: added.loops.count, markers: added.markers.count,
+                                             title: mine.song.title)
+            haptic(.medium)
+        }
+    }
+
+    /// The *Added* alert's **Undo**.
+    private func takeBack(_ added: LoopsAdded) {
+        justAdded = nil
+        landedSong = nil
+        onceSaved = nil
+        if !ReceivedSongBuilder.takeBack(added, in: context) { saveFailed = true }
     }
 
     /// Land a chord, a progression or a tab under the name the preview showed (ADR 0394). One row. Free, as the Toolkit is.
     private func add(_ received: ReceivedToolkitItem, as name: String) {
         context.insert(ReceivedToolkitBuilder.landed(received, named: name))
-        guard save() else { return }
-        landed = ToolkitCopy.landed(name, on: received.content.shelf)
-        haptic(.medium)
+        save {
+            landed = ToolkitCopy.landed(name, on: received.content.shelf)
+            haptic(.medium)
+        }
     }
 
     /// Saved rather than left to autosave: Door A can land practice seconds before the player
     /// switches back to the app that sent it, and a receive that has to survive being backgrounded is
     /// not a good candidate for "the context will get to it".
     ///
-    /// Nothing says *Added* until it's saved: a failed save says *Couldn’t save* instead (ADR 0318).
-    private func save() -> Bool {
-        guard context.saveOrLog() else { saveFailed = true; return false }
-        return true
+    /// Nothing says *Added* until it's saved: a failed save says *Couldn’t save* instead (ADR 0318), and **Try again**
+    /// says *Added* once it works, with the same way to open what landed or take it back.
+    private func save(then say: @escaping () -> Void) {
+        onceSaved = say
+        saveWhatLanded()
+    }
+
+    private func saveWhatLanded() {
+        guard context.saveOrLog() else { saveFailed = true; return }
+        let say = onceSaved ?? { haptic(.medium) }
+        onceSaved = nil
+        say()
     }
 
     /// A `Bool` binding over an optional message, the idiom `LibraryView.importErrorBinding` uses:

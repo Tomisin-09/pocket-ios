@@ -17,6 +17,8 @@ enum ReceivedPackSeed {
     static let routineName = "Pack routine"
     static let drillName = "Pack drill"
     static let sender = "Tester"
+    /// The player's own *Pack test* (ADR 0395). Its audio is the generated tone, as the demo song's is.
+    static let ownSourceID = "uitest-pack-own"
 
     /// The file to open at launch, when the launch asks for one.
     @MainActor
@@ -26,7 +28,7 @@ enum ReceivedPackSeed {
         guard routine || arguments.contains(UITestHooks.receivePackArgument) else { return nil }
         let shooting = arguments.contains(ScreenshotSeed.launchArgument)
 
-        let song = shooting ? shootSong(routine: routine) : testSong()
+        let song = shooting ? shootSong(theyHave: arguments.contains(UITestHooks.loopsForMySongArgument)) : testSong()
         guard let riff = song.loops.first else { return nil }
         let from = shooting ? shootSender : sender
         let version = shooting ? SupportDiagnostics.currentAppVersion(bundle: Bundle.main) : "UI test"
@@ -59,7 +61,7 @@ enum ReceivedPackSeed {
     /// shoot's own Slow Bend for a leftover. The shoot cancels on the song's preview, so nothing of it lands.
     static let shootSender = "Jack Trader"
     static let shootRoutineName = "Low Road, start to finish"
-    /// The routine's song. Not Slow Bend, so the routine's preview lists a song the library doesn't have.
+    /// The song that's sent. Not Slow Bend, so the preview is of a song the library doesn't have.
     static let shootRoutineSong = "Low Road"
 
     private static func testSong() -> Song {
@@ -74,12 +76,18 @@ enum ReceivedPackSeed {
         return song
     }
 
-    /// The demo song as a sent copy: its loops, markers and tempo. Sent alone it keeps its title, and the
-    /// shoot's library already holds a Slow Bend, so *Add this song?* shows the copy-name note the manual
-    /// describes. In a routine it is *Low Road*, which nothing in the library is called.
-    private static func shootSong(routine: Bool) -> Song {
+    /// The demo song as somebody else has it. *Low Road*, which nothing in the shoot's library is called, or for **Add these
+    /// loops?** the Slow Bend it does have: three seconds shorter, with a teacher's loops on it.
+    private static func shootSong(theyHave: Bool) -> Song {
         let song = Song.sample()
-        if routine { song.title = shootRoutineSong }
+        guard theyHave else {
+            song.title = shootRoutineSong
+            return song
+        }
+        song.duration -= 3
+        song.loops = [Loop(name: "Chords", start: 0.12, end: 0.42, speed: 0.8, repeats: 4),
+                      Loop(name: "Solo opener", start: 0.42, end: 0.62, speed: 0.7, repeats: 4)]
+        song.markers = [Marker(seconds: 3.2, label: "Verse"), Marker(seconds: 11.3, label: "Solo start")]
         return song
     }
 
@@ -91,6 +99,30 @@ enum ReceivedPackSeed {
         guard arguments.contains(UITestHooks.launchArgument),
               !arguments.contains(UITestHooks.receivePackArgument),
               !arguments.contains(UITestHooks.receiveRoutinePackArgument) else { return }
+        takeOut(from: context)
+    }
+
+    /// Before the file opens. What an earlier launch landed comes out first: a *Pack test* already here is a song the player
+    /// has, and the door would ask about it. Then, when the launch asks, the player's own goes in.
+    @MainActor
+    static func prepareLibrary(in context: ModelContext, arguments: [String] = CommandLine.arguments) {
+        guard arguments.contains(UITestHooks.launchArgument),
+              !arguments.contains(ScreenshotSeed.launchArgument) else { return }
+        takeOut(from: context)
+        let sameLength = arguments.contains(UITestHooks.loopsForMySongSameLengthArgument)
+        guard sameLength || arguments.contains(UITestHooks.loopsForMySongArgument) else { return }
+        let song = Song(title: title, artist: "Jack Trader", bpm: 120, duration: sameLength ? 8 : 10,
+                        amplitudes: Song.demoAmplitudes(count: 512),
+                        ref: SongRef(id: ownSourceID, source: .localFile, bookmark: nil))
+        context.insert(song)
+        let mine = Loop(name: "Mine", start: 0.6, end: 0.8, speed: 1, repeats: 4)
+        context.insert(mine)
+        song.loops.append(mine)
+        context.saveOrLog()
+    }
+
+    @MainActor
+    private static func takeOut(from context: ModelContext) {
         let songs = ((try? context.fetch(FetchDescriptor<Song>())) ?? []).filter { $0.title.hasPrefix(title) }
         let routines = ((try? context.fetch(FetchDescriptor<Routine>())) ?? []).filter { $0.name == routineName }
         let drills = ((try? context.fetch(FetchDescriptor<Exercise>())) ?? []).filter { $0.name == drillName }

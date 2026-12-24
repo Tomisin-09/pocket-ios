@@ -3244,6 +3244,14 @@ true (ADR 0150 §118-121).
     reads mastery, a piece or an audio file name, whatever the file says. The title comes from
     `SongCopyName` (pure, 0236 D5). Opening it shows `AudioUnavailableNotice` with the
     `MissingAudioCause.noAudioYet` sentence, and *Find the file* relinks it (`SongRelinker`).
+  - **Onto a song they have (ADR 0395).** `SongMatch` (pure) says which songs of the library a sent one could be, by title,
+    artist and length, and never by sound. `LoopsOntoSong` (pure) lays the sent loops over the player's recording: by
+    seconds, moved together by `tenths`, cut to the recording, each one ticked or not, and `landing()` is what's written.
+    `ReceivedSongBuilder+Onto` reads the player's song into it once, and adds the landing **from the song's side**
+    (`song.loops.append`), since on iOS 18 a loop told its song doesn't reach a list already on screen. It never calls
+    `apply`, which writes the whole song. `LoopsAdded` holds the new ids, for **Undo**. `PendingReceive` works all of it out
+    once as the preview opens. `ReceivedLoopsSheet` asks, and `LineUpView` plays: `LineUpSound` makes its player on the
+    first **Play** and pauses whatever holds the lock screen, as the lock screen's own button would.
   - **The demo is known by its id.** The three players (`WaveformPracticeModel`, `LoopRunModel`,
     `SongPlayAlongModel`) used to play the generated arpeggio for any song with neither a copy nor a
     bookmark, which is what a received song is. They branch on `Song.playsGeneratedSample` now: no

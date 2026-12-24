@@ -37,7 +37,11 @@ struct ReceiveDoorTestFiles: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .task { if let pack = ReceivedPackSeed.packIfAsked() { open(pack) } }
+            .task {
+                guard let pack = ReceivedPackSeed.packIfAsked() else { return }
+                ReceivedPackSeed.prepareLibrary(in: context)
+                open(pack)
+            }
             .task { if let item = ReceivedToolkitSeed.fileIfAsked() { open(item) } }
             .task { if let audio = SharedAudioSeed.fileIfAsked() { open(audio) } }
             .task { if let link = UITestRuntime.parsePracticeLink(in: CommandLine.arguments) { open(link) } }

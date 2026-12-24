@@ -81,6 +81,7 @@ preview prints what lands, so nothing is untrue, but a teacher's *77* is a stude
 
 The change: in `SharedPracticeBuilder.shareable(_ exercise:)`, send `record.currentTempo = exercise.command`, the tempo to
 practise it at, as a starting point. It amends 0188 D5 and 0209 D2, moves three test values, and can't reach files already sent.
+The tempo a teacher chose is part of the drill, and the tempo they can play isn't. Today they are one number.
 
 ## An exercise sent on its own still needs the plan to open (logged 2026-12-24, ADR 0393)
 
@@ -1495,13 +1496,17 @@ What 0251 left out, **not decided against**, and the likeliest places to look:
   own (trills, one-string figures, three notes a string);
 - the draw-your-own slot strip, which shows no joins because its width budget can't fit them.
 
-## Put received loops onto a song you already have (logged 2026-12-10, ADR 0355)
+## Put received loops onto a song you already have (logged 2026-12-10, ADR 0355) — **BUILT as ADR 0395**
 
-Since ADR 0355 a sent song arrives without its audio. A student who already has the recording in Red
-Moon gets the teacher's song as a copy beside their own (*Low Road - Tomisin copy*, 0236 D5), and
-**Find the file** opens Files, which can't reach Red Moon's own copy of their *Low Road*. If that
-proves clumsy, the next step is a choice on **Add this song?**: add these loops and markers to the
-song you have. Not decided; 0355 lists it under *Not decided here*.
+What it left, in the order it's worth doing:
+
+1. **Songs inside a routine.** A song that comes with a routine still lands as a separate one, so the routine's loop blocks
+   ask for a recording the student may already have. For a song that's surely theirs and the same length, a line on **Add
+   this routine?** could say *Uses your Binta*, on, with only the loops the blocks play going on it, and the blocks would play
+   at once. It amends 0236 D6, which never binds a block to anything in the receiver's library.
+2. **Choosing the song by hand**, from **Add this song?**, for one the match doesn't notice. The two screens after it exist.
+3. **The sender's tempo and 1**, offered when the player's song has none.
+4. **A recording at another speed.** It would need two points lined up instead of one.
 
 ## A *Receive a song…* door in the song library (parked 2026-10-01, ADR 0236)
 

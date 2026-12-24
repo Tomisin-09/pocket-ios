@@ -25,6 +25,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Loops someone sends you can go on the song you already have** (ADR 0395). When the song is one of yours, Red Moon asks:
+  put them on your own, or **Add as a separate song** as before. Tick the loops and markers you want. If your recording is
+  longer or shorter than theirs, **Check they line up** plays them on yours and moves them earlier or later until they sit
+  right. Your own loops, markers, tempo and practice stay as they are, and **Undo** takes back what was just added.
 - **You can read and keep a routine someone sends you, with or without the plan** (ADR 0393). **Add this routine?** now lists
   what's inside: every block with its target tempo or its song, about how long it takes, and the songs that come with it.
   Without the plan you can add it, look through its blocks, open its songs and loops, and send it on. It's in **Practice**,
@@ -597,6 +601,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A recording you share to Red Moon no longer opens over a song that's still playing** (ADR 0395). **Open**, on the *Added*
+  message, pauses what was playing first. The two could sound at once, with no way to stop the first but going back to it.
+- **Something you're sent says *Added* when the second try at saving it works** (ADR 0395). After *Couldn't save*, **Try again**
+  saved it and said nothing.
 - **A very long tab opens at once** (ADR 0394). Its page drew every row before it showed any, and a few thousand notes could
   hold Red Moon still for many seconds.
 - **A damaged tab, chord or progression no longer stops the app** (ADR 0394). A tab with an impossible fret or time
