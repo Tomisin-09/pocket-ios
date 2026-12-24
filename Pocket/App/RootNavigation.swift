@@ -15,6 +15,8 @@ final class RootNavigation {
     var path: [HomePlace] = []
     /// A phone's Metronome, full screen over Home. Where there's a sidebar it's one of the places instead.
     var showingMetronome = false
+    /// A song shared from another app, over whatever screen the person was on (ADR 0273 D3).
+    var playingShared: Song?
     /// The file importer behind both **+** buttons, Home's and the sidebar's.
     var importingSong = false
 
@@ -23,13 +25,15 @@ final class RootNavigation {
     /// Home's `UINavigationController`, found by `EnclosingStack`. Weak: SwiftUI owns it.
     @ObservationIgnored weak var stack: UINavigationController?
 
-    /// Screens open now with work that leaving would lose, newest last.
+    /// The open screens that leaving would matter to, newest last.
     private var holds: [Hold] = []
 
     struct Hold {
         let id: UUID
-        /// What's lost, said under *Leave without saving?*.
-        let losing: String
+        /// What leaving asks. `nil` for a routine's own screen while there's nothing to lose.
+        let question: LeaveQuestion?
+        /// The routine it's in, when it's in one: that routine's own reminder has nothing to open.
+        let routineUID: UUID?
         /// Runs once the person has chosen to leave.
         let onLeave: () -> Void
     }
@@ -37,8 +41,11 @@ final class RootNavigation {
     /// The sidebar row to mark.
     var row: SidebarRow { path.last.map(SidebarRow.place) ?? .home }
 
+    /// What leaving asks, or `nil` when nothing would be lost.
+    private var question: LeaveQuestion? { LeaveQuestion.about(holds.compactMap(\.question)) }
+
     /// What picking a row would lose, or `nil` when nothing would be.
-    var losing: String? { holds.last?.losing }
+    var losing: String? { question?.losing }
 
     // MARK: - Going somewhere
 
@@ -90,10 +97,14 @@ final class RootNavigation {
 
     // MARK: - Unsaved work
 
-    func hold(_ id: UUID, losing: String, onLeave: @escaping () -> Void) {
+    func hold(_ id: UUID, asking question: LeaveQuestion?, in routineUID: UUID? = nil,
+              onLeave: @escaping () -> Void) {
         release(id)
-        holds.append(Hold(id: id, losing: losing, onLeave: onLeave))
+        holds.append(Hold(id: id, question: question, routineUID: routineUID, onLeave: onLeave))
     }
+
+    /// Whether the person is in this routine: on its page, editing it or playing it.
+    func isBusy(with routineUID: UUID) -> Bool { holds.contains { $0.routineUID == routineUID } }
 
     func release(_ id: UUID) { holds.removeAll { $0.id == id } }
 
@@ -102,6 +113,35 @@ final class RootNavigation {
         let leaving = holds
         holds = []
         leaving.forEach { $0.onLeave() }
+    }
+
+    /// Go somewhere that nothing on screen asked to go: a tapped reminder (ADR 0387). A row, a tile or a Back
+    /// asks from its own button, but this has none, so its question stands over whatever is up. Staying goes
+    /// nowhere.
+    func leaveFromOutside(
+        asking ask: @MainActor (LeaveQuestion, @escaping @MainActor () -> Void) -> Void = LeaveAlert.ask,
+        then arrive: @escaping @MainActor () -> Void) {
+        let leave: @MainActor () -> Void = { [weak self] in
+            self?.makeWay()
+            arrive()
+        }
+        guard let question else { return leave() }
+        ask(question, leave)
+    }
+
+    /// Clear the way for one of Home's own destinations, a routine or a song, to take the place of what's open. The
+    /// person has agreed to lose what that held.
+    ///
+    /// Two things don't go by themselves. A cover from the root stands over Home's stack, so what opens there
+    /// opens out of sight. And when a destination changes for another of its kind, SwiftUI swaps the screen and
+    /// leaves whatever the first had pushed standing on the second.
+    func makeWay() {
+        leaveHeldWork()
+        sidebar.closeIfOver()
+        showingMetronome = false
+        playingShared = nil
+        guard path.isEmpty, let stack, stack.viewControllers.count > 2 else { return }
+        stack.popToViewController(stack.viewControllers[1], animated: false)
     }
 }
 

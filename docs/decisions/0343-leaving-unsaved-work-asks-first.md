@@ -9,6 +9,7 @@
   player asked for reports its failure; this is the other half, a leaving the player asked for checks first)
   · 0234 (Name the notes, whose swipe was already held while changed) · 0065 (Edit shape's edits held locally
   and committed on *Done*)
+- **See also:** ADR 0387 (2026-12-24): a tapped practice reminder is a way out too, and asks this question.
 - **Schema:** none.
 
 ## Context

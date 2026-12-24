@@ -107,6 +107,7 @@ struct SongDetailsSheet: View {
         }
         .presentationDetents([.large])
         .pageSheet()
+        .holdsUnsavedWork(editingNotes && draftComment != song.comment, losing: LeaveWarning.writing)
         // Edit is a nested sheet over the details so dismissing it returns here; the
         // edited values write straight back to the persisted `Song`, which this view
         // observes, so the read view refreshes on save.

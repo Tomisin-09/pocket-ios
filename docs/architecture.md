@@ -102,7 +102,8 @@
 │              the system prompt is one-shot for the whole app (D5 — a bug fix to shipped code).
 │              `reconcile` sweeps orphaned requests at launch from `HomeView`, against the system's own
 │              pending list rather than the app's bookkeeping (D3). Taps arrive at the existing
-│              `AppDelegate` and are posted to `HomeView` as a `uid` through `NotificationRouter` (D6).
+│              `AppDelegate` and are posted to `HomeView` as a `uid` through `NotificationRouter` (D6),
+│              which asks first if that would lose something (`RootNavigation.leaveFromOutside`, ADR 0387).
 │   Analytics — none (ADR 0239). The app has no analytics module, no SDK and no consent state;
 │              usage figures come from App Store Connect, which needs no code. ADR 0120/0147's
 │              Aptabase pipeline is gone. Stored keys `analyticsEnabled`, `analyticsPromptSeen`,
@@ -2256,10 +2257,17 @@ from Home, each found by experiment on iOS 18.5 and 26.5:
 - Raising one of Home's `isPresented` destinations clears the path by itself. **Never empty the path and
   raise one in the same step**: it leaves a blank screen.
 
-A screen says what the sidebar has to know about it, and all of it does nothing in a sheet or a cover:
+A screen says what the root has to know about it:
 
-- `.takesSidebarRoom()`: hide while I'm open (the song player, a run, a loop's mode).
-- `.holdsUnsavedWork(…)`: ask before you leave me. `leaveWarningBack` says it for every editor that uses it.
+- `.takesSidebarRoom()`: hide the sidebar while I'm open (the song player, a run, a loop's mode). Nothing on a
+  phone, or in a sheet or a cover.
+- `.holdsUnsavedWork(…)`: ask before you leave me. `leaveWarningBack` says it for the pushed editors that use it,
+  and `.sheetHoldsWork(…)` for the sheets that keep their work on *Save* (ADR 0343 D1), outside the sheet's own
+  stack. A sidebar row asks from the row. A tapped reminder has no button, so `RootNavigation.leaveFromOutside`
+  asks over whatever is on top (`LeaveAlert`, ADR 0387), on a phone too, and then closes the root's own covers.
+- `.asksBeforeLeaving(…)`: the same, in other words, or in none. The routine player asks while a session is in
+  progress, and says which routine it is for as long as it's up, since that routine's own reminder has nothing to
+  open.
 
 **The Metronome is a place in that path where there's a sidebar, and a full-screen cover where there isn't**
 (`RootNavigation.openMetronome`, ADR 0382 D3). Either way the click stops when the screen goes, through its own
@@ -3076,7 +3084,8 @@ true (ADR 0150 §118-121).
   host puts in the environment: Home writes `homeCanOpen` (on top, by `onAppear`/`onDisappear` on its
   stack root, and none of its own covers, imports or pushes in flight; `HomeView+SharedSong`), and the
   host either hands the song over for Home's `openingSong` destination or sets its *Added* alert, whose
-  **Open** shows the song player in a root-level full-screen cover (`SharedSongCover`), over whatever
+  **Open** shows the song player in a root-level full-screen cover (`SharedSongCover`, held by `RootNavigation`
+  so a tapped reminder can close it), over whatever
   screen is up, closed by the player's own back chevron. The
   share extension stays off for audio, which `ShareActivationRuleTests` pins.
 - **And the archive can be read back** (ADR 0188 S3), which closes the loop ADR 0181 named as

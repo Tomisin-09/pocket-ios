@@ -37,7 +37,7 @@ enum SharePresenter {
     }
 
     private static func present(items: [Any]) {
-        guard let top = topViewController() else { return }
+        guard let top = UIApplication.shared.topViewController else { return }
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         if let popover = sheet.popoverPresentationController {
             popover.sourceView = top.view
@@ -45,18 +45,6 @@ enum SharePresenter {
             popover.permittedArrowDirections = []
         }
         top.present(sheet, animated: true)
-    }
-
-    /// The controller everything else is under: the key window's root, followed up through whatever
-    /// it presents. A controller already on its way out is not one to present from.
-    private static func topViewController() -> UIViewController? {
-        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-        let windows = scenes.flatMap(\.windows)
-        var top = (windows.first { $0.isKeyWindow } ?? windows.first)?.rootViewController
-        while let presented = top?.presentedViewController, !presented.isBeingDismissed {
-            top = presented
-        }
-        return top
     }
 }
 

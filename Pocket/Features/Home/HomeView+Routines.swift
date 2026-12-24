@@ -13,14 +13,6 @@ extension HomeView {
 
     // MARK: - Reminders (ADR 0186)
 
-    /// Where a tapped reminder lands (D6).
-    @ViewBuilder
-    var openedRoutineDestination: some View {
-        if let routine = openingRoutine {
-            RoutineDetailView(container: context.container, existing: routine)
-        }
-    }
-
     /// Resolve a pending reminder tap into a routine and push it.
     ///
     /// Called from both `onChange` (a tap while the app is running) and `onAppear` (a **cold**
@@ -28,13 +20,19 @@ extension HomeView {
     /// launch case cannot be the one that was never tested.
     ///
     /// **The uid is consumed whether or not it resolves.** An unresolved uid means the routine is
-    /// gone: Home simply opens and says nothing, which is D3's failure mode after the sweep has been
-    /// missed, and D6 requires it to degrade quietly rather than trap. Leaving it unconsumed would
-    /// retry the same dead lookup on every appear.
+    /// gone: Home says nothing and leaves whatever is open alone, which is D3's failure mode after the
+    /// sweep has been missed, and D6 requires it to degrade quietly rather than trap. Leaving it
+    /// unconsumed would retry the same dead lookup on every appear.
+    ///
+    /// **It takes the place of whatever is open, and asks first when that would lose something**
+    /// (ADR 0387): an edit, a tab being written, a routine being played. There's nothing to do for someone
+    /// already in its routine, reading, editing or playing it: a reminder comes at the time you practise. With one
+    /// of its blocks open over it, the tap goes back to the routine.
     func openRoutineFromReminder() {
         guard let uid = notificationRouter.consumeRoutineUID() else { return }
         let all = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
-        openingRoutine = all.first { $0.uid == uid }
+        guard let routine = all.first(where: { $0.uid == uid }), !root.isBusy(with: uid) else { return }
+        root.leaveFromOutside { openingRoutine = routine }
     }
 
     /// The launch sweep (D3): drop every pending reminder whose routine no longer exists.

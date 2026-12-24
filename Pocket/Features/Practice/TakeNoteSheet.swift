@@ -43,7 +43,7 @@ struct TakeNoteSheet: ViewModifier {
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(PocketColor.background.ignoresSafeArea())
-        .interactiveDismissDisabled(noteChanged(ref))
+        .sheetHoldsWork(noteChanged(ref), losing: LeaveWarning.writing)
         .navigationTitle(ref.value.hasNote ? "Edit note" : "Add a note")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

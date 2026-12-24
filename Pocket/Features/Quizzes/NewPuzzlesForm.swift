@@ -87,7 +87,7 @@ struct NewPuzzlesForm: View {
                     .accessibilityIdentifier(UITestHooks.newPuzzlesCreate)
             }
         }
-        .interactiveDismissDisabled(hasChanged)
+        .sheetHoldsWork(hasChanged, losing: LeaveWarning.new("exercise"))
         .sheet(item: $settingsOf) { open in
             QuizSettingsSheet(quiz: open.quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
                 ticks.insert(open.quiz)
@@ -128,6 +128,8 @@ struct NewPuzzlesForm: View {
                        instrument: instrument, spelling: spelling, place: .savedRound) { EmptyView() }
             .navigationTitle(QuizCopy.changePuzzles)
             .navigationBarTitleDisplayMode(.inline)
+            // This form's own hold goes while another page is over it.
+            .sheetHoldsWork(hasChanged, losing: LeaveWarning.new("exercise"))
     }
 
     /// What it works on, from its puzzles, by name (D3). Rows built in a function, not inline in the `Section`:

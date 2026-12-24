@@ -5,6 +5,7 @@
 - **Relates to:** 0071 (the routine chrome, whose `onExit` this puts a question in front of) · 0271
   (Done leaves the top band, so ✕ is the one control left there that ends anything) · 0117 (leaving
   logs nothing for the block on screen) · 0195 (the tune-up screen's ✕, which does not ask).
+- **See also:** ADR 0387 (2026-12-24): a tapped practice reminder asks this too, before it ends a routine.
 - **Schema:** none.
 
 ## Context

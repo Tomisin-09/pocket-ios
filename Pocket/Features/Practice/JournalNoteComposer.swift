@@ -82,6 +82,7 @@ struct JournalNoteComposer: View {
             // On the field, which both styles draw and is never disabled: the button is, once the
             // draft clears, and a disabled host can grey out an alert's own buttons (ADR 0318).
             .saveFailedAlert(isPresented: $saveFailed, retry: commit)
+            .holdsUnsavedWork(canAdd, losing: LeaveWarning.writing)
     }
 
     private var saveButton: some View {

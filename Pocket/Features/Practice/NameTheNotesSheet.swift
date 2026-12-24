@@ -283,7 +283,7 @@ struct NameTheNotesSheet: View {
         .saveFailedAlert(isPresented: $saveFailed, retry: retrySave)
         .presentationDetents([.large])
         .pageSheet()
-        .interactiveDismissDisabled(taps != request.taps)
+        .sheetHoldsWork(taps != request.taps, losing: LeaveWarning.changes)
         .onChange(of: active) { chipChanged() }
         .onChange(of: mode) {
             replacing = nil

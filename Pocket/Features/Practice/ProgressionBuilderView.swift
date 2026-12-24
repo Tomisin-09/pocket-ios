@@ -83,7 +83,7 @@ struct ProgressionBuilderView: View {
         }
         .tint(tint)
         // A sheet asks on Cancel and holds its swipe; pushed, Back asks (ADR 0343).
-        .interactiveDismissDisabled(showsCancel && progressionChanged)
+        .sheetHoldsWork(showsCancel && progressionChanged, losing: losing)
         .leaveWarningBack(unsaved: !showsCancel && progressionChanged, losing: losing, leave: { dismiss() })
         .onAppear { if opened == nil { opened = draft } }
         // At the screen, never on the section's row: a sheet raised from a row loses its write on iOS 18.

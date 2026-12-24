@@ -238,7 +238,7 @@ struct ConfigureExerciseForm: View {
         }
         // A form opened on its own asks on Cancel; pushed from the picker, on Back. Either way the sheet holds
         // its swipe while there's work in it (ADR 0343).
-        .interactiveDismissDisabled(hasUnkeptWork)
+        .sheetHoldsWork(hasUnkeptWork, losing: LeaveWarning.new("exercise"))
         .leaveWarningBack(unsaved: !leavesByCancel && hasUnkeptWork, losing: LeaveWarning.new("exercise"),
                           leave: { dismiss() })
         .onAppear { if opened == nil { opened = authoredFields } }

@@ -124,8 +124,9 @@ enum UITestHooks {
     /// `-uiTesting` launch takes those drills back out. Read app-side through `RestoreCopySeed`.
     static let restoreCopyArgument = "-restoreSampleCopy"
     /// `-tapReminderOnReturn`: the first time the app comes back from the background, a practice reminder
-    /// for *Morning Routine* has just been tapped (ADR 0186 D6), over whichever screen the test left open.
-    /// A UI test can't be sure of a real banner. Read app-side through `ReminderTapSeed`.
+    /// for *Morning Routine* has just been tapped (ADR 0186 D6), over whichever screen the test left open. With
+    /// `-seedPuzzlesRoutine`, every return after that taps one for *Puzzles routine*. A UI test can't be sure of
+    /// a real banner. Read app-side through `ReminderTapSeed`.
     static let tapReminderOnReturnArgument = "-tapReminderOnReturn"
     /// `-seedSongMap`: with `-seedScreenshots`, the shoot's Slow Bend is the one `SongMapPreview` lays out
     /// (sections, chords and notes pieces, a named riff) with three snags on it, one carrying a line. The

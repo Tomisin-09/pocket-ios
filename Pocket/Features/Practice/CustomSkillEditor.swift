@@ -67,7 +67,6 @@ struct CustomSkillEditor: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .interactiveDismissDisabled(FormFields(name, info) != opened)
             .navigationTitle(existing == nil ? "New skill" : "Edit skill")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -83,6 +82,7 @@ struct CustomSkillEditor: View {
                 }
             }
         }
+        .sheetHoldsWork(FormFields(name, info) != opened, losing: losing)
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 

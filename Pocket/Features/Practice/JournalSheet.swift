@@ -65,6 +65,7 @@ struct JournalSheet: View {
         }
         .saveFailedAlert(isPresented: $saveFailed, retry: commitAdd)
         .presentationDetents([.large])
+        .holdsUnsavedWork(canAdd, losing: LeaveWarning.writing)
     }
 
     /// Add an entry, snapshotting the owner's context as it is now (ADR 0058). An empty draft writes
@@ -365,6 +366,7 @@ private struct JournalEntryEditor: View {
                 .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
+        .holdsUnsavedWork(text != entry.text || kind != entry.kind, losing: LeaveWarning.changes)
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 

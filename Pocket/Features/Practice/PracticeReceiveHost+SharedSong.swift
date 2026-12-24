@@ -7,13 +7,15 @@ import SwiftUI
 ///
 /// A cover and not a sheet: the song player rotates (ADR 0042) and holds a keep-awake lease, and
 /// neither survives a sheet (ADR 0172). Bool-bound for the identity-flip reason every song
-/// presentation is (ADR 0090).
+/// presentation is (ADR 0090). The root holds which song, so a tapped reminder can close it (ADR 0387).
 struct SharedSongCover: ViewModifier {
-    @Binding var song: Song?
+    @Environment(RootNavigation.self) private var root: RootNavigation?
     @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(isPresented: Binding(get: { song != nil }, set: { if !$0 { song = nil } })) {
+        let song = root?.playingShared
+        content.fullScreenCover(isPresented: Binding(get: { song != nil },
+                                                     set: { if !$0 { root?.playingShared = nil } })) {
             if let song {
                 NavigationStack { WaveformPracticeView(song: song, context: context) }
             }

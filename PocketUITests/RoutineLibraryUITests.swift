@@ -150,18 +150,6 @@ final class RoutineLibraryUITests: UITestCase {
         tapWhenHittable(app.navigationBars.buttons["Save"], called: "Save")
     }
 
-    /// Put the keyboard away via the app's own accessory button, so the nav bar is unobstructed and
-    /// the field has resigned first responder before anything is committed.
-    @MainActor
-    private func dismissKeyboard(in app: XCUIApplication) {
-        let done = app.buttons["Dismiss keyboard"]
-        guard done.exists else { return }
-        // By coordinate: the checkmark lives in a window of its own (`KeyboardDismissAccessory`), which
-        // CI's XCTest finds but never judges hittable — gating on `isHittable` here made this a silent
-        // no-op on CI. See `KeyboardDismissUITests.tapCheckmark`.
-        done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    }
-
     /// Swipe back to the top of the current list. Stops as soon as the content stops moving, for the
     /// same reason `scrollIntoView` does: a fixed swipe budget is a guess about a layout.
     @MainActor

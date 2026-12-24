@@ -8,18 +8,20 @@ import SwiftData
 @MainActor
 enum ReminderTapSeed {
 
-    /// The seeded routine the reminder is for.
-    static let routine = "Morning Routine"
+    /// Whose reminder each return taps: the starter routine's on the first, and on every later one the routine
+    /// `-seedPuzzlesRoutine` puts in. Without that argument there's no second routine, so only the first is tapped.
+    static let routines = ["Morning Routine", PuzzlesRoutineSeed.routineName]
 
-    private static var tapped = false
+    private static var returns = 0
 
-    /// On the app's first return from the background, when the launch asks for it.
+    /// On each of the app's returns from the background, when the launch asks for it.
     static func tapOnReturnIfAsked(in context: ModelContext, arguments: [String] = CommandLine.arguments) {
         guard arguments.contains(UITestHooks.launchArgument),
-              arguments.contains(UITestHooks.tapReminderOnReturnArgument), !tapped else { return }
-        tapped = true
-        let routines = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
-        guard let uid = routines.first(where: { $0.name == routine })?.uid else { return }
+              arguments.contains(UITestHooks.tapReminderOnReturnArgument) else { return }
+        let name = routines[min(returns, routines.count - 1)]
+        returns += 1
+        let stored = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        guard let uid = stored.first(where: { $0.name == name })?.uid else { return }
         NotificationRouter.shared.open(routineUID: uid)
     }
 }

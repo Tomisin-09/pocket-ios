@@ -28,19 +28,19 @@ layout, and on `UIObservationTrackingFeedbackLoopDetected`. The suspect is a mod
 while SwiftUI lays out the screen and written again every frame while the song opens. Then check
 it on the phone with Instruments before calling it a device problem.
 
-## A second reminder tapped while the first one's routine is open (found 2026-12-21, on main)
+## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
 
-Building ADR 0382's sidebar, a small hosted test showed that a screen pushed by
-`navigationDestination(isPresented:)` stays as it is when what it was opened with changes: a second song left
-the first song's screen up. The song's destination now goes through `navigationDestination(opening:)`
-(`UI/OpeningDestination.swift`), which fixes it there.
+Found checking what a tapped reminder would lose (ADR 0387, which now asks about all four). Their own way out doesn't
+ask, and ADR 0343 D1 doesn't list them on either side:
 
-A tapped reminder's routine is opened the same way (`HomeView`'s `openingRoutine`), and `RoutineDetailView`
-keeps its routine in `State`. So with one reminder's routine open, tapping another's should leave the first on
-screen. **That is read from the code and that test, not seen in the app.** It isn't fixed in 0382's slice
-because it isn't only a matter of using the same modifier: if the open routine is being edited, replacing it
-would drop the edits without asking. To check: `-tapReminderOnReturn` taps one for *Morning Routine*, and it
-would need a second.
+- **Exercise details:** a new name or description is kept on *Done*. Swiping the sheet down drops it. Holding the
+  swipe, as 0343 D3 does, would need a *Cancel* beside *Done* first, as Edit shape got (0343 D4).
+- **Song details:** notes being edited go on *Done* or a swipe, unless *Update* was tapped.
+- **A journal entry being edited:** Back drops the change.
+- **A journal note half written,** on a unit's Journal, a jam, active listening or a routine's finish screen: closing
+  the screen drops it.
+
+To decide: whether all four ask, as the rest of the app does. Each is a line or two with what's there now.
 
 ## The keyboard's ✓ covers *Update* on a song's notes (found 2026-12-23, on main)
 

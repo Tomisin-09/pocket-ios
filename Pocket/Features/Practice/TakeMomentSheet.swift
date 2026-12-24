@@ -89,7 +89,7 @@ struct TakeMomentSheet: ViewModifier {
         .padding(20)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(PocketColor.background.ignoresSafeArea())
-        .interactiveDismissDisabled(momentChanged(item))
+        .sheetHoldsWork(momentChanged(item), losing: LeaveWarning.writing)
         .navigationTitle(item.noteUID == nil ? "Note at \(timecode(item.time))" : "Edit note")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

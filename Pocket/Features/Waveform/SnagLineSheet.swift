@@ -65,7 +65,6 @@ struct SnagLineSheet: View {
                     }
                 }
             }
-            .interactiveDismissDisabled(lineChanged)
             .navigationTitle("Snag at \(timecode(snag.seconds))")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -82,6 +81,7 @@ struct SnagLineSheet: View {
             }
             .onAppear { if line == nil { focused = true } }
         }
+        .sheetHoldsWork(lineChanged, losing: LeaveWarning.writing)
         .saveFailedAlert(isPresented: $saveFailed) {
             if onRetry() { dismiss() } else { saveFailed = true }
         }

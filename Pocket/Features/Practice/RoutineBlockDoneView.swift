@@ -269,6 +269,8 @@ struct RoutineBlockDoneView: View {
                 // The note grows vertically, so Return inserts a newline — the way off the keyboard is
                 // `KeyboardDismissAccessory`'s checkmark.
                 .scrollsIntoViewWhenFocused("note", focused: $noteFocused)
+                .holdsUnsavedWork(!note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                                  losing: LeaveWarning.writing)
         }
     }
 
