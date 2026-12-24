@@ -888,6 +888,13 @@ optional mirroring `title` — deliberately a **field on the take, not a `Journa
 read beside the audio it describes and is correspondingly absent from the Journal feed and its
 search rail.
 
+**Two takes can be heard beside each other** (ADR 0397): `ThenAndNowView`, pushed from a take's screen. What counts as a take of
+the same thing is `Recording.subject` (`TakeSubject`: the living owner's id, the metronome, or the caption kept at capture once
+the owner has gone), and `TakePair` holds the two in the order they were recorded and where each was left; both are pure. The
+screen works from `TakeSide` copies and not from models, so a take deleted elsewhere can't take it down, and has a
+`RecordingPlayer` of its own, because the take's screen stops its one as it disappears. One player for two takes, so one plays at
+a time: going to the other writes down where this one was and loads the other at its own place.
+
 **ADR 0175 builds the version 0174 parked**: a note pinned to a *point* in the take. A new
 `TakeNote` entity (`uid`/`time`/`text`/`createdAt`) hangs off a new `Recording.moments`, and that
 relationship is **`.cascade` — the deliberate inverse of the `.nullify` on `recordings`**: ADR 0151

@@ -146,7 +146,7 @@ struct JournalTabView: View {
             // from the feed and then opened is still the one playing. Delete goes back through the
             // feed's deferred, undoable path — the audio file is only removed once the toast closes.
             .navigationDestination(item: $openedTake) { ref in
-                TakeDetailView(take: ref.value, player: player) { requestDelete(.take(ref.value)) }
+                TakeDetailView(take: ref.value, player: player, siblings: keptTakes) { requestDelete(.take(ref.value)) }
             }
             // The Journal space's own write seam (ADR 0155 §3, widened by ADR 0224): standalone notes
             // and standalone takes, and nothing owned. No owner picker — filing a note against a unit you

@@ -22,6 +22,8 @@ struct TakeScrubber: View {
     /// Where this take's moments sit, as `0…1` (ADR 0175) — drawn as pins along the top edge. Passed
     /// in already computed, never derived here, so the strip stays a drawing surface.
     let momentFractions: [Double]
+    /// Whose position it is, for a screen with two of these (ADR 0397).
+    var name = "Take"
     /// Continuous scrub — fired while the finger moves, un-snapped.
     let onSeek: (Double) -> Void
     /// Drag release, so the caller can settle the position.
@@ -62,7 +64,7 @@ struct TakeScrubber: View {
         }
         .frame(height: 76)
         .accessibilityElement()
-        .accessibilityLabel(trimSpan == nil ? "Take position" : "Trim range")
+        .accessibilityLabel(trimSpan == nil ? "\(name) position" : "Trim range")
         .accessibilityValue(momentFractions.isEmpty
                             ? "\(Int((playheadFraction * 100).rounded()))%"
                             : "\(Int((playheadFraction * 100).rounded()))%, "
@@ -207,6 +209,9 @@ struct PlayheadTakeScrubber: View {
     let samples: [Double]
     let trimSpan: (start: Double, end: Double)?
     let momentFractions: [Double]
+    /// Where the playhead stands while this take isn't the one loaded.
+    var restingAt: TimeInterval = 0
+    var name = "Take"
     let onSeek: (Double) -> Void
     let onMoveTrimHandle: (WaveformGesture.Handle, Double) -> Void
 
@@ -216,6 +221,7 @@ struct PlayheadTakeScrubber: View {
                          playheadFraction: playheadFraction,
                          trimSpan: trimSpan,
                          momentFractions: momentFractions,
+                         name: name,
                          onSeek: onSeek,
                          onSeekEnded: onSeek,
                          onMoveTrimHandle: onMoveTrimHandle)
@@ -229,10 +235,10 @@ struct PlayheadTakeScrubber: View {
         }
     }
 
-    /// The position within *this* take — zero when some other take is loaded, so the strip never
-    /// shows a playhead borrowed from a different recording.
+    /// The position within *this* take — where it was left when some other take is loaded, so the strip
+    /// never shows a playhead borrowed from a different recording.
     private var position: TimeInterval {
-        player.isLoaded(fileName) ? player.position : 0
+        player.isLoaded(fileName) ? player.position : restingAt
     }
 
     private var playheadFraction: Double {

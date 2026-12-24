@@ -18,6 +18,9 @@ import SwiftUI
 /// Split out of `JournalTabView` for the 400-line cap, the same reason `JournalTakeRow` was.
 extension JournalTabView {
 
+    /// Every take but one on its way to being deleted: what *Then and now* may offer (ADR 0397).
+    var keptTakes: [Recording] { takes.filter { !rowDeletion.isPending($0.uid) } }
+
     /// The **hold menu** — one of the two ways to delete from this feed, and the one VoiceOver and a
     /// player who never swipes will find.
     ///

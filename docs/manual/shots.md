@@ -40,6 +40,7 @@ marker grammar in [README.md](README.md).
 | `journal/take-moments` | `screen` | `journal-and-practice-log` | seeded library, Journal, a take opened |  |
 | `journal/take-row` | `detail` | `journal-and-practice-log` | seeded library, Journal, Takes filter, at least one take |  |
 | `journal/take-trim` | `screen` | `journal-and-practice-log` | seeded library, Journal, a take opened, Trim tapped |  |
+| `journal/then-and-now` | `screen` | `journal-and-practice-log` | a drill with three takes, the newest opened, Then and now tapped |  |
 | `journal/timeline` | `screen` | `journal-and-practice-log` | seeded library, Journal, several notes and one take across two days |  |
 | `journal/what-you-played` | `panel` | `journal-and-practice-log` | seeded library, Practice log, a practised day tapped on This week's chart, its first kind opened |  |
 | `looping/ab-forming` | `band` | `looping` | seeded library, Binta, playing, loop start dropped, end not set |  |
@@ -132,4 +133,4 @@ marker grammar in [README.md](README.md).
 | `toolkit/tune-settings` | `screen` | `toolkit` | Toolkit ▸ Tuner, Tune settings tapped, top of the sheet |  |
 | `toolkit/tuner` | `screen` | `toolkit` | Toolkit ▸ Tuner, microphone allowed, a string sounding | iPhone — the tuner needs a microphone hearing a real string; a simulator has none and photographs an idle gauge |
 
-116 shots across 19 pages.
+117 shots across 19 pages.
