@@ -13,6 +13,8 @@
 - **Amended by:** ADR 0234 (Naming from real use, 2026-09-30) — **D1**: `SnagRecord` gains an optional
   `markedWhileNaming`, and `JournalEntryRecord` an optional `snagUID`, both landed by restore. D4
   stands.
+- **Amended by:** ADR 0391 (2026-12-24) — **D5**'s rule is held by `scripts/check-archive.py`, in the pre-push hook and in
+  CI, as well as by the comment. The rule and its overloads are unchanged.
 - **Relates to:** ADR 0199 (the span history), ADR 0200 (the mark), ADR 0152 (relinking, which is why
   `songDuration` travels), ADR 0148 (why bookmarks do not)
 - **Schema:** none in the store. The **archive format** gains two additive optional collections; see

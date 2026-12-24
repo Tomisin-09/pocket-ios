@@ -39,6 +39,17 @@ if [ -x scripts/check-manual.py ]; then
   }
 fi
 
+# --- Older files still open (ADR 0391) ---------------------------------------
+# Above the tiers too. The default tier runs no tests, so before CI this is the only thing that can
+# see it, and it takes about a second.
+if [ -x scripts/check-archive.py ]; then
+  scripts/check-archive.py >/dev/null || {
+    echo "pre-push: files that older builds wrote would no longer open —"
+    scripts/check-archive.py || true
+    exit 1
+  }
+fi
+
 MODE="${POCKET_PREPUSH:-fast}"
 if [ "$MODE" = "skip" ]; then
   echo "pre-push: POCKET_PREPUSH=skip — skipping checks"

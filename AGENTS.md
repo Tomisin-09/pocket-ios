@@ -50,6 +50,12 @@ Run these before every commit that touches app code. Do not push until all pass.
 > into `scope`, and do not give it a job of its own; see 0165 D8 for why both
 > break the required check.
 >
+> **`scripts/check-archive.py` runs beside it, always** (ADR 0391). It fails when a
+> field added to anything the app decodes would stop an older backup opening: make
+> the field Optional, or give the list its own overload (`ArchiveCoding.swift`).
+> Never add a key to a shipped type's line in its `FIRST_VERSION`: that turns the
+> alarm off. A new type gets a new line.
+>
 > **The UI tests run in their own job, and it is not required** (ADR 0255). The
 > required check, `Lint · Build · Test`, runs the unit tests (`PocketLogic`). On
 > a PR a second job, `UI smoke`, runs `PocketSmoke` beside it: 14 UI tests, not
