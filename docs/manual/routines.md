@@ -374,10 +374,12 @@ control goes straight to the share sheet.
 A song sent in a routine carries the same things as one sent on its own, and leaves the same things
 behind: the audio, your pieces and the song's tab, mastery, takes and notes stay with you.
 
+**Each exercise goes with the tempo you practise it at**, as somewhere for them to start.
+
 **What you have done with the routine does not go with it.** Not when you last practised it, not
-your star, and nothing you have measured — no mastery ratings, no command tempos. A tempo you
-worked up to is a fact about your playing, not about the drill, and it would be somebody else's
-number sitting on their screen. Recordings never cross in a routine, whether or not its songs go.
+your star, not your mastery ratings, and not the command tempos you've reached on its loops. Nothing
+on their phone says anybody has reached a tempo: their own first run is what measures it. Recordings
+never cross in a routine, whether or not its songs go.
 
 Nothing is uploaded. The file is written on your device and handed to the share sheet, and where it
 goes after that is your choice alone.

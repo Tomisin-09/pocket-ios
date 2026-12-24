@@ -54,10 +54,35 @@ final class RoutineSongsShareTests: XCTestCase {
         try XCTUnwrap(payload.routine?.items.first { $0.order == index })
     }
 
+    // MARK: - What the send screen says goes (ADR 0398 D3)
+
+    func testTheSendScreenSaysEachExercisesTempoGoes() {
+        func line(_ exercises: [Exercise], notes: String = "") -> String? {
+            let routine = Routine(name: "Tuesday lesson")
+            routine.notes = notes
+            routine.items = exercises.enumerated().map { RoutineItem.item($1, order: $0) }
+            return SendRoutineSheet.going(with: routine)
+        }
+        let climb = Exercise(name: "Climb")
+        let page = Exercise.commandAnchored(name: "Page", command: 90, template: .freeform)
+        let round = Exercise.commandAnchored(name: "Round", command: 90, template: .quiz)
+        XCTAssertEqual(line([page, climb]), "Each exercise goes with your tempo for it, as a place to start.")
+        XCTAssertEqual(line([climb], notes: "Slowly"),
+                       "Each exercise goes with your tempo for it, as a place to start. Its description goes too, and "
+                       + "so does the routine’s.")
+        XCTAssertNil(line([page, round]), "neither is practised at a tempo")
+        page.notes = "Eight bars a day"
+        XCTAssertEqual(line([page]), "Its description goes with it, and so does each exercise’s.")
+        for songs in [true, false] {
+            let stays = SendRoutineSheet.staying(songs: songs).joined(separator: " ").lowercased()
+            XCTAssertFalse(stays.contains("speed") || stays.contains("tempo"), "it says the tempo stays, and it goes")
+        }
+    }
+
     // MARK: - How long (ADR 0392 D3)
 
-    /// What the words say is what the routine's own screen will say, and not the sender's figure: the tempo they
-    /// measured stays behind, so the drill climbs from where it started, at less than half the speed.
+    /// What the words say is what the routine's own screen will say there, and not the sender's figure: the tempo goes
+    /// (ADR 0398), and the sender's warm-up from 50 doesn't, so the climb is shorter.
     func testHowLongItTakesIsTheReceiversFigure() throws {
         let drill = Exercise(name: "Climb", currentTempo: 50, targetTempo: 160)
         drill.commandTempo = 120
@@ -65,7 +90,7 @@ final class RoutineSongsShareTests: XCTestCase {
         routine.items = [RoutineItem.item(drill, order: 0)]
         let sent = SharedPracticeBuilder.routine(routine, appVersion: "1.7 (16)")
         let minutes = try XCTUnwrap(sent.minutes)
-        XCTAssertGreaterThan(minutes, PracticePlanner.estimatedMinutes(forRoutine: routine))
+        XCTAssertLessThan(minutes, PracticePlanner.estimatedMinutes(forRoutine: routine))
         XCTAssertEqual(minutes, try landed(sent))
     }
 

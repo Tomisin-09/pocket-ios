@@ -364,6 +364,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **An exercise you send goes with your tempo, as a place to start** (ADR 0398, amending 0188 and 0209). It used to arrive at
+  your warm-up, about 15% lower: a drill set at 70 opened at 59 on the other phone. Your rating and progress still stay with
+  you, and nothing on their phone says anybody has measured it. **Send this routine** says so under *Goes with it*.
 - **Contact Support goes through Red Moon's own server** (ADR 0350, amending 0161). A message from
   Settings ▸ Help & About ▸ Contact Support went to Formspree, a form service in the US, which emailed it to
   the support inbox. It now goes to a small server of our own in London, which emails it to the same inbox

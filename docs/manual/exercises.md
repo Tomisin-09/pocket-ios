@@ -478,14 +478,17 @@ The shape is what crosses — the drill, its click with its meter, subdivision a
 and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
 words on screen are the ones that travel.
 
+**It goes with the tempo you practise it at**, as somewhere for them to start. Set a drill at 70 for a student and it
+opens at 70 on their phone, with a warm-up worked out under it. If you've only just changed the tempo, tap
+**Save changes** first: what goes is what's saved.
+
 **Where you keep it does not cross.** Your folders are your filing, and a drill arrives in the other
 player's library unfiled, for them to put wherever they put things.
 
-**What you have done with the drill does not go with it.** Not your mastery rating, not the tempo you
-worked up to, not when you last practised it, not your star. A tempo you reached is a fact about your
-playing rather than about the drill, and it would arrive as somebody else's number on their screen.
-Your song links and your **Where you learned it** links stay with you too — those point at files and
-pages on your device.
+**What you have done with the drill does not go with it.** Not your mastery rating, not its progress, not
+when you last practised it, not your star. Their first run is what measures it for them, so the tempo
+arrives as a place to start and never as something they have reached. Your song links and your **Where you
+learned it** links stay with you too — those point at files and pages on your device.
 
 Nothing is uploaded: the file is written on your device and handed to the share sheet, and where it
 goes after that is your choice alone.

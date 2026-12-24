@@ -78,8 +78,8 @@ enum SharedPracticeBuilder {
     }
 
     /// About how long `practice` takes **whoever gets it**, read off what lands on their phone, so the words sent with
-    /// a link say what the routine's own screen says there. It can be longer than the sender's figure, since the
-    /// tempos they measured stay behind (ADR 0188 D5), or shorter: a block whose song stays behind plays nothing.
+    /// a link say what the routine's own screen says there. It can differ from the sender's figure: a warm-up they moved
+    /// is worked out afresh there (ADR 0398 D2), and a block whose song stays behind plays nothing.
     private static func minutes(_ practice: SharedPractice) -> Int? {
         guard case let .success(received) = ReceivedRoutineBuilder.received(practice) else { return nil }
         let songs = received.songs.map { ReceivedSongBuilder.landing($0, title: $0.displayTitle) }
@@ -155,7 +155,11 @@ enum SharedPracticeBuilder {
     ///   through a side door.
     /// - `linkedSongIDs`, which name songs by `sourceID` — files on the sender's phone (ADR 0148).
     ///
-    /// The teacher's *shape* crosses: the drill, the rhythm, the ramp, the notes. The teacher's
+    /// **The tempo itself goes, as a place to start** (ADR 0398): `currentTempo` carries the one the sender
+    /// practises at, with nothing to say anybody measured it. It used to carry the warm-up below it, so a drill
+    /// set at 70 arrived at 59.
+    ///
+    /// The teacher's *shape* crosses: the drill, its tempo, the rhythm, the ramp, the notes. The teacher's
     /// *achievement* does not.
     ///
     /// **Nor does the teacher's filing** (ADR 0210 D8). A drill sent on its own arrives unfiled: its
@@ -182,6 +186,7 @@ enum SharedPracticeBuilder {
         record.masteryTempo = nil
         record.masteryNotesPerBeat = nil
         record.previousMastery = nil
+        record.currentTempo = exercise.command
         record.commandTempo = nil
         record.commandNotesPerBeat = nil
         record.linkedSongIDs = []

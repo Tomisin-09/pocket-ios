@@ -3,6 +3,8 @@
 - **Status:** Accepted. Built on `pocket-342-export`, all five slices of the build order (2026-10-01).
 - **Date:** 2026-10-01 (decided 2026-09-30 and 2026-10-01; the design sketch is the artifact
   *Red Moon Export*)
+- **Amended by:** ADR 0398 (A drill you send carries your tempo, 2026-12-24) — **D6**: the send screen says each exercise goes
+  with its tempo, and *Stays with you* no longer lists the speeds you've reached. A loop's still stay (D4).
 - **Amended by:** ADR 0395 (Loops you're sent can go on the song you already have, 2026-12-24) — **D4**, **D5**: the
   receiver gets a new song unless it's one they have. Then they're asked, and its loops and markers can go on their own. The
   separate song and its name stand.

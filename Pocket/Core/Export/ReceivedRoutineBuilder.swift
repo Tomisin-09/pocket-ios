@@ -300,7 +300,8 @@ enum ReceivedRoutineBuilder {
     /// The drops are `Exercise.duplicated(named:)`'s, plus the two a duplicate correctly keeps and a
     /// share must not: `commandTempo` and `commandNotesPerBeat` are a *measured* achievement
     /// (ADR 0045), and inheriting them would hand the receiver a grade with somebody else's name on
-    /// it — which ADR 0070 forbids the app itself from inventing. `linkedSongIDs` names songs by
+    /// it — which ADR 0070 forbids the app itself from inventing. The tempo they practise it at comes as
+    /// `currentTempo`, unmeasured: somewhere to start (ADR 0398). `linkedSongIDs` names songs by
     /// `sourceID`, which are files on the sender's phone (ADR 0148), so there is nothing here for
     /// them to point at.
     ///

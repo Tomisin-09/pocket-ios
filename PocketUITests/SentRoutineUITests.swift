@@ -90,7 +90,7 @@ final class SentRoutineUITests: UITestCase {
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the file didn't open, or met the wall")
         XCTAssertFalse(app.staticTexts[UITestHooks.planWallHeadline].exists)
-        // The word and not a number: what a sent drill's tempo should be is still an open question.
+        // The word and not the number: `ReceivedRoutineHydrationTests` holds the tempo it goes with (ADR 0398).
         XCTAssertTrue(row("Pack drill. Target", in: app).waitForExistence(timeout: 1), "the drill isn't listed")
         XCTAssertTrue(row("Riff. Pack test", in: app).exists, "the loop isn't listed with its song")
 

@@ -7,6 +7,8 @@
   in the text below — D7's attachment rewrite and an unstated fact about song audio — and both
   corrections are recorded in its slice note rather than edited silently into the decisions.**
 - **Date:** 2026-09-03 (`pocket-293-import-both-doors`)
+- **Amended by:** ADR 0398 (A drill you send carries your tempo, 2026-12-24) — **D5**: the tempo a drill is practised at
+  crosses, as a number to start from and not as a measured one. No rating, history or take crosses, as before.
 - **Amended by:** ADR 0395 (Loops you're sent can go on the song you already have, 2026-12-24) — **D1**: an id in a file
   may be compared with the library's, to choose what to ask. It's still never written, and what lands still has ids of its
   own. **D6** stands.
