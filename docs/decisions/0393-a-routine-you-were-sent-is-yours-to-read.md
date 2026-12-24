@@ -1,8 +1,8 @@
 # ADR 0393 — A routine you were sent is yours to read
 
-- **Status:** Proposed 2026-12-24. **D1 is Tomisin's** (*"Also happy for someone without the plan to see and keep a routine they
-  sent"*, 2026-12-23), and so is the mock-up it was drawn on. The rest are the builder's calls, made overnight, for Tomisin to
-  confirm. Built on `pocket-590-a-routine-you-were-sent`.
+- **Status:** Accepted 2026-12-24. **D1 is Tomisin's** (*"Also happy for someone without the plan to see and keep a routine they
+  sent"*, 2026-12-23), and so is the mock-up it was drawn on. The rest are the builder's, and Tomisin marked the
+  ones put to them *Fine*. Built on `pocket-590-a-routine-you-were-sent`.
 - **Date:** 2026-12-24
 - **Amended by:** ADR 0399 (2026-12-24, Proposed) — an exercise sent on its own is read and kept the same way. **D5**: *Sent to
   you* lists those too.

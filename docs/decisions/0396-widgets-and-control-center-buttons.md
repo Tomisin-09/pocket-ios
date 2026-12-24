@@ -1,8 +1,9 @@
 # ADR 0396 — Widgets and Control Center buttons
 
-- **Status:** Proposed 2026-12-24. Tomisin approved the mock-up these were drawn on (*"I like these ideas"*, 2026-12-23):
-  the last song, the Metronome and the Tuner first, free, with the next reminder to follow on the plan. The rules below are
-  the builder's calls, made overnight, for Tomisin to confirm. Built on `pocket-593-widgets`.
+- **Status:** Accepted 2026-12-24. Tomisin approved the mock-up these were drawn on (*"I like these ideas"*, 2026-12-23):
+  the last song, the Metronome and the Tuner first, free, with the next reminder to follow on the plan. The Metronome's
+  starting its click is theirs too (*"Yes, as last played"*). The other rules are the builder's, and they marked the ones put to
+  them *Fine*. Built on `pocket-593-widgets`.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0186 — **D8**: a widget ships, and the first three aren't the reminder's. **D9** is built as written: the store
   doesn't move, and the app writes a small file. **D10** has nothing to lock yet: all three open things that are free.

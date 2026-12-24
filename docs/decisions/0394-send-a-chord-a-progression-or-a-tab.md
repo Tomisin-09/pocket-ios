@@ -1,7 +1,7 @@
 # ADR 0394 — Send a chord, a progression or a tab
 
-- **Status:** Proposed 2026-12-24. Tomisin approved the mock-up these were drawn on (*"I like these ideas"*, 2026-12-23).
-  Everything below is the builder's call, made overnight, for Tomisin to confirm. Built on
+- **Status:** Accepted 2026-12-24. Tomisin approved the mock-up these were drawn on (*"I like these ideas"*, 2026-12-23).
+  The calls below are the builder's, and Tomisin marked the ones put to them *Fine*. Built on
   `pocket-591-send-a-chord-a-progression-or-a-tab`.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0209 — **D1**: a practice file can hold three more kinds. Its rule, that a new kind doesn't change the
