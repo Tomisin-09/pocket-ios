@@ -18,11 +18,8 @@ extension ExerciseDetailSheet {
 
     /// The share control.
     ///
-    /// Unconditional, unlike the routine's — which hides itself while editing, because a routine
-    /// handed over mid-edit could contain blocks the sender then cancelled. This sheet has no edit
-    /// mode and no Cancel: its two editable fields commit on Done and are otherwise the model's, so
-    /// there is no provisional state a file could capture. What it does have is the in-flight
-    /// description, which `handover` reads rather than ignores.
+    /// There while nothing on the sheet is waiting for Done, as the routine's is while it isn't being
+    /// edited: handed over mid-edit, either could hold something the sender then cancelled (ADR 0400 D2).
     @ToolbarContentBuilder
     var shareToolbarItem: some ToolbarContent {
         // Leading, so the bar's title can centre between it and Done (ADR 0339 D1).
@@ -37,11 +34,9 @@ extension ExerciseDetailSheet {
 
     /// The file, built from the drill as it stands **on screen**.
     ///
-    /// `name:` and `notes:` are the point of this line. The name and the description are `@State` until
-    /// Done (see `ExerciseDetailSheet.notes`), so building the payload from the model alone would hand
-    /// over a drill whose description, or name (ADR 0339 D3), is the one the sender just replaced —
-    /// silently, with no way to tell from the file. Mastery is the sheet's other uncommitted field and
-    /// needs no such care: a share drops it either way (ADR 0188 D5).
+    /// The name and the description are `@State` until Done (see `ExerciseDetailSheet.notes`). While this can be tapped
+    /// they're what's stored, since the control goes as soon as they differ. Read from the sheet all the same (ADR 0209
+    /// D3, 0339 D3): a payload built from the model alone would be the one to go wrong, silently, if that ever changed.
     ///
     /// Rebuilt on every pass of the view's body, which is why `SharedPracticeFile` holds the payload
     /// rather than encoded bytes: this maps one drill and stops. The JSON is written once, later,

@@ -8,6 +8,7 @@
 - **Relates to:** 0343 (leaving unsaved work asks), 0272 (leaving a routine asks), 0382 D3 (the sidebar, the other
   way out of every screen, and where a screen says what it's holding), 0273 D3 (a shared song, which waits for its
   *Open* and then stands over everything).
+- **Amended by:** ADR 0400 (2026-12-24) — **D6**: closing one of those screens by hand asks as well.
 - **Schema:** none.
 
 ## Context

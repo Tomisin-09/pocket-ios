@@ -39,10 +39,20 @@ extension View {
     /// A sheet that keeps its work only on *Save* or *Done*. With some in it, a swipe can't close it (ADR 0343)
     /// and a tapped reminder asks before it does (ADR 0387). Its *Cancel* asks for itself (`LeaveButton`).
     ///
+    /// The swipe holds for a page open inside it as well (ADR 0400 D1), so a sheet with nothing of its own to lose says
+    /// `sheetHoldsWork()` when its pages might have. A page can't hold it for itself: where two views in a sheet say
+    /// whether it can be swiped away, SwiftUI takes the outer one's word.
+    ///
     /// **Outside the sheet's own `NavigationStack`, never on the page in it**: a page that has another pushed over
     /// it has disappeared, and what it held goes with it.
-    func sheetHoldsWork(_ unsaved: Bool, losing: String) -> some View {
-        interactiveDismissDisabled(unsaved).holdsUnsavedWork(unsaved, losing: losing)
+    func sheetHoldsWork(_ unsaved: Bool = false, losing: String = LeaveWarning.changes) -> some View {
+        modifier(SheetHoldsWork(unsaved: unsaved, losing: losing))
+    }
+
+    /// Around a routine's blocks: a sheet with work in it, opened over one, says which routine waits for it (ADR 0400
+    /// D4). A block isn't in a sheet itself, even when the player was opened from one.
+    func playsRoutine(_ routineUID: UUID) -> some View {
+        environment(\.routinePlaying, routineUID).environment(\.enclosingSheet, nil)
     }
 }
 
@@ -88,6 +98,8 @@ private struct AsksBeforeLeaving: ViewModifier {
     let routineUID: UUID?
     let onLeave: () -> Void
     @Environment(RootNavigation.self) private var root: RootNavigation?
+    @Environment(\.routinePlaying) private var routinePlaying
+    @Environment(\.enclosingSheet) private var enclosingSheet
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
@@ -101,7 +113,23 @@ private struct AsksBeforeLeaving: ViewModifier {
 
     private func hold(_ question: LeaveQuestion?) {
         guard question != nil || routineUID != nil else { root?.release(id); return }
-        root?.hold(id, asking: question, in: routineUID, onLeave: onLeave)
+        // A routine waits only for a sheet. A block that held something itself would be what it was waiting for, for good.
+        let sheet = enclosingSheet.map { RootNavigation.Sheet(id: $0, playing: routinePlaying) }
+        root?.hold(id, asking: question, in: routineUID, inside: sheet, onLeave: onLeave)
+    }
+}
+
+private struct SheetHoldsWork: ViewModifier {
+    let unsaved: Bool
+    let losing: String
+    @Environment(RootNavigation.self) private var root: RootNavigation?
+    @State private var sheet = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .interactiveDismissDisabled(unsaved || root?.isWorking(inSheet: sheet) == true)
+            .holdsUnsavedWork(unsaved, losing: losing)
+            .environment(\.enclosingSheet, sheet)
     }
 }
 
@@ -130,11 +158,31 @@ private struct SidebarOwnerKey: EnvironmentKey {
     static let defaultValue: RootNavigation? = nil
 }
 
+private struct RoutinePlayingKey: EnvironmentKey {
+    static let defaultValue: UUID? = nil
+}
+
+private struct EnclosingSheetKey: EnvironmentKey {
+    static let defaultValue: UUID? = nil
+}
+
 extension EnvironmentValues {
     /// The root whose stack this screen is in, set by `takesSidebarRoom`; `nil` anywhere else.
     var sidebarOwner: RootNavigation? {
         get { self[SidebarOwnerKey.self] }
         set { self[SidebarOwnerKey.self] = newValue }
+    }
+
+    /// The routine being played, for its blocks and what they open; `nil` anywhere else. Set by `playsRoutine`.
+    var routinePlaying: UUID? {
+        get { self[RoutinePlayingKey.self] }
+        set { self[RoutinePlayingKey.self] = newValue }
+    }
+
+    /// The sheet this is, or is a page of, when it's one that can hold work; `nil` anywhere else. Set by `sheetHoldsWork`.
+    var enclosingSheet: UUID? {
+        get { self[EnclosingSheetKey.self] }
+        set { self[EnclosingSheetKey.self] = newValue }
     }
 }
 

@@ -36,6 +36,8 @@ struct ImproviseView: View {
     /// Deliberately **not defaulted**: it decides which seam logs the run (`RampLessRunLog`), and a
     /// host that could quietly omit it is exactly how the standalone hosts came to log nothing.
     let routineContext: RoutineRunContext?
+    /// The note being written, host-owned too: the host is what's left, and asks first (ADR 0400).
+    @Binding var note: String
     @Environment(\.modelContext) private var modelContext
     @State private var showingTakes = false
 
@@ -56,7 +58,8 @@ struct ImproviseView: View {
                 JournalNoteComposer(owner: .loop(loop), kind: .improvise,
                                     header: "Note what you played",
                                     placeholder: "What came out? "
-                                        + "(e.g. the b5 works over the turnaround)")
+                                        + "(e.g. the b5 works over the turnaround)",
+                                    draft: $note)
             }
             .readableRows()
         }
@@ -125,6 +128,7 @@ struct ImproviseSheet: View {
     @Environment(\.dismiss) private var dismiss
     @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop) {
         self.loop = loop
@@ -140,17 +144,18 @@ struct ImproviseSheet: View {
     @ViewBuilder private var gatedScreen: some View {
         NavigationStack {
             ImproviseView(loop: loop, player: player, recorder: recorder,
-                          routineContext: nil)
+                          routineContext: nil, note: $note)
                 .navigationTitle("Improvise")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+                        LeaveButton("Done", unsaved: note.hasWords, losing: LeaveWarning.writing) { dismiss() }
                     }
                 }
         }
         .presentationDetents([.large])
         .pageSheet()
+        .sheetHoldsWork(note.hasWords, losing: LeaveWarning.writing)
     }
 }
 
@@ -159,8 +164,10 @@ struct ImproviseSheet: View {
 /// sheet's twin, without the modal chrome, and gated like it since ADR 0267 (see `EarTrainingScreen`).
 struct ImproviseScreen: View {
     let loop: Loop
+    @Environment(\.dismiss) private var dismiss
     @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop) {
         self.loop = loop
@@ -173,9 +180,10 @@ struct ImproviseScreen: View {
 
     @ViewBuilder private var gatedScreen: some View {
         ImproviseView(loop: loop, player: player, recorder: recorder,
-                      routineContext: nil)
+                      routineContext: nil, note: $note)
             .navigationTitle(LoopRunMode.improvise.label)
             .navigationBarTitleDisplayMode(.inline)
+            .leaveWarningBack(unsaved: note.hasWords, losing: LeaveWarning.writing) { dismiss() }
     }
 }
 

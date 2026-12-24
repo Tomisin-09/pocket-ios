@@ -47,8 +47,16 @@ final class RootNavigation {
         let question: LeaveQuestion?
         /// The routine it's in, when it's in one: that routine's own reminder has nothing to open.
         let routineUID: UUID?
+        let sheet: Sheet?
         /// Runs once the person has chosen to leave.
         let onLeave: () -> Void
+    }
+
+    /// The sheet a hold is in, or is.
+    struct Sheet {
+        let id: UUID
+        /// The routine being played under it.
+        let playing: UUID?
     }
 
     /// The sidebar row to mark.
@@ -123,10 +131,22 @@ final class RootNavigation {
 
     // MARK: - Unsaved work
 
-    func hold(_ id: UUID, asking question: LeaveQuestion?, in routineUID: UUID? = nil,
+    func hold(_ id: UUID, asking question: LeaveQuestion?, in routineUID: UUID? = nil, inside sheet: Sheet? = nil,
               onLeave: @escaping () -> Void) {
         release(id)
-        holds.append(Hold(id: id, question: question, routineUID: routineUID, onLeave: onLeave))
+        holds.append(Hold(id: id, question: question, routineUID: routineUID, sheet: sheet, onLeave: onLeave))
+    }
+
+    /// Whether this sheet has something to lose, its own or on a page open inside it. A swipe can't close it meanwhile
+    /// (ADR 0400 D1).
+    func isWorking(inSheet id: UUID) -> Bool {
+        holds.contains { $0.sheet?.id == id && $0.question != nil }
+    }
+
+    /// Whether a sheet over this routine's block has something to lose. The routine waits for it to close before it
+    /// moves on (ADR 0400 D4).
+    func isWorking(over routineUID: UUID) -> Bool {
+        holds.contains { $0.sheet?.playing == routineUID && $0.question != nil }
     }
 
     /// Whether the person is in this routine: on its page, editing it or playing it.

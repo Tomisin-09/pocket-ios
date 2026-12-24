@@ -576,7 +576,9 @@ the review bar is gated out; it writes through the same `JournalWriter.add` and 
 transport** (the audio keeps playing behind it). Where a run screen has genuine room the field is
 inline instead: `JournalNoteComposer` (the ex-`LoopModeNoteSection`, now taking a `JournalOwner` and
 rendering as a Form section *or* a card) sits on the **freeform block**, under the **loop trainer's
-live readout**, and on ear training / improvise as before. Deliberately not on the exercise run's
+live readout**, and on ear training / improvise as before. The screen holds the words: leaving asks
+before they go, a routine's block keeps them as it ends, and a routine waits for a sheet with something
+half written in it (**ADR 0400**). Deliberately not on the exercise run's
 board surfaces, which have no space. Every entry **snapshots the owner's achievement at creation** —
 copied, not referenced, so it stays truthful as the unit improves; the snapshot and timestamp are
 immutable, only `text` and a typed **kind** (🎯 Goal / ⚡️ Breakthrough / 🧗 Struggle / 📝 Note /

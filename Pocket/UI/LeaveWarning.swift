@@ -7,17 +7,25 @@ import SwiftUI
 /// The dialog hangs from the button itself: on iOS 26 a confirmation dialog is a popover pointing at the view
 /// it's attached to, so it points at the Cancel or Back that opened it.
 struct LeaveButton<Content: View>: View {
-    /// Whether leaving now would drop work.
-    let unsaved: Bool
+    /// Whether leaving now would drop work. Looked at on the tap: a routine's edits don't always redraw its bar.
+    private let unsaved: () -> Bool
     /// What leaving loses, said under the question: *This tab won't be kept.*
-    let losing: String
-    let leave: () -> Void
-    @ViewBuilder let label: () -> Content
+    private let losing: String
+    private let leave: () -> Void
+    private let label: () -> Content
     @State private var asking = false
+
+    init(unsaved: @escaping @autoclosure () -> Bool, losing: String, leave: @escaping () -> Void,
+         @ViewBuilder label: @escaping () -> Content) {
+        self.unsaved = unsaved
+        self.losing = losing
+        self.leave = leave
+        self.label = label
+    }
 
     var body: some View {
         Button {
-            if unsaved { asking = true } else { leave() }
+            if unsaved() { asking = true } else { leave() }
         } label: {
             label()
         }
@@ -32,8 +40,8 @@ struct LeaveButton<Content: View>: View {
 
 extension LeaveButton where Content == Text {
     /// *Cancel* on a sheet, or any other leaving control that's a word.
-    init(_ title: String, unsaved: Bool, losing: String, leave: @escaping () -> Void) {
-        self.init(unsaved: unsaved, losing: losing, leave: leave) { Text(title) }
+    init(_ title: String, unsaved: @escaping @autoclosure () -> Bool, losing: String, leave: @escaping () -> Void) {
+        self.init(unsaved: unsaved(), losing: losing, leave: leave) { Text(title) }
     }
 }
 
@@ -48,6 +56,11 @@ enum LeaveWarning {
     static let writing = "What you’ve written won’t be kept."
     /// Leaving something new: *This chord won't be kept.*
     static func new(_ thing: String) -> String { "This \(thing) won’t be kept." }
+}
+
+extension String {
+    /// Whether anything's been written: spaces and empty lines aren't something to lose.
+    var hasWords: Bool { !trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
 /// A form's fields, as it opened or as they are now (ADR 0343 D2): any one different, and leaving would lose
@@ -71,15 +84,19 @@ extension View {
     /// A pushed screen's **Back** while there's work to lose. The system's Back can't ask first, and nor can
     /// its swipe from the edge, so while `unsaved` both give way to a Back that asks. With nothing to lose
     /// the system's own is back, swipe and all.
-    func leaveWarningBack(unsaved: Bool, losing: String, leave: @escaping () -> Void) -> some View {
-        navigationBarBackButtonHidden(unsaved)
+    ///
+    /// A cover has no Back from the system. `named` gives it this one for good, under that name. `hidesBack` is for a
+    /// screen that takes Back away while it has a Cancel, since only one view on a page can have its say about that.
+    func leaveWarningBack(unsaved: Bool, losing: String, named: String? = nil, hidesBack: Bool = false,
+                          leave: @escaping () -> Void) -> some View {
+        navigationBarBackButtonHidden(unsaved || hidesBack)
             // The sidebar is the other way out on an iPad, and it asks too (ADR 0382 D3).
             .holdsUnsavedWork(unsaved, losing: losing)
             .toolbar {
-                if unsaved {
+                if unsaved || named != nil {
                     ToolbarItem(placement: .topBarLeading) {
-                        LeaveButton(unsaved: true, losing: losing, leave: leave) {
-                            Label("Back", systemImage: "chevron.backward")
+                        LeaveButton(unsaved: unsaved, losing: losing, leave: leave) {
+                            Label(named ?? "Back", systemImage: "chevron.backward")
                         }
                     }
                 }

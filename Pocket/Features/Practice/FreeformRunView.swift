@@ -48,6 +48,8 @@ struct FreeformRunView: View {
     /// Relisten to this block's takes. A freeform block never opens `ExerciseRunView`, so its
     /// `PracticeReviewBar` isn't on the path — without this the takes exist only in the Journal tab.
     @State private var showingTakes = false
+    /// The note being written (ADR 0400). Done keeps it, in a routine or out of one.
+    @State private var note = ""
 
     var body: some View {
         // The wrapper is what lets the note card scroll clear of the keyboard (N5) — the composer
@@ -73,6 +75,8 @@ struct FreeformRunView: View {
         .navigationBarTitleDisplayMode(.inline)
         .routineSessionChrome(routineContext)
         .toolbar { toolbarItems }
+        .leaveWarningBack(unsaved: routineContext == nil && note.hasWords, losing: LeaveWarning.writing) { dismiss() }
+        .keepsNote($note, of: .exercise(exercise), as: .note, when: routineContext != nil)
         .onAppear {
             if startedAt == nil { startedAt = .now }
             // Before the click, never after: holding the record-capable session open here means the
@@ -162,7 +166,7 @@ struct FreeformRunView: View {
         JournalNoteComposer(owner: .exercise(exercise), kind: .note,
                             header: "Note what happened",
                             placeholder: "What did you get through? What stayed hard?",
-                            style: .card)
+                            style: .card, draft: $note)
             .padding(.top, 4)
     }
 
@@ -263,6 +267,7 @@ struct FreeformRunView: View {
         recorder.finishIfRecording(owner: .exercise(exercise), context: modelContext)
         $metronome?.stop()
         logCompletedRun()   // before advancing — advancing tears this screen down
+        if JournalWriter.add(to: .exercise(exercise), text: note, kind: .note, into: modelContext) { note = "" }
         exercise.markPracticed()
         modelContext.saveOrLog()
         if let routineContext {

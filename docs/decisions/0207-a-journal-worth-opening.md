@@ -10,6 +10,8 @@
 - **Amends:** ADR 0176 — its refusal of *"a live summary strip above the timeline"* is affirmed and
   distinguished: D4's look-back card sits **inside** the scroll and carries **words, not a number**,
   which is the exact property that objection turned on.
+- **Amended by:** ADR 0400 (2026-12-24) — **D2**: the feed's, still. In an exercise's or a loop's own *Journal* every row is a
+  link to its entry, and a tap on the words opens it like the rest of the row.
 - **Relates to:** ADR 0100 (the space this makes readable, and its read-only rule), ADR 0142 J5 (no
   detail screen — why the note expands in place), ADR 0169 (the exercise mastery the feed has been
   storing and never drawing), ADR 0062 (the leading accent bar `SongCard` established), ADR 0070 /

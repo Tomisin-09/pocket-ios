@@ -16,6 +16,7 @@ extension NameTheNotesSheet {
     /// line is right there. A snag has no undo toast (ADR 0202 D3); holding again is the way back.
     func toggleSnag(on index: Int) {
         guard taps.indices.contains(index), let song = loop.song else { return }
+        letGoOfLine(at: active)
         let here = pieceSnags.filter { $0.note == index }.map(\.snag)
         if here.isEmpty {
             let snag = Snag(seconds: taps[index].seconds, loopUID: loop.uid, markedWhileNaming: true)
@@ -28,7 +29,6 @@ extension NameTheNotesSheet {
             haptic(.light)
         }
         modelContext.saveOrLog()
-        lineDraft = nil
         if index != active { moveTo(index) }
     }
 
@@ -99,6 +99,29 @@ extension NameTheNotesSheet {
                 hint("Saves to the Journal now.")
             }
         }
+    }
+
+    /// A line being written on a note's snag, with the snag, while it differs from the one that's kept. Not an emptied
+    /// box: only its own Save takes a line out of the Journal.
+    func halfLine(at note: Int) -> (text: String, snag: Snag)? {
+        guard let lineDraft, lineDraft.hasWords, let snag = pieceSnags.first(where: { $0.note == note })?.snag,
+              lineDraft != loop.line(forSnag: snag.uid)?.text ?? "" else { return nil }
+        return (lineDraft, snag)
+    }
+
+    /// Done keeps a line half written, as its own Save would, and so does going on to another note, whose snag would
+    /// have taken it (ADR 0400 D3). `false` when it couldn't be saved: the sheet stays, and says so.
+    @discardableResult func keepHalfLine(at note: Int) -> Bool {
+        guard let half = halfLine(at: note) else { lineDraft = nil; return true }
+        saveLine(draft: half.text, snag: half.snag, line: loop.line(forSnag: half.snag.uid))
+        return lineDraft == nil
+    }
+
+    /// Before another note takes its place, or the notes move: a correction, or ↶ or ↷ over one, can put another note's
+    /// snag where this one was.
+    func letGoOfLine(at note: Int) {
+        keepHalfLine(at: note)
+        lineDraft = nil     // written either way: it's the save that failed, and the alert tries that again
     }
 
     private func saveLine(draft: String, snag: Snag, line: JournalEntry?) {

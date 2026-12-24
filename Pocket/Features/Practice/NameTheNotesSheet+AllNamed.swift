@@ -123,6 +123,7 @@ extension NameTheNotesSheet {
     /// Keep the answers and close, as *Done*; then, for the banner, open Watch once the sheet has gone (D6).
     /// A failed save says so (ADR 0318), and its retry finishes the same way.
     func keep(thenWatch: Bool = false) {
+        guard keepHalfLine(at: active) else { return }
         let result = NamingResult(taps: taps, openMidi: tuning.openMidi, tuningLabel: tuning.label)
         guard onDone(result) else {
             failed(thenWatch ? .doneThenWatch : .done)

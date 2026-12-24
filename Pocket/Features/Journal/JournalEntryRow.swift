@@ -23,6 +23,9 @@ struct JournalEntryRow: View {
     var openUnit: (SessionUnitRef) -> (() -> Void)? = { _ in nil }
     /// The count that ends the caption line when the row's unit has more than one (ADR 0286), or `nil`.
     var thread: JournalThreadLink?
+    /// The whole row is a link to the entry, as in the per-owner sheet. Its words then leave the tap to the row: taking it
+    /// to expand, they were the one part of it that opened nothing (ADR 0400).
+    var isLink = false
 
     /// Whether the note is showing in full. **Expanding happens in place**, because ADR 0142 J5
     /// refused a journal-entry detail screen — *"a second place to read one entry"* — and a session
@@ -61,25 +64,7 @@ struct JournalEntryRow: View {
                         .font(.pocketMono(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
                 }
-                Text(entry.text)
-                    .font(.futura(.body))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    // Clamped, or one long session note fills the screen and the feed stops being a
-                    // feed. Four lines is enough to tell entries apart, which is what scrolling past
-                    // them is for.
-                    .lineLimit(expanded ? nil : Self.collapsedLineLimit)
-                    // A plain gesture, **not** a `Button`: the feed's rows carry a `contextMenu`, and
-                    // a button inside one fires on both the tap and the hold.
-                    .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { expanded.toggle() } }
-                    // **A named action, never `.isButton`.** The trait would retype this element
-                    // from `staticText` to `button` — which misreports a note as a control to
-                    // VoiceOver, and broke `RowUndoUITests` outright, since the feed's rows are
-                    // found by `cells.containing(.staticText, identifier:)`. The note is content
-                    // that happens to expand; the action carries the affordance without the lie.
-                    .accessibilityAction(named: expanded ? "Collapse note" : "Show whole note") {
-                        expanded.toggle()
-                    }
+                if isLink { words } else { expandingWords }
                 if let ownerLabel {
                     JournalOwnerCaption(label: ownerLabel, onOpen: onOpenOwner, thread: thread)
                 }
@@ -87,6 +72,32 @@ struct JournalEntryRow: View {
             }
         }
         .padding(.vertical, 6)
+    }
+
+    private var words: some View {
+        Text(entry.text)
+            .font(.futura(.body))
+            .foregroundStyle(PocketColor.textPrimary)
+            // Clamped, or one long session note fills the screen and the feed stops being a
+            // feed. Four lines is enough to tell entries apart, which is what scrolling past
+            // them is for.
+            .lineLimit(expanded ? nil : Self.collapsedLineLimit)
+    }
+
+    private var expandingWords: some View {
+        words
+            // A plain gesture, **not** a `Button`: the feed's rows carry a `contextMenu`, and
+            // a button inside one fires on both the tap and the hold.
+            .contentShape(Rectangle())
+            .onTapGesture { withAnimation(.easeOut(duration: 0.18)) { expanded.toggle() } }
+            // **A named action, never `.isButton`.** The trait would retype this element
+            // from `staticText` to `button` — which misreports a note as a control to
+            // VoiceOver, and broke `RowUndoUITests` outright, since the feed's rows are
+            // found by `cells.containing(.staticText, identifier:)`. The note is content
+            // that happens to expand; the action carries the affordance without the lie.
+            .accessibilityAction(named: expanded ? "Collapse note" : "Show whole note") {
+                expanded.toggle()
+            }
     }
 
     /// Four. Enough to tell one entry from another while scrolling; short enough that a long session

@@ -38,14 +38,13 @@ extension ExerciseDetailSheet {
     }
 
     /// A song opens in the player only where the host gave it somewhere to go (ADR 0172), and that tap
-    /// closes the sheet — so the description and rating, held for Done, are committed first rather than
-    /// silently dropped by a navigation tap.
+    /// closes the sheet — so what's held for Done is kept first rather than silently dropped by a
+    /// navigation tap.
     private var songsRow: some View {
         NavigationLink {
             ExerciseSongsScreen(exercise: exercise, onOpenSong: onOpenSong.map { open in
                 { song in
-                    commitNotes()
-                    commitMastery()
+                    keepDetails()
                     open(song)
                 }
             })

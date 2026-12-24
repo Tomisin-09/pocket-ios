@@ -211,7 +211,7 @@ and, below them, the estimated length against the time you asked for. Nothing is
 - **Start** plays it for today. It does not join your routines, so using Today's session every day
   doesn't fill them with a dated session a day.
 - **Save** keeps it without playing it, and it becomes a routine like any other.
-- Backing out keeps nothing.
+- Backing out keeps nothing, and asks first if you've named it, described it or changed its blocks.
 
 Everything a session leaves behind is kept whether you save it or not: its minutes in the practice
 log, what you played, your note about it and any takes. Saving keeps the plan.

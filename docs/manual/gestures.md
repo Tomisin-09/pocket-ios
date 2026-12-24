@@ -135,8 +135,10 @@ when the toast does.
 
 **Swiping a sheet down** closes it, except while it holds work you haven't saved: notes you've placed, a
 chord or progression you've built, words you've written, or fields you've changed. Then it stays put, and
-**Cancel** (or **Back**) asks *Leave without saving?* first. **Leave** goes without it; tap outside the
-question to keep editing. Change something back and there's nothing to ask about.
+**Cancel** or **Back** asks *Leave without saving?* first, and so does **Done** on a sheet with no other way
+out. **Leave** goes without it; tap outside the question to keep editing. Change something back and there's
+nothing to ask about. A routine never stops to ask: a note half written on a block is kept in your Journal as
+the block ends.
 
 ## On the waveform
 

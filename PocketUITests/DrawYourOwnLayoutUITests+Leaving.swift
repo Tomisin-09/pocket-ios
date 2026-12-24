@@ -42,12 +42,4 @@ extension DrawYourOwnLayoutUITests {
                       "Leave didn't go back to the template picker")
         app.buttons["Cancel"].tap()
     }
-
-    /// Drags the sheet down from its bar, the way a person closes it.
-    @MainActor
-    private func swipeSheetDown(in app: XCUIApplication) {
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09))
-        top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)),
-                  withVelocity: .fast, thenHoldForDuration: 0)
-    }
 }

@@ -86,7 +86,7 @@ final class RoutineLibraryUITests: UITestCase {
         // assertion would have passed without the feature working at all.
         try setDescription(token, in: app)
         dismissKeyboard(in: app)
-        tapWhenHittable(app.navigationBars.buttons["Cancel"], called: "Cancel")
+        leaves(by: app.navigationBars.buttons["Cancel"], losing: "Your changes won’t be kept.", in: app)
 
         tapWhenHittable(app.navigationBars.buttons["Edit"], called: "Edit")
         let reopened = try descriptionField(in: app)
@@ -194,6 +194,33 @@ final class RoutineLibraryUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: skip), "Leave didn't close the player")
         XCTAssertTrue(app.buttons["Start routine"].waitForExistence(timeout: Self.uiTimeout),
                       "Leave didn't return to the routine it was played from")
+    }
+
+    /// **Cancel asks only when there's something to lose** (ADR 0400 D1): not after *Edit* and nothing else, nor on a new
+    /// routine with nothing in it. With a name in it, the new one says it's the routine that goes.
+    @MainActor
+    func testCancelAsksOnlyWithSomethingToLose() throws {
+        let app = launchApp()
+        try openRoutinesLibrary(in: app)
+        let cancel = app.navigationBars.buttons["Cancel"], edit = app.navigationBars.buttons["Edit"]
+        try openSeededRoutine(in: app)
+        tapWhenHittable(edit, called: "Edit")
+        tapWhenHittable(cancel, called: "Cancel")
+        XCTAssertTrue(waitForDisappearance(of: cancel), "Cancel asked with nothing changed")
+        XCTAssertFalse(app.buttons["Leave"].exists, "Cancel asked with nothing changed")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let new = app.buttons["New routine"], name = app.textFields["Routine name"]
+        XCTAssertTrue(tap(new, until: name, in: app), "New routine didn't open")
+        cancel.tap()
+        XCTAssertTrue(waitForDisappearance(of: name), "Cancel asked with nothing in it")
+        XCTAssertTrue(tap(new, until: name, in: app), "New routine didn't open again")
+        name.tap()
+        name.typeText("Never kept")
+        dismissKeyboard(in: app)
+        leaves(by: cancel, losing: "This routine won’t be kept.", in: app)
+        XCTAssertTrue(waitForDisappearance(of: name), "Leave didn't go back to the library")
+        XCTAssertFalse(app.staticTexts["Never kept"].exists, "Leave kept it")
     }
 
     // MARK: - Reach

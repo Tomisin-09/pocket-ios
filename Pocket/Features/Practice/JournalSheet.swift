@@ -34,9 +34,7 @@ struct JournalSheet: View {
 
     /// The "Add entry" primary button gates on real content — enabled only once the draft
     /// holds non-whitespace text (P3).
-    private var canAdd: Bool {
-        !draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
+    private var canAdd: Bool { draftText.hasWords }
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
@@ -59,13 +57,13 @@ struct JournalSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    LeaveButton("Done", unsaved: canAdd, losing: LeaveWarning.writing) { dismiss() }
                 }
             }
         }
         .saveFailedAlert(isPresented: $saveFailed, retry: commitAdd)
         .presentationDetents([.large])
-        .holdsUnsavedWork(canAdd, losing: LeaveWarning.writing)
+        .sheetHoldsWork(canAdd, losing: LeaveWarning.writing)
     }
 
     /// Add an entry, snapshotting the owner's context as it is now (ADR 0058). An empty draft writes
@@ -99,7 +97,7 @@ struct JournalSheet: View {
                 NavigationLink {
                     JournalEntryEditor(entry: entry)
                 } label: {
-                    JournalEntryRow(entry: entry, ownerLabel: nil)
+                    JournalEntryRow(entry: entry, isLink: true)
                 }
             }
             .onDelete { offsets in
@@ -363,12 +361,15 @@ private struct JournalEntryEditor: View {
                     JournalWriter.update(entry, text: text, kind: kind)
                     commit()
                 }
-                .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(!text.hasWords)
             }
         }
-        .holdsUnsavedWork(text != entry.text || kind != entry.kind, losing: LeaveWarning.changes)
+        // Back asks, and the sheet it's in won't swipe down meanwhile (ADR 0400 D1).
+        .leaveWarningBack(unsaved: hasChanged, losing: LeaveWarning.changes) { dismiss() }
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
+
+    private var hasChanged: Bool { text != entry.text || kind != entry.kind }
 
     /// The save and the pop back, which *Try again* repeats. A failed save stays on the editor (ADR 0318).
     private func commit() {

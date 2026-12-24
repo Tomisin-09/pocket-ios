@@ -25,6 +25,8 @@
   ADR 0339 (2026-12-05) — D3's rule now covers the **name** too: the ⓘ sheet can rename a drill, holds
   the name until Done, and a drill shared mid-rename carries the name on screen (the builder takes
   `name:` beside `notes:`). Sending stays ungated.
+- **Amended by:** ADR 0400 (2026-12-24) — **D3**: the share control goes while the sheet has something Done would keep. It has a
+  *Cancel* then, so it has the edit mode this decision found it lacking.
 - **Relates to:** ADR 0077 (the read-only detail sheet this sends from), ADR 0112 / 0144 (the
   authoring gate the receiving side asks), ADR 0070 (never grading — the reason a drill's numbers do
   not cross), ADR 0148 (Red Moon owns its song copies, so no audio and no song links travel),

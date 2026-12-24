@@ -165,20 +165,9 @@ struct WaveformPracticeView: View {
             loopEditSheet(ref.value)
         })
         .fullScreenCover(item: $model.practiceLoop) { loop in
-            // "Practice now" from the edit sheet (ADR 0082): the loop trainer full-screen. The back
-            // control returns to the waveform it launched from (a cover has no back button of its own;
-            // standalone `LoopRunView` leaves the leading slot empty, so there's no conflict).
-            NavigationStack {
-                LoopRunView(loop: loop)
-                    .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button { model.practiceLoop = nil } label: {
-                                Image(systemName: "chevron.backward")
-                            }
-                            .accessibilityLabel("Back to waveform")
-                        }
-                    }
-            }
+            // "Practice now" from the edit sheet (ADR 0082): the loop trainer full-screen, whose own Back returns to
+            // the waveform it launched from, asking first with a note half written (ADR 0400).
+            NavigationStack { LoopRunView(loop: loop, isCover: true) }
         }
         .modifier(PanelRowSheets(model: model))     // a marker's edit sheet, a snag's line, Active listening
         .sheet(item: $model.editingAutomatorLoop) { ref in

@@ -15,17 +15,12 @@ import SwiftUI
 /// than the notes/mastery commit-on-Done.
 struct FreeformInstructionsSection: View {
     @Bindable var exercise: Exercise
+    /// The words, unlike the toggles, *are* a draft, and saving every keystroke would write to the store on each
+    /// character. **The screen holds them** (ADR 0400 D6), and keeps them its own way: on Done, or as it closes. Held
+    /// here, the details sheet's Done could put the old words back over new ones that had scrolled out of sight.
+    @Binding var draft: String
     @Environment(\.modelContext) private var modelContext
-
-    /// Held locally and committed on blur/disappear, unlike the toggles: prose *is* a draft, and
-    /// saving every keystroke would write to the store on each character.
-    @State private var draft: String
     @FocusState private var draftFocused: Bool
-
-    init(exercise: Exercise) {
-        self.exercise = exercise
-        _draft = State(initialValue: exercise.notes)
-    }
 
     var body: some View {
         Section {
@@ -46,14 +41,6 @@ struct FreeformInstructionsSection: View {
                  + "an \u{201C}Away from your instrument\u{201D} session. We can't tell from what you "
                  + "wrote, so it's your call.")
         }
-        .onDisappear(perform: commit)
-    }
-
-    private func commit() {
-        let trimmed = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard trimmed != exercise.notes else { return }
-        exercise.notes = trimmed
-        modelContext.saveOrLog()
     }
 }
 
