@@ -74,6 +74,8 @@ enum AppSettings {
         static let gestureHints = "gestureHints"
         static let gestureHintsRetired = "gestureHintsRetired"
         static let clickTimbre = "clickTimbre"
+        /// What the Metronome last played (ADR 0396 D4), which a widget's tap brings back.
+        static let lastPlayedClick = "lastPlayedClick"
         static let tunerInstrument = "tunerInstrument"
         static let tunerMode = "tunerMode"
         static let tunerTuning = "tunerTuning"

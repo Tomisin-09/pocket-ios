@@ -10,7 +10,7 @@ import Foundation
 /// **Foundation only.** It names colour sets, never colours, so the mapping is a unit test and the
 /// values stay in `Colors.xcassets`, the one place they live (D9: a theme is a mapping onto shared
 /// families, never a second baked palette).
-enum MoonTheme: String, CaseIterable, Sendable {
+enum MoonTheme: String, CaseIterable, Codable, Sendable {
     case blood
     case blue
     case jade

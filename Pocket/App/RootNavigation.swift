@@ -22,6 +22,19 @@ final class RootNavigation {
 
     private(set) var sidebar = SidebarVisibility()
 
+    /// The song players on screen, each under an id of its own (ADR 0396 D4). `showsSong` keeps it.
+    private(set) var shownSongs: [UUID: String] = [:]
+    /// The tuners on screen, the same way. `showsTuner` keeps it.
+    private(set) var shownTuners: Set<UUID> = []
+    /// The click a widget asked for, until the Metronome takes it.
+    private(set) var clickRequest: ClickRequest?
+    /// Something that arrived is waiting for an answer: its preview, *Added*, or why it couldn't be opened.
+    var isReceiving = false
+    /// A widget's Metronome or tuner is on its way through Home, which has nothing of its own to offer until it's been.
+    var isOpeningTool = false
+    /// Goes up when the song on screen is asked for, for a metronome opened from it to make way.
+    private(set) var songCalls = 0
+
     /// Home's `UINavigationController`, found by `EnclosingStack`. Weak: SwiftUI owns it.
     @ObservationIgnored weak var stack: UINavigationController?
 
@@ -94,6 +107,19 @@ final class RootNavigation {
     func closeSidebarIfOver() { sidebar.closeIfOver() }
     func takeRoom() { sidebar.takeRoom() }
     func giveRoom() { sidebar.giveRoom() }
+
+    func songAppeared(_ song: String, on id: UUID) { shownSongs[id] = song }
+    func songDisappeared(on id: UUID) { shownSongs[id] = nil }
+    func tunerAppeared(on id: UUID) { shownTuners.insert(id) }
+    func tunerDisappeared(on id: UUID) { shownTuners.remove(id) }
+
+    func callForSong() { songCalls += 1 }
+
+    func startClick(_ request: ClickRequest) { clickRequest = request }
+    func takeClickRequest() -> ClickRequest? {
+        defer { clickRequest = nil }
+        return clickRequest
+    }
 
     // MARK: - Unsaved work
 

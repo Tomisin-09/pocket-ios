@@ -2220,6 +2220,15 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
 The rows come from `ToolkitSection`, pushed through `ToolkitDestination`, which sets the Toolkit's tint
 itself. The Home tile beside Toolkit opened the section the player picked (ADR 0235 D6) until it became
 Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
+- **Widgets (`Pocket/Widgets/`, `Pocket/Core/Widgets/`, `Pocket/UI/Widgets/`, ADR 0396).** A third target,
+  `PocketWidgets`, embedded like `PocketShare`. The store doesn't move and the extension links no SwiftData: `WidgetHost`
+  writes `WidgetSnapshot` to `Widgets/widgets.json` in the App Group when the app goes to the background, and asks
+  WidgetKit to draw again only when it says something new. Timelines hold one entry per midnight for a week, because the
+  day is the only thing that moves without the app. Going the other way, a widget's `widgetURL` arrives at
+  `PracticeReceiveHost`'s `onOpenURL` and a Control Center button's intent runs in the app; both leave a `WidgetDoor` in
+  `WidgetDoors`, and `HomeView+Widgets` opens it through `RootNavigation.leaveFromOutside`, once `answer(to:)` has said
+  what the tap comes to with the app as it stands. On a phone the Metronome is a cover, so it waits until nothing else is
+  presented (`onceHomeIsClear`).
 - **Glossary** (`GlossaryView`) is a searchable, area-grouped static terms sheet over the pure
   `GlossaryTerm` catalog (`GlossaryTerm.all`). Filtering is the pure `matches(_:)`/`matching(_:)` (case-
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective

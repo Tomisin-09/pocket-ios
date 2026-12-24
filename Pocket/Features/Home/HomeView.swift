@@ -40,6 +40,7 @@ struct HomeView: View {
     /// instance rather than an environment value because the delegate that fills it lives outside
     /// the SwiftUI environment entirely; `@Observable` still tracks it from here.
     let notificationRouter = NotificationRouter.shared
+    let widgetDoors = WidgetDoors.shared
     /// Where a song shared from another app opens (ADR 0273 D3): Home says whether it can take one, and
     /// opens it. Optional, so a preview with no receive host above it has none.
     @Environment(SharedSongArrival.self) var sharedSongArrival: SharedSongArrival?
@@ -90,6 +91,8 @@ struct HomeView: View {
     /// The routine a tapped reminder asked for (ADR 0186 D6), resolved out of the store; `nil` when
     /// none. Bool-bound below for the same reason `openingSong` is (`OpeningDestination`).
     @State var openingRoutine: Routine?
+    /// The tuner, asked for by its widget (ADR 0396 D4).
+    @State var openingTuner = false
     /// Set when `seedFirstRunContent()` finishes, purely so `seedingMarker` can publish it to the UI
     /// tests (ADR 0146 pass 2). Nothing the player sees depends on it — seeded content appears
     /// through `@Query` as each seeder commits, exactly as before. Internal, not private, because
@@ -158,12 +161,16 @@ struct HomeView: View {
             .navigationDestination(opening: $openingRoutine) {
                 RoutineDetailView(container: context.container, existing: $0)
             }
+            .navigationDestination(isPresented: $openingTuner) { TunerView().showsTuner() }
             // The "you've earned a name" invitation (ADR 0113). Offered once, full-screen, only
             // after the player has completed an exercise or captured a loop, and only if they
             // haven't named themselves yet; dismissing (This is me or Not now) marks it seen so it
             // never returns. The name stays editable in Settings regardless.
             .fullScreenCover(isPresented: $showingNamePrompt,
-                             onDismiss: { artistNamePromptSeen = true },
+                             onDismiss: {
+                                 artistNamePromptSeen = true
+                                 openFromWidget()        // one that was waiting behind this
+                             },
                              content: { ArtistNamePromptSheet(profile: profiles.first) })
             // The first-launch curation intake (ADR 0113 S2). Offered once, before any name is
             // earned; dismissing (Done or Skip) marks it seen so it never returns. The fields stay
@@ -172,6 +179,7 @@ struct HomeView: View {
                              onDismiss: {
                                  artistIntakeSeen = true
                                  seedAfterIntake()       // ADR 0248: the first run follows the answers
+                                 openFromWidget()
                              },
                              content: { ArtistIntakeView() })
             .onAppear(perform: maybeOfferProfileMoment)
@@ -180,6 +188,9 @@ struct HomeView: View {
             .task { await seedFirstRunContent(); await sweepOrphanedReminders() }
             .onChange(of: notificationRouter.pendingRoutineUID) { _, _ in openRoutineFromReminder() }
             .onAppear(perform: openRoutineFromReminder)
+            // A widget or a Control Center button (ADR 0396): see `HomeView+Widgets`.
+            .onChange(of: widgetDoors.pending) { _, _ in openFromWidget() }
+            .onAppear(perform: openFromWidget)
             // A song shared from another app (ADR 0273): see `HomeView+SharedSong`.
             .onAppear { homeIsOnTop = true }
             .onDisappear { homeIsOnTop = false }

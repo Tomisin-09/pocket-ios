@@ -44,4 +44,3 @@ extension ShareOwnerSnapshot {
 }
 
 extension AppearancePreference: Codable {}
-extension MoonTheme: Codable {}

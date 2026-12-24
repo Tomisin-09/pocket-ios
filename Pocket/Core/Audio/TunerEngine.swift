@@ -47,6 +47,9 @@ final class TunerEngine {
     /// which exists because that destroyed real playing on 2026-08-05. Closing the tuner must not be
     /// a second way to reach it, whatever ends up presenting the tuner (ADR 0195 D5).
     private var flippedSessionToRecord = false
+    /// Held while it listens. What was on screen before it gives its own claim up as it goes, which can be after this has
+    /// started, and with nobody else holding one that switched the session off under the microphone (ADR 0396 D4).
+    @ObservationIgnored private var claim = AudioSessionClaim()
     /// Monotonic time until which detection is frozen (during the post-confirmation chime).
     private var suppressUntil: TimeInterval = 0
 
@@ -60,6 +63,7 @@ final class TunerEngine {
     /// double-invocation that the scene-phase churn around the permission dialog can cause.
     func start() {
         guard !isRunning, !tapInstalled else { return }
+        claim.take()
         flippedSessionToRecord = AVAudioSession.sharedInstance().category != .playAndRecord
         AudioPlumbing.ensureRecordSession(label: "tuner")
 
@@ -69,6 +73,7 @@ final class TunerEngine {
         guard format.sampleRate > 0, format.channelCount > 0 else {
             AudioPlumbing.log.error("tuner: no usable input format (mic unavailable?)")
             restoreSessionIfFlipped()
+            claim.drop()
             return
         }
         let detector = self.detector                       // value type → safe to capture
@@ -106,6 +111,7 @@ final class TunerEngine {
         }
         engine.stop()
         restoreSessionIfFlipped()
+        claim.drop()
         smoother.reset()
         hold.reset()
         suppressUntil = 0

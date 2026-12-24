@@ -62,6 +62,26 @@ final class MetronomePresetLoadTests: XCTestCase {
         }
     }
 
+    /// The widget's way back in (ADR 0396 D4). Chords written since the click last played are kept nowhere else, and the
+    /// click's own switch is on whenever the Metronome opens (ADR 0364 D2).
+    func testWhatLastPlayedComesBackOverTheBandAsItWasLeft() throws {
+        try keepingTheBand {
+            let before = StandaloneMetronomeEngine(band: .metronome)
+            before.load(try setting(unusualBand()))
+            let last = LastPlayedClick(before.presetSetting)
+            before.chords?.change { $0.loop.setChord(nil, atBar: 3) }
+
+            let opened = StandaloneMetronomeEngine(band: .metronome)
+            let left = try XCTUnwrap(opened.bandSetup)
+            XCTAssertNotEqual(left.chords, unusualBand().chords, "nothing was written since, so this proves nothing")
+            opened.load(last)
+            XCTAssertEqual(opened.bpm, 132)
+            XCTAssertEqual(opened.subdivision, .sixteenths)
+            XCTAssertEqual(opened.bandSetup, left)
+            XCTAssertFalse(opened.clickMuted, "it plays nothing")
+        }
+    }
+
     func testAPresetFromBeforeTheBandLoadsAsTheClickAlone() throws {
         try keepingTheBand {
             let engine = StandaloneMetronomeEngine(band: .metronome)

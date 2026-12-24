@@ -10,10 +10,13 @@ enum LoopColor {
     /// palette override (`colorIndex`), then derived by start-order (ADR 0023 / 0031).
     static func color(for loop: Loop, among loops: [Loop]) -> Color {
         if let hex = loop.customColorHex, let custom = HexColor.color(from: hex) { return custom }
-        let slot = LoopColors.resolvedSlot(override: loop.colorIndex, for: loop.uid,
-                                           among: intervals(of: loops),
-                                           paletteCount: PocketColor.loopPalette.count)
-        return PocketColor.loopPalette[slot]
+        return PocketColor.loopPalette[slot(for: loop, among: loops)]
+    }
+
+    /// Its place in the palette when it has no colour of its own: the player's pick, or its place in the song.
+    static func slot(for loop: Loop, among loops: [Loop]) -> Int {
+        LoopColors.resolvedSlot(override: loop.colorIndex, for: loop.uid, among: intervals(of: loops),
+                                paletteCount: PocketColor.loopPalette.count)
     }
 
     /// The start-order colour ignoring any override — what the "Auto" swatch shows.

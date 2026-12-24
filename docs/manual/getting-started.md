@@ -86,6 +86,21 @@ here.
 - **Puzzles**, beside it, are short rounds of questions on the neck, intervals and progressions.
 - The **gear** at the top left opens Settings; the **+** at the top right imports a song.
 
+## On your Home Screen
+
+Red Moon has three widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to
+add a widget, and look for Red Moon.
+
+- **Last song**, small or medium: the song you practised last, with its waveform and its loops. Tap it to go back to it.
+- **Metronome**: the tempo and time signature it last played. Tap it and the click starts, just as you left it.
+- **Tuner**: how the tuner is set. Tap it to tune.
+
+On iOS 18 and later, **Metronome** and **Tuner** are also buttons you can add to Control Center, the Lock Screen or the Action
+button. They do the same as the widgets.
+
+If you're in the middle of something a tap would lose, like an exercise you're writing or a routine you're playing, Red Moon
+asks first. The widgets wear your [moon theme](reference/settings.md), and are free.
+
 ## Your first session, in three moves
 
 ### 1. Bring a song in

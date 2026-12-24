@@ -12,10 +12,10 @@ extension HomeView {
     /// destination, and swapping the song under it would leave that screen's state on the wrong song.
     var canOpenSharedSong: Bool {
         homeIsOnTop
-            && openingSong == nil && openingRoutine == nil && root.path.isEmpty
+            && openingSong == nil && openingRoutine == nil && !openingTuner && root.path.isEmpty
             && !root.showingMetronome && !showingNamePrompt && !showingIntake
             && !root.importingSong && importModel.progress == nil && !adoptingStarterTrack
-            && notificationRouter.pendingRoutineUID == nil
+            && notificationRouter.pendingRoutineUID == nil && widgetDoors.pending == nil
     }
 
     /// Open the song the host handed over, the way **+** opens a single import: straight onto its

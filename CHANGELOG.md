@@ -25,6 +25,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Widgets, and buttons for Control Center** (ADR 0396). On the Home Screen: **Last song**, which goes back to the song you
+  practised last, **Metronome**, which starts the click at the tempo it last played, and **Tuner**. On iOS 18 and later,
+  **Metronome** and **Tuner** are also buttons for Control Center, the Lock Screen and the Action button. All free. They
+  wear your moon theme. If a tap would lose something you're in the middle of, Red Moon asks first.
 - **Loops someone sends you can go on the song you already have** (ADR 0395). When the song is one of yours, Red Moon asks:
   put them on your own, or **Add as a separate song** as before. Tick the loops and markers you want. If your recording is
   longer or shorter than theirs, **Check they line up** plays them on yours and moves them earlier or later until they sit

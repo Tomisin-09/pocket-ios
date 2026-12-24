@@ -45,6 +45,8 @@ private struct PracticeReceiveHost: ViewModifier {
     @State private var landedRoutine: UUID?
     /// What to say once what landed is saved. Kept through a save that fails, so **Try again** says it too.
     @State private var onceSaved: (() -> Void)?
+    /// Whether any of it is up. A widget's tap leaves it, and what's under it, alone (ADR 0396 D4).
+    private var asks: Bool { pending != nil || landed != nil || failure != nil || linkFailure != nil || saveFailed }
 
     func body(content: Content) -> some View {
         content
@@ -61,6 +63,7 @@ private struct PracticeReceiveHost: ViewModifier {
             .modifier(ReceiveDoorTestFiles { arrive($0) })
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
+            .onChange(of: asks) { root?.isReceiving = asks }
             .sheet(item: $pending) { preview($0) }
             .saveFailedAlert(isPresented: $saveFailed, retry: saveWhatLanded)
             .alert("Couldn’t open that file", isPresented: presenting($failure)) {
@@ -135,25 +138,6 @@ private struct PracticeReceiveHost: ViewModifier {
                 landedRoutine = nil
                 NotificationRouter.shared.open(routineUID: uid)
             }
-        }
-    }
-
-    /// Something was tapped outside the app: a file the system copied into this app's inbox, which is ours to
-    /// remove once read, or a practice link (ADR 0392). Anything else is somebody else's address, and is left alone.
-    private func arrive(_ url: URL) {
-        if url.isFileURL {
-            open(url, removingSource: true)
-        } else if url.scheme == "https" {
-            openLink(url)
-        }
-    }
-
-    /// Read a link and offer what is in it, or say why not. It holds the same bytes a `.redmoonpractice` does, so
-    /// past this point nothing knows which one it was.
-    private func openLink(_ url: URL) {
-        switch PracticeLink.contents(of: url).flatMap(ReceivedPracticeBuilder.evaluate(data:)) {
-        case let .success(practice): present(practice)
-        case let .failure(reason): linkFailure = reason.linkMessage
         }
     }
 
@@ -386,5 +370,30 @@ extension View {
     /// Install the app-wide receiving door (once, at the root).
     func practiceReceiveHost() -> some View {
         modifier(PracticeReceiveHost())
+    }
+}
+
+// MARK: - What was tapped outside the app
+
+extension PracticeReceiveHost {
+    /// Something was tapped outside the app: a file the system copied into this app's inbox, which is ours to
+    /// remove once read, or a practice link (ADR 0392). Anything else is somebody else's address, and is left alone.
+    private func arrive(_ url: URL) {
+        if url.isFileURL {
+            open(url, removingSource: true)
+        } else if let door = WidgetDoor(url) {
+            WidgetDoors.shared.open(door)   // a widget (ADR 0396), which Home opens
+        } else if url.scheme == "https" {
+            openLink(url)
+        }
+    }
+
+    /// Read a link and offer what is in it, or say why not. It holds the same bytes a `.redmoonpractice` does, so
+    /// past this point nothing knows which one it was.
+    private func openLink(_ url: URL) {
+        switch PracticeLink.contents(of: url).flatMap(ReceivedPracticeBuilder.evaluate(data:)) {
+        case let .success(practice): present(practice)
+        case let .failure(reason): linkFailure = reason.linkMessage
+        }
     }
 }

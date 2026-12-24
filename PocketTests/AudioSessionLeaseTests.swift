@@ -56,6 +56,19 @@ final class AudioSessionLeaseTests: XCTestCase {
         XCTAssertEqual(lease.holders, 0)
     }
 
+    /// The tuner's. It holds the session for as long as it listens, however often it's told to start or stop.
+    @MainActor
+    func testAClaimDroppedIsGivenUpOnce() {
+        let before = AudioPlumbing.sessionHolders
+        var claim = AudioSessionClaim()
+        claim.take()
+        claim.take()
+        XCTAssertEqual(AudioPlumbing.sessionHolders, before + 1)
+        claim.drop()
+        claim.drop()
+        XCTAssertEqual(AudioPlumbing.sessionHolders, before)
+    }
+
     func testHoldersNeverGoNegative() {
         var lease = AudioSessionLease()
         for _ in 0..<5 { lease.release() }

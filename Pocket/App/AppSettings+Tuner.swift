@@ -42,8 +42,12 @@ extension AppSettings {
 
     /// The tuner's reference pitch in Hz, clamped to `tunerReferenceRange`. Default 440.
     static var tunerReferenceA: Int {
-        let resolved = resolvedInt(storedValue: UserDefaults.standard.object(forKey: Key.tunerReferenceA),
-                                   default: tunerReferenceDefault)
+        resolvedTunerReference(storedValue: UserDefaults.standard.object(forKey: Key.tunerReferenceA))
+    }
+
+    /// Pure default-resolution: a missing value reads as 440, and any other is held to the range.
+    static func resolvedTunerReference(storedValue: Any?) -> Int {
+        let resolved = resolvedInt(storedValue: storedValue, default: tunerReferenceDefault)
         return min(tunerReferenceRange.upperBound, max(tunerReferenceRange.lowerBound, resolved))
     }
 

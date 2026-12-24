@@ -29,6 +29,8 @@ extension HomeView {
             showingIntake = true
             return
         }
+        // A widget's Metronome or tuner is passing through (ADR 0396 D4). Both of these wait for somebody to come back.
+        if root.isOpeningTool { return }
         if !artistNamePromptSeen, profiles.first?.artistName == nil, hasEarnedAName {
             showingNamePrompt = true
             return
@@ -58,7 +60,7 @@ extension HomeView {
     ///    to the home screen"). This once also kept the ask out from under the launch paywall's
     ///    cover; ADR 0237 removed the paywall, and the rule stands on the first reason alone.
     /// 2. **No reminder landing.** A tapped practice reminder pushes a routine on this very
-    ///    appearance (ADR 0186 D6, wired in `HomeView.body`).
+    ///    appearance (ADR 0186 D6, wired in `HomeView.body`), and a widget does the same (ADR 0396).
     /// 3. **Nothing else pushing** — an import's "open on create", or one of the places.
     ///
     /// **`.onAppear` on the stack root does not re-fire when a cover dismisses**, and this rung
@@ -69,6 +71,8 @@ extension HomeView {
     private var screenIsSettled: Bool {
         homeHasAppearedThisLaunch
             && notificationRouter.pendingRoutineUID == nil
+            && widgetDoors.pending == nil
+            && !openingTuner
             && openingRoutine == nil
             && openingSong == nil
             && root.path.isEmpty

@@ -4,7 +4,8 @@
 git_url(ENV["MATCH_GIT_URL"] || "git@github.com:Tomisin-09/pocket-ios-certificates.git")
 storage_mode("git")
 type("appstore")
-# The app and its share extension (ADR 0264 D10). Each needs an App Store profile in the match repo,
-# with the App Group group.click.decooperations.pocket on both ids, before `fastlane beta` can sign.
-app_identifier(["click.decooperations.pocket", "click.decooperations.pocket.share"])
+# The app, its share extension (ADR 0264 D10) and its widgets (ADR 0396 D7). Each needs an App Store profile in the
+# match repo, with the App Group group.click.decooperations.pocket on all three ids, before `fastlane beta` can sign.
+app_identifier(["click.decooperations.pocket", "click.decooperations.pocket.share",
+                "click.decooperations.pocket.widgets"])
 # username / team_id supplied via App Store Connect API key in CI.

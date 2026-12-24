@@ -6,6 +6,9 @@
   reminder does not, and D8 says plainly that they ship second on cost alone.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
+- **Amended by:** ADR 0396 (2026-12-24) — **D8–D11**: the widgets are built, and the first three are the last song, the
+  Metronome and the Tuner, all free. The next reminder is still to come, and D10's lock with it. D9 and D11 are built as
+  written.
 - **Amended by:** ADR 0387 (2026-12-24) — **D6**: what a tapped reminder does when something is already open. It
   takes its place, and asks first when that would lose an edit or end a routine being played. The tap still lands
   on the routine, by `uid`.

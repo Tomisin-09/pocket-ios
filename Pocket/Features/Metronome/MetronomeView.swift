@@ -52,6 +52,8 @@ struct MetronomeView: View {
     @State var keyboardUp = false
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.modelContext) var modelContext
+    @Environment(\.scenePhase) private var phase
+    @Environment(RootNavigation.self) var root: RootNavigation?
     /// When the click started, so that ending it can log the time as practice (ADR 0242). See
     /// `endSession()`.
     @State var runLog = MetronomeRunLog()
@@ -96,7 +98,15 @@ struct MetronomeView: View {
         // The free-play metronome is the **only** host that offers click withdrawal (ADR 0132 §4, as
         // amended): opt in explicitly, so no screen inherits it by sharing the engine type.
         .onAppear { engine.allowsClickWithdrawal = true }
-        .onChange(of: engine.transport) { old, new in runLog.transportChanged(from: old, to: new) }
+        .onChange(of: engine.transport) { old, new in
+            runLog.transportChanged(from: old, to: new)
+            if old == .playing { keepAsLastPlayed() }
+        }
+        // Closed from the app switcher with the click going, nothing below runs, and the widget would say the time before.
+        .onChange(of: phase) { if phase != .active, engine.transport == .playing { keepAsLastPlayed() } }
+        // A widget or a Control Center button that opened this, or found it open (ADR 0396 D4).
+        .onAppear(perform: startOnArrival)
+        .onChange(of: root?.clickRequest) { startOnArrival() }
         .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onDisappear(perform: endSession)
         // The take ends when the player leaves the app; the click plays on, as it always has.

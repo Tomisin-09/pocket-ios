@@ -37,6 +37,9 @@ extension StandaloneMetronomeEngine {
         apply(setting.band ?? BandSetup.clickAlone(over: current))
     }
 
+    /// Bring back what last played (ADR 0396 D4), over the band as it was left.
+    func load(_ last: LastPlayedClick) { load(last.setting.over(bandSetup)) }
+
     /// The chords before the drone, so the drone lands on what the preset has with the chords already in
     /// their key. A drone that follows them holds that key whatever the band says, as `joinBandKey` keeps
     /// it (ADR 0358 D5).

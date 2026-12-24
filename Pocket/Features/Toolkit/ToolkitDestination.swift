@@ -11,7 +11,7 @@ struct ToolkitDestination: View {
         case .myProgressions: MyProgressionsView()
         case .myTabs: MyTabsView()
         case .references: ReferencesLibraryView()
-        case .tuner: TunerView()
+        case .tuner: TunerView().showsTuner()
         case .glossary: GlossaryView()
         case .help: FAQView()
         }
