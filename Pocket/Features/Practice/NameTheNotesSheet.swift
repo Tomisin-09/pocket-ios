@@ -273,7 +273,7 @@ struct NameTheNotesSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    LeaveButton("Cancel", unsaved: taps != request.taps, losing: LeaveWarning.changes) { dismiss() }
+                    LeaveButton("Cancel", unsaved: hasUnkeptWork, losing: LeaveWarning.changes) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) { doneButton }
             }
@@ -283,8 +283,11 @@ struct NameTheNotesSheet: View {
         .saveFailedAlert(isPresented: $saveFailed, retry: retrySave)
         .presentationDetents([.large])
         .pageSheet()
-        .sheetHoldsWork(taps != request.taps, losing: LeaveWarning.changes)
-        .onChange(of: active) { chipChanged() }
+        .sheetHoldsWork(hasUnkeptWork, losing: LeaveWarning.changes)
+        .onChange(of: active) { left, _ in
+            letGoOfLine(at: left)
+            chipChanged()
+        }
         .onChange(of: mode) {
             replacing = nil
             awaitingStart = nil
@@ -298,6 +301,9 @@ struct NameTheNotesSheet: View {
         }
         .onDisappear { player.stop() }
     }
+
+    /// The names, or a snag's line half written (ADR 0400 D1).
+    private var hasUnkeptWork: Bool { taps != request.taps || halfLine(at: active) != nil }
 
     /// Each tap's answer, in order: the names in `taps`, read by every picker and written through
     /// `commit`, so every change is tidied and can be undone (ADR 0234 D6).

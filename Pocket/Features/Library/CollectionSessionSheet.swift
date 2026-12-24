@@ -111,6 +111,7 @@ struct CollectionSessionSheet: View {
                 }
             }
         }
+        .sheetHoldsWork()       // for the session it builds, which can be named and changed before it's kept
     }
 
     /// A Length tab's label — the preset name plus its estimated total minutes ("Quick · ~22m"), so

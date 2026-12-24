@@ -11,6 +11,8 @@
 - **Relates to:** 0038 (a journal entry keeps the name it was written under) · 0334 (a new drill's
   suggested name, and the trimming Create already does) · 0057 (the one write path, which a rename
   doesn't touch: it isn't tempo).
+- **Amended by:** ADR 0400 (2026-12-24) — **D1**: while something in it isn't kept yet, *Cancel* has the share control's place,
+  and it asks. **D3**: so a drill can't be shared mid-rename any more, and what goes is what's kept.
 - **Schema:** none. `Exercise.name` is the same `String`; only where it can be changed is new.
 
 ## Context

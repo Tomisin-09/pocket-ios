@@ -10,6 +10,8 @@
   · 0234 (Name the notes, whose swipe was already held while changed) · 0065 (Edit shape's edits held locally
   and committed on *Done*)
 - **See also:** ADR 0387 (2026-12-24): a tapped practice reminder is a way out too, and asks this question.
+- **Amended by:** ADR 0400 (2026-12-24) — **D1**: the screens that dropped typed words ask too, a routine's *Cancel* and *Name
+  the notes*' snag line with them.
 - **Schema:** none.
 
 ## Context

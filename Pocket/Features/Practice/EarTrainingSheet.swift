@@ -39,6 +39,8 @@ struct EarTrainingView: View {
     /// Deliberately **not defaulted**: it decides which seam logs the run (`RampLessRunLog`), and a
     /// host that could quietly omit it is exactly how the standalone hosts came to log nothing.
     let routineContext: RoutineRunContext?
+    /// The note being written, host-owned too: the host is what's left, and asks first (ADR 0400).
+    @Binding var note: String
     /// The note to open Name the notes at on arrival, once (ADR 0234 D7); `nil` opens nothing.
     var namingAt: Int?
     @Environment(\.modelContext) private var modelContext
@@ -67,11 +69,12 @@ struct EarTrainingView: View {
     @State private var trimFailed = false
 
     init(loop: Loop, player: ContinuousLoopPlayer, recorder: RecordingController,
-         routineContext: RoutineRunContext?, namingAt: Int? = nil) {
+         routineContext: RoutineRunContext?, note: Binding<String>, namingAt: Int? = nil) {
         self.loop = loop
         self.player = player
         self.recorder = recorder
         self.routineContext = routineContext
+        _note = note
         self.namingAt = namingAt
         _counting = State(initialValue: CountTheNotesModel(loop: loop))
     }
@@ -101,7 +104,8 @@ struct EarTrainingView: View {
                 JournalNoteComposer(owner: .loop(loop), kind: .ear,
                                     header: "Note what you hear",
                                     placeholder: "What did you hear? "
-                                        + "(e.g. starts on the b3, descending run)")
+                                        + "(e.g. starts on the b3, descending run)",
+                                    draft: $note)
                 TranscribeSection(loop: loop, counting: counting, spelling: counting.spelling,
                                   onCount: { showingCount = true }, onEdit: { note in
                     stopForNaming()
@@ -270,6 +274,7 @@ struct EarTrainingSheet: View {
     @Environment(\.dismiss) private var dismiss
     @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop) {
         self.loop = loop
@@ -285,17 +290,18 @@ struct EarTrainingSheet: View {
     @ViewBuilder private var gatedScreen: some View {
         NavigationStack {
             EarTrainingView(loop: loop, player: player, recorder: recorder,
-                            routineContext: nil)
+                            routineContext: nil, note: $note)
                 .navigationTitle("Active listening")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+                        LeaveButton("Done", unsaved: note.hasWords, losing: LeaveWarning.writing) { dismiss() }
                     }
                 }
         }
         .presentationDetents([.large])
         .pageSheet()
+        .sheetHoldsWork(note.hasWords, losing: LeaveWarning.writing)
     }
 }
 
@@ -312,8 +318,10 @@ struct EarTrainingScreen: View {
     /// Open Name the notes at this note once the screen is up: a snag's line in the Journal leads here
     /// (ADR 0234 D7).
     var namingAt: Int?
+    @Environment(\.dismiss) private var dismiss
     @MadeOnce private var player: ContinuousLoopPlayer
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop, namingAt: Int? = nil) {
         self.loop = loop
@@ -327,9 +335,10 @@ struct EarTrainingScreen: View {
 
     @ViewBuilder private var gatedScreen: some View {
         EarTrainingView(loop: loop, player: player, recorder: recorder,
-                        routineContext: nil, namingAt: namingAt)
+                        routineContext: nil, note: $note, namingAt: namingAt)
             .navigationTitle(LoopRunMode.ear.label)
             .navigationBarTitleDisplayMode(.inline)
+            .leaveWarningBack(unsaved: note.hasWords, losing: LeaveWarning.writing) { dismiss() }
     }
 }
 

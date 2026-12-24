@@ -47,7 +47,7 @@ extension LoopRunView {
         JournalNoteComposer(owner: .loop(loop), kind: .note,
                             header: "Note this run",
                             placeholder: "What's working, what's fighting back?",
-                            style: .card)
+                            style: .card, draft: $note)
     }
 
     // MARK: - Setup (stopped)

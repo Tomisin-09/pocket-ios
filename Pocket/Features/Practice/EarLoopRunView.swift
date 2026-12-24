@@ -20,6 +20,7 @@ struct EarLoopRunView: View {
     /// ramped run screens keep their `routineContext == nil` gate because a take there belongs to a
     /// ramp, but a hummed line is worth hearing back wherever it was hummed.
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop, routineContext: RoutineRunContext? = nil) {
         self.loop = loop
@@ -29,7 +30,8 @@ struct EarLoopRunView: View {
 
     var body: some View {
         EarTrainingView(loop: loop, player: player, recorder: recorder,
-                        routineContext: routineContext)
+                        routineContext: routineContext, note: $note)
+            .keepsNote($note, of: .loop(loop), as: .ear, when: true)
             .navigationTitle(loop.name.isEmpty ? LoopRunMode.ear.label : loop.name)
             .navigationBarTitleDisplayMode(.inline)
             .routineSessionChrome(routineContext)

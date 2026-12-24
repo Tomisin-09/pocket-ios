@@ -105,6 +105,10 @@ enum UITestHooks {
     /// round in a routine (ADR 0380 D5). Without it, a `-uiTesting` launch takes the routine and its exercise
     /// back out. Read app-side through `PuzzlesRoutineSeed.action(for:)`.
     static let puzzlesRoutineArgument = "-seedPuzzlesRoutine"
+    /// `-seedOwnPracticeRoutine`: the same, for *Own practice routine*, one *Your own practice* block to leave words half
+    /// written in, and *Short run routine*, one drill that ends under a quick note (ADR 0400). Read app-side through
+    /// `OwnPracticeRoutineSeed.action(for:)`.
+    static let ownPracticeRoutineArgument = "-seedOwnPracticeRoutine"
     /// `-receiveSongPack`: at launch, writes a sent song (*Pack test*, sent by *Tester*) as Send this song
     /// writes one, a `.redmoonpractice` with no audio (ADR 0355 D2), and opens it on the receive door the
     /// way a tapped file arrives. The name is from when it was a `.redmoonpack` (ADR 0236 D8). A UI test

@@ -34,11 +34,8 @@ extension MyTabsUITests {
         XCTAssertTrue(app.staticTexts["This tab won’t be kept."].exists, "the warning doesn't say what's lost")
         attach(app, named: "tab-leave-warning")
 
-        // Staying keeps it all. On iOS 26 the dialog is a popover with no Keep editing, and a tap outside it
-        // stays: in the left margin, since the bar it hangs from lets taps through.
-        let stay = app.buttons["Keep editing"]
-        if stay.exists { stay.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.45)).tap() }
-        XCTAssertTrue(waitForDisappearance(of: leave), "the warning didn't go")
+        // Staying keeps it all.
+        stay(in: app)
         XCTAssertTrue(writer.exists, "staying left the writer")
         XCTAssertTrue(chip(0, in: app).exists, "staying lost the note")
 

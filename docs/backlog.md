@@ -63,20 +63,6 @@ carry your artist name, as `docs/privacy-policy.md` does.
 `practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
 the first release that sends any. After it, never.
 
-## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
-
-Found checking what a tapped reminder would lose (ADR 0387, which now asks about all four). Their own way out doesn't
-ask, and ADR 0343 D1 doesn't list them on either side:
-
-- **Exercise details:** a new name or description is kept on *Done*. Swiping the sheet down drops it. Holding the
-  swipe, as 0343 D3 does, would need a *Cancel* beside *Done* first, as Edit shape got (0343 D4).
-- **Song details:** notes being edited go on *Done* or a swipe, unless *Update* was tapped.
-- **A journal entry being edited:** Back drops the change.
-- **A journal note half written,** on a unit's Journal, a jam, active listening or a routine's finish screen: closing
-  the screen drops it.
-
-To decide: whether all four ask, as the rest of the app does. Each is a line or two with what's there now.
-
 ## The keyboard's ✓ covers *Update* on a song's notes (found 2026-12-23, on main)
 
 While you type a song's notes in *Song details*, *Cancel* and *Update* sit just above the keyboard, and the

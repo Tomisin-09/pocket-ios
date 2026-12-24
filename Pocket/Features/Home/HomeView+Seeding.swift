@@ -60,6 +60,8 @@ extension HomeView {
         NamingPieceSeed.apply(to: context)
         PhraseDrillSeed.apply(to: context)
         PuzzlesRoutineSeed.apply(to: context)
+        // Once a launch, not each time Home comes back: it takes out the notes its test has just written.
+        if !seedingComplete { OwnPracticeRoutineSeed.apply(to: context) }
         ReceivedPackSeed.removeLeftovers(from: context)
         ReceivedToolkitSeed.removeLeftovers(from: context)
         SharedAudioSeed.removeLeftovers(from: context)

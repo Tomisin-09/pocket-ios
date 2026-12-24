@@ -2291,7 +2291,12 @@ A screen says what the root has to know about it:
   phone, or in a sheet or a cover.
 - `.holdsUnsavedWork(…)`: ask before you leave me. `leaveWarningBack` says it for the pushed editors that use it,
   and `.sheetHoldsWork(…)` for the sheets that keep their work on *Save* (ADR 0343 D1), outside the sheet's own
-  stack. A sidebar row asks from the row. A tapped reminder has no button, so `RootNavigation.leaveFromOutside`
+  stack. The sheet's swipe holds for a page inside it too, so a sheet with nothing of its own to lose says
+  `sheetHoldsWork()` when its pages might have (ADR 0400 D1). A sheet's hold over a routine's block also makes the
+  routine wait for the sheet to close (`RootNavigation.isWorking(over:)`, D4). The words in a
+  `JournalNoteComposer` are the screen's, which asks about them, or keeps them where a routine's block ends by
+  itself (`.keepsNote`, D3).
+  A sidebar row asks from the row. A tapped reminder has no button, so `RootNavigation.leaveFromOutside`
   asks over whatever is on top (`LeaveAlert`, ADR 0387), on a phone too, and then closes the root's own covers.
 - `.asksBeforeLeaving(…)`: the same, in other words, or in none. The routine player asks while a session is in
   progress, and says which routine it is for as long as it's up, since that routine's own reminder has nothing to
@@ -3134,10 +3139,9 @@ true (ADR 0150 §118-121).
   - **Nothing received waits behind the plan.** A song never has, and since ADRs 0393 and 0399 neither does a
     routine or an exercise: the wall is on practising them. A drill on a template this build cannot name is added like any other, its raw template
     kept for a build that can read it, and sends no `exercise_received` rather than a guessed one.
-  - **The send control is ungated and reads the sheet's in-flight description.**
-    `ExerciseDetailSheet` keeps `notes` in `@State` until Done, so the payload takes it as a
-    parameter — otherwise a drill shared mid-edit carries the description the sender just replaced,
-    silently.
+  - **The send control is ungated, and goes while the sheet has something *Done* would keep** (ADR 0400
+    D2), as a routine's does while it's edited. The payload still takes the name and the words from the
+    sheet, where they're `@State` until *Done* (ADR 0209 D3).
   - **No placeholders, unlike a routine.** `SharedBlockPlaceholder` exists because a routine would
     otherwise arrive quietly shorter; a drill's shape arrives whole, so the preview's footer states
     once what never crosses instead of the file enumerating it.

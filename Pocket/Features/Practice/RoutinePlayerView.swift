@@ -16,6 +16,7 @@ struct RoutinePlayerView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(RootNavigation.self) private var root: RootNavigation?
     /// The routine being run — held so we can stamp `lastPracticed` when the session starts (the
     /// home hub's "recent routines" rail reads it), and so the summary screen can name the session it
     /// writes a journal entry about (ADR 0143). The player itself is a pure conductor over stages.
@@ -57,6 +58,10 @@ struct RoutinePlayerView: View {
     /// the exit on the Done screen — raises this rather than dismissing, so one alert at the root serves them all.
     /// A tapped reminder isn't on this screen, and asks through `LeaveAlert`.
     @State var confirmingExit = false
+    /// The note being written on the finish screen (ADR 0400).
+    @State var sessionNote = ""
+    /// A block has ended under a sheet with something in it to lose. The routine moves on when the sheet closes.
+    @State private var isWaiting = false
     /// *Save as a routine* failed to save (ADR 0318).
     @State var saveFailed = false
     /// The player's own size, which decides whether the routine's blocks stand beside the one playing (ADR 0382 D4).
@@ -108,6 +113,12 @@ struct RoutinePlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .background(PocketColor.background.ignoresSafeArea())
         }
+        .playsRoutine(routine.uid)
+        .onChange(of: isWorkingOverBlock) {
+            guard isWaiting, !isWorkingOverBlock else { return }
+            isWaiting = false
+            finishedBlock()
+        }
         // The **session** holds the screen awake, not just whichever block happens to be on it (ADR
         // 0050). The host outlives every block, so the claim spans the gaps a block change opens up —
         // and with the lease reference-counted, a block asserting it too is harmless.
@@ -126,11 +137,12 @@ struct RoutinePlayerView: View {
             Button(LeaveQuestion.routine.stay, role: .cancel) {}
             Button(LeaveWarning.leave, role: .destructive) { dismiss() }
         } message: {
-            Text(LeaveQuestion.routine.losing)
+            // Everything that would go, a note being written on the Done screen with it (ADR 0400 D5).
+            Text(root?.losing ?? LeaveQuestion.routine.losing)
         }
         // A tapped reminder is a way out too, and asks the same thing (ADR 0387). Its own reminder has nothing to
         // open, from the tune-up question to the finish screen.
-        .asksBeforeLeaving(player.isInProgress ? .routine : nil, in: routine.uid)
+        .asksBeforeLeaving(player.isInProgress ? .routine : nil, in: routine.uid) { isWaiting = false }
         .onDisappear(perform: player.end)
     }
 
@@ -165,6 +177,14 @@ struct RoutinePlayerView: View {
         routine.lastPracticed = .now
         modelContext.saveOrLog()
     }
+
+    /// A block ended. A sheet opened over it is the block's and goes when the block does, so with something in one to
+    /// lose, the routine waits for it to close (ADR 0400 D4). *Done* never waits: nothing can be over it.
+    private func blockEnded() {
+        if isWorkingOverBlock { isWaiting = true } else { finishedBlock() }
+    }
+
+    private var isWorkingOverBlock: Bool { root?.isWorking(over: routine.uid) ?? false }
 
     /// A block finished on its own. On a **multi-rep** block with reps left, it runs the next rep
     /// straight away — reps are back-to-back, so no Done gate between them (ADR 0076). On the **last**
@@ -219,7 +239,7 @@ struct RoutinePlayerView: View {
                           panes: panes, aside: aside, runID: runID,
                           onBack: { player.back(); haptic(.light) },
                           onSkip: { player.skip(); haptic(.light) },
-                          onFinished: { finishedBlock() },
+                          onFinished: { blockEnded() },
                           onExit: { confirmingExit = true })   // asks first (ADR 0272)
     }
 

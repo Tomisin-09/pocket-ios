@@ -86,6 +86,8 @@ struct RoutineDetailView: View {
     /// A save that failed, and what follows it once *Try again* works (ADR 0318, `+Saving`).
     @State var saveFailed = false
     @State var afterSave = AfterSave.stored
+    /// A session built for you, as it was built (ADR 0400 D1, `+Saving`).
+    @State var opened = FormFields()
 
     /// The session length the user asked the planner for, in minutes — set only on a provisional
     /// generated session so the review screen can show its estimate against a soft budget (R3).
@@ -122,7 +124,8 @@ struct RoutineDetailView: View {
 
     /// A **provisional routine** for review, made by `build` in a private sandbox (autosave off), so
     /// nothing persists until the user Saves or Starts. Opens read-only on the block list; backing out
-    /// without committing discards the sandbox, and nothing is written. `build` can run more than
+    /// without committing discards the sandbox, and nothing is written. Back asks first once it's been
+    /// named or its blocks changed (ADR 0400 D1). `build` can run more than
     /// once, as a view's init can, so it must write nothing outside the context it's handed. A
     /// generated session (`+Generated`) and the song map's *Put it together* (ADR 0232 D11) come here.
     ///
@@ -139,6 +142,7 @@ struct RoutineDetailView: View {
         let routine = build(context)
         _editContext = State(initialValue: context)
         _routine = State(initialValue: routine)
+        _opened = State(initialValue: Self.fields(of: routine))
         _existsInStore = State(initialValue: false)
         _isEditing = State(initialValue: false)
     }
@@ -241,7 +245,7 @@ struct RoutineDetailView: View {
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(routine.name.isEmpty ? "Routine" : routine.name)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(isEditing)
+        .leaveWarningBack(unsaved: hasUnkeptSession, losing: Self.losingSession, hidesBack: isEditing) { dismiss() }
         // Back is gone while editing, but an iPad's sidebar isn't (ADR 0382 D3).
         .holdsUnsavedWork(isEditing, losing: LeaveWarning.changes, in: routine.uid,
                           onLeave: discardUnsavedReferenceImages)
@@ -271,7 +275,10 @@ struct RoutineDetailView: View {
         .referenceAttachments($referenceAttachments, naming: $editingReference, owner: routine,
                               accent: PocketColor.practice, context: editContext,
                               savesImmediately: false)
-        .navigationDestination(item: $previewTarget) { blockPreview($0) }
+        .navigationDestination(item: $previewTarget) {
+            // Pushed over this page, which lets go of what it holds.
+            blockPreview($0).holdsUnsavedWork(hasUnkeptSession, losing: Self.losingSession)
+        }
         // Read, never asked for (ADR 0186 D5): opening a routine is not a request to be notified.
         // Also re-applies the stored schedule against the routine's current name and block count,
         // which is how a rename reaches an already-pending request.
@@ -311,7 +318,9 @@ struct RoutineDetailView: View {
         shareToolbarItem
         if isEditing {
             ToolbarItem(placement: .topBarLeading) {
-                Button("Cancel") { cancelEdits() }
+                LeaveButton("Cancel", unsaved: hasUnkeptEdits,
+                            losing: existsInStore ? LeaveWarning.changes : LeaveWarning.new("routine"),
+                            leave: cancelEdits)
                     .tint(PocketColor.textSecondary)
             }
             ToolbarItem(placement: .topBarTrailing) {

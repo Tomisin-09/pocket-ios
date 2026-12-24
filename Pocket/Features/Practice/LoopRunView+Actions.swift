@@ -164,6 +164,8 @@ extension LoopRunView {
         // The note before the revision, so it keeps the run as played (ADR 0348).
         _ = JournalWriter.add(to: .loop(loop), text: note, kind: kind,
                               commandMove: change?.revision, runRating: mastery, into: modelContext)
+        self.note = ""      // the words the run had, which this screen opened on
+        keepsNoteCard = false
         switch change?.revision {
         case .raise(let percent):
             // Through the local setup state, as on the exercise screen: `persist()` re-derives the

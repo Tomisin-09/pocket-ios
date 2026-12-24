@@ -366,6 +366,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Red Moon asks before it drops words you're still writing** (ADR 0400). A song's notes, a journal entry, a note under a
+  loop, and a new name or description in **Exercise details** used to go without a word when you closed the screen. So did a
+  whole routine's edit, on **Cancel**, and a session built for you, on **Back**, with the name you'd given it. Now each asks
+  *Leave without saving?*, and only when there's something to lose. In a routine nothing stops to ask: a note half written on
+  a block goes in your Journal as the block ends, and if you're in the middle of a quick note, or naming a phrase's notes, the
+  routine waits until you've closed it.
 - **An exercise you send goes with your tempo, as a place to start** (ADR 0398, amending 0188 and 0209). It used to arrive at
   your warm-up, about 15% lower: a drill set at 70 opened at 59 on the other phone. Your rating and progress still stay with
   you, and nothing on their phone says anybody has measured it. **Send this routine** says so under *Goes with it*.
@@ -614,6 +620,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Tapping what an entry says opens it, in an exercise's or a loop's Journal** (ADR 0400). The words kept the tap to
+  themselves, so only the rest of the row opened it.
+- **An exercise's new name is kept when you tap a song linked to it** (ADR 0400). The song opened, and the name went with the
+  sheet.
+- **A line half written on a snag stays with its note** (ADR 0400). In *Name the notes*, taking a note out, or undoing that, left
+  the line on the note that took its place.
+- **New instructions on a block of *Your own practice* could be lost on Done** (ADR 0400). With large text they could scroll
+  right out of sight, which saved them, and **Done** then put the old ones back. Sending the exercise before **Done** sent the
+  old ones too.
 - **A recording you share to Red Moon no longer opens over a song that's still playing** (ADR 0395). **Open**, on the *Added*
   message, pauses what was playing first. The two could sound at once, with no way to stop the first but going back to it.
 - **Something you're sent says *Added* when the second try at saving it works** (ADR 0395). After *Couldn't save*, **Try again**

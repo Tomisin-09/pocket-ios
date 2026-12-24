@@ -229,7 +229,9 @@ While the run plays, the **quick note** button in the toolbar keeps a thought be
 not there when you are stopped, because the **Journal** bar under the staircase writes notes too.
 The **ⓘ** is reachable at any point, including mid-run, and opens the drill's reference
 sheet, **Exercise details** — its name, template, description, linked songs, meter and rhythm, and under **Works on** the skills
-it works on, so the goals that can bring it into a session. Each skill has its own **ⓘ**.
+it works on, so the goals that can bring it into a session. Each skill has its own **ⓘ**. Change its name, its
+description or its mastery and **Done** keeps it. Until then **Cancel** takes the share control's place: it asks, and then
+leaves everything as it was.
 
 Its template sets where **Works on** starts. **Change skills** narrows that to what this drill is
 really for, or adds skills its template doesn't name — any skill in the catalogue, or one of your
@@ -475,8 +477,8 @@ sheet and tap the share control in the toolbar: Red Moon writes the drill into o
 hands it to the share sheet, so you send it however you send anything else.
 
 The shape is what crosses — the drill, its click with its meter, subdivision and swing, its tempo plan and ramp, its tags,
-and the name and description you wrote. If you have just typed into either and not yet tapped **Done**, the
-words on screen are the ones that travel.
+and the name and description you wrote. The control goes while something on the sheet is waiting for **Done**, so
+what you send is always what you've kept.
 
 **It goes with the tempo you practise it at**, as somewhere for them to start. Set a drill at 70 for a student and it
 opens at 70 on their phone, with a warm-up worked out under it. If you've only just changed the tempo, tap

@@ -111,6 +111,7 @@ extension NameTheNotesSheet {
     }
 
     private func restore(_ step: NamingHistory.Step) {
+        letGoOfLine(at: active)
         if player.isSlicePlaying { player.stopSlice() }
         // The ring's taps may have moved under it.
         sounding = nil

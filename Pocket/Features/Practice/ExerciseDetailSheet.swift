@@ -18,7 +18,8 @@ import SwiftUI
 ///
 /// The bar says *Exercise details*, centred, as *Song details* does, with the share control on the
 /// leading side and Done on the trailing (ADR 0339 D1). The drill's own name stood there before, and
-/// with Share and Done both trailing it could not centre: a long name slid to the left.
+/// with Share and Done both trailing it could not centre: a long name slid to the left. While there's something
+/// Done would keep, **Cancel** has the share control's place and the swipe holds (ADR 0400 D2).
 ///
 /// Grouped in the categories every detail sheet shares (ADR 0258): **About** — the description — stays
 /// on the sheet, and Progress, Songs, References, Folders and Feel & skills are rows that each say what
@@ -82,7 +83,7 @@ struct ExerciseDetailSheet: View {
                     // two can't drift.
                     if isFreeform {
                         freeformNameSection
-                        FreeformInstructionsSection(exercise: exercise)
+                        FreeformInstructionsSection(exercise: exercise, draft: $notes)
                         FreeformMetronomeSection(exercise: exercise)
                     } else {
                         descriptionSection
@@ -94,10 +95,17 @@ struct ExerciseDetailSheet: View {
             .navigationTitle("Exercise details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                shareToolbarItem
+                // One or the other. With both in the corner the title has no room to centre, or to finish on a small phone.
+                if hasUnkeptDetails {
+                    ToolbarItem(placement: .cancellationAction) {
+                        LeaveButton("Cancel", unsaved: true, losing: LeaveWarning.changes) { dismiss() }
+                    }
+                } else {
+                    shareToolbarItem
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
-                        commitName(); commitNotes(); commitMastery()
+                        keepDetails()
                         dismiss()
                     }
                 }
@@ -107,13 +115,12 @@ struct ExerciseDetailSheet: View {
         // root's modifiers, so a tint on the root left every category screen in the system blue.
         .tint(PocketColor.practice)
         .saysTooBigForALink($tooBigForALink)
-        // For a tapped reminder only (ADR 0387). The swipe isn't held: Done is this sheet's one button.
-        .holdsUnsavedWork(hasUnkeptDetails, losing: LeaveWarning.changes)
+        .sheetHoldsWork(hasUnkeptDetails, losing: LeaveWarning.changes)
     }
 
-    /// Something Done would keep. Not a freeform block's instructions, which save themselves.
+    /// Something Done would keep.
     private var hasUnkeptDetails: Bool {
-        name != exercise.name || mastery != exercise.mastery || (!isFreeform && notes != exercise.notes)
+        name != exercise.name || mastery != exercise.mastery || notes != exercise.notes
     }
 
     /// A freeform block's `notes` is not a note *about* an exercise — it **is** the exercise
@@ -190,6 +197,9 @@ struct ExerciseDetailSheet: View {
     }
 
     // MARK: - Helpers
+
+    /// What Done keeps, and so does a linked song's tap, which closes the sheet too (`+Categories`).
+    func keepDetails() { commitName(); commitNotes(); commitMastery() }
 
     /// Persist a new name on Done: trimmed, and never empty (`ExerciseRename`). A no-op when unchanged.
     func commitName() {

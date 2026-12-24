@@ -21,8 +21,11 @@ struct LoopRunView: View {
     let loop: Loop
     /// Routine-session chrome (progress, Skip, auto-advance) when a block in a routine; `nil` standalone.
     var routineContext: RoutineRunContext?
+    /// Full screen over the song player, by *Practice now*: a cover has no Back of its own, so this draws one.
+    private let isCover: Bool
     @MadeOnce var model: LoopRunModel
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) var typeSize
 
     // Local edit state (percent of original), seeded on appear, committed only on Start.
@@ -57,6 +60,11 @@ struct LoopRunView: View {
     /// The compact mid-run capture sheet (ADR 0142) — reachable **always**, including while the audio
     /// is running and inside a routine, which is exactly where the full journal is not.
     @State var showingQuickNote = false
+    /// The note being written under the loop (ADR 0400). A run that finishes takes it to its Done screen.
+    @State var note = ""
+    /// The run stopped with words on the note, so its card stays until the next one: to be emptied and written again, and
+    /// to say that they're saved.
+    @State var keepsNoteCard = false
     /// The Takes sheet — relisten to practice-take recordings (ADR 0069, slice 3).
     @State var showingTakes = false
     /// The setup as last persisted — captured on seed and after each Save, so the Save Changes
@@ -89,9 +97,10 @@ struct LoopRunView: View {
     /// waveform slider and the automator ramp rather than diverging from them (ADR 0124).
     static let percentRange = TempoMath.percentRange
 
-    init(loop: Loop, routineContext: RoutineRunContext? = nil) {
+    init(loop: Loop, routineContext: RoutineRunContext? = nil, isCover: Bool = false) {
         self.loop = loop
         self.routineContext = routineContext
+        self.isCover = isCover
         _model = MadeOnce(wrappedValue: LoopRunModel(loop: loop))
         _awaitsAutoStart = State(initialValue: routineContext?.autoStart == true)
     }
@@ -106,6 +115,9 @@ struct LoopRunView: View {
     /// until the plan is on.
     var body: some View {
         PlanGated(.loopTrainer) { gatedScreen }
+            // Outside the wall, which needs the cover's Back as much.
+            .leaveWarningBack(unsaved: routineContext == nil && note.hasWords, losing: LeaveWarning.writing,
+                              named: isCover ? "Back to waveform" : nil) { dismiss() }
     }
 
     @ViewBuilder private var gatedScreen: some View {
@@ -129,7 +141,7 @@ struct LoopRunView: View {
                     }
                     if panes == nil {
                         if !isRunning, isDirty { saveChangesButton }
-                        if isRunning { runNoteCard }
+                        if isRunning || note.hasWords || keepsNoteCard { runNoteCard }
                         if showsReviewBar {
                             PracticeReviewBar(journalCount: loop.journal.count,
                                               takesCount: loop.recordings.count,
@@ -161,6 +173,7 @@ struct LoopRunView: View {
             }
         }
         .routineSessionChrome(routineContext)
+        .keepsNote($note, of: .loop(loop), as: .note, when: routineContext != nil)
         .safeAreaInset(edge: .bottom) { transport }
         .runScreenSide(in: panes, measure: $measure) { sidePane(in: panes) }
         .reportsAside(aside, to: routineContext, openSettings: openSettings, save: saveChanges)
@@ -174,6 +187,7 @@ struct LoopRunView: View {
             // holds a lease of its own while recording — don't "fix" it by reordering, there is
             // nothing here to reorder.
             if !running { finishTakeIfNeeded() }   // run stopped ⇒ never leave a take recording
+            keepsNoteCard = !running && note.hasWords
         }
         .onDisappear { finishTakeIfNeeded(); model.stop(); takePlayback.stop() }
         .endsTakeOnInterruption(finishTakeIfNeeded)
@@ -201,7 +215,7 @@ struct LoopRunView: View {
                                  initialMastery: nil,
                                  anchors: completionAnchors(finished),
                                  companions: loop.doneCompanions, unit: .percent,
-                                 isLast: true, upNext: nil) { mastery, note, kind, change in
+                                 isLast: true, upNext: nil, note: note) { mastery, note, kind, change in
                 commitCompletion(mastery: mastery, note: note, kind: kind, change: change)
             }
         }

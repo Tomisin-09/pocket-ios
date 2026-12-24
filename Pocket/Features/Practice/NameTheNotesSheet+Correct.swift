@@ -83,6 +83,7 @@ extension NameTheNotesSheet {
     /// Apply a correction as one step of the history, tidied first (`commit`) so a join it breaks goes in
     /// the same step. The line under it says what it did, with Undo, while nothing has changed since.
     private func correct(to corrected: [PieceTranscription.Tap], selecting index: Int, said: String) {
+        letGoOfLine(at: active)
         let before = taps
         let selected = active
         // The ring's taps have moved under it.

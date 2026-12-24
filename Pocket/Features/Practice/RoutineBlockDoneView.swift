@@ -92,7 +92,7 @@ struct RoutineBlockDoneView: View {
     }
 
     @State var mastery: Int?
-    @State private var note = ""
+    @State private var note: String
     /// The note's kind tag (ADR 0100) — defaults to a plain `.note`, so an untagged completion note
     /// behaves exactly as before; a tap upgrades it to a goal/breakthrough/struggle/session.
     @State private var kind: EntryKind = .note
@@ -114,6 +114,7 @@ struct RoutineBlockDoneView: View {
          unit: TempoUnit = .bpm,
          isLast: Bool, upNext: UpNext?,
          savedTake: SavedTake? = nil, onPlayTake: (() -> Void)? = nil,
+         note: String = "",
          onContinue: @escaping (_ mastery: Int?, _ note: String, _ kind: EntryKind,
                                 _ change: TempoChange?) -> Void) {
         self.title = title
@@ -127,6 +128,7 @@ struct RoutineBlockDoneView: View {
         self.onPlayTake = onPlayTake
         self.onContinue = onContinue
         _mastery = State(initialValue: initialMastery)
+        _note = State(initialValue: note)
         // Seeded from whatever the *pre-filled* rating leans toward, so the stepper opens on a
         // sensible number before any tap; `.onChange(of: activeBounds)` re-seeds it after one.
         let initial = anchors.flatMap { anchors in
@@ -269,8 +271,7 @@ struct RoutineBlockDoneView: View {
                 // The note grows vertically, so Return inserts a newline — the way off the keyboard is
                 // `KeyboardDismissAccessory`'s checkmark.
                 .scrollsIntoViewWhenFocused("note", focused: $noteFocused)
-                .holdsUnsavedWork(!note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                                  losing: LeaveWarning.writing)
+                .holdsUnsavedWork(note.hasWords, losing: LeaveWarning.writing)
         }
     }
 

@@ -19,15 +19,25 @@ import SwiftUI
 struct FreeformBlockPreview: View {
     let exercise: Exercise
     /// The block being previewed, for its length. `nil` outside a routine.
-    var block: RoutineItem?
+    let block: RoutineItem?
     /// A binding onto the block's open-ended opt-out (`RoutineItem.usesAuthoredLength`, ADR 0130
     /// reused per ADR 0141 L4), carrying the editor's save discipline with it.
-    var runsOpenEnded: Binding<Bool>?
+    let runsOpenEnded: Binding<Bool>?
+    @Environment(\.modelContext) private var modelContext
+    /// Kept as this page closes, whichever way: it has no Done of its own, so nothing here is dropped.
+    @State private var instructions: String
+
+    init(exercise: Exercise, block: RoutineItem? = nil, runsOpenEnded: Binding<Bool>? = nil) {
+        self.exercise = exercise
+        self.block = block
+        self.runsOpenEnded = runsOpenEnded
+        _instructions = State(initialValue: exercise.notes)
+    }
 
     var body: some View {
         KeyboardFollowingScroll {
             Form {
-                FreeformInstructionsSection(exercise: exercise)
+                FreeformInstructionsSection(exercise: exercise, draft: $instructions)
                 FreeformMetronomeSection(exercise: exercise)
                 if let block, let runsOpenEnded {
                     // The same control ear and improvise blocks use (ADR 0141 L4) — a freeform block
@@ -48,6 +58,14 @@ struct FreeformBlockPreview: View {
         .navigationTitle(exercise.name.isEmpty ? "Your own practice" : exercise.name)
         .navigationBarTitleDisplayMode(.inline)
         .tint(PocketColor.practice)
+        .onDisappear(perform: keepInstructions)
+    }
+
+    private func keepInstructions() {
+        let trimmed = instructions.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed != exercise.notes else { return }
+        exercise.notes = trimmed
+        modelContext.saveOrLog()
     }
 }
 

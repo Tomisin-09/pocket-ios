@@ -78,7 +78,8 @@ you can see whether what you are building fits the time you actually have. It st
 once you save it, where it sits with the routine's history — see
 [Reading a routine without playing it](#reading-a-routine-without-playing-it).
 
-**Save** commits; **Cancel** discards everything since you tapped Edit.
+**Save** commits; **Cancel** discards everything since you tapped Edit, and asks first if there's anything to
+discard.
 
 **Or add from the drill's side.** Hold a row in **Exercises** or **Loops** and tap **Add to
 routine…**. Tap a routine and the drill or loop goes in as its last block, saved on the spot — no
@@ -124,7 +125,7 @@ Across the top is the **progress strip**: one segment per block, marked **Start*
 **‹** to step back and **›** to skip ahead. A multi-run block shows which repeat you are on. **✕**
 leaves the session, after asking **Leave this routine?** in case the tap was an accident: **Keep
 practising** puts you back where you were, and the blocks you have finished stay in your log either
-way.
+way. If you're part-way through a note on a Done screen, the question says that goes too.
 
 Underneath, the block is just its own run screen. An exercise block is the exercise run screen with
 its settings and its staircase; a loop block is the loop; a song block plays the song, round and round
@@ -133,7 +134,8 @@ round of its [puzzles](puzzles.md), one round a run. What
 drops out is authoring and review: you cannot edit a block's shape or change its meter here, and the
 takes and journal bar is not on this screen either. A routine is where you play the thing. The
 **quick note** button stays, because a routine block is exactly where a note tends to be owed — and
-a block you set to record shows its recording timer here, which is a readout, not a button.
+a block you set to record shows its recording timer here, which is a readout, not a button. If the block ends
+while you're part-way through a note, the routine waits until you've closed it.
 
 A block that ends when you say so has its own **Done**, or **Finish** on the last block. It is never
 up beside **✕**, which leaves the whole routine: **Done** finishes only this block. On a song

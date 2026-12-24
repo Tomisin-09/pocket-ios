@@ -70,4 +70,27 @@ final class QuizExerciseSeedTests: XCTestCase {
         XCTAssertEqual(PuzzlesRoutineSeed.action(for: ["-uiTesting"]), .remove)
         XCTAssertEqual(PuzzlesRoutineSeed.action(for: ["-seedPuzzlesRoutine"]), .none, "only under a UI test")
     }
+
+    /// The same for the two routines words are left half written in (`OwnPracticeRoutineSeed`), and what was written in
+    /// them goes with them.
+    func testTheOwnPracticeRoutinesAreTakenOutWithTheirNotes() throws {
+        let asked = ["-uiTesting", "-seedOwnPracticeRoutine"]
+        XCTAssertEqual(OwnPracticeRoutineSeed.action(for: asked), .seed)
+        XCTAssertEqual(OwnPracticeRoutineSeed.action(for: ["-seedOwnPracticeRoutine"]), .none, "only under a UI test")
+        let container = try ModelContainer(for: Schema(PocketStore.models),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        func left() throws -> [Int] {
+            [try context.fetchCount(FetchDescriptor<Routine>()), try context.fetchCount(FetchDescriptor<Exercise>()),
+             try context.fetchCount(FetchDescriptor<JournalEntry>())]
+        }
+        OwnPracticeRoutineSeed.apply(to: context, arguments: asked)
+        for drill in try context.fetch(FetchDescriptor<Exercise>()) {
+            JournalWriter.add(to: .exercise(drill), text: "Half a page", kind: .note, into: context)
+        }
+        try context.save()
+        XCTAssertEqual(try left(), [2, 2, 2])
+        OwnPracticeRoutineSeed.apply(to: context, arguments: ["-uiTesting"])
+        XCTAssertEqual(try left(), [0, 0, 0])
+    }
 }

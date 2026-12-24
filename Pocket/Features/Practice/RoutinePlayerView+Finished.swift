@@ -37,9 +37,10 @@ extension RoutinePlayerView {
                         sessionComposer
                         if startedTemporary { saveAsRoutine }
                     }
-                    Button { dismiss() } label: {
+                    LeaveButton(unsaved: sessionNote.hasWords, losing: LeaveWarning.writing,
+                                leave: { dismiss() }, label: {
                         Label("Done", systemImage: "checkmark").pocketRunButton
-                    }
+                    })
                     .buttonStyle(.plain)
                     .padding(.top, 4)
                 }
@@ -49,6 +50,7 @@ extension RoutinePlayerView {
             }
         }
         .keepAwakeDuringPractice()   // the summary lingers on screen after the last block (ADR 0050)
+        .holdsUnsavedWork(sessionNote.hasWords, losing: LeaveWarning.writing)
         // On the screen, not the button: the button goes once the routine is saved, which in memory it
         // is even when the save fails (ADR 0318).
         .saveFailedAlert(isPresented: $saveFailed) {
@@ -91,7 +93,7 @@ extension RoutinePlayerView {
                             kind: .session,
                             header: "How did that go?",
                             placeholder: "Anything worth keeping about this session?",
-                            style: .card)
+                            style: .card, draft: $sessionNote)
     }
 
     /// **Save as a routine** (ADR 0243 D4), on a temporary session only: one tap puts it in Routines

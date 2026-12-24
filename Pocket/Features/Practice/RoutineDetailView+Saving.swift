@@ -48,14 +48,32 @@ extension RoutineDetailView {
     /// the screen discarding work without saying so.
     func saveEdits() {
         trimDescription()
-        if !existsInStore && routine.items.isEmpty && routine.notes.isEmpty
-            && routine.name.trimmingCharacters(in: .whitespaces).isEmpty {
+        if !existsInStore && isEmpty {
             dismiss()
             return
         }
         guard saveSandbox(then: .stored) else { return }
         markStored()
         haptic(.medium)
+    }
+
+    /// Nothing in it: no name, no description, no blocks.
+    private var isEmpty: Bool {
+        routine.items.isEmpty && !routine.notes.hasWords && !routine.name.hasWords
+    }
+
+    /// Whether Cancel would drop anything (ADR 0400 D1), read as it's tapped. A change put back by hand still counts:
+    /// the sandbox only knows that it was touched.
+    var hasUnkeptEdits: Bool { existsInStore ? editContext.hasChanges : !isEmpty }
+
+    /// Whether Back would drop anything from a session built for you, and only being looked over: a name, a description,
+    /// or a change to its blocks. The session itself can be built again.
+    var hasUnkeptSession: Bool { !existsInStore && !isEditing && Self.fields(of: routine) != opened }
+
+    static let losingSession = LeaveWarning.new("routine")
+
+    static func fields(of routine: Routine) -> FormFields {
+        FormFields(routine.name, routine.notes, routine.orderedItems.map(\.uid))
     }
 
     /// Discard in-flight edits. A new routine has nothing to return to, so it dismisses; an existing

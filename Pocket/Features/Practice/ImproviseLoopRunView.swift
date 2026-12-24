@@ -25,6 +25,7 @@ struct ImproviseLoopRunView: View {
     /// Takes are on **inside the routine** here (ADR 0069 amendment): an improvise block is
     /// open-ended by construction, so the take is its only record. Ramped blocks stay gated.
     @State private var recorder = RecordingController()
+    @State private var note = ""
 
     init(loop: Loop, routineContext: RoutineRunContext? = nil) {
         self.loop = loop
@@ -34,7 +35,8 @@ struct ImproviseLoopRunView: View {
 
     var body: some View {
         ImproviseView(loop: loop, player: player, recorder: recorder,
-                      routineContext: routineContext)
+                      routineContext: routineContext, note: $note)
+            .keepsNote($note, of: .loop(loop), as: .improvise, when: true)
             .navigationTitle(loop.name.isEmpty ? LoopRunMode.improvise.label : loop.name)
             .navigationBarTitleDisplayMode(.inline)
             .routineSessionChrome(routineContext)

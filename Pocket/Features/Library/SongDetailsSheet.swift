@@ -79,6 +79,8 @@ struct SongDetailsSheet: View {
             .fullScreenCover(isPresented: $mappingSong, onDismiss: {
                 guard showWaveformAfterMap else { return }
                 showWaveformAfterMap = false
+                // This closes the sheet, and nobody was asked about notes half written in it: kept (ADR 0400 D3).
+                if hasUnkeptNotes, !saveNotes() { return }
                 onShowWaveform?()
             }, content: {
                 SongMapView(song: song, onOpenNestedAudio: onOpenNestedAudio,
@@ -98,7 +100,7 @@ struct SongDetailsSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") { dismiss() }
+                    LeaveButton("Done", unsaved: hasUnkeptNotes, losing: LeaveWarning.writing) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Edit") { editing = true }
@@ -107,14 +109,14 @@ struct SongDetailsSheet: View {
         }
         .presentationDetents([.large])
         .pageSheet()
-        .holdsUnsavedWork(editingNotes && draftComment != song.comment, losing: LeaveWarning.writing)
+        .sheetHoldsWork(hasUnkeptNotes, losing: LeaveWarning.writing)
         // Edit is a nested sheet over the details so dismissing it returns here; the
         // edited values write straight back to the persisted `Song`, which this view
         // observes, so the read view refreshes on save.
         .sheet(isPresented: $editing) {
             SongEditSheet(song: song)
         }
-        .saveFailedAlert(isPresented: $saveFailed, retry: commitNotes)
+        .saveFailedAlert(isPresented: $saveFailed) { commitNotes() }
     }
 
     // MARK: - Sections
@@ -210,6 +212,9 @@ struct SongDetailsSheet: View {
 
     // MARK: - Inline notes editing
 
+    /// Notes typed and not yet put in with *Update*.
+    private var hasUnkeptNotes: Bool { editingNotes && draftComment != song.comment }
+
     private func startNotesEditing() {
         draftComment = song.comment
         savedPulse = false
@@ -221,20 +226,21 @@ struct SongDetailsSheet: View {
         withAnimation { editingNotes = false }
     }
 
-    private func saveNotes() {
+    @discardableResult private func saveNotes() -> Bool {
         song.comment = draftComment
-        commitNotes()
+        return commitNotes()
     }
 
-    /// Says *Saved* only once they are; *Try again* repeats it (ADR 0318 D9).
-    private func commitNotes() {
-        guard modelContext.saveOrLog() else { saveFailed = true; return }
+    /// Says *Saved* only once they are; *Try again* repeats it (ADR 0318 D9). `false` leaves the editor open.
+    @discardableResult private func commitNotes() -> Bool {
+        guard modelContext.saveOrLog() else { saveFailed = true; return false }
         endNotesEditing()
         withAnimation { savedPulse = true }
         Task {
             try? await Task.sleep(for: .seconds(2))
             withAnimation { savedPulse = false }
         }
+        return true
     }
 }
 

@@ -84,6 +84,20 @@ final class LeavingHeldWorkTests: XCTestCase {
         XCTAssertFalse(root.isBusy(with: routine))
     }
 
+    func testOnlyWorkKeepsASheetOpenOrARoutineWaiting() {
+        let root = RootNavigation(), page = UUID(), playing = UUID()
+        let sheet = RootNavigation.Sheet(id: UUID(), playing: playing)
+        // A routine's page says which routine it is with nothing to lose, too.
+        root.hold(page, asking: nil, in: UUID(), inside: sheet) {}
+        XCTAssertFalse(root.isWorking(inSheet: sheet.id))
+        XCTAssertFalse(root.isWorking(over: playing))
+        root.hold(page, asking: .routine, in: UUID(), inside: sheet) {}
+        XCTAssertTrue(root.isWorking(inSheet: sheet.id))
+        XCTAssertTrue(root.isWorking(over: playing))
+        XCTAssertFalse(root.isWorking(inSheet: UUID()), "another sheet")
+        XCTAssertFalse(root.isWorking(over: UUID()), "another routine")
+    }
+
     func testOneQuestionNamesEverythingThatGoes() {
         let note = LeaveQuestion.unsaved(LeaveWarning.writing), edit = LeaveQuestion.unsaved(LeaveWarning.changes)
         XCTAssertNil(LeaveQuestion.about([]))
@@ -124,7 +138,56 @@ final class LeavingHeldWorkTests: XCTestCase {
         XCTAssertEqual(root.losing, "page", "Back left the page's work with nothing holding it")
     }
 
-    @MainActor @Observable fileprivate final class Pages { var path: [Int] = [] }
+    /// A routine waits for a **sheet** over its block with something in it to lose (ADR 0400 D4), or for a page inside
+    /// one. Never for the block, which is what's ending: it would wait for good.
+    func testARoutineWaitsForASheetAndNeverForItsBlock() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation(), routine = UUID(), pages = Pages()
+        let window = UIWindow(windowScene: scene)
+        // The player opened from a sheet, which doesn't put its blocks in one.
+        window.rootViewController = UIHostingController(
+            rootView: Block(pages: pages).playsRoutine(routine).environment(\.enclosingSheet, UUID()).environment(root))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        try await settle { root.losing == "block" }
+        XCTAssertEqual(root.losing, "block")
+        XCTAssertFalse(root.isWorking(over: routine), "it would wait for its own block")
+        pages.sheetHasWork = true
+        try await settle { root.isWorking(over: routine) }
+        XCTAssertTrue(root.isWorking(over: routine), "a sheet with work in it doesn't count")
+        XCTAssertFalse(root.isWorking(over: UUID()), "it's over this routine and no other")
+        pages.sheetHasWork = false
+        try await settle { !root.isWorking(over: routine) }
+        XCTAssertFalse(root.isWorking(over: routine), "a sheet with nothing in it to lose counts")
+        pages.path = [1]
+        try await settle { root.isWorking(over: routine) }
+        XCTAssertTrue(root.isWorking(over: routine), "a page inside a sheet doesn't count")
+        root.leaveHeldWork()
+        XCTAssertFalse(root.isWorking(over: routine))
+    }
+
+    /// A block with work of its own, and the content of a sheet over it: a stack, as a *Journal* is, with a page for the
+    /// entry being changed.
+    private struct Block: View {
+        @Bindable var pages: Pages
+        var body: some View {
+            VStack {
+                Text("Block").holdsUnsavedWork(true, losing: "block")
+                NavigationStack(path: $pages.path) {
+                    Text("Journal").navigationDestination(for: Int.self) { _ in
+                        Text("Entry").holdsUnsavedWork(true, losing: "entry")
+                    }
+                }
+                .sheetHoldsWork(pages.sheetHasWork, losing: "sheet")
+            }
+        }
+    }
+
+    @MainActor @Observable fileprivate final class Pages {
+        var path: [Int] = []
+        var sheetHasWork = false
+    }
 
     private struct Editor: View {
         @Bindable var pages: Pages

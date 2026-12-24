@@ -177,7 +177,8 @@ Opened by tapping a drill.
   drill.
 - **`Start training`** commits and runs. Beside it, the **record** control arms a take.
 - **`Exercise details`** — the ⓘ — opens the drill's reference sheet, with the share control at the
-  top left: its name (kept when you tap `Done`) and description under `About`, then a row each for `Progress`, `Songs`, `References` (a `Where you learned it` section
+  top left: its name and description under `About`, kept when you tap `Done` (change one and a `Cancel` takes the
+  share control's place until then), then a row each for `Progress`, `Songs`, `References` (a `Where you learned it` section
   with an `Add a link` button), `Folders` and `Feel & skills` (the feel, what it works on, and the
   template chip). Each row says what is behind it.
 - **The ✏️** writes a [journal note](tools-and-journal.md#journal) without touching the run. It
@@ -385,7 +386,8 @@ a hold never plays the note. It's the same crimson snag you make on the practice
 so it shows on the waveform and in the `Snags` panel too, and a snag made while playing shows here on
 the note it's nearest. Under the strip, `Add a line` leaves yourself a line about it for when you come
 back. It saves to the loop's journal straight away, and it's the same line the `Snags` panel shows under
-that snag, so one written in either place shows in both. `Next snag` goes to the next one.
+that snag, so one written in either place shows in both. Go on to another note, or tap `Done`, with one
+half written, and it's kept. `Next snag` goes to the next one.
 
 `Done` writes the names onto the saved piece. On the *Transcribe* card it reads as one line (*98 notes
 · Guitar · Standard · 6 unnamed*), then its tab in rows that fit the screen, each saying which notes it
