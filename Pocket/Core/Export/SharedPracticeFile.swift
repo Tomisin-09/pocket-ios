@@ -15,10 +15,8 @@ extension UTType {
     /// That is the target and the bundle id and nothing a player ever sees; what the system shows
     /// beside the file is the type's description, **Red Moon practice**, set in `Info.plist`.
     ///
-    /// **Not `CFBundleDocumentTypes`, yet.** Declaring the app as a *handler* for this type is what
-    /// puts Red Moon in the system's Open-with list, and until ADR 0188's S2 ships there is nothing
-    /// behind that door. Advertising a capability the app does not exercise is the thing AGENTS.md
-    /// forbids, so the handler declaration lands with the code that honours it.
+    /// Red Moon is also a *handler* for it (`CFBundleDocumentTypes` in `Info.plist`), which is what puts it
+    /// in the system's Open-with list. `PracticeReceiveHost` is the code behind that.
     static let redMoonPractice = UTType(exportedAs: "click.decooperations.pocket.practice")
 
     /// The practice **pack** (ADR 0236 D8): a song, or a routine with its songs, as one file with a zip

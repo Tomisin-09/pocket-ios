@@ -142,7 +142,8 @@
 	     a declared capability the app does not exercise is what AGENTS.md
 	     forbids. The code that honours it is PracticeReceiveHost.swift (it was
 	     RoutineReceiveHost.swift), whose `.onOpenURL` is the app's only
-	     inbound-URL path, for all three types below.
+	     inbound-URL path, for all three types below. A practice link
+	     (ADR 0392) will come in there too, and needs no key here.
 
 	     Editor, not Viewer: a received routine is added to the library and is
 	     then the player's own to change. Owner rank because this app defines

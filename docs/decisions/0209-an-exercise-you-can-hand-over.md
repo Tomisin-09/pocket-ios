@@ -2,6 +2,8 @@
 
 - **Status:** Accepted — both slices built (2026-09-09, `pocket-310-share-an-exercise`).
 - **Date:** 2026-09-09 (`pocket-310-share-an-exercise`)
+- **Amended by:** ADR 0392 (2026-12-24) — **D3**: while links are on, the share control in *Exercise details* is a menu,
+  *Send a link* or *Send a file*. What goes is unchanged.
 - **Amends:** ADR 0188 — the `.redmoonpractice` file gains its second payload kind (D1), the one
   inbound door now branches on it (D4), and **0188's gate-before-read ordering is reversed** (D5).
   0188's trust asymmetry (D1), its version gate (D2), the file type and its `Info.plist` declaration

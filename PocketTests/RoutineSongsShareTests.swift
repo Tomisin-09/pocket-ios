@@ -54,6 +54,50 @@ final class RoutineSongsShareTests: XCTestCase {
         try XCTUnwrap(payload.routine?.items.first { $0.order == index })
     }
 
+    // MARK: - How long (ADR 0392 D3)
+
+    /// What the words say is what the routine's own screen will say, and not the sender's figure: the tempo they
+    /// measured stays behind, so the drill climbs from where it started, at less than half the speed.
+    func testHowLongItTakesIsTheReceiversFigure() throws {
+        let drill = Exercise(name: "Climb", currentTempo: 50, targetTempo: 160)
+        drill.commandTempo = 120
+        let routine = Routine(name: "Tuesday lesson")
+        routine.items = [RoutineItem.item(drill, order: 0)]
+        let sent = SharedPracticeBuilder.routine(routine, appVersion: "1.7 (16)")
+        let minutes = try XCTUnwrap(sent.minutes)
+        XCTAssertGreaterThan(minutes, PracticePlanner.estimatedMinutes(forRoutine: routine))
+        XCTAssertEqual(minutes, try landed(sent))
+    }
+
+    /// A block whose song stays behind plays nothing there, so it adds nothing; with no block left to play there is
+    /// no figure at all.
+    func testABlockWithoutItsSongTakesNoTime() throws {
+        let fixture = sitting()
+        let whole = payload(fixture, songs: [fixture.bend, fixture.road])
+        XCTAssertEqual(whole.minutes, try landed(whole))
+        let part = payload(fixture, songs: [fixture.bend])
+        XCTAssertEqual(part.minutes, try landed(part))
+        XCTAssertLessThan(try XCTUnwrap(part.minutes), try XCTUnwrap(whole.minutes))
+        // *Slow Bend* is two minutes, and *Chorus* 24 seconds played at least four times: a loop that didn't know its
+        // song would have no length, and count as one.
+        XCTAssertGreaterThan(try XCTUnwrap(part.minutes), 3)
+        XCTAssertNil(payload(fixture, songs: []).minutes)
+    }
+
+    /// The minutes a receiver's phone comes to, by the way in a file or a link takes: written, and read back.
+    private func landed(_ sent: SharedPractice) throws -> Int {
+        let read = ReceivedPracticeBuilder.evaluate(data: try ArchiveCoding.encode(sent))
+        guard case let .success(.routine(received)) = read else {
+            XCTFail("the payload didn't read back")
+            return -1
+        }
+        let songs = received.songs.map { ReceivedSongBuilder.landing($0, title: $0.displayTitle) }
+        let landing = ReceivedRoutineBuilder.materialize(received, songs: songs)
+        let routine = landing.routine
+        routine.items = landing.items
+        return PracticePlanner.estimatedMinutes(forRoutine: routine)
+    }
+
     // MARK: - What goes
 
     /// Each song once, in the order the sitting first reaches it, whether a block plays it or a loop on it.

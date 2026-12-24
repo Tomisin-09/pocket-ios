@@ -23,13 +23,14 @@ extension RoutineDetailView {
     ///
     /// **A routine that plays songs opens a send screen first** (ADR 0236 D6), for *Include the songs*
     /// and the name it's sent as. One that plays none has nothing to choose, so it goes straight to the
-    /// share sheet as it always has, and carries no name, since nothing showed one (D7). The same
-    /// symbol either way, so the bar never changes width (ADR 0126).
+    /// share sheet as it always has, and carries no name, since nothing showed one (D7). **While links are
+    /// on it opens the screen too**, to choose between a link and a file (ADR 0392 D5). The same symbol
+    /// either way, so the bar never changes width (ADR 0126).
     @ToolbarContentBuilder
     var shareToolbarItem: some ToolbarContent {
         if !isEditing && isSaved {
             ToolbarItem(placement: .topBarTrailing) {
-                if SharedPracticeBuilder.songsPlayed(by: routine).isEmpty {
+                if SharedPracticeBuilder.songsPlayed(by: routine).isEmpty && !PracticeLinkSending.isOn {
                     ShareLink(item: handover, preview: SharePreview(shareTitle)) {
                         Image(systemName: "square.and.arrow.up")
                     }

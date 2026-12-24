@@ -14,6 +14,37 @@ final class ExerciseShareUITests: UITestCase {
     @MainActor
     func testADrillsDetailSheetOffersToShareIt() throws {
         let app = launchApp()
+        let bar = try openDetails(in: app)
+        XCTAssertEqual(app.textFields["Exercise name"].value as? String, "Alternate Picking",
+                       "the name row doesn't hold the drill's name")
+
+        // `ShareLink` exposes itself as a button labelled Share; the glyph is what is drawn, and the
+        // label is the system's, which is why this asks the toolbar for it rather than for an icon.
+        let share = bar.buttons["Share"]
+        XCTAssertTrue(share.waitForExistence(timeout: Self.uiTimeout),
+                      "the detail sheet's toolbar carries no share control")
+    }
+
+    /// Where links are on the control is a menu (ADR 0392), and *Send a link* has to open the share sheet from inside
+    /// it, over a sheet: nothing else in the app presents one from there.
+    @MainActor
+    func testAnExerciseGoesAsALink() throws {
+        let app = launchApp(extraArguments: [UITestHooks.practiceLinksArgument])
+        let bar = try openDetails(in: app)
+        let send = bar.buttons["Send this exercise"]
+        XCTAssertTrue(send.waitForExistence(timeout: Self.uiTimeout), "there's no Send this exercise")
+        // By coordinate: iOS 18 says a toolbar's menu can't be tapped, as the other test here explains.
+        send.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let link = app.buttons["Send a link"]
+        XCTAssertTrue(link.waitForExistence(timeout: Self.uiTimeout), "the menu offers no link")
+        XCTAssertTrue(app.buttons["Send a file"].exists, "the menu offers no file")
+        link.tap()
+        assertShareSheetOpens(showing: NSPredicate(format: "label CONTAINS %@", "Alternate Picking"), in: app)
+    }
+
+    /// Holds *Alternate Picking* in the library and opens its **Details**.
+    @MainActor
+    private func openDetails(in app: XCUIApplication) throws -> XCUIElement {
         try openExercisesLibrary(in: app)
 
         // "Alternate Picking" is in `PracticePresets.firstRunSlugs`, so a clean install has it, and it
@@ -35,14 +66,7 @@ final class ExerciseShareUITests: UITestCase {
         // The bar says *Exercise details* and the drill's name is in the name row (ADR 0339 D1, D2).
         let bar = app.navigationBars["Exercise details"]
         XCTAssertTrue(bar.waitForExistence(timeout: Self.uiTimeout), "the detail sheet did not open")
-        XCTAssertEqual(app.textFields["Exercise name"].value as? String, "Alternate Picking",
-                       "the name row doesn't hold the drill's name")
-
-        // `ShareLink` exposes itself as a button labelled Share; the glyph is what is drawn, and the
-        // label is the system's, which is why this asks the toolbar for it rather than for an icon.
-        let share = bar.buttons["Share"]
-        XCTAssertTrue(share.waitForExistence(timeout: Self.uiTimeout),
-                      "the detail sheet's toolbar carries no share control")
+        return bar
     }
 
     /// *Receive an exercise…* lives in the options menu, and the menu is now unconditional (D4). The

@@ -71,6 +71,13 @@ enum UITestHooks {
     /// Read app-side through `UITestRuntime.gestureHintsAreOpen`.
     static let gestureHintsArgument = "-gestureHints"
 
+    /// `-practiceLinks`: lets the send screens offer **Link** under `-uiTesting` (ADR 0392 D8). Without it a UI test
+    /// sees what a release shows until links are switched on. Read app-side through `UITestRuntime.practiceLinksAreOn`.
+    static let practiceLinksArgument = "-practiceLinks"
+    /// `-openPracticeLink <address>`: at launch, opens that address on the receive door as if it had been tapped in a
+    /// message. Debug builds only, with or without `-uiTesting`, so a real link can be tried on a simulator by hand.
+    static let openPracticeLinkArgument = "-openPracticeLink"
+
     /// `-seedNamingPiece`: puts a song in whose *Verse riff* has a saved piece, so a test can open
     /// **Name the notes** (ADR 0235, build order 4). Without it, a `-uiTesting` launch takes that song
     /// back out, so the rest of the suite starts from the library it expects. Read app-side through

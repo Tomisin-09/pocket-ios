@@ -39,6 +39,8 @@ private struct PracticeReceiveHost: ViewModifier {
 
     @State private var pending: PendingReceive?
     @State private var failure: String?
+    /// Why a link couldn't be opened: `failure` for the other way in, whose words say *link* (ADR 0392 D6).
+    @State private var linkFailure: String?
     @State private var saveFailed = false
     /// What just landed, and where it went, for the confirmation. Door A can land practice while the
     /// player is looking at the Toolkit, so "it worked" has to be said rather than shown.
@@ -61,10 +63,10 @@ private struct PracticeReceiveHost: ViewModifier {
             .environment(arrival)
             // The first door. A tapped file arrives as a copy the system has already placed in this
             // app's own inbox, so it is ours to remove once read — and nothing ever reads it again.
-            .onOpenURL { url in open(url, removingSource: true) }
+            .onOpenURL { arrive($0) }
             #if DEBUG
             // The UI tests' files, opened as a tapped file would be.
-            .modifier(ReceiveDoorTestFiles { open($0, removingSource: true) })
+            .modifier(ReceiveDoorTestFiles { arrive($0) })
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
             .sheet(item: $pending) { arrival in
@@ -95,6 +97,11 @@ private struct PracticeReceiveHost: ViewModifier {
             } message: {
                 Text(failure ?? "")
             }
+            .alert("Couldn’t open that link", isPresented: presenting($linkFailure)) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(linkFailure ?? "")
+            }
             .alert("Added", isPresented: presenting($landed)) {
                 // A shared song that landed over another screen can be opened from here (ADR 0273 D3).
                 if let song = landedSong {
@@ -108,6 +115,30 @@ private struct PracticeReceiveHost: ViewModifier {
                 Text(landed ?? "")
             }
             .modifier(SharedSongCover())
+    }
+
+    /// Something was tapped outside the app: a file the system copied into this app's inbox, which is ours to
+    /// remove once read, or a practice link (ADR 0392). Anything else is somebody else's address, and is left alone.
+    private func arrive(_ url: URL) {
+        if url.isFileURL {
+            open(url, removingSource: true)
+        } else if url.scheme == "https" {
+            openLink(url)
+        }
+    }
+
+    /// Read a link and offer what is in it, or say why not. It holds the same bytes a `.redmoonpractice` does, so
+    /// past this point nothing knows which one it was.
+    private func openLink(_ url: URL) {
+        switch PracticeLink.contents(of: url).flatMap(ReceivedPracticeBuilder.evaluate(data:)) {
+        case let .success(practice): present(practice)
+        case let .failure(reason): linkFailure = reason.linkMessage
+        }
+    }
+
+    /// Offer what arrived, whichever door it came through.
+    private func present(_ practice: ReceivedPractice) {
+        pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
     }
 
     /// Read a file and offer what is in it — or say why not.
@@ -135,7 +166,7 @@ private struct PracticeReceiveHost: ViewModifier {
         }
         switch ReceivedPracticeBuilder.evaluate(data: data) {
         case let .success(practice):
-            pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
+            present(practice)
         case let .failure(reason):
             failure = reason.message
         }
@@ -171,7 +202,7 @@ private struct PracticeReceiveHost: ViewModifier {
             try? FileManager.default.removeItem(at: staging)
             switch read.flatMap(ReceivedPracticeBuilder.evaluate) {
             case let .success(practice):
-                pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
+                present(practice)
             case let .failure(reason):
                 failure = reason.message
             }

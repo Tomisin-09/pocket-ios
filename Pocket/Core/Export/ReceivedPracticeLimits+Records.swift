@@ -17,6 +17,7 @@ extension ReceivedPracticeLimits {
             SharedBlockPlaceholder(itemUID: placeholder.itemUID, label: line(placeholder.label))
         }
         held.songs = payload.songs.map { songs in songs.prefix(mostSongs).map(song) }
+        held.minutes = payload.minutes.map { Self.held($0, 1...1_440) }
         return held
     }
 

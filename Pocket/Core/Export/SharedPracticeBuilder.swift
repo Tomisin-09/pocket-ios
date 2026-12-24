@@ -24,8 +24,8 @@ enum SharedPracticeBuilder {
     ///
     /// - Parameters:
     ///   - senderName: the artist name the send screen showed (ADR 0236 D7), or `nil`. Only that screen
-    ///     passes one: a routine with no song or loop block goes straight to the share sheet, nothing
-    ///     there shows a name, so none travels.
+    ///     passes one. While links are off a routine with no song or loop block goes straight to the share
+    ///     sheet, where nothing shows a name, so none travels (ADR 0392 D5).
     ///   - songs: the songs travelling with it, when *Include the songs* is on (ADR 0236 D6). A block
     ///     that plays one of these keeps its loop or song id, a join key inside this payload as
     ///     `exerciseUID` is, and the receiver binds it to the song that arrives. A block whose song is
@@ -64,13 +64,26 @@ enum SharedPracticeBuilder {
             .sorted { ($0.name, $0.uid.uuidString) < ($1.name, $1.uid.uuidString) }
             .map(shareable)
 
-        return SharedPractice(exportedAt: exportedAt,
-                              appVersion: appVersion,
-                              routine: record,
-                              exercises: exercises,
-                              placeholders: blocks.filter { !travels($0, sent) }.compactMap(placeholder),
-                              songs: travelling.isEmpty ? nil : travelling.map(SharedSongBuilder.record),
-                              senderName: senderName)
+        var practice = SharedPractice(exportedAt: exportedAt,
+                                      appVersion: appVersion,
+                                      routine: record,
+                                      exercises: exercises,
+                                      placeholders: blocks.filter { !travels($0, sent) }.compactMap(placeholder),
+                                      songs: travelling.isEmpty ? nil : travelling.map(SharedSongBuilder.record),
+                                      senderName: senderName)
+        practice.minutes = minutes(practice)
+        return practice
+    }
+
+    /// About how long `practice` takes **whoever gets it**, read off what lands on their phone, so the words sent with
+    /// a link say what the routine's own screen says there. It can be longer than the sender's figure, since the
+    /// tempos they measured stay behind (ADR 0188 D5), or shorter: a block whose song stays behind plays nothing.
+    private static func minutes(_ practice: SharedPractice) -> Int? {
+        guard case let .success(received) = ReceivedRoutineBuilder.received(practice) else { return nil }
+        let songs = received.songs.map { ReceivedSongBuilder.landing($0, title: $0.displayTitle) }
+        let landing = ReceivedRoutineBuilder.materialize(received, songs: songs)
+        let minutes = PracticePlanner.estimatedMinutes(forBlocks: landing.items)
+        return minutes > 0 ? minutes : nil
     }
 
     /// The songs `routine`'s blocks play, each once, in the order the sitting first reaches them: a song

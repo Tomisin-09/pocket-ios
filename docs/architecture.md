@@ -2949,8 +2949,8 @@ true (ADR 0150 §118-121).
     `Recording` ever crosses in a routine (ADR 0188 D4; a take exports on its own since ADR 0236 D2). References do not cross in S1.
     Since ADR 0210 the sender's **folders** stay behind too — those paths are positions in the
     sender's tree, and reproducing `Students/2026/Beginner/Warm-ups` on a stranger's phone hands over
-    a filing cabinet with the drill. The folders' **leaf names are added to `tags`** instead (added,
-    not substituted), which is the one job the retired-in-place column has left. Sharing a whole
+    a filing cabinet with the drill. (An earlier cut added the folders' leaf
+    names to `tags`; this one doesn't.) Sharing a whole
     folder is a different act with a different answer: 0210 D11 rebases the tree onto the shared root
     rather than dropping it, and is not built.
   - **The archive gained three optional folder fields** (ADR 0210 D8): `ExerciseRecord.folders`,
@@ -3003,6 +3003,18 @@ true (ADR 0150 §118-121).
     `Documents/Inbox`, and the app writes a routine of its own rather than editing the file.
     `UIFileSharingEnabled` is still not added at all (ADR 0181 refused it; the container stays
     un-browsable).
+- **A practice link is the same payload in an address** (ADR 0392, `PracticeLink*.swift`, `SharedPractice+Link.swift`):
+  `…/r#1<letters>.<checksum>`. `readyForLink()` numbers the ids that only join one part to another and rounds times;
+  `ArchiveCoding.encode(_:readable: false)` writes it; `PracticeLinkPacking` squeezes it with the system's zlib against
+  `practice-link-1.txt`, base64url, a full stop every 100 letters. Reading is the reverse, capped at 256 KB unpacked, and ends in
+  `ReceivedPracticeBuilder.evaluate(data:)`, so the door, its limits and its previews are the file's.
+  - **`practice-link-1.txt` is frozen from the first release that sends links**: change a byte and every link sent stops
+    opening. `PracticeLinkTests` pins its checksum, and `PracticeLinkFixture` is a link that has to open for ever.
+  - **Never assert the exact address the app writes.** How DEFLATE packs isn't specified, and the system's zlib can change.
+    Assert that what it wrote comes back.
+  - `PracticeLinkMessage` is `nil` when the address would pass 1,800 characters: the send screens then say it goes as a file.
+  - `PracticeReceiveHost.arrive(_:)` is where a tapped file and a tapped link part, and `present(_:)` is where they meet
+    again. `-openPracticeLink <address>` opens one at launch in a Debug build.
 - **Reading one back is the first file-in path** (ADR 0188 S2, `ReceivedRoutineBuilder.swift`,
   `SchemaVersionGate.swift`, `RoutineReceiveHost.swift`). Two doors, one path behind them.
   - **`SchemaVersionGate` is `schemaVersion`'s first reader.** Written into every file since ADR
@@ -3031,7 +3043,7 @@ true (ADR 0150 §118-121).
     clears it, and the receiving side does not depend on that — this is the untrusted door, and the
     file may have been written by a hand, an older build, or one that has not shipped.
   - **`RoutineReceiveHost` is the app's one inbound door**, applied at the root. It owns
-    `.onOpenURL` — the app's first and only inbound-URL path — publishes `\.receiveRoutineFile` for
+    `.onOpenURL` — the app's first and only inbound-URL path — publishes `\.receivePracticeFile` for
     the in-app `.fileImporter` in `RoutineLibraryView+Receive.swift`, and presents the one preview
     sheet both doors go through. Only the tap-to-open copy is deleted after reading; a picked URL
     points at the player's own file. (It also held a Pro gate until ADR 0237.)

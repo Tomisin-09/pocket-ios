@@ -48,6 +48,25 @@ iPad's sidebar makes a Metronome again each time Home redraws while it's open. T
 `@MadeOnce`); `MetronomeView` sets its tempo in `init`, which has to move inside what it makes. `EnginesMadeOnOpeningTests`
 lists its screens by name, so add them there, and a new screen isn't caught until it's added.
 
+## Links: switch on (2026-12-24, ADR 0392)
+
+Sending a practice as a link is built and on in Debug builds only (`PracticeLinkSending.isOn`). What comes first, in order:
+
+1. **Two real phones.** Send a long link (one near 1,800 characters) through Messages, WhatsApp, Mail and whatever players
+   use. Is the whole address still one link, and does it arrive ending in the same eight characters? Nothing on a Mac can say.
+2. **Say yes to the long link**, and to keeping the routine's own id in it (D3), which can't be added to links already sent.
+3. **The website**, in one PR into `site`: the pages `/r`, `/e` and `/s`, `practice-link-1.txt` byte for byte, the association
+   file at `/.well-known/apple-app-site-association` with no redirect, and the privacy words. No canonical address and nothing
+   from anyone else on those pages: some apps swap a link for the canonical one, and any script there could read the practice.
+4. **Apple's portal:** tick Associated Domains on `click.decooperations.pocket`, then remake the App Store profile.
+5. **The entitlement** in `project.yml`, `applinks:www.redmoonpracticestudio.co.uk`. **Not before 4**: `run-device.sh` signs
+   automatically and would change the portal by itself, a release build would stop signing, and CI would show neither.
+6. Try it on a phone: Red Moon shut, open, and with a sheet up. Then turn it on in Release, with the manual, both privacy texts
+   and an amendment to 0392.
+
+If a chord, a progression or a tab is ever to go as a link, `practice-link-1.txt` should be remade with one of each **before**
+the first release that sends any. After it, never.
+
 ## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
 
 Found checking what a tapped reminder would lose (ADR 0387, which now asks about all four). Their own way out doesn't
@@ -2181,7 +2200,8 @@ it, all of it gets re-derived.
    the drift this repo keeps writing ADRs against. **`Font.futura` costs nothing** — it is
    `.custom("Futura-Medium")` and Futura ships with iOS, so there is no font file to embed.
 5. **The deep link is new plumbing.** There is **no `CFBundleURLTypes` in
-   `Pocket/Resources/Info.plist`, and no `onOpenURL` anywhere in the app** — both confirmed absent.
+   `Pocket/Resources/Info.plist`**. The app's one `onOpenURL` is `PracticeReceiveHost`'s, whose `arrive(_:)` takes files
+   and practice links and leaves any other address alone (ADR 0392).
    A widget's `widgetURL(_:)` needs a scheme to open, and D10's locked case needs one that lands on
    the paywall rather than Home. `NotificationRouter`
    (`Pocket/Core/Notifications/NotificationRouter.swift` — *"a mailbox, not a state"*) is the

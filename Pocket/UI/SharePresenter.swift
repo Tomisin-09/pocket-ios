@@ -36,7 +36,7 @@ enum SharePresenter {
         present(items: [SharedPicture(image: image, title: title)])
     }
 
-    private static func present(items: [Any]) {
+    static func present(items: [Any]) {
         guard let top = UIApplication.shared.topViewController else { return }
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         if let popover = sheet.popoverPresentationController {

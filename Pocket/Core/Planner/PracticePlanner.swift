@@ -216,7 +216,12 @@ enum PracticePlanner {
     /// (breaks, not budgeted work — ADR 0014 R1) contribute nothing. Drives the planner review
     /// screen's soft length readout.
     static func estimatedMinutes(forRoutine routine: Routine) -> Int {
-        routine.orderedItems.reduce(0) { total, item in
+        estimatedMinutes(forBlocks: routine.orderedItems)
+    }
+
+    /// The same, for blocks no routine holds: what a routine being sent, or one just received, would come to.
+    static func estimatedMinutes(forBlocks blocks: [RoutineItem]) -> Int {
+        blocks.reduce(0) { total, item in
             guard !item.isOrphaned else { return total }
             // A generated block states the minutes the session allotted it, but the fit is *bounded*
             // (ADR 0129 as amended) — so the allotment is the block's ask, not necessarily its length.
