@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// Pushed from Toolkit → *My progressions* to write or edit one, and presented from *Use a progression*
 /// to write one mid-drill (`showsCancel`, since a sheet has no back button). A saved progression's screen
-/// also offers *Practice as triads* (ADR 0313 D9), above *Delete progression*.
+/// also offers *Practice as triads* (ADR 0313 D9) and *Send this progression…* (ADR 0394 D4), above *Delete progression*.
 struct ProgressionBuilderView: View {
     /// The progression being edited, or `nil` to write a new one.
     let progression: SavedProgression?
@@ -28,6 +28,8 @@ struct ProgressionBuilderView: View {
     @State private var confirmingDelete = false
     /// *Practice as triads* is opening the New exercise form.
     @State private var practisingAsTriads = false
+    /// What *Send this progression…* opens on: the chords on screen, as *Practice as triads* takes them.
+    @State private var sending: SentToolkitItem?
     /// The draft as the builder opened, to tell what leaving would lose (ADR 0343).
     @State private var opened: ProgressionDraft?
     private var progressionChanged: Bool { opened.map { $0 != draft } ?? false }
@@ -63,6 +65,7 @@ struct ProgressionBuilderView: View {
                 PracticeAsTriadsButton(seed: triadsSeed, hasChords: !draft.steps.isEmpty) {
                     practisingAsTriads = true
                 }
+                SendProgressionSection(draft: draft, sending: $sending)
                 deleteSection
             }
         }
@@ -88,6 +91,7 @@ struct ProgressionBuilderView: View {
         .onAppear { if opened == nil { opened = draft } }
         // At the screen, never on the section's row: a sheet raised from a row loses its write on iOS 18.
         .newExerciseFlow(isPresented: $practisingAsTriads, seed: triadsSeed)
+        .sheet(item: $sending) { SendToolkitSheet(item: $0) }
         .saveFailedAlert(isPresented: $saveFailed, retry: commit)
     }
 

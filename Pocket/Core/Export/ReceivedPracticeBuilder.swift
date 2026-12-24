@@ -12,6 +12,8 @@ enum ReceivedPractice: Equatable {
     case exercise(ReceivedExercise)
     /// A song with its loops and markers, without its audio (ADR 0236 D4, ADR 0355 D2).
     case song(ReceivedSong)
+    /// A chord, a progression or a tab for the Toolkit (ADR 0394).
+    case toolkit(ReceivedToolkitItem)
 }
 
 /// A single shared drill that has been read, checked, and **not yet written anywhere**
@@ -144,6 +146,8 @@ enum ReceivedPracticeBuilder {
                                                senderName: SharedSongBuilder.senderName(payload.senderName),
                                                appVersion: payload.appVersion,
                                                exportedAt: payload.exportedAt)))
+        case .chord, .progression, .tab:
+            return ReceivedToolkitBuilder.received(payload).map(ReceivedPractice.toolkit)
         case nil:
             return .failure(.unsupportedKind)
         }

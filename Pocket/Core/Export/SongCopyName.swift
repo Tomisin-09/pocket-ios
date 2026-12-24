@@ -24,12 +24,25 @@ enum SongCopyName {
         let wanted = cleaned(title).isEmpty ? "Untitled song" : cleaned(title)
         let taken = Set(existing.map { cleaned($0).lowercased() })
         guard taken.contains(wanted.lowercased()) else { return wanted }
-        let name = cleaned(sender ?? "")
-        let base = name.isEmpty ? "\(wanted) - copy" : "\(wanted) - \(name) copy"
+        let base = copyName(of: wanted, sender: sender)
         guard taken.contains(base.lowercased()) else { return base }
         var number = 2
         while taken.contains("\(base) \(number)".lowercased()) { number += 1 }
         return "\(base) \(number)"
+    }
+
+    /// Whether `name` is one `title` would have been given here (ADR 0394 D5): itself, its copy's, or a numbered copy's.
+    static func isCopy(_ name: String, of title: String, sender: String?) -> Bool {
+        let name = cleaned(name).lowercased(), title = cleaned(title)
+        if name == title.lowercased() { return true }
+        let base = copyName(of: title, sender: sender).lowercased()
+        return name == base || (name.hasPrefix(base + " ") && Int(name.dropFirst(base.count + 1)) != nil)
+    }
+
+    /// *Low Road - Tomisin copy*, or *Low Road - copy* with no name to give it.
+    private static func copyName(of title: String, sender: String?) -> String {
+        let name = cleaned(sender ?? "")
+        return name.isEmpty ? "\(title) - copy" : "\(title) - \(name) copy"
     }
 
     /// The titles several received songs land under, in order: a routine's songs (ADR 0236 D6). Each is

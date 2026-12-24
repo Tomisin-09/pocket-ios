@@ -55,7 +55,8 @@ Sending a practice as a link is built and on in Debug builds only (`PracticeLink
 1. **Two real phones.** Send a long link (one near 1,800 characters) through Messages, WhatsApp, Mail and whatever players
    use. Is the whole address still one link, and does it arrive ending in the same eight characters? Nothing on a Mac can say.
 2. **Say yes to the long link**, and to keeping the routine's own id in it (D3), which can't be added to links already sent.
-3. **The website**, in one PR into `site`: the pages `/r`, `/e` and `/s`, `practice-link-1.txt` byte for byte, the association
+3. **The website**, in one PR into `site`: the pages `/r`, `/e`, `/s`, `/c`, `/p` and `/t` (a routine, an exercise, a song, a
+   chord, a progression and a tab), `practice-link-1.txt` byte for byte, the association
    file at `/.well-known/apple-app-site-association` with no redirect, and the privacy words. No canonical address and nothing
    from anyone else on those pages: some apps swap a link for the canonical one, and any script there could read the practice.
 4. **Apple's portal:** tick Associated Domains on `click.decooperations.pocket`, then remake the App Store profile.
@@ -64,7 +65,11 @@ Sending a practice as a link is built and on in Debug builds only (`PracticeLink
 6. Try it on a phone: Red Moon shut, open, and with a sheet up. Then turn it on in Release, with the manual, both privacy texts
    and an amendment to 0392.
 
-If a chord, a progression or a tab is ever to go as a link, `practice-link-1.txt` should be remade with one of each **before**
+**One thing on the site doesn't wait for links.** Sending a chord, a progression or a tab as a file goes out with the first
+release that has ADR 0394, and its privacy page (`app/privacy/` on `site`) must say by then that the three can be sent and
+carry your artist name, as `docs/privacy-policy.md` does.
+
+`practice-link-1.txt` was remade with a chord, a progression and a tab in it (ADR 0394). Anything else a link should carry goes in **before**
 the first release that sends any. After it, never.
 
 ## What tempo should an exercise you're sent start at? (logged 2026-12-24, ADR 0393)
@@ -132,6 +137,9 @@ Futura scales with Dynamic Type, so the smallest phone is the tightest case.
   line they share with reverse and delete, so the pattern wants to wrap or take a line of its own.
 - **The editors' stepper chevrons outgrow their 30-point frames**, so the triads editor's frets read
   *‹ 3 ›to‹ 7 ›*, with no gap either side of *to*. They still work; it is the spacing that goes.
+- **A tab with a time signature piles its strings up** (added 2026-12-24, from ADR 0394's shots). The numbers and the
+  string letters grow and the space between two strings doesn't (`TabStaffView`). It's the same on the tab's own page, in
+  its editor and in the preview of one you're sent.
 
 ADR 0368's shots found two more, on the band sheet the metronome and an exercise share, and its
 branch fixed both: Mix cut its two lines short to keep the faders' room, and the part names under the

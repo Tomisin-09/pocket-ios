@@ -16,6 +16,8 @@ private struct PendingReceive: Identifiable {
     var songTitles: [String] = []
     /// What a routine will hold once it's added (ADR 0393 D2), worked out once too. Empty for anything else.
     var contents = ReceivedRoutineContents()
+    /// What **Add** will do with a chord, a progression or a tab (ADR 0394 D5), worked out once too. `nil` for anything else.
+    var toolkit: ToolkitLanding?
 }
 
 /// The app's **inbound door** for `.redmoonpractice` files (ADR 0188 S2, ADR 0209 D4) — both doors,
@@ -118,6 +120,9 @@ private struct PracticeReceiveHost: ViewModifier {
         case let .song(received):
             let title = arrival.songTitles.first ?? received.displayTitle
             ReceivedSongPreviewSheet(received: received, title: title) { add(received, as: title) }
+        case let .toolkit(received):
+            let landing = arrival.toolkit ?? ToolkitLanding(name: received.displayName)
+            ReceivedToolkitPreviewSheet(received: received, landing: landing) { add(received, as: landing.name) }
         }
     }
 
@@ -163,6 +168,10 @@ private struct PracticeReceiveHost: ViewModifier {
         if case let .routine(received) = practice {
             arrival.contents = ReceivedRoutineContents(
                 ReceivedRoutineBuilder.landing(received, songTitles: arrival.songTitles))
+        }
+        if case let .toolkit(received) = practice {
+            let shelf = ReceivedToolkitBuilder.shelf(for: received.content.kind, in: context)
+            arrival.toolkit = ReceivedToolkitBuilder.landing(received, among: shelf)
         }
         pending = arrival
     }
@@ -285,7 +294,7 @@ private struct PracticeReceiveHost: ViewModifier {
         let songs: [ReceivedSong] = switch practice {
         case let .song(received): [received]
         case let .routine(received): received.songs
-        case .exercise: []
+        case .exercise, .toolkit: []
         }
         guard !songs.isEmpty else { return [] }
         let library = ((try? context.fetch(FetchDescriptor<Song>())) ?? []).map(\.title)
@@ -335,6 +344,14 @@ private struct PracticeReceiveHost: ViewModifier {
         haptic(.medium)
     }
 
+    /// Land a chord, a progression or a tab under the name the preview showed (ADR 0394). One row. Free, as the Toolkit is.
+    private func add(_ received: ReceivedToolkitItem, as name: String) {
+        context.insert(ReceivedToolkitBuilder.landed(received, named: name))
+        guard save() else { return }
+        landed = ToolkitCopy.landed(name, on: received.content.shelf)
+        haptic(.medium)
+    }
+
     /// Saved rather than left to autosave: Door A can land practice seconds before the player
     /// switches back to the app that sent it, and a receive that has to survive being backgrounded is
     /// not a good candidate for "the context will get to it".
@@ -350,23 +367,6 @@ private struct PracticeReceiveHost: ViewModifier {
     private func presenting(_ message: Binding<String?>) -> Binding<Bool> {
         Binding(get: { message.wrappedValue != nil },
                 set: { if !$0 { message.wrappedValue = nil } })
-    }
-}
-
-/// Open a `.redmoonpractice` file, from anywhere in the app (ADR 0188 S2, ADR 0209 D4).
-///
-/// Defaults to a no-op so a view in an Xcode preview or a test does nothing rather than trapping on
-/// a host that isn't there — the reason it is an environment action rather than a shared singleton.
-private struct ReceivePracticeFileKey: EnvironmentKey {
-    static let defaultValue: @MainActor (URL) -> Void = { _ in }
-}
-
-extension EnvironmentValues {
-    /// Hand a `.redmoonpractice` file to the app's one receiving door, whatever it holds.
-    /// `@MainActor` — it mutates view state.
-    var receivePracticeFile: @MainActor (URL) -> Void {
-        get { self[ReceivePracticeFileKey.self] }
-        set { self[ReceivePracticeFileKey.self] = newValue }
     }
 }
 

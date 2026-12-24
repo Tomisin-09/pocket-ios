@@ -2154,7 +2154,8 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
   bars placed by hand kept for *None*. The strip lays `DrillRowRhythmMarks` over its chips, and
   `PieceDrawing` hands a piece with rhythm to `TabStaffView`, which draws the marks `PieceStaff.staff` lays
   out (`PieceStaff+Rhythm`: lines, beams, ties and text, whole bars per row, each note centred where it
-  falls). Since **ADR 0342** the neck is drawn in two pieces (`.neck`, then `.marks` behind a *Techniques*
+  falls). Both lay their rows in `TabRows`, which makes them as they scroll into view on the two screens that are only a
+  tab: a written tab's page and the preview of one you're sent (ADR 0394). Since **ADR 0342** the neck is drawn in two pieces (`.neck`, then `.marks` behind a *Techniques*
   row, `EditorDisclosureHeader`), and it writes the tab only in `done()` (`saveOrLog`, `saveFailedAlert`):
   a save as you wrote redrew My tabs under the writer, which decodes every tab, and the writer with it. A new
   tab is made on *Done* if it has a note or a title; `hasUnkeptWork` compares against `opened`, and while it
@@ -2980,12 +2981,12 @@ true (ADR 0150 §118-121).
     a uid already present is left alone, a row whose payload won't re-encode is skipped rather than
     landed empty, and — unlike folder markers and custom skills — a saved progression **is** a library
     item, so it counts in `rowCount` and has its own *Saved progressions* line in `RestorePlan`. It
-    does not cross the share doors, as saved chords don't.
+    crosses the share doors on its own, as a saved chord does (ADR 0394).
   - **And one optional written-tabs field** (ADR 0235 D8): `PracticeArchive.writtenTabs`
     (`[WrittenTabRecord]?` — `uid`, `title`, `createdAt`, `changedAt`, and the payload as a `JSONValue`,
     so a newer build's label kinds survive), oldest first. Restore skips a uid already present, a
-    repeated uid and a payload that won't read, and adds a *Written tabs* line to `RestorePlan`. Not in a
-    `.redmoonpractice` file: a written tab leaves on its own only as text or a PDF (ADR 0236 D9).
+    repeated uid and a payload that won't read, and adds a *Written tabs* line to `RestorePlan`. On its own a
+    written tab leaves as text or a PDF, or in a `.redmoonpractice` file that holds that tab alone (ADR 0394).
   - **And one optional presets field** (ADR 0346 D6): `PracticeArchive.metronomePresets`
     (`[MetronomePresetRecord]?` — `uid`, `name`, `createdAt`, the BPM, the meter's columns and the
     `MetronomeSetup` as a nested `JSONValue`, the band in it since ADR 0364), oldest first. Restore skips a uid already present or
@@ -3063,6 +3064,16 @@ true (ADR 0150 §118-121).
     routines above its wall. Both hang their sheets and pushes on a `ZStack` outside the `if`, because
     the plan can start while they're up and the view inside changes. `SentRoutineGateTests` hosts them and
     starts and lapses the plan underneath (`PlanStore.pretend`, Debug only).
+- **A chord, a progression or a tab** (ADR 0394) is one value on its way across, `ToolkitContent`, so all three share a send
+  screen (`SendToolkitSheet`), a preview (`ReceivedToolkitPreviewSheet`) and a landing (`ReceivedToolkitBuilder`). The file
+  carries the record a backup writes, in `savedChords`, `savedProgressions` or `writtenTabs`.
+  - **Refused, never half-read.** These are their content, so there's no plain metronome to fall back to: a chord quality,
+    a note or a rhythm this build can't read makes the whole file *made by a newer version*. Lists are counted in the raw
+    JSON before anything is decoded. **A key added later that changes what's read or heard has to raise the payload's
+    `version`**, or this build will drop it without a word.
+  - **Held where it's decoded** (`DrillContentLimits+Toolkit`): `WrittenTabPayload.decoded`, `SavedProgressionPayload.decoded`,
+    `SavedChord.voicing` and `TabMeter.init`. The meter's is in the `init` because that's where a huge one overflowed.
+  - `ToolkitContent.refusal` is read at both ends: the button isn't offered for what the other phone would turn away.
 - **A single drill is the file's second payload** (ADR 0209, `ReceivedPracticeBuilder.swift`,
   `ExerciseDetailSheet+Share.swift`, `ReceivedExercisePreviewSheet.swift`). Same file type, same
   records, **same `schemaVersion`** — the version describes record shapes, none of which changed, and

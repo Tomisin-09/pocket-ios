@@ -102,6 +102,7 @@ enum ReceivedRoutineFixture {
         case let .routine(routine): return routine
         case let .exercise(exercise): throw UnexpectedKind(name: exercise.displayName)
         case let .song(song): throw UnexpectedKind(name: song.displayTitle)
+        case let .toolkit(item): throw UnexpectedKind(name: item.displayName)
         }
     }
 
@@ -112,6 +113,7 @@ enum ReceivedRoutineFixture {
         case let .success(.routine(value)): throw UnexpectedlyReadable(name: value.displayName)
         case let .success(.exercise(value)): throw UnexpectedlyReadable(name: value.displayName)
         case let .success(.song(value)): throw UnexpectedlyReadable(name: value.displayTitle)
+        case let .success(.toolkit(value)): throw UnexpectedlyReadable(name: value.displayName)
         case let .failure(reason): return reason
         }
     }

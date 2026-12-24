@@ -23,6 +23,15 @@ enum SharedPracticeKind: String, Codable, Sendable, CaseIterable {
     /// as a `.redmoonpractice`. A build from 1.4 to 1.6.1 wrote it into a `.redmoonpack` beside its audio,
     /// and turns one away in a JSON file as incomplete; a build before 1.4 says it can't open the kind.
     case song
+
+    /// One chord the player saved (ADR 0394). Its shape carries its strings: six for a guitar, four for a bass.
+    case chord
+
+    /// One progression the player wrote, as steps in a key (ADR 0394).
+    case progression
+
+    /// One tab the player wrote in My tabs (ADR 0394). Never a song's tab.
+    case tab
 }
 
 /// The payload of a shared practice file (ADR 0188).
@@ -103,6 +112,12 @@ struct SharedPractice: Codable, Equatable, Sendable {
     /// before this. Optional for the same reason.
     var minutes: Int?
 
+    /// The chord, progression or tab of a share of that kind, as a backup writes it (ADR 0394 D1). Lists, as `songs`
+    /// is, and the reader takes the first. Optional for the same reason.
+    var savedChords: [SavedChordRecord]?
+    var savedProgressions: [SavedProgressionRecord]?
+    var writtenTabs: [WrittenTabRecord]?
+
     /// The typed payload kind, or `nil` if this file names one this build does not know.
     var kind: SharedPracticeKind? { SharedPracticeKind(rawValue: kindRaw) }
 
@@ -119,6 +134,9 @@ struct SharedPractice: Codable, Equatable, Sendable {
         case songs
         case senderName
         case minutes
+        case savedChords
+        case savedProgressions
+        case writtenTabs
     }
 }
 

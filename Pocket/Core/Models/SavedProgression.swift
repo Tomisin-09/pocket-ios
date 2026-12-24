@@ -44,7 +44,7 @@ final class SavedProgression {
     /// The decoded content. A blob this build can't read gives an empty progression rather than a crash;
     /// the list still shows the name, and the row offers nothing to insert.
     var payload: SavedProgressionPayload {
-        (try? JSONDecoder().decode(SavedProgressionPayload.self, from: stepsData)) ?? SavedProgressionPayload(steps: [])
+        SavedProgressionPayload.decoded(from: stepsData) ?? SavedProgressionPayload(steps: [])
     }
 
     var steps: [ProgressionStep] { payload.steps }
@@ -66,6 +66,7 @@ final class SavedProgression {
 /// What `SavedProgression.stepsData` holds. Versioned for a decode-time upgrade, never a store
 /// migration (T4).
 struct SavedProgressionPayload: Codable, Equatable, Sendable {
+    /// Raised by a key that changes what's read or heard: a progression somebody sends is refused above it (ADR 0394 D2).
     static let currentVersion = 1
 
     var version: Int = SavedProgressionPayload.currentVersion
@@ -90,6 +91,11 @@ struct SavedProgressionPayload: Codable, Equatable, Sendable {
     }
 
     var encoded: Data { (try? JSONEncoder().encode(self)) ?? Data() }
+
+    /// Held as it's read (ADR 0394 D3), or `nil` for one this build can't read.
+    static func decoded(from data: Data) -> SavedProgressionPayload? {
+        (try? JSONDecoder().decode(SavedProgressionPayload.self, from: data))?.held
+    }
 }
 
 /// The progression being written or edited (ADR 0218 D10) — pure, so everything the builder's controls

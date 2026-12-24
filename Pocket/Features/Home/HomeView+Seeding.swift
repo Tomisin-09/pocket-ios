@@ -61,6 +61,7 @@ extension HomeView {
         PhraseDrillSeed.apply(to: context)
         PuzzlesRoutineSeed.apply(to: context)
         ReceivedPackSeed.removeLeftovers(from: context)
+        ReceivedToolkitSeed.removeLeftovers(from: context)
         SharedAudioSeed.removeLeftovers(from: context)
         RestoreCopySeed.removeLeftovers(from: context)
         #endif

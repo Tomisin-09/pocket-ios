@@ -6,6 +6,8 @@
   **Slice 2 (D7), 2026-12-11:** a drill's own content is held too, decided by Tomisin (*"let's close
   the drill templates gap"*), built on `pocket-531-drill-template-ceilings`.
 - **Date:** 2026-12-10
+- **Amended by:** ADR 0394 (2026-12-24, Proposed) — **D7**: a kept chord, progression and tab are held to their editors'
+  ranges as they're read, as a drill's content is.
 - **Amended by:** ADR 0393 (2026-12-24) — **D4**: a routine's preview gives the name without the build and the date when there
   is a name, and a routine you keep says *From Ade*, which is where it's from and not who wrote it. A name claiming to be Red
   Moon is still never shown.

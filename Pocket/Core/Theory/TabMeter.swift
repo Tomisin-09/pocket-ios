@@ -17,7 +17,8 @@ struct TabMeter: Codable, Equatable, Hashable, Sendable {
     var start: Int = 0
 
     init(beats: Int, noteValue: Int, start: Int = 0) {
-        self.beats = max(1, beats)
+        // Held here, where a huge one used to overflow the bar and stop the app (ADR 0394 D3).
+        self.beats = beats.clamped(to: DrillContentLimits.beatsInABar)
         self.noteValue = noteValue == 8 ? 8 : 4
         self.start = 0
         self.start = clampedStart(start)

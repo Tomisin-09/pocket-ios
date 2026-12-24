@@ -51,6 +51,10 @@ enum ReceivedPracticeLimits {
     static let mostMarkers = 500
     static let mostTags = 50
     static let mostSkills = 20
+    /// A tab's notes, and so the most bar lines, sections and lengths too. Five minutes of sixteenths at 160 is 3,200.
+    static let mostTabNotes = 5_000
+    /// A progression's chords. The builder has no ceiling; a real one is a few dozen.
+    static let mostProgressionChords = 500
     /// A beat map longer than the grid can draw (`BeatGrid.maxBeats`) is dropped, not cut: half a beat
     /// map would put the bar lines wrong from where it stopped, and with none the song falls back to
     /// its tempo, as a song with no detected beats does.

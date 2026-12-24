@@ -38,6 +38,7 @@ struct ReceiveDoorTestFiles: ViewModifier {
     func body(content: Content) -> some View {
         content
             .task { if let pack = ReceivedPackSeed.packIfAsked() { open(pack) } }
+            .task { if let item = ReceivedToolkitSeed.fileIfAsked() { open(item) } }
             .task { if let audio = SharedAudioSeed.fileIfAsked() { open(audio) } }
             .task { if let link = UITestRuntime.parsePracticeLink(in: CommandLine.arguments) { open(link) } }
             .onChange(of: scenePhase) { _, phase in
@@ -45,6 +46,7 @@ struct ReceiveDoorTestFiles: ViewModifier {
                 guard phase == .active, wentToBackground else { return }
                 ReminderTapSeed.tapOnReturnIfAsked(in: context)
                 if let audio = SharedAudioSeed.fileOnReturnIfAsked() { open(audio) }
+                if let item = ReceivedToolkitSeed.fileOnReturnIfAsked() { open(item) }
             }
     }
 }

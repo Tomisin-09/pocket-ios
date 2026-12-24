@@ -5,9 +5,9 @@
 /// `ReceivedPackSeed` clears out at the next `-uiTesting` launch, so nothing a UI test adds from it is left behind.
 enum PracticeLinkFixture {
     static let routine = [
-        "https://www.redmoonpracticestudio.co.uk/r#15du7CsIwFAbgVxH3A8nJ3S3XwUmkq5u-gavvbtOCHVpNolQHoWOghab5_",
-        "3yhdWfcy0SNgLwjZkdIf5WJGpuJevEGL4l6TVvEFXia.rWCLtM0WZSROBuqBJWWBOx3BeCEArQo0kagd49umL7jOFg99Pm2maVJ0",
-        "RuZpFFYhGJKdMcgEVkcGygn0PJhEqKxwxu6S_w4pUuM-.P12fzedh7LI6YlkdH76om3Tx26z48437VGuOIwX9dy_G97ZY-LTRzAr",
-        "HPOXGF9hSaGYh90mmVS5DpUwbVpXrcFh8ut0B.e786dc39"
+        "https://www.redmoonpracticestudio.co.uk/r#15du7DsIgFAbgVzHuJ4HDfeQ6OBnj6qZv4Oq729LExhSl2FQHdxJIoPyHrzmL",
+        "m8eIKTaPFYgam4m6OMFbol7TFnEFnmYr2CJts0UZ.iZOBemBJWeBORzBeCECrAk0kasf4tukLnmeL-y6fNuMxqToj8zQKqxAM6Z0x",
+        "yARWRwbKCfQ8mESonOGMx0vfHVKlxl2_ui6bz3ls.WR2xro4PX9RNuvhtVvz5w30saw4DBf13XYyfPbHwZUUzKTimKTdsYGMz8nPI",
+        "Lcm0mddQLdPyrXLNP4tPtzs.e786dc39"
     ].joined()
 }

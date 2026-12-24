@@ -260,20 +260,22 @@ button. The bottom caption names the reference pitch and the tuning.
 ### `My chords`
 
 A grid of saved voicings, newest first, with **+** (`Build a chord`) in the toolbar. Tap one for its
-detail — a large diagram, **Hear**, `Rename` and `Delete`. Empty, it reads `No saved chords yet`.
+detail — a large diagram, **Hear**, `Rename` and `Delete`, with `Send this chord` in the toolbar. Empty, it
+reads `No saved chords yet`.
 
 ### `My progressions`
 
 A list of written progressions, newest first — each row its name, its chords and its numerals — with
 **+** (`New progression`) in the toolbar. Tap one to open it in the builder: a name, `Written in`,
-`Chords`, `Chords in the key`, `Any chord` with its `Chord type`, `Save`, and `Delete progression`.
-Swipe a row to delete it. Empty, it reads `No progressions yet`.
+`Chords`, `Chords in the key`, `Any chord` with its `Chord type`, `Save`, `Send this progression…` and
+`Delete progression`. Swipe a row to delete it; hold one for `Send this progression…`. Empty, it reads
+`No progressions yet`.
 
 ### `My tabs`
 
 A list of written tabs, the one changed last first, each row its title, when it changed, and its notes,
 sections and instrument, with **+** (`New tab`) in the toolbar. Tap one to read it, with `Edit` and
-`Export tab` (`Plain text` or `PDF`) in the toolbar. Hold or
+`Send or export tab` (`Send this tab…`, `Plain text` or `PDF`) in the toolbar. Hold or
 swipe a row for `Rename` and `Delete`; a delete has an undo toast. Empty, it reads `No tabs yet` and
 offers `Write a tab`.
 
@@ -283,6 +285,13 @@ list of names, `Or type a name` and `Take the heading off`; the neck, under the 
 and `Names on` (or `Names off`), with `Chords`, `Into it` (and `Release` after a bent note), `Bend` (and `Pre-bend` and `Release` once a
 note is bent) and vibrato; and
 `The tab so far`. `Done` goes back.
+
+### Sending and receiving
+
+`Send this chord`, `Send this progression` and `Send this tab` say what goes and who it's `Sent as`, with
+`Send…` in the toolbar. One that arrives opens on `Add this chord?`, `Add this progression?` or
+`Add this tab?`: it's drawn, **Hear** plays a chord or a progression, `Goes in` names where it will be
+kept, and `Add` keeps it. One that's there already has only `Done`.
 
 ### `Glossary`
 

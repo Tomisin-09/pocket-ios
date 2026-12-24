@@ -94,7 +94,7 @@ final class ExportUITests: UITestCase {
         let written = app.cells.element(boundBy: 0)
         XCTAssertTrue(written.waitForExistence(timeout: Self.uiTimeout), "the tab wasn't kept")
         written.tap()
-        tapToolbarMenu(app.buttons["Export tab"], in: app)
+        tapToolbarMenu(app.buttons["Send or export tab"], in: app)
         let text = app.buttons["Plain text"]
         XCTAssertTrue(text.waitForExistence(timeout: Self.uiTimeout), "Export has no Plain text")
         text.tap()

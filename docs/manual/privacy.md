@@ -54,8 +54,8 @@ sent with its songs (theirs doesn't either), a tab, a
 [month's recap picture](journal-and-practice-log.md#a-month-in-full), or your [practice log as a
 spreadsheet](journal-and-practice-log.md#the-log-as-a-spreadsheet) can leave the same way, each from its own screen: the file is made on your device and handed to the share
 sheet, and nothing is uploaded. A song or a routine you **send** carries your artist name, if you've
-set one, so the person who opens it knows who it's from. **Send this song** and **Send this routine**
-show the name before anything is sent.
+set one, so the person who opens it knows who it's from, and so does a chord, a progression or a tab. Each
+send screen shows the name before anything is sent.
 
 ## The microphone
 
