@@ -37,6 +37,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   page a link opens on is live.
 - **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
   play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
+- **Send a chord, a progression or a tab** (ADR 0394), free, to anyone with Red Moon: a chord from its own screen, a
+  progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
+  **PDF**. They see it drawn before they add it, can hear a chord or a progression, and get their own copy to keep. If they
+  have it already, Red Moon says so and adds nothing.
 - **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
   short puzzles in three groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
@@ -593,6 +597,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A very long tab opens at once** (ADR 0394). Its page drew every row before it showed any, and a few thousand notes could
+  hold Red Moon still for many seconds.
+- **A damaged tab, chord or progression no longer stops the app** (ADR 0394). A tab with an impossible fret or time
+  signature, from a backup that had been edited or damaged, closed Red Moon as My tabs opened. It's now put back on the
+  neck as it's read.
 - **An exercise somebody sends you said the wrong target before you added it** (ADR 0393). *Add this exercise?* printed a
   tempo from when the exercise was first made, and the one you got aimed lower. It says the one you get.
 - **Send this routine says that descriptions go** (ADR 0392). The routine's own description and each exercise's have always gone

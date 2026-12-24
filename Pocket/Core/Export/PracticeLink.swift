@@ -76,6 +76,9 @@ extension SharedPracticeKind {
         case .routine: return "r"
         case .exercise: return "e"
         case .song: return "s"
+        case .chord: return "c"
+        case .progression: return "p"
+        case .tab: return "t"
         }
     }
 }
@@ -95,6 +98,9 @@ extension ReceiveFailure {
             case .routine: return "This link says it holds a routine, but the routine is missing."
             case .exercise: return "This link says it holds an exercise, but the exercise is missing."
             case .song: return "This link says it holds a song, but the song is missing."
+            case .chord: return "This link says it holds a chord, but the chord is missing."
+            case .progression: return "This link says it holds a progression, but the progression is missing."
+            case .tab: return "This link says it holds a tab, but the tab is missing."
             }
         case .tooLarge:
             return "This link is too long to be one from Red Moon."

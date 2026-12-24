@@ -10,6 +10,8 @@ struct WrittenTabView: View {
     let tab: WrittenTab
 
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
+    /// What *Send this tab…* opens on.
+    @State private var sending: SentToolkitItem?
 
     var body: some View {
         let payload = tab.payload
@@ -29,6 +31,7 @@ struct WrittenTabView: View {
                         .foregroundStyle(PocketColor.textSecondary)
                 } else {
                     PieceDrawing(notes: payload.notes, spelling: NoteSpelling(rawValue: accidentalRaw) ?? .default)
+                        .environment(\.tabRowsWaitToBeSeen, true)
                         .padding(16)
                         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                             .fill(PocketColor.surfaceSubtle))
@@ -47,7 +50,8 @@ struct WrittenTabView: View {
             if !payload.labels.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     TabExportMenu(source: .written(title: tab.displayTitle, notes: payload.notes,
-                                                   spelling: NoteSpelling(rawValue: accidentalRaw) ?? .default))
+                                                   spelling: NoteSpelling(rawValue: accidentalRaw) ?? .default),
+                                  onSend: sendAction(payload))
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
@@ -56,6 +60,13 @@ struct WrittenTabView: View {
             }
         }
         .tint(PocketColor.toolkit)
+        .sheet(item: $sending) { SendToolkitSheet(item: $0) }
+    }
+
+    /// *Send this tab…*, or `nil` for one the other phone would turn away.
+    private func sendAction(_ payload: WrittenTabPayload) -> (() -> Void)? {
+        guard ToolkitContent.tab(payload).canBeSent else { return nil }
+        return { sending = SharedToolkitBuilder.item(tab) }
     }
 
     /// *Changed today*, *Changed yesterday*, or *Changed on 26 Sep 2026*.

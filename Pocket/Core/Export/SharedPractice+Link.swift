@@ -18,6 +18,21 @@ extension SharedPractice {
         }
         link.routine = routine.map { ids.routine($0, sent: link.exportedAt) }
         link.placeholders = placeholders.map { SharedBlockPlaceholder(itemUID: ids.short($0.itemUID), label: $0.label) }
+        link.savedChords = savedChords?.map { record in
+            var chord = record
+            (chord.uid, chord.createdAt) = (ids.short(record.uid), link.exportedAt)
+            return chord
+        }
+        link.savedProgressions = savedProgressions?.map { record in
+            var progression = record
+            (progression.uid, progression.createdAt) = (ids.short(record.uid), link.exportedAt)
+            return progression
+        }
+        link.writtenTabs = writtenTabs?.map { record in
+            var tab = record
+            (tab.uid, tab.createdAt, tab.changedAt) = (ids.short(record.uid), link.exportedAt, link.exportedAt)
+            return tab
+        }
         return link
     }
 }

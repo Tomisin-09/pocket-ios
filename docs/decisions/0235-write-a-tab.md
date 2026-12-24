@@ -3,6 +3,8 @@
 - **Status:** Accepted. Built on `pocket-341-write-a-tab`, one commit per step of the build order. Still owed:
   the reshoot (Consequences).
 - **Date:** 2026-09-30 (notes 2026-09-29; one design round 2026-09-30)
+- **Amended by:** ADR 0394 (2026-12-24, Proposed) — **D8**: a tab written here can be sent to another Red Moon, as well as
+  exported. A song's still can't.
 - **Amends:** ADR 0211 — **D3**: the half beside Toolkit is the player's own tile (D6), no longer the
   Oracle's tile drawn hidden. The alternative refused there, *another destination in the empty slot*,
   is taken in a different shape: not a new destination, but a second way into a Toolkit tool the

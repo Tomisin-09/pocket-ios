@@ -87,6 +87,8 @@ Every voicing you have saved, newest first, as a grid of diagrams.
   not stack a duplicate.
 - Tap a chord for its detail: a large diagram, **Hear** to strum it on a guitar (a bass chord sounds as a
   block chord), **Rename**, and **Delete**.
+- **Send this chord**, the share button on that screen, sends it to someone else with Red Moon. See
+  [Sending what you've made](#sending-what-youve-made).
 - Empty, it says **No saved chords yet** and offers **Build a chord**.
 
 This is the **management** home for saved chords. The chord picker inside an exercise can insert one,
@@ -109,6 +111,8 @@ you wrote it in, and its numerals underneath.
   you wrote it in and named after it. It is the **Triads** shape described in
   [Exercises](exercises.md), with the progression already chosen. Nothing is saved until you tap
   **Create**. My progressions is free; making the exercise needs the plan.
+- **Send this progression…**, in the same two places, sends it to someone else with Red Moon. See
+  [Sending what you've made](#sending-what-youve-made).
 - Empty, it says **No progressions yet** and offers **New progression**.
 
 A progression is saved as numerals — where each chord sits in its key — so it plays in any key you
@@ -132,12 +136,13 @@ when it last changed, and how many notes and sections it has, on which instrumen
   tab**.
 - Tap a tab to read it: the tab drawn section by section, with **Edit** to write more. The share
   button beside **Edit** exports it as **Plain text** or a **PDF**, to print, send to a teacher, or keep
-  in Files.
+  in Files. **Send this tab…**, at the top of the same menu, sends it to someone else with Red Moon, who can
+  then change it.
 - Hold a row, or swipe it, to **Rename** or **Delete** it. A delete can be undone from the toast.
 
 A written tab belongs to no song, and nothing plays it: there is no recording behind it. It isn't in
-the Journal. It travels in the whole-library export and comes back with a restore. On its own it leaves only
-as text or a PDF: nothing reads a tab file back into Red Moon.
+the Journal. It travels in the whole-library export and comes back with a restore. As text or a PDF it's for
+reading: only **Send this tab…** makes something Red Moon can open again.
 
 ### Writing a tab
 
@@ -187,6 +192,23 @@ it keeps the notes in order, with the bar lines the lengths make.
 <!-- shot: toolkit/tab-read | role: screen
      | alt: Pentatonic run open to read, drawn as tab under its Intro and Verse headings with bar lines, and Edit at the top
      | state: the written tab, tapped in My tabs -->
+
+## Sending what you've made
+
+A chord, a progression or a tab can go to anyone with Red Moon, and it's free at both ends. **Send this
+chord**, **Send this progression** or **Send this tab** shows what goes and the name it goes under, your
+artist name if you've set one. **Send…** then opens the share sheet.
+
+On the other phone it opens as **Add this chord?**, **Add this progression?** or **Add this tab?**, drawn
+before anything is added. A chord or a progression has **Hear**. **Add** makes a copy of their own:
+
+- A progression or a tab with the same name as one they have lands beside it, named for you: *Chorus idea -
+  Ade copy*.
+- A chord keeps its own name.
+- If they have that very one already, it says so, and there's nothing to add.
+
+One made in a newer Red Moon that theirs can't read says so, rather than opening with parts missing. A
+song's tab, from **Map the song**, can be exported but not sent.
 
 ## References
 

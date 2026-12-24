@@ -54,6 +54,7 @@ final class ReceivedExerciseTests: XCTestCase {
         case let .exercise(value): return value
         case let .routine(value): throw Fixture.UnexpectedKind(name: value.displayName)
         case let .song(value): throw Fixture.UnexpectedKind(name: value.displayTitle)
+        case let .toolkit(value): throw Fixture.UnexpectedKind(name: value.displayName)
         }
     }
 

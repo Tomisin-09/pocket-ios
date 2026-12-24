@@ -49,15 +49,20 @@ struct ExportedTabFile: Transferable, Sendable, Equatable {
 /// (A `ShareLink` in a `Form` row is the one that doesn't; see `SharePresenter`.)
 struct TabExportMenu: View {
     let source: TabDocument.Source
+    /// *Send this tab…*, for a tab of the player's own (ADR 0394 D4). `nil` on a song's, which is never sent.
+    var onSend: (() -> Void)?
 
     var body: some View {
         Menu {
+            if let onSend {
+                Button("Send this tab…", systemImage: "square.and.arrow.up", action: onSend)
+            }
             item(.text, "Plain text", systemImage: "doc.plaintext")
             item(.pdf, "PDF", systemImage: "doc.richtext")
         } label: {
             Image(systemName: "square.and.arrow.up")
         }
-        .accessibilityLabel("Export tab")
+        .accessibilityLabel(onSend == nil ? "Export tab" : "Send or export tab")
     }
 
     private func item(_ format: ExportedTabFile.Format, _ title: String, systemImage: String) -> some View {

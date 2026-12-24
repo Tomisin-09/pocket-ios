@@ -117,6 +117,12 @@ enum UITestHooks {
     /// routine*, a block on *Pack test*'s loop and a block playing the song. Without it, a `-uiTesting` launch takes
     /// any received *Pack routine* back out with the song.
     static let receiveRoutinePackArgument = "-receiveRoutinePack"
+    /// `-receiveToolkit chord` (or `progression`, or `tab`): the same, for one of those (ADR 0394). Without it, a
+    /// `-uiTesting` launch takes any that landed back out. Read app-side through `ReceivedToolkitSeed`.
+    static let receiveToolkitArgument = "-receiveToolkit"
+    /// `-receiveToolkitOnReturn chord`: the same, opened the first time the app comes back from the background, over
+    /// whatever the test left open.
+    static let receiveToolkitOnReturnArgument = "-receiveToolkitOnReturn"
     /// `-receiveSharedAudio`: at launch, writes a short tone, *Shared tone.m4a*, and opens it on the
     /// receive door the way an audio file shared from another app arrives (ADR 0273). Without it, a
     /// `-uiTesting` launch takes any *Shared tone* song back out, for the starter track's card as above.

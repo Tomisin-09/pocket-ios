@@ -6,7 +6,8 @@ import SwiftUI
 /// progression* sheet lists the same rows under *Your progressions* but only inserts from them — the
 /// split ADR 0103 D5 made for saved chords, for the same reason: one place to manage, less on the way in.
 ///
-/// A row's context menu offers *Practice as triads* (ADR 0313 D9), as the progression's own screen does.
+/// A row's context menu offers *Practice as triads* (ADR 0313 D9) and *Send this progression…* (ADR 0394 D4), as the
+/// progression's own screen does.
 struct MyProgressionsView: View {
     @Environment(\.modelContext) private var modelContext
 
@@ -17,6 +18,8 @@ struct MyProgressionsView: View {
     /// What a row's *Practice as triads* opens the form on, set with `practisingAsTriads`.
     @State private var triadsSeed: NewExerciseSeed?
     @State private var practisingAsTriads = false
+    /// What a row's *Send this progression…* opens on.
+    @State private var sending: SentToolkitItem?
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
@@ -40,6 +43,7 @@ struct MyProgressionsView: View {
         .tint(PocketColor.toolkit)
         // One flow for every row, at the screen: a sheet raised from a List row loses its write on iOS 18.
         .newExerciseFlow(isPresented: $practisingAsTriads, seed: triadsSeed)
+        .sheet(item: $sending) { SendToolkitSheet(item: $0) }
     }
 
     private var list: some View {
@@ -57,6 +61,11 @@ struct MyProgressionsView: View {
                             practisingAsTriads = true
                         }
                     }
+                    if ToolkitContent.progression(progression.payload).canBeSent {
+                        Button("Send this progression…", systemImage: "square.and.arrow.up") {
+                            sending = SharedToolkitBuilder.item(progression)
+                        }
+                    }
                 }
             }
             .onDelete { offsets in
@@ -71,8 +80,7 @@ struct MyProgressionsView: View {
     private func row(_ progression: SavedProgression) -> some View {
         let spelling = NoteSpelling(rawValue: accidentalRaw) ?? .default
         let steps = progression.steps
-        let key = ProgressionKey(tonic: progression.payload.tonic ?? ProgressionDraft.defaultTonic,
-                                 isMinor: steps.readsAsMinor)
+        let key = progression.payload.key
         return VStack(alignment: .leading, spacing: 3) {
             Text(progression.name)
                 .font(.futura(.subheadline, weight: .semibold))

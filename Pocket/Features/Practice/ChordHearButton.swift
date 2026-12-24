@@ -14,6 +14,8 @@ struct ChordHearButton: View {
     /// When true, the button is disabled (and dimmed, in `.compact`) unless the voicing sounds at least
     /// one string — the custom placer, where an empty grid is a valid in-progress state.
     var gatesOnValidity: Bool = false
+    /// Runs before it sounds: where something else can be playing under this screen, to stop that.
+    var onHear: @MainActor () -> Void = {}
 
     /// The three presentations in use: a full-width filled action (saved-chord detail), a full-width
     /// outlined action (movable sheet), and a compact inline caption button (custom placer, beside the
@@ -63,6 +65,7 @@ struct ChordHearButton: View {
     }
 
     private func play() {
+        onHear()
         if voicing.isBass {
             ToneEngine.shared.sound(voicing.midiNotes)
         } else {

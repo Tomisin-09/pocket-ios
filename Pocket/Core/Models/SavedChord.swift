@@ -45,7 +45,7 @@ final class SavedChord {
     /// The decoded voicing. Falls back to a name-only muted shape if the blob can't be read (it always
     /// can for anything this app wrote) so call sites never deal with an optional.
     var voicing: ChordVoicing {
-        (try? JSONDecoder().decode(ChordVoicing.self, from: voicingData))
+        (try? JSONDecoder().decode(ChordVoicing.self, from: voicingData))?.held
             ?? ChordVoicing(name, frets: Array(repeating: nil, count: ChordVoicing.stringCount))
     }
 

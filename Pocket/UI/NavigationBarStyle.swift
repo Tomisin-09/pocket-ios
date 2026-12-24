@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 
 /// One global navigation-bar **title** style: render every `.navigationTitle` in **Futura-Bold**
@@ -53,5 +54,24 @@ enum NavigationBarStyle {
     private static func scaledFutura(size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
         let base = UIFont(name: "Futura-Bold", size: size) ?? .systemFont(ofSize: size, weight: .bold)
         return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: base)
+    }
+}
+
+extension View {
+    /// A sheet's title, between its two buttons, that gets a little smaller before it's cut short: *Add this progression?*
+    /// is wider than the room iOS 26 leaves it.
+    func sheetTitle(_ title: String) -> some View {
+        navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .font(.futura(.headline))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .dynamicTypeSize(.large)    // the bar's own title doesn't grow past this either
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
     }
 }

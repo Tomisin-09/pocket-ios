@@ -25,8 +25,8 @@ final class PracticeLinkTests: XCTestCase {
 
     /// One changed byte in this file and every link ever sent stops opening.
     func testTheWordsBothEndsKnowAreTheOnesTheyWereWrittenWith() {
-        XCTAssertEqual(PracticeLink.dictionary.count, 12_626)
-        XCTAssertEqual(ZipArchiveReader.crc32(PracticeLink.dictionary), 0xf35c_d06a)
+        XCTAssertEqual(PracticeLink.dictionary.count, 14_986)
+        XCTAssertEqual(ZipArchiveReader.crc32(PracticeLink.dictionary), 0xcf41_558d)
     }
 
     func testALinkSentEarlierStillOpens() throws {

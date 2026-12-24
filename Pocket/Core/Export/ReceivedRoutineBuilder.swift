@@ -55,6 +55,12 @@ enum ReceiveFailure: Error, Equatable {
                 return "This file says it holds an exercise, but the exercise is missing."
             case .song:
                 return "This file says it holds a song, but the song is missing."
+            case .chord:
+                return "This file says it holds a chord, but the chord is missing."
+            case .progression:
+                return "This file says it holds a progression, but the progression is missing."
+            case .tab:
+                return "This file says it holds a tab, but the tab is missing."
             }
         case .tooLarge:
             return "This file is too large to be a Red Moon practice file."

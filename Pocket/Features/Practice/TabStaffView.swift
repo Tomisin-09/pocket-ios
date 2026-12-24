@@ -29,7 +29,7 @@ struct TabStaffView: View {
             Color.clear
                 .frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            VStack(alignment: .leading, spacing: 18) {
+            TabRows(spacing: 18) {
                 ForEach(systems.indices, id: \.self) { index in
                     system(systems[index], captions: captions)
                 }
@@ -48,7 +48,7 @@ struct TabStaffView: View {
                     .font(.futura(.footnote, weight: .bold))
                     .foregroundStyle(PocketColor.textPrimary)
             }
-            VStack(alignment: .leading, spacing: 10) {
+            TabRows(spacing: 10) {
                 ForEach(system.rows.indices, id: \.self) { index in
                     let row = system.rows[index]
                     VStack(alignment: .leading, spacing: 2) {
@@ -112,5 +112,34 @@ struct TabStaffView: View {
         case .stringName:
             Text(words).font(.pocketMono(.caption2)).foregroundStyle(PocketColor.textSecondary)
         }
+    }
+}
+
+/// A tab's rows down the page, for this drawing and `PieceDrawing`'s. On a screen that's only the tab they're made as they
+/// scroll into view: all at once, the longest somebody can send held the simulator still for sixteen seconds (ADR 0394).
+struct TabRows<Rows: View>: View {
+    let spacing: CGFloat
+    @ViewBuilder let rows: Rows
+
+    @Environment(\.tabRowsWaitToBeSeen) private var wait
+
+    var body: some View {
+        if wait {
+            LazyVStack(alignment: .leading, spacing: spacing) { rows }
+        } else {
+            VStack(alignment: .leading, spacing: spacing) { rows }
+        }
+    }
+}
+
+private struct TabRowsWaitKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Set by a screen that scrolls a tab by itself. In a list's row or a card its height has to be known at once.
+    var tabRowsWaitToBeSeen: Bool {
+        get { self[TabRowsWaitKey.self] }
+        set { self[TabRowsWaitKey.self] = newValue }
     }
 }

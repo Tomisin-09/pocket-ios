@@ -113,6 +113,8 @@ struct MyChordDetailView: View {
     @State private var confirmingDelete = false
     /// *Delete* was confirmed. The chord goes once this screen has, which shows it until then.
     @State private var deleting = false
+    /// What **Send this chord** opens on (ADR 0394 D4).
+    @State private var sending: SentToolkitItem?
 
     var body: some View {
         ScrollView {
@@ -167,6 +169,16 @@ struct MyChordDetailView: View {
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(chord.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if ToolkitContent.chord(chord.voicing).canBeSent {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Send this chord", systemImage: "square.and.arrow.up") {
+                        sending = SharedToolkitBuilder.item(chord)
+                    }
+                }
+            }
+        }
+        .sheet(item: $sending) { SendToolkitSheet(item: $0) }
         .tint(PocketColor.toolkit)
         .hearStopsOnDisappear()
         .onDisappear {

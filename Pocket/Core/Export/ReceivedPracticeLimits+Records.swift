@@ -18,6 +18,9 @@ extension ReceivedPracticeLimits {
         }
         held.songs = payload.songs.map { songs in songs.prefix(mostSongs).map(song) }
         held.minutes = payload.minutes.map { Self.held($0, 1...1_440) }
+        held.savedChords = payload.savedChords?.prefix(1).map(chord)
+        held.savedProgressions = payload.savedProgressions?.prefix(1).map(progression)
+        held.writtenTabs = payload.writtenTabs?.prefix(1).map(tab)
         return held
     }
 
@@ -153,4 +156,43 @@ extension ReceivedPracticeLimits {
         block.orphanLabel = record.orphanLabel.map { line($0) }
         return block
     }
+
+    // MARK: - A chord, a progression, a tab
+
+    /// Only the names are held here (ADR 0394 D3). What each one is made of is held where it's decoded.
+    static func chord(_ record: SavedChordRecord) -> SavedChordRecord {
+        var chord = record
+        chord.name = name(record.name)
+        return chord
+    }
+
+    static func progression(_ record: SavedProgressionRecord) -> SavedProgressionRecord {
+        var progression = record
+        progression.name = name(record.name)
+        return progression
+    }
+
+    static func tab(_ record: WrittenTabRecord) -> WrittenTabRecord {
+        var tab = record
+        tab.title = name(record.title)
+        return tab
+    }
+
+    /// A tab's own words: what its sections are called, and the end of a chord's name.
+    static func words(in tab: WrittenTabPayload) -> WrittenTabPayload {
+        var tab = tab
+        tab.sections = tab.sections?.map { section in
+            var section = section
+            section.name = name(section.name)
+            return section
+        }
+        tab.labels = tab.labels.map { label in
+            guard case let .chord(root, suffix) = label else { return label }
+            return .chord(root: root, suffix: line(suffix, longest: longestTag))
+        }
+        return tab
+    }
+
+    /// One line, with nothing blank at either end.
+    static func name(_ text: String) -> String { line(text).trimmingCharacters(in: .whitespacesAndNewlines) }
 }

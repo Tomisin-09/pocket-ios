@@ -92,8 +92,11 @@ final class ReceivedRoutineBuilderTests: XCTestCase {
                         // kind fails here until it is given its own sentence.
                         .incomplete(.routine),
                         .incomplete(.exercise),
-                        .incomplete(.song)].map(\.message)
-        XCTAssertEqual(SharedPracticeKind.allCases.count, 3,
+                        .incomplete(.song),
+                        .incomplete(.chord),
+                        .incomplete(.progression),
+                        .incomplete(.tab)].map(\.message)
+        XCTAssertEqual(SharedPracticeKind.allCases.count, 6,
                        "A new payload kind needs its own incomplete sentence above")
 
         XCTAssertEqual(Set(messages).count, messages.count, "Two refusals read the same")

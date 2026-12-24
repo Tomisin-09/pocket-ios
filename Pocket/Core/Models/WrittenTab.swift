@@ -66,6 +66,7 @@ final class WrittenTab {
 /// `lengths` when a note isn't an eighth, `ties` (the tied notes' positions) when one is tied, and `meter`
 /// when the tab has a time signature. A tab with none of them encodes exactly as before.
 struct WrittenTabPayload: Codable, Equatable, Sendable {
+    /// Raised by a key that changes what's read or heard: a tab somebody sends is refused above it (ADR 0394 D2).
     static let currentVersion = 1
 
     var version: Int = WrittenTabPayload.currentVersion
@@ -95,11 +96,12 @@ struct WrittenTabPayload: Codable, Equatable, Sendable {
                    ties: tiedFlags, meter: meter)
     }
 
-    /// Ready to draw: its notes, bar lines, sections, strings and rhythm.
+    /// Ready to draw: its notes, bar lines, sections, strings and rhythm. The bar lines and headings are the tidied
+    /// ones: a heading before the first note, which only a damaged backup can hold, stopped the app here (ADR 0394 D3).
     var notes: PieceNotes {
         let content = content
-        return PieceNotes(labels: labels, openMidi: openMidi, tuningLabel: tuningLabel, bars: bars ?? [],
-                          sections: sections ?? [], lengths: content.lengths, ties: content.ties,
+        return PieceNotes(labels: labels, openMidi: openMidi, tuningLabel: tuningLabel, bars: content.bars,
+                          sections: content.sections, lengths: content.lengths, ties: content.ties,
                           meter: content.meter)
     }
 
@@ -135,8 +137,9 @@ struct WrittenTabPayload: Codable, Equatable, Sendable {
 
     var encoded: Data { (try? JSONEncoder().encode(self)) ?? Data() }
 
+    /// Held as it's read (ADR 0394 D3), so nothing past here meets a note that isn't on the neck.
     static func decoded(from data: Data) -> WrittenTabPayload? {
-        try? JSONDecoder().decode(WrittenTabPayload.self, from: data)
+        (try? JSONDecoder().decode(WrittenTabPayload.self, from: data))?.held
     }
 }
 

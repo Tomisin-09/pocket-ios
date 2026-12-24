@@ -134,7 +134,7 @@ struct PieceDrawing: View {
             Color.clear
                 .frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            VStack(alignment: .leading, spacing: 12) {
+            TabRows(spacing: 12) {
                 if width > 0 {
                     ForEach(rows.indices, id: \.self) { index in
                         // Every row but the last is spread to the width, as a tab book sets them, so the
@@ -285,7 +285,7 @@ extension PieceDrawing {
             Color.clear
                 .frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            VStack(alignment: .leading, spacing: 18) {
+            TabRows(spacing: 18) {
                 if width > 0 {
                     ForEach(systems.indices, id: \.self) { index in
                         system(systems[index], strings: strings, room: room, captions: captions)
@@ -308,7 +308,7 @@ extension PieceDrawing {
                     .font(.futura(.footnote, weight: .bold))
                     .foregroundStyle(PocketColor.textPrimary)
             }
-            VStack(alignment: .leading, spacing: 12) {
+            TabRows(spacing: 12) {
                 ForEach(system.rows.indices, id: \.self) { index in
                     let natural = CGFloat(system.rows[index].columns.map { $0.width + Self.gap }.reduce(0, +))
                         * characterWidth

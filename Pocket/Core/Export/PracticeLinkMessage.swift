@@ -34,6 +34,9 @@ struct PracticeLinkMessage: Equatable, Sendable {
         case .routine: name = practice.routine?.name
         case .exercise: name = practice.exercises.first?.name
         case .song: name = practice.songs?.first?.title
+        case .chord: name = practice.savedChords?.first?.name
+        case .progression: name = practice.savedProgressions?.first?.name
+        case .tab: name = practice.writtenTabs?.first?.title
         }
         let kept = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return kept.count <= longestName ? kept : kept.prefix(longestName - 1) + "…"
@@ -44,6 +47,9 @@ struct PracticeLinkMessage: Equatable, Sendable {
         case .routine: return "Practice routine"
         case .exercise: return "Practice exercise"
         case .song: return "Untitled song"
+        case .chord: return "Untitled chord"
+        case .progression: return "Untitled progression"
+        case .tab: return "Untitled tab"
         }
     }
 
@@ -62,6 +68,12 @@ struct PracticeLinkMessage: Equatable, Sendable {
                 return "a song for Red Moon. You add your own recording."
             }
             return sentences("loops and markers for Red Moon", parts + ["and you add your own recording"])
+        case .chord:
+            return "a chord for Red Moon."
+        case .progression:
+            return "a chord progression for Red Moon."
+        case .tab:
+            return "a tab for Red Moon."
         }
     }
 
