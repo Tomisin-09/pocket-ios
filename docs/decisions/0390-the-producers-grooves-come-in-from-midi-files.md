@@ -1,8 +1,9 @@
 # ADR 0390 — The producer's grooves come in from MIDI files
 
-- **Status:** Proposed 2026-12-24, on Tomisin's *"I'm still waiting for the grooves from the producer but we'd need to
-  to factor this work"*. Built on `pocket-587-ready-for-the-producers-grooves`, with no groove from the producer in it yet:
-  Rock and Jazz still play, note for note as they did.
+- **Status:** Accepted 2026-12-24. Built after Tomisin's *"I'm still waiting for the grooves from the producer but we'd need to
+  to factor this work"*, on `pocket-587-ready-for-the-producers-grooves`, with no groove from the producer in it yet: Rock and
+  Jazz still play, note for note as they did. They marked the two calls put to them *Fine*: which kick each groove uses, and
+  that a ramp started over a playing click doesn't move a two-bar groove.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0361 — **D1**: a groove can have sixteenths and be two bars long. **D2**: a groove can have a swing of its
   own, heard where the click plays none of its notes, and a 12/8 groove plays in 4/4 too. **D8**'s rule, that only the hits

@@ -1,7 +1,7 @@
 # ADR 0395 — Loops you're sent can go on the song you already have
 
-- **Status:** Proposed 2026-12-24. Tomisin approved the mock-up these two screens were drawn on (*"I like these ideas"*,
-  2026-12-23). The rules below are the builder's calls, made overnight, for Tomisin to confirm. Built on
+- **Status:** Accepted 2026-12-24. Tomisin approved the mock-up these two screens were drawn on (*"I like these ideas"*,
+  2026-12-23). The rules below are the builder's, and Tomisin marked the ones put to them *Fine*. Built on
   `pocket-592-loops-onto-your-own-song`.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0236 — **D4** and **D5**: *"The receiver always gets a new song"* becomes a choice when the song is one

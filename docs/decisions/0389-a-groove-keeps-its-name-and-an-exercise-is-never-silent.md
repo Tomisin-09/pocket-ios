@@ -1,8 +1,8 @@
 # ADR 0389 — A groove keeps its name, and an exercise whose drums rest keeps its click
 
-- **Status:** Proposed. Built on `pocket-586-a-groove-keeps-its-name`, 2026-12-24, for Tomisin to confirm. **1.7 should
-  have it**: it's the first version on sale that plays grooves, so what it does with one it hasn't got is what each of
-  the producer's will meet there.
+- **Status:** Accepted 2026-12-24. Tomisin marked the call put to them, D3's click that comes back by itself, *Fine*, and put
+  everything in 1.7. Built on `pocket-586-a-groove-keeps-its-name`. **1.7 should have it**: it's the first version on sale
+  that plays grooves, so what it does with one it hasn't got is what each of the producer's will meet there.
 - **Date:** 2026-12-24
 - **Amends:** ADR 0361 — D1: a groove's name is no longer a closed list. D9: what the tile and the page say when the
   groove picked rests. Rock, Jazz and the rest stand. · ADR 0364 — D9: a groove this build doesn't know keeps its name and

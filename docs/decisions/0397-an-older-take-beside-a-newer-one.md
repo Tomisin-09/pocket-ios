@@ -1,7 +1,7 @@
 # ADR 0397 — An older take beside a newer one
 
-- **Status:** Proposed 2026-12-24. Tomisin took this from the backlog (*"I'm also willing to pick up all the other tasks"*) and
-  was asked nothing more about it, so every decision here is the builder's, for them to confirm.
+- **Status:** Accepted 2026-12-24. Tomisin took this from the backlog (*"I'm also willing to pick up all the other tasks"*) and
+  marked the calls put to them *Fine*. Every decision here is the builder's.
 - **Date:** 2026-12-24 (`pocket-594-then-and-now`)
 - **Amends:** ADR 0174 — **decision 1**: a take's screen also leads to an older take of the same thing.
 - **Relates to:** 0070 (Red Moon says nothing about how somebody played), 0151 (a take outlives its loop), 0153 (who may read a

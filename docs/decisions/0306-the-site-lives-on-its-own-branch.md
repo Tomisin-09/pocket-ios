@@ -131,10 +131,9 @@ host rules. It keeps, permanently:
   lint and the iOS build against it.
 - One PR still cannot change an app claim and its site wording together. When an ADR changes what the
   app says or sends, the site PR is owed separately, as before.
-- The fonts are still fetched from Google at build time (`next/font/google`), kept so the pixel
-  comparison in D4 could hold. A cold fetch fails the build with one known message (1 of 6 builds on
-  the day of the import), so `check.sh` retries once on that message and on nothing else. If it ever
-  fails twice, host the fonts in the site as a change of their own.
+- The fonts were fetched from Google at build time (`next/font/google`), kept so the pixel comparison
+  in D4 could hold, and `check.sh` retried once when a fetch failed. On 2026-12-23 a failed fetch kept a
+  merge from going live, so they're files in the site now (`app/_fonts/`) and a build fetches none.
 - The beta guide's feedback still posts to Deco Operations' Formspree form, and the support address
   is still `support@decooperations.co.uk`. Neither is part of this move.
 - `uk-site`'s history of these files stays in `laundry-pickup-project`. The import commit names the
