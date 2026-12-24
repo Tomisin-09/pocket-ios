@@ -210,6 +210,9 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
   in `scope` or a job of its own, for the reason 0133 gives. Publishing the manual is
   `scripts/export-manual.py` into a checkout of the `site` branch (`docs/decisions/0217`, `0306`),
   which runs this check first and pushes nothing.
+- **The archive check** (`docs/decisions/0391`): `scripts/check-archive.py` fails when a field added to
+  anything the app decodes would stop an older backup, or a file someone sent, from opening. Stdlib Python,
+  about a second, beside the manual's check and, like it, with no `if:`.
 - **The website** has its own check on its own branch: `site`'s `.github/workflows/site.yml` runs
   on PRs into `site`, and nothing above runs there (`docs/decisions/0306`).
 - **Flake control** (`docs/decisions/0146`): the UI tests wait on a readiness signal the app raises

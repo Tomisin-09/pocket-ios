@@ -114,6 +114,11 @@ jobs:
       - name: Check the manual
         run: scripts/check-manual.py
 
+      # Files older builds wrote still open (ADR 0391). NO `if:`, like the step above: it takes a second, and a
+      # step with no condition can't change when the required check reports.
+      - name: Check older files still open
+        run: scripts/check-archive.py
+
       # Use the runner's default Xcode — it has iOS simulator runtimes
       # pre-installed. Pinning a specific Xcode_*.app can select a version whose
       # simulator runtime isn't installed (the "iOS NN.0 is not installed" error).

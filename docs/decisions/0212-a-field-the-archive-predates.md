@@ -6,6 +6,8 @@
   sibling that shared the shape, and deliberately left it alone as safe-for-now. D1 here fixes it and
   D3 extends D5's rule to cover scalars, which D5 had no mechanism for. The named-overload discipline
   D5 established is unchanged and still governs collections.
+- **Amended by:** ADR 0391 (2026-12-24) — the check its Consequences say *"is not built here"* now is:
+  `scripts/check-archive.py`. **D3**'s two shapes stand, and are what it asks for.
 - **Relates to:** ADR 0167 (phase 2, which added the field), ADR 0181 (the format the field arrived
   after), ADR 0188 (`SchemaVersionGate`, which D4 leaves where it is), ADR 0189 (why a backup that
   will not open is the failure that matters)

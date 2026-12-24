@@ -1874,24 +1874,6 @@ Cheap, and the next miss is otherwise silent for however long it takes somebody 
 > wherever it is kept.** Keeping it in the same file as the enum does not make it correct — it makes
 > the miss visible to whoever is already editing.
 
-## Nothing catches an additive archive field declared the wrong way (logged 2026-09-10, ADR 0212)
-
-ADR 0205 D5 and ADR 0212 D3 between them give the archive format a complete rule: an additive
-**collection** takes a named `KeyedDecodingContainer` overload, an additive **scalar** is declared
-`Optional`. Both halves are stated in `ArchiveCoding.swift`, next to the overloads, and both are
-tested by decoding a real archive with the key renamed away.
-
-**The rule is a doc comment.** Nothing fails if the next field is declared `var thing: String = ""`
-and no overload or test comes with it, which is exactly how `attachmentFileName` arrived — after the
-format was defined, by somebody who had no reason to know. It cost two ADRs to notice.
-
-A check would walk the record types in `PracticeArchive*.swift` and fail on any non-optional stored
-property with a declaration default that has no matching overload. Written against the source text it
-is a `check-manual.py`-shaped script; written against the types it wants reflection the format does
-not otherwise need. Neither is large. Not scheduled because the two tests cover the fields that
-exist, and the next field is the one at risk — so this is worth doing *before* the next one is added,
-not after.
-
 ## A restore door that survives a failed migration (logged 2026-09-04, ADR 0189)
 
 `PocketApp` builds its store with `.modelContainer(for:)`, the SwiftUI convenience, which **traps**

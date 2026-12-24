@@ -81,6 +81,8 @@ enum ArchiveCoding {
 /// scalar therefore takes the shape the synthesizer already tolerates and is read through `?? …` at
 /// its call sites, which the compiler enumerates for you — see
 /// `ReferenceLinkRecord.attachmentFileName`.
+///
+/// `scripts/check-archive.py` fails on a field that is neither, in the pre-push hook and in CI (ADR 0391).
 extension KeyedDecodingContainer {
 
     func decode(_ type: [SnagRecord].Type, forKey key: Key) throws -> [SnagRecord] {

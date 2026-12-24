@@ -862,6 +862,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **A check that older files still open** (ADR 0391). `scripts/check-archive.py` fails when a field added to
+  anything the app decodes would stop an older backup, or a file somebody sent, from opening. It runs every
+  time, in the pre-push hook and in the required job, takes about a second and needs only Python.
 - **The support server has a check** (ADR 0350 D6). `support-server.yml` runs the server's tests and
   validates its Terraform when a pull request touches `infrastructure/` or the shared sample message. It isn't
   a required check, and it can't reach AWS: changes go live by hand, from a signed-in Mac.
