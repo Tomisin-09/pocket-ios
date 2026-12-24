@@ -81,3 +81,19 @@ custom_rules:
       - doccomment
     message: "`try? ….save()` throws a failed save's error away: the change looks saved and is gone after the next launch. Use `context.saveOrLog()`, which logs the failure and returns whether it worked."
     severity: error
+  # What owns an audio engine is made when its screen opens, not each time its view is made (ADR 0388). `@State` keeps the
+  # first value it's given but is given one every time, so each redraw made an engine and threw the last one away: one for
+  # every song in the Library's list, and one more behind an open exercise whenever anything changed. An engine thrown away
+  # as headphones connected is the likeliest cause of a crash.
+  #
+  # The types are listed by hand. A new class that makes an audio engine, or holds one that does, goes on the list.
+  # An optional one is left alone, since nothing is made until somebody asks.
+  audio_engine_made_with_state:
+    name: "An audio engine is made when its screen opens"
+    included: ".*/Pocket/.*\\.swift"
+    regex: '(@State\b[^\n]*[:=]\s*|\bState\((initialValue|wrappedValue):\s*)(PracticeAudioEngine|StandaloneMetronomeEngine|TunerEngine|WaveformPracticeModel|LoopRunModel|SongPlayAlongModel|ContinuousLoopPlayer|LoopAudioPreviewPlayer|CommandTempoPreviewPlayer|StrumPatternPreviewPlayer|MetronomeSoundPreviewPlayer|QuizGuitar|SampleAuditionModel|SampleAuditionPlayer)\b(?!\?)'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "`@State` makes this, and the audio engine in it, every time the view is made. Use `@MadeOnce`, which makes it once, when the screen opens."
+    severity: error

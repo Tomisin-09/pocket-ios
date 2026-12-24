@@ -9,6 +9,8 @@ final class MadeOnceTests: XCTestCase {
     @MainActor private final class Log {
         var made = 0
         var drawn = 0
+        /// Whether there was one already, each time `Quiet` was drawn.
+        var found: [Bool] = []
         /// Adds nothing to the words it's in: it counts the times they're drawn.
         func draw() -> String { drawn += 1; return "" }
     }
@@ -30,6 +32,24 @@ final class MadeOnceTests: XCTestCase {
         }
 
         var body: some View { Text("\(title) \(engine.name)" + log.draw()) }
+    }
+
+    /// One that may never use what it owns, as a block in your own words may have no click.
+    private struct Quiet: View {
+        let uses: Bool
+        let log: Log
+        @MadeOnce private var engine: Engine
+
+        init(uses: Bool, log: Log) {
+            self.uses = uses
+            self.log = log
+            _engine = MadeOnce(wrappedValue: Engine(log: log))
+        }
+
+        var body: some View {
+            log.found.append($engine != nil)
+            return Text((uses ? engine.name : "No engine") + log.draw())
+        }
     }
 
     private struct Door: View {
@@ -77,6 +97,20 @@ final class MadeOnceTests: XCTestCase {
             try await show(Row(screen: screen, isOpen: false, log: log))
             try await show(Row(screen: screen, isOpen: true, log: log))
             XCTAssertEqual(log.made, 2, "the second visit was given what the first one made")
+        }
+    }
+
+    /// For a screen that's closing: it has nothing to stop if it never used one, and mustn't make one to find that out.
+    func testAskingWhetherItsBeenMadeMakesNothing() async throws {
+        let log = Log()
+        try await inAWindow(log) { show in
+            try await show(Quiet(uses: false, log: log))
+            XCTAssertEqual(log.found.last, false)
+            XCTAssertEqual(log.made, 0)
+            try await show(Quiet(uses: true, log: log))
+            try await show(Quiet(uses: false, log: log))
+            XCTAssertEqual(log.found.last, true)
+            XCTAssertEqual(log.made, 1)
         }
     }
 

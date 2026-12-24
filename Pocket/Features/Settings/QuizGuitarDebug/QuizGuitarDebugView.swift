@@ -7,7 +7,7 @@ import SwiftUI
 /// them, and shows what the phone measures while it does.
 struct QuizGuitarDebugView: View {
 
-    @State private var guitar = QuizGuitar()
+    @MadeOnce private var guitar = QuizGuitar()
     @State private var noteString = 3
     @State private var noteFret = 5
     @State private var firstString = 4

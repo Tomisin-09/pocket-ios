@@ -14,7 +14,7 @@ struct ExerciseRunView: View {
     /// Routine-session chrome (progress, Skip, auto-advance) when a block in a routine; `nil` standalone.
     var routineContext: RoutineRunContext?
     /// Plays the exercise's band with its click (ADR 0368), in a routine as on its own.
-    @State var engine = StandaloneMetronomeEngine(band: .exercise)
+    @MadeOnce var engine = StandaloneMetronomeEngine(band: .exercise)
     @Environment(\.modelContext) var modelContext
     @Environment(\.dynamicTypeSize) var typeSize
     /// The global note-caption preference (set from the exercise editors) — read so the live board

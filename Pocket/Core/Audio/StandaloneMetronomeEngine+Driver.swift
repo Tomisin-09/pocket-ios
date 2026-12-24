@@ -7,6 +7,21 @@ import AVFoundation
 /// core file; this is the machinery they drive, so these handles are internal, not private.
 extension StandaloneMetronomeEngine {
 
+    #if DEBUG
+    /// How many have been made since launch, so a test can tell that drawing a screen made none (ADR 0388).
+    private(set) static var madeSoFar = 0
+    /// The last of them, for a test that has just opened a screen and can't reach into it.
+    private(set) static weak var lastMade: StandaloneMetronomeEngine?
+    #endif
+
+    /// Counts this one, in a Debug build.
+    func countMade() {
+        #if DEBUG
+        Self.madeSoFar += 1
+        Self.lastMade = self
+        #endif
+    }
+
     /// Push the metronome's state to the lock screen / Control Center. Title is the tool,
     /// the secondary line is the live tempo + meter, and the rate freezes the clock when
     /// paused.

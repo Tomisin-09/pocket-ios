@@ -74,7 +74,7 @@ Run these before every commit that touches app code. Do not push until all pass.
 
 1. **Lint** — `swiftlint`. Fix all errors. Suppress only with
    `// swiftlint:disable:next <rule>` on the exact line, never file-wide.
-   Two of the rules are this project's own invariants rather than style
+   Three of the rules are this project's own invariants rather than style
    (`.swiftlint.yml` → `custom_rules`). **User-facing copy says Red Moon, never
    Pocket**, and it exists because the thing it catches already shipped —
    `Pocket` is the target and bundle id, not a name the app goes by. A path or
@@ -82,7 +82,9 @@ Run these before every commit that touches app code. Do not push until all pass.
    suppression. **A save's error is never thrown away** (ADR 0318): no
    `try? ….save()`; call `context.saveOrLog()`, and where the player has just
    asked for something to be kept, read its result and show `saveFailedAlert`.
-   (ADR 0239 removed a third, that analytics events take no free `String`.)
+   **What owns an audio engine is never a `@State`** (ADR 0388): hold it with
+   `@MadeOnce`, and add a new type that makes one to the rule's list.
+   (ADR 0239 removed a fourth, that analytics events take no free `String`.)
 2. **Build** — `xcodebuild build -scheme Pocket -destination 'generic/platform=iOS Simulator'`.
    Fix all errors and warnings. This catches breakage in files with no test
    coverage — do not skip it.

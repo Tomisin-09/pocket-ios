@@ -33,7 +33,7 @@ struct FreeformRunView: View {
     /// This screen's own click (ADR 0136 F3's parked follow-up). Owned per-screen like every other run
     /// surface, so a freeform block never disturbs the standalone metronome. It runs **free** — no
     /// ramp is ever engaged — because the tempo here is a pulse, not a target (see `Exercise.clickBPM`).
-    @State private var metronome = StandaloneMetronomeEngine()
+    @MadeOnce private var metronome = StandaloneMetronomeEngine()
 
     /// When this block began (ADR 0117). No Start to hang it on, so it starts on appearance — the
     /// same clock `EarLoopRunView` keeps.
@@ -86,7 +86,7 @@ struct FreeformRunView: View {
         // releasing before the click stops would flip the category under a running metronome.
         .onDisappear {
             recorder.finishIfRecording(owner: .exercise(exercise), context: modelContext)
-            metronome.stop()
+            $metronome?.stop()      // the `$`: a block with no click never made one
             recorder.releaseRecordSession()
         }
         // On an interruption, the take only: the held session stays, because the click plays on and
@@ -261,7 +261,7 @@ struct FreeformRunView: View {
         // makes this safe — the session lease is — but the two must read the same everywhere, or the
         // next reader reorders one of them back.
         recorder.finishIfRecording(owner: .exercise(exercise), context: modelContext)
-        metronome.stop()
+        $metronome?.stop()
         logCompletedRun()   // before advancing — advancing tears this screen down
         exercise.markPracticed()
         modelContext.saveOrLog()

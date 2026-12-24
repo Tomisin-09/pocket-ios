@@ -12,7 +12,7 @@ import SwiftUI
 /// the scene leaves `.active`, so the mic is never held open in the background. An iPad's sidebar can open the
 /// Metronome over it, and it stops for that too.
 struct TunerView: View {
-    @State private var engine = TunerEngine()
+    @MadeOnce private var engine = TunerEngine()
     @State private var permission = MicPermission.status
     @State private var hearTask: Task<Void, Never>?
     /// Which string's reference tone is currently sounding (its circle lights up), or `nil` when none —
