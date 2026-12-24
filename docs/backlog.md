@@ -141,6 +141,8 @@ Futura scales with Dynamic Type, so the smallest phone is the tightest case.
 - **A tab with a time signature piles its strings up** (added 2026-12-24, from ADR 0394's shots). The numbers and the
   string letters grow and the space between two strings doesn't (`TabStaffView`). It's the same on the tab's own page, in
   its editor and in the preview of one you're sent.
+- **A take's screen breaks its *Moments* heading mid-word** (*Mome/nts*) beside *Add note here* (added 2026-12-24, from ADR
+  0397's shots, on a 375-point phone).
 
 ADR 0368's shots found two more, on the band sheet the metronome and an exercise share, and its
 branch fixed both: Mix cut its two lines short to keep the faders' room, and the part names under the
@@ -2137,18 +2139,8 @@ buttons"*. Enabling one is a decision about what it should mean, not new plumbin
 
 ### 4. Hear yourself then vs now
 
-ADRs 0174 / 0175 gave a take scrub, trim and timestamped notes. **A take still cannot sit next to
-an older take of the same loop.**
-
-This is the only form of progress the app is permitted to show, and it is 0070-safe *by
-construction* rather than by restraint: the app plays two files and says nothing, the player's ears
-do the judging. It is the story page's creed — *"there's no score here… because you're the one
-listening"* — as a feature.
-
-- ⚠ **ADR 0151**: a take outlives its loop (cascade → nullify), so "takes of the same loop" cannot
-  assume the loop still exists. The grouping key is the first thing to decide.
-- ⚠ **ADR 0175**: a trim **drops** the moments it cuts, so a trimmed take and its older self are
-  two different spans of time. Whatever is shown has to be honest about that.
+**Built as *Then and now* (ADR 0397), on a take's own screen.** Left out on purpose, until somebody has used it: a row for it at
+the top of the Takes list, and starting both from the same bar, which two takes that aren't lined up can't promise.
 
 ### 5. A reason to come back that isn't a streak
 

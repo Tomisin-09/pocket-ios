@@ -148,6 +148,22 @@ time — opens the take on a screen of its own.
 - **Length** and **Size** at the bottom say what the take runs to and what it is costing you.
 - **⋯** holds the rest: **Rename**, the note, **Trim…**, **Export take…** and **Delete**.
 
+### An older take beside a newer one
+
+Where a loop or an exercise has more than one take, a take's screen has a row called **Then and now**. It opens that take
+beside the first one you recorded, the earlier above the later.
+
+<!-- shot: journal/then-and-now | role: screen
+     | alt: Then and now with an earlier take above a later one, each with its play button, name, date and waveform strip, and Both from the start beneath
+     | state: a drill with three takes, the newest opened, Then and now tapped -->
+
+- Each has its own **▶** and its own strip. One plays at a time, and the other keeps its place until you go back to it.
+- Tap a take's name to choose another.
+- **Both from the start** takes them both back to the beginning.
+
+They aren't lined up. One of them may be trimmed, or played at a different speed, so drag each strip to the part you want to
+hear. Red Moon says nothing about which is better: you're the one listening.
+
 ### A note on a take
 
 **⋯ ▸ Add a note** — or tapping the note block itself — writes a line about the take. What the

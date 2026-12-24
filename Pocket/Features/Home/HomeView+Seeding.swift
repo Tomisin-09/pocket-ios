@@ -64,6 +64,7 @@ extension HomeView {
         ReceivedToolkitSeed.removeLeftovers(from: context)
         SharedAudioSeed.removeLeftovers(from: context)
         RestoreCopySeed.removeLeftovers(from: context)
+        ThreeTakesSeed.apply(to: context)
         #endif
         seedingComplete = true
     }

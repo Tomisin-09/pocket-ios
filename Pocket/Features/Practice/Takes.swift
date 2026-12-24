@@ -71,7 +71,7 @@ struct TakesSheet: View {
     /// deferred, undoable path rather than the caller's immediate one.
     @ViewBuilder
     private func detailDestination(_ ref: StableRef<Recording>) -> some View {
-        TakeDetailView(take: ref.value, player: player) { delete(ref.value) }
+        TakeDetailView(take: ref.value, player: player, siblings: takes) { delete(ref.value) }
     }
 
     private var list: some View {

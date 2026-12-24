@@ -17,6 +17,9 @@ import SwiftUI
 struct TakeDetailView: View {
     let take: Recording
     let player: RecordingPlayer
+    /// The takes on the list it was opened from, for *Then and now* to look through (ADR 0397). Not one on its way to
+    /// being deleted.
+    var siblings: [Recording] = []
     /// Delete this take — hands back to the takes list's own deferred, undoable delete.
     let onDelete: () -> Void
 
@@ -47,6 +50,9 @@ struct TakeDetailView: View {
     @State var editing: TakeMomentDraft?
     @State private var editingNote: StableRef<Recording>?
     @State var confirmingTrim = false
+    @State var hearingBoth = false
+    /// Looked for once as the screen opens: it asks the disk about every take there is of this.
+    @State var thenAndNow: ThenAndNow?
     @State var isTrimming = false
     @State var trimFailure: String?
     /// The trim's save failed (ADR 0318): the file is trimmed, and the take's length isn't kept yet.
@@ -58,7 +64,7 @@ struct TakeDetailView: View {
                 header
                 scrubber
                 transport
-                if let span = trim.bounds { trimBar(span) }
+                if let span = trim.bounds { trimBar(span) } else { thenAndNowRow }
                 noteSection
                 momentsSection
                 detailsSection
@@ -74,6 +80,10 @@ struct TakeDetailView: View {
         // letting a take play on under a list that shows it as stopped.
         .onDisappear { player.stop() }
         .task(id: take.uid) { await loadWaveform() }
+        .onChange(of: take.uid, initial: true) { thenAndNow = ThenAndNow(take, among: siblings) }
+        .navigationDestination(isPresented: $hearingBoth) {
+            if let both = thenAndNow { ThenAndNowView(pair: both.pair, takes: both.takes) }
+        }
         .renameTakeAlert($renaming, context: modelContext)
         .takeNoteSheet($editingNote, context: modelContext)
         .takeMomentSheet($editing, take: take, context: modelContext)
@@ -261,14 +271,8 @@ struct TakeDetailView: View {
     // MARK: - Loading
 
     func loadWaveform() async {
-        let fileName = take.fileName
-        let extracted = await Task.detached(priority: .userInitiated) { () -> (TimeInterval, [Double])? in
-            guard let url = try? RecordingStore.url(for: fileName),
-                  let result = try? WaveformExtractor.extract(from: url, buckets: 256) else { return nil }
-            return (result.duration, result.amplitudes)
-        }.value
-        guard let extracted else { return }
-        audioDuration = extracted.0
-        samples = extracted.1
+        guard let read = await TakeEnvelope.read(take.fileName) else { return }
+        audioDuration = read.duration
+        samples = read.samples
     }
 }

@@ -25,6 +25,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Then and now: hear an older take beside a newer one** (ADR 0397). When a loop or an exercise has more than one take, each
+  take's screen has a row for it. It puts the first take you recorded above this one, each with its own play button and strip.
+  One plays at a time and each keeps its place, and either can be changed for another take. Red Moon says nothing about the
+  playing: you're the one listening. Free.
 - **Widgets, and buttons for Control Center** (ADR 0396). On the Home Screen: **Last song**, which goes back to the song you
   practised last, **Metronome**, which starts the click at the tempo it last played, and **Tuner**. On iOS 18 and later,
   **Metronome** and **Tuner** are also buttons for Control Center, the Lock Screen and the Action button. All free. They

@@ -317,6 +317,12 @@ enum UITestHooks {
     /// so itself.
     static let takeRowOpen = "take.rowOpen"
 
+    /// The way from a take to an older one of the same thing (ADR 0397).
+    static let thenAndNowRow = "take.thenAndNow"
+    /// `-seedThreeTakes`: a drill, *Three takes*, with a take from forty days ago, one from ten and one from now, each
+    /// with sound in it. Every other `-uiTesting` launch takes them back out. Read app-side through `ThreeTakesSeed`.
+    static let threeTakesArgument = "-seedThreeTakes"
+
     /// The **Add note here** control in the take screen's Moments section (ADR 0175).
     ///
     /// An identifier for the same reason `takeRowOpen` is one, one step worse: the take's actions

@@ -7,6 +7,8 @@
   sharing, parked), ADR 0090 (present model screens by a stable `uid`), ADR 0153 (only a
   view that draws a moving playhead may read one), ADR 0041/0049 (the A/B span and the
   waveform's bar treatment, both reused here), ADR 0165 (the manual quotes the app)
+- **Amended by:** ADR 0397 (2026-12-24, Proposed) — **decision 1**: the take's screen also leads to an older take of the same
+  thing, *Then and now*, heard one beside the other. What the screen does with its own take stands.
 - **Schema:** one additive optional attribute (`Recording.note`), no declaration default.
   Nothing destructive; safe under the post-1.1 freeze.
 
