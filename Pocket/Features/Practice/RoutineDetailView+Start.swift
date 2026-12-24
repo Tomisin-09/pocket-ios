@@ -13,14 +13,7 @@ extension RoutineDetailView {
     @ViewBuilder
     var startBar: some View {
         if !isEditing && hasPlayableBlock {
-            Button(action: startPlaying) {
-                Label("Start", systemImage: "play.fill")
-                    .font(.futura(.body, weight: .bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                    .background(PocketColor.practice, in: Capsule())
-                    .foregroundStyle(PocketColor.background)
-            }
+            Button(action: startPlaying) { RoutineStartLabel(systemImage: "play.fill") }
             .padding(.horizontal, 20)
             .padding(.bottom, 8)
             .readableWidth()
@@ -54,5 +47,19 @@ extension RoutineDetailView {
     func openPlayer() {
         playingRoutine = appContext.model(for: routine.persistentModelID) as? Routine
         haptic(.medium)
+    }
+}
+
+/// **Start**, as the routine's screen and the page a sent one is read on both draw it. There it wears a lock.
+struct RoutineStartLabel: View {
+    let systemImage: String
+
+    var body: some View {
+        Label("Start", systemImage: systemImage)
+            .font(.futura(.body, weight: .bold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(PocketColor.practice, in: Capsule())
+            .foregroundStyle(PocketColor.background)
     }
 }

@@ -166,6 +166,9 @@ final class ReceivedExerciseTests: XCTestCase {
         XCTAssertEqual(value.displayName, "Spider Walk")
         XCTAssertEqual(value.feel, "3/4 · Eighths")
         XCTAssertEqual(value.tempoPlan, "62 → 108 BPM", "The pinned reach wins over the target")
+        var flat = shared(drill())
+        flat.exercises[0].includeReach = false
+        XCTAssertEqual(try received(flat).tempoPlan, "62 BPM", "with Reach off it climbs no higher")
         XCTAssertEqual(value.appVersion, "1.2 (7)")
         // A fixture date with a **real fractional part**, which is what makes this assertion mean
         // anything: the routine door's equivalent uses a whole second, so it would pass with the

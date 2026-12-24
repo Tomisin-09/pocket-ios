@@ -62,6 +62,16 @@ final class ReferenceDestinationPickerTests: XCTestCase {
         XCTAssertEqual(lapsed.first { $0.id == "song:s" }?.detail, "Song · Jack Trader · already here")
     }
 
+    /// It opens to be read without the plan (ADR 0393 D3), so its row can't say it doesn't.
+    func testARoutineSomebodySentSaysWhatWaitsForThePlan() {
+        let sent = Routine(name: "Open mic, Friday"), mine = Routine(name: "Morning routine")
+        sent.receivedFrom = "Ade"
+        let places = [ReferenceDestination(routine: sent), ReferenceDestination(routine: mine)]
+        XCTAssertEqual(ReferenceDestinationPicker.rows(places, for: .lapsed).map(\.detail),
+                       ["Routine · references show with the plan", "Routine · opens with the plan"])
+        XCTAssertEqual(ReferenceDestinationPicker.rows(places, for: .onPlan).map(\.detail), ["Routine", "Routine"])
+    }
+
     // MARK: - Recent
 
     func testRecentIsWhatWasPractisedNewestFirst() {

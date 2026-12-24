@@ -70,8 +70,8 @@ enum ReceiveFailure: Error, Equatable {
 /// to be reported, and this is the shape on the far side of that check, so nothing downstream has to
 /// re-ask whether the routine is there.
 ///
-/// Every count and label the preview sheet shows is computed here rather than in the view: what lands
-/// and what the player was told must come from one place, or the preview becomes a second opinion.
+/// What the preview lists is `ReceivedRoutineContents`, read off the landing: what lands and what the player was
+/// told must come from one place, or the preview becomes a second opinion.
 struct ReceivedRoutine: Equatable {
     var routine: RoutineRecord
     var exercises: [ExerciseRecord]
@@ -95,19 +95,6 @@ struct ReceivedRoutine: Equatable {
         let name = routine.name.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? "Practice routine" : name
     }
-
-    /// How many blocks the sitting has, placeholders included — the count is of the routine that was
-    /// *sent*, and D4's argument for carrying unresolvable blocks is that the receiver gets the same
-    /// shape rather than a quietly shorter one.
-    var blockCount: Int { routine.items.count }
-
-    /// The drills travelling inline. Fewer than `blockCount` whenever a drill is used twice, which is
-    /// why both numbers are shown.
-    var exerciseCount: Int { exercises.count }
-
-    /// What the sender's loop and song blocks pointed at, in their words (D4). Empty on a
-    /// routine of pure exercise and rest blocks, and the preview then says nothing at all.
-    var placeholderLabels: [String] { placeholders.map(\.label) }
 }
 
 /// The models a received routine becomes, **uninserted** (ADR 0188 S2).
@@ -180,6 +167,16 @@ enum ReceivedRoutineBuilder {
                                         senderName: sender))
     }
 
+    /// A received routine and the songs that came with it, **uninserted**, each song under the name the preview shows
+    /// (ADR 0236 D5). The preview reads one and lets it go; **Add** makes another the same way and inserts it (ADR 0393 D2).
+    static func landing(_ received: ReceivedRoutine, songTitles: [String]) -> HydratedRoutine {
+        let songs = received.songs.enumerated().map { index, song in
+            ReceivedSongBuilder.landing(song, title: songTitles.indices.contains(index)
+                                            ? songTitles[index] : song.displayTitle)
+        }
+        return materialize(received, songs: songs)
+    }
+
     /// Build the models a received routine becomes — **uninserted**, for `HydratedRoutine.insert` to
     /// assemble.
     ///
@@ -202,6 +199,9 @@ enum ReceivedRoutineBuilder {
         // already strips them (D4); this side does not depend on that, because the file may have been
         // written by anything.
         routine.notes = received.routine.notes
+        // Who sent it, from the checked name and never from the routine's own record: a file doesn't get to say where it
+        // had been. Empty when it gave none, since it was sent all the same (ADR 0393 D4).
+        routine.receivedFrom = received.senderName ?? ""
 
         // The sender's words for the blocks that cannot cross (D4), keyed by the file's item uid so
         // each block can be handed its own. Preview-only until the S2 follow-up gave `RoutineItem`

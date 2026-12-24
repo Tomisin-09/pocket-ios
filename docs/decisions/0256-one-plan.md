@@ -4,6 +4,9 @@
   (pricing, the Practice hub, the detail sheets). Built on `pocket-367-one-plan`. Still owed, outside
   the repo: App Store Connect, the sandbox device pass and the site (Consequences).
 - **Date:** 2026-10-17
+- **Amended by:** ADR 0393 (2026-12-24) — **D2**: a routine somebody sends is received, read and kept without the plan;
+  running and changing it is the plan, and a shared exercise still waits. **D3**: a received routine's page isn't a wall, and
+  its Start is. **D4**: *"no read-only mode"* has that one exception.
 - **Amended by:** ADR 0259 (2026-10-18) — **D6** is reversed: Family Sharing is **off** for both
   products. D5's paragraph on family-shared Pay once, the App Store Connect list's "Family Sharing on
   for both" and the sandbox pass's family-shared purchase go with it. Everything else stands.

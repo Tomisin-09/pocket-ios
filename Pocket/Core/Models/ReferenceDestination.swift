@@ -15,6 +15,9 @@ struct ReferenceDestination: Identifiable, Equatable, Codable, Sendable {
     /// When it was last practised, or `nil` if it never has been. A loop keeps no date of its own and
     /// takes its song's, as the routine editor's *Recently Added* does.
     var lastPracticed: Date?
+    /// A routine somebody sent, which opens to be read without the plan (ADR 0393 D3). `nil` for everything else, and in
+    /// an owner snapshot written before it was known.
+    var isSent: Bool?
 
     /// The row's second line, in *Where it's used*'s grammar (`ReferencePlace.detail`): *Exercise*,
     /// *Song · Jack Trader*, *Loop · Slow Bend*.
@@ -45,7 +48,7 @@ enum ReferenceDestinationPicker {
         /// The second line: the place's detail, then why it is locked or can't be picked.
         var detail: String {
             if let unavailable { return "\(destination.detail) · \(unavailable)" }
-            if isLocked { return "\(destination.detail) · \(ReferenceAttachRules.lockedCaption)" }
+            if isLocked { return "\(destination.detail) · \(ReferenceAttachRules.lockedCaption(for: destination))" }
             return destination.detail
         }
     }

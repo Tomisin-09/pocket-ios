@@ -6,8 +6,8 @@ import XCTest
 /// send screen, or whether a received routine's loop block plays the loop that came with it once it's in
 /// the store, where SwiftData, not the test, keeps the relationships.
 ///
-/// `-receiveRoutinePack` writes *Pack routine* at launch, a block on *Pack test*'s loop *Riff* and a block
-/// playing the song, sent by *Tester*, and opens it on the receive door as a tapped file arrives.
+/// `-receiveRoutinePack` writes *Pack routine* at launch, *Pack drill*, a block on *Pack test*'s loop *Riff* and a
+/// block playing the song, sent by *Tester*, and opens it on the receive door as a tapped file arrives.
 final class RoutineSendUITests: UITestCase {
 
     /// The preview names who sent it and the song coming with it; **Add** lands both, and the loop block
@@ -59,11 +59,12 @@ final class RoutineSendUITests: UITestCase {
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: 30), "the pack didn't open on the receive door")
         // The name as the file gives it, said as the sender's word (ADR 0356 D4).
+        let riff = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Riff. Pack test")).firstMatch
+        XCTAssertTrue(riff.exists, "the preview doesn't list the loop's block with the song coming with it")
         let sentBy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "their name as Tester"))
             .firstMatch
-        XCTAssertTrue(sentBy.exists, "the preview doesn't give the name the sender gave")
-        let song = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Pack test")).firstMatch
-        XCTAssertTrue(song.exists, "the preview doesn't list the song coming with it")
+        XCTAssertTrue(findByScrolling(sentBy, in: app), "the preview doesn't give the name the sender gave")
 
         // Tapped until it takes: on a cold iOS 18.5 simulator a tap the moment the sheet appears lands and
         // does nothing. Once Add has gone, reading the song's audio is only slow.

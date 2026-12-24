@@ -93,6 +93,8 @@ struct RoutineDetailView: View {
     let targetMinutes: Int?
     /// What **Start** does with a provisional session (ADR 0243 D1). Only read while `!existsInStore`.
     let startsAs: ProvisionalStart
+    /// The app's own copy, for reading a sent routine without the plan (ADR 0393). `routine` is the sandbox's.
+    private let existing: Routine?
 
     /// Build the sandbox. An existing routine is faulted into the child context by its id (opens
     /// read-only); a nil `existing` means a fresh routine created only in the sandbox, opened in edit
@@ -101,6 +103,7 @@ struct RoutineDetailView: View {
         self.container = container
         self.targetMinutes = nil
         self.startsAs = .saved
+        self.existing = existing
         let context = ModelContext(container)
         context.autosaveEnabled = false
         _editContext = State(initialValue: context)
@@ -130,6 +133,7 @@ struct RoutineDetailView: View {
         self.container = container
         self.targetMinutes = targetMinutes
         self.startsAs = startsAs
+        self.existing = nil
         let context = ModelContext(container)
         context.autosaveEnabled = false
         let routine = build(context)
@@ -145,9 +149,7 @@ struct RoutineDetailView: View {
     /// Whether the routine has at least one runnable block — a unit block whose unit still resolves.
     /// Gates the Start button (an empty or all-orphaned routine has nothing to play). Internal for
     /// the length-readout extension.
-    var hasPlayableBlock: Bool {
-        routine.items.contains { $0.kind.carriesUnit && $0.hasResolvableUnit }
-    }
+    var hasPlayableBlock: Bool { routine.hasPlayableBlock }
 
     // `canAddBlocks` / `canDeleteBlocks` live in `RoutineDetailView+Editing`. A
     // provisional generated session (`!existsInStore`) stays editable without an Edit tap — it's a
@@ -155,10 +157,10 @@ struct RoutineDetailView: View {
     // ADR 0118) before the single Save commits it — while drag-reorder needs edit mode on a stored
     // routine.
 
-    /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
-    /// until the plan is on.
+    /// Behind the plan (ADR 0256 D3), except to read one somebody sent (ADR 0393): nothing below is built until the
+    /// plan is on.
     var body: some View {
-        PlanGated(.routine) { gatedScreen }
+        SentRoutineGate(routine: existsInStore ? existing : nil) { gatedScreen }
     }
 
     @ViewBuilder private var gatedScreen: some View {

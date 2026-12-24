@@ -27,6 +27,8 @@ extension ArchiveRestoreWriter {
             routine.isFavorite = record.isFavorite
             routine.presetSlug = record.presetSlug
             routine.folders = FolderPath.normalized(record.folders ?? [])
+            // A backup can be edited by hand, so the name meets the rule a received file's does (ADR 0356 D4).
+            routine.receivedFrom = record.receivedFrom.map { ReceivedPracticeLimits.senderName($0) ?? "" }
             routine.references = references(record.references)
 
             let items = record.items

@@ -67,6 +67,23 @@ Sending a practice as a link is built and on in Debug builds only (`PracticeLink
 If a chord, a progression or a tab is ever to go as a link, `practice-link-1.txt` should be remade with one of each **before**
 the first release that sends any. After it, never.
 
+## What tempo should an exercise you're sent start at? (logged 2026-12-24, ADR 0393)
+
+**One line, and it needs Tomisin's yes.** An exercise is made with a tempo you've measured and a warm-up about 15% below it.
+Sending leaves the measured tempo out (ADR 0188 D5), and the phone that gets it takes the warm-up for the tempo. So every
+exercise arrives one warm-up slower: *Pop Changes* is 70 → 77 BPM on the sender's phone and 59 → 65 on the other. The new
+preview prints what lands, so nothing is untrue, but a teacher's *77* is a student's *65*.
+
+The change: in `SharedPracticeBuilder.shareable(_ exercise:)`, send `record.currentTempo = exercise.command`, the tempo to
+practise it at, as a starting point. It amends 0188 D5 and 0209 D2, moves three test values, and can't reach files already sent.
+
+## An exercise sent on its own still needs the plan to open (logged 2026-12-24, ADR 0393)
+
+A routine somebody sends can be read and kept without the plan. An exercise on its own can't: its preview is still behind the
+wall. The same rule would free it. It needs a marker of its own (`Exercise.receivedFrom`, with its archive, restore and
+sending lines), the look-only page in front of `ExerciseRunScreen`'s wall, and its row under **Sent to you**. Most of the
+rest is built.
+
 ## Four places still drop what you've typed when you close them yourself (found 2026-12-24, on main)
 
 Found checking what a tapped reminder would lose (ADR 0387, which now asks about all four). Their own way out doesn't

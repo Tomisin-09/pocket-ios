@@ -40,9 +40,9 @@ struct PracticeView: View {
     @State var creatingExercise = false
 
     /// Behind the plan (ADR 0256 D3): every route here meets the same wall, and nothing below is built
-    /// until the plan is on.
+    /// until the plan is on. The routines somebody sent stand above it (ADR 0393 D5).
     var body: some View {
-        PlanGated(.practice) { gatedScreen }
+        PracticeGate(sent: Routine.sent(routines)) { gatedScreen }
     }
 
     @ViewBuilder private var gatedScreen: some View {

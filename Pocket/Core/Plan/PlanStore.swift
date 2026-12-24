@@ -314,3 +314,10 @@ extension PlanStore {
     nonisolated static let accessWithoutStore: PlanAccess =
         ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1" ? .payOnce : .none
 }
+
+#if DEBUG
+extension PlanStore {
+    /// The plan starting or lapsing under an open screen, for a hosted test: there's no App Store there to do it.
+    func pretend(_ access: PlanAccess) { self.access = access }
+}
+#endif

@@ -21,6 +21,10 @@ struct RoutineRecord: Codable, Equatable, Sendable {
     /// breaks the decode of every archive written before it.
     var folders: [String]?
 
+    /// Who sent it, for a routine that was received (ADR 0393 D4). In a backup only: sending a routine on clears it, and
+    /// receiving one never reads it. `Optional` for `folders`' reason.
+    var receivedFrom: String?
+
     var items: [RoutineItemRecord]
     var references: [ReferenceLinkRecord]
 }

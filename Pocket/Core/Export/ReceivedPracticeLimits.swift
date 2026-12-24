@@ -223,4 +223,11 @@ enum ReceivedProvenance {
         guard let senderName else { return sent }
         return sent + " The sender gave their name as \(senderName)."
     }
+
+    /// Under a routine's preview, which lists what's inside (ADR 0393 D2): the name alone where there is one, and with no
+    /// name the build and the date, which are then all there is to go on.
+    static func shortLine(senderName: String?, appVersion: String, exportedAt: Date) -> String {
+        guard let senderName else { return line(senderName: nil, appVersion: appVersion, exportedAt: exportedAt) }
+        return "The sender gave their name as \(senderName)."
+    }
 }

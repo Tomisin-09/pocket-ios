@@ -12,6 +12,7 @@ final class ReadablePageTests: XCTestCase {
     /// An 11-inch on its side, less its sidebar.
     private let size = CGSize(width: 914, height: 790)
     private var container: ModelContainer!
+    private var access = PlanAccess.payOnce
     var context: ModelContext { container.mainContext }
 
     override func setUp() async throws {
@@ -59,6 +60,27 @@ final class ReadablePageTests: XCTestCase {
                                                       recordsTake: .constant(false)), "A drill's block")
         try await fillsTheColumn(FreeformBlockPreview(exercise: own), "A block of your own")
         try await fillsTheColumn(FreeformRunView(exercise: own), "Your own practice")
+    }
+
+    /// Without the plan, one somebody sent is a page to read (ADR 0393).
+    func testARoutineYouWereSent() async throws {
+        access = .none
+        let routine = Routine(name: "Open mic"), drill = Exercise(name: "Triads", template: .basic)
+        routine.receivedFrom = "Ade"
+        drill.notes = String(repeating: "Slow hands first, and don’t chase the tempo. ", count: 24)
+        context.insert(routine)
+        context.insert(drill)
+        for order in 0..<6 {
+            let block = RoutineItem.item(drill, order: order)
+            context.insert(block)
+            block.routine = routine
+        }
+        try context.save()
+        let page = RoutineDetailView(container: container, existing: routine)
+        try await fillsTheColumn(page, "A routine you were sent")
+        try await fillsTheColumn(page, "Start, under it", rows: 720..<780)
+        try await fillsTheColumn(SentExerciseView(exercise: drill), "An exercise that came in it", rows: 100..<300)
+        try await fillsTheColumn(PracticeView(), "Practice's wall, with what was sent above it", rows: 100..<300)
     }
 
     func testALoopsOtherScreens() async throws {
@@ -177,7 +199,7 @@ final class ReadablePageTests: XCTestCase {
     /// What the app hands every screen (`PocketApp`).
     func handed(_ screen: some View) -> some View {
         screen.modelContainer(container)
-            .environment(PlanStore(preview: .payOnce))
+            .environment(PlanStore(preview: access))
             .environment(PracticeReminder(defaults: UserDefaults(suiteName: "ReadablePageTests") ?? .standard,
                                           usesSystemNotifications: false))
             .environment(DiagnosticsRecorder(usesSystemMetrics: false, seeded: []))

@@ -14,6 +14,8 @@ private struct PendingReceive: Identifiable {
     /// when the preview opens: the one song of a song share, or a routine's songs in the order it carries
     /// them. Empty for anything else.
     var songTitles: [String] = []
+    /// What a routine will hold once it's added (ADR 0393 D2), worked out once too. Empty for anything else.
+    var contents = ReceivedRoutineContents()
 }
 
 /// The app's **inbound door** for `.redmoonpractice` files (ADR 0188 S2, ADR 0209 D4) — both doors,
@@ -36,6 +38,7 @@ private struct PendingReceive: Identifiable {
 private struct PracticeReceiveHost: ViewModifier {
     @Environment(\.modelContext) private var context
     @Environment(RootNavigation.self) private var root: RootNavigation?
+    @Environment(PlanStore.self) private var plan: PlanStore?
 
     @State private var pending: PendingReceive?
     @State private var failure: String?
@@ -53,6 +56,8 @@ private struct PracticeReceiveHost: ViewModifier {
     /// The song the *Added* alert can open: a shared audio file that landed somewhere Home couldn't open
     /// it (ADR 0273 D3), or a song somebody sent, which opens on Find the file (ADR 0355 D4).
     @State private var landedSong: Song?
+    /// The routine it can open, by id: Home opens it, the way it opens a tapped reminder's (ADR 0393 D5).
+    @State private var landedRoutine: UUID?
 
     func body(content: Content) -> some View {
         content
@@ -69,26 +74,7 @@ private struct PracticeReceiveHost: ViewModifier {
             .modifier(ReceiveDoorTestFiles { arrive($0) })
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
-            .sheet(item: $pending) { arrival in
-                switch arrival.practice {
-                // A shared routine or drill is practice, so it waits behind the plan; a shared song is
-                // the library's, and free (ADR 0256 D2). Closing the wall discards the arrival, as
-                // closing the preview always has.
-                case let .routine(received):
-                    PlanGated(.routine, presentation: .modal) {
-                        ReceivedRoutinePreviewSheet(received: received, songTitles: arrival.songTitles) {
-                            add(received, songTitles: arrival.songTitles)
-                        }
-                    }
-                case let .exercise(received):
-                    PlanGated(.drill, presentation: .modal) {
-                        ReceivedExercisePreviewSheet(received: received) { add(received) }
-                    }
-                case let .song(received):
-                    let title = arrival.songTitles.first ?? received.displayTitle
-                    ReceivedSongPreviewSheet(received: received, title: title) { add(received, as: title) }
-                }
-            }
+            .sheet(item: $pending) { preview($0) }
             .saveFailedAlert(isPresented: $saveFailed) {
                 if context.saveOrLog() { haptic(.medium) } else { saveFailed = true }
             }
@@ -103,18 +89,53 @@ private struct PracticeReceiveHost: ViewModifier {
                 Text(linkFailure ?? "")
             }
             .alert("Added", isPresented: presenting($landed)) {
-                // A shared song that landed over another screen can be opened from here (ADR 0273 D3).
-                if let song = landedSong {
-                    Button("Open") {
-                        landedSong = nil
-                        root?.playingShared = song
-                    }
+                openWhatLanded
+                Button("OK", role: .cancel) {
+                    landedSong = nil
+                    landedRoutine = nil
                 }
-                Button("OK", role: .cancel) { landedSong = nil }
             } message: {
                 Text(landed ?? "")
             }
             .modifier(SharedSongCover())
+    }
+
+    /// What arrived, before any of it is written.
+    ///
+    /// A routine somebody sent is read and kept without the plan, and so is a song (ADR 0393 D1, ADR 0256 D2). A shared
+    /// drill still waits behind it. Closing the wall discards the arrival, as closing the preview always has.
+    @ViewBuilder private func preview(_ arrival: PendingReceive) -> some View {
+        switch arrival.practice {
+        case let .routine(received):
+            ReceivedRoutinePreviewSheet(received: received, contents: arrival.contents,
+                                        songTitles: arrival.songTitles) {
+                add(received, songTitles: arrival.songTitles)
+            }
+        case let .exercise(received):
+            PlanGated(.drill, presentation: .modal) {
+                ReceivedExercisePreviewSheet(received: received) { add(received) }
+            }
+        case let .song(received):
+            let title = arrival.songTitles.first ?? received.displayTitle
+            ReceivedSongPreviewSheet(received: received, title: title) { add(received, as: title) }
+        }
+    }
+
+    /// The *Added* alert's **Open**, for a song that landed over another screen (ADR 0273 D3) and for a routine. Home
+    /// opens a routine, and asks first about anything the player hasn't saved (ADR 0387 D1).
+    @ViewBuilder private var openWhatLanded: some View {
+        if let song = landedSong {
+            Button("Open") {
+                landedSong = nil
+                root?.playingShared = song
+            }
+        }
+        if let uid = landedRoutine {
+            Button("Open") {
+                landedRoutine = nil
+                NotificationRouter.shared.open(routineUID: uid)
+            }
+        }
     }
 
     /// Something was tapped outside the app: a file the system copied into this app's inbox, which is ours to
@@ -138,7 +159,12 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// Offer what arrived, whichever door it came through.
     private func present(_ practice: ReceivedPractice) {
-        pending = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
+        var arrival = PendingReceive(practice: practice, songTitles: songTitles(for: practice))
+        if case let .routine(received) = practice {
+            arrival.contents = ReceivedRoutineContents(
+                ReceivedRoutineBuilder.landing(received, songTitles: arrival.songTitles))
+        }
+        pending = arrival
     }
 
     /// Read a file and offer what is in it — or say why not.
@@ -274,20 +300,12 @@ private struct PracticeReceiveHost: ViewModifier {
     /// With songs (ADR 0236 D6), each is built under the name the preview showed (D5), with its loops and
     /// markers and no audio (ADR 0355 D4), and the routine's blocks are bound to them.
     private func add(_ received: ReceivedRoutine, songTitles: [String]) {
-        let songs = received.songs.enumerated().map { index, song in
-            ReceivedSongBuilder.landing(song, title: songTitles.indices.contains(index)
-                                            ? songTitles[index] : song.displayTitle)
-        }
-        let landing = ReceivedRoutineBuilder.materialize(received, songs: songs)
+        let landing = ReceivedRoutineBuilder.landing(received, songTitles: songTitles)
         landing.insert(into: context)
         guard save() else { return }
-        landed = songs.isEmpty
-            ? "“\(received.displayName)” is in your routines."
-            : "“\(received.displayName)” is in your routines, and its "
-                + (songs.count == 1
-                    ? "song is in your songs. Open it and choose your copy of the recording to play it."
-                    : "\(songs.count) songs are in your songs. Open each and choose your copy of its "
-                        + "recording to play it.")
+        landedRoutine = landing.routine.uid
+        landed = ReceivedRoutineContents.added(name: received.displayName, songs: landing.songs.count,
+                                               planIsOff: plan.showsPlanLocks)
         haptic(.medium)
     }
 

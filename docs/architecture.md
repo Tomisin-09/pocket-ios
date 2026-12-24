@@ -3048,8 +3048,21 @@ true (ADR 0150 §118-121).
     sheet both doors go through. Only the tap-to-open copy is deleted after reading; a picked URL
     points at the player's own file. (It also held a Pro gate until ADR 0237.)
   - **Nothing is written before the player sees what is in the file** (D9):
-    `ReceivedRoutinePreviewSheet` names the routine, counts the blocks and drills, shows the
-    sender's build and date, and lists what will arrive unresolvable.
+    `ReceivedRoutinePreviewSheet` names the routine and lists its blocks, its songs and its notes, and
+    the name the sender gave. The list is `ReceivedRoutineContents`, read off the landing the host makes
+    for the preview (`ReceivedRoutineBuilder.landing`, uninserted) and not off the file; **Add** makes
+    another the same way (ADR 0393 D2).
+  - **Who sent it is kept** (ADR 0393 D4), in `Routine.receivedFrom`: a name, empty when there was none,
+    `nil` on a routine that wasn't received. Three rules hold it. It's set from the checked sender name
+    when a routine lands and never read from the file's own record; `SharedPracticeBuilder` clears it when
+    the routine is sent on; and a restore puts it through the same check, so no file can make a routine say
+    *From Red Moon*.
+  - **It's also what opens the routine without the plan.** `RoutineDetailView` wraps itself in
+    `SentRoutineGate`: with the plan off and a sender on record it shows `SentRoutineView`, a page that
+    reads; otherwise `PlanGated` as before. `PracticeGate` does the same for Practice, with the sent
+    routines above its wall. Both hang their sheets and pushes on a `ZStack` outside the `if`, because
+    the plan can start while they're up and the view inside changes. `SentRoutineGateTests` hosts them and
+    starts and lapses the plan underneath (`PlanStore.pretend`, Debug only).
 - **A single drill is the file's second payload** (ADR 0209, `ReceivedPracticeBuilder.swift`,
   `ExerciseDetailSheet+Share.swift`, `ReceivedExercisePreviewSheet.swift`). Same file type, same
   records, **same `schemaVersion`** — the version describes record shapes, none of which changed, and
@@ -3083,9 +3096,9 @@ true (ADR 0150 §118-121).
     four template accessors in `Exercise+Template.swift` and `MetronomeSetup.decoding` apply it, and
     they are the only decodes of that content, so the receive door, the archive door and the store
     all read held content. Stored bytes are not rewritten.
-  - **A received routine or drill waits behind the plan** (ADR 0256 D2): the host wraps their
-    preview sheets in `PlanGated`, so the file is still read and closing the wall discards it as
-    closing the preview always has. A received song never waits. (0237 had removed the old Pro gate,
+  - **A received drill waits behind the plan** (ADR 0256 D2): the host wraps its preview sheet in
+    `PlanGated`, so the file is still read and closing the wall discards it as closing the preview
+    always has. A received song never waits, and since ADR 0393 neither does a routine. (0237 had removed the old Pro gate,
     which 0209 D5 had moved behind the read.) A drill on a template this build cannot name is added like any other, its raw template
     kept for a build that can read it, and sends no `exercise_received` rather than a guessed one.
   - **The send control is ungated and reads the sheet's in-flight description.**

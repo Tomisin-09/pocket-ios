@@ -35,14 +35,14 @@ extension RoutineDetailView {
         // Headed **Progress** (ADR 0258), the category the detail sheets share; it had no header.
         if existsInStore {
             Section {
-                if hasPlayableBlock { estimatedLengthRow }
+                if hasPlayableBlock { EstimatedLengthRow(minutes: estimatedMinutes) }
                 RoutineHistoryRows(routineUID: routine.uid)
             } header: {
                 Text("Progress")
             }
         } else if hasPlayableBlock {
             Section {
-                estimatedLengthRow
+                EstimatedLengthRow(minutes: estimatedMinutes)
             } header: {
                 Text("Progress")
             } footer: {
@@ -54,16 +54,19 @@ extension RoutineDetailView {
             }
         }
     }
+}
 
-    /// Lifted verbatim out of `+Length` so both states render the identical row rather than two rows
-    /// that merely look alike.
-    private var estimatedLengthRow: some View {
+/// *Estimated length · ~7 min*, on the routine's own screen and on the page one you were sent is read on.
+struct EstimatedLengthRow: View {
+    let minutes: Int
+
+    var body: some View {
         HStack {
             Text("Estimated length")
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textPrimary)
             Spacer()
-            Text("~\(estimatedMinutes) min")
+            Text("~\(minutes) min")
                 .font(.futura(.body, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
         }

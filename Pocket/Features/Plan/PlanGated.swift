@@ -3,7 +3,8 @@ import SwiftUI
 
 /// **A screen behind the plan** (ADR 0256 D3). The gated screen wraps its own body in this, so
 /// every route to it meets the same wall: a Home tile, a song's link, a reminder's tap, a shared
-/// file, and any door added later that nobody remembered to gate. Its callers don't change.
+/// exercise, and any door added later that nobody remembered to gate. Its callers don't change. A routine
+/// somebody sent has a page to read in front of its wall (`SentRoutineGate`, ADR 0393).
 ///
 /// Without the plan it draws the wall **in place of** the screen, and builds nothing behind it: the
 /// content closure is never called, so no audio starts, no task runs and no row is written. With the
@@ -27,17 +28,21 @@ struct PlanGated<Content: View>: View {
     let presentation: Presentation
     /// The wall's title where it's more particular than the door's (ADR 0378 D9: the quiz tapped).
     let title: String?
+    /// What the player keeps without the plan, drawn above the wall's words (ADR 0393 D5). Erased, so the other places
+    /// that use this don't carry a second type for it.
+    let kept: AnyView?
     let content: () -> Content
 
     @Environment(PlanStore.self) private var plan: PlanStore?
     @Environment(\.dismiss) private var dismiss
     @State private var managingSubscriptions = false
 
-    init(_ door: PlanDoor, presentation: Presentation = .pushed, title: String? = nil,
+    init(_ door: PlanDoor, presentation: Presentation = .pushed, title: String? = nil, kept: AnyView? = nil,
          @ViewBuilder content: @escaping () -> Content) {
         self.door = door
         self.presentation = presentation
         self.title = title
+        self.kept = kept
         self.content = content
     }
 
@@ -62,10 +67,10 @@ struct PlanGated<Content: View>: View {
     @ViewBuilder private var wall: some View {
         switch presentation {
         case .pushed:
-            PlanWallView(door: door, title: title) { managingSubscriptions = true }
+            PlanWallView(door: door, title: title, kept: kept) { managingSubscriptions = true }
         case .modal:
             NavigationStack {
-                PlanWallView(door: door, title: title) { managingSubscriptions = true }
+                PlanWallView(door: door, title: title, kept: kept) { managingSubscriptions = true }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Not now") { dismiss() }

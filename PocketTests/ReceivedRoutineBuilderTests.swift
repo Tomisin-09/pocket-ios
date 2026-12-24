@@ -102,13 +102,12 @@ final class ReceivedRoutineBuilderTests: XCTestCase {
 
     // MARK: - The preview (D9)
 
-    func testThePreviewCountsWhatWillLand() throws {
+    /// What it lists is `ReceivedRoutineContentsTests`.
+    func testThePreviewIsHeadedByWhatWasSent() throws {
         let value = try Fixture.received(Fixture.shared(Fixture.routine().routine))
 
         XCTAssertEqual(value.displayName, "Morning warm-up")
-        XCTAssertEqual(value.blockCount, 3, "The unresolvable block is counted — it still arrives")
-        XCTAssertEqual(value.exerciseCount, 1)
-        XCTAssertEqual(value.placeholderLabels, ["Chorus — Slow Bend"])
+        XCTAssertEqual(value.placeholders.map(\.label), ["Chorus — Slow Bend"])
         XCTAssertEqual(value.appVersion, "1.2 (7)")
         XCTAssertEqual(value.exportedAt, Fixture.fixedDate)
     }
@@ -122,14 +121,14 @@ final class ReceivedRoutineBuilderTests: XCTestCase {
     }
 
     /// A routine of pure exercise and rest blocks crosses whole, and the preview then has nothing to
-    /// warn about — the reason the sheet's "Won't come across" section is conditional.
+    /// warn about — the reason the sheet explains a skipped block only when there is one.
     func testARoutineWithNothingUnresolvableHasNoPlaceholders() throws {
         let routine = Routine(name: "All drills", dateAdded: Fixture.fixedDate)
         routine.items = [RoutineItem.item(Fixture.exercise(), order: 0), RoutineItem.rest(order: 1)]
 
         let value = try Fixture.received(Fixture.shared(routine))
 
-        XCTAssertTrue(value.placeholderLabels.isEmpty)
-        XCTAssertEqual(value.blockCount, 2)
+        XCTAssertTrue(value.placeholders.isEmpty)
+        XCTAssertEqual(value.routine.items.count, 2)
     }
 }
