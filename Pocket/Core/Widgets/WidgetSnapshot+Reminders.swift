@@ -15,7 +15,7 @@ extension WidgetSnapshot {
         /// The routine a tap opens, by its `uid`.
         var id: UUID
         var name: String
-        /// *6 blocks, about 7 minutes*, and the small widget's *6 blocks, ~7 min*.
+        /// *6 blocks, about 8 minutes*, and the small widget's *6 blocks, ~8 min*.
         var size: String
         var shortSize: String
         /// Its blocks' symbols, in order.
@@ -23,6 +23,8 @@ extension WidgetSnapshot {
         /// The days and the time, not the next date: so the widget can say which is next for as long as Red Moon stays
         /// closed, and in whatever time zone the phone is.
         var schedule: PracticeReminderPlan.Schedule
+        /// When the widgets were first told those days and that time. Set at 18:25 for 18:00, it hasn't gone off today.
+        var since: Date?
     }
 }
 
@@ -35,16 +37,35 @@ extension WidgetSnapshot.Reminders {
     struct Showing: Equatable {
         let routine: WidgetSnapshot.RemindedRoutine
         let date: Date
+
+        /// Where a tap on the widget leads, and where its **Start** does (ADR 0406 D3).
+        var page: WidgetDoor { .routine(routine.id) }
+        var play: WidgetDoor { .startRoutine(routine.id) }
     }
 
     /// The last to go off in the past hour, or else the next to come.
     func showing(at now: Date, calendar: Calendar = .current) -> Showing? {
         let dated = routines.compactMap { routine in
-            PracticeReminderPlan.nextFireDate(for: routine.schedule, after: now.addingTimeInterval(-Self.stays),
+            PracticeReminderPlan.nextFireDate(for: routine.schedule, after: Self.furthestBack(for: routine, at: now),
                                               calendar: calendar)
                 .map { Showing(routine: routine, date: $0) }
         }
         return dated.filter { $0.date <= now }.max { $0.date < $1.date } ?? dated.min { $0.date < $1.date }
+    }
+
+    /// How far back one can have gone off and still be up: the hour, but not to before it was set.
+    private static func furthestBack(for routine: WidgetSnapshot.RemindedRoutine, at now: Date) -> Date {
+        max(now.addingTimeInterval(-stays), routine.since ?? .distantPast)
+    }
+
+    /// These, each saying since when its days and time have been what they are, going by the last file.
+    func dated(from before: Self?, at now: Date) -> Self {
+        var dated = self
+        for place in routines.indices {
+            let told = before?.routines.first { $0.id == routines[place].id }
+            dated.routines[place].since = told?.schedule == routines[place].schedule ? told?.since : now
+        }
+        return dated
     }
 
     /// `now`, then each moment the widget says something else: one goes off, its hour is up, or it's midnight and *Tomorrow*
@@ -53,7 +74,7 @@ extension WidgetSnapshot.Reminders {
         let end = calendar.date(byAdding: .day, value: days, to: now) ?? now
         var moments = Set(WidgetDay.changes(from: now, days: days, calendar: calendar))
         for routine in routines {
-            var last = now.addingTimeInterval(-Self.stays)
+            var last = Self.furthestBack(for: routine, at: now)
             while let next = PracticeReminderPlan.nextFireDate(for: routine.schedule, after: last, calendar: calendar),
                   next < end {
                 moments.formUnion([next, next.addingTimeInterval(Self.stays)])

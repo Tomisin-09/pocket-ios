@@ -47,7 +47,7 @@ private struct NextReminderEntryView: View {
 
     /// Its routine's page, or where you'd pick one. Without the plan both are behind the wall.
     private var door: WidgetDoor {
-        entry.snapshot.reminders?.showing(at: entry.date).map { .routine($0.routine.id) } ?? .practice
+        entry.snapshot.reminders?.showing(at: entry.date)?.page ?? .practice
     }
 }
 

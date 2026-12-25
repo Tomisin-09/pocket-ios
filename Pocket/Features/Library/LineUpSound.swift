@@ -21,9 +21,8 @@ final class LineUpSound {
     /// Play `stretch` of `song`, in its seconds, or stop.
     func toggle(_ stretch: ClosedRange<TimeInterval>, of song: Song) {
         if isPlaying { return stop() }
-        // A song, a routine or the metronome can be sounding under this sheet. The lock screen's own pause stops
-        // whichever.
-        NowPlayingHub.shared.perform(.pause)
+        // A song, a routine or the metronome can be sounding under this sheet.
+        NowPlayingHub.shared.pauseAll()
         let player = player ?? ContinuousLoopPlayer(song: song, from: 0, to: song.duration)
         self.player = player
         player.focus(on: stretch)

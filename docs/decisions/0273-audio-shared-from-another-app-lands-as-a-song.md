@@ -9,6 +9,8 @@
   holiday photos is not something Red Moon opens. Every audio file is something it practises with,
   which is the test D3 sets. **D9's preview** isn't asked for a shared audio file (D2). The rest of
   D3, and D1, D2 and D4 to D8, stand.
+- **Amended by:** ADR 0406 (2026-12-25) — **D3**: over a routine, a song or anything else that stands over the page, the alert
+  waits until that has been closed. On a page with nothing over it, D3 is as written.
 - **Relates to:** 0264 D8 (unchanged: *Save to Red Moon* still takes only links, pictures, PDFs and
   text, and now stays off for audio by a test) · 0148 (a shared song is copied in like any import) ·
   0001 (local files are what the engine practises on) · 0236 D4 (`prepareReceived`, the import this
@@ -102,7 +104,8 @@ Home pushes, and from its own flags for its covers and imports.
   **+** offers and refuses, so it adds no new refusal.
 - **A song shared twice is two songs**, as a file picked twice through **+** is.
 - **The alert has the root host's limit.** An alert at the app's root may not present over a
-  full-screen cover. The song is still kept. This is the limit a pack's *Added* already has.
+  full-screen cover. The song is still kept. This is the limit a pack's *Added* already has. (Wrong, as
+  measured for 0406: iOS closed the cover to show it, with a routine being played in it.)
 - **App Store Connect shows the new document type.** It's a type the app exercises on every share, so
   AGENTS.md's rule on declared capabilities is met.
 
@@ -142,5 +145,5 @@ Home pushes, and from its own flags for its covers and imports.
   1. Mail and Messages attachments, and AirDrop. (Voice Memos, the case this ADR began from, is
      done: see *On the phone* above.)
   2. A WhatsApp voice note, usually `.opus`, and whether the decoder reads it.
-  3. Sharing while a routine runs: the song is kept and the alert appears, or the alert doesn't
-     present over the routine's cover (Consequences).
+  3. ~~Sharing while a routine runs: the song is kept and the alert appears, or the alert doesn't
+     present over the routine's cover (Consequences).~~ Settled on the simulator, 2026-12-25: 0406 D5.

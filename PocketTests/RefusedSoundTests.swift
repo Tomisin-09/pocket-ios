@@ -39,6 +39,18 @@ final class RefusedSoundTests: XCTestCase {
         XCTAssertFalse(engine.automatorCountingIn)
     }
 
+    /// Settings' picker lights the row of the sound it's playing (ADR 0114).
+    func testASoundThatsRefusedLeavesItsRowUnlit() {
+        let preview = MetronomeSoundPreviewPlayer(), sound = ClickTimbre.allCases[0]
+        AudioPlumbing.refusesSound = true
+        preview.play(sound)
+        XCTAssertNil(preview.playingTimbre)
+        AudioPlumbing.refusesSound = false
+        preview.play(sound)
+        XCTAssertEqual(preview.playingTimbre, sound)
+        preview.stop()
+    }
+
     /// An output at another sample rate stops the engine, with no interruption to say so. Until this, ▶ then played the click on
     /// an engine that wasn't running, and nothing was heard.
     func testAResumeStartsAnEngineThatStoppedByItselfAndWaitsWhileItCant() {

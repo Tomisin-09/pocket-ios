@@ -10,23 +10,30 @@ import WidgetKit
 /// until the Metronome opens and takes it over with the beat still going.
 ///
 /// It also tells the widgets. A click can start and stop with no view awake to notice, so it's said here, as it happens.
+///
+/// Observed for `isGoingAlone`, by Home, and for nothing else.
 @MainActor
+@Observable
 final class LoneClick {
     static let shared = LoneClick()
 
-    /// The open Metronome's, while there is one.
-    private weak var screen: StandaloneMetronomeEngine?
     /// The one with no screen. It's going or it's gone: there's nowhere to see one that's paused.
     private var alone: StandaloneMetronomeEngine?
+    /// The open Metronomes, the newest last. On an iPad one opened from a song can stand over another.
+    @ObservationIgnored private var screens: [Screen] = []
     /// What a pause leaves on the lock screen: a ▶ that starts another (ADR 0405 D7).
-    private var offer: NowPlayingController?
+    @ObservationIgnored private var offer: NowPlayingController?
+
+    private struct Screen { weak var engine: StandaloneMetronomeEngine? }
+    /// The one the button outside belongs to.
+    private var screen: StandaloneMetronomeEngine? { screens.last { $0.engine != nil }?.engine }
 
     private let folder: URL?
     private let defaults: UserDefaults
     private let redraw: @MainActor () -> Void
     private let isRecording: @MainActor () -> Bool
     /// Puts the time a click with no screen sounded in the practice log.
-    private var log: @MainActor (DateInterval) -> Void
+    @ObservationIgnored private var log: @MainActor (DateInterval) -> Void
 
     init(folder: URL? = WidgetSnapshot.folder(), defaults: UserDefaults = .standard,
          log: @escaping @MainActor (DateInterval) -> Void = { _ in },
@@ -65,7 +72,7 @@ final class LoneClick {
         if isOn, !isGoing {
             if screen == nil, isRecording() { return tellWidgets() }    // it would be in the take
             // One thing at a time: a song stops for it, as it would for another app's.
-            NowPlayingHub.shared.perform(.pause)
+            NowPlayingHub.shared.pauseAll()
         }
         if let screen {
             if screen.isPlaying != isOn { screen.toggle() }   // never through the arm: a button out here starts no take
@@ -127,33 +134,36 @@ final class LoneClick {
     /// iOS is ending the app, sometimes with the click going.
     func redMoonIsClosing() {
         end()
-        screen = nil
+        screens = []
         tellWidgets()
     }
 
     // MARK: - The Metronome
 
-    /// The click with no screen, for the Metronome that's opening to have. `nil` when there isn't one. What it does when
-    /// something else plays is end the one with no screen, so there's nothing to take back.
+    /// The click with no screen, for the Metronome that's opening to have. `nil` when there isn't one. On a screen it gives way
+    /// to nothing, and a take played over it has the lock screen as it would over any other.
     func handOver() -> StandaloneMetronomeEngine? {
-        defer { alone = nil }
-        return alone
+        guard let going = alone else { return nil }
+        going.nowPlaying.givesWay(nil)
+        alone = nil
+        return going
     }
 
     /// A Metronome is open. One that came with a tempo of its own took nothing over, so what was going ends here.
     func opened(_ engine: StandaloneMetronomeEngine) {
         end()
-        screen = engine
+        closed(engine)
+        screens.append(Screen(engine: engine))
         follow(engine)
     }
 
     func closed(_ engine: StandaloneMetronomeEngine) {
-        if screen === engine { screen = nil }
+        screens.removeAll { $0.engine == nil || $0.engine === engine }
     }
 
     // MARK: - The widgets
 
-    /// After the change that set it off has finished: the click is on its way out, and a file can wait for it.
+    /// Its button and its tempo. After the change that set it off has finished: the click is on its way out, and a file can wait.
     private func follow(_ engine: StandaloneMetronomeEngine) {
         engine.onTransport = { [weak self] in
             Task {
@@ -168,10 +178,18 @@ final class LoneClick {
     func tellWidgets() {
         guard let folder else { return }
         var told = WidgetSnapshot.read(from: folder) ?? WidgetSnapshot()
-        let last = going.map { LastPlayedClick($0.presetSetting) } ?? LastPlayedClick.kept(in: defaults)
-        told.click = last.map(WidgetSnapshot.LastClick.init) ?? WidgetSnapshot.LastClick()
-        told.click.isOn = isGoing ? true : nil
+        told.click = whatTheButtonsSay
         if (try? told.write(to: folder)) == true { redraw() }
+    }
+
+    /// Whether it's going, and at what tempo: the one it's at, the one a paused Metronome would go on at, or the one a press
+    /// would start.
+    var whatTheButtonsSay: WidgetSnapshot.LastClick {
+        let held = going ?? screen.flatMap { $0.transport == .paused ? $0 : nil }
+        let last = held.map { LastPlayedClick($0.presetSetting) } ?? LastPlayedClick.kept(in: defaults)
+        var click = last.map(WidgetSnapshot.LastClick.init) ?? WidgetSnapshot.LastClick()
+        click.isOn = isGoing ? true : nil
+        return click
     }
 
     static func redrawButtons() {

@@ -1,9 +1,8 @@
 # ADR 0186 — a reason to come back that isn't a streak
 
 - **Status:** **Accepted — the reminder is built** (`pocket-291-practice-reminder`). D1–D7 and D12
-  ship, and **D5's bug fix to shipped code ships with them**. D8–D11 (the widget) remain **proposed**
-  and unbuilt: they carry an App Group entitlement, a new target and manual-signing churn that the
-  reminder does not, and D8 says plainly that they ship second on cost alone.
+  ship, and **D5's bug fix to shipped code ships with them**. D8–D11 (the widgets) are built too: see 0396
+  and 0406 below.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
 - **Amended by:** ADR 0406 (2026-12-25) — **D8–D10**: the reminder's own widget is built, on the plan, with D10's lock. It

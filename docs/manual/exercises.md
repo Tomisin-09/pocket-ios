@@ -501,7 +501,8 @@ The same file opens on the other side, and there are two ways in — the same tw
 uses.
 
 **Tap it wherever it arrived** — in Messages, in Mail, in Files, in an AirDrop — and Red Moon opens.
-If another app offers to open it, choose Red Moon from the list.
+If another app offers to open it, choose Red Moon from the list. If you are in the middle of something
+in Red Moon, playing a routine for instance, it comes up once you have closed that.
 
 **Or fetch it yourself.** Exercises ▸ the options control ▸ **Receive an exercise…** opens a file
 picker showing the practice files it can read and nothing else, which is the way in when the file has

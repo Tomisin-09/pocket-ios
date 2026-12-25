@@ -1,4 +1,5 @@
 import AVFoundation
+import SwiftData
 import XCTest
 @testable import Pocket
 
@@ -74,11 +75,80 @@ final class LoneClickAndOtherSoundsTests: LoneClickTestCase {
         click.end()
     }
 
+    /// Opening a song plays nothing, so the click goes on, and its ⏸ stays on the lock screen: it's the one way to stop it from
+    /// there (ADR 0405 D7).
+    func testASongOnlyOpenedLeavesTheLockScreenToTheClick() async {
+        let click = makeClick(), song = NowPlayingController()
+        click.turn(on: true)
+        song.activate(onPlay: {}, onPause: {}, onToggle: {})
+        song.update(state("Binta", isPlaying: false))
+        XCTAssertTrue(click.isGoingAlone)
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Metronome")
+        XCTAssertTrue(NowPlayingHub.shared.perform(.pause))
+        await until { !click.isGoing && said?.isOn == nil }
+        XCTAssertFalse(click.isGoing, "⏸ went to a song that isn't playing")
+        XCTAssertEqual(logged.count, 1)
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Metronome", "with a ▶ for another")
+        click.turn(on: false)
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Binta")
+        song.teardown()
+    }
+
+    /// Played from its page's own model, with no view to notice: behind another app, a view can wait (ADR 0405 D4).
+    func testASongEndsItAsItStartsToPlay() async throws {
+        let container = try ModelContainer(for: Schema(PocketStore.models),
+                                           configurations: .init(isStoredInMemoryOnly: true))
+        let song = Song(title: "Binta", duration: 5, ref: SongRef(id: "binta", source: .localFile, bookmark: nil))
+        container.mainContext.insert(song)
+        let model = WaveformPracticeModel(song: song, context: container.mainContext), sound = try silentTake()
+        defer { sound.stop() }
+        try await model.engine.load(url: RecordingStore.url(for: sound.name))
+        model.beginPlaybackSession()
+        let click = makeClick()
+        click.turn(on: true)
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Metronome")
+        model.engine.play()
+        XCTAssertTrue(model.engine.isPlaying)
+        XCTAssertFalse(click.isGoing, "a song and a click with no screen, both sounding")
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Binta")
+        model.endPlaybackSession()
+    }
+
+    /// A take that has run out is still on top of the lock screen, with a block's click going under it.
+    func testAPressPausesWhatsPlayingUnderATakeToo() {
+        let click = makeClick(), run = StandaloneMetronomeEngine(band: .exercise), take = NowPlayingController()
+        run.start()
+        take.activate(onPlay: {}, onPause: {}, onToggle: {})
+        take.update(state("Take 1", isPlaying: false))
+        click.turn(on: true)
+        XCTAssertEqual(run.transport, .paused, "two clicks at once")
+        XCTAssertTrue(click.isGoingAlone)
+        click.end()
+        run.stop()
+        take.teardown()
+    }
+
+    /// Once it has a screen it's a Metronome like any other, and a take played over that has the lock screen.
+    func testATakeOverAClickThatFoundItsScreenHasTheLockScreen() throws {
+        let click = makeClick(), take = NowPlayingController()
+        click.turn(on: true)
+        let engine = try XCTUnwrap(click.handOver())
+        click.opened(engine)
+        take.activate(onPlay: {}, onPause: {}, onToggle: {})
+        take.update(state("Take 1", isPlaying: true))
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Take 1")
+        XCTAssertTrue(engine.isPlaying, "an open Metronome gives way to nothing")
+        take.teardown()
+        engine.stop()
+        click.closed(engine)
+    }
+
     func testRefusedASoundTheButtonGoesBack() {
         let click = makeClick()
         AudioPlumbing.refusesSound = true
         click.turn(on: true)
         XCTAssertFalse(click.isGoing)
+        XCTAssertNotNil(said, "the button waits to be told")
         XCTAssertNil(said?.isOn, "■ over silence")
         AudioPlumbing.refusesSound = false
         click.turn(on: true)
@@ -116,6 +186,18 @@ final class LoneClickAndOtherSoundsTests: LoneClickTestCase {
         await until { AudioPlumbing.sessionHolders == 0 }
         XCTAssertEqual(AudioPlumbing.sessionHolders, 0)
         XCTAssertEqual(AudioPlumbing.timesSwitchedOff, off, "the session went off under the take")
+    }
+
+    /// So does a bass chord somebody sent (ADR 0394). A pause ends the click a moment later, and the session was switched off then.
+    func testHearOnAChordIsHeard() async throws {
+        let click = LoneClick.shared
+        click.turn(on: true)
+        XCTAssertTrue(click.isGoingAlone)
+        let off = AudioPlumbing.timesSwitchedOff
+        quietenWhatsPlaying()
+        XCTAssertFalse(click.isGoing)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(AudioPlumbing.timesSwitchedOff, off, "the session went off under the chord")
     }
 
     /// A take and the tuner both open the microphone through here, and either would hear it.

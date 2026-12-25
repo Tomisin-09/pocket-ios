@@ -74,17 +74,14 @@ struct FreeformRunView: View {
         .navigationTitle(shownName)
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: shownName) { $metronome?.nameOnLockScreen(shownName) }     // renamed while it clicks
+        // Switched off in *Edit instructions*, or it would click on with its button gone.
+        .onChange(of: exercise.playsFreeformClick) { if !exercise.playsFreeformClick { $metronome?.stop() } }
         .routineSessionChrome(routineContext)
         .toolbar { toolbarItems }
         .leaveWarningBack(unsaved: routineContext == nil && note.hasWords, losing: LeaveWarning.writing) { dismiss() }
         .keepsNote($note, of: .exercise(exercise), as: .note, when: routineContext != nil)
         .onAppear {
             if startedAt == nil { startedAt = .now }
-            // Before the click, never after: holding the record-capable session open here means the
-            // take toggle changes no category with audio in flight, which is the audible glitch ADR
-            // 0069 slice 2 chose the arm grammar to avoid. Only when this block ticks — with nothing
-            // sounding the flip is free, and the session stays `.playback` as ADR 0069 §3 prefers.
-            if exercise.playsFreeformClick { recorder.holdRecordSession() }
             startClickIfWanted()
         }
         // The take is the outermost resource: finished first, and its held session released last —
@@ -176,9 +173,14 @@ struct FreeformRunView: View {
 
     /// Start the click if this block asked for one. Deliberately *not* a transport the player drives:
     /// a freeform block has no Start (F4), so if it ticks, it ticks from arrival — same as the loop
-    /// playing from arrival on an ear block.
+    /// playing from arrival on an ear block. Or from the toggle, for one switched on in *Edit instructions* since.
     private func startClickIfWanted() {
         guard exercise.playsFreeformClick else { return }
+        // Before the click, never after: holding the record-capable session open here means the
+        // take toggle changes no category with audio in flight, which is the audible glitch ADR
+        // 0069 slice 2 chose the arm grammar to avoid. Only when this block ticks — with nothing
+        // sounding the flip is free, and the session stays `.playback` as ADR 0069 §3 prefers.
+        recorder.holdRecordSession()
         metronome.setBPM(exercise.clickBPM)
         metronome.setClick(of: exercise)   // its meter, row, grouping, subdivision and swing (ADR 0365 D4)
         metronome.nameOnLockScreen(shownName)
@@ -228,7 +230,7 @@ struct FreeformRunView: View {
                 switch metronome.transport {
                 case .playing: metronome.stop()
                 case .paused: metronome.resume()
-                case .stopped: metronome.start()
+                case .stopped: startClickIfWanted()
                 }
             } label: {
                 Label(isOn ? "Click on" : "Click off", systemImage: isOn ? "metronome" : "speaker.slash")

@@ -316,7 +316,7 @@ Deleting a routine takes its reminder with it.
 
 The **Next reminder** widget keeps the next one on your [Home Screen](getting-started.md#on-your-home-screen). It stays up for
 an hour after its time, so **Start** is still there when you sit down. A crossed-out bell means notifications are off for Red
-Moon.
+Moon. If you've just changed that in the Settings app, the bell follows once you've opened Red Moon and left it.
 
 **Settings ▸ Practice** holds two things about reminders, and neither of them sends anything.
 **Starting point for new reminders** is the days and time a *new* reminder begins from, so you set
@@ -395,7 +395,9 @@ goes after that is your choice alone.
 The same file opens on the other side, and there are two ways in.
 
 **Tap it wherever it arrived** — in Messages, in Mail, in Files, in an AirDrop — and Red Moon opens.
-If another app offers to open it, choose Red Moon from the list. Nothing has to be set up first.
+If another app offers to open it, choose Red Moon from the list. Nothing has to be set up first. If you
+are in the middle of something in Red Moon, playing another routine for instance, it comes up once you
+have closed that.
 
 **Or fetch it yourself.** Routines ▸ the options control ▸ **Receive a routine…** opens a file
 picker showing the practice files it can read and nothing else, which is the way in when the file

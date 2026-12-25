@@ -62,6 +62,19 @@ final class LockScreenNameTests: XCTestCase {
         XCTAssertEqual(engine.lockScreenName, "Ear training", "renamed while it clicks")
     }
 
+    /// Switched off in *Edit instructions* while the block is open. Its button goes, and it clicked on without one.
+    func testAFreeformBlocksClickEndsWhenItsSwitchedOff() async throws {
+        let block = Exercise(name: "Sight-reading", currentTempo: 70, commandTempo: 96)
+        block.template = .freeform
+        block.clickEnabled = true
+        container.mainContext.insert(block)
+        let engine = try await engine(made: NavigationStack { FreeformRunView(exercise: block) })
+        XCTAssertTrue(engine.isPlaying)
+        block.clickEnabled = false
+        try await settle { !engine.isPlaying }
+        XCTAssertEqual(engine.transport, .stopped)
+    }
+
     // MARK: - A screen on a window
 
     private var window: UIWindow?

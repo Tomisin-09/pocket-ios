@@ -15,6 +15,23 @@ final class WidgetTapUITests: UITestCase {
         launchApp(extraArguments: [UITestHooks.tapWidgetOnReturnArgument, widget] + more)
     }
 
+    /// An exercise of the player's own, half written in its sheet. By its words: a field stops answering to its placeholder
+    /// once it holds some.
+    @MainActor
+    private func halfWrite(_ text: String, in app: XCUIApplication) -> XCUIElement {
+        openNewExerciseSheet(in: app)
+        let freeform = app.buttons["template.freeform"]
+        XCTAssertTrue(findByScrolling(freeform, in: app), "Your own practice isn't in the template list")
+        freeform.tap()
+        let anything = app.descendants(matching: .any)
+        let placeholder = NSPredicate(format: "placeholderValue == %@", "What are you practising?")
+        let words = anything.matching(placeholder).firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: Self.uiTimeout), "nowhere to write the exercise")
+        words.tap()
+        words.typeText(text)
+        return anything.matching(NSPredicate(format: "value == %@", text)).firstMatch
+    }
+
     @MainActor
     private func openMetronome(in app: XCUIApplication) {
         let card = app.buttons["Metronome, standalone click and tempo trainer"]
@@ -56,25 +73,14 @@ final class WidgetTapUITests: UITestCase {
     @MainActor
     func testAWidgetAsksBeforeItDropsWhatsBeingWritten() {
         let app = launch(tapping: "metronome")
-        openNewExerciseSheet(in: app)
-        let freeform = app.buttons["template.freeform"]
-        XCTAssertTrue(findByScrolling(freeform, in: app), "Your own practice isn't in the template list")
-        freeform.tap()
-        let placeholder = NSPredicate(format: "placeholderValue == %@", "What are you practising?")
-        let words = app.descendants(matching: .any).matching(placeholder).firstMatch
-        XCTAssertTrue(words.waitForExistence(timeout: Self.uiTimeout), "nowhere to write the exercise")
-        words.tap()
-        words.typeText("Under a widget")
+        let written = halfWrite("Under a widget", in: app)
 
         tapWidget(in: app)
         let question = app.alerts["Leave without saving?"]
         XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "nothing asked")
         question.buttons["Keep editing"].tap()
         XCTAssertTrue(waitForDisappearance(of: question), "the question didn't go")
-        // By its words: a field stops answering to its placeholder once it holds some.
-        let written = NSPredicate(format: "value == %@", "Under a widget")
-        XCTAssertTrue(app.descendants(matching: .any).matching(written).firstMatch
-            .waitForExistence(timeout: Self.uiTimeout), "staying lost what was written")
+        XCTAssertTrue(written.waitForExistence(timeout: Self.uiTimeout), "staying lost what was written")
 
         tapWidget(in: app)
         XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "nothing asked the second time")
@@ -251,5 +257,137 @@ final class WidgetTapUITests: UITestCase {
         app.launchArguments += [UITestHooks.launchArgument, UITestHooks.tapWidgetArgument, "metronome"]
         app.launch()
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.seedingTimeout), "the click isn't going")
+    }
+}
+
+/// **What comes before the Metronome** (ADR 0405 D5): Red Moon opens with a click going that has no screen, and with something
+/// else to show. That's first, and the Metronome comes up once it has gone.
+extension WidgetTapUITests {
+    @MainActor
+    func testTheMetronomeWaitsForASongThatWasShared() {
+        let app = launchApp(extraArguments: [UITestHooks.startClickOutsideArgument, "leaving",
+                                             UITestHooks.receiveSharedAudioOnReturnArgument])
+        leaveAndComeBack(to: app)
+        let back = app.buttons["Back to library"]
+        XCTAssertTrue(back.waitForExistence(timeout: 30), "the shared song didn't open")
+        XCTAssertFalse(app.buttons["Increase tempo"].waitForExistence(timeout: 2), "the Metronome came up over it")
+        // Tapped until it goes: a first import can arm the walkthrough over the player (ADR 0149).
+        for _ in 0..<3 where back.exists {
+            back.tap()
+            if waitForDisappearance(of: back, timeout: 3) { break }
+        }
+        XCTAssertTrue(app.buttons["Increase tempo"].waitForExistence(timeout: Self.uiTimeout), "no Metronome")
+        XCTAssertTrue(app.buttons["Pause"].exists, "the click stopped for a song nobody played")
+    }
+
+    /// Longer than a tap on a widget waits for Home, because nothing says how long somebody takes to answer.
+    @MainActor
+    func testTheMetronomeWaitsForAnAnswer() {
+        let app = launchApp(extraArguments: [UITestHooks.startClickOutsideArgument, "leaving",
+                                             UITestHooks.receiveToolkitOnReturnArgument, "chord"])
+        leaveAndComeBack(to: app)
+        let preview = app.navigationBars["Add this chord?"]
+        XCTAssertTrue(preview.waitForExistence(timeout: Self.uiTimeout), "the chord never arrived")
+        XCTAssertFalse(app.buttons["Pause"].waitForExistence(timeout: 6), "the Metronome came up over a question")
+        preview.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "nothing shows the click")
+    }
+
+    /// The routine's own click ends it, so there's none to meet once the routine has been left.
+    @MainActor
+    func testARoutineStartedFromItsWidgetTakesTheClicksPlace() {
+        let app = launch(tapping: "start", and: UITestHooks.startClickOutsideArgument, "leaving")
+        tapWidget(in: app)
+        let notNow = app.buttons["Not now"], skip = app.buttons["Skip to next block"]
+        if notNow.waitForExistence(timeout: Self.uiTimeout) { notNow.tap() }
+        XCTAssertTrue(skip.waitForExistence(timeout: Self.uiTimeout), "the routine isn't playing")
+        app.buttons["Close player"].tap()
+        let question = app.alerts["Leave this routine?"]
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "✕ left without asking")
+        question.buttons["Leave"].tap()
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Home isn't under it")
+        XCTAssertFalse(app.buttons["Pause"].waitForExistence(timeout: 2), "the Metronome came up all the same")
+    }
+
+    /// The App Store can take a while to say who has paid, and a routine from its widget is a cover, which can't be swiped away.
+    @MainActor
+    func testWhileTheAppStoreHasntAnsweredTheresAWayBack() {
+        let app = launch(tapping: "start", and: UITestHooks.planArgument, UITestHooks.planUnanswered)
+        tapWidget(in: app)
+        let notNow = app.buttons["Not now"]
+        XCTAssertTrue(notNow.waitForExistence(timeout: Self.uiTimeout), "nothing to leave by")
+        XCTAssertFalse(app.staticTexts[UITestHooks.planWallHeadline].exists, "a wall, for somebody who may have paid")
+        XCTAssertFalse(app.buttons["Skip to next block"].exists, "the routine played without an answer")
+        notNow.tap()
+        XCTAssertTrue(waitForDisappearance(of: notNow), "Not now didn't close it")
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Home isn't under it")
+    }
+}
+
+/// **What arrives waits until what's open has been closed** (ADR 0406 D5). iOS makes room for an alert of the app's own by closing
+/// whatever is up, and nobody was asked.
+extension WidgetTapUITests {
+    /// Started from its widget with Red Moon closed, the routine is over Home, and a song shared meanwhile isn't said over it.
+    @MainActor
+    func testASongSharedUnderARoutineIsSaidWhenTheRoutineHasGone() {
+        // Not `launchApp`: it waits for a marker on Home, which the routine covers.
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [UITestHooks.launchArgument, UITestHooks.tapWidgetArgument, "start",
+                                UITestHooks.receiveSharedAudioOnReturnArgument]
+        app.launch()
+        let notNow = app.buttons["Not now"], skip = app.buttons["Skip to next block"]
+        if notNow.waitForExistence(timeout: Self.seedingTimeout) { notNow.tap() }
+        XCTAssertTrue(skip.waitForExistence(timeout: Self.uiTimeout), "the routine isn't playing")
+        leaveAndComeBack(to: app)
+        let added = app.alerts["Added"]
+        // Long enough for the song to have been read.
+        XCTAssertFalse(added.waitForExistence(timeout: 6), "it came up over the routine")
+        XCTAssertTrue(skip.exists, "the song ended the routine")
+        app.buttons["Close player"].tap()
+        let question = app.alerts["Leave this routine?"]
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "✕ left without asking")
+        question.buttons["Leave"].tap()
+        XCTAssertTrue(added.waitForExistence(timeout: Self.uiTimeout), "nothing said the song had been added")
+        added.buttons["OK"].tap()
+        XCTAssertTrue(waitForDisappearance(of: added), "it stayed")
+    }
+
+    /// What waits can't be seen, so it mustn't hold a tap back. The chord comes with the first tap, and waits for the Metronome.
+    @MainActor
+    func testAWidgetWorksWhileSomethingWaits() {
+        let app = launch(tapping: "metronome", and: UITestHooks.receiveToolkitOnReturnArgument, "chord")
+        let pause = app.buttons["Pause"], preview = app.navigationBars["Add this chord?"]
+        openMetronome(in: app)
+        tapWidget(in: app)
+        XCTAssertTrue(pause.waitForExistence(timeout: Self.uiTimeout), "the first tap did nothing")
+        pause.tap()
+        tapWidget(in: app)
+        XCTAssertTrue(pause.waitForExistence(timeout: Self.uiTimeout), "the second tap did nothing")
+        XCTAssertFalse(preview.exists, "the chord came up over the Metronome")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(preview.waitForExistence(timeout: Self.uiTimeout), "nothing showed the chord")
+        preview.buttons["Cancel"].tap()
+        XCTAssertTrue(waitForDisappearance(of: preview), "it stayed")
+    }
+
+    /// What was typed went with its sheet.
+    @MainActor
+    func testASharedSongWaitsForWhatsBeingWritten() {
+        let app = launchApp(extraArguments: [UITestHooks.receiveSharedAudioOnReturnArgument])
+        let written = halfWrite("Under a shared song", in: app)
+        leaveAndComeBack(to: app)
+        let added = app.alerts["Added"]
+        XCTAssertFalse(added.waitForExistence(timeout: 6), "it came up over what was being written")
+        XCTAssertTrue(written.exists, "what was typed has gone")
+
+        // Back to the templates, which are in the same sheet, and then out of it.
+        leave(by: app.navigationBars["New your own practice"].buttons.firstMatch, in: app)
+        let cancel = app.navigationBars["New exercise"].buttons["Cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: Self.uiTimeout), "no way out of the sheet")
+        XCTAssertFalse(added.waitForExistence(timeout: 1), "it came up over the sheet")
+        cancel.tap()
+        XCTAssertTrue(added.waitForExistence(timeout: Self.uiTimeout), "nothing said the song had been added")
+        added.buttons["OK"].tap()
     }
 }

@@ -27,6 +27,7 @@ extension HomeView {
         if UITestRuntime.isActive { return }
         if !artistIntakeSeen {
             showingIntake = true
+            root.isAskingFirst = true
             return
         }
         // Nobody's there. iOS builds Home in the background to start a widget's click (ADR 0405), so this is decided once
@@ -38,6 +39,7 @@ extension HomeView {
         if root.isOpeningTool || LoneClick.shared.isGoingAlone { return }
         if !artistNamePromptSeen, profiles.first?.artistName == nil, hasEarnedAName {
             showingNamePrompt = true
+            root.isAskingFirst = true
             return
         }
         maybeAskForReview()

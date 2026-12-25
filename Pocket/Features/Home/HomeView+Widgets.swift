@@ -60,38 +60,59 @@ extension HomeView {
 
 /// A click started outside, with Red Moon now in front (ADR 0405 D5).
 extension HomeView {
-    /// What Home would have said as it appeared, had anybody been there, it says now.
+    /// Whether there's nothing here but Home, and nothing on its way: no page, no cover, no file being read and nothing to say
+    /// about one. A sheet of Home's own is `RootNavigation.isHomeClear`'s to say.
+    var isQuiet: Bool {
+        canOpenSharedSong && root.playingShared == nil && !root.isReceiving && !root.isReading && !root.isWaiting
+    }
+
+    /// What Home would have said as it appeared, had anybody been there, it says now. Unless what was tapped is over it: an
+    /// invitation under a routine would be seen by nobody, and hold back every widget until it was.
     func comeToTheFront() {
         meetTheClick()
-        if appearedUnseen { maybeOfferProfileMoment() }
+        if appearedUnseen, isQuiet, root.isHomeClear { maybeOfferProfileMoment() }
     }
 
-    /// With nothing open but Home, the Metronome comes up with it, or there'd be a click and nothing on screen to stop it
-    /// by. Any other screen stays as it was left.
+    /// Red Moon is being left, or a click has started with it in front: is this its Home? Something that came and is waiting
+    /// for an answer doesn't change where it was, and nor does a first-run cover, which only Home has.
+    func noteWhereItsLeft() {
+        root.wasLeftAtHome = showingIntake || showingNamePrompt
+            || (canOpenSharedSong && root.playingShared == nil && (root.isReceiving || root.isHomeClear))
+    }
+
+    /// The Metronome comes up, or there'd be a click and nothing on screen to stop it by. Only if Red Moon was left at its
+    /// Home, so a click can be taken from one place to another, and only once Home is all there is: what brought Red Moon
+    /// forward comes first, and it can say so a moment after.
     func meetTheClick() {
-        // The same test a shared song has to pass, and no sheet either: Settings isn't closed for this. Nor is a tool that's
-        // on its way up for a button of its own.
-        guard LoneClick.shared.isGoingAlone, canOpenSharedSong, root.isHomeClear, !root.isOpeningTool else { return }
-        widgetDoors.open(.metronome)
-    }
-
-    /// A first-run cover has gone, and what was waiting behind it comes now: the door that was asked for, or a click.
-    func openWhatWaited() {
-        if widgetDoors.pending != nil { openFromWidget() } else { meetTheClick() }
+        guard LoneClick.shared.isGoingAlone, root.wasLeftAtHome, isQuiet, !root.isOpeningTool else { return }
+        root.onceHomeIsClear(after: .milliseconds(100)) {
+            // Straight there. The widget's door would start the click again if it had just been stopped.
+            if LoneClick.shared.isGoingAlone, isQuiet { root.openMetronome() }
+        }
     }
 }
 
-/// Runs `perform` each time Red Moon comes to the front, and `uncovered` once something that came from outside and stood over
-/// Home has closed. A modifier of its own, so that Home isn't drawn again for either.
+/// Says when Red Moon has come to the front and when it's being left, and when a click with no screen is there for Home to
+/// meet: something else has closed, or the click started with Red Moon in front, as the Action button's can. A modifier of its
+/// own, so that Home isn't drawn again as Red Moon comes and goes, or for the click.
 struct ComesToTheFront: ViewModifier {
-    let perform: () -> Void
-    let uncovered: () -> Void
+    let isQuiet: Bool
+    var click = LoneClick.shared
+    let arrived: () -> Void
+    let left: () -> Void
+    let meet: () -> Void
     @Environment(\.scenePhase) private var phase
-    @Environment(RootNavigation.self) private var root: RootNavigation?
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: phase, initial: true) { if phase == .active { perform() } }
-            .onChange(of: root?.coversClosed) { uncovered() }
+            .onChange(of: phase, initial: true) { before, phase in
+                if phase == .active { arrived() } else if before == .active { left() }
+            }
+            .onChange(of: isQuiet) { if isQuiet, phase == .active { meet() } }
+            .onChange(of: click.isGoingAlone) { _, isGoing in
+                guard isGoing, phase == .active else { return }
+                left()
+                meet()
+            }
     }
 }

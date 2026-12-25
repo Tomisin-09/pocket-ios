@@ -179,13 +179,17 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertFalse(told.isSilent)
     }
 
-    /// The gallery's example is the routine the app comes with, in the app's own words for it.
+    /// The gallery's example is the routine the app comes with, as the widget says it once it has a reminder.
     func testTheGallerysRoutineIsTheStarters() throws {
         let example = try XCTUnwrap(WidgetSnapshot.example.reminders?.routines.first)
-        let starter = try XCTUnwrap(RoutinePresets.specs.first { $0.slug == RoutinePresets.starterSlug })
-        XCTAssertEqual(example.name, starter.name)
-        XCTAssertEqual(example.symbols.count, starter.blocks.count)
-        XCTAssertTrue(example.size.hasPrefix("\(starter.blocks.count) blocks, about"))
+        let spec = try XCTUnwrap(RoutinePresets.specs.first { $0.slug == RoutinePresets.starterSlug })
+        let drills = PracticePresets.makeExercises(PracticePresets.firstRunSpecs)
+        let named = Dictionary(uniqueKeysWithValues: drills.map { ($0.name, $0) })
+        let starter = try XCTUnwrap(RoutinePresets.makeRoutine(spec, resolving: named))
+        XCTAssertEqual(starter.orderedItems.count, spec.blocks.count, "one of its drills isn't in the first run")
+        let real = WidgetSnapshot.RemindedRoutine(starter, schedule: example.schedule)
+        XCTAssertEqual([example.name, example.size, example.shortSize], [real.name, real.size, real.shortSize])
+        XCTAssertEqual(example.symbols, real.symbols)
     }
 
     // MARK: - The file

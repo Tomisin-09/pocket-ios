@@ -174,7 +174,8 @@ struct HomeView: View {
             .fullScreenCover(isPresented: $showingNamePrompt,
                              onDismiss: {
                                  artistNamePromptSeen = true
-                                 openWhatWaited()
+                                 root.isAskingFirst = false
+                                 openFromWidget()
                              },
                              content: { ArtistNamePromptSheet(profile: profiles.first) })
             // The first-launch curation intake (ADR 0113 S2). Offered once, before any name is
@@ -183,8 +184,9 @@ struct HomeView: View {
             .fullScreenCover(isPresented: $showingIntake,
                              onDismiss: {
                                  artistIntakeSeen = true
+                                 root.isAskingFirst = false
                                  seedAfterIntake()       // ADR 0248: the first run follows the answers
-                                 openWhatWaited()
+                                 openFromWidget()
                              },
                              content: { ArtistIntakeView() })
             .onAppear(perform: maybeOfferProfileMoment)
@@ -196,7 +198,8 @@ struct HomeView: View {
             // A widget or a Control Center button (ADR 0396): see `HomeView+Widgets`.
             .onChange(of: widgetDoors.pending) { _, _ in openFromWidget() }
             .onAppear(perform: openFromWidget)
-            .modifier(ComesToTheFront(perform: comeToTheFront, uncovered: meetTheClick))
+            .modifier(ComesToTheFront(isQuiet: isQuiet, arrived: comeToTheFront, left: noteWhereItsLeft,
+                                      meet: meetTheClick))
             // A song shared from another app (ADR 0273): see `HomeView+SharedSong`.
             .onAppear { homeIsOnTop = true }
             .onDisappear { homeIsOnTop = false }
@@ -265,10 +268,14 @@ struct HomeView: View {
         switch result {
         case .success(let urls):
             Task {
+                let arrivals = root.arrivals
                 let outcome = await importModel.run(urls: urls, into: context)
                 // One song: open it — importing a single file is the start of practising it. A batch
                 // reads under the import sheet, and closing it lands the user in the library to see
                 // what was added (`afterBatch`); if nothing was, the sheet has said why.
+                //
+                // Not over what a widget or a reminder has opened meanwhile: the song waits in the library.
+                guard root.arrivals == arrivals else { return }
                 if let song = importModel.takeSongToOpen(after: outcome) { openImported(song) }
             }
         case .failure(let error):

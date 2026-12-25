@@ -6,7 +6,7 @@ extension WidgetSnapshot.Reminders {
         let everyMorning = PracticeReminderPlan.Schedule(isOn: true, weekdays: Set(PracticeReminderPlan.weekdayRange),
                                                          hour: 7, minute: 30)
         return Self(routines: [WidgetSnapshot.RemindedRoutine(
-            id: UUID(), name: "Morning Routine", size: "6 blocks, about 7 minutes", shortSize: "6 blocks, ~7 min",
+            id: UUID(), name: "Morning Routine", size: "6 blocks, about 8 minutes", shortSize: "6 blocks, ~8 min",
             symbols: ["flame", "flame", "pause.fill", "arrow.up.and.down", "pause.fill", "stairs"],
             schedule: everyMorning)], isLocked: isLocked)
     }

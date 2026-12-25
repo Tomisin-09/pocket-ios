@@ -70,6 +70,15 @@ enum UITestRuntime {
     /// builds only, so no launch argument can open the plan on a build a player holds.
     static let planOverride = parsePlan(in: CommandLine.arguments)
 
+    /// Whether the App Store has yet to say (`-plan unanswered`). There's no plan until it has.
+    static let planIsUnanswered = parsePlanIsUnanswered(in: CommandLine.arguments)
+
+    static func parsePlanIsUnanswered(in arguments: [String]) -> Bool {
+        guard parsePlan(in: arguments) != nil, let flag = arguments.firstIndex(of: UITestHooks.planArgument),
+              arguments.indices.contains(flag + 1) else { return false }
+        return arguments[flag + 1] == UITestHooks.planUnanswered
+    }
+
     /// The file whose first save should fail, when a UI test names one (`UITestHooks.failSaveInArgument`).
     /// `nil` in every normal launch. `ModelContext.saveOrLog` reads it in Debug builds only.
     static let failingSaveFile = parseFailSaveIn(in: CommandLine.arguments)
@@ -90,7 +99,7 @@ enum UITestRuntime {
               arguments.index(after: flag) < arguments.endIndex
         else { return .payOnce }
         switch arguments[arguments.index(after: flag)] {
-        case UITestHooks.planFree: return PlanAccess.none
+        case UITestHooks.planFree, UITestHooks.planUnanswered: return PlanAccess.none
         case UITestHooks.planMonthly: return .monthly
         default: return .payOnce
         }

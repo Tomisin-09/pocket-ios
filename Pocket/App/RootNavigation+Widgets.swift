@@ -39,10 +39,14 @@ extension RootNavigation {
     ///
     /// A sheet of the root's own that comes up meanwhile, *Add this routine?*, stays until it's answered. Then nothing
     /// runs: a click, or a microphone, that starts by itself behind it is worse than tapping the widget again.
-    func onceHomeIsClear(within tries: Int = 100, _ action: @escaping @MainActor () -> Void) {
+    ///
+    /// `pause`: how long to leave before the first look, for something else that may be about to open.
+    func onceHomeIsClear(after pause: Duration = .zero, within tries: Int = 100,
+                         _ action: @escaping @MainActor () -> Void) {
         isOpeningTool = true
         Task {
             defer { isOpeningTool = false }
+            if pause > .zero { try? await Task.sleep(for: pause) }
             for _ in 0..<tries {
                 if isHomeClear { return action() }
                 try? await Task.sleep(for: .milliseconds(50))
@@ -52,14 +56,31 @@ extension RootNavigation {
 
     var isHomeClear: Bool { isClear(above: 0) }
 
+    /// Whether nothing stands over the page that's up: no sheet, no cover and no alert.
+    var isUncovered: Bool { stack?.presentedViewController == nil }
+
+    /// Whether something does, or is about to: a cover has been asked for, or a widget's tap is closing one to open the next.
+    var isTaken: Bool {
+        !isUncovered || isOpeningTool || isAskingFirst
+            || showingMetronome || playingShared != nil || playingRoutine != nil
+    }
+
+    /// Returns once nothing has for two looks in a row, since one sheet can close to make way for another.
+    func untilNothingIsUp(pause: () async -> Void = { try? await Task.sleep(for: .milliseconds(200)) }) async {
+        var clear = 0
+        while clear < 2, !Task.isCancelled {
+            await pause()
+            clear = isTaken ? 0 : clear + 1
+        }
+    }
+
     /// Whether this place is what's on screen, with nothing over it.
     func isClear(at place: HomePlace) -> Bool { path == [place] && isClear(above: 1) }
 
     /// Whether nothing is open above the first `places` pages after Home: no page, no sheet and no cover.
     private func isClear(above places: Int) -> Bool {
         guard let stack else { return true }    // before the first screen has been drawn there's nothing over it
-        return stack.presentedViewController == nil && stack.viewControllers.count <= places + 1
-            && stack.transitionCoordinator == nil
+        return isUncovered && stack.viewControllers.count <= places + 1 && stack.transitionCoordinator == nil
     }
 }
 

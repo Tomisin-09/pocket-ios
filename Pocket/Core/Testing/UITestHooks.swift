@@ -179,6 +179,8 @@ enum UITestHooks {
     /// `-plan`'s values.
     static let planFree = "free"
     static let planMonthly = "monthly"
+    /// The App Store hasn't answered, as at the start of every launch a player makes, and never does.
+    static let planUnanswered = "unanswered"
     /// The wall's headline (ADR 0256 D3). Its words change for a returning player (D4), so a test
     /// finds the wall by this rather than by what it says.
     static let planWallHeadline = "plan.wallHeadline"

@@ -65,7 +65,7 @@ final class PlanStore {
         // A build for the developer's phone is fixed the same way (`developerUnlock`).
         if let forced = UITestRuntime.planOverride ?? Self.developerUnlock {
             access = forced
-            hasResolved = true
+            hasResolved = !UITestRuntime.planIsUnanswered
             previewPrices = nil
             readsEntitlements = false
             loadsProducts = true

@@ -2250,16 +2250,21 @@ Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
   the stack already has leaves a cover of the hub's own standing (`isClear(at:)` says when there's nothing to do).
 - **The click with no screen (`LoneClick`, ADR 0405).** The Metronome widget's toggle and its Control Center switch run an
   `AudioPlaybackIntent`, which iOS performs in the app's process, launching it in the background if it has to. The intents are
-  compiled into both targets and only call `ClickSwitch.flip`, which `PocketApp.init` connects to `LoneClick.shared`: the open
-  Metronome's engine while there is one (`opened` / `closed`, from `MetronomeView`), and otherwise an engine of its own, started
-  from `LastPlayedClick`. `MetronomeView` takes that engine over when it opens (`handOver`, inside its `@MadeOnce`), so the beat
-  carries on. `NowPlayingController.givesWay` ends it when another producer plays, and `AudioPlumbing.ensureRecordSession` when
-  something is about to listen, which is the one way a take and the tuner open the microphone. Both leave the audio session on
-  (`stop(leavingSession:)`), because a take's player holds no claim on it. `StandaloneMetronomeEngine.onTransport` fires with the
-  app in the background, where a view's `onChange` may wait, and each change is written to the widgets' file with the two buttons
-  drawn again. A pause ends it, leaving a claim on the lock screen whose ▶ starts another. Launched for a press, the app gets its scene
-  too, in the background, and Home appears before the intent runs: `maybeOfferProfileMoment` holds its invitation and its App
-  Store question back until `comeToTheFront`.
+  compiled into both targets and only call `ClickSwitch.flip`, which `PocketApp.init` connects to `LoneClick.shared`: the newest
+  open Metronome's engine while there is one (`opened` / `closed`, from `MetronomeView`), and otherwise an engine of its own,
+  started from `LastPlayedClick`. `MetronomeView` takes that engine over when it opens (`handOver`, inside its `@MadeOnce`), so
+  the beat carries on. `NowPlayingController.givesWay` ends it when another producer plays, and `AudioPlumbing.ensureRecordSession`
+  when something is about to listen, which is the one way a take and the tuner open the microphone. Both leave the audio session on
+  (`stop(leavingSession:)`), because a take's player holds no claim on it. While it plays, the hub puts what is only opened beneath
+  it (`NowPlayingClaims.claim(_:beneath:)`), and before it starts it calls `NowPlayingHub.pauseAll()`, as everything that plays over
+  other screens does. `StandaloneMetronomeEngine.onTransport` fires as the transport or a ramp's tempo changes, with the app in the
+  background too, where a view's `onChange` may wait, and each change is written to the widgets' file with the two buttons drawn
+  again. A pause ends it, leaving a claim on the lock screen whose ▶ starts another.
+- **Home and that click (`ComesToTheFront`, ADR 0405 D5).** Launched for a press, the app gets its scene too, in the background,
+  and Home appears before the intent runs: `maybeOfferProfileMoment` holds its invitation and its App Store question back until
+  `comeToTheFront`. As the app is left Home notes whether it was all there was (`RootNavigation.wasLeftAtHome`), and from then on
+  `meetTheClick` opens the Metronome whenever Home `isQuiet` with a click going: as the app comes forward, as a page or a cover
+  closes, and once a file that arrived has been read (`isReading`), had its turn (`isWaiting`) and been answered (`isReceiving`).
 - **Glossary** (`GlossaryView`) is a searchable, area-grouped static terms sheet over the pure
   `GlossaryTerm` catalog (`GlossaryTerm.all`). Filtering is the pure `matches(_:)`/`matching(_:)` (case-
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective
@@ -3181,6 +3186,12 @@ true (ADR 0150 §118-121).
   so a tapped reminder can close it), over whatever
   screen is up, closed by the player's own back chevron. The
   share extension stays off for audio, which `ShareActivationRuleTests` pins.
+- **Everything this host shows waits its turn** (`WaitsItsTurn`, ADR 0406 D5): its four alerts and its preview sheet come up once
+  nothing stands over the page (`RootNavigation.isTaken`, looked at until it's been clear twice running, and before Home has been
+  drawn; Home's first-run covers count from when they're asked for, by `isAskingFirst`) and one at a time. iOS
+  closes a cover to show an alert of the root's, and drops both of two asked for together. `isWaiting` is up meanwhile, and holds
+  nothing back but the Metronome that comes up for a click with no screen; `isReceiving` is up while one of them is on screen, and
+  a widget's tap leaves that alone. **A new message or sheet on the root goes through it**, as a new `Kind`.
 - **And the archive can be read back** (ADR 0188 S3), which closes the loop ADR 0181 named as
   half-open in its own Consequences. Five pieces, each pure until the last:
   - **`ZipArchiveReader`** is ours, and D8 argues why: `NSFileCoordinator` gives zipping out and has

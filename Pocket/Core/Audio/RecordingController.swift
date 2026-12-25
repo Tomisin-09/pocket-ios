@@ -380,7 +380,8 @@ final class RecordingController {
     func holdRecordSession() {
         guard !holdsSession else { return }
         holdClaim.take()
-        AudioPlumbing.configureRecordSession(label: "take")
+        // Asserted, as before a take: a block's click can be switched on with a take rolling, and its session is this one.
+        AudioPlumbing.ensureRecordSession(label: "take")
         holdsSession = true
     }
 

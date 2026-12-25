@@ -49,7 +49,7 @@ final class StandaloneMetronomeEngine {
     private(set) var transport: Transport = .stopped {
         didSet { if transport != oldValue { onTransport?() } }
     }
-    /// Fired as the transport changes, with the app in front or not: behind, a view's `onChange` may wait (ADR 0405).
+    /// Fired as the transport changes, or a ramp the tempo, with the app in front or not (ADR 0405 D9).
     @ObservationIgnored var onTransport: (() -> Void)?
     /// When it last started.
     @ObservationIgnored private(set) var startedAt: Date?
@@ -374,7 +374,7 @@ final class StandaloneMetronomeEngine {
             let elapsedBars = Int(automatorBarsElapsed)
             let ramp = activeRamp
             let target = ramp.bpm(elapsedBars: elapsedBars, elapsedSeconds: automatorSecondsElapsed)
-            if applyAutomatorTempo(target) { pushNowPlaying() }
+            if applyAutomatorTempo(target) { pushNowPlaying(); onTransport?() }
             // The climb has a defined end — finish at the top rather than run on (ADR 0043/0045).
             if ramp.isFinished(elapsedBars: elapsedBars, elapsedSeconds: automatorSecondsElapsed) {
                 finishRamp()

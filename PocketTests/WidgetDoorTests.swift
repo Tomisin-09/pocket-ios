@@ -186,22 +186,61 @@ final class WidgetDoorTests: XCTestCase {
         for _ in 0..<50 where root.isOpeningTool { await Task.yield() }
         XCTAssertFalse(root.isOpeningTool, "one that never opened holds Home back for good")
     }
+}
 
-    /// Something that stood over Home has closed, so Home looks for a click it hasn't met (ADR 0405 D5): once for each, and
-    /// not as Home appears.
-    func testHomeHearsThatACoverHasClosed() async throws {
-        final class Heard { var times = 0 }
-        let root = RootNavigation(), heard = Heard()
-        let shown = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
-        let window = UIWindow(windowScene: shown)
-        defer { window.isHidden = true }
-        window.rootViewController = UIHostingController(rootView: Color.clear
-            .modifier(ComesToTheFront(perform: {}, uncovered: { heard.times += 1 })).environment(root))
-        window.isHidden = false
-        for times in 0..<3 {
-            try await Task.sleep(for: .milliseconds(200))
-            XCTAssertEqual(heard.times, times)
-            root.coverClosed()
+/// When Home looks for a click it hasn't met (ADR 0405 D5). The click here is the test's own: Red Moon itself is running under
+/// it, and its Home would open the Metronome on the shared one.
+@MainActor
+final class ComesToTheFrontTests: LoneClickTestCase {
+
+    @Observable
+    @MainActor
+    final class Shown {
+        var phase = ScenePhase.background
+        var isQuiet = true
+        @ObservationIgnored var heard: [String] = []
+    }
+
+    private struct Home: View {
+        let shown: Shown
+        let click: LoneClick
+
+        var body: some View {
+            Color.clear
+                .modifier(ComesToTheFront(isQuiet: shown.isQuiet, click: click,
+                                          arrived: { shown.heard.append("arrived") },
+                                          left: { shown.heard.append("left") }, meet: { shown.heard.append("meet") }))
+                .environment(\.scenePhase, shown.phase)
         }
+    }
+
+    func testHomeHearsEachMomentAClickMayNeedItsMetronome() async throws {
+        let shown = Shown(), click = makeClick()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Home(shown: shown, click: click))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        func hears(_ expected: [String], as moment: String, _ happens: () -> Void) async {
+            shown.heard = []
+            happens()
+            try? await Task.sleep(for: .milliseconds(150))
+            XCTAssertEqual(shown.heard, expected, moment)
+        }
+        await hears([], as: "launched in the background") {}
+        await hears([], as: "a click there, with nobody to meet it") { click.turn(on: true) }
+        await hears([], as: "something closing there") { shown.isQuiet = false }
+        await hears([], as: "and Home with it") { shown.isQuiet = true }
+        await hears([], as: "on its way to the front") { shown.phase = .inactive }
+        await hears(["arrived"], as: "in front") { shown.phase = .active }
+        await hears([], as: "something opened") { shown.isQuiet = false }
+        await hears(["meet"], as: "and closed again") { shown.isQuiet = true }
+        await hears([], as: "the click stopped") { click.turn(on: false) }
+        // As the Action button can.
+        await hears(["left", "meet"], as: "a click started in front") { click.turn(on: true) }
+        await hears(["left"], as: "Control Center coming down, or the app being left") { shown.phase = .inactive }
+        await hears([], as: "and gone") { shown.phase = .background }
+        click.end()
     }
 }

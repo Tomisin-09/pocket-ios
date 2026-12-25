@@ -9,6 +9,8 @@
   way out of every screen, and where a screen says what it's holding), 0273 D3 (a shared song, which waits for its
   *Open* and then stands over everything).
 - **Amended by:** ADR 0400 (2026-12-24) — **D6**: closing one of those screens by hand asks as well.
+- **Amended by:** ADR 0406 (2026-12-25) — **D3**: a shared song open over the routine's page is what you're in, so the tap closes
+  it and goes back to the page. A page being edited is still left alone.
 - **Schema:** none.
 
 ## Context

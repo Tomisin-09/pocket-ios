@@ -87,6 +87,33 @@ final class NowPlayingClaimsTests: XCTestCase {
         XCTAssertTrue(claims.isEmpty)
     }
 
+    /// What has only been opened can go in under a click with no screen (ADR 0405 D7), and it's there when the click has gone.
+    func testAClaimCanGoInUnderAnother() {
+        var claims = NowPlayingClaims<String>()
+        claims.claim("click")
+        _ = claims.update("click", to: state("Metronome"))
+        claims.claim("song", beneath: "click")
+        XCTAssertEqual(claims.owners, ["song", "click"])
+        XCTAssertEqual(claims.update("song", to: state("Binta", playing: false)), .unchanged)
+        claims.claim("song", beneath: "click")
+        XCTAssertEqual(claims.owners, ["song", "click"], "twice, or on top")
+        _ = claims.update("song", to: state("Binta", playing: false))
+        XCTAssertEqual(claims.release("click"), .show(state("Binta", playing: false)))
+        claims.claim("take", beneath: "click")
+        XCTAssertEqual(claims.owners, ["song", "take"], "there's no click to go under")
+    }
+
+    func testWhetherSomeoneIsPlayingIsWhatTheyLastSaid() {
+        var claims = NowPlayingClaims<String>()
+        claims.claim("click")
+        XCTAssertFalse(claims.isPlaying("click"), "it has said nothing yet")
+        _ = claims.update("click", to: state("Metronome"))
+        XCTAssertTrue(claims.isPlaying("click"))
+        _ = claims.update("click", to: state("Metronome", playing: false))
+        XCTAssertFalse(claims.isPlaying("click"))
+        XCTAssertFalse(claims.isPlaying("gone"))
+    }
+
     // MARK: - PlayClock
 
     func testThePlayClockCountsOnlySoundingTime() {
@@ -135,8 +162,8 @@ final class NowPlayingHubTests: XCTestCase {
     /// What the producers heard. A class, so `@MainActor` closures (inferred `@Sendable`) can append.
     private final class Heard { var lines: [String] = [] }
 
-    private func state(_ title: String) -> NowPlayingState {
-        NowPlayingState(title: title, artist: "", duration: 0, elapsedTime: 0, isPlaying: true, speed: 1)
+    private func state(_ title: String, playing: Bool = true) -> NowPlayingState {
+        NowPlayingState(title: title, artist: "", duration: 0, elapsedTime: 0, isPlaying: playing, speed: 1)
     }
 
     private func producer(_ name: String, into heard: Heard) -> NowPlayingController {
@@ -182,6 +209,38 @@ final class NowPlayingHubTests: XCTestCase {
         song.update(state("Binta"))
         XCTAssertEqual(heard.lines, ["click leaves"], "it had gone")
         song.teardown()
+    }
+
+    /// While it goes it keeps the lock screen from what has only been opened. Once it has a screen it's a producer like any
+    /// other: it leaves for nobody, and what comes next is on top (ADR 0405 D5, D7).
+    func testWhatGivesWayKeepsTheLockScreenUntilItHasAScreen() {
+        let heard = Heard()
+        let click = producer("click", into: heard)
+        click.givesWay { heard.lines.append("click leaves") }
+        click.update(state("Metronome"))
+        let song = producer("song", into: heard)
+        song.update(state("Binta", playing: false))
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Metronome")
+        XCTAssertTrue(NowPlayingHub.shared.perform(.pause))
+        XCTAssertEqual(heard.lines, ["click pause"])
+
+        click.givesWay(nil)
+        let take = producer("take", into: heard)
+        take.update(state("Take"))
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Take")
+        XCTAssertEqual(heard.lines, ["click pause"], "it left its own screen")
+        for one in [take, click, song] { one.teardown() }
+    }
+
+    /// The one on top can be a take that has run out, over a click that hasn't.
+    func testPausingEverythingReachesTheOnesUnderneath() {
+        let heard = Heard()
+        let click = producer("click", into: heard), take = producer("take", into: heard)
+        NowPlayingHub.shared.pauseAll()
+        XCTAssertEqual(heard.lines.sorted(), ["click pause", "take pause"])
+        for one in [take, click] { one.teardown() }
+        NowPlayingHub.shared.pauseAll()
+        XCTAssertEqual(heard.lines.count, 2, "they had let go")
     }
 
     /// A late push from a producer that already let go (a playhead tick after stop) brings nothing back.

@@ -126,6 +126,47 @@ final class LoneClickTests: LoneClickTestCase {
         click.closed(engine)
     }
 
+    /// On an iPad one opened from a song can stand over the one opened from Home, and closing it leaves that one.
+    func testOfTwoOpenItsTheNewestAndThenTheOneThatsLeft() {
+        let click = makeClick(), made = StandaloneMetronomeEngine.madeSoFar
+        let first = StandaloneMetronomeEngine(band: .metronome), second = StandaloneMetronomeEngine(band: .metronome)
+        click.opened(first)
+        click.opened(second)
+        click.turn(on: true)
+        XCTAssertEqual([first, second].map(\.isPlaying), [false, true])
+        second.stop()
+        click.closed(second)
+        click.turn(on: true)
+        XCTAssertEqual([first, second].map(\.isPlaying), [true, false])
+        XCTAssertEqual(StandaloneMetronomeEngine.madeSoFar, made + 2, "a click with no screen under an open Metronome")
+        first.stop()
+        click.closed(first)
+    }
+
+    /// A ramp moves the tempo with nobody pressing anything, and the widget says the tempo (ADR 0405 D9).
+    func testARampsTempoReachesTheWidgets() async throws {
+        let click = makeClick(), engine = StandaloneMetronomeEngine(band: .metronome)
+        click.opened(engine)
+        engine.run(ramp: CommandRamp(working: 240, command: 260, target: 280, warmupSteps: 1, intervalCount: 1,
+                                     unit: .bars, dwellIntervals: 1, includeBackoff: false))
+        await until { said?.bpm == 240 }
+        XCTAssertEqual(said?.bpm, 240)
+        await until { engine.bpm > 240 }        // a bar counted in, and a bar of the first tempo
+        XCTAssertGreaterThan(engine.bpm, 240)
+        await until { said?.bpm == engine.bpm }
+        XCTAssertEqual(said?.bpm, engine.bpm)
+
+        engine.pause()
+        await until { said?.isOn == nil }
+        XCTAssertNil(said?.isOn)
+        XCTAssertGreaterThan(engine.bpm, 240)
+        XCTAssertEqual(said?.bpm, engine.bpm, "▶ goes on at the tempo it was paused at")
+        engine.stop()
+        await until { said?.bpm == 90 }
+        XCTAssertEqual(said?.bpm, 90, "stopped, ▶ starts it as it last played")
+        click.closed(engine)
+    }
+
     /// Opened from a song, at the song's tempo: nothing is taken over.
     func testAMetronomeWithATempoOfItsOwnEndsTheOneThatWasGoing() {
         let click = makeClick()
@@ -217,17 +258,26 @@ class LoneClickTestCase: XCTestCase {
     var defaults: UserDefaults!
     var logged: [DateInterval] = []
     var redrawn = 0
+    /// Whether the drone, the chords and the drums are on, which the whole suite and the simulator share. A drone fades for a
+    /// second after the click stops, and holds the audio session for as long.
+    private static let bandKeys = [AppSettings.Key.droneOn, AppSettings.Key.chordsOn, AppSettings.Key.grooveOn]
+    private var band: [String: Any] = [:]
 
     override func setUp() async throws {
         folder = FileManager.default.temporaryDirectory.appending(path: "click-\(UUID().uuidString)")
         defaults = try XCTUnwrap(UserDefaults(suiteName: "LoneClickTests-\(UUID().uuidString)"))
         logged = []
         redrawn = 0
+        for key in Self.bandKeys {
+            band[key] = UserDefaults.standard.object(forKey: key)
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 
     override func tearDown() async throws {
         AudioPlumbing.refusesSound = false
         try? FileManager.default.removeItem(at: folder)
+        for key in Self.bandKeys { UserDefaults.standard.set(band[key], forKey: key) }  // `nil` takes it out
     }
 
     func makeClick(isRecording: @escaping @MainActor () -> Bool = { false }) -> LoneClick {

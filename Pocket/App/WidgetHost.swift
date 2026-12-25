@@ -7,6 +7,7 @@ import WidgetKit
 /// already away, so that writes it too. Whether the click is going, `LoneClick` says as it happens (ADR 0405).
 private struct WidgetHost: ViewModifier {
     let folder: () -> URL?
+    let ask: @MainActor () async -> NotificationPermission
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     /// The theme the app draws in, as `MoonThemeHost` above it sets it.
@@ -21,7 +22,7 @@ private struct WidgetHost: ViewModifier {
         content
             .onChange(of: phase, initial: true) { before, phase in
                 switch phase {
-                case .active: Task { permission = await NotificationAuthorization.current() }
+                case .active: Task { permission = await ask() }
                 // Not at a launch that's already in the background, as one for the click's button is: nothing is being left.
                 case .background where before != .background: write()
                 default: break
@@ -35,7 +36,7 @@ private struct WidgetHost: ViewModifier {
     private func write() {
         guard let folder = folder() else { return }
         var snapshot = WidgetSnapshot(context: context, theme: theme)
-        snapshot.click.isOn = LoneClick.shared.isGoing ? true : nil
+        snapshot.click = LoneClick.shared.whatTheButtonsSay
         if let reminder {
             typealias Reminders = WidgetSnapshot.Reminders
             let before = WidgetSnapshot.read(from: folder)?.reminders, planHasAnswered = plan?.hasResolved ?? true
@@ -43,6 +44,7 @@ private struct WidgetHost: ViewModifier {
                 reminder, in: context,
                 isLocked: Reminders.answered(planHasAnswered ? !plan.planIsOn : nil, before: before?.isLocked),
                 isSilent: Reminders.answered(permission.map { $0 == .denied }, before: before?.isSilent))
+                .dated(from: before, at: .now)
         }
         if (try? snapshot.write(to: folder)) == true {
             WidgetCenter.shared.reloadAllTimelines()
@@ -53,8 +55,11 @@ private struct WidgetHost: ViewModifier {
 }
 
 extension View {
-    /// Install the widgets' app half (once, at the root).
-    func widgetHost(writingTo folder: @escaping () -> URL? = { WidgetSnapshot.folder() }) -> some View {
-        modifier(WidgetHost(folder: folder))
+    /// Install the widgets' app half (once, at the root). A test hands it a folder, and what iOS says about notifications.
+    func widgetHost(writingTo folder: @escaping () -> URL? = { WidgetSnapshot.folder() },
+                    permission: @escaping @MainActor () async -> NotificationPermission = {
+                        await NotificationAuthorization.current()
+                    }) -> some View {
+        modifier(WidgetHost(folder: folder, ask: permission))
     }
 }

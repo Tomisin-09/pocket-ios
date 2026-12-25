@@ -30,14 +30,23 @@ final class RootNavigation {
     private(set) var shownTuners: Set<UUID> = []
     /// The click a widget asked for, until the Metronome takes it.
     private(set) var clickRequest: ClickRequest?
-    /// Something that arrived is waiting for an answer: its preview, *Added*, or why it couldn't be opened.
+    /// Something that arrived is up, waiting for an answer: its preview, *Added*, or why it couldn't be opened.
     var isReceiving = false
+    /// A file that arrived is still being read, and what it holds comes up when it has been.
+    var isReading = false
+    /// Something that arrived has something to say, and it's waiting for what's up to close (`WaitsItsTurn`).
+    var isWaiting = false
+    /// Home is asking its first-run questions, or for a name, or it's about to.
+    var isAskingFirst = false
     /// Something a widget opens is on its way through Home, which has nothing of its own to offer until it's been.
     var isOpeningTool = false
     /// Goes up when the song on screen is asked for, for a metronome opened from it to make way.
     private(set) var songCalls = 0
-    /// Goes up once something that came from outside and stood over Home has closed (ADR 0405 D5).
-    private(set) var coversClosed = 0
+    /// Goes up each time something outside Red Moon opens a place: a widget, a reminder, something just sent. A song that was
+    /// still being imported as it did stays in the library.
+    @ObservationIgnored private(set) var arrivals = 0
+    /// Whether Red Moon was at its Home, with nothing open, when it was last left (ADR 0405 D5).
+    @ObservationIgnored var wasLeftAtHome = true
 
     /// Home's `UINavigationController`, found by `EnclosingStack`. Weak: SwiftUI owns it.
     @ObservationIgnored weak var stack: UINavigationController?
@@ -126,7 +135,6 @@ final class RootNavigation {
     func tunerDisappeared(on id: UUID) { shownTuners.remove(id) }
 
     func callForSong() { songCalls += 1 }
-    func coverClosed() { coversClosed += 1 }
 
     func startClick(_ request: ClickRequest) { clickRequest = request }
     func takeClickRequest() -> ClickRequest? {
@@ -154,8 +162,12 @@ final class RootNavigation {
         holds.contains { $0.sheet?.playing == routineUID && $0.question != nil }
     }
 
-    /// Whether the person is in this routine: on its page, editing it or playing it.
-    func isBusy(with routineUID: UUID) -> Bool { holds.contains { $0.routineUID == routineUID } }
+    /// Whether the person is in this routine: on its page, editing it or playing it. Not with a shared song over a page they're
+    /// only reading: the song goes, and there it is. One they're editing counts all the same. Asked to leave it for itself, it
+    /// would stay up, still being edited, with the pictures they'd added deleted.
+    func isBusy(with routineUID: UUID) -> Bool {
+        holds.contains { $0.routineUID == routineUID && ($0.question != nil || playingShared == nil) }
+    }
 
     /// Whether this routine is being played, between its first block and its last.
     func isPlaying(_ routineUID: UUID) -> Bool {
@@ -179,6 +191,7 @@ final class RootNavigation {
         then arrive: @escaping @MainActor () -> Void) {
         let leave: @MainActor () -> Void = { [weak self] in
             self?.makeWay()
+            self?.arrivals += 1
             arrive()
         }
         guard let question else { return leave() }

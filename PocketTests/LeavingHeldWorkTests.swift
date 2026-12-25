@@ -86,6 +86,40 @@ final class LeavingHeldWorkTests: XCTestCase {
         XCTAssertFalse(root.isBusy(with: routine))
     }
 
+    /// A shared song opened over the routine's page is what's on screen, and the reminder closes it to get back.
+    func testAPageUnderASharedSongIsntWhereYouAre() {
+        let root = RootNavigation(), routine = UUID()
+        root.hold(UUID(), asking: nil, in: routine) {}
+        root.playingShared = Song.sample()
+        XCTAssertFalse(root.isBusy(with: routine), "the tap did nothing, with a song in front")
+        root.playingShared = nil
+        XCTAssertTrue(root.isBusy(with: routine))
+    }
+
+    /// With something on it to lose, it is: left for its own sake, it could stay up with its edits gone.
+    func testAnEditUnderASharedSongIsLeftAlone() {
+        for question in [LeaveQuestion.unsaved(LeaveWarning.changes), .routine] {
+            let root = RootNavigation(), routine = UUID()
+            root.hold(UUID(), asking: question, in: routine) {}
+            root.playingShared = Song.sample()
+            XCTAssertTrue(root.isBusy(with: routine))
+            XCTAssertFalse(root.isBusy(with: UUID()))
+        }
+    }
+
+    /// An import that finishes after one of these opened something leaves its song in the library. One that asked and was told
+    /// to stay opened nothing.
+    func testOnlyWhatOpenedSomethingCountsAsAnArrival() {
+        let root = RootNavigation(), reminder = Reminder(), screen = UUID()
+        reminder.tap(root)
+        XCTAssertEqual(root.arrivals, 1)
+        root.hold(screen, asking: .routine) { root.release(screen) }
+        reminder.tap(root)
+        XCTAssertEqual(root.arrivals, 1, "before the answer")
+        reminder.leave?()
+        XCTAssertEqual(root.arrivals, 2)
+    }
+
     func testOnlyWorkKeepsASheetOpenOrARoutineWaiting() {
         let root = RootNavigation(), page = UUID(), playing = UUID()
         let sheet = RootNavigation.Sheet(id: UUID(), playing: playing)
@@ -186,6 +220,20 @@ final class LeavingHeldWorkTests: XCTestCase {
         }
     }
 
+    @MainActor @Observable fileprivate final class Arrived {
+        var wanted: [WaitsItsTurn.Kind] = []
+        var shown: WaitsItsTurn.Kind?
+        var isThere = false
+    }
+
+    private struct Door: View {
+        @Bindable var arrived: Arrived
+        var body: some View {
+            Color.clear.modifier(WaitsItsTurn(wanted: arrived.wanted, shown: $arrived.shown))
+                .onAppear { arrived.isThere = true }
+        }
+    }
+
     @MainActor @Observable fileprivate final class Pages {
         var path: [Int] = []
         var sheetHasWork = false
@@ -200,6 +248,113 @@ final class LeavingHeldWorkTests: XCTestCase {
                     .navigationDestination(for: Int.self) { _ in Text("Over it") }
             }
         }
+    }
+}
+
+/// **What arrived waits its turn** (ADR 0406 D5).
+extension LeavingHeldWorkTests {
+    /// Nothing that arrives comes up over what's open (ADR 0406 D5): iOS would close that to make room. And until it can be
+    /// seen it holds no widget's tap back.
+    func testWhatArrivedComesUpOnceNothingElseIs() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation(), arrived = Arrived()
+        let stack = UINavigationController(rootViewController: UIViewController())
+        let door = UIHostingController(rootView: Door(arrived: arrived).environment(root))
+        let screens: [UIViewController] = [stack, door]
+        let windows = screens.map { screen in
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = screen
+            window.isHidden = false
+            return window
+        }
+        defer { windows.forEach { $0.isHidden = true } }
+        root.stack = stack
+        try await settle { arrived.isThere }
+        for closes in [true, false] {
+            stack.present(UIViewController(), animated: false)
+            arrived.wanted = [.landed]
+            try await settle { root.isWaiting }
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertTrue(root.isWaiting)
+            XCTAssertNil(arrived.shown, "it came up over what was open")
+            XCTAssertEqual(root.answer(to: .metronome), .open, "a tap does nothing, and there's nothing to see why")
+
+            if closes { stack.dismiss(animated: false) } else { arrived.wanted = [] }
+            try await settle { !root.isWaiting }
+            XCTAssertFalse(root.isWaiting)
+            XCTAssertEqual(arrived.shown, closes ? .landed : nil)
+            XCTAssertEqual(root.isReceiving, closes)
+            arrived.wanted = []
+            try await settle { arrived.shown == nil && !root.isReceiving }
+            XCTAssertNil(arrived.shown, "it's been answered")
+            XCTAssertFalse(root.isReceiving)
+        }
+    }
+
+    /// Of two at once iOS shows neither, and every widget would wait for an answer nobody could give.
+    func testTwoThatArriveComeUpOneAfterTheOther() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation(), arrived = Arrived(), window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Door(arrived: arrived).environment(root))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await settle { arrived.isThere }
+        arrived.wanted = [.preview]
+        try await settle { arrived.shown != nil }
+        arrived.wanted = [.landed, .preview]        // while the preview is being read
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(arrived.shown, .preview, "it was closed to make way")
+        arrived.wanted = [.landed]
+        try await settle { arrived.shown == .landed }
+        XCTAssertEqual(arrived.shown, .landed)
+
+        // **Open** on it asks for a song's cover, and a widget's tap for another. The next one waits for any of them.
+        let covers: [(Bool) -> Void] = [{ root.playingShared = $0 ? Song.sample() : nil },
+                                        { root.playingRoutine = $0 ? Routine(name: "Morning") : nil },
+                                        { root.showingMetronome = $0 }, { root.isAskingFirst = $0 }]
+        for ask in covers {
+            ask(true)
+            arrived.wanted = [.preview]
+            try await settle { root.isWaiting }
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertNil(arrived.shown, "it came up as the cover did")
+            ask(false)
+            try await settle { arrived.shown != nil }
+            XCTAssertEqual(arrived.shown, .preview)
+            arrived.wanted = []
+            try await settle { arrived.shown == nil && !root.isReceiving }
+        }
+    }
+
+    /// Red Moon opened by a file it was sent, for the first time. The file's there before Home is, and Home has questions to ask.
+    func testWhatOpenedRedMoonWaitsForItsFirstQuestions() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let root = RootNavigation(), arrived = Arrived(), window = UIWindow(windowScene: scene)
+        arrived.wanted = [.preview]
+        window.rootViewController = UIHostingController(rootView: Door(arrived: arrived).environment(root))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        try await settle { root.isWaiting || arrived.shown != nil }
+        XCTAssertNil(arrived.shown, "it came up as the questions did")
+        XCTAssertTrue(root.isWaiting, "Home counts as quiet, with something on its way")
+        root.isAskingFirst = true
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertNil(arrived.shown, "it came up over the questions")
+        root.isAskingFirst = false
+        try await settle { arrived.shown != nil }
+        XCTAssertEqual(arrived.shown, .preview)
+        XCTAssertTrue(root.isReceiving)
+    }
+
+    /// One sheet can close to make way for the next.
+    func testAMomentWithNothingUpIsntItsTurn() async {
+        let root = RootNavigation(), isUp = [true, false, true, false, false]
+        var looks = 0
+        await root.untilNothingIsUp {
+            root.isOpeningTool = looks < isUp.count && isUp[looks]
+            looks += 1
+        }
+        XCTAssertEqual(looks, isUp.count)
     }
 }
 

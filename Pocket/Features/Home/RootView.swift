@@ -15,7 +15,7 @@ struct RootView: View {
         // A phone's Metronome, over Home. An iPad's window can turn into a phone's and back with it up.
         .fullScreenCover(isPresented: $root.showingMetronome) { MetronomeView() }
         // A routine started from its widget (ADR 0406). The widget can be older than the plan's end, so the wall is here too.
-        .fullScreenCover(item: $root.playingRoutine, onDismiss: root.coverClosed) { routine in
+        .fullScreenCover(item: $root.playingRoutine) { routine in
             PlanGated(.routine, presentation: .modal) { RoutinePlayerView(routine: routine) }
         }
         // The inbound door for shared routines (ADR 0188 S2) — `.onOpenURL` plus the one

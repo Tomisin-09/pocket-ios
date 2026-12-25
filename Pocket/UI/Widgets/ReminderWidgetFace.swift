@@ -7,6 +7,8 @@ struct ReminderWidgetFace: View {
     let look: WidgetLook
     let now: Date
     let isWide: Bool
+    /// A test's way to a twelve-hour clock, the longest thing the time can be.
+    var locale = Locale.current
 
     /// The wall's own words (`PlanWallCopy`).
     static let needsPlan = "Practising is part of the plan"
@@ -33,9 +35,12 @@ struct ReminderWidgetFace: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
-                    Text(WidgetDay.words(forReminder: next.date, on: now, isShort: !isWide))
+                    Text(WidgetDay.words(forReminder: next.date, on: now, isShort: !isWide, locale: locale))
                         .font(.futura(.caption2, weight: .semibold))
-                        .tracking(1.2)
+                        // On the smallest phone, without all three, TOMORROW 10:30 AM loses its AM.
+                        .tracking(isWide ? 1.2 : 0)
+                        .minimumScaleFactor(0.5)
+                        .dynamicTypeSize(...WidgetLook.standardText)
                         .textCase(.uppercase)
                     Spacer(minLength: 0)
                     Image(systemName: isLocked ? "lock.fill" : reminders.isSilent ? "bell.slash" : "bell")
@@ -61,7 +66,7 @@ struct ReminderWidgetFace: View {
                 HStack(spacing: 8) {
                     BlockBadges(symbols: routine.symbols, look: look)
                     Spacer(minLength: 0)
-                    if !isLocked { start(routine) }
+                    if !isLocked { start(next) }
                 }
             }
         }
@@ -71,8 +76,8 @@ struct ReminderWidgetFace: View {
     }
 
     /// Its own tap, where the rest of the widget opens the routine's page.
-    @ViewBuilder private func start(_ routine: WidgetSnapshot.RemindedRoutine) -> some View {
-        if let play = WidgetDoor.startRoutine(routine.id).url {
+    @ViewBuilder private func start(_ next: WidgetSnapshot.Reminders.Showing) -> some View {
+        if let play = next.play.url {
             Link(destination: play) {
                 Label("Start", systemImage: "play.fill")
                     .font(.futura(.subheadline, weight: .bold))
@@ -83,7 +88,7 @@ struct ReminderWidgetFace: View {
                     .background(WidgetWash(outline: Capsule(), color: look.color(.practiceButton)))
             }
             .widgetAccentable()
-            .accessibilityLabel("Start \(routine.name)")
+            .accessibilityLabel("Start \(next.routine.name)")
         }
     }
 
