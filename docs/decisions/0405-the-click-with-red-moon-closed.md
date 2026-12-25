@@ -1,8 +1,9 @@
 # ADR 0405 — The click with Red Moon closed
 
 - **Status:** Accepted 2026-12-25 as a thing to build for 1.7. Tomisin saw it on the mock-up (*Red Moon plan widgets, Live
-  Activity and watch*, screen 3) and said *"we can fit it into 1.7, while we're still waiting for the grooves"*. **D3 to D8 are
-  the builder's, and haven't been put to them.** Built on `pocket-605-the-click-with-red-moon-closed`.
+  Activity and watch*, screen 3) and said *"we can fit it into 1.7, while we're still waiting for the grooves"*. D3 to D8 are
+  the builder's. **D4 to D8 were put to them on 2026-12-25, and they said *Fine* to each.** Built on
+  `pocket-605-the-click-with-red-moon-closed`.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0396 — **D5**: the Metronome's Control Center button is a switch now and opens nothing; the Tuner's still
   opens the tuner. **D4**: the Metronome widget's ▶ starts the click and opens nothing, and the rest of the widget does what D4
@@ -116,8 +117,9 @@ it puts that right too.
   switches it off for other apps. A pause is a stop, a moment later, so a sound that starts at once, as **Hear** does, ends the
   click with `end(givingWay: true)` before it calls `pauseAll()`.
 - Two short goes with a pause between them are two sittings, and each has to reach 30 seconds to be logged.
-- **Owed, on the phone**, because the simulator doesn't hold an app to these rules: a press with Red Moon closed, and with it
-  closed in the app switcher; with the phone locked, and just after a restart before it's been unlocked; the click still going
-  after five minutes locked; a pause from the lock screen and from headphones, then ▶ there, straight away and ten minutes later;
-  during a call, a press, and ▶ on the Metronome, an exercise and a song, each of which is heard or says that it isn't; a press
-  while a take is being recorded; Control Center, the Lock Screen and the Action button.
+- **Tried by Tomisin on their iPhone, 2026-12-25, all working**, because the simulator doesn't hold an app to these rules: a
+  press with Red Moon closed, and with it closed in the app switcher; with the phone locked, and just after a restart before
+  it's been unlocked; the click still going after five minutes locked; a pause from the lock screen and from headphones, then ▶
+  there, straight away and ten minutes later; during a call, a press, and ▶ on the Metronome, an exercise and a song, each of
+  which is heard or says that it isn't; a press while a take is being recorded; Control Center, the Lock Screen and the Action
+  button.

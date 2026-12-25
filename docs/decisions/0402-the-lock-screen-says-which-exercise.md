@@ -1,7 +1,8 @@
 # ADR 0402 — The lock screen says which exercise is playing
 
 - **Status:** Accepted 2026-12-25. Tomisin, on being asked whether an exercise's name should replace *Metronome* there:
-  *"yes lets change it. this is a priority"*. Built on `pocket-602-the-lock-screen-says-which-exercise` for 1.7.
+  *"yes lets change it. this is a priority"*. Built on `pocket-602-the-lock-screen-says-which-exercise` for 1.7. What an
+  exercise with no name is called there (D2) was put to them the same day: *Fine*.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0303 — **D4**'s metronome row: *Metronome* is now the Metronome's own title, and the two previews'. A click
   played for an exercise is titled by the exercise.
@@ -36,4 +37,5 @@ for something that may not have a name yet.
 
 - The name is handed to the engine by the screen that plays it. A new screen that plays the click for something with a name
   has to do the same, or it says *Metronome*.
-- **Owed, on the phone:** the title on the lock screen through a routine with the phone locked, and on a watch.
+- **Tried by Tomisin on their iPhone, 2026-12-25, and working:** the title on the lock screen through a routine with the phone
+  locked. The same check asked about a watch, and nothing was said of one.
