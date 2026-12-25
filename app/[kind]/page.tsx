@@ -33,11 +33,11 @@ export async function generateMetadata({ params }: { params: Promise<{ kind: str
 export default async function PracticeLinkPage({ params }: { params: Promise<{ kind: string }> }) {
   return (
     <div className="rm-page rm-dark">
-      <RedMoonNav />
+      <RedMoonNav to="a" />
       <main className="rm-link">
         <Practice kind={KINDS[(await params).kind].title} />
       </main>
-      <RedMoonFooter />
+      <RedMoonFooter to="a" />
     </div>
   )
 }

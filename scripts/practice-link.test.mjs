@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { deflateRawSync } from 'node:zlib'
+import { OPEN, SITE, didNotOpen, inTheApp } from '../app/_practice/address.mjs'
 import { chordName, isMinor, keyName } from '../app/_practice/chords.mjs'
 import { describe as drawn, sender } from '../app/_practice/describe.mjs'
 import { checksum, readLink } from '../app/_practice/link.mjs'
@@ -147,6 +148,14 @@ test('chords are named as the app names them', () => {
   assert.equal(isMinor([{ semitones: 0, quality: 'min7' }]), true)
   assert.equal(isMinor([{ semitones: 9, quality: 'minor' }]), false)
   assert.deepEqual([keyName(9, true), keyName(10, false), keyName(6, false)], ['Am', 'B♭', 'F♯'])
+})
+
+test('the button is never a link to the address the page is on, and carries the whole practice', () => {
+  const at = (hostname) => ({ hostname, pathname: '/r', hash: KEPT })
+  assert.equal(inTheApp(at(SITE)), `https://${OPEN}/r${KEPT}`)
+  assert.equal(inTheApp(at(OPEN)), `https://${SITE}/r${KEPT}`)
+  assert.equal(inTheApp(at('a-preview.vercel.app')), `https://${OPEN}/r${KEPT}`)
+  assert.deepEqual([SITE, OPEN, 'a-preview.vercel.app'].map((hostname) => didNotOpen(at(hostname))), [false, true, false])
 })
 
 test('nobody gets to be Red Moon', () => {

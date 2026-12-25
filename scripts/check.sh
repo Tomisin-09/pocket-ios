@@ -13,6 +13,8 @@
 #      with and a link the app made. It runs first, since it takes a second and needs no build. Then, on the
 #      built pages, that none of them names an address of its own: an app that swaps a link for its canonical
 #      address would drop the practice after the `#`.
+#   5. The second address, `open.` (ADR 0411 on `main`): the built site is served here and asked for at both. The file
+#      that names the app has to answer at each with no redirect in front of it, or links stop opening the app.
 #
 # Both scans read the rendered pages, so each first checks there are pages to read: a scan over
 # nothing passes.
@@ -55,4 +57,6 @@ for KIND in r e s c p t; do
   fi
 done
 
-echo "check: built; $RENDERED pages scanned, no joined words, no 'Pocket'; practice links read and their pages checked."
+node --test scripts/open-address.test.mjs
+
+echo "check: built; $RENDERED pages scanned, no joined words, no 'Pocket'; practice links read, their pages and both addresses checked."
