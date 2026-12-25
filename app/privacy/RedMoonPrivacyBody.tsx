@@ -88,17 +88,24 @@ export default function RedMoonPrivacyBody() {
           <h2>4. Files you send yourself</h2>
           <p>
             You can take things out of the app as files: a backup of everything (Settings ▸ Your data ▸
-            Export), a single recording, a song’s audio, a song with its loops and markers for someone else’s
-            copy of Red Moon, an exercise, a routine with the songs it plays, or a tab as text or a PDF. Each
-            file is made on your device and handed to the iOS share sheet, and you choose where it goes:
-            AirDrop, Messages, Mail, Files or another app. The app does not upload it, we keep no copy of it,
-            and the app never learns where it went.
+            Export), a single recording, a song’s audio, a song’s loops and markers for someone else’s copy of
+            Red Moon (without the song’s audio, which never goes with it), an exercise, a routine with the loops
+            and markers of the songs it plays, a chord, a progression, or a tab (for someone else’s copy of Red
+            Moon, or as text or a PDF). Each file is made on your device and handed to the iOS share sheet, and
+            you choose where it goes: AirDrop, Messages, Mail, Files or another app. The app does not upload it,
+            we keep no copy of it, and the app never learns where it went.
           </p>
           <p>
-            <strong>A song you send, or a routine that plays songs, carries your artist name</strong> if you
-            have set one, so the person who opens it knows who it is from. The send screen shows the name before
-            anything is sent. Nothing else from your profile goes with it, and with no artist name set, no name
-            is sent.
+            What you make for someone else’s copy of Red Moon can go as a <strong>link</strong> too. It is
+            packed into the link itself, after a # sign, and a browser doesn’t send that part to a website, so
+            nothing is uploaded and we never receive it. Anyone who has the link can read it: whoever it is
+            forwarded to, and the service that carried it.
+          </p>
+          <p>
+            <strong>A song, a routine, a chord, a progression or a tab you send carries your artist name</strong>{' '}
+            if you have set one, so the person who opens it knows who it is from. The send screen shows the name
+            before anything is sent. Nothing else from your profile goes with it, and with no artist name set,
+            no name is sent.
           </p>
         </section>
 
