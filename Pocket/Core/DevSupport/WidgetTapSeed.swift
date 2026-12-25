@@ -43,13 +43,21 @@ enum WidgetTapSeed {
         }
     }
 
+    /// Where the puzzle's widget keeps its questions. CI doesn't sign what it builds, so there's no App Group there, and a UI
+    /// test's widget has this folder instead. `WidgetRound` reads from here too, or the tap would arrive and find nothing.
+    static var folder: URL? {
+        if let shared = WidgetSnapshot.folder() { return shared }
+        guard UITestRuntime.isActive else { return nil }
+        return .temporaryDirectory.appending(path: "Widgets", directoryHint: .isDirectory)
+    }
+
     /// One of `puzzle`'s questions, among those made as `WidgetHost` makes them.
     private static func puzzle(_ puzzle: WidgetPuzzle, in context: ModelContext,
                                where isWanted: (WidgetPuzzles.Question) -> Bool) -> URL? {
         var generator = SystemRandomNumberGenerator()
         let puzzles = WidgetPuzzles.refreshed(nil, answers: .init(), offering: [puzzle], from: .init(in: context),
                                               using: &generator)
-        guard let folder = WidgetSnapshot.folder(), (try? puzzles.write(to: folder)) != nil else { return nil }
+        guard let folder, (try? puzzles.write(to: folder)) != nil else { return nil }
         return puzzles.decks[0].questions.first(where: isWanted).flatMap { WidgetDoor.puzzle($0.id).url }
     }
 

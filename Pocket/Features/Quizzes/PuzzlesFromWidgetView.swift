@@ -30,9 +30,18 @@ struct WidgetRound {
         self.context = context
     }
 
+    /// Where the widget keeps its puzzles.
+    private static var folder: URL? {
+        #if DEBUG
+        WidgetTapSeed.folder
+        #else
+        WidgetSnapshot.folder()
+        #endif
+    }
+
     /// The question the widget had up first, and then the rest. `nil` when the puzzle needs the plan and there isn't one,
     /// or its question has gone: the widget can be older than either.
-    static func model(for question: UUID, from folder: URL? = WidgetSnapshot.folder(), in context: ModelContext,
+    static func model(for question: UUID, from folder: URL? = Self.folder, in context: ModelContext,
                       isLocked: Bool) -> QuizRoundModel? {
         guard let folder, let puzzles = WidgetPuzzles.read(from: folder),
               let opened = puzzles.opened(question, answers: PuzzleAnswers.read(from: folder) ?? .init(), at: .now,

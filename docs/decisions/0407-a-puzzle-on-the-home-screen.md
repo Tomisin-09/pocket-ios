@@ -80,6 +80,8 @@ shows the frets round the notes, with the markers numbered underneath, because n
 - **When Red Moon is first built with the iOS 27 SDK, try Edit Widget on iOS 26.**
   [Another app](https://github.com/o1xhack/CodexBar-Mobile/pull/188) found that its widgets, built with that SDK, got only their
   defaults there.
+- **CI's build isn't signed, so it has no App Group.** There the UI tests that tap this widget keep its questions in a folder of
+  their own (`WidgetTapSeed.folder`). A test that passes here, in a signed build, can still find nothing there.
 - A round opened from outside is a cover of the root's, like a routine (0406): `RootNavigation.makeWay` closes it, and what
   arrives from another app waits for it.
 - **Owed, on the phone:** answers and **Next** with Red Moon closed; another puzzle picked in **Edit Widget**, and two widgets
