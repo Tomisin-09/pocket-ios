@@ -9,28 +9,15 @@ import XCTest
 /// still be unreachable.
 final class ExerciseShareUITests: UITestCase {
 
-    /// The share control is on the drill's read-only detail sheet (D3), reached the way a player
-    /// reaches it: hold the row, then **Details**.
+    /// The control is on the drill's read-only detail sheet (D3), reached the way a player reaches it: hold the row, then
+    /// **Details**. It's a menu (ADR 0392), and *Send a link* has to open the share sheet from inside it, over a sheet:
+    /// nothing else in the app presents one from there.
     @MainActor
-    func testADrillsDetailSheetOffersToShareIt() throws {
+    func testAnExerciseGoesAsALink() throws {
         let app = launchApp()
         let bar = try openDetails(in: app)
         XCTAssertEqual(app.textFields["Exercise name"].value as? String, "Alternate Picking",
                        "the name row doesn't hold the drill's name")
-
-        // `ShareLink` exposes itself as a button labelled Share; the glyph is what is drawn, and the
-        // label is the system's, which is why this asks the toolbar for it rather than for an icon.
-        let share = bar.buttons["Share"]
-        XCTAssertTrue(share.waitForExistence(timeout: Self.uiTimeout),
-                      "the detail sheet's toolbar carries no share control")
-    }
-
-    /// Where links are on the control is a menu (ADR 0392), and *Send a link* has to open the share sheet from inside
-    /// it, over a sheet: nothing else in the app presents one from there.
-    @MainActor
-    func testAnExerciseGoesAsALink() throws {
-        let app = launchApp(extraArguments: [UITestHooks.practiceLinksArgument])
-        let bar = try openDetails(in: app)
         let send = bar.buttons["Send this exercise"]
         XCTAssertTrue(send.waitForExistence(timeout: Self.uiTimeout), "there's no Send this exercise")
         // By coordinate: iOS 18 says a toolbar's menu can't be tapped, as the other test here explains.

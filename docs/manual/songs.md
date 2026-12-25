@@ -189,7 +189,10 @@ Any song can be sent this way, including one whose audio is missing, since the a
      | alt: Send this song for Feels, listing what goes with it and what stays with you, with Send in the top corner
      | state: seeded library, Feels played once, Song details ▸ Audio file ▸ Send this song… -->
 
-**Send…** in the top corner opens the share sheet on one small file, a *Red Moon practice* file.
+At the top you choose **Link**, which packs all of it inside a web address, or **File**, a small *Red
+Moon practice* file. A song with more than about thirty loops is too big for a link, and the screen says
+so. **Send…** in the top corner opens the share sheet. [A link or a file](routines.md#a-link-or-a-file)
+says how the two differ.
 
 **Export audio file only…** opens the share sheet on the song's audio file, as you imported it: into
 a DAW, to another device of yours, or into Files. Only the audio goes. Your loops, markers, pieces and
@@ -198,7 +201,7 @@ linked to a file elsewhere gets the first time it plays, so a song without one d
 
 ### Receiving a song
 
-Tap the file wherever it arrived, in Messages, Mail, Files or an AirDrop, and Red Moon opens it on
+Tap the link or the file wherever it arrived, in Messages, Mail, Files or an AirDrop, and Red Moon opens it on
 **Add this song?**: when it was sent and the name the sender gave, the artist, how many loops and
 markers, and the tempo. If you are in the middle of something in Red Moon, playing a routine for instance,
 it comes up once you have closed that. **Add** puts it in your library as a new song of your own, and

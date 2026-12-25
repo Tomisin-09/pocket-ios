@@ -29,7 +29,7 @@ struct SendWaySection: View {
             .listRowBackground(PocketColor.background)
             .listRowSeparator(.hidden)
         } header: {
-            // As it's written: iOS 18 puts a header in capitals.
+            // As it's written: iOS 18 puts a header in capitals, and Am7 in capitals is another chord.
             Text(title).textCase(nil)
         } footer: {
             Text(note).font(.futura(.footnote)).foregroundStyle(PocketColor.textSecondary)

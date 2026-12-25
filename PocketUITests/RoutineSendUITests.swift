@@ -28,29 +28,6 @@ final class RoutineSendUITests: UITestCase {
         XCTAssertFalse(skipped.exists, "a block arrived as a placeholder")
     }
 
-    /// A routine that plays a song opens **Send this routine** before the share sheet, with *Include the
-    /// songs* on, and **Send…** opens the share sheet on the file. The song it plays has no audio here
-    /// (it arrived without), and goes anyway: nothing sent needs it (ADR 0355 D3).
-    @MainActor
-    func testARoutineThatPlaysASongSendsFromItsSendScreen() throws {
-        let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument])
-        try receiveRoutine(in: app)
-        try openReceivedRoutine(in: app)
-
-        let share = app.navigationBars.buttons["Send this routine"]
-        XCTAssertTrue(share.waitForExistence(timeout: Self.uiTimeout), "the routine has no Send this routine")
-        let screen = app.navigationBars["Send this routine"]
-        XCTAssertTrue(tap(share, until: screen, in: app), "the send screen didn't open")
-        let include = app.switches["Include the songs"]
-        XCTAssertTrue(include.waitForExistence(timeout: Self.uiTimeout), "the send screen has no Include the songs")
-        XCTAssertEqual(include.value as? String, "1", "Include the songs isn't on by default")
-
-        XCTAssertTrue(app.staticTexts["The songs’ audio files"].exists, "the send screen doesn't say the audio stays")
-        screen.buttons["Send…"].tap()
-        // Named for the routine, as every `.redmoonpractice` is.
-        assertShareSheetOpens(showing: NSPredicate(format: "label == %@", "Pack-routine"), in: app)
-    }
-
     // MARK: - Steps
 
     /// The receive preview, then **Add**, then the confirmation.

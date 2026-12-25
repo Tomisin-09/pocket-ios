@@ -1,7 +1,7 @@
 import XCTest
 
 /// A routine as a link (ADR 0392), both ways: the address in `PracticeLinkFixture` opens on the same door a file does
-/// and lands the same routine, and *Send this routine* offers **Link | File** where links are on.
+/// and lands the same routine, and *Send this routine* offers **Link | File**.
 extension RoutineSendUITests {
 
     @MainActor
@@ -28,10 +28,11 @@ extension RoutineSendUITests {
         XCTAssertTrue(waitForDisappearance(of: alert))
     }
 
+    /// A routine that plays a song, with *Include the songs* on. The song has no audio here (it arrived without), and goes
+    /// anyway: nothing sent needs it (ADR 0355 D3).
     @MainActor
     func testARoutineGoesAsALink() throws {
-        let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument,
-                                              UITestHooks.practiceLinksArgument])
+        let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument])
         let screen = try openSendScreen(in: app)
         let link = app.buttons["Link"], file = app.buttons["File"]
         XCTAssertTrue(link.waitForExistence(timeout: Self.uiTimeout), "there's no choice of a link")
@@ -40,14 +41,18 @@ extension RoutineSendUITests {
         let said = NSPredicate(format: "label BEGINSWITH %@", "The routine is packed inside the link itself")
         XCTAssertTrue(app.staticTexts.matching(said).firstMatch.exists, "nothing says what a link is")
         keepShot("send-routine-link", of: app)
+        let include = app.switches["Include the songs"]
+        XCTAssertTrue(include.exists, "the send screen has no Include the songs")
+        XCTAssertEqual(include.value as? String, "1", "Include the songs isn't on by default")
+        XCTAssertTrue(findByScrolling(app.staticTexts["The songs’ audio files"], in: app),
+                      "the send screen doesn't say the audio stays")
         screen.buttons["Send…"].tap()
         assertShareSheetOpens(showing: NSPredicate(format: "label CONTAINS %@", "Pack routine"), in: app)
     }
 
     @MainActor
     func testARoutineStillGoesAsAFile() throws {
-        let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument,
-                                              UITestHooks.practiceLinksArgument])
+        let app = launchApp(extraArguments: [UITestHooks.receiveRoutinePackArgument])
         let screen = try openSendScreen(in: app)
         let file = app.buttons["File"]
         XCTAssertTrue(file.waitForExistence(timeout: Self.uiTimeout), "there's no choice of a file")

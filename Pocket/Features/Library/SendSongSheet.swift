@@ -11,7 +11,7 @@ import SwiftUI
 /// The words are about handing your own work to someone (D1): a teacher, a bandmate, your other phone.
 /// It never says *share this song*.
 ///
-/// **Link | File** heads it while links are on (ADR 0392), as it does *Send this routine*.
+/// **Link | File** heads it (ADR 0392), as it does *Send this routine*.
 ///
 /// Presented from Song details' `NavigationStack`, never from the row inside its `Form`: a presentation
 /// raised there is lost (`ReferenceLinkEditing`). The share sheet goes through `SharePresenter` for the
@@ -32,11 +32,9 @@ struct SendSongSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if PracticeLinkSending.isOn {
-                    SendWaySection(title: title, way: way, fitsInALink: link != nil,
-                                   note: SendWay.note(.song, chosen: chosen, fitsInALink: link != nil),
-                                   choose: { chosen = $0 })
-                }
+                SendWaySection(title: title, way: way, fitsInALink: link != nil,
+                               note: SendWay.note(.song, chosen: chosen, fitsInALink: link != nil),
+                               choose: { chosen = $0 })
 
                 Section {
                     LabeledContent {
@@ -47,8 +45,6 @@ struct SendSongSheet: View {
                         Text("Sent as").font(.futura(.body)).foregroundStyle(PocketColor.textPrimary)
                     }
                     .listRowBackground(PocketColor.background)
-                } header: {
-                    if !PracticeLinkSending.isOn { Text(title) }
                 } footer: {
                     note(senderName == nil
                          ? "No name is sent. Add an artist name in Settings ▸ You to sign what you send."
@@ -105,7 +101,7 @@ struct SendSongSheet: View {
             }
         }
         .tint(PocketColor.library)
-        .onAppear { if PracticeLinkSending.isOn { link = PracticeLinkMessage(payload) } }
+        .onAppear { link = PracticeLinkMessage(payload) }
     }
 
     private var title: String { song.title.isEmpty ? "Untitled song" : song.title }

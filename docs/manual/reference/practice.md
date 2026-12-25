@@ -120,12 +120,11 @@ times it has been practised. Below that it carries a `References` section — re
 [where you learned it](../references.md). A generated session that has not been saved yet does not
 show the section at all. Procedure is in [routines](../routines.md).
 
-A saved routine's toolbar carries a share control beside `Edit`. On a routine whose blocks play a song
-or a loop it is `Send this routine`, which opens `Send this routine`: `Sent as`, the
-`Include the songs` switch, the `Songs` it would carry with how many loops each has (their loops and
-markers go, their audio doesn't), `Goes with it` and `Stays with you`, headed by
-`The songs’ audio files`, with `Cancel` and `Send…` in the bar. On any other
-routine it opens the share sheet directly.
+A saved routine's toolbar carries a share control beside `Edit`, `Send this routine`, which opens
+`Send this routine`: `Link` or `File`, `Sent as`, `Goes with it` and `Stays with you`, with `Cancel` and
+`Send…` in the bar. On a routine whose blocks play a song or a loop it also has the `Include the songs`
+switch and the `Songs` it would carry with how many loops each has (their loops and markers go, their
+audio doesn't), and `Stays with you` is headed by `The songs’ audio files`.
 
 ## `Exercises`
 

@@ -135,7 +135,8 @@ final class ExportUITests: UITestCase {
     }
 
     /// Song details › Audio file › **Send this song…** opens the send screen, which says the audio stays, and
-    /// **Send…** writes the file and opens the share sheet on it (ADR 0236 D4, ADR 0355 D2).
+    /// **Send…** opens the share sheet: on a link to start with (ADR 0392), and on the file it writes where **File** is
+    /// picked, which is what this one sends (ADR 0236 D4, ADR 0355 D2).
     @MainActor
     func testASongSendsFromSongDetails() throws {
         let app = launchApp()
@@ -156,7 +157,12 @@ final class ExportUITests: UITestCase {
                       "the send screen didn't open")
         let sendNow = app.navigationBars["Send this song"].buttons["Send…"]
         XCTAssertTrue(sendNow.waitForExistence(timeout: Self.uiTimeout), "the send screen has no Send…")
-        XCTAssertTrue(app.staticTexts["The audio file"].exists, "the send screen doesn't say the audio stays")
+        XCTAssertTrue(app.buttons["Link"].isSelected, "Link isn't what's lit when it opens")
+        let file = app.buttons["File"]
+        file.tap()
+        XCTAssertTrue(file.isSelected, "File isn't lit once it's tapped")
+        XCTAssertTrue(findByScrolling(app.staticTexts["The audio file"], in: app),
+                      "the send screen doesn't say the audio stays")
         sendNow.tap()
 
         // A file URL's sheet names it without its extension: the file is named for the song.

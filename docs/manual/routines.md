@@ -347,20 +347,34 @@ drill's own links too, read-only. See [Where you learned it](references.md).
 
 ## Handing one to somebody else
 
-A saved routine carries a share control in its toolbar, beside **Edit**. Tapping it writes the whole
-session into a file and hands it to the share sheet, so you send it however you send anything else.
+A saved routine carries a share control in its toolbar, beside **Edit**. It opens **Send this
+routine**, which says what goes and what stays before anything is sent. **Sent as** shows your artist
+name from **Settings ▸ You**, which goes with the routine. With no name set, none is sent. **Send…** in
+the top corner opens the share sheet.
 
-Every exercise the routine uses travels **inside** that file. The person you send it to gets the
-session complete — the blocks in order, the rests, the reps, the name, the description — on a phone
-that has never seen your library.
+Every exercise the routine uses travels with it. The person you send it to gets the session
+complete — the blocks in order, the rests, the reps, the name, the description — on a phone that has
+never seen your library.
+
+### A link or a file
+
+At the top, choose how it goes. It's **Link** each time you open the screen.
+
+- **Link** packs the whole routine inside a web address. They tap it in the message and Red Moon opens
+  it. Nothing is uploaded, and Red Moon keeps no copy.
+- **File** makes a small *Red Moon practice* file, for AirDrop, Mail and Files.
+
+A long routine doesn't fit in a link. The screen says so and sends it as a file, and tells you when it
+would fit without its songs. Somebody who hasn't got Red Moon can tap the link too: it opens a page that
+shows what's in the routine and where to get the app. Once they have it, they tap the link again.
+
+A link can be read by anyone who has it, so whoever it's forwarded to can open it, and it can't be taken
+back.
 
 ### A routine that plays your songs
 
-When a block plays one of **your own loops or songs**, the share control opens **Send this routine**
-first, so you can choose whether the songs go too:
+When a block plays one of **your own loops or songs**, you choose whether the songs go too:
 
-- **Sent as** shows your artist name from **Settings ▸ You**, which goes with the routine. With no
-  name set, none is sent.
 - **Include the songs** is on to start with. Each song a block plays goes with it, with all its
   loops, markers and tempo grid, as [Send this song…](songs.md#taking-a-song-somewhere-else) sends
   one: **without its audio**. The **Songs** list shows each one with how many loops it has. At the
@@ -373,9 +387,7 @@ first, so you can choose whether the songs go too:
      | alt: Send this routine for Low Road, start to finish, with Include the songs on, a note that the audio stays, and Low Road in the Songs list
      | state: seeded library, the received routine Low Road, start to finish added, its share control -->
 
-**Send…** in the top corner opens the share sheet. Either way, the routine they receive is the same
-length as the one you sent. A routine with no song or loop blocks has nothing to choose, so its share
-control goes straight to the share sheet.
+Either way, the routine they receive is the same length as the one you sent.
 
 A song sent in a routine carries the same things as one sent on its own, and leaves the same things
 behind: the audio, your pieces and the song's tab, mastery, takes and notes stay with you.
@@ -387,19 +399,19 @@ your star, not your mastery ratings, and not the command tempos you've reached o
 on their phone says anybody has reached a tempo: their own first run is what measures it. Recordings
 never cross in a routine, whether or not its songs go.
 
-Nothing is uploaded. The file is written on your device and handed to the share sheet, and where it
-goes after that is your choice alone.
+Nothing is uploaded. The link or the file is made on your device and handed to the share sheet, and
+where it goes after that is your choice alone.
 
 ## Receiving one
 
-The same file opens on the other side, and there are two ways in.
+The same routine opens on the other side, and there are two ways in.
 
-**Tap it wherever it arrived** — in Messages, in Mail, in Files, in an AirDrop — and Red Moon opens.
-If another app offers to open it, choose Red Moon from the list. Nothing has to be set up first. If you
-are in the middle of something in Red Moon, playing another routine for instance, it comes up once you
-have closed that.
+**Tap it wherever it arrived**, the link in the message, or the file in Messages, Mail, Files or an
+AirDrop, and Red Moon opens. If another app offers to open a file, choose Red Moon from the list. Nothing
+has to be set up first. If you are in the middle of something in Red Moon, playing another routine for
+instance, it comes up once you have closed that.
 
-**Or fetch it yourself.** Routines ▸ the options control ▸ **Receive a routine…** opens a file
+**Or fetch a file yourself.** Routines ▸ the options control ▸ **Receive a routine…** opens a file
 picker showing the practice files it can read and nothing else, which is the way in when the file
 has been sitting in Files or iCloud Drive for a week.
 

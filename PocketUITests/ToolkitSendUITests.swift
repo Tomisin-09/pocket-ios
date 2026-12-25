@@ -21,9 +21,10 @@ final class ToolkitSendUITests: UITestCase {
         app.navigationBars["Toolkit chord"].buttons["Send this chord"].tap()
         XCTAssertTrue(app.navigationBars["Send this chord"].waitForExistence(timeout: Self.uiTimeout))
         XCTAssertTrue(app.staticTexts["Guitar chord"].exists, "it doesn't say what goes")
+        XCTAssertTrue(app.buttons["Link"].isSelected, "Link isn't what's lit when it opens")
         keepShot("send-this-chord", of: app)
         app.navigationBars["Send this chord"].buttons["Send…"].tap()
-        assertShareSheetOpens(showing: NSPredicate(format: "label == %@", "Toolkit chord"), in: app)
+        assertShareSheetOpens(showing: NSPredicate(format: "label CONTAINS %@", "Toolkit chord"), in: app)
 
         let again = launchApp(extraArguments: [UITestHooks.receiveToolkitArgument, "chord"])
         XCTAssertTrue(again.navigationBars["Add this chord?"].waitForExistence(timeout: 30))

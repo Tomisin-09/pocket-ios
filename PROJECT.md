@@ -85,9 +85,9 @@ never assumed. `SongMatch` and `LoopsOntoSong` are the rules, in `Pocket/Core/Ex
 `ReceivedLoopsSheet` and `LineUpView`, in `Pocket/Features/Library/`.
 
 **A practice can also travel in a link (ADR 0392)**, packed after the `#` of an address on the site, so nothing is
-uploaded and nothing is stored. **Sending one is on in Debug builds only** (`PracticeLinkSending`): it needs the page live, and
-the Associated Domains entitlement, **which isn't declared yet** and must not be before that, for the rule above. What both
-ends unpack it with, `Pocket/Resources/practice-link-1.txt`, is frozen from the first release that sends links.
+uploaded and nothing is stored. **Sending one is on in every build** (ADR 0408), and it stands on two things outside this repo:
+the site's pages and its association file, and Associated Domains on the App ID in Apple's portal. What both ends unpack it
+with, `Pocket/Resources/practice-link-1.txt`, is frozen from the first release that sends links.
 
 **A received file is held to the app's own ranges (ADR 0356)** before the preview reads it
 (`ReceivedPracticeLimits`, applied in `ReceivedPracticeBuilder.evaluate(_:)` where both types meet):

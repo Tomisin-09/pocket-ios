@@ -5,6 +5,7 @@
   practice kept on a server. They marked the calls put to them *Fine*. Built on `pocket-589-a-practice-in-a-link`, **on in Debug
   builds only** (D8): whether links go on in 1.7 isn't decided.
 - **Date:** 2026-12-24
+- **Amended by:** ADR 0408 (2026-12-25, Proposed) — **D8**: sending is on in every build, and the switch is gone.
 - **Amended by:** ADR 0398 (2026-12-24, Proposed) — **D3**: a drill arrives at the tempo the sender practises it at, so that no
   longer makes the minutes differ. A warm-up they moved by hand does, and a block whose song stayed behind.
 - **Amended by:** ADR 0394 (2026-12-24, Proposed) — **D2**: the addresses `/c`, `/p` and `/t`, and the words both ends know

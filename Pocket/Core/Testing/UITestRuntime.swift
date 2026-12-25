@@ -50,14 +50,6 @@ enum UITestRuntime {
             || arguments.contains(UITestHooks.gestureHintsArgument)
     }
 
-    /// Whether the send screens may offer a link (ADR 0392 D8), in a Debug build. The walkthrough's shape again.
-    static let practiceLinksAreOn = parsePracticeLinks(in: CommandLine.arguments)
-
-    static func parsePracticeLinks(in arguments: [String]) -> Bool {
-        !arguments.contains(UITestHooks.launchArgument)
-            || arguments.contains(UITestHooks.practiceLinksArgument)
-    }
-
     /// Whether a round lets go of taps as its screen changes (`QuizTapPause`). The walkthrough's shape again: a test
     /// taps as soon as something shows.
     static let quizTapsPause = parseQuizTapPause(in: CommandLine.arguments)
