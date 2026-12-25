@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Which scale? (ADR 0404 D6): a scale climbs over its root as it's asked, and which it is. The answer gives its
 /// degrees, and what sets a mode apart from major or natural minor; then each scale's chip plays that scale on the
-/// same root. On a short window the play button stays, since the answer isn't under it.
+/// same root. On a short window the play button stays, since the answer isn't under it, and the degrees say the root,
+/// in place of the line about the chips.
 struct WhichScalePage: View {
     let model: QuizRoundModel
     let question: WhichScaleQuestion
@@ -21,12 +22,15 @@ struct WhichScalePage: View {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.scale, right: model.wasRight),
                                wasRight: model.wasRight,
-                               lines: [QuizLine(text: QuizCopy.degreesLine(question.scale)),
-                                       QuizLine(text: QuizCopy.tapAScale(question, preference: model.spelling),
-                                                tone: .secondary)],
+                               lines: [QuizLine(text: isShort
+                                   ? QuizCopy.degreesLine(question, preference: model.spelling)
+                                   : QuizCopy.degreesLine(question.scale))],
+                               after: isShort ? []
+                                   : [QuizLine(text: QuizCopy.tapAScale(question, preference: model.spelling),
+                                               tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -35,7 +39,7 @@ struct WhichScalePage: View {
                     QuizChip(top: scale.displayName, height: 52,
                              mark: .of(scale, answered: model.isAnswered, right: question.scale,
                                        picked: model.pickedScale), plays: model.isAnswered) {
-                        if model.isAnswered { model.play(question.sound(of: scale)) } else { model.choose(scale) }
+                        model.choose(scale)
                     }
                     .accessibilityIdentifier(UITestHooks.quizScaleChip(scale.rawValue))
                 }
@@ -79,7 +83,7 @@ struct MakeTheModePage: View {
                                                 tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else {
@@ -139,7 +143,7 @@ struct FinishTheScalePage: View {
                                lines: [QuizLine(text: QuizCopy.degreesLine(question.scale))],
                                isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else {
@@ -162,7 +166,7 @@ struct FinishTheScalePage: View {
                 dots[spot] = .init(style: .another, text: name(spot), spoken: "\(name(spot)), not found")
             }
         }
-        for tap in model.strays { dots[tap] = .stray(tap, on: question.neck, spoken: "not in the scale") }
+        for tap in model.strays { dots[tap] = .stray(name(tap), spoken: "not in the scale") }
         return dots
     }
 

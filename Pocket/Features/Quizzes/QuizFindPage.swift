@@ -29,7 +29,8 @@ struct FindTheNotePage: View {
                                             sub: QuizCopy.findSub(question)), waitsOnTheNeck: !model.isAnswered) {
             QuizNeckView(neck: question.neck, frets: frets, metrics: .fitted(frets), dots: dots,
                          light: model.isAnswered ? nil : question.light, onTap: { model.tap($0) },
-                         answering: model.isAnswered ? nil : .init(aim: aim, choose: { model.tap($0) }))
+                         answering: model.isAnswered ? nil
+                             : .init(aim: question.meant(by:), choose: { model.tap($0) }))
                 .quizPagePadding(top: 20)
         } footer: {
             if model.isAnswered {
@@ -37,7 +38,7 @@ struct FindTheNotePage: View {
                                                                preference: model.spelling),
                                wasRight: model.wasRight, lines: lines, isLast: model.progress.isLast,
                                hasYours: model.hasYours, hearIt: { model.hearIt() },
-                               hearYours: { model.hearYours() }, next: { model.next(in: context) })
+                               hearYours: { model.hearYours() }, next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else if question.isEveryPlace {
@@ -46,13 +47,6 @@ struct FindTheNotePage: View {
                 QuizHint(text: QuizCopy.findHint(question))
             }
         }
-    }
-
-    /// On one string a finger anywhere on the neck means that fret of it. A fret that isn't one of those asked
-    /// answers nothing: a tap there plays it.
-    private func aim(_ touched: NeckSpot) -> NeckSpot? {
-        let meant = question.spot.map { NeckSpot(string: $0.string, fret: touched.fret) } ?? touched
-        return question.answers(meant) ? meant : nil
     }
 
     private var lines: [QuizLine] {
@@ -80,7 +74,7 @@ struct FindTheNotePage: View {
         }
         dots.merge(QuizNeckView.landmarks(route?.landmarks ?? [], on: question.neck)) { $1 }
         if let tapped = model.tapped, tapped != answer {
-            dots[tapped] = .stray(tapped, on: question.neck, spoken: "yours")
+            dots[tapped] = .stray(strayName(tapped), spoken: "yours")
         }
         dots[answer] = .init(style: .answer, text: name, spoken: name)
         return dots
@@ -95,15 +89,18 @@ struct FindTheNotePage: View {
                 dots[place] = .init(style: .another, text: name, spoken: "\(name), not found")
             }
         }
-        for tap in model.strays { dots[tap] = .stray(tap, on: question.neck, spoken: "not \(name)") }
+        for tap in model.strays { dots[tap] = .stray(strayName(tap), spoken: "not \(name)") }
         return dots
+    }
+
+    private func strayName(_ spot: NeckSpot) -> String {
+        QuizCopy.strayName(spot, question, preference: model.spelling)
     }
 }
 
 extension QuizNeckView.Dot {
-    /// A fret tapped that wasn't the note: grey, struck, named by its sharp.
-    static func stray(_ spot: NeckSpot, on neck: QuizNeck, spoken: String) -> Self {
-        let tapped = NoteSpelling.sharps.name(pitchClass: (neck.midi(spot) ?? 0) % 12)
-        return .init(style: .pick, text: tapped, struck: true, spoken: spoken)
+    /// A fret tapped that wasn't the note: grey, struck, named as its page names notes.
+    static func stray(_ name: String, spoken: String) -> Self {
+        .init(style: .pick, text: name, struck: true, spoken: spoken)
     }
 }

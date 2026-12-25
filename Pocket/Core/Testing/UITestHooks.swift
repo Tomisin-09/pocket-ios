@@ -216,13 +216,13 @@ enum UITestHooks {
     static func quizScalePick(_ scale: String) -> String { "quizzes.scale.\(scale)" }
     /// A tile under an answer, by its place: a chord tone, or a Triads note.
     static func quizTile(_ index: Int) -> String { "quiz.tile.\(index)" }
-    /// A round: its close button, counter, *Full screen* (ADR 0404 D7), title, *From last round*, big play button
+    /// A round: its close button, counter, *Full screen* (ADR 0404 D7), title, *From an earlier round*, big play button
     /// and hint.
     static let quizEndRound = "quiz.endRound"
     static let quizCounter = "quiz.counter"
     static let quizFullScreen = "quiz.fullScreen"
     static let quizTitle = "quiz.title"
-    static let quizFromLastRound = "quiz.fromLastRound"
+    static let quizFromAnEarlierRound = "quiz.fromAnEarlierRound"
     static let quizPlay = "quiz.play"
     static let quizHint = "quiz.hint"
     /// An answer, by its value: a note's pitch class, an interval's semitones, an inversion's or an option's
@@ -253,6 +253,8 @@ enum UITestHooks {
     static let quizHearIt = "quiz.hearIt"
     static let quizHearYours = "quiz.hearYours"
     static let quizNext = "quiz.next"
+    /// `-quizTapPause`: lets go of taps as a round's screen changes under `-uiTesting`, as it does everywhere else.
+    static let quizTapPauseArgument = "-quizTapPause"
     /// The end: the count, a missed question's row, *Another round* and *Done*.
     static let quizScore = "quiz.score"
     static let quizMissedRow = "quiz.missedRow"

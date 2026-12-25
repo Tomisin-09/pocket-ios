@@ -59,9 +59,17 @@ final class QuizSoundTests: XCTestCase {
                 for question in ScaleShapes.allCases.flatMap({
                     MakeTheModeQuestion.questions(mode, $0, on: instrument)
                 }) {
-                    let alone = [question.scale, mode].map { QuizSound.scale($0, root: question.root).picks.count }
-                    XCTAssertEqual(alone, [10, 10], "\(mode) on \(question.root): the root twice, and eight notes")
-                    XCTAssertEqual(question.sound.picks.count, 20)
+                    let picks = question.sound.picks.sorted { $0.time < $1.time }
+                    XCTAssertEqual(picks.count, 20, "\(mode) on \(question.root): each the root twice, and eight notes")
+                    for (scale, half) in [(question.scale, picks.prefix(10)), (mode, picks.suffix(10))] {
+                        let notes = half.compactMap { GuitarPhrase.midi($0.spot) }
+                        let low = notes.min() ?? 0
+                        XCTAssertEqual(low % 12, question.root)
+                        XCTAssertEqual(notes.filter { $0 != low }.map { $0 - low - 12 }, scale.intervals + [12],
+                                       "\(scale) on \(question.root) isn't what's heard")
+                        XCTAssertEqual(half.filter { $0.spot.string == 5 }.count, 2,
+                                       "\(scale) on \(question.root): a note of the climb cuts the root off")
+                    }
                     roots.insert(question.root)
                 }
             }

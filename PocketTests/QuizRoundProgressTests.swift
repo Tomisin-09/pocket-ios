@@ -58,4 +58,18 @@ final class QuizRoundProgressTests: XCTestCase {
         XCTAssertEqual(progress.loggedSeconds, 20 + 60 + 45, "the phone left on the table counts a minute")
         XCTAssertEqual(progress.startedAt, start)
     }
+
+    /// The clock starts as the first question can be read. At Start its screen is still coming up, and may be turning.
+    func testTheFirstQuestionsClockStartsOnceItCanBeRead() {
+        var progress = QuizRoundProgress(items: items(2), startedAt: start)
+        progress.begin(at: at(1))
+        progress.answer(right: true, at: at(4.5), slowComesBack: true)
+        XCTAssertEqual(progress.currentAnswer, .right, "three and a half seconds of it")
+        progress.begin(at: at(5))
+        XCTAssertEqual(progress.startedAt, at(1), "it starts once")
+        progress.next(at: at(6))
+        progress.begin(at: at(9))
+        progress.answer(right: true, at: at(10), slowComesBack: true)
+        XCTAssertEqual(progress.currentAnswer, .slow, "the second's from when it showed")
+    }
 }

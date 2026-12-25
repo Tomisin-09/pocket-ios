@@ -56,6 +56,20 @@ final class QuizMissedTests: XCTestCase {
         XCTAssertFalse(after.contains { $0.question == note(4) }, "right the first time: never kept")
     }
 
+    /// The end's list says a missed question comes back, and it's shown with the round, so it does: right later in the same
+    /// round doesn't take it away again. Asked twice and missed twice, it's kept once.
+    func testOneMissedAndThenRightInTheSameRoundStillComesBack() {
+        let twice = [outcome(note(1), false), outcome(note(2), true), outcome(note(1), true)]
+        XCTAssertEqual(MissedQuestions.after(twice, at: at(100), kept: []), [kept(note(1), 100)])
+        XCTAssertEqual(MissedQuestions.after(twice.reversed(), at: at(100), kept: [kept(note(1), 10)]),
+                       [kept(note(1), 100)], "whichever came first")
+        let slow = MissedQuestions.Outcome(question: note(3), wasRight: true, wasSlow: true)
+        XCTAssertEqual(MissedQuestions.after([slow, outcome(note(3), true)], at: at(100), kept: []),
+                       [kept(note(3), 100)])
+        XCTAssertEqual(MissedQuestions.after([outcome(note(1), false), outcome(note(1), false)], at: at(100), kept: []),
+                       [kept(note(1), 100)])
+    }
+
     func testNothingToGetRightLeavesWhatsKeptAsItWas() {
         let before = [kept(gap(7), 10)]
         XCTAssertEqual(MissedQuestions.after([outcome(gap(7), nil)], at: at(100), kept: before), before)

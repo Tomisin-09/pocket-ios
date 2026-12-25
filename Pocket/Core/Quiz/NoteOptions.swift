@@ -39,7 +39,7 @@ struct NoteOptions: Equatable, Sendable {
     /// The strings asked, counted from the lowest, so 0 is the low E on a guitar and a bass alike and a choice
     /// asks the same strings on either, as far as the neck has them. Never empty.
     private(set) var strings: Set<Int> = Set(0..<6)
-    /// Name the note: a right answer that took a while comes back in the next round (ADR 0379 D3).
+    /// Name the note: a right answer that took a while comes back in a later round (ADR 0379 D3).
     var slowComesBack = false
     /// Find the note: one string's place, every place the note is, or both.
     var asksFor: AskFor = .oneString

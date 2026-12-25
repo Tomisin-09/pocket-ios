@@ -55,7 +55,8 @@ final class QuizChordToneTests: XCTestCase {
         XCTAssertGreaterThan(dMajorSeven.compactMap { $0 }.max() ?? 0, 5, "the case that found it still reaches past 5")
     }
 
-    func testItAsksTheKindsPickedNeverTheChordJustAskedNorARingedNoteTheRoundHasAsked() {
+    /// A tone is as likely as the others to the end, so one that few strings ring can come again on a string it's had.
+    func testItAsksTheKindsPickedNeverTheChordJustAskedAndARingedNoteAgainOnlyOnceItsToneHasRunOut() {
         var generator = SeededGenerator(seed: 11)
         for kinds in Self.kindsToTry {
             var asked: [ChordToneQuestion] = []
@@ -67,8 +68,10 @@ final class QuizChordToneTests: XCTestCase {
                 XCTAssertTrue(ChordToneQuestion.chords.contains { $0.root == made.root && $0.quality == made.quality })
                 XCTAssertEqual(made.frets, ProgressionResolver.shape(root: made.root, quality: made.quality).frets)
                 XCTAssertNotNil(made.frets[made.ringed], "the ringed string sounds")
-                // One kind alone has few enough ringed notes to run out of in fifteen questions.
-                if kinds.qualities.count > 1 { XCTAssertFalse(asked.contains(made), "asked again in the round") }
+                if asked.contains(made) {
+                    let left = everyRing(like: made).filter { !asked.contains($0) }
+                    XCTAssertTrue(left.allSatisfy { $0.root == asked.last?.root }, "\(made) again, and never \(left)")
+                }
                 if let last = asked.last {
                     XCTAssertFalse(last.root == made.root && last.quality == made.quality, "the chord just asked")
                 }
@@ -79,6 +82,17 @@ final class QuizChordToneTests: XCTestCase {
         }
         XCTAssertEqual(ChordKinds.majorAndMinor.qualities, [.major, .minor])
         XCTAssertEqual(ChordKinds.sevenths.qualities, [.dom7, .maj7, .min7])
+    }
+
+    /// Each ringed note of the same tone, in every chord of the same kind.
+    private func everyRing(like made: ChordToneQuestion) -> [ChordToneQuestion] {
+        ChordToneQuestion.chords.filter { $0.quality == made.quality }.flatMap { chord in
+            let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
+            return frets.indices.filter { frets[$0] != nil }.map {
+                ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets, ringed: $0)
+            }
+        }
+        .filter { $0.tone == made.tone }
     }
 
     /// ADR 0404 D5: a sus chord has a 2nd or a 4th where the 3rd was, and its shape rings one.

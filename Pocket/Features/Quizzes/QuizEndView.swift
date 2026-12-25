@@ -45,7 +45,8 @@ struct QuizEndView: View {
     }
 
     private var title: some View {
-        Text(QuizCopy.endTitle(model.quizzes, settings: model.settings))
+        Text(QuizCopy.endTitle(model.askedQuizzes, settings: model.settings, on: model.instrument,
+                               preference: model.spelling))
             .font(.futura(.subheadline))
             .foregroundStyle(PocketColor.textSecondary)
     }

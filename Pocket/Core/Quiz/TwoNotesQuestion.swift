@@ -58,7 +58,7 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     /// The first of the seven frets shown (`window(around:)`).
     var firstFret: Int { Self.window(around: [root.fret, target.fret] + (start.map { [$0.fret] } ?? [])) }
 
-    /// Whether the two strings lie either side of the G and B, so the shape moves up a fret there (D4).
+    /// Whether the two strings lie either side of the G and B, so the shape shifts a fret there (D4).
     /// A bass has no such step.
     var crossesTheGBStep: Bool { neck.crossesTheOddStep(root.string, target.string) }
 
@@ -69,6 +69,13 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     /// tap just plays its note.
     func answers(_ tap: NeckSpot) -> Bool {
         ask != .whichInterval && tap.string == answerString && tap != start
+    }
+
+    /// The fret a finger anywhere on the neck means (ADR 0404 D2): the one level with it on the answer string. `nil`
+    /// where that can't be the answer, and on the root, which is there to be heard: a tap plays what it's on.
+    func meant(by touched: NeckSpot) -> NeckSpot? {
+        let meant = NeckSpot(string: answerString, fret: touched.fret)
+        return touched != root && answers(meant) ? meant : nil
     }
 
     /// Whether a tap that answers is the target.

@@ -70,10 +70,18 @@ struct ScaleShape: Equatable, Hashable, Sendable {
     let position: Int
 
     /// The shape's notes on a neck, low to high: on a bass, those on the guitar's four lowest strings, which are
-    /// its own.
+    /// its own. A note the guitar has on its B string is on the G string too, four frets up, and where the shape
+    /// reaches that far it's there: the B in the open shapes that share G major's notes, which would be left out.
     func notes(on neck: QuizNeck) -> [NeckSpot] {
-        CAGEDShape.filteredBox(position: position, root: root, source: scale.boxSource, degrees: scale.degrees)
-            .compactMap { neck.spot(playedAt: NeckSpot(string: $0.string, fret: $0.fret)) }
+        let box = CAGEDShape.filteredBox(position: position, root: root, source: scale.boxSource,
+                                         degrees: scale.degrees)
+        let notes = box.compactMap { neck.spot(playedAt: NeckSpot(string: $0.string, fret: $0.fret)) }
+        guard neck.strings.count < QuizNeck.guitar.strings.count, let reach = notes.map(\.fret).max() else {
+            return notes
+        }
+        let fromTheB = box.filter { $0.string == 1 && $0.fret + 4 <= reach }
+            .compactMap { neck.spot(playedAt: NeckSpot(string: 2, fret: $0.fret + 4)) }
+        return notes + fromTheB.filter { !notes.contains($0) }
     }
 
     /// A note's place in the scale; `nil` for one the scale doesn't have.

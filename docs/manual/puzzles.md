@@ -77,7 +77,7 @@ settings wouldn't ask now waits until they would.
 | **Root strings** | All twelve on the low E and A, the whole neck |
 | **Everything** | All twelve, the whole neck |
 
-A small neck under them lights every place a round can ask, *24 places on the neck*. Three rows set
+The small neck above them lights every place a round can ask, *24 places on the neck*. Three rows set
 the rest, each saying how it's set:
 
 - **Notes**: **Naturals**, **All twelve**, **Only sharps and flats**, or **In a key**, which shows the
@@ -93,7 +93,7 @@ the small neck says so.
 where you tap every place the note is, or **Both**, a mix of the two.
 
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
-answer that takes a while comes back in your next round. There's no clock on screen.
+answer that takes a while comes back in a later round. There's no clock on screen.
 
 If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**,
 **Make the mode** and **Finish the scale** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
@@ -123,11 +123,12 @@ answers nothing.
 
 Press a fret and it lights, with its number above your finger. Slide to change it, and lift to answer. Slide
 off the neck and lift, and nothing is answered. When a question names a string, only the fret matters: your
-finger can be on any string.
+finger can be on any string. In **Two notes**, a tap on the root plays it. Where large text makes the page
+scroll, a slide scrolls it instead, and a tap answers.
 
-**Full screen**, the arrows at the top right, turns the round on its side, so the neck is as long as your
-phone. It's worth it with the whole neck set. It works with the phone's rotation locked, it's kept for your
-next rounds, and the same button turns the round back.
+**Full screen**, the arrows at the top right, turns the round on its side, so a neck you answer on is as long
+as your phone. It's worth it in **Find the note** with the whole neck set. It's kept for your next rounds, and the
+same button, now at the top left, turns the round back.
 
 ### Answers
 
@@ -136,7 +137,8 @@ name the right answer. On the neck or the buttons, the right answer turns green,
 where it is, grey and struck through, labelled with what it was. Nothing buzzes. Each answer shows
 why: the notes on the neck, the shape, or the chords' names in the key. **Hear it** plays the answer,
 **Hear yours** plays your pick, and **Next** moves on, or **See the round** after the last question. A
-question marked **From last round** is one you missed before.
+question marked **From an earlier round** is one that's back because you missed it, or took a while over it with
+**Slow answers come back** on.
 
 In **Name the note**, and in **Find the note** on one string, the answer shows a way to the place from a
 note you know, so you don't count up from the open string: an open string, fret 12 or a dot, then at
@@ -145,8 +147,9 @@ Then one fret up.* The note it starts from is marked on the neck, and the neck o
 it's just past the frets you set. In **Find the note**, the same note anywhere else on those frets is circled.
 
 In **Find the note** with **Every place**, *Found 2 of 7* counts the places you've tapped, and a fret
-that isn't the note is struck through. A fret you haven't set doesn't count either way. Finding every place without a wrong tap gets it right. **Show
-the rest** shows the places you haven't found, and counts as a miss. The answer lists every place.
+that isn't the note is struck through. A fret you haven't set doesn't count either way. Finding every place
+without a wrong tap gets it right. **Show the rest** shows the places you haven't found, and counts as a
+miss. The answer lists every place.
 
 In **Triads**, **Chord tones**, **Chord tones by ear** and **Which chord?**, the chord's notes sit in
 tiles under the answer. Tap a tile to hear the chord, then that note, to compare it with the others. A
@@ -169,8 +172,8 @@ and it keeps nothing.
 
 ## The end of a round
 
-The end says how many you got right, once. Under it are the ones you missed, each with a play
-button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
+The end says how many you got right, once. Under it are the ones you missed, up to five of them, each with
+a play button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
 how many slow answers come back too. **Another round** asks a new round from the same puzzles, and
 **Done** goes back to the list.
 

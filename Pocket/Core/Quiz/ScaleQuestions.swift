@@ -24,14 +24,15 @@ struct WhichScaleQuestion: Equatable, Codable, Sendable {
         ScaleSet.toHear.scales.allSatisfy { QuizSound.climb($0, root: root) != nil }
     }
 
-    /// A scale of those picked, never the one just asked, on a root the round hasn't had it on while there's
-    /// another.
+    /// A scale of those picked, the one just asked as likely as any other, as in Hear the gap: here too what's asked
+    /// is the answer. It's on a root the round hasn't had with any scale, while there is one, and never on the last: a
+    /// root that only came back with another scale would give that one away.
     static func make(scales: ScaleSet, asked: [WhichScaleQuestion],
                      using generator: inout some RandomNumberGenerator) -> WhichScaleQuestion {
-        let others = scales.scales.filter { $0 != asked.last?.scale }
-        let scale = (others.isEmpty ? scales.scales : others).randomElement(using: &generator) ?? .major
-        let fresh = roots.filter { root in !asked.contains { $0.scale == scale && $0.root == root } }
-        let root = (fresh.isEmpty ? roots : fresh).randomElement(using: &generator) ?? 9
+        let scale = scales.scales.randomElement(using: &generator) ?? .major
+        let fresh = roots.filter { root in !asked.contains { $0.root == root } }
+        let root = (fresh.isEmpty ? roots.filter { $0 != asked.last?.root } : fresh)
+            .randomElement(using: &generator) ?? 9
         return WhichScaleQuestion(root: root, scale: scale, scales: scales)
     }
 }
@@ -86,7 +87,7 @@ struct MakeTheModeQuestion: Equatable, Codable, Sendable {
     }
 
     /// A mode of those picked, never the one just asked while there's another, in a shape and key the round hasn't
-    /// had it in, where the note that moves stays between the nut and the 12th fret.
+    /// had it in while there's one, where the note that moves stays between the nut and the 12th fret.
     static func make(modes: ScaleSet, shapes: ScaleShapes, on instrument: Instrument = .guitar,
                      asked: [MakeTheModeQuestion],
                      using generator: inout some RandomNumberGenerator) -> MakeTheModeQuestion {
@@ -94,8 +95,8 @@ struct MakeTheModeQuestion: Equatable, Codable, Sendable {
         let mode = (others.isEmpty ? modes.scales : others).randomElement(using: &generator) ?? .dorian
         let pool = questions(mode, shapes, on: instrument)
         let fresh = pool.filter { !asked.contains($0) }
-        return (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
-            ?? MakeTheModeQuestion(root: 9, mode: mode, position: 5, instrument: instrument)
+        return (fresh.isEmpty ? pool.filter { $0 != asked.last } : fresh).randomElement(using: &generator)
+            ?? pool.first ?? MakeTheModeQuestion(root: 9, mode: mode, position: 5, instrument: instrument)
     }
 
     /// Every question the settings allow about a mode.
@@ -139,7 +140,7 @@ struct FinishTheScaleQuestion: Equatable, Codable, Sendable {
     var sound: GuitarPhrase { GuitarPhrase.line(notes.map(neck.played), every: QuizSound.shapeGap) }
 
     /// A scale of those picked, never the one just asked while there's another, in a shape and key the round hasn't
-    /// had it in, three of its notes left out at random.
+    /// had it in while there's one, three of its notes left out at random.
     static func make(scales: ScaleSet, shapes: ScaleShapes, on instrument: Instrument = .guitar,
                      asked: [FinishTheScaleQuestion],
                      using generator: inout some RandomNumberGenerator) -> FinishTheScaleQuestion {
@@ -148,8 +149,8 @@ struct FinishTheScaleQuestion: Equatable, Codable, Sendable {
         let neck = QuizNeck.of(instrument)
         let pool = ScaleShape.drawable(scale, shapes, on: neck)
         let fresh = pool.filter { shape in !asked.contains { $0.shape == shape } }
-        let shape = (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
-            ?? .mostCommon(scale, root: 9)
+        let shape = (fresh.isEmpty ? pool.filter { $0 != asked.last?.shape } : fresh).randomElement(using: &generator)
+            ?? pool.first ?? .mostCommon(scale, root: 9)
         let notes = shape.notes(on: neck)
         let left = Set(notes.filter { shape.degree(of: $0, on: neck)?.number != 1 }.shuffled(using: &generator)
             .prefix(howManyMissing))

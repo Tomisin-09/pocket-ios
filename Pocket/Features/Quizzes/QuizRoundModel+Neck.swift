@@ -6,7 +6,7 @@ extension QuizRoundModel {
     /// A fret tapped on the neck. In Two notes, a tap on the answer string answers *Put* or *Move*; any
     /// other tap, there or on a chord's shape, plays its note.
     func tap(_ spot: NeckSpot) {
-        guard let question else { return }
+        guard takesTaps, let question else { return }
         switch question {
         case .twoNotes(let asked) where !isAnswered && asked.answers(spot):
             tapped = spot
@@ -75,10 +75,10 @@ extension QuizRoundModel {
 
     /// *Show the rest* gives up: every place plays, or the whole scale.
     func showTheRest() {
-        guard !isAnswered, let question else { return }
+        guard takesTaps, !isAnswered, let question else { return }
         switch question {
-        case .findTheNote(let asked) where asked.isEveryPlace: settle(false)
-        case .finishTheScale: settle(false)
+        case .findTheNote(let asked) where asked.isEveryPlace: settle(false, nextIsClear: false)
+        case .finishTheScale: settle(false, nextIsClear: false)
         default: break
         }
     }

@@ -379,9 +379,10 @@ extension PlanAccessTests {
     /// the one free, the thirteen on the plan (ADR 0379 D7, ADR 0404 D6).
     func testTheFreeLineNamesTheQuizzes() {
         XCTAssertEqual(Quiz.allCases.filter { !$0.isFree }.count, 13, "a new puzzle changes the words below")
-        let general = PlanWallCopy.explanation(returning: false)
-        XCTAssertTrue(general.contains("Name the note"), general)
-        XCTAssertTrue(general.contains("the other thirteen puzzles"), general)
+        for line in [PlanWallCopy.explanation(returning: false), PlanWallCopy.withoutThePlan] {
+            XCTAssertTrue(line.contains("Name the note"), line)
+            XCTAssertTrue(line.contains("the other thirteen puzzles"), line)
+        }
         for question in ["What's free, and what is the plan for?", "What happens if I stop paying?"] {
             let answer = FAQEntry.all.first { $0.question == question }?.answer ?? ""
             XCTAssertTrue(answer.contains("Name the note"), question)

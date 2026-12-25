@@ -24,7 +24,9 @@ extension QuizCopy {
     /// The bar's button that turns the round on its side, and back (ADR 0404 D7).
     static let fullScreen = "Full screen"
     static let leaveFullScreen = "Leave full screen"
-    static let fromLastRound = "From last round"
+    /// On a question that's back, missed or answered slowly. It may have waited some rounds, or for the settings to ask
+    /// it again.
+    static let fromAnEarlierRound = "From an earlier round"
     static let next = "Next"
     static let seeTheRound = "See the round"
     static let hearIt = "Hear it"
@@ -34,9 +36,12 @@ extension QuizCopy {
     // MARK: - The end screen
 
     /// "Two notes · Every interval to the octave", or "Mixed, from 3 puzzles".
-    static func endTitle(_ quizzes: [Quiz], settings: QuizSettings) -> String {
+    static func endTitle(_ quizzes: [Quiz], settings: QuizSettings, on instrument: Instrument,
+                         preference: NoteSpelling) -> String {
         guard quizzes.count != 1, !quizzes.isEmpty else {
-            return quizzes.first.map { "\(name($0)) · \(value(of: $0, in: settings))" } ?? ""
+            return quizzes.first.map {
+                "\(name($0)) · \(value(of: $0, in: settings, on: instrument, preference: preference))"
+            } ?? ""
         }
         return "Mixed, from \(quizzes.count) puzzles"
     }

@@ -78,13 +78,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   place a round can ask. Find the note asks on one string, for every place, or both. You answer with a tap. A neck
   shows only the frets you set, so they're wide enough to hit: press one and it lights with its number above your
   finger, slide to change it, and lift to answer. The part of the neck a question is about is lit. **Full screen**
-  turns a round on its side, so the neck is as long as the phone. A green ✓ or a red ✗ says whether
+  turns a round on its side, so a neck you answer on is as long as the phone. A green ✓ or a red ✗ says whether
   you got it, and the words beside it name the right answer. The right answer turns green and plays on
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
   plays the chord, then that note. In Name the note and Find the note, the answer shows a way to the
   place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
-  string. Turn on **Slow answers come back** and a right answer that took a while comes back in your next
+  string. Turn on **Slow answers come back** and a right answer that took a while comes back in a later
   round; there's no clock on screen, and no score. A note rings for 2.5 s on the low E down to 1.5 s at
   the top of the neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
   octave up on the guitar. The end of a round says
@@ -414,7 +414,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   tool you pick, so its hold menu, *Hold to change* and Settings ▸ Practice ▸ **Beside Toolkit** are gone.
   Everything it could open is still in Toolkit.
 - **What's free names the puzzles** (ADR 0378 D9). The plan's sentence, Settings ▸ Your plan and both
-  plan questions in Help & FAQs say that Name the note is free for good and the other seven puzzles come
+  plan questions in Help & FAQs say that Name the note is free for good and the other thirteen puzzles come
   with the plan. A puzzle's own wall is titled with the puzzle you tapped, and buying from it ticks that
   puzzle.
 - **While a run plays, one line says what the ramp does next, in place of the staircase** (ADR 0371).

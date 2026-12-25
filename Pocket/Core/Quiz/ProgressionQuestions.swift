@@ -6,17 +6,18 @@ import Foundation
 enum QuizProgressions {
     /// The catalog's, without the 12-bar blues, whose bars are its form.
     static let common = ProgressionTemplate.catalog.filter { !$0.hasFixedLengths }
-    /// Which progression?'s fourth answer for a three-chord progression, as the mockup had it: I–V–IV.
+    /// Which progression?'s eighth, as the mockup had it: I–V–IV, which has no name of its own.
     static let oneFiveFour = [ProgressionStep(0), ProgressionStep(7), ProgressionStep(5)]
     /// A major progression plays in C, G, D, A or F, where the guitar's open shapes are…
     static let majorTonics = [0, 7, 2, 9, 5]
     /// …and a minor one in A, E or D minor.
     static let minorTonics = [9, 4, 2]
 
-    static func key(for steps: [ProgressionStep], using generator: inout some RandomNumberGenerator) -> ProgressionKey {
+    static func key(for steps: [ProgressionStep], besides last: Int? = nil,
+                    using generator: inout some RandomNumberGenerator) -> ProgressionKey {
         let minor = steps.readsAsMinor
-        return ProgressionKey(tonic: (minor ? minorTonics : majorTonics).randomElement(using: &generator) ?? 0,
-                              isMinor: minor)
+        let tonics = (minor ? minorTonics : majorTonics).filter { $0 != last }
+        return ProgressionKey(tonic: tonics.randomElement(using: &generator) ?? 0, isMinor: minor)
     }
 
     /// Four chords from the chips, starting on I, none the same as the one before it.
@@ -112,7 +113,7 @@ struct FillQuestion: Equatable, Codable, Sendable {
 }
 
 /// Which progression? (ADR 0378 D2): a progression plays, and which of four it is. The four are the common
-/// progressions of its length; a three-chord one has I–V–IV as its fourth.
+/// progressions of its length, I–V–IV among those with three chords.
 struct WhichQuestion: Equatable, Codable, Sendable {
     /// The four, in the order shown.
     let options: [[ProgressionStep]]
@@ -137,17 +138,15 @@ struct WhichQuestion: Equatable, Codable, Sendable {
         options.indices.contains(pick) ? QuizSound.progression(options[pick], in: key) : nil
     }
 
-    /// A common progression, never the one just asked, among the others of its length in random order.
+    /// One of the eight, each as likely, among the others of its length in random order. The one just asked is as
+    /// likely as any other, since it's the answer, as in Hear the gap. It's never in the key just heard: the same key
+    /// again would say it's another progression.
     static func make(previous: WhichQuestion?, using generator: inout some RandomNumberGenerator) -> WhichQuestion {
-        let common = QuizProgressions.common
-        var base = common.randomElement(using: &generator)
-        for _ in 0..<400 where base?.steps == previous?.steps { base = common.randomElement(using: &generator) }
-        let steps = base?.steps ?? QuizProgressions.oneFiveFour
-        var options = common.filter { $0.steps.count == steps.count }
-            .map { (steps: $0.steps, template: Optional($0.id)) }
-        if steps.count == 3 { options.append((steps: QuizProgressions.oneFiveFour, template: nil)) }
-        options.shuffle(using: &generator)
-        let key = QuizProgressions.key(for: steps, using: &generator)
+        let all = QuizProgressions.common.map { (steps: $0.steps, template: Optional($0.id)) }
+            + [(steps: QuizProgressions.oneFiveFour, template: nil)]
+        let steps = all.randomElement(using: &generator)?.steps ?? QuizProgressions.oneFiveFour
+        let options = all.filter { $0.steps.count == steps.count }.shuffled(using: &generator)
+        let key = QuizProgressions.key(for: steps, besides: previous?.tonic, using: &generator)
         return WhichQuestion(options: options.map(\.steps), templates: options.map(\.template),
                              answer: options.firstIndex { $0.steps == steps } ?? 0,
                              tonic: key.tonic, isMinor: key.isMinor)

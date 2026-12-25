@@ -2,7 +2,8 @@ import SwiftUI
 
 /// A question's page: what's asked at the top, and the answers at the foot, however tall the text grows. Where an
 /// answer and its neck are too tall for the page, as on the smallest iPhone, the neck's strings close up until *Next*
-/// is on it, and only past that does it scroll. A neck that's waiting for a tap keeps its strings.
+/// is on it, and only past that does it scroll. A neck that's waiting for a tap closes up only as far as a finger can
+/// still pick a string, and past that, with large text, its page scrolls too.
 ///
 /// On a short window, which is a phone turned by *Full screen* (ADR 0404 D7), the question takes one row beside
 /// the round's bar, and what's asked and its answers sit side by side, each scrolling on its own. A neck that's
@@ -23,12 +24,16 @@ struct QuizPage<Content: View, Footer: View>: View {
             } else {
                 ViewThatFits(in: .vertical) {
                     upright
-                    if !waitsOnTheNeck {
-                        upright.environment(\.quizTallestRow, 40)
+                    upright.environment(\.quizTallestRow, 40)
+                    if waitsOnTheNeck {
+                        upright.environment(\.quizTallestRow, 36)
+                    } else {
                         upright.environment(\.quizTallestRow, 34)
                         upright.environment(\.quizTallestRow, 28)
                     }
                     ScrollView { upright.frame(minHeight: geometry.size.height) }
+                        .environment(\.quizTallestRow, waitsOnTheNeck ? nil : 28)
+                        .environment(\.quizPageScrolls, true)
                 }
             }
         }
@@ -36,7 +41,8 @@ struct QuizPage<Content: View, Footer: View>: View {
 
     private var upright: some View {
         VStack(spacing: 0) {
-            header
+            // Or the stack offers it a share of the height, and with large text its last line is cut with room to spare.
+            header.fixedSize(horizontal: false, vertical: true)
             content()
             Spacer(minLength: 20)
             footer()
@@ -79,7 +85,7 @@ struct QuizPage<Content: View, Footer: View>: View {
     }
 }
 
-/// What a question says above itself: its group in the Toolkit's colour, *From last round* on a missed
+/// What a question says above itself: its group in the Toolkit's colour, *From an earlier round* on a
 /// question that's back (ADR 0378 D5), the question, a line under it where it has one, and the chord it's about,
 /// big. A short window's row has no group, and the chord beside the question.
 struct QuizQuestionHeader: View {
@@ -96,11 +102,12 @@ struct QuizQuestionHeader: View {
         if isShort {
             HStack(alignment: .firstTextBaseline, spacing: 16) {
                 VStack(alignment: .leading, spacing: 0) {
+                    question
+                    // Beside the question it left it too little width, and two lines take from the neck.
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        question
-                        if isBack { fromLastRound }
+                        line
+                        if isBack { fromAnEarlierRound }
                     }
-                    line
                 }
                 if let chord { name(chord, .title2) }
             }
@@ -111,7 +118,7 @@ struct QuizQuestionHeader: View {
                         Text(QuizCopy.name(quiz.group))
                             .font(.futura(.footnote, weight: .bold))
                             .foregroundStyle(PocketColor.toolkit)
-                        if isBack { fromLastRound }
+                        if isBack { fromAnEarlierRound }
                     }
                     question
                     line
@@ -150,14 +157,15 @@ struct QuizQuestionHeader: View {
             .foregroundStyle(PocketColor.textPrimary)
     }
 
-    private var fromLastRound: some View {
-        Text(QuizCopy.fromLastRound)
+    private var fromAnEarlierRound: some View {
+        Text(QuizCopy.fromAnEarlierRound)
             .font(.futura(.caption))
             .foregroundStyle(PocketColor.toolkit)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(Capsule().fill(PocketColor.toolkitCircleWash))
-            .accessibilityIdentifier(UITestHooks.quizFromLastRound)
+            // A capsule while it's on one line. With large text it's on two or three, and a capsule would be an egg.
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(PocketColor.toolkitCircleWash))
+            .accessibilityIdentifier(UITestHooks.quizFromAnEarlierRound)
     }
 }
 
@@ -197,6 +205,10 @@ private struct QuizTallestRowKey: EnvironmentKey {
     static let defaultValue: CGFloat? = nil
 }
 
+private struct QuizPageScrollsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 extension EnvironmentValues {
     /// Whether a round is on a short window (`WindowLayout.short`): a phone on its side.
     var quizIsShort: Bool {
@@ -210,9 +222,15 @@ extension EnvironmentValues {
         set { self[QuizNeckRoomKey.self] = newValue }
     }
 
-    /// The most a string may take where an answer needs the height; `nil` where it doesn't.
+    /// The most a string may take where the page needs the height; `nil` where it doesn't.
     var quizTallestRow: CGFloat? {
         get { self[QuizTallestRowKey.self] }
         set { self[QuizTallestRowKey.self] = newValue }
+    }
+
+    /// Whether the page is taller than the screen, as with large text, so a finger moving on it scrolls it.
+    var quizPageScrolls: Bool {
+        get { self[QuizPageScrollsKey.self] }
+        set { self[QuizPageScrollsKey.self] = newValue }
     }
 }

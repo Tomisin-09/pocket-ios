@@ -98,6 +98,40 @@ final class SavePuzzlesUITests: UITestCase {
         keep(app, "10b · its progress")
     }
 
+    /// A double tap at the end of a saved round, with the moment a player has: on the last *See the round* it doesn't
+    /// close the end it brings, and on *Done* it doesn't press the *Finish* that comes up there, which would leave the
+    /// exercise unrated.
+    @MainActor
+    func testADoubleTapAtTheEndStillAsksHowItWent() {
+        let app = launchApp(extraArguments: [UITestHooks.quizTapPauseArgument])
+        openQuizzes(app)
+        app.buttons[UITestHooks.quizLength(10)].tap()
+        app.buttons[UITestHooks.quizSaveAsExercise].tap()
+        let create = app.buttons[UITestHooks.newPuzzlesCreate]
+        XCTAssertTrue(create.waitForExistence(timeout: Self.uiTimeout), "Save didn't open New puzzles")
+        create.tap()
+        let start = app.buttons[UITestHooks.savedPuzzlesStart]
+        XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Create didn't open the saved exercise")
+        start.tap()
+
+        answerEvery(9, in: app, pausing: true)
+        letThePausePass()
+        app.buttons[UITestHooks.quizChip(0)].tap()
+        let next = app.buttons[UITestHooks.quizNext]
+        XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "the last question wasn't answered")
+        // Near its foot, where *Another round* comes up.
+        next.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).doubleTap()
+        let done = app.buttons[UITestHooks.quizDone]
+        XCTAssertTrue(done.waitForExistence(timeout: Self.uiTimeout), "the round's end isn't there to read")
+        letThePausePass()
+        done.doubleTap()
+        XCTAssertTrue(app.otherElements["Set mastery to 3"].waitForExistence(timeout: Self.uiTimeout),
+                      "the second tap finished it, unrated")
+        letThePausePass()
+        app.buttons["Finish"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
+    }
+
     /// *Edit puzzles* (ADR 0380 D3), from the saved exercise: the list's rows, ticking its puzzle. Tick another
     /// and pick 20, and Done changes its round and what it works on, and never its name.
     @MainActor
@@ -230,12 +264,14 @@ final class SavePuzzlesUITests: UITestCase {
         XCTAssertTrue(counter.waitForExistence(timeout: Self.uiTimeout), "rep \(rep)'s round didn't open")
     }
 
-    /// A Name the note round, every question answered C, right or not, and moved on from.
+    /// A Name the note round, every question answered C, right or not, and moved on from. `pausing` lets the moment
+    /// after each question shows go by, where the round was launched with it.
     @MainActor
-    private func answerEvery(_ count: Int, in app: XCUIApplication) {
+    private func answerEvery(_ count: Int, in app: XCUIApplication, pausing: Bool = false) {
         for question in 1...count {
             let chip = app.buttons[UITestHooks.quizChip(0)]
             XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "question \(question) has no C")
+            if pausing { letThePausePass() }
             chip.tap()
             let next = app.buttons[UITestHooks.quizNext]
             XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "question \(question) wasn't answered")

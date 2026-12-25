@@ -88,19 +88,19 @@ enum QuizRound {
     }
 
     /// One quiz's questions in the order a round asks them. The new ones keep the order they were made in, each
-    /// made knowing the one before it. Those coming back are dropped in among them at random, wherever the
-    /// fewest are left asking what the one before them did (ADR 0404 D3), which is nearly always none.
+    /// made knowing the one before it. Those coming back are dropped in among them at random, wherever each is
+    /// least like the one before it (ADR 0404 D3), which is nearly always not at all.
     private static func line(_ items: [Item], using generator: inout some RandomNumberGenerator) -> [Item] {
         var line = items.filter { !$0.isBack }
-        let repeats = { (first: Item?, second: Item?) -> Int in
+        let likeness = { (first: Item?, second: Item?) -> Int in
             guard let first, let second else { return 0 }
-            return second.question.repeats(first.question) ? 1 : 0
+            return second.question.likeness(to: first.question)
         }
         for item in items.filter(\.isBack).shuffled(using: &generator) {
             let added = (0...line.count).map { place in
                 let before = place > 0 ? line[place - 1] : nil
                 let after = place < line.count ? line[place] : nil
-                return repeats(before, item) + repeats(item, after) - repeats(before, after)
+                return likeness(before, item) + likeness(item, after) - likeness(before, after)
             }
             let best = added.indices.filter { added[$0] == added.min() }
             line.insert(item, at: best.randomElement(using: &generator) ?? line.count)

@@ -27,7 +27,7 @@ struct NameTheNotePage: View {
                 QuizAnswerCard(headline: QuizCopy.headline(question, right: right, preference: model.spelling),
                                wasRight: right, lines: lines, isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -93,7 +93,8 @@ struct TwoNotesPage: View {
                          light: waitsOnTheNeck
                              ? QuizNeckLight(strings: [question.answerString], frets: Set(frets)) : nil,
                          onTap: { model.tap($0) },
-                         answering: waitsOnTheNeck ? .init(aim: aim, choose: { model.tap($0) }) : nil)
+                         answering: waitsOnTheNeck
+                             ? .init(aim: question.meant(by:), choose: { model.tap($0) }) : nil)
                 .quizPagePadding(top: 20)
         } footer: {
             if model.isAnswered {
@@ -101,7 +102,7 @@ struct TwoNotesPage: View {
                                wasRight: model.wasRight, lines: lines,
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -124,15 +125,9 @@ struct TwoNotesPage: View {
         }
     }
 
-    /// A finger anywhere but the root's string means that fret of the string asked; on the root's, it plays it.
-    private func aim(_ touched: NeckSpot) -> NeckSpot? {
-        touched.string == question.root.string ? touched
-            : NeckSpot(string: question.answerString, fret: touched.fret)
-    }
-
     /// Why the shape moves a fret, where it crosses the G and B (D4).
     private var lines: [QuizLine] {
-        question.crossesTheGBStep ? [QuizLine(text: QuizCopy.gbStepLine, tone: .accent)] : []
+        question.crossesTheGBStep ? [QuizLine(text: QuizCopy.gbStepLine(question), tone: .accent)] : []
     }
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {
@@ -185,7 +180,7 @@ struct TriadsPage: View {
                 QuizAnswerCard(headline: QuizCopy.headline(question.inversion, right: model.wasRight),
                                wasRight: model.wasRight, isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: {
                                    QuizToneTiles(tiles: tiles, caption: QuizCopy.lowToHigh,
                                                  play: { model.hearTile($0) })

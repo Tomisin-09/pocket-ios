@@ -1,18 +1,21 @@
 import SwiftUI
 
 /// Where a round is (ADR 0378 D3): closing it, how far through, and *Full screen* (ADR 0404 D7). On a short window
-/// the question's row runs between its two ends, so there it's only those, and the count says how far.
+/// the question's row runs between its two ends, so there it's only those, and the count says how far. The two buttons
+/// change ends there: the corner *Full screen* is pressed in is the turned page's first, and the round would end on a
+/// second tap if closing it were there.
 struct QuizRoundBar: View {
     let progress: QuizRoundProgress
     let isAnswered: Bool
     /// `nil` on an iPad, whose window turns with it.
-    let isFullScreen: Binding<Bool>?
+    let isFullScreen: Bool?
+    let turn: () -> Void
     let close: () -> Void
 
     @Environment(\.quizIsShort) private var isShort
 
-    /// A short window's row, and what it leaves the question between the bar's ends: the close button's side, and
-    /// the count's and *Full screen*'s.
+    /// A short window's row, and what it leaves the question between the bar's ends: one button's side, and the count's
+    /// with the other.
     static let shortHeight: CGFloat = 54
     static let shortLeading: CGFloat = 70
     static let shortTrailing: CGFloat = 68 + shortCount
@@ -20,24 +23,22 @@ struct QuizRoundBar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            button("xmark", spoken: QuizCopy.endTheRound, action: close)
-                .accessibilityIdentifier(UITestHooks.quizEndRound)
-            if isShort {
+            if isShort, let isFullScreen {
+                turnButton(isFullScreen)
                 Spacer(minLength: 0)
+                count
+                closeButton
             } else {
-                ProgressView(value: through)
-                    .progressViewStyle(QuizProgressStyle())
-                    .accessibilityHidden(true)
-            }
-            count
-            if let isFullScreen {
-                let isOn = isFullScreen.wrappedValue
-                button(isOn ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
-                       spoken: isOn ? QuizCopy.leaveFullScreen : QuizCopy.fullScreen) {
-                    haptic(.light)
-                    isFullScreen.wrappedValue.toggle()
+                closeButton
+                if isShort {
+                    Spacer(minLength: 0)
+                } else {
+                    ProgressView(value: through)
+                        .progressViewStyle(QuizProgressStyle())
+                        .accessibilityHidden(true)
                 }
-                .accessibilityIdentifier(UITestHooks.quizFullScreen)
+                count
+                if let isFullScreen { turnButton(isFullScreen) }
             }
         }
         .padding(.horizontal, 12)
@@ -61,6 +62,17 @@ struct QuizRoundBar: View {
         }
         .accessibilityLabel("Question \(progress.index + 1) of \(progress.items.count)")
         .accessibilityIdentifier(UITestHooks.quizCounter)
+    }
+
+    private var closeButton: some View {
+        button("xmark", spoken: QuizCopy.endTheRound, action: close)
+            .accessibilityIdentifier(UITestHooks.quizEndRound)
+    }
+
+    private func turnButton(_ isFullScreen: Bool) -> some View {
+        button(isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+               spoken: isFullScreen ? QuizCopy.leaveFullScreen : QuizCopy.fullScreen, action: turn)
+            .accessibilityIdentifier(UITestHooks.quizFullScreen)
     }
 
     private func button(_ symbol: String, spoken: String, action: @escaping () -> Void) -> some View {

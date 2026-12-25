@@ -141,18 +141,25 @@ private struct PuzzlesSitting: View {
 
     @Environment(\.modelContext) private var modelContext
     @State private var rating = false
+    /// Its Finish comes up where the round's Done was.
+    @State private var tapPause = QuizTapPause.inTheApp
 
     var body: some View {
         if rating {
             RoutineBlockDoneView(title: title, initialMastery: exercise.mastery, isLast: true,
                                  upNext: nil) { mastery, note, kind, _ in
-                commit(mastery: mastery, note: note, kind: kind)
+                if tapPause.isOver { commit(mastery: mastery, note: note, kind: kind) }
             }
+            .onAppear { tapPause.begin() }
         } else {
             QuizRoundView(model: model, anotherRound: anotherRound,
-                          doneTitle: routineContext?.finishTitle ?? QuizCopy.done,
-                          done: { if routineContext == nil { rating = true } else { finish() } })
+                          doneTitle: routineContext?.finishTitle ?? QuizCopy.done, done: { done() })
         }
+    }
+
+    private func done() {
+        guard routineContext == nil else { return finish() }
+        rating = true
     }
 
     /// The rating and the note, committed as a drill's Done screen commits them (`commitCompletion`), with no

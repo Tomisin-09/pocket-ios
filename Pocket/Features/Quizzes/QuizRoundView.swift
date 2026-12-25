@@ -20,6 +20,7 @@ struct QuizRoundView: View {
     @AppStorage(AppSettings.Key.quizFullScreen) private var isFullScreen = AppSettings.quizFullScreenDefault
     @State private var layout = WindowLayout.phone
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     /// A phone on its side: what's asked and its answers go side by side (`QuizPage`).
     private var isShort: Bool { layout == .short }
@@ -28,35 +29,57 @@ struct QuizRoundView: View {
         VStack(spacing: 0) {
             if model.progress.isOver {
                 QuizEndView(model: model,
-                            anotherRound: anotherRound.map { next in { model.restart(with: next()) } },
-                            doneTitle: doneTitle, done: done ?? { dismiss() },
-                            save: save.map { save in { save(); dismiss() } })
+                            anotherRound: anotherRound.map { next in meant { model.restart(with: next()) } },
+                            doneTitle: doneTitle, done: meant(done ?? { dismiss() }),
+                            save: save.map { save in meant { save(); dismiss() } })
             } else {
                 if !isShort { bar }
                 page.id(model.progress.index)
             }
         }
-        // On a short window the bar shares its row with the question.
-        .overlay(alignment: .top) {
+        // On a short window the bar shares its row with the question, and it's beneath the page, so the bubble over a
+        // finger on the top string isn't covered.
+        .background(alignment: .top) {
             if isShort, !model.progress.isOver { bar }
         }
         .environment(\.quizIsShort, isShort)
         // Past this a short window has no room left for the neck it was turned for. Upright the text grows all the way.
         .dynamicTypeSize(...(isShort ? .xxxLarge : .accessibility5))
         .background(PocketColor.background.ignoresSafeArea())
-        .onWindowLayoutChange { layout = $0 }
+        .onWindowLayoutChange { new in
+            if new != layout { model.turns() }
+            layout = new
+        }
         .heldSideways(isFullScreen && !OrientationLease.onPad)
+        .onChange(of: model.progress.steps) { model.hasShown() }
         .task {
             await model.guitar.open()
-            model.begin()
+            // Resting by now, it was left as it opened, and nobody's there to hear it.
+            model.begin(plays: model.guitar.state != .resting)
         }
         .onDisappear { model.guitar.close() }
+        // Left open behind a locked phone, a running guitar keeps Red Moon running too. The next sound opens it again.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { model.guitar.rest() }
+        }
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
+        .keepAwakeDuringPractice()   // a question can take a while to work out (ADR 0050)
     }
 
     private var bar: some View {
         QuizRoundBar(progress: model.progress, isAnswered: model.isAnswered,
-                     isFullScreen: OrientationLease.onPad ? nil : $isFullScreen, close: { dismiss() })
+                     isFullScreen: OrientationLease.onPad ? nil : isFullScreen,
+                     turn: meant {
+                         haptic(.light)
+                         isFullScreen.toggle()
+                         model.turns()
+                     },
+                     close: meant { dismiss() })
+    }
+
+    /// A button's action, unless its tap was meant for what was there a moment before (`QuizTapPause`).
+    private func meant(_ action: @escaping () -> Void) -> () -> Void {
+        { if model.takesTaps { action() } }
     }
 
     // MARK: - The question

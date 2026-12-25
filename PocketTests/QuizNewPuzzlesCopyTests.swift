@@ -84,13 +84,15 @@ final class QuizNewPuzzlesCopyTests: XCTestCase {
         XCTAssertEqual(onFrets(.theDots), "On the D string's dots")
         var dots = NoteOptions.theDots
         dots.asksFor = .everyPlace
-        let every = FindTheNoteQuestion(pitchClass: 10, spot: nil, options: dots)
-        XCTAssertEqual(QuizCopy.findTitle(every, preference: .flats), "Find every B♭")
+        let every = FindTheNoteQuestion(pitchClass: 4, spot: nil, options: dots)
+        XCTAssertEqual(every.places, [spot(5, 12), spot(4, 7)])
+        XCTAssertEqual(QuizCopy.findTitle(every, preference: .flats), "Find every E")
         XCTAssertEqual(QuizCopy.findSub(every), "On the dots, low E and A")
         XCTAssertEqual(QuizCopy.found(1, of: 2), "Found 1 of 2")
-        XCTAssertEqual(QuizCopy.findHeadline(every, right: true, preference: .flats), "All \(every.places.count) found")
-        XCTAssertEqual(QuizCopy.findHeadline(every, right: false, preference: .flats),
-                       "Here are all \(every.places.count)")
+        XCTAssertEqual(QuizCopy.findHeadline(every, right: true, preference: .flats), "All 2 found")
+        XCTAssertEqual(QuizCopy.findHeadline(every, right: false, preference: .flats), "Here are all 2")
+        let flat = FindTheNoteQuestion(pitchClass: 10, spot: nil, options: .everything)
+        XCTAssertEqual(QuizCopy.findTitle(flat, preference: .flats), "Find every B♭")
         XCTAssertEqual(QuizCopy.placesLine([spot(5, 3), spot(3, 5), spot(2, 12)], on: .guitar), "Low E 3, D 5, G 12.")
         XCTAssertEqual(QuizCopy.octaveLine(on: .bass), "Skip a string for the octave: two frets on from the E or A.")
     }

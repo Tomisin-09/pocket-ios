@@ -114,6 +114,58 @@ final class QuizFindTheNoteTests: XCTestCase {
         }
     }
 
+    /// ADR 0404 D2: on one string a finger on any string means that fret of it, and for every place the fret it's on.
+    /// One that isn't asked is nobody's answer.
+    func testAFingerMeansAFretThatsAsked() {
+        let onA = FindTheNoteQuestion(pitchClass: 0, spot: spot(4, 3), options: .theDots)
+        XCTAssertEqual(onA.meant(by: spot(4, 5)), spot(4, 5))
+        XCTAssertEqual(onA.meant(by: spot(0, 5)), spot(4, 5), "three strings away")
+        XCTAssertNil(onA.meant(by: spot(4, 4)), "between the dots")
+        let every = FindTheNoteQuestion(pitchClass: 0, spot: nil, options: asking(.everyPlace, in: .theDots))
+        XCTAssertEqual(every.meant(by: spot(5, 5)), spot(5, 5))
+        XCTAssertNil(every.meant(by: spot(3, 5)), "a string that isn't set")
+        XCTAssertNil(every.meant(by: spot(5, 6)))
+    }
+
+    /// With one note to ask, F♯ on the low and the high E strings, its two places take turns.
+    func testWithOneNoteToAskItsNeverInTheSamePlaceTwiceRunning() {
+        var options = NoteOptions(notes: .sharpsAndFlats, frets: .own, strings: [0, 5])
+        options.setOwn(low: 0, high: 2)
+        XCTAssertEqual(options.askedPlaces(on: .guitar), [spot(5, 2), spot(0, 2)])
+        var generator = SeededGenerator(seed: 55)
+        var asked: [FindTheNoteQuestion] = []
+        for _ in 0..<60 {
+            let made = FindTheNoteQuestion.make(options: options, asked: asked, using: &generator)
+            XCTAssertNotEqual(made, asked.last)
+            asked.append(made)
+        }
+    }
+
+    /// Every place, where that's only one, is said as the one it is.
+    func testOnePlaceIsNamedNotCounted() {
+        var few = asking(.everyPlace, in: NoteOptions(notes: .all, frets: .own, strings: [0]))
+        few.setOwn(low: 3, high: 5)
+        let one = FindTheNoteQuestion(pitchClass: 7, spot: nil, options: few)
+        XCTAssertEqual(one.places, [spot(5, 3)])
+        XCTAssertEqual(QuizCopy.findHeadline(one, right: true, preference: .sharps), "G")
+        XCTAssertEqual(QuizCopy.findHeadline(one, right: false, preference: .sharps), "Here's G")
+        let seven = FindTheNoteQuestion(pitchClass: 7, spot: nil, options: everyPlace)
+        XCTAssertEqual(QuizCopy.findHeadline(seven, right: true, preference: .sharps), "All 7 found")
+        XCTAssertEqual(QuizCopy.findHeadline(seven, right: false, preference: .sharps), "Here are all 7")
+    }
+
+    /// A struck fret is named as the page names its notes: in a key, the way the key goes; otherwise the player's way.
+    func testAStruckFretIsNamedAsThePageNamesNotes() {
+        func stray(_ options: NoteOptions, _ preference: NoteSpelling) -> String {
+            let asked = FindTheNoteQuestion(pitchClass: 7, spot: spot(5, 3), options: options)
+            return QuizCopy.strayName(spot(5, 4), asked, preference: preference)
+        }
+        XCTAssertEqual(stray(.everything, .sharps), "G♯")
+        XCTAssertEqual(stray(.everything, .flats), "A♭")
+        XCTAssertEqual(stray(NoteOptions(notes: .key, key: 3, frets: .whole), .sharps), "A♭", "E♭ major has flats")
+        XCTAssertEqual(stray(NoteOptions(notes: .key, key: 7, frets: .whole), .flats), "G♯", "G major has a sharp")
+    }
+
     /// ADR 0404 D3: *Both* asks half one way and half the other, and never the same note twice running.
     func testBothAsksHalfOnOneStringAndHalfForEveryPlace() {
         var generator = SeededGenerator(seed: 54)
@@ -130,6 +182,33 @@ final class QuizFindTheNoteTests: XCTestCase {
             first.insert(asked[0].isEveryPlace)
         }
         XCTAssertEqual(first, [true, false], "a round can start either way")
+    }
+
+    /// Missed on an open string, it comes back at the 12th fret where that's what's set now: one note on one string,
+    /// and still the one missed (ADR 0404 D1).
+    func testAMissedNoteComesBackWhereItsStringHasItOnTheFretsSet() throws {
+        let missed = FindTheNoteQuestion(pitchClass: 4, spot: spot(5, 0), options: .openPosition)
+        let back = try XCTUnwrap(missed.within(NoteOptions(notes: .naturals, frets: .upTheNeck)))
+        XCTAssertEqual(back.spot, spot(5, 12))
+        XCTAssertTrue(QuizQuestion.findTheNote(back).isTheSame(as: .findTheNote(missed)))
+        XCTAssertNil(missed.within(NoteOptions(notes: .naturals, frets: .upTheNeck, strings: [1])), "not on another")
+    }
+
+    /// With one note to find, the two ways are all there is to ask, so they take turns.
+    func testBothWithOneNoteNeverAsksTheSameQuestionTwiceRunning() {
+        var generator = SeededGenerator(seed: 55)
+        var options = NoteOptions(notes: .naturals, frets: .own, strings: [3])
+        options.setOwn(low: 1, high: 3)
+        options.asksFor = .both
+        XCTAssertEqual(options.askedPlaces(on: .guitar), [spot(2, 2)], "A on the G string")
+        for _ in 0..<20 {
+            var asked: [FindTheNoteQuestion] = []
+            for _ in 0..<20 {
+                let made = FindTheNoteQuestion.make(options: options, asked: asked, using: &generator)
+                XCTAssertNotEqual(made, asked.last)
+                asked.append(made)
+            }
+        }
     }
 
     /// The answer counts the other places its neck shows, the one the way to it starts from among them: G on the D

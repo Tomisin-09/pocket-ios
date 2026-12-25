@@ -56,22 +56,24 @@ struct GapQuestion: Equatable, Codable, Sendable {
         return Shape(root: root, sameString: same, nextString: across)
     }
 
-    /// An interval picked, never the one just asked while another is picked, played as set: both ways
-    /// takes up or down at random. With four or more picked, they are the answers; with fewer, the nearest
-    /// of the rest make four.
+    /// An interval picked, played as set: both ways takes up or down at random. The one just asked is as likely as
+    /// any other, since here what's asked is the answer: never that one, with two picked, would be always the other
+    /// (ADR 0404). It starts on another note, so it's never the very same question twice running.
     static func make(intervals: IntervalSet, plays: GapPlays, previous: GapQuestion?,
                      using generator: inout some RandomNumberGenerator) -> GapQuestion {
-        let others = intervals.semitones.filter { $0 != previous?.interval }
-        let interval = (others.isEmpty ? intervals.semitones : others).randomElement(using: &generator) ?? 7
+        let interval = intervals.semitones.randomElement(using: &generator) ?? 7
         let direction = plays.directions.randomElement(using: &generator) ?? .ascending
-        let first = Int.random(in: direction == .descending ? firstNotesDown : firstNotesUp, using: &generator)
-        return GapQuestion(interval: interval, direction: direction, first: first,
-                           choices: choices(for: interval, from: intervals, using: &generator))
+        let first = (direction == .descending ? firstNotesDown : firstNotesUp).filter { $0 != previous?.first }
+            .randomElement(using: &generator) ?? firstNotesUp.lowerBound
+        return GapQuestion(interval: interval, direction: direction, first: first, choices: choices(from: intervals))
     }
 
-    /// The answers: the intervals picked where they're four or more, otherwise four around the right one.
-    static func choices(for interval: Int, from intervals: IntervalSet,
-                        using generator: inout some RandomNumberGenerator) -> [Int] {
-        intervals.semitones.count >= 4 ? intervals.semitones : intervals.choices(around: interval, using: &generator)
+    /// The answers: the intervals picked, and while they're fewer than four, the nearest to them of the rest. They're
+    /// the same whichever is right: four drawn around the right one would give it away by what's beside it.
+    static func choices(from intervals: IntervalSet) -> [Int] {
+        let picked = intervals.semitones
+        let away = { (other: Int) in picked.map { abs($0 - other) }.min() ?? 0 }
+        let rest = IntervalSet.range.filter { !picked.contains($0) }.sorted { (away($0), $0) < (away($1), $1) }
+        return (picked + rest.prefix(max(0, 4 - picked.count))).sorted()
     }
 }

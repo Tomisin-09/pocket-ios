@@ -120,7 +120,7 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.headline(nameTheNote(4, 1), right: false, preference: .sharps), "It's A♯ / B♭")
         let inEFlat = nameTheNote(4, 1, NoteOptions(notes: .key, key: 3))
         XCTAssertEqual(QuizCopy.headline(inEFlat, right: true, preference: .sharps), "B♭", "E♭ major's 5th")
-        XCTAssertEqual(QuizCopy.slowAnswer, "It took a while, so it comes back in your next round.")
+        XCTAssertEqual(QuizCopy.slowAnswer, "It took a while, so it comes back in a later round.")
     }
 
     // MARK: - Two notes
@@ -205,10 +205,21 @@ final class QuizCopyTests: XCTestCase {
     // MARK: - The end screen
 
     func testTheEndScreenSaysTheCountOnceAndNamesEachMissedQuestion() {
-        XCTAssertEqual(QuizCopy.endTitle([.twoNotes], settings: QuizSettings()),
+        XCTAssertEqual(QuizCopy.endTitle([.twoNotes], settings: QuizSettings(), on: .guitar, preference: .sharps),
                        "Two notes · Every interval to the octave")
-        XCTAssertEqual(QuizCopy.endTitle([.twoNotes, .triads, .hearTheGap], settings: QuizSettings()),
-                       "Mixed, from 3 puzzles")
+        XCTAssertEqual(QuizCopy.endTitle([.twoNotes, .triads, .hearTheGap], settings: QuizSettings(), on: .guitar,
+                                         preference: .sharps), "Mixed, from 3 puzzles")
+        // The strings and the key are the player's own, as the list has them.
+        func end(_ options: NoteOptions, _ instrument: Instrument, _ preference: NoteSpelling) -> String {
+            var settings = QuizSettings()
+            settings.nameTheNote = options
+            return QuizCopy.endTitle([.nameTheNote], settings: settings, on: instrument, preference: preference)
+        }
+        XCTAssertEqual(end(.rootStrings, .guitar, .sharps), "Name the note · All twelve, whole neck, low E and A")
+        XCTAssertEqual(end(.rootStrings, .bass, .sharps), "Name the note · All twelve, whole neck, E and A")
+        let inAKey = NoteOptions(notes: .key, key: 6, frets: .whole)
+        XCTAssertEqual(end(inAKey, .guitar, .sharps), "Name the note · In F♯ major, whole neck")
+        XCTAssertEqual(end(inAKey, .guitar, .flats), "Name the note · In G♭ major, whole neck")
         XCTAssertEqual(QuizCopy.score(right: 12, answered: 20, asked: 20).number, "12")
         XCTAssertEqual(QuizCopy.score(right: 12, answered: 20, asked: 20).words, "of 20")
         XCTAssertEqual(QuizCopy.score(right: 0, answered: 0, asked: 10).words, "heard, nothing hidden")

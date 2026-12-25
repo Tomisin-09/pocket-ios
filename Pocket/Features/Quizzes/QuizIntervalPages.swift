@@ -34,7 +34,7 @@ struct HearTheGapPage: View {
                                after: [QuizLine(text: QuizCopy.shapeLine(question, on: neck), tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) }, extra: { if !isShort { smallShape } })
+                               next: { model.next(in: context, pageMoved: $0) }, extra: { if !isShort { smallShape } })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
@@ -114,7 +114,7 @@ struct ChordTonesPage: View {
                 QuizAnswerCard(headline: QuizCopy.headline(question.tone, right: model.wasRight),
                                wasRight: model.wasRight, lines: lines, isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: { QuizToneTiles(tiles: tiles, play: { model.hearTile($0) }) })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)

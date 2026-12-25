@@ -62,19 +62,23 @@ final class QuizScaleTests: XCTestCase {
 
     // MARK: - Which scale?
 
-    func testWhichScaleAsksThosePickedNeverTheSameTwiceRunning() {
+    /// The scale just asked can come again, since it's the answer, and then it's on another root. That holds once it has
+    /// been on every root too, which three hundred questions see to.
+    func testWhichScaleAsksThosePickedAndNeverTheVerySameTwiceRunning() {
         var generator = SeededGenerator(seed: 81)
         for scales in [ScaleSet.firstToHear, .toHear, ScaleSet([.lydian, .major]) ?? .toHear] {
             var asked: [WhichScaleQuestion] = []
-            for index in 0..<120 {
-                if index.isMultiple(of: 20) { asked = [] }
+            for _ in 0..<300 {
                 let made = WhichScaleQuestion.make(scales: scales, asked: asked, using: &generator)
                 XCTAssertTrue(scales.contains(made.scale))
                 XCTAssertEqual(made.choices, scales.scales)
                 XCTAssertTrue(WhichScaleQuestion.roots.contains(made.root))
-                XCTAssertNotEqual(made.scale, asked.last?.scale)
-                XCTAssertFalse(asked.contains(made) && asked.count < WhichScaleQuestion.roots.count,
-                               "a scale on another root first")
+                XCTAssertNotEqual(made.root, asked.last?.root)
+                let roots = Set(asked.map(\.root))
+                if roots.contains(made.root) {
+                    XCTAssertEqual(roots.count, WhichScaleQuestion.roots.count,
+                                   "a root that had one scale and came back with another gave that one away")
+                }
                 XCTAssertTrue(made.isRight(made.scale))
                 XCTAssertEqual(made.choices.filter(made.isRight), [made.scale])
                 asked.append(made)
@@ -97,6 +101,8 @@ final class QuizScaleTests: XCTestCase {
                 XCTAssertEqual(low % 12, root)
                 let climb = ordered.map(\.1).filter { $0 != low }
                 XCTAssertEqual(climb.map { $0 - low - 12 }, scale.intervals + [12], "\(scale) on \(root)")
+                let onTheRootsString = phrase.picks.filter { $0.spot.string == 5 }
+                XCTAssertEqual(onTheRootsString.count, 2, "\(scale) on \(root): nothing cuts the root off")
             }
         }
         XCTAssertEqual(WhichScaleQuestion(root: 9, scale: .dorian, scales: .toHear).sound(of: .major),
@@ -176,6 +182,7 @@ final class QuizScaleTests: XCTestCase {
                 for _ in 0..<80 {
                     let made = MakeTheModeQuestion.make(modes: modes, shapes: shapes, asked: asked, using: &generator)
                     XCTAssertTrue(modes.contains(made.mode))
+                    XCTAssertNotEqual(made, asked.last)
                     if modes.scales.count > 1 { XCTAssertNotEqual(made.mode, asked.last?.mode) }
                     if shapes == .mostCommon {
                         XCTAssertEqual(made.shape, .mostCommon(made.scale, root: made.root))
@@ -217,6 +224,23 @@ final class QuizScaleTests: XCTestCase {
         }
     }
 
+    /// With one scale picked its shapes run out in a round of twenty, and the one just drawn still waits its turn.
+    func testOneScaleAloneNeverDrawsTheSameShapeTwiceRunning() throws {
+        var generator = SeededGenerator(seed: 85)
+        for scale in ScaleSet.toFinish.scales {
+            let shapes = Set(ScaleShape.drawable(scale, .mostCommon, on: .guitar))
+            var asked: [FinishTheScaleQuestion] = []
+            for _ in 0..<60 {
+                let made = FinishTheScaleQuestion.make(scales: try XCTUnwrap(ScaleSet([scale])), shapes: .mostCommon,
+                                                       asked: asked, using: &generator)
+                XCTAssertTrue(shapes.contains(made.shape))
+                XCTAssertNotEqual(made.shape, asked.last?.shape)
+                asked.append(made)
+            }
+            XCTAssertEqual(Set(asked.map(\.shape)), shapes, "\(scale): every one of them comes up")
+        }
+    }
+
     func testTheFinishedShapePlaysLowToHighAsALine() {
         let shape = ScaleShape.mostCommon(.minorPentatonic, root: 9)
         let question = FinishTheScaleQuestion(root: 9, scale: .minorPentatonic, position: shape.position,
@@ -228,8 +252,11 @@ final class QuizScaleTests: XCTestCase {
         XCTAssertTrue(question.isInTheScale(spot(3, 10)), "a C the shape has on the next string")
     }
 
-    // MARK: - The sets, and what's kept
+}
 
+// MARK: - The sets, what's kept, and a line's sound
+
+extension QuizScaleTests {
     func testAScaleSetIsNeverNoneAndStaysInTheAppsOrder() throws {
         XCTAssertNil(ScaleSet([]))
         XCTAssertEqual(ScaleSet([.dorian, .major, .dorian])?.scales, [.major, .dorian])

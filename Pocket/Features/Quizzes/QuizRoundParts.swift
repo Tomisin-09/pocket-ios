@@ -22,6 +22,7 @@ struct QuizPlayButton: View {
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
@@ -40,6 +41,7 @@ struct QuizHint: View {
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 52)
                 .padding(.horizontal, 16)
                 .padding(.bottom, 40)

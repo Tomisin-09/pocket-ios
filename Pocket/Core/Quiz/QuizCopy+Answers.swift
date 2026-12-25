@@ -37,8 +37,12 @@ extension QuizCopy {
         }
     }
 
-    /// Why the shape moves a fret where it crosses the G and B strings (D4).
-    static let gbStepLine = "G and B are a 3rd apart, so the shape shifts up a fret."
+    /// Why the shape moves a fret where it crosses the G and B strings (D4): up it going to a higher string, and down
+    /// it coming back to a lower one.
+    static func gbStepLine(_ question: TwoNotesQuestion) -> String {
+        let way = question.target.string < question.root.string ? "up" : "down"
+        return "G and B are a 3rd apart, so the shape shifts \(way) a fret."
+    }
 
     // MARK: - Triads
 

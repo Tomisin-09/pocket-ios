@@ -9,6 +9,7 @@ struct WhichChordPage: View {
     let isBack: Bool
 
     @Environment(\.modelContext) private var context
+    @Environment(\.quizIsShort) private var isShort
 
     var body: some View {
         QuizPage(header: QuizQuestionHeader(quiz: .whichChord, isBack: isBack, title: QuizCopy.whichChordTitle)) {
@@ -30,11 +31,12 @@ struct WhichChordPage: View {
                 QuizAnswerCard(headline: QuizCopy.headline(question.quality, right: model.wasRight),
                                wasRight: model.wasRight,
                                lines: lines,
-                               after: [QuizLine(text: QuizCopy.tapAKind(question, preference: model.spelling),
-                                                tone: .secondary)],
+                               after: isShort ? []
+                                   : [QuizLine(text: QuizCopy.tapAKind(question, preference: model.spelling),
+                                               tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: { QuizToneTiles(tiles: tiles, play: { model.hearTile($0) }) })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
@@ -46,7 +48,7 @@ struct WhichChordPage: View {
                              mark: .of(kind, answered: model.isAnswered, right: question.quality,
                                        picked: model.pickedKind),
                              spoken: QuizCopy.capitalised(QuizCopy.kindWord(kind)), plays: model.isAnswered) {
-                        if model.isAnswered { model.play(question.sound(of: kind)) } else { model.choose(kind) }
+                        model.choose(kind)
                     }
                     .accessibilityIdentifier(UITestHooks.quizKindChip(kind.rawValue))
                 }
@@ -56,9 +58,10 @@ struct WhichChordPage: View {
         }
     }
 
-    /// The chord's tones, and what a suspended one's 2nd or 4th does.
+    /// The chord's tones, and what a suspended one's 2nd or 4th does. On a short window the tiles alone say its tones,
+    /// and nothing says to tap a kind: they can be below the card there, and each has its play mark.
     private var lines: [QuizLine] {
-        [QuizCopy.chordLine(question, preference: model.spelling),
+        [isShort ? nil : QuizCopy.chordLine(question, preference: model.spelling),
          QuizCopy.suspendedLine(root: question.root, quality: question.quality, preference: model.spelling)]
             .compactMap { $0 }.map { QuizLine(text: $0) }
     }
@@ -111,7 +114,7 @@ struct NumbersPage: View {
                                after: [QuizLine(text: QuizCopy.majorAndMinorNumbers, tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: {
                                    let caption = QuizCopy.keyChordsCaption(question, preference: model.spelling)
                                    QuizToneTiles(tiles: keyChords, caption: caption,
@@ -153,7 +156,7 @@ struct NumbersPage: View {
                                   picked: model.pickedNumeral),
                         colour: asksForChord ? nil : QuizProgressionLines.colour(numeral.step),
                         spoken: asksForChord ? chord : number, plays: model.isAnswered) {
-            if model.isAnswered { model.play(question.sound(of: numeral)) } else { model.choose(numeral) }
+            model.choose(numeral)
         }
         .accessibilityIdentifier(UITestHooks.quizNumberChip(number))
     }

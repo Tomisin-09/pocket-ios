@@ -16,11 +16,14 @@ extension UITestCase {
                       "Start didn't begin a round")
     }
 
-    /// The bar's length set to ten, returning *Start* so its label can be waited on.
+    /// The length set to ten, returning *Start* so its label can be waited on. The lengths are in the bar over Start,
+    /// or with the largest text at the foot of the list, where they have to come clear of it.
     @MainActor
     func lengthTen(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons[UITestHooks.quizLength(10)].tap()
-        return app.buttons[UITestHooks.quizStart]
+        let ten = app.buttons[UITestHooks.quizLength(10)], start = app.buttons[UITestHooks.quizStart]
+        for _ in 0..<12 where ten.frame.maxY > start.frame.minY { app.swipeUp() }
+        ten.tap()
+        return start
     }
 
     /// Tick or untick a puzzle, top to bottom. Its row is swiped clear of the bar at the foot first: a row
@@ -44,6 +47,9 @@ extension UITestCase {
                        "\(quiz) didn't \(wasTicked ? "untick" : "tick")")
     }
 
+    /// Past the moment a round lets go of taps in, a turn's being the longest (`QuizTapPause`).
+    func letThePausePass() { usleep(900_000) }
+
     /// *Next*, once the answer shows.
     @MainActor
     func next(_ app: XCUIApplication, after question: Int) {
@@ -53,12 +59,12 @@ extension UITestCase {
         next.tap()
     }
 
-    /// The string a hint names, *Tap a fret on the A string*; `nil` where it names none.
+    /// The string a hint names, *Tap a fret on the A string*, or a question's line, *On the A string*; `nil` where it
+    /// names none.
     @MainActor
     func string(namedIn hint: String) -> String? {
-        guard let named = hint.range(of: "on the "), let end = hint.range(of: " string", options: .backwards) else {
-            return nil
-        }
+        guard let named = hint.range(of: "on the ", options: .caseInsensitive),
+              let end = hint.range(of: " string", options: .backwards) else { return nil }
         return String(hint[named.upperBound..<end.lowerBound])
     }
 

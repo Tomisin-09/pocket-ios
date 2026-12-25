@@ -26,10 +26,15 @@ struct WhichChordQuestion: Equatable, Sendable {
     /// What asks, and what *Hear it* plays: the chord as the puzzle was set to play it.
     var sound: GuitarPhrase { QuizSound.chord(frets, plays: plays) }
 
-    /// A kind's chip, once the answer shows, and *Hear yours*: that kind on the same root, played the same way.
+    /// A kind's chip, once the answer shows, and *Hear yours*: that kind on the same root, played the same way, and as
+    /// low. The band has one sus2 shape, with its root on the A string, which from E to G is an octave above every other
+    /// kind. There it's played from the low E string: 024400, moved up.
     func sound(of kind: ChordGrip.Quality) -> GuitarPhrase {
-        kind == quality ? sound
-            : QuizSound.chord(ProgressionResolver.shape(root: root, quality: kind).frets, plays: plays)
+        if kind == quality { return sound }
+        let fromLowE = root - QuizNeck.guitar.openMidi[5] % 12
+        let frets = kind == .sus2 && (0...3).contains(fromLowE)
+            ? [0, 0, 4, 4, 2, 0].map { $0 + fromLowE } : ProgressionResolver.shape(root: root, quality: kind).frets
+        return QuizSound.chord(frets, plays: plays)
     }
 
     /// The chord's tones, root first: the tiles under the answer.
@@ -56,21 +61,18 @@ struct WhichChordQuestion: Equatable, Sendable {
     /// The first of the frets the answer's neck shows, as Chord tones shows its shapes.
     var firstFret: Int { TwoNotesQuestion.window(around: frets.compactMap { $0 }) }
 
-    /// A chord of the kinds picked, never the one just asked, and one the round hasn't asked while there's
-    /// another.
+    /// One of the kinds picked, each as likely, the last one too, since it's the answer. Then a chord of that kind: one
+    /// the round hasn't asked while there is one, and never on the root just heard. Every kind starts on the same low
+    /// note, so hearing it again would say this is another kind.
     static func make(kinds: ChordKinds, plays: ChordPlays, asked: [WhichChordQuestion],
                      using generator: inout some RandomNumberGenerator) -> WhichChordQuestion {
-        let pool = ChordToneQuestion.chords.filter { kinds.contains($0.quality) }
-        let isAsked = { (chord: (root: Int, quality: ChordGrip.Quality)) in
-            asked.contains { $0.root == chord.root && $0.quality == chord.quality }
-        }
-        let previous = asked.last
-        let notLast = pool.filter { !($0.root == previous?.root && $0.quality == previous?.quality) }
-        let fresh = notLast.filter { !isAsked($0) }
-        let chord = (fresh.isEmpty ? (notLast.isEmpty ? pool : notLast) : fresh).randomElement(using: &generator)
-            ?? (root: 9, quality: .minor)
-        return WhichChordQuestion(root: chord.root, quality: chord.quality,
-                                  frets: ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets,
+        let quality = kinds.qualities.randomElement(using: &generator) ?? .minor
+        let roots = ChordToneQuestion.chords.filter { $0.quality == quality && $0.root != asked.last?.root }.map(\.root)
+        let had = asked.filter { $0.quality == quality }.map(\.root)
+        let fresh = roots.filter { !had.contains($0) }
+        let root = (fresh.isEmpty ? roots : fresh).randomElement(using: &generator) ?? 9
+        return WhichChordQuestion(root: root, quality: quality,
+                                  frets: ProgressionResolver.shape(root: root, quality: quality).frets,
                                   kinds: kinds, plays: plays)
     }
 }

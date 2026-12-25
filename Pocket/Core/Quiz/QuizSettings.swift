@@ -72,8 +72,8 @@ struct IntervalSet: Equatable, Hashable, Sendable {
         semitones.contains { first in semitones.contains { $0 != first && abs($0 - first) <= 4 } }
     }
 
-    /// Four intervals to answer from, rising: `answer` and the three nearest it among these, then the
-    /// nearest of the rest where fewer are picked (D2). Equally near ones are taken at random.
+    /// Four intervals for *Which interval?* to be answered from, rising: `answer` and the three nearest it among
+    /// these, then the nearest of the rest where fewer are picked (D2). Equally near ones are taken at random.
     func choices(around answer: Int, using generator: inout some RandomNumberGenerator) -> [Int] {
         let picked = semitones.filter { $0 != answer }
         let others = Self.range.filter { $0 != answer && !picked.contains($0) }

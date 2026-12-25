@@ -36,7 +36,7 @@ struct FillTheGapsPage: View {
                                                                  preference: model.spelling),
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else if question.isListening {
@@ -122,7 +122,7 @@ struct WhichProgressionPage: View {
                                                                  preference: model.spelling),
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -175,6 +175,7 @@ private struct QuizProgressionOption: View {
     let mark: QuizChip.Mark
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.quizIsShort) private var isShort
 
     var body: some View {
         VStack(spacing: 4) {
@@ -183,11 +184,12 @@ private struct QuizProgressionOption: View {
                     Text(steps[place].numeral)
                         .font(.custom("Futura-Bold", fixedSize: 13))
                         .lineLimit(1)
-                        // Two flats among the four are wider than half a short window's answers.
+                        // Two flats among the four are wider than half a short window's answers, and on the smallest
+                        // phone any four are.
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(PocketColor.chordInk)
-                        .padding(.horizontal, 5)
-                        .frame(minWidth: 30, minHeight: 26)
+                        .padding(.horizontal, isShort ? 3 : 5)
+                        .frame(minWidth: isShort ? 26 : 30, minHeight: 26)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(QuizProgressionLines.colour(steps[place])))
                 }

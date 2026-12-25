@@ -103,8 +103,9 @@ struct ChordToneQuestion: Equatable, Sendable {
         return spot.map { QuizSound.chordThenNote(frets, $0) }
     }
 
-    /// A chord of the kinds picked with one of its strings ringed, never the chord just asked and never a
-    /// ringed note the round has asked, while there's another.
+    /// A chord of the kinds picked with one of its strings ringed, and never the chord just asked. A kind's tones are as
+    /// likely as each other, so the tone is drawn before the chord: most shapes have two or three roots and one 3rd.
+    /// Then a ringed note the round hasn't asked, while that tone has one.
     static func make(kinds: ChordKinds, asked: [ChordToneQuestion],
                      using generator: inout some RandomNumberGenerator) -> ChordToneQuestion {
         let pool = chords.filter { kinds.contains($0.quality) }.flatMap { chord in
@@ -113,10 +114,12 @@ struct ChordToneQuestion: Equatable, Sendable {
                 ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets, ringed: $0)
             }
         }
-        let previous = asked.last
-        let notLast = pool.filter { !($0.root == previous?.root && $0.quality == previous?.quality) }
-        let fresh = notLast.filter { !asked.contains($0) }
-        return (fresh.isEmpty ? (notLast.isEmpty ? pool : notLast) : fresh).randomElement(using: &generator)
+            .filter { !($0.root == asked.last?.root && $0.quality == asked.last?.quality) }
+        let kind = pool.randomElement(using: &generator)?.quality
+        let ofThatKind = pool.filter { $0.quality == kind }
+        let tone = Set(ofThatKind.map(\.tone)).sorted { $0.semitones < $1.semitones }.randomElement(using: &generator)
+        let ringed = ofThatKind.filter { $0.tone == tone }, fresh = ringed.filter { !asked.contains($0) }
+        return (fresh.isEmpty ? ringed : fresh).randomElement(using: &generator)
             ?? ChordToneQuestion(root: 0, quality: .major, frets: [0, 1, 0, 2, 3, nil], ringed: 3)
     }
 }

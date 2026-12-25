@@ -205,6 +205,7 @@ struct QuizGuitarDebugView: View {
         case .opening: "Loading the notes…"
         case .ready: "Ready"
         case .failed: "Couldn't start: see the console"
+        case .resting: "Stopped until the next sound"
         }
     }
 

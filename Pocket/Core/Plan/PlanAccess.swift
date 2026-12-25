@@ -238,6 +238,12 @@ enum PlanWallCopy {
             + "puzzles. It brings the moon themes too."
     }
 
+    /// The free line again, as *Your plan* in Settings says it to a player without the plan (D10).
+    static let withoutThePlan =
+        "Your songs and loops, the Metronome, your Journal, the Toolkit and Name the note are free for "
+            + "good. The plan is for practising: drills, routines, Today's session, the loop trainer and "
+            + "the other thirteen puzzles."
+
     /// The promise's first line (D8), in the player's own currency.
     static func promise(monthly: String, payOnce: String) -> String {
         "\(monthly) a month, or \(payOnce) once."

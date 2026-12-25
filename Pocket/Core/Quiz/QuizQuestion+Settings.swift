@@ -18,8 +18,7 @@ extension QuizQuestion {
         case .triads(let question):
             question.isMinor && settings.triadKinds == .majorOnly ? nil : self
         case .hearTheGap(let question):
-            question.within(settings.gapIntervals, plays: settings.gapPlays, using: &generator)
-                .map(QuizQuestion.hearTheGap)
+            question.within(settings.gapIntervals, plays: settings.gapPlays).map(QuizQuestion.hearTheGap)
         case .chordTones(let question):
             settings.chordToneKinds.contains(question.quality) ? self : nil
         case .chordTonesByEar(let question):
@@ -67,23 +66,43 @@ extension QuizQuestion {
         }
     }
 
-    /// Whether it asks about what `last` did: the same spot, note, interval, chord, scale or progression, however
-    /// and wherever each asks it. No puzzle asks that twice running while it has anything else to ask.
-    func repeats(_ last: QuizQuestion) -> Bool {
+    /// How like `last` it is to come straight after it, which a round keeps as low as it can: 2 for the very same
+    /// question, which for a scale to finish is its shape whatever's missing, and 1 for one about the same thing.
+    ///
+    /// What a puzzle's about is what it says: the note to find, the chord, the mode to make, the scale to finish, the
+    /// progression to fill, the number in its key. In Hear the gap, Which chord?, Which scale? and Which progression?
+    /// that's the answer, so keeping it from coming twice running would give the next one away. There it's where it
+    /// starts (`startsWhere`).
+    func likeness(to last: QuizQuestion) -> Int {
+        if isTheSame(as: last) { return 2 }
         switch (self, last) {
-        case (.findTheNote(let mine), .findTheNote(let theirs)): mine.pitchClass == theirs.pitchClass
-        case (.hearTheGap(let mine), .hearTheGap(let theirs)): mine.interval == theirs.interval
+        case (.findTheNote(let mine), .findTheNote(let theirs)):
+            return mine.pitchClass == theirs.pitchClass ? 1 : 0
         case (.chordTones(let mine), .chordTones(let theirs)),
              (.chordTonesByEar(let mine), .chordTonesByEar(let theirs)):
-            (mine.root, mine.quality) == (theirs.root, theirs.quality)
-        case (.whichScale(let mine), .whichScale(let theirs)): mine.scale == theirs.scale
-        case (.makeTheMode(let mine), .makeTheMode(let theirs)): mine.mode == theirs.mode
-        case (.finishTheScale(let mine), .finishTheScale(let theirs)): mine.scale == theirs.scale
+            return (mine.root, mine.quality) == (theirs.root, theirs.quality) ? 1 : 0
+        case (.makeTheMode(let mine), .makeTheMode(let theirs)):
+            return mine.mode == theirs.mode ? 1 : 0
+        case (.finishTheScale(let mine), .finishTheScale(let theirs)):
+            return mine.shape == theirs.shape ? 2 : (mine.scale == theirs.scale ? 1 : 0)
         case (.numbersInAKey(let mine), .numbersInAKey(let theirs)):
-            (mine.key, mine.numeral) == (theirs.key, theirs.numeral)
-        case (.fillTheGaps(let mine), .fillTheGaps(let theirs)): mine.steps == theirs.steps
-        case (.whichProgression(let mine), .whichProgression(let theirs)): mine.steps == theirs.steps
-        default: isTheSame(as: last)
+            return (mine.key, mine.numeral) == (theirs.key, theirs.numeral) ? 1 : 0
+        case (.fillTheGaps(let mine), .fillTheGaps(let theirs)):
+            return mine.steps == theirs.steps ? 1 : 0
+        default:
+            return startsWhere(last) ? 1 : 0
+        }
+    }
+
+    /// Whether what's heard starts on the note, or in the key, that `last` did. The very same question is kept from
+    /// coming twice running, so the same start again would say the answer has changed.
+    private func startsWhere(_ last: QuizQuestion) -> Bool {
+        switch (self, last) {
+        case (.hearTheGap(let mine), .hearTheGap(let theirs)): mine.first == theirs.first
+        case (.whichChord(let mine), .whichChord(let theirs)): mine.root == theirs.root
+        case (.whichScale(let mine), .whichScale(let theirs)): mine.root == theirs.root
+        case (.whichProgression(let mine), .whichProgression(let theirs)): mine.tonic == theirs.tonic
+        default: false
         }
     }
 }
@@ -130,11 +149,10 @@ extension TwoNotesQuestion {
 }
 
 extension GapQuestion {
-    func within(_ intervals: IntervalSet, plays: GapPlays,
-                using generator: inout some RandomNumberGenerator) -> GapQuestion? {
+    func within(_ intervals: IntervalSet, plays: GapPlays) -> GapQuestion? {
         guard intervals.semitones.contains(interval), plays.directions.contains(direction) else { return nil }
         return GapQuestion(interval: interval, direction: direction, first: first,
-                           choices: Self.choices(for: interval, from: intervals, using: &generator))
+                           choices: Self.choices(from: intervals))
     }
 }
 

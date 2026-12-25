@@ -11,7 +11,7 @@ final class QuizScaleModelTests: XCTestCase {
 
     private func round(_ question: QuizQuestion) -> QuizRoundModel {
         QuizRoundModel(items: [QuizRound.Item(question: question, isBack: false)], quizzes: [question.quiz],
-                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar)
+                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar, tapPause: .none)
     }
 
     /// A natural minor at the 5th fret, to be made Dorian: its 6th, F, is on the A string at 8 and the B at 6.

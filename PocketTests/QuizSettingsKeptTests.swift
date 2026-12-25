@@ -9,7 +9,7 @@ final class QuizSettingsKeptTests: XCTestCase {
     // MARK: - Settings far apart, and what each allows
 
     /// Four sets of settings that share little, so most of what one asks is outside the others.
-    private var settingsToTry: [QuizSettings] {
+    static var farApart: [QuizSettings] {
         var narrow = QuizSettings()
         narrow.nameTheNote = NoteOptions(notes: .sharpsAndFlats, frets: .own, strings: [0, 1])
         narrow.nameTheNote.setOwn(low: 6, high: 9)
@@ -154,7 +154,7 @@ final class QuizSettingsKeptTests: XCTestCase {
 
     func testEveryPuzzleMakesOnlyWhatItsSettingsAllow() {
         var generator = SeededGenerator(seed: 71)
-        for (place, settings) in settingsToTry.enumerated() {
+        for (place, settings) in Self.farApart.enumerated() {
             for instrument in [Instrument.guitar, .bass] {
                 for quiz in Quiz.allCases {
                     for question in made(quiz, settings, count: 40, on: instrument, using: &generator) {
@@ -171,10 +171,10 @@ final class QuizSettingsKeptTests: XCTestCase {
         var generator = SeededGenerator(seed: 72)
         var cameBack = 0, waited = 0
         for quiz in Quiz.allCases {
-            for (from, first) in settingsToTry.enumerated() {
+            for (from, first) in Self.farApart.enumerated() {
                 let kept = made(quiz, first, count: 12, using: &generator).enumerated()
                     .map { MissedQuestion(question: $1, missed: Date(timeIntervalSinceReferenceDate: Double($0))) }
-                for (now, settings) in settingsToTry.enumerated() {
+                for (now, settings) in Self.farApart.enumerated() {
                     let items = QuizRound.make(quizzes: [quiz], settings: settings, length: 10, missed: kept,
                                                using: &generator)
                     XCTAssertEqual(items.count, 10)
@@ -218,9 +218,10 @@ final class QuizSettingsKeptTests: XCTestCase {
                 let places = question.spot.map { [$0] } ?? question.places
                 XCTAssertTrue(places.allSatisfy { (3...8).contains($0.fret) }, "\(asksFor): \(question)")
             }
+            let right = items.map { MissedQuestions.Outcome(question: $0.question, wasRight: true) }
+            XCTAssertEqual(MissedQuestions.after(right, at: .now, kept: kept).count, 3, "\(asksFor): they wait, kept")
         }
-        // They waited: answered or not, the round left them kept, and the whole neck asks them again.
-        XCTAssertEqual(MissedQuestions.after([], at: .now, kept: kept).count, 3)
+        // And the whole neck asks them again.
         settings.findTheNote = .everything
         var generator = SeededGenerator(seed: 74)
         let again = QuizRound.make(quizzes: [.findTheNote], settings: settings, length: 20, missed: kept,

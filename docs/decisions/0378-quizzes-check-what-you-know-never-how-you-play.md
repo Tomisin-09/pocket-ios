@@ -55,10 +55,11 @@
   is decided there. The rest of D8 is built as it stands.
 - **Amended by:** ADR 0404 (2026-12-25) — **D2**: fourteen puzzles in four groups; **Scales** (Which scale?, Make
   the mode and Finish the scale) comes before Progressions. The chord puzzles' kinds are a chip each, sus2 and
-  sus4 among them, and Two notes asks for the same note only where its chip is on. **D4**: the neck shows the
-  frets set, lights where the answer can be, and is pressed, slid along and let go; a round can go full screen.
-  **D5**: a missed question waits while the settings wouldn't ask it, and comes back as they'd ask it. The rest
-  of this ADR stands.
+  sus4 among them, and Two notes asks for the same note only where its chip is on. Hear the gap offers the same
+  answers whichever is right, and can ask an interval twice running. I–V–IV can be the answer in Which
+  progression? **D4**: the neck shows the frets set, lights where the answer can be, and is pressed, slid along and let go; a round can go full screen.
+  **D5**: a missed question waits while the settings wouldn't ask it, and comes back as they'd ask it. One got right
+  later in the same round still comes back. The rest of this ADR stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

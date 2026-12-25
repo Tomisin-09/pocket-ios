@@ -46,19 +46,28 @@ final class QuizRoundModel {
     /// Whether the end has been logged and the missed questions kept, so it happens once.
     private(set) var isKept = false
 
+    @ObservationIgnored private var tapPause: QuizTapPause
+    /// Whether *Next* has come up clear of the finger: a chip or a fret stays where it was, and *Check* and *Show the
+    /// rest* were where *Next* is now.
+    @ObservationIgnored private var nextIsClear = false
     @ObservationIgnored private var lighting: (play: Int, count: Int)?
     @ObservationIgnored private var lightTask: Task<Void, Never>?
 
     init(items: [QuizRound.Item], quizzes: [Quiz], settings: QuizSettings, spelling: NoteSpelling,
-         instrument: Instrument, run: QuizExerciseRun? = nil, startedAt: Date = .now) {
+         instrument: Instrument, run: QuizExerciseRun? = nil, startedAt: Date = .now,
+         tapPause: QuizTapPause = .inTheApp) {
         self.quizzes = quizzes
         self.settings = settings
         self.spelling = spelling
         self.instrument = instrument
         self.run = run
+        self.tapPause = tapPause
         progress = QuizRoundProgress(items: items, startedAt: startedAt)
         resetQuestion()
     }
+
+    /// The puzzles that came up. With more ticked than a round has questions, some don't.
+    var askedQuizzes: [Quiz] { quizzes.filter { quiz in progress.items.contains { $0.question.quiz == quiz } } }
 
     var item: QuizRound.Item? { progress.current }
     var question: QuizQuestion? { progress.current?.question }
@@ -67,18 +76,33 @@ final class QuizRoundModel {
     /// Right, but slow, so it comes back (ADR 0379 D3).
     var wasSlow: Bool { progress.currentAnswer == .slow }
 
+    /// Whether a tap counts: for a moment after something new shows, it was meant for what was there before.
+    var takesTaps: Bool { tapPause.isOver }
+    private var takesAnswers: Bool { !isAnswered && takesTaps }
+
+    /// What a tap brought is on its way to the screen. The pause counts from here: however long the phone took to get to it,
+    /// the second tap of the double tap that brought it is still to come.
+    func hasShown() { tapPause.begin() }
+
+    /// The round is turning on its side, or back.
+    func turns() {
+        tapPause.begin(turning: true)
+        nextIsClear = false
+    }
+
     // MARK: - Asking
 
-    /// The first question's sound, where it's the question. Called once the guitar is open.
-    func begin() {
-        guard !isAnswered, let question, question.quiz.playsWhenAsked else { return }
+    /// The first question's clock, and its sound where it's the question. Called once the guitar is open.
+    func begin(at date: Date = .now, plays: Bool = true) {
+        progress.begin(at: date)
+        guard plays, !isAnswered, let question, question.quiz.playsWhenAsked else { return }
         play(question.sound, chords: chordCount(question))
     }
 
     /// *Hear it*, and the play button above a question: the question's sound, which is the answer's. Find the
     /// note on one string plays the place found, where it was found.
     func hearIt() {
-        guard let question else { return }
+        guard takesTaps, let question else { return }
         if case .findTheNote(let asked) = question, !asked.isEveryPlace, let spot = findAnswer(asked) {
             play(.note(asked.neck.played(spot)))
         } else {
@@ -88,13 +112,13 @@ final class QuizRoundModel {
 
     /// *Hear yours*: what the player picked, played as the answer is.
     func hearYours() {
-        guard let question, let phrase = yours(question) else { return }
+        guard takesTaps, let question, let phrase = yours(question) else { return }
         play(phrase, chords: chordCount(question))
     }
 
     /// A tile under an answer (Triads and the chord-tone quizzes): the chord, then that tile's note.
     func hearTile(_ index: Int) {
-        guard isAnswered, let phrase = question?.tileSound(index) else { return }
+        guard takesTaps, isAnswered, let phrase = question?.tileSound(index) else { return }
         play(phrase)
     }
 
@@ -126,7 +150,7 @@ final class QuizRoundModel {
     /// note's right answer is slow at `date` where the player asked for slow answers to come back (ADR 0379
     /// D3).
     func choose(_ value: Int, at date: Date = .now) {
-        guard !isAnswered, let question else { return }
+        guard takesAnswers, let question else { return }
         let right: Bool
         switch question {
         case .nameTheNote(let asked): right = asked.isRight(value)
@@ -139,35 +163,38 @@ final class QuizRoundModel {
         settle(right, at: date, slowComesBack: question.quiz == .nameTheNote && settings.nameTheNote.slowComesBack)
     }
 
-    /// Which chord?: the kind tapped.
+    /// Which chord?: the kind tapped, and once it's answered, that kind to hear on the same root.
     func choose(_ kind: ChordGrip.Quality) {
-        guard !isAnswered, case .whichChord(let asked) = question else { return }
+        guard takesTaps, case .whichChord(let asked) = question else { return }
+        guard !isAnswered else { return play(asked.sound(of: kind)) }
         pickedKind = kind
         settle(asked.isRight(kind))
     }
 
-    /// Numbers in a key: the number tapped, or its chord.
+    /// Numbers in a key: the number tapped, or its chord, and once it's answered, that chord to hear in the key.
     func choose(_ numeral: Numeral) {
-        guard !isAnswered, case .numbersInAKey(let asked) = question else { return }
+        guard takesTaps, case .numbersInAKey(let asked) = question else { return }
+        guard !isAnswered else { return play(asked.sound(of: numeral)) }
         pickedNumeral = numeral
         settle(asked.isRight(numeral))
     }
 
-    /// Which scale?: the scale tapped.
+    /// Which scale?: the scale tapped, and once it's answered, that scale to hear on the same root.
     func choose(_ scale: GuitarScale) {
-        guard !isAnswered, case .whichScale(let asked) = question else { return }
+        guard takesTaps, case .whichScale(let asked) = question else { return }
+        guard !isAnswered else { return play(asked.sound(of: scale)) }
         pickedScale = scale
         settle(asked.isRight(scale))
     }
 
     func choose(_ inversion: TriadQuestion.Inversion) {
-        guard !isAnswered, case .triads(let asked) = question else { return }
+        guard takesAnswers, case .triads(let asked) = question else { return }
         pickedInversion = inversion
         settle(asked.isRight(inversion))
     }
 
     func choose(_ tone: ChordTone) {
-        guard !isAnswered, let question else { return }
+        guard takesAnswers, let question else { return }
         switch question {
         case .chordTones(let asked), .chordTonesByEar(let asked):
             pickedTone = tone
@@ -178,8 +205,11 @@ final class QuizRoundModel {
     }
 
     /// The answer shows: right, slow or missed kept for the end, and the answer plays.
-    func settle(_ right: Bool, at date: Date = .now, slowComesBack: Bool = false, plays: Bool = true) {
+    func settle(_ right: Bool, at date: Date = .now, slowComesBack: Bool = false, plays: Bool = true,
+                nextIsClear: Bool = true) {
         progress.answer(right: right, at: date, slowComesBack: slowComesBack)
+        tapPause.begin()
+        self.nextIsClear = nextIsClear
         guard plays, let question else { return }
         play(question.sound, chords: chordCount(question))
     }
@@ -188,13 +218,13 @@ final class QuizRoundModel {
 
     /// A gap tapped: the next chip goes there.
     func select(gap place: Int) {
-        guard !isAnswered, case .fillTheGaps(let asked) = question, asked.hidden.contains(place) else { return }
+        guard takesAnswers, case .fillTheGaps(let asked) = question, asked.hidden.contains(place) else { return }
         activeGap = place
     }
 
     /// A chip tapped: it fills the gap that's waiting, plays there, and the next empty gap waits.
     func fill(with chip: Numeral) {
-        guard !isAnswered, case .fillTheGaps(let asked) = question, let first = asked.hidden.first else { return }
+        guard takesAnswers, case .fillTheGaps(let asked) = question, let first = asked.hidden.first else { return }
         let place = activeGap.flatMap { asked.hidden.contains($0) ? $0 : nil } ?? first
         fills[place] = chip
         play(QuizSound.progression([chip.step], in: asked.key))
@@ -211,13 +241,13 @@ final class QuizRoundModel {
     }
 
     func check() {
-        guard canCheck, case .fillTheGaps(let asked) = question else { return }
-        settle(asked.isRight(fills))
+        guard canCheck, takesTaps, case .fillTheGaps(let asked) = question else { return }
+        settle(asked.isRight(fills), nextIsClear: false)
     }
 
     /// A progression's chord tapped, played on its own.
     func strum(place: Int) {
-        guard let question else { return }
+        guard takesTaps, let question else { return }
         switch question {
         case .fillTheGaps(let asked) where asked.steps.indices.contains(place):
             play(QuizSound.progression([asked.steps[place]], in: asked.key))
@@ -232,7 +262,11 @@ final class QuizRoundModel {
 
     /// On to the next question, or to the end. Fill the gaps with nothing hidden is heard, not answered,
     /// so *Next* is its answer. At the end, the time is logged and the missed questions kept (D5, D10).
-    func next(in context: ModelContext, at date: Date = .now) {
+    ///
+    /// `pageMoved` where the answer laid the page out again, as on a phone on its side, so *Next* may be under the
+    /// finger. Anywhere else a player who goes straight on is never held up.
+    func next(in context: ModelContext, at date: Date = .now, pageMoved: Bool = true) {
+        guard takesTaps || (isAnswered && nextIsClear && !pageMoved) else { return }
         if !isAnswered, case .fillTheGaps(let asked) = question, asked.isListening {
             progress.answer(.heard)
         }
@@ -253,7 +287,7 @@ final class QuizRoundModel {
         progress = QuizRoundProgress(items: items, startedAt: date)
         isKept = false
         resetQuestion()
-        begin()
+        begin(at: date)
     }
 
     /// The end, once: its time to the log, capped a minute a question, and the missed questions kept.
@@ -275,7 +309,9 @@ final class QuizRoundModel {
         MissedQuizKeeper.keep(progress.outcomes, at: ended, in: context)
     }
 
+    /// Nothing picked yet on what shows now: a question, or the end.
     private func resetQuestion() {
+        tapPause.begin()
         pick = nil
         pickedInversion = nil
         pickedTone = nil
@@ -290,8 +326,11 @@ final class QuizRoundModel {
         stopLighting()
     }
 
-    // MARK: - Sound, and the chords lit as they're heard
+}
 
+// MARK: - Sound, and the chords lit as they're heard
+
+extension QuizRoundModel {
     /// Play a phrase. A progression's chords light one by one as they're heard.
     func play(_ phrase: GuitarPhrase, chords: Int? = nil) {
         stopLighting()
@@ -336,4 +375,9 @@ final class QuizRoundModel {
 struct QuizExerciseRun {
     let exercise: Exercise
     var routineUID: UUID?
+}
+
+extension QuizTapPause {
+    /// The app's own, and none for a UI test, which taps as soon as something shows, unless it asks for it.
+    static var inTheApp: Self { UITestRuntime.quizTapsPause ? Self() : .none }
 }

@@ -9,7 +9,7 @@ struct MissedQuestion: Equatable, Codable, Sendable {
 
 /// What becomes of missed questions (D5). A round brings back up to five of its quizzes' missed questions,
 /// the longest waiting first, each inside its quiz's share of the round and only where the settings would ask
-/// it (ADR 0404 D1). A missed question goes the next time it's answered right; missed again, it stays, as
+/// it (ADR 0404 D1). A missed question goes the next time a round gets it right; missed again, it stays, as
 /// missed then. Each quiz keeps its 50 newest. The round's count is never kept anywhere.
 enum MissedQuestions {
     static let keptPerQuiz = 50
@@ -50,12 +50,15 @@ enum MissedQuestions {
 
     /// What's kept after a round: a question answered right is gone, whatever it was set to when it was missed
     /// (ADR 0404 D1), one missed is kept as missed at `date`, as is one right but slow (ADR 0379 D3), and each
-    /// puzzle keeps its 50 newest.
+    /// puzzle keeps its 50 newest. One missed and then right in the same round is kept: the end's list says it
+    /// comes back.
     static func after(_ outcomes: [Outcome], at date: Date, kept: [MissedQuestion]) -> [MissedQuestion] {
-        var missed = kept
-        for outcome in outcomes where outcome.wasRight != nil {
+        var missed = kept.filter { old in
+            !outcomes.contains { $0.wasRight != nil && $0.question.isTheSame(as: old.question) }
+        }
+        for outcome in outcomes where outcome.comesBack {
             missed.removeAll { $0.question.isTheSame(as: outcome.question) }
-            if outcome.comesBack { missed.append(MissedQuestion(question: outcome.question, missed: date)) }
+            missed.append(MissedQuestion(question: outcome.question, missed: date))
         }
         let newestFirst = missed.enumerated()
             .sorted { ($0.element.missed, $0.offset) > ($1.element.missed, $1.offset) }

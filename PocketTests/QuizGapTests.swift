@@ -37,18 +37,43 @@ final class QuizGapTests: XCTestCase {
         XCTAssertEqual(QuizSettings().gapPlays, .both)
     }
 
-    func testItNeverAsksTheSameIntervalTwiceRunningWhileAnotherIsPicked() throws {
+    /// ADR 0404 D3: the interval is the answer, so the one just asked is as likely as any other, and it's from another
+    /// note, so never the very same question.
+    func testTheSameIntervalCanComeAgainButNeverTheVerySameQuestion() throws {
         var generator = SeededGenerator(seed: 10)
-        var previous: GapQuestion?
-        for _ in 0..<200 {
-            let made = GapQuestion.make(intervals: .all, plays: .both, previous: previous, using: &generator)
-            XCTAssertNotEqual(made.interval, previous?.interval)
-            previous = made
+        for (picked, share) in [([3, 4], 0.4...0.6), ([3, 4, 7, 12], 0.15...0.35), ([12], 1...1)] {
+            for plays in GapPlays.allCases {
+                var previous: GapQuestion?
+                var again = 0
+                for _ in 0..<400 {
+                    let made = GapQuestion.make(intervals: try XCTUnwrap(IntervalSet(picked)), plays: plays,
+                                                previous: previous, using: &generator)
+                    XCTAssertNotEqual(made.first, previous?.first)
+                    if made.interval == previous?.interval { again += 1 }
+                    previous = made
+                }
+                XCTAssertTrue(share.contains(Double(again) / 399), "\(picked), \(plays): \(again) of 399")
+            }
         }
-        let octave = try XCTUnwrap(IntervalSet([12]))
-        let again = GapQuestion.make(intervals: octave, plays: .both, previous: previous, using: &generator)
-        let twice = GapQuestion.make(intervals: octave, plays: .both, previous: again, using: &generator)
-        XCTAssertEqual(twice.interval, 12, "with one picked it can only ask that")
+    }
+
+    /// The answers offered are the intervals picked, made up to four, and never say which of them is right: they're the
+    /// same four all round, a missed question's too.
+    func testTheAnswersOfferedAreTheSameWhicheverIsRight() throws {
+        let four = [([3, 4], [2, 3, 4, 5]), ([5, 12], [4, 5, 6, 12]), ([7], [5, 6, 7, 8]), ([1, 2, 3], [1, 2, 3, 4]),
+                    ([12], [9, 10, 11, 12]), ([3, 4, 7, 12], [3, 4, 7, 12]), ([1, 3, 5, 7, 9], [1, 3, 5, 7, 9])]
+        var generator = SeededGenerator(seed: 12)
+        for (picked, offered) in four {
+            let intervals = try XCTUnwrap(IntervalSet(picked))
+            var right = Set<Int>()
+            for _ in 0..<60 {
+                let made = GapQuestion.make(intervals: intervals, plays: .both, previous: nil, using: &generator)
+                XCTAssertEqual(made.choices, offered, "\(picked)")
+                XCTAssertEqual(made.within(intervals, plays: .both), made)
+                right.insert(made.interval)
+            }
+            XCTAssertEqual(right, Set(picked), "each of them comes up")
+        }
     }
 
     func testTheNotesPlayInTheirOrderOnTwoStringsAsAHandPlaysThem() {

@@ -12,7 +12,7 @@ final class QuizNewPuzzlesModelTests: XCTestCase {
     private func round(_ questions: [QuizQuestion]) -> QuizRoundModel {
         QuizRoundModel(items: questions.map { QuizRound.Item(question: $0, isBack: false) },
                        quizzes: Quiz.allCases.filter { quiz in questions.contains { $0.quiz == quiz } },
-                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar)
+                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar, tapPause: .none)
     }
 
     /// G, every place on the low E and A: fret 3 and fret 10.

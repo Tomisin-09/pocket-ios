@@ -45,6 +45,13 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
     /// (ADR 0404 D1).
     func answers(_ tap: NeckSpot) -> Bool { light.contains(tap) }
 
+    /// The fret a finger means (ADR 0404 D2): on one string, the one level with it there, wherever on the neck the
+    /// finger is; for every place, the one it's on. `nil` where that isn't one of those asked: a tap plays what it's on.
+    func meant(by touched: NeckSpot) -> NeckSpot? {
+        let meant = spot.map { NeckSpot(string: $0.string, fret: touched.fret) } ?? touched
+        return answers(meant) ? meant : nil
+    }
+
     /// Whether a fret has the note.
     func isRight(_ tap: NeckSpot) -> Bool { (neck.midi(tap) ?? -1) % 12 == pitchClass }
 
@@ -78,14 +85,17 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
         let fresh = notLast.filter { spot in
             !asked.contains { $0.spot?.string == spot.string && $0.pitchClass == pitchClass(spot) }
         }
-        let spot = (fresh.isEmpty ? (notLast.isEmpty ? pool : notLast) : fresh).randomElement(using: &generator)
+        // Where the settings hold only one note, its other places.
+        let elsewhere = pool.filter { $0 != asked.last?.spot }
+        let spot = [fresh, notLast, elsewhere, pool].first { !$0.isEmpty }?.randomElement(using: &generator)
             ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
         return FindTheNoteQuestion(pitchClass: pitchClass(spot), spot: spot, options: options,
                                    instrument: instrument)
     }
 
     /// Whether the next question asks for every place. *Both* takes the way the round has asked less, so it's
-    /// half and half, and either where they're even (ADR 0404 D3).
+    /// half and half, and where they're even the one it didn't just ask, so the same question can't come twice running
+    /// where there's one note to find (ADR 0404 D3).
     private static func asksEveryPlace(_ asksFor: NoteOptions.AskFor, after asked: [FindTheNoteQuestion],
                                        using generator: inout some RandomNumberGenerator) -> Bool {
         switch asksFor {
@@ -94,7 +104,8 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
         case .both:
             let every = asked.filter(\.isEveryPlace).count
             let oneString = asked.count - every
-            return every == oneString ? Bool.random(using: &generator) : every < oneString
+            guard every == oneString else { return every < oneString }
+            return asked.last.map { !$0.isEveryPlace } ?? Bool.random(using: &generator)
         }
     }
 }

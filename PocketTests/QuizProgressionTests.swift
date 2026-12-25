@@ -124,27 +124,32 @@ final class QuizProgressionTests: XCTestCase {
                                                        in: inC))
     }
 
-    func testWhichProgressionOffersTheCommonOnesOfItsLengthNeverTheOneJustAsked() throws {
+    /// The one just asked can come again, since it's the answer. The key never does: with the very same question never
+    /// asked twice running, it would say this is another progression.
+    func testWhichProgressionOffersTheCommonOnesOfItsLengthNeverTwiceRunningInOneKey() {
         var generator = SeededGenerator(seed: 16)
         var previous: WhichQuestion?
+        var again = 0
         var answered = Set<String>(), places = Set<Int>()
         for _ in 0..<300 {
             let made = WhichQuestion.make(previous: previous, using: &generator)
             XCTAssertEqual(made.options.count, 4)
             XCTAssertEqual(made.templates.count, 4)
             XCTAssertTrue(made.options.allSatisfy { $0.count == made.steps.count })
-            XCTAssertNotEqual(made.steps, previous?.steps)
+            XCTAssertNotEqual(made.tonic, previous?.tonic)
+            if made.steps == previous?.steps { again += 1 }
             XCTAssertEqual(made.isMinor, made.steps.readsAsMinor)
             for (steps, id) in zip(made.options, made.templates) {
                 XCTAssertEqual(steps, id.map(template) ?? QuizProgressions.oneFiveFour)
             }
             XCTAssertEqual(made.templates.contains(nil), made.steps.count == 3, "I–V–IV is a three-chord one's 4th")
-            answered.insert(try XCTUnwrap(made.templates[made.answer]))
+            answered.insert(made.templates[made.answer] ?? "I–V–IV")
             places.insert(made.answer)
             previous = made
         }
-        XCTAssertEqual(answered, Set(QuizProgressions.common.map(\.id)))
+        XCTAssertEqual(answered, Set(QuizProgressions.common.map(\.id) + ["I–V–IV"]), "any of the four can be right")
         XCTAssertEqual(places, [0, 1, 2, 3], "the four come in any order")
+        XCTAssertGreaterThan(again, 20, "one in eight or so")
     }
 
     func testWhichProgressionPlaysTheAnswerAndHearYoursThePickInTheSameKey() {

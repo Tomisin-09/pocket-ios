@@ -18,6 +18,11 @@ extension QuizCopy {
         return [degrees + ".", differsLine(scale)].compactMap { $0 }.joined(separator: " ")
     }
 
+    /// "On A: R 2 ♭3 4 5 6 ♭7. Natural Minor with the 6th a fret higher."
+    static func degreesLine(_ question: WhichScaleQuestion, preference: NoteSpelling) -> String {
+        "On \(rootName(question, preference: preference)): \(degreesLine(question.scale))"
+    }
+
     /// "Natural Minor with the 6th a fret higher."; `nil` for major and natural minor themselves.
     static func differsLine(_ scale: GuitarScale) -> String? {
         let start = MakeTheModeQuestion.start(of: scale)
@@ -29,8 +34,11 @@ extension QuizCopy {
 
     /// Under the answer: "Tap a scale to hear it on A."
     static func tapAScale(_ question: WhichScaleQuestion, preference: NoteSpelling) -> String {
-        let root = ScaleSpelling.rootName(question.root, for: question.scale, preference: preference)
-        return "Tap a scale to hear it on \(root)."
+        "Tap a scale to hear it on \(rootName(question, preference: preference))."
+    }
+
+    private static func rootName(_ question: WhichScaleQuestion, preference: NoteSpelling) -> String {
+        ScaleSpelling.rootName(question.root, for: question.scale, preference: preference)
     }
 
     // MARK: - Make the mode
@@ -103,11 +111,13 @@ extension QuizCopy {
         return right ? "All \(count) found" : "Here are all \(count)"
     }
 
-    /// A spot's note as the scale spells it, or by its sharp where it isn't one of the scale's.
+    /// A spot's note as the scale spells it, or, where it isn't one of the scale's, with sharps or flats as the scale's
+    /// key has them (ADR 0123).
     static func noteName(_ spot: NeckSpot, _ question: FinishTheScaleQuestion, preference: NoteSpelling) -> String {
         let spelling = ScaleSpelling.plain(root: question.root, for: [question.scale], preference: preference)
         guard let spelling, let degree = question.shape.degree(of: spot, on: question.neck) else {
-            return NoteSpelling.sharps.name(pitchClass: (question.neck.midi(spot) ?? 0) % 12)
+            return (NoteSpelling.forScale(question.scale, root: question.root) ?? preference)
+                .name(pitchClass: (question.neck.midi(spot) ?? 0) % 12)
         }
         return spelling.name(degree)
     }
@@ -141,9 +151,15 @@ extension QuizCopy {
 
     /// The two on the neck: "Four modes, most common shape", "Dorian and Lydian, all five shapes".
     static func value(_ set: ScaleSet, among all: ScaleSet, _ noun: String, _ shapes: ScaleShapes) -> String {
-        let scales = set == all ? "Four \(noun)"
-            : (set.scales.count > 2 ? "\(set.scales.count) \(noun)" : capitalised(list(set.scales.map(shortScale))))
-        return "\(scales), \(valueWord(shapes))"
+        "\(these(set, among: all, noun)), \(valueWord(shapes))"
+    }
+
+    /// The pair of pentatonics by name was a line too long for a row on the smallest phones.
+    private static func these(_ set: ScaleSet, among all: ScaleSet, _ noun: String) -> String {
+        if set == all { return "Four \(noun)" }
+        if set == ScaleSet([.minorPentatonic, .majorPentatonic]) { return "Both pentatonics" }
+        if set.scales.count > 2 { return "\(set.scales.count) \(noun)" }
+        return capitalised(list(set.scales.map(shortScale)))
     }
 
     /// A scale inside a row's value: "minor", "Dorian", "minor pentatonic".

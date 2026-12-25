@@ -106,7 +106,7 @@ extension QuizCopy {
     static let toFret = "To fret"
     static let slowComesBack = "Slow answers come back"
     static let slowComesBackDetail =
-        "A right answer that takes a while comes back in your next round. There's no clock on screen."
+        "A right answer that takes a while comes back in a later round. There's no clock on screen."
 
     /// Find the note's *Ask for*: the segment, and what VoiceOver says for it.
     static func askFor(_ asksFor: NoteOptions.AskFor) -> (text: String, spoken: String) {

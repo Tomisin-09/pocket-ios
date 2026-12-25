@@ -74,8 +74,9 @@ enum QuizSound {
     }
 
     /// The root on the low E string, and the eight notes that climb from an octave above it: in the scale's most
-    /// common shape, or where that hasn't all eight between the nut and the 12th fret, the first of its others
-    /// that has. `nil` where none has, which is nowhere for major and its modes.
+    /// common shape, or where that hasn't all eight between the nut and the 12th fret, or takes one of them on the
+    /// low E string and cuts off the root it climbs over, the first of its others that will do. `nil` where none
+    /// will, which is nowhere for major and its modes.
     static func climb(_ scale: GuitarScale, root: Int) -> (root: NeckSpot, climb: [NeckSpot])? {
         let neck = QuizNeck.guitar
         let low = NeckSpot(string: neck.strings.upperBound - 1, fret: (root - neck.openMidi[5] % 12 + 12) % 12)
@@ -86,7 +87,9 @@ enum QuizSound {
             let climb = shape.notes(on: neck).filter { spot in
                 neck.midi(spot).map { (bottom + 12...bottom + 24).contains($0) } ?? false
             }
-            if climb.count == scale.intervals.count + 1 { return (low, climb) }
+            if climb.count == scale.intervals.count + 1, !climb.contains(where: { $0.string == low.string }) {
+                return (low, climb)
+            }
         }
         return nil
     }

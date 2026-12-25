@@ -32,6 +32,15 @@ extension QuizCopy {
         keyNote(pitchClass, in: options, preference: preference) ?? preference.name(pitchClass: pitchClass)
     }
 
+    /// A fret tapped in Find the note that wasn't the one: in a key as the key has it, whether or not it's one of the
+    /// key's notes; otherwise the player's way.
+    static func strayName(_ spot: NeckSpot, _ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
+        let options = question.options
+        let spelling = options.notes == .key
+            ? NoteSpelling.forKey(root: options.key, preference: preference) : preference
+        return shortNote((question.neck.midi(spot) ?? 0) % 12, in: options, preference: spelling)
+    }
+
     /// Name the note's chip: in a key, the key's name; otherwise the sharp, with the flat under it for one of
     /// the five between the naturals.
     static func noteChip(_ pitchClass: Int, in options: NoteOptions,
@@ -65,7 +74,7 @@ extension QuizCopy {
     }
 
     /// Under a right answer that took a while, where slow answers come back (ADR 0379 D3).
-    static let slowAnswer = "It took a while, so it comes back in your next round."
+    static let slowAnswer = "It took a while, so it comes back in a later round."
 
     // MARK: - The way to a place (ADR 0379 D2)
 
@@ -169,12 +178,13 @@ extension QuizCopy {
     static func found(_ count: Int, of total: Int) -> String { "Found \(count) of \(total)" }
     static let showTheRest = "Show the rest"
 
+    /// Every place: "All 3 found", or "Here are all 3". One place, asked either way, is the note.
     static func findHeadline(_ question: FindTheNoteQuestion, right: Bool, preference: NoteSpelling) -> String {
-        guard question.isEveryPlace else {
+        let count = question.places.count
+        guard question.isEveryPlace, count > 1 else {
             let name = shortNote(question.pitchClass, in: question.options, preference: preference)
             return right ? name : "Here's \(name)"
         }
-        let count = question.places.count
         return right ? "All \(count) found" : "Here are all \(count)"
     }
 

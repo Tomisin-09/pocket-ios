@@ -33,16 +33,6 @@ final class QuizNeckGridTests: XCTestCase {
         }
     }
 
-    /// ADR 0404 D2's own measure: a fret at least as wide as Apple's 44 points for a tap, up to eight frets.
-    func testAFittedNecksFretsAreAsWideAsAFinger() {
-        for frets in [0...5, 3...8, 4...9, 0...7, 6...8] {
-            XCTAssertGreaterThanOrEqual(grid(frets).frame(of: spot(0, frets.upperBound)).width, 42, "\(frets)")
-        }
-        let whole = QuizNeckGrid(strings: 6, frets: 0...12, labelWidth: 20, openWidth: 28,
-                                 size: CGSize(width: 362, height: 288))
-        XCTAssertLessThan(whole.frame(of: spot(0, 7)).width, 27, "the whole neck's are why Full screen is offered")
-    }
-
     func testATapJustOffTheNeckIsStillTheFretBesideItAndFartherOffIsNone() {
         let grid = grid(3...8)
         let top = grid.frame(of: spot(0, 5)), bottom = grid.frame(of: spot(5, 5)), last = grid.frame(of: spot(2, 8))

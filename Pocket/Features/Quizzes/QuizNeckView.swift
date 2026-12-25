@@ -6,7 +6,8 @@ import SwiftUI
 /// ink ring the same note elsewhere. Strings not in play are crossed out.
 ///
 /// Where a tap is the answer, the neck is `answering` (ADR 0404 D2): pressing lights the fret under a bubble
-/// that names it, sliding corrects it, and lifting answers. `light` shows where the answer can be.
+/// that names it, sliding corrects it, and lifting answers. On a page that scrolls a slide is the scroll's, so there
+/// it's a plain tap. `light` shows where the answer can be.
 ///
 /// It's a picture with a fixed size, like the app's other necks, so its words don't scale with the text
 /// size; VoiceOver reads each note, and each fret that can be tapped.
@@ -51,6 +52,7 @@ struct QuizNeckView: View {
     @GestureState private var press: Press?
     @Environment(\.quizNeckRoom) private var room
     @Environment(\.quizTallestRow) private var tallestRow
+    @Environment(\.quizPageScrolls) private var pageScrolls
 
     static let markerFrets: Set<Int> = [3, 5, 7, 9]
 
@@ -68,7 +70,7 @@ struct QuizNeckView: View {
     var strings: [Int] { Array(neck.strings) }
     var opensAtNut: Bool { frets.lowerBound == 0 }
 
-    /// The strings' height: the metrics', less where an answer needs the room, or on a short window what fits it.
+    /// The strings' height: the metrics', less where the page needs the room, or on a short window what fits it.
     var rowHeight: CGFloat {
         guard let room else { return min(metrics.rowHeight, tallestRow ?? metrics.rowHeight) }
         let strings = room - (metrics.showsNumbers ? Self.numbersGap + Self.numbersHeight : 0)
@@ -109,7 +111,8 @@ struct QuizNeckView: View {
             }
         }
         .contentShape(Rectangle().inset(by: answering == nil ? 0 : -QuizNeckGrid.slack))
-        .gesture(answering.map { pressing($0, on: grid) })
+        .gesture(pageScrolls ? nil : answering.map { pressing($0, on: grid) })
+        .gesture(pageScrolls ? answering.map { tapping($0, on: grid) } : nil)
         .overlay(alignment: .topLeading) {
             if let press { bubble(press, on: grid) }
         }
@@ -127,12 +130,22 @@ struct QuizNeckView: View {
                 }
             }
             .onEnded { touch in
-                switch grid.lift(from: touch.startLocation, at: touch.location, aim: answering.aim) {
-                case .answers(let spot): answering.choose(spot)
-                case .plays(let spot): onTap?(spot)
-                case .nothing: break
-                }
+                lift(answering, grid.lift(from: touch.startLocation, at: touch.location, aim: answering.aim))
             }
+    }
+
+    private func tapping(_ answering: Answering, on grid: QuizNeckGrid) -> some Gesture {
+        SpatialTapGesture().onEnded { touch in
+            lift(answering, grid.lift(from: touch.location, at: touch.location, aim: answering.aim))
+        }
+    }
+
+    private func lift(_ answering: Answering, _ finger: QuizNeckGrid.Lift) {
+        switch finger {
+        case .answers(let spot): answering.choose(spot)
+        case .plays(let spot): onTap?(spot)
+        case .nothing: break
+        }
     }
 
     /// Which fret the finger means, clear above it, and above the finger where that's on a higher string.
@@ -187,12 +200,12 @@ struct QuizNeckView: View {
     // MARK: - A fret
 
     @ViewBuilder private func cell(_ spot: NeckSpot) -> some View {
-        if let answering, answering.aim(spot) == spot {
+        if let press = pressing(spot) {
             note(spot)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(spot))
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction { answering.choose(spot) }
+                .accessibilityAction { press(spot) }
                 .accessibilitySortPriority(order(spot))
         } else if answering == nil, let onTap, !muted.contains(spot.string) {
             Button { onTap(spot) } label: { note(spot) }
@@ -208,6 +221,14 @@ struct QuizNeckView: View {
         } else {
             note(spot).accessibilityHidden(true)
         }
+    }
+
+    /// What VoiceOver's double tap does on a neck whose tap answers: the answer, or the note where that's only there to be
+    /// heard, as the root is.
+    private func pressing(_ spot: NeckSpot) -> ((NeckSpot) -> Void)? {
+        guard let answering else { return nil }
+        if answering.aim(spot) == spot { return answering.choose }
+        return dots[spot] == nil ? nil : onTap
     }
 
     private func note(_ spot: NeckSpot) -> some View {

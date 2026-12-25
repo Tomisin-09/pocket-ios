@@ -49,6 +49,9 @@ final class QuizzesUITests: UITestCase {
         for question in 1...10 {
             let hint = app.staticTexts[UITestHooks.quizHint]
             if hint.waitForExistence(timeout: 2) {
+                // The root is there to be heard, so VoiceOver has something to press on it too.
+                XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ": the root")).firstMatch
+                    .exists, "the root isn't a button")
                 XCTAssertTrue(tapAFret(named: hint.label, in: app), "no fret answered: \(hint.label)")
                 tappedOnTheNeck += 1
             } else {

@@ -55,9 +55,12 @@ final class QuizNeckUITests: UITestCase {
         let string = try startFindTheNote(app)
         let upright = frets(ofThe: string, in: app).element(boundBy: 3).frame.width
         let fullScreen = app.buttons[UITestHooks.quizFullScreen]
+        let close = app.buttons[UITestHooks.quizEndRound]
         XCTAssertEqual(fullScreen.label, "Full screen")
+        XCTAssertLessThan(close.frame.minX, fullScreen.frame.minX)
         fullScreen.tap()
         XCTAssertTrue(waitForSideways(true, app), "the round didn't turn")
+        XCTAssertLessThan(fullScreen.frame.minX, close.frame.minX, "a second tap in that corner would close the round")
         keep(app, "1 · on its side, a question")
 
         let fret = frets(ofThe: string, in: app).element(boundBy: 3)
@@ -75,7 +78,7 @@ final class QuizNeckUITests: UITestCase {
         XCTAssertTrue(waitForSideways(false, app), "the round didn't turn back")
         fullScreen.tap()
         XCTAssertTrue(waitForSideways(true, app))
-        app.buttons[UITestHooks.quizEndRound].tap()
+        close.tap()
         let start = app.buttons[UITestHooks.quizStart]
         XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "closing the round didn't leave the list")
         XCTAssertTrue(waitForSideways(false, app), "the list was left on its side")
@@ -85,6 +88,69 @@ final class QuizNeckUITests: UITestCase {
         XCTAssertTrue(waitForSideways(true, app), "the next round didn't open on its side")
         app.buttons[UITestHooks.quizFullScreen].tap()
         XCTAssertTrue(waitForSideways(false, app))
+    }
+
+    /// The second tap of a double tap is let go. *Full screen* doubled turns the round once and keeps it. On its side
+    /// *Next* comes up over frets that answer: doubled, it leaves the next question to be read, and a fret doubled where
+    /// *Next* comes up leaves the answer to be. This runs with the moment a player has; the other tests go without,
+    /// tapping as soon as something shows.
+    @MainActor
+    func testADoubleTapNeverReachesWhatComesNext() throws {
+        let app = launchApp(extraArguments: [UITestHooks.quizTapPauseArgument])
+        let string = try startFindTheNote(app)
+        let counter = app.staticTexts[UITestHooks.quizCounter]
+        letThePausePass()
+        app.buttons[UITestHooks.quizFullScreen].doubleTap()
+        XCTAssertTrue(waitForSideways(true, app), "the round didn't turn")
+        letThePausePass()
+        XCTAssertTrue(counter.exists, "a double tap on Full screen closed the round")
+        XCTAssertEqual(app.buttons[UITestHooks.quizFullScreen].label, "Leave full screen", "it turned back")
+
+        frets(ofThe: string, in: app).element(boundBy: 3).tap()
+        let next = app.buttons[UITestHooks.quizNext]
+        XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "a tap didn't answer")
+        // Twice, since an answer with another line or two has its *Next* a little higher or lower.
+        for question in 2...3 {
+            letThePausePass()
+            let under = next.frame.insetBy(dx: 12, dy: 0)
+            next.doubleTap()
+            XCTAssertTrue(waitForLabel("Question \(question) of 10", on: counter), "Next didn't move on")
+            XCTAssertFalse(next.waitForExistence(timeout: 1), "the second tap answered a question nobody had read")
+            // On its side the question's own line names the string, *On the A string*.
+            let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "On the ")).firstMatch
+            let string = try XCTUnwrap(self.string(namedIn: line.label), "the question names no string")
+            let across = frets(ofThe: string, in: app).allElementsBoundByIndex.map(\.frame.midX)
+            let fret = try XCTUnwrap(across.first { (under.minX...under.maxX).contains($0) }, "no fret where Next was")
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: fret, dy: under.midY)).doubleTap()
+            XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "a tap after that didn't answer")
+            XCTAssertEqual(counter.label, "Question \(question) of 10", "the second tap was Next's, the answer unread")
+        }
+
+        letThePausePass()
+        app.buttons[UITestHooks.quizFullScreen].tap()
+        XCTAssertTrue(waitForSideways(false, app), "left on its side for the next test")
+    }
+
+    /// With the largest text a question with a line of its own is taller than the phone, even with its strings closed up,
+    /// and a swipe that starts on the neck scrolls the page and answers nothing. A tap still answers.
+    @MainActor
+    func testASwipeFromTheNeckScrollsAPageTooTallToShow() {
+        // Ticked as it launches: at this size a row can be taller than the list, and a tap on its middle lands on the bar.
+        let app = launchApp(extraArguments: ["-UIPreferredContentSizeCategoryName",
+                                             "UICTContentSizeCategoryAccessibilityXXXL", "-quizTicks", "makeTheMode"])
+        openQuizzes(app)
+        startRound(app)
+        let note = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " string, ")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: Self.uiTimeout), "the neck has no notes")
+        let was = note.frame.minY
+        let finger = note.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -160)))
+        let next = app.buttons[UITestHooks.quizNext]
+        XCTAssertFalse(next.waitForExistence(timeout: 1), "the swipe answered")
+        XCTAssertLessThan(note.frame.minY, was - 20, "the page didn't scroll from the neck")
+        keep(app, "The largest text, scrolled from the neck")
+        note.tap()
+        XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "a tap after that didn't answer")
     }
 
     // MARK: - Helpers
