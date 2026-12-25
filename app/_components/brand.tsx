@@ -35,30 +35,34 @@ export function StoreButton() {
 export function GetRedMoon() {
   if (APP_STORE_URL !== '#') return <StoreButton />
   return (
-    <Link href="/#get" className="rm-store-btn">
+    <a href="/#get" className="rm-store-btn">
       <span className="rm-store-big">Get Red Moon</span>
-    </Link>
+    </a>
   )
 }
 
 type Place = 'story' | 'manual' | 'support' | 'privacy'
 
+/** How a page's nav and footer go to the site's other pages. The practice link pages say `a`: they're also at a second
+ *  address, which has none of the others, and a `Link` there asks for each of them in advance and is refused. */
+type To = typeof Link | 'a'
+
 /** The bar at the top of every Red Moon page. Always dark, light pages included, so the site reads as
  *  one thing from page to page. `onLanding` keeps "Get the app" an in-page jump on the landing page. */
-export function RedMoonNav({ current, onLanding = false }: { current?: Place; onLanding?: boolean }) {
+export function RedMoonNav({ current, onLanding = false, to: To = Link }: { current?: Place; onLanding?: boolean; to?: To }) {
   const item = (href: string, label: string, place: Place) => (
-    <Link href={href} className="rm-hide-sm" aria-current={current === place ? 'page' : undefined}>
+    <To href={href} className="rm-hide-sm" aria-current={current === place ? 'page' : undefined}>
       {label}
-    </Link>
+    </To>
   )
   return (
     <header className="rm-nav">
       <div className="rm-nav-inner">
-        <Link href="/" className="rm-nav-brand" aria-label="Red Moon Practice Studio, home">
+        <To href="/" className="rm-nav-brand" aria-label="Red Moon Practice Studio, home">
           {/* The logos wear the page's moon: the picked one on the landing page, Blood elsewhere. */}
           <MoonArt art="mark" alt="" width={17} height={25} className="rm-nav-mark" />
           <MoonArt art="wordmark" alt="" width={77} height={15} className="rm-nav-word" />
-        </Link>
+        </To>
         <nav className="rm-nav-links" aria-label="Red Moon">
           {item('/story', 'Liner notes', 'story')}
           {item('/support', 'Support', 'support')}
@@ -69,9 +73,9 @@ export function RedMoonNav({ current, onLanding = false }: { current?: Place; on
               Get the app
             </a>
           ) : (
-            <Link href="/#get" className="rm-nav-cta">
+            <To href="/#get" className="rm-nav-cta">
               Get the app
-            </Link>
+            </To>
           )}
         </nav>
       </div>
@@ -79,14 +83,14 @@ export function RedMoonNav({ current, onLanding = false }: { current?: Place; on
   )
 }
 
-export function RedMoonFooter() {
+export function RedMoonFooter({ to: To = Link }: { to?: To }) {
   return (
     <footer className="rm-footer">
       <div className="rm-footer-inner">
         <nav aria-label="More from Red Moon">
-          <Link href="/story">Liner notes</Link>
-          <Link href="/support">Support</Link>
-          <Link href="/privacy">Privacy</Link>
+          <To href="/story">Liner notes</To>
+          <To href="/support">Support</To>
+          <To href="/privacy">Privacy</To>
           <a
             href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"
             target="_blank"

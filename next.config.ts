@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { OPEN, SITE } from './app/_practice/address.mjs'
 
 // The pages answer at the root: /support, /story, /privacy, /manual/....
 //
@@ -44,13 +45,25 @@ const HIDDEN: Array<[string, string]> = [
   ['/manual/:path*', '/support'],
 ]
 
+// `open.` is the address that lets a practice link's page open the app (`app/_practice/address.mjs`; ADR 0411 on `main`).
+// It answers for the six link pages, the file that names the app, and what those pages are made of. Anything else asked of
+// it goes to the site's own address, or the whole site would be published twice. scripts/open-address.test.mjs holds this
+// to the built pages: a redirect in front of the association file would stop links opening the app, and nothing would say so.
+const ONLY_LINKS = {
+  source: '/:path((?!(?:r|e|s|c|p|t)$|\\.well-known/|_next/|redmoon/|favicon\\.ico$|(?:apple-)?icon\\.png$).*)',
+  has: [{ type: 'host' as const, value: OPEN }],
+  destination: `https://${SITE}/:path`,
+  permanent: false,
+}
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return [...MOVED, ...RETIRED, ...HIDDEN].map(([source, destination]) => ({
+    const pages = [...MOVED, ...RETIRED, ...HIDDEN].map(([source, destination]) => ({
       source,
       destination,
       permanent: false,
     }))
+    return [ONLY_LINKS, ...pages]
   },
 }
 

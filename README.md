@@ -72,6 +72,19 @@ it, it opens one of six pages here, and the page draws what's inside.
 - **They go live before the app release that sends links, not after:** phones fetch the association file as the
   app is installed or updated. Until then nothing links to them.
 
+### The second address
+
+A phone never opens an app from a link to the site its browser is already on. So the pages answer at a second
+address, `open.redmoonpracticestudio.co.uk`, and *Open in Red Moon* on each of them is a link to whichever of the two
+the page isn't at (`app/_practice/address.mjs`; ADR 0411 on `main`). Links are only ever written with `www.`.
+
+- **It's a domain of the same Vercel project, serving `site` with no redirect set there**, and a `CNAME` for `open` at
+  IONOS. A redirect in front of the association file stops links opening the app.
+- **Only the six pages are at it.** Everything else asked of it goes to `www.` (`ONLY_LINKS` in `next.config.ts`).
+  `scripts/open-address.test.mjs` serves the build and asks at both.
+- **It has to answer before an app release that names it ships**, for the same reason as the pages.
+- **Whether a tap opens the app can only be seen on an iPhone**, with a build that names both addresses.
+
 ## The manual is exported, never edited here
 
 `content/manual/` and `public/redmoon/manual/` are written by `scripts/export-manual.py` on `main`,
@@ -125,6 +138,15 @@ done
 
 `/beta/14675668e46224e5773801fc` should answer `307` to `/support`, and so should `/manual` while the
 manual is off the site.
+
+Then the file that names the app, at both of its addresses. Each has to say `200` with nothing after it: a redirect
+there stops practice links opening the app, and nothing else shows it.
+
+```sh
+for h in www open; do
+  curl -s -o /dev/null -w "$h %{http_code} %{redirect_url}\n" "https://$h.redmoonpracticestudio.co.uk/.well-known/apple-app-site-association"
+done
+```
 
 A phrase grepped in the live HTML appears twice: once in the page, once in the RSC payload. That is
 normal.

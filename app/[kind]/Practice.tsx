@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { GetRedMoon } from '../_components/brand'
+import { didNotOpen, inTheApp } from '../_practice/address.mjs'
 import { describe } from '../_practice/describe.mjs'
 import { WORDS, readLink } from '../_practice/link.mjs'
 import { ChordShape } from './ChordShape'
@@ -9,6 +10,7 @@ import { ChordShape } from './ChordShape'
 type Read = ReturnType<typeof describe>
 type Failure = 'nothing' | 'cut' | 'newer' | 'browser' | 'unknown' | 'offline'
 type Page = Extract<Read, { page: unknown }>['page']
+type At = { hostname: string; pathname: string; hash: string }
 
 /** What to say when there's no practice to draw: a heading, then what to do about it. */
 const SAID: Record<Failure, [string, string]> = {
@@ -20,15 +22,19 @@ const SAID: Record<Failure, [string, string]> = {
   offline: ['The page didn’t finish loading', 'Check your connection, then load it again. The link is fine.'],
 }
 
+/** The two that Red Moon couldn't open either, so they offer no way to try. */
+const EMPTY: Failure[] = ['nothing', 'cut']
+
 /** Reads the address on the visitor's own device and draws what's in it. Nothing here sends any of it anywhere. */
 export default function Practice({ kind }: { kind: string }) {
-  const [read, setRead] = useState<{ page: Page } | { failure: Failure }>()
+  const [read, setRead] = useState<({ page: Page } | { failure: Failure }) & { at: At }>()
 
   useEffect(() => {
     let current = true
     const look = async () => {
-      const found = await practice(window.location.hash)
-      if (current) setRead(found)
+      const { hostname, pathname, hash } = window.location
+      const found = await practice(hash)
+      if (current) setRead({ ...found, at: { hostname, pathname, hash } })
     }
     void look()
     window.addEventListener('hashchange', look)
@@ -56,11 +62,11 @@ export default function Practice({ kind }: { kind: string }) {
         <p className="rm-kicker">{kind}</p>
         <h1>{title}</h1>
         <p className="rm-link-line">{line}</p>
-        <Ways />
+        <Ways at={EMPTY.includes(read.failure) ? undefined : read.at} />
       </div>
     )
   }
-  return <Drawn page={read.page} />
+  return <Drawn page={read.page} at={read.at} />
 }
 
 async function practice(hash: string): Promise<{ page: Page } | { failure: Failure }> {
@@ -81,7 +87,7 @@ async function practice(hash: string): Promise<{ page: Page } | { failure: Failu
   }
 }
 
-function Drawn({ page }: { page: Page }) {
+function Drawn({ page, at }: { page: Page; at: At }) {
   return (
     <article className="rm-link-inner">
       <p className="rm-kicker">{page.label}</p>
@@ -132,7 +138,7 @@ function Drawn({ page }: { page: Page }) {
       )}
       {page.foot && <p className="rm-link-foot">{page.foot}</p>}
 
-      <Ways />
+      <Ways at={at} />
       <p className="rm-link-foot">
         The {page.inside} {page.kind === 'song' ? 'are' : 'is'} inside the link. Your browser drew this page from it, and none
         of it was sent to us.
@@ -141,15 +147,29 @@ function Drawn({ page }: { page: Page }) {
   )
 }
 
-/** The two ways on. Safari never opens an app from a link to the site it's already on, so somebody who has Red Moon is
- *  sent back to the message, where a tap opens it. */
-function Ways() {
+/** The two ways on: get the app, or open this in it (`_practice/address.mjs` says how that works). `at` is where the page
+ *  is, or nothing when there's no practice here to open. */
+function Ways({ at }: { at?: At }) {
   return (
     <div className="rm-link-ways">
-      <GetRedMoon />
-      <p>
-        <strong>Got Red Moon?</strong> Go back to the message and tap the link again on your iPhone.
-      </p>
+      {at && didNotOpen(at) && (
+        <p>
+          <strong>Red Moon didn’t open.</strong> It’s for iPhone, and it may not be on yours yet.
+        </p>
+      )}
+      <div className="rm-link-buttons">
+        <GetRedMoon />
+        {at && (
+          <a href={inTheApp(at)} className="rm-link-open">
+            Open in Red Moon
+          </a>
+        )}
+      </div>
+      {at && (
+        <p>
+          <strong>Getting it now?</strong> Come back to this page once it’s on your iPhone, and tap Open in Red Moon.
+        </p>
+      )}
     </div>
   )
 }
