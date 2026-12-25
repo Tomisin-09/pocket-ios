@@ -83,7 +83,7 @@ here.
 - **Song library** is your imported songs.
 - **Journal** is what you did and any takes you recorded.
 - **Toolkit** is the tuner, your chords, your tabs and the glossary.
-- **Puzzles**, beside it, are short rounds of questions on the neck, intervals and progressions.
+- **Puzzles**, beside it, are short rounds of questions on the neck, intervals, scales and progressions.
 - The **gear** at the top left opens Settings; the **+** at the top right imports a song.
 
 ## On your Home Screen

@@ -8,9 +8,9 @@ struct MissedQuestion: Equatable, Codable, Sendable {
 }
 
 /// What becomes of missed questions (D5). A round brings back up to five of its quizzes' missed questions,
-/// the longest waiting first, each inside its quiz's share of the round. A missed question goes the next
-/// time it's answered right; missed again, it stays, as missed then. Each quiz keeps its 50 newest. The
-/// round's count is never kept anywhere.
+/// the longest waiting first, each inside its quiz's share of the round and only where the settings would ask
+/// it (ADR 0404 D1). A missed question goes the next time it's answered right; missed again, it stays, as
+/// missed then. Each quiz keeps its 50 newest. The round's count is never kept anywhere.
 enum MissedQuestions {
     static let keptPerQuiz = 50
     static let backPerRound = 5
@@ -28,28 +28,33 @@ enum MissedQuestions {
     }
 
     /// The missed questions a round brings back, given each of its quizzes' share (`QuizRound.shares`):
-    /// theirs only, the longest waiting first, up to five, and no more of a quiz's than its share. Without
-    /// the plan a round has only the free puzzle, so the other ten's stay kept but don't come back.
-    static func comingBack(from kept: [MissedQuestion], within shares: [Quiz: Int]) -> [QuizQuestion] {
+    /// theirs only, the longest waiting first, up to five, and no more of a quiz's than its share. One the
+    /// settings wouldn't ask waits until they would, and one they would is asked as they ask it (ADR 0404 D1).
+    /// Without the plan a round has only the free puzzle, so the others' stay kept but don't come back.
+    static func comingBack(from kept: [MissedQuestion], within shares: [Quiz: Int], settings: QuizSettings,
+                           using generator: inout some RandomNumberGenerator) -> [QuizQuestion] {
         let oldestFirst = kept.enumerated()
             .sorted { ($0.element.missed, $0.offset) < ($1.element.missed, $1.offset) }
             .map(\.element.question)
         var room = shares
         var back: [QuizQuestion] = []
-        for question in oldestFirst where back.count < backPerRound && !back.contains(question) {
-            guard let left = room[question.quiz], left > 0 else { continue }
+        for missed in oldestFirst where back.count < backPerRound {
+            guard let left = room[missed.quiz], left > 0,
+                  let question = missed.within(settings, using: &generator),
+                  !back.contains(where: question.isTheSame(as:)) else { continue }
             room[question.quiz] = left - 1
             back.append(question)
         }
         return back
     }
 
-    /// What's kept after a round: a question answered right is gone, one missed is kept as missed at `date`,
-    /// as is one right but slow (ADR 0379 D3), and each puzzle keeps its 50 newest.
+    /// What's kept after a round: a question answered right is gone, whatever it was set to when it was missed
+    /// (ADR 0404 D1), one missed is kept as missed at `date`, as is one right but slow (ADR 0379 D3), and each
+    /// puzzle keeps its 50 newest.
     static func after(_ outcomes: [Outcome], at date: Date, kept: [MissedQuestion]) -> [MissedQuestion] {
         var missed = kept
         for outcome in outcomes where outcome.wasRight != nil {
-            missed.removeAll { $0.question == outcome.question }
+            missed.removeAll { $0.question.isTheSame(as: outcome.question) }
             if outcome.comesBack { missed.append(MissedQuestion(question: outcome.question, missed: date)) }
         }
         let newestFirst = missed.enumerated()

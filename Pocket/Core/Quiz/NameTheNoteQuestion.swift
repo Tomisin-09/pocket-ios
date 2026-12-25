@@ -27,13 +27,14 @@ struct NameTheNoteQuestion: Equatable, Sendable {
     /// The way the answer shows to the note, from one the player already knows (ADR 0379 D2).
     var route: NeckRoute? { NeckRoute(to: spot, on: neck) }
 
-    /// A place the options ask, at a spot the round hasn't asked yet while one is left.
+    /// A place the options ask, at a spot the round hasn't asked yet while one is left, and never the one just
+    /// asked while there's another.
     static func make(options: NoteOptions, on instrument: Instrument = .guitar, asked: [NeckSpot],
                      using generator: inout some RandomNumberGenerator) -> NameTheNoteQuestion {
         let neck = QuizNeck.of(instrument)
         let pool = options.askedPlaces(on: neck)
-        let fresh = pool.filter { !asked.contains($0) }
-        let spot = (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
+        let fresh = pool.filter { !asked.contains($0) }, notLast = pool.filter { $0 != asked.last }
+        let spot = (fresh.isEmpty ? (notLast.isEmpty ? pool : notLast) : fresh).randomElement(using: &generator)
             ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
         return NameTheNoteQuestion(spot: spot, options: options, instrument: instrument)
     }

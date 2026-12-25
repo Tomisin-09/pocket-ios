@@ -19,9 +19,24 @@ final class QuizCopyTests: XCTestCase {
         let settings = QuizSettings()
         XCTAssertEqual(Quiz.allCases.map { QuizCopy.value(of: $0, in: settings) }, [
             "Naturals, frets 0 to 5", "One string, naturals, frets 0 to 5", "Every interval to the octave",
-            "Major and minor", "3rds, 5ths, octave, both ways", "All five kinds", "All five kinds",
-            "Major and minor", "Add the vi, common keys", "Common progressions, hide 3", "Common progressions"
+            "Major and minor", "3rds, 5ths, octave, both ways", "Major, minor and sevenths",
+            "Major, minor and sevenths", "Major and minor", "Major, minor, Dorian and Mixolydian",
+            "Four modes, most common shape", "Four scales, most common shape", "Add the vi, common keys",
+            "Common progressions, hide 3", "Common progressions"
         ])
+    }
+
+    /// ADR 0404 D5: the kinds read as a quick pick's words, up to three by name, or how many.
+    func testTheKindsOfChordReadAsAPickTheirNamesOrHowMany() throws {
+        XCTAssertEqual(QuizCopy.label(ChordKinds.sevenths), "Sevenths")
+        XCTAssertEqual(QuizCopy.label(ChordKinds.suspended), "Suspended")
+        XCTAssertEqual(QuizCopy.label(ChordKinds.all), "All seven kinds")
+        XCTAssertEqual(QuizCopy.label(try XCTUnwrap(ChordKinds([.sus4]))), "Sus4")
+        XCTAssertEqual(QuizCopy.label(try XCTUnwrap(ChordKinds([.dom7]))), "Dominant 7th", "never a 7 on its own")
+        XCTAssertEqual(QuizCopy.label(try XCTUnwrap(ChordKinds([.sus4, .major, .sus2]))), "Major, sus2 and sus4")
+        XCTAssertEqual(QuizCopy.label(try XCTUnwrap(ChordKinds([.min7, .minor]))), "Minor and minor 7th")
+        XCTAssertEqual(QuizCopy.label(try XCTUnwrap(ChordKinds([.major, .minor, .sus2, .sus4]))), "4 kinds")
+        XCTAssertEqual(QuizCopy.kindPicks.map(\.text), ["Major, minor", "Sevenths", "Suspended", "All"])
     }
 
     func testAnIntervalSetReadsAsItsQuickPickItsNamesOrHowMany() throws {
@@ -34,6 +49,13 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.intervals(try XCTUnwrap(IntervalSet([1, 2, 3, 4])), picks: picks), "4 intervals")
         XCTAssertEqual(QuizCopy.intervals(.thirdsFifthsAndOctave, picks: QuizCopy.gapPicks), "3rds, 5ths, octave")
         XCTAssertEqual(QuizCopy.intervals(.all, picks: QuizCopy.gapPicks), "Every interval")
+        // The same note has a chip of its own (ADR 0404 D4).
+        XCTAssertEqual(QuizCopy.intervals(.all, sameNote: true, picks: picks), "Every interval to the octave")
+        XCTAssertEqual(QuizCopy.intervals(.all, sameNote: false, picks: picks), "12 intervals")
+        XCTAssertEqual(QuizCopy.intervals(.thirdsFourthsAndFifths, sameNote: true, picks: picks),
+                       "4 intervals and the same note")
+        XCTAssertEqual(QuizCopy.intervals(try XCTUnwrap(IntervalSet([7, 12])), sameNote: true, picks: picks),
+                       "Same note, 5th and octave")
         var settings = QuizSettings()
         settings.gapPlays = .together
         settings.hide = .listenOnly
@@ -140,8 +162,9 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.headline(TriadQuestion.Inversion.root, right: false), "It's in root position")
         XCTAssertEqual(QuizCopy.headline(TriadQuestion.Inversion.first, right: false), "It's the 1st inversion")
         XCTAssertEqual(QuizCopy.chip(TriadQuestion.Inversion.second).top, "2nd")
-        XCTAssertEqual(ChordTone.allCases.map(QuizCopy.chip), ["Root", "♭3rd", "3rd", "5th", "♭7th", "7th"])
-        XCTAssertEqual(ChordTone.allCases.map(QuizCopy.mark), ["R", "♭3", "3", "5", "♭7", "7"])
+        XCTAssertEqual(ChordTone.allCases.map(QuizCopy.chip),
+                       ["Root", "2nd", "♭3rd", "3rd", "4th", "5th", "♭7th", "7th"])
+        XCTAssertEqual(ChordTone.allCases.map(QuizCopy.mark), ["R", "2", "♭3", "3", "4", "5", "♭7", "7"])
         XCTAssertEqual(QuizCopy.headline(ChordTone.root, right: true), "The root")
         XCTAssertEqual(QuizCopy.headline(ChordTone.flatSeventh, right: false), "It's the ♭7th")
     }

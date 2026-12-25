@@ -42,7 +42,7 @@ extension QuizCopy {
     // MARK: A shared round (D5)
 
     /// What a shared round asks, on the preview before it lands: up to three puzzles by name, and more by how
-    /// many, so a mixed round of eleven is one short row rather than a paragraph.
+    /// many, so a mixed round of them all is one short row rather than a paragraph.
     static func sharedPuzzles(_ quizzes: [Quiz]) -> String {
         quizzes.count > 3 ? "\(quizzes.count) puzzles" : list(quizzes.map { name($0) })
     }

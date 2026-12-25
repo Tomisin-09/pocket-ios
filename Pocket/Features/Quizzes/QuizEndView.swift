@@ -13,35 +13,75 @@ struct QuizEndView: View {
     var save: (() -> Void)?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.quizIsShort) private var isShort
 
     private var progress: QuizRoundProgress { model.progress }
 
     var body: some View {
+        if isShort { sideways } else { upright }
+    }
+
+    /// Full screen (ADR 0404 D7): the count and the buttons beside the questions missed, each side scrolling on its
+    /// own, since pinned buttons would take half a phone's height there.
+    private var sideways: some View {
+        HStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    title
+                    score
+                    keepsMissedNotScore
+                    buttons.padding(.top, 4)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) { results }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var title: some View {
+        Text(QuizCopy.endTitle(model.quizzes, settings: model.settings))
+            .font(.futura(.subheadline))
+            .foregroundStyle(PocketColor.textSecondary)
+    }
+
+    private var keepsMissedNotScore: some View {
+        Text(QuizCopy.keepsMissedNotScore)
+            .font(.futura(.subheadline))
+            .foregroundStyle(PocketColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    @ViewBuilder private var results: some View {
+        if progress.missed.isEmpty {
+            Text(QuizCopy.noneMissed)
+                .font(.futura(.callout))
+                .foregroundStyle(PocketColor.textPrimary)
+                .padding(.top, 8)
+        } else {
+            missed
+        }
+        if progress.slow > 0 {
+            Text(QuizCopy.slowComeBack(progress.slow))
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(UITestHooks.quizSlowComeBack)
+        }
+    }
+
+    private var upright: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(QuizCopy.endTitle(model.quizzes, settings: model.settings))
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
+                title
                 score
-                if progress.missed.isEmpty {
-                    Text(QuizCopy.noneMissed)
-                        .font(.futura(.callout))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .padding(.top, 8)
-                } else {
-                    missed
-                }
-                if progress.slow > 0 {
-                    Text(QuizCopy.slowComeBack(progress.slow))
-                        .font(.futura(.subheadline))
-                        .foregroundStyle(PocketColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier(UITestHooks.quizSlowComeBack)
-                }
-                Text(QuizCopy.keepsMissedNotScore)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                results
+                keepsMissedNotScore
                 // At the accessibility sizes the buttons follow the words, so the missed questions get the
                 // screen: pinned, on the SE at AX5 they covered every row.
                 if typeSize.isAccessibilitySize {

@@ -42,9 +42,9 @@ enum QuizChoices {
 /// doesn't survive a missing key. Name the note's range from before ADR 0379 reads as its options.
 extension QuizSettings: Codable {
     private enum CodingKeys: String, CodingKey {
-        case nameTheNote, findTheNote, twoNotesIntervals, triadKinds, gapIntervals, gapPlays, chordToneKinds,
-             chordTonesByEarKinds, whichChordKinds, whichChordPlays, numbers, numberKeys, numbersAsk, fillChords,
-             hide
+        case nameTheNote, findTheNote, twoNotesIntervals, twoNotesSameNote, triadKinds, gapIntervals, gapPlays,
+             chordToneKinds, chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake,
+             modeShapes, scalesToFinish, finishShapes, numbers, numberKeys, numbersAsk, fillChords, hide
         /// Name the note's one setting before ADR 0379: read, never written.
         case noteRange
     }
@@ -56,13 +56,26 @@ extension QuizSettings: Codable {
         nameTheNote = container.forgiving(.nameTheNote) ?? earlier?.options ?? nameTheNote
         findTheNote = container.forgiving(.findTheNote) ?? findTheNote
         twoNotesIntervals = container.forgiving(.twoNotesIntervals) ?? twoNotesIntervals
+        // Before its chip the same note came up whatever was picked: with some intervals picked that's what was
+        // outside the settings, so it's on only where every interval was.
+        twoNotesSameNote = container.forgiving(.twoNotesSameNote) ?? (twoNotesIntervals == .all)
         triadKinds = container.forgiving(.triadKinds) ?? triadKinds
         gapIntervals = container.forgiving(.gapIntervals) ?? gapIntervals
         gapPlays = container.forgiving(.gapPlays) ?? gapPlays
         chordToneKinds = container.forgiving(.chordToneKinds) ?? chordToneKinds
         chordTonesByEarKinds = container.forgiving(.chordTonesByEarKinds) ?? chordTonesByEarKinds
-        whichChordKinds = container.forgiving(.whichChordKinds) ?? whichChordKinds
+        let kinds: ChordKinds? = container.forgiving(.whichChordKinds)
+        whichChordKinds = kinds.flatMap { $0.qualities.count < Self.fewestToTellApart ? nil : $0 } ?? whichChordKinds
         whichChordPlays = container.forgiving(.whichChordPlays) ?? whichChordPlays
+        // The scale puzzles' (ADR 0404 D6): only scales each can ask about, and two at least to tell apart by ear.
+        let heard: ScaleSet? = container.forgiving(.whichScales)
+        whichScales = heard?.kept(from: .toHear, atLeast: Self.fewestToTellApart) ?? whichScales
+        let made: ScaleSet? = container.forgiving(.modesToMake)
+        modesToMake = made?.kept(from: .toMake) ?? modesToMake
+        modeShapes = container.forgiving(.modeShapes) ?? modeShapes
+        let finished: ScaleSet? = container.forgiving(.scalesToFinish)
+        scalesToFinish = finished?.kept(from: .toFinish) ?? scalesToFinish
+        finishShapes = container.forgiving(.finishShapes) ?? finishShapes
         numbers = container.forgiving(.numbers) ?? numbers
         numberKeys = container.forgiving(.numberKeys) ?? numberKeys
         numbersAsk = container.forgiving(.numbersAsk) ?? numbersAsk
@@ -75,6 +88,7 @@ extension QuizSettings: Codable {
         try container.encode(nameTheNote, forKey: .nameTheNote)
         try container.encode(findTheNote, forKey: .findTheNote)
         try container.encode(twoNotesIntervals, forKey: .twoNotesIntervals)
+        try container.encode(twoNotesSameNote, forKey: .twoNotesSameNote)
         try container.encode(triadKinds, forKey: .triadKinds)
         try container.encode(gapIntervals, forKey: .gapIntervals)
         try container.encode(gapPlays, forKey: .gapPlays)
@@ -82,6 +96,11 @@ extension QuizSettings: Codable {
         try container.encode(chordTonesByEarKinds, forKey: .chordTonesByEarKinds)
         try container.encode(whichChordKinds, forKey: .whichChordKinds)
         try container.encode(whichChordPlays, forKey: .whichChordPlays)
+        try container.encode(whichScales, forKey: .whichScales)
+        try container.encode(modesToMake, forKey: .modesToMake)
+        try container.encode(modeShapes, forKey: .modeShapes)
+        try container.encode(scalesToFinish, forKey: .scalesToFinish)
+        try container.encode(finishShapes, forKey: .finishShapes)
         try container.encode(numbers, forKey: .numbers)
         try container.encode(numberKeys, forKey: .numberKeys)
         try container.encode(numbersAsk, forKey: .numbersAsk)

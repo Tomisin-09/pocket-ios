@@ -42,6 +42,15 @@ final class OrientationLeaseTests: XCTestCase {
         XCTAssertEqual(OrientationLease.mask(holders: 3), [.portrait, .landscape])
     }
 
+    /// ADR 0404 D7: *Full screen* holds the phone on its side, whichever way it's held, and only while it's asked
+    /// for. An iPad's window is the player's to turn.
+    func testHeldSidewaysAPhoneIsOnlyEverOnItsSide() {
+        XCTAssertEqual(OrientationLease.mask(holders: 1, sideways: 1), .landscape)
+        XCTAssertEqual(OrientationLease.mask(holders: 3, sideways: 1), .landscape, "whoever else allows upright")
+        XCTAssertEqual(OrientationLease.mask(holders: 1, sideways: 0), [.portrait, .landscape])
+        XCTAssertEqual(OrientationLease.mask(holders: 1, sideways: 1, onPad: true), .all)
+    }
+
     /// **The bug, as a test.** One landscape screen replacing another: the incoming screen claims
     /// before the outgoing one lets go. Landscape must stay allowed throughout.
     func testAnOverlapNeverNarrowsTheMask() {

@@ -2,14 +2,16 @@ import Foundation
 
 /// A note's part in a chord, as the chord-tone quizzes and Triads name it (ADR 0378 D2).
 enum ChordTone: String, CaseIterable, Codable, Sendable {
-    case root, flatThird, third, fifth, flatSeventh, seventh
+    case root, second, flatThird, third, fourth, fifth, flatSeventh, seventh
 
     /// Semitones above the root.
     var semitones: Int {
         switch self {
         case .root: 0
+        case .second: 2
         case .flatThird: 3
         case .third: 4
+        case .fourth: 5
         case .fifth: 7
         case .flatSeventh: 10
         case .seventh: 11
@@ -43,13 +45,16 @@ struct ChordToneQuestion: Equatable, Sendable {
     /// The ringed string.
     let ringed: Int
 
-    /// The chords asked about: the mockup's twenty-six, every one an open shape or a low grip.
+    /// The chords asked about: the mockup's twenty-six, every one an open shape or a low grip, and the
+    /// suspended ones, on the roots whose shape is as low (ADR 0404 D5).
     static let chords: [(root: Int, quality: ChordGrip.Quality)] = [
         (0, .major), (7, .major), (2, .major), (9, .major), (4, .major), (5, .major), (10, .major),
         (9, .minor), (4, .minor), (2, .minor), (11, .minor), (6, .minor),
         (9, .dom7), (4, .dom7), (2, .dom7), (7, .dom7), (0, .dom7), (11, .dom7),
         (0, .maj7), (5, .maj7), (9, .maj7), (2, .maj7),
-        (9, .min7), (4, .min7), (2, .min7), (11, .min7)
+        (9, .min7), (4, .min7), (2, .min7), (11, .min7),
+        (9, .sus2), (10, .sus2), (11, .sus2), (0, .sus2),
+        (4, .sus4), (5, .sus4), (7, .sus4), (9, .sus4), (10, .sus4), (11, .sus4)
     ]
 
     var ringedSpot: NeckSpot {
@@ -102,18 +107,16 @@ struct ChordToneQuestion: Equatable, Sendable {
     /// ringed note the round has asked, while there's another.
     static func make(kinds: ChordKinds, asked: [ChordToneQuestion],
                      using generator: inout some RandomNumberGenerator) -> ChordToneQuestion {
-        let pool = chords.filter { kinds.qualities.contains($0.quality) }.flatMap { chord in
+        let pool = chords.filter { kinds.contains($0.quality) }.flatMap { chord in
             let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
             return frets.indices.filter { frets[$0] != nil }.map {
                 ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets, ringed: $0)
             }
         }
         let previous = asked.last
-        let fresh = pool.filter { candidate in
-            !asked.contains(candidate)
-                && !(candidate.root == previous?.root && candidate.quality == previous?.quality)
-        }
-        return (fresh.isEmpty ? pool : fresh).randomElement(using: &generator)
+        let notLast = pool.filter { !($0.root == previous?.root && $0.quality == previous?.quality) }
+        let fresh = notLast.filter { !asked.contains($0) }
+        return (fresh.isEmpty ? (notLast.isEmpty ? pool : notLast) : fresh).randomElement(using: &generator)
             ?? ChordToneQuestion(root: 0, quality: .major, frets: [0, 1, 0, 2, 3, nil], ringed: 3)
     }
 }

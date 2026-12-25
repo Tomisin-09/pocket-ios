@@ -370,21 +370,22 @@ extension PlanAccessTests {
         XCTAssertEqual(PlanDoor.quizzes.title, "Puzzles")
         XCTAssertEqual(PlanWallCopy.headline(returning: false, door: .quizzes), "The puzzles are part of the plan.")
         XCTAssertEqual(PlanWallCopy.explanation(returning: false, door: .quizzes),
-                       "Name the note is free for good. The other ten puzzles come with the plan, along with "
+                       "Name the note is free for good. The other thirteen puzzles come with the plan, along with "
                         + "drills, routines, Today's session and the loop trainer.")
         XCTAssertEqual(PlanWallCopy.headline(returning: true, door: .quizzes), "Everything you made is still here.")
     }
 
     /// The free line names the puzzles in all three places it's said (ADR 0378 D9, the name since 2026-12-19):
-    /// the one free, the ten on the plan (ADR 0379 D7).
+    /// the one free, the thirteen on the plan (ADR 0379 D7, ADR 0404 D6).
     func testTheFreeLineNamesTheQuizzes() {
+        XCTAssertEqual(Quiz.allCases.filter { !$0.isFree }.count, 13, "a new puzzle changes the words below")
         let general = PlanWallCopy.explanation(returning: false)
         XCTAssertTrue(general.contains("Name the note"), general)
-        XCTAssertTrue(general.contains("the other ten puzzles"), general)
+        XCTAssertTrue(general.contains("the other thirteen puzzles"), general)
         for question in ["What's free, and what is the plan for?", "What happens if I stop paying?"] {
             let answer = FAQEntry.all.first { $0.question == question }?.answer ?? ""
             XCTAssertTrue(answer.contains("Name the note"), question)
-            XCTAssertTrue(answer.contains("other ten puzzles") || answer.contains("the other puzzles"), question)
+            XCTAssertTrue(answer.contains("other thirteen puzzles") || answer.contains("the other puzzles"), question)
         }
     }
 }

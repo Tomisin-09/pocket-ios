@@ -79,19 +79,21 @@ extension QuizCopy {
         return ProgressionKey(tonic: root, isMinor: step.isMinorFamily).chordName(of: step, preference: preference)
     }
 
-    /// A tone's chip, and the word a sentence uses: "Root", "♭3rd", "3rd", "5th", "♭7th", "7th".
+    /// A tone's chip, and the word a sentence uses: "Root", "2nd", "♭3rd", "3rd", "4th", "5th", "♭7th", "7th".
     static func chip(_ tone: ChordTone) -> String {
         switch tone {
         case .root: "Root"
+        case .second: "2nd"
         case .flatThird: "♭3rd"
         case .third: "3rd"
+        case .fourth: "4th"
         case .fifth: "5th"
         case .flatSeventh: "♭7th"
         case .seventh: "7th"
         }
     }
 
-    /// A tone as a dot or a tile marks it: R, ♭3, 3, 5, ♭7, 7.
+    /// A tone as a dot or a tile marks it: R, 2, ♭3, 3, 4, 5, ♭7, 7.
     static func mark(_ tone: ChordTone) -> String { degree(tone.semitones) }
 
     /// The tone in a sentence: "the root", "the ♭3rd".

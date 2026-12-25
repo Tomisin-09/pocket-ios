@@ -11,28 +11,25 @@ struct WhichChordPage: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .whichChord, isBack: isBack, title: QuizCopy.whichChordTitle)
+        QuizPage(header: QuizQuestionHeader(quiz: .whichChord, isBack: isBack, title: QuizCopy.whichChordTitle)) {
             if model.isAnswered {
                 QuizNeckView(neck: .guitar,
                              frets: question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1),
                              metrics: .init(rowHeight: 30, dotSize: 26, labelWidth: 16, openWidth: 40),
                              dots: dots, muted: Set(question.frets.indices.filter { question.frets[$0] == nil }),
                              onTap: { model.tap($0) })
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
+                    .quizPagePadding(top: 14)
             } else {
                 QuizPlayButton(caption: QuizCopy.playCaption(question.plays), spoken: "Hear the chord") {
                     model.hearIt()
                 }
-                .padding(.top, 72)
-                .padding(.bottom, 24)
+                .quizPagePadding(top: 72, bottom: 24)
             }
-        } bottom: {
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.quality, right: model.wasRight),
                                wasRight: model.wasRight,
-                               lines: [QuizLine(text: QuizCopy.chordLine(question, preference: model.spelling))],
+                               lines: lines,
                                after: [QuizLine(text: QuizCopy.tapAKind(question, preference: model.spelling),
                                                 tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
@@ -42,7 +39,7 @@ struct WhichChordPage: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
-            QuizChipGrid(columns: question.choices.count == 2 ? 2 : 3) {
+            QuizChipGrid(columns: question.choices.count == 3 || question.choices.count > 4 ? 3 : 2) {
                 ForEach(question.choices, id: \.self) { kind in
                     let chip = QuizCopy.kindChip(kind)
                     QuizChip(top: chip.name, bottom: chip.tones, height: 56,
@@ -57,6 +54,13 @@ struct WhichChordPage: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
+    }
+
+    /// The chord's tones, and what a suspended one's 2nd or 4th does.
+    private var lines: [QuizLine] {
+        [QuizCopy.chordLine(question, preference: model.spelling),
+         QuizCopy.suspendedLine(root: question.root, quality: question.quality, preference: model.spelling)]
+            .compactMap { $0 }.map { QuizLine(text: $0) }
     }
 
     private var tiles: [QuizToneTiles.Tile] {
@@ -93,13 +97,12 @@ struct NumbersPage: View {
     private var asksForChord: Bool { question.asksFor == .chord }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .numbersInAKey, isBack: isBack, title: QuizCopy.numbersTitle(question),
-                               sub: QuizCopy.inKey(question.progressionKey, preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: .numbersInAKey, isBack: isBack,
+                                            title: QuizCopy.numbersTitle(question),
+                                            sub: QuizCopy.inKey(question.progressionKey, preference: model.spelling))) {
             shown
-                .padding(.top, 36)
-                .padding(.bottom, 24)
-        } bottom: {
+                .quizPagePadding(top: 36, bottom: 24)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question, right: model.wasRight,
                                                            preference: model.spelling),

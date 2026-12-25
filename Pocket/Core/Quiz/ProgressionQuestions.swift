@@ -28,15 +28,26 @@ enum QuizProgressions {
         return chords.map(\.step)
     }
 
+    /// Whether `four(from:using:)` could have made these steps from the chips.
+    static func isFour(_ steps: [ProgressionStep], from chips: [Numeral]) -> Bool {
+        let chords = steps.map { Numeral($0) }
+        return chords.count == 4 && chords.first == .one && chords.map(\.step) == steps
+            && chords.allSatisfy(chips.contains) && !zip(chords, chords.dropFirst()).contains { $0 == $1 }
+    }
+
     /// Which chords hide (D2): none; every one when all hide; otherwise that many at random, never the first,
-    /// so the player hears where the progression starts.
-    static func hidden(count: Int, hide: Hide, using generator: inout some RandomNumberGenerator) -> [Int] {
+    /// so the player hears where the progression starts. A question that comes back keeps hidden as many of the
+    /// places it hid as still hide (ADR 0404 D1).
+    static func hidden(count: Int, hide: Hide, keeping before: [Int] = [],
+                       using generator: inout some RandomNumberGenerator) -> [Int] {
         switch hide {
         case .listenOnly: return []
         case .all: return Array(0..<count)
         case .one, .two, .three:
             guard count > 1 else { return [] }
-            return Array((1..<count).shuffled(using: &generator).prefix(min(hide.rawValue, count - 1))).sorted()
+            let places = (1..<count).shuffled(using: &generator)
+            let ranked = places.filter(before.contains) + places.filter { !before.contains($0) }
+            return ranked.prefix(min(hide.rawValue, count - 1)).sorted()
         }
     }
 }

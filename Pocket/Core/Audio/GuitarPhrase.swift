@@ -115,6 +115,33 @@ struct GuitarPhrase: Equatable, Sendable {
         return joined
     }
 
+    // MARK: - A scale, as the scale puzzles play it (ADR 0404)
+
+    /// Notes one after another, `gap` apart, each letting go as the next is picked, so a scale climbs as a line
+    /// and never rings into a chord. The last rings on.
+    static func line(_ spots: [NeckSpot], every gap: Double) -> GuitarPhrase {
+        var phrase = GuitarPhrase()
+        for (index, spot) in spots.enumerated() {
+            let time = Double(index) * gap
+            if index > 0, spots[index - 1].string != spot.string {
+                phrase.lifts.append(Lift(strings: [spots[index - 1].string], time: time))
+            }
+            phrase = phrase.then(note(spot), after: time)
+        }
+        return phrase
+    }
+
+    /// The same, each pick at `level` of what it was: a root held under a scale, softer than the scale over it.
+    func at(level: Float) -> GuitarPhrase {
+        GuitarPhrase(picks: picks.map { Pick(spot: $0.spot, time: $0.time, share: $0.share * level, held: $0.held) },
+                     lifts: lifts)
+    }
+
+    /// Nothing picked, these strings let go.
+    static func lettingGo(_ strings: [Int]) -> GuitarPhrase {
+        GuitarPhrase(lifts: [Lift(strings: strings, time: 0)])
+    }
+
     // MARK: - A drill, as Hear plays it (ADR 0381)
 
     /// One pass of `drill` at `bpm`, as an exercise editor's **Hear** plays it with the board's walk: each slot

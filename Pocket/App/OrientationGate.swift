@@ -97,6 +97,8 @@ enum OrientationGate {
 @MainActor
 enum OrientationLease {
     private static var holders = 0
+    /// Those of them asking for the phone on its side, whichever way it's held (ADR 0404 D7).
+    private static var sidewaysHolders = 0
 
     /// How many screens are currently asking. Exposed for tests, which assert *deltas* — the count is
     /// process-global across a run.
@@ -106,29 +108,33 @@ enum OrientationLease {
     /// about the device, so it may read the idiom; a layout never does (ADR 0382 D2).
     static var onPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
-    /// The whole decision, pure. On an iPhone, landscape is allowed while anyone asks, and only then.
-    /// On an iPad, every orientation, always.
-    static func mask(holders: Int, onPad: Bool = false) -> UIInterfaceOrientationMask {
+    /// The whole decision, pure. On an iPhone, landscape is allowed while anyone asks, and only then. It's the
+    /// only one allowed while one of them asks for the phone on its side, so the screen turns there whichever
+    /// way the phone is held, its rotation lock on or off (ADR 0404 D7). On an iPad, every orientation, always.
+    static func mask(holders: Int, sideways: Int = 0, onPad: Bool = false) -> UIInterfaceOrientationMask {
         if onPad { return .all }
+        if sideways > 0 { return .landscape }
         return holders > 0 ? [.portrait, .landscape] : .portrait
     }
 
-    static func retain() {
+    static func retain(sideways: Bool = false) {
         holders += 1
+        if sideways { sidewaysHolders += 1 }
         apply()
     }
 
-    static func release() {
+    static func release(sideways: Bool = false) {
         // Floored rather than trusting balance: an unbalanced release would otherwise drive the count
         // negative and defeat every later `retain`.
         holders = max(0, holders - 1)
+        if sideways { sidewaysHolders = max(0, sidewaysHolders - 1) }
         apply()
     }
 
     /// Writes only on a change, so a second holder arriving or one of two leaving asks the scene for
     /// nothing — a geometry request is a rotation the player may see.
     private static func apply() {
-        let next = mask(holders: holders, onPad: onPad)
+        let next = mask(holders: holders, sideways: sidewaysHolders, onPad: onPad)
         guard next != AppDelegate.orientationMask else { return }
         OrientationGate.set(next)
     }
@@ -138,18 +144,22 @@ enum OrientationLease {
 /// inflate the count and a double teardown can't deflate it.
 @MainActor
 struct OrientationClaim {
+    /// Whether it asks for the phone on its side, rather than only allowing it (ADR 0404 D7).
+    var sideways = false
     private var held = false
+
+    init(sideways: Bool = false) { self.sideways = sideways }
 
     mutating func take() {
         guard !held else { return }
         held = true
-        OrientationLease.retain()
+        OrientationLease.retain(sideways: sideways)
     }
 
     mutating func give() {
         guard held else { return }
         held = false
-        OrientationLease.release()
+        OrientationLease.release(sideways: sideways)
     }
 }
 
@@ -165,12 +175,31 @@ private struct LandscapeEnabled: ViewModifier {
     }
 }
 
+private struct HeldSideways: ViewModifier {
+    let isOn: Bool
+
+    @State private var claim = OrientationClaim(sideways: true)
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if isOn { claim.take() } }
+            .onChange(of: isOn) { _, isOn in if isOn { claim.take() } else { claim.give() } }
+            .onDisappear { claim.give() }
+    }
+}
+
 extension View {
     /// Opt this screen into landscape; reverts to portrait-only (rotating back if needed) once the
     /// last screen asking for it disappears. ADR 0042: only the practice screen uses this. Safe to
     /// apply to a second screen — the lease counts (ADR 0226 D4).
     func landscapeEnabled() -> some View {
         modifier(LandscapeEnabled())
+    }
+
+    /// Hold a phone's screen on its side while `isOn`, turning it back once it isn't or the screen has gone. A
+    /// puzzle round's *Full screen* (ADR 0404 D7).
+    func heldSideways(_ isOn: Bool) -> some View {
+        modifier(HeldSideways(isOn: isOn))
     }
 }
 

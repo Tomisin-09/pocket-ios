@@ -63,7 +63,8 @@ extension QuizExerciseContent: Codable {
 
 extension Quiz {
     /// The skills a puzzle serves once it's saved as an exercise (0378 D8; the three of ADR 0379 by ADR 0380
-    /// D4): what it checks you know, and relative pitch for the ones you answer by ear.
+    /// D4, the scales' by ADR 0404 D6): what it checks you know, and relative pitch for the ones you answer by
+    /// ear.
     var skills: [String] {
         switch self {
         case .nameTheNote, .findTheNote: ["know.notes"]
@@ -71,6 +72,9 @@ extension Quiz {
         case .triads, .chordTones: ["know.chord-construction"]
         case .hearTheGap: ["ear.relative-pitch", "know.intervals"]
         case .chordTonesByEar, .whichChord: ["ear.relative-pitch", "know.chord-construction"]
+        case .whichScale: ["ear.relative-pitch", "scale.modes"]
+        case .makeTheMode: ["scale.modes"]
+        case .finishTheScale: ["scale.major-minor", "scale.pentatonic"]
         case .numbersInAKey: ["scale.major-minor"]
         case .fillTheGaps, .whichProgression: ["ear.relative-pitch"]
         }
@@ -100,6 +104,7 @@ enum QuizExerciseName {
         switch group {
         case .fretboard: "Fretboard"
         case .intervals: "Interval"
+        case .scales: "Scale"
         case .progressions: "Progression"
         }
     }

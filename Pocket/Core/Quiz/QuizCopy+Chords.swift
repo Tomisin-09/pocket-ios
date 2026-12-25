@@ -8,6 +8,42 @@ extension QuizCopy {
     static let whichChordTitle = "Which chord?"
     static let kindsHeading = "Kinds"
 
+    // MARK: - The kinds (ADR 0404 D5)
+
+    /// Kinds the sheet picks with one tap, and what VoiceOver says for them.
+    struct KindPick: Equatable, Sendable {
+        let kinds: ChordKinds
+        let text: String
+        let spoken: String
+    }
+
+    static let kindPicks = [
+        KindPick(kinds: .majorAndMinor, text: "Major, minor", spoken: "Major and minor"),
+        KindPick(kinds: .sevenths, text: "Sevenths", spoken: "Sevenths"),
+        KindPick(kinds: .suspended, text: "Suspended", spoken: "Suspended"),
+        KindPick(kinds: .all, text: "All", spoken: "Every kind")
+    ]
+
+    /// The kinds as a row says them: a quick pick's words, up to three by name, or how many.
+    static func label(_ kinds: ChordKinds) -> String {
+        if kinds == .all { return "All seven kinds" }
+        if kinds == .allFive { return "Major, minor and sevenths" }
+        if let pick = kindPicks.first(where: { $0.kinds == kinds }) { return pick.spoken }
+        guard kinds.qualities.count <= 3 else { return "\(kinds.qualities.count) kinds" }
+        return capitalised(list(kinds.qualities.map(kindWord)))
+    }
+
+    /// What a suspended chord's 2nd or 4th does (ADR 0404 D5): "Asus4: the 4th stands in for the 3rd, and wants
+    /// to fall to it." `nil` for the rest.
+    static func suspendedLine(root: Int, quality: ChordGrip.Quality, preference: NoteSpelling) -> String? {
+        let name = chordName(root: root, quality: quality, preference: preference)
+        switch quality {
+        case .sus2: return "\(name): the 2nd stands in for the 3rd, so it's neither major nor minor."
+        case .sus4: return "\(name): the 4th stands in for the 3rd, and wants to fall to it."
+        default: return nil
+        }
+    }
+
     /// The play button's caption: "Hear it · picked, then strummed".
     static func playCaption(_ plays: ChordPlays) -> String { "Hear it · \(playsWords(plays))" }
 
@@ -41,7 +77,7 @@ extension QuizCopy {
         }
     }
 
-    /// A kind in words: "major", "minor", "dominant 7th", "major 7th", "minor 7th".
+    /// A kind in words: "major", "minor", "dominant 7th", "major 7th", "minor 7th", "sus2", "sus4".
     static func kindWord(_ kind: ChordGrip.Quality) -> String {
         switch kind {
         case .major: "major"

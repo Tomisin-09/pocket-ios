@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Name the note (ADR 0378 D2): a dot on the neck, and which note it is. The neck lights where the options
-/// ask. The answer shows the note and the way to it from a note the player knows, outlined on the neck (ADR
-/// 0379 D2).
+/// Name the note (ADR 0378 D2): a dot on the neck, and which note it is. The neck shows the frets the options
+/// ask (ADR 0404 D2). The answer shows the note and the way to it from a note the player knows, outlined on the
+/// neck (ADR 0379 D2), which widens for one just past those frets.
 struct NameTheNotePage: View {
     let model: QuizRoundModel
     let question: NameTheNoteQuestion
@@ -13,14 +13,16 @@ struct NameTheNotePage: View {
     private var right: Bool { model.wasRight }
     private var options: NoteOptions { question.options }
 
+    private var frets: ClosedRange<Int> {
+        let shown = options.fretsShown(on: question.neck)
+        return model.isAnswered ? question.route?.frets(widening: shown) ?? shown : shown
+    }
+
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .nameTheNote, isBack: isBack, title: QuizCopy.nameTheNoteTitle)
-            QuizNeckView(neck: question.neck, frets: QuizNeck.frets, metrics: .round, dots: dots,
-                         tinted: options.area(on: question.neck), numbersAtMarkers: true)
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
-        } bottom: {
+        QuizPage(header: QuizQuestionHeader(quiz: .nameTheNote, isBack: isBack, title: QuizCopy.nameTheNoteTitle)) {
+            QuizNeckView(neck: question.neck, frets: frets, metrics: .fitted(frets, rowHeight: 38), dots: dots)
+                .quizPagePadding(top: 20)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question, right: right, preference: model.spelling),
                                wasRight: right, lines: lines, isLast: model.progress.isLast, hasYours: false,
@@ -75,19 +77,25 @@ struct TwoNotesPage: View {
 
     @Environment(\.modelContext) private var context
 
+    private var frets: ClosedRange<Int> {
+        question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1)
+    }
+
+    /// *Put* and *Move*, until they're answered.
+    private var waitsOnTheNeck: Bool { question.ask != .whichInterval && !model.isAnswered }
+
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .twoNotes, isBack: isBack, title: QuizCopy.title(question),
-                               sub: QuizCopy.twoNotesSub)
-            QuizNeckView(neck: question.neck,
-                         frets: question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1),
-                         metrics: .init(rowHeight: 44, dotSize: 30, openWidth: 40), dots: dots,
-                         muted: Set(question.neck.strings).subtracting(question.liveStrings),
-                         hot: question.ask != .whichInterval && !model.isAnswered ? question.answerString : nil,
-                         onTap: { model.tap($0) })
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
-        } bottom: {
+        QuizPage(header: QuizQuestionHeader(quiz: .twoNotes, isBack: isBack, title: QuizCopy.title(question),
+                                            sub: QuizCopy.twoNotesSub), waitsOnTheNeck: waitsOnTheNeck) {
+            QuizNeckView(neck: question.neck, frets: frets,
+                         metrics: .init(rowHeight: QuizNeckView.Metrics.tallestRow, dotSize: 30, openWidth: 40),
+                         dots: dots, muted: Set(question.neck.strings).subtracting(question.liveStrings),
+                         light: waitsOnTheNeck
+                             ? QuizNeckLight(strings: [question.answerString], frets: Set(frets)) : nil,
+                         onTap: { model.tap($0) },
+                         answering: waitsOnTheNeck ? .init(aim: aim, choose: { model.tap($0) }) : nil)
+                .quizPagePadding(top: 20)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question, right: model.wasRight),
                                wasRight: model.wasRight, lines: lines,
@@ -114,6 +122,12 @@ struct TwoNotesPage: View {
                 QuizHint(text: QuizCopy.hint(question))
             }
         }
+    }
+
+    /// A finger anywhere but the root's string means that fret of the string asked; on the root's, it plays it.
+    private func aim(_ touched: NeckSpot) -> NeckSpot? {
+        touched.string == question.root.string ? touched
+            : NeckSpot(string: question.answerString, fret: touched.fret)
     }
 
     /// Why the shape moves a fret, where it crosses the G and B (D4).
@@ -158,17 +172,15 @@ struct TriadsPage: View {
     private var firstFret: Int { TwoNotesQuestion.window(around: question.notes.map(\.fret)) }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .triads, isBack: isBack, title: QuizCopy.triadsTitle)
-            QuizBigName(name: QuizCopy.chordName(root: question.root, minor: question.isMinor,
-                                                 preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: .triads, isBack: isBack, title: QuizCopy.triadsTitle,
+                                            chord: QuizCopy.chordName(root: question.root, minor: question.isMinor,
+                                                                      preference: model.spelling))) {
             QuizNeckView(neck: question.neck, frets: firstFret...(firstFret + TwoNotesQuestion.fretsShown - 1),
                          metrics: .init(rowHeight: 40, dotSize: 30, openWidth: 40), dots: dots,
                          muted: Set(question.neck.strings).subtracting(question.notes.map(\.string)),
                          onTap: { model.tap($0) })
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-        } bottom: {
+                .quizPagePadding(top: 16)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.inversion, right: model.wasRight),
                                wasRight: model.wasRight, isLast: model.progress.isLast, hasYours: false,

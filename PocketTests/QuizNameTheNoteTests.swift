@@ -57,7 +57,49 @@ final class QuizNameTheNoteTests: XCTestCase {
             XCTAssertTrue(asked.contains(question.spot))
             XCTAssertTrue(question.choices.contains(question.pitchClass), "always one of its answers")
         }
-        XCTAssertEqual(none.area(on: .guitar).count, 13, "the neck lights the whole D string")
+        XCTAssertEqual(none.light(on: .guitar), QuizNeckLight(strings: [3], frets: Set(0...12)),
+                       "the neck lights the whole D string")
+        XCTAssertEqual(none.fretsShown(on: .guitar), 0...12)
+    }
+
+    /// ADR 0404 D1: a round only ever leaves the settings where they hold no note at all, and that's one choice of
+    /// every one there is: *Only sharps and flats*, on *The dots*, along the D string alone.
+    func testOnlyOneChoiceOfEveryOneThereIsHasNoNoteToAsk() {
+        var empty: [String] = []
+        for neck in [QuizNeck.guitar, .bass] {
+            for strings in 1..<64 {
+                let chosen = Set((0..<6).filter { strings & (1 << $0) != 0 })
+                for notes in NoteOptions.Notes.allCases {
+                    for key in notes == .key ? Array(0...11) : [7] {
+                        for frets in NoteOptions.Frets.allCases where frets != .own {
+                            let options = NoteOptions(notes: notes, key: key, frets: frets, strings: chosen)
+                            if options.places(on: neck).isEmpty { empty.append("\(notes) \(frets) \(chosen.sorted())") }
+                        }
+                        // Any own range holds one of three frets in a row, so the shortest are enough.
+                        for low in 0...10 {
+                            var options = NoteOptions(notes: notes, key: key, frets: .own, strings: chosen)
+                            options.setOwn(low: low, high: low + 2)
+                            if options.places(on: neck).isEmpty { empty.append("\(notes) \(low) \(chosen.sorted())") }
+                        }
+                    }
+                }
+            }
+        }
+        // On a bass, which has none of a guitar's top two, the D string with either of those is the D string alone.
+        XCTAssertEqual(Set(empty), ["sharpsAndFlats dots [2]", "sharpsAndFlats dots [2, 4]",
+                                    "sharpsAndFlats dots [2, 5]", "sharpsAndFlats dots [2, 4, 5]"])
+    }
+
+    /// ADR 0404 D2: the neck shows the frets set, and any between them.
+    func testTheNeckShowsTheFretsSet() {
+        XCTAssertEqual(NoteOptions.openPosition.fretsShown(on: .guitar), 0...5)
+        XCTAssertEqual(NoteOptions(frets: .upTheNeck).fretsShown(on: .guitar), 5...12)
+        XCTAssertEqual(NoteOptions.theDots.fretsShown(on: .guitar), 3...12)
+        XCTAssertEqual(NoteOptions.theDots.light(on: .guitar).frets, [3, 5, 7, 9, 12], "and lights the dots alone")
+        XCTAssertEqual(NoteOptions.everything.fretsShown(on: .bass), 0...12)
+        var own = NoteOptions(frets: .own)
+        own.setOwn(low: 4, high: 7)
+        XCTAssertEqual(own.fretsShown(on: .guitar), 4...7)
     }
 
     func testThePresetsAreTheMockupsFour() {

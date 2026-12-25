@@ -22,6 +22,10 @@
 - **Date:** 2026-12-19
 - **Amended by:** ADR 0380 (2026-12-19) — **Open**: *Which skills the three serve when saved* is decided
   there (its D4), as the likely mapping below had it.
+- **Amended by:** ADR 0404 (2026-12-25) — **D4**: *Ask for* has a third choice, *Both*, and on one string a tap
+  counts only on the frets set, so an octave outside them just plays. The answer's way to the place opens the
+  neck out to a note near the frets shown. **D5**: Which chord? asks about sus2 and sus4 too. **D7**: the other
+  thirteen puzzles are the plan. The options (D1), the ways (D2), the slow answers (D3) and the rest stand.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when

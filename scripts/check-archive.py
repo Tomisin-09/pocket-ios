@@ -88,6 +88,7 @@ FIRST_VERSION = {
     "ChordVoicing": "name frets",
     "FillQuestion": "steps tonic isMinor chips hidden",
     "FindTheNoteQuestion": "pitchClass options instrument",
+    "FinishTheScaleQuestion": "root scale position missing instrument",
     "FretNote": "string fret",
     "FretboardContent": "kind run scale arpeggio triads drill",
     "FretboardDrill": "version notesPerBeat notes stringCount",
@@ -95,6 +96,7 @@ FIRST_VERSION = {
     "GapQuestion": "interval direction first choices",
     "LoopChord": "letter",
     "LoopSplit": "beat",
+    "MakeTheModeQuestion": "root mode position instrument",
     "NameTheNoteQuestion": "range spot instrument",
     "NeckSpot": "string fret",
     "NumbersQuestion": "key numeral asksFor numbers",
@@ -114,6 +116,7 @@ FIRST_VERSION = {
     "TwoNotesQuestion": "ask root interval target choices instrument",
     "WhichChordQuestion": "quality root frets kinds plays",
     "WhichQuestion": "options templates answer tonic isMinor",
+    "WhichScaleQuestion": "root scale scales",
     "WrittenTabPayload": "labels",
     # Settings and small files.
     "DiagnosticEvent": "id kind date",

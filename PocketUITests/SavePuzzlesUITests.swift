@@ -11,7 +11,7 @@ final class SavePuzzlesUITests: UITestCase {
     @MainActor
     func testSavingFromTheListNamesItFromItsPuzzles() {
         let app = launchApp()
-        openPuzzles(app)
+        openQuizzes(app)
         toggle("findTheNote", in: app)
         keep(app, "1 · the list, two fretboard puzzles ticked")
         app.buttons[UITestHooks.quizSaveAsExercise].tap()
@@ -52,7 +52,7 @@ final class SavePuzzlesUITests: UITestCase {
     @MainActor
     func testASavedExerciseRunsARoundThenItsOwnDoneScreen() {
         let app = launchApp()
-        openPuzzles(app)
+        openQuizzes(app)
         app.buttons[UITestHooks.quizLength(10)].tap()
         app.buttons[UITestHooks.quizSaveAsExercise].tap()
         let create = app.buttons[UITestHooks.newPuzzlesCreate]
@@ -103,7 +103,7 @@ final class SavePuzzlesUITests: UITestCase {
     @MainActor
     func testEditPuzzlesChangesItsRoundAndKeepsItsName() {
         let app = launchApp()
-        openPuzzles(app)
+        openQuizzes(app)
         app.buttons[UITestHooks.quizSaveAsExercise].tap()
         let field = app.textFields[UITestHooks.exerciseNameField]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "Save didn't open New puzzles")
@@ -143,7 +143,7 @@ final class SavePuzzlesUITests: UITestCase {
     @MainActor
     func testSavingFromARoundsEndOpensNewPuzzlesOnThatRound() {
         let app = launchApp()
-        openPuzzles(app)
+        openQuizzes(app)
         app.buttons[UITestHooks.quizLength(10)].tap()
         app.buttons[UITestHooks.quizStart].tap()
         answerEvery(10, in: app)
@@ -254,26 +254,6 @@ final class SavePuzzlesUITests: UITestCase {
     @MainActor
     private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
-    }
-
-    @MainActor
-    private func openPuzzles(_ app: XCUIApplication) {
-        let tile = app.buttons[UITestHooks.quizzesTile]
-        XCTAssertTrue(tile.waitForExistence(timeout: Self.uiTimeout), "no Puzzles tile on Home")
-        XCTAssertTrue(tap(tile, until: app.buttons[UITestHooks.quizStart], in: app), "the Puzzles didn't open")
-    }
-
-    /// Tick or untick a puzzle on the list, and wait for its tick to change, so a lost tap fails here.
-    @MainActor
-    private func toggle(_ quiz: String, in app: XCUIApplication) {
-        let row = app.buttons[UITestHooks.quizRow(quiz)]
-        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "no \(quiz) row")
-        let wasTicked = row.isSelected
-        row.tap()
-        let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasTicked)),
-                                  evaluatedWith: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: Self.uiTimeout), .completed,
-                       "\(quiz) didn't \(wasTicked ? "untick" : "tick")")
     }
 
     @MainActor

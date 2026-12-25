@@ -162,13 +162,13 @@ extension HomeView {
     /// is already Map the song's (ADR 0232), which lays a song's loops out as pieces.
     ///
     /// **No lock.** The list opens for everyone, with Name the note free inside (ADR 0378 D9, ADR 0263 D4:
-    /// no lock where nothing is locked); the seven quizzes on the plan draw their own locks there.
+    /// no lock where nothing is locked); the quizzes on the plan draw their own locks there.
     private var quizzesTile: some View {
         NavigationLink(value: HomePlace.puzzles) {
             HomeTile(door: .puzzles)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Puzzles, fretboard, intervals and progressions")
+        .accessibilityLabel("Puzzles, fretboard, intervals, scales and progressions")
         .accessibilityIdentifier(UITestHooks.quizzesTile)
     }
 

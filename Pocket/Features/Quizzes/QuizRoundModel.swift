@@ -29,11 +29,14 @@ final class QuizRoundModel {
     private(set) var pickedTone: ChordTone?
     private(set) var pickedKind: ChordGrip.Quality?
     private(set) var pickedNumeral: Numeral?
-    /// Two notes and Find the note on one string: the fret tapped as the answer.
-    private(set) var tapped: NeckSpot?
-    /// Find the note, every place: the places found, and the frets tapped that aren't one (ADR 0379 D4).
-    private(set) var found: [NeckSpot] = []
-    private(set) var strays: [NeckSpot] = []
+    private(set) var pickedScale: GuitarScale?
+    /// The fret tapped as the answer: Two notes, Find the note on one string, Make the mode. The taps on the neck are
+    /// `QuizRoundModel+Neck`'s, and only it writes these three.
+    var tapped: NeckSpot?
+    /// Find the note's every place and Finish the scale: the places found, and the frets tapped that aren't one
+    /// (ADR 0379 D4).
+    var found: [NeckSpot] = []
+    var strays: [NeckSpot] = []
     /// Fill the gaps: the chips put in the gaps, by place, and the gap a chip goes in next.
     private(set) var fills: [Int: Numeral] = [:]
     private(set) var activeGap: Int?
@@ -83,13 +86,6 @@ final class QuizRoundModel {
         }
     }
 
-    /// Find the note on one string, answered: the fret tapped where it's right, otherwise the place asked.
-    func findAnswer(_ question: FindTheNoteQuestion) -> NeckSpot? {
-        guard isAnswered else { return nil }
-        if let tapped, question.isRight(tapped) { return tapped }
-        return question.spot
-    }
-
     /// *Hear yours*: what the player picked, played as the answer is.
     func hearYours() {
         guard let question, let phrase = yours(question) else { return }
@@ -112,8 +108,9 @@ final class QuizRoundModel {
         case .whichProgression(let asked): return pick.flatMap(asked.sound(ofPick:))
         case .findTheNote(let asked): return tapped.map { .note(asked.neck.played($0)) }
         case .whichChord(let asked): return pickedKind.map(asked.sound(of:))
+        case .whichScale(let asked): return pickedScale.map(asked.sound(of:))
         case .numbersInAKey(let asked): return pickedNumeral.map(asked.sound(of:))
-        case .nameTheNote, .triads, .chordTones, .chordTonesByEar: return nil
+        case .nameTheNote, .triads, .chordTones, .chordTonesByEar, .makeTheMode, .finishTheScale: return nil
         }
     }
 
@@ -156,6 +153,13 @@ final class QuizRoundModel {
         settle(asked.isRight(numeral))
     }
 
+    /// Which scale?: the scale tapped.
+    func choose(_ scale: GuitarScale) {
+        guard !isAnswered, case .whichScale(let asked) = question else { return }
+        pickedScale = scale
+        settle(asked.isRight(scale))
+    }
+
     func choose(_ inversion: TriadQuestion.Inversion) {
         guard !isAnswered, case .triads(let asked) = question else { return }
         pickedInversion = inversion
@@ -170,22 +174,6 @@ final class QuizRoundModel {
             settle(asked.isRight(tone))
         default:
             return
-        }
-    }
-
-    /// A fret tapped on the neck. In Two notes, a tap on the answer string answers *Put* or *Move*; any
-    /// other tap, there or on a chord's shape, plays its note.
-    func tap(_ spot: NeckSpot) {
-        guard let question else { return }
-        switch question {
-        case .twoNotes(let asked) where !isAnswered && asked.answers(spot):
-            tapped = spot
-            settle(asked.isRight(tapped: spot))
-        case .twoNotes(let asked): play(.note(asked.neck.played(spot)))
-        case .findTheNote(let asked): find(spot, in: asked)
-        case .triads(let asked): play(.note(asked.neck.played(spot)))
-        case .chordTones, .chordTonesByEar, .whichChord: play(.note(spot))
-        default: break
         }
     }
 
@@ -293,6 +281,7 @@ final class QuizRoundModel {
         pickedTone = nil
         pickedKind = nil
         pickedNumeral = nil
+        pickedScale = nil
         tapped = nil
         found = []
         strays = []
@@ -347,39 +336,4 @@ final class QuizRoundModel {
 struct QuizExerciseRun {
     let exercise: Exercise
     var routineUID: UUID?
-}
-
-// MARK: - Find the note
-
-extension QuizRoundModel {
-    /// A fret tapped (ADR 0379 D4). Every tap plays its note. On one string, a tap on that string answers, and
-    /// a wrong one is followed by the place asked. Every place: a place is found, any other fret is struck, and
-    /// the last place found answers, right where none was struck.
-    private func find(_ spot: NeckSpot, in asked: FindTheNoteQuestion) {
-        let note = GuitarPhrase.note(asked.neck.played(spot))
-        if !isAnswered, let place = asked.spot, asked.answers(spot) {
-            tapped = spot
-            let right = asked.isRight(spot)
-            settle(right, plays: false)
-            play(right ? note : note.then(.note(asked.neck.played(place)), after: Self.answerAfterTap))
-            return
-        }
-        play(note)
-        guard !isAnswered, asked.isEveryPlace, !found.contains(spot), !strays.contains(spot) else { return }
-        if asked.places.contains(spot) {
-            found.append(spot)
-            if found.count == asked.places.count { settle(strays.isEmpty, plays: false) }
-        } else {
-            strays.append(spot)
-        }
-    }
-
-    /// Every place: *Show the rest* gives up, and every place plays.
-    func showTheRest() {
-        guard !isAnswered, case .findTheNote(let asked) = question, asked.isEveryPlace else { return }
-        settle(false)
-    }
-
-    /// A wrong tap on one string, then the place asked, this long after.
-    static let answerAfterTap = 0.7
 }

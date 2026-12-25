@@ -55,16 +55,21 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
   **PDF**. They see it drawn before they add it, can hear a chord or a progression, and get their own copy to keep. If they
   have it already, Red Moon says so and adds nothing.
-- **Puzzles** (ADRs 0378, 0379). Home's Learn section has a **Puzzles** tile beside **Toolkit**: eleven
-  short puzzles in three groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
+- **Puzzles** (ADRs 0378, 0379, 0404). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
+  short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
+  *Scales*: **Which scale?**, **Make the mode** and **Finish the scale**.
   *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Tick one, or a few
   to mix them, pick 10, 15 or 20 questions, and start. Each row says how it's set, and its arrow opens
-  its settings: which notes, frets and strings, which intervals, how the gap plays, which chords, which
-  keys, how many to hide. Name the note and Find the note start from four presets (**Open position**,
+  its settings: which notes, frets and strings, which intervals, how the gap plays, which kinds of chord, sus2
+  and sus4 among them, which scales and shapes, which keys, how many to hide. A round asks nothing outside them.
+  Name the note and Find the note start from four presets (**Open position**,
   **The dots**, **Root strings**, **Everything**) or ask from your own notes (naturals, all twelve, only
   sharps and flats, or a key), frets (your own range too) and strings, with a small neck showing every
-  place a round can ask. You answer with a tap. A green ✓ or a red ✗ says whether
+  place a round can ask. Find the note asks on one string, for every place, or both. You answer with a tap. A neck
+  shows only the frets you set, so they're wide enough to hit: press one and it lights with its number above your
+  finger, slide to change it, and lift to answer. The part of the neck a question is about is lit. **Full screen**
+  turns a round on its side, so the neck is as long as the phone. A green ✓ or a red ✗ says whether
   you got it, and the words beside it name the right answer. The right answer turns green and plays on
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
@@ -75,9 +80,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the top of the neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
   octave up on the guitar. The end of a round says
   how many were right, once, and lists the ones you missed, which come back sooner in your next
-  rounds: Red Moon keeps which questions you missed, not your score. A finished round goes in the
-  Practice log as **Puzzles**, at most a minute a question. **Name the note** is free; the other ten
-  come with the plan.
+  rounds, as long as your settings would still ask them: Red Moon keeps which questions you missed, not your score.
+  A finished round goes in the Practice log as **Puzzles**, at most a minute a question. **Name the note** is free;
+  the other thirteen come with the plan.
 - **Saved puzzles** (ADR 0380). A round of puzzles can be kept as an exercise. **Save as exercise**, in
   the Puzzles list's toolbar and under **Another round**, opens **New puzzles**: a name from its puzzles
   (*Two notes*, *Fretboard puzzles*, *Mixed puzzles*), **Change puzzles**, **Questions**, and **Works on**,

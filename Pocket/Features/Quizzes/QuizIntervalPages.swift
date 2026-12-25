@@ -1,28 +1,32 @@
 import SwiftUI
 
 /// Hear the gap (ADR 0378 D2): two notes play, and which interval they are. The answer shows how far apart
-/// they are, and the shape from a root on the A string, on the player's own neck (D12).
+/// they are, and the shape from a root on the A string, on the player's own neck (D12): small in the answer's card,
+/// or, on a short window, where the play button was.
 struct HearTheGapPage: View {
     let model: QuizRoundModel
     let question: GapQuestion
     let isBack: Bool
 
     @Environment(\.modelContext) private var context
+    @Environment(\.quizIsShort) private var isShort
 
     private var neck: QuizNeck { .of(model.instrument) }
     private var fewChoices: Bool { question.choices.count <= 4 }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .hearTheGap, isBack: isBack, title: QuizCopy.gapTitle)
-            if !model.isAnswered {
+        QuizPage(header: QuizQuestionHeader(quiz: .hearTheGap, isBack: isBack, title: QuizCopy.gapTitle,
+                                            sub: isShort && model.isAnswered ? QuizCopy.shapeCaption : nil)) {
+            if isShort && model.isAnswered {
+                QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .fitted(QuizNeck.frets), dots: shape)
+                    .quizPagePadding(top: 20)
+            } else if !model.isAnswered {
                 QuizPlayButton(caption: QuizCopy.playCaption(question.direction), spoken: "Hear the interval") {
                     model.hearIt()
                 }
-                .padding(.top, 48)
-                .padding(.bottom, 16)
+                .quizPagePadding(top: 48, bottom: 16)
             }
-        } bottom: {
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.gapHeadline(question.interval, right: model.wasRight),
                                wasRight: model.wasRight,
@@ -30,7 +34,7 @@ struct HearTheGapPage: View {
                                after: [QuizLine(text: QuizCopy.shapeLine(question, on: neck), tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) }, extra: { shape })
+                               next: { model.next(in: context) }, extra: { if !isShort { smallShape } })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
@@ -49,8 +53,18 @@ struct HearTheGapPage: View {
         }
     }
 
-    /// The answer's shape, small: the root, and the interval along its string and on the next one up.
-    private var shape: some View {
+    private var smallShape: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(QuizCopy.shapeCaption)
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+            QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .mini, dots: shape)
+        }
+        .padding(.top, 4)
+    }
+
+    /// The answer's shape: the root, and the interval along its string and on the next one up.
+    private var shape: [NeckSpot: QuizNeckView.Dot] {
         let drawn = question.shape(on: neck)
         let mark = QuizCopy.degree(question.interval)
         let name = QuizCopy.interval(question.interval)
@@ -61,13 +75,7 @@ struct HearTheGapPage: View {
             dots[same] = .init(style: .answer, text: mark, spoken: "its \(name), on the same string")
         }
         dots[drawn.root] = .init(style: .focus, square: true, text: "R", spoken: "the root")
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(QuizCopy.shapeCaption)
-                .font(.futura(.footnote))
-                .foregroundStyle(PocketColor.textSecondary)
-            QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .mini, dots: dots)
-        }
-        .padding(.top, 4)
+        return dots
     }
 }
 
@@ -85,29 +93,26 @@ struct ChordTonesPage: View {
     private var minor: Bool { ProgressionStep(0, question.quality).isMinorFamily }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: byEar ? .chordTonesByEar : .chordTones, isBack: isBack,
-                               title: QuizCopy.chordTonesTitle)
-            QuizBigName(name: QuizCopy.chordName(root: question.root, quality: question.quality,
-                                                 preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: byEar ? .chordTonesByEar : .chordTones, isBack: isBack,
+                                            title: QuizCopy.chordTonesTitle,
+                                            chord: QuizCopy.chordName(root: question.root, quality: question.quality,
+                                                                      preference: model.spelling))) {
             if byEar && !model.isAnswered {
                 QuizPlayButton(caption: QuizCopy.byEarCaption, spoken: "Hear the chord, then one of its notes") {
                     model.hearIt()
                 }
-                .padding(.top, 28)
-                .padding(.bottom, 8)
+                .quizPagePadding(top: 28, bottom: 8)
             } else {
                 QuizNeckView(neck: .guitar,
                              frets: question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1),
                              metrics: .init(rowHeight: 32, dotSize: 26, labelWidth: 16, openWidth: 40),
                              dots: dots, muted: muted, onTap: { model.tap($0) })
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
+                    .quizPagePadding(top: 16)
             }
-        } bottom: {
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.tone, right: model.wasRight),
-                               wasRight: model.wasRight, isLast: model.progress.isLast, hasYours: false,
+                               wasRight: model.wasRight, lines: lines, isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
                                next: { model.next(in: context) },
                                extra: { QuizToneTiles(tiles: tiles, play: { model.hearTile($0) }) })
@@ -128,6 +133,12 @@ struct ChordTonesPage: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
+    }
+
+    /// What a suspended chord's 2nd or 4th does.
+    private var lines: [QuizLine] {
+        QuizCopy.suspendedLine(root: question.root, quality: question.quality, preference: model.spelling)
+            .map { [QuizLine(text: $0)] } ?? []
     }
 
     private var muted: Set<Int> {

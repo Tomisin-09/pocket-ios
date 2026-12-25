@@ -118,14 +118,25 @@ extension Exercise {
     /// A saved round this build reads **only in part** (ADR 0380 D3): a newer Red Moon saved a puzzle, a setting
     /// or a field this one doesn't know. The round runs on what this build knows, but writing it back would drop
     /// the rest, so Edit puzzles isn't offered on it and `setQuizContent` leaves it alone. It's found by writing
-    /// out what was read and comparing that with what's stored: whatever reading dropped is the difference.
+    /// out what was read and looking there for all that's stored: whatever reading dropped or changed is missing.
+    /// What's only in the new writing is a setting an earlier build didn't have, so a round it saved reads whole.
     /// `false` with no round, and with none this build can read, which `hasUnreadableContent` says.
     var quizContentIsReadInPart: Bool {
         guard let data = templatePayload, let content = quizContent else { return false }
         guard let written = try? JSONEncoder().encode(content),
-              let stored = try? JSONSerialization.jsonObject(with: data) as? NSDictionary,
-              let rewritten = try? JSONSerialization.jsonObject(with: written) as? NSDictionary else { return true }
-        return stored != rewritten
+              let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rewritten = try? JSONSerialization.jsonObject(with: written) as? [String: Any] else { return true }
+        return !Self.holds(rewritten, all: stored)
+    }
+
+    /// Whether `written` has every value `stored` has, a group of settings looked into one at a time.
+    private static func holds(_ written: [String: Any], all stored: [String: Any]) -> Bool {
+        stored.allSatisfy { key, value in
+            if let group = value as? [String: Any] {
+                return (written[key] as? [String: Any]).map { holds($0, all: group) } ?? false
+            }
+            return (value as? NSObject) == (written[key] as? NSObject)
+        }
     }
 
     /// Encode a saved round onto the payload, and set what the exercise works on from its puzzles: Works on

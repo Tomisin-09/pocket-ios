@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A quiz on the list (ADR 0378 D3): a tick, a small picture of it, its name, and its setting as the value
-/// line (0258). The arrow opens its settings. One of the seven on the plan draws the lock where the arrow was,
+/// line (0258). The arrow opens its settings. A puzzle on the plan draws the lock where the arrow was,
 /// and reads *Needs the plan* (D9); its tick and lock both open the wall.
 struct QuizRow: View {
     let quiz: Quiz
@@ -102,6 +102,7 @@ struct QuizPicture: View {
             switch quiz.group {
             case .fretboard: Self.drawFretboard(quiz, in: &context)
             case .intervals: Self.drawIntervals(quiz, in: &context)
+            case .scales: Self.drawScales(quiz, in: &context)
             case .progressions: Self.drawProgressions(quiz, in: &context)
             }
         }
@@ -192,6 +193,38 @@ struct QuizPicture: View {
             }, with: pink)
             context.fill(dot(38, 20, 4), with: .color(PocketColor.ink))
             context.stroke(dot(38, 20, 7.5), with: pink, lineWidth: 2)
+        }
+    }
+
+    /// Which scale? climbs; Make the mode moves a note of a shape up a fret; Finish the scale has a place to fill.
+    private static func drawScales(_ quiz: Quiz, in context: inout GraphicsContext) {
+        let pink = GraphicsContext.Shading.color(PocketColor.toolkit)
+        let ink = GraphicsContext.Shading.color(PocketColor.ink)
+        guard quiz != .whichScale else {
+            context.fill(Path { path in
+                path.move(to: CGPoint(x: 7, y: 11))
+                path.addLine(to: CGPoint(x: 7, y: 27))
+                path.addLine(to: CGPoint(x: 19, y: 19))
+                path.closeSubpath()
+            }, with: pink)
+            for (across, down) in [(24.0, 30.0), (30, 24), (36, 18), (42, 12)] {
+                context.fill(dot(across, down, 3), with: ink)
+            }
+            return
+        }
+        drawNeck(in: &context)
+        for (across, down) in [(12.0, 32.0), (24, 32), (12, 24), (12, 16), (36, 8)] {
+            context.fill(dot(across, down, 3.5), with: ink)
+        }
+        if quiz == .makeTheMode {
+            context.fill(dot(24, 20, 3.5), with: .color(PocketColor.background))
+            context.stroke(dot(24, 20, 3), with: ink, lineWidth: 1)
+            context.fill(dot(36, 20, 4.5), with: pink)
+        } else {
+            for (across, down) in [(36.0, 24.0), (24, 16)] {
+                context.fill(dot(across, down, 4.5), with: .color(PocketColor.background))
+                context.stroke(dot(across, down, 3.5), with: pink, style: StrokeStyle(lineWidth: 1.5, dash: [2, 1.6]))
+            }
         }
     }
 

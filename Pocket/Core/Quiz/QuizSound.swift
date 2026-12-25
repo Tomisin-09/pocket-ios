@@ -17,6 +17,15 @@ enum QuizSound {
     /// …and, picked then strummed, the strum this long after the last string picked.
     static let strumAfterPicks = 0.35
 
+    /// A scale over its root (ADR 0404 D6): the root's second strike, the climb's start, each note this long after
+    /// the one below it, and the next scale's start.
+    static let rootAgain = 1.2
+    static let climbAfterRoot = 0.35
+    static let climbGap = 0.3
+    static let nextScale = 3.4
+    /// A whole shape, low to high: each note this long after the one below it.
+    static let shapeGap = 0.22
+
     /// Two notes: the first, then the second, then the two together.
     static func twoNotes(_ first: NeckSpot, _ second: NeckSpot) -> GuitarPhrase {
         GuitarPhrase.interval(first, second)
@@ -47,6 +56,39 @@ enum QuizSound {
         case .picked: return picked
         case .both: return picked.then(.shape(frets), after: Double(rising.count) * pickGap + strumAfterPicks)
         }
+    }
+
+    /// A scale climbing an octave, over its root an octave below, struck twice: what Which scale? asks.
+    static func scale(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
+        guard let line = climb(scale, root: root) else { return GuitarPhrase() }
+        let held = GuitarPhrase.note(line.root)
+        return held.then(held, after: rootAgain).at(level: 0.75)
+            .then(GuitarPhrase.line(line.climb, every: climbGap).at(level: 0.9), after: climbAfterRoot)
+    }
+
+    /// A scale, then a mode on the same root: what Make the mode plays.
+    static func scale(_ scale: GuitarScale, thenMode mode: GuitarScale, root: Int) -> GuitarPhrase {
+        let lowE = ChordVoicing.openMidi.count - 1
+        return Self.scale(scale, root: root).then(.lettingGo(Array(0..<lowE)), after: nextScale)
+            .then(Self.scale(mode, root: root), after: nextScale)
+    }
+
+    /// The root on the low E string, and the eight notes that climb from an octave above it: in the scale's most
+    /// common shape, or where that hasn't all eight between the nut and the 12th fret, the first of its others
+    /// that has. `nil` where none has, which is nowhere for major and its modes.
+    static func climb(_ scale: GuitarScale, root: Int) -> (root: NeckSpot, climb: [NeckSpot])? {
+        let neck = QuizNeck.guitar
+        let low = NeckSpot(string: neck.strings.upperBound - 1, fret: (root - neck.openMidi[5] % 12 + 12) % 12)
+        guard let bottom = neck.midi(low) else { return nil }
+        let shapes = [ScaleShape.mostCommon(scale, root: root)]
+            + (1...scale.positionCount).map { ScaleShape(root: root, scale: scale, position: $0) }
+        for shape in shapes {
+            let climb = shape.notes(on: neck).filter { spot in
+                neck.midi(spot).map { (bottom + 12...bottom + 24).contains($0) } ?? false
+            }
+            if climb.count == scale.intervals.count + 1 { return (low, climb) }
+        }
+        return nil
     }
 
     /// A chord strummed, then one of its notes.

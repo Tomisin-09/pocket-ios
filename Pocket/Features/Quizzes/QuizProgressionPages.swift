@@ -18,19 +18,16 @@ struct FillTheGapsPage: View {
     }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .fillTheGaps, isBack: isBack, title: title,
-                               sub: allHidden && !model.isAnswered
-                                ? QuizCopy.findHomeFirst : QuizCopy.inKey(question.key, preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: .fillTheGaps, isBack: isBack, title: title,
+                                            sub: allHidden && !model.isAnswered ? QuizCopy.findHomeFirst
+                                                : QuizCopy.inKey(question.key, preference: model.spelling))) {
             QuizPlayButton(caption: QuizCopy.chordsCaption(question.steps.count), spoken: "Hear the progression") {
                 model.hearIt()
             }
-            .padding(.top, 20)
-            .padding(.bottom, 18)
+            .quizPagePadding(top: 20, bottom: 18)
             QuizChordSlots(slots: slots, lit: model.lit)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-        } bottom: {
+                .quizPagePadding(top: 0, bottom: 14)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.steps, right: model.wasRight),
                                wasRight: model.wasRight,
@@ -109,17 +106,14 @@ struct WhichProgressionPage: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .whichProgression, isBack: isBack, title: QuizCopy.whichTitle)
+        QuizPage(header: QuizQuestionHeader(quiz: .whichProgression, isBack: isBack, title: QuizCopy.whichTitle)) {
             QuizPlayButton(caption: QuizCopy.chordsCaption(question.steps.count), spoken: "Hear the progression") {
                 model.hearIt()
             }
-            .padding(.top, 24)
-            .padding(.bottom, 18)
+            .quizPagePadding(top: 24, bottom: 18)
             QuizChordSlots(slots: slots, lit: model.lit)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-        } bottom: {
+                .quizPagePadding(top: 0, bottom: 14)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.steps, right: model.wasRight),
                                wasRight: model.wasRight,
@@ -189,6 +183,8 @@ private struct QuizProgressionOption: View {
                     Text(steps[place].numeral)
                         .font(.custom("Futura-Bold", fixedSize: 13))
                         .lineLimit(1)
+                        // Two flats among the four are wider than half a short window's answers.
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(PocketColor.chordInk)
                         .padding(.horizontal, 5)
                         .frame(minWidth: 30, minHeight: 26)

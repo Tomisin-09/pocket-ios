@@ -1,8 +1,8 @@
 import Foundation
 
-/// Find the note (ADR 0379 D4): a note's name, and where it is. On one string, a tap on any fret of that string
-/// with the note is right. Every place asks for each place the options ask the note at: a place found lights
-/// green, a fret that isn't one is struck, and it's right when all are found with none struck.
+/// Find the note (ADR 0379 D4): a note's name, and where it is. On one string, a tap on any fret set on that
+/// string with the note is right. Every place asks for each place the options ask the note at: a place found
+/// lights green, a fret that isn't one is struck, and it's right when all are found with none struck.
 struct FindTheNoteQuestion: Equatable, Codable, Sendable {
     /// The note, as a pitch class.
     let pitchClass: Int
@@ -29,8 +29,21 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
         }
     }
 
-    /// One string: whether a tap answers, being on the string asked.
-    func answers(_ tap: NeckSpot) -> Bool { tap.string == spot?.string }
+    /// The other places the answer's neck shows the note at, between the frets it shows. Each is circled, the one
+    /// the way to the answer starts from among them.
+    func others(than answer: NeckSpot, within frets: ClosedRange<Int>) -> [NeckSpot] {
+        everywhere.filter { frets.contains($0.fret) && $0 != answer }
+    }
+
+    /// Where the answer can be: the frets set, on the string asked, or on every string set.
+    var light: QuizNeckLight {
+        let all = options.light(on: neck)
+        return spot.map { QuizNeckLight(strings: [$0.string], frets: all.frets) } ?? all
+    }
+
+    /// Whether a tap counts: only where the answer can be, so a fret outside the settings is never right or wrong
+    /// (ADR 0404 D1).
+    func answers(_ tap: NeckSpot) -> Bool { light.contains(tap) }
 
     /// Whether a fret has the note.
     func isRight(_ tap: NeckSpot) -> Bool { (neck.midi(tap) ?? -1) % 12 == pitchClass }
@@ -45,16 +58,18 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
     }
 
     /// A note the options ask, never the one just asked while there's another. One string: at a place on a
-    /// string the round hasn't asked the note on yet. Every place: a note the round hasn't asked yet.
+    /// string the round hasn't asked the note on yet. Every place: a note the round hasn't asked that way yet.
     static func make(options: NoteOptions, on instrument: Instrument = .guitar, asked: [FindTheNoteQuestion],
                      using generator: inout some RandomNumberGenerator) -> FindTheNoteQuestion {
         let neck = QuizNeck.of(instrument)
         let pool = options.askedPlaces(on: neck)
         let previous = asked.last?.pitchClass
         let pitchClass = { (spot: NeckSpot) in (neck.midi(spot) ?? 0) % 12 }
-        if options.everyPlace {
+        if asksEveryPlace(options.asksFor, after: asked, using: &generator) {
             let notes = Array(Set(pool.map(pitchClass))).sorted()
-            let fresh = notes.filter { note in note != previous && !asked.contains { $0.pitchClass == note } }
+            let fresh = notes.filter { note in
+                note != previous && !asked.contains { $0.isEveryPlace && $0.pitchClass == note }
+            }
             let note = (fresh.isEmpty ? notes.filter { $0 != previous } : fresh).randomElement(using: &generator)
                 ?? notes.first ?? 0
             return FindTheNoteQuestion(pitchClass: note, spot: nil, options: options, instrument: instrument)
@@ -67,5 +82,19 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
             ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
         return FindTheNoteQuestion(pitchClass: pitchClass(spot), spot: spot, options: options,
                                    instrument: instrument)
+    }
+
+    /// Whether the next question asks for every place. *Both* takes the way the round has asked less, so it's
+    /// half and half, and either where they're even (ADR 0404 D3).
+    private static func asksEveryPlace(_ asksFor: NoteOptions.AskFor, after asked: [FindTheNoteQuestion],
+                                       using generator: inout some RandomNumberGenerator) -> Bool {
+        switch asksFor {
+        case .oneString: return false
+        case .everyPlace: return true
+        case .both:
+            let every = asked.filter(\.isEveryPlace).count
+            let oneString = asked.count - every
+            return every == oneString ? Bool.random(using: &generator) : every < oneString
+        }
     }
 }

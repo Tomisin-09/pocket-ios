@@ -62,7 +62,7 @@ final class QuizBassTests: XCTestCase {
     func testTwoNotesOnBassStaysOnFourStringsWithNoGBStep() throws {
         var generator = SeededGenerator(seed: 41)
         for _ in 0..<300 {
-            let made = TwoNotesQuestion.make(intervals: .all, on: .bass, asked: [], using: &generator)
+            let made = TwoNotesQuestion.make(intervals: .all, sameNote: true, on: .bass, asked: [], using: &generator)
             XCTAssertEqual(made.instrument, .bass)
             XCTAssertTrue(bass.strings.contains(made.root.string))
             XCTAssertTrue(bass.strings.contains(made.target.string))
@@ -108,7 +108,9 @@ final class QuizBassTests: XCTestCase {
         let missed = [QuizQuestion.nameTheNote(onGuitar), .nameTheNote(onBass), .hearTheGap(gap)].enumerated()
             .map { MissedQuestion(question: $1, missed: Date(timeIntervalSinceReferenceDate: Double($0))) }
         var generator = SeededGenerator(seed: 43)
-        let items = QuizRound.make(quizzes: [.nameTheNote, .twoNotes, .triads, .hearTheGap], settings: QuizSettings(),
+        var settings = QuizSettings()
+        settings.nameTheNote = .everything
+        let items = QuizRound.make(quizzes: [.nameTheNote, .twoNotes, .triads, .hearTheGap], settings: settings,
                                    length: 12, missed: missed, on: .bass, using: &generator)
         XCTAssertEqual(items.count, 12)
         let back = items.filter(\.isBack).map(\.question)

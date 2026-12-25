@@ -557,8 +557,8 @@ the app reaches the background (`closesWhenUnseen`) and when an `AudioInterrupti
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 
-**The quizzes** (ADR 0378, slice 2; ADR 0379). `Core/Quiz` is pure and Foundation-only. It holds the
-eleven quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
+**The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404). `Core/Quiz` is pure and Foundation-only. It holds the
+fourteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
 The screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
@@ -579,11 +579,19 @@ The screens are slice 3's, below.
   is sampled. The neck quizzes take `QuizNeck.of(Profile.preferredInstrument)`; the chord-tone quizzes
   keep the guitar's shapes for everyone. Triads take `TriadShapes`' close voicings (0313), on the bass's
   A-D-G strings there. The chord tones and the progressions take the band's shapes,
-  `ProgressionResolver.shape` (0362 D3).
+  `ProgressionResolver.shape` (0362 D3). The scale quizzes take the scale exercises' own boxes, `CAGEDShape`
+  (0403), as a `ScaleShape`, in the keys whose notes `ScaleSpelling` can name plainly.
+- **A round keeps to its settings** (0404 D1). `QuizQuestion.within(_:using:)` gives a kept question as the
+  settings would ask it now, or `nil`, and then it waits. `isTheSame(as:)` is what makes it one question however it
+  was asked, so answering it once clears it. `QuizSettingsKeptTests` draws every quiz under four sets of settings
+  that share little, brings each one's missed questions into the others' rounds, and checks every question
+  against the settings it was asked under.
 - **`QuizRound.make` mixes a round.** It gives each ticked quiz an even share, any one-more shares
   going at random. Up to five missed questions come back, the oldest first, each inside its quiz's
   share (`MissedQuestions.comingBack`). `spread` then orders the round so no quiz asks twice running
-  while another has questions left.
+  while another has questions left. A quiz's own new questions keep the order they were made in, each made
+  knowing the last, and its missed ones are dropped in where they ask what neither neighbour does
+  (`QuizQuestion.repeats`).
 - **What a missed question keeps:** `QuizQuestion`, `Codable` as its quiz and its question.
   `MissedQuestions.after` is D5's rule: answered right, it's gone; missed, it's kept as missed then;
   each quiz keeps its 50 newest. A right answer that `QuizRoundProgress` counted slow (4 s or more from
@@ -600,6 +608,13 @@ presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), 
 `QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes.
 - **One page per quiz**, on shared parts: `QuizNeckView` draws any window of a `QuizNeck`, with D4's
   fret markers stepping aside where a note would cover them, and taps reach the model as `NeckSpot`s.
+  Where a tap answers (0404 D2) one drag gesture over the whole neck reads the finger through `QuizNeckGrid`,
+  which has the geometry and is pure: pressing lights a fret, sliding moves it, and `lift` says what lifting does:
+  answer, play a tapped fret that can't be the answer, or nothing. The page decides what a place means
+  (`Answering.aim`): on one string any row is that string, and outside the settings is nothing.
+- **`QuizPage` lays a question out** (0404 D7): what's asked over its answers, or side by side on a short
+  window (`WindowLayout.short`), with the bar and the question sharing a row. *Full screen* only turns the
+  screen: `heldSideways` takes a claim on `OrientationLease`, and the layout follows the window it makes.
   Find the note's page (`QuizFindPage`) sends every tap to the model, which plays it and, on every place,
   counts the found and the struck; Which chord? and Numbers in a key are `QuizChordPages`. Name the
   note's and Find the note's settings are `QuizNoteOptionsForm`, its small neck drawn from

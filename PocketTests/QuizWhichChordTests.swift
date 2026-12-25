@@ -18,7 +18,7 @@ final class QuizWhichChordTests: XCTestCase {
 
     func testItAsksTheKindsPickedNeverTheChordJustAskedAndEachBeforeARepeat() {
         var generator = SeededGenerator(seed: 61)
-        for kinds in ChordKinds.allCases {
+        for kinds in QuizChordToneTests.kindsToTry {
             let pool = ChordToneQuestion.chords.filter { kinds.qualities.contains($0.quality) }
             var asked: [WhichChordQuestion] = []
             for _ in 0..<(pool.count + 10) {
@@ -39,7 +39,7 @@ final class QuizWhichChordTests: XCTestCase {
 
     func testTheAnswerIsTheKindAndTheShapeSoundsItsTones() {
         for chord in ChordToneQuestion.chords {
-            let asked = question(chord.root, chord.quality)
+            let asked = question(chord.root, chord.quality, kinds: .all)
             XCTAssertTrue(asked.isRight(chord.quality))
             XCTAssertEqual(asked.choices.filter(asked.isRight), [chord.quality])
             let tones = Set(asked.tones.map { (chord.root + $0.semitones) % 12 })

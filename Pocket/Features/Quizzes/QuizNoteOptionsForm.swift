@@ -2,8 +2,8 @@ import SwiftUI
 
 /// Name the note's and Find the note's options (ADR 0379 D1): a small neck showing every place a round asks
 /// from, four presets to start from, and rows that say their value (ADR 0258), each opening its page: Notes,
-/// Frets and Strings. Find the note asks for one string or every place; Name the note can bring slow answers
-/// back (D3).
+/// Frets and Strings. Find the note asks for one string, every place or both, mixed (ADR 0404 D3); Name the note
+/// can bring slow answers back (D3).
 struct QuizNoteOptionsForm: View {
     @Binding var options: NoteOptions
     let find: Bool
@@ -15,10 +15,10 @@ struct QuizNoteOptionsForm: View {
     var body: some View {
         if find {
             QuizSheetHeading(text: QuizCopy.askForHeading)
-            QuizSegments(options: [false, true].map { every in
-                let words = QuizCopy.askFor(everyPlace: every)
-                return QuizSegments<Bool>.Option(value: every, text: words.text, spoken: words.spoken)
-            }, selection: options.everyPlace) { every in options.everyPlace = every }
+            QuizSegments(options: NoteOptions.AskFor.allCases.map { ask in
+                let words = QuizCopy.askFor(ask)
+                return .init(value: ask, text: words.text, spoken: words.spoken)
+            }, selection: options.asksFor) { options.asksFor = $0 }
         }
         QuizPlacesPreview(options: options, neck: neck)
             .padding(.top, 8)
@@ -284,7 +284,7 @@ struct QuizPlacesPreview: View {
             ($0, QuizNeckView.Dot(style: .focus, spoken: ""))
         })
         VStack(alignment: .leading, spacing: 4) {
-            QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .preview, dots: dots, numbersAtMarkers: true)
+            QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .preview, dots: dots)
                 .accessibilityHidden(true)
             Text(QuizCopy.placesCaption(places.count))
                 .font(.futura(.footnote))

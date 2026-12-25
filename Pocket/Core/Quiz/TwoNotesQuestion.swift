@@ -7,7 +7,8 @@ struct TwoNotesQuestion: Equatable, Codable, Sendable {
     enum Ask: String, Codable, Sendable {
         /// *Which interval?*, from four.
         case whichInterval
-        /// *Put its 5th on the A string*: tap the fret. It may ask for the same note, an interval of 0.
+        /// *Put its 5th on the A string*: tap the fret. It asks for the same note too, an interval of 0, where
+        /// its chip is on (ADR 0404 D4).
         case put
         /// *Move its 4th to the 5th*: the 4th shows; tap where the 5th is on the same string.
         case move

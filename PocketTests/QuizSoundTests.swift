@@ -49,4 +49,23 @@ final class QuizSoundTests: XCTestCase {
         XCTAssertEqual(GuitarPhrase.progression(roots: [(root: 7, quality: .major), (root: 2, quality: .major)]),
                        GuitarPhrase.progression([LoopChord(letter: 4), LoopChord(letter: 1)]))
     }
+
+    /// Everything Make the mode can ask, on both necks: the scale is heard, and then the mode, on the same root. The
+    /// common shape of E Dorian or D Mixolydian hasn't the whole octave by the 12th fret, so those climb in another.
+    func testEveryModeQuestionPlaysTheScaleAndThenTheMode() {
+        var roots = Set<Int>()
+        for instrument in [Instrument.guitar, .bass] {
+            for mode in ScaleSet.toMake.scales {
+                for question in ScaleShapes.allCases.flatMap({
+                    MakeTheModeQuestion.questions(mode, $0, on: instrument)
+                }) {
+                    let alone = [question.scale, mode].map { QuizSound.scale($0, root: question.root).picks.count }
+                    XCTAssertEqual(alone, [10, 10], "\(mode) on \(question.root): the root twice, and eight notes")
+                    XCTAssertEqual(question.sound.picks.count, 20)
+                    roots.insert(question.root)
+                }
+            }
+        }
+        XCTAssertTrue(roots.isSuperset(of: [2, 3, 4]), "D, E♭ and E among them")
+    }
 }

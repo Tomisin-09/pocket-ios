@@ -80,6 +80,6 @@ final class SavedPuzzlesTravelTests: XCTestCase {
         XCTAssertEqual(QuizCopy.sharedPuzzles([.twoNotes]), "Two notes")
         XCTAssertEqual(QuizCopy.sharedPuzzles([.nameTheNote, .twoNotes, .triads]),
                        "Name the note, Two notes and Triads")
-        XCTAssertEqual(QuizCopy.sharedPuzzles(Quiz.allCases), "11 puzzles")
+        XCTAssertEqual(QuizCopy.sharedPuzzles(Quiz.allCases), "14 puzzles")
     }
 }

@@ -3,7 +3,8 @@ import Foundation
 /// What the puzzles say (ADR 0378, ADR 0379): each puzzle's name and the value line its row reads (D3, 0258),
 /// the sheets' choices, and the names a round gives notes, intervals and strings. Pure, so the words are
 /// tested where they're made. A round's titles and answers are in `QuizCopy+Answers`, `+Notes` and
-/// `+Chords`, the options' words in `+Options`, the end screen's lines in `+Round`.
+/// `+Chords`, the scale puzzles' in `+Scales`, the options' words in `+Options`, the end screen's lines in
+/// `+Round`.
 enum QuizCopy {
     // swiftlint:disable:next cyclomatic_complexity
     static func name(_ quiz: Quiz) -> String {
@@ -16,6 +17,9 @@ enum QuizCopy {
         case .chordTones: "Chord tones"
         case .chordTonesByEar: "Chord tones by ear"
         case .whichChord: "Which chord?"
+        case .whichScale: "Which scale?"
+        case .makeTheMode: "Make the mode"
+        case .finishTheScale: "Finish the scale"
         case .numbersInAKey: "Numbers in a key"
         case .fillTheGaps: "Fill the gaps"
         case .whichProgression: "Which progression?"
@@ -26,6 +30,7 @@ enum QuizCopy {
         switch group {
         case .fretboard: "Fretboard"
         case .intervals: "Intervals"
+        case .scales: "Scales"
         case .progressions: "Progressions"
         }
     }
@@ -34,14 +39,15 @@ enum QuizCopy {
     static let intro = "Tick one, or tick a few to mix them."
 
     /// What a row says under its name: the puzzle's setting (D3), on the player's neck.
-    static func value(of quiz: Quiz, in settings: QuizSettings, on instrument: Instrument = .guitar,
-                      preference: NoteSpelling = .default) -> String {
+    static func value(of quiz: Quiz, in settings: QuizSettings, // swiftlint:disable:this cyclomatic_complexity
+                      on instrument: Instrument = .guitar, preference: NoteSpelling = .default) -> String {
         switch quiz {
         case .nameTheNote, .findTheNote:
             let find = quiz == .findTheNote
             return value(of: find ? settings.findTheNote : settings.nameTheNote, on: .of(instrument), find: find,
                          preference: preference)
-        case .twoNotes: return intervals(settings.twoNotesIntervals, picks: twoNotesPicks)
+        case .twoNotes:
+            return intervals(settings.twoNotesIntervals, sameNote: settings.twoNotesSameNote, picks: twoNotesPicks)
         case .triads: return label(settings.triadKinds)
         case .hearTheGap:
             return intervals(settings.gapIntervals, picks: gapPicks) + ", " + valueWord(settings.gapPlays)
@@ -50,6 +56,9 @@ enum QuizCopy {
         case .whichChord:
             let plays = settings.whichChordPlays
             return label(settings.whichChordKinds) + (plays == .both ? "" : ", " + playsWords(plays))
+        case .whichScale: return whichScalesValue(settings.whichScales)
+        case .makeTheMode: return value(settings.modesToMake, among: .toMake, "modes", settings.modeShapes)
+        case .finishTheScale: return value(settings.scalesToFinish, among: .toFinish, "scales", settings.finishShapes)
         case .numbersInAKey: return label(settings.numbers) + ", " + valueWord(settings.numberKeys)
         case .fillTheGaps: return label(settings.fillChords) + ", " + valueWord(settings.hide)
         case .whichProgression: return commonProgressions
@@ -64,14 +73,6 @@ enum QuizCopy {
         switch kinds {
         case .majorAndMinor: "Major and minor"
         case .majorOnly: "Major only"
-        }
-    }
-
-    static func label(_ kinds: ChordKinds) -> String {
-        switch kinds {
-        case .majorAndMinor: "Major and minor"
-        case .sevenths: "Sevenths"
-        case .allFive: "All five kinds"
         }
     }
 
@@ -133,6 +134,8 @@ enum QuizCopy {
     /// the row says while it's the set.
     struct QuickPick: Equatable, Sendable {
         let intervals: IntervalSet
+        /// Two notes: whether the pick has the same note too (ADR 0404 D4).
+        var sameNote = false
         let text: String
         let spoken: String
         let value: String
@@ -141,7 +144,7 @@ enum QuizCopy {
     static let twoNotesPicks = [
         QuickPick(intervals: .thirdsFourthsAndFifths, text: "3rds, 4ths, 5ths", spoken: "3rds, 4ths and 5ths",
                   value: "3rds, 4ths and 5ths"),
-        QuickPick(intervals: .all, text: "Every interval", spoken: "Every interval to the octave",
+        QuickPick(intervals: .all, sameNote: true, text: "Every interval", spoken: "Every interval to the octave",
                   value: "Every interval to the octave")
     ]
 
@@ -151,11 +154,14 @@ enum QuizCopy {
         QuickPick(intervals: .all, text: "Every interval", spoken: "Every interval", value: "Every interval")
     ]
 
-    /// A set as a row says it: its quick pick's words, up to three by name, or how many.
-    static func intervals(_ set: IntervalSet, picks: [QuickPick]) -> String {
-        if let pick = picks.first(where: { $0.intervals == set }) { return pick.value }
-        guard set.semitones.count <= 3 else { return "\(set.semitones.count) intervals" }
-        return capitalised(list(set.semitones.map(interval)))
+    /// A set as a row says it: its quick pick's words, up to three by name, or how many. Two notes' has the same
+    /// note too where its chip is on (ADR 0404 D4).
+    static func intervals(_ set: IntervalSet, sameNote: Bool = false, picks: [QuickPick]) -> String {
+        if let pick = picks.first(where: { $0.intervals == set && $0.sameNote == sameNote }) { return pick.value }
+        guard set.semitones.count + (sameNote ? 1 : 0) <= 3 else {
+            return "\(set.semitones.count) intervals" + (sameNote ? " and the same note" : "")
+        }
+        return capitalised(list(((sameNote ? [0] : []) + set.semitones).map(interval)))
     }
 
     /// An interval's name, in a sentence: "minor 3rd", "tritone", "octave"; "same note" for none.

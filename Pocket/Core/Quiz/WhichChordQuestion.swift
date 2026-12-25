@@ -60,7 +60,7 @@ struct WhichChordQuestion: Equatable, Sendable {
     /// another.
     static func make(kinds: ChordKinds, plays: ChordPlays, asked: [WhichChordQuestion],
                      using generator: inout some RandomNumberGenerator) -> WhichChordQuestion {
-        let pool = ChordToneQuestion.chords.filter { kinds.qualities.contains($0.quality) }
+        let pool = ChordToneQuestion.chords.filter { kinds.contains($0.quality) }
         let isAsked = { (chord: (root: Int, quality: ChordGrip.Quality)) in
             asked.contains { $0.root == chord.root && $0.quality == chord.quality }
         }

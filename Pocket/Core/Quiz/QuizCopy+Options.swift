@@ -10,7 +10,7 @@ extension QuizCopy {
         if !options.asksEveryString(on: neck) { parts.append(stringsWords(options, on: neck, lower: true)) }
         let text = parts.joined(separator: ", ")
         guard find else { return text }
-        return (options.everyPlace ? "Every place, " : "One string, ") + lowerFirst(text)
+        return askForValue(options.asksFor) + ", " + lowerFirst(text)
     }
 
     /// "Naturals", "All twelve", "Sharps and flats", "In E♭ major".
@@ -109,8 +109,21 @@ extension QuizCopy {
         "A right answer that takes a while comes back in your next round. There's no clock on screen."
 
     /// Find the note's *Ask for*: the segment, and what VoiceOver says for it.
-    static func askFor(everyPlace: Bool) -> (text: String, spoken: String) {
-        everyPlace ? ("Every place", "Every place of a note") : ("One string", "One string at a time")
+    static func askFor(_ asksFor: NoteOptions.AskFor) -> (text: String, spoken: String) {
+        switch asksFor {
+        case .oneString: ("One string", "One string at a time")
+        case .everyPlace: ("Every place", "Every place of a note")
+        case .both: ("Both", "One string and every place, mixed")
+        }
+    }
+
+    /// How its row starts.
+    static func askForValue(_ asksFor: NoteOptions.AskFor) -> String {
+        switch asksFor {
+        case .oneString: "One string"
+        case .everyPlace: "Every place"
+        case .both: "Both ways"
+        }
     }
 
     /// The small neck's caption: "24 places on the neck", or, where the frets hold none of the notes, what a

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// **The puzzles to tick** (ADR 0378 D3, ADR 0379): the eleven in their three groups, each with its tick, its
+/// **The puzzles to tick** (ADR 0378 D3, ADR 0379): all of them in their groups, each with its tick, its
 /// picture, its name and its setting as the value line, and the arrow to its settings. The Puzzles list is this
 /// with Start below it (`QuizzesView`), and a saved round's puzzles are chosen on it too (ADR 0380 D2, D3), so
-/// both read the same. Without the plan the ten others draw the lock, a stored tick on one isn't shown, and a
+/// both read the same. Without the plan all but Name the note draw the lock, a stored tick on one isn't shown, and a
 /// tap on one opens the wall, titled with the puzzle (D9). Its one sheet hangs at its root, never on a row (the
 /// iOS 18 row-sheet trap).
 struct QuizChoiceList<Foot: View>: View {
@@ -88,7 +88,7 @@ struct QuizChoiceList<Foot: View>: View {
         sheet = isOpen(quiz) ? .settings(quiz) : .wall(quiz)
     }
 
-    /// A puzzle's sheet is gated like any screen (D9): the ten's settings sit behind the plan, and their wall,
+    /// A puzzle's sheet is gated like any screen (D9): all but Name the note's sit behind the plan, and the wall,
     /// once the plan is bought there, ticks the puzzle tapped and closes, so the player stays where they were.
     @ViewBuilder private func sheetContent(_ sheet: QuizChoiceSheet) -> some View {
         switch sheet {
@@ -110,7 +110,7 @@ struct QuizChoiceList<Foot: View>: View {
     }
 }
 
-/// A puzzle's sheet: its settings, or the wall where it's one of the ten and the plan is off.
+/// A puzzle's sheet: its settings, or the wall where it's on the plan and the plan is off.
 private enum QuizChoiceSheet: Identifiable {
     case settings(Quiz)
     case wall(Quiz)

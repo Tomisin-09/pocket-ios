@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// A puzzle's settings, all at once (ADR 0378 D2, D3), from the arrow on its row. Fill the gaps adds *Hide*;
-/// Name the note and Find the note open pages of their own (ADR 0379 D1). Any change ticks the puzzle, since a
-/// player setting one up means to play it. The list keeps what's set.
+/// A puzzle's settings, all at once (ADR 0378 D2, D3), from the arrow on its row. Name the note and Find the note
+/// open pages of their own (ADR 0379 D1). Any change ticks the puzzle, since a player setting one up means to play
+/// it. The list keeps what's set, and a round asks nothing outside it (ADR 0404 D1).
 struct QuizSettingsSheet: View {
     let quiz: Quiz
     @Binding var settings: QuizSettings
@@ -46,7 +46,7 @@ struct QuizSettingsSheet: View {
         case .findTheNote:
             QuizNoteOptionsForm(options: binding(\.findTheNote), find: true, neck: neck, spelling: spelling)
         case .twoNotes:
-            intervals(\.twoNotesIntervals, picks: QuizCopy.twoNotesPicks)
+            twoNotesIntervals
         case .triads:
             list(TriadKinds.allCases, chosen: settings.triadKinds, label: QuizCopy.label) { $0.triadKinds = $1 }
         case .hearTheGap:
@@ -56,21 +56,22 @@ struct QuizSettingsSheet: View {
                 let words = QuizCopy.segment(plays)
                 return .init(value: plays, text: words.text, spoken: words.spoken)
             }, selection: settings.gapPlays) { plays in update { $0.gapPlays = plays } }
-        case .chordTones:
-            list(ChordKinds.allCases, chosen: settings.chordToneKinds, label: QuizCopy.label) { $0.chordToneKinds = $1 }
-        case .chordTonesByEar:
-            list(ChordKinds.allCases, chosen: settings.chordTonesByEarKinds, label: QuizCopy.label) {
-                $0.chordTonesByEarKinds = $1
-            }
+        case .chordTones: kinds(\.chordToneKinds)
+        case .chordTonesByEar: kinds(\.chordTonesByEarKinds)
         case .whichChord:
-            QuizSheetHeading(text: QuizCopy.kindsHeading)
-            list(ChordKinds.allCases, chosen: settings.whichChordKinds, label: QuizCopy.label) {
-                $0.whichChordKinds = $1
-            }
+            kinds(\.whichChordKinds, fewest: QuizSettings.fewestToTellApart)
             QuizSheetHeading(text: QuizCopy.howItPlaysHeading)
             segments(ChordPlays.allCases, chosen: settings.whichChordPlays, words: QuizCopy.segment) {
                 $0.whichChordPlays = $1
             }
+        case .whichScale:
+            scales(\.whichScales, of: .toHear, heading: QuizCopy.scalesHeading, fewest: QuizSettings.fewestToTellApart)
+        case .makeTheMode:
+            scales(\.modesToMake, of: .toMake, heading: QuizCopy.modesHeading)
+            shapes(\.modeShapes)
+        case .finishTheScale:
+            scales(\.scalesToFinish, of: .toFinish, heading: QuizCopy.scalesHeading)
+            shapes(\.finishShapes)
         case .numbersInAKey:
             QuizSheetHeading(text: QuizCopy.numbersHeading)
             list(NumberSet.allCases, chosen: settings.numbers, label: QuizCopy.label) { $0.numbers = $1 }
@@ -128,6 +129,64 @@ struct QuizSettingsSheet: View {
         }, selection: chosen) { value in update { set(&$0, value) } }
     }
 
+    // MARK: - Chips
+
+    /// Two notes: its two quick picks, which say whether the same note is asked, then the same note's own chip and
+    /// the twelve intervals (ADR 0404 D4).
+    @ViewBuilder private var twoNotesIntervals: some View {
+        let picked = settings.twoNotesIntervals, sameNote = settings.twoNotesSameNote
+        let picks = Array(QuizCopy.twoNotesPicks.enumerated())
+        heading(QuizCopy.intervalsHeading)
+        QuizSegments(options: picks.map { index, pick in .init(value: index, text: pick.text, spoken: pick.spoken) },
+                     selection: picks.first { $1.intervals == picked && $1.sameNote == sameNote }?.offset) { index in
+            let pick = QuizCopy.twoNotesPicks[index]
+            update {
+                $0.twoNotesIntervals = pick.intervals
+                $0.twoNotesSameNote = pick.sameNote
+            }
+        }
+        QuizIntervalChips(picked: picked, sameNote: sameNote) { interval in
+            if interval == 0 {
+                update { $0.twoNotesSameNote.toggle() }
+            } else if let next = picked.flipping(interval) {
+                update { $0.twoNotesIntervals = next }
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    @ViewBuilder private func kinds(_ path: WritableKeyPath<QuizSettings, ChordKinds>, fewest: Int = 1) -> some View {
+        heading(QuizCopy.kindsHeading)
+        QuizKindChips(picked: settings[keyPath: path], fewest: fewest) { kinds in update { $0[keyPath: path] = kinds } }
+        if fewest > 1 { twoAtLeast }
+    }
+
+    /// Why a tap on one of the last two leaves it on.
+    private var twoAtLeast: some View {
+        Text(QuizCopy.twoAtLeast)
+            .font(.futura(.footnote))
+            .foregroundStyle(PocketColor.textSecondary)
+            .padding(.horizontal, 4)
+            .padding(.top, 2)
+    }
+
+    @ViewBuilder private func scales(_ path: WritableKeyPath<QuizSettings, ScaleSet>, of offers: ScaleSet,
+                                     heading text: String, fewest: Int = 1) -> some View {
+        heading(text)
+        QuizScaleChips(picked: settings[keyPath: path], offers: offers, fewest: fewest) { scales in
+            update { $0[keyPath: path] = scales }
+        }
+        if fewest > 1 { twoAtLeast }
+    }
+
+    /// *Shapes*: each scale's most common, or all five (ADR 0404 D6).
+    @ViewBuilder private func shapes(_ path: WritableKeyPath<QuizSettings, ScaleShapes>) -> some View {
+        heading(QuizCopy.shapesHeading)
+        segments(ScaleShapes.allCases, chosen: settings[keyPath: path], words: QuizCopy.segment) {
+            $0[keyPath: path] = $1
+        }
+    }
+
     /// The intervals: two quick picks, and the twelve each on or off.
     @ViewBuilder private func intervals(_ path: WritableKeyPath<QuizSettings, IntervalSet>,
                                         picks: [QuizCopy.QuickPick]) -> some View {
@@ -140,10 +199,7 @@ struct QuizSettingsSheet: View {
             update { $0[keyPath: path] = set }
         }
         QuizIntervalChips(picked: picked) { interval in
-            var semitones = Set(picked.semitones)
-            if semitones.contains(interval) { semitones.remove(interval) } else { semitones.insert(interval) }
-            guard let next = IntervalSet(semitones) else { return }
-            update { $0[keyPath: path] = next }
+            if let next = picked.flipping(interval) { update { $0[keyPath: path] = next } }
         }
         .padding(.top, 2)
     }

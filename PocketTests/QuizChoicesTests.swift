@@ -21,7 +21,7 @@ final class QuizChoicesTests: XCTestCase {
         own.slowComesBack = true
         settings.nameTheNote = own
         var every = NoteOptions.theDots
-        every.everyPlace = true
+        every.asksFor = .both
         settings.findTheNote = every
         settings.whichChordKinds = .allFive
         settings.whichChordPlays = .picked
@@ -36,6 +36,12 @@ final class QuizChoicesTests: XCTestCase {
         settings.chordTonesByEarKinds = .majorAndMinor
         settings.fillChords = .addTheSix
         settings.hide = .all
+        settings.twoNotesSameNote = false
+        settings.whichScales = .toHear
+        settings.modesToMake = try XCTUnwrap(ScaleSet([.lydian]))
+        settings.modeShapes = .allFive
+        settings.scalesToFinish = try XCTUnwrap(ScaleSet([.major, .minorPentatonic]))
+        settings.finishShapes = .allFive
         XCTAssertEqual(QuizChoices.settings(from: QuizChoices.stored(settings)), settings)
     }
 
@@ -66,6 +72,41 @@ final class QuizChoicesTests: XCTestCase {
         let both = #"{"noteRange":"allTwelve","nameTheNote":{"notes":"sharpsAndFlats","frets":"open"}}"#
         XCTAssertEqual(QuizChoices.settings(from: both).nameTheNote.notes, .sharpsAndFlats, "the options win")
         XCTAssertFalse(QuizChoices.stored(QuizSettings()).contains("noteRange"), "and the range isn't written")
+    }
+
+    /// What a build before ADR 0404 kept reads as the player had it, and what this one keeps an earlier one can read.
+    func testWhatAnEarlierBuildKeptReadsAsItWas() throws {
+        let kept = #"{"findTheNote":{"notes":"all","frets":"dots","strings":[0,1],"everyPlace":true},"#
+            + #""twoNotesIntervals":[3,4,5,7],"chordToneKinds":"sevenths","whichChordKinds":"allFive"}"#
+        let read = QuizChoices.settings(from: kept)
+        XCTAssertEqual(read.findTheNote.asksFor, .everyPlace)
+        XCTAssertEqual(read.chordToneKinds, .sevenths)
+        XCTAssertEqual(read.whichChordKinds, .allFive)
+        XCTAssertFalse(read.twoNotesSameNote, "it came up unasked where only some intervals were picked (D4)")
+        XCTAssertEqual(read.whichScales, QuizSettings().whichScales, "the scale puzzles start where they start")
+        let every = #"{"twoNotesIntervals":[1,2,3,4,5,6,7,8,9,10,11,12]}"#
+        XCTAssertTrue(QuizChoices.settings(from: every).twoNotesSameNote, "and stays where every one was")
+
+        var settings = QuizSettings()
+        for (asksFor, everyPlace) in [(NoteOptions.AskFor.oneString, false), (.everyPlace, true), (.both, false)] {
+            settings.findTheNote.asksFor = asksFor
+            let stored = try JSONSerialization.jsonObject(with: Data(QuizChoices.stored(settings).utf8))
+            let options = try XCTUnwrap((stored as? [String: Any])?["findTheNote"] as? [String: Any])
+            XCTAssertEqual(options["everyPlace"] as? Bool, everyPlace, "what an earlier build looks for")
+        }
+    }
+
+    /// Two things at least to tell apart, by ear: one alone reads as where the puzzle starts.
+    func testWhatsToldApartByEarIsNeverOneAlone() {
+        let one = QuizChoices.settings(from: #"{"whichChordKinds":["sus2"],"whichScales":["lydian"],"#
+            + #""modesToMake":["lydian"],"scalesToFinish":["dorian"]}"#)
+        XCTAssertEqual(one.whichChordKinds, QuizSettings().whichChordKinds)
+        XCTAssertEqual(one.whichScales, QuizSettings().whichScales)
+        XCTAssertEqual(one.modesToMake.scales, [.lydian], "one mode alone is something to ask")
+        XCTAssertEqual(one.scalesToFinish, QuizSettings().scalesToFinish, "Dorian isn't one it finishes")
+        let two = QuizChoices.settings(from: #"{"whichChordKinds":["sus2","sus4"],"whichScales":["lydian","major"]}"#)
+        XCTAssertEqual(two.whichChordKinds, .suspended)
+        XCTAssertEqual(two.whichScales.scales, [.major, .lydian])
     }
 
     func testTheLengthIsOneOfTheThree() {

@@ -5,10 +5,11 @@ import Foundation
 struct QuizSettings: Equatable, Sendable {
     /// Name the note's notes, frets and strings, and whether slow answers come back (ADR 0379 D1, D3).
     var nameTheNote: NoteOptions = .openPosition
-    /// Find the note's, and whether it asks for every place (ADR 0379 D4).
+    /// Find the note's, and whether it asks on one string, for every place, or both (ADR 0379 D4, 0404 D3).
     var findTheNote: NoteOptions = .openPosition
-    /// Two notes: every interval to start.
+    /// Two notes: every interval to start, and the same note, which has a chip of its own (ADR 0404 D4).
     var twoNotesIntervals: IntervalSet = .all
+    var twoNotesSameNote = true
     var triadKinds: TriadKinds = .majorAndMinor
     /// Hear the gap: 3rds, 5ths and the octave to start, played both ways.
     var gapIntervals: IntervalSet = .thirdsFifthsAndOctave
@@ -18,12 +19,22 @@ struct QuizSettings: Equatable, Sendable {
     /// Which chord? (ADR 0379 D5): major and minor to start, picked and then strummed.
     var whichChordKinds: ChordKinds = .majorAndMinor
     var whichChordPlays: ChordPlays = .both
+    /// The scale puzzles (ADR 0404 D6): which scales each asks about, and the shapes the two on the neck draw.
+    var whichScales: ScaleSet = .firstToHear
+    var modesToMake: ScaleSet = .toMake
+    var modeShapes: ScaleShapes = .mostCommon
+    var scalesToFinish: ScaleSet = .toFinish
+    var finishShapes: ScaleShapes = .mostCommon
     /// Numbers in a key (ADR 0379 D6): I, IV, V and vi in the common keys to start, asked both ways.
     var numbers: NumberSet = .addTheSix
     var numberKeys: NumberKeys = .common
     var numbersAsk: NumbersAsk = .both
     var fillChords: FillChords = .common
     var hide: Hide = .three
+
+    /// How many kinds of chord Which chord? needs, and scales Which scale?: with one there'd be nothing to tell
+    /// apart.
+    static let fewestToTellApart = 2
 }
 
 /// The intervals a quiz asks about, in semitones: any of the twelve from the minor 2nd (1) to the octave
@@ -49,6 +60,11 @@ struct IntervalSet: Equatable, Hashable, Sendable {
     static let thirdsFourthsAndFifths = IntervalSet(checked: [3, 4, 5, 7])
     /// 3rds, 5ths and the octave: where Hear the gap starts.
     static let thirdsFifthsAndOctave = IntervalSet(checked: [3, 4, 7, 12])
+
+    /// The set with one interval turned on or off; `nil` where that would leave none.
+    func flipping(_ interval: Int) -> IntervalSet? {
+        IntervalSet(semitones.contains(interval) ? semitones.filter { $0 != interval } : semitones + [interval])
+    }
 
     /// Whether a note can move from one of them to another along its string within the hand's reach: two of
     /// them at most four frets apart, as Two notes' *Move its 4th to the 5th* needs (D2).
@@ -77,24 +93,21 @@ struct IntervalSet: Equatable, Hashable, Sendable {
 /// How Hear the gap plays its two notes (D2): going up, going down, both ways mixed, or together.
 enum GapPlays: String, CaseIterable, Codable, Sendable {
     case ascending, descending, both, together
+
+    /// The ways a question may play.
+    var directions: [GapQuestion.Direction] {
+        switch self {
+        case .ascending: [.ascending]
+        case .descending: [.descending]
+        case .both: [.ascending, .descending]
+        case .together: [.together]
+        }
+    }
 }
 
 /// Which triads the Triads quiz asks about (D2).
 enum TriadKinds: String, CaseIterable, Codable, Sendable {
     case majorAndMinor, majorOnly
-}
-
-/// Which chords the two chord-tone quizzes ask about (D2): major and minor, the three sevenths, or all five.
-enum ChordKinds: String, CaseIterable, Codable, Sendable {
-    case majorAndMinor, sevenths, allFive
-
-    var qualities: [ChordGrip.Quality] {
-        switch self {
-        case .majorAndMinor: [.major, .minor]
-        case .sevenths: [.dom7, .maj7, .min7]
-        case .allFive: [.major, .minor, .dom7, .maj7, .min7]
-        }
-    }
 }
 
 /// Which chords Fill the gaps uses (D2): the common progressions, or four chords from I, IV and V, from those

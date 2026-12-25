@@ -20,7 +20,7 @@ final class QuizTwoNotesTests: XCTestCase {
         let sets = [IntervalSet.all, .thirdsFourthsAndFifths] + [1, 6, 12].compactMap { IntervalSet([$0]) }
         for intervals in sets {
             for _ in 0..<300 {
-                let made = TwoNotesQuestion.make(intervals: intervals, asked: [], using: &generator)
+                let made = TwoNotesQuestion.make(intervals: intervals, sameNote: true, asked: [], using: &generator)
                 let rootNote = try XCTUnwrap(guitar.midi(made.root)), note = try XCTUnwrap(guitar.midi(made.target))
                 XCTAssertEqual(note - rootNote, made.interval)
                 XCTAssertNotEqual(made.root.string, made.target.string)
@@ -39,9 +39,13 @@ final class QuizTwoNotesTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(IntervalSet([7])).canMove)
         var generator = SeededGenerator(seed: 4)
         let apart = try XCTUnwrap(IntervalSet([1, 12]))
-        let madeApart = (0..<300).map { _ in TwoNotesQuestion.make(intervals: apart, asked: [], using: &generator) }
+        let madeApart = (0..<300).map { _ in
+            TwoNotesQuestion.make(intervals: apart, sameNote: true, asked: [], using: &generator)
+        }
         XCTAssertEqual(Set(madeApart.map(\.ask)), [.whichInterval, .put])
-        let made = (0..<300).map { _ in TwoNotesQuestion.make(intervals: .all, asked: [], using: &generator) }
+        let made = (0..<300).map { _ in
+            TwoNotesQuestion.make(intervals: .all, sameNote: true, asked: [], using: &generator)
+        }
         XCTAssertEqual(Set(made.map(\.ask)), [.whichInterval, .put, .move])
         for move in made where move.ask == .move {
             let from = try XCTUnwrap(move.from), start = try XCTUnwrap(move.start)
@@ -56,12 +60,30 @@ final class QuizTwoNotesTests: XCTestCase {
 
     func testPutNowAndThenAsksForTheSameNoteAndNothingElseDoes() {
         var generator = SeededGenerator(seed: 5)
-        let made = (0..<1500).map { _ in TwoNotesQuestion.make(intervals: .all, asked: [], using: &generator) }
+        let made = (0..<1500).map { _ in
+            TwoNotesQuestion.make(intervals: .all, sameNote: true, asked: [], using: &generator)
+        }
         let puts = made.filter { $0.ask == .put }
         let same = puts.filter { $0.interval == 0 }.count
         XCTAssertGreaterThan(same, 0)
         XCTAssertLessThan(same, puts.count / 3, "about one put in seven")
         XCTAssertFalse(made.contains { $0.ask != .put && $0.interval == 0 })
+    }
+
+    /// ADR 0404 D4: the same note is a chip of its own, so with it off nothing asks for it, whatever's picked.
+    func testTheSameNoteIsAskedOnlyWhereItsChipIsOn() throws {
+        var generator = SeededGenerator(seed: 12)
+        for intervals in [IntervalSet.all, .thirdsFourthsAndFifths] + [7, 12].compactMap({ IntervalSet([$0]) }) {
+            var withIt = 0
+            for _ in 0..<400 {
+                let off = TwoNotesQuestion.make(intervals: intervals, sameNote: false, asked: [], using: &generator)
+                XCTAssertTrue(intervals.semitones.contains(off.interval), "\(off)")
+                if TwoNotesQuestion.make(intervals: intervals, sameNote: true, asked: [],
+                                         using: &generator).interval == 0 { withIt += 1 }
+            }
+            XCTAssertGreaterThan(withIt, 0, "\(intervals)")
+        }
+        XCTAssertTrue(QuizSettings().twoNotesSameNote, "on to start, with every interval")
     }
 
     func testWhichIntervalOffersTheNearestPickedThenTheNearestOfTheRest() throws {

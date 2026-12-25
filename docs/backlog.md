@@ -22,7 +22,7 @@ Sending a practice as a link is built and on in Debug builds only (`PracticeLink
    chord, a progression and a tab), `practice-link-1.txt` byte for byte, the association
    file at `/.well-known/apple-app-site-association` with no redirect, and the privacy words. No canonical address and nothing
    from anyone else on those pages: some apps swap a link for the canonical one, and any script there could read the practice.
-   **Built and tested** on `pocket-595-site-link-pages`, one commit on top of `site`, not pushed. Merging it puts it live.
+   **Built and tested**: PR #565 into `site`, a draft. Merging it puts it live, and 6 needs it live.
 4. **Apple's portal:** tick Associated Domains on `click.decooperations.pocket`, then remake the App Store profile.
 5. **The entitlement** in `project.yml`, `applinks:www.redmoonpracticestudio.co.uk`. **Not before 4**: `run-device.sh` signs
    automatically and would change the portal by itself, a release build would stop signing, and CI would show neither.

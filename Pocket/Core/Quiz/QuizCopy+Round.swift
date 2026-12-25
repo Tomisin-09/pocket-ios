@@ -21,6 +21,9 @@ extension QuizCopy {
     static func counter(_ index: Int, of count: Int) -> String { "\(index + 1) / \(count)" }
 
     static let endTheRound = "End the round"
+    /// The bar's button that turns the round on its side, and back (ADR 0404 D7).
+    static let fullScreen = "Full screen"
+    static let leaveFullScreen = "Leave full screen"
     static let fromLastRound = "From last round"
     static let next = "Next"
     static let seeTheRound = "See the round"
@@ -59,15 +62,16 @@ extension QuizCopy {
     static let done = "Done"
 
     /// A missed question's row: what it was, and where.
-    static func missed(_ question: QuizQuestion, preference: NoteSpelling) -> (name: String, detail: String) {
+    static func missed(_ question: QuizQuestion, // swiftlint:disable:this cyclomatic_complexity
+                       preference: NoteSpelling) -> (name: String, detail: String) {
         let group = name(question.quiz.group)
         switch question {
         case .nameTheNote(let asked):
             return (note(asked.pitchClass, in: asked.options, preference: preference),
                     "\(group) · \(whereLine(asked).dropLast())")
         case .findTheNote(let asked):
-            let scope = asked.spot.map { "on the \(string($0.string, on: asked.neck)) string" }
-                ?? "every place, \(fretsWords(asked.options))"
+            let scope = asked.isEveryPlace ? "every place, \(fretsWords(asked.options.asAsked(on: asked.neck)))"
+                : lowerFirst(findSub(asked))
             return (shortNote(asked.pitchClass, in: asked.options, preference: preference), "\(group) · \(scope)")
         case .whichChord(let asked):
             let chord = chordName(root: asked.root, quality: asked.quality, preference: preference)
@@ -89,6 +93,8 @@ extension QuizCopy {
             return (gapHeadline(asked.interval, right: true), "\(group) · \(capitalised(direction(asked.direction)))")
         case .chordTones(let asked), .chordTonesByEar(let asked):
             return chordToneRow(asked, group: group, byEar: question.quiz == .chordTonesByEar, preference: preference)
+        case .whichScale, .makeTheMode, .finishTheScale:
+            return missedScale(question, group: group, preference: preference) ?? (name(question.quiz), group)
         case .fillTheGaps(let asked):
             return progressionRow(asked.steps, in: asked.key, group: group, preference: preference)
         case .whichProgression(let asked):

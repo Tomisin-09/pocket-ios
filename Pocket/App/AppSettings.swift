@@ -128,10 +128,11 @@ enum AppSettings {
         static let drawGuideArpeggio = "drawGuideArpeggio"
         static let drawGuideRoot = "drawGuideRoot"
         /// What the Quizzes list remembers (ADR 0378 D3), in `AppSettings+Quizzes`: the ticks, each quiz's
-        /// setting and the round's length.
+        /// setting and the round's length. Then whether a round is played full screen (ADR 0404 D7).
         static let quizTicks = "quizTicks"
         static let quizSettings = "quizSettings"
         static let quizLength = "quizLength"
+        static let quizFullScreen = "quizFullScreen"
         #if DEBUG
         /// DEBUG-only A/B for ADR 0140 §3. Never read in Release, which always compensates.
         static let compensateStretchLatency = "compensateStretchLatency"

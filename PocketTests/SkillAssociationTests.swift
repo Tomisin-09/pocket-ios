@@ -169,7 +169,11 @@ final class SkillAssociationTests: XCTestCase {
                        "Hear the gap lists it second, after relative pitch")
         XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "know.chord-construction"), .triads)
         XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "ear.relative-pitch"), .hearTheGap)
-        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "scale.major-minor"), .numbersInAKey)
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "scale.major-minor"), .finishTheScale,
+                       "Numbers in a key lists it first too, and comes later")
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "scale.pentatonic"), .finishTheScale)
+        XCTAssertEqual(SkillAssociation.preferredPuzzle(forSkill: "scale.modes"), .makeTheMode,
+                       "Which scale? lists it second, after relative pitch")
         XCTAssertNil(SkillAssociation.preferredPuzzle(forSkill: "create.songwriting"))
     }
 

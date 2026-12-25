@@ -63,15 +63,15 @@ struct GapQuestion: Equatable, Codable, Sendable {
                      using generator: inout some RandomNumberGenerator) -> GapQuestion {
         let others = intervals.semitones.filter { $0 != previous?.interval }
         let interval = (others.isEmpty ? intervals.semitones : others).randomElement(using: &generator) ?? 7
-        let direction: Direction = switch plays {
-        case .ascending: .ascending
-        case .descending: .descending
-        case .together: .together
-        case .both: Bool.random(using: &generator) ? .ascending : .descending
-        }
+        let direction = plays.directions.randomElement(using: &generator) ?? .ascending
         let first = Int.random(in: direction == .descending ? firstNotesDown : firstNotesUp, using: &generator)
-        let choices = intervals.semitones.count >= 4
-            ? intervals.semitones : intervals.choices(around: interval, using: &generator)
-        return GapQuestion(interval: interval, direction: direction, first: first, choices: choices)
+        return GapQuestion(interval: interval, direction: direction, first: first,
+                           choices: choices(for: interval, from: intervals, using: &generator))
+    }
+
+    /// The answers: the intervals picked where they're four or more, otherwise four around the right one.
+    static func choices(for interval: Int, from intervals: IntervalSet,
+                        using generator: inout some RandomNumberGenerator) -> [Int] {
+        intervals.semitones.count >= 4 ? intervals.semitones : intervals.choices(around: interval, using: &generator)
     }
 }

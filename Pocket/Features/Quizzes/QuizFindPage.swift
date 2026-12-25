@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Find the note (ADR 0379 D4): a note's name, and the player taps where it is. On one string the string is
-/// lit and a tap on it answers; the answer shows the place, the way to it, and every other place the note is,
-/// ringed. Every place: each place found lights green and any other fret tapped is struck; the last place
-/// found answers, and *Show the rest* gives up.
+/// Find the note (ADR 0379 D4): a note's name, and the player taps where it is. The neck shows the frets set, and
+/// lights where the answer can be (ADR 0404 D2). On one string the answer shows the place, the way to it, and every
+/// other place the neck shows the note, ringed. Every place: each place found lights green and any other fret
+/// tapped is struck; the last place found answers, and *Show the rest* gives up.
 struct FindTheNotePage: View {
     let model: QuizRoundModel
     let question: FindTheNoteQuestion
@@ -15,18 +15,23 @@ struct FindTheNotePage: View {
         QuizCopy.shortNote(question.pitchClass, in: question.options, preference: model.spelling)
     }
 
+    private var route: NeckRoute? { model.findAnswer(question).flatMap { NeckRoute(to: $0, on: question.neck) } }
+
+    /// The frets set, and with the answer those its way starts from, where they're near.
+    private var frets: ClosedRange<Int> {
+        let shown = question.options.fretsShown(on: question.neck)
+        return route?.frets(widening: shown) ?? shown
+    }
+
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .findTheNote, isBack: isBack,
-                               title: QuizCopy.findTitle(question, preference: model.spelling),
-                               sub: QuizCopy.findSub(question))
-            QuizNeckView(neck: question.neck, frets: QuizNeck.frets, metrics: .round, dots: dots,
-                         hot: model.isAnswered ? nil : question.spot?.string,
-                         tinted: question.options.area(on: question.neck), numbersAtMarkers: true,
-                         onTap: { model.tap($0) })
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
-        } bottom: {
+        QuizPage(header: QuizQuestionHeader(quiz: .findTheNote, isBack: isBack,
+                                            title: QuizCopy.findTitle(question, preference: model.spelling),
+                                            sub: QuizCopy.findSub(question)), waitsOnTheNeck: !model.isAnswered) {
+            QuizNeckView(neck: question.neck, frets: frets, metrics: .fitted(frets), dots: dots,
+                         light: model.isAnswered ? nil : question.light, onTap: { model.tap($0) },
+                         answering: model.isAnswered ? nil : .init(aim: aim, choose: { model.tap($0) }))
+                .quizPagePadding(top: 20)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.findHeadline(question, right: model.wasRight,
                                                                preference: model.spelling),
@@ -36,44 +41,18 @@ struct FindTheNotePage: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else if question.isEveryPlace {
-                foundSoFar
+                QuizFoundRow(found: model.found.count, total: question.places.count) { model.showTheRest() }
             } else {
                 QuizHint(text: QuizCopy.findHint(question))
             }
         }
     }
 
-    /// Every place, while it's looked for: how many are found, and *Show the rest*.
-    private var foundSoFar: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) { foundCount; showTheRest }
-            VStack(alignment: .leading, spacing: 10) { foundCount; showTheRest }
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 28)
-    }
-
-    private var foundCount: some View {
-        Text(QuizCopy.found(model.found.count, of: question.places.count))
-            .font(.futura(.callout))
-            .foregroundStyle(PocketColor.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityIdentifier(UITestHooks.quizFound)
-    }
-
-    private var showTheRest: some View {
-        Button { model.showTheRest() } label: {
-            Text(QuizCopy.showTheRest)
-                .font(.futura(.callout))
-                .foregroundStyle(PocketColor.textPrimary)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceStandard))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .fixedSize()
-        .accessibilityIdentifier(UITestHooks.quizShowTheRest)
+    /// On one string a finger anywhere on the neck means that fret of it. A fret that isn't one of those asked
+    /// answers nothing: a tap there plays it.
+    private func aim(_ touched: NeckSpot) -> NeckSpot? {
+        let meant = question.spot.map { NeckSpot(string: $0.string, fret: touched.fret) } ?? touched
+        return question.answers(meant) ? meant : nil
     }
 
     private var lines: [QuizLine] {
@@ -82,9 +61,11 @@ struct FindTheNotePage: View {
             return [QuizLine(text: QuizCopy.placesLine(question.places, on: neck)),
                     QuizLine(text: QuizCopy.octaveLine(on: neck), tone: .secondary)]
         }
+        let others = QuizCopy.others(question.others(than: answer, within: frets).count, question,
+                                     onEveryFret: frets == QuizNeck.frets, preference: model.spelling)
         return [QuizLine(text: QuizCopy.whereLine(answer, on: neck)),
-                QuizLine(text: QuizCopy.routeLine(to: answer, on: neck), tone: .secondary),
-                QuizLine(text: QuizCopy.everyOther(question, preference: model.spelling), tone: .secondary)]
+                QuizLine(text: QuizCopy.routeLine(to: answer, on: neck), tone: .secondary)]
+            + (others.map { [QuizLine(text: $0, tone: .secondary)] } ?? [])
     }
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {
@@ -94,12 +75,13 @@ struct FindTheNotePage: View {
     private var oneStringDots: [NeckSpot: QuizNeckView.Dot] {
         guard let answer = model.findAnswer(question) else { return [:] }
         var dots: [NeckSpot: QuizNeckView.Dot] = [:]
-        for place in question.everywhere {
+        for place in question.others(than: answer, within: frets) {
             dots[place] = .init(style: .another, text: name, spoken: "\(name), another place")
         }
-        dots.merge(QuizNeckView.landmarks(NeckRoute(to: answer, on: question.neck)?.landmarks ?? [],
-                                          on: question.neck)) { $1 }
-        if let tapped = model.tapped, tapped != answer { dots[tapped] = stray(tapped, spoken: "yours") }
+        dots.merge(QuizNeckView.landmarks(route?.landmarks ?? [], on: question.neck)) { $1 }
+        if let tapped = model.tapped, tapped != answer {
+            dots[tapped] = .stray(tapped, on: question.neck, spoken: "yours")
+        }
         dots[answer] = .init(style: .answer, text: name, spoken: name)
         return dots
     }
@@ -113,13 +95,15 @@ struct FindTheNotePage: View {
                 dots[place] = .init(style: .another, text: name, spoken: "\(name), not found")
             }
         }
-        for tap in model.strays { dots[tap] = stray(tap, spoken: "not \(name)") }
+        for tap in model.strays { dots[tap] = .stray(tap, on: question.neck, spoken: "not \(name)") }
         return dots
     }
+}
 
+extension QuizNeckView.Dot {
     /// A fret tapped that wasn't the note: grey, struck, named by its sharp.
-    private func stray(_ spot: NeckSpot, spoken: String) -> QuizNeckView.Dot {
-        let tapped = NoteSpelling.sharps.name(pitchClass: (question.neck.midi(spot) ?? 0) % 12)
+    static func stray(_ spot: NeckSpot, on neck: QuizNeck, spoken: String) -> Self {
+        let tapped = NoteSpelling.sharps.name(pitchClass: (neck.midi(spot) ?? 0) % 12)
         return .init(style: .pick, text: tapped, struck: true, spoken: spoken)
     }
 }

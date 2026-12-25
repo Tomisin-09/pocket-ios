@@ -26,9 +26,11 @@ final class QuizNewPuzzlesCopyTests: XCTestCase {
         own.setOwn(low: 2, high: 9)
         XCTAssertEqual(value(own), "Sharps and flats, frets 2 to 9")
         var every = NoteOptions.theDots
-        every.everyPlace = true
+        every.asksFor = .everyPlace
         XCTAssertEqual(value(every, find: true), "Every place, all twelve, on the dots, low E and A")
         XCTAssertEqual(value(.openPosition, find: true), "One string, naturals, frets 0 to 5")
+        every.asksFor = .both
+        XCTAssertEqual(value(every, find: true), "Both ways, all twelve, on the dots, low E and A")
     }
 
     func testTheNotesPageListsTheNotesAsThePlayerSpellsThem() {
@@ -69,9 +71,19 @@ final class QuizNewPuzzlesCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.findHint(gOnD), "Tap a fret on the D string")
         XCTAssertEqual(QuizCopy.findHeadline(gOnD, right: true, preference: .sharps), "G")
         XCTAssertEqual(QuizCopy.findHeadline(gOnD, right: false, preference: .sharps), "Here's G")
-        XCTAssertEqual(QuizCopy.everyOther(gOnD, preference: .sharps), "Every other G is circled.")
+        XCTAssertEqual(QuizCopy.others(6, gOnD, onEveryFret: true, preference: .sharps), "Every other G is circled.")
+        XCTAssertEqual(QuizCopy.others(2, gOnD, onEveryFret: false, preference: .sharps),
+                       "The other 2 on these frets are circled.")
+        XCTAssertEqual(QuizCopy.others(1, gOnD, onEveryFret: false, preference: .sharps),
+                       "The other one on these frets is circled.")
+        XCTAssertNil(QuizCopy.others(0, gOnD, onEveryFret: false, preference: .sharps), "nothing is circled")
+        let onFrets = { (options: NoteOptions) in
+            QuizCopy.findSub(FindTheNoteQuestion(pitchClass: 7, spot: self.spot(3, 5), options: options))
+        }
+        XCTAssertEqual(onFrets(.openPosition), "On the D string, frets 0 to 5")
+        XCTAssertEqual(onFrets(.theDots), "On the D string's dots")
         var dots = NoteOptions.theDots
-        dots.everyPlace = true
+        dots.asksFor = .everyPlace
         let every = FindTheNoteQuestion(pitchClass: 10, spot: nil, options: dots)
         XCTAssertEqual(QuizCopy.findTitle(every, preference: .flats), "Find every B♭")
         XCTAssertEqual(QuizCopy.findSub(every), "On the dots, low E and A")
@@ -81,6 +93,23 @@ final class QuizNewPuzzlesCopyTests: XCTestCase {
                        "Here are all \(every.places.count)")
         XCTAssertEqual(QuizCopy.placesLine([spot(5, 3), spot(3, 5), spot(2, 12)], on: .guitar), "Low E 3, D 5, G 12.")
         XCTAssertEqual(QuizCopy.octaveLine(on: .bass), "Skip a string for the octave: two frets on from the E or A.")
+    }
+
+    /// Only sharps and flats on the D string's dots leaves nothing to ask, so a round asks along the whole string
+    /// (0379 D1). No answer is ever on a dot then, and the words don't say it is.
+    func testWhereTheSettingsLeaveNothingTheWordsSayWhatTheRoundAsks() {
+        var none = NoteOptions(notes: .sharpsAndFlats, frets: .dots, strings: [2])
+        XCTAssertEqual(none.places(on: .guitar), [])
+        XCTAssertEqual(none.asAsked(on: .guitar).frets, .whole)
+        XCTAssertEqual(NoteOptions.theDots.asAsked(on: .guitar), .theDots, "as they are, where there's a note")
+        let one = FindTheNoteQuestion(pitchClass: 6, spot: spot(3, 4), options: none)
+        XCTAssertEqual(QuizCopy.findSub(one), "On the D string")
+        XCTAssertEqual(QuizCopy.missed(.findTheNote(one), preference: .sharps).detail, "Fretboard · on the D string")
+        none.asksFor = .everyPlace
+        let every = FindTheNoteQuestion(pitchClass: 6, spot: nil, options: none)
+        XCTAssertEqual(QuizCopy.findSub(every), "Whole neck, the D string")
+        XCTAssertEqual(QuizCopy.missed(.findTheNote(every), preference: .sharps).detail,
+                       "Fretboard · every place, whole neck")
     }
 
     // MARK: - Which chord?
@@ -133,7 +162,7 @@ final class QuizNewPuzzlesCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.missed(.findTheNote(find), preference: .sharps).name, "G")
         XCTAssertEqual(QuizCopy.missed(.findTheNote(find), preference: .sharps).detail, "Fretboard · on the D string")
         var dots = NoteOptions.theDots
-        dots.everyPlace = true
+        dots.asksFor = .everyPlace
         let every = FindTheNoteQuestion(pitchClass: 7, spot: nil, options: dots)
         XCTAssertEqual(QuizCopy.missed(.findTheNote(every), preference: .sharps).detail,
                        "Fretboard · every place, on the dots")
