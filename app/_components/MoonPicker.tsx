@@ -1,8 +1,7 @@
 'use client'
 
 import Image, { type StaticImageData } from 'next/image'
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { moonArt, usePickedMoon } from './moon'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 export type Moon = {
   /** `MoonTheme`'s raw value in the app: `blood`, `jade`, … It names the art in /redmoon/moons/. */
@@ -13,17 +12,22 @@ export type Moon = {
   icon: StaticImageData
 }
 
+/** The app as it first opens, and the site everywhere outside this section. */
+const BLOOD = 'blood'
+
+/** The crescent in a moon. Blood Moon's is the site's own file, which is the app's byte for byte; the other seven are
+ *  the app's recoloured copies (`derive-brand-svgs.py --themes`). */
+const mark = (moon: string) => (moon === BLOOD ? '/redmoon/mark.svg' : `/redmoon/moons/mark-${moon}.svg`)
+
 /**
- * The app's eight moon themes (pocket-ios ADRs 0311, 0312, 0314), tried on the page. Picking one swaps
- * the phone to Home in that moon and the icon beside it, and the landing page wears it too: its accent
- * tokens follow `data-moon` (globals.css), and its logos take that moon's copy (`moon.tsx`). The pick
- * lasts for the visit, so it's still there after a trip to the liner notes, and it's never stored, so
- * a reload is Blood Moon again, like a fresh install.
+ * The app's eight moon themes (pocket-ios ADRs 0311, 0312, 0314), tried in one section of the page. Picking one swaps
+ * its phone to Home in that moon and the icon beside it, and the section's own accents follow (`data-moon`, globals.css).
+ * The rest of the page stays Blood Moon, so every other screen is shot once and not eight times (Tomisin, 2026-12-25;
+ * from 2026-11-25 until then the whole page followed the pick). Nothing is stored: a reload is Blood Moon again, like a
+ * fresh install.
  */
 export default function MoonPicker({ moons, children }: { moons: Moon[]; children: ReactNode }) {
-  const { moon: picked, pick } = usePickedMoon()
-  const current = Math.max(0, moons.findIndex((m) => m.id === picked))
-  const setCurrent = (i: number) => pick(moons[i].id)
+  const [current, setCurrent] = useState(0)
   const swatches = useRef<Array<HTMLButtonElement | null>>([])
 
   // A radio group: one tab stop, and the arrow keys move the choice, as they do in any set of radios.
@@ -40,7 +44,11 @@ export default function MoonPicker({ moons, children }: { moons: Moon[]; childre
   }
 
   return (
-    <section className="rm-moons" aria-labelledby="rm-moons-title">
+    <section
+      className="rm-moons"
+      aria-labelledby="rm-moons-title"
+      data-moon={moons[current].id === BLOOD ? undefined : moons[current].id}
+    >
       <div className="rm-moons-text reveal">
         {children}
         <div className="rm-moons-swatches" role="radiogroup" aria-label="Moons" onKeyDown={onKeyDown}>
@@ -59,7 +67,7 @@ export default function MoonPicker({ moons, children }: { moons: Moon[]; childre
               onClick={() => setCurrent(i)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={moonArt('mark', m.id)} alt="" width={22} height={32} />
+              <img src={mark(m.id)} alt="" width={22} height={32} />
               <span aria-hidden="true">{m.name}</span>
             </button>
           ))}
