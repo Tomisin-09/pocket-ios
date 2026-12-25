@@ -6,7 +6,8 @@
 - **Date:** 2026-12-24
 - **Amends:** ADR 0007: the song player's view still owns its model, and now makes it when it first draws, not in `init`.
 - **Relates to:** 0025 and 0140 (a new engine for each visit, still so), 0029 (clean on entry, wiped on exit), 0153 (only
-  what draws the playhead reads it), 0256 D3 (nothing is built behind the wall), 0382 D3 (a resized window rebuilds nothing).
+  what draws the playhead reads it), 0256 D3 (nothing is built behind the wall), 0382 D3 (a resized window rebuilds nothing),
+  0401 (the same cure for a routine's page, which built a whole routine each time it was made).
 - **Schema:** none.
 
 ## Context

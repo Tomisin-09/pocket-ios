@@ -23,7 +23,7 @@ extension RoutineDetailView {
     @ViewBuilder var nameSection: some View {
         if canEditProse {
             Section {
-                TextField("Routine name", text: $routine.name)
+                TextField("Routine name", text: Bindable(routine).name)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)
                     // The placeholder is gone as soon as the field holds anything, and the section's
@@ -78,7 +78,7 @@ extension RoutineDetailView {
     /// 2026-09-10: failed 2 of 2 runs with the modifier inline, passed with it removed, passed here.
     @ViewBuilder private var descriptionField: some View {
         TextField("What this session is for, who it's for, what to watch…",
-                  text: $routine.notes, axis: .vertical)
+                  text: Bindable(routine).notes, axis: .vertical)
             .font(.futura(.body))
             .foregroundStyle(PocketColor.textPrimary)
             .lineLimit(3...8)

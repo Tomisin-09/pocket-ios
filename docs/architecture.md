@@ -1319,8 +1319,8 @@ the map's own context**, and saves. That split is forced: a loop saved from anot
 the store, but not the relationship array of a `Song` the map already holds (seen in a unit test: a fresh
 fetch returned the loop while `song.loops` didn't, even after a run-loop turn). The routine itself is
 built by `RoutineDetailView(container:provisional:)` in its own sandbox, which fetches the saved loops, so
-backing out keeps no routine. That init's `build` closure can run again whenever the parent redraws, as a
-view's init can, so it writes nothing outside the context it's handed. Whether Undo is still offered is
+backing out keeps no routine. That init's `build` closure runs when the review first draws, once a visit
+(ADR 0401), and writes nothing outside the context it's handed. Whether Undo is still offered is
 a fresh `RoutineItem` fetch, for the same reason.
 
 **The Tab view is a second reading of the same `SongMap`** (ADR 0232 D10). `SongTabLayout.build(map,
@@ -1551,7 +1551,9 @@ proposed rests — ADR 0014) live in a pure, SwiftData-free `RoutineBudget`, whi
 **authoring** guard added by ADR 0127 (`allowsRest(at:in:)` / `restSlots` — a rest may never sit next
 to a rest; authoring-only, so the model is untouched and an existing routine with adjacent rests
 still loads and runs). Authoring is a
-sandboxed editor (`RoutineDetailView`, child `ModelContext` committed only on Save) whose two
+sandboxed editor (`RoutineDetailView`, child `ModelContext` committed only on Save; the context and the
+routine in it are a `RoutineSandbox`, which the page holds with `@MadeOnce` and so makes when it opens, because SwiftUI
+makes the page itself with every redraw of the screen it opens from, ADR 0401) whose two
 build actions are both ADR 0127 shapes: the picker **adds without closing** (tap = add, checked row,
 running tally, second tap un-adds — session-scoped, keyed on one `RoutineUnitPick.pickID` that the
 editor maps to the `RoutineItem.uid` it created), and *Insert rest* **held** turns the block list into
