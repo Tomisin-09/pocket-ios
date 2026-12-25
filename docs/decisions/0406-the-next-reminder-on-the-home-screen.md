@@ -1,8 +1,9 @@
 # ADR 0406 — The next reminder, on the Home Screen
 
 - **Status:** Accepted 2026-12-25 for 1.7. It was second on the mock-up Tomisin approved for 0396, and its new state, nothing
-  set, is on *Red Moon plan widgets, Live Activity and watch*. They said *"I'd want widgets in 1.7 too please"*. **The hour in
-  D2, and D3 to D5, are the builder's, and haven't been put to them.** Built on `pocket-606-the-next-reminder-widget`.
+  set, is on *Red Moon plan widgets, Live Activity and watch*. They said *"I'd want widgets in 1.7 too please"*. The hour in
+  D2, and D3 to D5, are the builder's. **All of that was put to Tomisin on 2026-12-25, who said *Fine* to each.** Built on
+  `pocket-606-the-next-reminder-widget`.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0186 — **D8**: the reminder's widget ships. **D9**: the file carries the days and the time a reminder is set
   for, and the widget works out the date. **D10** is built, with the lock where the bell is.
@@ -84,5 +85,7 @@ over it they come up at once, as they did. A widget's tap works while something 
   waits behind them, unseen. Of an alert and a sheet asked for at the same moment, neither showed. `WaitsItsTurn` looks for what's
   open rather than counting on any of that. If two of a kind arrive while something is open, only the last is shown: both songs
   are in the library, and a chord can be opened again from where it came.
-- **Owed, on the phone:** that it changes at the reminder's time and an hour later with Red Moon closed, since iOS decides when
-  a widget is drawn; Start with Red Moon closed; and a look at it in light, dark and tinted.
+- **Tried by Tomisin on their iPhone, 2026-12-25, all working:** the widget as its reminder goes off, Start with Red Moon closed,
+  notifications off, a song shared while a routine plays, and a look at it in light, dark, tinted and clear.
+- **Still to see:** that it moves on an hour after the reminder with Red Moon closed, since iOS decides when a widget is drawn.
+  The build had been on their phone for less than an hour when they answered.

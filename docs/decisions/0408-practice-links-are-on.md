@@ -1,8 +1,9 @@
 # ADR 0408 — Practice links are on
 
-- **Status:** Proposed 2026-12-25. Tomisin put links at the top of the backlog on 2026-12-24, and on 12-25 asked to *"fit in the
-  links work that we prioritised in the backlog here too"*. This is the switch, built and waiting on
-  `pocket-608-practice-links-on`. **It merges on their word, after D3's steps.**
+- **Status:** Accepted 2026-12-25. Tomisin put links at the top of the backlog on 2026-12-24, on 12-25 asked to *"fit in the
+  links work that we prioritised in the backlog here too"*, and that evening said *Go* to switching them on for 1.7. **D3's
+  steps 1 to 4 are done:** #565 is live, a tapped link opened Red Moon all three ways on their iPhone, and this merged as #569.
+  **Step 5 is left**, before the release build.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0392 — **D8**: sending a link is on in every build. Everything else there stands.
 - **Relates to:** 0306 (the website has its own branch), 0394 (a chord, a progression or a tab as a link), 0264 D10 (the last time
@@ -34,8 +35,9 @@ address with `www.`: it's the one every link is written with, and Apple won't fo
 4. **Merge.**
 5. **Before the release build**: remake the App Store profile, since the old one doesn't have the entitlement in it.
 
-`run-device.sh` signs automatically, so running it on this branch ticks the box in the portal by itself. That's why nobody has
-run it here, and why step 2 is written before step 3.
+`run-device.sh` signs automatically, so running it on this branch ticks the box in the portal by itself. That's why nobody ran it
+here before Tomisin's go, and why step 2 is written before step 3. It did tick it: the profile Apple made during that build allows
+Associated Domains. With a sheet up, *Add this routine?* comes up once the sheet is closed (0406 D5).
 
 **D4. From the first release with this in it, `practice-link-1.txt` can't change** (0392 D2), and the six pages have to stay up for
 as long as links are about. Anything else a link should carry goes in before that release.
@@ -53,5 +55,5 @@ as long as links are about. Anything else a link should carry goes in before tha
 - **A routine with no songs opens *Send this routine* now**, where it went straight to the share sheet. It carries your artist name
   like any other, since that screen shows it (0392, amending 0236 D7).
 - **A build from before this opens a link in the browser**, on the page, which says to get the app. No such version is on sale.
-- **Nothing on a Mac says whether a tapped link opens the app.** Step 3 does.
+- **Nothing on a Mac says whether a tapped link opens the app.** Step 3 does, and on 2026-12-25 it said yes.
 - **Still to try, and nothing waits for it:** a link near the limit of 1,800 characters, Mail, and reading one on a second device.

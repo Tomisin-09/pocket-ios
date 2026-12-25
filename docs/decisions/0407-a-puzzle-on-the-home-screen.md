@@ -1,9 +1,9 @@
 # ADR 0407 — A puzzle, on the Home Screen
 
 - **Status:** Accepted 2026-12-25 for 1.7. Tomisin approved the look and D1 on *Red Moon plan widgets, Live Activity and
-  watch*, and said *"I'd want widgets in 1.7 too please"*. **The rest is the builder's. Three parts of it a player would notice,
-  and they haven't been put to them: the hour in D3, that nothing answered here is kept, and where a tap leads in D4.** Built on
-  `pocket-607-a-puzzle-on-the-home-screen`.
+  watch*, and said *"I'd want widgets in 1.7 too please"*. The rest is the builder's. **What a player would notice was put to
+  them on 2026-12-25, and they said *Fine* to each:** Name the note without the plan (D1), the hour, the half second and that
+  nothing answered here is kept (D3), and where a tap leads (D4). Built on `pocket-607-a-puzzle-on-the-home-screen`.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0396 — **D1**: a fifth widget, and the first that can be set. **D2**: its questions are a file of their own,
   and the widget writes one too: which question is up and what was tapped. **D4**: a round of puzzles is a place a tap can lead.
@@ -84,5 +84,7 @@ shows the frets round the notes, with the markers numbered underneath, because n
   their own (`WidgetTapSeed.folder`). A test that passes here, in a signed build, can still find nothing there.
 - A round opened from outside is a cover of the root's, like a routine (0406): `RootNavigation.makeWay` closes it, and what
   arrives from another app waits for it.
-- **Owed, on the phone:** answers and **Next** with Red Moon closed; another puzzle picked in **Edit Widget**, and two widgets
-  asking two; an answer giving way after an hour; and a look at it in light, dark and tinted.
+- **Tried by Tomisin on their iPhone, 2026-12-25, all working:** answers and **Next** with Red Moon closed; another puzzle picked in
+  **Edit Widget**, and two widgets asking two; going on with a question in Red Moon; and a look at it in light, dark, tinted
+  and clear.
+- **Still to see:** an answer giving way after an hour. The build had been on their phone for less than an hour when they answered.

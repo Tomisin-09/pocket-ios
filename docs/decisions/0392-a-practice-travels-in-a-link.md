@@ -93,6 +93,7 @@ so under **Goes with it**.
 ## Not decided here
 
 - **A link that arrives with a sheet or a cover already open.** Its preview is a sheet of the app's root, as a tapped file's is.
+  Decided since, in 0406 D5: it waits until what's open has been closed.
 - **A second address, such as `open.`**, so a button on the page can open the app. Safari keeps a link to the site it's already on.
 
 ## Consequences

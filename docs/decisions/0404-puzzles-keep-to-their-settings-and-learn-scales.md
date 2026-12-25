@@ -16,7 +16,9 @@
   - D6: *"are there any puzzles we could include involving scales and modes maybe?"* From the page: *"Which scale?, Make the
     mode, Finish the scale"*.
   - D7: *"Maybe we can offer a full screen version?"* How it works is mine, and so are the points under *Decided while
-    building*: **open for Tomisin to change**.
+    building*. **Four of those choices were put to Tomisin on 2026-12-25, and they said *Fine* to each:** a question missed comes
+    back even when it's got right later in the round, the chord-tone puzzles offer only the chord's own tones, I–V–IV can be
+    right in *Which progression?*, and *Full screen* stays on for the next rounds. The rest are still theirs to change.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0378 — **D2**: fourteen puzzles in four groups, not eight in three; the chord puzzles' kinds are a chip each and
   include sus2 and sus4 (D5 here); Two notes asks for the same note only where its chip is on (D4); Hear the gap offers the same
@@ -177,5 +179,7 @@ and a string 24 high. Apple asks for 44 for a tap.
 - **Read four times** by agents that hadn't written it. The first found *Make the mode* silent for one or both scales in D, E♭ and E,
   and *Edit puzzles* lost from a round an earlier build had saved. The later ones found answers that took turns, buttons that gave
   Hear the gap away, and a guitar that stopped the player's music as a round was looked at again. All of it is put right here.
-- **Not checked:** a finger on a real phone, *Full screen* with the rotation lock on, VoiceOver by hand, a real phone call, and the
-  sus chords and the scales by ear.
+- **Tried by Tomisin on their iPhone, 2026-12-25, all working:** pressing and sliding on the neck, *Full screen* with the rotation
+  lock on, a round keeping to what was set, what's lit, the sus chords and the three scale puzzles by ear, a round saved before
+  this, another app's music, and a real phone call.
+- **Not checked:** VoiceOver by hand.
