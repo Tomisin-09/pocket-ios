@@ -71,8 +71,9 @@ struct FreeformRunView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .background(PocketColor.background)
-        .navigationTitle(exercise.name.isEmpty ? "Your own practice" : exercise.name)
+        .navigationTitle(shownName)
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: shownName) { $metronome?.nameOnLockScreen(shownName) }     // renamed while it clicks
         .routineSessionChrome(routineContext)
         .toolbar { toolbarItems }
         .leaveWarningBack(unsaved: routineContext == nil && note.hasWords, losing: LeaveWarning.writing) { dismiss() }
@@ -123,6 +124,9 @@ struct FreeformRunView: View {
             TakesSheet(owner: .exercise(exercise), onDelete: deleteTake)
         }
     }
+
+    /// What the block is called, on its bar and, while it clicks, on the lock screen (ADR 0402).
+    private var shownName: String { exercise.name.isEmpty ? "Your own practice" : exercise.name }
 
     // MARK: - Content
 
@@ -177,6 +181,7 @@ struct FreeformRunView: View {
         guard exercise.playsFreeformClick else { return }
         metronome.setBPM(exercise.clickBPM)
         metronome.setClick(of: exercise)   // its meter, row, grouping, subdivision and swing (ADR 0365 D4)
+        metronome.nameOnLockScreen(shownName)
         metronome.start()
     }
 

@@ -140,6 +140,8 @@ final class StandaloneMetronomeEngine {
     /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1
     let nowPlaying = NowPlayingController()
+    /// What the lock screen calls it: *Metronome*, or the exercise it plays for (ADR 0402). Set through `+Driver`.
+    @ObservationIgnored var lockScreenName = "Metronome"
     var timer: Timer?
     /// When set (a strum-pattern audio preview, ADR 0071 R5), the click follows this pattern's slots
     /// instead of the meter — cleared on `stop`. Built in the `+Strum` split.
@@ -194,16 +196,6 @@ final class StandaloneMetronomeEngine {
     }
 
     // MARK: - Transport
-
-    /// The primary play/pause/resume control: stopped → play, playing → pause,
-    /// paused → resume.
-    func toggle() {
-        switch transport {
-        case .stopped: start()
-        case .playing: pause()
-        case .paused: resume()
-        }
-    }
 
     func start() {
         guard transport == .stopped else { return }

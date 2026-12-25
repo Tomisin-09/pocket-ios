@@ -22,13 +22,29 @@ extension StandaloneMetronomeEngine {
         #endif
     }
 
-    /// Push the metronome's state to the lock screen / Control Center. Title is the tool,
-    /// the secondary line is the live tempo + meter, and the rate freezes the clock when
-    /// paused.
+    /// The primary play/pause/resume control: stopped → play, playing → pause,
+    /// paused → resume.
+    func toggle() {
+        switch transport {
+        case .stopped: start()
+        case .playing: pause()
+        case .paused: resume()
+        }
+    }
+
+    /// Call this click by the exercise it plays for (ADR 0402), at once if it's on the lock screen already.
+    func nameOnLockScreen(_ name: String) {
+        guard name != lockScreenName else { return }
+        lockScreenName = name
+        pushNowPlaying()
+    }
+
+    /// Push the click's state to the lock screen / Control Center. The title is what it plays for (ADR 0402),
+    /// the secondary line is the live tempo + meter, and the rate freezes the clock when paused.
     func pushNowPlaying() {
         guard transport != .stopped else { return }
         nowPlaying.update(NowPlayingState(
-            title: "Metronome",
+            title: lockScreenName,
             artist: "\(bpm) BPM · \(timeSignature.name)",
             duration: 0,
             elapsedTime: elapsed,

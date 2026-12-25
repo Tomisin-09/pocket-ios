@@ -366,6 +366,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The lock screen says which exercise you're playing** (ADR 0402). It used to say *Metronome* for every one of them. Now it
+  has the exercise's name, with the tempo and the meter under it, on its own or in a routine. A block of your own practice
+  with a click says its name too. The Metronome is still *Metronome*.
 - **Red Moon asks before it drops words you're still writing** (ADR 0400). A song's notes, a journal entry, a note under a
   loop, and a new name or description in **Exercise details** used to go without a word when you closed the screen. So did a
   whole routine's edit, on **Cancel**, and a session built for you, on **Back**, with the name you'd given it. Now each asks

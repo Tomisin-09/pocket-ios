@@ -259,7 +259,8 @@ both gapless and free of the splice click; the visual playhead wraps via pure
 `AudioMath.loopSegment`; ADRs 0006 & 0008). Playback is surfaced to the system
 **lock screen / Control Center / Dynamic Island** (play/pause only) by a `NowPlayingController` —
 one producer's handle, which pushes a pure, unit-tested `NowPlayingState` (`reportedRate` = speed
-while playing, 0 when paused). The two process-global centers have **one writer**, `NowPlayingHub`
+while playing, 0 when paused). The metronome engine is titled by what it plays for (`nameOnLockScreen`, ADR 0402): the
+exercise a run or a freeform block hands it, or *Metronome*. The two process-global centers have **one writer**, `NowPlayingHub`
 (ADR 0303): every producer that can sound for more than a few seconds — the song screen, the
 metronome, a loop run, a continuous loop, a song block, a take — *claims* the lock screen while it
 plays and *lets go* when it stops, and the pure, unit-tested `NowPlayingClaims` decides what shows:
