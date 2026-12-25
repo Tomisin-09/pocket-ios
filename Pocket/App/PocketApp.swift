@@ -35,6 +35,8 @@ struct PocketApp: App {
 
     init() {
         store.clearRowsWhenAutosaveFails()
+        // The Metronome widget's ▶ can be what launched this (ADR 0405), and its press is delivered straight after.
+        LoneClick.shared.connect(to: store)
         // The Journal's list filters persist (ADR 0190 D8), and a simulator keeps its `UserDefaults`
         // between runs — so a driven test starts from whatever the last one left behind unless the
         // state is cleared here. See `AppSettings.resetJournalFilters` for the figure it silently
@@ -79,6 +81,7 @@ struct PocketApp: App {
             #if DEBUG
             // A UI test's stand-in for a call (ADR 0323). Debug only, so no build a player holds listens.
             UITestInterruptionDrill.listen()
+            WidgetTapSeed.startClickIfAsked(.launch)
             #endif
         }
     }

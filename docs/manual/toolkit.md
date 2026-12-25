@@ -200,7 +200,8 @@ chord**, **Send this progression** or **Send this tab** shows what goes and the 
 artist name if you've set one. **Send…** then opens the share sheet.
 
 On the other phone it opens as **Add this chord?**, **Add this progression?** or **Add this tab?**, drawn
-before anything is added. A chord or a progression has **Hear**. **Add** makes a copy of their own:
+before anything is added. If they are in the middle of something in Red Moon, it comes up once they have
+closed that. A chord or a progression has **Hear**. **Add** makes a copy of their own:
 
 - A progression or a tab with the same name as one they have lands beside it, named for you: *Chorus idea -
   Ade copy*.

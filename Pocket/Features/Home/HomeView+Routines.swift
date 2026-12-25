@@ -36,10 +36,14 @@ extension HomeView {
         }
     }
 
-    private func openRoutine(_ uid: UUID) {
-        let all = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
-        guard let routine = all.first(where: { $0.uid == uid }), !root.isBusy(with: uid) else { return }
+    func openRoutine(_ uid: UUID) {
+        guard let routine = storedRoutine(uid), !root.isBusy(with: uid) else { return }
         root.leaveFromOutside { openingRoutine = routine }
+    }
+
+    func storedRoutine(_ uid: UUID) -> Routine? {
+        let all = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        return all.first { $0.uid == uid }
     }
 
     private func openExercise(_ uid: UUID) {

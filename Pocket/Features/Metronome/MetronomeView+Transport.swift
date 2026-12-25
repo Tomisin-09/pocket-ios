@@ -90,6 +90,8 @@ extension MetronomeView {
     /// **Not on going to the background.** The click plays on through the lock screen by design, and
     /// so does a take (ADR 0304), so backgrounding ends nothing. A sitting ended by closing the app from
     /// the app switcher is the one that goes unlogged: no seam runs.
+    ///
+    /// A click with no screen has an end of its own, `LoneClick.end()` (ADR 0405).
     func endSession() {
         let sounded = engine.elapsed
         if engine.transport == .playing { keepAsLastPlayed() }

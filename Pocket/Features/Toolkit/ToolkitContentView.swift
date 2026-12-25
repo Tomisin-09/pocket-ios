@@ -19,9 +19,12 @@ struct ToolkitContentView: View {
     }
 }
 
-/// This can come up over anything: a song, a routine or the metronome can be sounding under it. The lock screen's own
-/// pause stops whichever.
-@MainActor private func quietenWhatsPlaying() { NowPlayingHub.shared.perform(.pause) }
+/// This can come up with anything playing. A click with no screen is ended here, not paused: a pause ends it a moment later,
+/// and its audio session would go with it, under a chord that has begun (ADR 0405 D4).
+@MainActor func quietenWhatsPlaying() {
+    LoneClick.shared.end(givingWay: true)
+    NowPlayingHub.shared.pauseAll()
+}
 
 private struct SentChordCard: View {
     let voicing: ChordVoicing

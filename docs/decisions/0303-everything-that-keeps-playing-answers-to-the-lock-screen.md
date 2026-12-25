@@ -15,6 +15,10 @@
   few seconds and claims no lock screen. It stops instead, for good, when the app goes to the background
   (the phone locking included), the editor closes, or the sound is cut. In the table, a chord's Hear moves
   from `ToneEngine` to the recorded guitar, and still stops by itself within three seconds.
+- **Amended by:** ADR 0402 (2026-12-25) — **D4**'s metronome row: a click played for an exercise is titled by the exercise.
+  *Metronome* is the Metronome's own, and the two previews'. The line beneath and the clock are unchanged.
+- **Amended by:** ADR 0405 (2026-12-25) — **D2** gains two rules, for a click started outside Red Moon and nothing else: it's told
+  when another producer plays, and lets go then; and while it plays, one that has only been opened goes in beneath it.
 - **Relates to:** 0129 (the block hand-over that overlaps two producers) · 0292 (Blood Moon, whose art
   the Now Playing square kept missing) · 0126 (the vector brand art, the first time it was missed) ·
   0104, 0135 and 0289 (the continuous-loop modes) · 0066 and 0071 (song blocks) · 0069 and 0174 (takes)

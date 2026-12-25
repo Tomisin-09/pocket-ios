@@ -89,6 +89,8 @@ struct MetronomeView: View {
     }
 
     private static func engine(at bpm: Int?) -> StandaloneMetronomeEngine {
+        // A click started outside Red Moon, going with no screen: this is its screen now, and it never stops (ADR 0405 D5).
+        if bpm == nil, let going = LoneClick.shared.handOver() { return going }
         let engine = StandaloneMetronomeEngine(band: .metronome)
         if let bpm { engine.setBPM(bpm) }
         return engine
@@ -102,8 +104,9 @@ struct MetronomeView: View {
         // The free-play metronome is the **only** host that offers click withdrawal (ADR 0132 §4, as
         // amended): opt in explicitly, so no screen inherits it by sharing the engine type.
         .onAppear { engine.allowsClickWithdrawal = true }
+        .onAppear(perform: takeTheClick)
         .onChange(of: engine.transport) { old, new in
-            runLog.transportChanged(from: old, to: new)
+            runLog.transportChanged(from: old, to: new, at: engine.startedAt ?? .now)
             if old == .playing { keepAsLastPlayed() }
         }
         // Closed from the app switcher with the click going, nothing below runs, and the widget would say the time before.
@@ -112,7 +115,7 @@ struct MetronomeView: View {
         .onAppear(perform: startOnArrival)
         .onChange(of: root?.clickRequest) { startOnArrival() }
         .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
-        .onDisappear(perform: endSession)
+        .onDisappear { endSession(); LoneClick.shared.closed(engine) }
         // The take ends when the player leaves the app; the click plays on, as it always has.
         .endsTakeOnInterruption(finishTake)
         .reportsUnsavedTake(recorder)

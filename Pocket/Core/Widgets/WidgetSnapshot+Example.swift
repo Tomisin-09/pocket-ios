@@ -1,5 +1,17 @@
 import Foundation
 
+extension WidgetSnapshot.Reminders {
+    /// The starter routine, at half past seven every morning.
+    static func example(isLocked: Bool) -> Self {
+        let everyMorning = PracticeReminderPlan.Schedule(isOn: true, weekdays: Set(PracticeReminderPlan.weekdayRange),
+                                                         hour: 7, minute: 30)
+        return Self(routines: [WidgetSnapshot.RemindedRoutine(
+            id: UUID(), name: "Morning Routine", size: "6 blocks, about 8 minutes", shortSize: "6 blocks, ~8 min",
+            symbols: ["flame", "flame", "pause.fill", "arrow.up.and.down", "pause.fill", "stairs"],
+            schedule: everyMorning)], isLocked: isLocked)
+    }
+}
+
 extension WidgetSnapshot {
     /// What the widget gallery shows before there's a song to show: the starter track, practised yesterday.
     static var example: WidgetSnapshot {
@@ -8,9 +20,10 @@ extension WidgetSnapshot {
             let beat = 0.2 * abs(sin(Double(index) * 1.9))
             return UInt8(min(1, phrase + beat) * 255)
         }
-        return WidgetSnapshot(song: LastSong(
+        let song = LastSong(
             id: "example", title: "Binta", artist: "Jack Trader", practised: .now.addingTimeInterval(-86_400),
             speed: "slowest 75%", spokenSpeed: "Slowest loop at 75 percent", bars: bars,
-            loops: [LoopMark(start: 0.28, end: 0.42, slot: 0), LoopMark(start: 0.43, end: 0.51, slot: 1)]))
+            loops: [LoopMark(start: 0.28, end: 0.42, slot: 0), LoopMark(start: 0.43, end: 0.51, slot: 1)])
+        return WidgetSnapshot(song: song, reminders: .example(isLocked: false))
     }
 }

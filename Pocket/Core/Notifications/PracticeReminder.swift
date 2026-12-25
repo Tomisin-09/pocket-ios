@@ -128,6 +128,11 @@ final class PracticeReminder {
         schedules.values.contains(where: \.isOn)
     }
 
+    /// Every routine whose reminder is on and will go off, for the reminder's widget (ADR 0406).
+    var goingOff: [UUID: PracticeReminderPlan.Schedule] {
+        schedules.filter { !PracticeReminderPlan.requests(for: $0.value, routineUID: $0.key).isEmpty }
+    }
+
     /// Record what the player asked for, and bring the pending requests in line with it.
     ///
     /// - Parameters:
@@ -250,7 +255,7 @@ final class PracticeReminder {
     private func content(name: String, blockCount: Int, routineUID: UUID)
         -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
-        content.title = name.isEmpty ? "Your routine" : name
+        content.title = PracticeReminderPlan.title(for: name)
         content.body = blockCount == 1 ? "1 block" : "\(blockCount) blocks"
         content.sound = .default
         // The **`uid`**, never a `persistentModelID` (ADR 0090): this payload outlives launches, and

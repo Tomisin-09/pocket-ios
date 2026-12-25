@@ -59,6 +59,32 @@ extension WidgetSnapshot.LoopMark {
     }
 }
 
+extension WidgetSnapshot.Reminders {
+    /// Every routine whose reminder is on and will go off. One that has been deleted is left out, whether or not the launch
+    /// sweep has got to it.
+    @MainActor
+    init(_ reminder: PracticeReminder, in context: ModelContext, isLocked: Bool, isSilent: Bool) {
+        let routines = reminder.goingOff.compactMap { uid, schedule in
+            (try? context.fetch(FetchDescriptor<Routine>(predicate: #Predicate { $0.uid == uid })))?.first
+                .map { WidgetSnapshot.RemindedRoutine($0, schedule: schedule) }
+        }
+        self.init(routines: routines.sorted { ($0.name, $0.id.uuidString) < ($1.name, $1.id.uuidString) },
+                  isLocked: isLocked, isSilent: isSilent)
+    }
+}
+
+extension WidgetSnapshot.RemindedRoutine {
+    /// In the words its notification and its own page use.
+    @MainActor
+    init(_ routine: Routine, schedule: PracticeReminderPlan.Schedule) {
+        let blocks = routine.orderedItems, minutes = PracticePlanner.estimatedMinutes(forRoutine: routine)
+        self.init(id: routine.uid, name: PracticeReminderPlan.title(for: routine.name),
+                  size: RoutineSizeLine.text(blocks: blocks.count, minutes: minutes),
+                  shortSize: RoutineSizeLine.short(blocks: blocks.count, minutes: minutes),
+                  symbols: blocks.map { RoutineBlockLine($0).symbolName }, schedule: schedule)
+    }
+}
+
 extension WidgetSnapshot.LastClick {
     init(_ last: LastPlayedClick) {
         let setting = last.setting

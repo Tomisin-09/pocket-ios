@@ -59,6 +59,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
 
+    /// A click can outlast its screen but not the app (ADR 0405). iOS doesn't always say it's ending one, so the next launch
+    /// puts the widgets right as well.
+    func applicationWillTerminate(_ application: UIApplication) {
+        LoneClick.shared.redMoonIsClosing()
+    }
+
     func application(_ application: UIApplication,
                      supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         AppDelegate.orientationMask

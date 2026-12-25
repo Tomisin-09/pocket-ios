@@ -146,5 +146,7 @@ final class RoutineBlockLineTests: XCTestCase {
         XCTAssertEqual(RoutineSizeLine.text(blocks: 5, minutes: 1), "5 blocks, about 1 minute")
         XCTAssertEqual(RoutineSizeLine.text(blocks: 1, minutes: 5), "1 block, about 5 minutes")
         XCTAssertEqual(RoutineSizeLine.text(blocks: 2, minutes: 0), "2 blocks")
+        XCTAssertEqual(RoutineSizeLine.short(blocks: 6, minutes: 7), "6 blocks, ~7 min")
+        XCTAssertEqual(RoutineSizeLine.short(blocks: 1, minutes: 0), "1 block")
     }
 }

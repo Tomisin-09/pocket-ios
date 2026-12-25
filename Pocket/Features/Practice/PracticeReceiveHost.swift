@@ -28,25 +28,23 @@ private struct PracticeReceiveHost: ViewModifier {
     /// Why a link couldn't be opened: `failure` for the other way in, whose words say *link* (ADR 0392 D6).
     @State private var linkFailure: String?
     @State private var saveFailed = false
-    /// What just landed, and where it went, for the confirmation. Door A can land practice while the
-    /// player is looking at the Toolkit, so "it worked" has to be said rather than shown.
-    @State private var landed: String?
+    /// What just landed, for the *Added* alert.
+    @State private var landed: WhatLanded?
     /// Where a shared song opens (ADR 0273 D3): Home says whether it can, and takes the song if so.
     @State private var arrival = SharedSongArrival()
     /// While a shared audio file is being read for its waveform, a full-file decode: the overlay **+**
     /// shows, so a long recording doesn't look like nothing happened.
     @State private var readingAudio = false
-    /// The song the *Added* alert can open: a shared audio file that landed somewhere Home couldn't open
-    /// it (ADR 0273 D3), or a song somebody sent, which opens on Find the file (ADR 0355 D4).
-    @State private var landedSong: Song?
-    /// What just went on a song of the player's own, while the *Added* alert can still take it back (ADR 0395 D8).
-    @State private var justAdded: LoopsAdded?
-    /// The routine or exercise it can open: Home opens it, as it opens a tapped reminder's (ADR 0393 D5, 0399).
-    @State private var landedUnit: NotificationRouter.Arrival?
     /// What to say once what landed is saved. Kept through a save that fails, so **Try again** says it too.
     @State private var onceSaved: (() -> Void)?
-    /// Whether any of it is up. A widget's tap leaves it, and what's under it, alone (ADR 0396 D4).
-    private var asks: Bool { pending != nil || landed != nil || failure != nil || linkFailure != nil || saveFailed }
+    /// Which of these is up. They wait for what's open to close, and for one another.
+    @State private var shown: WaitsItsTurn.Kind?
+    private var wanted: [WaitsItsTurn.Kind] {
+        let all: [(WaitsItsTurn.Kind, Bool)] = [(.saveFailed, saveFailed), (.failure, failure != nil),
+                                                (.linkFailure, linkFailure != nil), (.landed, landed != nil),
+                                                (.preview, pending != nil)]
+        return all.filter(\.1).map(\.0)
+    }
 
     func body(content: Content) -> some View {
         content
@@ -63,31 +61,27 @@ private struct PracticeReceiveHost: ViewModifier {
             .modifier(ReceiveDoorTestFiles { arrive($0) })
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
-            .onChange(of: asks) { root?.isReceiving = asks }
-            .sheet(item: $pending) { preview($0) }
-            .saveFailedAlert(isPresented: $saveFailed, retry: saveWhatLanded)
-            .alert("Couldn’t open that file", isPresented: presenting($failure)) {
+            .modifier(WaitsItsTurn(wanted: wanted, shown: $shown))
+            .sheet(item: shown == .preview ? $pending : .constant(nil)) { preview($0) }
+            .saveFailedAlert(isPresented: shown == .saveFailed ? $saveFailed : .constant(false), retry: saveWhatLanded)
+            .alert("Couldn’t open that file", isPresented: presenting($failure, as: .failure)) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(failure ?? "")
             }
-            .alert("Couldn’t open that link", isPresented: presenting($linkFailure)) {
+            .alert("Couldn’t open that link", isPresented: presenting($linkFailure, as: .linkFailure)) {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(linkFailure ?? "")
             }
-            .alert("Added", isPresented: presenting($landed)) {
-                openWhatLanded
-                if let added = justAdded {
+            .alert("Added", isPresented: presenting($landed, as: .landed), presenting: landed) { landed in
+                buttonToOpen(landed)
+                if let added = landed.added {
                     Button("Undo") { takeBack(added) }
                 }
-                Button("OK", role: .cancel) {
-                    justAdded = nil
-                    landedSong = nil
-                    landedUnit = nil
-                }
-            } message: {
-                Text(landed ?? "")
+                Button("OK", role: .cancel) {}
+            } message: { landed in
+                Text(landed.words)
             }
             .modifier(SharedSongCover())
     }
@@ -120,21 +114,16 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// The *Added* alert's **Open**, for a song that landed over another screen (ADR 0273 D3), a routine or an exercise.
     /// Home opens the last two, and asks first about anything the player hasn't saved (ADR 0387 D1).
-    @ViewBuilder private var openWhatLanded: some View {
-        if let song = landedSong {
+    @ViewBuilder private func buttonToOpen(_ landed: WhatLanded) -> some View {
+        if let song = landed.song {
             Button("Open") {
                 // What's playing underneath would go on under the cover, and it can be this very song.
-                NowPlayingHub.shared.perform(.pause)
-                justAdded = nil
-                landedSong = nil
+                NowPlayingHub.shared.pauseAll()
                 root?.playingShared = song
             }
         }
-        if let unit = landedUnit {
-            Button("Open") {
-                landedUnit = nil
-                NotificationRouter.shared.open(unit)
-            }
+        if let unit = landed.unit {
+            Button("Open") { NotificationRouter.shared.open(unit) }
         }
     }
 
@@ -145,8 +134,7 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// Read a file and offer what is in it — or say why not.
     private func open(_ url: URL, removingSource: Bool) {
-        // Runs whichever way this returns: an inbox copy the app has decided not to act on is dead
-        // weight nothing will ever read again.
+        // Runs whichever way this returns: nothing will ever read an inbox copy again.
         defer { if removingSource { try? FileManager.default.removeItem(at: url) } }
         // Bracketed the way the app's four audio importers already bracket a picked URL. Harmless on
         // an inbox copy, which is inside this app's own container and needs no scope.
@@ -191,7 +179,9 @@ private struct PracticeReceiveHost: ViewModifier {
             failure = "That file couldn’t be read."
             return
         }
+        root?.isReading = true
         Task {
+            defer { root?.isReading = false }
             let read = await Task.detached { () -> Result<SharedPractice, ReceiveFailure> in
                 do {
                     return .success(try PracticePack.read(copy))
@@ -233,20 +223,22 @@ private struct PracticeReceiveHost: ViewModifier {
             return
         }
         readingAudio = true
+        root?.isReading = true
         Task {
             defer {
                 try? FileManager.default.removeItem(at: staging)
                 readingAudio = false
+                root?.isReading = false
             }
             do {
                 let prepared = try await Task.detached { try SongImporter.prepareReceived(from: copy) }.value
                 let song = SongImporter.persist(prepared, into: context)
                 save {
-                    if arrival.homeCanOpen {
+                    // Home can have a sheet up that it doesn't count, like the one a few songs import with.
+                    if arrival.homeCanOpen, root?.isUncovered != false {
                         arrival.open(song)
                     } else {
-                        landedSong = song
-                        landed = SharedAudio.landed(title: song.title)
+                        landed = WhatLanded(words: SharedAudio.landed(title: song.title), song: song)
                         haptic(.medium)
                     }
                 }
@@ -255,7 +247,6 @@ private struct PracticeReceiveHost: ViewModifier {
             }
         }
     }
-
 }
 
 // MARK: - Writing what arrived
@@ -273,9 +264,10 @@ private extension PracticeReceiveHost {
         let landing = ReceivedRoutineBuilder.landing(received, songTitles: songTitles)
         landing.insert(into: context)
         save {
-            landedUnit = .routine(landing.routine.uid)
-            landed = ReceivedRoutineContents.added(name: received.displayName, songs: landing.songs.count,
-                                                   planIsOff: plan.showsPlanLocks)
+            landed = WhatLanded(words: ReceivedRoutineContents.added(name: received.displayName,
+                                                                     songs: landing.songs.count,
+                                                                     planIsOff: plan.showsPlanLocks),
+                                unit: .routine(landing.routine.uid))
             haptic(.medium)
         }
     }
@@ -290,8 +282,8 @@ private extension PracticeReceiveHost {
         let landing = ReceivedPracticeBuilder.materialize(received)
         landing.insert(into: context)
         save {
-            landedUnit = .exercise(landing.exercise.uid)
-            landed = received.added(planIsOff: plan.showsPlanLocks)
+            landed = WhatLanded(words: received.added(planIsOff: plan.showsPlanLocks),
+                                unit: .exercise(landing.exercise.uid))
             haptic(.medium)
         }
     }
@@ -303,8 +295,8 @@ private extension PracticeReceiveHost {
         let song = ReceivedSongBuilder.song(from: received, title: title)
         context.insert(song)
         save {
-            landedSong = song
-            landed = "“\(title)” is in your songs. Open it and choose your copy of the recording to play it."
+            let words = "“\(title)” is in your songs. Open it and choose your copy of the recording to play it."
+            landed = WhatLanded(words: words, song: song)
             haptic(.medium)
         }
     }
@@ -313,18 +305,15 @@ private extension PracticeReceiveHost {
     private func addOnto(_ mine: OwnSong) {
         let added = ReceivedSongBuilder.add(mine.plan.landing(), to: mine.song, in: context)
         save {
-            justAdded = added
-            landedSong = mine.song
-            landed = LoopsOntoSong.addedLine(loops: added.loops.count, markers: added.markers.count,
-                                             title: mine.song.title)
+            landed = WhatLanded(words: LoopsOntoSong.addedLine(loops: added.loops.count, markers: added.markers.count,
+                                                               title: mine.song.title),
+                                song: mine.song, added: added)
             haptic(.medium)
         }
     }
 
     /// The *Added* alert's **Undo**.
     private func takeBack(_ added: LoopsAdded) {
-        justAdded = nil
-        landedSong = nil
         onceSaved = nil
         if !ReceivedSongBuilder.takeBack(added, in: context) { saveFailed = true }
     }
@@ -333,7 +322,7 @@ private extension PracticeReceiveHost {
     private func add(_ received: ReceivedToolkitItem, as name: String) {
         context.insert(ReceivedToolkitBuilder.landed(received, named: name))
         save {
-            landed = ToolkitCopy.landed(name, on: received.content.shelf)
+            landed = WhatLanded(words: ToolkitCopy.landed(name, on: received.content.shelf))
             haptic(.medium)
         }
     }
@@ -358,8 +347,8 @@ private extension PracticeReceiveHost {
 
     /// A `Bool` binding over an optional message, the idiom `LibraryView.importErrorBinding` uses:
     /// the alert clears the message when it is dismissed, so a second failure presents again.
-    private func presenting(_ message: Binding<String?>) -> Binding<Bool> {
-        Binding(get: { message.wrappedValue != nil },
+    private func presenting<Message>(_ message: Binding<Message?>, as kind: WaitsItsTurn.Kind) -> Binding<Bool> {
+        Binding(get: { shown == kind && message.wrappedValue != nil },
                 set: { if !$0 { message.wrappedValue = nil } })
     }
 }

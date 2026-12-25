@@ -5,6 +5,8 @@
 - **Amended by:** ADR 0322 (2026-11-26) — *What stays out*: the song library is no longer untimed.
   The song player logs the time its audio sounded, by D2's rule here applied to the song, with D4's
   30-second floor and D6's reason for no tempo. The tuner and the library's list of songs stay out.
+- **Amended by:** ADR 0405 (2026-12-25) — a click started from its widget or Control Center has no screen to end it, so it
+  logs its own time when it's stopped. D2's length and D4's 30 seconds are its rules too.
 - **Unchanged by:** ADR 0345, whose amendment of D6 and D7 was superseded by 0346 before it was
   built into the app: a sitting is *Metronome*, with no unit, preset or not.
 - **Amends:** ADR 0241 — its *What stays out* left metronome-only time **"not decided here"**, for

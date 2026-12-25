@@ -259,7 +259,8 @@ both gapless and free of the splice click; the visual playhead wraps via pure
 `AudioMath.loopSegment`; ADRs 0006 & 0008). Playback is surfaced to the system
 **lock screen / Control Center / Dynamic Island** (play/pause only) by a `NowPlayingController` —
 one producer's handle, which pushes a pure, unit-tested `NowPlayingState` (`reportedRate` = speed
-while playing, 0 when paused). The two process-global centers have **one writer**, `NowPlayingHub`
+while playing, 0 when paused). The metronome engine is titled by what it plays for (`nameOnLockScreen`, ADR 0402): the
+exercise a run or a freeform block hands it, or *Metronome*. The two process-global centers have **one writer**, `NowPlayingHub`
 (ADR 0303): every producer that can sound for more than a few seconds — the song screen, the
 metronome, a loop run, a continuous loop, a song block, a take — *claims* the lock screen while it
 plays and *lets go* when it stops, and the pure, unit-tested `NowPlayingClaims` decides what shows:
@@ -277,8 +278,11 @@ non-mixing `.playback` session's audio without telling the engine, and so does t
 `AudioInterruptionObserver` and pause themselves; an owner with a transport of its own is told through
 `PracticeAudioEngine.onInterrupted` (`LoopRunModel` pauses a ramp run, `ContinuousLoopPlayer` stops as
 its lock-screen pause does, `SongPlayAlongModel` pauses). Nothing resumes by itself. The next start
-reasserts the session the system deactivated, and the Metronome's Resume restarts its engine. Under
-`-uiTesting` in Debug, `UITestInterruptionDrill` answers a Darwin notification from a UI test with the
+reasserts the session the system deactivated, and the Metronome's Resume restarts its engine if it isn't running, whatever
+stopped it. iOS can refuse to start an engine, as it may during a call, and `AVAudioPlayerNode.play()` on one that isn't
+running does nothing and says nothing, so `AudioPlumbing.startIfNeeded` returns whether it runs and everything that plays a
+node asks (ADR 0405 D8): `StandaloneMetronomeEngine` stays stopped or paused, and `PracticeAudioEngine` tells its owner it was
+interrupted. Under `-uiTesting` in Debug, `UITestInterruptionDrill` answers a Darwin notification from a UI test with the
 system's interruption, since a simulator can't ring.
 
 On the song screen, `WaveformPracticeView.onDisappear` → `model.endPlaybackSession()` lets go of the lock screen and
@@ -679,7 +683,8 @@ row: `MetronomeView` routes both of its ends — **■** and leaving the screen 
 `endSession()`, which reads `elapsed` *before* `stop()` zeroes it and logs a `.metronome` run (no unit,
 no tempo) through `PracticeLogWriter`, whose floor for that kind is 30 s. The start comes from the
 transport leaving `.stopped` — the automator's Start can start the click too — and the bookkeeping
-is the pure `MetronomeRunLog`. The engine itself is unchanged and logs nothing, because it also drives
+is the pure `MetronomeRunLog`. A click started outside Red Moon has no screen, and `LoneClick.end()` logs it the same way
+(ADR 0405). The engine itself is unchanged and logs nothing, because it also drives
 the exercise screens (already logged as `.exercise`) and two previews. Lock-screen / Control Center play-pause is wired
 through the shared `NowPlayingController`, and the `audio` background mode (ADR 0025) keeps
 the click sounding while locked. An optional **tempo automator** ramps the BPM up over the
@@ -2235,11 +2240,31 @@ Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
   `PocketWidgets`, embedded like `PocketShare`. The store doesn't move and the extension links no SwiftData: `WidgetHost`
   writes `WidgetSnapshot` to `Widgets/widgets.json` in the App Group when the app goes to the background, and asks
   WidgetKit to draw again only when it says something new. Timelines hold one entry per midnight for a week, because the
-  day is the only thing that moves without the app. Going the other way, a widget's `widgetURL` arrives at
+  day is the only thing that moves without the app. The reminder's (ADR 0406) also has one as each reminder goes off and one an
+  hour later: the file holds the days and times, and `WidgetSnapshot.Reminders` works out which is showing, through
+  `PracticeReminderPlan`, which both targets compile. Going the other way, a widget's `widgetURL` arrives at
   `PracticeReceiveHost`'s `onOpenURL` and a Control Center button's intent runs in the app; both leave a `WidgetDoor` in
   `WidgetDoors`, and `HomeView+Widgets` opens it through `RootNavigation.leaveFromOutside`, once `answer(to:)` has said
   what the tap comes to with the app as it stands. On a phone the Metronome is a cover, so it waits until nothing else is
-  presented (`onceHomeIsClear`).
+  presented (`onceHomeIsClear`). Practice, for a reminder's widget with none set, goes by Home as well, because writing the path
+  the stack already has leaves a cover of the hub's own standing (`isClear(at:)` says when there's nothing to do).
+- **The click with no screen (`LoneClick`, ADR 0405).** The Metronome widget's toggle and its Control Center switch run an
+  `AudioPlaybackIntent`, which iOS performs in the app's process, launching it in the background if it has to. The intents are
+  compiled into both targets and only call `ClickSwitch.flip`, which `PocketApp.init` connects to `LoneClick.shared`: the newest
+  open Metronome's engine while there is one (`opened` / `closed`, from `MetronomeView`), and otherwise an engine of its own,
+  started from `LastPlayedClick`. `MetronomeView` takes that engine over when it opens (`handOver`, inside its `@MadeOnce`), so
+  the beat carries on. `NowPlayingController.givesWay` ends it when another producer plays, and `AudioPlumbing.ensureRecordSession`
+  when something is about to listen, which is the one way a take and the tuner open the microphone. Both leave the audio session on
+  (`stop(leavingSession:)`), because a take's player holds no claim on it. While it plays, the hub puts what is only opened beneath
+  it (`NowPlayingClaims.claim(_:beneath:)`), and before it starts it calls `NowPlayingHub.pauseAll()`, as everything that plays over
+  other screens does. `StandaloneMetronomeEngine.onTransport` fires as the transport or a ramp's tempo changes, with the app in the
+  background too, where a view's `onChange` may wait, and each change is written to the widgets' file with the two buttons drawn
+  again. A pause ends it, leaving a claim on the lock screen whose ▶ starts another.
+- **Home and that click (`ComesToTheFront`, ADR 0405 D5).** Launched for a press, the app gets its scene too, in the background,
+  and Home appears before the intent runs: `maybeOfferProfileMoment` holds its invitation and its App Store question back until
+  `comeToTheFront`. As the app is left Home notes whether it was all there was (`RootNavigation.wasLeftAtHome`), and from then on
+  `meetTheClick` opens the Metronome whenever Home `isQuiet` with a click going: as the app comes forward, as a page or a cover
+  closes, and once a file that arrived has been read (`isReading`), had its turn (`isWaiting`) and been answered (`isReceiving`).
 - **Glossary** (`GlossaryView`) is a searchable, area-grouped static terms sheet over the pure
   `GlossaryTerm` catalog (`GlossaryTerm.all`). Filtering is the pure `matches(_:)`/`matching(_:)` (case-
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective
@@ -3161,6 +3186,12 @@ true (ADR 0150 §118-121).
   so a tapped reminder can close it), over whatever
   screen is up, closed by the player's own back chevron. The
   share extension stays off for audio, which `ShareActivationRuleTests` pins.
+- **Everything this host shows waits its turn** (`WaitsItsTurn`, ADR 0406 D5): its four alerts and its preview sheet come up once
+  nothing stands over the page (`RootNavigation.isTaken`, looked at until it's been clear twice running, and before Home has been
+  drawn; Home's first-run covers count from when they're asked for, by `isAskingFirst`) and one at a time. iOS
+  closes a cover to show an alert of the root's, and drops both of two asked for together. `isWaiting` is up meanwhile, and holds
+  nothing back but the Metronome that comes up for a click with no screen; `isReceiving` is up while one of them is on screen, and
+  a widget's tap leaves that alone. **A new message or sheet on the root goes through it**, as a new `Kind`.
 - **And the archive can be read back** (ADR 0188 S3), which closes the loop ADR 0181 named as
   half-open in its own Consequences. Five pieces, each pure until the last:
   - **`ZipArchiveReader`** is ours, and D8 argues why: `NSFileCoordinator` gives zipping out and has

@@ -24,6 +24,7 @@ extension MetronomeView {
         engine.setBandDuck(bandDuck)        // before anything sounds (ADR 0360 D2)
         start()
         if beginsTake, recorder.isRecording { takeSitting = engine.journalContext }
+        if engine.transport == .stopped { finishTake() }    // refused, with a call on (ADR 0405 D8)
     }
 
     /// What the drone and the chords are turned down by: a take recording through a speaker turns them

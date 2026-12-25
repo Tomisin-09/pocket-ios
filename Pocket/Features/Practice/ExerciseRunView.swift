@@ -103,6 +103,9 @@ struct ExerciseRunView: View {
 
     var isRunning: Bool { engine.transport != .stopped }
 
+    /// What the exercise is called, on the screen and off it.
+    private var shownName: String { exercise.name.isEmpty ? "Exercise" : exercise.name }
+
     /// Whether the review bar shows — and so, inverted, whether the quick-note pencil does (ADR 0221 D7).
     private var showsReviewBar: Bool {
         PracticeReviewBar.isShown(isRunning: isRunning, inRoutine: routineContext != nil)
@@ -153,8 +156,10 @@ struct ExerciseRunView: View {
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(panes == nil ? .automatic : .basedOnSize)
         .background(PocketColor.background.ignoresSafeArea())
-        .navigationTitle(exercise.name.isEmpty ? "Exercise" : exercise.name)
+        .navigationTitle(shownName)
         .navigationBarTitleDisplayMode(.inline)
+        // The lock screen says which exercise the click is for (ADR 0402), and a new name as it's typed.
+        .onChange(of: shownName, initial: true) { engine.nameOnLockScreen(shownName) }
         .toolbar {
             // Capture wherever the review bar's Journal isn't (ADR 0221 D7) — a running drill and a
             // routine block, where most notes are owed (ADR 0142) — unless the right pane has a field for it.
@@ -219,7 +224,7 @@ struct ExerciseRunView: View {
             // completion beat + optional mastery + note + the editable command revision, minus the
             // "Up next" card (nothing follows a solo run). One integrated surface, not a bespoke
             // second one. Both directions are passed; the mastery tap picks between them (ADR 0134).
-            RoutineBlockDoneView(title: exercise.name.isEmpty ? "Exercise" : exercise.name,
+            RoutineBlockDoneView(title: shownName,
                                  initialMastery: exercise.mastery,
                                  anchors: completionAnchors(finished),
                                  companions: exercise.doneCompanions,
