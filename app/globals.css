@@ -1113,3 +1113,58 @@ body:has(.rm-dark) { background: var(--rm-ink); }
    privacy policy's §2, which the shipped 1.4 app and App Store Connect link to. */
 .privacy-section[id], .privacy-section h2[id], h3[id] { scroll-margin-top: 1.25rem; }
 .rm-page .section-label a { color: inherit; text-decoration: none; }
+
+/* ── Practice links ─────────────────────────────────────────────────────────
+   The page somebody without Red Moon sees when they open a practice link (`app/[kind]/`). Dark, one
+   narrow column: it's opened on a phone, from a message. Everything in it was written by a stranger,
+   so any word may be long and unbroken. */
+.rm-link { min-height: 78vh; padding: 2.75rem 1.5rem 4.5rem; color: var(--rm-dust); }
+.rm-link-inner { max-width: 34rem; margin: 0 auto; overflow-wrap: anywhere; }
+.rm-link .rm-kicker { letter-spacing: .14em; margin-bottom: .75rem; }
+.rm-link h1 {
+  font-family: var(--font-futura);
+  font-size: clamp(2rem, 8.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.12;
+  color: var(--rm-moon);
+}
+.rm-link h2 { font-family: var(--font-futura); font-size: 1rem; font-weight: 600; color: var(--rm-moon); }
+.rm-link-line { margin-top: .6rem; font-size: 1.1rem; line-height: 1.5; }
+.rm-link-foot { margin-top: 1.4rem; font-size: .92rem; line-height: 1.55; }
+
+.rm-rows { margin-top: 1.75rem; }
+.rm-rows ol { list-style: none; counter-reset: row; border-top: 1px solid var(--rm-line); margin-top: .6rem; }
+.rm-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem .9rem;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--rm-line);
+}
+.rm-rows .numbered li { counter-increment: row; position: relative; padding-left: 1.9rem; }
+.rm-rows .numbered li::before { content: counter(row); position: absolute; left: 0; color: var(--rm-dust); font-size: .95rem; }
+.rm-rows .name { flex: 1 1 11rem; font-size: 1.08rem; line-height: 1.35; color: var(--rm-moon); }
+.rm-rows .detail { font-size: .92rem; font-variant-numeric: tabular-nums; }
+.rm-rows .more { margin-top: .7rem; font-size: .92rem; }
+
+.rm-shapes { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 1.2rem .8rem; margin-top: 1.75rem; }
+.rm-shapes.one { grid-template-columns: minmax(0, 12rem); }
+.rm-shape svg { display: block; width: 100%; height: auto; }
+.rm-shape .lines { fill: none; stroke: var(--rm-ash); stroke-width: 1.2; }
+.rm-shape .nut { fill: none; stroke: var(--rm-moon); stroke-width: 3.5; }
+.rm-shape .finger { fill: var(--rm-ember); }
+.rm-shape .open, .rm-shape .unplayed { fill: none; stroke: var(--rm-dust); stroke-width: 1.4; }
+.rm-shape .fret { fill: var(--rm-dust); font: 500 12px var(--font-futura); }
+.rm-shape figcaption { margin-top: .35rem; text-align: center; font-weight: 600; color: var(--rm-moon); }
+
+.rm-chords { list-style: none; display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
+.rm-chords li { padding: .5rem .85rem; border: 1px solid var(--rm-line); border-radius: .7rem; background: var(--rm-night); font-size: 1.15rem; font-weight: 600; color: var(--rm-moon); }
+.rm-chords span { font-size: .85rem; font-weight: 400; color: var(--rm-dust); }
+
+.rm-link-notes { margin-top: 1.9rem; }
+.rm-link-notes p { margin-top: .5rem; line-height: 1.6; }
+.rm-link-ways { margin-top: 2.2rem; }
+.rm-link-ways p { margin-top: 1.1rem; line-height: 1.55; }
+.rm-link-ways strong { color: var(--rm-moon); font-weight: 600; }

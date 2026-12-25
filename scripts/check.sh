@@ -9,11 +9,17 @@
 #      (—) rather than the entity (&mdash;). The class names what is WRONG after a closing tag.
 #   3. Red Moon, never Pocket: `Pocket` is the app's internal target name, never a name it goes by
 #      (the same rule the app repo's SwiftLint enforces on Swift).
+#   4. Practice links (ADR 0392 on `main`): what the page reads out of one, against the words the app was built
+#      with and a link the app made. It runs first, since it takes a second and needs no build. Then, on the
+#      built pages, that none of them names an address of its own: an app that swaps a link for its canonical
+#      address would drop the practice after the `#`.
 #
 # Both scans read the rendered pages, so each first checks there are pages to read: a scan over
 # nothing passes.
 set -eu
 cd "$(dirname "$0")/.."
+
+node --test scripts/practice-link.test.mjs
 
 npm run build
 
@@ -38,4 +44,15 @@ if [ -n "$NAMED" ]; then
   exit 1
 fi
 
-echo "check: built; $RENDERED pages scanned, no joined words, no 'Pocket'."
+for KIND in r e s c p t; do
+  if [ ! -f "$OUT/$KIND.html" ]; then
+    echo "check: /$KIND, where a practice link opens, wasn't built." >&2
+    exit 1
+  fi
+  if grep -qE 'rel="canonical"|property="og:url"' "$OUT/$KIND.html"; then
+    echo "check: /$KIND names an address of its own, and a link swapped for it would lose its practice." >&2
+    exit 1
+  fi
+done
+
+echo "check: built; $RENDERED pages scanned, no joined words, no 'Pocket'; practice links read and their pages checked."

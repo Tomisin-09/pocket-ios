@@ -254,6 +254,12 @@ export default function RedMoonPrivacyBody() {
             analytics. Like any web host, our host (Vercel, §12) handles standard request data, such as your IP
             address and the page you asked for, to deliver the page to you.
           </p>
+          <p>
+            Somebody can send you a routine, a song&rsquo;s loops or a chord as a link. The practice is packed
+            into the link itself, after a # sign, and a browser doesn&rsquo;t send that part to a website. So if
+            you open one without Red Moon, the page draws it on your own device, and neither we nor our host
+            ever receive what&rsquo;s in it.
+          </p>
         </section>
 
         <section className="privacy-section">

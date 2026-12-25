@@ -49,6 +49,29 @@ The closed-beta guide lived at `/beta/14675668e46224e5773801fc` until it came do
 
 Nothing on the site takes input, and the privacy policy says so (§10). A page with a form changes that.
 
+## Practice links
+
+A routine, an exercise, a song's loops, a chord, a progression or a tab can be sent as a link with the whole
+practice packed after the `#` (ADR 0392 on `main`). With Red Moon on the phone the link opens the app. Without
+it, it opens one of six pages here, and the page draws what's inside.
+
+| Path | For |
+|---|---|
+| `/r` `/e` `/s` `/c` `/p` `/t` | `app/[kind]/`: a routine, an exercise, a song's loops, a chord, a progression, a tab |
+| `/.well-known/apple-app-site-association` | `app/.well-known/…/route.ts`: what lets a tapped link open the app |
+
+- **The practice never reaches us.** A browser keeps what's after the `#` to itself, so `app/_practice/` reads it
+  on the visitor's device. No script, font or picture from anybody else may go on these pages: a script there
+  could read it.
+- **`public/redmoon/practice-link-1.txt` is the app's**, byte for byte (`Pocket/Resources/` on `main`). It's what
+  both ends know before they start, so a changed byte stops every link opening. Copy it, never edit it;
+  `scripts/practice-link.test.mjs` holds its checksum.
+- **No `canonical` and no `og:url`** on them, unlike every other page: an app that swaps a link for its canonical
+  address would drop the practice. `check.sh` looks.
+- **Everything in a practice was written by a stranger.** It's checked, cut to length and drawn as text.
+- **They go live before the app release that sends links, not after:** phones fetch the association file as the
+  app is installed or updated. Until then nothing links to them.
+
 ## The manual is exported, never edited here
 
 `content/manual/` and `public/redmoon/manual/` are written by `scripts/export-manual.py` on `main`,
