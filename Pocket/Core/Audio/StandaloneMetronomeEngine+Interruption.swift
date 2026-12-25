@@ -20,14 +20,32 @@ extension StandaloneMetronomeEngine {
         pause()
     }
 
-    /// Before a resume: bring back what the interruption took. The system deactivated the session and
-    /// stopped the engine, and `pause` never stops it, so without this a resume would light the transport
-    /// over silence again. A `start` reasserts the session already (`configureSession`).
-    func restartAudioIfInterrupted() {
-        guard sessionNeedsReassert else { return }
-        sessionNeedsReassert = false
-        AudioPlumbing.ensurePlaybackSession(label: "metronome")
-        startEngineIfNeeded()
+    /// Before a resume: bring back what's gone while the click was paused. An interruption deactivates the
+    /// session and stops the engine, and so does an output at another sample rate, which nothing here listens
+    /// for (`AVAudioEngineConfigurationChange`). `pause` never stops it, so without this a resume would light
+    /// the transport over silence. A `start` reasserts the session already (`configureSession`). Returns
+    /// whether the engine runs: iOS can refuse, as it may during a call, and then the click stays paused
+    /// (ADR 0405 D8).
+    func restartAudio() -> Bool {
+        if sessionNeedsReassert { AudioPlumbing.ensurePlaybackSession(label: "metronome") }
+        sessionNeedsReassert = !startEngineIfNeeded()
+        return !sessionNeedsReassert
+    }
+
+    /// iOS wouldn't start the sound, as it may not during a call (ADR 0405 D8). The click stays stopped, gives back the
+    /// session it had just claimed, and lets go of the run that was waiting on it.
+    func wasRefused() {
+        clearRun()
+        AudioPlumbing.releaseSession(label: "metronome")
+    }
+
+    /// What ends with the click: a training run (ADR 0046), a strum pattern's preview (ADR 0071 R5) and a
+    /// free-play climb (ADR 0048).
+    func clearRun() {
+        trainingRamp = nil
+        strumSchedule = nil
+        automatorRunning = false
+        automatorCountingIn = false
     }
 
     // MARK: - The output's delay follows the output (ADR 0363 D8)

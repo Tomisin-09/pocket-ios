@@ -14,7 +14,9 @@ struct SongWidgetFace: View {
             if let song {
                 card(song).dynamicTypeSize(...WidgetLook.largestText)
             } else {
-                nothingYet.dynamicTypeSize(...WidgetLook.largestTextWhenFull)
+                // Day one: nothing has been practised, so nothing is made up.
+                WidgetNothingYet(words: "Your last song shows up here", look: look)
+                    .dynamicTypeSize(...WidgetLook.largestTextWhenFull)
             }
         }
     }
@@ -55,23 +57,6 @@ struct SongWidgetFace: View {
         .minimumScaleFactor(0.85)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(song, practised: practised))
-    }
-
-    /// Day one: nothing has been practised, so nothing is made up.
-    private var nothingYet: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Crescent()
-                .fill(look.color(.practice))
-                .frame(width: 34, height: 34)
-                .widgetAccentable()
-                .accessibilityHidden(true)
-            Spacer(minLength: 8)
-            Text("Your last song shows up here")
-                .font(.futura(.subheadline))
-                .foregroundStyle(PocketColor.textPrimary)
-                .minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Every other bar's worth of room: each keeps the louder of its two.

@@ -21,7 +21,7 @@ struct PlanGated<Content: View>: View {
         /// Pushed, or the root of a cover the caller already gave a navigation bar: the wall uses
         /// the bar that is there.
         case pushed
-        /// The root of a sheet: the wall brings its own bar, with *Not now*.
+        /// The root of a sheet, or of a cover with no bar: the wall brings its own, with *Not now*.
         case modal
     }
 
@@ -52,12 +52,15 @@ struct PlanGated<Content: View>: View {
             if plan.planIsOn {
                 content()
             } else if plan?.hasResolved == false {
-                // StoreKit hasn't answered yet: a paying player must not meet the wall in that moment.
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(PocketColor.background.ignoresSafeArea())
+                // StoreKit hasn't answered yet: a paying player must not meet the wall in that moment. It can take a while,
+                // and a cover can't be swiped away, so there's a way out here too.
+                framed {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(PocketColor.background.ignoresSafeArea())
+                }
             } else {
-                wall
+                framed { PlanWallView(door: door, title: title, kept: kept) { managingSubscriptions = true } }
             }
         }
         .background {
@@ -65,13 +68,14 @@ struct PlanGated<Content: View>: View {
         }
     }
 
-    @ViewBuilder private var wall: some View {
+    /// What stands in for the screen, under the bar that's there or one of its own.
+    @ViewBuilder private func framed(@ViewBuilder _ inside: () -> some View) -> some View {
         switch presentation {
         case .pushed:
-            PlanWallView(door: door, title: title, kept: kept) { managingSubscriptions = true }
+            inside()
         case .modal:
             NavigationStack {
-                PlanWallView(door: door, title: title, kept: kept) { managingSubscriptions = true }
+                inside()
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Not now") { dismiss() }

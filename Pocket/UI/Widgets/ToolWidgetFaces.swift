@@ -1,6 +1,8 @@
+import AppIntents
 import SwiftUI
 
-/// **The Metronome, on the Home Screen** (ADR 0396 D3): what it last played, and a ▶ that says a tap starts it.
+/// **The Metronome, on the Home Screen** (ADR 0396 D3): what it last played, and a ▶ that starts the click, or a ■ that
+/// stops it, with Red Moon left closed (ADR 0405).
 struct MetronomeWidgetFace: View {
     let click: WidgetSnapshot.LastClick
     let look: WidgetLook
@@ -9,23 +11,45 @@ struct MetronomeWidgetFace: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 WidgetBadge(symbol: "metronome", ink: look.color(.metronome), fill: look.color(.metronomeCircleWash))
+                    .accessibilityHidden(true)
                 Spacer(minLength: 0)
-                WidgetBadge(symbol: "play.fill", ink: PocketColor.background, fill: look.color(.metronomeButton))
-                    .widgetAccentable()
+                Toggle("Click", isOn: click.isGoing, intent: SwitchClickIntent(on: !click.isGoing))
+                    .toggleStyle(ClickToggleStyle(look: look))
+                    // Or VoiceOver names the switch by its picture: "Stop, on".
+                    .accessibilityLabel("Click")
             }
             Spacer(minLength: 4)
+            tempo
+        }
+        .foregroundStyle(PocketColor.textPrimary)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...WidgetLook.largestText)
+    }
+
+    private var tempo: some View {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text("\(click.bpm)").font(.futura(size: 42, weight: .bold))
                 Text("BPM").font(.futura(.caption, weight: .semibold))
             }
             Text("\(click.marking) · \(click.meter)").font(.futura(.footnote))
         }
-        .foregroundStyle(PocketColor.textPrimary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .dynamicTypeSize(...WidgetLook.largestText)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Start the metronome. \(click.bpm) beats per minute, \(click.marking), \(click.meter)")
+        .accessibilityLabel("Open the metronome. \(click.bpm) beats per minute, \(click.marking), \(click.meter)")
+    }
+}
+
+/// ▶, or ■ while it clicks. A toggle and not a button, because iOS draws a toggle's other side as it's pressed, and Red Moon
+/// can take a second to wake up.
+private struct ClickToggleStyle: ToggleStyle {
+    let look: WidgetLook
+
+    func makeBody(configuration: Configuration) -> some View {
+        WidgetBadge(symbol: configuration.isOn ? "stop.fill" : "play.fill", ink: PocketColor.background,
+                    fill: look.color(.metronomeButton), size: 44)
+            .widgetAccentable()
+            .padding(-3)        // bigger than the badge across from it, and level with it
     }
 }
 

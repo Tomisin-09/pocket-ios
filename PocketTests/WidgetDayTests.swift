@@ -33,6 +33,27 @@ final class WidgetDayTests: XCTestCase {
         XCTAssertEqual(changes, [try date(24, 18), try date(25, 0), try date(26, 0)])
     }
 
+    /// Where they go forward at midnight there isn't one: that day starts at one, and is 23 hours long.
+    func testADayWithNoMidnightIsStillADay() throws {
+        var havana = calendar
+        havana.timeZone = try XCTUnwrap(TimeZone(identifier: "America/Havana"))
+        let march = { (day: Int, hour: Int) in
+            try XCTUnwrap(havana.date(from: DateComponents(year: 2026, month: 3, day: day, hour: hour)))
+        }
+        let start = havana.startOfDay(for: try march(8, 12))
+        XCTAssertEqual(havana.component(.hour, from: start), 1, "that day has a midnight now, so this shows nothing")
+
+        XCTAssertEqual(WidgetDay.words(for: try march(8, 20), on: try march(9, 9), calendar: havana), "Yesterday")
+        XCTAssertEqual(WidgetDay.words(for: try march(8, 20), on: try march(11, 9), calendar: havana), "3 days ago")
+        let words = WidgetDay.words(forReminder: try march(9, 7), on: try march(8, 20), calendar: havana,
+                                    locale: Locale(identifier: "en_GB"))
+        XCTAssertEqual(words, "Tomorrow 07:00")
+        XCTAssertEqual(WidgetDay.changes(from: try march(7, 9), days: 2, calendar: havana),
+                       [try march(7, 9), start, try march(9, 0)])
+        XCTAssertEqual(WidgetDay.changes(from: try march(8, 9), days: 2, calendar: havana),
+                       [try march(8, 9), try march(9, 0), try march(10, 0)])
+    }
+
     func testItsDrawnAgainAtEachMidnight() throws {
         let changes = WidgetDay.changes(from: try date(14, 9), calendar: calendar)
         XCTAssertEqual(changes.count, 8)

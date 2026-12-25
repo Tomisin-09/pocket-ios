@@ -85,18 +85,36 @@ enum AudioPlumbing {
     /// asserted before **every** take without ever being the mid-flight category flip ADR 0069
     /// removed. Assert this rather than tracking whether some screen already configured the session —
     /// a flag can be right while the session has since been downgraded underneath it.
-    static func ensureRecordSession(label: StaticString) {
+    ///
+    /// Everything that's about to listen comes through here, a take and the tuner, so a click started outside Red Moon
+    /// ends here too: it would be in the take, or what the tuner hears (ADR 0405 D4).
+    @MainActor static func ensureRecordSession(label: StaticString) {
+        LoneClick.shared.end(givingWay: true)
         guard AVAudioSession.sharedInstance().category != .playAndRecord else { return }
         configureRecordSession(label: label)
     }
 
-    /// Start `engine` if it isn't already running, logging on failure.
-    static func startIfNeeded(_ engine: AVAudioEngine, label: StaticString) {
-        guard !engine.isRunning else { return }
+    /// Start `engine` if it isn't already running, logging on failure. Returns whether it runs. iOS can refuse, as it may
+    /// during a call, and a player node played on an engine that isn't running makes no sound and no complaint (ADR 0405
+    /// D8), so whoever goes on to say that something plays has to ask.
+    @discardableResult
+    @MainActor static func startIfNeeded(_ engine: AVAudioEngine, label: StaticString) -> Bool {
+        guard !engine.isRunning else { return true }
+        #if DEBUG
+        guard !refusesSound else { return false }
+        #endif
         do { try engine.start() } catch {
             log.error("\(label): engine failed to start: \(error.localizedDescription)")
         }
+        return engine.isRunning
     }
+
+    #if DEBUG
+    /// Test seam: iOS starts no sound, as it may not during a call.
+    @MainActor static var refusesSound = false
+    /// Test seam: how many times the session has been switched off, so a test can tell it wasn't under something playing.
+    @MainActor private(set) static var timesSwitchedOff = 0
+    #endif
 
     // MARK: - Session lease (who is allowed to deactivate)
 
@@ -119,6 +137,9 @@ enum AudioPlumbing {
     /// `nil`, and the run sat on "Counting in 4" forever with a perfectly responsive UI.
     @MainActor static func releaseSession(label: StaticString) {
         guard lease.release() else { return }
+        #if DEBUG
+        timesSwitchedOff += 1
+        #endif
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
@@ -126,7 +147,8 @@ enum AudioPlumbing {
         }
     }
 
-    /// Give up a claim and leave the session as it is. For the tuner, whose close has always left it active.
+    /// Give up a claim and leave the session as it is. For the tuner, whose close has always left it active, and for a
+    /// click giving way to a sound that may be counting on the session without a claim of its own (ADR 0405 D4).
     @MainActor static func leaveSession() { lease.release() }
 
     /// Test seam — how many producers currently hold the session.

@@ -14,7 +14,7 @@ extension HomeView {
         homeIsOnTop
             && openingSong == nil && openingRoutine == nil && openingExercise == nil && !openingTuner
             && root.path.isEmpty
-            && !root.showingMetronome && !showingNamePrompt && !showingIntake
+            && !root.showingMetronome && root.playingRoutine == nil && !showingNamePrompt && !showingIntake
             && !root.importingSong && importModel.progress == nil && !adoptingStarterTrack
             && notificationRouter.pending == nil && widgetDoors.pending == nil
     }

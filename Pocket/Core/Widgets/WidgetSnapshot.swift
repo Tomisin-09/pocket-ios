@@ -1,7 +1,8 @@
 import Foundation
 
 /// **What the widgets know** (ADR 0396 D2, after 0186 D9): the song practised last, what the Metronome last
-/// played and how the tuner is set. The app writes it; the widgets, which can't open the store, only read it.
+/// played, how the tuner is set and which routines have a reminder. The app writes it; the widgets, which can't open
+/// the store, only read it.
 ///
 /// It holds only what they draw, already in the app's words, so a widget decides nothing and can't say
 /// something Home doesn't. No notes, no history, no other song.
@@ -17,6 +18,8 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
     var song: LastSong?
     var click = LastClick()
     var tuner = TunerSetting()
+    /// `nil` in a file from before the reminder had a widget.
+    var reminders: Reminders?
 
     struct LastSong: Codable, Equatable, Sendable {
         /// The song a tap opens, by the id it was imported under (`Song.sourceID`).
@@ -47,6 +50,10 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         var bpm = 90
         var marking = "Andante"
         var meter = "4/4"
+        /// Set while it's clicking (ADR 0405), and `nil` when it isn't, as it is in a file from before anybody asked.
+        var isOn: Bool?
+
+        var isGoing: Bool { isOn == true }
     }
 
     struct TunerSetting: Codable, Equatable, Sendable {

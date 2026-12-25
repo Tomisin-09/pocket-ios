@@ -35,7 +35,7 @@ final class MetronomeSoundPreviewPlayer {
     func play(_ timbre: ClickTimbre) {
         stop()
         AudioPlumbing.configurePlaybackSession(label: "metronome-preview")
-        AudioPlumbing.startIfNeeded(engine, label: "metronome-preview")
+        guard AudioPlumbing.startIfNeeded(engine, label: "metronome-preview") else { return }
         clickVoice.loadTimbre(timbre)
         clickVoice.start()
         let beatSeconds = 60.0 / Double(Self.previewBPM)

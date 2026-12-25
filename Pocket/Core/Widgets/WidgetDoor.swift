@@ -8,6 +8,11 @@ enum WidgetDoor: Equatable, Sendable {
     /// The Metronome, with the click started as it last played.
     case metronome
     case tuner
+    /// A routine's page, by its `uid`, and the same routine playing (ADR 0406 D3).
+    case routine(UUID)
+    case startRoutine(UUID)
+    /// The Practice hub, where a routine to be reminded of is picked.
+    case practice
 
     /// Not registered in the app's Info.plist, and that's the point: iOS hands a widget's address straight to the
     /// app it came with, so nothing else on the phone, no web page and no message, can open one of these doors.
@@ -17,25 +22,30 @@ enum WidgetDoor: Equatable, Sendable {
         var address = URLComponents()
         address.scheme = Self.scheme
         switch self {
-        case .song(let id):
-            address.host = "song"
-            address.queryItems = [URLQueryItem(name: "id", value: id)]
+        case .song(let id): (address.host, address.queryItems) = ("song", Self.items(id))
         case .metronome: address.host = "metronome"
         case .tuner: address.host = "tuner"
+        case .routine(let uid): (address.host, address.queryItems) = ("routine", Self.items(uid.uuidString))
+        case .startRoutine(let uid): (address.host, address.queryItems) = ("start", Self.items(uid.uuidString))
+        case .practice: address.host = "practice"
         }
         return address.url
     }
+
+    private static func items(_ id: String) -> [URLQueryItem] { [URLQueryItem(name: "id", value: id)] }
 
     /// The door an address names, or `nil` for any address that isn't a widget's.
     init?(_ url: URL) {
         guard url.scheme == Self.scheme, let address = URLComponents(url: url, resolvingAgainstBaseURL: false)
         else { return nil }
-        switch address.host {
-        case "metronome": self = .metronome
-        case "tuner": self = .tuner
-        case "song":
-            guard let id = address.queryItems?.first(where: { $0.name == "id" })?.value, !id.isEmpty else { return nil }
-            self = .song(id)
+        let id = address.queryItems?.first { $0.name == "id" }?.value ?? "", uid = UUID(uuidString: id)
+        switch (address.host, uid) {
+        case ("metronome", _): self = .metronome
+        case ("tuner", _): self = .tuner
+        case ("practice", _): self = .practice
+        case ("song", _) where !id.isEmpty: self = .song(id)
+        case ("routine", let uid?): self = .routine(uid)
+        case ("start", let uid?): self = .startRoutine(uid)
         default: return nil
         }
     }

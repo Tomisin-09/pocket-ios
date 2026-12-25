@@ -152,6 +152,7 @@ extension ExerciseRunView {
         recorder.beginArmedTake()
         engine.setBandDuck(bandDuck)        // before anything sounds (ADR 0360 D2)
         engine.run(ramp: routine)
+        if !isRunning { finishTakeIfNeeded() }  // refused, with a call on (ADR 0405 D8)
         haptic(.medium)
     }
 

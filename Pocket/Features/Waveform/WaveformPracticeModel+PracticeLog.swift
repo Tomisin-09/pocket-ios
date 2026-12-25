@@ -28,8 +28,14 @@ extension WaveformPracticeModel {
 
     /// Start counting, as the screen's playback session begins. A call or another app's audio needs
     /// nothing of its own: the engine pauses itself (ADR 0323), and the pause arrives here like any other.
+    ///
+    /// The lock screen hears it here too, for the same reason: a click with no screen goes on until it's told that a song is
+    /// playing (ADR 0405 D4).
     func beginCountingPlayedTime() {
-        engine.onPlayingChange = { [weak self] in self?.syncPlayedTime() }
+        engine.onPlayingChange = { [weak self] in
+            self?.syncPlayedTime()
+            self?.refreshNowPlaying(force: true)
+        }
         syncPlayedTime()
     }
 

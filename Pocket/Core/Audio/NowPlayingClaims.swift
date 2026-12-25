@@ -11,7 +11,8 @@ import Foundation
 /// the outgoing block blanked the incoming one.
 ///
 /// The rules:
-/// - **The most recent claim owns it.** Claiming again moves a producer back to the top.
+/// - **The most recent claim owns it.** Claiming again moves a producer back to the top. One exception: under the click with
+///   no screen while that's going (ADR 0405 D7), because a song that has only been opened would leave its ⏸ out of reach.
 /// - **Only the owner draws.** An update from a producer underneath is kept, not shown.
 /// - **Letting go hands back.** When the owner releases, the claim beneath takes over, showing what that
 ///   producer last pushed. When nobody is left, the lock screen is cleared.
@@ -33,14 +34,20 @@ struct NowPlayingClaims<Owner: Hashable> {
 
     /// The producer the lock screen's commands reach, or `nil` when none holds a claim.
     var owner: Owner? { claims.last?.owner }
+    /// Everyone with a claim, the one on top last.
+    var owners: [Owner] { claims.map(\.owner) }
 
     var isEmpty: Bool { claims.isEmpty }
 
-    /// Take the lock screen. A producer claiming again moves to the top and starts with no state, since
-    /// a new claim is a new session; it pushes its first state straight after.
-    mutating func claim(_ owner: Owner) {
+    /// Whether what `owner` last pushed says it's playing.
+    func isPlaying(_ owner: Owner) -> Bool { claims.first { $0.owner == owner }?.state?.isPlaying == true }
+
+    /// Take the lock screen, or the place under `top` if that has a claim. A producer claiming again starts with no
+    /// state, since a new claim is a new session; it pushes its first state straight after.
+    mutating func claim(_ owner: Owner, beneath top: Owner? = nil) {
         claims.removeAll { $0.owner == owner }
-        claims.append((owner, nil))
+        let place = claims.firstIndex { $0.owner == top } ?? claims.endIndex
+        claims.insert((owner, nil), at: place)
     }
 
     /// Record `owner`'s latest state, and show it if `owner` is the one on top.

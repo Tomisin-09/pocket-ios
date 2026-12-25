@@ -46,7 +46,13 @@ final class StandaloneMetronomeEngine {
     /// discovered breakdown tempo, so this only seeds a hand-created drill.
     nonisolated static let defaultCommandBPM = 50
 
-    private(set) var transport: Transport = .stopped
+    private(set) var transport: Transport = .stopped {
+        didSet { if transport != oldValue { onTransport?() } }
+    }
+    /// Fired as the transport changes, or a ramp the tempo, with the app in front or not (ADR 0405 D9).
+    @ObservationIgnored var onTransport: (() -> Void)?
+    /// When it last started.
+    @ObservationIgnored private(set) var startedAt: Date?
     /// Working tempo (absolute BPM). Set only via `setBPM`/`adjustBPM` (clamped); observable.
     private(set) var bpm = defaultBPM
     /// How the bar is counted and filled (ADR 0326): the meter, the beat row, grouping, subdivision and
@@ -140,6 +146,8 @@ final class StandaloneMetronomeEngine {
     /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1
     let nowPlaying = NowPlayingController()
+    /// What the lock screen calls it: *Metronome*, or the exercise it plays for (ADR 0402). Set through `+Driver`.
+    @ObservationIgnored var lockScreenName = "Metronome"
     var timer: Timer?
     /// When set (a strum-pattern audio preview, ADR 0071 R5), the click follows this pattern's slots
     /// instead of the meter — cleared on `stop`. Built in the `+Strum` split.
@@ -195,25 +203,16 @@ final class StandaloneMetronomeEngine {
 
     // MARK: - Transport
 
-    /// The primary play/pause/resume control: stopped → play, playing → pause,
-    /// paused → resume.
-    func toggle() {
-        switch transport {
-        case .stopped: start()
-        case .playing: pause()
-        case .paused: resume()
-        }
-    }
-
     func start() {
         guard transport == .stopped else { return }
         configureSession()
-        startEngineIfNeeded()
+        guard startEngineIfNeeded() else { return wasRefused() }
         clickVoice.loadTimbre(AppSettings.clickTimbre)   // pick up a Settings change (ADR 0114)
         clickVoice.start()
         readOutputDelay()
         accumulatedSession = 0
         elapsed = 0
+        startedAt = .now
         beginPlayStretch()
         if isRampActive { engageAutomator() }
         nowPlaying.activate(onPlay: { [weak self] in self?.resume() },
@@ -236,8 +235,7 @@ final class StandaloneMetronomeEngine {
     /// Resume from pause: restart the click on a fresh phase anchor (next downbeat lands
     /// cleanly) and continue the session clock.
     func resume() {
-        guard transport == .paused else { return }
-        restartAudioIfInterrupted()
+        guard transport == .paused, restartAudio() else { return }
         clickVoice.start()
         readOutputDelay()               // headphones may have gone, or come, while paused (`+Interruption`)
         beginPlayStretch()
@@ -245,18 +243,18 @@ final class StandaloneMetronomeEngine {
     }
 
     /// Stop and **reset** the session to zero — the destructive end, distinct from pause.
-    func stop() {
+    func stop() { stop(leavingSession: false) }
+
+    /// `leavingSession`: something else has begun to play, and may be counting on the audio session (ADR 0405 D4).
+    func stop(leavingSession: Bool) {
         guard transport != .stopped else { return }
         transport = .stopped
         silence()
         nowPlaying.teardown()
-        trainingRamp = nil          // a training run ends with the session (ADR 0046)
-        strumSchedule = nil         // …and so does a strum-pattern preview (ADR 0071 R5)
-        automatorRunning = false    // …and so does a free-play climb (ADR 0048)
-        automatorCountingIn = false
+        clearRun()
         accumulatedSession = 0
         elapsed = 0
-        halt()      // the engine and the session, once a drone's fade has played (`+Band`)
+        halt(leavingSession: leavingSession)    // the engine and the session, once a drone's fade has played (`+Band`)
     }
 
     /// Enter (or re-enter) the playing state: a fresh play stretch and beat grid, then both drivers.
@@ -376,7 +374,7 @@ final class StandaloneMetronomeEngine {
             let elapsedBars = Int(automatorBarsElapsed)
             let ramp = activeRamp
             let target = ramp.bpm(elapsedBars: elapsedBars, elapsedSeconds: automatorSecondsElapsed)
-            if applyAutomatorTempo(target) { pushNowPlaying() }
+            if applyAutomatorTempo(target) { pushNowPlaying(); onTransport?() }
             // The climb has a defined end — finish at the top rather than run on (ADR 0043/0045).
             if ramp.isFinished(elapsedBars: elapsedBars, elapsedSeconds: automatorSecondsElapsed) {
                 finishRamp()

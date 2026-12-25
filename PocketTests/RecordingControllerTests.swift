@@ -81,6 +81,20 @@ final class RecordingControllerTests: XCTestCase {
         XCTAssertFalse(controller.holdsSession)
     }
 
+    /// A block's click can be switched on with a take rolling. Setting the session up again would be heard in it (ADR 0405).
+    func testHoldingTheSessionATakeAlreadyHasLeavesItAlone() throws {
+        let session = AVAudioSession.sharedInstance(), controller = RecordingController()
+        try session.setCategory(.playAndRecord, mode: .default, options: [])
+        controller.holdRecordSession()
+        XCTAssertTrue(controller.holdsSession)
+        XCTAssertEqual(session.categoryOptions, [], "set up again")
+        controller.releaseRecordSession()
+        XCTAssertEqual(session.category, .playback)
+        controller.holdRecordSession()
+        XCTAssertEqual(session.category, .playAndRecord, "nothing had set it up")
+        controller.releaseRecordSession()
+    }
+
     // MARK: - The discard boundary
 
     /// The exact line that deleted real playing: a take below the floor is discarded, file and all.

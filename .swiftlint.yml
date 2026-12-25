@@ -91,7 +91,7 @@ custom_rules:
   audio_engine_made_with_state:
     name: "An audio engine is made when its screen opens"
     included: ".*/Pocket/.*\\.swift"
-    regex: '(@State\b[^\n]*[:=]\s*|\bState\((initialValue|wrappedValue):\s*)(PracticeAudioEngine|StandaloneMetronomeEngine|TunerEngine|WaveformPracticeModel|LoopRunModel|SongPlayAlongModel|ContinuousLoopPlayer|LoopAudioPreviewPlayer|CommandTempoPreviewPlayer|StrumPatternPreviewPlayer|MetronomeSoundPreviewPlayer|QuizGuitar|SampleAuditionModel|SampleAuditionPlayer)\b(?!\?)'
+    regex: '(@State\b[^\n]*[:=]\s*|\bState\((initialValue|wrappedValue):\s*)(PracticeAudioEngine|StandaloneMetronomeEngine|TunerEngine|WaveformPracticeModel|LoopRunModel|SongPlayAlongModel|ContinuousLoopPlayer|LoopAudioPreviewPlayer|CommandTempoPreviewPlayer|StrumPatternPreviewPlayer|MetronomeSoundPreviewPlayer|QuizGuitar|SampleAuditionModel|SampleAuditionPlayer|LoneClick)\b(?!\?)'
     excluded_match_kinds:
       - comment
       - doccomment

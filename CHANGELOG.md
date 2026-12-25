@@ -33,6 +33,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   practised last, **Metronome**, which starts the click at the tempo it last played, and **Tuner**. On iOS 18 and later,
   **Metronome** and **Tuner** are also buttons for Control Center, the Lock Screen and the Action button. All free. They
   wear your moon theme. If a tap would lose something you're in the middle of, Red Moon asks first.
+- **Start and stop the click without opening Red Moon** (ADR 0405). The Metronome widget's **▶** starts it where you are, at
+  the tempo it last played, and turns into **■**. On iOS 18 and later it's also a switch for Control Center, the Lock Screen and
+  the Action button, which lights up while the click goes and says the tempo where there's room. Open Red Moon and the Metronome
+  is there with it, without missing a beat. If you'd left Red Moon on another screen, it stays on that one: open the Metronome
+  when you want it. It stops when you play something else in Red Moon, and the time counts as practice. Pause it on the Lock
+  Screen and **▶** there starts it again.
+- **Next reminder, a widget for the routine you've set one for** (ADR 0406). It shows the routine, when it's for and how long
+  it takes, small or medium. The medium one shows its blocks and has a **Start** that plays it. A reminder stays up for an hour
+  after its time. Tap anywhere else and the routine opens. Part of the plan.
 - **Loops someone sends you can go on the song you already have** (ADR 0395). When the song is one of yours, Red Moon asks:
   put them on your own, or **Add as a separate song** as before. Tick the loops and markers you want. If your recording is
   longer or shorter than theirs, **Check they line up** plays them on yours and moves them earlier or later until they sit
@@ -371,6 +380,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **The lock screen says which exercise you're playing** (ADR 0402). It used to say *Metronome* for every one of them. Now it
+  has the exercise's name, with the tempo and the meter under it, on its own or in a routine. A block of your own practice
+  with a click says its name too. The Metronome is still *Metronome*.
 - **Red Moon asks before it drops words you're still writing** (ADR 0400). A song's notes, a journal entry, a note under a
   loop, and a new name or description in **Exercise details** used to go without a word when you closed the screen. So did a
   whole routine's edit, on **Cancel**, and a session built for you, on **Back**, with the name you'd given it. Now each asks
@@ -625,6 +637,20 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A sound that can't start no longer looks as if it had** (ADR 0405). iOS can refuse one, as it may during a phone call, and
+  the Metronome, an exercise, a song and a loop all went on regardless, with a stop button and nothing to hear. Now a song or
+  a loop waits, paused, and the Metronome and an exercise stay as they were. The same could happen after headphones or a
+  speaker were changed while the Metronome was paused.
+- **A click you switch on with a block of your own practice already open plays at the block's tempo** (ADR 0405). It played at
+  90, in four, whatever the block said. Switched off there, it stops. It clicked on, with no button left to stop it by.
+- **A song you're importing no longer opens over what a reminder or a widget has just opened** (ADR 0405). It waits for you in
+  the library.
+- **A sheet that needs the plan has *Not now* while the App Store is still answering** (ADR 0406). There was only a spinner.
+- **A tapped reminder brings you back to its routine from a song you've just opened from another app** (ADR 0406). With the song
+  over the routine's page, the tap did nothing.
+- **A song shared from another app no longer ends the routine you're playing** (ADR 0406). The *Added* message closed whatever
+  was open to make room for itself: a routine, the Metronome with its click, or a sheet with something half written in it. Now
+  it waits until you've closed that, and so does anything somebody sends you.
 - **Two scale shapes are fingered the way players finger them** (ADR 0403). In position 5, which is natural minor's most
   common box, one note was on the wrong string: A natural minor's B is on the G string now, next to the C it leads to.
   Harmonic minor's raised 7th moves there too, to sit under its root. In position 4 a note was missing near the top, in every

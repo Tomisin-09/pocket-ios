@@ -155,11 +155,15 @@ enum UITestHooks {
     /// `-seedPuzzlesRoutine`, every return after that taps one for *Puzzles routine*. A UI test can't be sure of
     /// a real banner. Read app-side through `ReminderTapSeed`.
     static let tapReminderOnReturnArgument = "-tapReminderOnReturn"
-    /// `-tapWidget <song|metronome|tuner>`: at launch, that widget has just been tapped (ADR 0396 D4), and
-    /// `-tapWidgetOnReturn` the same on each return from the background. A UI test can't be sure of the Home Screen.
+    /// `-tapWidget <song|metronome|tuner|routine|start|practice>`: at launch, that widget has just been tapped (ADR 0396 D4),
+    /// and `-tapWidgetOnReturn` the same on each return from the background. The last three are the reminder's: its routine,
+    /// its Start, and one with nothing set (ADR 0406). A UI test can't be sure of the Home Screen.
     /// Read app-side through `WidgetTapSeed`.
     static let tapWidgetArgument = "-tapWidget"
     static let tapWidgetOnReturnArgument = "-tapWidgetOnReturn"
+    /// `-startClickOutside <launch|leaving>`: the Metronome widget's ▶ is pressed before Red Moon has a screen, or each
+    /// time it goes to the background (ADR 0405). Read app-side through `WidgetTapSeed`.
+    static let startClickOutsideArgument = "-startClickOutside"
     /// `-seedSongMap`: with `-seedScreenshots`, the shoot's Slow Bend is the one `SongMapPreview` lays out
     /// (sections, chords and notes pieces, a named riff) with three snags on it, one carrying a line. The
     /// manual's song map, Name the notes, Pieces and Snags figures are all of that song. Its own pass, so
@@ -175,6 +179,8 @@ enum UITestHooks {
     /// `-plan`'s values.
     static let planFree = "free"
     static let planMonthly = "monthly"
+    /// The App Store hasn't answered, as at the start of every launch a player makes, and never does.
+    static let planUnanswered = "unanswered"
     /// The wall's headline (ADR 0256 D3). Its words change for a returning player (D4), so a test
     /// finds the wall by this rather than by what it says.
     static let planWallHeadline = "plan.wallHeadline"

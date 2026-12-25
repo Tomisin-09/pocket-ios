@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Pocket
 
@@ -6,14 +7,16 @@ import XCTest
 final class WidgetDoorTests: XCTestCase {
 
     func testEachDoorReadsBackFromItsAddress() throws {
-        for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner] {
+        for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner,
+                     .routine(UUID()), .startRoutine(UUID()), .practice] {
             XCTAssertEqual(WidgetDoor(try XCTUnwrap(door.url)), door)
         }
     }
 
     func testOtherAddressesOpenNothing() throws {
         for address in ["https://redmoonpractice.com/r/abc", "file:///song/x", "other://metronome", "redmoon-widget://",
-                        "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song"] {
+                        "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song",
+                        "redmoon-widget://routine?id=binta", "redmoon-widget://start"] {
             XCTAssertNil(WidgetDoor(try XCTUnwrap(URL(string: address))), address)
         }
     }
@@ -34,9 +37,9 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertNil(doors.take())
     }
 
-    /// The Control Center buttons ask for the same two doors the widgets do.
-    func testEachButtonLeadsToItsTool() {
-        XCTAssertEqual(ControlTool.metronome.door, .metronome)
+    /// The Control Center button asks for the door its widget does. The Metronome's opens none (ADR 0405).
+    func testTheTunersButtonLeadsToTheTuner() {
+        XCTAssertEqual(ControlTool.allCases, [.tuner])
         XCTAssertEqual(ControlTool.tuner.door, .tuner)
         XCTAssertFalse(OpenToolIntent.isDiscoverable)
     }
@@ -89,6 +92,20 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertEqual(opened, 1, "it opened by itself long after the tap")
     }
 
+    /// With no reminder set, its widget opens Practice, and leaves it alone if that's what's on screen (ADR 0406 D3).
+    func testPracticeIsClearWithNothingOverIt() {
+        let root = RootNavigation(), stack = UINavigationController(rootViewController: UIViewController())
+        root.stack = stack
+        XCTAssertFalse(root.isClear(at: .practice), "Home is")
+        root.path = [.practice]
+        stack.pushViewController(UIViewController(), animated: false)
+        XCTAssertTrue(root.isClear(at: .practice))
+        XCTAssertFalse(root.isClear(at: .metronome))
+        XCTAssertFalse(root.isHomeClear)
+        stack.pushViewController(UIViewController(), animated: false)
+        XCTAssertFalse(root.isClear(at: .practice), "a page of Practice's is open over it")
+    }
+
     func testTheClickAskedForIsTakenOnce() {
         let root = RootNavigation()
         XCTAssertNil(root.takeClickRequest())
@@ -134,6 +151,24 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertEqual(root.answer(to: .song("another")), .open)
     }
 
+    /// The reminder's (ADR 0406 D3). Its page has nothing to open while you're in the routine, like its notification. Start has
+    /// nothing to do only while it's being played.
+    func testARoutineAlreadyOpenIsLeftAlone() {
+        let root = RootNavigation(), uid = UUID(), screen = UUID()
+        let page = WidgetDoor.routine(uid), start = WidgetDoor.startRoutine(uid)
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.open, .open])
+        root.hold(screen, asking: nil, in: uid) {}                              // reading its page
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .open])
+        root.hold(screen, asking: .unsaved("Changes."), in: uid) {}             // editing it
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .open])
+        root.hold(screen, asking: .routine, in: uid) {}                         // playing it
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .nothing])
+        XCTAssertEqual([WidgetDoor.routine(UUID()), .startRoutine(UUID())].map(root.answer(to:)), [.open, .open])
+        root.isReceiving = true
+        XCTAssertEqual([WidgetDoor.routine(UUID()), .startRoutine(UUID()), .practice].map(root.answer(to:)),
+                       [.nothing, .nothing, .nothing])
+    }
+
     /// Home appears on the way, and holds back its invitation and its App Store question until the tool has been.
     func testHomeKnowsAToolIsOnItsWay() async {
         let root = RootNavigation()
@@ -150,5 +185,62 @@ final class WidgetDoorTests: XCTestCase {
         root.onceHomeIsClear(within: 0) { XCTFail("it had no tries") }
         for _ in 0..<50 where root.isOpeningTool { await Task.yield() }
         XCTAssertFalse(root.isOpeningTool, "one that never opened holds Home back for good")
+    }
+}
+
+/// When Home looks for a click it hasn't met (ADR 0405 D5). The click here is the test's own: Red Moon itself is running under
+/// it, and its Home would open the Metronome on the shared one.
+@MainActor
+final class ComesToTheFrontTests: LoneClickTestCase {
+
+    @Observable
+    @MainActor
+    final class Shown {
+        var phase = ScenePhase.background
+        var isQuiet = true
+        @ObservationIgnored var heard: [String] = []
+    }
+
+    private struct Home: View {
+        let shown: Shown
+        let click: LoneClick
+
+        var body: some View {
+            Color.clear
+                .modifier(ComesToTheFront(isQuiet: shown.isQuiet, click: click,
+                                          arrived: { shown.heard.append("arrived") },
+                                          left: { shown.heard.append("left") }, meet: { shown.heard.append("meet") }))
+                .environment(\.scenePhase, shown.phase)
+        }
+    }
+
+    func testHomeHearsEachMomentAClickMayNeedItsMetronome() async throws {
+        let shown = Shown(), click = makeClick()
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: Home(shown: shown, click: click))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        func hears(_ expected: [String], as moment: String, _ happens: () -> Void) async {
+            shown.heard = []
+            happens()
+            try? await Task.sleep(for: .milliseconds(150))
+            XCTAssertEqual(shown.heard, expected, moment)
+        }
+        await hears([], as: "launched in the background") {}
+        await hears([], as: "a click there, with nobody to meet it") { click.turn(on: true) }
+        await hears([], as: "something closing there") { shown.isQuiet = false }
+        await hears([], as: "and Home with it") { shown.isQuiet = true }
+        await hears([], as: "on its way to the front") { shown.phase = .inactive }
+        await hears(["arrived"], as: "in front") { shown.phase = .active }
+        await hears([], as: "something opened") { shown.isQuiet = false }
+        await hears(["meet"], as: "and closed again") { shown.isQuiet = true }
+        await hears([], as: "the click stopped") { click.turn(on: false) }
+        // As the Action button can.
+        await hears(["left", "meet"], as: "a click started in front") { click.turn(on: true) }
+        await hears(["left"], as: "Control Center coming down, or the app being left") { shown.phase = .inactive }
+        await hears([], as: "and gone") { shown.phase = .background }
+        click.end()
     }
 }

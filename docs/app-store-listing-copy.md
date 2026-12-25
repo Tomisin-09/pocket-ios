@@ -1031,8 +1031,8 @@ it. This block covers only what's different for build 10.
       Restore purchases · lapsed. A sandbox account gets the free week once per group, so use a
       fresh tester to see it again
 - [ ] Save to Red Moon from YouTube, Files and Photos: never bought, lapsed, on the plan
-- [ ] Still owed from #379: Mail, Messages and AirDrop; a WhatsApp `.opus` voice note; the *Added*
-      alert over a running routine
+- [ ] Still owed from #379: Mail, Messages and AirDrop; a WhatsApp `.opus` voice note; ~~the *Added*
+      alert over a running routine~~ (it waits for the routine to be closed, ADR 0406 D5)
 - [ ] Upgrade 1.3 (7) → 1.4 (8), on a device that doesn't hold your own practice history. 1.3 (7)
       expires from TestFlight in early December
 
