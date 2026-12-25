@@ -7,7 +7,7 @@ import { MoonArt } from './moon'
 
 // TODO (availability ON): the live App Store URL. Every store button on the site reads this one
 // constant, so switching it on is a one-line change.
-export const APP_STORE_URL = '#'
+export const APP_STORE_URL: string = '#'
 
 // Apple logo mark for the store button
 function AppleMark() {
@@ -27,6 +27,17 @@ export function StoreButton() {
         <span className="rm-store-big">App Store</span>
       </span>
     </a>
+  )
+}
+
+/** The store button for a page whose own address matters. Until the app is on sale `StoreButton` points at `#`, and a tap
+ *  there would throw away what's after the `#` in the address: on a practice link, the practice itself. */
+export function GetRedMoon() {
+  if (APP_STORE_URL !== '#') return <StoreButton />
+  return (
+    <Link href="/#get" className="rm-store-btn">
+      <span className="rm-store-big">Get Red Moon</span>
+    </Link>
   )
 }
 
