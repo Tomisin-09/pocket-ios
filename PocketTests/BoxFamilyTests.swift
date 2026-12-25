@@ -24,14 +24,6 @@ final class BoxFamilyTests: XCTestCase {
         return Set((low...high).filter { degrees.contains((($0 - root) % 12 + 12) % 12) }).subtracting(pitches)
     }
 
-    /// The major box a family box was built from, filtered to the major scale it holds.
-    private func parentMajorBox(position: Int, source: BoxSource, root: Int) -> [FretNote] {
-        let familyRoot = (root + source.semitones) % 12
-        let majorRoot = source.family == .harmonicMinor ? familyRoot + 3 : familyRoot
-        return CAGEDShape.filteredBox(position: position, root: majorRoot % 12, source: .major(0),
-                                      degrees: GuitarScale.major.degrees)
-    }
-
     // MARK: - Every new scale and arpeggio: in key, climbing, on the neck, one hand
 
     func testEveryNewScaleBoxIsInKeyAscendingOnTheNeckAndWithinFiveFrets() {
@@ -82,7 +74,7 @@ final class BoxFamilyTests: XCTestCase {
                                  file: file, line: line)
     }
 
-    // MARK: - A box skips no note its major box didn't already skip
+    // MARK: - A box skips no note (every scale and arpeggio: `PublishedShapesTests`)
 
     /// D4's whole correction: the five-fret diminished window plays every scale note between its lowest
     /// and highest, in every key and position.
@@ -108,42 +100,31 @@ final class BoxFamilyTests: XCTestCase {
         XCTAssertFalse(skipped(notes, root: 9, degrees: degrees).isEmpty)
     }
 
-    /// The harmonic and melodic minor boxes move one note each, so the only notes a run skips are ones its
-    /// major box skipped (the A-shape box's top 4th, a shipped quirk; see ADR 0328 *Not in this slice*).
-    func testMinorBoxesSkipOnlyWhatTheirMajorBoxSkips() {
-        for scale in GuitarScale.sevenNoteNonMajor {
-            for root in 0..<12 {
-                for position in 1...5 {
-                    let box = ScaleRun(scale: scale, rootPitchClass: root, position: position,
-                                       startsFromLowestRoot: false).boxNotes
-                    let major = parentMajorBox(position: position, source: scale.boxSource, root: root)
-                    let majorRoot = (root + scale.boxSource.majorKeySemitones) % 12
-                    let majorSkips = skipped(major, root: majorRoot, degrees: GuitarScale.major.degrees)
-                    let skips = skipped(box, root: root, degrees: scale.degrees)
-                    XCTAssertTrue(skips.isSubset(of: majorSkips),
-                                  "\(scale) root \(root) pos \(position) skips \(skips.subtracting(majorSkips))")
-                }
-            }
-        }
-    }
-
     // MARK: - The rules themselves (D2, D3, D4)
 
-    /// D2: harmonic minor is the natural-minor box with every ♭7 a fret higher, and nothing else moved.
+    /// D2: harmonic minor is the natural-minor box with every ♭7 a fret higher, and nothing else moved. In the
+    /// G shape the B string's raised 7th would be a sixth fret, so it is that pitch on the high e, right under
+    /// the root (ADR 0403 D4); at the nut the same note is inside the five frets, and stays.
     func testHarmonicMinorIsTheNaturalMinorBoxWithTheSeventhRaised() {
+        var movedToTheHighE = 0
         for root in 0..<12 {
             for position in 1...5 {
                 let natural = ScaleRun(scale: .naturalMinor, rootPitchClass: root, position: position,
                                        startsFromLowestRoot: false).boxNotes
                 let raised = natural.map { note in
                     guard (pitchClass(note) - root + 12) % 12 == 10 else { return note }
-                    return FretNote(string: note.string, fret: note.fret + 1)
+                    let onItsString = FretNote(string: note.string, fret: note.fret + 1)
+                    let first = natural.map(\.fret).min() ?? 0
+                    guard position == 5, note.string == 1, onItsString.fret > first + 4 else { return onItsString }
+                    movedToTheHighE += 1
+                    return FretNote(string: 0, fret: note.fret - 4)
                 }
                 let harmonic = ScaleRun(scale: .harmonicMinor, rootPitchClass: root, position: position,
                                         startsFromLowestRoot: false).boxNotes
                 XCTAssertEqual(harmonic, raised, "root \(root) pos \(position)")
             }
         }
+        XCTAssertEqual(movedToTheHighE, 11, "every key but E, whose G shape is at the nut")
     }
 
     /// D3 locked in A, position 3: the C♯ on the low E at fret 9 would drop to fret 8, below the box and
@@ -169,12 +150,12 @@ final class BoxFamilyTests: XCTestCase {
         XCTAssertTrue(box.contains { pitchClass($0) == 3 }, "the ♭3 is still in the box, moved")
     }
 
-    /// D3's B-to-G reach is four frets, not five. In position 5 the B string's 3rd leaves the box and lands
-    /// on the G string's own lowered 3rd, so the filtered box can't tell the two apart; the family box,
-    /// before filtering and de-duping, can: both 3rds end up at the G string's fret 5 (in A).
+    /// D3's B-to-G reach is four frets, not five. In position 5 the B string's lowered 3rd is behind the hand,
+    /// so it moves to the G string's fret 5 (in A), a half step above the 2nd on the same string.
     func testMelodicMinorMovesTheBStringThirdFourFretsUpTheG() {
         let box = CAGEDShape.familyBox(.melodicMinor, position: 5, familyRoot: 9)
-        XCTAssertEqual(box.filter { $0 == FretNote(string: 2, fret: 5) }.count, 2)
+        XCTAssertEqual(box.filter { $0 == FretNote(string: 2, fret: 5) }.count, 1)
+        XCTAssertTrue(box.contains(FretNote(string: 2, fret: 4)), "the 2nd, on the G string too")
         XCTAssertFalse(box.contains { $0.string == 1 && $0.fret < 2 }, "nothing left below the box on the B")
     }
 

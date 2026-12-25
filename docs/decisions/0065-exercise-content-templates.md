@@ -23,6 +23,8 @@
   drawn drill can carry a length per slot, in twelfths of a beat, and its notes' beats are worked out from
   them; a note can be tied to the one before. An even run is still the grid and is stored as before; beats
   stored per note stay deferred. T4's value blob stands, at version 1.
+- **Amended by:** ADR 0403 (The scale boxes are the published ones, 2026-12-25) — build 2's five boxes: the G shape's 7th is on
+  the G string and the A shape has its top 4th, in every scale and arpeggio drawn from them. The generator stands.
 - **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **T3**: the reserved `flashcard` kind is
   taken up as the quiz surface, with no metronome, for a saved quiz, and build item 4 is no longer
   deferred. The other kinds and rules stand.

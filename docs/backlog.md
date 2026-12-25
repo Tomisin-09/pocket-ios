@@ -626,18 +626,6 @@ the drone instrument, dates, fee and credit.
 - **Takes with the backing mixed in.** That needs an input tap plus latency compensation, which was
   turned down for 1.4.
 
-## The A-shape box skips its top 4th (found 2026-11-30, building ADR 0328; shipped this way)
-
-Position 4's major box (`CAGEDShape.position4`, the A shape) leaves out the major's 4th at the top: in
-A, the high e has E and F♯ and the B string B and C♯, so the D between them is in neither. Reaching it
-means fret 10 on the high e or 15 on the B, a stretch past the box. So every seven-note scale in
-position 4, and the dominant 7 arpeggio there, plays one gap near the top: in all twelve keys, the
-major, its modes, and every box ADR 0328 built on it (harmonic and melodic minor and their modes, the
-half-diminished and 7♭5 arpeggios). `BoxFamilyTests.testMinorBoxesSkipOnlyWhatTheirMajorBoxSkips` holds the
-new boxes to exactly this gap and no other. Not changed in 0328 because it would change shipped runs.
-**Options, none chosen:** add the note at the stretch, or leave it and say so in the manual. Tomisin's
-call.
-
 ## A bass arpeggio's Octaves row does nothing (found 2026-12-04, building ADR 0338)
 
 `ArpeggioRunEditor` shows **Octaves** on a bass drill, but `ArpeggioRun.bassSequence` plays the two-octave

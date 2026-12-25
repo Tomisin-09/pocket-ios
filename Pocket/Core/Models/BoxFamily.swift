@@ -9,7 +9,8 @@ import Foundation
 enum BoxFamily: Equatable, Sendable {
     /// The CAGED major box (ADR 0065). Every scale and arpeggio before ADR 0328.
     case major
-    /// The natural-minor box (its relative major's) with every ♭7 a fret higher (D2).
+    /// The natural-minor box (its relative major's) with every ♭7 a fret higher (D2), inside the box's five
+    /// frets (ADR 0403 D4).
     case harmonicMinor
     /// The tonic's major box with every 3rd a fret lower (D3). A lowered 3rd that would fall below the
     /// box moves to the next string down at the same pitch; on the low E it is left out.
@@ -65,37 +66,42 @@ extension CAGEDShape {
         }
     }
 
-    /// D2: the relative major's box (a minor 3rd above the tonic) with the ♭7 a fret higher on its
-    /// string. The root is a whole step above the ♭7, so the raised 7th lands between them.
+    /// D2: the relative major's box (a minor 3rd above the tonic) with the ♭7 a fret higher. The root is a
+    /// whole step above the ♭7, so the raised 7th lands between them.
     private static func harmonicMinorBox(position: Int, tonic: Int) -> [FretNote] {
-        placedMajorBox(position: position, majorRoot: tonic + 3).map { note in
-            degree(of: note, root: tonic) == 10 ? FretNote(string: note.string, fret: note.fret + 1) : note
-        }
+        let natural = placedMajorBox(position: position, majorRoot: tonic + 3)
+        return natural.map { degree(of: $0, root: tonic) == 10 ? raised($0, in: natural) : $0 }
     }
 
-    /// D3: the tonic's major box with the 3rd a fret lower. A lowered 3rd below the box's lowest fret
-    /// moves to the next string down at the same pitch (five frets up, four from the B to the G), which
-    /// keeps every box within five frets. The low E has no string below; that note would be the box's
-    /// lowest, under its lowest root, so it is left out.
+    /// `note` a fret higher, inside the five frets `box` covers (ADR 0403 D4). Past the fifth it is the same
+    /// pitch on the next string, right under the note it leads to; above the high e there is no next string.
+    static func raised(_ note: FretNote, in box: [FretNote]) -> FretNote {
+        let higher = FretNote(string: note.string, fret: note.fret + 1)
+        let lastFret = (box.map(\.fret).min() ?? 0) + 4
+        guard higher.fret > lastFret, note.string > 0 else { return higher }
+        return moved(higher, to: note.string - 1)
+    }
+
+    /// D3: the tonic's major box with the 3rd a fret lower. A lowered 3rd below the hand moves to the next
+    /// string down at the same pitch, which keeps every box within five frets and its half step from the 2nd
+    /// on one string. The low E has no string below; that note would be the box's lowest, under its lowest
+    /// root, so it is left out.
     private static func melodicMinorBox(position: Int, tonic: Int) -> [FretNote] {
         let major = placedMajorBox(position: position, majorRoot: tonic)
-        let lowest = major.map(\.fret).min() ?? 0
-        let lowE = 5, bString = 1
+        let hand = handFret(of: major), lowE = 5
         return major.compactMap { note in
             guard degree(of: note, root: tonic) == 4 else { return note }
-            let lowered = note.fret - 1
-            guard lowered < lowest else { return FretNote(string: note.string, fret: lowered) }
-            guard note.string < lowE else { return nil }
-            let reach = note.string == bString ? 4 : 5
-            return FretNote(string: note.string + 1, fret: lowered + reach)
+            let lowered = FretNote(string: note.string, fret: note.fret - 1)
+            guard lowered.fret < hand else { return lowered }
+            return note.string < lowE ? moved(lowered, to: note.string + 1) : nil
         }
     }
 
-    /// D4: five frets from the lowest fret of the tonic's major box in this position, every fret of every
+    /// D4: five frets from where the hand sits in the tonic's major box in this position, every fret of every
     /// string. A diminished run keeps its eight notes; a diminished arpeggio its four or five. Four frets
     /// would leave the semitone between strings a 4th apart uncovered and skip scale notes.
     private static func diminishedWindow(position: Int, tonic: Int) -> [FretNote] {
-        let start = placedMajorBox(position: position, majorRoot: tonic).map(\.fret).min() ?? 0
+        let start = handFret(of: placedMajorBox(position: position, majorRoot: tonic))
         return (0..<openMidi.count).flatMap { string in
             (start..<(start + 5)).map { FretNote(string: string, fret: $0) }
         }

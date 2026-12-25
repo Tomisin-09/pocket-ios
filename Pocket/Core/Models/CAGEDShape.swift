@@ -43,7 +43,9 @@ enum CAGEDShape: Int, CaseIterable, Identifiable {
 
     /// The major-scale box in the reference key (A), as `(string, fret)` notes — string 0 = high e …
     /// 5 = low E. Authored ascending by string; the generator re-sorts by pitch, so exact order here
-    /// is only for readability. Every box holds all seven scale degrees across ~two octaves.
+    /// is only for readability. Every box holds all seven scale degrees across ~two octaves, skips none of
+    /// them, and keeps each half step on one string (ADR 0403), as the published CAGED fingerings do:
+    /// `PublishedShapesTests` holds the five to two printed sets.
     var referenceNotes: [FretNote] {
         switch self {
         case .position1:   // E shape · frets 4–7
@@ -55,12 +57,12 @@ enum CAGEDShape: Int, CaseIterable, Identifiable {
         case .position3:   // C shape · frets 9–13
             return Self.build([5: [9, 10, 12], 4: [9, 11, 12], 3: [9, 11, 12],
                                2: [9, 11, 13], 1: [9, 10, 12], 0: [9, 10, 12]])
-        case .position4:   // A shape · frets 11–14
+        case .position4:   // A shape · frets 11–15 (the top 4th sits on the B string)
             return Self.build([5: [12, 14], 4: [11, 12, 14], 3: [11, 12, 14],
-                               2: [11, 13, 14], 1: [12, 14], 0: [12, 14]])
-        case .position5:   // G shape · frets 2–6
-            return Self.build([5: [2, 4, 5], 4: [2, 4, 5], 3: [2, 4, 6],
-                               2: [2, 4, 6], 1: [2, 3, 5], 0: [2, 4, 5]])
+                               2: [11, 13, 14], 1: [12, 14, 15], 0: [12, 14]])
+        case .position5:   // G shape · frets 1–5 (leans: the 7th sits on the G string, a fret behind the hand)
+            return Self.build([5: [2, 4, 5], 4: [2, 4, 5], 3: [2, 4],
+                               2: [1, 2, 4], 1: [2, 3, 5], 0: [2, 4, 5]])
         }
     }
 
@@ -79,6 +81,18 @@ extension CAGEDShape {
 
     /// The MIDI pitch of a note in standard tuning.
     static func midi(_ note: FretNote) -> Int { openMidi[note.string] + note.fret }
+
+    /// The same pitch on another string.
+    static func moved(_ note: FretNote, to string: Int) -> FretNote {
+        FretNote(string: string, fret: note.fret + openMidi[note.string] - openMidi[string])
+    }
+
+    /// The fret the hand sits at: the lowest that more than one string uses (ADR 0403 D3). Four boxes start
+    /// there. The G shape leans one note, its 7th, a fret behind it.
+    static func handFret(of box: [FretNote]) -> Int {
+        let shared = Dictionary(grouping: box, by: \.fret).filter { Set($0.value.map(\.string)).count > 1 }
+        return shared.keys.min() ?? box.map(\.fret).min() ?? 0
+    }
 
     /// The interval (semitones above `root`, 0…11) sounding at a note.
     static func degree(of note: FretNote, root: Int) -> Int {
@@ -183,12 +197,17 @@ extension CAGEDShape {
         return dropToPlayableRegion(placed)
     }
 
-    /// Slide a transposed box down whole octaves until its lowest note sits within the first twelve
-    /// frets, so a shape stays on the neck and near the nut whatever the key.
+    /// Slide a transposed box down whole octaves until the hand sits within the first twelve frets, so a
+    /// shape stays on the neck and near the nut whatever the key. In G the G shape's leaning note would be
+    /// behind the nut; there it is the open-position scale's F♯, on the string below (ADR 0403 D3).
     private static func dropToPlayableRegion(_ notes: [FretNote]) -> [FretNote] {
-        guard let low = notes.map(\.fret).min(), low > 11 else { return notes }
-        let drop = (low / 12) * 12
-        return notes.map { FretNote(string: $0.string, fret: $0.fret - drop) }
+        let hand = handFret(of: notes)
+        guard hand > 11 else { return notes }
+        let drop = (hand / 12) * 12
+        return notes.map { note in
+            let dropped = FretNote(string: note.string, fret: note.fret - drop)
+            return dropped.fret < 0 ? moved(dropped, to: dropped.string + 1) : dropped
+        }
     }
 
     /// Drop repeated pitches (a box can voice the same note on neighbouring strings, e.g. across the

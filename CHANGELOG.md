@@ -620,6 +620,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Two scale shapes are fingered the way players finger them** (ADR 0403). In position 5, which is natural minor's most
+  common box, one note was on the wrong string: A natural minor's B is on the G string now, next to the C it leads to.
+  Harmonic minor's raised 7th moves there too, to sit under its root. In position 4 a note was missing near the top, in every
+  seven-note scale and three of the arpeggios, and it's there now. An exercise you already saved in one of those positions
+  changes with it: the first sounds the same, and the second is a note longer each way. Every scale and arpeggio shape was
+  checked, and no other note was wrong or missing.
 - **Tapping what an entry says opens it, in an exercise's or a loop's Journal** (ADR 0400). The words kept the tap to
   themselves, so only the rest of the row opened it.
 - **An exercise's new name is kept when you tap a song linked to it** (ADR 0400). The song opened, and the name went with the
