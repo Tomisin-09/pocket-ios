@@ -35,7 +35,7 @@ struct SentRoutineView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                RoutineSendControl(routine: routine) { sending = true }
+                RoutineSendControl { sending = true }
             }
         }
         .tint(PocketColor.practice)

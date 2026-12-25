@@ -65,6 +65,11 @@ sheet, and nothing is uploaded. A song or a routine you **send** carries your ar
 set one, so the person who opens it knows who it's from, and so does a chord, a progression or a tab. Each
 send screen shows the name before anything is sent.
 
+A routine, an exercise, a song's loops, a chord, a progression or a tab can go as a **link** too. It's
+packed inside the address itself, after a `#`, which a browser never sends to a website. So nothing is
+uploaded, and Red Moon keeps no copy, even when somebody opens the link without the app. Anyone who has
+the link can read what's in it: whoever it's forwarded to, and the chat service that carried it.
+
 ## The microphone
 
 The app asks for three system permissions, each only when you first use the thing that needs it.
@@ -106,7 +111,7 @@ never will.** That is a permanent product boundary, not a setting.
 
 Not your audio. Not your recordings. Not your journal notes, your song names, your file names, your
 artist name, or anything else you have typed or chosen. There is no profile of you, here or anywhere, because there is no identifier to hang one on. The only way any of
-it leaves is in a file you send yourself, from the share sheet, as
+it leaves is in a file or a link you send yourself, from the share sheet, as
 [Taking a copy out](#taking-a-copy-out) describes.
 
 ## Crashes and freezes

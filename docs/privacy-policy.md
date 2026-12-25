@@ -61,8 +61,15 @@ picture of a month's practice, or your practice log as a spreadsheet. Each file 
 and you choose where it goes: AirDrop, Messages, Mail, Files, Photos or another app. The app does not upload it, we keep no copy of it, and the app never
 learns where it went.
 
-**A song, a chord, a progression or a tab you send, or a routine that plays songs,
-carries your artist name**, if you have set one, so the person who opens it knows who it is from. The send screen shows
+An exercise, a routine, a song's loops and markers, a chord, a progression or a tab
+can also go as a **link**. What you're sending is packed into the link itself, after
+its `#` sign, and a browser doesn't send that part to a website. So nothing is
+uploaded, and if somebody opens one without Red Moon, the page draws it on their own
+device and neither we nor our host ever receive what's in it. Anyone who has the link
+can read it: whoever it's forwarded to, and the service that carried it.
+
+**A song, a routine, a chord, a progression or a tab you send carries your artist
+name**, if you have set one, so the person who opens it knows who it is from. The send screen shows
 the name before anything is sent. Nothing else from your profile goes with it, and
 with no artist name set, no name is sent.
 

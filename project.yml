@@ -149,6 +149,10 @@ targets:
     # - One App Group (ADR 0264 D9): *Save to Red Moon* can't open the store, so the app writes the
     #   owner snapshot to it and drains the extension's inbox from it. The store stays in
     #   Application Support. `PocketShare` names the same group; `ShareContainer` names it in code.
+    # - One associated domain (ADR 0408): it's what lets a tapped practice link open the app rather
+    #   than the site's page. The site names the app back, in its own
+    #   `/.well-known/apple-app-site-association`. The App ID has to have Associated Domains ticked
+    #   in Apple's portal, or nothing signs.
     # - No CloudKit or iCloud container: added if and when sync lands.
     # - No Sign in with Apple. That was the plan in ADR 0002 / ADR 0092 §A3 and ADR 0187 D3
     #   superseded it: the Oracle authenticates with App Attest (no entitlement for the default
@@ -161,6 +165,8 @@ targets:
       properties:
         com.apple.security.application-groups:
           - group.click.decooperations.pocket
+        com.apple.developer.associated-domains:
+          - applinks:www.redmoonpracticestudio.co.uk
     # Embedded, which is also the only way it is built: the scheme builds the app's dependency
     # graph and nothing else (ADR 0264 D10.3), so CI and the pre-push hook compile it through this.
     dependencies:

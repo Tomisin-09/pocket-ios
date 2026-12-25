@@ -197,7 +197,8 @@ it keeps the notes in order, with the bar lines the lengths make.
 
 A chord, a progression or a tab can go to anyone with Red Moon, and it's free at both ends. **Send this
 chord**, **Send this progression** or **Send this tab** shows what goes and the name it goes under, your
-artist name if you've set one. **Send…** then opens the share sheet.
+artist name if you've set one. Choose **Link** or **File** at the top, and **Send…** opens the share
+sheet. [A link or a file](routines.md#a-link-or-a-file) says how the two differ.
 
 On the other phone it opens as **Add this chord?**, **Add this progression?** or **Add this tab?**, drawn
 before anything is added. If they are in the middle of something in Red Moon, it comes up once they have

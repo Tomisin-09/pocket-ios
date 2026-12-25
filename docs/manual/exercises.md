@@ -473,8 +473,9 @@ because the two mean nothing apart.
 ## Handing one to somebody else
 
 A drill can go to another player on its own, without the routine around it. Open its **ⓘ** detail
-sheet and tap the share control in the toolbar: Red Moon writes the drill into one small file and
-hands it to the share sheet, so you send it however you send anything else.
+sheet and tap the share control in the toolbar. **Send a link** packs the drill inside a web address,
+and **Send a file** writes it into one small file. Both go to the share sheet, so you send it however
+you send anything else. [A link or a file](routines.md#a-link-or-a-file) says how the two differ.
 
 The shape is what crosses — the drill, its click with its meter, subdivision and swing, its tempo plan and ramp, its tags,
 and the name and description you wrote. The control goes while something on the sheet is waiting for **Done**, so

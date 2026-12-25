@@ -1,8 +1,11 @@
 import SwiftUI
 
-/// Sends one drill: on its details, and on the page of one somebody sent (ADR 0399). A link or a file (ADR 0392), or the
-/// file alone while links are off. A menu rather than a send screen of its own: a drill has nothing to leave out, and
-/// goes without a name (ADR 0236 D7), so the way it goes is the only question.
+/// Sends one drill: on its details, and on the page of one somebody sent (ADR 0399). A link or a file (ADR 0392). A menu
+/// rather than a send screen of its own: a drill has nothing to leave out, and goes without a name (ADR 0236 D7), so the
+/// way it goes is the only question.
+///
+/// A `ShareLink` works in a menu, as in the take menus; the link goes through `SharePresenter`, which gives each app the
+/// right half.
 struct ExerciseSendControl: View {
     let file: SharedPracticeFile
     /// The drill's name as its screen shows it, for the share sheet. A drill can be saved unnamed.
@@ -11,24 +14,6 @@ struct ExerciseSendControl: View {
     @Binding var tooBig: Bool
 
     var body: some View {
-        if PracticeLinkSending.isOn {
-            menu
-        } else {
-            ShareLink(item: file, preview: preview) {
-                Image(systemName: "square.and.arrow.up")
-            }
-            .tint(PocketColor.practice)
-        }
-    }
-
-    private var preview: SharePreview<Never, Never> {
-        let title = name.trimmingCharacters(in: .whitespaces)
-        return SharePreview(title.isEmpty ? "Practice exercise" : title)
-    }
-
-    /// A `ShareLink` works in a menu, as in the take menus; the link goes through `SharePresenter`, which gives each app
-    /// the right half.
-    private var menu: some View {
         Menu {
             Button("Send a link", systemImage: "link") {
                 if let link = PracticeLinkMessage(file.payload) {
@@ -45,6 +30,11 @@ struct ExerciseSendControl: View {
         }
         .accessibilityLabel("Send this exercise")
         .tint(PocketColor.practice)
+    }
+
+    private var preview: SharePreview<Never, Never> {
+        let title = name.trimmingCharacters(in: .whitespaces)
+        return SharePreview(title.isEmpty ? "Practice exercise" : title)
     }
 }
 

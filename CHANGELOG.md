@@ -57,11 +57,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   too.
 - **And an exercise someone sends you** (ADR 0399). One sent on its own is yours to read and keep without the plan too: its
   tempo, the notes that came with it, and what it plays, drawn. It's in the same place, and you can send it on.
-- **Send a routine as a link** (ADR 0392; Debug builds only for now). **Send this routine** starts with **Link | File**. A link
-  holds the whole routine inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the
-  message and Red Moon offers to add it. A routine too big for a link goes as a file, and the screen says so. A song's loops
-  go the same way from **Send this song**, and an exercise from **Exercise details**. It stays off in the App Store until the
-  page a link opens on is live.
+- **Send a routine as a link** (ADRs 0392, 0408). **Send this routine** starts with **Link | File**. A link holds the whole routine
+  inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the message and Red Moon offers to
+  add it. Without Red Moon it opens a page that shows what's inside and where to get the app. A routine too big for a link goes
+  as a file, and the screen says so. A song's loops go the same way from **Send this song**, an exercise from **Exercise
+  details**, and a chord, a progression or a tab from its own send screen.
 - **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
   play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
 - **Send a chord, a progression or a tab** (ADR 0394), free, to anyone with Red Moon: a chord from its own screen, a

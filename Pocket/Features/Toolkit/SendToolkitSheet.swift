@@ -23,11 +23,9 @@ struct SendToolkitSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if PracticeLinkSending.isOn {
-                    SendWaySection(title: item.displayName, way: way, fitsInALink: link != nil,
-                                   note: SendWay.note(item.content.way, chosen: chosen, fitsInALink: link != nil),
-                                   choose: { chosen = $0 })
-                }
+                SendWaySection(title: item.displayName, way: way, fitsInALink: link != nil,
+                               note: SendWay.note(item.content.way, chosen: chosen, fitsInALink: link != nil),
+                               choose: { chosen = $0 })
 
                 Section {
                     Text(ToolkitCopy.what(item.content, preference: spelling))
@@ -42,9 +40,6 @@ struct SendToolkitSheet: View {
                         Text("Sent as").font(.futura(.body)).foregroundStyle(PocketColor.textPrimary)
                     }
                     .listRowBackground(PocketColor.background)
-                } header: {
-                    // As it's written: iOS 18 puts a header in capitals, and Am7 in capitals is another chord.
-                    if !PracticeLinkSending.isOn { Text(item.displayName).textCase(nil) }
                 } footer: {
                     note(ToolkitCopy.sentAs(item.content.kind, senderName: senderName))
                 }
@@ -77,7 +72,7 @@ struct SendToolkitSheet: View {
             }
         }
         .tint(PocketColor.toolkit)
-        .onAppear { if PracticeLinkSending.isOn { link = PracticeLinkMessage(payload) } }
+        .onAppear { link = PracticeLinkMessage(payload) }
     }
 
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }

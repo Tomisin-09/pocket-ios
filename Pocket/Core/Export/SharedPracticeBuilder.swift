@@ -24,8 +24,7 @@ enum SharedPracticeBuilder {
     ///
     /// - Parameters:
     ///   - senderName: the artist name the send screen showed (ADR 0236 D7), or `nil`. Only that screen
-    ///     passes one. While links are off a routine with no song or loop block goes straight to the share
-    ///     sheet, where nothing shows a name, so none travels (ADR 0392 D5).
+    ///     passes one.
     ///   - songs: the songs travelling with it, when *Include the songs* is on (ADR 0236 D6). A block
     ///     that plays one of these keeps its loop or song id, a join key inside this payload as
     ///     `exerciseUID` is, and the receiver binds it to the song that arrives. A block whose song is

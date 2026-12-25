@@ -21,9 +21,7 @@ final class HalfWrittenWordsUITests: UITestCase {
         XCTAssertTrue(tap(drill, until: info, in: app), "the exercise didn't open")
         XCTAssertTrue(tap(info, until: details, in: app), "its details didn't open")
         let cancel = details.buttons["Cancel"]
-        // *Share* where links are off, and there's no menu.
-        let send = details.buttons
-            .matching(NSPredicate(format: "label IN %@", ["Send this exercise", "Share"])).firstMatch
+        let send = details.buttons["Send this exercise"]
         XCTAssertFalse(cancel.exists, "a Cancel with nothing to cancel")
         XCTAssertTrue(send.exists, "no way to send it")
 

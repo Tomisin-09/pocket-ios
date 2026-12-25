@@ -95,7 +95,7 @@ struct ReceivedRoutine: Equatable {
     /// The sender's artist name, when the file carried one (ADR 0236 D7).
     var senderName: String?
 
-    /// What to call it on screen. Falls back the way `RoutineDetailView+Share.shareTitle` does — a
+    /// What to call it on screen. Falls back the way `SendRoutineSheet.title` does — a
     /// routine can legitimately be saved unnamed, and an empty heading reads as a broken file.
     var displayName: String {
         let name = routine.name.trimmingCharacters(in: .whitespaces)

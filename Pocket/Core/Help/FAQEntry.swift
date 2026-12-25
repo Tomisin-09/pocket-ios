@@ -293,7 +293,7 @@ extension FAQEntry {
               answer: "The microphone is used in exactly two places: the tuner, which listens to a "
                 + "string while you're on that screen, and a recording you start yourself. Neither "
                 + "sends anything anywhere — your audio never leaves this device, and neither do your "
-                + "notes, song names or artist name, unless you send a file yourself from the share "
+                + "notes, song names or artist name, unless you send a file or a link yourself from the share "
                 + "sheet. The app doesn't count or report what you do in it, either. Apple gives "
                 + "developers anonymous totals, such as how often an app is opened and how often it "
                 + "crashes, but only from people who turned on Share With App Developers in the "

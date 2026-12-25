@@ -6,10 +6,9 @@ import SwiftUI
 /// the share sheet. With *Include the songs* on, each song goes with its loops and markers and **without
 /// its audio** (ADR 0355 D3), which heads *Stays with you*.
 ///
-/// **Link | File** heads it while links are on (ADR 0392): the routine packed inside an address, or the file. A
-/// routine with no songs comes here too then, for that choice, and without the songs' rows; with links off it goes
-/// straight to the share sheet, as it always has (`RoutineDetailView+Share`). The words are about handing your own
-/// work to someone (D1): a lesson to a student, a set to a bandmate. It never says *share*.
+/// **Link | File** heads it (ADR 0392): the routine packed inside an address, or the file. A routine with no songs
+/// comes here too, for that choice, and without the songs' rows. The words are about handing your own work to someone
+/// (D1): a lesson to a student, a set to a bandmate. It never says *share*.
 struct SendRoutineSheet: View {
     let routine: Routine
 
@@ -30,12 +29,10 @@ struct SendRoutineSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if PracticeLinkSending.isOn {
-                    SendWaySection(title: title, way: way, fitsInALink: link != nil,
-                                   note: SendWay.note(.routine, chosen: chosen, fitsInALink: link != nil,
-                                                      fitsWithoutSongs: fitsWithoutSongs),
-                                   choose: { chosen = $0 })
-                }
+                SendWaySection(title: title, way: way, fitsInALink: link != nil,
+                               note: SendWay.note(.routine, chosen: chosen, fitsInALink: link != nil,
+                                                  fitsWithoutSongs: fitsWithoutSongs),
+                               choose: { chosen = $0 })
 
                 Section {
                     LabeledContent {
@@ -46,8 +43,6 @@ struct SendRoutineSheet: View {
                         Text("Sent as").font(.futura(.body)).foregroundStyle(PocketColor.textPrimary)
                     }
                     .listRowBackground(PocketColor.background)
-                } header: {
-                    if !PracticeLinkSending.isOn { Text(title) }
                 } footer: {
                     note(nameNote)
                 }
@@ -231,7 +226,6 @@ struct SendRoutineSheet: View {
     /// Pack the routine as it would go now, to know whether it fits in a link. Milliseconds, so there's no
     /// spinner: nothing here reads a file or the store.
     private func pack() {
-        guard PracticeLinkSending.isOn else { return }
         link = PracticeLinkMessage(payload(songs: includeSongs ? played : []))
         fitsWithoutSongs = link == nil && includeSongs && !played.isEmpty
             && PracticeLinkMessage(payload(songs: [])) != nil
