@@ -134,6 +134,75 @@ final class WidgetTapUITests: UITestCase {
                       "it opened another song")
     }
 
+    // MARK: - The next reminder (ADR 0406)
+
+    /// Its Start plays the routine over Home, and leaves it alone once it's going. Its page is the rest of the widget.
+    @MainActor
+    func testTheRemindersStartPlaysItsRoutine() {
+        let app = launch(tapping: "start")
+        tapWidget(in: app)
+        // The tune-up question is only there if this simulator still asks it.
+        let notNow = app.buttons["Not now"], skip = app.buttons["Skip to next block"]
+        if notNow.waitForExistence(timeout: Self.uiTimeout) { notNow.tap() }
+        XCTAssertTrue(skip.waitForExistence(timeout: Self.uiTimeout), "the routine isn't playing")
+        tapWidget(in: app)
+        let question = app.alerts["Leave this routine?"]
+        XCTAssertFalse(question.waitForExistence(timeout: 2), "its own Start asked to leave it")
+        XCTAssertTrue(skip.exists, "its own Start began it again")
+
+        app.buttons["Close player"].tap()
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "✕ left without asking")
+        question.buttons["Leave"].tap()
+        XCTAssertTrue(waitForDisappearance(of: skip), "Leave didn't close the player")
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Home isn't under it")
+    }
+
+    @MainActor
+    func testTheRemindersWidgetOpensItsRoutine() {
+        let app = launch(tapping: "routine")
+        tapWidget(in: app)
+        XCTAssertTrue(app.navigationBars["Morning Routine"].buttons["Edit"].waitForExistence(timeout: Self.uiTimeout),
+                      "the routine's page didn't open")
+        tapWidget(in: app)      // already there
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "it asked about a page being read")
+        XCTAssertTrue(app.navigationBars["Morning Routine"].exists, "it closed the page it opens")
+    }
+
+    /// With none set, it opens Practice. A routine played from its card there is over Practice already, and has to go first.
+    @MainActor
+    func testTheRemindersWidgetWithNoneSetOpensPractice() {
+        let app = launch(tapping: "practice")
+        tapWidget(in: app)
+        let practice = app.navigationBars["Practice"], play = app.buttons["Play Morning Routine"]
+        XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "Practice didn't open")
+        XCTAssertTrue(scrollIntoView(play, in: app), "the starter routine's card isn't there")
+        play.tap()
+        let notNow = app.buttons["Not now"], skip = app.buttons["Skip to next block"]
+        if notNow.waitForExistence(timeout: 3) { notNow.tap() }
+        XCTAssertTrue(skip.waitForExistence(timeout: Self.uiTimeout), "the routine isn't playing")
+
+        tapWidget(in: app)
+        let question = app.alerts["Leave this routine?"]
+        XCTAssertTrue(question.waitForExistence(timeout: Self.uiTimeout), "nothing asked")
+        question.buttons["Leave"].tap()
+        XCTAssertTrue(waitForDisappearance(of: skip), "the routine is still playing over Practice")
+        XCTAssertTrue(practice.waitForExistence(timeout: Self.uiTimeout), "Practice isn't there")
+        XCTAssertTrue(play.waitForExistence(timeout: Self.uiTimeout) && play.isHittable, "something is over Practice")
+    }
+
+    /// The widget can have been drawn before the plan ended, so Start meets the wall here too.
+    @MainActor
+    func testWithoutThePlanStartMeetsTheWall() {
+        let app = launch(tapping: "start", and: UITestHooks.planArgument, UITestHooks.planFree)
+        tapWidget(in: app)
+        let wall = app.staticTexts[UITestHooks.planWallHeadline]
+        XCTAssertTrue(wall.waitForExistence(timeout: Self.uiTimeout), "no wall")
+        XCTAssertFalse(app.buttons["Skip to next block"].exists, "the routine played without the plan")
+        app.buttons["Not now"].tap()
+        XCTAssertTrue(waitForDisappearance(of: wall), "Not now didn't close the wall")
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Home isn't under it")
+    }
+
     // MARK: - The click started outside (ADR 0405)
 
     /// Pressed on the Home Screen, with Red Moon left at its own Home: the Metronome comes up with it, going. Left on

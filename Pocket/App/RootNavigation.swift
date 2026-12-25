@@ -17,6 +17,8 @@ final class RootNavigation {
     var showingMetronome = false
     /// A song shared from another app, over whatever screen the person was on (ADR 0273 D3).
     var playingShared: Song?
+    /// A routine started from its widget, over Home (ADR 0406 D3).
+    var playingRoutine: Routine?
     /// The file importer behind both **+** buttons, Home's and the sidebar's.
     var importingSong = false
 
@@ -30,7 +32,7 @@ final class RootNavigation {
     private(set) var clickRequest: ClickRequest?
     /// Something that arrived is waiting for an answer: its preview, *Added*, or why it couldn't be opened.
     var isReceiving = false
-    /// A widget's Metronome or tuner is on its way through Home, which has nothing of its own to offer until it's been.
+    /// Something a widget opens is on its way through Home, which has nothing of its own to offer until it's been.
     var isOpeningTool = false
     /// Goes up when the song on screen is asked for, for a metronome opened from it to make way.
     private(set) var songCalls = 0
@@ -155,6 +157,11 @@ final class RootNavigation {
     /// Whether the person is in this routine: on its page, editing it or playing it.
     func isBusy(with routineUID: UUID) -> Bool { holds.contains { $0.routineUID == routineUID } }
 
+    /// Whether this routine is being played, between its first block and its last.
+    func isPlaying(_ routineUID: UUID) -> Bool {
+        holds.contains { $0.routineUID == routineUID && $0.question == .routine }
+    }
+
     func release(_ id: UUID) { holds.removeAll { $0.id == id } }
 
     /// What was open is about to go, and the person has agreed to lose what it held.
@@ -189,6 +196,7 @@ final class RootNavigation {
         sidebar.closeIfOver()
         showingMetronome = false
         playingShared = nil
+        playingRoutine = nil
         guard path.isEmpty, let stack, stack.viewControllers.count > 2 else { return }
         stack.popToViewController(stack.viewControllers[1], animated: false)
     }

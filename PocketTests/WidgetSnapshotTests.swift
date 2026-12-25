@@ -137,6 +137,57 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot(context, defaults).tuner.line, "Chromatic · A446", "held to the tuner's range")
     }
 
+    // MARK: - The reminders (ADR 0406)
+
+    private func makeRoutine(_ name: String, in context: ModelContext) -> Routine {
+        let routine = Routine(name: name), drill = Exercise(name: "Spider Walk")
+        drill.template = .warmup
+        context.insert(drill)
+        context.insert(routine)
+        routine.items = [.item(drill, order: 0), .rest(order: 1)]
+        return routine
+    }
+
+    /// The ones that will go off, by name, in the words the routine's page and its notification use. Not one that's off, has
+    /// no days, or has lost its routine.
+    func testTheRemindersAreTheOnesThatWillGoOff() throws {
+        let context = try makeContext()
+        let evening = makeRoutine("Evening", in: context), nameless = makeRoutine("", in: context)
+        let morning = makeRoutine("Chords", in: context)
+        let off = makeRoutine("Off", in: context), noDays = makeRoutine("No days", in: context)
+        try context.save()
+        let reminder = PracticeReminder(defaults: try makeDefaults(), usesSystemNotifications: false)
+        let schedule = PracticeReminderPlan.Schedule(isOn: true, weekdays: [2, 5], hour: 18, minute: 30)
+        for uid in [evening.uid, nameless.uid, morning.uid, UUID()] {
+            reminder.setSchedule(schedule, for: uid, name: "", blockCount: 2)
+        }
+        reminder.setSchedule(.init(isOn: false, weekdays: [2], hour: 7, minute: 0), for: off.uid, name: "",
+                             blockCount: 2)
+        reminder.setSchedule(.init(isOn: true, weekdays: [], hour: 7, minute: 0), for: noDays.uid, name: "",
+                             blockCount: 2)
+
+        let told = WidgetSnapshot.Reminders(reminder, in: context, isLocked: true, isSilent: false)
+        XCTAssertEqual(told.routines.map(\.name), ["Chords", "Evening", "Your routine"])
+        XCTAssertEqual(told.routines.map(\.id), [morning.uid, evening.uid, nameless.uid])
+        let first = try XCTUnwrap(told.routines.first)
+        XCTAssertEqual(first.schedule, schedule)
+        XCTAssertEqual(first.symbols, ["flame", "pause.fill"])
+        let minutes = PracticePlanner.estimatedMinutes(forRoutine: morning)
+        XCTAssertEqual(first.size, RoutineSizeLine.text(blocks: 2, minutes: minutes))
+        XCTAssertEqual(first.shortSize, RoutineSizeLine.short(blocks: 2, minutes: minutes))
+        XCTAssertTrue(told.isLocked)
+        XCTAssertFalse(told.isSilent)
+    }
+
+    /// The gallery's example is the routine the app comes with, in the app's own words for it.
+    func testTheGallerysRoutineIsTheStarters() throws {
+        let example = try XCTUnwrap(WidgetSnapshot.example.reminders?.routines.first)
+        let starter = try XCTUnwrap(RoutinePresets.specs.first { $0.slug == RoutinePresets.starterSlug })
+        XCTAssertEqual(example.name, starter.name)
+        XCTAssertEqual(example.symbols.count, starter.blocks.count)
+        XCTAssertTrue(example.size.hasPrefix("\(starter.blocks.count) blocks, about"))
+    }
+
     // MARK: - The file
 
     private func makeFolder() -> URL {
@@ -163,10 +214,19 @@ final class WidgetSnapshotTests: XCTestCase {
     /// One written before the click could be started from outside says nothing about it, and still reads (ADR 0405).
     func testAFileFromBeforeTheClickSaidItsGoingStillReads() throws {
         let folder = makeFolder()
-        XCTAssertTrue(try WidgetSnapshot.example.write(to: folder))
+        XCTAssertTrue(try WidgetSnapshot().write(to: folder))
         let file = try Data(contentsOf: folder.appending(path: WidgetSnapshot.fileName))
         XCTAssertFalse(try XCTUnwrap(String(bytes: file, encoding: .utf8)).contains("isOn"))
         XCTAssertEqual(WidgetSnapshot.read(from: folder)?.click.isGoing, false)
+    }
+
+    /// Nor does one from before there was a reminder's widget, which draws as nothing set (ADR 0406).
+    func testAFileFromBeforeTheReminderStillReads() throws {
+        let folder = makeFolder()
+        XCTAssertTrue(try WidgetSnapshot(theme: .cold).write(to: folder))
+        let file = try Data(contentsOf: folder.appending(path: WidgetSnapshot.fileName))
+        XCTAssertFalse(try XCTUnwrap(String(bytes: file, encoding: .utf8)).contains("reminders"))
+        XCTAssertEqual(WidgetSnapshot.read(from: folder)?.theme, .cold)
     }
 
     func testAFileThatCantBeReadIsNoFile() throws {

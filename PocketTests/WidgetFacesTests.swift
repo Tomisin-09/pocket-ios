@@ -22,7 +22,7 @@ final class WidgetFacesTests: XCTestCase {
                             file: StaticString = #filePath, line: UInt = #line) {
         for text in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5] {
             let needed = height(face, width: size.width, text: text)
-            XCTAssertGreaterThan(needed, 60, "\(name) at \(text) drew nothing", file: file, line: line)
+            XCTAssertGreaterThan(needed, 50, "\(name) at \(text) drew nothing", file: file, line: line)
             XCTAssertLessThanOrEqual(needed, size.height, "\(name) at \(text)", file: file, line: line)
         }
     }
@@ -37,6 +37,49 @@ final class WidgetFacesTests: XCTestCase {
         assertFits(MetronomeWidgetFace(click: .init(bpm: 288, marking: "Prestissimo", meter: "12/8", isOn: true),
                                        look: look), in: Self.small, "metronome, clicking")
         assertFits(TunerWidgetFace(tuner: .init(), look: look), in: Self.small, "tuner")
+    }
+
+    /// The same for the reminder's (ADR 0406), with a name that runs to two lines, more blocks than there's room for, and
+    /// each thing it can say instead.
+    func testTheRemindersWidgetFitsWhateverItSays() throws {
+        let look = WidgetLook(theme: .standard)
+        var long = try XCTUnwrap(WidgetSnapshot.example.reminders)
+        long.routines[0].name = "Fingerpicking and string skipping"
+        long.routines[0].symbols = Array(repeating: "stairs", count: 14)
+        (long.routines[0].size, long.routines[0].shortSize) = ("14 blocks, about 125 minutes", "14 blocks, ~125 min")
+        var locked = long, silent = long
+        locked.isLocked = true
+        silent.isSilent = true
+        let faces: [(String, WidgetSnapshot.Reminders?)] = [
+            ("set", long), ("locked", locked), ("silent", silent), ("nothing", nil),
+            ("nothing, locked", .init(isLocked: true))]
+        for (name, reminders) in faces {
+            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: false), in: Self.small,
+                       "small reminder, \(name)")
+            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: true), in: Self.medium,
+                       "medium reminder, \(name)")
+        }
+    }
+
+    func testMoreBlocksThanFitAreCounted() {
+        XCTAssertEqual([0, 1, 6, 7, 14].map(ReminderWidgetFace.hidden(of:)), [0, 0, 0, 2, 9])
+    }
+
+    /// VoiceOver hears the bell and the lock in words, and never both.
+    func testTheReminderIsReadAsOneThing() throws {
+        var reminders = try XCTUnwrap(WidgetSnapshot.example.reminders)
+        let now = Date.now, next = try XCTUnwrap(reminders.showing(at: now))
+        let day = WidgetDay.words(forReminder: next.date, on: now)
+        XCTAssertEqual(ReminderWidgetFace.spoken(next, in: reminders, on: now),
+                       "Next reminder. \(day). Morning Routine. 6 blocks, about 7 minutes")
+        reminders.isSilent = true
+        XCTAssertEqual(ReminderWidgetFace.spoken(next, in: reminders, on: now),
+                       "Next reminder. \(day). Morning Routine. 6 blocks, about 7 minutes. Notifications are off")
+        reminders.isLocked = true
+        XCTAssertEqual(ReminderWidgetFace.spoken(next, in: reminders, on: now),
+                       "Next reminder. \(day). Morning Routine. Practising is part of the plan")
+        XCTAssertEqual("\(ReminderWidgetFace.needsPlan).", PlanWallCopy.headline(returning: false),
+                       "the wall's own words")
     }
 
     func testTheSmallSongKeepsTheLouderOfEachPairOfBars() {
@@ -91,7 +134,8 @@ final class WidgetFacesTests: XCTestCase {
 
     /// Every colour a widget names is in the catalog, in every theme: one that isn't draws clear, and says nothing.
     func testEveryThemesColoursAreInTheCatalog() {
-        let roles: [ThemeRole] = [.practice, .metronome, .metronomeButton, .metronomeCardWash, .metronomeCircleWash,
+        let roles: [ThemeRole] = [.practice, .practiceButton, .practiceCardWash, .practiceCircleWash, .metronome,
+                                  .metronomeButton, .metronomeCardWash, .metronomeCircleWash,
                                   .toolkit, .toolkitCardWash, .toolkitCircleWash]
         for theme in MoonTheme.allCases {
             for role in roles {

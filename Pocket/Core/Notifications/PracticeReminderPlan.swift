@@ -190,6 +190,9 @@ enum PracticeReminderPlan {
 
     // MARK: - Saying it
 
+    /// The routine's name, as the notification's title and the widget have it.
+    static func title(for name: String) -> String { name.isEmpty ? "Your routine" : name }
+
     /// "Next: Tuesday 18:00" — the one sentence that may name a time, and only for `Status.next`.
     /// The reminder footer and the Practice hub's routine cards (ADR 0257 D3) both print it, so the
     /// two cannot word the same appointment differently.

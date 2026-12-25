@@ -129,6 +129,8 @@ FIRST_VERSION = {
     "WidgetSnapshot.LastClick": "bpm marking meter",
     "WidgetSnapshot.LastSong": "id title artist practised bars loops",
     "WidgetSnapshot.LoopMark": "start end slot",
+    "WidgetSnapshot.RemindedRoutine": "id name size shortSize symbols schedule",
+    "WidgetSnapshot.Reminders": "routines isLocked isSilent",
     "WidgetSnapshot.TunerSetting": "line strings",
 }
 

@@ -314,6 +314,10 @@ changes it is you.
 
 Deleting a routine takes its reminder with it.
 
+The **Next reminder** widget keeps the next one on your [Home Screen](getting-started.md#on-your-home-screen). It stays up for
+an hour after its time, so **Start** is still there when you sit down. A crossed-out bell means notifications are off for Red
+Moon.
+
 **Settings ▸ Practice** holds two things about reminders, and neither of them sends anything.
 **Starting point for new reminders** is the days and time a *new* reminder begins from, so you set
 your week once instead of on every routine; it changes nothing you have already set, and there is no

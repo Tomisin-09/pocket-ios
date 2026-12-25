@@ -107,8 +107,14 @@ extension RoutineBlockLine {
 /// *5 blocks, about 7 minutes*. Counts every block, rests too, as the numbers down the list do.
 enum RoutineSizeLine {
     static func text(blocks: Int, minutes: Int) -> String {
-        let blocks = blocks == 1 ? "1 block" : "\(blocks) blocks"
-        guard minutes > 0 else { return blocks }
-        return "\(blocks), about \(minutes == 1 ? "1 minute" : "\(minutes) minutes")"
+        guard minutes > 0 else { return count(blocks) }
+        return "\(count(blocks)), about \(minutes == 1 ? "1 minute" : "\(minutes) minutes")"
     }
+
+    /// *5 blocks, ~7 min*, on a small widget (ADR 0406).
+    static func short(blocks: Int, minutes: Int) -> String {
+        minutes > 0 ? "\(count(blocks)), ~\(minutes) min" : count(blocks)
+    }
+
+    private static func count(_ blocks: Int) -> String { blocks == 1 ? "1 block" : "\(blocks) blocks" }
 }

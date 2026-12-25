@@ -33,8 +33,17 @@ enum WidgetTapSeed {
         case "tuner": return WidgetDoor.tuner.url
         case "song":
             return WidgetSnapshot(context: context, theme: .standard).song.flatMap { WidgetDoor.song($0.id).url }
+        case "routine": return morningRoutine(in: context).flatMap { WidgetDoor.routine($0).url }
+        case "start": return morningRoutine(in: context).flatMap { WidgetDoor.startRoutine($0).url }
+        case "practice": return WidgetDoor.practice.url
         default: return nil
         }
+    }
+
+    /// The starter routine, which the reminder's widget would name once it had a reminder.
+    private static func morningRoutine(in context: ModelContext) -> UUID? {
+        let stored = (try? context.fetch(FetchDescriptor<Routine>())) ?? []
+        return stored.first { $0.name == ReminderTapSeed.routines[0] }?.uid
     }
 }
 #endif

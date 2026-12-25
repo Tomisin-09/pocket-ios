@@ -38,6 +38,22 @@ extension HomeView {
                     root.openMetronome()
                 }
             }
+        case .routine(let uid): openRoutine(uid)
+        case .startRoutine(let uid):
+            // What a routine's ▶ does on the Practice hub, over Home. Closing it goes there.
+            guard let routine = storedRoutine(uid) else { return }
+            root.leaveFromOutside {
+                root.show(.home)
+                root.onceHomeIsClear { root.playingRoutine = routine }
+            }
+        case .practice:
+            root.leaveFromOutside {
+                guard !root.isClear(at: .practice) else { return }
+                // By way of Home. Going to Practice from Practice changes nothing, and a routine being played from its card
+                // would play on over it, with nothing left to ask about it.
+                root.show(.home)
+                root.onceHomeIsClear { root.show(.place(.practice)) }
+            }
         }
     }
 }

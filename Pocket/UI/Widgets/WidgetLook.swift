@@ -14,8 +14,10 @@ struct WidgetLook {
 
     /// A widget's words can't push it taller, so past this size they'd only be cut.
     static let largestText = DynamicTypeSize.xxxLarge
-    /// The same, for the two faces with something in every part of a small widget.
+    /// The same, for the faces with something in every part of the smallest phone's widget.
     static let largestTextWhenFull = DynamicTypeSize.xLarge
+    /// And for a second line under something larger, on those: it stays as it is, so what's over it can grow.
+    static let standardText = DynamicTypeSize.large
 }
 
 /// A filled shape behind a symbol or a letter.
@@ -46,7 +48,39 @@ struct WidgetBadge: View {
     }
 }
 
-/// The crescent, for a widget with nothing to say yet.
+/// A widget with nothing to say yet: the crescent, and what will be here. With a lock when it needs the plan.
+struct WidgetNothingYet: View {
+    let words: String
+    let look: WidgetLook
+    var isLocked = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                Crescent()
+                    .fill(look.color(.practice))
+                    .frame(width: 34, height: 34)
+                Spacer(minLength: 0)
+                if isLocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(look.color(.practice))
+                }
+            }
+            .widgetAccentable()
+            Spacer(minLength: 8)
+            Text(words)
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textPrimary)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isLocked ? "\(words). \(ReminderWidgetFace.needsPlan)" : words)
+    }
+}
+
+/// Red Moon's crescent.
 struct Crescent: Shape {
     func path(in rect: CGRect) -> Path {
         let side = min(rect.width, rect.height)

@@ -7,14 +7,16 @@ import XCTest
 final class WidgetDoorTests: XCTestCase {
 
     func testEachDoorReadsBackFromItsAddress() throws {
-        for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner] {
+        for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner,
+                     .routine(UUID()), .startRoutine(UUID()), .practice] {
             XCTAssertEqual(WidgetDoor(try XCTUnwrap(door.url)), door)
         }
     }
 
     func testOtherAddressesOpenNothing() throws {
         for address in ["https://redmoonpractice.com/r/abc", "file:///song/x", "other://metronome", "redmoon-widget://",
-                        "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song"] {
+                        "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song",
+                        "redmoon-widget://routine?id=binta", "redmoon-widget://start"] {
             XCTAssertNil(WidgetDoor(try XCTUnwrap(URL(string: address))), address)
         }
     }
@@ -90,6 +92,20 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertEqual(opened, 1, "it opened by itself long after the tap")
     }
 
+    /// With no reminder set, its widget opens Practice, and leaves it alone if that's what's on screen (ADR 0406 D3).
+    func testPracticeIsClearWithNothingOverIt() {
+        let root = RootNavigation(), stack = UINavigationController(rootViewController: UIViewController())
+        root.stack = stack
+        XCTAssertFalse(root.isClear(at: .practice), "Home is")
+        root.path = [.practice]
+        stack.pushViewController(UIViewController(), animated: false)
+        XCTAssertTrue(root.isClear(at: .practice))
+        XCTAssertFalse(root.isClear(at: .metronome))
+        XCTAssertFalse(root.isHomeClear)
+        stack.pushViewController(UIViewController(), animated: false)
+        XCTAssertFalse(root.isClear(at: .practice), "a page of Practice's is open over it")
+    }
+
     func testTheClickAskedForIsTakenOnce() {
         let root = RootNavigation()
         XCTAssertNil(root.takeClickRequest())
@@ -133,6 +149,24 @@ final class WidgetDoorTests: XCTestCase {
         root.showingMetronome = true
         XCTAssertEqual(doors.map(root.answer(to:)), [.comeForward, .clickHere, .open])
         XCTAssertEqual(root.answer(to: .song("another")), .open)
+    }
+
+    /// The reminder's (ADR 0406 D3). Its page has nothing to open while you're in the routine, like its notification. Start has
+    /// nothing to do only while it's being played.
+    func testARoutineAlreadyOpenIsLeftAlone() {
+        let root = RootNavigation(), uid = UUID(), screen = UUID()
+        let page = WidgetDoor.routine(uid), start = WidgetDoor.startRoutine(uid)
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.open, .open])
+        root.hold(screen, asking: nil, in: uid) {}                              // reading its page
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .open])
+        root.hold(screen, asking: .unsaved("Changes."), in: uid) {}             // editing it
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .open])
+        root.hold(screen, asking: .routine, in: uid) {}                         // playing it
+        XCTAssertEqual([page, start].map(root.answer(to:)), [.nothing, .nothing])
+        XCTAssertEqual([WidgetDoor.routine(UUID()), .startRoutine(UUID())].map(root.answer(to:)), [.open, .open])
+        root.isReceiving = true
+        XCTAssertEqual([WidgetDoor.routine(UUID()), .startRoutine(UUID()), .practice].map(root.answer(to:)),
+                       [.nothing, .nothing, .nothing])
     }
 
     /// Home appears on the way, and holds back its invitation and its App Store question until the tool has been.

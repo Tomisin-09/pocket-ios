@@ -79,6 +79,19 @@ takes a second one to save. Seen on the iPhone 17 at the usual text size; it has
 in. `scrollsIntoViewWhenFocused` lifts the field clear of the keyboard, but not the row under it.
 `SongNotesUITests` puts the keyboard away first. Other forms with a button beside the ✓ haven't been checked.
 
+## A reminder switched on while iOS is still asking never rings (found 2026-12-25, on main)
+
+Switch on **Remind me** for the first time and iOS asks about notifications. Leave Red Moon while it's asking and iOS keeps
+no answer. The reminder stays on, nothing rings, and Red Moon goes on saying when it's next, on the routine's page, on its
+card in Practice, in Settings and on the *Next reminder* widget. Only the page you left says *Notifications are off*, until
+it's opened again. Seen on the simulator, iOS 26.5, whose log has the question and no answer after it.
+
+**Why:** a permission that was never given counts as given. `ReminderSection`, `PracticeReminderSection`,
+`PracticeReminderPlan.status` and `WidgetHost` each ask only whether it's `.denied`.
+
+**The change:** a reminder that's on and was never allowed is one that isn't delivered, in all four at once. Its note offers to
+ask again, since iOS still can. The Settings app is the way back from a *no*, and this isn't one.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -2118,12 +2131,11 @@ Written before any of it was built. Two facts made this cheaper than it looked, 
 
 ## The widgets that are left (ADR 0396, 2026-12-24)
 
-The last song, the Metronome and the Tuner are built, with Control Center buttons for the two tools. What was parked here
-until then, the cost of a second target, is paid. Left, in the order the mock-up drew them:
+The last song, the Metronome, the Tuner and the next reminder are built, with Control Center buttons for the two tools. What
+was parked here until then, the cost of a second target, is paid. Left, in the order the mock-up drew them:
 
-- **The next reminder**, small and medium, on the plan: what's next, when, and its blocks. It draws a lock for anyone who
-  isn't on it (0186 D10), so `WidgetSnapshot` needs the plan's standing, as `ShareOwnerSnapshot` has, and a new file when it
-  changes.
+- ~~**The next reminder**, small and medium, on the plan~~: built (ADR 0406). Left out of it: coming to the top of a Smart
+  Stack at its time, and a routine picked by hand.
 - ~~**The click from Control Center with the app closed**~~: built (ADR 0405). What it leaves open is a small player along the
   bottom of every screen, for a click that's going while you're somewhere else in Red Moon.
 - **Lock Screen widgets** round the clock.

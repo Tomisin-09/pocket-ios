@@ -61,9 +61,11 @@ final class LeavingHeldWorkTests: XCTestCase {
     func testWhatStandsOverHomeClosesWithNothingToLose() {
         let root = RootNavigation(), reminder = Reminder()
         root.playingShared = Song.sample()
+        root.playingRoutine = Routine(name: "Started from its widget")
         root.showingMetronome = true
         reminder.tap(root)
         XCTAssertNil(root.playingShared)
+        XCTAssertNil(root.playingRoutine)
         XCTAssertFalse(root.showingMetronome)
         XCTAssertEqual(reminder.went, 1)
     }

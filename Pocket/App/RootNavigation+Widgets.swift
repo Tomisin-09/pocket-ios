@@ -17,6 +17,9 @@ extension RootNavigation {
         case .song(let id): return isShowing(song: id) ? .comeForward : .open
         case .metronome: return isShowingMetronome ? .clickHere : .open
         case .tuner: return isShowingTuner ? .nothing : .open
+        case .routine(let uid): return isBusy(with: uid) ? .nothing : .open
+        case .startRoutine(let uid): return isPlaying(uid) ? .nothing : .open
+        case .practice: return .open
         }
     }
 
@@ -47,9 +50,15 @@ extension RootNavigation {
         }
     }
 
-    var isHomeClear: Bool {
+    var isHomeClear: Bool { isClear(above: 0) }
+
+    /// Whether this place is what's on screen, with nothing over it.
+    func isClear(at place: HomePlace) -> Bool { path == [place] && isClear(above: 1) }
+
+    /// Whether nothing is open above the first `places` pages after Home: no page, no sheet and no cover.
+    private func isClear(above places: Int) -> Bool {
         guard let stack else { return true }    // before the first screen has been drawn there's nothing over it
-        return stack.presentedViewController == nil && stack.viewControllers.count <= 1
+        return stack.presentedViewController == nil && stack.viewControllers.count <= places + 1
             && stack.transitionCoordinator == nil
     }
 }

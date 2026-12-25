@@ -88,10 +88,12 @@ here.
 
 ## On your Home Screen
 
-Red Moon has three widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to
+Red Moon has four widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to
 add a widget, and look for Red Moon.
 
 - **Last song**, small or medium: the song you practised last, with its waveform and its loops. Tap it to go back to it.
+- **Next reminder**, small or medium: the routine your next [reminder](routines.md#reminding-yourself) is for, when, and how
+  long it takes. Tap it to open the routine. On the medium one, **Start** plays it. This one is part of the plan.
 - **Metronome**: the tempo and time signature it last played. **▶** starts the click, just as you left it, without opening Red
   Moon, and **■** stops it. Tap anywhere else on it to open the metronome with the click going.
 - **Tuner**: how the tuner is set. Tap it to tune.
@@ -100,7 +102,7 @@ On iOS 18 and later, **Metronome** and **Tuner** are also buttons you can add to
 button. **Metronome** starts and stops the click without opening Red Moon. **Tuner** opens the tuner.
 
 If you're in the middle of something a tap would lose, like an exercise you're writing or a routine you're playing, Red Moon
-asks first. The widgets wear your [moon theme](reference/settings.md), and are free.
+asks first. The widgets wear your [moon theme](reference/settings.md). All of them but **Next reminder** are free.
 
 ## Your first session, in three moves
 

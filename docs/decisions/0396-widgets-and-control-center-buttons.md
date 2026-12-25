@@ -8,6 +8,9 @@
 - **Amends:** ADR 0186 — **D8**: a widget ships, and the first three aren't the reminder's. **D9** is built as written: the store
   doesn't move, and the app writes a small file. **D10** has nothing to lock yet: all three open things that are free.
   **D11** stands.
+- **Amended by:** ADR 0406 (2026-12-25) — **D1**: a fourth widget, *Next reminder*, on the plan. **D2**: the file also carries
+  the routines with a reminder, whether the plan is on and whether notifications are off. **D4**: its taps lead to a routine's
+  page, to the routine playing, or to Practice.
 - **Amended by:** ADR 0405 (2026-12-25) — **D5**: the Metronome's Control Center button is a switch that starts and stops the
   click and opens nothing. **D4**: so is the widget's ▶; the rest of the widget opens the Metronome as D4 says. **D2**: whether
   the click is going is written as it changes. The Tuner's button, the song's widget and everything else here stand.
@@ -87,7 +90,7 @@ manual's check read them, and it's embedded in the app, so CI builds it. **It ne
 
 ## Not decided here
 
-- **The next reminder**, on the plan, which the mock-up has second. It needs 0186 D10's lock.
+- **The next reminder**, on the plan, which the mock-up has second. It needs 0186 D10's lock. *(Decided in 0406.)*
 - **The click started and stopped from Control Center** with the app left closed. *(Decided in 0405.)*
 - **Lock Screen widgets** around the clock, and a song picked by hand in place of the last one.
 - **Whether the Metronome itself should open where it was left.** Now that it's kept, it could.

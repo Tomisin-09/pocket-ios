@@ -235,10 +235,14 @@ targets:
       # What they say, where a tap leads, and what a Control Center button does.
       - path: Pocket/Core/Widgets/WidgetSnapshot.swift
       - path: Pocket/Core/Widgets/WidgetSnapshot+Example.swift
+      - path: Pocket/Core/Widgets/WidgetSnapshot+Reminders.swift
       - path: Pocket/Core/Widgets/WidgetDay.swift
       - path: Pocket/Core/Widgets/WidgetDoor.swift
       - path: Pocket/Core/Widgets/OpenToolIntent.swift
       - path: Pocket/Core/Widgets/ClickIntents.swift
+      # When a reminder goes off (ADR 0406): the rule the notification itself is scheduled by.
+      - path: Pocket/Core/Notifications/PracticeReminderPlan.swift
+      - path: Pocket/Core/Notifications/NotificationPermission.swift
       - path: Pocket/Core/Sharing/ShareContainer.swift
       # How they're drawn, which the app compiles too so a test can look at one.
       - path: Pocket/UI/Widgets

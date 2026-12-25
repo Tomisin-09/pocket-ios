@@ -2240,11 +2240,14 @@ Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
   `PocketWidgets`, embedded like `PocketShare`. The store doesn't move and the extension links no SwiftData: `WidgetHost`
   writes `WidgetSnapshot` to `Widgets/widgets.json` in the App Group when the app goes to the background, and asks
   WidgetKit to draw again only when it says something new. Timelines hold one entry per midnight for a week, because the
-  day is the only thing that moves without the app. Going the other way, a widget's `widgetURL` arrives at
+  day is the only thing that moves without the app. The reminder's (ADR 0406) also has one as each reminder goes off and one an
+  hour later: the file holds the days and times, and `WidgetSnapshot.Reminders` works out which is showing, through
+  `PracticeReminderPlan`, which both targets compile. Going the other way, a widget's `widgetURL` arrives at
   `PracticeReceiveHost`'s `onOpenURL` and a Control Center button's intent runs in the app; both leave a `WidgetDoor` in
   `WidgetDoors`, and `HomeView+Widgets` opens it through `RootNavigation.leaveFromOutside`, once `answer(to:)` has said
   what the tap comes to with the app as it stands. On a phone the Metronome is a cover, so it waits until nothing else is
-  presented (`onceHomeIsClear`).
+  presented (`onceHomeIsClear`). Practice, for a reminder's widget with none set, goes by Home as well, because writing the path
+  the stack already has leaves a cover of the hub's own standing (`isClear(at:)` says when there's nothing to do).
 - **The click with no screen (`LoneClick`, ADR 0405).** The Metronome widget's toggle and its Control Center switch run an
   `AudioPlaybackIntent`, which iOS performs in the app's process, launching it in the background if it has to. The intents are
   compiled into both targets and only call `ClickSwitch.flip`, which `PocketApp.init` connects to `LoneClick.shared`: the open

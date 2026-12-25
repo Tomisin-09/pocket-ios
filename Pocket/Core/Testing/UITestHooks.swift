@@ -155,8 +155,9 @@ enum UITestHooks {
     /// `-seedPuzzlesRoutine`, every return after that taps one for *Puzzles routine*. A UI test can't be sure of
     /// a real banner. Read app-side through `ReminderTapSeed`.
     static let tapReminderOnReturnArgument = "-tapReminderOnReturn"
-    /// `-tapWidget <song|metronome|tuner>`: at launch, that widget has just been tapped (ADR 0396 D4), and
-    /// `-tapWidgetOnReturn` the same on each return from the background. A UI test can't be sure of the Home Screen.
+    /// `-tapWidget <song|metronome|tuner|routine|start|practice>`: at launch, that widget has just been tapped (ADR 0396 D4),
+    /// and `-tapWidgetOnReturn` the same on each return from the background. The last three are the reminder's: its routine,
+    /// its Start, and one with nothing set (ADR 0406). A UI test can't be sure of the Home Screen.
     /// Read app-side through `WidgetTapSeed`.
     static let tapWidgetArgument = "-tapWidget"
     static let tapWidgetOnReturnArgument = "-tapWidgetOnReturn"
