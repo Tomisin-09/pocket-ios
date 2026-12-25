@@ -52,19 +52,20 @@ struct WidgetBadge: View {
 struct WidgetNothingYet: View {
     let words: String
     let look: WidgetLook
+    var ink = ThemeRole.practice
     var isLocked = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top) {
                 Crescent()
-                    .fill(look.color(.practice))
+                    .fill(look.color(ink))
                     .frame(width: 34, height: 34)
                 Spacer(minLength: 0)
                 if isLocked {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(look.color(.practice))
+                        .foregroundStyle(look.color(ink))
                 }
             }
             .widgetAccentable()

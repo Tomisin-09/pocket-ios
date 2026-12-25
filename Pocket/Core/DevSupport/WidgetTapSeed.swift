@@ -36,8 +36,21 @@ enum WidgetTapSeed {
         case "routine": return morningRoutine(in: context).flatMap { WidgetDoor.routine($0).url }
         case "start": return morningRoutine(in: context).flatMap { WidgetDoor.startRoutine($0).url }
         case "practice": return WidgetDoor.practice.url
+        case "puzzle":
+            return puzzle(.nameTheNote, in: context) { $0.line == "Fret 3 on the low E string." }
+        case "planPuzzle": return puzzle(.twoNotes, in: context) { _ in true }
         default: return nil
         }
+    }
+
+    /// One of `puzzle`'s questions, among those made as `WidgetHost` makes them.
+    private static func puzzle(_ puzzle: WidgetPuzzle, in context: ModelContext,
+                               where isWanted: (WidgetPuzzles.Question) -> Bool) -> URL? {
+        var generator = SystemRandomNumberGenerator()
+        let puzzles = WidgetPuzzles.refreshed(nil, answers: .init(), offering: [puzzle], from: .init(in: context),
+                                              using: &generator)
+        guard let folder = WidgetSnapshot.folder(), (try? puzzles.write(to: folder)) != nil else { return nil }
+        return puzzles.decks[0].questions.first(where: isWanted).flatMap { WidgetDoor.puzzle($0.id).url }
     }
 
     /// The starter routine, which the reminder's widget would name once it had a reminder.

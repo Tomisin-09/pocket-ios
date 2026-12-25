@@ -20,6 +20,7 @@ extension RootNavigation {
         case .routine(let uid): return isBusy(with: uid) ? .nothing : .open
         case .startRoutine(let uid): return isPlaying(uid) ? .nothing : .open
         case .practice: return .open
+        case .puzzle: return askingPuzzles.isEmpty ? .open : .nothing
         }
     }
 
@@ -62,7 +63,7 @@ extension RootNavigation {
     /// Whether something does, or is about to: a cover has been asked for, or a widget's tap is closing one to open the next.
     var isTaken: Bool {
         !isUncovered || isOpeningTool || isAskingFirst
-            || showingMetronome || playingShared != nil || playingRoutine != nil
+            || showingMetronome || playingShared != nil || playingRoutine != nil || playingPuzzles != nil
     }
 
     /// Returns once nothing has for two looks in a row, since one sheet can close to make way for another.
@@ -90,6 +91,21 @@ extension View {
 
     /// Says a tuner of Home's own is, for as long as it is.
     func showsTuner() -> some View { modifier(ShowsTuner()) }
+
+    /// Says a round of puzzles has a question up, for as long as it has.
+    func asksPuzzles(_ isAsking: Bool) -> some View { modifier(AsksPuzzles(isAsking: isAsking)) }
+}
+
+private struct AsksPuzzles: ViewModifier {
+    let isAsking: Bool
+    @State private var id = UUID()
+    @Environment(RootNavigation.self) private var root: RootNavigation?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: isAsking, initial: true) { root?.puzzles(on: id, areAsking: isAsking) }
+            .onDisappear { root?.puzzles(on: id, areAsking: false) }
+    }
 }
 
 private struct ShowsTuner: ViewModifier {

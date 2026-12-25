@@ -137,6 +137,20 @@ final class BrandColorContrastTests: XCTestCase {
         }
     }
 
+    /// The puzzle's widget says right or wrong on the Toolkit's wash (ADR 0407), in the same two colours. Both stand beside
+    /// a bold headline, large enough for 3 : 1. **Next** is the background's colour on the Toolkit's button.
+    func testThePuzzleWidgetsAnswerReadsOnItsCard() {
+        eachLook { scheme, theme in
+            let look = WidgetLook(theme: theme), wash = look.color(.toolkitCardWash)
+            for mark in [PocketColor.confirmText, PocketColor.wrongMark] {
+                XCTAssertGreaterThanOrEqual(ratio(mark, on: wash, scheme, theme), 3, "\(theme.name), \(scheme)")
+            }
+            XCTAssertGreaterThanOrEqual(ratio(PocketColor.textPrimary, on: wash, scheme, theme), 4.5)
+            let next = ratio(PocketColor.background, on: look.color(.toolkitButton), scheme, theme)
+            XCTAssertGreaterThanOrEqual(next, 4.5, "Next, \(theme.name), \(scheme)")
+        }
+    }
+
     /// The answer card: `surfaceStandard`, ink at its opacity, over the background, composited in sRGB.
     private func answerCard(_ scheme: ColorScheme, _ theme: MoonTheme) -> RGBComponents {
         var environment = EnvironmentValues()

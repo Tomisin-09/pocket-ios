@@ -8,7 +8,7 @@ final class WidgetDoorTests: XCTestCase {
 
     func testEachDoorReadsBackFromItsAddress() throws {
         for door in [WidgetDoor.song(UUID().uuidString), .song("a/b?c=d&e #50% é"), .metronome, .tuner,
-                     .routine(UUID()), .startRoutine(UUID()), .practice] {
+                     .routine(UUID()), .startRoutine(UUID()), .practice, .puzzle(UUID())] {
             XCTAssertEqual(WidgetDoor(try XCTUnwrap(door.url)), door)
         }
     }
@@ -16,7 +16,7 @@ final class WidgetDoorTests: XCTestCase {
     func testOtherAddressesOpenNothing() throws {
         for address in ["https://redmoonpractice.com/r/abc", "file:///song/x", "other://metronome", "redmoon-widget://",
                         "redmoon-widget://journal", "redmoon-widget://song?id=", "redmoon-widget://song",
-                        "redmoon-widget://routine?id=binta", "redmoon-widget://start"] {
+                        "redmoon-widget://routine?id=binta", "redmoon-widget://start", "redmoon-widget://puzzle"] {
             XCTAssertNil(WidgetDoor(try XCTUnwrap(URL(string: address))), address)
         }
     }
@@ -167,6 +167,21 @@ final class WidgetDoorTests: XCTestCase {
         root.isReceiving = true
         XCTAssertEqual([WidgetDoor.routine(UUID()), .startRoutine(UUID()), .practice].map(root.answer(to:)),
                        [.nothing, .nothing, .nothing])
+    }
+
+    /// A round that's asking something stays as it is (ADR 0407 D4). One that's over, or gone, is no reason not to open another.
+    func testARoundOfPuzzlesIsLeftAlone() {
+        let root = RootNavigation(), door = WidgetDoor.puzzle(UUID()), list = UUID(), block = UUID()
+        XCTAssertEqual(root.answer(to: door), .open)
+        root.puzzles(on: list, areAsking: true)
+        root.puzzles(on: block, areAsking: true)
+        XCTAssertEqual(root.answer(to: door), .nothing)
+        root.puzzles(on: list, areAsking: false)
+        XCTAssertEqual(root.answer(to: door), .nothing)
+        root.puzzles(on: block, areAsking: false)
+        XCTAssertEqual(root.answer(to: door), .open)
+        root.isReceiving = true
+        XCTAssertEqual(root.answer(to: door), .nothing)
     }
 
     /// Home appears on the way, and holds back its invitation and its App Store question until the tool has been.

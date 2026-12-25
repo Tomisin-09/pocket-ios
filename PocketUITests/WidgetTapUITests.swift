@@ -7,14 +7,6 @@ import XCTest
 /// for the microphone, and the prompt would outlive the test.
 final class WidgetTapUITests: UITestCase {
 
-    @MainActor
-    private func tapWidget(in app: XCUIApplication) { leaveAndComeBack(to: app) }
-
-    @MainActor
-    private func launch(tapping widget: String, and more: String...) -> XCUIApplication {
-        launchApp(extraArguments: [UITestHooks.tapWidgetOnReturnArgument, widget] + more)
-    }
-
     /// An exercise of the player's own, half written in its sheet. By its words: a field stops answering to its placeholder
     /// once it holds some.
     @MainActor

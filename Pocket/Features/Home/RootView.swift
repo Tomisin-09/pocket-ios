@@ -18,6 +18,8 @@ struct RootView: View {
         .fullScreenCover(item: $root.playingRoutine) { routine in
             PlanGated(.routine, presentation: .modal) { RoutinePlayerView(routine: routine) }
         }
+        // A question tapped on the puzzle's widget (ADR 0407).
+        .fullScreenCover(item: $root.playingPuzzles) { PuzzlesFromWidgetView(model: $0) }
         // The inbound door for shared routines (ADR 0188 S2) — `.onOpenURL` plus the one
         // preview sheet both doors present. Tap-to-open can arrive on a cold launch with no
         // screen of the app's own on top, which is why it lives at the root at all.

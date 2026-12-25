@@ -7,9 +7,9 @@ import Foundation
 /// It holds only what they draw, already in the app's words, so a widget decides nothing and can't say
 /// something Home doesn't. No notes, no history, no other song.
 ///
-/// **A field added later must be optional.** A widget can meet a file an older Red Moon wrote, and one missing
-/// key fails the whole read. A file that can't be read draws as day one, until the app is next left.
-struct WidgetSnapshot: Codable, Equatable, Sendable {
+/// **A field added later must be optional** (`WidgetFile`). A file that can't be read draws as day one, until the app is
+/// next left.
+struct WidgetSnapshot: WidgetFile, Codable, Equatable, Sendable {
     static let fileName = "widgets.json"
 
     /// The moon theme the app draws in (ADR 0311).
@@ -72,25 +72,7 @@ extension WidgetSnapshot {
             .appending(path: "Widgets", directoryHint: .isDirectory)
     }
 
-    /// The snapshot in `folder`, or `nil` when there isn't one or it can't be read.
     static func read(from folder: URL) -> WidgetSnapshot? {
-        guard let data = try? Data(contentsOf: folder.appending(path: fileName)) else { return nil }
-        return try? JSONDecoder().decode(WidgetSnapshot.self, from: data)
-    }
-
-    /// Replace the snapshot in `folder`, unless it says all this already. `true` when it changed, which is when
-    /// the widgets need drawing again.
-    ///
-    /// Atomic, so a widget never reads half of one. The folder stays out of backups (0186 D9): it's worked out
-    /// again each time the app is left, and nobody misses a restored widget.
-    func write(to folder: URL) throws -> Bool {
-        guard Self.read(from: folder) != self else { return false }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        var unsaved = URLResourceValues()
-        unsaved.isExcludedFromBackup = true
-        var kept = folder
-        try kept.setResourceValues(unsaved)
-        try JSONEncoder().encode(self).write(to: folder.appending(path: Self.fileName), options: .atomic)
-        return true
+        data(in: folder).flatMap { try? JSONDecoder().decode(WidgetSnapshot.self, from: $0) }
     }
 }

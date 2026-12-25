@@ -62,6 +62,7 @@ struct QuizRoundView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { model.guitar.rest() }
         }
+        .asksPuzzles(!model.progress.isOver)
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
         .keepAwakeDuringPractice()   // a question can take a while to work out (ADR 0050)
     }

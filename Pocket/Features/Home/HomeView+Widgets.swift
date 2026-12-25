@@ -54,7 +54,21 @@ extension HomeView {
                 root.show(.home)
                 root.onceHomeIsClear { root.show(.place(.practice)) }
             }
+        case .puzzle(let question):
+            root.leaveFromOutside {
+                root.show(.home)
+                root.onceHomeIsClear { goOn(with: question) }
+            }
         }
+    }
+
+    /// A round that starts with the question the widget had up, or the list of puzzles where that can't be asked.
+    ///
+    /// When the tap is what started Red Moon, the App Store hasn't said yet whether there's a plan. Until it does nothing is
+    /// locked, here as on the list: the widget wouldn't have had the puzzle otherwise.
+    private func goOn(with question: UUID) {
+        root.playingPuzzles = WidgetRound.model(for: question, in: context, isLocked: plan.showsPlanLocks)
+        if root.playingPuzzles == nil { root.show(.place(.puzzles)) }
     }
 }
 

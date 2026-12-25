@@ -668,6 +668,7 @@ small branch of its own.
     ([Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)).
   - So the Duo's inner screen is **the same layout work as iPad**, building on ADR 0105's groundwork.
     The SDK move it needs is owed anyway: from April 2027, uploads must be built with the iOS 27 SDK.
+    With it, try a widget's **Edit Widget** on iOS 26 (ADR 0407, Consequences).
   - Nothing reads `UIScreen.main`, which Apple says it will deprecate. Nine idiom, orientation or
     size-class checks need reviewing.
 - **The Duo needs no sync.** It's one device with a big screen. An iPad without sync opens an empty
@@ -2131,13 +2132,15 @@ Written before any of it was built. Two facts made this cheaper than it looked, 
 
 ## The widgets that are left (ADR 0396, 2026-12-24)
 
-The last song, the Metronome, the Tuner and the next reminder are built, with Control Center buttons for the two tools. What
-was parked here until then, the cost of a second target, is paid. Left, in the order the mock-up drew them:
+The last song, the Metronome, the Tuner, the next reminder and a puzzle are built, with Control Center buttons for the two
+tools. What was parked here until then, the cost of a second target, is paid. Left, in the order the mock-up drew them:
 
 - ~~**The next reminder**, small and medium, on the plan~~: built (ADR 0406). Left out of it: coming to the top of a Smart
   Stack at its time, and a routine picked by hand.
 - ~~**The click from Control Center with the app closed**~~: built (ADR 0405). What it leaves open is a small player along the
   bottom of every screen, for a click that's going while you're somewhere else in Red Moon.
+- ~~**A puzzle**, small and medium, with Name the note free~~: built (ADR 0407). Left out of it: a question missed on the widget
+  coming back in a round, or the other way about, and the puzzles that need sound.
 - **Lock Screen widgets** round the clock.
 - **Whether the Metronome should open where it was left.** `LastPlayedClick` keeps it now, for the widget only.
 

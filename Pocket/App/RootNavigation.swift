@@ -19,6 +19,8 @@ final class RootNavigation {
     var playingShared: Song?
     /// A routine started from its widget, over Home (ADR 0406 D3).
     var playingRoutine: Routine?
+    /// A round of puzzles gone on with from the puzzle's widget, the same way (ADR 0407 D4).
+    var playingPuzzles: QuizRoundModel?
     /// The file importer behind both **+** buttons, Home's and the sidebar's.
     var importingSong = false
 
@@ -28,6 +30,8 @@ final class RootNavigation {
     private(set) var shownSongs: [UUID: String] = [:]
     /// The tuners on screen, the same way. `showsTuner` keeps it.
     private(set) var shownTuners: Set<UUID> = []
+    /// The rounds of puzzles with a question up, wherever they were started. `asksPuzzles` keeps it.
+    private(set) var askingPuzzles: Set<UUID> = []
     /// The click a widget asked for, until the Metronome takes it.
     private(set) var clickRequest: ClickRequest?
     /// Something that arrived is up, waiting for an answer: its preview, *Added*, or why it couldn't be opened.
@@ -133,6 +137,9 @@ final class RootNavigation {
     func songDisappeared(on id: UUID) { shownSongs[id] = nil }
     func tunerAppeared(on id: UUID) { shownTuners.insert(id) }
     func tunerDisappeared(on id: UUID) { shownTuners.remove(id) }
+    func puzzles(on id: UUID, areAsking: Bool) {
+        if areAsking { askingPuzzles.insert(id) } else { askingPuzzles.remove(id) }
+    }
 
     func callForSong() { songCalls += 1 }
 
@@ -210,6 +217,7 @@ final class RootNavigation {
         showingMetronome = false
         playingShared = nil
         playingRoutine = nil
+        playingPuzzles = nil
         guard path.isEmpty, let stack, stack.viewControllers.count > 2 else { return }
         stack.popToViewController(stack.viewControllers[1], animated: false)
     }

@@ -35,6 +35,7 @@ private struct WidgetHost: ViewModifier {
 
     private func write() {
         guard let folder = folder() else { return }
+        writePuzzles(in: folder)
         var snapshot = WidgetSnapshot(context: context, theme: theme)
         snapshot.click = LoneClick.shared.whatTheButtonsSay
         if let reminder {
@@ -50,6 +51,21 @@ private struct WidgetHost: ViewModifier {
             WidgetCenter.shared.reloadAllTimelines()
             // The switch in Control Center says the tempo too, and it isn't one of the timelines.
             if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: ClickButton.control) }
+        }
+    }
+
+    /// New questions for the puzzle's widget, when its puzzle has been set another way or it's half way through the ones it
+    /// has (ADR 0407 D2).
+    private func writePuzzles(in folder: URL) {
+        let before = WidgetPuzzles.read(from: folder)
+        var generator = SystemRandomNumberGenerator()
+        let puzzles = WidgetPuzzles.refreshed(
+            before, answers: PuzzleAnswers.read(from: folder) ?? PuzzleAnswers(),
+            offering: WidgetPuzzles.offered(planIsOn: plan.planIsOn, isKnown: plan?.hasResolved ?? true,
+                                            before: before),
+            from: WidgetPuzzles.Source(in: context), using: &generator)
+        if (try? puzzles.write(to: folder)) == true {
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetPuzzles.widget)
         }
     }
 }

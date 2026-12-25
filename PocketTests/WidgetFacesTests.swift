@@ -108,6 +108,124 @@ final class WidgetFacesTests: XCTestCase {
         return page
     }
 
+    /// And the puzzle's (ADR 0407), whatever it asks.
+    func testThePuzzlesWidgetFitsWhateverItAsks() throws {
+        let look = WidgetLook(theme: .standard)
+        for (name, showing) in try longestPuzzles() {
+            assertFits(PuzzleWidgetFace(showing: showing, look: look, isWide: false), in: Self.small, "small \(name)")
+            assertFits(PuzzleWidgetFace(showing: showing, look: look, isWide: true), in: Self.medium, "medium \(name)")
+        }
+        assertFits(PuzzleWidgetFace(showing: nil, look: look, isWide: false), in: Self.small, "small puzzle, none")
+        assertFits(PuzzleWidgetFace(showing: nil, look: look, isWide: true), in: Self.medium, "medium puzzle, none")
+    }
+
+    func testNothingThePuzzleSaysIsCut() throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("only from iOS 18 does a text say it was cut") }
+        let look = WidgetLook(theme: .standard)
+        for (name, showing) in try longestPuzzles() {
+            for text in [DynamicTypeSize.xSmall, .large, .accessibility5] {
+                for (size, isWide) in [(Self.small, false), (Self.medium, true)] {
+                    let face = PuzzleWidgetFace(showing: showing, look: look, isWide: isWide)
+                    let page = try drawn(face, in: size, text: text)
+                    XCTAssertGreaterThan(page.texts, 1, "it drew too little to tell")
+                    XCTAssertEqual(page.cut, 0, "\(isWide ? "medium" : "small") \(name) at \(text)")
+                }
+            }
+        }
+    }
+
+    /// The longest words each puzzle has on either neck, asked, answered right and answered wrong.
+    private func longestPuzzles() throws -> [(name: String, showing: WidgetPuzzles.Showing)] {
+        var settings = QuizSettings(), generator = SeededGenerator(seed: 5)
+        settings.nameTheNote = .everything
+        (settings.numbers, settings.numberKeys) = (.allSix, .all)
+        func longest(_ all: [WidgetPuzzles.Question], _ words: (WidgetPuzzles.Question) -> String) throws
+            -> WidgetPuzzles.Question {
+            try XCTUnwrap(all.max { words($0).count < words($1).count })
+        }
+        var found: [(name: String, showing: WidgetPuzzles.Showing)] = []
+        for instrument in Instrument.allCases {
+            let source = WidgetPuzzles.Source(settings: settings, instrument: instrument, spelling: .flats)
+            for puzzle in WidgetPuzzle.allCases {
+                let made = source.questions(for: puzzle, using: &generator)
+                for question in [try longest(made) { $0.wrong + ($0.line ?? "") },
+                                 try longest(made) { $0.choices.map(\.text).joined() }] {
+                    for pick in [nil, question.answer, (question.answer + 1) % question.choices.count] {
+                        found.append(("\(puzzle) on \(instrument), \(pick.map(String.init) ?? "asked")",
+                                      .init(question: question, pick: pick)))
+                    }
+                }
+            }
+        }
+        return found
+    }
+
+    /// What VoiceOver hears: the question, then whether that was right and what it is.
+    func testThePuzzleIsReadInWords() {
+        let question = WidgetPuzzles.Showing.example.question
+        func spoken(_ pick: Int?) -> String { PuzzleWidgetFace.spoken(.init(question: question, pick: pick)) }
+        XCTAssertEqual(spoken(nil), "Name this note. Fret 3 on the low E string.")
+        XCTAssertEqual(spoken(1), "Right. G. Fret 3 on the low E string.")
+        XCTAssertEqual(spoken(0), "Wrong. It's G. Fret 3 on the low E string.")
+    }
+
+    /// The small widget says everything in one go, so an answer that doesn't say what was asked comes after the question.
+    func testAnAnswerIsNeverReadWithoutWhatWasAsked() throws {
+        var generator = SeededGenerator(seed: 8)
+        for puzzle in WidgetPuzzle.allCases {
+            let question = try XCTUnwrap(WidgetPuzzles.Source().questions(for: puzzle, using: &generator).first)
+            for pick in question.choices.indices {
+                let spoken = PuzzleWidgetFace.spoken(.init(question: question, pick: pick))
+                XCTAssertTrue(spoken.contains(question.spoken), "\(puzzle): \(spoken)")
+                XCTAssertTrue(spoken.contains(pick == question.answer ? "Right. \(question.right)." : question.wrong),
+                              spoken)
+            }
+        }
+    }
+
+    /// A note takes the place of any marker it would cover part of: the middle one from the two middle strings, and at the
+    /// 12th fret each of the two from the strings on either side of it.
+    func testAMarkerStepsAsideForANoteBesideIt() {
+        func shown(_ string: Int, at fret: Int, of strings: Int = 6) -> [Int] {
+            WidgetNeck.Grid(neck: .init(strings: Array(repeating: "E", count: strings), muted: [], first: 7,
+                                        dots: [.init(string: string, fret: fret, role: .asked, answer: "E")]),
+                            size: CGSize(width: 137, height: 116)).shownMarkers(at: fret)
+        }
+        XCTAssertEqual((0..<6).map { shown($0, at: 9) }, [[3], [3], [], [], [3], [3]])
+        XCTAssertEqual((0..<6).map { shown($0, at: 12) }, [[2, 4], [4], [4], [2], [2], [2, 4]])
+        XCTAssertEqual((0..<4).map { shown($0, at: 12, of: 4) }, [[3], [3], [1], [1]])
+        XCTAssertEqual(shown(2, at: 8), [], "there's no marker at the 8th")
+    }
+
+    /// Every note stands on its own string between its own two wires, inside the picture, on every six frets there are.
+    func testANoteStandsAtItsFret() {
+        for size in [CGSize(width: 137, height: 116), CGSize(width: 116, height: 84)] {
+            for first in 0...(QuizNeck.frets.upperBound - WidgetPuzzles.Neck.fretsShown + 1) {
+                let neck = WidgetPuzzles.Neck(strings: ["e", "B", "G", "D", "A", "E"], muted: [], first: first,
+                                              dots: [])
+                let grid = WidgetNeck.Grid(neck: neck, size: size)
+                var edge = WidgetNeck.Grid.letters
+                for fret in grid.frets {
+                    let column = grid.column(of: fret)
+                    XCTAssertEqual(column.lowerBound, edge, accuracy: 0.01, "fret \(fret) from \(first)")
+                    XCTAssertGreaterThan(column.upperBound - column.lowerBound, 13)
+                    edge = column.upperBound
+                    for string in grid.markers(at: fret) {
+                        let marker = grid.marker(at: fret, above: string)
+                        XCTAssertTrue(column.contains(marker.x))
+                        let between = (grid.middle(of: string - 1) + grid.middle(of: string)) / 2
+                        XCTAssertEqual(marker.y, between, accuracy: 0.01)
+                    }
+                    let isNumbered = first > 0 && [3, 5, 7, 9, 12].contains(fret)
+                    XCTAssertEqual(grid.number(at: fret)?.text, isNumbered ? "\(fret)" : nil)
+                }
+                XCTAssertEqual(edge, size.width, accuracy: 0.01)
+                XCTAssertGreaterThan(grid.middle(of: 0), 0)
+                XCTAssertLessThan(grid.middle(of: 5), size.height - (first > 0 ? WidgetNeck.Grid.numbers : 0))
+            }
+        }
+    }
+
     func testMoreBlocksThanFitAreCounted() {
         XCTAssertEqual([0, 1, 6, 7, 14].map(ReminderWidgetFace.hidden(of:)), [0, 0, 0, 2, 9])
     }
@@ -183,7 +301,7 @@ final class WidgetFacesTests: XCTestCase {
     func testEveryThemesColoursAreInTheCatalog() {
         let roles: [ThemeRole] = [.practice, .practiceButton, .practiceCardWash, .practiceCircleWash, .metronome,
                                   .metronomeButton, .metronomeCardWash, .metronomeCircleWash,
-                                  .toolkit, .toolkitCardWash, .toolkitCircleWash]
+                                  .toolkit, .toolkitButton, .toolkitCardWash, .toolkitCircleWash]
         for theme in MoonTheme.allCases {
             for role in roles {
                 XCTAssertNotNil(UIColor(named: theme.colorSet(role)), "\(theme) \(role)")

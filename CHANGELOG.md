@@ -42,6 +42,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Next reminder, a widget for the routine you've set one for** (ADR 0406). It shows the routine, when it's for and how long
   it takes, small or medium. The medium one shows its blocks and has a **Start** that plays it. A reminder stays up for an hour
   after its time. Tap anywhere else and the routine opens. Part of the plan.
+- **Puzzle, a widget that asks you a note** (ADR 0407). Tap one of four answers and it shows you the right one, without opening
+  Red Moon, and **Next** asks another. It asks what you've set Name the note to ask. The small one shows the question, and a tap
+  goes on with it in Red Moon. Free. On the plan it can ask Two notes or Numbers in a key instead: touch and hold it, then
+  choose **Edit Widget**.
 - **Loops someone sends you can go on the song you already have** (ADR 0395). When the song is one of yours, Red Moon asks:
   put them on your own, or **Add as a separate song** as before. Tick the loops and markers you want. If your recording is
   longer or shorter than theirs, **Check they line up** plays them on yours and moves them earlier or later until they sit
