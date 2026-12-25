@@ -8,10 +8,17 @@ final class QuizChordToneTests: XCTestCase {
     /// Open C, high e first: x32010.
     private let openC: [Int?] = [0, 1, 0, 2, 3, nil]
 
-    func testTheChordsAreTheMockupsTwentySixAndEveryRingedNoteIsOneOfTheAnswers() throws {
+    /// Each quick pick, a few chips on their own, and the kinds the puzzles began with.
+    static var kindsToTry: [ChordKinds] {
+        [.majorAndMinor, .sevenths, .suspended, .allFive, .all]
+            + [[.sus2], [.sus4], [.min7], [.major, .sus4]].compactMap(ChordKinds.init)
+    }
+
+    func testTheChordsAreTheMockupsAndTheSuspendedOnesAndEveryRingedNoteIsOneOfTheAnswers() throws {
         let chords = ChordToneQuestion.chords
-        XCTAssertEqual(chords.count, 26)
-        XCTAssertEqual(Set(chords.map { "\($0.root) \($0.quality.rawValue)" }).count, 26, "none twice")
+        XCTAssertEqual(chords.count, 36, "the mockup's twenty-six, and ten suspended (ADR 0404 D5)")
+        XCTAssertEqual(chords.filter { ChordKinds.suspended.contains($0.quality) }.count, 10)
+        XCTAssertEqual(Set(chords.map { "\($0.root) \($0.quality.rawValue)" }).count, 36, "none twice")
         for chord in chords {
             let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
             XCTAssertEqual(frets.count, 6)
@@ -48,9 +55,10 @@ final class QuizChordToneTests: XCTestCase {
         XCTAssertGreaterThan(dMajorSeven.compactMap { $0 }.max() ?? 0, 5, "the case that found it still reaches past 5")
     }
 
-    func testItAsksTheKindsPickedNeverTheChordJustAskedNorARingedNoteTheRoundHasAsked() {
+    /// A tone is as likely as the others to the end, so one that few strings ring can come again on a string it's had.
+    func testItAsksTheKindsPickedNeverTheChordJustAskedAndARingedNoteAgainOnlyOnceItsToneHasRunOut() {
         var generator = SeededGenerator(seed: 11)
-        for kinds in ChordKinds.allCases {
+        for kinds in Self.kindsToTry {
             var asked: [ChordToneQuestion] = []
             var qualities = Set<ChordGrip.Quality>()
             for index in 0..<60 {
@@ -60,7 +68,10 @@ final class QuizChordToneTests: XCTestCase {
                 XCTAssertTrue(ChordToneQuestion.chords.contains { $0.root == made.root && $0.quality == made.quality })
                 XCTAssertEqual(made.frets, ProgressionResolver.shape(root: made.root, quality: made.quality).frets)
                 XCTAssertNotNil(made.frets[made.ringed], "the ringed string sounds")
-                XCTAssertFalse(asked.contains(made), "asked again in the round")
+                if asked.contains(made) {
+                    let left = everyRing(like: made).filter { !asked.contains($0) }
+                    XCTAssertTrue(left.allSatisfy { $0.root == asked.last?.root }, "\(made) again, and never \(left)")
+                }
                 if let last = asked.last {
                     XCTAssertFalse(last.root == made.root && last.quality == made.quality, "the chord just asked")
                 }
@@ -71,6 +82,59 @@ final class QuizChordToneTests: XCTestCase {
         }
         XCTAssertEqual(ChordKinds.majorAndMinor.qualities, [.major, .minor])
         XCTAssertEqual(ChordKinds.sevenths.qualities, [.dom7, .maj7, .min7])
+    }
+
+    /// Each ringed note of the same tone, in every chord of the same kind.
+    private func everyRing(like made: ChordToneQuestion) -> [ChordToneQuestion] {
+        ChordToneQuestion.chords.filter { $0.quality == made.quality }.flatMap { chord in
+            let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
+            return frets.indices.filter { frets[$0] != nil }.map {
+                ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets, ringed: $0)
+            }
+        }
+        .filter { $0.tone == made.tone }
+    }
+
+    /// ADR 0404 D5: a sus chord has a 2nd or a 4th where the 3rd was, and its shape rings one.
+    func testTheSuspendedChordsHaveA2ndOrA4thAndNo3rd() {
+        XCTAssertEqual(ChordTone.of(.sus2), [.root, .second, .fifth])
+        XCTAssertEqual(ChordTone.of(.sus4), [.root, .fourth, .fifth])
+        for chord in ChordToneQuestion.chords where ChordKinds.suspended.contains(chord.quality) {
+            let frets = ProgressionResolver.shape(root: chord.root, quality: chord.quality).frets
+            let question = ChordToneQuestion(root: chord.root, quality: chord.quality, frets: frets,
+                                             ringed: frets.firstIndex { $0 != nil } ?? 0)
+            XCTAssertEqual(question.tonesInShape, Set(ChordTone.of(chord.quality)), "\(chord): the shape has all three")
+            XCTAssertLessThanOrEqual(frets.compactMap { $0 }.max() ?? 0, 5, "\(chord): as low as the others")
+        }
+        let line = QuizCopy.suspendedLine(root: 9, quality: .sus4, preference: .sharps)
+        XCTAssertEqual(line, "Asus4: the 4th stands in for the 3rd, and wants to fall to it.")
+        XCTAssertEqual(QuizCopy.suspendedLine(root: 9, quality: .sus2, preference: .sharps),
+                       "Asus2: the 2nd stands in for the 3rd, so it's neither major nor minor.")
+        XCTAssertNil(QuizCopy.suspendedLine(root: 9, quality: .minor, preference: .sharps))
+    }
+
+    /// The kinds are kept as the words an earlier build wrote where it could have written them, and never none.
+    func testTheKindsAreKeptAsAnEarlierBuildWroteThemAndNeverNone() throws {
+        func read(_ json: String) throws -> ChordKinds {
+            try JSONDecoder().decode(ChordKinds.self, from: Data(json.utf8))
+        }
+        XCTAssertEqual(try read(#""majorAndMinor""#), .majorAndMinor)
+        XCTAssertEqual(try read(#""sevenths""#), .sevenths)
+        XCTAssertEqual(try read(#""allFive""#), .allFive)
+        XCTAssertThrowsError(try read(#""aLaterSet""#))
+        XCTAssertThrowsError(try read(#"["aLaterKind"]"#))
+        XCTAssertEqual(try read(#"["sus4","aLaterKind","major"]"#).qualities, [.major, .sus4], "in the sheet's order")
+        for kinds in Self.kindsToTry {
+            let json = try XCTUnwrap(String(bytes: JSONEncoder().encode(kinds), encoding: .utf8))
+            XCTAssertEqual(try read(json), kinds)
+            let isWord = [.majorAndMinor, .sevenths, .allFive].contains(kinds)
+            XCTAssertEqual(json.hasPrefix("["), !isWord, "\(json): an earlier build reads its own words")
+        }
+        XCTAssertNil(ChordKinds([]))
+        XCTAssertNil(ChordKinds([.fifth]), "no puzzle asks about a power chord")
+        XCTAssertNil(try XCTUnwrap(ChordKinds([.sus2])).flipping(.sus2), "never none")
+        XCTAssertEqual(ChordKinds.sevenths.flipping(.major)?.qualities, [.major, .dom7, .maj7, .min7])
+        XCTAssertEqual(ChordKinds.sevenths.flipping(.maj7)?.qualities, [.dom7, .min7])
     }
 
     func testTheRingedNotesToneIsTheAnswer() {
@@ -91,7 +155,8 @@ final class QuizChordToneTests: XCTestCase {
         XCTAssertEqual(ChordTone.of(.maj7), [.root, .third, .fifth, .seventh])
         XCTAssertEqual(ChordTone(semitonesAboveRoot: -1), .seventh)
         XCTAssertEqual(ChordTone(semitonesAboveRoot: 15), .flatThird)
-        XCTAssertNil(ChordTone(semitonesAboveRoot: 2), "a 9th is none of them")
+        XCTAssertEqual(ChordTone(semitonesAboveRoot: 14), .second)
+        XCTAssertNil(ChordTone(semitonesAboveRoot: 8), "a ♯5th is none of them")
     }
 
     func testHearItPlaysTheChordThenTheNoteAndByEarThatIsTheQuestion() {

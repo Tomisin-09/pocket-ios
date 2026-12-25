@@ -1,9 +1,9 @@
 import SwiftData
 import SwiftUI
 
-/// **Puzzles** (ADR 0378 D3, ADR 0379), from Home's Learn section: the eleven puzzles in three groups. Tick
-/// one, or a few to mix them, pick how many questions, and start. The list remembers the ticks, each puzzle's
-/// settings and the length. Name the note is free; without the plan the ten others draw the lock, a stored
+/// **Puzzles** (ADR 0378 D3, ADR 0379, ADR 0404), from Home's Learn section: the puzzles in their four groups.
+/// Tick one, or a few to mix them, pick how many questions, and start. The list remembers the ticks, each
+/// puzzle's settings and the length. Name the note is free; without the plan the others draw the lock, a stored
 /// tick on one is kept but never reaches a round, and its tick and lock open the wall, titled with the puzzle
 /// (D9). *Save as exercise*, here or at a round's end, keeps the round as a Puzzles exercise (ADR 0380 D2).
 struct QuizzesView: View {

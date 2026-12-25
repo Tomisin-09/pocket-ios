@@ -79,7 +79,7 @@ final class QuizExerciseTests: XCTestCase {
         }
     }
 
-    /// 0378 D8's list, and the three ADR 0380 D4 adds for 0379's puzzles.
+    /// 0378 D8's list, the three ADR 0380 D4 adds for 0379's puzzles, and the scales' (ADR 0404 D6).
     func testEachPuzzleWorksOnWhatItAsks() {
         XCTAssertEqual(Quiz.nameTheNote.skills, ["know.notes"])
         XCTAssertEqual(Quiz.findTheNote.skills, ["know.notes"])
@@ -89,6 +89,9 @@ final class QuizExerciseTests: XCTestCase {
         XCTAssertEqual(Set(Quiz.hearTheGap.skills), ["ear.relative-pitch", "know.intervals"])
         XCTAssertEqual(Set(Quiz.chordTonesByEar.skills), ["ear.relative-pitch", "know.chord-construction"])
         XCTAssertEqual(Set(Quiz.whichChord.skills), ["ear.relative-pitch", "know.chord-construction"])
+        XCTAssertEqual(Set(Quiz.whichScale.skills), ["ear.relative-pitch", "scale.modes"])
+        XCTAssertEqual(Quiz.makeTheMode.skills, ["scale.modes"])
+        XCTAssertEqual(Set(Quiz.finishTheScale.skills), ["scale.major-minor", "scale.pentatonic"])
         XCTAssertEqual(Quiz.numbersInAKey.skills, ["scale.major-minor"])
         XCTAssertEqual(Quiz.fillTheGaps.skills, ["ear.relative-pitch"])
         XCTAssertEqual(Quiz.whichProgression.skills, ["ear.relative-pitch"])
@@ -115,6 +118,7 @@ final class QuizExerciseTests: XCTestCase {
         XCTAssertEqual(QuizExerciseName.suggested(for: [.hearTheGap, .whichChord], among: []), "Interval puzzles")
         XCTAssertEqual(QuizExerciseName.suggested(for: [.fillTheGaps, .numbersInAKey], among: []),
                        "Progression puzzles")
+        XCTAssertEqual(QuizExerciseName.suggested(for: [.whichScale, .finishTheScale], among: []), "Scale puzzles")
     }
 
     func testPuzzlesFromMoreThanOneGroupAreMixed() {

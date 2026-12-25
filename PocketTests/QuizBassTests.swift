@@ -62,7 +62,7 @@ final class QuizBassTests: XCTestCase {
     func testTwoNotesOnBassStaysOnFourStringsWithNoGBStep() throws {
         var generator = SeededGenerator(seed: 41)
         for _ in 0..<300 {
-            let made = TwoNotesQuestion.make(intervals: .all, on: .bass, asked: [], using: &generator)
+            let made = TwoNotesQuestion.make(intervals: .all, sameNote: true, on: .bass, asked: [], using: &generator)
             XCTAssertEqual(made.instrument, .bass)
             XCTAssertTrue(bass.strings.contains(made.root.string))
             XCTAssertTrue(bass.strings.contains(made.target.string))
@@ -91,6 +91,36 @@ final class QuizBassTests: XCTestCase {
         XCTAssertEqual(inversions, Set(TriadQuestion.Inversion.allCases))
     }
 
+    /// A scale's shape on a bass is the guitar's on its four lowest strings. The open shape that shares G major's notes
+    /// would lose its B, which the guitar has as an open string: on the G string it's at the 4th fret, inside the shape.
+    func testTheOpenScaleShapesHaveTheirBOnABass() {
+        let open: [(root: Int, scale: GuitarScale)] = [(7, .major), (4, .naturalMinor), (9, .dorian), (11, .phrygian),
+                                                       (0, .lydian), (2, .mixolydian), (6, .locrian)]
+        for (root, scale) in open {
+            let shape = ScaleShape(root: root, scale: scale, position: 5)
+            let notes = shape.notes(on: bass)
+            XCTAssertEqual(notes.map(\.fret).max(), 4, "\(scale)")
+            XCTAssertEqual(notes.last, NeckSpot(string: 0, fret: 4), "\(scale): the B, last since it's the highest")
+        }
+        let puzzles = Set(ScaleSet.toHear.scales + ScaleSet.toFinish.scales)
+        var added = 0
+        for scale in puzzles {
+            for root in 0...11 {
+                for position in 1...scale.positionCount {
+                    let shape = ScaleShape(root: root, scale: scale, position: position)
+                    let guitars = shape.notes(on: .guitar).compactMap(bass.spot(playedAt:))
+                    let notes = shape.notes(on: bass)
+                    XCTAssertEqual(Array(notes.prefix(guitars.count)), guitars, "\(shape)")
+                    XCTAssertEqual(Set(notes).count, notes.count)
+                    let pitches = notes.compactMap(bass.midi)
+                    XCTAssertEqual(pitches, pitches.sorted(), "\(shape): low to high")
+                    added += notes.count - guitars.count
+                }
+            }
+        }
+        XCTAssertEqual(added, open.count, "those seven and no others")
+    }
+
     func testHearTheGapsShapeIsTheSameOnBassItsAStringBeingItsSecondLowest() {
         let third = GapQuestion(interval: 3, direction: .ascending, first: 50, choices: [])
         XCTAssertEqual(third.shape(on: bass), GapQuestion.Shape(root: NeckSpot(string: 2, fret: 5),
@@ -108,7 +138,9 @@ final class QuizBassTests: XCTestCase {
         let missed = [QuizQuestion.nameTheNote(onGuitar), .nameTheNote(onBass), .hearTheGap(gap)].enumerated()
             .map { MissedQuestion(question: $1, missed: Date(timeIntervalSinceReferenceDate: Double($0))) }
         var generator = SeededGenerator(seed: 43)
-        let items = QuizRound.make(quizzes: [.nameTheNote, .twoNotes, .triads, .hearTheGap], settings: QuizSettings(),
+        var settings = QuizSettings()
+        settings.nameTheNote = .everything
+        let items = QuizRound.make(quizzes: [.nameTheNote, .twoNotes, .triads, .hearTheGap], settings: settings,
                                    length: 12, missed: missed, on: .bass, using: &generator)
         XCTAssertEqual(items.count, 12)
         let back = items.filter(\.isBack).map(\.question)

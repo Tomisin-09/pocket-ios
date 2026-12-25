@@ -23,7 +23,7 @@ final class QuizRoundModelTests: XCTestCase {
     private func round(_ frets: [Int], at date: Date) -> QuizRoundModel {
         QuizRoundModel(items: frets.map { QuizRound.Item(question: .nameTheNote(question($0)), isBack: false) },
                        quizzes: [.nameTheNote], settings: QuizSettings(), spelling: .sharps,
-                       instrument: .guitar, startedAt: date)
+                       instrument: .guitar, startedAt: date, tapPause: .none)
     }
 
     /// Answer the question showing, right or not, and move on at `seconds` past `start`.
@@ -76,6 +76,15 @@ final class QuizRoundModelTests: XCTestCase {
         XCTAssertTrue(MissedQuizKeeper.kept(in: context).isEmpty, "two missed, but the round never ended")
     }
 
+    /// Fourteen puzzles don't fit in ten questions, and the end says how many came up.
+    func testTheEndCountsThePuzzlesThatCameUp() {
+        let model = QuizRoundModel(items: [QuizRound.Item(question: .nameTheNote(question(3)), isBack: false)],
+                                   quizzes: [.nameTheNote, .triads], settings: QuizSettings(), spelling: .sharps,
+                                   instrument: .guitar, startedAt: start, tapPause: .none)
+        XCTAssertEqual(model.askedQuizzes, [.nameTheNote])
+        XCTAssertEqual(model.quizzes, [.nameTheNote, .triads], "another round still asks from both")
+    }
+
     func testAnotherRoundLogsAgain() throws {
         let context = try makeContext()
         let model = round([3], at: start)
@@ -94,7 +103,8 @@ final class QuizRoundModelTests: XCTestCase {
     private func savedRound(_ frets: [Int], of exercise: Exercise, in routine: UUID?) -> QuizRoundModel {
         QuizRoundModel(items: frets.map { QuizRound.Item(question: .nameTheNote(question($0)), isBack: false) },
                        quizzes: [.nameTheNote], settings: QuizSettings(), spelling: .sharps, instrument: .guitar,
-                       run: QuizExerciseRun(exercise: exercise, routineUID: routine), startedAt: start)
+                       run: QuizExerciseRun(exercise: exercise, routineUID: routine), startedAt: start,
+                       tapPause: .none)
     }
 
     func testASavedExercisesRoundLogsAsARunOfItAndMarksItPractisedAtItsEnd() throws {

@@ -18,19 +18,16 @@ struct FillTheGapsPage: View {
     }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .fillTheGaps, isBack: isBack, title: title,
-                               sub: allHidden && !model.isAnswered
-                                ? QuizCopy.findHomeFirst : QuizCopy.inKey(question.key, preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: .fillTheGaps, isBack: isBack, title: title,
+                                            sub: allHidden && !model.isAnswered ? QuizCopy.findHomeFirst
+                                                : QuizCopy.inKey(question.key, preference: model.spelling))) {
             QuizPlayButton(caption: QuizCopy.chordsCaption(question.steps.count), spoken: "Hear the progression") {
                 model.hearIt()
             }
-            .padding(.top, 20)
-            .padding(.bottom, 18)
+            .quizPagePadding(top: 20, bottom: 18)
             QuizChordSlots(slots: slots, lit: model.lit)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-        } bottom: {
+                .quizPagePadding(top: 0, bottom: 14)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.steps, right: model.wasRight),
                                wasRight: model.wasRight,
@@ -39,7 +36,7 @@ struct FillTheGapsPage: View {
                                                                  preference: model.spelling),
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             } else if question.isListening {
@@ -109,17 +106,14 @@ struct WhichProgressionPage: View {
     @Environment(\.modelContext) private var context
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .whichProgression, isBack: isBack, title: QuizCopy.whichTitle)
+        QuizPage(header: QuizQuestionHeader(quiz: .whichProgression, isBack: isBack, title: QuizCopy.whichTitle)) {
             QuizPlayButton(caption: QuizCopy.chordsCaption(question.steps.count), spoken: "Hear the progression") {
                 model.hearIt()
             }
-            .padding(.top, 24)
-            .padding(.bottom, 18)
+            .quizPagePadding(top: 24, bottom: 18)
             QuizChordSlots(slots: slots, lit: model.lit)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 14)
-        } bottom: {
+                .quizPagePadding(top: 0, bottom: 14)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.steps, right: model.wasRight),
                                wasRight: model.wasRight,
@@ -128,7 +122,7 @@ struct WhichProgressionPage: View {
                                                                  preference: model.spelling),
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) })
+                               next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
@@ -181,6 +175,7 @@ private struct QuizProgressionOption: View {
     let mark: QuizChip.Mark
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.quizIsShort) private var isShort
 
     var body: some View {
         VStack(spacing: 4) {
@@ -189,9 +184,12 @@ private struct QuizProgressionOption: View {
                     Text(steps[place].numeral)
                         .font(.custom("Futura-Bold", fixedSize: 13))
                         .lineLimit(1)
+                        // Two flats among the four are wider than half a short window's answers, and on the smallest
+                        // phone any four are.
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(PocketColor.chordInk)
-                        .padding(.horizontal, 5)
-                        .frame(minWidth: 30, minHeight: 26)
+                        .padding(.horizontal, isShort ? 3 : 5)
+                        .frame(minWidth: isShort ? 26 : 30, minHeight: 26)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(QuizProgressionLines.colour(steps[place])))
                 }

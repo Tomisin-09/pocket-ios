@@ -87,6 +87,17 @@ struct NeckRoute: Equatable, Sendable {
         self.landmarks = landmarks
     }
 
+    /// How far past the frets shown the answer reaches for a landmark (ADR 0404 D2): this many frets. One farther
+    /// off is in the words alone, so a neck of a few frets never opens out to all of them.
+    static let widensBy = 4
+
+    /// The frets an answer shows: those the question did, and any on the way to it that are near them.
+    func frets(widening shown: ClosedRange<Int>) -> ClosedRange<Int> {
+        let near = (shown.lowerBound - Self.widensBy)...(shown.upperBound + Self.widensBy)
+        let frets = landmarks.map(\.fret).filter(near.contains) + [shown.lowerBound, shown.upperBound]
+        return (frets.min() ?? shown.lowerBound)...(frets.max() ?? shown.upperBound)
+    }
+
     // MARK: - The landmarks
 
     /// A string counted from the lowest: 0 is the low E.

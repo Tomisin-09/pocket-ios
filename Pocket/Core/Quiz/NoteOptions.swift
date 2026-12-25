@@ -22,6 +22,12 @@ struct NoteOptions: Equatable, Sendable {
         case own
     }
 
+    /// What Find the note asks for (ADR 0379 D4): where a note is on one string, every place it is, or both,
+    /// half and half (ADR 0404 D3).
+    enum AskFor: String, CaseIterable, Codable, Sendable {
+        case oneString, everyPlace, both
+    }
+
     var notes: Notes = .naturals
     /// The major key's tonic when `notes` is `.key`, a pitch class: G to start. It stays when another choice
     /// is made, so the key is there to go back to.
@@ -33,10 +39,10 @@ struct NoteOptions: Equatable, Sendable {
     /// The strings asked, counted from the lowest, so 0 is the low E on a guitar and a bass alike and a choice
     /// asks the same strings on either, as far as the neck has them. Never empty.
     private(set) var strings: Set<Int> = Set(0..<6)
-    /// Name the note: a right answer that took a while comes back in the next round (ADR 0379 D3).
+    /// Name the note: a right answer that took a while comes back in a later round (ADR 0379 D3).
     var slowComesBack = false
-    /// Find the note: every place the note is, rather than one string's.
-    var everyPlace = false
+    /// Find the note: one string's place, every place the note is, or both.
+    var asksFor: AskFor = .oneString
 
     /// The fewest frets the player's own range covers, and the frets it can reach.
     static let fewestOwnFrets = 3
@@ -139,25 +145,31 @@ struct NoteOptions: Equatable, Sendable {
 
     // MARK: - Places
 
-    /// The stretch of neck asked, lit on a round's neck: the strings asked along the frets asked, whatever
-    /// their notes; the whole of the strings where the frets hold none of the notes.
-    func area(on neck: QuizNeck) -> Set<NeckSpot> {
-        let frets = places(on: neck).isEmpty ? Array(Self.ownFrets) : fretList
-        return Set(strings(on: neck).flatMap { string in frets.map { NeckSpot(string: string, fret: $0) } })
-    }
-
-    /// The places a round asks: `places`, or where the options leave none, as sharps and flats on the D
-    /// string's dots do, the notes along the whole of the strings asked, so a round always has a question.
-    /// Every note is somewhere on every string's first twelve frets.
-    func askedPlaces(on neck: QuizNeck) -> [NeckSpot] {
-        let exact = places(on: neck)
-        guard exact.isEmpty else { return exact }
+    /// The options as a round asks them: as they are, or along the whole of the strings where the frets set hold
+    /// none of the notes, as sharps and flats on the D string's dots do, so a round always has a question. Every
+    /// note is somewhere on every string's first twelve frets.
+    func asAsked(on neck: QuizNeck) -> NoteOptions {
+        guard places(on: neck).isEmpty else { return self }
         var wider = self
         wider.frets = .whole
-        return wider.places(on: neck)
+        return wider
     }
 
-    /// Every place asked: the strings, low to high, and along each the frets, where the note is one asked.
+    /// The stretch of neck a round asks on, whatever its notes: the strings along the frets.
+    func light(on neck: QuizNeck) -> QuizNeckLight {
+        QuizNeckLight(strings: Set(strings(on: neck)), frets: Set(asAsked(on: neck).fretList))
+    }
+
+    /// The frets a round's neck shows: those asked, and any between them (ADR 0404 D2).
+    func fretsShown(on neck: QuizNeck) -> ClosedRange<Int> {
+        let frets = light(on: neck).frets
+        return (frets.min() ?? Self.ownFrets.lowerBound)...(frets.max() ?? Self.ownFrets.upperBound)
+    }
+
+    /// The places a round asks.
+    func askedPlaces(on neck: QuizNeck) -> [NeckSpot] { asAsked(on: neck).places(on: neck) }
+
+    /// Every place set: the strings, low to high, and along each the frets, where the note is one asked.
     func places(on neck: QuizNeck) -> [NeckSpot] {
         let asked = Set(pitchClasses)
         return strings(on: neck).reversed().flatMap { string in
@@ -172,7 +184,10 @@ struct NoteOptions: Equatable, Sendable {
 /// Each option decodes on its own, so a value from a later build leaves that one where it starts.
 extension NoteOptions: Codable {
     private enum CodingKeys: String, CodingKey {
-        case notes, key, frets, low, high, strings, slowComesBack, everyPlace
+        case notes, key, frets, low, high, strings, slowComesBack, asksFor
+        /// Whether Find the note asked for every place, before it could ask both ways (ADR 0404 D3). Still
+        /// written, for the builds that read it.
+        case everyPlace
     }
 
     init(from decoder: Decoder) throws {
@@ -186,7 +201,7 @@ extension NoteOptions: Codable {
         }
         if let strings: [Int] = container.forgiving(.strings) { setStrings(Set(strings)) }
         slowComesBack = container.forgiving(.slowComesBack) ?? slowComesBack
-        everyPlace = container.forgiving(.everyPlace) ?? everyPlace
+        asksFor = container.forgiving(.asksFor) ?? (container.forgiving(.everyPlace) == true ? .everyPlace : asksFor)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -198,7 +213,8 @@ extension NoteOptions: Codable {
         try container.encode(high, forKey: .high)
         try container.encode(strings.sorted(), forKey: .strings)
         try container.encode(slowComesBack, forKey: .slowComesBack)
-        try container.encode(everyPlace, forKey: .everyPlace)
+        try container.encode(asksFor, forKey: .asksFor)
+        try container.encode(asksFor == .everyPlace, forKey: .everyPlace)
     }
 }
 

@@ -11,6 +11,9 @@ enum QuizQuestion: Equatable, Sendable {
     case chordTones(ChordToneQuestion)
     case chordTonesByEar(ChordToneQuestion)
     case whichChord(WhichChordQuestion)
+    case whichScale(WhichScaleQuestion)
+    case makeTheMode(MakeTheModeQuestion)
+    case finishTheScale(FinishTheScaleQuestion)
     case numbersInAKey(NumbersQuestion)
     case fillTheGaps(FillQuestion)
     case whichProgression(WhichQuestion)
@@ -25,6 +28,9 @@ enum QuizQuestion: Equatable, Sendable {
         case .chordTones: .chordTones
         case .chordTonesByEar: .chordTonesByEar
         case .whichChord: .whichChord
+        case .whichScale: .whichScale
+        case .makeTheMode: .makeTheMode
+        case .finishTheScale: .finishTheScale
         case .numbersInAKey: .numbersInAKey
         case .fillTheGaps: .fillTheGaps
         case .whichProgression: .whichProgression
@@ -38,7 +44,9 @@ enum QuizQuestion: Equatable, Sendable {
         case .findTheNote(let question): question.instrument
         case .twoNotes(let question): question.instrument
         case .triads(let question): question.instrument
-        case .hearTheGap, .chordTones, .chordTonesByEar, .whichChord, .numbersInAKey, .fillTheGaps,
+        case .makeTheMode(let question): question.instrument
+        case .finishTheScale(let question): question.instrument
+        case .hearTheGap, .chordTones, .chordTonesByEar, .whichChord, .whichScale, .numbersInAKey, .fillTheGaps,
              .whichProgression: nil
         }
     }
@@ -54,6 +62,9 @@ enum QuizQuestion: Equatable, Sendable {
         case .hearTheGap(let question): question.sound
         case .chordTones(let question), .chordTonesByEar(let question): question.sound
         case .whichChord(let question): question.sound
+        case .whichScale(let question): question.sound
+        case .makeTheMode(let question): question.sound
+        case .finishTheScale(let question): question.sound
         case .numbersInAKey(let question): question.sound
         case .fillTheGaps(let question): question.sound
         case .whichProgression(let question): question.sound
@@ -73,7 +84,8 @@ enum QuizQuestion: Equatable, Sendable {
             NumbersQuestion.keyChords.indices.contains(index)
                 ? question.strum(NumbersQuestion.keyChords[index]) : nil
         case .triads(let question): question.sound(ofNote: index)
-        case .nameTheNote, .findTheNote, .twoNotes, .hearTheGap, .fillTheGaps, .whichProgression: nil
+        case .nameTheNote, .findTheNote, .twoNotes, .hearTheGap, .whichScale, .makeTheMode, .finishTheScale,
+             .fillTheGaps, .whichProgression: nil
         }
     }
 }
@@ -96,6 +108,10 @@ extension QuizQuestion: Codable {
         case .chordTonesByEar:
             self = try .chordTonesByEar(container.decode(ChordToneQuestion.self, forKey: .question))
         case .whichChord: self = try .whichChord(container.decode(WhichChordQuestion.self, forKey: .question))
+        case .whichScale: self = try .whichScale(container.decode(WhichScaleQuestion.self, forKey: .question))
+        case .makeTheMode: self = try .makeTheMode(container.decode(MakeTheModeQuestion.self, forKey: .question))
+        case .finishTheScale:
+            self = try .finishTheScale(container.decode(FinishTheScaleQuestion.self, forKey: .question))
         case .numbersInAKey:
             self = try .numbersInAKey(container.decode(NumbersQuestion.self, forKey: .question))
         case .fillTheGaps: self = try .fillTheGaps(container.decode(FillQuestion.self, forKey: .question))
@@ -104,6 +120,7 @@ extension QuizQuestion: Codable {
         }
     }
 
+    // swiftlint:disable:next cyclomatic_complexity
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(quiz, forKey: .quiz)
@@ -116,6 +133,9 @@ extension QuizQuestion: Codable {
         case .chordTones(let question), .chordTonesByEar(let question):
             try container.encode(question, forKey: .question)
         case .whichChord(let question): try container.encode(question, forKey: .question)
+        case .whichScale(let question): try container.encode(question, forKey: .question)
+        case .makeTheMode(let question): try container.encode(question, forKey: .question)
+        case .finishTheScale(let question): try container.encode(question, forKey: .question)
         case .numbersInAKey(let question): try container.encode(question, forKey: .question)
         case .fillTheGaps(let question): try container.encode(question, forKey: .question)
         case .whichProgression(let question): try container.encode(question, forKey: .question)

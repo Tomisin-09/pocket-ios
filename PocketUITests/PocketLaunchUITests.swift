@@ -46,7 +46,7 @@ final class PocketLaunchUITests: UITestCase {
                       "Journal, your notes and practice takes",
                       "Toolkit, tuner, your chords and a glossary",
                       // The tile beside Toolkit (ADR 0378 D7), which took the place of the player's own.
-                      "Puzzles, fretboard, intervals and progressions"] {
+                      "Puzzles, fretboard, intervals, scales and progressions"] {
             XCTAssertTrue(app.buttons[label].waitForExistence(timeout: Self.uiTimeout), """
                 no home tile labelled '\(label)'. Since ADR 0197 the tiles draw a glyph and a name \
                 only, so this label is the whole of what VoiceOver gets and what every other UI \

@@ -12,13 +12,13 @@ final class QuizNewPuzzlesModelTests: XCTestCase {
     private func round(_ questions: [QuizQuestion]) -> QuizRoundModel {
         QuizRoundModel(items: questions.map { QuizRound.Item(question: $0, isBack: false) },
                        quizzes: Quiz.allCases.filter { quiz in questions.contains { $0.quiz == quiz } },
-                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar)
+                       settings: QuizSettings(), spelling: .sharps, instrument: .guitar, tapPause: .none)
     }
 
     /// G, every place on the low E and A: fret 3 and fret 10.
     private var gLow: FindTheNoteQuestion {
         var options = NoteOptions.rootStrings
-        options.everyPlace = true
+        options.asksFor = .everyPlace
         return FindTheNoteQuestion(pitchClass: 7, spot: nil, options: options)
     }
 
@@ -62,14 +62,31 @@ final class QuizNewPuzzlesModelTests: XCTestCase {
         let struck = round([.findTheNote(gLow)])
         struck.tap(spot(4, 9))
         struck.tap(spot(4, 9))
-        struck.tap(spot(3, 5))
-        XCTAssertEqual(struck.strays, [spot(4, 9), spot(3, 5)], "a G off the strings asked is struck too, once")
+        XCTAssertEqual(struck.strays, [spot(4, 9)], "struck once")
         struck.tap(spot(5, 3))
         struck.tap(spot(4, 10))
         XCTAssertTrue(struck.isAnswered)
-        XCTAssertFalse(struck.wasRight, "all found, but two struck")
+        XCTAssertFalse(struck.wasRight, "all found, but one struck")
         struck.tap(spot(5, 5))
-        XCTAssertEqual(struck.strays.count, 2, "nothing changes once it's answered")
+        XCTAssertEqual(struck.strays.count, 1, "nothing changes once it's answered")
+    }
+
+    /// ADR 0404 D1: off the strings and frets set, a tap plays its note and counts for nothing.
+    func testATapOutsideTheSettingsIsNeitherFoundNorStruck() {
+        let every = round([.findTheNote(gLow)])
+        every.tap(spot(3, 5))
+        every.tap(spot(3, 6))
+        XCTAssertEqual(every.found, [])
+        XCTAssertEqual(every.strays, [], "a G and a G sharp on a string that isn't set")
+        every.tap(spot(5, 3))
+        every.tap(spot(4, 10))
+        XCTAssertTrue(every.wasRight, "so it can still be right")
+
+        let one = round([.findTheNote(FindTheNoteQuestion(pitchClass: 4, spot: spot(5, 0), options: .openPosition))])
+        one.tap(spot(5, 12))
+        XCTAssertFalse(one.isAnswered, "the octave is an E, past the frets set")
+        one.tap(spot(5, 0))
+        XCTAssertTrue(one.wasRight)
     }
 
     func testShowTheRestGivesUpEveryPlaceAndNothingElse() {

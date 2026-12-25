@@ -11,7 +11,7 @@ final class HomeToolTileUITests: UITestCase {
         let tile = app.buttons[UITestHooks.quizzesTile]
         XCTAssertTrue(tile.waitForExistence(timeout: Self.uiTimeout), "no tile beside Toolkit")
         XCTAssertTrue(scrollIntoView(tile, in: app), "the tile beside Toolkit isn't reachable")
-        XCTAssertEqual(tile.label, "Puzzles, fretboard, intervals and progressions")
+        XCTAssertEqual(tile.label, "Puzzles, fretboard, intervals, scales and progressions")
         XCTAssertFalse(app.staticTexts["Hold to change"].exists, "the old tile's caption is still drawn")
 
         XCTAssertTrue(tap(tile, until: app.navigationBars["Puzzles"], in: app), "the tile didn't open the Puzzles")

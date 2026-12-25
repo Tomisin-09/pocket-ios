@@ -47,7 +47,7 @@ wears the Toolkit's colour, because the two are the Learn section's two doors.
 - **`Your stuff`** holds **`Song library`** and **`Journal`**.
 - **`Learn`** holds **`Toolkit`** and, beside it, **`Puzzles`**.
 
-**`Puzzles`** opens the list of [puzzles](../puzzles.md) on the neck, intervals and progressions. It
+**`Puzzles`** opens the list of [puzzles](../puzzles.md) on the neck, intervals, scales and progressions. It
 carries no lock: the list opens for everyone, and a puzzle that needs the plan shows its own.
 
 The tiles carry no description. VoiceOver still reads one — *Practice, your exercises and training

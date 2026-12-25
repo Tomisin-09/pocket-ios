@@ -53,7 +53,7 @@ final class QuizRangeTests: XCTestCase {
             for question in questions(.triads, settings, seed: 2) { assertInside(question.sound, "\(question)") }
             count += 1
         }
-        for kinds in ChordKinds.allCases {
+        for kinds in QuizChordToneTests.kindsToTry {
             var settings = QuizSettings()
             settings.chordToneKinds = kinds
             settings.chordTonesByEarKinds = kinds
@@ -63,7 +63,7 @@ final class QuizRangeTests: XCTestCase {
             }
         }
         XCTAssertEqual(count, QuizNameTheNoteTests.optionsToTry.count + TriadKinds.allCases.count
-                       + 2 * ChordKinds.allCases.count)
+                       + 2 * QuizChordToneTests.kindsToTry.count)
     }
 
     func testTwoNotesWithSampleSetsAndEveryPickAndTapHeard() {
@@ -126,6 +126,35 @@ final class QuizRangeTests: XCTestCase {
             count += 1
         }
         XCTAssertEqual(count, (FillChords.allCases.count * Hide.allCases.count + 1) * Self.perSetting)
+    }
+
+    /// The scale puzzles (ADR 0404 D6): each of Which scale?'s seven on every root, and everything the two on the
+    /// neck can ask, in the most common shape and all five, on both necks.
+    func testEveryScaleAndShapeTheScalePuzzlesPlay() {
+        for scale in ScaleSet.toHear.scales {
+            for root in 0..<12 { assertInside(QuizSound.scale(scale, root: root), "\(scale) on \(root)") }
+        }
+        var count = 0
+        for instrument in [Instrument.guitar, .bass] {
+            for drawn in ScaleShapes.allCases {
+                for question in ScaleSet.toMake.scales.flatMap({
+                    MakeTheModeQuestion.questions($0, drawn, on: instrument)
+                }) {
+                    assertInside(question.sound, "\(question)")
+                    count += 1
+                }
+                for shape in ScaleSet.toFinish.scales.flatMap({
+                    ScaleShape.drawable($0, drawn, on: .of(instrument))
+                }) {
+                    let question = FinishTheScaleQuestion(root: shape.root, scale: shape.scale,
+                                                          position: shape.position, missing: [],
+                                                          instrument: instrument)
+                    assertInside(question.sound, "\(question)")
+                    count += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(count, 600, "both puzzles, every shape")
     }
 
     func testTheNeckQuizzesOnBassPlayInsideTheRecordingToo() {

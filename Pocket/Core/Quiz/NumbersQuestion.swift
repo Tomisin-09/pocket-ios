@@ -30,6 +30,15 @@ enum NumberKeys: String, CaseIterable, Codable, Sendable {
 /// Which way Numbers in a key asks: from the number to the chord, from the chord to the number, or both mixed.
 enum NumbersAsk: String, CaseIterable, Codable, Sendable {
     case both, chord, number
+
+    /// The ways a question may ask.
+    var ways: [NumbersQuestion.AsksFor] {
+        switch self {
+        case .both: [.chord, .number]
+        case .chord: [.chord]
+        case .number: [.number]
+        }
+    }
 }
 
 /// Numbers in a key (ADR 0379 D6): a major key, and a number's chord in it, or a chord's number. The answer
@@ -72,14 +81,9 @@ struct NumbersQuestion: Equatable, Codable, Sendable {
     /// same way while there's another.
     static func make(numbers: NumberSet, keys: NumberKeys, asks: NumbersAsk, asked: [NumbersQuestion],
                      using generator: inout some RandomNumberGenerator) -> NumbersQuestion {
-        let ways: [AsksFor] = switch asks {
-        case .both: [.chord, .number]
-        case .chord: [.chord]
-        case .number: [.number]
-        }
         let pool = keys.tonics.flatMap { key in
             numbers.numerals.flatMap { numeral in
-                ways.map { NumbersQuestion(key: key, numeral: numeral, asksFor: $0, numbers: numbers) }
+                asks.ways.map { NumbersQuestion(key: key, numeral: numeral, asksFor: $0, numbers: numbers) }
             }
         }
         let previous = asked.last

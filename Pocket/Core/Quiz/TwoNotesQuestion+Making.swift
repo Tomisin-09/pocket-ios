@@ -6,30 +6,41 @@ extension TwoNotesQuestion {
     /// How many roots to try before settling for a question the round already asked.
     private static let tries = 4000
 
+    /// What's picked: the intervals, and the same note where its chip is on (ADR 0404 D4).
+    private struct Picked {
+        let intervals: IntervalSet
+        let sameNote: Bool
+
+        /// What *Put* asks for: the same note as often as any one interval.
+        var forPut: [Int] { intervals.semitones + (sameNote ? [0] : []) }
+    }
+
     /// A question from the intervals picked, asking one of the three things at random. *Move* asks only
     /// when two picked intervals are at most four frets apart (`IntervalSet.canMove`). Where every question
     /// has been asked, one is asked again.
-    static func make(intervals: IntervalSet, on instrument: Instrument = .guitar, asked: [TwoNotesQuestion],
+    static func make(intervals: IntervalSet, sameNote: Bool, on instrument: Instrument = .guitar,
+                     asked: [TwoNotesQuestion],
                      using generator: inout some RandomNumberGenerator) -> TwoNotesQuestion {
+        let picked = Picked(intervals: intervals, sameNote: sameNote)
         let asks: [Ask] = intervals.canMove ? [.whichInterval, .put, .move] : [.whichInterval, .put]
         let ask = asks.randomElement(using: &generator) ?? .put
         let low = QuizNeck.of(instrument).strings.upperBound - 2
-        return attempt(ask, intervals, instrument, asked, &generator)
-            ?? attempt(.put, intervals, instrument, asked, &generator)
-            ?? attempt(.whichInterval, intervals, instrument, [], &generator)
+        return attempt(ask, picked, instrument, asked, &generator)
+            ?? attempt(.put, picked, instrument, asked, &generator)
+            ?? attempt(.whichInterval, picked, instrument, [], &generator)
             ?? TwoNotesQuestion(ask: .put, root: NeckSpot(string: low, fret: 3), interval: 7, from: nil,
                                 target: NeckSpot(string: low - 1, fret: 5), choices: [], instrument: instrument)
     }
 
-    private static func attempt(_ ask: Ask, _ intervals: IntervalSet, _ instrument: Instrument,
+    private static func attempt(_ ask: Ask, _ picked: Picked, _ instrument: Instrument,
                                 _ asked: [TwoNotesQuestion],
                                 _ generator: inout some RandomNumberGenerator) -> TwoNotesQuestion? {
         var last: TwoNotesQuestion?
         for _ in 0..<tries {
             let root = NeckSpot(string: Int.random(in: QuizNeck.of(instrument).strings, using: &generator),
                                 fret: Int.random(in: QuizNeck.frets, using: &generator))
-            let made = ask == .move ? move(from: root, intervals, instrument, &generator)
-                : place(ask, from: root, intervals, instrument, &generator)
+            let made = ask == .move ? move(from: root, picked.intervals, instrument, &generator)
+                : place(ask, from: root, picked, instrument, &generator)
             guard let made else { continue }
             last = made
             if !asked.contains(where: { $0.asksTheSame(as: made) }) { return made }
@@ -37,20 +48,19 @@ extension TwoNotesQuestion {
         return last
     }
 
-    /// *Which interval?* or *Put*: an interval picked (or, for *Put*, now and then the same note) on another
-    /// string within reach of the root. *Which interval?* asks only where each of its four answers can be
+    /// *Which interval?* or *Put*: an interval picked (or, for *Put*, the same note where it's picked too) on
+    /// another string within reach of the root. *Which interval?* asks only where each of its four answers can be
     /// played to the 12th fret, so *Hear yours* stays inside the recording whichever is picked (D6).
-    private static func place(_ ask: Ask, from root: NeckSpot, _ intervals: IntervalSet, _ instrument: Instrument,
+    private static func place(_ ask: Ask, from root: NeckSpot, _ picked: Picked, _ instrument: Instrument,
                               _ generator: inout some RandomNumberGenerator) -> TwoNotesQuestion? {
         let neck = QuizNeck.of(instrument)
-        let sameNote = ask == .put && Int.random(in: 0..<7, using: &generator) == 0
-        guard let rootNote = neck.midi(root),
-              let interval = sameNote ? 0 : intervals.semitones.randomElement(using: &generator) else { return nil }
+        let pool = ask == .put ? picked.forPut : picked.intervals.semitones
+        guard let rootNote = neck.midi(root), let interval = pool.randomElement(using: &generator) else { return nil }
         let targets = neck.strings.filter { $0 != root.string }
             .compactMap { neck.spot(of: rootNote + interval, on: $0) }
             .filter { abs($0.fret - root.fret) <= reach }
         guard let target = targets.randomElement(using: &generator) else { return nil }
-        let choices = ask == .whichInterval ? intervals.choices(around: interval, using: &generator) : []
+        let choices = ask == .whichInterval ? picked.intervals.choices(around: interval, using: &generator) : []
         let made = TwoNotesQuestion(ask: ask, root: root, interval: interval, from: nil, target: target,
                                     choices: choices, instrument: instrument)
         return choices.allSatisfy { made.sound(ofPick: $0) != nil } ? made : nil

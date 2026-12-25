@@ -5,10 +5,19 @@ import XCTest
 /// to five missed questions back inside their quizzes' shares.
 final class QuizRoundTests: XCTestCase {
 
-    private func round(_ quizzes: [Quiz], length: Int = 15, missed: [MissedQuestion] = [],
-                       seed: UInt64) -> [QuizRound.Item] {
+    /// Settings that would ask every missed question here.
+    private var asksThemAll: QuizSettings {
+        var settings = QuizSettings()
+        settings.nameTheNote = .everything
+        settings.gapIntervals = .all
+        settings.gapPlays = .ascending
+        return settings
+    }
+
+    private func round(_ quizzes: [Quiz], settings: QuizSettings? = nil, length: Int = 15,
+                       missed: [MissedQuestion] = [], seed: UInt64) -> [QuizRound.Item] {
         var generator = SeededGenerator(seed: seed)
-        return QuizRound.make(quizzes: quizzes, settings: QuizSettings(), length: length, missed: missed,
+        return QuizRound.make(quizzes: quizzes, settings: settings ?? asksThemAll, length: length, missed: missed,
                               using: &generator)
     }
 
@@ -24,17 +33,18 @@ final class QuizRoundTests: XCTestCase {
         MissedQuestion(question: question, missed: Date(timeIntervalSinceReferenceDate: seconds))
     }
 
-    func testTheElevenPuzzlesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
+    func testTheFourteenPuzzlesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
         XCTAssertEqual(Quiz.allCases.map(\.rawValue), ["nameTheNote", "findTheNote", "twoNotes", "triads",
                                                        "hearTheGap", "chordTones", "chordTonesByEar", "whichChord",
+                                                       "whichScale", "makeTheMode", "finishTheScale",
                                                        "numbersInAKey", "fillTheGaps", "whichProgression"],
                        "a missed question is kept under these")
         XCTAssertEqual(Quiz.allCases.map(\.group), [.fretboard, .fretboard, .fretboard, .fretboard, .intervals,
-                                                    .intervals, .intervals, .intervals, .progressions, .progressions,
-                                                    .progressions])
-        XCTAssertEqual(Quiz.allCases.filter(\.isFree), [.nameTheNote], "ADR 0379 D7: the new three are on the plan")
+                                                    .intervals, .intervals, .intervals, .scales, .scales, .scales,
+                                                    .progressions, .progressions, .progressions])
+        XCTAssertEqual(Quiz.allCases.filter(\.isFree), [.nameTheNote], "the scales are on the plan too (ADR 0404 D6)")
         XCTAssertEqual(Quiz.allCases.filter(\.playsWhenAsked),
-                       [.hearTheGap, .chordTonesByEar, .whichChord, .fillTheGaps, .whichProgression])
+                       [.hearTheGap, .chordTonesByEar, .whichChord, .whichScale, .fillTheGaps, .whichProgression])
     }
 
     func testARoundAsksTheTickedQuizzesAndWithoutThePlanOnlyTheFreeOne() {
@@ -83,7 +93,7 @@ final class QuizRoundTests: XCTestCase {
         let back = items.filter(\.isBack).map(\.question)
         XCTAssertEqual(back.count, 5)
         for question in [gap(3), note(2), gap(4), note(3), note(1)] {
-            XCTAssertTrue(back.contains(question), "\(question)")
+            XCTAssertTrue(back.contains(where: question.isTheSame(as:)), "\(question)")
         }
         let onlyNotes = round(QuizRound.quizzes(ticked: Set(Quiz.allCases), hasPlan: false), missed: kept, seed: 4)
         XCTAssertEqual(onlyNotes.filter(\.isBack).count, 4, "without the plan, only Name the note's come back")
@@ -98,7 +108,7 @@ final class QuizRoundTests: XCTestCase {
             XCTAssertTrue(notes.allSatisfy(\.isBack), "its share is all missed ones")
             XCTAssertTrue([2, 3].contains(notes.count))
             for oldest in 0..<notes.count { XCTAssertTrue(notes.contains { $0.question == note(oldest) }) }
-            XCTAssertTrue(items.contains { $0.isBack && $0.question == gap(7) })
+            XCTAssertTrue(items.contains { $0.isBack && $0.question.isTheSame(as: gap(7)) })
             let counts = quizzes.map { quiz in items.filter { $0.question.quiz == quiz }.count }
             XCTAssertLessThanOrEqual((counts.max() ?? 0) - (counts.min() ?? 0), 1, "\(counts)")
         }
@@ -109,6 +119,111 @@ final class QuizRoundTests: XCTestCase {
         var generator = SeededGenerator(seed: 5)
         let order = QuizRound.spread(items, using: &generator).map(\.question.quiz)
         XCTAssertEqual(order, [.nameTheNote, .hearTheGap, .nameTheNote, .nameTheNote], "the most left goes first")
+    }
+
+    /// What a player meets, spelled out here rather than by the code that keeps two of them apart: the same words are
+    /// the same question to them.
+    private func shown(_ question: QuizQuestion) -> String { // swiftlint:disable:this cyclomatic_complexity
+        switch question {
+        case .nameTheNote(let asked): "the note at \(asked.spot)"
+        case .findTheNote(let asked): "\(asked.pitchClass) on \(asked.spot.map { "\($0.string)" } ?? "every string")"
+        case .twoNotes(let asked):
+            "\(asked.ask) \(asked.interval) of \(asked.root) at \(asked.target) from \(asked.from ?? 0)"
+        case .triads(let asked): "\(asked.root) at \(asked.notes)"
+        case .hearTheGap(let asked): "\(asked.interval) \(asked.direction) from \(asked.first)"
+        case .chordTones(let asked), .chordTonesByEar(let asked): "\(asked.root) \(asked.quality) \(asked.ringed)"
+        case .whichChord(let asked): "\(asked.root) \(asked.quality)"
+        case .whichScale(let asked): "\(asked.root) \(asked.scale)"
+        case .makeTheMode(let asked): "\(asked.root) \(asked.mode) in shape \(asked.position)"
+        case .finishTheScale(let asked): "\(asked.root) \(asked.scale) in shape \(asked.position)"
+        case .numbersInAKey(let asked): "\(asked.numeral) in \(asked.key), its \(asked.asksFor)"
+        case .fillTheGaps(let asked): "\(asked.steps) in \(asked.tonic) without \(asked.hidden)"
+        case .whichProgression(let asked): "\(asked.steps) in \(asked.tonic)"
+        }
+    }
+
+    /// What a question says it's about; `nil` in a puzzle where that's the answer, or that only shows it.
+    private func about(_ question: QuizQuestion) -> String? {
+        switch question {
+        case .findTheNote(let asked): "\(asked.pitchClass)"
+        case .chordTones(let asked), .chordTonesByEar(let asked): "\(asked.root) \(asked.quality)"
+        case .makeTheMode(let asked): "\(asked.mode)"
+        case .finishTheScale(let asked): "\(asked.scale)"
+        case .numbersInAKey(let asked): "\(asked.numeral) in \(asked.key)"
+        case .fillTheGaps(let asked): "\(asked.steps)"
+        default: nil
+        }
+    }
+
+    private func pairs(_ items: [QuizRound.Item]) -> [(first: QuizQuestion, second: QuizQuestion)] {
+        zip(items, items.dropFirst()).map { (first: $0.question, second: $1.question) }
+    }
+
+    /// ADR 0404 D3, for every puzzle: a round of one never asks the very same question twice running, nor one about the
+    /// same note, chord, mode, scale or progression where it says which, with a missed one back among them or not.
+    func testNoPuzzleAsksTheSameThingTwiceRunning() {
+        for quiz in Quiz.allCases {
+            for seed in UInt64(0)..<4 {
+                let new = round([quiz], length: 20, seed: seed)
+                let oneBack = round([quiz], length: 15, missed: [missed(new[0].question, at: 1)], seed: seed + 50)
+                XCTAssertEqual(oneBack.filter(\.isBack).count, 1, "\(quiz)")
+                for pair in pairs(new) + pairs(oneBack) {
+                    XCTAssertNotEqual(shown(pair.first), shown(pair.second), "\(quiz)")
+                    if let subject = about(pair.first) { XCTAssertNotEqual(subject, about(pair.second), "\(quiz)") }
+                }
+            }
+        }
+    }
+
+    /// The same with very little to ask, so a round runs out and starts over: F and G on the D string, one interval,
+    /// one kind of chord, two scales to hear, and one to make or finish in its most common shape.
+    func testAPuzzleThatRunsOutStillAsksSomethingElseNext() {
+        var little = QuizSettings()
+        little.nameTheNote = NoteOptions(notes: .naturals, frets: .own, strings: [2])
+        little.nameTheNote.setOwn(low: 3, high: 5)
+        little.findTheNote = little.nameTheNote
+        little.twoNotesIntervals = IntervalSet([12]) ?? .all
+        little.twoNotesSameNote = false
+        little.gapIntervals = IntervalSet([7]) ?? .all
+        little.gapPlays = .ascending
+        little.chordToneKinds = ChordKinds([.sus2]) ?? .all
+        little.whichScales = ScaleSet([.major, .lydian]) ?? .toHear
+        little.modesToMake = ScaleSet([.dorian]) ?? .toMake
+        little.scalesToFinish = ScaleSet([.minorPentatonic]) ?? .toFinish
+        XCTAssertEqual(little.nameTheNote.askedPlaces(on: .guitar).count, 2)
+        for quiz in [Quiz.nameTheNote, .findTheNote, .twoNotes, .hearTheGap, .chordTones, .whichScale, .makeTheMode,
+                     .finishTheScale] {
+            for seed in UInt64(0)..<6 {
+                let new = round([quiz], settings: little, length: 20, seed: seed)
+                let kept = new.prefix(3).enumerated().map { missed($1.question, at: Double($0)) }
+                let someBack = round([quiz], settings: little, length: 20, missed: kept, seed: seed + 50)
+                XCTAssertEqual([new.count, someBack.count], [20, 20])
+                for pair in pairs(new) + pairs(someBack) {
+                    XCTAssertNotEqual(shown(pair.first), shown(pair.second), "\(quiz), seed \(seed)")
+                }
+            }
+        }
+    }
+
+    /// The new questions keep the order they were made in. A missed one lands anywhere among them but beside one it
+    /// would repeat: a C between Cs and Ds has only the end after the last D, or a place by the E.
+    func testAMissedQuestionIsDroppedInAwayFromOneItWouldRepeat() {
+        func find(_ pitchClass: Int, on string: Int) -> QuizQuestion {
+            .findTheNote(FindTheNoteQuestion(pitchClass: pitchClass, spot: NeckSpot(string: string, fret: 3),
+                                             options: .everything))
+        }
+        let new = [0, 2, 0, 2, 0, 2].map { QuizRound.Item(question: find($0, on: 4), isBack: false) }
+        let back = [find(0, on: 1), find(4, on: 2)].map { QuizRound.Item(question: $0, isBack: true) }
+        var places = Set<Int>()
+        for seed in UInt64(0)..<60 {
+            var generator = SeededGenerator(seed: seed)
+            let order = QuizRound.spread(back + new, using: &generator)
+            XCTAssertEqual(order.filter { !$0.isBack }, new, "in the order they were made")
+            XCTAssertEqual(order.filter(\.isBack).count, 2)
+            XCTAssertFalse(pairs(order).contains { about($0.first) == about($0.second) }, "\(seed)")
+            places.formUnion(order.indices.filter { order[$0].isBack })
+        }
+        XCTAssertGreaterThan(places.count, 5, "anywhere in the round: \(places.sorted())")
     }
 
     func testTheSameSeedMakesTheSameRound() {

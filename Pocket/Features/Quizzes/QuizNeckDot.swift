@@ -70,7 +70,7 @@ struct QuizNeckDot: View {
 
     private var fill: Color {
         switch dot.style {
-        case .landmark, .another: .clear
+        case .landmark, .another, .left: .clear
         case .pick: PocketColor.ink.opacity(0.29)
         default: colour(of: dot.style)
         }
@@ -80,7 +80,7 @@ struct QuizNeckDot: View {
         switch dot.style {
         case .landmark: PocketColor.toolkit
         case .another: PocketColor.ink
-        case .pick: PocketColor.ink.opacity(0.43)
+        case .pick, .left: PocketColor.ink.opacity(0.43)
         default: colour(of: dot.style)
         }
     }
@@ -90,6 +90,7 @@ struct QuizNeckDot: View {
         case .landmark: PocketColor.toolkit
         case .another: PocketColor.textPrimary
         case .pick: PocketColor.textPrimary
+        case .left: PocketColor.textSecondary
         default: PocketColor.background
         }
     }
@@ -99,7 +100,7 @@ struct QuizNeckDot: View {
         case .focus, .landmark: PocketColor.toolkit
         case .answer: PocketColor.confirmText
         case .note, .another: PocketColor.ink
-        case .pick: PocketColor.ink.opacity(0.43)
+        case .pick, .left: PocketColor.ink.opacity(0.43)
         }
     }
 }

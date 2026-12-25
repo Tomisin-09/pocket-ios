@@ -32,6 +32,15 @@ extension QuizCopy {
         keyNote(pitchClass, in: options, preference: preference) ?? preference.name(pitchClass: pitchClass)
     }
 
+    /// A fret tapped in Find the note that wasn't the one: in a key as the key has it, whether or not it's one of the
+    /// key's notes; otherwise the player's way.
+    static func strayName(_ spot: NeckSpot, _ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
+        let options = question.options
+        let spelling = options.notes == .key
+            ? NoteSpelling.forKey(root: options.key, preference: preference) : preference
+        return shortNote((question.neck.midi(spot) ?? 0) % 12, in: options, preference: spelling)
+    }
+
     /// Name the note's chip: in a key, the key's name; otherwise the sharp, with the flat under it for one of
     /// the five between the naturals.
     static func noteChip(_ pitchClass: Int, in options: NoteOptions,
@@ -65,7 +74,7 @@ extension QuizCopy {
     }
 
     /// Under a right answer that took a while, where slow answers come back (ADR 0379 D3).
-    static let slowAnswer = "It took a while, so it comes back in your next round."
+    static let slowAnswer = "It took a while, so it comes back in a later round."
 
     // MARK: - The way to a place (ADR 0379 D2)
 
@@ -132,6 +141,9 @@ extension QuizCopy {
         }
     }
 
+    /// The fret under a finger that's about to answer (ADR 0404 D2): "Fret 7", "Open".
+    static func pressed(_ fret: Int) -> String { fret == 0 ? "Open" : "Fret \(fret)" }
+
     // MARK: - Find the note (ADR 0379 D4)
 
     static func findTitle(_ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
@@ -139,14 +151,21 @@ extension QuizCopy {
         return question.isEveryPlace ? "Find every \(name)" : "Find \(name)"
     }
 
-    /// Under the title: the string, or where every place is looked for.
+    /// Under the title: the string and the frets asked, or where every place is looked for. The whole neck needs
+    /// no frets named.
     static func findSub(_ question: FindTheNoteQuestion) -> String {
+        let asked = question.options.asAsked(on: question.neck)
         guard let spot = question.spot else {
-            let frets = capitalised(fretsWords(question.options))
-            return question.options.asksEveryString(on: question.neck)
-                ? frets : "\(frets), \(stringsWords(question.options, on: question.neck, lower: true))"
+            let frets = capitalised(fretsWords(asked))
+            return asked.asksEveryString(on: question.neck)
+                ? frets : "\(frets), \(stringsWords(asked, on: question.neck, lower: true))"
         }
-        return "On the \(string(spot.string, on: question.neck)) string"
+        let onString = "On the \(string(spot.string, on: question.neck)) string"
+        switch asked.frets {
+        case .whole: return onString
+        case .dots: return onString + "'s dots"
+        case .open, .upTheNeck, .own: return onString + ", " + fretsWords(asked)
+        }
     }
 
     /// Under the neck while one string waits for a tap.
@@ -159,17 +178,27 @@ extension QuizCopy {
     static func found(_ count: Int, of total: Int) -> String { "Found \(count) of \(total)" }
     static let showTheRest = "Show the rest"
 
+    /// Every place: "All 3 found", or "Here are all 3". One place, asked either way, is the note.
     static func findHeadline(_ question: FindTheNoteQuestion, right: Bool, preference: NoteSpelling) -> String {
-        guard question.isEveryPlace else {
+        let count = question.places.count
+        guard question.isEveryPlace, count > 1 else {
             let name = shortNote(question.pitchClass, in: question.options, preference: preference)
             return right ? name : "Here's \(name)"
         }
-        let count = question.places.count
         return right ? "All \(count) found" : "Here are all \(count)"
     }
 
-    static func everyOther(_ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
-        "Every other \(shortNote(question.pitchClass, in: question.options, preference: preference)) is circled."
+    /// How many other places the neck shows circled: "Every other G is circled." with every fret showing,
+    /// "The other 2 on these frets are circled." with only some, and nothing where there's no other.
+    static func others(_ count: Int, _ question: FindTheNoteQuestion, onEveryFret: Bool,
+                       preference: NoteSpelling) -> String? {
+        guard count > 0 else { return nil }
+        if onEveryFret {
+            let name = shortNote(question.pitchClass, in: question.options, preference: preference)
+            return "Every other \(name) is circled."
+        }
+        return count == 1 ? "The other one on these frets is circled."
+            : "The other \(count) on these frets are circled."
     }
 
     /// Every place, by string and fret, low string first: "Low E 3, D 5, G 12."

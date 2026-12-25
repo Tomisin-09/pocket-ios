@@ -35,10 +35,19 @@ struct QuizRoundProgress: Equatable, Sendable {
         shown = [startedAt]
     }
 
+    /// The first question can be read: until now its screen was still coming up, and a slow answer isn't that slow.
+    mutating func begin(at date: Date) {
+        guard index == 0, currentAnswer == nil, !isOver else { return }
+        shown = [date]
+    }
+
     var current: QuizRound.Item? { endedAt == nil && items.indices.contains(index) ? items[index] : nil }
     var currentAnswer: Answer? { answers.indices.contains(index) ? answers[index] : nil }
     var isLast: Bool { index == items.count - 1 }
     var isOver: Bool { endedAt != nil }
+
+    /// How far it has come: a step for each question, each answer and the end.
+    var steps: Int { index + answers.filter { $0 != nil }.count + (isOver ? 1 : 0) }
 
     /// Answer the question showing now. It's answered once: a second tap changes nothing.
     mutating func answer(_ answer: Answer) {

@@ -58,6 +58,15 @@ enum UITestRuntime {
             || arguments.contains(UITestHooks.practiceLinksArgument)
     }
 
+    /// Whether a round lets go of taps as its screen changes (`QuizTapPause`). The walkthrough's shape again: a test
+    /// taps as soon as something shows.
+    static let quizTapsPause = parseQuizTapPause(in: CommandLine.arguments)
+
+    static func parseQuizTapPause(in arguments: [String]) -> Bool {
+        !arguments.contains(UITestHooks.launchArgument)
+            || arguments.contains(UITestHooks.quizTapPauseArgument)
+    }
+
     /// The address to open at launch (`UITestHooks.openPracticeLinkArgument`), or `nil`.
     static func parsePracticeLink(in arguments: [String]) -> URL? {
         guard let flag = arguments.firstIndex(of: UITestHooks.openPracticeLinkArgument),

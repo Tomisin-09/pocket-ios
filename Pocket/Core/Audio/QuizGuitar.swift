@@ -20,6 +20,8 @@ final class QuizGuitar {
 
     enum State: Equatable, Sendable {
         case closed, opening, ready, failed
+        /// Stopped, with the sound given back, until the next phrase asked for (`rest`).
+        case resting
     }
 
     /// What the Debug screen shows, so the phone measures itself (`docs/audio-gotchas.md`).
@@ -60,7 +62,8 @@ final class QuizGuitar {
     /// The voice's frames a second, which every frame count is in.
     var sampleRate: Double { voice.sampleRate }
 
-    @ObservationIgnored private let engine = AVAudioEngine()
+    /// Not private, for a test to stop as a call does.
+    @ObservationIgnored let engine = AVAudioEngine()
     @ObservationIgnored private let voice = NoteVoice()
     @ObservationIgnored private var feed = NotesFeed<QuizGuitarScore>()
     @ObservationIgnored private var bank: GuitarBank?
@@ -71,15 +74,28 @@ final class QuizGuitar {
     @ObservationIgnored private var plays = 0
     @ObservationIgnored private var placing: Task<Void, Never>?
     @ObservationIgnored private var closing: Task<Void, Never>?
+    @ObservationIgnored private var interruptions: AudioInterruptionObserver?
 
     init() { voice.attach(to: engine) }
 
     /// Load the notes, off the main thread and only the first time, and start the engine.
     func open() async {
+        if beginOpening() { await finishOpening() }
+    }
+
+    /// `false` where it's open, or on its way.
+    private func beginOpening() -> Bool {
         closing?.cancel()
         closing = nil
-        guard state == .closed || state == .failed else { return }
+        guard state != .opening, state != .ready else { return false }
         state = .opening
+        return true
+    }
+
+    private func finishOpening() async {
+        if interruptions == nil {
+            interruptions = AudioInterruptionObserver(onCut: { [weak self] in self?.rest() })
+        }
         if bank == nil {
             let began = ContinuousClock.now
             let loaded = await Task.detached(priority: .userInitiated) { GuitarBank.load() }.value
@@ -88,7 +104,9 @@ final class QuizGuitar {
         }
         guard state == .opening else { return }
         guard bank != nil, await startEngine(), state == .opening else {
-            if state == .opening { state = .failed }
+            guard state == .opening else { return }
+            state = .failed
+            pending = nil       // by the time it can play, something else may be asked
             return
         }
         state = .ready
@@ -98,8 +116,9 @@ final class QuizGuitar {
         }
     }
 
-    /// Play `phrase`, stopping whatever the last one left sounding. While the notes load it waits for them.
-    /// Returns the call's number, which `heard` names once the phrase is placed.
+    /// Play `phrase`, stopping whatever the last one left sounding. While the notes load it waits for them. One that's
+    /// resting starts again for it, and one that wouldn't start tries again: iOS starts no sound during a call, and it may
+    /// be over. Returns the call's number, which `heard` names once the phrase is placed.
     @discardableResult
     func play(_ phrase: GuitarPhrase) -> Int {
         plays += 1
@@ -110,7 +129,10 @@ final class QuizGuitar {
             placing = Task { [weak self] in await self?.place(phrase, play: play) }
         case .opening:
             pending = (phrase, play)
-        case .closed, .failed:
+        case .failed, .resting:
+            pending = (phrase, play)
+            if beginOpening() { Task { await finishOpening() } }
+        case .closed:
             break
         }
         return play
@@ -136,12 +158,23 @@ final class QuizGuitar {
 
     /// Stop, and once the stop has played out, stop the engine and give up the audio session.
     func close() {
-        guard state != .closed else { return }
+        if state != .closed { letGo(as: .closed) }
+    }
+
+    /// The same, until the next phrase is asked for. For when Red Moon leaves the screen, where a running engine would
+    /// keep it running too, behind a locked phone, and for a call or Siri, which stop the engine themselves (ADR 0323).
+    /// Coming back doesn't open it: a round that's only looked at never takes the sound from the player's music.
+    func rest() {
+        if state != .closed, state != .resting { letGo(as: .resting) }
+    }
+
+    private func letGo(as new: State) {
         stop()
-        state = .closed
+        state = new
+        closing?.cancel()
         closing = Task { [self] in
             try? await Task.sleep(for: .seconds(Self.closeDelay))
-            guard !Task.isCancelled, state == .closed else { return }
+            guard !Task.isCancelled, state == .closed || state == .resting else { return }
             engine.stop()
             claim.give(label: "quiz-guitar")
         }
@@ -163,7 +196,8 @@ final class QuizGuitar {
     private func place(_ phrase: GuitarPhrase, play: Int) async {
         if !engine.isRunning {
             guard await startEngine() else {
-                state = .failed
+                // Not for a phrase the next one cut short, and not over a close or a rest that came meanwhile.
+                if !Task.isCancelled, state == .ready { state = .failed }
                 return
             }
         }

@@ -9,47 +9,46 @@ struct WhichChordPage: View {
     let isBack: Bool
 
     @Environment(\.modelContext) private var context
+    @Environment(\.quizIsShort) private var isShort
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .whichChord, isBack: isBack, title: QuizCopy.whichChordTitle)
+        QuizPage(header: QuizQuestionHeader(quiz: .whichChord, isBack: isBack, title: QuizCopy.whichChordTitle)) {
             if model.isAnswered {
                 QuizNeckView(neck: .guitar,
                              frets: question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1),
                              metrics: .init(rowHeight: 30, dotSize: 26, labelWidth: 16, openWidth: 40),
                              dots: dots, muted: Set(question.frets.indices.filter { question.frets[$0] == nil }),
                              onTap: { model.tap($0) })
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
+                    .quizPagePadding(top: 14)
             } else {
                 QuizPlayButton(caption: QuizCopy.playCaption(question.plays), spoken: "Hear the chord") {
                     model.hearIt()
                 }
-                .padding(.top, 72)
-                .padding(.bottom, 24)
+                .quizPagePadding(top: 72, bottom: 24)
             }
-        } bottom: {
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.quality, right: model.wasRight),
                                wasRight: model.wasRight,
-                               lines: [QuizLine(text: QuizCopy.chordLine(question, preference: model.spelling))],
-                               after: [QuizLine(text: QuizCopy.tapAKind(question, preference: model.spelling),
-                                                tone: .secondary)],
+                               lines: lines,
+                               after: isShort ? []
+                                   : [QuizLine(text: QuizCopy.tapAKind(question, preference: model.spelling),
+                                               tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: { QuizToneTiles(tiles: tiles, play: { model.hearTile($0) }) })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
             }
-            QuizChipGrid(columns: question.choices.count == 2 ? 2 : 3) {
+            QuizChipGrid(columns: question.choices.count == 3 || question.choices.count > 4 ? 3 : 2) {
                 ForEach(question.choices, id: \.self) { kind in
                     let chip = QuizCopy.kindChip(kind)
                     QuizChip(top: chip.name, bottom: chip.tones, height: 56,
                              mark: .of(kind, answered: model.isAnswered, right: question.quality,
                                        picked: model.pickedKind),
                              spoken: QuizCopy.capitalised(QuizCopy.kindWord(kind)), plays: model.isAnswered) {
-                        if model.isAnswered { model.play(question.sound(of: kind)) } else { model.choose(kind) }
+                        model.choose(kind)
                     }
                     .accessibilityIdentifier(UITestHooks.quizKindChip(kind.rawValue))
                 }
@@ -57,6 +56,14 @@ struct WhichChordPage: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
+    }
+
+    /// The chord's tones, and what a suspended one's 2nd or 4th does. On a short window the tiles alone say its tones,
+    /// and nothing says to tap a kind: they can be below the card there, and each has its play mark.
+    private var lines: [QuizLine] {
+        [isShort ? nil : QuizCopy.chordLine(question, preference: model.spelling),
+         QuizCopy.suspendedLine(root: question.root, quality: question.quality, preference: model.spelling)]
+            .compactMap { $0 }.map { QuizLine(text: $0) }
     }
 
     private var tiles: [QuizToneTiles.Tile] {
@@ -93,13 +100,12 @@ struct NumbersPage: View {
     private var asksForChord: Bool { question.asksFor == .chord }
 
     var body: some View {
-        QuizPage {
-            QuizQuestionHeader(quiz: .numbersInAKey, isBack: isBack, title: QuizCopy.numbersTitle(question),
-                               sub: QuizCopy.inKey(question.progressionKey, preference: model.spelling))
+        QuizPage(header: QuizQuestionHeader(quiz: .numbersInAKey, isBack: isBack,
+                                            title: QuizCopy.numbersTitle(question),
+                                            sub: QuizCopy.inKey(question.progressionKey, preference: model.spelling))) {
             shown
-                .padding(.top, 36)
-                .padding(.bottom, 24)
-        } bottom: {
+                .quizPagePadding(top: 36, bottom: 24)
+        } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question, right: model.wasRight,
                                                            preference: model.spelling),
@@ -108,7 +114,7 @@ struct NumbersPage: View {
                                after: [QuizLine(text: QuizCopy.majorAndMinorNumbers, tone: .secondary)],
                                isLast: model.progress.isLast, hasYours: model.hasYours,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
-                               next: { model.next(in: context) },
+                               next: { model.next(in: context, pageMoved: $0) },
                                extra: {
                                    let caption = QuizCopy.keyChordsCaption(question, preference: model.spelling)
                                    QuizToneTiles(tiles: keyChords, caption: caption,
@@ -150,7 +156,7 @@ struct NumbersPage: View {
                                   picked: model.pickedNumeral),
                         colour: asksForChord ? nil : QuizProgressionLines.colour(numeral.step),
                         spoken: asksForChord ? chord : number, plays: model.isAnswered) {
-            if model.isAnswered { model.play(question.sound(of: numeral)) } else { model.choose(numeral) }
+            model.choose(numeral)
         }
         .accessibilityIdentifier(UITestHooks.quizNumberChip(number))
     }

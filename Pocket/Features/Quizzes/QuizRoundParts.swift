@@ -1,59 +1,5 @@
 import SwiftUI
 
-/// What a question says above itself: its group in the Toolkit's colour, *From last round* on a missed
-/// question that's back (ADR 0378 D5), the question, and a line under it where it has one.
-struct QuizQuestionHeader: View {
-    let quiz: Quiz
-    let isBack: Bool
-    let title: String
-    var sub: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 8) {
-                Text(QuizCopy.name(quiz.group))
-                    .font(.futura(.footnote, weight: .bold))
-                    .foregroundStyle(PocketColor.toolkit)
-                if isBack {
-                    Text(QuizCopy.fromLastRound)
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.toolkit)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(PocketColor.toolkitCircleWash))
-                        .accessibilityIdentifier(UITestHooks.quizFromLastRound)
-                }
-            }
-            Text(title)
-                .font(.futura(.title2, weight: .bold))
-                .foregroundStyle(PocketColor.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(UITestHooks.quizTitle)
-            if let sub {
-                Text(sub)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-    }
-}
-
-/// The name a question shows big above its neck: a triad's or a chord's.
-struct QuizBigName: View {
-    let name: String
-
-    var body: some View {
-        Text(name)
-            .font(.futura(.largeTitle, weight: .bold))
-            .foregroundStyle(PocketColor.textPrimary)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 18)
-    }
-}
-
 /// The big play button of a question that's a sound, and what it plays.
 struct QuizPlayButton: View {
     let caption: String
@@ -76,39 +22,84 @@ struct QuizPlayButton: View {
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity)
     }
 }
 
-/// A question's page: what's asked at the top, and the answers at the foot, however tall the text grows.
-struct QuizPage<Top: View, Bottom: View>: View {
-    @ViewBuilder let top: () -> Top
-    @ViewBuilder let bottom: () -> Bottom
+/// *Tap a fret on the A string*, while a tap is the answer. A short window has the question's own line for it.
+struct QuizHint: View {
+    let text: String
+
+    @Environment(\.quizIsShort) private var isShort
 
     var body: some View {
-        VStack(spacing: 0) {
-            top()
-            Spacer(minLength: 20)
-            bottom()
+        if !isShort {
+            Text(text)
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 40)
+                .accessibilityIdentifier(UITestHooks.quizHint)
         }
     }
 }
 
-/// *Tap a fret on the A string*, while a tap is the answer.
-struct QuizHint: View {
-    let text: String
+/// While places are looked for on the neck: how many are found, and *Show the rest*. Find the note's every place
+/// (ADR 0379 D4) and Finish the scale (ADR 0404 D6).
+struct QuizFoundRow: View {
+    let found: Int
+    let total: Int
+    let showTheRest: () -> Void
+
+    @Environment(\.quizIsShort) private var isShort
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Text(text)
-            .font(.futura(.subheadline))
-            .foregroundStyle(PocketColor.textSecondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 52)
+        if isShort {
+            // In the question's own row. With larger text the question needs that room, and the count goes.
+            HStack(spacing: 14) {
+                if typeSize <= .large { count.fixedSize() }
+                button
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { count.frame(maxWidth: .infinity, alignment: .leading); button }
+                VStack(alignment: .leading, spacing: 10) {
+                    count.frame(maxWidth: .infinity, alignment: .leading)
+                    button
+                }
+            }
             .padding(.horizontal, 16)
-            .padding(.bottom, 40)
-            .accessibilityIdentifier(UITestHooks.quizHint)
+            .padding(.bottom, 28)
+        }
+    }
+
+    private var count: some View {
+        Text(QuizCopy.found(found, of: total))
+            .font(.futura(.callout))
+            .foregroundStyle(PocketColor.textSecondary)
+            .accessibilityIdentifier(UITestHooks.quizFound)
+    }
+
+    private var button: some View {
+        Button(action: showTheRest) {
+            Text(QuizCopy.showTheRest)
+                .font(.futura(.callout))
+                .foregroundStyle(PocketColor.textPrimary)
+                .padding(.horizontal, 16)
+                .frame(minHeight: isShort ? 44 : 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceStandard))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityIdentifier(UITestHooks.quizShowTheRest)
     }
 }
 

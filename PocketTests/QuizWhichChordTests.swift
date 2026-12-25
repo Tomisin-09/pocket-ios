@@ -16,30 +16,34 @@ final class QuizWhichChordTests: XCTestCase {
         Set(phrase.picks.compactMap { GuitarPhrase.midi($0.spot).map { $0 % 12 } })
     }
 
-    func testItAsksTheKindsPickedNeverTheChordJustAskedAndEachBeforeARepeat() {
+    /// Every kind starts on the same low note (below), and the very same chord is never asked twice running, so the root
+    /// just heard would say this is another kind.
+    func testItAsksTheKindsPickedNeverOnTheRootJustHeardAndEachOfAKindBeforeARepeat() {
         var generator = SeededGenerator(seed: 61)
-        for kinds in ChordKinds.allCases {
-            let pool = ChordToneQuestion.chords.filter { kinds.qualities.contains($0.quality) }
+        for kinds in QuizChordToneTests.kindsToTry {
             var asked: [WhichChordQuestion] = []
-            for _ in 0..<(pool.count + 10) {
+            for _ in 0..<120 {
                 let made = WhichChordQuestion.make(kinds: kinds, plays: .picked, asked: asked, using: &generator)
+                let ofItsKind = ChordToneQuestion.chords.filter { $0.quality == made.quality }.map(\.root)
+                let had = Set(asked.filter { $0.quality == made.quality }.map(\.root))
+                XCTAssertTrue(ofItsKind.contains(made.root), "\(made.root) \(made.quality) isn't one of the chords")
+                if had.contains(made.root) {
+                    let left = Set(ofItsKind).subtracting(had)
+                    XCTAssertTrue(left.isSubset(of: asked.suffix(1).map(\.root)), "\(made) again before \(left)")
+                }
                 XCTAssertTrue(kinds.qualities.contains(made.quality), "\(kinds): \(made.quality)")
                 XCTAssertEqual(made.choices, kinds.qualities)
                 XCTAssertEqual(made.plays, .picked)
                 XCTAssertEqual(made.frets, ProgressionResolver.shape(root: made.root, quality: made.quality).frets)
-                if let last = asked.last {
-                    XCTAssertFalse(last.root == made.root && last.quality == made.quality, "not the one just asked")
-                }
+                XCTAssertNotEqual(made.root, asked.last?.root)
                 asked.append(made)
             }
-            let first = asked.prefix(pool.count).map { "\($0.root) \($0.quality)" }
-            XCTAssertEqual(Set(first).count, pool.count, "\(kinds): every chord once before one comes again")
         }
     }
 
     func testTheAnswerIsTheKindAndTheShapeSoundsItsTones() {
         for chord in ChordToneQuestion.chords {
-            let asked = question(chord.root, chord.quality)
+            let asked = question(chord.root, chord.quality, kinds: .all)
             XCTAssertTrue(asked.isRight(chord.quality))
             XCTAssertEqual(asked.choices.filter(asked.isRight), [chord.quality])
             let tones = Set(asked.tones.map { (chord.root + $0.semitones) % 12 })
@@ -74,6 +78,24 @@ final class QuizWhichChordTests: XCTestCase {
         XCTAssertEqual(pitchClasses(aMinor.sound(of: .dom7)).sorted(), [1, 4, 7, 9], "A7")
         let aMajor = ProgressionResolver.shape(root: 9, quality: .major).frets
         XCTAssertEqual(aMinor.sound(of: .major), QuizSound.chord(aMajor, plays: .picked))
+    }
+
+    /// Any two kinds on a root start on the same low note, so it's never how low a chord is that tells them apart. The
+    /// band's one sus2 shape sat an octave up from E to G.
+    func testEveryKindOnARootIsAsLowAsTheOthers() throws {
+        for root in 0...11 {
+            guard ChordToneQuestion.chords.contains(where: { $0.root == root }) else { continue }
+            let lowest = try ChordKinds.asked.map { kind in
+                let asked = question(root, .major, kinds: .all, plays: .strummed)
+                let phrase = asked.sound(of: kind)
+                let tones = Set(ChordTone.of(kind).map { (root + $0.semitones) % 12 })
+                XCTAssertTrue(pitchClasses(phrase).isSubset(of: tones), "\(kind) on \(root): only its own notes")
+                XCTAssertTrue(phrase.picks.allSatisfy { QuizNeck.frets.contains($0.spot.fret) })
+                return try XCTUnwrap(phrase.picks.compactMap { GuitarPhrase.midi($0.spot) }.min())
+            }
+            XCTAssertEqual(Set(lowest).count, 1, "\(root): \(lowest)")
+            XCTAssertEqual(lowest.first.map { $0 % 12 }, root)
+        }
     }
 
     func testAToneTilePlaysTheChordThenTheHighestStringWithThatTone() throws {

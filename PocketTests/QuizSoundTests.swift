@@ -49,4 +49,31 @@ final class QuizSoundTests: XCTestCase {
         XCTAssertEqual(GuitarPhrase.progression(roots: [(root: 7, quality: .major), (root: 2, quality: .major)]),
                        GuitarPhrase.progression([LoopChord(letter: 4), LoopChord(letter: 1)]))
     }
+
+    /// Everything Make the mode can ask, on both necks: the scale is heard, and then the mode, on the same root. The
+    /// common shape of E Dorian or D Mixolydian hasn't the whole octave by the 12th fret, so those climb in another.
+    func testEveryModeQuestionPlaysTheScaleAndThenTheMode() {
+        var roots = Set<Int>()
+        for instrument in [Instrument.guitar, .bass] {
+            for mode in ScaleSet.toMake.scales {
+                for question in ScaleShapes.allCases.flatMap({
+                    MakeTheModeQuestion.questions(mode, $0, on: instrument)
+                }) {
+                    let picks = question.sound.picks.sorted { $0.time < $1.time }
+                    XCTAssertEqual(picks.count, 20, "\(mode) on \(question.root): each the root twice, and eight notes")
+                    for (scale, half) in [(question.scale, picks.prefix(10)), (mode, picks.suffix(10))] {
+                        let notes = half.compactMap { GuitarPhrase.midi($0.spot) }
+                        let low = notes.min() ?? 0
+                        XCTAssertEqual(low % 12, question.root)
+                        XCTAssertEqual(notes.filter { $0 != low }.map { $0 - low - 12 }, scale.intervals + [12],
+                                       "\(scale) on \(question.root) isn't what's heard")
+                        XCTAssertEqual(half.filter { $0.spot.string == 5 }.count, 2,
+                                       "\(scale) on \(question.root): a note of the climb cuts the root off")
+                    }
+                    roots.insert(question.root)
+                }
+            }
+        }
+        XCTAssertTrue(roots.isSuperset(of: [2, 3, 4]), "D, E♭ and E among them")
+    }
 }

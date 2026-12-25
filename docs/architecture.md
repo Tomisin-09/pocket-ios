@@ -561,8 +561,8 @@ the app reaches the background (`closesWhenUnseen`) and when an `AudioInterrupti
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 
-**The quizzes** (ADR 0378, slice 2; ADR 0379). `Core/Quiz` is pure and Foundation-only. It holds the
-eleven quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
+**The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404). `Core/Quiz` is pure and Foundation-only. It holds the
+fourteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
 The screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
@@ -583,11 +583,20 @@ The screens are slice 3's, below.
   is sampled. The neck quizzes take `QuizNeck.of(Profile.preferredInstrument)`; the chord-tone quizzes
   keep the guitar's shapes for everyone. Triads take `TriadShapes`' close voicings (0313), on the bass's
   A-D-G strings there. The chord tones and the progressions take the band's shapes,
-  `ProgressionResolver.shape` (0362 D3).
+  `ProgressionResolver.shape` (0362 D3). The scale quizzes take the scale exercises' own boxes, `CAGEDShape`
+  (0403), as a `ScaleShape`, in the keys whose notes `ScaleSpelling` can name plainly.
+- **A round keeps to its settings** (0404 D1). `QuizQuestion.within(_:using:)` gives a kept question as the
+  settings would ask it now, or `nil`, and then it waits. `isTheSame(as:)` is what makes it one question however it
+  was asked, so answering it once clears it. `QuizSettingsKeptTests` draws every quiz under four sets of settings
+  that share little, brings each one's missed questions into the others' rounds, and checks every question
+  against the settings it was asked under.
 - **`QuizRound.make` mixes a round.** It gives each ticked quiz an even share, any one-more shares
   going at random. Up to five missed questions come back, the oldest first, each inside its quiz's
   share (`MissedQuestions.comingBack`). `spread` then orders the round so no quiz asks twice running
-  while another has questions left.
+  while another has questions left. A quiz's own new questions keep the order they were made in, each made
+  knowing the last, and its missed ones are dropped in where they're least like their neighbours
+  (`QuizQuestion.likeness`). In the quizzes heard and named, being alike would be having the same answer, so there
+  only the very same question counts.
 - **What a missed question keeps:** `QuizQuestion`, `Codable` as its quiz and its question.
   `MissedQuestions.after` is D5's rule: answered right, it's gone; missed, it's kept as missed then;
   each quiz keeps its 50 newest. A right answer that `QuizRoundProgress` counted slow (4 s or more from
@@ -601,9 +610,25 @@ unchanged). `Features/Quizzes`, pushed from Home's tile beside Toolkit
 (D7). The list, `QuizzesView`, keeps its ticks, each quiz's settings and the length in `@AppStorage`
 through `QuizChoices`, which reads a value it can't parse as the defaults rather than failing. Start
 presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), which owns the round's
-`QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes.
+`QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes. It rests, its
+engine stopped and the session given back, when Red Moon leaves the screen or an interruption takes the sound, and the
+next `play` opens it again, as it does where iOS wouldn't start it.
 - **One page per quiz**, on shared parts: `QuizNeckView` draws any window of a `QuizNeck`, with D4's
   fret markers stepping aside where a note would cover them, and taps reach the model as `NeckSpot`s.
+  Where a tap answers (0404 D2) one drag gesture over the whole neck reads the finger through `QuizNeckGrid`,
+  which has the geometry and is pure: pressing lights a fret, sliding moves it, and `lift` says what lifting does:
+  answer, play a tapped fret that can't be the answer, or nothing. `Answering.aim` says what a place means. In Find
+  the note and Two notes it's the question's `meant(by:)`: on one string any row is that string, and outside the
+  settings is nothing. On a page that scrolls (`quizPageScrolls`, with large text) it's a tap gesture instead, since
+  the drag would take the scroll's slide.
+- **A round lets go of taps for a moment as its screen changes** (`QuizTapPause`, 0404): the model begins one with each
+  question, answer, end and turn, again as the view has it to show (`hasShown`), and does nothing with a tap until it's
+  over. *Next* alone counts at once, where the answer left it clear of the finger: `next(in:pageMoved:)` is told by the
+  card whether the page moved. Under
+  `-uiTesting` there's none unless `-quizTapPause` asks for it, and a test that makes a model passes `.none`.
+- **`QuizPage` lays a question out** (0404 D7): what's asked over its answers, or side by side on a short
+  window (`WindowLayout.short`), with the bar and the question sharing a row. *Full screen* only turns the
+  screen: `heldSideways` takes a claim on `OrientationLease`, and the layout follows the window it makes.
   Find the note's page (`QuizFindPage`) sends every tap to the model, which plays it and, on every place,
   counts the found and the struck; Which chord? and Numbers in a key are `QuizChordPages`. Name the
   note's and Find the note's settings are `QuizNoteOptionsForm`, its small neck drawn from
@@ -2067,7 +2092,8 @@ retired set and the switch are two `UserDefaults` keys (`AppSettings+GestureHint
 one-per-opening latch and the walkthrough-ran flag are the observable `GestureHintOpening`, in
 memory. An opening is a launch, or a return after `GestureHintPolicy.openingGap` (the practice log's
 30-minute `sittingGap`) in the background, judged from the scene phase `PocketApp` reports. Landscape
-is gated to this screen alone by `OrientationGate.swift` (an `AppDelegate` answering
+is gated to this screen, and to a round of puzzles with *Full screen* on (ADR 0404 D7), by `OrientationGate.swift` (an
+`AppDelegate` answering
 `supportedInterfaceOrientationsFor` from a mask that a `.landscapeEnabled()` modifier
 widens through a counted claim, `OrientationLease`, and narrows when the last claim goes) — ADR
 0042, the lease ADR 0226 D4. On an iPad the gate allows all four orientations and stands aside (ADR

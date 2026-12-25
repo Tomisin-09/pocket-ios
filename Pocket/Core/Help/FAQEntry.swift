@@ -251,7 +251,7 @@ extension FAQEntry {
                 + "Glossary and this help) and the Name the note puzzle. You can also read and keep any "
                 + "routine or exercise you’re sent. The plan is for practising: "
                 + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
-                + "Watch it on the neck and the other ten puzzles. It "
+                + "Watch it on the neck and the other thirteen puzzles. It "
                 + "also brings the moon themes: Blood Moon is free, and the other seven come with the "
                 + "plan. Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
                 + "and the plan's screen says how long it lasts.",

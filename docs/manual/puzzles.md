@@ -1,18 +1,18 @@
 # Puzzles
 
-Short rounds of questions about the neck, intervals, chords, keys and progressions. You answer with a tap,
+Short rounds of questions about the neck, intervals, chords, scales, keys and progressions. You answer with a tap,
 and the app shows which answer is right and plays it. Red Moon checks what you know, never how you
 play: nothing here listens to you, and nothing you play is judged.
 
 Reach it from **Puzzles** on Home, beside **Toolkit**.
 
 <!-- shot: puzzles/list | role: screen
-     | alt: The Puzzles list in its three groups, Name the note ticked, with Questions and Start at the foot
+     | alt: The Puzzles list in its four groups, Name the note ticked, with Questions and Start at the foot
      | state: Home ▸ Puzzles after a launch, Name the note ticked, 15 questions -->
 
 ## The list
 
-Eleven puzzles, in three groups:
+Fourteen puzzles, in four groups:
 
 | Group | Puzzle | It asks |
 |---|---|---|
@@ -23,12 +23,15 @@ Eleven puzzles, in three groups:
 | **Intervals** | **Hear the gap** | Two notes play: which interval? |
 | | **Chord tones** | A chord shape with one note ringed: which chord tone? |
 | | **Chord tones by ear** | The chord plays, then one of its notes: which chord tone? |
-| | **Which chord?** | A chord plays: major, minor, or which seventh? |
+| | **Which chord?** | A chord plays: major, minor, or which seventh or sus? |
+| **Scales** | **Which scale?** | A scale climbs over its root: which scale or mode is it? |
+| | **Make the mode** | A scale's shape: which one note changes to make a mode of it? |
+| | **Finish the scale** | A scale's shape with three notes missing: where do they go? |
 | **Progressions** | **Numbers in a key** | A key and a number: which chord? Or a chord: which number? |
 | | **Fill the gaps** | A progression plays with chords hidden: name them |
 | | **Which progression?** | A progression plays: which of the four is it? |
 
-Toolkit ▸ Glossary has *Interval*, *Triad* and *Inversion*.
+Toolkit ▸ Glossary has *Interval*, *Triad*, *Inversion* and *Mode*.
 
 **Tick** a puzzle to put it in your round. Tick a few and their questions are mixed, and the button
 at the foot says so: **Start · 15 questions, mixed**. **Questions** sets how long a round is, **10**,
@@ -40,11 +43,14 @@ opens its settings, and changing one ticks the puzzle:
 | Puzzle | You choose |
 |---|---|
 | **Name the note**, **Find the note** | Which notes, frets and strings: see [Notes, frets and strings](#notes-frets-and-strings) |
-| **Two notes** | Which **Intervals**, each on or off, or all of **3rds, 4ths, 5ths** or **Every interval** at once |
+| **Two notes** | Which **Intervals**, each on or off, **Same note** among them, or all of **3rds, 4ths, 5ths** or **Every interval** at once |
 | **Triads** | **Major and minor** or **Major only** |
 | **Hear the gap** | Which **Intervals**, each on or off, or all of **3rds, 5ths, octave** or **Every interval** at once, and **How it plays**: **Up**, **Down**, **Both** or **Together** |
-| **Chord tones**, **Chord tones by ear** | **Major and minor**, **Sevenths** or **All five kinds** |
-| **Which chord?** | Which **Kinds**: **Major and minor**, **Sevenths** or **All five kinds**, and **How it plays**: **Strummed**, **Picked** or **Both** |
+| **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once |
+| **Which chord?** | Which **Kinds**, two at least, and **How it plays**: **Strummed**, **Picked** or **Both** |
+| **Which scale?** | Which **Scales**, two at least: **Major**, **Natural Minor**, **Dorian**, **Phrygian**, **Lydian**, **Mixolydian** and **Locrian** |
+| **Make the mode** | Which **Modes**, and whether it draws each scale's **Most common** shape or **All five** |
+| **Finish the scale** | Which **Scales**, major, natural minor and their pentatonics, and which **Shapes**, as above |
 | **Numbers in a key** | Which **Numbers**: **I, IV and V**, **Add the vi** or **All six**; which **Keys**: **Common keys** or **All twelve**; and what to **Ask for**: **Both ways**, **The chord** or **The number** |
 | **Fill the gaps** | Which **Chords**, and how many to **Hide**: **None**, **1**, **2**, **3** or **All** |
 | **Which progression?** | Nothing to set: it asks about **Common progressions** |
@@ -54,7 +60,11 @@ opens its settings, and changing one ticks the puzzle:
      | state: Home ▸ Puzzles, the arrow on Fill the gaps tapped -->
 
 With **Hide** on **None**, nothing is hidden and you just listen. With **All**, the round asks you
-to find home first.
+to find home first. Short of that the first chord is never hidden, so **3** hides two of a progression that
+has three.
+
+**A round only asks what you've set.** That goes for the questions you missed before, too: one that your
+settings wouldn't ask now waits until they would.
 
 ### Notes, frets and strings
 
@@ -67,7 +77,7 @@ to find home first.
 | **Root strings** | All twelve on the low E and A, the whole neck |
 | **Everything** | All twelve, the whole neck |
 
-A small neck under them lights every place a round can ask, *24 places on the neck*. Three rows set
+The small neck above them lights every place a round can ask, *24 places on the neck*. Three rows set
 the rest, each saying how it's set:
 
 - **Notes**: **Naturals**, **All twelve**, **Only sharps and flats**, or **In a key**, which shows the
@@ -79,17 +89,17 @@ the rest, each saying how it's set:
 If none of the notes are on the frets you pick, a round asks them along the whole of those strings, and
 the small neck says so.
 
-**Find the note** also has **Ask for**: **One string**, a note on a string it names, or **Every place**,
-where you tap every place the note is.
+**Find the note** also has **Ask for**: **One string**, a note on a string it names, **Every place**,
+where you tap every place the note is, or **Both**, a mix of the two.
 
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
-answer that takes a while comes back in your next round. There's no clock on screen.
+answer that takes a while comes back in a later round. There's no clock on screen.
 
-If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes** and
-**Triads** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
+If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**,
+**Make the mode** and **Finish the scale** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
 three**. The notes sound on the guitar, an octave above a bass.
 
-**Name the note** is free. The other ten need the plan: without it their rows carry a lock, and
+**Name the note** is free. The other thirteen need the plan: without it their rows carry a lock, and
 tapping one shows what the plan adds.
 
 **See Help & FAQs: "What's free, and what is the plan for?"**
@@ -97,33 +107,62 @@ tapping one shows what the plan adds.
 ## A round
 
 **Start** opens the round over the whole screen, one question at a time. Answer with a tap: a note's
-name, a fret on the neck, an inversion, a chord tone, a kind of chord, a number or a chord, or a chord for
-each gap and then **Check**.
+name, a fret on the neck, an inversion, a chord tone, a kind of chord, a scale, a number or a chord, or a
+chord for each gap and then **Check**.
 
 <!-- shot: puzzles/answer | role: screen
      | alt: A Name the note question answered wrongly, a red cross beside the right note, the dot on the neck, with Hear it and Next
      | state: a Name the note round, a question answered wrongly -->
+
+### Tapping the neck
+
+In **Name the note** and **Find the note** the neck shows only the frets you set, so they're as wide as
+they can be. When a question can only be answered on part of the neck, that part is lit: its strings, their
+names and its edge are pink, and the rest fades. A tap on a fret that can't be the answer plays its note, and
+answers nothing.
+
+Press a fret and it lights, with its number above your finger. Slide to change it, and lift to answer. Slide
+off the neck and lift, and nothing is answered. When a question names a string, only the fret matters: your
+finger can be on any string. In **Two notes**, a tap on the root plays it. Where large text makes the page
+scroll, a slide scrolls it instead, and a tap answers.
+
+**Full screen**, the arrows at the top right, turns the round on its side, so a neck you answer on is as long
+as your phone. It's worth it in **Find the note** with the whole neck set. It's kept for your next rounds, and the
+same button, now at the top left, turns the round back.
+
+### Answers
 
 A green **✓** beside the answer means you got it. A red **✗** means you didn't, and the words beside it
 name the right answer. On the neck or the buttons, the right answer turns green, and a wrong pick stays
 where it is, grey and struck through, labelled with what it was. Nothing buzzes. Each answer shows
 why: the notes on the neck, the shape, or the chords' names in the key. **Hear it** plays the answer,
 **Hear yours** plays your pick, and **Next** moves on, or **See the round** after the last question. A
-question marked **From last round** is one you missed before.
+question marked **From an earlier round** is one that's back because you missed it, or took a while over it with
+**Slow answers come back** on.
 
 In **Name the note**, and in **Find the note** on one string, the answer shows a way to the place from a
 note you know, so you don't count up from the open string: an open string, fret 12 or a dot, then at
 most one shape and one fret. *G, the high E's dot at 3, the same note on the B string: five frets on.
-Then one fret up.* The note it starts from is marked on the neck.
+Then one fret up.* The note it starts from is marked on the neck, and the neck opens out to show it where
+it's just past the frets you set. In **Find the note**, the same note anywhere else on those frets is circled.
 
 In **Find the note** with **Every place**, *Found 2 of 7* counts the places you've tapped, and a fret
-that isn't the note is struck through. Finding every place without a wrong tap gets it right. **Show
-the rest** shows the places you haven't found, and counts as a miss. The answer lists every place.
+that isn't the note is struck through. A fret you haven't set doesn't count either way. Finding every place
+without a wrong tap gets it right. **Show the rest** shows the places you haven't found, and counts as a
+miss. The answer lists every place.
 
 In **Triads**, **Chord tones**, **Chord tones by ear** and **Which chord?**, the chord's notes sit in
 tiles under the answer. Tap a tile to hear the chord, then that note, to compare it with the others. A
-faded tile is a note the shape leaves out, and it doesn't play. In **Which chord?**, each kind's button
-plays that kind on the same root, so you can hear them side by side.
+faded tile is a note the shape leaves out, and it doesn't play. A sus chord's answer says what its 2nd or 4th
+does. In **Which chord?**, each kind's button plays that kind on the same root, so you can hear them side by
+side, and in **Which scale?** each scale's button does the same.
+
+In **Make the mode**, tap the note that changes anywhere it is in the shape. The answer moves it, shows the
+notes as numbers, and plays the scale and then the mode.
+
+In **Finish the scale**, *Found 1 of 3* counts the notes you've put back. Every fret plays, so you can listen
+for what's missing, and one that isn't in the scale is struck through. As in **Every place**, **Show the
+rest** counts as a miss.
 
 In **Numbers in a key**, once you've answered, each number's button plays the key's I and then its
 chord. The answer shows the key's six chords, and a tap on one plays it.
@@ -133,8 +172,8 @@ and it keeps nothing.
 
 ## The end of a round
 
-The end says how many you got right, once. Under it are the ones you missed, each with a play
-button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
+The end says how many you got right, once. Under it are the ones you missed, up to five of them, each with
+a play button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
 how many slow answers come back too. **Another round** asks a new round from the same puzzles, and
 **Done** goes back to the list.
 

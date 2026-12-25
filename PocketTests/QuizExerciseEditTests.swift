@@ -28,7 +28,13 @@ final class QuizExerciseEditTests: XCTestCase {
         settings.twoNotesIntervals = .thirdsFourthsAndFifths
         settings.triadKinds = TriadKinds.allCases.last ?? settings.triadKinds
         settings.gapPlays = .together
-        settings.chordToneKinds = ChordKinds.allCases.first ?? settings.chordToneKinds
+        settings.chordToneKinds = .suspended
+        settings.twoNotesSameNote = false
+        settings.whichScales = .toHear
+        settings.modesToMake = ScaleSet([.lydian]) ?? settings.modesToMake
+        settings.modeShapes = .allFive
+        settings.scalesToFinish = ScaleSet([.minorPentatonic, .major]) ?? settings.scalesToFinish
+        settings.finishShapes = .allFive
         settings.fillChords = FillChords.allCases.last ?? settings.fillChords
         settings.hide = .one
         return settings
@@ -42,6 +48,43 @@ final class QuizExerciseEditTests: XCTestCase {
         let plain = Exercise(name: "Name the note", template: .quiz)
         plain.setQuizContent(content([.nameTheNote]))
         XCTAssertFalse(plain.quizContentIsReadInPart)
+    }
+
+    /// Two rounds just as the build before ADR 0404 saved them, written by its own code: every setting this one
+    /// has added is missing. Nothing in them is lost, so each still opens in Edit puzzles.
+    func testARoundTheBuildBeforeSavedCanStillBeEdited() throws {
+        let plain = exercise(payload: """
+        {"length":15,"quizzes":["nameTheNote"],"settings":{"chordToneKinds":"allFive",
+        "chordTonesByEarKinds":"allFive","fillChords":"common","findTheNote":{"everyPlace":false,"frets":"open",
+        "high":8,"key":7,"low":3,"notes":"naturals","slowComesBack":false,"strings":[0,1,2,3,4,5]},
+        "gapIntervals":[3,4,7,12],"gapPlays":"both","hide":3,"nameTheNote":{"everyPlace":false,"frets":"open",
+        "high":8,"key":7,"low":3,"notes":"naturals","slowComesBack":false,"strings":[0,1,2,3,4,5]},
+        "numberKeys":"common","numbers":"addTheSix","numbersAsk":"both","triadKinds":"majorAndMinor",
+        "twoNotesIntervals":[1,2,3,4,5,6,7,8,9,10,11,12],"whichChordKinds":"majorAndMinor",
+        "whichChordPlays":"both"},"version":1}
+        """)
+        let moved = exercise(payload: """
+        {"length":20,"quizzes":["nameTheNote","findTheNote","twoNotes","triads","hearTheGap","chordTones",
+        "chordTonesByEar","whichChord","numbersInAKey","fillTheGaps","whichProgression"],
+        "settings":{"chordToneKinds":"majorAndMinor","chordTonesByEarKinds":"sevenths","fillChords":"allSix",
+        "findTheNote":{"everyPlace":true,"frets":"whole","high":8,"key":7,"low":3,"notes":"all",
+        "slowComesBack":false,"strings":[0,1]},"gapIntervals":[1,2,6],"gapPlays":"together","hide":1,
+        "nameTheNote":{"everyPlace":false,"frets":"dots","high":8,"key":7,"low":3,"notes":"all",
+        "slowComesBack":true,"strings":[0,1]},"numberKeys":"common","numbers":"addTheSix","numbersAsk":"both",
+        "triadKinds":"majorOnly","twoNotesIntervals":[3,4,5,7],"whichChordKinds":"allFive",
+        "whichChordPlays":"picked"},"version":1}
+        """)
+        for saved in [plain, moved] {
+            XCTAssertFalse(saved.quizContentIsReadInPart)
+            let content = try XCTUnwrap(saved.quizContent)
+            saved.setQuizContent(self.content(content.quizzes.union([.whichScale]), settings: content.settings))
+            XCTAssertEqual(saved.quizContent?.quizzes, content.quizzes.union([.whichScale]), "and an edit is kept")
+            XCTAssertEqual(saved.quizContent?.settings, content.settings)
+        }
+        let settings = try XCTUnwrap(moved.quizContent?.settings)
+        XCTAssertEqual(settings.findTheNote.asksFor, .everyPlace, "what it asked, it still asks")
+        XCTAssertEqual(settings.chordTonesByEarKinds, .sevenths)
+        XCTAssertFalse(settings.twoNotesSameNote, "some intervals were picked, and the same note wasn't one")
     }
 
     func testAPuzzleThisBuildDoesntKnowIsReadInPart() {

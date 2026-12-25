@@ -36,8 +36,16 @@ struct QuizAnswerCard<Extra: View>: View {
     let hasYours: Bool
     let hearIt: () -> Void
     let hearYours: () -> Void
-    let next: () -> Void
+    /// On to the next question, and whether the answer moved the page as it came.
+    let next: (_ pageMoved: Bool) -> Void
     @ViewBuilder var extra: () -> Extra
+
+    @Environment(\.quizIsShort) private var isShort
+    @Environment(\.quizPageScrolls) private var pageScrolls
+    @Environment(\.quizTallestRow) private var tallestRow
+
+    /// On its side the answer lays the page out again, and so it does where the neck's strings closed up to fit it.
+    private var pageMoved: Bool { isShort || pageScrolls || tallestRow != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -104,7 +112,7 @@ struct QuizAnswerCard<Extra: View>: View {
     }
 
     private var nextButton: some View {
-        Button(action: next) {
+        Button { next(pageMoved) } label: {
             Text(isLast ? QuizCopy.seeTheRound : QuizCopy.next)
                 .font(.futura(.callout, weight: .bold))
                 .lineLimit(1)
@@ -121,10 +129,10 @@ struct QuizAnswerCard<Extra: View>: View {
 }
 
 extension QuizAnswerCard where Extra == EmptyView {
-    init(headline: String, wasRight: Bool, lines: [QuizLine] = [], isLast: Bool, hasYours: Bool,
-         hearIt: @escaping () -> Void, hearYours: @escaping () -> Void, next: @escaping () -> Void) {
-        self.init(headline: headline, wasRight: wasRight, lines: lines, isLast: isLast, hasYours: hasYours,
-                  hearIt: hearIt, hearYours: hearYours, next: next) { EmptyView() }
+    init(headline: String, wasRight: Bool, lines: [QuizLine] = [], after: [QuizLine] = [], isLast: Bool, hasYours: Bool,
+         hearIt: @escaping () -> Void, hearYours: @escaping () -> Void, next: @escaping (Bool) -> Void) {
+        self.init(headline: headline, wasRight: wasRight, lines: lines, after: after, isLast: isLast,
+                  hasYours: hasYours, hearIt: hearIt, hearYours: hearYours, next: next) { EmptyView() }
     }
 }
 

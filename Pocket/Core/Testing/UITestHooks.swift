@@ -208,16 +208,21 @@ enum UITestHooks {
     /// The bar's length pills, by the number of questions, and *Start*.
     static func quizLength(_ count: Int) -> String { "quizzes.length.\(count)" }
     static let quizStart = "quizzes.start"
-    /// A settings sheet's *Done*, and an interval's chip in it, by semitones.
+    /// A settings sheet's *Done*, and the chips in it (ADR 0404 D4–D6): an interval's by semitones, Two notes' same
+    /// note 0, and a kind's and a scale's by raw value.
     static let quizSheetDone = "quizzes.sheetDone"
     static func quizIntervalChip(_ semitones: Int) -> String { "quizzes.interval.\(semitones)" }
+    static func quizKindPick(_ kind: String) -> String { "quizzes.kind.\(kind)" }
+    static func quizScalePick(_ scale: String) -> String { "quizzes.scale.\(scale)" }
     /// A tile under an answer, by its place: a chord tone, or a Triads note.
     static func quizTile(_ index: Int) -> String { "quiz.tile.\(index)" }
-    /// A round: its close button, counter, title, *From last round*, big play button and hint.
+    /// A round: its close button, counter, *Full screen* (ADR 0404 D7), title, *From an earlier round*, big play button
+    /// and hint.
     static let quizEndRound = "quiz.endRound"
     static let quizCounter = "quiz.counter"
+    static let quizFullScreen = "quiz.fullScreen"
     static let quizTitle = "quiz.title"
-    static let quizFromLastRound = "quiz.fromLastRound"
+    static let quizFromAnEarlierRound = "quiz.fromAnEarlierRound"
     static let quizPlay = "quiz.play"
     static let quizHint = "quiz.hint"
     /// An answer, by its value: a note's pitch class, an interval's semitones, an inversion's or an option's
@@ -227,11 +232,13 @@ enum UITestHooks {
     static func quizFillChip(_ numeral: String) -> String { "quiz.fill.\(numeral)" }
     static func quizSlot(_ place: Int) -> String { "quiz.slot.\(place)" }
     static let quizCheck = "quiz.check"
-    /// Find the note, every place: the count found, and *Show the rest* (ADR 0379 D4).
+    /// Find the note's every place and Finish the scale: the count found, and *Show the rest* (ADR 0379 D4).
     static let quizFound = "quiz.found"
     static let quizShowTheRest = "quiz.showTheRest"
-    /// Which chord?'s chips, by the kind's raw value, and Numbers in a key's, by the numeral.
+    /// Which chord?'s chips, by the kind's raw value, Which scale?'s, by the scale's, and Numbers in a key's, by the
+    /// numeral.
     static func quizKindChip(_ kind: String) -> String { "quiz.kind.\(kind)" }
+    static func quizScaleChip(_ scale: String) -> String { "quiz.scale.\(scale)" }
     static func quizNumberChip(_ numeral: String) -> String { "quiz.number.\(numeral)" }
     /// Numbers in a key: the number or chord the question shows.
     static let quizNumbersShown = "quiz.numbersShown"
@@ -246,6 +253,8 @@ enum UITestHooks {
     static let quizHearIt = "quiz.hearIt"
     static let quizHearYours = "quiz.hearYours"
     static let quizNext = "quiz.next"
+    /// `-quizTapPause`: lets go of taps as a round's screen changes under `-uiTesting`, as it does everywhere else.
+    static let quizTapPauseArgument = "-quizTapPause"
     /// The end: the count, a missed question's row, *Another round* and *Done*.
     static let quizScore = "quiz.score"
     static let quizMissedRow = "quiz.missedRow"

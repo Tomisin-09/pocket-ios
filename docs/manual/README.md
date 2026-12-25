@@ -74,7 +74,7 @@ inside them is the order that was already there.
 | `journal-and-practice-log` | Write down what happened, and look back at it | Slice C |
 | `metronome` | The click on its own | Slice C |
 | `toolkit` | Tuner, saved chords, glossary, help | Slice C |
-| `puzzles` | Check what you know about the neck, intervals and progressions | ADR 0378 |
+| `puzzles` | Check what you know about the neck, intervals, scales and progressions | ADR 0378 |
 
 **The rest**
 

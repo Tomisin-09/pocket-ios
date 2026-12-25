@@ -49,6 +49,9 @@ final class QuizzesUITests: UITestCase {
         for question in 1...10 {
             let hint = app.staticTexts[UITestHooks.quizHint]
             if hint.waitForExistence(timeout: 2) {
+                // The root is there to be heard, so VoiceOver has something to press on it too.
+                XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", ": the root")).firstMatch
+                    .exists, "the root isn't a button")
                 XCTAssertTrue(tapAFret(named: hint.label, in: app), "no fret answered: \(hint.label)")
                 tappedOnTheNeck += 1
             } else {
@@ -63,11 +66,11 @@ final class QuizzesUITests: UITestCase {
         XCTAssertTrue(app.descendants(matching: .any)[UITestHooks.quizScore].waitForExistence(timeout: Self.uiTimeout))
     }
 
-    /// The three new puzzles mixed (ADR 0379 D4–D6): Find the note answered on the string its hint names,
+    /// Three more puzzles mixed (ADR 0379 D4–D6): Find the note answered on the string its hint names,
     /// Which chord? and Numbers in a key from their chips, to the end. Ten mixed questions give each of the three
     /// a share.
     @MainActor
-    func testTheNewPuzzlesAreAnsweredToTheEnd() {
+    func testFindWhichChordAndNumbersAreAnsweredToTheEnd() {
         let app = launchApp()
         openQuizzes(app)
         for quiz in ["nameTheNote", "findTheNote", "whichChord", "numbersInAKey"] { toggle(quiz, in: app) }
@@ -93,6 +96,41 @@ final class QuizzesUITests: UITestCase {
         XCTAssertTrue(app.descendants(matching: .any)[UITestHooks.quizScore].waitForExistence(timeout: Self.uiTimeout),
                       "the round never reached its end")
         XCTAssertEqual(asked, ["find", "which chord", "numbers"], "ten mixed questions didn't ask all three")
+    }
+
+    /// The three about scales mixed (ADR 0404 D6): Which scale? from its chips, Make the mode by a note of the shape
+    /// on the neck, and Finish the scale given up with *Show the rest*.
+    @MainActor
+    func testTheScalePuzzlesAreAnsweredToTheEnd() {
+        let app = launchApp()
+        openQuizzes(app)
+        for quiz in ["nameTheNote", "whichScale", "makeTheMode", "finishTheScale"] { toggle(quiz, in: app) }
+        XCTAssertTrue(waitForLabel("Start · 10 questions, mixed", on: lengthTen(app)), "the three didn't mix")
+        startRound(app)
+
+        let chip = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "quiz.scale.")).firstMatch
+        let note = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " string, ")).firstMatch
+        let showTheRest = app.buttons[UITestHooks.quizShowTheRest]
+        var asked = Set<String>()
+        for question in 1...10 {
+            let title = app.staticTexts[UITestHooks.quizTitle]
+            XCTAssertTrue(title.waitForExistence(timeout: Self.uiTimeout), "question \(question) has no title")
+            if title.label == "Which scale?" {
+                chip.tap()
+                asked.insert("which")
+            } else if title.label == "Finish the scale" {
+                showTheRest.tap()
+                asked.insert("finish")
+            } else {
+                XCTAssertTrue(title.label.hasPrefix("Make it "), "question \(question) is \(title.label)")
+                note.tap()
+                asked.insert("make")
+            }
+            next(app, after: question)
+        }
+        XCTAssertTrue(app.descendants(matching: .any)[UITestHooks.quizScore].waitForExistence(timeout: Self.uiTimeout),
+                      "the round never reached its end")
+        XCTAssertEqual(asked, ["which", "make", "finish"], "ten mixed questions didn't ask all three")
     }
 
     // MARK: - The list
@@ -144,7 +182,7 @@ final class QuizzesUITests: UITestCase {
 
     // MARK: - Without the plan (D9)
 
-    /// The ten draw the lock and read *Needs the plan*; a tap opens the wall titled with the quiz, and a
+    /// The rest draw the lock and read *Needs the plan*; a tap opens the wall titled with the quiz, and a
     /// tick there never reaches a round. Name the note stays free.
     @MainActor
     func testALockedQuizOpensItsWall() {
@@ -176,73 +214,6 @@ final class QuizzesUITests: UITestCase {
     }
 
     // MARK: - Helpers
-
-    @MainActor
-    private func openQuizzes(_ app: XCUIApplication) {
-        let tile = app.buttons[UITestHooks.quizzesTile]
-        XCTAssertTrue(tile.waitForExistence(timeout: Self.uiTimeout), "no Puzzles tile on Home")
-        XCTAssertTrue(tap(tile, until: app.buttons[UITestHooks.quizStart], in: app), "the Quizzes didn't open")
-    }
-
-    @MainActor
-    private func startRound(_ app: XCUIApplication) {
-        app.buttons[UITestHooks.quizStart].tap()
-        XCTAssertTrue(app.staticTexts[UITestHooks.quizCounter].waitForExistence(timeout: Self.uiTimeout),
-                      "Start didn't begin a round")
-    }
-
-    /// The bar's length set to ten, returning *Start* so its label can be waited on.
-    @MainActor
-    private func lengthTen(_ app: XCUIApplication) -> XCUIElement {
-        app.buttons[UITestHooks.quizLength(10)].tap()
-        return app.buttons[UITestHooks.quizStart]
-    }
-
-    /// Tick or untick a puzzle, top to bottom. Its row is swiped clear of the bar at the foot first: a row
-    /// behind the bar is on screen and in reach, but a tap there lands on the bar. The row's own tick has to
-    /// change, so a lost tap fails here rather than as a round without the puzzle.
-    @MainActor
-    private func toggle(_ quiz: String, in app: XCUIApplication) {
-        let row = app.buttons[UITestHooks.quizRow(quiz)]
-        XCTAssertTrue(findByScrolling(row, in: app), "no \(quiz) row")
-        // At the standard size the bar is the Questions pills over Start, with 8 points above the pills.
-        // Measured from Start alone, a row whose middle sat on the pills passed as clear, and its tap chose
-        // 10 questions.
-        let barTop = min(app.buttons[UITestHooks.quizLength(10)].frame.minY,
-                         app.buttons[UITestHooks.quizStart].frame.minY) - 8
-        for _ in 0..<4 where row.frame.maxY > barTop { app.swipeUp() }
-        let wasTicked = row.isSelected
-        row.tap()
-        let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasTicked)),
-                                  evaluatedWith: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: Self.uiTimeout), .completed,
-                       "\(quiz) didn't \(wasTicked ? "untick" : "tick")")
-    }
-
-    /// *Next*, once the answer shows.
-    @MainActor
-    private func next(_ app: XCUIApplication, after question: Int) {
-        let next = app.buttons[UITestHooks.quizNext]
-        XCTAssertTrue(next.waitForExistence(timeout: Self.uiTimeout), "question \(question)'s answer didn't show")
-        XCTAssertTrue(scrollIntoView(next, in: app), "question \(question)'s Next isn't reachable")
-        next.tap()
-    }
-
-    /// Tap the frets of the string the hint names, *Tap a fret on the A string*, until one answers. A *Move*
-    /// question's own note doesn't answer, so the next fret along is tried.
-    @MainActor
-    private func tapAFret(named hint: String, in app: XCUIApplication) -> Bool {
-        guard let named = hint.range(of: "on the "), let end = hint.range(of: " string", options: .backwards) else {
-            return false
-        }
-        let string = String(hint[named.upperBound..<end.lowerBound])
-        let frets = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(string) string, "))
-        for index in 0..<min(frets.count, 8) {
-            frets.element(boundBy: index).tap()
-            if app.buttons[UITestHooks.quizNext].waitForExistence(timeout: 2) { return true }
-        }
-        return false
-    }
 
     @MainActor
     private func waitForValue(_ value: String, on element: XCUIElement) -> Bool {

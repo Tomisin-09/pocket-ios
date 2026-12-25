@@ -13,6 +13,11 @@
   layout from the window's size, not from `verticalSizeClass`, which gives the iPhone the same answers as
   today. On the iPhone the policy and the lease stand.
 
+- **Amended by:** ADR 0404 D7 (2026-12-25) — a round of puzzles can be turned on its side with its *Full screen*
+  button. It's a second landscape screen, asked for and not offered by turning the phone: while it's on, the
+  iPhone's screen is held on its side. The practice screen still turns either way, and every other screen stays
+  upright.
+
 ## Context
 
 Pocket is portrait-only today, locked app-wide in

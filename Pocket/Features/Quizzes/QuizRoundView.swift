@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// A round, full screen (ADR 0378 D3–D5): a question at a time under a bar that says how far through it is,
-/// then the end. Closing it early keeps nothing and logs nothing (D10), like any stopped run. The guitar
-/// opens with the screen and closes with it.
+/// A round (ADR 0378 D3–D5): a question at a time under a bar that says how far through it is, then the end.
+/// Closing it early keeps nothing and logs nothing (D10), like any stopped run. The guitar opens with the screen
+/// and closes with it. *Full screen* turns the whole round on its side, so a neck has the phone's length (ADR
+/// 0404 D7).
 struct QuizRoundView: View {
     let model: QuizRoundModel
     /// The next round's questions, made from the list as it stands, or from a saved exercise. `nil` in a
@@ -16,71 +17,69 @@ struct QuizRoundView: View {
     var doneTitle = QuizCopy.done
     var done: (() -> Void)?
 
+    @AppStorage(AppSettings.Key.quizFullScreen) private var isFullScreen = AppSettings.quizFullScreenDefault
+    @State private var layout = WindowLayout.phone
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// A phone on its side: what's asked and its answers go side by side (`QuizPage`).
+    private var isShort: Bool { layout == .short }
 
     var body: some View {
         VStack(spacing: 0) {
             if model.progress.isOver {
                 QuizEndView(model: model,
-                            anotherRound: anotherRound.map { next in { model.restart(with: next()) } },
-                            doneTitle: doneTitle, done: done ?? { dismiss() },
-                            save: save.map { save in { save(); dismiss() } })
+                            anotherRound: anotherRound.map { next in meant { model.restart(with: next()) } },
+                            doneTitle: doneTitle, done: meant(done ?? { dismiss() }),
+                            save: save.map { save in meant { save(); dismiss() } })
             } else {
-                bar
-                GeometryReader { geometry in
-                    ScrollView {
-                        page.frame(minHeight: geometry.size.height)
-                    }
-                    .id(model.progress.index)
-                }
+                if !isShort { bar }
+                page.id(model.progress.index)
             }
         }
+        // On a short window the bar shares its row with the question, and it's beneath the page, so the bubble over a
+        // finger on the top string isn't covered.
+        .background(alignment: .top) {
+            if isShort, !model.progress.isOver { bar }
+        }
+        .environment(\.quizIsShort, isShort)
+        // Past this a short window has no room left for the neck it was turned for. Upright the text grows all the way.
+        .dynamicTypeSize(...(isShort ? .xxxLarge : .accessibility5))
         .background(PocketColor.background.ignoresSafeArea())
+        .onWindowLayoutChange { new in
+            if new != layout { model.turns() }
+            layout = new
+        }
+        .heldSideways(isFullScreen && !OrientationLease.onPad)
+        .onChange(of: model.progress.steps) { model.hasShown() }
         .task {
             await model.guitar.open()
-            model.begin()
+            // Resting by now, it was left as it opened, and nobody's there to hear it.
+            model.begin(plays: model.guitar.state != .resting)
         }
         .onDisappear { model.guitar.close() }
+        // Left open behind a locked phone, a running guitar keeps Red Moon running too. The next sound opens it again.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { model.guitar.rest() }
+        }
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
+        .keepAwakeDuringPractice()   // a question can take a while to work out (ADR 0050)
     }
-
-    // MARK: - Where the round is
 
     private var bar: some View {
-        HStack(spacing: 12) {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(PocketColor.surfaceStandard))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(QuizCopy.endTheRound)
-            .accessibilityIdentifier(UITestHooks.quizEndRound)
-            ProgressView(value: through)
-                .progressViewStyle(QuizProgressStyle())
-                .accessibilityHidden(true)
-            // One line at every size: the bar gives way, not the count (at AX5 on the SE it broke as *11 /*
-            // over *20*).
-            Text(QuizCopy.counter(model.progress.index, of: model.progress.items.count))
-                .font(.pocketMono(.subheadline))
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 64, alignment: .trailing)
-                .accessibilityLabel("Question \(model.progress.index + 1) of \(model.progress.items.count)")
-                .accessibilityIdentifier(UITestHooks.quizCounter)
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 12)
-        .padding(.bottom, 6)
+        QuizRoundBar(progress: model.progress, isAnswered: model.isAnswered,
+                     isFullScreen: OrientationLease.onPad ? nil : isFullScreen,
+                     turn: meant {
+                         haptic(.light)
+                         isFullScreen.toggle()
+                         model.turns()
+                     },
+                     close: meant { dismiss() })
     }
 
-    /// How much of the round is done: the questions answered, the one showing counted once it is.
-    private var through: Double {
-        let count = max(1, model.progress.items.count)
-        return Double(model.progress.index + (model.isAnswered ? 1 : 0)) / Double(count)
+    /// A button's action, unless its tap was meant for what was there a moment before (`QuizTapPause`).
+    private func meant(_ action: @escaping () -> Void) -> () -> Void {
+        { if model.takesTaps { action() } }
     }
 
     // MARK: - The question
@@ -98,26 +97,15 @@ struct QuizRoundView: View {
             case .chordTonesByEar(let question):
                 ChordTonesPage(model: model, question: question, byEar: true, isBack: item.isBack)
             case .whichChord(let question): WhichChordPage(model: model, question: question, isBack: item.isBack)
+            case .whichScale(let question): WhichScalePage(model: model, question: question, isBack: item.isBack)
+            case .makeTheMode(let question): MakeTheModePage(model: model, question: question, isBack: item.isBack)
+            case .finishTheScale(let question):
+                FinishTheScalePage(model: model, question: question, isBack: item.isBack)
             case .numbersInAKey(let question): NumbersPage(model: model, question: question, isBack: item.isBack)
             case .fillTheGaps(let question): FillTheGapsPage(model: model, question: question, isBack: item.isBack)
             case .whichProgression(let question):
                 WhichProgressionPage(model: model, question: question, isBack: item.isBack)
             }
         }
-    }
-}
-
-/// The round's bar: the Toolkit's colour on the quiet track, six points tall.
-private struct QuizProgressStyle: ProgressViewStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule().fill(PocketColor.surfaceStandard)
-                Capsule()
-                    .fill(PocketColor.toolkit)
-                    .frame(width: geometry.size.width * (configuration.fractionCompleted ?? 0))
-            }
-        }
-        .frame(height: 6)
     }
 }

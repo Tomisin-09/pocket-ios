@@ -60,7 +60,11 @@ final class QuizSlowAnswerTests: XCTestCase {
         let gap = QuizQuestion.hearTheGap(GapQuestion(interval: 7, direction: .ascending, first: 45,
                                                       choices: [3, 4, 7, 12]))
         let model = QuizRoundModel(items: items([note(3), gap, note(5)]), quizzes: [.nameTheNote, .hearTheGap],
-                                   settings: settings, spelling: .sharps, instrument: .guitar, startedAt: start)
+                                   settings: settings, spelling: .sharps, instrument: .guitar,
+                                   startedAt: start.addingTimeInterval(-3), tapPause: .none)
+        XCTAssertEqual(model.progress.startedAt, at(-3))
+        model.begin(at: start)
+        XCTAssertEqual(model.progress.startedAt, start, "its first question could be read three seconds after Start")
         let container = try ModelContainer(for: PracticeRun.self, MissedQuizQuestion.self,
                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let context = ModelContext(container)
@@ -85,7 +89,7 @@ final class QuizSlowAnswerTests: XCTestCase {
 
     func testWithTheSettingOffNameTheNoteIsNeverSlow() {
         let model = QuizRoundModel(items: items([note(3)]), quizzes: [.nameTheNote], settings: QuizSettings(),
-                                   spelling: .sharps, instrument: .guitar, startedAt: start)
+                                   spelling: .sharps, instrument: .guitar, startedAt: start, tapPause: .none)
         model.choose(0, at: at(600))
         XCTAssertTrue(model.wasRight)
         XCTAssertFalse(model.wasSlow)
@@ -95,6 +99,6 @@ final class QuizSlowAnswerTests: XCTestCase {
     func testTheEndScreenSaysHowManySlowAnswersComeBack() {
         XCTAssertEqual(QuizCopy.slowComeBack(1), "One slow answer comes back too.")
         XCTAssertEqual(QuizCopy.slowComeBack(3), "3 slow answers come back too.")
-        XCTAssertEqual(QuizCopy.slowAnswer, "It took a while, so it comes back in your next round.")
+        XCTAssertEqual(QuizCopy.slowAnswer, "It took a while, so it comes back in a later round.")
     }
 }

@@ -86,7 +86,7 @@ struct QuizNeck: Equatable, Sendable {
     }
 
     /// Whether going from one string to the other crosses a pair of neighbouring strings that aren't a 4th
-    /// apart: on the guitar, the G and B, where a shape moves up a fret (D4's explanation for Two notes).
+    /// apart: on the guitar, the G and B, where a shape shifts a fret (D4's explanation for Two notes).
     func crossesTheOddStep(_ first: Int, _ second: Int) -> Bool {
         let high = min(first, second), low = max(first, second)
         guard strings.contains(high), strings.contains(low) else { return false }

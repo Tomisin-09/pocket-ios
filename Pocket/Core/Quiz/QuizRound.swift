@@ -16,7 +16,7 @@ enum QuizRound {
     }
 
     /// The puzzles a round asks from, in the list's order: the ticked ones, and without the plan only the
-    /// free one. A tick on one of the other ten is kept, but it never reaches a round without the plan (D9).
+    /// free one. A tick on one of the others is kept, but it never reaches a round without the plan (D9).
     static func quizzes(ticked: Set<Quiz>, hasPlan: Bool) -> [Quiz] {
         Quiz.allCases.filter { ticked.contains($0) && (hasPlan || $0.isFree) }
     }
@@ -34,7 +34,8 @@ enum QuizRound {
         let onThisNeck = missed.filter { ($0.question.instrument ?? instrument) == instrument }
         var asked = QuizAsked()
         var items: [Item] = []
-        for question in MissedQuestions.comingBack(from: onThisNeck, within: shares) {
+        for question in MissedQuestions.comingBack(from: onThisNeck, within: shares, settings: settings,
+                                                   using: &generator) {
             asked.record(question)
             items.append(Item(question: question, isBack: true))
         }
@@ -62,10 +63,12 @@ enum QuizRound {
     }
 
     /// The round's order: each next question from the quiz with the most left, never the quiz just asked
-    /// while another has some left, equals taken at random.
+    /// while another has some left, equals taken at random. A quiz's own come as `line` has them.
     static func spread(_ items: [Item], using generator: inout some RandomNumberGenerator) -> [Item] {
         var left: [Quiz: [Item]] = [:]
-        for item in items.shuffled(using: &generator) { left[item.question.quiz, default: []].append(item) }
+        for quiz in Quiz.allCases {
+            left[quiz] = line(items.filter { $0.question.quiz == quiz }, using: &generator)
+        }
         var order: [Item] = []
         var last: Quiz?
         while order.count < items.count {
@@ -76,11 +79,33 @@ enum QuizRound {
                 ((left[$0] ?? []).count, ties[$0] ?? 0) > ((left[$1] ?? []).count, ties[$1] ?? 0)
             }
             guard let quiz = ranked.first(where: { $0 != last }) ?? ranked.first,
-                  let item = left[quiz]?.popLast() else { break }
+                  let item = left[quiz]?.first else { break }
+            left[quiz]?.removeFirst()
             order.append(item)
             last = quiz
         }
         return order
+    }
+
+    /// One quiz's questions in the order a round asks them. The new ones keep the order they were made in, each
+    /// made knowing the one before it. Those coming back are dropped in among them at random, wherever each is
+    /// least like the one before it (ADR 0404 D3), which is nearly always not at all.
+    private static func line(_ items: [Item], using generator: inout some RandomNumberGenerator) -> [Item] {
+        var line = items.filter { !$0.isBack }
+        let likeness = { (first: Item?, second: Item?) -> Int in
+            guard let first, let second else { return 0 }
+            return second.question.likeness(to: first.question)
+        }
+        for item in items.filter(\.isBack).shuffled(using: &generator) {
+            let added = (0...line.count).map { place in
+                let before = place > 0 ? line[place - 1] : nil
+                let after = place < line.count ? line[place] : nil
+                return likeness(before, item) + likeness(item, after) - likeness(before, after)
+            }
+            let best = added.indices.filter { added[$0] == added.min() }
+            line.insert(item, at: best.randomElement(using: &generator) ?? line.count)
+        }
+        return line
     }
 }
 
@@ -94,6 +119,9 @@ struct QuizAsked: Sendable {
     var chordTones: [ChordToneQuestion] = []
     var chordTonesByEar: [ChordToneQuestion] = []
     var whichChord: [WhichChordQuestion] = []
+    var whichScale: [WhichScaleQuestion] = []
+    var makeTheMode: [MakeTheModeQuestion] = []
+    var finishTheScale: [FinishTheScaleQuestion] = []
     var numbers: [NumbersQuestion] = []
     var fill: FillQuestion?
     var which: WhichQuestion?
@@ -109,6 +137,9 @@ struct QuizAsked: Sendable {
         case .chordTones(let asked): chordTones.append(asked)
         case .chordTonesByEar(let asked): chordTonesByEar.append(asked)
         case .whichChord(let asked): whichChord.append(asked)
+        case .whichScale(let asked): whichScale.append(asked)
+        case .makeTheMode(let asked): makeTheMode.append(asked)
+        case .finishTheScale(let asked): finishTheScale.append(asked)
         case .numbersInAKey(let asked): numbers.append(asked)
         case .fillTheGaps(let asked): fill = asked
         case .whichProgression(let asked): which = asked
@@ -129,8 +160,8 @@ enum QuizMaker {
             .findTheNote(.make(options: settings.findTheNote, on: instrument, asked: asked.findTheNote,
                                using: &generator))
         case .twoNotes:
-            .twoNotes(.make(intervals: settings.twoNotesIntervals, on: instrument, asked: asked.twoNotes,
-                            using: &generator))
+            .twoNotes(.make(intervals: settings.twoNotesIntervals, sameNote: settings.twoNotesSameNote,
+                            on: instrument, asked: asked.twoNotes, using: &generator))
         case .triads:
             .triads(.make(kinds: settings.triadKinds, on: instrument, asked: asked.triads, using: &generator))
         case .hearTheGap:
@@ -144,6 +175,14 @@ enum QuizMaker {
         case .whichChord:
             .whichChord(.make(kinds: settings.whichChordKinds, plays: settings.whichChordPlays,
                               asked: asked.whichChord, using: &generator))
+        case .whichScale:
+            .whichScale(.make(scales: settings.whichScales, asked: asked.whichScale, using: &generator))
+        case .makeTheMode:
+            .makeTheMode(.make(modes: settings.modesToMake, shapes: settings.modeShapes, on: instrument,
+                               asked: asked.makeTheMode, using: &generator))
+        case .finishTheScale:
+            .finishTheScale(.make(scales: settings.scalesToFinish, shapes: settings.finishShapes, on: instrument,
+                                  asked: asked.finishTheScale, using: &generator))
         case .numbersInAKey:
             .numbersInAKey(.make(numbers: settings.numbers, keys: settings.numberKeys, asks: settings.numbersAsk,
                                  asked: asked.numbers, using: &generator))

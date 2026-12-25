@@ -23,6 +23,28 @@ final class QuizMissedTests: XCTestCase {
         MissedQuestions.Outcome(question: question, wasRight: wasRight)
     }
 
+    /// Settings that would ask every question here, so only the shares and the waiting decide.
+    private var asksThemAll: QuizSettings {
+        var settings = QuizSettings()
+        settings.nameTheNote = .everything
+        settings.gapIntervals = .all
+        settings.gapPlays = .ascending
+        return settings
+    }
+
+    private func back(_ missed: [MissedQuestion], within shares: [Quiz: Int]) -> [QuizQuestion] {
+        var generator = SeededGenerator(seed: 29)
+        return MissedQuestions.comingBack(from: missed, within: shares, settings: asksThemAll, using: &generator)
+    }
+
+    /// Whether they're these questions, in this order, whatever each is offered among.
+    private func assertSame(_ got: [QuizQuestion], _ expected: [QuizQuestion], _ message: String = "",
+                            file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertEqual(got.count, expected.count, message, file: file, line: line)
+        XCTAssertTrue(zip(got, expected).allSatisfy { $0.isTheSame(as: $1) }, "\(message): \(got)", file: file,
+                      line: line)
+    }
+
     func testAQuestionAnsweredRightGoesAndOneMissedIsKeptAsMissedThen() {
         let after = MissedQuestions.after([outcome(note(1), true), outcome(note(2), false), outcome(note(3), false),
                                            outcome(note(4), true)],
@@ -32,6 +54,20 @@ final class QuizMissedTests: XCTestCase {
         XCTAssertEqual(after.filter { $0.question == note(2) }.map(\.missed), [at(100)], "missed again: once, now")
         XCTAssertEqual(after.filter { $0.question == note(3) }.map(\.missed), [at(100)], "newly missed: kept")
         XCTAssertFalse(after.contains { $0.question == note(4) }, "right the first time: never kept")
+    }
+
+    /// The end's list says a missed question comes back, and it's shown with the round, so it does: right later in the same
+    /// round doesn't take it away again. Asked twice and missed twice, it's kept once.
+    func testOneMissedAndThenRightInTheSameRoundStillComesBack() {
+        let twice = [outcome(note(1), false), outcome(note(2), true), outcome(note(1), true)]
+        XCTAssertEqual(MissedQuestions.after(twice, at: at(100), kept: []), [kept(note(1), 100)])
+        XCTAssertEqual(MissedQuestions.after(twice.reversed(), at: at(100), kept: [kept(note(1), 10)]),
+                       [kept(note(1), 100)], "whichever came first")
+        let slow = MissedQuestions.Outcome(question: note(3), wasRight: true, wasSlow: true)
+        XCTAssertEqual(MissedQuestions.after([slow, outcome(note(3), true)], at: at(100), kept: []),
+                       [kept(note(3), 100)])
+        XCTAssertEqual(MissedQuestions.after([outcome(note(1), false), outcome(note(1), false)], at: at(100), kept: []),
+                       [kept(note(1), 100)])
     }
 
     func testNothingToGetRightLeavesWhatsKeptAsItWas() {
@@ -56,17 +92,17 @@ final class QuizMissedTests: XCTestCase {
     func testARoundBringsBackItsQuizzesOldestFirstUpToFiveWithinEachShare() {
         let missed = [kept(note(1), 50), kept(gap(3), 10), kept(note(2), 20), kept(gap(4), 30), kept(note(3), 40),
                       kept(gap(5), 60), kept(note(4), 70)]
-        XCTAssertEqual(MissedQuestions.comingBack(from: missed, within: [.nameTheNote: 8, .hearTheGap: 7]),
-                       [gap(3), note(2), gap(4), note(3), note(1)])
-        XCTAssertEqual(MissedQuestions.comingBack(from: missed, within: [.nameTheNote: 15]),
-                       [note(2), note(3), note(1), note(4)], "the round's quizzes only")
-        XCTAssertEqual(MissedQuestions.comingBack(from: missed, within: [.nameTheNote: 2, .hearTheGap: 13]),
-                       [gap(3), note(2), gap(4), note(3), gap(5)], "no more of a quiz's than its share")
-        XCTAssertEqual(MissedQuestions.comingBack(from: missed, within: [:]), [])
+        assertSame(back(missed, within: [.nameTheNote: 8, .hearTheGap: 7]),
+                   [gap(3), note(2), gap(4), note(3), note(1)])
+        assertSame(back(missed, within: [.nameTheNote: 15]), [note(2), note(3), note(1), note(4)],
+                   "the round's quizzes only")
+        assertSame(back(missed, within: [.nameTheNote: 2, .hearTheGap: 13]),
+                   [gap(3), note(2), gap(4), note(3), gap(5)], "no more of a quiz's than its share")
+        XCTAssertEqual(back(missed, within: [:]), [])
         let sameTime = [kept(note(5), 5), kept(note(6), 5)]
-        XCTAssertEqual(MissedQuestions.comingBack(from: sameTime, within: [.nameTheNote: 15]), [note(5), note(6)])
-        XCTAssertEqual(MissedQuestions.comingBack(from: sameTime + sameTime, within: [.nameTheNote: 15]),
-                       [note(5), note(6)], "a question comes back once")
+        assertSame(back(sameTime, within: [.nameTheNote: 15]), [note(5), note(6)])
+        assertSame(back(sameTime + sameTime, within: [.nameTheNote: 15]), [note(5), note(6)],
+                   "a question comes back once")
     }
 
     func testEveryKindOfQuestionIsKeptAndReadBackAsItWas() throws {
