@@ -8,6 +8,9 @@
 - **Amends:** ADR 0085 — S3 put off the diminished scales until a generator that isn't a filtered major
   box existed; D4 is that generator. S1 (a mode borrows its parent's box from a new tonic) now holds for
   the modes of harmonic and melodic minor too (D5). S2 and S4 stand.
+- **Amended by:** ADR 0403 (The scale boxes are the published ones, 2026-12-25) — D2's raised 7th stays inside the box's five
+  frets, which moves it to the high e in position 5; D3's and D4's "lowest fret" is where the hand sits; the A shape's missing
+  4th, below in *Not in this slice*, is in. The families, scales and arpeggios stand.
 - **Relates to:** 0065 (the generated scale run; `CAGEDShape`) · 0083 (layouts; 3 notes per string) ·
   0091 (a box is labelled by where its root sits) · 0107 (the draw-your-own canvas and its guide list,
   D9) · 0116 (bass, which reads the formula and gets these for nothing) · 0123 (spelling, D7) · 0036
