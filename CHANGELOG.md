@@ -628,6 +628,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Pressing play during a call no longer closes Red Moon** (ADR 0405). iOS starts no sound while a call is on, and the
+  Metronome, an exercise, a song and a loop all went on as if it had. Now a song or a loop waits, paused, and the Metronome
+  and an exercise stay as they were. The same could happen after headphones or a speaker were changed while the Metronome was
+  paused.
 - **Two scale shapes are fingered the way players finger them** (ADR 0403). In position 5, which is natural minor's most
   common box, one note was on the wrong string: A natural minor's B is on the G string now, next to the C it leads to.
   Harmonic minor's raised 7th moves there too, to sit under its root. In position 4 a note was missing near the top, in every

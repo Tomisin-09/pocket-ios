@@ -145,6 +145,32 @@ final class InterruptionPausesTheTransportTests: XCTestCase {
         XCTAssertEqual(told, 1)
     }
 
+    /// With a call on already, iOS starts nothing (ADR 0405 D8). Playing then closed the app, and so did a slice for Name the
+    /// notes. It reads as interrupted, once its owner has finished saying that it plays.
+    @MainActor
+    func testAPlayThatsRefusedReadsAsInterruptedAndTheNextOneWorks() async throws {
+        let engine = try await loadedEngine()
+        defer {
+            AudioPlumbing.refusesSound = false
+            engine.stop()
+        }
+        var told = 0
+        engine.onInterrupted = { told += 1 }
+
+        AudioPlumbing.refusesSound = true
+        engine.play()
+        XCTAssertFalse(engine.isPlaying, "■ lit over silence")
+        XCTAssertEqual(told, 0, "its owner hadn't finished, and would go on to say that it plays")
+        await eventually { told == 1 }
+        XCTAssertEqual(told, 1)
+        XCTAssertFalse(engine.playSlice(from: 0, length: 1, rate: 1, onFinished: {}))
+
+        AudioPlumbing.refusesSound = false
+        engine.play()
+        XCTAssertTrue(engine.isPlaying)
+        XCTAssertFalse(engine.sessionNeedsReassert)
+    }
+
     // MARK: - The metronome's engine
 
     /// The Metronome, an exercise run and a freeform block's click. An interruption is the on-screen

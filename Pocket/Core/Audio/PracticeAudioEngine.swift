@@ -127,7 +127,7 @@ final class PracticeAudioEngine {
 
     func play() {
         guard file != nil else { return }
-        startEngineIfNeeded()
+        guard startEngineIfNeeded() else { return wasRefused() }
         // Nothing to schedule means the playhead sits at the file's end with no loop: rewind and
         // play from the top — the same reset the natural end makes. Else the transport lit silence.
         if !scheduled, !primeSchedule() {
@@ -336,16 +336,15 @@ final class PracticeAudioEngine {
         onTick?(currentTime)
     }
 
-    func startEngineIfNeeded() {
-        if sessionNeedsReassert {
-            sessionNeedsReassert = false
-            AudioPlumbing.ensurePlaybackSession(label: "practice")
-        }
-        AudioPlumbing.startIfNeeded(engine, label: "practice")
+    /// Returns whether it runs. During a call iOS refuses, and playing `player` then would close the app.
+    func startEngineIfNeeded() -> Bool {
+        if sessionNeedsReassert { AudioPlumbing.ensurePlaybackSession(label: "practice") }
+        sessionNeedsReassert = !AudioPlumbing.startIfNeeded(engine, label: "practice")
         // Starting the engine initialises the stretcher's audio unit, and `'tmpt'`'s rate and pitch are
         // raw parameter writes rather than retained Swift properties (ADR 0140 §4). One write each here
         // and the question of whether they survived initialisation doesn't arise.
         stretcher.reassertParameters()
+        return !sessionNeedsReassert
     }
 
     private func configureSession() {

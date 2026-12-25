@@ -57,8 +57,8 @@ extension PracticeAudioEngine {
     @discardableResult
     func playSlice(from start: TimeInterval, length: TimeInterval, rate: Double,
                    onFinished: @escaping @MainActor @Sendable () -> Void) -> Bool {
-        guard !isPlaying, let buffer = makeSliceBuffer(from: start, length: length) else { return false }
-        startEngineIfNeeded()
+        guard !isPlaying, let buffer = makeSliceBuffer(from: start, length: length),
+              startEngineIfNeeded() else { return false }
         setRate(rate)
         player.stop()
         player.scheduleBuffer(buffer, at: nil, options: [],
