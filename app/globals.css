@@ -232,35 +232,34 @@ footer {
   --rm-wide:       1080px;
 }
 
-/* The landing page can wear any of the app's eight moons (pocket-ios ADRs 0311, 0312): the moon
-   picked there sets `data-moon` on `.rm-land` (`MoonPage`, app/_components/moon.tsx), and only the
-   accents move. Each moon gives its logo colour
-   (--rm-red) and crescent rim (--rm-flare), byte for byte from the app's recoloured marks, and its
-   Practice colour in the dark appearance (--rm-ember), from the app's colour catalog. The rest is
-   derived here, the way Blood Moon's own values relate. Registered as colours so a change fades
-   rather than jumps. Blood Moon is no attribute at all: the :root values above. */
+/* One section wears the moon picked in it: *Pick your moon* on the landing page (`MoonPicker`), tried in any of the
+   app's eight (pocket-ios ADRs 0311, 0312). The pick sets `data-moon` on `.rm-moons`, and only the accents move. Each
+   moon gives its logo colour (--rm-red) and crescent rim (--rm-flare), byte for byte from the app's recoloured marks,
+   and its Practice colour in the dark appearance (--rm-ember), from the app's colour catalog. The rest is derived here,
+   the way Blood Moon's own values relate. Registered as colours so a change fades rather than jumps. Blood Moon is no
+   attribute at all: the :root values above, which the rest of the site always has. */
 @property --rm-red { syntax: '<color>'; inherits: true; initial-value: #C24A2C; }
 @property --rm-flare { syntax: '<color>'; inherits: true; initial-value: #E3694A; }
 @property --rm-ember { syntax: '<color>'; inherits: true; initial-value: #E07E57; }
 @property --rm-ember-soft { syntax: '<color>'; inherits: true; initial-value: #F0A27F; }
 @property --rm-glow { syntax: '<color>'; inherits: true; initial-value: rgba(194, 74, 44, 0.24); }
-.rm-land {
+.rm-moons {
   transition: --rm-red .7s ease, --rm-flare .7s ease, --rm-ember .7s ease, --rm-ember-soft .7s ease,
     --rm-glow .7s ease;
 }
-.rm-land[data-moon] {
+.rm-moons[data-moon] {
   --rm-ember-soft: color-mix(in srgb, var(--rm-ember) 70%, white);
   --rm-glow: color-mix(in srgb, var(--rm-red) 24%, transparent);
 }
-.rm-land[data-moon="blue"]    { --rm-red: #427F99; --rm-flare: #609CB7; --rm-ember: #60A8C7; }
-.rm-land[data-moon="jade"]    { --rm-red: #2C8777; --rm-flare: #4EA594; --rm-ember: #3CAC96; }
-.rm-land[data-moon="corn"]    { --rm-red: #787C2A; --rm-flare: #949A4A; --rm-ember: #9AA044; }
-.rm-land[data-moon="silver"]  { --rm-red: #72777E; --rm-flare: #8E939B; --rm-ember: #C5D3E1; }
-.rm-land[data-moon="pink"]    { --rm-red: #AC4E94; --rm-flare: #CC6CB2; --rm-ember: #D37EBC; }
-.rm-land[data-moon="harvest"] { --rm-red: #A26721; --rm-flare: #C18442; --rm-ember: #D7892A; }
-.rm-land[data-moon="cold"]    { --rm-red: #3D77C1; --rm-flare: #5B95E1; --rm-ember: #659DE3; }
+.rm-moons[data-moon="blue"]    { --rm-red: #427F99; --rm-flare: #609CB7; --rm-ember: #60A8C7; }
+.rm-moons[data-moon="jade"]    { --rm-red: #2C8777; --rm-flare: #4EA594; --rm-ember: #3CAC96; }
+.rm-moons[data-moon="corn"]    { --rm-red: #787C2A; --rm-flare: #949A4A; --rm-ember: #9AA044; }
+.rm-moons[data-moon="silver"]  { --rm-red: #72777E; --rm-flare: #8E939B; --rm-ember: #C5D3E1; }
+.rm-moons[data-moon="pink"]    { --rm-red: #AC4E94; --rm-flare: #CC6CB2; --rm-ember: #D37EBC; }
+.rm-moons[data-moon="harvest"] { --rm-red: #A26721; --rm-flare: #C18442; --rm-ember: #D7892A; }
+.rm-moons[data-moon="cold"]    { --rm-red: #3D77C1; --rm-flare: #5B95E1; --rm-ember: #659DE3; }
 @media (prefers-reduced-motion: reduce) {
-  .rm-land { transition: none; }
+  .rm-moons { transition: none; }
 }
 
 /* Reading pages (support, privacy, manual) are cream, like the app in light appearance. The

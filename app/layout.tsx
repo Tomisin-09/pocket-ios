@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
-import { MoonProvider } from './_components/moon'
 import './globals.css'
 
 // The three faces the pages used when they shared a deployment with Deco Operations' site, kept as
@@ -44,14 +43,10 @@ export const metadata: Metadata = {
   description: 'Red Moon is a practice studio for guitar and bass players, for iPhone.',
 }
 
-// The moon picked on the landing page lives here, so it's still there when a visitor comes back to
-// the landing page from another page, until a reload (`_components/moon.tsx`).
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cormorant.variable} ${dmSans.variable} ${jost.variable}`}>
-      <body>
-        <MoonProvider>{children}</MoonProvider>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }
