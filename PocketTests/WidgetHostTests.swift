@@ -25,6 +25,45 @@ final class WidgetHostTests: XCTestCase {
         }
     }
 
+    /// Red Moon opened and left.
+    private func openAndLeave(writingTo folder: URL, _ container: ModelContainer, plan: PlanStore,
+                              reminder: PracticeReminder? = nil,
+                              permission: NotificationPermission = .notDetermined) async throws {
+        let shown = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: shown), scene = Scene()
+        defer { window.isHidden = true }
+        window.rootViewController = UIHostingController(
+            rootView: Root(scene: scene, folder: folder, permission: permission)
+                .environment(reminder).environment(plan).modelContainer(container))
+        window.isHidden = false
+        for phase in [ScenePhase.active, .background] {
+            try await Task.sleep(for: .milliseconds(200))
+            scene.phase = phase
+        }
+        try await Task.sleep(for: .milliseconds(200))
+    }
+
+    /// The puzzle's widget gets the puzzles this player can have (ADR 0407 D1, D2): the free one, and all three on the plan.
+    /// Until the App Store has answered it keeps what it had, or leaving Red Moon quickly would take them off somebody paying.
+    func testThePuzzlesWrittenAreTheOnesThePlanAllows() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "host-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let container = try ModelContainer(for: Schema(PocketStore.models),
+                                           configurations: .init(isStoredInMemoryOnly: true))
+        func leaving(_ plan: PlanStore) async throws -> [WidgetPuzzle]? {
+            try await openAndLeave(writingTo: folder, container, plan: plan)
+            return WidgetPuzzles.read(from: folder)?.decks.map(\.puzzle)
+        }
+        let free = try await leaving(PlanStore(preview: .none))
+        XCTAssertEqual(free, [.nameTheNote])
+        let paid = try await leaving(PlanStore(preview: .payOnce))
+        XCTAssertEqual(paid, WidgetPuzzle.allCases)
+        let unanswered = try await leaving(PlanStore(preview: .none, hasAnswered: false))
+        XCTAssertEqual(unanswered, WidgetPuzzle.allCases, "before the App Store had answered")
+        let ended = try await leaving(PlanStore(preview: .none))
+        XCTAssertEqual(ended, [.nameTheNote])
+    }
+
     /// The plan off is the lock and notifications off are the bell. What says since when a reminder has been set that way is the
     /// file from before, so leaving Red Moon again doesn't move it.
     func testTheRemindersAreWrittenWithTheirLockTheirBellAndSinceWhen() async throws {
@@ -38,22 +77,11 @@ final class WidgetHostTests: XCTestCase {
         let reminder = PracticeReminder(defaults: defaults, usesSystemNotifications: false)
         var schedule = PracticeReminderPlan.Schedule(isOn: true, weekdays: [2, 5], hour: 18, minute: 30)
         reminder.setSchedule(schedule, for: routine.uid, name: "Chords", blockCount: 0)
-        let shown = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
 
-        /// Red Moon opened and left.
         func leaving(_ plan: PlanAccess,
                      _ permission: NotificationPermission) async throws -> WidgetSnapshot.Reminders {
-            let window = UIWindow(windowScene: shown), scene = Scene()
-            defer { window.isHidden = true }
-            window.rootViewController = UIHostingController(
-                rootView: Root(scene: scene, folder: folder, permission: permission)
-                    .environment(reminder).environment(PlanStore(preview: plan)).modelContainer(container))
-            window.isHidden = false
-            for phase in [ScenePhase.active, .background] {
-                try await Task.sleep(for: .milliseconds(200))
-                scene.phase = phase
-            }
-            try await Task.sleep(for: .milliseconds(200))
+            try await openAndLeave(writingTo: folder, container, plan: PlanStore(preview: plan), reminder: reminder,
+                                   permission: permission)
             return try XCTUnwrap(WidgetSnapshot.read(from: folder)?.reminders)
         }
         let open = try await leaving(.payOnce, .granted)

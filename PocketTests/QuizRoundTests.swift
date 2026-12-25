@@ -15,10 +15,10 @@ final class QuizRoundTests: XCTestCase {
     }
 
     private func round(_ quizzes: [Quiz], settings: QuizSettings? = nil, length: Int = 15,
-                       missed: [MissedQuestion] = [], seed: UInt64) -> [QuizRound.Item] {
+                       missed: [MissedQuestion] = [], first: QuizQuestion? = nil, seed: UInt64) -> [QuizRound.Item] {
         var generator = SeededGenerator(seed: seed)
         return QuizRound.make(quizzes: quizzes, settings: settings ?? asksThemAll, length: length, missed: missed,
-                              using: &generator)
+                              startingWith: first, using: &generator)
     }
 
     private func note(_ fret: Int) -> QuizQuestion {
@@ -224,11 +224,110 @@ final class QuizRoundTests: XCTestCase {
             places.formUnion(order.indices.filter { order[$0].isBack })
         }
         XCTAssertGreaterThan(places.count, 5, "anywhere in the round: \(places.sorted())")
+
+        // Nor straight after the question the round starts with (ADR 0407 D4).
+        let opening = QuizRound.Item(question: find(4, on: 4), isBack: false)
+        for seed in UInt64(0)..<60 {
+            var generator = SeededGenerator(seed: seed)
+            let order = QuizRound.spread([back[1]] + new, after: opening, using: &generator)
+            XCTAssertEqual(order.first, opening)
+            XCTAssertEqual(order.count, 8)
+            XCTAssertFalse(order[1].isBack, "E, and then E")
+        }
     }
 
     func testTheSameSeedMakesTheSameRound() {
         let kept = [missed(note(1), at: 1), missed(gap(3), at: 2), missed(gap(4), at: 3)]
         XCTAssertEqual(round(Quiz.allCases, length: 20, missed: kept, seed: 99),
                        round(Quiz.allCases, length: 20, missed: kept, seed: 99))
+    }
+}
+
+/// A round that starts with a question it's given, as one gone on with from the widget does.
+extension QuizRoundTests {
+    /// A round gone on with from the widget (ADR 0407 D4): its question comes first, the round is as long as any other,
+    /// and nothing is asked twice running while there's something else to ask, however few places are picked.
+    func testARoundCanStartWithAQuestionHoweverFewThereAre() {
+        func places(_ low: Int, _ high: Int, on strings: Set<Int>) -> NoteOptions {
+            var few = NoteOptions(notes: .naturals, frets: .own, strings: strings)
+            few.setOwn(low: low, high: high)
+            return few
+        }
+        let picked = [1: places(4, 6, on: [0]), 2: places(6, 8, on: [0]), 4: places(0, 5, on: [0]),
+                      8: places(0, 5, on: [0, 1]), 10: places(0, 7, on: [0, 1])]
+        for (count, options) in picked {
+            XCTAssertEqual(options.askedPlaces(on: .guitar).count, count)
+            var settings = QuizSettings()
+            settings.nameTheNote = options
+            for length in QuizRound.lengths {
+                for seed in UInt64(0)..<12 {
+                    let first = round([.nameTheNote], settings: settings, length: 1, seed: seed + 100)[0].question
+                    let items = round([.nameTheNote], settings: settings, length: length, first: first, seed: seed)
+                    XCTAssertEqual(items.count, length, "\(count) places")
+                    XCTAssertEqual(items.first, .init(question: first, isBack: false))
+                    let again = zip(items, items.dropFirst()).filter { $1.question.likeness(to: $0.question) > 0 }
+                    XCTAssertEqual(again.count, count == 1 ? length - 1 : 0, "\(count) places, \(length) long")
+                    if count >= length {
+                        XCTAssertEqual(items.filter { $0.question.isTheSame(as: first) }.count, 1, "asked twice")
+                    }
+                }
+            }
+        }
+    }
+
+    /// The same for every puzzle, and in a round of several, where it's one of its own puzzle's share.
+    func testARoundOfAnyPuzzlesCanStartWithAQuestion() {
+        for quiz in Quiz.allCases {
+            for seed in UInt64(0)..<8 {
+                let first = round([quiz], length: 1, seed: seed + 100)[0].question
+                for quizzes in [[quiz], [quiz, .triads, .nameTheNote], Quiz.allCases] {
+                    let items = round(quizzes, length: 10, first: first, seed: seed)
+                    XCTAssertEqual(items.count, 10, "\(quiz)")
+                    XCTAssertEqual(items.first?.question, first)
+                    let counts = Set(quizzes).map { quiz in items.filter { $0.question.quiz == quiz }.count }
+                    XCTAssertLessThanOrEqual((counts.max() ?? 0) - (counts.min() ?? 0), 1, "\(quizzes): \(counts)")
+                    for (item, next) in zip(items, items.dropFirst()) {
+                        XCTAssertEqual(next.question.likeness(to: item.question), 0, "\(quiz): \(next.question)")
+                        if counts.count > 1 { XCTAssertNotEqual(next.question.quiz, item.question.quiz) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// A widget can have been drawn before the puzzle was set another way, or another instrument picked. What wouldn't be
+    /// asked now isn't asked first either. What would be is asked as the widget had it, among the same answers.
+    func testARoundDoesntStartWithWhatItWouldntAsk() {
+        let openPosition = QuizSettings()
+        let onABass = QuizQuestion.nameTheNote(NameTheNoteQuestion(spot: NeckSpot(string: 3, fret: 1),
+                                                                   options: .everything, instrument: .bass))
+        for (first, isAsked) in [(note(1), true), (note(2), false), (note(7), false), (onABass, false)] {
+            for seed in UInt64(0)..<8 {
+                let items = round([.nameTheNote], settings: openPosition, first: first, seed: seed)
+                XCTAssertEqual(items.count, 15)
+                XCTAssertEqual(items.first?.question == first, isAsked, "\(first)")
+                XCTAssertEqual(items.contains { $0.question == first }, isAsked, "\(first)")
+            }
+        }
+    }
+
+    /// One missed before says so when it's the first, comes back once, and is one of the five that may: the one that has
+    /// waited longest, which would have come back anyway, and one that wouldn't have yet.
+    func testAMissedQuestionThatStartsTheRoundIsOneOfTheFive() {
+        let kept = (1...7).map { missed(note($0), at: Double($0)) }
+        for seed in UInt64(0)..<8 {
+            for first in [1, 6] {
+                let items = round([.nameTheNote], missed: kept, first: note(first), seed: seed)
+                XCTAssertEqual(items.count, 15)
+                XCTAssertEqual(items.first?.isBack, true, "it forgot it was missed before")
+                XCTAssertEqual(items.filter { $0.question.isTheSame(as: note(first)) }.count, 1, "\(first) comes twice")
+                let back = items.filter(\.isBack).map(\.question)
+                XCTAssertEqual(back.count, 5)
+                for oldest in (1...7).filter({ $0 != first }).prefix(4) {
+                    XCTAssertTrue(back.contains(where: note(oldest).isTheSame(as:)), "\(oldest)")
+                }
+            }
+            XCTAssertEqual(round([.nameTheNote], missed: kept, first: note(9), seed: seed).filter(\.isBack).count, 5)
+        }
     }
 }

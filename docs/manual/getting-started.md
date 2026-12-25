@@ -88,12 +88,16 @@ here.
 
 ## On your Home Screen
 
-Red Moon has four widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to
+Red Moon has five widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to
 add a widget, and look for Red Moon.
 
 - **Last song**, small or medium: the song you practised last, with its waveform and its loops. Tap it to go back to it.
 - **Next reminder**, small or medium: the routine your next [reminder](routines.md#reminding-yourself) is for, when, and how
-  long it takes. Tap it to open the routine. On the medium one, **Start** plays it. This one is part of the plan.
+  long it takes. Tap it to open the routine. On the medium one, **Start** plays it.
+- **Puzzle**, small or medium: a dot on the neck, and which note is it? On the medium one, tap one of the four answers and it
+  shows you the right one, without opening Red Moon. **Next** asks another. Tap anywhere else to go on with it in Red Moon. It
+  asks what you've set [Name the note](puzzles.md) to ask. On the plan it can ask **Two notes** or **Numbers in a key** instead:
+  touch and hold the widget, choose to edit it, and pick one.
 - **Metronome**: the tempo and time signature it last played. **▶** starts the click, just as you left it, without opening Red
   Moon, and **■** stops it. Tap anywhere else on it to open the metronome with the click going.
 - **Tuner**: how the tuner is set. Tap it to tune.
@@ -102,7 +106,8 @@ On iOS 18 and later, **Metronome** and **Tuner** are also buttons you can add to
 button. **Metronome** starts and stops the click without opening Red Moon. **Tuner** opens the tuner.
 
 If you're in the middle of something a tap would lose, like an exercise you're writing or a routine you're playing, Red Moon
-asks first. The widgets wear your [moon theme](reference/settings.md). All of them but **Next reminder** are free.
+asks first. The widgets wear your [moon theme](reference/settings.md). All of them are free but **Next reminder**, which is part
+of the plan.
 
 ## Your first session, in three moves
 

@@ -104,14 +104,14 @@ final class PlanStore {
     /// A store that never asks the App Store, for previews of the wall and of a gated screen. Give it
     /// `prices` to see the offer as a player does; without them it draws the state where the products
     /// didn't load. `ownMonthlyRenews` with `.payOnce` is the overlap D5 is about, and `freeWeekEnds`
-    /// with `.monthly` is the free week (D1).
+    /// with `.monthly` is the free week (D1). With `hasAnswered` off, nobody has said yet whether there's a plan.
     init(preview access: PlanAccess, prices: OfferPrices? = nil, ownMonthlyRenews: Bool = false,
-         freeWeekEnds: Date? = nil) {
+         freeWeekEnds: Date? = nil, hasAnswered: Bool = true) {
         self.access = access
         self.ownMonthlyRenews = ownMonthlyRenews
         monthlyPeriodEnd = freeWeekEnds
         inFreeWeek = freeWeekEnds != nil
-        hasResolved = true
+        hasResolved = hasAnswered
         previewPrices = prices
         readsEntitlements = false
         loadsProducts = false

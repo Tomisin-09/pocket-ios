@@ -8,6 +8,12 @@ import XCTest
 @MainActor
 final class LeavingHeldWorkTests: XCTestCase {
 
+    /// A round with nothing in it, where all that counts is that it's there.
+    private var noQuestions: QuizRoundModel {
+        QuizRoundModel(items: [], quizzes: [.nameTheNote], settings: QuizSettings(), spelling: .sharps,
+                       instrument: .guitar)
+    }
+
     /// What a tapped reminder asked, and whether it went.
     @MainActor private final class Reminder {
         var asked: [LeaveQuestion] = []
@@ -62,10 +68,12 @@ final class LeavingHeldWorkTests: XCTestCase {
         let root = RootNavigation(), reminder = Reminder()
         root.playingShared = Song.sample()
         root.playingRoutine = Routine(name: "Started from its widget")
+        root.playingPuzzles = noQuestions
         root.showingMetronome = true
         reminder.tap(root)
         XCTAssertNil(root.playingShared)
         XCTAssertNil(root.playingRoutine)
+        XCTAssertNil(root.playingPuzzles)
         XCTAssertFalse(root.showingMetronome)
         XCTAssertEqual(reminder.went, 1)
     }
@@ -311,6 +319,7 @@ extension LeavingHeldWorkTests {
         // **Open** on it asks for a song's cover, and a widget's tap for another. The next one waits for any of them.
         let covers: [(Bool) -> Void] = [{ root.playingShared = $0 ? Song.sample() : nil },
                                         { root.playingRoutine = $0 ? Routine(name: "Morning") : nil },
+                                        { root.playingPuzzles = $0 ? self.noQuestions : nil },
                                         { root.showingMetronome = $0 }, { root.isAskingFirst = $0 }]
         for ask in covers {
             ask(true)

@@ -12,6 +12,20 @@ extension WidgetSnapshot.Reminders {
     }
 }
 
+extension WidgetPuzzles.Showing {
+    /// A G on the low E string, to name.
+    static let example: Self = {
+        let notes = ["F", "G", "A", "B"], place = "Fret 3 on the low E string."
+        let neck = WidgetPuzzles.Neck(strings: ["e", "B", "G", "D", "A", "E"], muted: [], first: 0,
+                                      dots: [.init(string: 5, fret: 3, role: .asked, answer: "G")])
+        let question = WidgetPuzzles.Question(
+            id: UUID(), title: "Name this note", neck: neck, spoken: place,
+            choices: notes.map { .init(text: $0, spoken: $0) }, answer: 1, right: "G", wrong: "It's G", line: place,
+            kept: Data())
+        return Self(question: question, pick: nil)
+    }()
+}
+
 extension WidgetSnapshot {
     /// What the widget gallery shows before there's a song to show: the starter track, practised yesterday.
     static var example: WidgetSnapshot {

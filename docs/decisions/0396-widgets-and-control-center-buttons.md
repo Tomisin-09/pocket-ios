@@ -8,6 +8,9 @@
 - **Amends:** ADR 0186 — **D8**: a widget ships, and the first three aren't the reminder's. **D9** is built as written: the store
   doesn't move, and the app writes a small file. **D10** has nothing to lock yet: all three open things that are free.
   **D11** stands.
+- **Amended by:** ADR 0407 (2026-12-25) — **D1**: a fifth widget, *Puzzle*, free with Name the note, and with two more to pick
+  from on the plan. **D2**: its questions are a file of their own, and the widget writes one saying which is up and what was
+  tapped. **D4**: a tap leads to a round that starts with the question it had up.
 - **Amended by:** ADR 0406 (2026-12-25) — **D1**: a fourth widget, *Next reminder*, on the plan. **D2**: the file also carries
   the routines with a reminder, whether the plan is on and whether notifications are off. **D4**: its taps lead to a routine's
   page, to the routine playing, or to Practice.

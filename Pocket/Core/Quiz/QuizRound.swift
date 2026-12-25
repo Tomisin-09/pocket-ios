@@ -25,20 +25,36 @@ enum QuizRound {
     /// questions that are coming back first and new ones for the rest, spread so no quiz asks twice
     /// running while another has questions left. A neck question missed on another instrument waits for
     /// that neck (D12).
+    ///
+    /// `first`, a question of one of these quizzes, is asked first and is one of its quiz's share (ADR 0407 D4). The
+    /// rest are made knowing it, so it comes round again only where the settings leave too little else to ask. It's
+    /// asked as it is, among the answers it has been seen with. One the settings no longer ask isn't asked, and nor is
+    /// one on another instrument.
     static func make(quizzes: [Quiz], settings: QuizSettings, length: Int, missed: [MissedQuestion],
-                     on instrument: Instrument = .guitar,
+                     on instrument: Instrument = .guitar, startingWith first: QuizQuestion? = nil,
                      using generator: inout some RandomNumberGenerator) -> [Item] {
         let quizzes = Quiz.allCases.filter(quizzes.contains)
         guard !quizzes.isEmpty, length > 0 else { return [] }
-        let shares = Self.shares(of: length, among: quizzes, using: &generator)
-        let onThisNeck = missed.filter { ($0.question.instrument ?? instrument) == instrument }
+        let isOnThisNeck = { (question: QuizQuestion) in (question.instrument ?? instrument) == instrument }
+        let first = first.flatMap { isOnThisNeck($0) && $0.within(settings, using: &generator) != nil ? $0 : nil }
+        var shares = Self.shares(of: length, among: quizzes, using: &generator)
+        var onThisNeck = missed.filter { isOnThisNeck($0.question) }
         var asked = QuizAsked()
+        var opening: Item?
+        if let first {
+            let isBack = onThisNeck.contains { $0.question.isTheSame(as: first) }
+            onThisNeck.removeAll { $0.question.isTheSame(as: first) }
+            shares[first.quiz, default: 1] -= 1
+            opening = Item(question: first, isBack: isBack)
+        }
         var items: [Item] = []
         for question in MissedQuestions.comingBack(from: onThisNeck, within: shares, settings: settings,
-                                                   using: &generator) {
+                                                   using: &generator)
+            .prefix(MissedQuestions.backPerRound - (opening?.isBack == true ? 1 : 0)) {
             asked.record(question)
             items.append(Item(question: question, isBack: true))
         }
+        if let first { asked.record(first) }    // last, being the one before the first that's made
         for quiz in quizzes {
             let back = items.filter { $0.question.quiz == quiz }.count
             for _ in 0..<max(0, (shares[quiz] ?? 0) - back) {
@@ -48,7 +64,8 @@ enum QuizRound {
                 items.append(Item(question: question, isBack: false))
             }
         }
-        return spread(items, using: &generator)
+        // `first`'s quiz has no share to take it from when there are more quizzes than questions, so the last one goes.
+        return Array(spread(items, after: opening, using: &generator).prefix(length))
     }
 
     /// Each quiz's share of a round: as even as the length allows, any one-more shares going to quizzes at
@@ -63,14 +80,17 @@ enum QuizRound {
     }
 
     /// The round's order: each next question from the quiz with the most left, never the quiz just asked
-    /// while another has some left, equals taken at random. A quiz's own come as `line` has them.
-    static func spread(_ items: [Item], using generator: inout some RandomNumberGenerator) -> [Item] {
+    /// while another has some left, equals taken at random. A quiz's own come as `line` has them. A round's
+    /// `opening` question, where it has one, comes before them all.
+    static func spread(_ items: [Item], after opening: Item? = nil,
+                       using generator: inout some RandomNumberGenerator) -> [Item] {
         var left: [Quiz: [Item]] = [:]
         for quiz in Quiz.allCases {
-            left[quiz] = line(items.filter { $0.question.quiz == quiz }, using: &generator)
+            left[quiz] = line(items.filter { $0.question.quiz == quiz },
+                              after: opening?.question.quiz == quiz ? opening : nil, using: &generator)
         }
         var order: [Item] = []
-        var last: Quiz?
+        var last = opening?.question.quiz
         while order.count < items.count {
             let waiting = Quiz.allCases.filter { !(left[$0] ?? []).isEmpty }
             var ties: [Quiz: Double] = [:]
@@ -84,13 +104,15 @@ enum QuizRound {
             order.append(item)
             last = quiz
         }
-        return order
+        return (opening.map { [$0] } ?? []) + order
     }
 
     /// One quiz's questions in the order a round asks them. The new ones keep the order they were made in, each
     /// made knowing the one before it. Those coming back are dropped in among them at random, wherever each is
-    /// least like the one before it (ADR 0404 D3), which is nearly always not at all.
-    private static func line(_ items: [Item], using generator: inout some RandomNumberGenerator) -> [Item] {
+    /// least like the one before it (ADR 0404 D3), which is nearly always not at all. `opening` is what the first of
+    /// them comes after, if anything.
+    private static func line(_ items: [Item], after opening: Item?,
+                             using generator: inout some RandomNumberGenerator) -> [Item] {
         var line = items.filter { !$0.isBack }
         let likeness = { (first: Item?, second: Item?) -> Int in
             guard let first, let second else { return 0 }
@@ -98,7 +120,7 @@ enum QuizRound {
         }
         for item in items.filter(\.isBack).shuffled(using: &generator) {
             let added = (0...line.count).map { place in
-                let before = place > 0 ? line[place - 1] : nil
+                let before = place > 0 ? line[place - 1] : opening
                 let after = place < line.count ? line[place] : nil
                 return likeness(before, item) + likeness(item, after) - likeness(before, after)
             }

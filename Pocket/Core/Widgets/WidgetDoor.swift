@@ -13,6 +13,8 @@ enum WidgetDoor: Equatable, Sendable {
     case startRoutine(UUID)
     /// The Practice hub, where a routine to be reminded of is picked.
     case practice
+    /// A round of the puzzle's widget's own puzzle, starting with this question of its (ADR 0407 D4).
+    case puzzle(UUID)
 
     /// Not registered in the app's Info.plist, and that's the point: iOS hands a widget's address straight to the
     /// app it came with, so nothing else on the phone, no web page and no message, can open one of these doors.
@@ -28,6 +30,7 @@ enum WidgetDoor: Equatable, Sendable {
         case .routine(let uid): (address.host, address.queryItems) = ("routine", Self.items(uid.uuidString))
         case .startRoutine(let uid): (address.host, address.queryItems) = ("start", Self.items(uid.uuidString))
         case .practice: address.host = "practice"
+        case .puzzle(let question): (address.host, address.queryItems) = ("puzzle", Self.items(question.uuidString))
         }
         return address.url
     }
@@ -46,6 +49,7 @@ enum WidgetDoor: Equatable, Sendable {
         case ("song", _) where !id.isEmpty: self = .song(id)
         case ("routine", let uid?): self = .routine(uid)
         case ("start", let uid?): self = .startRoutine(uid)
+        case ("puzzle", let uid?): self = .puzzle(uid)
         default: return nil
         }
     }

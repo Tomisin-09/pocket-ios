@@ -85,6 +85,19 @@ extension WidgetSnapshot.RemindedRoutine {
     }
 }
 
+extension WidgetPuzzles.Source {
+    /// The puzzles as the list has them set, for this player's instrument and in the names they use for notes.
+    @MainActor
+    init(in context: ModelContext, defaults: UserDefaults = .standard) {
+        let profile = (try? context.fetch(FetchDescriptor<Profile>()))?.first
+        let spelling = defaults.string(forKey: AppSettings.Key.accidentalPreference)
+        self.init(settings: AppSettings.quizSettingsAndLength(store: defaults).settings,
+                  instrument: profile?.preferredInstrument ?? .guitar,
+                  spelling: AppSettings.resolvedSpelling(storedValue: spelling),
+                  version: Bundle.main.object(forInfoDictionaryKey: kCFBundleVersionKey as String) as? String ?? "")
+    }
+}
+
 extension WidgetSnapshot.LastClick {
     init(_ last: LastPlayedClick) {
         let setting = last.setting

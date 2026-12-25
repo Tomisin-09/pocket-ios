@@ -30,9 +30,11 @@ until Red Moon next opens and files what you saved. See [Where you learned it](r
 
 The [widgets](getting-started.md#on-your-home-screen) can't read your practice either. In the same folder, Red Moon leaves them
 what they show. That's the song you practised last: its title and artist, when you practised it, its waveform and loops, and how
-fast you play them. It's the tempo and time signature the metronome last played and whether it's going, how the tuner is set, and
-your moon theme. And it's whether you're on the plan, and whether notifications are off for Red Moon. For each routine with a
-reminder it leaves the name, the length, the kinds of block in it, and the days and time you picked and since when.
+fast you play them. It's the tempo and time signature the metronome last played and whether it's going, how the tuner is set,
+and your moon theme. And it's whether you're on the plan, and whether notifications are off for Red Moon. For each routine with
+a reminder it leaves the name, the length, the kinds of block in it, and the days and time you picked and since when. For the
+**Puzzle** widget it leaves some questions, and the widget keeps which one it's on, when you last tapped it, and your answer
+until the next question.
 
 Imported audio is **copied into the app**, so a song keeps playing whether or not the file it came
 from is still where you found it. Deleting a song from Red Moon removes Red Moon's copy and leaves

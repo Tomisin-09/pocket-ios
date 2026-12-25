@@ -186,6 +186,9 @@ everything else (Settings ▸ Your data). A round that reaches its end goes in t
 [Practice log](journal-and-practice-log.md) as **Puzzles**, with its time, at most a minute a
 question. It belongs to no goal, so a goal breakdown counts it under **Free play**.
 
+The **Puzzle** widget asks one at a time on your [Home Screen](getting-started.md#on-your-home-screen). Nothing you answer there
+is kept, so a question missed on it doesn't come back in a round.
+
 ## Keeping a round as an exercise
 
 A round you come back to can live in your exercises: its puzzles, their settings and how many questions

@@ -2,12 +2,13 @@ import SwiftUI
 import WidgetKit
 
 /// Red Moon's widgets and its Control Center buttons (ADR 0396): an extension with no store, no SwiftData and no audio.
-/// It draws one small file the app writes (`WidgetSnapshot`), and a tap opens the app at a `WidgetDoor`.
+/// It draws two small files the app writes (`WidgetSnapshot`, `WidgetPuzzles`), and a tap opens the app at a `WidgetDoor`.
 @main
 struct RedMoonWidgets: WidgetBundle {
     var body: some Widget {
         LastSongWidget()
         NextReminderWidget()
+        PuzzleWidget()
         MetronomeWidget()
         TunerWidget()
         if #available(iOS 18.0, *) {

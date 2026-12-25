@@ -233,6 +233,7 @@ targets:
     sources:
       - path: Pocket/Widgets
       # What they say, where a tap leads, and what a Control Center button does.
+      - path: Pocket/Core/Widgets/WidgetFile.swift
       - path: Pocket/Core/Widgets/WidgetSnapshot.swift
       - path: Pocket/Core/Widgets/WidgetSnapshot+Example.swift
       - path: Pocket/Core/Widgets/WidgetSnapshot+Reminders.swift
@@ -240,6 +241,10 @@ targets:
       - path: Pocket/Core/Widgets/WidgetDoor.swift
       - path: Pocket/Core/Widgets/OpenToolIntent.swift
       - path: Pocket/Core/Widgets/ClickIntents.swift
+      # The puzzle's questions, ready made, and what its buttons do (ADR 0407). None of Core/Quiz comes with them.
+      - path: Pocket/Core/Widgets/WidgetPuzzles.swift
+      - path: Pocket/Core/Widgets/PuzzleAnswers.swift
+      - path: Pocket/Core/Widgets/PuzzleIntents.swift
       # When a reminder goes off (ADR 0406): the rule the notification itself is scheduled by.
       - path: Pocket/Core/Notifications/PracticeReminderPlan.swift
       - path: Pocket/Core/Notifications/NotificationPermission.swift
