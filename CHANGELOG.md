@@ -650,6 +650,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   each with its own audio engine, and make them all again after every save. Active listening, Improvise, the loop
   trainer and *Watch it on the neck* did the same behind the screens that open them. Each is now made once, when it
   opens.
+- **Typing in a song's notes no longer builds a routine with every letter** (ADR 0401). *Song details* can build you a
+  routine from the song, and Red Moon was building the whole routine each time anything on that sheet changed, whether you
+  opened it or not. *Build a session*, from a collection, did it each time you picked a length, and *Today's session* did it
+  after every block you finished. Each is now built once, when you open it.
 - **Connecting headphones with an exercise open is less likely to close Red Moon** (ADR 0388). The Metronome, an exercise and
   the tuner made a new audio engine each time anything behind them changed, and threw the last one away. The one crash we've
   seen came as headphones connected just after. Each screen now makes one, when it opens.

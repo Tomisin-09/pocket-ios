@@ -18,15 +18,17 @@ struct RoutineDetailView: View {
     /// block-preview extension (`RoutineDetailView+BlockPreview`) can resolve a tapped unit into it.
     @Environment(\.modelContext) var appContext
 
-    /// The shared store — kept so Cancel can rebuild a clean sandbox that drops in-flight edits.
-    private let container: ModelContainer
+    /// This screen's private copy of its routine, made when the screen first draws and not in `init` (ADR 0401).
+    @MadeOnce private var sandbox: RoutineSandbox
     /// Private editing scope over the shared store — never autosaves, so nothing persists until
     /// `saveEdits()` calls `save()` on it explicitly. Internal so the same-type extensions in
     /// `+Units` / `+Rests` can insert into it.
-    @State var editContext: ModelContext
+    var editContext: ModelContext { sandbox.context }
     /// The routine under edit, resolved into (or created in) `editContext`. Internal (not private) so
     /// the length-readout extension (`RoutineDetailView+Length`) can read it.
-    @State var routine: Routine
+    var routine: Routine { sandbox.routine }
+    /// The routine as it was when this screen opened (ADR 0400 D1, `+Saving`).
+    var opened: FormFields { sandbox.opened }
     /// Whether this routine has been committed to the store yet — drives Cancel (discard vs dismiss)
     /// and the empty-new drop on Save. Flips true after the first Save of a new routine. Internal for
     /// the length-readout extension.
@@ -86,8 +88,6 @@ struct RoutineDetailView: View {
     /// A save that failed, and what follows it once *Try again* works (ADR 0318, `+Saving`).
     @State var saveFailed = false
     @State var afterSave = AfterSave.stored
-    /// A session built for you, as it was built (ADR 0400 D1, `+Saving`).
-    @State var opened = FormFields()
 
     /// The session length the user asked the planner for, in minutes — set only on a provisional
     /// generated session so the review screen can show its estimate against a soft budget (R3).
@@ -98,51 +98,38 @@ struct RoutineDetailView: View {
     /// The app's own copy, for reading a sent routine without the plan (ADR 0393). `routine` is the sandbox's.
     private let existing: Routine?
 
-    /// Build the sandbox. An existing routine is faulted into the child context by its id (opens
-    /// read-only); a nil `existing` means a fresh routine created only in the sandbox, opened in edit
-    /// mode and persisted iff you Save.
+    /// An existing routine is faulted into the sandbox by its id (opens read-only); a nil `existing`
+    /// means a fresh routine created only in the sandbox, opened in edit mode and persisted iff you Save.
     init(container: ModelContainer, existing: Routine?) {
-        self.container = container
         self.targetMinutes = nil
         self.startsAs = .saved
         self.existing = existing
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        _editContext = State(initialValue: context)
-        if let existing, let local = context.model(for: existing.persistentModelID) as? Routine {
-            _routine = State(initialValue: local)
-            _existsInStore = State(initialValue: true)
-            _isEditing = State(initialValue: false)
-        } else {
+        _sandbox = MadeOnce(wrappedValue: RoutineSandbox(container: container) { context in
+            if let existing, let local = context.model(for: existing.persistentModelID) as? Routine { return local }
             let fresh = Routine()
             context.insert(fresh)
-            _routine = State(initialValue: fresh)
-            _existsInStore = State(initialValue: false)
-            _isEditing = State(initialValue: true)
-        }
+            return fresh
+        })
+        _existsInStore = State(initialValue: existing != nil)
+        _isEditing = State(initialValue: existing == nil)
     }
 
     /// A **provisional routine** for review, made by `build` in a private sandbox (autosave off), so
     /// nothing persists until the user Saves or Starts. Opens read-only on the block list; backing out
     /// without committing discards the sandbox, and nothing is written. Back asks first once it's been
-    /// named or its blocks changed (ADR 0400 D1). `build` can run more than
-    /// once, as a view's init can, so it must write nothing outside the context it's handed. A
-    /// generated session (`+Generated`) and the song map's *Put it together* (ADR 0232 D11) come here.
+    /// named or its blocks changed (ADR 0400 D1). `build` runs when the screen first draws, once a visit
+    /// (ADR 0401): hand it values, since `@State` read that late can be what it was before the tap, and
+    /// have it write nothing outside the context it's handed. A generated session (`+Generated`) and the
+    /// song map's *Put it together* (ADR 0232 D11) come here.
     ///
     /// **Save** always puts it in Routines. **Start** does what `startsAs` says (ADR 0243 D1): a
     /// planner session runs as a temporary one, and a session built from songs is kept.
     init(container: ModelContainer, targetMinutes: Int? = nil, startsAs: ProvisionalStart,
-         provisional build: (ModelContext) -> Routine) {
-        self.container = container
+         provisional build: @escaping (ModelContext) -> Routine) {
         self.targetMinutes = targetMinutes
         self.startsAs = startsAs
         self.existing = nil
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        let routine = build(context)
-        _editContext = State(initialValue: context)
-        _routine = State(initialValue: routine)
-        _opened = State(initialValue: Self.fields(of: routine))
+        _sandbox = MadeOnce(wrappedValue: RoutineSandbox(container: container, build))
         _existsInStore = State(initialValue: false)
         _isEditing = State(initialValue: false)
     }
@@ -356,14 +343,7 @@ struct RoutineDetailView: View {
     /// Drop the sandbox and fault the routine into a fresh one, as the store has it now. Cancel's way
     /// back to what was saved, and how a temporary session picks up a save made under the player
     /// (ADR 0243). Internal for `+Temporary`.
-    func rebuildSandbox() {
-        let context = ModelContext(container)
-        context.autosaveEnabled = false
-        if let local = context.model(for: routine.persistentModelID) as? Routine {
-            routine = local
-        }
-        editContext = context
-    }
+    func rebuildSandbox() { sandbox.rebuild() }
 
     // MARK: - Mutations (sandbox only — provisional until Save)
     //

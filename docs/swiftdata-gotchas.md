@@ -105,6 +105,14 @@ tuition.
       fatal error, *its backing data could no longer be found the store*. One that this context deleted and
       saved keeps its values and is safe to read. Both on iOS 18.5 and 26.5.
 
+## When a screen has a context of its own
+
+- [ ] **Make it when the screen opens, never in the view's `init`.** SwiftUI makes a page with every redraw of the
+      screen it opens from: `navigationDestination(isPresented:)` and `NavigationLink { }` do before it's ever opened.
+      `RoutineDetailView` made its context in `init`, and a whole routine in it, so *Song details* built one with every
+      letter typed in its notes. Hold what's made with `@MadeOnce`, as `RoutineSandbox` is.
+      → [ADR 0401](decisions/0401-a-routines-page-builds-its-routine-when-it-opens.md)
+
 ## When a save fails
 
 - [ ] **Count before the next one, or it writes the new rows twice.** SwiftData's store keeps a copy of each new
