@@ -83,7 +83,7 @@ final class LoneClick {
         engine.allowsClickWithdrawal = true     // it's the Metronome's click, its silent bars and all
         if let last = LastPlayedClick.kept(in: defaults) { engine.load(last) }
         engine.start()
-        guard engine.isPlaying else { return }  // iOS refuses during a call, and the button goes back
+        guard engine.isPlaying else { return }  // iOS can refuse, and the button goes back
         engine.nowPlaying.givesWay { [weak self] in self?.end(givingWay: true) }
         follow(engine)
         alone = engine

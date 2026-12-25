@@ -38,9 +38,9 @@ final class SampleVoice {
         }
     }
 
-    /// Start every node rendering. Call after the engine is running, and again after `stopAll`. On one that isn't, nothing.
+    /// Start every node rendering. Call after the engine is running, and again after `stopAll`.
     func start() {
-        for player in players where !player.isPlaying && player.engine?.isRunning == true { player.play() }
+        for player in players where !player.isPlaying { player.play() }
     }
 
     /// Cut everything queued or ringing.

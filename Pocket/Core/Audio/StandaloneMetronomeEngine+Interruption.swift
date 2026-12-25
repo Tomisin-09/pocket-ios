@@ -21,18 +21,18 @@ extension StandaloneMetronomeEngine {
     }
 
     /// Before a resume: bring back what's gone while the click was paused. An interruption deactivates the
-    /// session and stops the engine; an output at another sample rate stops the engine and says nothing to
-    /// anybody. `pause` never stops it, so without this a resume would light the transport over silence, or
-    /// play the click on an engine that isn't running, which closes the app. A `start` reasserts the session
-    /// already (`configureSession`). Returns whether the engine runs: with a call on it doesn't, and the
-    /// click stays paused (ADR 0405 D8).
+    /// session and stops the engine, and so does an output at another sample rate, which nothing here listens
+    /// for (`AVAudioEngineConfigurationChange`). `pause` never stops it, so without this a resume would light
+    /// the transport over silence. A `start` reasserts the session already (`configureSession`). Returns
+    /// whether the engine runs: iOS can refuse, as it may during a call, and then the click stays paused
+    /// (ADR 0405 D8).
     func restartAudio() -> Bool {
         if sessionNeedsReassert { AudioPlumbing.ensurePlaybackSession(label: "metronome") }
         sessionNeedsReassert = !startEngineIfNeeded()
         return !sessionNeedsReassert
     }
 
-    /// iOS wouldn't start the sound: there's a call on (ADR 0405 D8). The click stays stopped, gives back the
+    /// iOS wouldn't start the sound, as it may not during a call (ADR 0405 D8). The click stays stopped, gives back the
     /// session it had just claimed, and lets go of the run that was waiting on it.
     func wasRefused() {
         clearRun()

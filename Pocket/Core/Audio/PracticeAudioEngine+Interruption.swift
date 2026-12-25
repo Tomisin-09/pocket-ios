@@ -22,8 +22,8 @@ extension PracticeAudioEngine {
         onInterrupted?()
     }
 
-    /// iOS wouldn't start the sound: there's a call on (ADR 0405 D8). The owner is told as if it had been interrupted, once it
-    /// has finished saying that it plays, so a run or a play-along goes to paused and not to ■ over silence.
+    /// iOS wouldn't start the sound, as it may not during a call (ADR 0405 D8). The owner is told as if it had been
+    /// interrupted, once it has finished saying that it plays, so a run or a play-along goes to paused and not to ■ over silence.
     func wasRefused() {
         Task { [weak self] in self?.wasInterrupted() }
     }

@@ -279,10 +279,10 @@ non-mixing `.playback` session's audio without telling the engine, and so does t
 `PracticeAudioEngine.onInterrupted` (`LoopRunModel` pauses a ramp run, `ContinuousLoopPlayer` stops as
 its lock-screen pause does, `SongPlayAlongModel` pauses). Nothing resumes by itself. The next start
 reasserts the session the system deactivated, and the Metronome's Resume restarts its engine if it isn't running, whatever
-stopped it. During a call iOS starts no engine, and `AVAudioPlayerNode.play()` on one that isn't running raises an exception
-that closes the app, so `AudioPlumbing.startIfNeeded` returns whether it runs and everything that plays a node asks (ADR 0405
-D8): `StandaloneMetronomeEngine` stays stopped or paused, and `PracticeAudioEngine` tells its owner it was interrupted. Under
-`-uiTesting` in Debug, `UITestInterruptionDrill` answers a Darwin notification from a UI test with the
+stopped it. iOS can refuse to start an engine, as it may during a call, and `AVAudioPlayerNode.play()` on one that isn't
+running does nothing and says nothing, so `AudioPlumbing.startIfNeeded` returns whether it runs and everything that plays a
+node asks (ADR 0405 D8): `StandaloneMetronomeEngine` stays stopped or paused, and `PracticeAudioEngine` tells its owner it was
+interrupted. Under `-uiTesting` in Debug, `UITestInterruptionDrill` answers a Darwin notification from a UI test with the
 system's interruption, since a simulator can't ring.
 
 On the song screen, `WaveformPracticeView.onDisappear` → `model.endPlaybackSession()` lets go of the lock screen and

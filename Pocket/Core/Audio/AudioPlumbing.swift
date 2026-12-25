@@ -94,9 +94,9 @@ enum AudioPlumbing {
         configureRecordSession(label: label)
     }
 
-    /// Start `engine` if it isn't already running, logging on failure. Returns whether it runs. iOS refuses during a call,
-    /// and a player node played on an engine that isn't running closes the app (ADR 0405 D8), so whoever goes on to play
-    /// one has to ask.
+    /// Start `engine` if it isn't already running, logging on failure. Returns whether it runs. iOS can refuse, as it may
+    /// during a call, and a player node played on an engine that isn't running makes no sound and no complaint (ADR 0405
+    /// D8), so whoever goes on to say that something plays has to ask.
     @discardableResult
     @MainActor static func startIfNeeded(_ engine: AVAudioEngine, label: StaticString) -> Bool {
         guard !engine.isRunning else { return true }
@@ -110,7 +110,7 @@ enum AudioPlumbing {
     }
 
     #if DEBUG
-    /// Test seam: iOS starts no sound, as during a call.
+    /// Test seam: iOS starts no sound, as it may not during a call.
     @MainActor static var refusesSound = false
     /// Test seam: how many times the session has been switched off, so a test can tell it wasn't under something playing.
     @MainActor private(set) static var timesSwitchedOff = 0

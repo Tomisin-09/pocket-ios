@@ -58,7 +58,23 @@ final class LoneClickAndOtherSoundsTests: LoneClickTestCase {
         song.teardown()
     }
 
-    func testDuringACallTheButtonGoesBack() {
+    /// A song only opened and closed again was never played, so the ▶ is there again after it.
+    func testASongOpenedAndClosedLeavesTheLockScreensPlay() async {
+        let click = makeClick(), song = NowPlayingController()
+        click.turn(on: true)
+        XCTAssertTrue(NowPlayingHub.shared.perform(.pause))
+        await until { !click.isGoingAlone && said?.isOn == nil }
+        song.activate(onPlay: {}, onPause: {}, onToggle: {})
+        song.update(state("Binta", isPlaying: false))
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Binta")
+        song.teardown()
+        XCTAssertEqual(NowPlayingHub.shared.shownTitle, "Metronome", "a blank lock screen, with a ▶ that still works")
+        XCTAssertTrue(NowPlayingHub.shared.perform(.play))
+        XCTAssertTrue(click.isGoingAlone)
+        click.end()
+    }
+
+    func testRefusedASoundTheButtonGoesBack() {
         let click = makeClick()
         AudioPlumbing.refusesSound = true
         click.turn(on: true)

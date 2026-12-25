@@ -91,7 +91,7 @@ Open Red Moon while the click is going and the metronome is there with it, still
 screen, it stays on that one; open the metronome when you want it. The click stops by itself when you play something else in
 Red Moon, open the tuner or record a take. Pause it on the Lock Screen and **▶** there starts it again.
 
-It won't start during a call, or while a take is being recorded.
+It won't start while a take is being recorded, and during a call it may not start either.
 
 ## Setting the tempo
 

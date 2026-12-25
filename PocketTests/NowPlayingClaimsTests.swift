@@ -168,6 +168,22 @@ final class NowPlayingHubTests: XCTestCase {
         XCTAssertEqual(heard.lines, ["incoming pause", "incoming play"], "nor does it hear the lock screen")
     }
 
+    /// What only sounds while nothing else does leaves for another, never for itself, and once it has gone it's asked no more
+    /// (ADR 0405 D4).
+    func testWhatGivesWayLeavesForAnotherAndOnlyWhileItsThere() {
+        let heard = Heard()
+        let click = producer("click", into: heard), song = producer("song", into: heard)
+        click.givesWay { heard.lines.append("click leaves") }
+        click.update(state("Metronome"))
+        XCTAssertEqual(heard.lines, [], "it left for itself")
+        song.update(state("Binta"))
+        XCTAssertEqual(heard.lines, ["click leaves"])
+        click.teardown()
+        song.update(state("Binta"))
+        XCTAssertEqual(heard.lines, ["click leaves"], "it had gone")
+        song.teardown()
+    }
+
     /// A late push from a producer that already let go (a playhead tick after stop) brings nothing back.
     func testAPushAfterLettingGoIsIgnored() {
         let heard = Heard()

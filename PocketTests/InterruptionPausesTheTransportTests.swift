@@ -145,8 +145,8 @@ final class InterruptionPausesTheTransportTests: XCTestCase {
         XCTAssertEqual(told, 1)
     }
 
-    /// With a call on already, iOS starts nothing (ADR 0405 D8). Playing then closed the app, and so did a slice for Name the
-    /// notes. It reads as interrupted, once its owner has finished saying that it plays.
+    /// With a call on already, iOS can refuse to start (ADR 0405 D8). It reads as interrupted, once its owner has finished
+    /// saying that it plays, and a slice for Name the notes says it didn't sound.
     @MainActor
     func testAPlayThatsRefusedReadsAsInterruptedAndTheNextOneWorks() async throws {
         let engine = try await loadedEngine()

@@ -336,7 +336,7 @@ final class PracticeAudioEngine {
         onTick?(currentTime)
     }
 
-    /// Returns whether it runs. During a call iOS refuses, and playing `player` then would close the app.
+    /// Returns whether it runs. iOS can refuse (ADR 0405 D8), and `player` would play nothing.
     func startEngineIfNeeded() -> Bool {
         if sessionNeedsReassert { AudioPlumbing.ensurePlaybackSession(label: "practice") }
         sessionNeedsReassert = !AudioPlumbing.startIfNeeded(engine, label: "practice")

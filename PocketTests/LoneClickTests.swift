@@ -112,6 +112,20 @@ final class LoneClickTests: LoneClickTestCase {
         click.end()
     }
 
+    /// Pressed on its own screen, where no button out here had a part in it.
+    func testWhatsPressedOnTheMetronomeReachesTheWidgets() async {
+        let click = makeClick(), engine = StandaloneMetronomeEngine(band: .metronome)
+        click.opened(engine)
+        for (press, isOn) in [(engine.start, true), (engine.pause, nil), (engine.resume, true), (engine.stop, nil)]
+            as [(@MainActor () -> Void, Bool?)] {
+            press()
+            await until { said?.isOn == isOn }
+            XCTAssertEqual(said?.isOn, isOn)
+        }
+        XCTAssertEqual(redrawn, 4)
+        click.closed(engine)
+    }
+
     /// Opened from a song, at the song's tempo: nothing is taken over.
     func testAMetronomeWithATempoOfItsOwnEndsTheOneThatWasGoing() {
         let click = makeClick()

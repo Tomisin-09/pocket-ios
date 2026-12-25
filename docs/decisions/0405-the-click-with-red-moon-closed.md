@@ -61,10 +61,11 @@ can come back. The lock screen goes on showing it, and ▶ there starts it again
 listening and Improvise already work this way (0303, 0323). Left paused, it would wait where nobody can see it, with its engine
 running in silence and the phone kept awake for it, and if iOS closed Red Moon in the meantime its minutes would be gone.
 
-**D8. If iOS won't start a sound, nothing says it has.** It won't during a call. Until now that closed Red Moon, from any ▶ that
-plays a click, a song or a loop, because the engine was told to play whether it had started or not. Now the button outside goes
-back to ▶, and a Metronome or an exercise stays as it was. A song or a loop goes to paused, as if the call had come just after it
-started. The same check covers a Metronome paused while its output changed, which can stop the engine and tell nobody: **Resume**
+**D8. If iOS won't start a sound, nothing says it has.** It can refuse, as it may during a call: Apple says a session that
+records is refused then, and one that only plays may go either way. Until now any ▶ that plays a click, a song or a loop turned
+to ■ over silence when it did, because nobody asked whether the engine had started. Now the button outside goes back to ▶, and
+a Metronome or an exercise stays as it was. A song or a loop goes to paused, as if a call had come just after it started. The
+same check covers a Metronome paused while its output changed, which can stop the engine without Red Moon noticing: **Resume**
 starts it.
 
 **D9. The buttons say what's true.** The app writes whether the click is going as it starts and stops, whatever did it: the
@@ -100,5 +101,5 @@ stopped, and pressing it puts that right too.
 - **Owed, on the phone**, because the simulator doesn't hold an app to these rules: a press with Red Moon closed, and with it
   closed in the app switcher; with the phone locked, and just after a restart before it's been unlocked; the click still going
   after five minutes locked; a pause from the lock screen and from headphones, then ▶ there, straight away and ten minutes later;
-  during a call, a press, and ▶ on the Metronome, an exercise and a song; a press while a take is being recorded; Control Center,
-  the Lock Screen and the Action button.
+  during a call, a press, and ▶ on the Metronome, an exercise and a song, each of which is heard or says that it isn't; a press
+  while a take is being recorded; Control Center, the Lock Screen and the Action button.

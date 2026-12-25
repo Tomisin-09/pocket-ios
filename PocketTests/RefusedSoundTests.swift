@@ -2,22 +2,17 @@ import AVFoundation
 import XCTest
 @testable import Pocket
 
-/// **iOS can refuse to start a sound**, and does while there's a call on (ADR 0405 D8). Playing a player node on an engine that
-/// isn't running raises an exception Swift can't catch, so before this ▶ during a call closed Red Moon. Nothing here can make a
-/// call: `AudioPlumbing.refusesSound` stands in for one, and what a real one does is the phone pass's.
+/// **iOS can refuse to start a sound**, as it may during a call (ADR 0405 D8). A player node played on an engine that isn't
+/// running does nothing and says nothing, so before this ▶ turned to ■ over silence. Nothing here can make a call:
+/// `AudioPlumbing.refusesSound` stands in for one, and what a real one does is the phone pass's.
 @MainActor
 final class RefusedSoundTests: XCTestCase {
 
     override func tearDown() async throws { AudioPlumbing.refusesSound = false }
 
-    /// The net under everything that plays one.
-    func testAVoiceOnAnEngineThatIsntRunningStaysSilent() {
-        let engine = AVAudioEngine(), click = ClickVoice(), recordings = SampleVoice(voices: 2)
-        click.attach(to: engine)
-        recordings.attach(to: engine)
-        click.start()
-        recordings.start()
-        XCTAssertFalse(engine.isRunning)
+    /// `refusesSound` answers before iOS is asked. Here it's the engine that says no.
+    func testAnEngineThatWontStartIsSaidNotToRun() {
+        XCTAssertFalse(AudioPlumbing.startIfNeeded(EngineThatWontStart(), label: "test"))
     }
 
     func testAStartThatsRefusedLeavesTheClickStoppedAndTheNextOneWorks() {
@@ -45,7 +40,7 @@ final class RefusedSoundTests: XCTestCase {
     }
 
     /// An output at another sample rate stops the engine, with no interruption to say so. Until this, ▶ then played the click on
-    /// an engine that wasn't running.
+    /// an engine that wasn't running, and nothing was heard.
     func testAResumeStartsAnEngineThatStoppedByItselfAndWaitsWhileItCant() {
         let engine = StandaloneMetronomeEngine()
         defer { engine.stop() }
@@ -64,4 +59,8 @@ final class RefusedSoundTests: XCTestCase {
         XCTAssertTrue(engine.engine.isRunning)
         XCTAssertFalse(engine.sessionNeedsReassert)
     }
+}
+
+private final class EngineThatWontStart: AVAudioEngine {
+    override func start() throws { throw CocoaError(.featureUnsupported) }
 }

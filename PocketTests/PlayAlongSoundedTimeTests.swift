@@ -66,8 +66,8 @@ final class PlayAlongSoundedTimeTests: XCTestCase {
         XCTAssertLessThanOrEqual(run.end, cut.addingTimeInterval(0.05), "time after the call was counted")
     }
 
-    /// Started with a call on already, it waits, paused, and Play works once the call is over (ADR 0405 D8).
-    func testStartedDuringACallItWaitsPaused() async throws {
+    /// Refused a sound, as it may be during a call, it waits, paused, and Play works once iOS allows it (ADR 0405 D8).
+    func testRefusedASoundItWaitsPaused() async throws {
         let model = try await loadedModel()
         defer {
             AudioPlumbing.refusesSound = false

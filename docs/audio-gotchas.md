@@ -106,10 +106,13 @@ that paid for it.
 - [ ] **An engine thrown away as headphones connect can take the app with it.** One let go a tenth of a second before it
       was told its hardware had changed is the likeliest cause of a crash on 2026-12-24. Every spare engine is another
       chance, so make none you won't use, and on closing ask first: `$click?.stop()`. → ADR 0388
-- [ ] **Ask whether the engine runs before playing a node on it.** `AVAudioPlayerNode.play()` on one that doesn't
-      raises an Objective-C exception, which closes the app and can't be caught in Swift. iOS starts no engine during
-      a call, so any ▶ could do it. Go through `AudioPlumbing.startIfNeeded`, and when it says no leave the button as
-      it was. `AudioPlumbing.refusesSound` stands in for the call in a test. → ADR 0405 D8
+- [ ] **Ask whether the engine runs before saying that something plays.** `AVAudioPlayerNode.play()` on one that doesn't
+      does nothing and says nothing (tried on iOS 18.5, 26.5 and 27.3), and the node stays silent when the engine does
+      start. What raises, which closes the app and can't be caught in Swift, is playing a node that has no engine, or one
+      left unconnected in an engine that runs. iOS can refuse to start an engine, so any ▶ could turn to ■ over silence.
+      During a call, Apple's page on `setActive` says it refuses a session that records, and that one that only plays may
+      go either way. Go through `AudioPlumbing.startIfNeeded`, and when it says no leave the button as it was.
+      `AudioPlumbing.refusesSound` stands in for the refusal in a test. → ADR 0405 D8
 - [ ] **What stops to make way for another sound leaves the session on.** `setActive(false)` stops whatever is playing
       by then, and a take being played back has no claim on the session of its own. → ADR 0405 D4
 - [ ] **A widget's button that plays starts the whole app, in the background.** iOS makes the scene and SwiftUI builds
