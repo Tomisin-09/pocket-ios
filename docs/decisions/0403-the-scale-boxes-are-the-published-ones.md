@@ -1,9 +1,9 @@
 # ADR 0403 — The scale boxes are the published ones
 
-- **Status:** Proposed 2026-12-25. Tomisin saw that A natural minor's B was on the D string, where players have it on the G
+- **Status:** Accepted 2026-12-25. Tomisin saw that A natural minor's B was on the D string, where players have it on the G
   ("intervals of minor 2nds are usually on the same string"), and asked for an audit of the scale notes. The corrections are
-  the builder's proposal. Built on `pocket-603-scale-boxes-as-published`. **Open for Tomisin: D5**, whether exercises already
-  saved take the corrections too.
+  the builder's. Tomisin tried A natural minor on their phone that evening, and said *Fine* to **D5**: exercises already saved
+  take the corrections too. Built on `pocket-603-scale-boxes-as-published`, merged in #564.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0065 — build 2's five boxes: two of them change by one note each (D1, D2), and every shape drawn from them
   changes with them. · ADR 0328 — D2 gains a rule for a raised 7th past the box's five frets (D4), D3 and D4 measure from
@@ -68,8 +68,8 @@ app skips: they put one or two on another string.
 - **Leaving the missing 4th and saying so in the manual**, the backlog's other option. A scale exercise that skips a note of its
   scale is wrong whatever the manual says.
 - **Correcting new exercises only.** It needs a version on every recipe and both sets of boxes kept for good, so that a mistake
-  can go on being drawn. If Tomisin would rather have it, it's a field that reads as the old boxes when it's absent, as
-  `startsFromLowestRoot` did.
+  can go on being drawn. It was put to Tomisin, who kept D5. If it's ever wanted, it's a field that reads as the old boxes when
+  it's absent, as `startsFromLowestRoot` did.
 - **Moving the arpeggio, but not its scale**, or the other way round. A player learns the arpeggio inside the scale's box.
 
 ## Consequences
