@@ -30,17 +30,18 @@ struct WidgetWash<Outline: Shape>: View {
     var body: some View { outline.fill(color.opacity(rendering == .fullColor ? 1 : 0.2)) }
 }
 
-/// The round badge at a tool's top left.
+/// The round badge at a tool's top left, and the larger one that's a button.
 struct WidgetBadge: View {
     let symbol: String
     let ink: Color
     let fill: Color
+    var size: CGFloat = 38
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
             .foregroundStyle(ink)
-            .frame(width: 38, height: 38)
+            .frame(width: size, height: size)
             .background(WidgetWash(outline: Circle(), color: fill))
     }
 }

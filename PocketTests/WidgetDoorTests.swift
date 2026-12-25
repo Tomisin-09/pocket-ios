@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Pocket
 
@@ -34,9 +35,9 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertNil(doors.take())
     }
 
-    /// The Control Center buttons ask for the same two doors the widgets do.
-    func testEachButtonLeadsToItsTool() {
-        XCTAssertEqual(ControlTool.metronome.door, .metronome)
+    /// The Control Center button asks for the door its widget does. The Metronome's opens none (ADR 0405).
+    func testTheTunersButtonLeadsToTheTuner() {
+        XCTAssertEqual(ControlTool.allCases, [.tuner])
         XCTAssertEqual(ControlTool.tuner.door, .tuner)
         XCTAssertFalse(OpenToolIntent.isDiscoverable)
     }
@@ -150,5 +151,23 @@ final class WidgetDoorTests: XCTestCase {
         root.onceHomeIsClear(within: 0) { XCTFail("it had no tries") }
         for _ in 0..<50 where root.isOpeningTool { await Task.yield() }
         XCTAssertFalse(root.isOpeningTool, "one that never opened holds Home back for good")
+    }
+
+    /// Something that stood over Home has closed, so Home looks for a click it hasn't met (ADR 0405 D5): once for each, and
+    /// not as Home appears.
+    func testHomeHearsThatACoverHasClosed() async throws {
+        final class Heard { var times = 0 }
+        let root = RootNavigation(), heard = Heard()
+        let shown = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: shown)
+        defer { window.isHidden = true }
+        window.rootViewController = UIHostingController(rootView: Color.clear
+            .modifier(ComesToTheFront(perform: {}, uncovered: { heard.times += 1 })).environment(root))
+        window.isHidden = false
+        for times in 0..<3 {
+            try await Task.sleep(for: .milliseconds(200))
+            XCTAssertEqual(heard.times, times)
+            root.coverClosed()
+        }
     }
 }

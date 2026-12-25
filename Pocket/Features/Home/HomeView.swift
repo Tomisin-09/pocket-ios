@@ -105,6 +105,8 @@ struct HomeView: View {
     /// **launch** appearance: a cold launch is the player arriving to do something, and the ask waits
     /// for the walk back instead.
     @State var homeHasAppearedThisLaunch = false
+    /// Whether Home last appeared with nobody there, in the background (ADR 0405).
+    @State var appearedUnseen = false
     /// Whether Home's own screen is the one showing: false while anything is pushed over it (ADR 0273
     /// D3). Every door on Home pushes, so `onAppear` and `onDisappear` on the stack root are the record.
     @State var homeIsOnTop = false
@@ -172,7 +174,7 @@ struct HomeView: View {
             .fullScreenCover(isPresented: $showingNamePrompt,
                              onDismiss: {
                                  artistNamePromptSeen = true
-                                 openFromWidget()        // one that was waiting behind this
+                                 openWhatWaited()
                              },
                              content: { ArtistNamePromptSheet(profile: profiles.first) })
             // The first-launch curation intake (ADR 0113 S2). Offered once, before any name is
@@ -182,7 +184,7 @@ struct HomeView: View {
                              onDismiss: {
                                  artistIntakeSeen = true
                                  seedAfterIntake()       // ADR 0248: the first run follows the answers
-                                 openFromWidget()
+                                 openWhatWaited()
                              },
                              content: { ArtistIntakeView() })
             .onAppear(perform: maybeOfferProfileMoment)
@@ -194,6 +196,7 @@ struct HomeView: View {
             // A widget or a Control Center button (ADR 0396): see `HomeView+Widgets`.
             .onChange(of: widgetDoors.pending) { _, _ in openFromWidget() }
             .onAppear(perform: openFromWidget)
+            .modifier(ComesToTheFront(perform: comeToTheFront, uncovered: meetTheClick))
             // A song shared from another app (ADR 0273): see `HomeView+SharedSong`.
             .onAppear { homeIsOnTop = true }
             .onDisappear { homeIsOnTop = false }

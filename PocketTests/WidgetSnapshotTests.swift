@@ -160,6 +160,15 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
     }
 
+    /// One written before the click could be started from outside says nothing about it, and still reads (ADR 0405).
+    func testAFileFromBeforeTheClickSaidItsGoingStillReads() throws {
+        let folder = makeFolder()
+        XCTAssertTrue(try WidgetSnapshot.example.write(to: folder))
+        let file = try Data(contentsOf: folder.appending(path: WidgetSnapshot.fileName))
+        XCTAssertFalse(try XCTUnwrap(String(bytes: file, encoding: .utf8)).contains("isOn"))
+        XCTAssertEqual(WidgetSnapshot.read(from: folder)?.click.isGoing, false)
+    }
+
     func testAFileThatCantBeReadIsNoFile() throws {
         let folder = makeFolder()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

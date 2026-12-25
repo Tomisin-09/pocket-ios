@@ -34,6 +34,8 @@ final class RootNavigation {
     var isOpeningTool = false
     /// Goes up when the song on screen is asked for, for a metronome opened from it to make way.
     private(set) var songCalls = 0
+    /// Goes up once something that came from outside and stood over Home has closed (ADR 0405 D5).
+    private(set) var coversClosed = 0
 
     /// Home's `UINavigationController`, found by `EnclosingStack`. Weak: SwiftUI owns it.
     @ObservationIgnored weak var stack: UINavigationController?
@@ -122,6 +124,7 @@ final class RootNavigation {
     func tunerDisappeared(on id: UUID) { shownTuners.remove(id) }
 
     func callForSong() { songCalls += 1 }
+    func coverClosed() { coversClosed += 1 }
 
     func startClick(_ request: ClickRequest) { clickRequest = request }
     func takeClickRequest() -> ClickRequest? {

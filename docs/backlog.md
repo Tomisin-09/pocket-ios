@@ -2124,8 +2124,8 @@ until then, the cost of a second target, is paid. Left, in the order the mock-up
 - **The next reminder**, small and medium, on the plan: what's next, when, and its blocks. It draws a lock for anyone who
   isn't on it (0186 D10), so `WidgetSnapshot` needs the plan's standing, as `ShareOwnerSnapshot` has, and a new file when it
   changes.
-- **The click from Control Center with the app closed**: a toggle that's lit while it runs, with the tempo on it. The click
-  lives in the Metronome's screen today, so it needs an owner that outlasts one.
+- ~~**The click from Control Center with the app closed**~~: built (ADR 0405). What it leaves open is a small player along the
+  bottom of every screen, for a click that's going while you're somewhere else in Red Moon.
 - **Lock Screen widgets** round the clock.
 - **Whether the Metronome should open where it was left.** `LastPlayedClick` keeps it now, for the widget only.
 

@@ -82,6 +82,17 @@ the subdivision and click withdrawal if either was on. Under **Start**, *3 takes
 opens them, to listen back, name or delete. They are also in the [Journal](journal-and-practice-log.md#takes),
 under **Metronome**. Takes are free.
 
+### Without opening Red Moon
+
+The metronome's widget and its Control Center button start the click where you are, as it last played, and stop it again: see
+[On your Home Screen](getting-started.md#on-your-home-screen) for how to add them. That time counts as practice too.
+
+Open Red Moon while the click is going and the metronome is there with it, still in time. If you'd left Red Moon on another
+screen, it stays on that one; open the metronome when you want it. The click stops by itself when you play something else in
+Red Moon, open the tuner or record a take. Pause it on the Lock Screen and **▶** there starts it again.
+
+It won't start during a call, or while a take is being recorded.
+
 ## Setting the tempo
 
 Four ways, all driving the same number:

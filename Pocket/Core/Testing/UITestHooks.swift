@@ -160,6 +160,9 @@ enum UITestHooks {
     /// Read app-side through `WidgetTapSeed`.
     static let tapWidgetArgument = "-tapWidget"
     static let tapWidgetOnReturnArgument = "-tapWidgetOnReturn"
+    /// `-startClickOutside <launch|leaving>`: the Metronome widget's ▶ is pressed before Red Moon has a screen, or each
+    /// time it goes to the background (ADR 0405). Read app-side through `WidgetTapSeed`.
+    static let startClickOutsideArgument = "-startClickOutside"
     /// `-seedSongMap`: with `-seedScreenshots`, the shoot's Slow Bend is the one `SongMapPreview` lays out
     /// (sections, chords and notes pieces, a named riff) with three snags on it, one carrying a line. The
     /// manual's song map, Name the notes, Pieces and Snags figures are all of that song. Its own pass, so

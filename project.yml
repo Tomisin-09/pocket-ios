@@ -238,6 +238,7 @@ targets:
       - path: Pocket/Core/Widgets/WidgetDay.swift
       - path: Pocket/Core/Widgets/WidgetDoor.swift
       - path: Pocket/Core/Widgets/OpenToolIntent.swift
+      - path: Pocket/Core/Widgets/ClickIntents.swift
       - path: Pocket/Core/Sharing/ShareContainer.swift
       # How they're drawn, which the app compiles too so a test can look at one.
       - path: Pocket/UI/Widgets

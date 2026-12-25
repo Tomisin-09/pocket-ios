@@ -12,6 +12,9 @@
 - **Amends:** ADR 0322 — **D5** listed *an interruption* among the changes the song player's model
   watches for, through an observer of its own and a flag. The engine now pauses itself and the pause
   reaches the count like any other (D5). D5's split of who counts and who writes stands.
+- **Amended by:** ADR 0405 (2026-12-25) — **D1**: a click started outside Red Moon has no screen to be paused on, so it ends, and
+  the lock screen keeps a ▶ that starts another. And with a call on already, iOS starts no sound at all, which used to close the
+  app: a song or a loop then goes to paused, as if the call had come just after it started, and a click stays as it was.
 - **Relates to:** 0242 (the Metronome logs the time the click sounded, which ran on through a call
   until now) · 0303 (the lock screen: a loop mode's pause is a stop) · 0304 (a take ends when an
   interruption begins, which this leaves as it was) · 0318 (`-failSaveIn`, the drill this one follows)

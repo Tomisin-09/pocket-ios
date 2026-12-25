@@ -22,16 +22,17 @@ private struct LastSongEntryView: View {
     }
 }
 
-/// Starts the click as it last played.
+/// Starts and stops the click, as it last played, without opening Red Moon (ADR 0405). Anywhere but its button opens the
+/// Metronome, clicking.
 struct MetronomeWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "Metronome", provider: SnapshotProvider()) { entry in
+        StaticConfiguration(kind: ClickButton.widget, provider: SnapshotProvider()) { entry in
             MetronomeWidgetFace(click: entry.snapshot.click, look: entry.look)
                 .containerBackground(for: .widget) { entry.look.color(.metronomeCardWash) }
                 .widgetURL(WidgetDoor.metronome.url)
         }
         .configurationDisplayName("Metronome")
-        .description("Start the click at the tempo you last played.")
+        .description("Start and stop the click, at the tempo you last played.")
         .supportedFamilies([.systemSmall])
     }
 }

@@ -4,7 +4,7 @@ import WidgetKit
 
 /// **The app's half of the widgets** (ADR 0396 D2), applied once at the root: it writes what they draw as the app is
 /// left, which is the only time anyone can look at one. A click stopped from the Lock Screen changes it with the app
-/// already away, so that writes it too.
+/// already away, so that writes it too. Whether the click is going, `LoneClick` says as it happens (ADR 0405).
 private struct WidgetHost: ViewModifier {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
@@ -24,8 +24,13 @@ private struct WidgetHost: ViewModifier {
 
     private func write() {
         guard let folder = WidgetSnapshot.folder() else { return }
-        let snapshot = WidgetSnapshot(context: context, theme: theme)
-        if (try? snapshot.write(to: folder)) == true { WidgetCenter.shared.reloadAllTimelines() }
+        var snapshot = WidgetSnapshot(context: context, theme: theme)
+        snapshot.click.isOn = LoneClick.shared.isGoing ? true : nil
+        if (try? snapshot.write(to: folder)) == true {
+            WidgetCenter.shared.reloadAllTimelines()
+            // The switch in Control Center says the tempo too, and it isn't one of the timelines.
+            if #available(iOS 18.0, *) { ControlCenter.shared.reloadControls(ofKind: ClickButton.control) }
+        }
     }
 }
 

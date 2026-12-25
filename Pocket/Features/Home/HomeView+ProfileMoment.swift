@@ -29,8 +29,13 @@ extension HomeView {
             showingIntake = true
             return
         }
-        // A widget's Metronome or tuner is passing through (ADR 0396 D4). Both of these wait for somebody to come back.
-        if root.isOpeningTool { return }
+        // Nobody's there. iOS builds Home in the background to start a widget's click (ADR 0405), so this is decided once
+        // Red Moon is in front: `comeToTheFront`.
+        appearedUnseen = UIApplication.shared.applicationState == .background
+        if appearedUnseen { return }
+        // A widget's Metronome or tuner is passing through (ADR 0396 D4), or the Metronome is about to come up with a
+        // click that's going (ADR 0405 D5). Both of these wait for somebody to come back.
+        if root.isOpeningTool || LoneClick.shared.isGoingAlone { return }
         if !artistNamePromptSeen, profiles.first?.artistName == nil, hasEarnedAName {
             showingNamePrompt = true
             return

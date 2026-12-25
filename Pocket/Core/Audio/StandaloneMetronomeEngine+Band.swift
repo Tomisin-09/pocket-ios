@@ -101,20 +101,22 @@ extension StandaloneMetronomeEngine {
     /// the chords' damping and the drums' stop have played (ADR 0352 D6, 0358 D7, 0361 D3). Each starts a
     /// render slice past what's been played, so the wait covers the look-ahead, the longest of them and a
     /// little more. A Start inside the wait keeps the engine running; the session's lease is released
-    /// either way, since Start took one of its own.
-    func halt() {
+    /// either way, since Start took one of its own. `leavingSession` gives the lease up and leaves the session on.
+    func halt(leavingSession: Bool) {
         let band = [drone?.mayBeSounding, chords?.mayBeSounding, groove?.mayBeSounding]
+        let letGo = {
+            if leavingSession { AudioPlumbing.leaveSession() } else { AudioPlumbing.releaseSession(label: "metronome") }
+        }
         guard band.contains(true) else {
             engine.stop()
-            AudioPlumbing.releaseSession(label: "metronome")
-            return
+            return letGo()
         }
         let longest = max(DroneSchedule.exitSeconds, ChordSchedule.dampSeconds, DrumSchedule.chokeSeconds)
         let wait = MetronomeScheduler.horizon + longest + 0.08
         Task { [self] in
             try? await Task.sleep(for: .seconds(wait))
             if transport == .stopped { engine.stop() }
-            AudioPlumbing.releaseSession(label: "metronome")
+            letGo()
         }
     }
 

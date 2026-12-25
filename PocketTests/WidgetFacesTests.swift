@@ -34,6 +34,8 @@ final class WidgetFacesTests: XCTestCase {
         assertFits(SongWidgetFace(song: nil, look: look, day: .now, isWide: false), in: Self.small, "day one")
         assertFits(MetronomeWidgetFace(click: .init(bpm: 288, marking: "Prestissimo", meter: "12/8"), look: look),
                    in: Self.small, "metronome")
+        assertFits(MetronomeWidgetFace(click: .init(bpm: 288, marking: "Prestissimo", meter: "12/8", isOn: true),
+                                       look: look), in: Self.small, "metronome, clicking")
         assertFits(TunerWidgetFace(tuner: .init(), look: look), in: Self.small, "tuner")
     }
 
@@ -51,6 +53,18 @@ final class WidgetFacesTests: XCTestCase {
             XCTAssertEqual(try alpha(of: image, across: 0.5, down: 0.08), disc, accuracy: 0.03, "\(mode) disc")
             XCTAssertEqual(try alpha(of: image, across: 0.5, down: 0.5), 1, accuracy: 0.03, "\(mode) symbol")
         }
+    }
+
+    /// ▶ or ■, and nothing in between.
+    func testTheMetronomesButtonSaysWhetherItsClicking() throws {
+        func picture(_ isOn: Bool?) throws -> Data {
+            let face = MetronomeWidgetFace(click: .init(isOn: isOn), look: WidgetLook(theme: .standard))
+                .frame(width: Self.small.width, height: Self.small.height)
+            let image = try XCTUnwrap(ImageRenderer(content: face).uiImage)
+            return try XCTUnwrap(image.pngData())
+        }
+        XCTAssertNotEqual(try picture(nil), try picture(true))
+        XCTAssertEqual(try picture(nil), try picture(false))
     }
 
     /// How solid one point of `image` is, 0 to 1. The point is a share of its width and its height.

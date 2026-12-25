@@ -41,3 +41,41 @@ extension HomeView {
         }
     }
 }
+
+/// A click started outside, with Red Moon now in front (ADR 0405 D5).
+extension HomeView {
+    /// What Home would have said as it appeared, had anybody been there, it says now.
+    func comeToTheFront() {
+        meetTheClick()
+        if appearedUnseen { maybeOfferProfileMoment() }
+    }
+
+    /// With nothing open but Home, the Metronome comes up with it, or there'd be a click and nothing on screen to stop it
+    /// by. Any other screen stays as it was left.
+    func meetTheClick() {
+        // The same test a shared song has to pass, and no sheet either: Settings isn't closed for this. Nor is a tool that's
+        // on its way up for a button of its own.
+        guard LoneClick.shared.isGoingAlone, canOpenSharedSong, root.isHomeClear, !root.isOpeningTool else { return }
+        widgetDoors.open(.metronome)
+    }
+
+    /// A first-run cover has gone, and what was waiting behind it comes now: the door that was asked for, or a click.
+    func openWhatWaited() {
+        if widgetDoors.pending != nil { openFromWidget() } else { meetTheClick() }
+    }
+}
+
+/// Runs `perform` each time Red Moon comes to the front, and `uncovered` once something that came from outside and stood over
+/// Home has closed. A modifier of its own, so that Home isn't drawn again for either.
+struct ComesToTheFront: ViewModifier {
+    let perform: () -> Void
+    let uncovered: () -> Void
+    @Environment(\.scenePhase) private var phase
+    @Environment(RootNavigation.self) private var root: RootNavigation?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: phase, initial: true) { if phase == .active { perform() } }
+            .onChange(of: root?.coversClosed) { uncovered() }
+    }
+}

@@ -30,6 +30,9 @@ final class NowPlayingController {
         NowPlayingHub.shared.update(token, state)
     }
 
+    /// Run `leave` as soon as another producer plays, for one that only sounds while nothing else does (ADR 0405 D4).
+    func givesWay(_ leave: @escaping @MainActor () -> Void) { NowPlayingHub.shared.givesWay(token, leave) }
+
     /// Let go of the lock screen. Must run when the producer stops (see the class note): whoever claimed
     /// before takes it back, or it is cleared.
     func teardown() {
@@ -69,6 +72,8 @@ final class NowPlayingHub {
     private let infoCenter = MPNowPlayingInfoCenter.default()
     private var claims = NowPlayingClaims<UUID>()
     private var commands: [UUID: Commands] = [:]
+    /// What a producer does when another plays: only the click with no screen has anything to (ADR 0405 D4).
+    private var givingWay: [UUID: @MainActor () -> Void] = [:]
     private var registrations: [(command: MPRemoteCommand, token: Any)] = []
 
     /// The Red Moon mark, shown beside every producer: the app's songs are local files with no embedded
@@ -86,12 +91,18 @@ final class NowPlayingHub {
         registerTargetsIfNeeded()
     }
 
+    /// Playing counts wherever the producer stands: a song that was paused under the click plays again without a new claim.
     func update(_ owner: UUID, _ state: NowPlayingState) {
         apply(claims.update(owner, to: state))
+        guard state.isPlaying, commands[owner] != nil else { return }
+        for (other, leave) in givingWay where other != owner { leave() }
     }
+
+    func givesWay(_ owner: UUID, _ leave: @escaping @MainActor () -> Void) { givingWay[owner] = leave }
 
     func release(_ owner: UUID) {
         commands[owner] = nil
+        givingWay[owner] = nil
         apply(claims.release(owner))
         if claims.isEmpty { removeTargets() }
     }

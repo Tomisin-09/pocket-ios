@@ -281,7 +281,14 @@ final class RecordingController {
         }
         pending = (uid, fileName)
         state = .recording
+        Self.rolling = self
     }
+
+    /// Whichever recorded last.
+    private static weak var rolling: RecordingController?
+
+    /// Whether a take is being recorded, on any screen.
+    static var isRolling: Bool { rolling?.isRecording == true }
 
     /// Stop the take, persist it against `owner` (unless it was too short — then discard the file), and
     /// restore the playback session so the metronome/playback path is unaffected once nothing is armed

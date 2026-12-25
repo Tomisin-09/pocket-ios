@@ -278,7 +278,10 @@ non-mixing `.playback` session's audio without telling the engine, and so does t
 `AudioInterruptionObserver` and pause themselves; an owner with a transport of its own is told through
 `PracticeAudioEngine.onInterrupted` (`LoopRunModel` pauses a ramp run, `ContinuousLoopPlayer` stops as
 its lock-screen pause does, `SongPlayAlongModel` pauses). Nothing resumes by itself. The next start
-reasserts the session the system deactivated, and the Metronome's Resume restarts its engine. Under
+reasserts the session the system deactivated, and the Metronome's Resume restarts its engine if it isn't running, whatever
+stopped it. During a call iOS starts no engine, and `AVAudioPlayerNode.play()` on one that isn't running raises an exception
+that closes the app, so `AudioPlumbing.startIfNeeded` returns whether it runs and everything that plays a node asks (ADR 0405
+D8): `StandaloneMetronomeEngine` stays stopped or paused, and `PracticeAudioEngine` tells its owner it was interrupted. Under
 `-uiTesting` in Debug, `UITestInterruptionDrill` answers a Darwin notification from a UI test with the
 system's interruption, since a simulator can't ring.
 
@@ -680,7 +683,8 @@ row: `MetronomeView` routes both of its ends — **■** and leaving the screen 
 `endSession()`, which reads `elapsed` *before* `stop()` zeroes it and logs a `.metronome` run (no unit,
 no tempo) through `PracticeLogWriter`, whose floor for that kind is 30 s. The start comes from the
 transport leaving `.stopped` — the automator's Start can start the click too — and the bookkeeping
-is the pure `MetronomeRunLog`. The engine itself is unchanged and logs nothing, because it also drives
+is the pure `MetronomeRunLog`. A click started outside Red Moon has no screen, and `LoneClick.end()` logs it the same way
+(ADR 0405). The engine itself is unchanged and logs nothing, because it also drives
 the exercise screens (already logged as `.exercise`) and two previews. Lock-screen / Control Center play-pause is wired
 through the shared `NowPlayingController`, and the `audio` background mode (ADR 0025) keeps
 the click sounding while locked. An optional **tempo automator** ramps the BPM up over the
@@ -2241,6 +2245,18 @@ Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
   `WidgetDoors`, and `HomeView+Widgets` opens it through `RootNavigation.leaveFromOutside`, once `answer(to:)` has said
   what the tap comes to with the app as it stands. On a phone the Metronome is a cover, so it waits until nothing else is
   presented (`onceHomeIsClear`).
+- **The click with no screen (`LoneClick`, ADR 0405).** The Metronome widget's toggle and its Control Center switch run an
+  `AudioPlaybackIntent`, which iOS performs in the app's process, launching it in the background if it has to. The intents are
+  compiled into both targets and only call `ClickSwitch.flip`, which `PocketApp.init` connects to `LoneClick.shared`: the open
+  Metronome's engine while there is one (`opened` / `closed`, from `MetronomeView`), and otherwise an engine of its own, started
+  from `LastPlayedClick`. `MetronomeView` takes that engine over when it opens (`handOver`, inside its `@MadeOnce`), so the beat
+  carries on. `NowPlayingController.givesWay` ends it when another producer plays, and `AudioPlumbing.ensureRecordSession` when
+  something is about to listen, which is the one way a take and the tuner open the microphone. Both leave the audio session on
+  (`stop(leavingSession:)`), because a take's player holds no claim on it. `StandaloneMetronomeEngine.onTransport` fires with the
+  app in the background, where a view's `onChange` may wait, and each change is written to the widgets' file with the two buttons
+  drawn again. A pause ends it, leaving a claim on the lock screen whose ▶ starts another. Launched for a press, the app gets its scene
+  too, in the background, and Home appears before the intent runs: `maybeOfferProfileMoment` holds its invitation and its App
+  Store question back until `comeToTheFront`.
 - **Glossary** (`GlossaryView`) is a searchable, area-grouped static terms sheet over the pure
   `GlossaryTerm` catalog (`GlossaryTerm.all`). Filtering is the pure `matches(_:)`/`matching(_:)` (case-
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective

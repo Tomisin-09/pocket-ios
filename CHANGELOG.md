@@ -33,6 +33,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   practised last, **Metronome**, which starts the click at the tempo it last played, and **Tuner**. On iOS 18 and later,
   **Metronome** and **Tuner** are also buttons for Control Center, the Lock Screen and the Action button. All free. They
   wear your moon theme. If a tap would lose something you're in the middle of, Red Moon asks first.
+- **Start and stop the click without opening Red Moon** (ADR 0405). The Metronome widget's **▶** starts it where you are, at
+  the tempo it last played, and turns into **■**. In Control Center, on the Lock Screen and on the Action button it's a switch
+  that lights up while the click goes, and says the tempo where there's room. Open Red Moon and the Metronome is there with it,
+  without missing a beat. It stops when you play something else in Red Moon, and the time counts as practice. Pause it on the
+  Lock Screen and **▶** there starts it again.
 - **Loops someone sends you can go on the song you already have** (ADR 0395). When the song is one of yours, Red Moon asks:
   put them on your own, or **Add as a separate song** as before. Tick the loops and markers you want. If your recording is
   longer or shorter than theirs, **Check they line up** plays them on yours and moves them earlier or later until they sit

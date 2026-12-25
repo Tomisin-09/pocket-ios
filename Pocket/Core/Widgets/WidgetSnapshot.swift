@@ -47,6 +47,10 @@ struct WidgetSnapshot: Codable, Equatable, Sendable {
         var bpm = 90
         var marking = "Andante"
         var meter = "4/4"
+        /// Set while it's clicking (ADR 0405), and `nil` when it isn't, as it is in a file from before anybody asked.
+        var isOn: Bool?
+
+        var isGoing: Bool { isOn == true }
     }
 
     struct TunerSetting: Codable, Equatable, Sendable {

@@ -39,17 +39,17 @@ extension StandaloneMetronomeEngine {
         pushNowPlaying()
     }
 
-    /// Push the click's state to the lock screen / Control Center. The title is what it plays for (ADR 0402),
-    /// the secondary line is the live tempo + meter, and the rate freezes the clock when paused.
+    /// Push the click's state to the lock screen / Control Center.
     func pushNowPlaying() {
         guard transport != .stopped else { return }
-        nowPlaying.update(NowPlayingState(
-            title: lockScreenName,
-            artist: "\(bpm) BPM · \(timeSignature.name)",
-            duration: 0,
-            elapsedTime: elapsed,
-            isPlaying: transport == .playing,
-            speed: 1))
+        nowPlaying.update(lockScreenState)
+    }
+
+    /// The title is what it plays for (ADR 0402), the secondary line is the live tempo + meter, and the rate freezes the
+    /// clock when paused.
+    var lockScreenState: NowPlayingState {
+        NowPlayingState(title: lockScreenName, artist: "\(bpm) BPM · \(timeSignature.name)", duration: 0,
+                        elapsedTime: elapsed, isPlaying: transport == .playing, speed: 1)
     }
 
     /// The main-thread driver: the session clock, the ramp and the dots. Added in the **common**
@@ -69,7 +69,8 @@ extension StandaloneMetronomeEngine {
         timer = nil
     }
 
-    func startEngineIfNeeded() {
+    /// Returns whether it runs.
+    func startEngineIfNeeded() -> Bool {
         AudioPlumbing.startIfNeeded(engine, label: "metronome")
     }
 

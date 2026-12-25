@@ -71,9 +71,9 @@ final class ClickVoice {
     }
 
     /// Begin rendering so scheduled clicks sound. Call after the host engine is running
-    /// (and again after a `stopAll` flush, before refilling).
+    /// (and again after a `stopAll` flush, before refilling). On one that isn't, nothing: playing it would close the app.
     func start() {
-        guard !player.isPlaying else { return }
+        guard !player.isPlaying, player.engine?.isRunning == true else { return }
         player.play()
     }
 

@@ -29,8 +29,8 @@ whatever you save sit in a folder on this phone that only Red Moon can open, wit
 until Red Moon next opens and files what you saved. See [Where you learned it](references.md).
 
 The [widgets](getting-started.md#on-your-home-screen) can't read your practice either. Red Moon leaves them the song you
-practised last, with its waveform and loops, the tempo and time signature the metronome last played, how the tuner is set, and
-your moon theme, in the same folder.
+practised last, with its waveform and loops, the tempo and time signature the metronome last played and whether it's going, how
+the tuner is set, and your moon theme, in the same folder.
 
 Imported audio is **copied into the app**, so a song keeps playing whether or not the file it came
 from is still where you found it. Deleting a song from Red Moon removes Red Moon's copy and leaves

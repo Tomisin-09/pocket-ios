@@ -47,7 +47,7 @@ extension RootNavigation {
         }
     }
 
-    private var isHomeClear: Bool {
+    var isHomeClear: Bool {
         guard let stack else { return true }    // before the first screen has been drawn there's nothing over it
         return stack.presentedViewController == nil && stack.viewControllers.count <= 1
             && stack.transitionCoordinator == nil

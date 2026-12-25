@@ -134,6 +134,45 @@ final class WidgetTapUITests: UITestCase {
                       "it opened another song")
     }
 
+    // MARK: - The click started outside (ADR 0405)
+
+    /// Pressed on the Home Screen, with Red Moon left at its own Home: the Metronome comes up with it, going. Left on
+    /// another screen, that screen stays, and the Metronome has it when it's opened.
+    @MainActor
+    func testAClickStartedOutsideIsOnTheMetronomeWhenRedMoonOpens() {
+        let app = launchApp(extraArguments: [UITestHooks.startClickOutsideArgument, "leaving"])
+        leaveAndComeBack(to: app)
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "nothing shows the click")
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Back didn't go Home")
+        openMetronome(in: app)
+        XCTAssertTrue(app.buttons["Start"].exists, "Back left the click going")
+        app.buttons["Back"].tap()
+
+        let toolkit = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Toolkit,")).firstMatch
+        XCTAssertTrue(scrollIntoView(toolkit, in: app), "Toolkit tile not reachable by scrolling")
+        XCTAssertTrue(tap(toolkit, until: app.navigationBars["Toolkit"], in: app), "the Toolkit didn't open")
+        leaveAndComeBack(to: app)
+        XCTAssertFalse(app.buttons["Pause"].waitForExistence(timeout: 2), "the Metronome took the Toolkit's place")
+        XCTAssertTrue(app.navigationBars["Toolkit"].exists, "the Toolkit has gone")
+        app.navigationBars["Toolkit"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Red Moon"].waitForExistence(timeout: Self.uiTimeout), "Back didn't go Home")
+        let card = app.buttons["Metronome, standalone click and tempo trainer"]
+        XCTAssertTrue(scrollIntoView(card, in: app), "Metronome tile not reachable by scrolling")
+        XCTAssertTrue(tap(card, until: app.buttons["Pause"], in: app), "it opened without the click that's going")
+    }
+
+    /// Red Moon was closed when it was pressed, and had no screen until now.
+    @MainActor
+    func testAClickThatStartedRedMoonIsOnTheMetronomeWhenItOpens() {
+        // Not `launchApp`: it waits for a marker on Home, which the Metronome covers.
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [UITestHooks.launchArgument, UITestHooks.startClickOutsideArgument, "launch"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.seedingTimeout), "nothing shows the click")
+    }
+
     /// A cold launch: the tap comes before there's a screen to act on it.
     @MainActor
     func testAWidgetTappedWithTheAppClosedOpensItsPlace() {
