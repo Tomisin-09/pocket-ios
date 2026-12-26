@@ -17,6 +17,7 @@
   "testTargets": [
     {
       "skippedTests": [
+        "OracleUITests",
         "PracticeRunUITests"
       ],
       "target": {

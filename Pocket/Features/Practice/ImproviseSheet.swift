@@ -153,7 +153,6 @@ struct ImproviseSheet: View {
                     }
                 }
         }
-        .presentationDetents([.large])
         .pageSheet()
         .sheetHoldsWork(note.hasWords, losing: LeaveWarning.writing)
     }

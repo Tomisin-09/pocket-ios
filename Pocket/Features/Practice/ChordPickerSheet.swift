@@ -254,7 +254,6 @@ struct ChordPickerSheet: View {
             }
         }
         .tint(PocketColor.practice)
-        .presentationDetents([.large])
         .pageSheet()
         .fullScreenCover(isPresented: $showCustomBuilder) {
             CustomChordSheet(onInsert: { insert($0, from: nil) }, onSave: onSave, instrument: instrument)

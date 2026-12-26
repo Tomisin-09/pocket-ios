@@ -93,7 +93,6 @@ struct AddRoutineUnitSheet: View {
         }
         // On the stack, not a level's list, so the running tally follows you into every drill-in.
         .safeAreaInset(edge: .bottom) { addedTally }
-        .presentationDetents([.large])
         .pageSheet()
     }
 

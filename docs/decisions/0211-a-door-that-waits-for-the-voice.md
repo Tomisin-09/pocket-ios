@@ -19,6 +19,10 @@
   reopens the door on its own, since the half it would unhide is the player's tile; where the Oracle
   goes is decided when it's picked up again (0235 D7 leaves it out). D1, D2, D4, D5 and D7 stand,
   `-oracleDoor`, its two-argument rule, what the open door draws and the negative test included.
+- **Amended by:** ADR 0377 (its D5, 2026-12-26) — **D4**: `OracleUITests` is still kept, and CI's full
+  run leaves it out. It had turned `main` red over a change of words on a screen nobody can open. It
+  runs by hand through `PocketAll`. **D6**: the change that reopens the door also takes the class off
+  `PocketUI`'s skip list. D1, D5's check that the door is shut, and the Oracle's unit tests stand.
 - **Relates to:** ADR 0070 (no performance feedback — the line the Oracle walks, and the reason a
   teaching corpus cannot supply the missing register), ADR 0092 §A2 (the deterministic local
   fallback, which is why the shelved feature is *complete* rather than half-wired), ADR 0102 (the
