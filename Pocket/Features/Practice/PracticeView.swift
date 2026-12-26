@@ -32,9 +32,6 @@ struct PracticeView: View {
     /// the Routines library makes, so a card and its library row say the same thing.
     @Query var runs: [PracticeRun]
 
-    /// Notification permission as last read: a card names its next reminder only when it can arrive
-    /// (ADR 0186 D7). `nil` until read.
-    @State var notificationPermission: NotificationPermission?
     /// The routine a card's ▶ started, presented full-screen as the Routines library does.
     @State var playing: Routine?
     /// The New exercise tile's create sheet (`NewExerciseFlow`).
@@ -67,7 +64,6 @@ struct PracticeView: View {
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Practice")
         .navigationBarTitleDisplayMode(.inline)
-        .task { notificationPermission = await NotificationAuthorization.current() }
         // Every presentation hangs off the screen's root, never off a card inside a shelf (the iOS 18
         // trap where a presentation on a row loses its write).
         .fullScreenCover(item: $playing) { RoutinePlayerView(routine: $0) }

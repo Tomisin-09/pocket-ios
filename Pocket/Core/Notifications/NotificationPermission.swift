@@ -6,14 +6,15 @@ import Foundation
 /// (AGENTS.md), so it can be exercised without a notification service. `NotificationAuthorization`
 /// is the half that reads the real status.
 ///
-/// **Why this exists at all.** The system prompt appears **once, ever, for the app** — not once per
+/// **Why this exists at all.** The system prompt is **answered once, ever, for the app** — not once per
 /// feature. Apple: *"Because the system saves the user's response, calls to this method during
 /// subsequent launches do not prompt the user again."* After a denial `requestAuthorization` returns
 /// `false` immediately and shows nothing, so an app that only ever calls `requestAuthorization` has
 /// no way to tell *"they just said no"* from *"they said no in another feature, months ago"*. Those
 /// two need different interfaces, and telling them apart is the whole job of this type.
 enum NotificationPermission: Equatable {
-    /// The prompt has never been shown. It is still available — exactly once.
+    /// Nobody has answered: iOS has never asked, or Red Moon was left while it was asking. It still can, and until it has
+    /// an answer it delivers nothing (ADR 0409 D2).
     case notDetermined
     /// The prompt was shown and refused. **There is no API to present it again**; the only route
     /// back is the Settings app.
@@ -52,4 +53,12 @@ enum NotificationPermission: Equatable {
     /// authorization result makes a denial in one feature look like the other feature being switched
     /// off, silently.
     var canDeliver: Bool { self == .granted }
+}
+
+extension Optional where Wrapped == NotificationPermission {
+    /// Whether a screen may promise a reminder that's on: the one rule for everywhere that shows one (ADR 0409 D2).
+    ///
+    /// `nil` is a yes. It's not looked yet, or iOS has its question up, and a screen would otherwise flash a warning each time
+    /// it appears and then withdraw it. Nobody having answered is a no, just as a *no* is.
+    var allowsPromise: Bool { self?.canDeliver ?? true }
 }

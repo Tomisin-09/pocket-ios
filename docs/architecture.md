@@ -100,6 +100,11 @@
 │              nothing added to the frozen schema. `NotificationPermission` / `NotificationAuthorization`
 │              are shared with the trial reminder and read `authorizationStatus` **before** asking, because
 │              the system prompt is one-shot for the whole app (D5 — a bug fix to shipped code).
+│              A request handed over before anybody has allowed notifications is dropped by iOS, and one
+│              taken away while they're off comes back with them (ADR 0409). So each time the app comes
+│              forward, `PracticeReminder.look` reads the permission, once for every screen and the widget,
+│              hands over whatever iOS isn't holding and takes back what it shouldn't be.
+│              iOS sits behind the `ReminderCentre` protocol, so a test can stand in for it.
 │              `reconcile` sweeps orphaned requests at launch from `HomeView`, against the system's own
 │              pending list rather than the app's bookkeeping (D3). Taps arrive at the existing
 │              `AppDelegate` and are posted to `HomeView` as a `uid` through `NotificationRouter` (D6),
@@ -3566,7 +3571,7 @@ it to route into either, since ADR 0239.)
   crash reporter.
 - **`DiagnosticsRecorder`** — `@MainActor @Observable`, owns the `MXMetricManagerSubscriber`, and
   holds no judgement. `usesSystemMetrics` is a **`Bool` flag, never a stored `MXMetricManager`** —
-  the lesson the trial reminder paid for (ADR 0144 D6), now carried by `PracticeReminder`, about a
+  the lesson the trial reminder paid for (ADR 0144 D6), now carried by `SystemReminderCentre`, about a
   non-`Sendable` OS singleton on a `@MainActor` type. An `MXDiagnosticPayload` is not `Sendable`, so the private `DiagnosticsSubscriber` reduces it
   to values **on the delivery queue** and hands the main actor an array of structs.
 

@@ -29,15 +29,7 @@ extension RoutineDetailView {
         // something that was never saved. That is D3's orphan, created on purpose. A temporary
         // session (ADR 0243 D5) is in the store and still not kept: the next planner Start deletes it.
         if isSaved && !isEditing {
-            ReminderSection(
-                header: "Reminder",
-                schedule: scheduleBinding,
-                permission: notificationPermission,
-                deniedMessage: "Notifications are off for Red Moon, so this reminder can't be "
-                    + "delivered. The routine is still here whenever you open the app.",
-                onSwitchedOn: {
-                    Task { notificationPermission = await NotificationAuthorization.request() }
-                })
+            ReminderSection(schedule: scheduleBinding)
         }
     }
 

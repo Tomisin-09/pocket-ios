@@ -42,8 +42,7 @@ extension PracticeView {
         let minutes = PracticePlanner.estimatedMinutes(forRoutine: routine)
         let summary = minutes > 0 ? "\(routine.blockSummary) · ~\(minutes) min" : routine.blockSummary
         let status: PracticeReminderPlan.Status = practiceReminder.map {
-            PracticeReminderPlan.status(for: $0.schedule(for: routine.uid),
-                                        permission: notificationPermission, now: .now)
+            PracticeReminderPlan.status(for: $0.schedule(for: routine.uid), permission: $0.permission, now: .now)
         } ?? .off
         return RoutineShelfCard(
             name: name, isFavorite: routine.isFavorite, summary: summary,

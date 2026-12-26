@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **"Notifications are off, and here is the only way back"** (ADR 0186 D5).
+/// **"Notifications are off, and here is the way back"** (ADR 0186 D5).
 ///
 /// Shown wherever a reminder the player has switched **on** cannot be delivered. Two surfaces raise
 /// it — the routine's own Reminder section and Settings ▸ Practice — which is why it is one view
@@ -21,16 +21,22 @@ import SwiftUI
 /// condition beside controls that did work, and an alert for that would fire on every entry to the
 /// screen to deliver news the player can act on whenever they like.
 ///
-/// The Settings app is offered because it is genuinely the only route: the system prompt is
-/// one-shot for the whole app, and after a denial there is no API to present it again.
+/// After a *no* the Settings app is offered because it is genuinely the only route: the system prompt is
+/// answered once for the whole app, and there is no API to present it again. Where nobody has answered,
+/// because Red Moon was left while iOS was asking, it still can, so the note asks (ADR 0409 D2).
 struct NotificationsOffNote: View {
     /// What is not being delivered, and what still works without it. Per-surface, because "the
     /// routine is still here" and "everything else works as it does now" are different
     /// reassurances.
     let message: String
+    @Environment(PracticeReminder.self) private var practiceReminder
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // At the largest sizes the bell goes above: beside it, *notifications* broke in the middle of the word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                                  : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
             Image(systemName: "bell.slash.fill")
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.practice)
@@ -39,19 +45,29 @@ struct NotificationsOffNote: View {
                 Text(message)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textPrimary)
-                Button("Open Settings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        UIApplication.shared.open(url)
-                    }
-                }
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-                .buttonStyle(.plain)
+                wayBack
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .foregroundStyle(PocketColor.practice)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .buttonStyle(.plain)
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(PocketColor.surfaceStandard, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    @ViewBuilder private var wayBack: some View {
+        if practiceReminder.permission?.next == .ask {
+            Button("Allow notifications") { practiceReminder.ask() }
+        } else {
+            Button("Open Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        }
     }
 }
 
@@ -61,6 +77,7 @@ struct NotificationsOffNote: View {
             + "be delivered. The routine is still here whenever you open the app.")
             .listRowBackground(PocketColor.background)
     }
+    .environment(PracticeReminder(centre: nil))
     .scrollContentBackground(.hidden)
     .background(PocketColor.background)
     .preferredColorScheme(.dark)

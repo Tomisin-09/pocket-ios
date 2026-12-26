@@ -4,7 +4,7 @@ import XCTest
 @testable import Pocket
 
 /// When the app writes what the widgets draw (ADR 0396 D2): as it's left, and at no other time. And what it says there about
-/// the reminders, which it has to ask the plan and iOS for (ADR 0406).
+/// the reminders, which the plan and iOS have a say in (ADR 0406).
 @MainActor
 final class WidgetHostTests: XCTestCase {
 
@@ -17,23 +17,21 @@ final class WidgetHostTests: XCTestCase {
     private struct Root: View {
         let scene: Scene
         let folder: URL
-        var permission = NotificationPermission.notDetermined
 
         var body: some View {
-            Color.clear.widgetHost(writingTo: { folder }, permission: { permission })
+            Color.clear.widgetHost(writingTo: { folder })
                 .environment(\.scenePhase, scene.phase)
         }
     }
 
     /// Red Moon opened and left.
     private func openAndLeave(writingTo folder: URL, _ container: ModelContainer, plan: PlanStore,
-                              reminder: PracticeReminder? = nil,
-                              permission: NotificationPermission = .notDetermined) async throws {
+                              reminder: PracticeReminder? = nil) async throws {
         let shown = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: shown), scene = Scene()
         defer { window.isHidden = true }
         window.rootViewController = UIHostingController(
-            rootView: Root(scene: scene, folder: folder, permission: permission)
+            rootView: Root(scene: scene, folder: folder)
                 .environment(reminder).environment(plan).modelContainer(container))
         window.isHidden = false
         for phase in [ScenePhase.active, .background] {
@@ -64,8 +62,8 @@ final class WidgetHostTests: XCTestCase {
         XCTAssertEqual(ended, [.nameTheNote])
     }
 
-    /// The plan off is the lock and notifications off are the bell. What says since when a reminder has been set that way is the
-    /// file from before, so leaving Red Moon again doesn't move it.
+    /// The plan off is the lock and notifications off are the bell, whether iOS was told no or nobody told it anything. What says
+    /// since when a reminder has been set that way is the file from before, so leaving Red Moon again doesn't move it.
     func testTheRemindersAreWrittenWithTheirLockTheirBellAndSinceWhen() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "host-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -74,14 +72,15 @@ final class WidgetHostTests: XCTestCase {
         let routine = Routine(name: "Chords")
         container.mainContext.insert(routine)
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "WidgetHostTests-\(UUID().uuidString)"))
-        let reminder = PracticeReminder(defaults: defaults, usesSystemNotifications: false)
+        let iOS = StandInForIOS(says: .granted), reminder = PracticeReminder(defaults: defaults, centre: iOS)
         var schedule = PracticeReminderPlan.Schedule(isOn: true, weekdays: [2, 5], hour: 18, minute: 30)
         reminder.setSchedule(schedule, for: routine.uid, name: "Chords", blockCount: 0)
 
         func leaving(_ plan: PlanAccess,
                      _ permission: NotificationPermission) async throws -> WidgetSnapshot.Reminders {
-            try await openAndLeave(writingTo: folder, container, plan: PlanStore(preview: plan), reminder: reminder,
-                                   permission: permission)
+            iOS.says = permission
+            await reminder.look()
+            try await openAndLeave(writingTo: folder, container, plan: PlanStore(preview: plan), reminder: reminder)
             return try XCTUnwrap(WidgetSnapshot.read(from: folder)?.reminders)
         }
         let open = try await leaving(.payOnce, .granted)
@@ -96,9 +95,11 @@ final class WidgetHostTests: XCTestCase {
         XCTAssertEqual(silent.routines.first?.since, since)
         schedule.hour = 19
         reminder.setSchedule(schedule, for: routine.uid, name: "Chords", blockCount: 0)
-        let moved = try await leaving(.payOnce, .notDetermined)
+        let moved = try await leaving(.payOnce, .granted)
         XCTAssertEqual([moved.isLocked, moved.isSilent], [false, false])
         XCTAssertGreaterThan(try XCTUnwrap(moved.routines.first?.since), since)
+        let unanswered = try await leaving(.payOnce, .notDetermined)
+        XCTAssertEqual([unanswered.isLocked, unanswered.isSilent], [false, true], "nobody has allowed it")
     }
 
     /// ▶ goes on at the tempo an open Metronome is paused at. A ramp can have moved it since the last one kept.

@@ -235,7 +235,7 @@ extension View {
 ///
 /// So the rule the `Sendable` family of traps actually teaches is narrower than "make it
 /// nonisolated": keep non-`Sendable` OS types out of an actor region **when you own the call**
-/// (`PracticeReminder.usesSystemNotifications`, `NotificationAuthorization`), and use
+/// (`SystemReminderCentre`, `NotificationAuthorization`), and use
 /// `@preconcurrency` when the OS owns it and hands you the values.
 extension AppDelegate: @preconcurrency UNUserNotificationCenterDelegate {
 

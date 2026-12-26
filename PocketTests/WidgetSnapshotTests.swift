@@ -156,7 +156,7 @@ final class WidgetSnapshotTests: XCTestCase {
         let morning = makeRoutine("Chords", in: context)
         let off = makeRoutine("Off", in: context), noDays = makeRoutine("No days", in: context)
         try context.save()
-        let reminder = PracticeReminder(defaults: try makeDefaults(), usesSystemNotifications: false)
+        let reminder = PracticeReminder(defaults: try makeDefaults(), centre: nil)
         let schedule = PracticeReminderPlan.Schedule(isOn: true, weekdays: [2, 5], hour: 18, minute: 30)
         for uid in [evening.uid, nameless.uid, morning.uid, UUID()] {
             reminder.setSchedule(schedule, for: uid, name: "", blockCount: 2)

@@ -1,14 +1,17 @@
 import Foundation
 import Observation
+import SwiftData
 import UserNotifications
 
 /// The **side-effecting half** of the practice reminder (ADR 0186 D4): it owns the pending
 /// notification requests and the stored schedules. Every *decision* is delegated to
-/// `PracticeReminderPlan`, which is pure and unit-tested; this type only does what a test cannot.
+/// `PracticeReminderPlan`, which is pure and unit-tested; this type carries them out, against a
+/// `ReminderCentre` that is iOS or a test's stand-in for it (ADR 0409 D4).
 ///
 /// It shares its shape with `DiagnosticsRecorder` (ADR 0183 D5), and with the trial reminder that
 /// went with the paywall (ADR 0237), for the reason they all share: nothing here fails loudly. A
-/// reminder that should not have fired looks like nothing at all until it lands on a device.
+/// reminder that should not have fired looks like nothing at all until it lands on a device, and so
+/// does one that never fires.
 ///
 /// **Storage is `UserDefaults`, not SwiftData.** ADR 0186 adds no `@Model`, no field and no
 /// migration — one schedule per routine, JSON under a `uid`-keyed name. A reminder is a setting, not
@@ -23,20 +26,26 @@ import UserNotifications
 @Observable
 final class PracticeReminder {
 
+    /// A routine's name and how many blocks it has, which is what its notification says.
+    typealias Material = (name: String, blockCount: Int)
+
     private let defaults: UserDefaults
 
-    /// Whether this instance talks to the system notification centre at all — `false` in previews
-    /// and unit tests.
-    ///
-    /// Deliberately a **flag, not a stored `UNUserNotificationCenter`**. Holding the centre as a
-    /// property of a `@MainActor` type puts it in the actor's isolation region, and the centre is not
-    /// `Sendable` in the SDK CI builds against (Xcode 16) though it is in a newer one — so passing it
-    /// into an async context **compiles clean locally and fails CI** with *"sending 'notifications'
-    /// risks causing data races"*. The trial reminder paid for that lesson first. Storing a `Bool`
-    /// and reaching for `.current()` at the point of use removes the boundary crossing rather than
-    /// annotating around it — and `UNUserNotificationCenter` has no public initialiser, so a stored
-    /// centre could only ever have been `.current()` or `nil`: always this flag in a costume.
-    private let usesSystemNotifications: Bool
+    /// iOS, or a test's stand-in for it. `nil` in previews and in tests of something else: nothing is asked, and nothing is
+    /// scheduled.
+    private let centre: (any ReminderCentre)?
+
+    /// Where a routine's name and length come from when it isn't the one that's open. `nil` for one that's gone.
+    @ObservationIgnored private let material: @MainActor (UUID) -> Material?
+
+    /// **What iOS last said about notifications** (ADR 0186 D5), for every screen that shows a reminder and for the widget
+    /// (ADR 0409 D3). `nil` until it's been read, and while iOS has its question up.
+    private(set) var permission: NotificationPermission?
+    @ObservationIgnored private var isAsking = false
+
+    /// Whether the time would come and nothing ring, for the widget. `nil` until iOS has been read. Left with the question
+    /// still up, Red Moon hasn't been allowed anything, so that's a yes.
+    var isSilent: Bool? { permission.map { !$0.canDeliver } ?? (isAsking ? true : nil) }
 
     /// **The observable state, and the reason it is held in memory at all.**
     ///
@@ -62,9 +71,11 @@ final class PracticeReminder {
     /// at once is not a thing this feature has.
     private(set) var defaultSchedule: PracticeReminderPlan.Schedule
 
-    init(defaults: UserDefaults = .standard, usesSystemNotifications: Bool = true) {
+    init(defaults: UserDefaults = .standard, centre: (any ReminderCentre)?,
+         material: @escaping @MainActor (UUID) -> Material? = { _ in nil }) {
         self.defaults = defaults
-        self.usesSystemNotifications = usesSystemNotifications
+        self.centre = centre
+        self.material = material
 
         var loaded: [UUID: PracticeReminderPlan.Schedule] = [:]
         for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(Key.prefix) {
@@ -170,12 +181,7 @@ final class PracticeReminder {
     func cancel(routineUID: UUID) {
         schedules.removeValue(forKey: routineUID)
         defaults.removeObject(forKey: storageKey(routineUID))
-        guard usesSystemNotifications else { return }
-        let identifiers = PracticeReminderPlan.weekdayRange.map {
-            PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
-        }
-        UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: identifiers)
+        takeBack(routineUID)
     }
 
     /// **The sweep that actually holds** (ADR 0186 D3). Drops every pending request whose routine no
@@ -197,21 +203,67 @@ final class PracticeReminder {
             schedules.removeValue(forKey: stored)
             defaults.removeObject(forKey: storageKey(stored))
         }
-        guard usesSystemNotifications else { return }
-        // The same pass clears the retired trial reminder (ADR 0237 D5): this is already the one
-        // place that asks the system what it is still holding, on every launch.
-        let stale = PracticeReminderPlan.staleIdentifiers(pending: await Self.pendingIdentifiers(),
+        guard let centre else { return }
+        // The same pass clears the retired trial reminder (ADR 0237 D5): this is already a place that asks the
+        // system what it is still holding, on every launch.
+        let stale = PracticeReminderPlan.staleIdentifiers(pending: await centre.pending().map(\.identifier),
                                                           liveRoutineUIDs: liveRoutineUIDs)
         guard !stale.isEmpty else { return }
-        UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: stale)
+        centre.remove(stale)
     }
 
-    /// `nonisolated`, so the non-`Sendable` centre never crosses an isolation boundary — the same
-    /// reason `usesSystemNotifications` is a flag. Every other call here is synchronous and has no
-    /// boundary to cross.
-    private nonisolated static func pendingIdentifiers() async -> [String] {
-        await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+    // MARK: - Permission, and iOS holding what it should (ADR 0409)
+
+    /// Read what iOS says, each time Red Moon comes forward: the Settings app can have changed it meanwhile. Read, never
+    /// asked for (ADR 0186 D5): opening a screen is no request to be notified.
+    func look() async {
+        guard let centre else { return }
+        let said = await centre.permission()
+        guard !isAsking else { return }     // `ask` is about to know better
+        permission = said
+        await bringIntoStep()
+    }
+
+    /// **Ask iOS, where it would still ask** (ADR 0186 D5): as the player switches a reminder on, and from the note over one
+    /// nobody has allowed. After a *no* it won't, and the note offers the Settings app.
+    ///
+    /// - Returns: the asking, for a test to wait for.
+    @discardableResult
+    func ask() -> Task<Void, Never>? {
+        guard let centre, !isAsking else { return nil }
+        isAsking = true
+        // Now and not in the task, or the page draws its warning first, and Allow takes it straight back.
+        if permission == .notDetermined { permission = nil }
+        return Task {
+            permission = await centre.ask()
+            isAsking = false
+            await bringIntoStep()
+        }
+    }
+
+    /// **Have iOS hold every reminder that's on, and no other.**
+    ///
+    /// It keeps a request only if it may notify at the time it's handed over, and iOS 18 and 26 don't even report an error. So
+    /// the first reminder anybody set, handed over as the switch went on and before they had tapped Allow, was dropped, and
+    /// didn't ring until its routine was next opened. One set while notifications were off went the same way.
+    ///
+    /// It won't give one back while they're off, either, and doesn't say so. One switched off or moved in the meantime was
+    /// there again at its old time once notifications were on.
+    private func bringIntoStep() async {
+        guard let centre, permission == .granted else { return }
+        let pending = await centre.pending()
+        for uid in PracticeReminderPlan.outOfStep(schedules, pending: pending) {
+            let material = material(uid)
+            if schedule(for: uid).isOn {
+                // On, and gone from the library, is `reconcile`'s to clear up.
+                guard let material else { continue }
+                refresh(routineUID: uid, name: material.name, blockCount: material.blockCount)
+            } else if schedules[uid] != nil || material == nil {
+                // It was switched off, or its routine deleted. One with nothing stored and its routine still there is left:
+                // the settings may not have been readable when Red Moon started, and nobody took it away.
+                takeBack(uid)
+            }
+        }
     }
 
     // MARK: - The notifications themselves
@@ -220,14 +272,10 @@ final class PracticeReminder {
                        routineUID: UUID,
                        name: String,
                        blockCount: Int) {
-        guard usesSystemNotifications else { return }
-        let notifications = UNUserNotificationCenter.current()
+        guard let centre else { return }
         // Clear every weekday first, so a day the player just unticked goes away without this having
         // to work out which days changed.
-        notifications.removePendingNotificationRequests(
-            withIdentifiers: PracticeReminderPlan.weekdayRange.map {
-                PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
-            })
+        takeBack(routineUID)
 
         for request in PracticeReminderPlan.requests(for: schedule, routineUID: routineUID) {
             var components = DateComponents()
@@ -237,12 +285,19 @@ final class PracticeReminder {
             // Repeating, so it counts **once** against iOS's 64-request ceiling however often it
             // fires: seven weekdays is seven requests, and there is no rolling re-arm to get wrong.
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-            notifications.add(UNNotificationRequest(identifier: request.identifier,
-                                                    content: content(name: name,
-                                                                     blockCount: blockCount,
-                                                                     routineUID: routineUID),
-                                                    trigger: trigger))
+            centre.add(UNNotificationRequest(identifier: request.identifier,
+                                             content: content(name: name,
+                                                              blockCount: blockCount,
+                                                              routineUID: routineUID),
+                                             trigger: trigger))
         }
+    }
+
+    /// Have iOS let go of a routine's requests, whichever days they're for.
+    private func takeBack(_ routineUID: UUID) {
+        centre?.remove(PracticeReminderPlan.weekdayRange.map {
+            PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
+        })
     }
 
     /// **Future tense, names the material, never narrates the player** (ADR 0186 D7).
@@ -267,4 +322,16 @@ final class PracticeReminder {
     /// The one key in a reminder's payload. `nonisolated` because it is an immutable constant with
     /// nothing to race on, so no reader has to be on this type's actor to look at it.
     nonisolated static let routineUIDKey = "routineUID"
+}
+
+extension PracticeReminder {
+    /// The app's own: iOS itself, and what each notification says from the library.
+    convenience init(routinesIn store: ModelContainer) {
+        self.init(centre: SystemReminderCentre()) { Self.material(of: $0, in: store) }
+    }
+
+    static func material(of uid: UUID, in store: ModelContainer) -> Material? {
+        let found = try? store.mainContext.fetch(FetchDescriptor<Routine>(predicate: #Predicate { $0.uid == uid }))
+        return found?.first.map { ($0.name, $0.items.count) }
+    }
 }

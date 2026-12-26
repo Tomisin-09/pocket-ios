@@ -45,9 +45,6 @@ struct RoutineDetailView: View {
     @State var micAccessBlocked = false
     /// Per-routine practice reminders (ADR 0186). Internal for `RoutineDetailView+Reminder`.
     @Environment(PracticeReminder.self) var practiceReminder
-    /// Notification permission as of the last look (ADR 0186 D5) — `nil` until read. Re-read on
-    /// appear, because it can change in the Settings app while this screen is backgrounded.
-    @State var notificationPermission: NotificationPermission?
 
     @State private var addingUnit = false
     /// What the open picker has added, keyed by `RoutineUnitPick.pickID` → the `RoutineItem.uid` it
@@ -266,11 +263,9 @@ struct RoutineDetailView: View {
             // Pushed over this page, which lets go of what it holds.
             blockPreview($0).holdsUnsavedWork(hasUnkeptSession, losing: Self.losingSession)
         }
-        // Read, never asked for (ADR 0186 D5): opening a routine is not a request to be notified.
-        // Also re-applies the stored schedule against the routine's current name and block count,
-        // which is how a rename reaches an already-pending request.
+        // Re-applies the stored schedule against the routine's current name and block count, which is how a
+        // rename reaches an already-pending request.
         .task {
-            notificationPermission = await NotificationAuthorization.current()
             practiceReminder.refresh(routineUID: routine.uid, name: routine.name,
                                      blockCount: routine.items.count)
         }

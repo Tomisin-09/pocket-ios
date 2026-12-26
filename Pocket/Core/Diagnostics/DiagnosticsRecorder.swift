@@ -8,7 +8,7 @@ import Observation
 /// unit-tested; this type only does the things a test can't.
 ///
 /// **`usesSystemMetrics` is a flag, never a stored `MXMetricManager`.** Straight from
-/// `PracticeReminder.usesSystemNotifications`, a lesson this app learned the hard way: holding a non-`Sendable` OS
+/// `SystemReminderCentre`, a lesson this app learned the hard way: holding a non-`Sendable` OS
 /// singleton as a property of a `@MainActor` type puts it in the actor's isolation region and
 /// compiles clean locally while failing CI's stricter Xcode 16 with *"sending risks causing data
 /// races"*. Storing a `Bool` and reaching for `.shared` at the point of use removes the crossing

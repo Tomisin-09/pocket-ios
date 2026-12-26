@@ -48,7 +48,7 @@ enum PracticeReminderPlan {
     }
 
     /// One notification request to hand the system — a single weekday's repeating appointment.
-    struct Request: Equatable {
+    struct Request: Hashable {
         let identifier: String
         let weekday: Int
         let hour: Int
@@ -128,6 +128,20 @@ enum PracticeReminderPlan {
                            weekday: $0, hour: schedule.hour, minute: schedule.minute) }
     }
 
+    /// The routines iOS isn't holding the right requests for (ADR 0409 D1). One it should have is missing, or it has one it
+    /// shouldn't: at a time since changed, on a day since unticked, or for a reminder that's off or a routine with none.
+    static func outOfStep(_ schedules: [UUID: Schedule], pending: [Request]) -> Set<UUID> {
+        var held: [UUID: Set<Request>] = [:]
+        for request in pending {
+            guard let uid = routineUID(fromIdentifier: request.identifier) else { continue }
+            held[uid, default: []].insert(request)
+        }
+        return Set(schedules.keys).union(held.keys).filter { uid in
+            let wanted = schedules[uid].map { requests(for: $0, routineUID: uid) } ?? []
+            return held[uid, default: []] != Set(wanted)
+        }
+    }
+
     /// The next instant this schedule fires, or `nil` when it never will.
     ///
     /// Drives the routine screen's footer, which is why it is **future tense and nothing else**
@@ -164,8 +178,8 @@ enum PracticeReminderPlan {
         case off
         /// On, but no days ticked, so it will never fire.
         case noDays
-        /// On and dated, but notifications are off for the app — so there is a schedule and there
-        /// is **no promise**.
+        /// On and dated, but notifications are off for the app, or nobody has ever allowed them (ADR
+        /// 0409 D2) — so there is a schedule and there is **no promise**.
         case notDelivered
         /// On, dated, and deliverable. The one case that may name a time.
         case next(Date)
@@ -179,9 +193,7 @@ enum PracticeReminderPlan {
                        now: Date,
                        calendar: Calendar = .current) -> Status {
         guard schedule.isOn else { return .off }
-        // `nil` — not looked yet — reads as deliverable, so a screen does not flash a warning on
-        // every appear and then withdraw it.
-        guard permission != .denied else { return .notDelivered }
+        guard permission.allowsPromise else { return .notDelivered }
         guard let next = nextFireDate(for: schedule, after: now, calendar: calendar) else {
             return .noDays
         }

@@ -205,7 +205,7 @@ final class ReadablePageTests: XCTestCase {
         screen.modelContainer(container)
             .environment(PlanStore(preview: access))
             .environment(PracticeReminder(defaults: UserDefaults(suiteName: "ReadablePageTests") ?? .standard,
-                                          usesSystemNotifications: false))
+                                          centre: nil))
             .environment(DiagnosticsRecorder(usesSystemMetrics: false, seeded: []))
     }
 

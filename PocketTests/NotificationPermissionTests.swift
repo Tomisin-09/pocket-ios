@@ -29,4 +29,14 @@ final class NotificationPermissionTests: XCTestCase {
         XCTAssertFalse(NotificationPermission.denied.canDeliver)
         XCTAssertFalse(NotificationPermission.notDetermined.canDeliver)
     }
+
+    /// What every screen with a reminder on it goes by (ADR 0409 D2). Nobody having answered is a no. Not looked yet isn't, or
+    /// each of them would flash a warning as it appears.
+    func testAPromiseNeedsAYesOrNobodyHavingLooked() {
+        func allows(_ permission: NotificationPermission?) -> Bool { permission.allowsPromise }
+        XCTAssertTrue(allows(.granted))
+        XCTAssertTrue(allows(nil))
+        XCTAssertFalse(allows(.denied))
+        XCTAssertFalse(allows(.notDetermined), "left with the question up")
+    }
 }
