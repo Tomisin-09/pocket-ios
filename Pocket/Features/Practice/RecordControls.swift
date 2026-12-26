@@ -130,6 +130,20 @@ struct TakeEndsOnInterruption: ViewModifier {
     }
 }
 
+extension RecordingController {
+    /// Whether an `AVAudioSession.interruptionNotification` should end the take: true only when an
+    /// interruption has **begun** (a call, Siri, an alarm). By then the system has already stopped the
+    /// recorder, and `TakeRecorder.stop()` recovers the length from the file, so finishing saves what
+    /// was played up to the interruption. Leaving the take "recording" instead would show a running
+    /// take that is capturing nothing. An `.ended`, or a notification without a readable type, is no
+    /// reason to end anything.
+    ///
+    /// The pure half of `endsTakeOnInterruption`, split out so it can be tested without a microphone.
+    nonisolated static func endsTake(onInterruption userInfo: [AnyHashable: Any]?) -> Bool {
+        AudioInterruption.began(userInfo)
+    }
+}
+
 extension View {
     /// End and save a rolling take when another app's audio takes over. Goes on every screen that
     /// records a take, beside the `.onDisappear` that finishes it.
@@ -333,7 +347,7 @@ struct RecordingStatusView: View {
                         .font(.futura(.caption2))
                         .foregroundStyle(PocketColor.textSecondary)
                         .multilineTextAlignment(.center)
-                } else {
+                } else if recorder.isCleanTake {
                     Text("Clean take — just your playing")
                         .font(.futura(.caption2))
                         .foregroundStyle(PocketColor.practice)

@@ -5,7 +5,8 @@ import XCTest
 /// suggestion into the field, which no unit test reaches. Nothing is created: the form is left unsaved.
 final class SuggestedExerciseNameUITests: UITestCase {
     /// Scales opens named for the box it shows. *Draw your own* leaves nothing to name, so the name goes
-    /// and comes back with *Generate*. A typed name stays through the same switch.
+    /// and comes back with *Generate*. Another scale names it again, from a menu that keeps its scales in named
+    /// groups (ADR 0328 D8, 0414 D4). A typed name stays through the switch.
     @MainActor
     func testTheNameFollowsTheOptionsUntilItIsTypedOver() {
         let app = launchApp()
@@ -22,6 +23,15 @@ final class SuggestedExerciseNameUITests: UITestCase {
         generate.tap()
         XCTAssertTrue(waitForText("A minor pentatonic · fret 5", in: field),
                       "Generate didn't bring the name back: “\(text(of: field))”")
+
+        let scale = app.buttons["Scale, Minor Pentatonic"]
+        XCTAssertTrue(scrollIntoReach(scale, in: app), "no Scale menu within reach")
+        scale.tap()
+        XCTAssertTrue(app.staticTexts["Major and its modes"].waitForExistence(timeout: Self.uiTimeout),
+                      "the menu's groups have no names")
+        app.buttons["Dorian"].tap()
+        XCTAssertTrue(waitForText("A Dorian · open", in: field),
+                      "another scale didn't name it again: “\(text(of: field))”")
 
         focus(field)
         // Not a tap at the end and a burst of deletes: on iOS 18 that tap doesn't move the caret, which

@@ -18,6 +18,13 @@ enum LoopTransport {
             player.toggle()
         }
     }
+
+    /// The loop trainer's Start: the same, for a run with a ramp to climb.
+    static func start(_ run: LoopRunModel, ramp: CommandRamp, recorder: RecordingController) {
+        recorder.beginArmedTake()
+        run.setSongDuck(recorder.backingGain)
+        run.start(ramp: ramp)
+    }
 }
 
 /// The **small play button**: a 30-point circle in a 44-point target, ▶ or ■, and a spinner while the

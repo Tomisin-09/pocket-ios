@@ -73,7 +73,7 @@ struct FretboardDrillPreview: View {
             Group {
                 if isAnimating {
                     TimelineView(.animation) { context in
-                        board(activeIndex: activeIndex(at: context.date))
+                        board(activeIndex: activeIndex(at: context.date), comesHome: comesHome(at: context.date))
                     }
                 } else {
                     board(activeIndex: nil)
@@ -109,8 +109,9 @@ struct FretboardDrillPreview: View {
     }
 
     /// The grid, with the chord under the hand named over it or reported, when the drill plays chords.
-    @ViewBuilder private func board(activeIndex: Int?) -> some View {
-        let grid = FretboardGrid(drill: drill, activeIndex: activeIndex, tint: tint, labelMode: labelMode)
+    @ViewBuilder private func board(activeIndex: Int?, comesHome: Bool = false) -> some View {
+        let grid = FretboardGrid(drill: drill, activeIndex: activeIndex, comesHome: comesHome, tint: tint,
+                                 labelMode: labelMode)
         if drill.chords == nil {
             grid
         } else if let playingChord {
@@ -130,13 +131,20 @@ struct FretboardDrillPreview: View {
     /// note) at the start rather than an arbitrary wall-clock phase. Empty drills return `nil`.
     private func activeIndex(at now: Date) -> Int? {
         guard drill.noteCount > 0 else { return nil }
-        if isPlayingOnce, let playOnceOrigin {
-            let beats = now.timeIntervalSince(playOnceOrigin) * pace / 60.0
-            return drill.onePassSlot(atBeat: beats)
-        }
+        if let beats = beatsIntoPass(at: now) { return drill.onePassSlot(atBeat: beats) }
         let origin = appearedAt ?? now
         let beats = now.timeIntervalSince(origin) * pace / 60.0
         return drill.activeNoteIndex(atBeat: beats)
+    }
+
+    /// How far into a one-shot play `now` is. `nil` while the board walks by itself.
+    private func beatsIntoPass(at now: Date) -> Double? {
+        guard isPlayingOnce, let playOnceOrigin else { return nil }
+        return now.timeIntervalSince(playOnceOrigin) * pace / 60.0
+    }
+
+    private func comesHome(at now: Date) -> Bool {
+        beatsIntoPass(at: now).map(drill.onePassComesHome(atBeat:)) ?? false
     }
 }
 

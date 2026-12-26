@@ -72,6 +72,9 @@ struct ImproviseView: View {
         }
         .endsTakeOnInterruption(finishTake)
         .reportsUnsavedTake(recorder)
+        // A take that ends while the loop plays on brings it back up, and so do headphones going in (ADR 0414 D1). Here,
+        // not on the form's row, which hears nothing once it's scrolled away.
+        .onChange(of: recorder.backingGain) { _, gain in player.setSongDuck(gain) }
         .sheet(isPresented: $showingTakes) {
             TakesSheet(owner: .loop(loop, .improvise), onDelete: deleteTake)
         }

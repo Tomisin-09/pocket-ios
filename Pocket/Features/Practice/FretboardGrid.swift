@@ -13,6 +13,9 @@ struct FretboardGrid: View {
     let drill: FretboardDrill
     /// The note lit now, or `nil` for a static (nothing-lit) read.
     let activeIndex: Int?
+    /// The hand came to the lit note from somewhere other than the slot before it, so no arrow is drawn into it: a
+    /// pass coming home (ADR 0414 D2).
+    let comesHome: Bool
     let tint: Color
     /// How to caption each note (note name / interval / nothing).
     let labelMode: FretLabelMode
@@ -26,10 +29,11 @@ struct FretboardGrid: View {
     /// 8: the sheet around the board stuttered as it scrolled.
     private let neededWindow: FretWindow
 
-    init(drill: FretboardDrill, activeIndex: Int? = nil, tint: Color = PocketColor.practice,
+    init(drill: FretboardDrill, activeIndex: Int? = nil, comesHome: Bool = false, tint: Color = PocketColor.practice,
          labelMode: FretLabelMode = .none) {
         self.drill = drill
         self.activeIndex = activeIndex
+        self.comesHome = comesHome
         self.tint = tint
         self.labelMode = labelMode
         self.neededWindow = drill.displayWindow(activeIndex: activeIndex)
@@ -149,7 +153,7 @@ struct FretboardGrid: View {
     /// one finger's jump, so it draws no arrow: the dashed rings show where they came from (ADR 0313 D8).
     @ViewBuilder
     private func walkTrail(width: CGFloat, height: CGFloat) -> some View {
-        if let activeIndex, activeIndex > 0, !drill.playsTogether,
+        if let activeIndex, activeIndex > 0, !comesHome, !drill.playsTogether,
            drill.notes.indices.contains(activeIndex),
            let to = drill.notes[activeIndex], let from = drill.notes[activeIndex - 1],
            from.position != to.position, isVisible(from), isVisible(to) {

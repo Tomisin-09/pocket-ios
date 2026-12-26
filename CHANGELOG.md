@@ -397,7 +397,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ### Changed
 - **A take turns the song down** (ADR 0414, amending 0360 D2). Record a take in Active listening, Improvise or the loop trainer
   with the sound coming out of the speaker, and the song drops to about half as loud while it records, as the metronome's
-  drone and chords do, so it doesn't bury your playing. It comes back up when the take ends. In headphones nothing changes.
+  drone and chords do, so it doesn't bury your playing. It comes back up when the take ends. In headphones nothing changes, and
+  if they go in or come out halfway through a take, the level follows.
 - **Edit shape's rows are all one size** (ADR 0414). Scale, Arpeggio, Root, Layout and Sequence were a size larger than Rhythm
   and Repeats, and in a different typeface.
 - **Paying once will be £14.99 after the founding window, not £9.99** (ADR 0410). The first 30 days on sale are still £0.99 a

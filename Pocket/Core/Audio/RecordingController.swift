@@ -119,11 +119,30 @@ final class RecordingController {
     /// `idle` → nothing; `armed` → will record when the run starts; `recording` → capturing now.
     enum State: Equatable { case idle, armed, recording }
 
-    private(set) var state: State = .idle
+    private(set) var state: State
 
-    /// The isolation verdict, sampled on arm (so the setup screen can nudge toward headphones *before*
-    /// the run) and re-sampled when the take begins — drives the clean-vs-bleed cue (ADR 0069 §2).
+    /// The isolation verdict, read on arm (so the setup screen can nudge toward headphones *before* the
+    /// run) and again each time the output changes, since headphones go in and come out mid-take (ADR 0414
+    /// D1). Drives the clean-vs-bleed cue (ADR 0069 §2) and how far what plays under the take is turned down.
     private(set) var route: RecordingRoute = .cleanIsolated
+    /// Whether this take has been through headphones from its start: *Clean take* is said of all of it.
+    private(set) var isCleanTake = true
+    @ObservationIgnored private let readRoute: () -> RecordingRoute
+    @ObservationIgnored private var routeChanges: AudioInterruptionObserver?
+
+    /// `readRoute` says where the sound is going. A test passes its own, and can start with a take rolling.
+    init(state: State = .idle, readRoute: @escaping () -> RecordingRoute = { .current() }) {
+        self.state = state
+        self.readRoute = readRoute
+    }
+
+    /// Read the route, and go on reading it each time it changes.
+    func followRoute() {
+        route = readRoute()
+        isCleanTake = isCleanTake && route.isClean
+        guard routeChanges == nil else { return }
+        routeChanges = AudioInterruptionObserver(onCut: {}, onRouteChange: { [weak self] in self?.followRoute() })
+    }
 
     /// Set when mic permission was denied, so the UI can point at Settings instead of silently doing
     /// nothing.
@@ -163,15 +182,6 @@ final class RecordingController {
     /// `holdRecordSession()`). While held, `stopRecording` leaves the category alone — the screen
     /// owns the two flips instead. It is **not** consulted when *arming*: see `beginArmedTake`.
     private(set) var holdsSession = false
-
-    /// Takes shorter than this are treated as an accidental run — discarded, file and all.
-    static let minTakeDuration: TimeInterval = 0.5
-
-    /// Whether a take of `duration` is worth keeping. The pure half of the discard rule, split out
-    /// because this is the exact line that deleted real playing when `TakeRecorder` was reporting a
-    /// duration of `0` for a take the system had stopped (device pass 2026-08-05). The fix is that
-    /// the duration is now honest; this policy is unchanged, and now pinned by a test.
-    static func keepsTake(duration: TimeInterval) -> Bool { duration >= minTakeDuration }
 
     /// This controller's two **independent** claims on the shared audio session (the `AudioPlumbing`
     /// lease): one for the duration of a take, one for the duration of a held record session.
@@ -222,7 +232,7 @@ final class RecordingController {
                 return
             }
             micDenied = false
-            route = RecordingRoute.current()
+            followRoute()
             state = .armed
         }
     }
@@ -242,7 +252,7 @@ final class RecordingController {
         switch MicPermission.status {
         case .granted:
             micDenied = false
-            route = RecordingRoute.current()
+            followRoute()
             state = .armed
         case .denied:
             micDenied = true
@@ -266,7 +276,8 @@ final class RecordingController {
         // under `.playback` and lost. `ensureRecordSession` is a no-op when the category is already
         // right, so the hold's promise — never a flip with audio in flight — is kept.
         AudioPlumbing.ensureRecordSession(label: "take")
-        route = RecordingRoute.current()
+        isCleanTake = true
+        followRoute()
 
         let uid = UUID()
         let fileName = RecordingStore.fileName(for: uid)
@@ -332,18 +343,6 @@ final class RecordingController {
     func finishIfRecording(owner: RecordingOwner, context: ModelContext) {
         guard state == .recording else { return }
         stopRecording(owner: owner, context: context)
-    }
-
-    /// Whether an `AVAudioSession.interruptionNotification` should end the take: true only when an
-    /// interruption has **begun** (a call, Siri, an alarm). By then the system has already stopped the
-    /// recorder, and `TakeRecorder.stop()` recovers the length from the file, so finishing saves what
-    /// was played up to the interruption. Leaving the take "recording" instead would show a running
-    /// take that is capturing nothing. An `.ended`, or a notification without a readable type, is no
-    /// reason to end anything.
-    ///
-    /// The pure half of `endsTakeOnInterruption`, split out so it can be tested without a microphone.
-    nonisolated static func endsTake(onInterruption userInfo: [AnyHashable: Any]?) -> Bool {
-        AudioInterruption.began(userInfo)
     }
 
     // MARK: - Start-less surfaces (ADR 0069 amendment, 2026-08-05)

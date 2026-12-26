@@ -169,15 +169,10 @@ struct SongDetailsSheet: View {
                     .foregroundStyle(PocketColor.textPrimary)
                     .onAppear { notesFocused = true }   // open the keyboard on entry
                     .scrollsIntoViewWhenFocused("notes", focused: $notesFocused)
-                HStack {
-                    Button("Cancel", role: .cancel) { endNotesEditing() }
-                        .foregroundStyle(PocketColor.textSecondary)
-                    Spacer()
-                    // Disabled until the draft actually differs — the button lighting
-                    // up *is* the "you've made changes" cue.
-                    Button("Update") { saveNotes() }
-                        .fontWeight(.semibold)
-                        .disabled(draftComment == song.comment)
+                // One over the other where the two words don't fit, at the largest text sizes.
+                ViewThatFits(in: .horizontal) {
+                    HStack { cancelNotes; Spacer(); updateNotes }
+                    VStack(alignment: .leading, spacing: 16) { updateNotes; cancelNotes }
                 }
                 // Clear of the keyboard's ✓, which floats at the screen's edge just over the keyboard, where this
                 // row stands while you type: it lay over half of Update, and took the tap (ADR 0414 D5).
@@ -213,6 +208,18 @@ struct SongDetailsSheet: View {
     }
 
     // MARK: - Inline notes editing
+
+    private var cancelNotes: some View {
+        Button("Cancel", role: .cancel) { endNotesEditing() }
+            .foregroundStyle(PocketColor.textSecondary)
+    }
+
+    /// Disabled until the draft actually differs — the button lighting up *is* the "you've made changes" cue.
+    private var updateNotes: some View {
+        Button("Update") { saveNotes() }
+            .fontWeight(.semibold)
+            .disabled(draftComment == song.comment)
+    }
 
     /// Notes typed and not yet put in with *Update*.
     private var hasUnkeptNotes: Bool { editingNotes && draftComment != song.comment }

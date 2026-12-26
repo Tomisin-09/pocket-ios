@@ -1,4 +1,6 @@
 import AVFoundation
+import SwiftData
+import SwiftUI
 import XCTest
 @testable import Pocket
 
@@ -130,14 +132,86 @@ final class SongDuckTests: XCTestCase {
         XCTAssertEqual(song.songLevel.outputVolume, 1)
     }
 
+    private var verse: Loop { Loop(name: "Verse", start: 0, end: 0.5, speed: 1, repeats: 4) }
+
     /// A loop's run hands it on, and stopping puts the song back for the next play, however the take ended.
     @MainActor
     func testStoppingALoopsRunPutsTheSongBack() {
-        let run = LoopRunModel(loop: Loop(name: "Verse", start: 0, end: 0.5, speed: 1, repeats: 4))
+        let run = LoopRunModel(loop: verse)
         run.setSongDuck(BandDuck.gain)
         XCTAssertEqual(run.engine.songLevel.outputVolume, BandDuck.gain)
         run.stop()
         XCTAssertEqual(run.engine.songLevel.outputVolume, 1)
+    }
+
+    /// The two loop screens' play button and the loop trainer's Start each turn it down, before it sounds.
+    @MainActor
+    func testStartingUnderATakeTurnsTheSongDown() {
+        let recorder = RecordingController(state: .recording, readRoute: { .speakerBleed })
+        recorder.followRoute()
+
+        let player = ContinuousLoopPlayer(loop: verse)
+        LoopTransport.toggle(player, recorder: recorder, onStopped: {})
+        XCTAssertEqual(player.model.engine.songLevel.outputVolume, BandDuck.gain, "the play button")
+        player.stop()
+
+        let run = LoopRunModel(loop: verse)
+        let ramp = CommandRamp(working: 70, command: 80, target: 90, warmupSteps: 1, intervalCount: 1, unit: .bars,
+                               dwellIntervals: 1, includeBackoff: false)
+        LoopTransport.start(run, ramp: ramp, recorder: recorder)
+        XCTAssertEqual(run.engine.songLevel.outputVolume, BandDuck.gain, "the loop trainer")
+        run.stop()
+    }
+
+    /// Both screens that play a loop round go on following the take: headphones out turn the song down, and in again
+    /// bring it back up. The screens are the app's own, on a window.
+    @MainActor
+    func testALoopsScreenFollowsTheTake() async throws {
+        let container = try ModelContainer(for: Schema(PocketStore.models),
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let loop = verse
+        container.mainContext.insert(loop)
+        let screens: [(name: String, make: (ContinuousLoopPlayer, RecordingController) -> AnyView)] = [
+            ("Active listening", { AnyView(EarTrainingView(loop: loop, player: $0, recorder: $1, routineContext: nil,
+                                                           note: .constant(""))) }),
+            ("Improvise", { AnyView(ImproviseView(loop: loop, player: $0, recorder: $1, routineContext: nil,
+                                                  note: .constant(""))) })
+        ]
+        for screen in screens {
+            var route = RecordingRoute.cleanIsolated
+            let recorder = RecordingController(state: .recording, readRoute: { route })
+            recorder.followRoute()
+            let player = ContinuousLoopPlayer(loop: loop)
+            let level = player.model.engine.songLevel
+            let window = try window(over: screen.make(player, recorder).modelContainer(container)
+                .environment(PlanStore(preview: .payOnce)))
+            defer { window.isHidden = true }
+            try await Task.sleep(for: .milliseconds(500))
+            XCTAssertEqual(level.outputVolume, 1, screen.name)
+
+            route = .speakerBleed
+            recorder.followRoute()
+            try await settle { level.outputVolume == BandDuck.gain }
+            XCTAssertEqual(level.outputVolume, BandDuck.gain, "\(screen.name): headphones out")
+            route = .cleanIsolated
+            recorder.followRoute()
+            try await settle { level.outputVolume == 1 }
+            XCTAssertEqual(level.outputVolume, 1, "\(screen.name): headphones in")
+        }
+    }
+
+    @MainActor
+    private func window(over screen: some View) throws -> UIWindow {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: screen)
+        window.isHidden = false
+        return window
+    }
+
+    @MainActor
+    private func settle(_ done: () -> Bool) async throws {
+        for _ in 0..<60 where !done() { try await Task.sleep(for: .milliseconds(50)) }
     }
 
     /// The click isn't behind the song's level: it's what the playing is heard against (ADR 0360 D2).

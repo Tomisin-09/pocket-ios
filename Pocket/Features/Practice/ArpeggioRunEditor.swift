@@ -136,13 +136,7 @@ struct ArpeggioRunEditor: View {
 
     private var qualityPicker: some View {
         EditorMenu(value: run.quality.displayName, tint: tint) {
-            Picker("Arpeggio", selection: qualityBinding) {
-                ForEach(ArpeggioQuality.pickerSections) { section in
-                    Section(section.title) {
-                        ForEach(section.items) { quality in Text(quality.displayName).tag(quality) }
-                    }
-                }
-            }
+            EditorMenuGroups(groups: ArpeggioQuality.pickerSections, choice: qualityBinding, name: \.displayName)
         }
         .accessibilityLabel("Arpeggio quality, \(run.quality.displayName)")
     }

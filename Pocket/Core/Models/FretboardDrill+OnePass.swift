@@ -18,12 +18,22 @@ extension FretboardDrill {
     /// How long one pass lasts, in beats.
     var onePassInBeats: Double { lengthInBeats + Double(onePass.count - noteCount) / Double(max(1, notesPerBeat)) }
 
-    /// The slot sounding `beats` into one pass. `nil` before it starts; past its end, the cycle again.
+    /// The slot sounding `beats` into one pass. `nil` before it starts.
     func onePassSlot(atBeat beats: Double) -> Int? {
-        guard beats >= lengthInBeats, beats < onePassInBeats else { return activeNoteIndex(atBeat: beats) }
-        let step = Int(((beats - lengthInBeats) * Double(max(1, notesPerBeat))).rounded(.down))
-        let pass = onePass
-        return pass[min(noteCount + step, pass.count - 1)]
+        homeward(atBeat: beats).map { onePass[$0] } ?? activeNoteIndex(atBeat: beats)
+    }
+
+    /// Whether the slot sounding `beats` into one pass is the first of the way home. The hand comes to it from the
+    /// run's last note, not from the slot before it in the run, so no arrow is drawn into it.
+    func onePassComesHome(atBeat beats: Double) -> Bool { homeward(atBeat: beats) == noteCount }
+
+    /// Where in `onePass` `beats` falls, once the cycle is over; `nil` until then. Past the pass's end it stays on the
+    /// last slot: whoever walks it hears that the pass is over a moment late, and going round again would light the
+    /// run's second note in that moment.
+    private func homeward(atBeat beats: Double) -> Int? {
+        guard noteCount > 0, beats >= lengthInBeats else { return nil }
+        let past = min((beats - lengthInBeats) * Double(max(1, notesPerBeat)), 1_000_000)
+        return min(noteCount + Int(past.rounded(.down)), onePass.count - 1)
     }
 
     /// This drill coming home on the slots from `start`, as many as a rest would have kept (ADR 0367 D2):

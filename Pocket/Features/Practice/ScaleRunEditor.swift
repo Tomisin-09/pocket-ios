@@ -169,14 +169,8 @@ struct ScaleRunEditor: View {
 
     private var scalePicker: some View {
         EditorMenu(value: run.scale.displayName, tint: tint) {
-            Picker("Scale", selection: scaleBinding) {
-                // Grouped (ADR 0328 D8): nineteen scales is too long for one flat menu.
-                ForEach(GuitarScale.pickerSections) { section in
-                    Section(section.title) {
-                        ForEach(section.items) { scale in Text(scale.displayName).tag(scale) }
-                    }
-                }
-            }
+            // Grouped (ADR 0328 D8): nineteen scales is too long for one flat menu.
+            EditorMenuGroups(groups: GuitarScale.pickerSections, choice: scaleBinding, name: \.displayName)
         }
         .accessibilityLabel("Scale, \(run.scale.displayName)")
     }

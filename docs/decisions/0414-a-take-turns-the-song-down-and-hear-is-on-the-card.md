@@ -46,6 +46,11 @@ The song is already down when it starts, since a take begins before anything sou
 song comes back up over 0.3 s. A stop always puts it back. The song player's own click isn't turned down: it's what the playing is
 heard against.
 
+**It follows the sound for as long as the take rolls.** Pull your headphones out and the loop trainer pauses, as it always has;
+Resume, and the song is down. Push them in and it comes back up. The route used to be read once, as the take began, so the drone and
+the chords under an exercise had the same gap, and they follow now too. *Clean take — just your playing* is said only of a take
+that has been in headphones from its start.
+
 The song needed a level of its own for this. The main mixer also carries the click, and Apple doesn't promise that a player's volume
 gets past the time stretch (`AVAudioMixing.h`: *"effect nodes cannot talk to their downstream mixer"*), though rendered offline it
 did. So a mixer stands between the stretch and the main mixer. At full it changes nothing: the song comes out as loud as with the
@@ -60,6 +65,9 @@ home too, for Watch.
 
 The run itself doesn't change. Practised, it goes round as it always did, its home note played once. A run going one way, a
 progression and a drawn drill end where they end.
+
+The board draws no arrow into the home note. The arrows start at the slot before, and the hand comes to this one from the run's last
+note.
 
 When the pass is over, a board that walks by itself goes on from its first note. It used to jump to wherever its walk would have
 got to by then.
@@ -84,7 +92,8 @@ exercise's tempo, the board walking with it.
 
 Scale, Arpeggio, Root, Layout and Sequence were the system's own menu, which draws its value in the system's face a size up, whatever
 font it's given. Rhythm, Repeats, Progression and Climb in drew theirs in Futura. All nine are `EditorMenu` now, in Futura at the
-labels' size, and the steppers' values are that size too.
+labels' size, and the steppers' values are that size too. The scales and the arpeggios keep the groups 0328 D8 put them in, each
+under its name. A picker inside a menu leaves the names out, so those two are switches with one on (`EditorMenuGroups`).
 
 A value keeps the width it needs, however little its row offers. The Triads editor's Key shares its row with Major and Minor, and
 squeezed there it was two arrows and no letter. A progression's name is the player's own and can be any length, so that one is cut
@@ -96,7 +105,8 @@ to the room there is.
   strumming lane keeps to its card's width: its arrows stop growing, and past a bar of sixteenths they draw in. They pushed the
   whole screen off both its sides, at any text size where a pattern was long enough, as sixteenths in 6/8 are. The tempo ruler's
   words stop growing too: its names ran over the ticks, and its numbers off the bottom.
-- **A song's notes**: *Update* stands clear of the keyboard's ✓, which lay over half of it and took the tap.
+- **A song's notes**: *Update* stands clear of the keyboard's ✓, which lay over half of it and took the tap. Where that leaves
+  *Cancel* and *Update* too little room, at the largest text sizes, one stands over the other.
 - **A bass arpeggio has no Octaves row.** It plays its two-octave box whatever the row says (0116). A saved one plays as it did.
 - **Two that didn't line up**: a sent progression's chords stand along the top, where one held for two bars stood higher; and the
   tempo ruler leaves off a name that would run into the next. That's *Larghetto* alone at the usual text size, 47 points of it in the
@@ -119,20 +129,25 @@ day.
 ## Not decided here
 
 - **An exercise playing its own notes while it runs**, a part under Backing beside *The drill's chords*, off until it's turned on.
-  Agreed on 2026-12-26 for right after 1.7; in `docs/backlog.md`.
+  Agreed on 2026-12-26, on a branch of its own; in `docs/backlog.md`.
 - **Hear for the bass**, which waits for bass recordings (0381 D7).
 
 ## Verification
 
 - `SongDuckTests` renders the engine offline: as loud as recorded with no take, 10 dB down from the first sound with one, back up
-  after, the same slowed down, and the click not behind it. `BandDuckTests` holds the rule.
+  after, the same slowed down, and the click not behind it. It also starts a loop the ways the app does, and puts both loop screens
+  on a window, to see each turn the song down and follow the headphones. `BandDuckTests` holds the rule, and that the route is
+  followed.
 - `FretboardOnePassTests`: every up-and-back run's pass is the notes it plays when it rests; one-way runs, progressions and drawn
-  drills are unchanged; Hear's length covers its last note.
+  drills are unchanged; Hear's length covers its last note; the board stays on that note until the pass is over, and draws no arrow
+  into it.
 - `RunShapeCardTests`: Hear adds no height to the card, and no card is wider than the screen at any text size, down to 320 points.
 - `HearOnTheCardUITests`: Hear plays from the card and from a chord exercise's, stops for *Edit shape* and for Start, and isn't on a
   strumming card.
 - `EditorMenuTests`: a value is never squeezed, and everything a menu can say fits beside its label on the narrowest iPhone.
-- `SongNotesUITests`: *Update* is in reach with the keyboard up.
+- `SongNotesUITests`: *Update* is in reach with the keyboard up. `OneOctaveUITests`: a bass arpeggio isn't asked for its octaves.
 - `MetronomeBandTests`: the ruler leaves off *Larghetto* and nothing else.
-- **By ear, Tomisin's:** a take over a song on the speaker and in headphones, on the iPhone and the iPad; Hear on a scale and on a
-  chord exercise; up and back.
+- **Not covered by a test:** the loop trainer following headphones mid-run, one line like the two loop screens'; and that Hear stops
+  *before* a take's microphone opens. Start takes the card away, which stops Hear too.
+- **By ear, Tomisin's:** a take over a song on the speaker and in headphones, and with the headphones pulled out halfway, on the
+  iPhone and the iPad; Hear on a scale and on a chord exercise; up and back.

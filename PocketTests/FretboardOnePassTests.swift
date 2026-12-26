@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import Pocket
 
@@ -139,6 +140,69 @@ final class FretboardOnePassTests: XCTestCase {
         }
         XCTAssertNil(drill.onePassSlot(atBeat: -0.1), "before the sound starts, nothing is lit")
         XCTAssertEqual(drill.activeNoteIndex(atBeat: drill.lengthInBeats + slot / 2), 0, "the run goes round as before")
+    }
+
+    /// Whoever walks the board hears that a pass is over a moment late. Until then it stays on the note the pass ended
+    /// on: going round again lit the run's second note.
+    func testTheBoardStaysOnItsLastNoteUntilThePassIsOver() {
+        var oneWay = ScaleRun.aMinorPentatonic
+        oneWay.roundTrip = false
+        let drills = [
+            "up and back": ScaleRun.aMinorPentatonic.expanded(instrument: .guitar, beatsPerBar: 4),
+            "one way": oneWay.expanded(instrument: .guitar, beatsPerBar: 4),
+            "triads": TriadRun(tonic: 0, playAs: .broken, roundTrip: true).expanded(beatsPerBar: 4),
+            "climbing": Self.climbing
+        ]
+        for (what, drill) in drills {
+            for late in [0, 0.001, 0.4, 50, 1e9] {
+                XCTAssertEqual(drill.onePassSlot(atBeat: drill.onePassInBeats + late), drill.onePass.last,
+                               "\(what), \(late) beats late")
+            }
+        }
+        XCTAssertNil(FretboardDrill(notesPerBeat: 2, notes: []).onePassSlot(atBeat: 1), "nothing to stay on")
+    }
+
+    /// 1-2-3-4 on every string, then again three frets higher, up and back: its home note has a slot before it in the
+    /// run, on another fret, so there the run draws an arrow into it.
+    private static var climbing: FretboardDrill {
+        var run = FretboardRun.chromaticWarmup
+        run.fretShiftPerPass = 3
+        run.passCount = 2
+        return run.expanded(beatsPerBar: 4)
+    }
+
+    /// The arrow into a note starts at the slot before it in the run. A pass coming home comes from the run's last note
+    /// instead, so none is drawn, for as long as that note is lit.
+    func testNoArrowIsDrawnIntoTheNoteAPassComesHomeTo() throws {
+        let climbing = Self.climbing, slot = 1 / Double(climbing.notesPerBeat)
+        XCTAssertGreaterThan(try XCTUnwrap(climbing.onePass.last), 0, "no slot before it, so this proves nothing")
+        XCTAssertFalse(climbing.onePassComesHome(atBeat: climbing.lengthInBeats - slot / 2), "the run itself")
+        XCTAssertTrue(climbing.onePassComesHome(atBeat: climbing.lengthInBeats + slot / 2))
+        XCTAssertTrue(climbing.onePassComesHome(atBeat: climbing.onePassInBeats + slot / 2), "it came back at the end")
+
+        // Triads come home a chord at a time: one jump to it, then up through it as ever.
+        let triads = TriadRun(tonic: 0, playAs: .broken, roundTrip: true).expanded(beatsPerBar: 4)
+        let third = 1 / Double(triads.notesPerBeat)
+        let home = (0..<3).map { triads.onePassComesHome(atBeat: triads.lengthInBeats + (Double($0) + 0.5) * third) }
+        XCTAssertEqual(home, [true, false, false])
+    }
+
+    /// The board draws that note as it does with **Display**'s arrows turned off, and the run's own pass over it with one.
+    @MainActor
+    func testTheBoardLeavesTheArrowOut() throws {
+        let drill = Self.climbing, home = try XCTUnwrap(drill.onePass.last)
+        XCTAssertNotEqual(drill.notes[home]?.position, drill.notes[home - 1]?.position, "no arrow to leave out")
+        let drawn = { (comesHome: Bool, showsMoves: Bool) throws -> Data in
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: "FretboardOnePassTests"))
+            defer { defaults.removePersistentDomain(forName: "FretboardOnePassTests") }
+            defaults.set(showsMoves, forKey: AppSettings.Key.fretboardShowsMoves)
+            let board = FretboardGrid(drill: drill, activeIndex: home, comesHome: comesHome)
+                .frame(width: 360).defaultAppStorage(defaults)
+            return try XCTUnwrap(ImageRenderer(content: board).uiImage?.pngData())
+        }
+        let withArrow = try drawn(false, true), comingHome = try drawn(true, true), arrowsOff = try drawn(true, false)
+        XCTAssertNotEqual(withArrow, comingHome, "the arrow is still there")
+        XCTAssertEqual(comingHome, arrowsOff, "something else changed with it")
     }
 
     // MARK: - What Hear plays

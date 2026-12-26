@@ -41,6 +41,25 @@ struct EditorMenu<Choices: View>: View {
     }
 }
 
+/// A menu's choices in groups, each under its heading, with the one chosen ticked (ADR 0328 D8). Switches rather than a
+/// `Picker` with sections in it: inside a `Menu` a picker leaves out its sections' headings and the lines between them,
+/// and nineteen scales read as one long list.
+struct EditorMenuGroups<Item: Hashable & Sendable>: View {
+    let groups: [PickerSection<Item>]
+    @Binding var choice: Item
+    let name: (Item) -> String
+
+    var body: some View {
+        ForEach(groups) { group in
+            Section(group.title) {
+                ForEach(group.items, id: \.self) { item in
+                    Toggle(name(item), isOn: Binding(get: { choice == item }, set: { _ in choice = item }))
+                }
+            }
+        }
+    }
+}
+
 #Preview("Editor menus") {
     struct Harness: View {
         @State private var scale = ScaleRun(scale: .naturalMinor, rootPitchClass: 9)
