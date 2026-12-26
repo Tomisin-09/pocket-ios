@@ -68,7 +68,8 @@ extension View {
     }
 
     /// A sheet with a lot to show takes a page on an iPad, not the small form sheets are there (ADR 0382 D4). It goes
-    /// inside the sheet, beside its detents. On a phone it changes nothing, and iOS 17 keeps the form.
+    /// inside the sheet, which sets no detents beside it, not even `[.large]`: over a small sheet that has some, that
+    /// makes it small too (ADR 0413 D10). On a phone it changes nothing, and iOS 17 keeps the form.
     @ViewBuilder func pageSheet() -> some View {
         if #available(iOS 18, *) { presentationSizing(.page) } else { self }
     }

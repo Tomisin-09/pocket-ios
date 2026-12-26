@@ -4,7 +4,7 @@
   hold us back, especially since we're still waiting for the grooves"*. That is the go 0382's D9 asks for. Built on
   `pocket-615-ipad-in-1-7`. **D8 lists what's owed before the release build**, and D7 and the calls under *Still Tomisin's* are
   recommendations until they answer.
-- **Date:** 2026-12-25
+- **Date:** 2026-12-25. D10 was added on 2026-12-26, the day it merged (#574).
 - **Amends:** ADR 0382 — **D7** and **D9**: the iPad is on in every configuration, for the app and for both extensions, and D9's list
   is taken up here. **D8**: `iPad smoke` runs on `main` too. Its status goes from *Proposed* to *Accepted*. D1 to D6 stand.
 - **Amends:** ADR 0105 — the universal flip it deferred is made. The app is no longer iPhone-only.
@@ -76,6 +76,13 @@ pages around it. The round itself was missed, and took the whole window. On an 1
 were each nearly six times as wide as the strings are apart, where 0382 keeps an exercise's to about 3.3. Now the question, its
 answer, the bar over them and the round's end are 700 pt wide at most, and those frets are just over three. All thirteen frets are
 about 52 pt each there, which a finger has room for. A phone is as it was, and one on its side in *Full screen* keeps all its width.
+
+**D10. A sheet that takes a page sets no height of its own.** Seven of the nine sheets that 0382's D4 makes pages also asked for the
+full height (`.presentationDetents([.large])`), which is what a sheet has anyway. Opened over a small sheet with a choice of heights,
+as *Edit loop* is, a sheet that asks comes up as small as the one under it: 580 × 640 on an 11-inch held upright, where a page is
+834 × 1,133. So *Active listening*, *Improvise* and *Name the notes* were pages from an exercise or from the song's tab, and small from
+a loop, which is the usual way in. The line is gone from all seven. On an iPhone 17 a sheet measures the same with it and without it,
+upright and on its side. `IPadSheetUITests` goes in through *Edit loop* now.
 
 ## Still Tomisin's
 

@@ -107,7 +107,6 @@ struct SongDetailsSheet: View {
                 }
             }
         }
-        .presentationDetents([.large])
         .pageSheet()
         .sheetHoldsWork(hasUnkeptNotes, losing: LeaveWarning.writing)
         // Edit is a nested sheet over the details so dismissing it returns here; the

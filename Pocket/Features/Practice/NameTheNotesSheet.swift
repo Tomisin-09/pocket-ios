@@ -281,7 +281,6 @@ struct NameTheNotesSheet: View {
         // Repeat's cycle and the all-named moment, on a leaf of their own (`+Repeat`, `+AllNamed`).
         .background { namingWatchers }
         .saveFailedAlert(isPresented: $saveFailed, retry: retrySave)
-        .presentationDetents([.large])
         .pageSheet()
         .sheetHoldsWork(hasUnkeptWork, losing: LeaveWarning.changes)
         .onChange(of: active) { left, _ in

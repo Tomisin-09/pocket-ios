@@ -26,6 +26,12 @@ import XCTest
 /// and why it launches with `-oracleDoor`. A shelved feature whose tests still run is a feature that
 /// can come back; one whose tests were deleted with its door is a rewrite.
 ///
+/// ### CI's full run leaves it out (ADR 0377 D5)
+///
+/// Nobody can open this screen, so `PocketUI` skips the class. Run it by hand through the plan that has no skip list:
+/// `-testPlan PocketAll -only-testing:PocketUITests/OracleUITests`. With `PocketUI` that runs nothing and says it passed.
+/// The change that reopens the door puts it back.
+///
 /// ⚠ **A pass here is only meaningful if this class actually ran.** `-only-testing:` a class that
 /// executes nothing exits 0, and the shape of this change — a suite that now depends on a launch
 /// argument to find its first element — is precisely the shape that goes quietly green by running
@@ -66,7 +72,7 @@ final class OracleUITests: UITestCase {
         // Drawing one must put prose on the screen and say where the words came from. In S1 that is
         // always the device — there is no proxy address in any build until S4.
         let source = app.staticTexts
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Written on your phone")).firstMatch
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Written on this device")).firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: Self.uiTimeout),
                       "The reading did not appear, or did not say it was written locally")
 

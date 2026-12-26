@@ -156,7 +156,7 @@ other plan reaches it. See `docs/decisions/0053`.
 
 The split is a **boundary, not a list**: the shoot classes live in their own target,
 `PocketShootUITests`, so `PocketAll` — which contains `PocketUITests` — has no route
-to them and no plan carries a skip list. It was a skip list until 2026-08-28,
+to them and no plan needs a skip list for them. It was a skip list until 2026-08-28,
 and that is a policy two files have to keep in step: Phase 5 grew one of them and CI
 ran ten shoot classes on a device nothing had staged, surfacing as sixteen assertions
 about missing rows rather than as anything pointing at a plan. `check-manual.py`'s
@@ -198,7 +198,8 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
   When that run passed on the exact tree the merge puts on `main` (merge `main` into the branch
   first, then dispatch), `UI tests` on `main` names it and reports green instead of running the
   suite again (`scripts/ui-suite-passed-on-tree.sh`, `docs/decisions/0377`). `PocketUI` skips
-  `PracticeRunUITests`, which the smoke runs and the suite proves twice more.
+  `PracticeRunUITests`, which the smoke runs and the suite proves twice more, and `OracleUITests`,
+  whose screen nobody can open.
 - **Everywhere:** both jobs test on a pinned simulator, iPhone 16 Pro on iOS 18.5
   (`scripts/ci-simulator.sh`), and each fails if its plan ran no tests (`scripts/assert-tests-ran.sh`).
   A documentation-only change (`**/*.md`, `docs/**`, `LICENSE`) skips lint, build and tests and finishes in
