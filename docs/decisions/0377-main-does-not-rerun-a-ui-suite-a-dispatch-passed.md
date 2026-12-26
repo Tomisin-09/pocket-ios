@@ -1,13 +1,15 @@
 # ADR 0377 — `main` doesn't run the UI suite again on a tree a dispatched run already passed
 
 - **Status:** Accepted — decided with Tomisin, 2026-12-17. Built on `pocket-553-count-the-new-part`.
-- **Date:** 2026-12-17
+- **Date:** 2026-12-17. D5 was added on 2026-12-26.
 - **Amends:** ADR 0294 — D3's "`main` runs `UI tests`, the whole suite, once per merge" now holds
   only when no dispatched run (its D4) passed the suite on the same tree. When one did, the push
   names that run and reports green (D1–D3 here). The smoke, the required job, the check names and
-  the release rule stand. · ADR 0053 — `PocketUI` gains a skip list of one class,
-  `PracticeRunUITests` (D4 here). The other plans, `PocketUI`'s other contents and the target
-  boundary stand.
+  the release rule stand. · ADR 0053 — `PocketUI` gains a skip list: `PracticeRunUITests` (D4 here)
+  and, since 2026-12-26, `OracleUITests` (D5). The other plans, `PocketUI`'s other contents and the
+  target boundary stand.
+- **Amends:** ADR 0211 — **D4**: the Oracle's UI test is kept, and the full run leaves it out (D5 here).
+  **D6**: reopening the door puts it back. Its other decisions stand.
 - **Relates to:** 0133 (`scope` is a `needs:` of the required check, so nothing added to it may fail)
   · 0146 (the retry allowance, unchanged) · 0255 (the release rule this keeps)
 - **Schema:** none.
@@ -67,6 +69,23 @@ pull request. In the full suite its path and its check run twice more:
 
 It never starts a run, so it leaves nothing for a later class to lean on. It took 24 seconds on
 2026-12-16.
+
+**D5 — `PocketUI` skips `OracleUITests` too (Tomisin, 2026-12-26).** Nobody has been able to open the
+Oracle since 0211 shut its door, so the full run was walking a screen no player can reach. That day it
+turned `main` red: #574 had made *your phone* say *this device* in the Oracle's words as well, and the
+test still looked for the old ones. Tomisin thought the test had gone already, with reason. On
+2026-12-17 it and `PracticeRunUITests` were the two offered for skipping, the skipping was agreed, and
+only the other one was taken out (D4).
+
+- **The file stays.** `PocketAll` has no skip list, so `-testPlan PocketAll
+  -only-testing:PocketUITests/OracleUITests` runs it by hand. With `PocketUI` that runs nothing and
+  reports success.
+- **What still runs on every pull request:** `PocketLaunchUITests.testTheOracleIsNotReachableWithoutItsDoor`,
+  which is what keeps the door shut (0211 D5), and the Oracle's 100 unit tests, a fifth of a second
+  together.
+- **When the door reopens, the class comes off the skip list in the same change.**
+
+Its reading log is cleared at every launch, so it leaves nothing for a later class to lean on either.
 
 ## Alternatives
 

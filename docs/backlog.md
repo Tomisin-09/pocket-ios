@@ -1581,10 +1581,11 @@ Worth doing together with that item, and with a shoot run, rather than as a pros
 
 > **⛔ The door is now closed (ADR 0211, 2026-09-10).** The Oracle's tile is drawn `.hidden()` on
 > Home, so no player can reach any of this; the code, the guards and the nine test files all stay in
-> the tree and `OracleUITests` still walks the screen through a launch argument. **This item is what
-> reopens it** — when a drawn reading sounds like something a person would say, `learnRow` loses one
-> condition and `PocketLaunchUITests.testTheOracleIsNotReachableWithoutItsDoor` is deleted. Nothing
-> else has to be rebuilt. Do not reopen the door as a side effect of some other Home change.
+> the tree, and `OracleUITests` still walks the screen through a launch argument when it's run by hand.
+> **This item is what reopens it** — when a drawn reading sounds like something a person would say,
+> `learnRow` loses one condition, `PocketLaunchUITests.testTheOracleIsNotReachableWithoutItsDoor` is
+> deleted, and `OracleUITests` comes off `PocketUI`'s skip list (ADR 0377 D5). Nothing else has to be
+> rebuilt. Do not reopen the door as a side effect of some other Home change.
 
 **S1a is shipped and the prose it produces was rejected on reading it.** D22's shape mirror, D23's
 `OracleFocusGuard`, the span/sitting/step-down derivations and their tests are all in. What came out

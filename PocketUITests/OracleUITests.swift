@@ -26,6 +26,12 @@ import XCTest
 /// and why it launches with `-oracleDoor`. A shelved feature whose tests still run is a feature that
 /// can come back; one whose tests were deleted with its door is a rewrite.
 ///
+/// ### CI's full run leaves it out (ADR 0377 D5)
+///
+/// Nobody can open this screen, so `PocketUI` skips the class. Run it by hand through the plan that has no skip list:
+/// `-testPlan PocketAll -only-testing:PocketUITests/OracleUITests`. With `PocketUI` that runs nothing and says it passed.
+/// The change that reopens the door puts it back.
+///
 /// ⚠ **A pass here is only meaningful if this class actually ran.** `-only-testing:` a class that
 /// executes nothing exits 0, and the shape of this change — a suite that now depends on a launch
 /// argument to find its first element — is precisely the shape that goes quietly green by running

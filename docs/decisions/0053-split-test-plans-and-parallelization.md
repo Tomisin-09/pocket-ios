@@ -9,9 +9,9 @@
 - **Amended by:** ADR 0294 (2026-11-11) — a fifth plan, `PocketSmoke`: the `PocketUITests` target
   narrowed by `selectedTests`, which a pull request runs in place of `PocketUI`. `PocketUI` runs on
   pushes to `main`.
-- **Amended by:** ADR 0377 (2026-12-17) — `PocketUI` skips one class, `PracticeRunUITests`, which
-  stays in `PocketSmoke`: the full suite proves its path twice more. The other plans and the target
-  boundary stand.
+- **Amended by:** ADR 0377 (2026-12-17) — `PocketUI` skips `PracticeRunUITests`, which stays in
+  `PocketSmoke`: the full suite proves its path twice more. Since 2026-12-26 it skips `OracleUITests`
+  too, whose screen nobody can open. The other plans and the target boundary stand.
 - **Amended by:** ADR 0382 (2026-12-21) — a sixth plan, `PocketiPad`: the iPad's own UI tests, which a
   pull request runs on an iPad simulator. They are in `PocketUITests` and skip themselves on an iPhone.
 
