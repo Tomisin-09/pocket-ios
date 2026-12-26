@@ -25,6 +25,9 @@
   recordings' own endings (D6). The brief's 14, their strengths and the tuning stand.
 - **Amends:** ADR 0362 — **D6**: the app ships G5, B♭5 and C6 too, with the medium pick, for a note played
   alone above E5: 29 files, 2.8 MB, about 35 MB in memory. The band's 13, with both picks, are unchanged.
+- **Amended by:** ADR 0414 (2026-12-26) — **D1**: Hear is on the exercise's own card as well, beside *Edit shape*, and one
+  pass of an up-and-back run ends on the note it started from. **D3**: a chord exercise has Hear too, its chords strummed
+  in turn. D2 and D4 to D7 stand.
 - **Relates to:**
   - 0378 D6: the puzzles' guitar, which Hear plays through, each note levelled to a note alone's loudness.
   - 0227 D8: *Name the notes*' sounds stay withdrawn (D7).

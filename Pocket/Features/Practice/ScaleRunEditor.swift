@@ -158,28 +158,26 @@ struct ScaleRunEditor: View {
 
     private var layoutRow: some View {
         LabeledMenuRow(label: "Layout") {
-            Picker("Layout", selection: layoutBinding) {
-                ForEach(run.scale.supportedLayouts) { layout in Text(layout.displayName).tag(layout) }
+            EditorMenu(value: run.layout.displayName, tint: tint) {
+                Picker("Layout", selection: layoutBinding) {
+                    ForEach(run.scale.supportedLayouts) { layout in Text(layout.displayName).tag(layout) }
+                }
             }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .tint(tint)
             .accessibilityLabel("Layout, \(run.layout.displayName)")
         }
     }
 
     private var scalePicker: some View {
-        Picker("Scale", selection: scaleBinding) {
-            // Grouped (ADR 0328 D8): nineteen scales is too long for one flat menu.
-            ForEach(GuitarScale.pickerSections) { section in
-                Section(section.title) {
-                    ForEach(section.items) { scale in Text(scale.displayName).tag(scale) }
+        EditorMenu(value: run.scale.displayName, tint: tint) {
+            Picker("Scale", selection: scaleBinding) {
+                // Grouped (ADR 0328 D8): nineteen scales is too long for one flat menu.
+                ForEach(GuitarScale.pickerSections) { section in
+                    Section(section.title) {
+                        ForEach(section.items) { scale in Text(scale.displayName).tag(scale) }
+                    }
                 }
             }
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .tint(tint)
         .accessibilityLabel("Scale, \(run.scale.displayName)")
     }
 
@@ -187,14 +185,13 @@ struct ScaleRunEditor: View {
     /// rolling groups. Orthogonal to scale/root/box, so it's offered for every layout.
     private var sequenceRow: some View {
         LabeledMenuRow(label: "Sequence") {
-            Picker("Sequence", selection: sequenceBinding) {
-                ForEach(SequencePattern.allCases) { pattern in
-                    Text(pattern.displayName).tag(pattern)
+            EditorMenu(value: run.sequencePattern.displayName, tint: tint) {
+                Picker("Sequence", selection: sequenceBinding) {
+                    ForEach(SequencePattern.allCases) { pattern in
+                        Text(pattern.displayName).tag(pattern)
+                    }
                 }
             }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .tint(tint)
             .accessibilityLabel("Sequence, \(run.sequencePattern.displayName)")
         }
     }

@@ -79,6 +79,9 @@ final class TakePlayback {
 
     func isPlaying(_ take: Recording) -> Bool { player?.isPlaying(take.fileName) ?? false }
 
+    /// Whether a take is playing, whichever it is.
+    var isPlaying: Bool { player?.isRunning ?? false }
+
     /// Play the take from its start, or stop it, as its row in the Takes sheet does.
     func toggle(_ take: Recording) {
         let player = player ?? RecordingPlayer()

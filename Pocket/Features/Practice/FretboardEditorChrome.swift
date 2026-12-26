@@ -159,9 +159,9 @@ struct LabeledMenuRow<Trailing: View>: View {
 /// short value snug against them (the picking-run's base fret / shift counts). Both fire a light haptic
 /// on each step.
 ///
-/// Both widths set the value in **Futura** (ADR 0293). `.compact` was monospace, which the design brief
-/// keeps for times and BPM: on a fret count it made a word like "Off" read as "0ff", in a third face
-/// beside the Futura labels and the menus.
+/// Both widths set the value in **Futura** (ADR 0293), at the menus' size (ADR 0414 D4). `.compact` was
+/// monospace, which the design brief keeps for times and BPM: on a fret count it made a word like "Off" read
+/// as "0ff", in a third face beside the Futura labels and the menus.
 ///
 /// The arrows are **chevrons**, not ∓: minus/plus read as "remove/add a thing" rather than "move
 /// through a list of positions", which is what these actually do (device feedback 2026-07-28). Note the
@@ -210,11 +210,11 @@ struct EditorStepper: View {
         case .expanding:
             // Futura, not the monospace used for numeric readouts: this slot carries prose ("Root on
             // low E · Fret 10"), and mono made it read like code rather than a place on the neck.
-            Text(value).font(.futura(.body, weight: .semibold))
+            Text(value).font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
                 .multilineTextAlignment(.center)
         case .compact:
-            Text(value).font(.futura(.body)).frame(minWidth: 36)
+            Text(value).font(.futura(.subheadline)).frame(minWidth: 36)
                 .foregroundStyle(PocketColor.textPrimary)
         }
     }
@@ -239,14 +239,13 @@ struct RootNotePicker: View {
     private static let noteOrder = [9, 10, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8]
 
     var body: some View {
-        Picker("Root", selection: $pitchClass) {
-            ForEach(Self.noteOrder, id: \.self) { pitchClass in
-                Text(name(pitchClass)).tag(pitchClass)
+        EditorMenu(value: name(pitchClass), tint: tint) {
+            Picker("Root", selection: $pitchClass) {
+                ForEach(Self.noteOrder, id: \.self) { pitchClass in
+                    Text(name(pitchClass)).tag(pitchClass)
+                }
             }
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .tint(tint)
         .accessibilityLabel("Root note, \(accessibilityValue)")
     }
 }

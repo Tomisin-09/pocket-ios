@@ -143,7 +143,7 @@ extension ExerciseRunView {
 
     /// What the drone is turned down by: a take recording through a speaker turns it down (ADR 0360 D2),
     /// the drums keeping their level (ADR 0361 D5).
-    var bandDuck: Float { BandDuck.gain(recording: recorder.isRecording, route: recorder.route) }
+    var bandDuck: Float { recorder.backingGain }
 }
 
 #Preview("Backing") {

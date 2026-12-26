@@ -95,6 +95,18 @@ final class GuitarPhraseTests: XCTestCase {
         XCTAssertEqual(offset, phrase.picks.count, "nothing else is picked")
     }
 
+    /// A chord exercise's Hear (ADR 0414 D3): its own shapes, not the band's of the same chords.
+    func testShapesAreStrummedAsTheyreDrawnOneAfterAnother() {
+        let barreG: [Int?] = [3, 3, 4, 5, 5, 3], highC: [Int?] = [3, 5, 5, 5, nil, nil]
+        let phrase = GuitarPhrase.shapes([barreG, highC])
+        XCTAssertEqual(phrase.picks.prefix(6).map(\.spot), GuitarPhrase.shape(barreG).picks.map(\.spot))
+        XCTAssertEqual(phrase.picks.dropFirst(6).map(\.spot), GuitarPhrase.shape(highC).picks.map(\.spot))
+        XCTAssertEqual(phrase.picks[6].time, GuitarPhrase.chordSeconds, accuracy: 1e-12)
+        XCTAssertEqual(phrase.lifts, [GuitarPhrase.Lift(strings: [4, 5], time: GuitarPhrase.chordSeconds)],
+                       "the strings the second leaves out ring on under it")
+        XCTAssertEqual(GuitarPhrase.shapes([]), GuitarPhrase())
+    }
+
     func testThenPlaysTheNextPhraseFromItsOffset() {
         let joined = GuitarPhrase.note(low).then(.note(high), after: 0.7)
             .then(.interval(low, high, together: true), after: 1.5)

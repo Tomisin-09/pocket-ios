@@ -13,18 +13,10 @@ struct RepeatsRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             LabeledMenuRow(label: "Repeats", info: RunRepeats.info) {
-                Menu {
+                EditorMenu(value: repeats.label, tint: tint) {
                     Picker("Repeats", selection: $repeats) {
                         ForEach(RunRepeats.allCases) { Text($0.label).tag($0) }
                     }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(repeats.label)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .imageScale(.small)
-                    }
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(tint)
                 }
                 .accessibilityLabel("Repeats")
                 .accessibilityValue(repeats.label)

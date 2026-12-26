@@ -189,6 +189,7 @@ struct LoopRunView: View {
             if !running { finishTakeIfNeeded() }   // run stopped ⇒ never leave a take recording
             keepsNoteCard = !running && note.hasWords
         }
+        .onChange(of: recorder.backingGain) { _, gain in model.setSongDuck(gain) }
         .onDisappear { finishTakeIfNeeded(); model.stop(); takePlayback.stop() }
         .endsTakeOnInterruption(finishTakeIfNeeded)
         .reportsUnsavedTake(recorder)

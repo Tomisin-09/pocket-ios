@@ -100,6 +100,9 @@ final class ContinuousLoopPlayer {
     var canShiftDown: Bool { keyShift > KeyShift.sessionRange(song: songShift).lowerBound }
     var canShiftUp: Bool { keyShift < KeyShift.sessionRange(song: songShift).upperBound }
 
+    /// Turn the loop down while a take records it through a speaker, or back up (ADR 0414 D1).
+    func setSongDuck(_ gain: Float) { model.setSongDuck(gain) }
+
     /// Whether audio is cycling — drives the play/stop glyph.
     var isPlaying: Bool { model.isRunning }
     /// True once the loop's audio couldn't be resolved (moved/deleted file) — the sheet says so

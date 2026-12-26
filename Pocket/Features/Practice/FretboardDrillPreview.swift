@@ -47,7 +47,7 @@ struct FretboardDrillPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPlayingOnce = false
     @State private var playOnceOrigin: Date?
-    /// The moment this preview appeared — the origin the free-running walk measures from (below).
+    /// The moment this preview appeared, or its last pass ended: the origin the free-running walk measures from (below).
     @State private var appearedAt: Date?
     /// For a board that plays chords (ADR 0313): where the chord under the hand goes. `nil` puts
     /// `DrillChordLine` over the board; a binding reports the chord instead, for an editor that names it in
@@ -88,15 +88,24 @@ struct FretboardDrillPreview: View {
         }
         .onAppear { if appearedAt == nil { appearedAt = .now } }
         .task(id: playOnceToken) {
-            guard let playOnceToken else { return }
+            guard let playOnceToken else { return endPass() }
             playOnceOrigin = playOnceToken
             isPlayingOnce = true
             // One pass from the walk's own start, which Hear dates to when its sound is heard: a moment after
             // the tap, longer the first time, while the notes load (ADR 0381).
-            let seconds = drill.lengthInBeats * 60.0 / pace + playOnceToken.timeIntervalSinceNow
+            let seconds = drill.onePassInBeats * 60.0 / pace + playOnceToken.timeIntervalSinceNow
             try? await Task.sleep(for: .seconds(max(0.1, seconds)))
-            isPlayingOnce = false
+            guard !Task.isCancelled else { return }     // a newer pass, or a stop, has a task of its own
+            endPass()
         }
+    }
+
+    /// The pass is over: a board that walks by itself goes on from its first note, rather than from wherever its
+    /// walk would have got to by now (ADR 0414 D2).
+    private func endPass() {
+        guard isPlayingOnce else { return }
+        isPlayingOnce = false
+        appearedAt = .now
     }
 
     /// The grid, with the chord under the hand named over it or reported, when the drill plays chords.
@@ -123,7 +132,7 @@ struct FretboardDrillPreview: View {
         guard drill.noteCount > 0 else { return nil }
         if isPlayingOnce, let playOnceOrigin {
             let beats = now.timeIntervalSince(playOnceOrigin) * pace / 60.0
-            return drill.activeNoteIndex(atBeat: beats)
+            return drill.onePassSlot(atBeat: beats)
         }
         let origin = appearedAt ?? now
         let beats = now.timeIntervalSince(origin) * pace / 60.0

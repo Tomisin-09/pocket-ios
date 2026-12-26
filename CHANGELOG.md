@@ -112,6 +112,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it too: an **Away from your instrument** session can hold it beside your loops, a generated block takes
   as many rounds as fill its time, and a goal with note names or intervals offers **New Puzzles
   exercise**. A shared one shows its puzzles before it lands, and a backup brings it back whole.
+- **Hear an exercise before you play it** (ADR 0414). An exercise on the guitar's neck has **Hear** on its card, beside
+  **Edit shape**: it plays the drill once through on the recorded guitar, with the board walking along. A chord
+  exercise's strums each chord in turn and lights the one you're hearing. It stops when you tap it again, start the
+  drill or open anything over it, and it's there in a routine until you press Start. Bass drills and strumming patterns
+  don't have it.
 - **Hear is back in the exercise editors, on the recorded guitar** (ADR 0381). Over the board in Scales,
   Arpeggios, Triads, the warm-up and picking runs and *Draw your own*, **Hear** plays one pass of the drill
   on the guitar the band and the puzzles play, at the pace the board walks (60 BPM, 30 for a broken triad),
@@ -121,7 +126,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   editor, change the drill, leave the app or lock the phone, or a call comes in. Up the high e past the
   12th fret, notes play from new recordings of G5, B♭5 and C6 rather than E5 sped up. A bass exercise has
   no Hear yet. In Triads the bar sits under the chord's name, over the board, so Hear stays put as the walk
-  names each chord.
+  names each chord. With **Up and back** on, Hear and **Watch** end on the note the run started from (ADR 0414).
 - **A transcription follows its loop when the loop is resized** (ADR 0376). Make a loop longer after
   counting it, and the *Transcribe* card says so (*The loop is longer than when you counted it: 3.2 s more
   at the end.*) with **Count the new part**. That opens the count on just the part you added, with a beat
@@ -390,6 +395,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **A take turns the song down** (ADR 0414, amending 0360 D2). Record a take in Active listening, Improvise or the loop trainer
+  with the sound coming out of the speaker, and the song drops to about half as loud while it records, as the metronome's
+  drone and chords do, so it doesn't bury your playing. It comes back up when the take ends. In headphones nothing changes.
+- **Edit shape's rows are all one size** (ADR 0414). Scale, Arpeggio, Root, Layout and Sequence were a size larger than Rhythm
+  and Repeats, and in a different typeface.
 - **Paying once will be £14.99 after the founding window, not £9.99** (ADR 0410). The first 30 days on sale are still £0.99 a
   month or £4.99 once, and the monthly after them is still £2.99. Whoever has the plan by then keeps their price.
 - **The lock screen says which exercise you're playing** (ADR 0402). It used to say *Metronome* for every one of them. Now it
@@ -649,6 +659,15 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A long strumming pattern no longer pushes the screen off its sides** (ADR 0414). Sixteenths in 6/8 did at any text size, and
+  every pattern did at the largest. The arrows now draw in to fit.
+- **At the largest text sizes, an exercise card's title and buttons no longer break in the middle of a word**, and the tempo
+  ruler's names and numbers no longer run over its marks (ADR 0414).
+- **Update is in reach while you type a song's notes** (ADR 0414). The keyboard's ✓ lay over half of it and took the tap.
+- **A bass arpeggio no longer offers Octaves** (ADR 0414). It always plays its two octaves, whatever the row said.
+- **Names on the tempo ruler don't run into each other** (ADR 0414). *Larghetto*, a few steps before *Adagio*, is left off it.
+  The line under the number still says it.
+- **A progression someone sends you lines its chords up along the top** (ADR 0414), where one held for two bars stood higher.
 - **Your first reminder rings** (ADR 0409). Switching on **Remind me** for the first time brings up iOS's question about
   notifications, and iOS had thrown the reminder away before you could answer. So nothing rang, even after **Allow**, until
   you next opened that routine or changed its days or time. One you set while notifications were off was lost the same way.
@@ -1001,6 +1020,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   theme and look.
 
 ### Changed — build and CI
+- **CI's time limits go up before they're hit** (ADR 0414 D6): the required job's from 30 to 45 minutes, and the full UI run's
+  from 180 to 240. On 2026-12-25 a required job that passed took 29, and a full run that passed took 149.
 - **A check that older files still open** (ADR 0391). `scripts/check-archive.py` fails when a field added to
   anything the app decodes would stop an older backup, or a file somebody sent, from opening. It runs every
   time, in the pre-push hook and in the required job, takes about a second and needs only Python.

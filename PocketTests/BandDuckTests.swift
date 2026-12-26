@@ -11,6 +11,12 @@ final class BandDuckTests: XCTestCase {
         XCTAssertEqual(BandDuck.gain(recording: false, route: .speakerBleed), 1, "no take, no change")
     }
 
+    /// A song under a take on a loop reads the same rule (ADR 0414 D1), through the controller that records it.
+    @MainActor
+    func testNothingIsTurnedDownUntilATakeRecords() {
+        XCTAssertEqual(RecordingController().backingGain, 1)
+    }
+
     func testItTurnsDownTenDecibels() {
         XCTAssertEqual(20 * log10(Double(BandDuck.gain)), -10, accuracy: 1e-6)
     }

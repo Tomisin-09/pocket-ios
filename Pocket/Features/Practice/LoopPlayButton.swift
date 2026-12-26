@@ -14,6 +14,7 @@ enum LoopTransport {
             player.toggle()
         } else {
             recorder?.beginArmedTake()
+            player.setSongDuck(recorder?.backingGain ?? 1)      // before anything sounds (ADR 0414 D1)
             player.toggle()
         }
     }

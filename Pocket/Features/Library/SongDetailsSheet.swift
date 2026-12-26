@@ -180,6 +180,9 @@ struct SongDetailsSheet: View {
                         .fontWeight(.semibold)
                         .disabled(draftComment == song.comment)
                 }
+                // Clear of the keyboard's ✓, which floats at the screen's edge just over the keyboard, where this
+                // row stands while you type: it lay over half of Update, and took the tap (ADR 0414 D5).
+                .padding(.trailing, KeyboardAccessoryPlacement.side)
                 // Without a style of their own, a tap on either of two buttons in a form's row fires both, so
                 // Cancel saved the notes and Update closed the editor before they were.
                 .buttonStyle(.borderless)

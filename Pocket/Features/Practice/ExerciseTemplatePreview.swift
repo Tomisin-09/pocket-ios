@@ -26,57 +26,115 @@ struct StrumPatternPreview: View {
 struct FretboardExercisePreview: View {
     let drill: FretboardDrill
     var editShape: (() -> Void)?
+    /// What **Hear** plays through (ADR 0414 D3): the exercise screen's own, or `nil` where the drill is only looked at.
+    var player: HearPlayer?
+    /// When Hear's pass starts to be heard, which the board walks from.
+    @State private var playToken: Date?
     @AppStorage("fretboardLabelMode") private var storedLabelMode = FretLabelMode.none.rawValue
     private var labelMode: FretLabelMode { FretLabelMode(rawValue: storedLabelMode) ?? .none }
 
     var body: some View {
-        TemplatePreviewCard(title: "Fretboard", editShape: editShape) {
-            FretboardDrillPreview(drill: drill, tint: PocketColor.practice, labelMode: labelMode)
+        TemplatePreviewCard(title: "Fretboard", editShape: editShape, hear: hear) {
+            FretboardDrillPreview(drill: drill, tint: PocketColor.practice, labelMode: labelMode,
+                                  playOnceToken: playToken)
         }
+        .hearsAlong(player, drill: drill, playToken: $playToken)
+    }
+
+    /// None on the bass neck, which has no recordings (ADR 0381 D1).
+    private var hear: ShapeCardHear? {
+        guard let player, FretboardHearButton.offers(drill) else { return nil }
+        return ShapeCardHear(player: player, what: "the run", hint: "Plays the notes on a guitar, with the board",
+                             isEnabled: drill.notes.contains { $0 != nil }) { player.toggle(drill) }
     }
 }
 
-/// A static chord-progression card: the sequence of chord diagrams the drill changes through, so you
-/// read the whole progression before you press Start. The first chord shows active; the rest preview.
+/// A chord-progression card: the sequence of chord diagrams the drill changes through, so you read the whole
+/// progression before you press Start. The first chord shows active; the rest preview. **Hear** strums each in turn,
+/// and the one sounding shows active (ADR 0414 D3).
 struct ChordProgressionPreview: View {
     let progression: ChordProgression
     var editShape: (() -> Void)?
+    /// What **Hear** plays through, or `nil` where the chords are only looked at.
+    var player: HearPlayer?
+    /// The chord sounding, while Hear plays them.
+    @State private var sounding: Int?
 
     var body: some View {
-        TemplatePreviewCard(title: "Chord progression", editShape: editShape) {
-            ChordRowPreview(progression: progression)
+        TemplatePreviewCard(title: "Chord progression", editShape: editShape, hear: hear) {
+            ChordRowPreview(progression: progression, sounding: sounding)
+        }
+        .task(id: player?.startedAt) { await light(from: player?.startedAt) }
+        .onChange(of: progression) { player?.stop() }
+        .closesWhenUnseen(player)
+    }
+
+    /// None for bass chords, which have no recordings (ADR 0381 D3).
+    private var hear: ShapeCardHear? {
+        guard let player, !progression.changes.isEmpty,
+              !progression.changes.contains(where: \.voicing.isBass) else { return nil }
+        return ShapeCardHear(player: player, what: "the chords", hint: "Strums each chord on a guitar") {
+            player.toggle(progression)
+        }
+    }
+
+    /// Light each chord as its strum is heard, the last until it has rung out, and none once Hear stops.
+    private func light(from start: Date?) async {
+        guard let start else {
+            sounding = nil
+            return
+        }
+        for index in progression.changes.indices {
+            let wait = start.timeIntervalSinceNow + Double(index) * GuitarPhrase.chordSeconds
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard !Task.isCancelled else { return }
+            sounding = index
         }
     }
 }
 
-/// A progression's chords in a row, in order, the first shown active: the set-up half of both chord cards. On a
-/// phone it scrolls; across an iPad's card the chords take the width between them, as tall as they play
-/// (`RunShapeSize.chordWidth`, ADR 0382 D4).
+/// A progression's chords in a row, in order, the first shown active until Hear plays another: the set-up half of both
+/// chord cards. On a phone it scrolls, and follows Hear along; across an iPad's card the chords take the width between
+/// them, as tall as they play (`RunShapeSize.chordWidth`, ADR 0382 D4).
 private struct ChordRowPreview: View {
     let progression: ChordProgression
     /// Whether the strumming lane shares the card, and its height.
     var withLane = false
+    /// The chord Hear is playing.
+    var sounding: Int?
     @Environment(\.runShapeSize) private var size
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let height = size.isInPanes ? size.chordsHeight(withLane: withLane) : nil
         let width = size.chordWidth(count: progression.changes.count, rowHeight: height ?? RunShapeSize.leastChords)
         // Across the card's own padding, so a dot on the first chord's outside string is drawn whole.
         let margin = size.isInPanes ? RunPanes.cardPadding : 0
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: RunShapeSize.chordSpacing) {
-                ForEach(Array(progression.changes.enumerated()), id: \.offset) { index, change in
-                    ChordDiagramView(voicing: change.voicing, isActive: index == 0, tint: PocketColor.practice)
-                        .frame(width: width)
+        ScrollViewReader { row in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: RunShapeSize.chordSpacing) {
+                    ForEach(Array(progression.changes.enumerated()), id: \.offset) { index, change in
+                        ChordDiagramView(voicing: change.voicing, isActive: index == (sounding ?? 0),
+                                         tint: PocketColor.practice)
+                            .frame(width: width)
+                            .id(Self.place(index))
+                    }
+                }
+                .padding(.vertical, 2)
+                .frame(minWidth: size.width, minHeight: height)
+            }
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .onChange(of: sounding) { _, now in
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                    row.scrollTo(Self.place(now ?? 0), anchor: .center)
                 }
             }
-            .padding(.vertical, 2)
-            .frame(minWidth: size.width, minHeight: height)
         }
-        .contentMargins(.horizontal, margin, for: .scrollContent)
         .padding(.horizontal, -margin)
         .frame(height: height ?? RunShapeSize.leastChords)
     }
+
+    private static func place(_ index: Int) -> String { "chord.\(index)" }
 }
 
 /// A static strum-groove-over-chords card: the strum lane above the chord sequence it plays over, so

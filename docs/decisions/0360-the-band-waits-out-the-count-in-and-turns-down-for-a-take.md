@@ -8,6 +8,8 @@
 - **Date:** 2026-12-12
 - **Amends:** ADR 0353 (D6's *a ramp's count-in doesn't hold it back* is reversed: the drone waits the
   count-in out, D1)
+- **Amended by:** ADR 0414 (2026-12-26) — **D2**: a song under a take on a loop turns down as well, by the same rule
+  and as far. The drone and the chords are as they were.
 - **Relates to:** 0358 (its chords were meant to come in on bar 1, after the count-in, and came in on
   the first downbeat instead: D1 makes them do what it said) · 0048 and 0052 (the ramp's count-in and
   where it ends) · 0325 (the timeline, which now marks the count-in's beats) · 0287 and 0069 (a take is

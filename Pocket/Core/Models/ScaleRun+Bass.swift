@@ -16,6 +16,7 @@ extension ScaleRun {
                               rootPitchClass: rootPitchClass,
                               openMidi: instrument.engineOpenMidi,
                               keySpelling: keySpelling)
+            .comingHome(resting: homing.bassSequence(openMidi: instrument.engineOpenMidi).count)
             .resting(repeats, beatsPerBar: beatsPerBar)
     }
 

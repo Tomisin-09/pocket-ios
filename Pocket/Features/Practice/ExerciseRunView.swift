@@ -84,6 +84,8 @@ struct ExerciseRunView: View {
     @State var measure = RunScreenMeasure()
     /// Plays the last take from the right pane, on an iPad on its side.
     @State var takePlayback = TakePlayback()
+    /// What the shape card's **Hear** plays through (ADR 0414 D3). It makes its engine on the first tap.
+    @State var hear = HearPlayer()
 
     /// The persistable setup as it stands now — what Start / Save would write. Its holds are the bars as
     /// they stand; a save writes them read in whole phrases of the drill (ADR 0367 D6).
@@ -102,6 +104,12 @@ struct ExerciseRunView: View {
     var reach: Int { targetOverride ?? autoReach }
 
     var isRunning: Bool { engine.transport != .stopped }
+
+    /// Whether a sheet is up over the shape's card.
+    private var isCovered: Bool {
+        showingShape || showingBacking || showSettings || showingDetail || showingJournal || showingQuickNote
+            || showingTakes
+    }
 
     /// What the exercise is called, on the screen and off it.
     private var shownName: String { exercise.name.isEmpty ? "Exercise" : exercise.name }
@@ -198,6 +206,7 @@ struct ExerciseRunView: View {
             if !running { finishTakeIfNeeded() }   // run stopped ⇒ never leave a take recording
         }
         .onDisappear { finishTakeIfNeeded(); engine.stop(); takePlayback.stop() }
+        .hearTakesTurns(hear, with: takePlayback, isCovered: isCovered)
         .endsTakeOnInterruption(finishTakeIfNeeded)
         .reportsUnsavedTake(recorder)
         .sheet(isPresented: $showingJournal) {

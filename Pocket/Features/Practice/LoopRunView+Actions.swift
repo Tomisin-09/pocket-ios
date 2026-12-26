@@ -100,6 +100,7 @@ extension LoopRunView {
         // `.playAndRecord` with no audio in flight (no mid-play glitch — device feedback 2026-07-17).
         // The count-in has already run, so the take is the playing only, not the lead-in.
         recorder.beginArmedTake()
+        model.setSongDuck(recorder.backingGain)     // before anything sounds (ADR 0414 D1)
         model.start(ramp: routine)
         haptic(.medium)
     }

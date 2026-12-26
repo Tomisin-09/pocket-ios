@@ -137,6 +137,10 @@ struct FretboardDrill: Codable, Equatable {
     /// three at once and holds them. `activeNoteIndex` is unchanged; a companion is lit with its slot.
     /// `nil` for every drill that plays one note at a time. **Transient — never encoded**.
     var companions: [[FretNote]]?
+    /// The slots that bring one pass home (ADR 0414 D2): an up-and-back run going straight on leaves its
+    /// first note off the end, and Hear plays it. `nil` for a run that already ends where it should.
+    /// **Transient — never encoded**.
+    var homeSlots: Range<Int>?
 
     init(notesPerBeat: Int,
          notes: [FretNote?],
@@ -164,10 +168,10 @@ struct FretboardDrill: Codable, Equatable {
         self.companions = companions
     }
 
-    /// Explicit keys so `noteGroups`, `openMidi`, `keySpelling`, `shadedFrets`, `chords` and `companions`
-    /// (transient render artifacts) are **excluded** from the encoded shape — no persisted-blob change, no migration. Every other field
-    /// codes and decodes exactly as the synthesized conformance did before; the transients decode to
-    /// their `nil` default.
+    /// Explicit keys so `noteGroups`, `openMidi`, `keySpelling`, `shadedFrets`, `chords`, `companions` and
+    /// `homeSlots` (transient render artifacts) are **excluded** from the encoded shape — no persisted-blob
+    /// change, no migration. Every other field codes and decodes exactly as the synthesized conformance did
+    /// before; the transients decode to their `nil` default.
     private enum CodingKeys: String, CodingKey {
         case version, notesPerBeat, notes, stringCount, rootPitchClass, lengths
     }

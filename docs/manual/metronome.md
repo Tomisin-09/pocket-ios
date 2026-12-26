@@ -105,7 +105,7 @@ Four ways, all driving the same number:
 - **− and +** either side of the readout nudge it by one. Hold either and it repeats, accelerating as
   you hold.
 - **The tape** under the number is a ruler of tempos, 30 to 300, with the Italian names written where
-  each one starts. Drag it sideways and the tempo follows, one step at a time: drag left for faster,
+  each one starts, where there's room for them. Drag it sideways and the tempo follows, one step at a time: drag left for faster,
   as if pulling the faster tempos towards the middle line.
 - **TAP** sits beside **Start**, under your thumb. Tap the beat four or five times and the tempo
   follows. Leave it a couple of seconds and the next tap starts a fresh measurement rather than

@@ -38,11 +38,14 @@ final class PracticeAudioEngine {
     /// Internal for the `+Interruption` split, which sets it.
     @ObservationIgnored var sessionNeedsReassert = false
 
-    private let engine = AVAudioEngine()
+    /// Internal (not `private`) so a test can render it offline.
+    let engine = AVAudioEngine()
     let player = AVAudioPlayerNode()
-    /// Owns the time-stretching unit, its rate and its latency (ADR 0140). Read by the metronome
-    /// split for the rate; engine-internal otherwise.
+    /// The time-stretching unit, its rate and its latency (ADR 0140). The metronome split reads the rate.
     let stretcher = TimeStretcher()
+    /// The song's own level, before the click joins it: a take through a speaker turns it down (`+Duck`).
+    let songLevel = AVAudioMixerNode()
+    @ObservationIgnored var songDuck: Float = 1
 
     /// Metronome (ADR 0026): a click voice on this same engine, sample-locked to the (possibly
     /// time-stretched) song. `metronomeBeats` is the grid in *source* seconds; the click follows
@@ -68,8 +71,7 @@ final class PracticeAudioEngine {
     /// Invalidates the in-flight straight-through segment's completion across
     /// stop/seek/loop changes so a stale "reached end" can't reset state.
     private var generation = 0
-    /// Advances the playhead once per display frame (ADR 0054) — vsync-aligned, so
-    /// it glides instead of stepping at the metronome timer's sub-refresh cadence.
+    /// Advances the playhead once per display frame (ADR 0054), so it glides rather than stepping with the timer.
     private var playheadTicker: DisplayLinkTicker?
     /// Metronome click-scheduling refresh. Kept on a plain `Timer` (audio scheduling
     /// doesn't need display rate; its horizon covers this interval).
@@ -87,8 +89,7 @@ final class PracticeAudioEngine {
     let crossfadeSeconds: TimeInterval = 0.015
 
     init() {
-        engine.attach(player)
-        engine.attach(stretcher.node)
+        for node in [player, stretcher.node, songLevel] { engine.attach(node) }
         clickVoice.attach(to: engine)
         // Headroom for song + click (ADR 0140 §5). Both land on this mixer, and it's their *sum* that
         // clips — so the trim goes on the sum, which also leaves the voiced song-to-click balance
@@ -110,7 +111,8 @@ final class PracticeAudioEngine {
         totalFrames = audioFile.length
         duration = AudioMath.framesToSeconds(Int(totalFrames), sampleRate: sampleRate)
         engine.connect(player, to: stretcher.node, format: format)
-        engine.connect(stretcher.node, to: engine.mainMixerNode, format: format)
+        engine.connect(stretcher.node, to: songLevel, format: format)
+        engine.connect(songLevel, to: engine.mainMixerNode, format: format)
         configureSession()
     }
 

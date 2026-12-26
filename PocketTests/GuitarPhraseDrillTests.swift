@@ -92,7 +92,8 @@ final class GuitarPhraseDrillTests: XCTestCase {
 
     func testHearPlaysOnePassAtThePaceTheBoardWalksAndLetsGoAsTheWalkEnds() {
         let scale = ScaleRun.aMinorPentatonic.expanded(instrument: .guitar, beatsPerBar: 4)
-        XCTAssertEqual(FretboardHearButton.seconds(scale), scale.lengthInBeats, accuracy: 1e-9, "a beat a second")
+        XCTAssertEqual(FretboardHearButton.seconds(scale), scale.lengthInBeats + 1 / Double(scale.notesPerBeat),
+                       accuracy: 1e-9, "a beat a second, up, back and home (ADR 0414 D2)")
         let broken = TriadRun.starter.expanded(beatsPerBar: 4)
         XCTAssertEqual(FretboardDrillPreview.bpm(for: broken), 30)
         XCTAssertEqual(FretboardHearButton.seconds(broken), broken.lengthInBeats * 2, accuracy: 1e-9,

@@ -125,6 +125,9 @@ struct ContinuousLoopControls: View {
             .padding(.top, 4)
         }
         .animation(.easeInOut(duration: 0.2), value: recorder?.state)
+        // A take that ends while the loop plays on brings it back up (ADR 0414 D1). Starting one turns it down in
+        // `LoopTransport`, before the loop sounds.
+        .onChange(of: recorder?.backingGain ?? 1) { _, gain in player.setSongDuck(gain) }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
         .listRowBackground(Color.clear)

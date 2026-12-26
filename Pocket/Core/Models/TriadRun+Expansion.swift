@@ -220,7 +220,16 @@ extension TriadRun {
                               shadedFrets: placement == .stayInFrets ? fretRange : nil,
                               chords: chords,
                               companions: together ? companions : nil)
+            .comingHome(resting: homingSlotCount(beatsPerBar: beatsPerBar))
             .resting(playedRepeats, beatsPerBar: beatsPerBar)
+    }
+
+    /// How many slots the run plays when it comes home to its first chord, as it does before a rest (ADR 0367
+    /// D2). A progression's order is the music, so it never goes back.
+    private func homingSlotCount(beatsPerBar: Int) -> Int {
+        var homing = self
+        if playedProgression == nil, !repeats.rests { homing.repeats = .onBeatOne }
+        return homing.placed().reduce(0) { $0 + slotCount(for: $1.chord, beatsPerBar: beatsPerBar) }
     }
 
     /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to in a bar of
