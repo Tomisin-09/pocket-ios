@@ -48,7 +48,7 @@ enum PracticeReminderPlan {
     }
 
     /// One notification request to hand the system — a single weekday's repeating appointment.
-    struct Request: Equatable {
+    struct Request: Hashable {
         let identifier: String
         let weekday: Int
         let hour: Int
@@ -128,13 +128,18 @@ enum PracticeReminderPlan {
                            weekday: $0, hour: schedule.hour, minute: schedule.minute) }
     }
 
-    /// The routines whose reminder is on and isn't all with iOS, going by what it's holding (ADR 0409 D1). A routine whose
-    /// reminder is off, or has no days, is never one: there's nothing it should be holding.
-    static func missing(_ schedules: [UUID: Schedule], pending: [String]) -> Set<UUID> {
-        let pending = Set(pending)
-        return Set(schedules.filter { uid, schedule in
-            !pending.isSuperset(of: requests(for: schedule, routineUID: uid).map(\.identifier))
-        }.keys)
+    /// The routines iOS isn't holding the right requests for (ADR 0409 D1). One it should have is missing, or it has one it
+    /// shouldn't: at a time since changed, on a day since unticked, or for a reminder that's off or a routine with none.
+    static func outOfStep(_ schedules: [UUID: Schedule], pending: [Request]) -> Set<UUID> {
+        var held: [UUID: Set<Request>] = [:]
+        for request in pending {
+            guard let uid = routineUID(fromIdentifier: request.identifier) else { continue }
+            held[uid, default: []].insert(request)
+        }
+        return Set(schedules.keys).union(held.keys).filter { uid in
+            let wanted = schedules[uid].map { requests(for: $0, routineUID: uid) } ?? []
+            return held[uid, default: []] != Set(wanted)
+        }
     }
 
     /// The next instant this schedule fires, or `nil` when it never will.

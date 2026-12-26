@@ -20,7 +20,7 @@ struct PocketApp: App {
     // screen's reminder row and by Settings ▸ Practice. Its launch sweep (D3) runs from `HomeView`,
     // which is where a `ModelContext` to resolve routines against is; the same sweep clears the
     // retired trial reminder (ADR 0237 D5). It reads whether iOS allows notifications each time the app
-    // comes forward, below, and gives iOS whatever it dropped while it didn't (ADR 0409).
+    // comes forward, below, and has iOS hold the reminders that are on and no others (ADR 0409).
     @State private var practiceReminder: PracticeReminder
 
     // Red Moon's plan (ADR 0256 D9): the one type that talks to the App Store, created once for the

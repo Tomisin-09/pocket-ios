@@ -4,7 +4,8 @@ import XCTest
 @testable import Pocket
 
 /// iOS as it was found to be (ADR 0409, measured on iOS 18.5 and 26.5). It takes every request it's handed, and it keeps only
-/// the ones handed to it while it may notify. It says nothing about the rest.
+/// the ones handed to it while it may notify. It says nothing about the rest. While it may not, it hides the ones it has and
+/// lets go of none, and once it may again it has them all, as they were.
 @MainActor
 final class StandInForIOS: ReminderCentre {
     var says: NotificationPermission
@@ -32,14 +33,18 @@ final class StandInForIOS: ReminderCentre {
         return says
     }
 
-    func pending() async -> [String] { Array(held.keys) }
+    func pending() async -> [PracticeReminderPlan.Request] {
+        says == .granted ? held.values.map(PracticeReminderPlan.Request.init) : []
+    }
 
     func add(_ request: UNNotificationRequest) {
         handed += 1
         if says == .granted { held[request.identifier] = request }
     }
 
-    func remove(_ identifiers: [String]) { identifiers.forEach { held[$0] = nil } }
+    func remove(_ identifiers: [String]) {
+        if says == .granted { identifiers.forEach { held[$0] = nil } }
+    }
 
     /// What it would show for a routine, by weekday.
     func waiting(for routine: UUID) -> [Int: String] {
@@ -159,6 +164,42 @@ final class RemindersReachIOSTests: XCTestCase {
         await reminder.look()
         XCTAssertEqual(reminder.permission, .granted)
         XCTAssertEqual(iOS.waiting(for: chords).count, 2)
+    }
+
+    /// iOS has them all back once notifications are on again: the one moved in the meantime at its old time, the one switched
+    /// off, and the one whose routine was deleted.
+    func testWhatChangedWhileTheyWereOffIsPutRightOnComingBack() async throws {
+        let iOS = StandInForIOS(says: .granted), reminder = try makeReminder(iOS), bends = UUID()
+        library[bends] = ("Bends", 2)
+        for routine in [chords, scales, bends] { await switchOn(reminder, routine)?.value }
+        iOS.says = .denied
+        await reminder.look()
+        reminder.setSchedule(.init(isOn: true, weekdays: [4], hour: 19, minute: 15), for: chords,
+                             name: "Chords", blockCount: 4)
+        reminder.setSchedule(.init(isOn: false, weekdays: [2, 4], hour: 18, minute: 30), for: scales,
+                             name: "Scales", blockCount: 1)
+        reminder.cancel(routineUID: bends)
+        library[bends] = nil
+        await reminder.look()
+        XCTAssertEqual(iOS.held.count, 6, "it let go of one while they were off: the stand-in is wrong")
+        iOS.says = .granted
+        await reminder.look()
+        XCTAssertEqual(iOS.waiting(for: chords), [4: "Chords, 4 blocks, 19:15"])
+        XCTAssertEqual(iOS.waiting(for: scales), [:], "it's off")
+        XCTAssertEqual(iOS.waiting(for: bends), [:], "its routine has gone")
+    }
+
+    /// Started with its settings out of reach, Red Moon has nothing stored for a reminder that iOS still holds. Its routine is
+    /// there, so nobody has taken it away.
+    func testOneWithNothingStoredForItIsLeftWhileItsRoutineIsThere() async throws {
+        let iOS = StandInForIOS(says: .granted)
+        await switchOn(try makeReminder(iOS), chords)?.value
+        let started = try makeReminder(iOS)     // each has settings of its own, and this one's are empty
+        await started.look()
+        XCTAssertEqual(iOS.waiting(for: chords).count, 2)
+        library[chords] = nil
+        await started.look()
+        XCTAssertEqual(iOS.waiting(for: chords), [:], "its routine has gone")
     }
 
     /// Coming back hands over what iOS is missing and nothing else: not what it's holding already, not one that's off, and not

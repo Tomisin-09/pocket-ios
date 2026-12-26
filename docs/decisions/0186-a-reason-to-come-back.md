@@ -5,9 +5,11 @@
   and 0406 below.
 - **Date:** 2026-09-01 (proposed, `pocket-290-a-reason-to-come-back`); built 2026-09-02
   (`pocket-291-practice-reminder`)
-- **Amended by:** ADR 0409 (2026-12-25) — **D4**: iOS's side is behind a protocol, `ReminderCentre`, and the `Bool` is gone.
-  **D5**: a request handed over before anybody has answered is dropped by iOS without a word, so whatever's missing is handed
-  over once it's allowed. A question nobody answered counts as a no, and the note offers to ask again.
+- **Amended by:** ADR 0409 (2026-12-25) — **D3**: a request can't be taken from iOS while notifications are off, so a deleted
+  routine's is taken back once they're on again, not only by the launch sweep. **D4**: iOS's side is behind a protocol,
+  `ReminderCentre`, and the `Bool` is gone. **D5**: a request handed over before anybody has answered is dropped by iOS without
+  a word, so whatever's missing is handed over once it's allowed. A question nobody answered counts as a no, and the note offers
+  to ask again.
 - **Amended by:** ADR 0406 (2026-12-25) — **D8–D10**: the reminder's own widget is built, on the plan, with D10's lock. It
   carries the days and the time, not the next date, and shows a reminder until an hour after its time. D1 holds there too: the
   widget isn't told whether anybody practised.

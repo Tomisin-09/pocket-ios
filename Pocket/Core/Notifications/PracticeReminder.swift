@@ -133,7 +133,8 @@ final class PracticeReminder {
         return stored
     }
 
-    /// Whether any routine has a reminder switched on. With none, there's nothing to ask iOS about.
+    /// Whether any routine has a reminder switched on — drives the Settings row's summary, without
+    /// that row needing to know how schedules are stored.
     func hasAnyReminder() -> Bool {
         schedules.values.contains(where: \.isOn)
     }
@@ -180,9 +181,7 @@ final class PracticeReminder {
     func cancel(routineUID: UUID) {
         schedules.removeValue(forKey: routineUID)
         defaults.removeObject(forKey: storageKey(routineUID))
-        centre?.remove(PracticeReminderPlan.weekdayRange.map {
-            PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
-        })
+        takeBack(routineUID)
     }
 
     /// **The sweep that actually holds** (ADR 0186 D3). Drops every pending request whose routine no
@@ -207,7 +206,7 @@ final class PracticeReminder {
         guard let centre else { return }
         // The same pass clears the retired trial reminder (ADR 0237 D5): this is already a place that asks the
         // system what it is still holding, on every launch.
-        let stale = PracticeReminderPlan.staleIdentifiers(pending: await centre.pending(),
+        let stale = PracticeReminderPlan.staleIdentifiers(pending: await centre.pending().map(\.identifier),
                                                           liveRoutineUIDs: liveRoutineUIDs)
         guard !stale.isEmpty else { return }
         centre.remove(stale)
@@ -222,7 +221,7 @@ final class PracticeReminder {
         let said = await centre.permission()
         guard !isAsking else { return }     // `ask` is about to know better
         permission = said
-        await handOver()
+        await bringIntoStep()
     }
 
     /// **Ask iOS, where it would still ask** (ADR 0186 D5): as the player switches a reminder on, and from the note over one
@@ -238,22 +237,32 @@ final class PracticeReminder {
         return Task {
             permission = await centre.ask()
             isAsking = false
-            await handOver()
+            await bringIntoStep()
         }
     }
 
-    /// **Give iOS every reminder that's on and that it isn't holding.**
+    /// **Have iOS hold every reminder that's on, and no other.**
     ///
-    /// It takes a request whenever it's handed one, without an error, and keeps it only if it may notify at the time. So the
-    /// first reminder anybody set, handed over as the switch went on and before they had tapped Allow, was dropped, and
+    /// It keeps a request only if it may notify at the time it's handed over, and iOS 18 and 26 don't even report an error. So
+    /// the first reminder anybody set, handed over as the switch went on and before they had tapped Allow, was dropped, and
     /// didn't ring until its routine was next opened. One set while notifications were off went the same way.
-    private func handOver() async {
-        guard let centre, permission == .granted, hasAnyReminder() else { return }
+    ///
+    /// It won't give one back while they're off, either, and doesn't say so. One switched off or moved in the meantime was
+    /// there again at its old time once notifications were on.
+    private func bringIntoStep() async {
+        guard let centre, permission == .granted else { return }
         let pending = await centre.pending()
-        for uid in PracticeReminderPlan.missing(schedules, pending: pending) {
-            // Gone from the library is `reconcile`'s to clear up.
-            guard let material = material(uid) else { continue }
-            refresh(routineUID: uid, name: material.name, blockCount: material.blockCount)
+        for uid in PracticeReminderPlan.outOfStep(schedules, pending: pending) {
+            let material = material(uid)
+            if schedule(for: uid).isOn {
+                // On, and gone from the library, is `reconcile`'s to clear up.
+                guard let material else { continue }
+                refresh(routineUID: uid, name: material.name, blockCount: material.blockCount)
+            } else if schedules[uid] != nil || material == nil {
+                // It was switched off, or its routine deleted. One with nothing stored and its routine still there is left:
+                // the settings may not have been readable when Red Moon started, and nobody took it away.
+                takeBack(uid)
+            }
         }
     }
 
@@ -266,9 +275,7 @@ final class PracticeReminder {
         guard let centre else { return }
         // Clear every weekday first, so a day the player just unticked goes away without this having
         // to work out which days changed.
-        centre.remove(PracticeReminderPlan.weekdayRange.map {
-            PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
-        })
+        takeBack(routineUID)
 
         for request in PracticeReminderPlan.requests(for: schedule, routineUID: routineUID) {
             var components = DateComponents()
@@ -284,6 +291,13 @@ final class PracticeReminder {
                                                               routineUID: routineUID),
                                              trigger: trigger))
         }
+    }
+
+    /// Have iOS let go of a routine's requests, whichever days they're for.
+    private func takeBack(_ routineUID: UUID) {
+        centre?.remove(PracticeReminderPlan.weekdayRange.map {
+            PracticeReminderPlan.identifier(routineUID: routineUID, weekday: $0)
+        })
     }
 
     /// **Future tense, names the material, never narrates the player** (ADR 0186 D7).

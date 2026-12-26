@@ -9,8 +9,8 @@ protocol ReminderCentre {
     func permission() async -> NotificationPermission
     /// Ask, where iOS would still ask. What it says afterwards.
     func ask() async -> NotificationPermission
-    /// The identifier of every request it's holding.
-    func pending() async -> [String]
+    /// Every request it's holding. None while notifications are off, though it hasn't let go of them (ADR 0409 D1).
+    func pending() async -> [PracticeReminderPlan.Request]
     func add(_ request: UNNotificationRequest)
     func remove(_ identifiers: [String])
 }
@@ -26,7 +26,7 @@ struct SystemReminderCentre: ReminderCentre {
 
     func ask() async -> NotificationPermission { await NotificationAuthorization.request() }
 
-    func pending() async -> [String] { await Self.pendingIdentifiers() }
+    func pending() async -> [PracticeReminderPlan.Request] { await Self.pendingRequests() }
 
     func add(_ request: UNNotificationRequest) { UNUserNotificationCenter.current().add(request) }
 
@@ -34,7 +34,16 @@ struct SystemReminderCentre: ReminderCentre {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
     }
 
-    private nonisolated static func pendingIdentifiers() async -> [String] {
-        await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+    private nonisolated static func pendingRequests() async -> [PracticeReminderPlan.Request] {
+        await UNUserNotificationCenter.current().pendingNotificationRequests().map(PracticeReminderPlan.Request.init)
+    }
+}
+
+extension PracticeReminderPlan.Request {
+    /// One as iOS has it. Anything of Red Moon's that isn't a weekday's reminder has a name and no time.
+    init(_ held: UNNotificationRequest) {
+        let time = (held.trigger as? UNCalendarNotificationTrigger)?.dateComponents
+        self.init(identifier: held.identifier,
+                  weekday: time?.weekday ?? 0, hour: time?.hour ?? 0, minute: time?.minute ?? 0)
     }
 }

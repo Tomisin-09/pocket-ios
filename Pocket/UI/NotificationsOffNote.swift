@@ -30,9 +30,13 @@ struct NotificationsOffNote: View {
     /// reassurances.
     let message: String
     @Environment(PracticeReminder.self) private var practiceReminder
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // At the largest sizes the bell goes above: beside it, *notifications* broke in the middle of the word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                                  : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
             Image(systemName: "bell.slash.fill")
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.practice)
@@ -44,6 +48,8 @@ struct NotificationsOffNote: View {
                 wayBack
                     .font(.futura(.subheadline, weight: .semibold))
                     .foregroundStyle(PocketColor.practice)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
                     .buttonStyle(.plain)
             }
         }

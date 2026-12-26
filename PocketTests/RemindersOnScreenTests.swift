@@ -3,6 +3,21 @@ import SwiftUI
 import XCTest
 @testable import Pocket
 
+/// Draws each text as it is, and keeps where its lines begin, by how long the text is.
+@available(iOS 18.0, *)
+private struct ReadsWhereLinesBegin: TextRenderer {
+    final class Page: @unchecked Sendable { var begins: [Int: [Int]] = [:] }
+    let page: Page
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let lines = layout.map { $0.flatMap(\.characterIndices) }.filter { !$0.isEmpty }
+        if let first = lines.first?.min(), let last = lines.last?.max() {
+            page.begins[first.distance(to: last) + 1] = lines.compactMap { $0.min() }.map { first.distance(to: $0) }
+        }
+        for line in layout { context.draw(line) }
+    }
+}
+
 /// The screens that show a reminder, with a stand-in for iOS behind them (ADR 0409).
 @MainActor
 final class RemindersOnScreenTests: XCTestCase {
@@ -62,6 +77,31 @@ final class RemindersOnScreenTests: XCTestCase {
             }
             XCTAssertEqual(Set(seen).count, name == "Practice" ? 2 : 3, "the looks \(name) has")
             XCTAssertEqual(seen.first, seen.last, "\(name), allowed again, doesn't look as it did")
+        }
+    }
+
+    /// Every word of the note is whole at every text size, its button's too. Beside the bell, at the largest, *notifications*
+    /// broke in two.
+    func testTheNoteBreaksNoWord() async throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("only from iOS 18 can a text's lines be read") }
+        let message = "Notifications are off for Red Moon, so this reminder can't be delivered."
+        let buttons = [(NotificationPermission.notDetermined, "Allow notifications"), (.denied, "Open Settings")]
+        for (says, button) in buttons {
+            let reminder = PracticeReminder(defaults: try defaults(), centre: StandInForIOS(says: says)) { _ in nil }
+            await reminder.look()
+            for size in DynamicTypeSize.allCases {
+                for width in [303.0, 330] {     // a row on the narrowest iPhone, and on an iPhone 17
+                    let page = ReadsWhereLinesBegin.Page()
+                    let note = NotificationsOffNote(message: message).frame(width: width).environment(reminder)
+                        .environment(\.dynamicTypeSize, size).textRenderer(ReadsWhereLinesBegin(page: page))
+                    XCTAssertNotNil(ImageRenderer(content: note).cgImage)
+                    for said in [message, button] {
+                        let begins = try XCTUnwrap(page.begins[said.count], "\(said) isn't all there at \(size)")
+                        let broken = begins.filter { $0 > 0 && Array(said)[$0 - 1] != " " }
+                        XCTAssertEqual(broken, [], "\(said) at \(size), \(width) wide, breaks inside a word")
+                    }
+                }
+            }
         }
     }
 

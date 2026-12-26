@@ -131,6 +131,30 @@ final class PracticeReminderPlanTests: XCTestCase {
         XCTAssertEqual(stale, [orphan, trial])
     }
 
+    // MARK: - What iOS is holding (ADR 0409 D1)
+
+    /// A routine is out of step until iOS holds what's set for it, all of it, and nothing else of its.
+    func testARoutineIsOutOfStepUntilIOSHoldsWhatsSetAndNoMore() {
+        typealias Request = PracticeReminderPlan.Request
+        let set = schedule(days: [2, 4]), moved = schedule(days: [2, 4], hour: 19)
+        let right = PracticeReminderPlan.requests(for: set, routineUID: routine)
+        let foreign = Request(identifier: PracticeReminderPlan.retiredTrialReminderIdentifier,
+                              weekday: 0, hour: 0, minute: 0)
+        func outOfStep(_ schedule: PracticeReminderPlan.Schedule?, _ pending: [Request]) -> Bool {
+            let schedules = schedule.map { [routine: $0] } ?? [:]
+            return PracticeReminderPlan.outOfStep(schedules, pending: pending + [foreign]) == [routine]
+        }
+        XCTAssertFalse(outOfStep(set, right.reversed()))
+        XCTAssertTrue(outOfStep(set, []), "it has none of them")
+        XCTAssertTrue(outOfStep(set, [right[0]]), "a day is missing")
+        XCTAssertTrue(outOfStep(schedule(days: [2]), right), "a day has been unticked")
+        XCTAssertTrue(outOfStep(moved, right), "it has the old time")
+        XCTAssertTrue(outOfStep(schedule(isOn: false, days: [2, 4]), right), "it's off")
+        XCTAssertFalse(outOfStep(schedule(isOn: false, days: [2, 4]), []))
+        XCTAssertTrue(outOfStep(nil, right), "its routine has gone")
+        XCTAssertFalse(outOfStep(nil, []))
+    }
+
     // MARK: - Next fire date (the footer, and D1 made visible)
 
     /// From Wednesday morning, a Wednesday-evening reminder is later the same day.

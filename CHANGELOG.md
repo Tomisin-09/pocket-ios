@@ -649,6 +649,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   rang, but the routine, its card in Practice, Settings and the widget all went on naming a time. Now the routine and Settings
   say it isn't being delivered, and **Allow notifications** there asks you again. If you allow them in the Settings app instead,
   the warning has gone when you come back.
+- **A reminder you switch off while notifications are off stays off** (ADR 0409). iOS had kept it, and rang it again once
+  notifications were back on, though Red Moon said it was off. One you'd moved rang at its old time, and one whose routine you'd
+  deleted rang too.
+- **At the largest text sizes, the note that notifications are off no longer breaks a word in two** (ADR 0409).
 - **A sound that can't start no longer looks as if it had** (ADR 0405). iOS can refuse one, as it may during a phone call, and
   the Metronome, an exercise, a song and a loop all went on regardless, with a stop button and nothing to hear. Now a song or
   a loop waits, paused, and the Metronome and an exercise stay as they were. The same could happen after headphones or a
