@@ -3,14 +3,15 @@ name: CI
 # What runs when (ADRs 0294, 0377):
 #
 #   pull request      `Lint · Build · Test` (required), `UI smoke`, and `iPad smoke` (ADR 0382)
-#   push to `main`    `UI tests`, the whole UI suite, and nothing else; not even that when a
-#                     dispatched run already passed the suite on the same tree (ADR 0377)
+#   push to `main`    `UI tests`, the whole UI suite, unless a dispatched run already passed it on
+#                     the same tree (ADR 0377), and `iPad smoke` (ADR 0413)
 #   manual dispatch   `Lint · Build · Test` and `UI tests`, on any branch
 #
 # Branch protection makes a PR catch up with `main` before it merges, so the commit a merge
 # puts on `main` has the tree the PR's last run already tested. Running the required job on
 # it again tested nothing new. The whole UI suite is the one thing a PR did not run, so that
-# is what the push runs, unless the branch already ran it by dispatch on that tree.
+# is what the push runs, unless the branch already ran it by dispatch on that tree. The iPad's
+# tests run there as well: the release rule reads both jobs on `main`, and only on `main`.
 on:
   pull_request:
   push:
@@ -327,14 +328,15 @@ jobs:
     # The iPad's own UI tests, `PocketiPad`, on an iPad simulator (ADR 0382 D8). The phone's UI suite stays
     # on the iPhone: nothing else in CI draws the sidebar, or the app in a window wider than a phone.
     #
-    # Pull requests only, and not a required check, like `UI smoke` and for its reasons (ADRs 0255, 0294).
-    # It runs on `main` too from the change that turns the iPad on in Release (D9), when the release rule
-    # starts to read it. Until then no build a player holds has an iPad in it.
+    # Not a required check, like `UI smoke` and for its reasons (ADRs 0255, 0294). It runs on pull requests, and
+    # on `main` since the App Store's build has an iPad in it (ADR 0413 D2): **no release build until this job is
+    # green on `main`**, which `scripts/main-ui-green.sh` checks beside `UI tests`. An iPhone pass never counts
+    # for the iPad. A dispatch leaves it out: the branch's pull request runs it.
     name: iPad smoke
     needs: scope
-    if: github.event_name == 'pull_request' && needs.scope.outputs.docs_only != 'true'
+    if: github.event_name != 'workflow_dispatch' && needs.scope.outputs.docs_only != 'true'
     runs-on: macos-15
-    # A backstop for a hung run, not a budget: six tests, about 4 minutes on a Mac of our own, and a build.
+    # A backstop for a hung run, not a budget: the job had taken 14 to 27 minutes by 2026-12-26.
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

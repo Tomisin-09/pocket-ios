@@ -31,7 +31,7 @@ struct BandMixPage: View {
     private var page: some View {
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Set each part against the others. Your phone's volume sets the whole band.")
+                Text("Set each part against the others. The volume buttons set the whole band.")
                 if let line = engine.clickStaysOnLine { Text(line) }
             }
             .font(.futura(.footnote))

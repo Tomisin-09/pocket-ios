@@ -61,7 +61,8 @@ Run these before every commit that touches app code. Do not push until all pass.
 > a PR a second job, `UI smoke`, runs `PocketSmoke` beside it: 14 UI tests, not
 > the suite (ADR 0294). If a PR's smoke has gone red, read why before merging.
 > A third job, `iPad smoke`, runs `PocketiPad` on an iPad simulator (ADR 0382),
-> and is not required either: read its red the same way.
+> and is not required either: read its red the same way. It runs on `main` too
+> (ADR 0413).
 > The whole suite (`PocketUI`) runs as `UI tests` on the push to `main`, once
 > per merge, and the required job does not run there. So a UI break outside the
 > smoke shows up after the merge: when a change reworks a screen, run the suite
@@ -69,12 +70,13 @@ Run these before every commit that touches app code. Do not push until all pass.
 > branch's final commit, after merging `main` into it:** a push to `main` whose
 > exact tree a dispatched run already passed doesn't run the suite again. It
 > names that run and goes green in a minute or two (ADR 0377). The guard is on
-> the release: **no release build until main's UI job is green.**
-> `scripts/main-ui-green.sh` checks it, and `/ready-to-ship` runs that script.
+> the release: **no release build until main's two UI jobs, `UI tests` and
+> `iPad smoke`, are green.** `scripts/main-ui-green.sh` checks both, and
+> `/ready-to-ship` runs that script.
 
 1. **Lint** — `swiftlint`. Fix all errors. Suppress only with
    `// swiftlint:disable:next <rule>` on the exact line, never file-wide.
-   Three of the rules are this project's own invariants rather than style
+   Four of the rules are this project's own invariants rather than style
    (`.swiftlint.yml` → `custom_rules`). **User-facing copy says Red Moon, never
    Pocket**, and it exists because the thing it catches already shipped —
    `Pocket` is the target and bundle id, not a name the app goes by. A path or
@@ -84,7 +86,9 @@ Run these before every commit that touches app code. Do not push until all pass.
    asked for something to be kept, read its result and show `saveFailedAlert`.
    **What owns an audio engine is never a `@State`** (ADR 0388): hold it with
    `@MadeOnce`, and add a new type that makes one to the rule's list.
-   (ADR 0239 removed a fourth, that analytics events take no free `String`.)
+   **Copy never calls the device a phone** (ADR 0413): the app is on iPads too,
+   so say *this device*, or leave the device out.
+   (ADR 0239 removed another, that analytics events take no free `String`.)
 2. **Build** — `xcodebuild build -scheme Pocket -destination 'generic/platform=iOS Simulator'`.
    Fix all errors and warnings. This catches breakage in files with no test
    coverage — do not skip it.

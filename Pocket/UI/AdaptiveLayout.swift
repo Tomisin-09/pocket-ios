@@ -2,8 +2,7 @@ import SwiftUI
 
 /// Width-adaptive layout helpers (ADR 0105 — iPad adaptivity groundwork).
 ///
-/// Release is iPhone-only (`TARGETED_DEVICE_FAMILY: "1"`); Debug builds run on iPad too
-/// (ADR 0382 D7). A `frame(maxWidth:)` cap is a no-op at compact width, where the screen
+/// The app runs on iPhone and iPad (ADR 0413 D1). A `frame(maxWidth:)` cap is a no-op at compact width, where the screen
 /// is already narrower than the measure, so on an iPhone these caps take effect only in a
 /// wide landscape. Which layout a window gets is `WindowLayout` (ADR 0382 D2), measured by
 /// `onWindowLayoutChange` below. Because the cap self-disables on narrow screens,

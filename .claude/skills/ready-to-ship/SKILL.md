@@ -39,9 +39,10 @@ xcodebuild test -scheme Pocket -destination 'platform=iOS Simulator,name=iPhone 
   paper tape" — don't skip it. That command runs the default plan, the unit
   tests only.
 - **Main's UI tests:** `scripts/main-ui-green.sh` must exit 0. The UI tests run
-  in a CI job that is not required (ADR 0255), so a red one can sit on `main`,
-  and the release rule is **no release build until main's UI job is green**. A
-  non-zero exit is a 🔴 Blocker, whatever else passes.
+  in CI jobs that aren't required (ADR 0255), so a red one can sit on `main`,
+  and the release rule is **no release build until both are green**: `UI tests`
+  on an iPhone, and `iPad smoke` (ADR 0413). An iPhone pass never counts for the
+  iPad. A non-zero exit is a 🔴 Blocker, whatever else passes.
 - Sim destination is **iPhone 17** (iPhone 15 Pro from AGENTS.md isn't installed).
 
 ### Phase 2 — Fragility audit (static)
@@ -93,6 +94,15 @@ Grep, then **read each hit in context** before flagging:
 - **Entitlements:** should claim nothing ahead of the feature that needs it.
 - **`ITSAppUsesNonExemptEncryption`** in `Info.plist`: should be `false` (no
   custom crypto) to skip the per-upload export-compliance prompt.
+- **iPad** (ADR 0413): read `UIDeviceFamily` in the **archive**, in the app and
+  in both extensions (`PlugIns/*.appex`). Each has to be `[1, 2]`. Once a version
+  is on sale for the iPad, an update that drops it is refused, and an extension
+  left at `[1]` is missing there. The plist needs all four orientations under
+  `~ipad`, and no `UIRequiresFullScreen`. App Store Connect needs at least one
+  13-inch iPad picture (2064 × 2752, 2752 × 2064, 2048 × 2732 or 2732 × 2048).
+- **Macs and Vision Pro** (ADR 0413 D7): Apple offers an iPhone or iPad app on both
+  unless its availability says otherwise. Ask which way App Store Connect is set;
+  nobody can read it from here.
 - **Secrets:** no API keys in the client (the Claude key lives only in the
   backend proxy). Grep for key/secret/bearer patterns.
 - **Release config:** `MARKETING_VERSION` should be a real release version

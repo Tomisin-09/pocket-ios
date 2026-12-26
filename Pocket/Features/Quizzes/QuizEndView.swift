@@ -94,6 +94,7 @@ struct QuizEndView: View {
             .padding(.horizontal, 20)
             .padding(.top, 28)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .readableWidth()
         }
         .safeAreaInset(edge: .bottom) {
             if !typeSize.isAccessibilitySize {
@@ -101,6 +102,7 @@ struct QuizEndView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .padding(.bottom, 12)
+                    .readableWidth()
                     .background(PocketColor.background)
             }
         }

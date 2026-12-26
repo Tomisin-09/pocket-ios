@@ -65,6 +65,22 @@ custom_rules:
     regex: '"[^"\n]*\bPocket\b[^"\n]*"'
     message: "This string says 'Pocket', the internal target name. The app is called Red Moon — a player never sees the word Pocket. If this literal is a path or a bundle id rather than copy, suppress it on the line."
     severity: error
+  # The app runs on iPads (ADR 0413 D3), so what it says never names the device a phone. Seven strings did when the
+  # iPad was switched on, two of them alerts, and nothing else here can see one: it compiles, it passes, and it's
+  # true on the simulator it was written on. "This device" is the app's word (`FAQEntry`). A sentence that is
+  # about iPhones takes `// swiftlint:disable:next phone_in_user_copy` on its line.
+  #
+  # Headphones and microphones have no word boundary before their *phone*, and SF Symbols write `iphone` in small
+  # letters, so neither matches.
+  phone_in_user_copy:
+    name: "User-facing copy never calls the device a phone"
+    included: ".*/Pocket/.*\\.swift"
+    regex: '"[^"\n]*\b(iPhones?|[Pp]hones?)\b[^"\n]*"'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "This string calls the device a phone, and the app runs on iPads too. Say 'this device', or leave the device out."
+    severity: error
   # A save's error is never thrown away (1.6.1). Until then, all but three of the app's saves were
   # `try? context.save()`: a save that failed left the change on screen, gone after the next launch, and
   # nothing anywhere recorded it. There were 117 of them when this rule landed. `ModelContext.saveOrLog()`

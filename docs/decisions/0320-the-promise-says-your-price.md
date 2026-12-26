@@ -69,6 +69,8 @@ then kept the site on *founding* until the window ends (D3).
   > The founding price is for Red Moon's first 30 days on sale. After that, it's £2.99 a month, or
   > £9.99 once.
 
+  (£14.99 since 0410, 2026-12-25.)
+
 - **The site keeps the founding line during the window**: *"That's the founding price, and it's
   yours for as long as you keep the plan."* Tomisin, 2026-11-25: the site can change *"much more
   quickly than we could for the app paywall"*, so it can say *founding* while it's true and change

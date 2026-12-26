@@ -3,8 +3,8 @@
 > ## 1.4 is the release (2026-10-26): what's current
 >
 > One plan (ADR 0256): **£0.99 a month** (a free week first) **or £4.99 once**, the founding price
-> (ADR 0274) for the first 30 days on sale, then £2.99 or £9.99 (ADR 0280; 30 days, not 90, since
-> ADR 0319 on 2026-11-24). The Song library, the song player with saved loops, the Metronome, the
+> (ADR 0274) for the first 30 days on sale, then £2.99 or £14.99 (ADR 0280; 30 days, not 90, since
+> ADR 0319 on 2026-11-24; £14.99, not £9.99, since ADR 0410 on 2026-12-25). The Song library, the song player with saved loops, the Metronome, the
 > Journal and Practice log, and the Toolkit are free (ADR 0263). Practising is the plan.
 >
 > **The promise changed on 2026-11-25 (ADR 0320):** *"That's your price for as long as you keep the
@@ -190,7 +190,7 @@ made transposing a real feature, and it's a common search for apps like this one
 > a higher one.
 >
 > The founding price is for Red Moon's first 30 days on sale. After that, it's £2.99 a month, or
-> £9.99 once.
+> £14.99 once.
 >
 > Red Moon plays audio files you own. It can't play Apple Music or Spotify streams.
 >
@@ -545,8 +545,8 @@ Questionnaire answers are all "None" → **4+**.
   week as an introductory offer; product `click.decooperations.pocket.plan.monthly2` in the group
   **Red Moon**) or **Pay once** (£4.99, non-consumable; `…plan.payonce`). UK is the base storefront;
   the rest are App Store Connect's generated prices. `…plan.monthly` is spent (ADR 0277 D3). Family Sharing off (ADR 0259). These are the
-  founding prices, for the first 30 days on sale; on day 31 they become £2.99 and £9.99, keeping
-  existing subscribers' price (ADR 0280 D7, with the days from ADR 0319). The founding price is held for as long as a player keeps
+  founding prices, for the first 30 days on sale; on day 31 they become £2.99 and £14.99, keeping
+  existing subscribers' price (ADR 0280 D7, with the days from ADR 0319 and the price from ADR 0410). The founding price is held for as long as a player keeps
   the plan (ADR 0274).
 - **In-app purchases:** the two products above. *History, kept for the record:* the two auto-renewable subscriptions that ADR 0144
   set up (`click.decooperations.pocket.pro.annual` and `…pro.monthly`, group
@@ -734,6 +734,54 @@ itself in the face the file names, and stops if that face isn't installed. Anyth
 these SVGs gets the same problem, a browser off Apple hardware included, since it has no Futura. For
 the site and anywhere else, ask the designer for an export with the text converted to outlines.
 
+## The iPad, for 1.7 (ADR 0413) — proposed, nothing pasted yet
+
+App Store Connect won't take a version that runs on an iPad without at least one **13-inch** picture, and scales it for every
+other iPad ([Apple's sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/),
+read 2026-12-25): 2752×2064 on its side or 2064×2752 upright, or 2732×2048 and 2048×2732. Ours are on their side.
+
+**The frames.** The captions are the iPhone's where the screen is the same one, so the two sets tell one story (ADR 0279). The order
+and the words are Tomisin's to settle.
+
+| # | Verb | Headline | Capture (test) |
+|---|---|---|---|
+| 1 | WORK IT OUT | Loop the bar you can't play. Slow it down. | `AppStoreShots.testWorkItOut` |
+| 2 | BUILD IT UP | Every drill runs against a click. | `AppStoreShots.testBuildItUpArpeggio` |
+| 3 | RUN IT | Line up the hard parts. Press play. | `IPadAppStoreShots.testRunItPlaying` |
+| 4 | BUILD IT UP | Drums and chords, in with the click. | `IPadAppStoreShots.testTheBand` |
+| 5 | KEEP IT | See the days you played. Never a score. | `IPadAppStoreShots.testKeepIt` |
+| 6 | YOUR STUDIO | All of it, a tap away. | `IPadAppStoreShots.testHome` |
+
+**To shoot them**, on a 13-inch iPad simulator, by its id (`xcrun simctl list devices available`), since two can share a name:
+
+1. `POCKET_SIM=<id> POCKET_SHOT_OUT=build/shots-ipad POCKET_SHOOT_ONLY="AppStoreShots/testWorkItOut IPadAppStoreShots" ./scripts/shoot-manual.sh`
+   The pictures land in `build/shots-ipad/export/`, named in its `manifest.json`. Copy them out: the next run empties it. *No images
+   filed* is right here, because no page of the manual has them.
+2. The same with `POCKET_SHOOT_ONLY=AppStoreShots/testBuildItUpArpeggio`, in a run of its own: it writes a drill.
+3. A `frames.json` with the captures and the words above, then `swift scripts/appstore-frames.swift frames.json <out>`. It knows an
+   iPad's capture by its shape and writes `<out>/ipad-13/`. Non-breaking spaces (`\u00a0`) keep *Press play.*, *in with the click.*
+   and *Never a score.* together. Without them each of those headlines leaves its last words alone on a line.
+
+*Tried on 2026-12-26*, on an iPad Pro 13-inch (M5) with iOS 26.5: all six come out whole, at 2752×2064. **One thing to put right first:**
+iPadOS 26 draws a small arc in the bottom right corner of each, the handle for resizing a window. *Settings ▸ Multitasking & Gestures ▸
+Full Screen Apps*, on the simulator, should take it away. That hasn't been tried.
+
+**Words that stop being true with 1.7**, in this file and in App Store Connect:
+
+- **Description:** *"Nothing you play leaves your phone unless you send it yourself."* Proposed: *"Nothing you play goes anywhere
+  unless you send it yourself."* The line after it already says *your device*.
+- **Description, new, after *Make it yours*.** Proposed: *"**On iPhone and iPad** • On an iPad, your loops, notes and tab sit beside
+  the song, and a routine's blocks beside the one you're playing • One plan covers both"*. It leaves out syncing, because there is
+  none (ADR 0382 D6), and Help & FAQs says so.
+- **App Review notes**, a line of their own: *"**iPad:** the app runs in a window of any size, one window at a time. On an iPad the
+  plan screen is behind **Practice** in the sidebar too."*
+
+**Macs and Vision Pro:** App Store Connect offers the app on both unless it's told not to. ADR 0413 D7 recommends turning both off for
+1.7, before it goes on sale. In *Apps ▸ Red Moon ▸ Pricing and Availability*, on Apple's help pages of 2026-12-25:
+
+- under *iPhone and iPad Apps on Apple Silicon Mac*, untick **Make this app available**, then **Save**;
+- under *iPhone and iPad Apps on Apple Vision Pro*, untick **Make this app available on Apple Vision Pro**, then **Save**.
+
 ## Screenshots — 1.6 (shot 2026-11-24; the story is ADR 0279's, four frames changed)
 
 Four frames change, decided by Tomisin on 2026-11-24; the other six are the same screens as 1.4.1's set
@@ -772,38 +820,36 @@ first `base` run lost `testPracticeHub` to dropped taps on a cold simulator and 
 waited out 90 s of audio loading; both passed on a retry. A run with a failure files nothing, so export
 its passing captures with `xcrun xcresulttool export attachments --path shoot.xcresult --output-path <dir>`.
 
-### The site's landing screens in each moon
+### The site's landing screens
 
-The site's landing page shows its ten screens in the moon a visitor picks (`site` branch,
-`app/_media/shots/<moon>/<screen>.png`). That is the nine frames above other than the themes frame,
-plus Home (`reference/home`), each shot eight times; the site's picker uses the same Homes.
+The site's landing page has ten screens in Blood Moon (`site` branch, `app/_media/shots/blood/<screen>.png`): the nine
+frames above other than the themes frame, plus Home (`reference/home`). **Only Home is in the other seven moons too**
+(`app/_media/shots/<moon>/home.png`), for the one section where a visitor picks a moon. So a screen that changes is one
+picture to take again, and Home is eight. From 2026-11-25 to 2026-12-25 the whole page wore the moon a visitor picked,
+and every screen was shot in all eight.
 
-**`POCKET_SHOOT_MOON="blood blue jade corn silver pink harvest cold"` runs each test once per moon, on
-one seeded device** (`ManualShotCase+Moon`; the script forwards it to the test runner and refuses a
-name that isn't a `MoonTheme` raw value, since the app would quietly shoot Blood Moon). One device, not
-one per moon, because **the seed isn't the same twice**: shot on eight erased devices on 2026-11-25,
-Home's *Jump back in* named three different songs across the moons, and the Journal, the take, Today
-and the song player differed the same way, so switching moons on the site would have changed the
-content too. Seeded once, a screen says the same thing in every moon and only its colours change. Four
-runs, each its own erased device, as above:
-
-| Run | Tests | Site screens |
-|---|---|---|
-| App Store | `AppStoreShots/testWorkItOut` `testRunIt` `testKeepItLog` | song-player, routine, log |
-| Manual | `ManualShotsUITests/testHome` `testJournalTimeline` `testTakeMoments`, `ManualPracticeShots/testPracticeHub`, `ManualReferenceShots/testReferencesSection` | home, journal, take, today, sources |
-| Arpeggio | `AppStoreShots/testBuildItUpArpeggio` | drill |
-| Neck | `ManualSongMapShots/testWatchOnTheNeck` | by-ear |
+| Run | Moons | Tests | Site screens |
+|---|---|---|---|
+| Home | all eight | `ManualShotsUITests/testHome` | home |
+| App Store | `blood` | `AppStoreShots/testWorkItOut` `testRunIt` `testKeepItLog` | song-player, routine, log |
+| Manual | `blood` | `ManualShotsUITests/testJournalTimeline` `testTakeMoments`, `ManualPracticeShots/testPracticeHub`, `ManualReferenceShots/testReferencesSection` | journal, take, today, sources |
+| Arpeggio | `blood` | `AppStoreShots/testBuildItUpArpeggio` | drill |
+| Neck | `blood` | `ManualSongMapShots/testWatchOnTheNeck` | by-ear |
 
 `POCKET_SIM="iPhone 17 Pro Max" POCKET_SHOOT_MOON="…" POCKET_SHOT_OUT=build/shots-moons/manual
-POCKET_SHOOT_ONLY="…" ./scripts/shoot-manual.sh` per run. A moon run's images are named
-`<slug>@<moon>`, so nothing is filed: take them from the run's `export/` by the names in its
-`manifest.json`. They are 1320 px wide; the site takes them at 900 (`sips --resampleWidth 900`).
+POCKET_SHOOT_ONLY="…" ./scripts/shoot-manual.sh` per run, each its own erased device, as above. Give
+`POCKET_SHOOT_MOON` even for Blood Moon alone: a moon run's images are named `<slug>@<moon>`, so nothing is filed over
+the manual's own. Take them from the run's `export/` by the names in its `manifest.json`. They are 1320 px wide; the
+site takes them at 900 (`sips --resampleWidth 900`).
 
-On 2026-11-25 the drill, the routine, the log, the sources and the neck came from a device per moon
-instead (`POCKET_SHOOT_MOON=<one moon>`, the first way this was tried): their content doesn't depend on
-the seed, and the drill writes a new drill on every pass, so it hasn't been tried eight times on one
-device. In those runs the drill's name field failed twice (it is now tapped until it has focus) and its
-count-in twice; each passed on a retry.
+**`POCKET_SHOOT_MOON="blood blue jade corn silver pink harvest cold"` runs a test once per moon, on one seeded
+device** (`ManualShotCase+Moon`; the script forwards it to the test runner and refuses a name that isn't a `MoonTheme`
+raw value, since the app would quietly shoot Blood Moon). One device, not one per moon, because **the seed isn't the
+same twice**: shot on eight erased devices on 2026-11-25, Home's *Jump back in* named three different songs across the
+moons, so picking a moon would have changed more than the colours. Seeded once, Home says the same thing in every one.
+
+On that shoot the drill's name field failed twice (it is now tapped until it has focus) and its count-in twice; each
+passed on a retry.
 
 ## Screenshots — 1.4.1 (reshot 2026-11-16 for ADR 0292; the story is ADR 0279's) — history, superseded by 1.6's
 

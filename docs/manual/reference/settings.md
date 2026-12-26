@@ -166,7 +166,7 @@ restoring the same archive twice changes nothing the second time.
 Songs come back with their loops, markers, tempo grid and notes, and without their audio: the files
 themselves never travel in an archive, so you point each song at your own copy again. Recordings come
 back with their audio when the archive was made with `Include recordings` on; when it wasn't, their
-notes and moments still come back and the sheet says how many are without sound. If your iPhone hasn't
+notes and moments still come back and the sheet says how many are without sound. If your device hasn't
 room for the recordings, nothing is added at all: free some space and restore again.
 
 An archive is a plain zip, so it does not open by tapping it — you come here and choose it. A shared
@@ -188,10 +188,10 @@ What Red Moon is using on this device, measured when you open the screen, in thr
 | `Recordings` | Your takes |
 | `Practice data` | Everything you have written — loops, exercises, routines, journal, history |
 
-It is measured the same way **Settings ▸ General ▸ iPhone Storage** measures it, so the two figures
-are comparable.
+It is measured the same way **Settings ▸ General ▸ iPhone Storage** (**iPad Storage** on an iPad)
+measures it, so the two figures are comparable.
 
-- **`Keep songs in backup`** is on to start with: *Your imported song files ride along in your device backup, so a restored phone plays them straight away. Turning this off makes backups much smaller, and means a restored phone needs each song pointed at its file again. Your recordings are always backed up.*
+- **`Keep songs in backup`** is on to start with: *Your imported song files ride along in your device backup, so a restored device plays them straight away. Turning this off makes backups much smaller, and means a restored device needs each song pointed at its file again. Your recordings are always backed up.*
 - **`Reclaim space`**: *Deletes audio files left behind by songs and takes you have already removed. It never touches a song or a take you still have.* It tells you how much it freed, or that there was nothing to reclaim — which is the answer you want.
 
 ## `Help & About`

@@ -5,6 +5,8 @@
   practice kept on a server. They marked the calls put to them *Fine*. Built on `pocket-589-a-practice-in-a-link`, **on in Debug
   builds only** (D8): whether links go on in 1.7 isn't decided.
 - **Date:** 2026-12-24
+- **Amended by:** ADR 0411 (2026-12-25) — *Not decided here* and *Consequences*: the app answers at `open.` too, so the page has a
+  button that opens it.
 - **Amended by:** ADR 0408 (2026-12-25, Proposed) — **D8**: sending is on in every build, and the switch is gone.
 - **Amended by:** ADR 0398 (2026-12-24, Proposed) — **D3**: a drill arrives at the tempo the sender practises it at, so that no
   longer makes the minutes differ. A warm-up they moved by hand does, and a block whose song stayed behind.
@@ -95,9 +97,11 @@ so under **Goes with it**.
 - **A link that arrives with a sheet or a cover already open.** Its preview is a sheet of the app's root, as a tapped file's is.
   Decided since, in 0406 D5: it waits until what's open has been closed.
 - **A second address, such as `open.`**, so a button on the page can open the app. Safari keeps a link to the site it's already on.
+  Decided since, in 0411: there is one, and only the button uses it.
 
 ## Consequences
 
 - **Nothing on a Mac can say how a chat app treats an address this long.** Real phones have to, before this is switched on.
-- Someone who gets the app from the page has to tap the link again: nothing carries it through the App Store.
+- Someone who gets the app from the page has to tap the link again: nothing carries it through the App Store. (Since 0411 they can
+  go back to the page and tap its button instead.)
 - A new kind of thing to send has to choose a page before it compiles (`SharedPracticeKind.linkPath`).

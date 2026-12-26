@@ -69,7 +69,7 @@ struct StorageSection: View {
     /// Says where the number came from, so it can be compared against the one the system reports
     /// rather than treated as a different app's opinion.
     private var footer: String {
-        "Measured now, the same way iPhone Storage measures it. Songs are the copies Red Moon keeps "
+        "Measured now, the same way the Settings app measures it. Songs are the copies Red Moon keeps "
             + "so a song plays whether or not the file you imported is still where you found it."
     }
 

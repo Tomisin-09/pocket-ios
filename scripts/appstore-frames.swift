@@ -11,6 +11,10 @@
 // the one App Store Connect requires**: its slot, *iPhone with Dynamic Island (medium display)*, takes
 // only 1206×2622 or 1179×2556, and rejected both other sizes on 2026-10-27.
 //
+// An iPad's capture is known by its shape and gets one size, **2752×2064**, in `<out>/ipad-13/` (ADR 0413
+// D6): App Store Connect asks for 13 inches and scales it down for every other iPad. Upright captures get
+// 2064×2752. One manifest can hold both devices' frames.
+//
 // The look is the app's: the near-black background (`#040404`), the brand terracotta (`#E07E57`,
 // Practice in dark mode since ADR 0292) for the verb, white Futura for the headline. The capture
 // sits below, whole, with the phone's rounded corners. Frames are written with **no alpha
@@ -44,11 +48,23 @@ struct Canvas {
     let height: Int
 }
 
-let canvases = [
+let phoneCanvases = [
     Canvas(folder: "6.3", width: 1206, height: 2622),
     Canvas(folder: "6.9", width: 1320, height: 2868),
     Canvas(folder: "6.5", width: 1242, height: 2688)
 ]
+
+/// An iPad's screen is 4 by 3 or close to it, and a phone's is over twice as tall as it is wide.
+func isIPad(_ capture: NSImage) -> Bool {
+    max(capture.size.width, capture.size.height) / min(capture.size.width, capture.size.height) < 1.6
+}
+
+/// The sizes a frame is drawn at, from its capture's own shape.
+func canvases(for capture: NSImage) -> [Canvas] {
+    guard isIPad(capture) else { return phoneCanvases }
+    let isOnItsSide = capture.size.width > capture.size.height
+    return [Canvas(folder: "ipad-13", width: isOnItsSide ? 2752 : 2064, height: isOnItsSide ? 2064 : 2752)]
+}
 let background = NSColor(srgbRed: 4 / 255, green: 4 / 255, blue: 4 / 255, alpha: 1)
 let terracotta = NSColor(srgbRed: 0xE0 / 255, green: 0x7E / 255, blue: 0x57 / 255, alpha: 1)
 
@@ -84,16 +100,18 @@ func drawBackground(_ size: NSSize) {
 func drawCaption(_ frame: Frame, in size: NSSize) -> CGFloat {
     let margin = size.width * 0.08
     let textWidth = size.width - margin * 2
+    // The letters go by the shorter side, so a frame on its side doesn't shout.
+    let base = min(size.width, size.height)
     let centred = NSMutableParagraphStyle()
     centred.alignment = .center
     centred.lineBreakMode = .byWordWrapping
 
     let verb = NSAttributedString(string: frame.verb, attributes: [
-        .font: font("Futura-Medium", size.width * 0.034), .foregroundColor: terracotta,
-        .kern: size.width * 0.0045, .paragraphStyle: centred
+        .font: font("Futura-Medium", base * 0.034), .foregroundColor: terracotta,
+        .kern: base * 0.0045, .paragraphStyle: centred
     ])
     let headline = NSAttributedString(string: frame.headline, attributes: [
-        .font: font("Futura-Bold", size.width * 0.062), .foregroundColor: NSColor.white,
+        .font: font("Futura-Bold", base * 0.062), .foregroundColor: NSColor.white,
         .paragraphStyle: centred
     ])
 
@@ -117,10 +135,10 @@ func drawCapture(_ capture: NSImage, from top: CGFloat, in size: NSSize) {
              frameWidth: size.width)
 }
 
-/// One capture in `shot`, clipped to the phone's corners and outlined. `lifted` drops a shadow
+/// One capture in `shot`, clipped to its device's corners and outlined. `lifted` drops a shadow
 /// first, so a capture drawn over others reads as in front of them.
 func drawShot(_ capture: NSImage, in shot: NSRect, frameWidth: CGFloat, lifted: Bool = false) {
-    let corner = shot.width * 0.115
+    let corner = min(shot.width, shot.height) * (isIPad(capture) ? 0.03 : 0.115)
     let outline = NSBezierPath(roundedRect: shot, xRadius: corner, yRadius: corner)
     if lifted {
         NSGraphicsContext.saveGraphicsState()
@@ -219,7 +237,7 @@ for frame in frames {
         failed = true
         continue
     }
-    for canvas in canvases {
+    for canvas in canvases(for: capture) {
         let folder = outDir.appendingPathComponent(canvas.folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let target = folder.appendingPathComponent(frame.name + ".png")

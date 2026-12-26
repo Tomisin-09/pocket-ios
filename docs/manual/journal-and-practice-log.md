@@ -69,7 +69,7 @@ afterwards. What it copies depends on what you were doing:
 | The metronome (older notes) | The click — tempo, time signature, subdivision, and the withdrawal setting if one was on. |
 | The journal itself | Nothing. There is no subject to snapshot. |
 
-The metronome has no **✏️** now: a tempo you find there is [kept as a drill](metronome.md#keeping-the-tempo-you-found)
+The metronome has no **✏️** now: a tempo you find there is [kept as a drill](metronome.md#keeping-the-tempo-you-found-as-another-kind-of-drill)
 instead. Notes written there before still carry the click, and the **Metronome** filter still finds
 them.
 

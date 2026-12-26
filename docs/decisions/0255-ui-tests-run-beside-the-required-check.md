@@ -11,6 +11,7 @@
   `PocketSmoke`, on pull requests as `UI smoke`, and the whole suite on `main` only, so the "UI tests
   on `main` only" alternative below was taken after all, with a smoke run in the gap. D3's release
   rule, the check names, D4 and D5 stand.
+- **Amended by:** ADR 0413 (2026-12-25) — **D3**: the release rule reads two of main's jobs, `UI tests` and `iPad smoke`.
 - **Relates to:** 0133 (the required check always reports, and a docs-only change skips the work, not
   the check; both still hold for the required job) · 0146 (the retry allowance and the report that
   names every retry, now in both jobs) · 0165 D8 (the manual check stays inside the required job)

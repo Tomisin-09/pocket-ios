@@ -1,6 +1,6 @@
 # ADR 0382 — The iPad: laid out by the window's size, built behind Debug
 
-- **Status:** Proposed 2026-12-20. Tomisin raised the iPad on 12-20. After the mockup canvas (eight iPad
+- **Status:** **Accepted 2026-12-25**, when Tomisin put the iPad in 1.7 (ADR 0413). Proposed 2026-12-20. Tomisin raised the iPad on 12-20. After the mockup canvas (eight iPad
   boards, landscape first) the verdict was *"okay, I'm convinced."* Three calls followed the same day.
   Sync waits, and the backup is the way to a second device (D6): *"I think a restore is good enough at
   this point. i'm okay with restore bringing no song audio"*. The scope proposed in chat stands: *"That's
@@ -27,6 +27,10 @@
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
+- **Amended by:** ADR 0413 (2026-12-25) — **D9**: Tomisin's go. The iPad is on in every configuration, for the app and both
+  extensions, so what **D7** says about Release no longer holds. **D8**: `iPad smoke` runs on `main` too, and the release rule
+  reads it. **D4**: a round of puzzles takes the readable column too. The calls marked *my call* below are listed there with a
+  recommendation. The rest stands.
 - **Amends:** ADR 0105 — **§2**: the flip can no longer opt out of multitasking. For an app built with
   the iOS 27 SDK, `UIRequiresFullScreen` no longer stops the window being resized. So the iPad build
   takes any window size and all four orientations (D1, D5). The root sidebar that **§4** listed as a
@@ -367,7 +371,8 @@ As the mockup shows them:
   columns in their grids.
   - *Set in slice 6,* 2026-12-23: those five had the cap already. What they open didn't, and stretched its rows
     across the whole window: the exercise, routine and loop lists, a routine's page, My tabs, My progressions,
-    References, the glossary, Help, and the forms and run screens around them. They all take 0105's 700 pt now.
+    References, the glossary, Help, and the forms and run screens around them. They all take 0105's 700 pt now. A round of
+    puzzles was missed, and has it since 2026-12-26 (0413's D9).
     1. **The column is the rows', and the page is the window's.** A list keeps the whole window and holds its rows in
        with margins (`readableRows`), so its ground has no edges and a drag that starts beside the rows scrolls them.
        An iPad is held by its edges, and there are 107 pt beside the column on an 11-inch on its side, 198 on a

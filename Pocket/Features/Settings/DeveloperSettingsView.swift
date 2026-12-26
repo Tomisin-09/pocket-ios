@@ -40,7 +40,7 @@ struct DeveloperSettingsView: View {
                     .accessibilityIdentifier("developer.quizGuitar")
             } footer: {
                 Text("The recorded guitar as the quizzes will play it: a note, two notes, a chord, a "
-                     + "progression, with what the phone measures as it plays.")
+                     + "progression, with what the device measures as it plays.")
             }
 
             Section {

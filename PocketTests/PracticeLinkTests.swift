@@ -61,6 +61,13 @@ final class PracticeLinkTests: XCTestCase {
         }
     }
 
+    /// The button on the page is the same link at the app's other address (ADR 0411).
+    func testALinkReadsTheSameAtTheSecondAddress() throws {
+        let second = PracticeLinkFixture.routine.replacingOccurrences(of: "://www.", with: "://open.")
+        XCTAssertTrue(second.hasPrefix("https://open.redmoonpracticestudio.co.uk/r#1"), second)
+        XCTAssertEqual(try read(second).get(), try read(PracticeLinkFixture.routine).get())
+    }
+
     /// Apple's link finder gives up on a run of over 300 letters and digits, and ends the link at the `#`.
     func testTheAddressIsOneALinkFinderKeepsWhole() throws {
         let payload = ReceivedRoutineFixture.shared(ReceivedRoutineFixture.routine().routine)

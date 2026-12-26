@@ -289,6 +289,16 @@ extension FAQEntry {
                 + "starts empty. A device backup includes the app's data, and any audio you keep in "
                 + "iCloud Drive is stored by iCloud Drive as it always was.",
               area: .privacy),
+        // ADR 0413 D4. It is about the two devices by name, which is what somebody with both searches for.
+        // swiftlint:disable:next phone_in_user_copy
+        .init(question: "Can I use Red Moon on my iPhone and my iPad?",
+              answer: "Yes, as two separate studios: what you do on one doesn't reach the other, and each keeps "
+                + "its own Journal, minutes and week. To take what you have across, open Settings ▸ Your data on "
+                + "the first, prepare a copy and send it over, with AirDrop say. On the second, Settings ▸ Your "
+                + "data ▸ Restore from a copy adds everything but your songs' audio, so open each song there and "
+                + "choose Find the file. Do it again whenever you like: it adds what's missing and changes nothing "
+                + "that's already there. The plan covers both, since it belongs to your Apple Account.",
+              area: .privacy),
         .init(question: "Does Red Moon listen to or send my playing?",
               answer: "The microphone is used in exactly two places: the tuner, which listens to a "
                 + "string while you're on that screen, and a recording you start yourself. Neither "
@@ -296,8 +306,8 @@ extension FAQEntry {
                 + "notes, song names or artist name, unless you send a file or a link yourself from the share "
                 + "sheet. The app doesn't count or report what you do in it, either. Apple gives "
                 + "developers anonymous totals, such as how often an app is opened and how often it "
-                + "crashes, but only from people who turned on Share With App Developers in the "
-                + "iPhone's Settings ▸ Privacy & Security ▸ Analytics & Improvements.",
+                + "crashes, but only from people who turned on Share With App Developers in "
+                + "their device's Settings ▸ Privacy & Security ▸ Analytics & Improvements.",
               area: .privacy)
     ]
 

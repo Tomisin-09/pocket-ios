@@ -11,6 +11,8 @@
   ADR 0320 (2026-11-25) — **D5**: the wall's line during the window is *"That's your price for as
   long as you keep the plan."*, then the same second sentence. The app never says *founding*; the
   description, the site and posts say it in the schedule sentence.
+  ADR 0410 (2026-12-25) — **D1**, **D2**: after the window Pay once is £14.99, not £9.99, and **D5**'s
+  schedule line says so. The founding prices and the £2.99 monthly stand.
 - **Amends:** ADR 0277 — **D1**: Pay once is £4.99 during the founding window, not £14.99, and after
   it the prices are £2.99 a month and £9.99 once (D1, D2 here). The product ids, the group and the
   free week stand. ADR 0274 — **D2**: *"No end date, no countdown, no 'limited time'"* no longer holds
@@ -45,6 +47,8 @@ from anyone who was given it.
 > **Amended by 0319 (2026-11-24):** the window is the first **30** days on sale, before anything
 > was sold. The prices in the table stand. What follows is D1 as it was decided; day 1's date is
 > still recorded here.
+>
+> **Amended by 0410 (2026-12-25):** Pay once is **£14.99** after the window.
 
 | | Founding (days 1–90) | After |
 |---|---|---|
@@ -57,6 +61,8 @@ from anyone who was given it.
 - The free week is unchanged in both periods (0256 D1).
 
 ### D2 — After the window
+
+> **Amended by 0410 (2026-12-25):** £2.99 a month or **£14.99** once.
 
 New players pay £2.99 a month or £9.99 once. These are the plan's prices from then on. Any later
 change is a price rise or cut under 0274 D4, with its own ADR.
@@ -88,6 +94,8 @@ change is a price rise or cut under 0274 D4, with its own ADR.
 > **Amended by 0320 (2026-11-25):** the wall's words below become *"£0.99 a month, or £4.99 once.
 > That's your price for as long as you keep the plan."* They're true on both sides of day 30, so
 > the wall never says *founding*.
+>
+> **Amended by 0410 (2026-12-25):** the description's line ends *"or £14.99 once"*.
 
 - **The site, the App Store description, posts and the promotional text** say when the founding
   price ends and what follows. The description says it as a schedule (*"The founding price is for Red
@@ -124,7 +132,8 @@ that."*
 
 ## Consequences
 
-- **What each sale brings in** (UK, after 20% VAT and Apple's 15% under the Small Business Program):
+- **What each sale brings in** (UK, after 20% VAT and Apple's 15% under the Small Business Program; since
+  0410, Pay once after the window is about £10.62, or 5 months of the monthly):
 
   | | Founding | After |
   |---|---|---|
@@ -152,7 +161,7 @@ that."*
 
 - **£4.99 as the permanent Pay once price.** About 7p per download against about 14p after the window,
   if 2% of downloads pay.
-- **£14.99 after the window.** It keeps the founding ratio (Pay once at 5 months of the monthly), so
+- **£14.99 after the window** (chosen since, in 0410). It keeps the founding ratio (Pay once at 5 months of the monthly), so
   the monthly keeps a long-term buyer, and each Pay once sale brings in about £10.60. Tomisin chose
   £9.99 as a price a player will call fair, and to stop reworking the price before anyone has paid it.
 - **The first month or 100 downloads.** See D4.

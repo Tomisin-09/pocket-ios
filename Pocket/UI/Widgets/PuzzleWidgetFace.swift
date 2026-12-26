@@ -135,6 +135,7 @@ struct PuzzleWidgetFace: View {
             Text(showing.isRight ? showing.question.right : showing.question.wrong)
                 .foregroundStyle(showing.isRight ? PocketColor.confirmText : PocketColor.textPrimary)
                 .lineLimit(isWide && showing.question.line == nil ? 2 : 1)
+                .minimumScaleFactor(0.55)       // or a long one loses its end a size up, on the smallest widget
         }
         .font(.futura(isWide ? .title3 : .subheadline, weight: .bold))
         .widgetAccentable()

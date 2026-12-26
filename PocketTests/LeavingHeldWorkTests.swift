@@ -350,7 +350,7 @@ extension LeavingHeldWorkTests {
         try await Task.sleep(for: .milliseconds(700))
         XCTAssertNil(arrived.shown, "it came up over the questions")
         root.isAskingFirst = false
-        try await settle { arrived.shown != nil }
+        try await settle { root.isReceiving }       // it goes up a view update after `shown`
         XCTAssertEqual(arrived.shown, .preview)
         XCTAssertTrue(root.isReceiving)
     }

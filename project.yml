@@ -105,13 +105,11 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: click.decooperations.pocket
         INFOPLIST_FILE: Pocket/Resources/Info.plist
-        # iPhone-only (1) in Release, which is what TestFlight and the App Store
-        # get. Debug is universal (1,2) below, so the iPad build exists on the
-        # simulator and a development iPad while its screens are built (ADR 0382
-        # D7). Release takes 1,2 only on Tomisin's go, recorded as an amendment
-        # to ADR 0382 (D9): once an app ships for iPad, an update can't drop it.
-        # Until then the App Store build runs on iPad in compatibility mode.
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad, in every configuration, from 1.7 (ADR 0413 D1). The
+        # extensions below say the same: one left at 1 is missing on an iPad.
+        # **Never take the 2 out again:** once 1.7 is in the App Store, an update
+        # that drops the iPad is refused.
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual
         # App icon lives in Pocket/Resources/Assets.xcassets (AppIcon set).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -131,8 +129,6 @@ targets:
           # push after Aptabase landed. Debug-only on purpose: an archive should never fail
           # because a future SDK deprecates something.
           SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-          # The iPad build, Debug only (ADR 0382 D7; see the base setting above).
-          TARGETED_DEVICE_FAMILY: "1,2"
     # The backend base URL lives in these, not in `settings` above (ADR 0187 S0). It has to:
     # Xcode reads `//` in a build setting as a comment, so `https://host` written inline here
     # becomes `https:`. The `$()` escape that fixes it is only available in an `.xcconfig`.
@@ -149,10 +145,11 @@ targets:
     # - One App Group (ADR 0264 D9): *Save to Red Moon* can't open the store, so the app writes the
     #   owner snapshot to it and drains the extension's inbox from it. The store stays in
     #   Application Support. `PocketShare` names the same group; `ShareContainer` names it in code.
-    # - One associated domain (ADR 0408): it's what lets a tapped practice link open the app rather
-    #   than the site's page. The site names the app back, in its own
-    #   `/.well-known/apple-app-site-association`. The App ID has to have Associated Domains ticked
-    #   in Apple's portal, or nothing signs.
+    # - Two associated domains: they're what lets a tapped practice link open the app rather than the
+    #   site's page (ADR 0408). Links are written with `www.`; `open.` is for the page's own button,
+    #   since a phone won't open an app from a link to the site it's already on (ADR 0411). The site
+    #   names the app back at each, in `/.well-known/apple-app-site-association`. The App ID has to
+    #   have Associated Domains ticked in Apple's portal, or nothing signs.
     # - No CloudKit or iCloud container: added if and when sync lands.
     # - No Sign in with Apple. That was the plan in ADR 0002 / ADR 0092 §A3 and ADR 0187 D3
     #   superseded it: the Oracle authenticates with App Attest (no entitlement for the default
@@ -167,6 +164,7 @@ targets:
           - group.click.decooperations.pocket
         com.apple.developer.associated-domains:
           - applinks:www.redmoonpracticestudio.co.uk
+          - applinks:open.redmoonpracticestudio.co.uk
     # Embedded, which is also the only way it is built: the scheme builds the app's dependency
     # graph and nothing else (ADR 0264 D10.3), so CI and the pre-push hook compile it through this.
     dependencies:
@@ -212,15 +210,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: click.decooperations.pocket.share
         INFOPLIST_FILE: Pocket/ShareExtension/Info.plist
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual
         APPLICATION_EXTENSION_API_ONLY: YES
       configs:
         # A second target doesn't inherit the app's (D10.3), so it says the same thing itself.
         Debug:
           SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-          # Matches the app's: universal in Debug only (ADR 0382 D7).
-          TARGETED_DEVICE_FAMILY: "1,2"
     # Declared here, as the app's are: XcodeGen writes the file from `properties`. The one place
     # the extension and the app meet (D9): the snapshot and the inbox, never the store.
     entitlements:
@@ -267,14 +263,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: click.decooperations.pocket.widgets
         INFOPLIST_FILE: Pocket/Widgets/Info.plist
-        TARGETED_DEVICE_FAMILY: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual
         APPLICATION_EXTENSION_API_ONLY: YES
       configs:
         # A second target doesn't inherit the app's, so it says the same thing itself.
         Debug:
           SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-          TARGETED_DEVICE_FAMILY: "1,2"
     entitlements:
       path: Pocket/Widgets/PocketWidgets.entitlements
       properties:
@@ -335,9 +330,11 @@ targets:
     platform: iOS
     sources:
       - path: PocketShootUITests
-      # Both shared files are compiled in rather than depended on: a UI-test bundle cannot import
+      # The shared files are compiled in rather than depended on: a UI-test bundle cannot import
       # another, and `UITestHooks` is already duplicated into the app for the same reason (above).
+      # CI doesn't build this target, so a file split out of `UITestCase.swift` has to be added here by hand.
       - path: PocketUITests/UITestCase.swift
+      - path: PocketUITests/UITestCase+ScrollingBack.swift
       - path: Pocket/Core/Testing/UITestHooks.swift
     settings:
       base:

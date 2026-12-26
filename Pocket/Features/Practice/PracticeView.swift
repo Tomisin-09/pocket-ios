@@ -57,8 +57,7 @@ struct PracticeView: View {
             }
             .padding(.top, 12)
             .padding(.bottom, 40)
-            // Cap to a readable column at regular width (iPad / landscape); a no-op at compact width,
-            // dormant on the iPhone-only v1 build (ADR 0105).
+            // Cap to a readable column at regular width (iPad / landscape); a no-op at compact width (ADR 0105).
             .readableWidth()
         }
         .background(PocketColor.background.ignoresSafeArea())

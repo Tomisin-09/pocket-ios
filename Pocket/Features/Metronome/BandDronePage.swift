@@ -49,7 +49,7 @@ struct BandDronePage: View {
             } header: {
                 Text("Register")
             } footer: {
-                Text("A phone's speaker plays the low register quietly: headphones bring it out.")
+                Text("The built-in speaker plays the low register quietly: headphones bring it out.")
             }
         }
         .scrollContentBackground(.hidden)

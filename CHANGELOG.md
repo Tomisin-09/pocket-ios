@@ -25,6 +25,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Red Moon on the iPad** (ADRs 0382, 0413). A sidebar holds every place in the app, beside what you're doing when the iPad is on its
+  side and a tap away when it's upright. The song player has your loops, markers and snags in view with a bigger waveform, and the
+  song's tab follows along under the loops. An exercise has your notes and takes beside it, and a routine its blocks. The Metronome
+  has the band and the ramp open beside the tempo, and the Journal has the Practice log. It turns any way up, and fits beside another
+  app. What you do on one device stays on it: Help & FAQs says how to take a copy across. The plan covers both.
 - **Then and now: hear an older take beside a newer one** (ADR 0397). When a loop or an exercise has more than one take, each
   take's screen has a row for it. It puts the first take you recorded above this one, each with its own play button and strip.
   One plays at a time and each keeps its place, and either can be changed for another take. Red Moon says nothing about the
@@ -57,11 +62,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   too.
 - **And an exercise someone sends you** (ADR 0399). One sent on its own is yours to read and keep without the plan too: its
   tempo, the notes that came with it, and what it plays, drawn. It's in the same place, and you can send it on.
-- **Send a routine as a link** (ADRs 0392, 0408). **Send this routine** starts with **Link | File**. A link holds the whole routine
-  inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the message and Red Moon offers to
-  add it. Without Red Moon it opens a page that shows what's inside and where to get the app. A routine too big for a link goes
-  as a file, and the screen says so. A song's loops go the same way from **Send this song**, an exercise from **Exercise
-  details**, and a chord, a progression or a tab from its own send screen.
+- **Send a routine as a link** (ADRs 0392, 0408, 0411). **Send this routine** starts with **Link | File**. A link holds the
+  whole routine inside the address itself: nothing is uploaded, and Red Moon keeps no copy. They tap it in the message and Red
+  Moon offers to add it. Without Red Moon it opens a page that shows what's inside and where to get the app, with an **Open in
+  Red Moon** button for once they have it. A routine too big for a link goes as a file, and the screen says so. A song's loops
+  go the same way from **Send this song**, an exercise from **Exercise details**, and a chord, a progression or a tab from its
+  own send screen.
 - **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
   play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
 - **Send a chord, a progression or a tab** (ADR 0394), free, to anyone with Red Moon: a chord from its own screen, a
@@ -384,6 +390,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Paying once will be £14.99 after the founding window, not £9.99** (ADR 0410). The first 30 days on sale are still £0.99 a
+  month or £4.99 once, and the monthly after them is still £2.99. Whoever has the plan by then keeps their price.
 - **The lock screen says which exercise you're playing** (ADR 0402). It used to say *Metronome* for every one of them. Now it
   has the exercise's name, with the tempo and the meter under it, on its own or in a routine. A block of your own practice
   with a click says its name too. The Metronome is still *Metronome*.
@@ -810,6 +818,18 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The iPad is on in every build** (ADR 0413). `TARGETED_DEVICE_FAMILY` is `1,2` for the app and both extensions, so the
+  entries below that say *Debug builds only* are in the release too. `IPadSupportTests` reads all three. `iPad smoke` runs
+  on `main` as well as on pull requests, and `scripts/main-ui-green.sh` wants it and `UI tests` green. Seven sentences that
+  called the device a phone don't, and a lint rule, `phone_in_user_copy`, stops the next one.
+- **No word on a widget is cut on the smallest there are** (ADR 0413 D5): an iPad mini's, and a small iPhone's with Display
+  Zoom on. `WidgetFacesTests` draws every face there and found four that were, two of them on a small iPhone with larger text
+  too: the Metronome's 288, which read *2…*, and the tuner's strings in *Half step down*.
+- **A round of puzzles on an iPad stands in the readable column** (ADR 0413 D9). It took the whole window, and on its side five frets
+  were stretched right across it. `ReadablePageTests` measures the question, its answer, the bar and the round's end. On a phone
+  nothing changed.
+- **The picture script builds again.** `UITestCase.swift` calls `UITestCase+ScrollingBack.swift` since #559, and
+  `PocketShootUITests`, which CI doesn't build, never got the second file. So no picture could be taken, the manual's or the App Store's.
 - **A UI test restores a copy** (`RestoreUITests`). No test had ever opened *Restore*, so nothing noticed that it
   didn't work. The test is handed its files in place of the system's picker (`RestoreCopySeed`): one that isn't an
   archive, then a copy for a restore that can't be saved and one for a restore that can. What a restore opens hangs

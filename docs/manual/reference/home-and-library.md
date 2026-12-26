@@ -59,6 +59,12 @@ until you start the next one; its screen offers `Save` where a saved routine has
 [keeping one](../sessions.md#keeping-one). The routines you have played are on the Practice hub's
 Routines shelf.
 
+### On an iPad
+
+A sidebar lists `Home`, the six destinations under their three headings, and `Settings`, with the green **+** at the top. Beside it,
+Home keeps its tiles. `Hide sidebar` puts it away and `Show sidebar` brings it back. Upright on most iPads it's closed until you ask for
+it, and Home's own bar has the button. See [getting started](../getting-started.md#on-an-ipad).
+
 ### The first run
 
 A fresh install asks a short set of optional questions before anything else — your name and how you

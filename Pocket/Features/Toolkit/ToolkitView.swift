@@ -47,8 +47,7 @@ struct ToolkitView: View {
                 }
             }
             .padding(20)
-            // Cap to a readable column at regular width (iPad / landscape); no-op at compact
-            // width, dormant on the iPhone-only v1 build (ADR 0105).
+            // Cap to a readable column at regular width (iPad / landscape); no-op at compact width (ADR 0105).
             .readableWidth()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

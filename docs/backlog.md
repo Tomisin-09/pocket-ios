@@ -4,15 +4,18 @@ Deferred work that's intentionally parked — known, but not scheduled. Each ite
 notes enough context to pick it up cold. Promote to a branch (and an ADR if it
 closes off an alternative) when it's time to act.
 
-## Links: still to try (2026-12-25, ADR 0408)
+## Links: still to try (2026-12-25, ADRs 0408 and 0411)
 
-Links are on. Three things about them have only been reasoned about, and none of them held the switch up:
+Links are on. Four things about them have only been reasoned about, and none of them held the switch up:
 
 - **A link near the limit**, 1,800 characters, through Messages, WhatsApp and Mail. On 2026-12-24 Tomisin sent a shorter one to
   themselves in WhatsApp and Messages, and each kept it as one link to its last letter.
 - **Mail**, which wraps long lines.
 - **Reading one on a second device.** The iPad can be that device, and a `run-device.sh -s` build there also shows what someone
   without the plan sees.
+- **A link tapped inside Reddit, Instagram or YouTube.** Each opens links in a browser of its own, and each chooses whether a tap
+  there may open another app. Try the link itself, then *Open in Red Moon* on the page. If neither works in one of them, the page
+  can say to open it in Safari.
 
 **`practice-link-1.txt` can't change after the first release that sends links.** Anything else a link should carry goes in before.
 
@@ -58,6 +61,17 @@ floating ✓ (ADR 0223 D1) lies over the right half of *Update*. A tap there onl
 takes a second one to save. Seen on the iPhone 17 at the usual text size; it has been like this since the ✓ came
 in. `scrollsIntoViewWhenFocused` lifts the field clear of the keyboard, but not the row under it.
 `SongNotesUITests` puts the keyboard away first. Other forms with a button beside the ✓ haven't been checked.
+
+## Two small things in how a screen lines up (found 2026-12-26, on main)
+
+Seen on the iPad's pictures. Both are on a phone too, and neither is fixed.
+
+- **A sent progression's chords don't line up.** In *Add this progression?* the chord held for *2 bars* has one more line under it, and
+  the grid centres each row, so its diagram stands higher than its neighbours'. `SentProgressionCard`'s `GridItem` wants
+  `alignment: .top`.
+- **On the tempo ruler *Larghetto* runs into *Adagio*.** They begin 6 BPM apart, 48 points, and *Larghetto* ends 0.9 points before
+  *Adagio* starts, so whenever both are in view they read as one word. At a larger text size they overlap. It's the one pair that does:
+  every other name has at least 30 points to spare. `TempoTape` could leave out a name the next one crowds.
 
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
@@ -624,12 +638,11 @@ likeliest cause is the lane's row of arrows, which can't shrink, setting the wid
 cap their text size as ADR 0363 capped the chord card's, then check the SE at that size. It needs a
 small branch of its own.
 
-## iPhone Duo, iPad and sync (raised 2026-11-28, not scheduled)
+## iPhone Duo, iPad and sync (raised 2026-11-28; the iPad is in 1.7, ADR 0413)
 
 - **iPhone Duo** is Apple's foldable, announced in September 2026, with a 5.4-inch outer display and a
   7.6-inch inner one ([Apple](https://www.apple.com/newsroom/2026/09/apple-unveils-iphone-duo/)).
-  - Red Moon is iPhone-only (`TARGETED_DEVICE_FAMILY: "1"`), so it already runs there. Built with the
-    iOS 26 SDK, it draws iPhone-shaped on the inner display.
+  - Red Moon already runs there. Built with the iOS 26 SDK, it draws iPhone-shaped on the inner display.
   - The iOS 27 SDK fills most of the inner display; iOS 27.1 runs edge to edge. The inner display is
     regular in both size classes and ignores supported orientations
     ([Preparing your app for iPhone Duo](https://developer.apple.com/documentation/technologyoverviews/preparing-your-app-for-iphone-duo)).
@@ -648,7 +661,8 @@ small branch of its own.
   iPad is built behind Debug until Tomisin gives the go to switch it on. Sync waits. The backup is the
   way to a second device, without song audio (Tomisin: *"I think a restore is good enough at this
   point"*). The Duo's inner display gets the same layouts. *2026-12-21:* slices 1 and 2 are built, the
-  layouts and the sidebar. The song player is next.
+  layouts and the sidebar. The song player is next. *2026-12-25:* every slice is merged, and Tomisin put the
+  iPad in 1.7 (**ADR 0413**).
 - **A reference beside the exercise** (an image or PDF while playing) would reverse ADR 0167's "not on
   run screens". That ADR's second reason, leaving the app, doesn't apply to an in-app image. It suits the
   Duo's inner display or an iPad. Not decided.

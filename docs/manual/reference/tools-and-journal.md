@@ -116,6 +116,14 @@ Opened from the meter control, and titled `Time & feel`. Every option is a chip,
 
 Edits apply live. There is no commit step.
 
+### On an iPad
+
+One screen, stopped and playing alike, so nothing moves when you press `Start`. On its side the tempo is on the left, over the
+buttons. On the right are the chord card, whenever `Chords` is on, the band's tiles, and the ramp's settings, open, with `Start ramp`
+at the top of them. Upright they're in one column in that order.
+
+The band has a `Click` tile in place of the `Ramp` one: it says the click's level, opens the mix, and turns the click off and on.
+
 ## Journal
 
 Reached from `Journal` on Home.
@@ -180,6 +188,11 @@ transport.
 
 Which chips appear depends on where you opened it — a note with no unit behind it is offered four
 rather than seven. The full table is in [the journal](../journal-and-practice-log.md#the-kinds).
+
+### The Journal on an iPad
+
+On its side, and upright on a 13-inch, the `Practice log` stands beside the timeline, with its own ⋯. In a narrower window the Journal
+is the timeline alone, and Home's `This week` opens the log, as it always does.
 
 ## `Practice log`
 

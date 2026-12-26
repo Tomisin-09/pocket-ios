@@ -39,6 +39,7 @@ struct QuizPage<Content: View, Footer: View>: View {
         }
     }
 
+    /// In the readable column on an iPad, or five frets are stretched right across it (ADR 0413 D9).
     private var upright: some View {
         VStack(spacing: 0) {
             // Or the stack offers it a share of the height, and with large text its last line is cut with room to spare.
@@ -47,6 +48,7 @@ struct QuizPage<Content: View, Footer: View>: View {
             Spacer(minLength: 20)
             footer()
         }
+        .readableWidth()
     }
 
     private func sideways(width: CGFloat) -> some View {

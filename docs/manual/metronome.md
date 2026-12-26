@@ -253,14 +253,14 @@ Tap the **Drone** tile to open **The band**. It fills the screen, and the click 
 - **Sound**: **Organ** (flute stops, steady), **Reed** (a shruti box, breathing) or **Pad** (a soft
   synth pad, shimmering).
 - **Voice**: the **Root** alone, **Root + 5th**, or **+ Octave** on top of both.
-- **Register**: **Low** or **Middle**. A phone's speaker plays the low register quietly; headphones
+- **Register**: **Low** or **Middle**. The built-in speaker plays the low register quietly; headphones
   bring it out.
 
 It starts on Organ, Root + 5th, Middle, in A, and off. Every change is heard at the next downbeat
 if the click is running, and kept for next time.
 
 The sheet's other pages are **Mix**, a fader and a power button for the click, the drone, the
-chords and the drums, to set each against the others (your phone's volume sets the whole band), and
+chords and the drums, to set each against the others (the volume buttons set the whole band), and
 **Click**, the click's sound, the same choice as in Settings. The metronome opens as you left it,
 except that the click is never muted when you come back.
 

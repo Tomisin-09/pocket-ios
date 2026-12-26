@@ -194,6 +194,19 @@ Paused, the staircase is back under the BPM in the marks' place, with the step y
 `Stop and reset` ends it. A run that finishes on its own lands on a completion
 screen; one you stop by hand does not log.
 
+### On an iPad
+
+On its side, an iPad has the drill on the left, drawn larger, and what goes with it on the right. `Start` and `Pause` move nothing.
+
+- **On its own**, an exercise or a loop has `Journal` there, with a field to write a note and your latest ones, then `Takes`, which
+  plays the last one where it is, then the practice settings and `Backing`. Your notes stay open while it plays, and the rest waits
+  until you stop.
+- **In a routine**, its blocks are there, each with what it plays and how long it runs, and the one you're on is marked. Tap a block to
+  go to it. `Previous` and `Skip` are under them.
+
+Paused, the staircase is on the right, with the step you reached lit. Upright, and at the largest text sizes, the run has one column,
+as on a phone.
+
 ## `Loops`
 
 <!-- shot: reference/loops-library | role: screen

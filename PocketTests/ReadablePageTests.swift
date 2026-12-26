@@ -97,6 +97,8 @@ final class ReadablePageTests: XCTestCase {
         try await fillsTheColumn(EarTrainingScreen(loop: loop), "Active listening")
         try await fillsTheColumn(ImproviseScreen(loop: loop), "Improvise")
         try await fillsTheColumn(TakeDetailView(take: take, player: RecordingPlayer()) {}, "A take")
+        let both = [take, Recording(fileName: "older.m4a", duration: 40, loop: loop)].map(TakeSide.init)
+        try await fillsTheColumn(ThenAndNowView(pair: TakePair(both[0], both[1]), takes: both), "Then and now")
         // Its Play along is the one part as wide as the column, pinned to the bottom.
         try await fillsTheColumn(SongPlayAlongView(song: song), "Playing along", rows: 700..<780, scrolls: false)
         // In a routine: the block before it runs, and the two that run without a step chart.
@@ -194,7 +196,7 @@ final class ReadablePageTests: XCTestCase {
                                  rows: 725..<760, scrolls: false)
     }
 
-    private func atTheTop(_ bar: some View) -> some View {
+    func atTheTop(_ bar: some View) -> some View {
         PocketColor.background.ignoresSafeArea().safeAreaInset(edge: .top) { bar }
     }
 
