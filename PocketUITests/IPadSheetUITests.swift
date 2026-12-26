@@ -36,4 +36,60 @@ final class IPadSheetUITests: UITestCase {
         let firstRow = frames.prefix { abs($0.minY - frames[0].minY) < 2 }
         XCTAssertEqual(firstRow.count, 6, "shapes in the first row")
     }
+
+    /// The way in from a song: hold a loop, and *Edit loop* is a small sheet. *Improvise* and *Active listening* over it,
+    /// and *Name the notes* over that, are pages all the same. A sheet that set a height of its own came up as small as
+    /// the one under it (ADR 0413 D10).
+    @MainActor
+    func testALoopsBigSheetsArePagesOverEditLoop() throws {
+        try onIPad()
+        continueAfterFailure = false
+        let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument])
+        let library = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Song library,'")).firstMatch
+        XCTAssertTrue(library.waitForExistence(timeout: Self.uiTimeout), "no Song library on Home")
+        XCTAssertTrue(tap(library, until: app.navigationBars["Library"], in: app), "the library didn't open")
+        let song = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Naming test'")).firstMatch
+        XCTAssertTrue(song.waitForExistence(timeout: Self.uiTimeout), "the seeded song isn't in the library")
+        XCTAssertTrue(scrollIntoView(song, in: app), "the seeded song isn't reachable")
+        song.tap()
+        XCTAssertTrue(songPlayerIsReady(in: app), "the song player never opened")
+
+        let loop = app.buttons["Play Verse riff"], edit = app.navigationBars["Edit loop"]
+        XCTAssertTrue(loop.waitForExistence(timeout: Self.uiTimeout), "no Verse riff row")
+        loop.press(forDuration: 1.0)
+        XCTAssertTrue(edit.waitForExistence(timeout: Self.uiTimeout), "holding the loop didn't open Edit loop")
+        XCTAssertTrue(settled(edit))
+        XCTAssertLessThan(edit.frame.width, 650, "Edit loop isn't the small sheet this is about")
+
+        let improvise = openPage("Improvise", from: app.buttons["Improvise over this loop"], in: app)
+        improvise.buttons["Done"].tap()
+        XCTAssertTrue(improvise.waitForNonExistence(timeout: Self.uiTimeout), "Improvise didn't close")
+        openPage("Active listening", from: app.buttons["Active listening on this loop"], in: app)
+        openPage("Name the notes", from: app.buttons["count.saved.name"], in: app)
+    }
+
+    /// Opens the sheet called `title` by its `door`, and checks that it's a page. Returns its bar.
+    @MainActor @discardableResult
+    private func openPage(_ title: String, from door: XCUIElement, in app: XCUIApplication) -> XCUIElement {
+        let bar = app.navigationBars[title]
+        XCTAssertTrue(drag(to: door, in: app), "the way into \(title) is out of reach")
+        XCTAssertTrue(tap(door, until: bar, in: app), "\(title) didn't open")
+        XCTAssertTrue(settled(bar))
+        XCTAssertGreaterThan(bar.frame.width, 650, "\(title) is a small form")
+        keepScreenshot(title)
+        return bar
+    }
+
+    /// Drags a sheet's rows up until `element` is drawn and in reach. The drag stays in the middle of the screen, inside a
+    /// small sheet as well as a page.
+    @MainActor
+    private func drag(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+        _ = element.waitForExistence(timeout: 2)
+        for _ in 0..<12 where !(element.exists && element.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+                       withVelocity: .default, thenHoldForDuration: 0.3)
+        }
+        return element.exists && element.isHittable
+    }
 }

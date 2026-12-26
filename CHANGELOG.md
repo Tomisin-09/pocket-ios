@@ -848,7 +848,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   *Improvise* and *Name the notes* open at the page size in place of the small form sheet (`pageSheet`, iOS 18 and
   later). Their lists and forms stand in the readable column, and the chord picker has six shapes to a row
   (`ChordPicker.columnCount`, `ChordPickerColumnsTests`). `iPad smoke` gains `IPadSheetUITests`. On a phone nothing
-  changed.
+  changed. *Active listening*, *Improvise* and *Name the notes* came up small from a loop's *Edit loop* until a page
+  stopped setting a height of its own (ADR 0413 D10).
+- **The Oracle's test reads the words the app has.** #574 made *Written on your phone* say *this device* and left the
+  test that looks for them, so the UI suite on `main` had one red.
 - **The iPad's lists and forms stand in a readable column** (ADR 0382 D4, slice 6; Debug builds only). The exercise,
   routine and loop lists, a routine's page, the Toolkit's lists, Help, the glossary and the run screens without a
   step chart stretched their rows across the whole window. They take ADR 0105's 700 pt now. The list itself keeps the

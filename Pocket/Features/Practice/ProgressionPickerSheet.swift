@@ -212,7 +212,6 @@ struct ProgressionPickerSheet: View {
             .safeAreaInset(edge: .bottom) { addBar }
         }
         .tint(PocketColor.practice)
-        .presentationDetents([.large])
         .pageSheet()
         .onChange(of: tab) { source = nil }
         .onChange(of: source) { swaps = [:] }

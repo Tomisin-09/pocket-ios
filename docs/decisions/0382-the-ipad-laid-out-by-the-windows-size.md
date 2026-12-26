@@ -392,7 +392,8 @@ As the mockup shows them:
   - *Set in slice 7,* 2026-12-23, from pictures of 17 sheets at both sizes, upright and on the side (`pageSheet`): **a
     page** for the ones a player chooses, builds or practises in. Those are the chord picker, the progression picker,
     adding to a routine, *New exercise*, *Edit shape*, a song's details, *Active listening*, *Improvise* and *Name the
-    notes*. Each of them scrolls in a form.
+    notes*. Each of them scrolls in a form. (None of them sets a height of its own: over *Edit loop* that made three of
+    them small until 2026-12-26, 0413's D10.)
     1. **A page is 936 pt wide at most,** and 740 tall on an 11-inch on its side, where a form is 580 by 650. So the
        lists and forms in one, and the screens they push, stand in slice 6's column. The chord picker and *Name the
        notes* have the whole width: one for its grid, the other for its neck, all 22 frets of it.

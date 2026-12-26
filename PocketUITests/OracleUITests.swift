@@ -66,7 +66,7 @@ final class OracleUITests: UITestCase {
         // Drawing one must put prose on the screen and say where the words came from. In S1 that is
         // always the device — there is no proxy address in any build until S4.
         let source = app.staticTexts
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Written on your phone")).firstMatch
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Written on this device")).firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: Self.uiTimeout),
                       "The reading did not appear, or did not say it was written locally")
 

@@ -2,7 +2,8 @@
 
 - **Status:** Accepted 2026-12-25. Tomisin: *"Let's add the second address."* It's in 1.7. Built on
   `pocket-615-ipad-in-1-7` (the app) and `pocket-613-site-open-address` (the site). **D5's steps 1 and 2 were done the
-  same night**: the address answers, and #572 is live. A phone is next.
+  same night**: the address answers, and #572 is live. On 2026-12-26 Tomisin tried the button on their iPhone, which has Red
+  Moon: *"button works"*, and #574 merged. **Not tried yet:** the rest of step 3, on a device without the app.
 - **Date:** 2026-12-25
 - **Amends:** ADR 0392 — *Not decided here* and *Consequences*: there is a second address, so the page has a button that opens the
   app, and somebody who has just got Red Moon goes back to the page and not to the message.
