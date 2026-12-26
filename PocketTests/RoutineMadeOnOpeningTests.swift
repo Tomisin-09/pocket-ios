@@ -168,7 +168,7 @@ final class RoutineMadeOnOpeningTests: XCTestCase {
         screen.modelContainer(container)
             .environment(PlanStore(preview: .payOnce))
             .environment(PracticeReminder(defaults: UserDefaults(suiteName: "RoutineMadeOnOpeningTests") ?? .standard,
-                                          usesSystemNotifications: false))
+                                          centre: nil))
             .environment(DiagnosticsRecorder(usesSystemMetrics: false, seeded: []))
     }
 

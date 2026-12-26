@@ -10,23 +10,16 @@ import SwiftUI
 ///
 /// It renders a whole `Section`, so both hosts drop it into their `Form` / `List` unchanged.
 struct ReminderSection: View {
-    let header: String
     @Binding var schedule: PracticeReminderPlan.Schedule
-    /// Notification permission as last read (ADR 0186 D5) — `nil` until the host has looked.
-    let permission: NotificationPermission?
-    /// What is not being delivered, and what still works without it. Per-host, because "the routine
-    /// is still here" and "everything else works as it does now" are different reassurances.
-    let deniedMessage: String
-    /// Raised when the switch goes **on**, so the host can ask for permission — only ever there,
-    /// because that is the moment the player asked for the thing the permission is for (D5).
-    let onSwitchedOn: () -> Void
+    @Environment(PracticeReminder.self) private var practiceReminder
 
     var body: some View {
         Section {
             // Above the controls, never in the footer: while this is true, nothing below it can
             // happen, so it cannot be the last thing on the screen. See `NotificationsOffNote`.
             if schedule.isOn, !isDeliverable {
-                NotificationsOffNote(message: deniedMessage)
+                NotificationsOffNote(message: "Notifications are off for Red Moon, so this reminder can't be "
+                    + "delivered. The routine is still here whenever you open the app.")
                     .listRowBackground(PocketColor.background)
             }
             Toggle(isOn: isOnBinding) {
@@ -48,15 +41,14 @@ struct ReminderSection: View {
                     .opacity(isDeliverable ? 1 : dimmed)
             }
         } header: {
-            Text(header)
+            Text("Reminder")
         } footer: {
             footer
         }
     }
 
-    /// Whether anything set here can actually arrive. `nil` permission — not looked yet — reads as
-    /// deliverable, so the section does not flash a warning on every appear and then withdraw it.
-    private var isDeliverable: Bool { permission != .denied }
+    /// Whether anything set here can actually arrive.
+    private var isDeliverable: Bool { practiceReminder.permission.allowsPromise }
 
     /// How far the day and time controls fade when nothing they describe can be delivered.
     ///
@@ -79,7 +71,7 @@ struct ReminderSection: View {
     @ViewBuilder
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {
-            switch PracticeReminderPlan.status(for: schedule, permission: permission, now: .now) {
+            switch PracticeReminderPlan.status(for: schedule, permission: practiceReminder.permission, now: .now) {
             case .off:
                 Text("A reminder on the days you choose. Red Moon never notices when you don't "
                      + "practise, so nothing follows a missed one.")
@@ -97,11 +89,13 @@ struct ReminderSection: View {
         .foregroundStyle(PocketColor.textSecondary)
     }
 
+    /// Permission is asked for as the switch goes **on**, and only there or from the note, because that is the moment the
+    /// player asked for the thing the permission is for (D5).
     private var isOnBinding: Binding<Bool> {
         Binding(get: { schedule.isOn },
                 set: { wants in
                     schedule.isOn = wants
-                    if wants { onSwitchedOn() }
+                    if wants { practiceReminder.ask() }
                 })
     }
 

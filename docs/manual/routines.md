@@ -332,6 +332,10 @@ offers a way through to iOS Settings, the footer reads **Not being delivered** i
 next time, and the days and time fade. The switch itself stays live, because turning a reminder off
 is the one thing you must always be able to do. Everything else works exactly as it did.
 
+It's the same if you left Red Moon while iOS was still asking about notifications, since nobody has
+said yes. There the note has **Allow notifications**, which asks you again. Once they're allowed,
+every reminder you've set starts to arrive.
+
 A routine also carries a description, under **About** — what the session is for, in as many words as
 you like. It is the thing that will not fit in a name: who it is for, which week of the course it
 covers, why the blocks are in the order they are. It sits behind the same **Edit** gate as the

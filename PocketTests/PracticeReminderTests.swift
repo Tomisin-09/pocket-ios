@@ -5,8 +5,8 @@ import XCTest
 /// `PracticeReminder`'s **record-keeping** half (ADR 0186 D3–D4, D12) — what the app believes about
 /// each routine's appointment.
 ///
-/// Constructed with `usesSystemNotifications: false`, so no request is ever scheduled and the test
-/// never touches the notification service. The scheduling itself is device behaviour; the decision
+/// Constructed with `centre: nil`, so no request is ever scheduled and the test
+/// never touches the notification service. What reaches iOS is `RemindersReachIOSTests`; the decision
 /// behind it is `PracticeReminderPlanTests`.
 @MainActor
 final class PracticeReminderTests: XCTestCase {
@@ -15,7 +15,7 @@ final class PracticeReminderTests: XCTestCase {
         let name = "PracticeReminderTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defaults.removePersistentDomain(forName: name)
-        return PracticeReminder(defaults: defaults, usesSystemNotifications: false)
+        return PracticeReminder(defaults: defaults, centre: nil)
     }
 
     private func schedule(days: Set<Int>, hour: Int = 18) -> PracticeReminderPlan.Schedule {
@@ -66,10 +66,10 @@ final class PracticeReminderTests: XCTestCase {
         defaults.removePersistentDomain(forName: name)
         let routine = UUID()
 
-        let first = PracticeReminder(defaults: defaults, usesSystemNotifications: false)
+        let first = PracticeReminder(defaults: defaults, centre: nil)
         first.setSchedule(schedule(days: [2, 4]), for: routine, name: "Warm-up", blockCount: 4)
 
-        let relaunched = PracticeReminder(defaults: defaults, usesSystemNotifications: false)
+        let relaunched = PracticeReminder(defaults: defaults, centre: nil)
         XCTAssertTrue(relaunched.schedule(for: routine).isOn)
         XCTAssertEqual(relaunched.schedule(for: routine).weekdays, [2, 4])
     }

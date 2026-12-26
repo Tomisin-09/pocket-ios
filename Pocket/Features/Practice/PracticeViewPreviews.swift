@@ -8,14 +8,14 @@ import SwiftUI
 #Preview("Practice hub — shelves") {
     NavigationStack { PracticeView() }
         .modelContainer(PracticeViewPreviewData.container(populated: true))
-        .environment(PracticeReminder(usesSystemNotifications: false))
+        .environment(PracticeReminder(centre: nil))
         .preferredColorScheme(.dark)
 }
 
 #Preview("Practice hub — first run") {
     NavigationStack { PracticeView() }
         .modelContainer(PracticeViewPreviewData.container(populated: false))
-        .environment(PracticeReminder(usesSystemNotifications: false))
+        .environment(PracticeReminder(centre: nil))
         .preferredColorScheme(.dark)
 }
 
@@ -23,7 +23,7 @@ import SwiftUI
 #Preview("Practice hub — regular width (iPad groundwork)") {
     NavigationStack { PracticeView() }
         .modelContainer(PracticeViewPreviewData.container(populated: true))
-        .environment(PracticeReminder(usesSystemNotifications: false))
+        .environment(PracticeReminder(centre: nil))
         .environment(\.horizontalSizeClass, .regular)
         .frame(width: 1024, height: 900)
 }

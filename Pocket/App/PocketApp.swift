@@ -19,8 +19,9 @@ struct PocketApp: App {
     // schedules. Lives here for the app's lifetime, and is read from the environment by the routine
     // screen's reminder row and by Settings ▸ Practice. Its launch sweep (D3) runs from `HomeView`,
     // which is where a `ModelContext` to resolve routines against is; the same sweep clears the
-    // retired trial reminder (ADR 0237 D5).
-    @State private var practiceReminder = PracticeReminder()
+    // retired trial reminder (ADR 0237 D5). It reads whether iOS allows notifications each time the app
+    // comes forward, below, and gives iOS whatever it dropped while it didn't (ADR 0409).
+    @State private var practiceReminder: PracticeReminder
 
     // Red Moon's plan (ADR 0256 D9): the one type that talks to the App Store, created once for the
     // app's lifetime so its `Transaction.updates` listener is never orphaned, and read by every
@@ -34,6 +35,7 @@ struct PocketApp: App {
     private let store = PocketStore.container()
 
     init() {
+        _practiceReminder = State(initialValue: PracticeReminder(routinesIn: store))
         store.clearRowsWhenAutosaveFails()
         // The Metronome widget's ▶ can be what launched this (ADR 0405), and its press is delivered straight after.
         LoneClick.shared.connect(to: store)
@@ -108,9 +110,12 @@ struct PocketApp: App {
         .modelContainer(store)
         .onChange(of: scenePhase) { _, phase in
             GestureHintOpening.current.sceneChanged(to: phase)
+            guard phase == .active else { return }
             // A lapse mints no transaction, so nothing else would notice it until a cold launch: the
             // 2026-08 sandbox pass watched a lapsed monthly stay open (ADR 0256 D9).
-            if phase == .active { Task { await plan.refresh() } }
+            Task { await plan.refresh() }
+            // Notifications can have been allowed or stopped in the Settings app meanwhile (ADR 0409).
+            Task { await practiceReminder.look() }
         }
     }
 }

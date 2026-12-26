@@ -20,20 +20,11 @@ struct RoutineReminderSheet: View {
 
     @Environment(PracticeReminder.self) private var practiceReminder
     @Environment(\.dismiss) private var dismiss
-    @State private var permission: NotificationPermission?
 
     var body: some View {
         NavigationStack {
             Form {
-                ReminderSection(
-                    header: "Reminder",
-                    schedule: scheduleBinding,
-                    permission: permission,
-                    deniedMessage: "Notifications are off for Red Moon, so this reminder can't be "
-                        + "delivered. The routine is still here whenever you open the app.",
-                    onSwitchedOn: {
-                        Task { permission = await NotificationAuthorization.request() }
-                    })
+                ReminderSection(schedule: scheduleBinding)
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
@@ -46,8 +37,6 @@ struct RoutineReminderSheet: View {
                 }
             }
         }
-        // Read, never asked for (ADR 0186 D5): opening this is not a request to be notified.
-        .task { permission = await NotificationAuthorization.current() }
     }
 
     /// Writes take effect immediately, exactly as they do on the routine screen — there is no Save

@@ -7,7 +7,6 @@ import WidgetKit
 /// already away, so that writes it too. Whether the click is going, `LoneClick` says as it happens (ADR 0405).
 private struct WidgetHost: ViewModifier {
     let folder: () -> URL?
-    let ask: @MainActor () async -> NotificationPermission
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     /// The theme the app draws in, as `MoonThemeHost` above it sets it.
@@ -15,18 +14,12 @@ private struct WidgetHost: ViewModifier {
     @Environment(PracticeReminder.self) private var reminder: PracticeReminder?
     @Environment(PlanStore.self) private var plan: PlanStore?
     @AppStorage(AppSettings.Key.lastPlayedClick) private var lastPlayedClick: Data?
-    /// Read each time Red Moon comes forward, because the Settings app can change it meanwhile.
-    @State private var permission: NotificationPermission?
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: phase, initial: true) { before, phase in
-                switch phase {
-                case .active: Task { permission = await ask() }
-                // Not at a launch that's already in the background, as one for the click's button is: nothing is being left.
-                case .background where before != .background: write()
-                default: break
-                }
+            // Never `initial`: a launch that's already in the background, as one for the click's button is, leaves nothing.
+            .onChange(of: phase) {
+                if phase == .background { write() }
             }
             .onChange(of: lastPlayedClick) {
                 if phase == .background { write() }
@@ -44,7 +37,7 @@ private struct WidgetHost: ViewModifier {
             snapshot.reminders = Reminders(
                 reminder, in: context,
                 isLocked: Reminders.answered(planHasAnswered ? !plan.planIsOn : nil, before: before?.isLocked),
-                isSilent: Reminders.answered(permission.map { $0 == .denied }, before: before?.isSilent))
+                isSilent: Reminders.answered(reminder.isSilent, before: before?.isSilent))
                 .dated(from: before, at: .now)
         }
         if (try? snapshot.write(to: folder)) == true {
@@ -71,11 +64,8 @@ private struct WidgetHost: ViewModifier {
 }
 
 extension View {
-    /// Install the widgets' app half (once, at the root). A test hands it a folder, and what iOS says about notifications.
-    func widgetHost(writingTo folder: @escaping () -> URL? = { WidgetSnapshot.folder() },
-                    permission: @escaping @MainActor () async -> NotificationPermission = {
-                        await NotificationAuthorization.current()
-                    }) -> some View {
-        modifier(WidgetHost(folder: folder, ask: permission))
+    /// Install the widgets' app half (once, at the root). A test hands it a folder.
+    func widgetHost(writingTo folder: @escaping () -> URL? = { WidgetSnapshot.folder() }) -> some View {
+        modifier(WidgetHost(folder: folder))
     }
 }

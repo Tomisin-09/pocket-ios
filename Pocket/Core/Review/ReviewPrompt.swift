@@ -12,7 +12,7 @@ import Foundation
 /// ## The action is passed in, never reached for
 ///
 /// `RequestReviewAction` only exists inside a live SwiftUI environment, and a unit test has none.
-/// Holding one here would also be ADR 0186 D4's `usesSystemNotifications` trap in a new costume: the
+/// Holding one here would also be ADR 0186 D4's trap (`SystemReminderCentre`) in a new costume: the
 /// SDK *does* declare `RequestReviewAction: Sendable`, so the compiler would let you store it, and
 /// the value you kept would be a handle to an environment that has since been rebuilt. So the caller
 /// reads `@Environment(\.requestReview)` in its own `body` scope and hands the call down as `ask:`.

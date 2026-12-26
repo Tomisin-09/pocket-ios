@@ -47,9 +47,6 @@ struct PracticeReminderSection: View {
     /// Held locally and written through. The pickers mutate a draft and the draft is committed, so
     /// a partially-built change never round-trips through storage mid-gesture.
     @State private var draft = PracticeReminderPlan.Schedule.unset
-    /// Whether notifications are allowed at all (ADR 0186 D5) — read, never asked for. Opening
-    /// Settings is not a request to be notified.
-    @State private var permission: NotificationPermission?
 
     var body: some View {
         // First, above everything about reminders: while notifications are off, nothing in the two
@@ -98,10 +95,7 @@ struct PracticeReminderSection: View {
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
         }
-        .task {
-            draft = practiceReminder.defaultSchedule
-            permission = await NotificationAuthorization.current()
-        }
+        .task { draft = practiceReminder.defaultSchedule }
     }
 
     /// A routine's name, when it is due, and a way in.
@@ -134,10 +128,10 @@ struct PracticeReminderSection: View {
     }
 
     /// A schedule this row can state as a fact. **Only when it can actually arrive** — with
-    /// notifications denied, "Mon, Wed & Fri at 08:00" describes something that will not happen, so
+    /// notifications off, "Mon, Wed & Fri at 08:00" describes something that will not happen, so
     /// the row says so in words rather than leaving the fade to carry it. A dim row is a hint; only
     /// a sentence survives VoiceOver, and only a sentence is unambiguous at a glance.
-    private var isDeliverable: Bool { permission != .denied }
+    private var isDeliverable: Bool { practiceReminder.permission.allowsPromise }
 
     private func summary(_ entry: RoutineReminderTarget) -> String? {
         PracticeReminderPlan.summary(for: practiceReminder.schedule(for: entry.uid))
@@ -182,6 +176,6 @@ struct PracticeReminderSection: View {
 
 #Preview {
     Form { PracticeReminderSection(editing: .constant(nil)) }
-        .environment(PracticeReminder(usesSystemNotifications: false))
+        .environment(PracticeReminder(centre: nil))
         .modelContainer(for: Routine.self, inMemory: true)
 }

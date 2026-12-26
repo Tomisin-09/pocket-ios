@@ -128,6 +128,15 @@ enum PracticeReminderPlan {
                            weekday: $0, hour: schedule.hour, minute: schedule.minute) }
     }
 
+    /// The routines whose reminder is on and isn't all with iOS, going by what it's holding (ADR 0409 D1). A routine whose
+    /// reminder is off, or has no days, is never one: there's nothing it should be holding.
+    static func missing(_ schedules: [UUID: Schedule], pending: [String]) -> Set<UUID> {
+        let pending = Set(pending)
+        return Set(schedules.filter { uid, schedule in
+            !pending.isSuperset(of: requests(for: schedule, routineUID: uid).map(\.identifier))
+        }.keys)
+    }
+
     /// The next instant this schedule fires, or `nil` when it never will.
     ///
     /// Drives the routine screen's footer, which is why it is **future tense and nothing else**
@@ -164,8 +173,8 @@ enum PracticeReminderPlan {
         case off
         /// On, but no days ticked, so it will never fire.
         case noDays
-        /// On and dated, but notifications are off for the app — so there is a schedule and there
-        /// is **no promise**.
+        /// On and dated, but notifications are off for the app, or nobody has ever allowed them (ADR
+        /// 0409 D2) — so there is a schedule and there is **no promise**.
         case notDelivered
         /// On, dated, and deliverable. The one case that may name a time.
         case next(Date)
@@ -179,9 +188,7 @@ enum PracticeReminderPlan {
                        now: Date,
                        calendar: Calendar = .current) -> Status {
         guard schedule.isOn else { return .off }
-        // `nil` — not looked yet — reads as deliverable, so a screen does not flash a warning on
-        // every appear and then withdraw it.
-        guard permission != .denied else { return .notDelivered }
+        guard permission.allowsPromise else { return .notDelivered }
         guard let next = nextFireDate(for: schedule, after: now, calendar: calendar) else {
             return .noDays
         }

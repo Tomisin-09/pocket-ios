@@ -73,7 +73,8 @@ the link can read what's in it: whoever it's forwarded to, and the chat service 
 ## The microphone
 
 The app asks for three system permissions, each only when you first use the thing that needs it.
-One is notifications, and only when you switch on **Remind me** on a routine ([Reminding
+One is notifications, and only when you switch on **Remind me** on a routine, or tap **Allow
+notifications** on one you'd left without answering ([Reminding
 yourself](routines.md#reminding-yourself)): the reminder is scheduled on the phone, and nothing about
 it reaches us. Another is adding to Photos, the first time you choose **Save Image** for a [month's
 recap picture](journal-and-practice-log.md#a-month-in-full): it lets Red Moon add that picture and

@@ -13,6 +13,8 @@
 - **Amends:** ADR 0387 — **D3**: with a shared song open over the routine's page, a tap goes back to the page (D3 below).
 - **Amends:** ADR 0273 — **D3**: what arrives is said once what's open has been closed, and never over it (D5 below). Its
   consequence about an alert over a cover was a guess, and wrong.
+- **Amended by:** ADR 0409 (2026-12-25) — **D4**: the bell is crossed out too where nobody answered iOS's question, not only
+  after a no.
 - **Relates to:** 0256 (the plan, and the wall a locked tap meets), 0257 D3 (a routine's card on the
   Practice hub: a ▶ that starts it and a body that opens it), 0405 (the click, whose button opens nothing)
 - **Schema:** none. One optional value in the file the widgets read.

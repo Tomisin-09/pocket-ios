@@ -3,8 +3,8 @@ import UserNotifications
 /// **The only place the app reads or asks for notification permission** (ADR 0186 D5).
 ///
 /// Every member is `nonisolated static` and reaches for `UNUserNotificationCenter.current()` at the
-/// point of use rather than storing it. That is not style — it is the trap `PracticeReminder`'s
-/// `usesSystemNotifications` documents: the centre is not `Sendable` in the SDK CI builds against
+/// point of use rather than storing it. That is not style — it is the trap
+/// `SystemReminderCentre` documents: the centre is not `Sendable` in the SDK CI builds against
 /// (Xcode 16) though it is in a newer one, so holding it as a property of a `@MainActor` type puts
 /// it in that actor's isolation region and passing it into an async context **compiles clean locally
 /// and fails CI** with *"sending risks causing data races"*. With nothing isolated here there is no
@@ -27,14 +27,15 @@ enum NotificationAuthorization {
     /// but routing it through here means the caller gets `.denied` rather than a `false` it cannot
     /// interpret, and can offer the Settings app instead of silently reverting a control.
     ///
-    /// - Returns: the permission **after** the prompt, so a caller never has to re-read it.
+    /// - Returns: the permission **after** the prompt, so a caller never has to re-read it. It's read
+    ///   from iOS again, never worked out from `granted`: that's false after a *no*, and just as false
+    ///   when Red Moon was left with the question up and nobody answered it (ADR 0409 D2).
     static func request(options: UNAuthorizationOptions = [.alert, .sound]) async
         -> NotificationPermission {
         let existing = await current()
         guard existing.next == .ask else { return existing }
-        let granted = (try? await UNUserNotificationCenter.current()
-            .requestAuthorization(options: options)) ?? false
-        return granted ? .granted : .denied
+        _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: options)
+        return await current()
     }
 
     private static func permission(for status: UNAuthorizationStatus) -> NotificationPermission {

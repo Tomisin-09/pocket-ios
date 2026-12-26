@@ -201,7 +201,7 @@ final class EnginesMadeOnOpeningTests: XCTestCase {
         screen.modelContainer(container)
             .environment(PlanStore(preview: .payOnce))
             .environment(PracticeReminder(defaults: UserDefaults(suiteName: "EnginesMadeOnOpeningTests") ?? .standard,
-                                          usesSystemNotifications: false))
+                                          centre: nil))
             .environment(DiagnosticsRecorder(usesSystemMetrics: false, seeded: []))
     }
 

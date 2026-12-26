@@ -234,6 +234,12 @@ final class PracticeReminderStatusTests: XCTestCase {
         XCTAssertEqual(status(schedule(days: [4]), .denied), .notDelivered)
     }
 
+    /// Red Moon was left while iOS was asking. Nothing will ring, and every screen used to say when it would (ADR 0409 D2).
+    func testAPermissionNobodyGaveNamesNoTime() {
+        XCTAssertEqual(status(schedule(days: [4]), .notDetermined), .notDelivered)
+        XCTAssertEqual(status(schedule(isOn: false, days: [4]), .notDetermined), .off)
+    }
+
     func testAGrantedPermissionNamesTheNextTime() {
         guard case .next = status(schedule(days: [4]), .granted) else {
             return XCTFail("A deliverable reminder should name when it is next due")

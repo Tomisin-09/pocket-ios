@@ -641,6 +641,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Your first reminder rings** (ADR 0409). Switching on **Remind me** for the first time brings up iOS's question about
+  notifications, and iOS had thrown the reminder away before you could answer. So nothing rang, even after **Allow**, until
+  you next opened that routine or changed its days or time. One you set while notifications were off was lost the same way.
+  Now Red Moon hands them over as soon as they're allowed, and any that were lost come back when you open it.
+- **A reminder nobody has allowed no longer says when it's next** (ADR 0409). If you left Red Moon while iOS was asking, nothing
+  rang, but the routine, its card in Practice, Settings and the widget all went on naming a time. Now the routine and Settings
+  say it isn't being delivered, and **Allow notifications** there asks you again. If you allow them in the Settings app instead,
+  the warning has gone when you come back.
 - **A sound that can't start no longer looks as if it had** (ADR 0405). iOS can refuse one, as it may during a phone call, and
   the Metronome, an exercise, a song and a loop all went on regardless, with a stop button and nothing to hear. Now a song or
   a loop waits, paused, and the Metronome and an exercise stay as they were. The same could happen after headphones or a

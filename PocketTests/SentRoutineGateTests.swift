@@ -215,7 +215,7 @@ final class SentRoutineGateTests: XCTestCase {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         let reminders = PracticeReminder(defaults: UserDefaults(suiteName: "SentRoutineGateTests") ?? .standard,
-                                         usesSystemNotifications: false)
+                                         centre: nil)
         window.rootViewController = UIHostingController(rootView: screen()
             .modelContainer(container)
             .environment(plan)
