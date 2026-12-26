@@ -51,13 +51,13 @@ Nothing on the site takes input, and the privacy policy says so (§10). A page w
 
 ## Practice links
 
-A routine, an exercise, a song's loops, a chord, a progression or a tab can be sent as a link with the whole
-practice packed after the `#` (ADR 0392 on `main`). With Red Moon on the phone the link opens the app. Without
-it, it opens one of six pages here, and the page draws what's inside.
+A routine, an exercise, a song's loops, a chord, a progression, a tab or a metronome preset can be sent as a link
+with the whole practice packed after the `#` (ADRs 0392 and 0415 on `main`). With Red Moon on the device the link
+opens the app. Without it, it opens one of seven pages here, and the page draws what's inside.
 
 | Path | For |
 |---|---|
-| `/r` `/e` `/s` `/c` `/p` `/t` | `app/[kind]/`: a routine, an exercise, a song's loops, a chord, a progression, a tab |
+| `/r` `/e` `/s` `/c` `/p` `/t` `/m` | `app/[kind]/`: a routine, an exercise, a song's loops, a chord, a progression, a tab, a metronome preset |
 | `/.well-known/apple-app-site-association` | `app/.well-known/…/route.ts`: what lets a tapped link open the app |
 
 - **The practice never reaches us.** A browser keeps what's after the `#` to itself, so `app/_practice/` reads it

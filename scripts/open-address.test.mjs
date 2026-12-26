@@ -10,7 +10,7 @@ import { OPEN, SITE } from '../app/_practice/address.mjs'
 import { WORDS } from '../app/_practice/link.mjs'
 
 const NAMES_THE_APP = '/.well-known/apple-app-site-association'
-const KINDS = ['/r', '/e', '/s', '/c', '/p', '/t']
+const KINDS = ['/r', '/e', '/s', '/c', '/p', '/t', '/m']
 
 let server, port
 

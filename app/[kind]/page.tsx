@@ -12,6 +12,7 @@ const KINDS: Record<string, { title: string; what: string }> = {
   c: { title: 'A chord', what: 'the chord' },
   p: { title: 'A chord progression', what: 'the progression' },
   t: { title: 'A tab', what: 'the tab' },
+  m: { title: 'A metronome preset', what: 'the preset' },
 }
 
 export const dynamicParams = false
