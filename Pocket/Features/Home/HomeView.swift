@@ -149,8 +149,7 @@ struct HomeView: View {
                 }
                 .padding(20)
                 // Cap the hub to a readable column so it doesn't stretch edge-to-edge at
-                // regular width (iPad / iPhone Pro Max landscape). Dormant on the iPhone-only
-                // v1 build — a no-op at compact width (ADR 0105).
+                // regular width (iPad / iPhone Pro Max landscape). A no-op at compact width (ADR 0105).
                 .readableWidth()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -50,7 +50,7 @@ struct ReminderWidgetFace: View {
                 Text(routine.name)
                     .font(.futura(.title3, weight: .semibold))
                     .lineLimit(isWide ? 1 : 2)
-                    .minimumScaleFactor(0.55)       // or a long one loses its end a size up
+                    .minimumScaleFactor(0.5)        // or a long one loses its end a size up
                     .padding(.top, 4)
                 if !isWide { Spacer(minLength: 4) }
                 Text(isLocked ? Self.needsPlan : isWide ? routine.size : routine.shortSize)
@@ -63,9 +63,9 @@ struct ReminderWidgetFace: View {
             .accessibilityLabel(Self.spoken(next, in: reminders, on: now))
             if isWide {
                 Spacer(minLength: 4)
-                HStack(spacing: 8) {
+                HStack(spacing: 0) {
                     BlockBadges(symbols: routine.symbols, look: look)
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 8)
                     if !isLocked { start(next) }
                 }
             }

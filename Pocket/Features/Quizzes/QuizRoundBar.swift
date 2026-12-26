@@ -44,6 +44,7 @@ struct QuizRoundBar: View {
         .padding(.horizontal, 12)
         .padding(.top, isShort ? 5 : 12)
         .padding(.bottom, isShort ? 5 : 6)
+        .readableWidth(isShort ? .infinity : PocketLayout.readableContentWidth)
     }
 
     /// One line at every size. The bar gives way to it, not the other way round: at AX5 on the SE it broke as *11 /*

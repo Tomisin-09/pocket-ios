@@ -506,7 +506,7 @@ the ☰ button and closed by default. The song-info panel that used to sit at th
 of the scroll area was removed (ADR 0042) — its key / mastery / collections live in the
 song-details sheet (hold the title).
 
-**On an iPad** (ADR 0382 D4, Debug builds only until its D9) the player's own width decides, and the
+**On an iPad** (ADR 0382 D4) the player's own width decides, and the
 sidebar beside it takes 270 pt of it:
 
 - **From 900 pt** it has **two columns**: the song strip across the top; the speed bar, mode line,
@@ -613,7 +613,7 @@ tile, ADR 0378 D7.)
 comes back to it. There is no tab bar on the phone (ADR 0102 deferred that decision). On an iPad
 the same six are also a **sidebar**.
 
-**On an iPad** (ADR 0382, Debug builds only until its D9) the window's width decides, not the device:
+**On an iPad** (ADR 0382) the window's width decides, not the device:
 
 - **From 1000 pt wide** the sidebar stands beside the screen. Home keeps its six tiles, with the map's
   three sections side by side in one row. Each tile is about 100 pt wide there, so its name goes one

@@ -233,8 +233,8 @@
 	<!-- The iPad's own list (ADR 0382 D1, D5); an iPhone never reads a ~ipad key. All four,
 	     upside down included: an iPad window can be resized and turned (from the iOS 27 SDK
 	     the app can't opt out, Apple TN3192), and App Store validation 90474 asks for all
-	     four. Release is still iPhone-only (`TARGETED_DEVICE_FAMILY` in project.yml), so
-	     today only a Debug build reaches an iPad. OrientationGate allows all four there. -->
+	     four. The App Store's build is for the iPad from 1.7 (ADR 0413 D1). OrientationGate
+	     allows all four there. -->
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

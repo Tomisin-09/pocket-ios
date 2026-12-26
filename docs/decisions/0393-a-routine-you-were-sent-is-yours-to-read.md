@@ -48,6 +48,8 @@ practised it, and **Start** with a lock on it. A song or a loop opens the song p
 **Start** brings up the wall in a sheet, and *Not now* comes back to the page. You can send it on, as ADR 0209 D3 already
 allowed.
 
+> **Looked at again on 2026-12-25:** Tomisin kept **Start** locked for launch.
+
 **D4. The app keeps the name the sender gave.** `Routine.receivedFrom` is the name, or empty when there was none, or `nil` on
 a routine that wasn't received. It's also what tells the app a routine may be read without the plan. It's taken from the
 checked name and never from what the file says about itself. It goes in your backup, and it's cleared when you send the

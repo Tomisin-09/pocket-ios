@@ -5,6 +5,8 @@
   steps 1 to 4 are done:** #565 is live, a tapped link opened Red Moon all three ways on their iPhone, and this merged as #569.
   **Step 5 is left**, before the release build.
 - **Date:** 2026-12-25
+- **Amended by:** ADR 0411 (2026-12-25) — **D2**: Red Moon opens links at `open.redmoonpracticestudio.co.uk` too, and **D4** holds
+  for both addresses. Links are still written with `www.`.
 - **Amends:** ADR 0392 — **D8**: sending a link is on in every build. Everything else there stands.
 - **Relates to:** 0306 (the website has its own branch), 0394 (a chord, a progression or a tab as a link), 0264 D10 (the last time
   the app gained something Apple's portal has to agree to), 0382 D9 (the other thing built and off until Tomisin says)
@@ -24,7 +26,8 @@ manual's pictures see the screens a player has.
 
 **D2. Red Moon opens its own links.** The app gains one entitlement, Associated Domains, for
 `applinks:www.redmoonpracticestudio.co.uk`. The site names the app back, in `/.well-known/apple-app-site-association`. Only the
-address with `www.`: it's the one every link is written with, and Apple won't follow a redirect to that file.
+address with `www.`: it's the one every link is written with, and Apple won't follow a redirect to that file. (Since 0411, `open.` as well, for the
+button on the page.)
 
 **D3. What comes first, in this order.**
 

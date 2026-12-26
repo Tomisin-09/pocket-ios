@@ -35,13 +35,17 @@ final class IPadMetronomeUITests: UITestCase {
         return Screen(app: app)
     }
 
-    /// Set a part from its tile's power button.
+    /// Set a part from its tile's power button. Tapped again when nothing comes of it, as `flip` does: a simulator can lose a tap,
+    /// and says so only in its own log (*skipping event*).
     @MainActor private func set(_ part: String, to value: String, in app: XCUIApplication) -> Bool {
         let power = app.switches[part]
         guard power.waitForExistence(timeout: Self.uiTimeout), scrollIntoView(power, in: app) else { return false }
-        if power.value as? String != value { power.tap() }
-        let settled = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: power)
-        return XCTWaiter().wait(for: [settled], timeout: Self.uiTimeout) == .completed
+        for _ in 0..<3 where power.value as? String != value {
+            power.tap()
+            let settled = expectation(for: NSPredicate(format: "value == %@", value), evaluatedWith: power)
+            _ = XCTWaiter().wait(for: [settled], timeout: 3)
+        }
+        return power.value as? String == value
     }
 
     @MainActor private func startPauseAndStop(_ screen: Screen, _ name: String) {

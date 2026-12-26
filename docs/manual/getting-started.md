@@ -86,6 +86,26 @@ here.
 - **Puzzles**, beside it, are short rounds of questions on the neck, intervals, scales and progressions.
 - The **gear** at the top left opens Settings; the **+** at the top right imports a song.
 
+## On an iPad
+
+Red Moon is the same app on an iPad, with more of it on screen at once. Its places are in a **sidebar** on the left: **Home**, then
+the names on Home's map, then **Settings**. So where this manual says to open **Practice** from Home, tap **Practice** there.
+
+- **On its side**, the iPad has room for the sidebar beside what you're doing. Upright, unless it's a 13-inch, tap the button at the
+  top left to bring the sidebar in over the screen, and pick a place or tap beside it to close it.
+- **A song, or an exercise you're playing, gets the whole width.** The sidebar steps aside when one opens, and the same button
+  brings it back.
+- **Picking a place leaves the one you're in.** Red Moon asks first if that would lose something you haven't saved. Leaving
+  **Metronome** stops its click, as going back does on a phone.
+- **Red Moon beside another app**, a video lesson say, gets narrower, and what you have open stays open. In a window as narrow as a
+  phone it looks as it does on one, with no sidebar.
+
+Some screens show more there than on a phone: [the song player](reference/song-player.md#on-an-ipad),
+[an exercise or a routine being played](reference/practice.md#on-an-ipad), [the Metronome](reference/tools-and-journal.md#on-an-ipad)
+and [the Journal](reference/tools-and-journal.md#the-journal-on-an-ipad).
+
+What you do on one device stays on it. See [Two devices](privacy.md#two-devices).
+
 ## On your Home Screen
 
 Red Moon has five widgets. Add one the way you add any other: touch and hold an empty part of your Home Screen, choose to

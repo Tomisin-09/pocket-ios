@@ -287,3 +287,14 @@ tips' `Show hold tips` and `Show the tips again`.
 
 Turn the phone and the waveform takes the full width, with the panels moving into a drawer. The
 controls are the same ones.
+
+## On an iPad
+
+On its side, an iPad shows the player in two columns. On the left are the speed bar, the waveform, the overview and the transport,
+with `Markers` and `Snags` side by side under it. On the right are your loops, with the song's `Tab` under them.
+
+**The tab follows the song.** It draws the notes you've worked out in `Active listening`, scrolls to the row that's playing and marks
+it, and a tap on a row goes to that spot. Nothing is written there: that's done in [the song map](../songs.md#the-songs-tab). Before any loop has
+notes it reads `Tab`, `None`, and opened it says *Notes you work out in Active listening show here as tab.*
+
+In a narrower window, upright on an 11-inch iPad say, the player is the phone's one column, wider, and has no tab.

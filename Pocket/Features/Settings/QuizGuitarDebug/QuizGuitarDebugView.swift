@@ -161,7 +161,7 @@ struct QuizGuitarDebugView: View {
         } header: {
             Text("Readings")
         } footer: {
-            Text("A slice is what the phone asks the audio thread for at once: about 10 ms awake, 85 ms with "
+            Text("A slice is what the device asks the audio thread for at once: about 10 ms awake, 85 ms with "
                  + "the screen locked. A phrase is placed a slice and a little past what has been rendered.")
         }
     }

@@ -31,6 +31,7 @@ struct MetronomeWidgetFace: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 5) {
                 Text("\(click.bpm)").font(.futura(size: 42, weight: .bold))
+                    .minimumScaleFactor(0.5)        // or 288 is 2… at the largest text, on a small phone
                 Text("BPM").font(.futura(.caption, weight: .semibold))
             }
             Text("\(click.marking) · \(click.meter)").font(.futura(.footnote))
@@ -81,6 +82,7 @@ struct TunerWidgetFace: View {
             ForEach(Array(tuner.strings.enumerated()), id: \.offset) { _, name in
                 Text(name)
                     .font(.futura(size: 12, weight: .semibold))
+                    .minimumScaleFactor(0.5)        // or half a step down's sharps are dots, on a small phone
                     .frame(maxWidth: .infinity, minHeight: 19)
                     .background(WidgetWash(outline: RoundedRectangle(cornerRadius: 5),
                                            color: look.color(.toolkitCircleWash)))

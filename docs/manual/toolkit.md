@@ -4,7 +4,7 @@ The reference shelf: a tuner, the chord shapes you have saved, the progressions 
 written, the lessons and files you learned from, a glossary of the words, and the help catalogue.
 Nothing here practises anything or keeps score — it is the stuff you reach for *around* playing.
 
-<!-- faq-entries: 25 -->
+<!-- faq-entries: 26 -->
 
 Reach it from **Toolkit** on Home. Seven sections:
 

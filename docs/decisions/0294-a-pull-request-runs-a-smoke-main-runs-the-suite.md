@@ -12,6 +12,7 @@
   whole suite on the same tree. When one did, the push to `main` names that run and reports green
   instead of running the suite again. `PocketUI` skips `PracticeRunUITests`, which stays in the
   smoke. D1, D2, D4, the check names and the release rule stand.
+- **Amended by:** ADR 0413 (2026-12-25) — **D3**: a push to `main` also runs `iPad smoke`, which the release rule reads.
 - **Relates to:** 0133 (the required check always reports on a pull request; D1 skips it only where
   nothing requires it) · 0146 (the retry allowance, unchanged) · 0191 (the last time CI's minutes
   were counted; its refusal to drop UI tests from pull requests was about the required check, which

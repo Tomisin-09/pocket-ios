@@ -16,8 +16,8 @@ private struct ReadsEachText: TextRenderer {
     }
 }
 
-/// The widgets as they're drawn (ADR 0396 D3). A widget can't grow, so what it says has to fit the smallest one iOS
-/// makes: an iPhone SE's, 148 points high with 16 of margin all round.
+/// The widgets as they're drawn (ADR 0396 D3). A widget can't grow, so what it says has to fit an iPhone SE's, 148 points
+/// high with 16 of margin all round, and no word may be cut on the two that are smaller still.
 @MainActor
 final class WidgetFacesTests: XCTestCase {
 
@@ -52,10 +52,19 @@ final class WidgetFacesTests: XCTestCase {
         assertFits(TunerWidgetFace(tuner: .init(), look: look), in: Self.small, "tuner")
     }
 
-    /// The same for the reminder's (ADR 0406), with a name that runs to two lines, more blocks than there's room for, and
-    /// each thing it can say instead.
+    /// The same for the reminder's (ADR 0406).
     func testTheRemindersWidgetFitsWhateverItSays() throws {
         let look = WidgetLook(theme: .standard)
+        for (name, reminders) in try everyReminder() {
+            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: false), in: Self.small,
+                       "small reminder, \(name)")
+            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: true), in: Self.medium,
+                       "medium reminder, \(name)")
+        }
+    }
+
+    /// A name that runs to two lines, more blocks than there's room for, and each thing it can say instead.
+    private func everyReminder() throws -> [(name: String, reminders: WidgetSnapshot.Reminders?)] {
         var long = try XCTUnwrap(WidgetSnapshot.example.reminders)
         long.routines[0].name = "Fingerpicking and string skipping"
         long.routines[0].symbols = Array(repeating: "stairs", count: 14)
@@ -63,15 +72,8 @@ final class WidgetFacesTests: XCTestCase {
         var locked = long, silent = long
         locked.isLocked = true
         silent.isSilent = true
-        let faces: [(String, WidgetSnapshot.Reminders?)] = [
-            ("set", long), ("locked", locked), ("silent", silent), ("nothing", nil),
-            ("nothing, locked", .init(isLocked: true))]
-        for (name, reminders) in faces {
-            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: false), in: Self.small,
-                       "small reminder, \(name)")
-            assertFits(ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: true), in: Self.medium,
-                       "medium reminder, \(name)")
-        }
+        return [("set", long), ("locked", locked), ("silent", silent), ("nothing", nil),
+                ("nothing, locked", .init(isLocked: true))]
     }
 
     /// The time is the point of it, and an American phone's *TOMORROW 10:30 AM* is as long as one gets. Drawn, since a line
@@ -199,7 +201,9 @@ final class WidgetFacesTests: XCTestCase {
 
     /// Every note stands on its own string between its own two wires, inside the picture, on every six frets there are.
     func testANoteStandsAtItsFret() {
-        for size in [CGSize(width: 137, height: 116), CGSize(width: 116, height: 84)] {
+        // An iPhone SE's medium and small, then the smallest there are.
+        for size in [CGSize(width: 137, height: 116), CGSize(width: 116, height: 84),
+                     CGSize(width: 123, height: 109), CGSize(width: 109, height: 77)] {
             for first in 0...(QuizNeck.frets.upperBound - WidgetPuzzles.Neck.fretsShown + 1) {
                 let neck = WidgetPuzzles.Neck(strings: ["e", "B", "G", "D", "A", "E"], muted: [], first: first,
                                               dots: [])
@@ -307,5 +311,56 @@ final class WidgetFacesTests: XCTestCase {
                 XCTAssertNotNil(UIColor(named: theme.colorSet(role)), "\(theme) \(role)")
             }
         }
+    }
+}
+
+// MARK: - The smallest there are
+
+/// Two are smaller than an iPhone SE's, each 141 points high (ADR 0413 D5): an iPad mini's, and a small iPhone's with
+/// Display Zoom on. The iPhone's medium is the narrower, so it stands for both. There a face may shrink and close up, and
+/// lean into the margin by no more than half of it, but it says every word. What fits there fits anywhere.
+extension WidgetFacesTests {
+
+    func testNoWordIsCutOnTheSmallestWidgets() throws {
+        guard #available(iOS 18.0, *) else { throw XCTSkip("only from iOS 18 does a text say it was cut") }
+        for size in [CGSize(width: 109, height: 109), CGSize(width: 260, height: 109)] {
+            for (name, face) in try everyFace(isWide: size.width > size.height) {
+                for text in [DynamicTypeSize.large, .accessibility5] {
+                    let which = "\(name), \(size.width) wide at \(text)"
+                    let page = try drawn(face, in: size, text: text)
+                    XCTAssertGreaterThan(page.texts, 0, "\(which) drew nothing")
+                    XCTAssertEqual(page.cut, 0, which)
+                    let taken = UIHostingController(rootView: face.environment(\.dynamicTypeSize, text))
+                        .sizeThatFits(in: size)
+                    XCTAssertLessThanOrEqual(taken.height, size.height + 16, which)
+                    XCTAssertLessThanOrEqual(taken.width, size.width + 16, which)
+                }
+            }
+        }
+    }
+
+    private func everyFace(isWide: Bool) throws -> [(name: String, face: AnyView)] {
+        let look = WidgetLook(theme: .standard), example = WidgetSnapshot.example
+        var faces: [(name: String, face: AnyView)] = []
+        for (name, song) in [("song", example.song), ("day one", nil)] {
+            faces.append((name, AnyView(SongWidgetFace(song: song, look: look, day: .now, isWide: isWide))))
+        }
+        for (name, reminders) in try everyReminder() + [("example", example.reminders)] {
+            faces.append(("reminder, \(name)", AnyView(
+                ReminderWidgetFace(reminders: reminders, look: look, now: .now, isWide: isWide))))
+        }
+        for (name, showing) in try longestPuzzles() + [("no puzzle", nil)] {
+            faces.append((name, AnyView(PuzzleWidgetFace(showing: showing, look: look, isWide: isWide))))
+        }
+        if isWide { return faces }      // the tools are small ones only
+        for click in [WidgetSnapshot.LastClick(), .init(bpm: 288, marking: "Prestissimo", meter: "12/8", isOn: true)] {
+            faces.append(("metronome at \(click.bpm)", AnyView(MetronomeWidgetFace(click: click, look: look))))
+        }
+        for tuning in Instrument.allCases.flatMap(\.tunings) {
+            let tuner = WidgetSnapshot.TunerSetting(line: "\(tuning.name) · A440", strings: tuning.stringLabels)
+            faces.append(("tuner, \(tuner.line)", AnyView(TunerWidgetFace(tuner: tuner, look: look))))
+        }
+        let chromatic = WidgetSnapshot.TunerSetting(line: "Chromatic · A440", strings: [])
+        return faces + [("tuner, chromatic", AnyView(TunerWidgetFace(tuner: chromatic, look: look)))]
     }
 }

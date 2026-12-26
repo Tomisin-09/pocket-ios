@@ -51,7 +51,7 @@ private struct PreviewSeed {
 
 // Regular-width variant (ADR 0105): forces the regular horizontal size class in a wide frame
 // to inspect how the list caps to a centred readable column at iPad / landscape width without
-// an iPad build. Dormant on the iPhone-only v1 build.
+// an iPad build.
 #Preview("Library — regular width (iPad groundwork)") {
     // swiftlint:disable:next force_try
     let container = try! ModelContainer(for: Song.self,

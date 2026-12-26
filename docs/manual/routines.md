@@ -370,7 +370,8 @@ At the top, choose how it goes. It's **Link** each time you open the screen.
 
 A long routine doesn't fit in a link. The screen says so and sends it as a file, and tells you when it
 would fit without its songs. Somebody who hasn't got Red Moon can tap the link too: it opens a page that
-shows what's in the routine and where to get the app. Once they have it, they tap the link again.
+shows what's in the routine and where to get the app. Once they have it, they go back to that page and
+tap *Open in Red Moon*, or tap the link again.
 
 A link can be read by anyone who has it, so whoever it's forwarded to can open it, and it can't be taken
 back.

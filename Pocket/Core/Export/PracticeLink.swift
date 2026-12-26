@@ -6,6 +6,8 @@ import Foundation
 ///
 /// Bytes in, address out, and back. What the bytes are is `SharedPractice`'s business.
 enum PracticeLink {
+    /// The address links are written with. They open at `open.redmoonpracticestudio.co.uk` too, which only the page's own
+    /// button uses (ADR 0411), so nothing here reads the host.
     static let site = "https://www.redmoonpracticestudio.co.uk"
     static let format = "1"
     /// The longest address Red Moon writes.

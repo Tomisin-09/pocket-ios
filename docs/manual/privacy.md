@@ -1,7 +1,7 @@
 # Your data
 
 Red Moon has no accounts, no ads and no trackers. What you play, what you record and what you write
-stays on your phone.
+stays on your device.
 
 This page is a summary. The commitments themselves live in the
 [privacy policy](../privacy-policy.md), which is the document that binds and the one to read if you
@@ -17,15 +17,15 @@ are stored locally — there is nothing to sign into and nothing being kept for 
 
 Two consequences worth knowing before you rely on them:
 
-- **There is no sync.** Install Red Moon on a second phone and it starts empty. Your practice does not
-  follow your Apple Account.
+- **There is no sync.** Install Red Moon on a second device, an iPad say, and it starts empty. Your practice does not
+  follow your Apple Account. You can carry it across yourself: see [Two devices](#two-devices).
 - **A device backup includes the app's data**, and audio you keep in iCloud Drive stays in iCloud
   Drive exactly as it was before you imported it.
 
 **Save to Red Moon**, the piece that appears in other apps' share sheets, can't read any of that. To
 show you where a link can go, Red Moon leaves it a list of the names of your songs, loops, exercises
 and routines, and when you last practised each: no notes, no history, no tempos. That list and
-whatever you save sit in a folder on this phone that only Red Moon can open, with its share sheet and its widgets,
+whatever you save sit in a folder on this device that only Red Moon can open, with its share sheet and its widgets,
 until Red Moon next opens and files what you saved. See [Where you learned it](references.md).
 
 The [widgets](getting-started.md#on-your-home-screen) can't read your practice either. In the same folder, Red Moon leaves them
@@ -39,6 +39,22 @@ until the next question.
 Imported audio is **copied into the app**, so a song keeps playing whether or not the file it came
 from is still where you found it. Deleting a song from Red Moon removes Red Moon's copy and leaves
 your original alone.
+
+### Two devices
+
+An iPhone and an iPad with Red Moon on them are two separate studios. Each has its own songs, Journal, minutes and week, and what
+you do on one doesn't reach the other. To start the second with everything on the first:
+
+1. On the first, open **Settings ▸ Your data** and tap **Prepare a copy**. Send it over with AirDrop, or save it in iCloud Drive.
+2. On the second, open **Settings ▸ Your data**, tap **Restore from a copy…** and choose it.
+3. Songs arrive without their audio. Tap one, then **Find the file**, and point it at yours.
+
+Repeat it when the first has moved on. A restore only ever adds, so a loop you've changed on both keeps each device's own version.
+
+**The plan covers both.** It belongs to your Apple Account, so buy it on one and it's on the other. If it isn't there yet, tap
+**Restore purchases** on the plan's screen.
+
+**See Help & FAQs: "Can I use Red Moon on my iPhone and my iPad?"**
 
 ### Taking a copy out
 
@@ -75,7 +91,7 @@ the link can read what's in it: whoever it's forwarded to, and the chat service 
 The app asks for three system permissions, each only when you first use the thing that needs it.
 One is notifications, and only when you switch on **Remind me** on a routine, or tap **Allow
 notifications** on one you'd left without answering ([Reminding
-yourself](routines.md#reminding-yourself)): the reminder is scheduled on the phone, and nothing about
+yourself](routines.md#reminding-yourself)): the reminder is scheduled on the device, and nothing about
 it reaches us. Another is adding to Photos, the first time you choose **Save Image** for a [month's
 recap picture](journal-and-practice-log.md#a-month-in-full): it lets Red Moon add that picture and
 nothing more, and it can't see or change anything already in your library. The third is the
@@ -86,7 +102,7 @@ microphone, used in exactly two places:
 
 iOS shows its own recording indicator whenever the mic is live. The tuner lets go of it as soon as
 you leave its screen or send the app to the background. A take holds it until you stop the take or
-leave the screen you started it on, and that includes while the phone is locked or you are in another
+leave the screen you started it on, and that includes while the screen is locked or you are in another
 app, so a long take isn't cut off when the screen goes to sleep. Nothing the microphone hears is
 uploaded — there is no upload path in the app for it to take.
 
@@ -100,10 +116,10 @@ streaming audio at all.
 Red Moon itself does not count what you do in it. There is no analytics in the app, nothing to turn
 off, and nothing sent about how you use it.
 
-What we do see comes from Apple. If you turned on **Share With App Developers** in your iPhone's
+What we do see comes from Apple. If you turned on **Share With App Developers** in your device's
 Settings ▸ Privacy & Security ▸ Analytics & Improvements, Apple passes developers anonymous totals for
 the apps you use: how many devices opened an app on a given day, how often, and how often it crashed.
-That switch is Apple's and covers every app on the phone. Red Moon has no say in it.
+That switch is Apple's and covers every app on the device. Red Moon has no say in it.
 
 **Red Moon does not use the advertising identifier or the App Tracking Transparency prompt, and it
 never will.** That is a permanent product boundary, not a setting.

@@ -150,7 +150,7 @@ full suite). **`PocketAll`** is both suites, for running everything locally. CI 
 `PocketLogic` in its required job and **`PocketUI`**, the UI tests alone, in a second
 job beside it (`docs/decisions/0255`), on `main`; a pull request runs **`PocketSmoke`**, 14 of
 those UI tests, in its place (`docs/decisions/0294`). **`PocketiPad`** is the iPad's UI tests, which a
-pull request runs on an iPad simulator (`docs/decisions/0382`). A sixth plan, **`PocketShoot`**, holds the user
+pull request and each merge run on an iPad simulator (`docs/decisions/0382`, `0413`). A sixth plan, **`PocketShoot`**, holds the user
 manual's screenshot classes; it is driven only by `scripts/shoot-manual.sh` and no
 other plan reaches it. See `docs/decisions/0053`.
 
@@ -188,11 +188,12 @@ docs/          architecture.md, positioning.md (who we're up against and the lin
   `docs/decisions/0294`, `docs/decisions/0382`). **`Lint · Build · Test`**, the one required check, runs the manual check,
   SwiftLint, the build and the unit tests (`PocketLogic`). **`UI smoke`** runs `PocketSmoke`, 13 UI
   tests, on a second runner and is *not* required. **`iPad smoke`** runs `PocketiPad`, the iPad's own
-  UI tests, on an iPad Pro 11-inch and is not required either: the iPad is Debug only for now.
-- **On `main`:** **`UI tests`** runs `PocketUI`, the whole UI suite, once per merge. The required
+  UI tests, on an iPad Pro 11-inch and is not required either.
+- **On `main`:** **`UI tests`** runs `PocketUI`, the whole UI suite, once per merge, and **`iPad smoke`** runs
+  the iPad's (`docs/decisions/0413`). The required
   job does not run again, because a PR must be up to date to merge and its run already tested that
   tree. A UI break outside the smoke is therefore found after the merge, and the guard is on the
-  release: **no release build until main's UI job is green** (`scripts/main-ui-green.sh`, run by
+  release: **no release build until both of main's UI jobs are green** (`scripts/main-ui-green.sh`, run by
   `/ready-to-ship`). To run the whole suite on a branch first: `gh workflow run CI --ref <branch>`.
   When that run passed on the exact tree the merge puts on `main` (merge `main` into the branch
   first, then dispatch), `UI tests` on `main` names it and reports green instead of running the

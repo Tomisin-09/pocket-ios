@@ -45,7 +45,7 @@ enum OracleCopy {
     /// Where the words came from. A reading written on the device and one written by a model are
     /// different things, and letting the player assume the second when they have the first is the
     /// kind of small lie that makes the rest of the app's promises harder to believe.
-    static let sourceLocal = "Written on your phone, from your own practice log. Nothing left the device."
+    static let sourceLocal = "Written on this device, from your own practice log. Nothing left it."
     static let sourceModel = "Written by the Oracle, from a summary of your week."
 
     // MARK: - D13's distress card

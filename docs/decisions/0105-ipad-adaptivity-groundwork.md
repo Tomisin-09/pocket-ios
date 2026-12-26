@@ -8,6 +8,7 @@
   becomes the plan, and **§5**'s two deferrals are now slices. Of the three sheets §5 named, the automator
   stays a form. The *Consequences* line describing the flip as flag + `UIRequiresFullScreen` + screenshots
   is out of date. §1, §3 and the readable-width cap stand.
+- **Amended by:** ADR 0413 (2026-12-25) — the universal flip this deferred is made, for 1.7. The app is for iPhone and iPad.
 
 ## Context
 

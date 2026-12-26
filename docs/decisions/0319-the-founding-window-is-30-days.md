@@ -7,6 +7,8 @@
   price for as long as you keep the plan."*, and the FAQ says the price you join at is yours and the
   price for new players can change. The description takes the same promise; the site keeps the
   founding line until day 31.
+  ADR 0410 (2026-12-25) — **D1**, **D2**: after the window Pay once is £14.99, not £9.99, in the table and
+  in the schedule line. The 30 days stand.
 - **Amends:** ADR 0280 — **D1**: the founding window is the first 30 days on sale, not 90, so its
   last day is 29 days after day 1. **D5**: the description's schedule line says 30 days (D2 here).
   **D6** and **D7** count to day 30 and day 31 instead of day 90 and day 91 (D3, D4 here), and
@@ -36,6 +38,8 @@ been told 90 days. The same day, Tomisin set the build that goes on sale: *"we'l
 
 ### D1 — The founding window: the first 30 days on sale
 
+> **Amended by 0410 (2026-12-25):** Pay once is **£14.99** after the window.
+
 | | Founding (days 1–30) | After |
 |---|---|---|
 | Monthly | **£0.99** a month, a free week first | **£2.99** a month, a free week first |
@@ -46,6 +50,8 @@ been told 90 days. The same day, Tomisin set the build that goes on sale: *"we'l
 - UK prices, the base storefront. Other storefronts take App Store Connect's conversion (0256 D1).
 
 ### D2 — The schedule line says 30 days
+
+> **Amended by 0410 (2026-12-25):** it ends *"or £14.99 once"*.
 
 0280 D5's description line, with the new length:
 

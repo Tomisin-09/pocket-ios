@@ -11,7 +11,7 @@
 │              PocketLayout readable-width cap + readableWidth(), readableRows() for a list or a form, and
 │              pageSheet() for a sheet with a lot to show, ADR 0382 D4) · WindowLayout (ADR 0382 D2:
 │              the window's size → Short / Phone / Wide column / Sidebar, pure; onWindowLayoutChange
-│              measures it). Release is iPhone-only; Debug runs on iPad (TARGETED_DEVICE_FAMILY=1,2)
+│              measures it). The app and its extensions are for iPhone and iPad (ADR 0413 D1)
 │              · SidebarVisibility (pure: when the iPad's sidebar shows) · SidebarRoom (what a screen
 │              tells it: I'm one of your rows, I need the room, I hold unsaved work; and
 │              clearOfWindowControls, for a bar the app draws itself) (ADR 0382 D1, D3)
@@ -83,7 +83,7 @@
 │              no MPMediaLibrary, no NSAppleMusicUsageDescription
 │ Monetization — one plan (ADR 0256, 0277, 0280): `…plan.monthly2` (£0.99, auto-renewing, group *Red Moon*, a free week
 │              as its intro offer) or `…plan.payonce` (£4.99, non-consumable), the founding prices for the first 30 days
-│              on sale, then £2.99 and £9.99 (ADR 0280, 0319); neither family-shareable (ADR 0259). Playing and keeping are free, the Journal and the Toolkit included (ADR 0263); practising is the plan.
+│              on sale, then £2.99 and £14.99 (ADR 0280, 0319, 0410); neither family-shareable (ADR 0259). Playing and keeping are free, the Journal and the Toolkit included (ADR 0263); practising is the plan.
 │              `PlanStore` (Core/Plan, StoreKit 2) reads `currentEntitlements`, listens to `Transaction.updates`
 │              and refreshes on every return to the foreground (a plain expiry mints no transaction). Pure
 │              rules in `PlanAccess`. Gated screens wrap their own bodies in `PlanGated` (Features/Plan), so
@@ -1373,8 +1373,7 @@ sideways. Nothing about the tab is stored, so there is nothing to keep in sync. 
 its pieces needs the board row to exist, so the board is a plain `VStack` (not lazy) with typed
 `SongMapAnchor` ids.
 
-**Beside an iPad's song player the same tab follows the song** (ADR 0386, `SongTabPanel.swift`; Debug builds only
-until ADR 0382 D9). `SongTab.drawn(from:hiding:)` builds it from the song less any loop or marker whose delete is
+**Beside an iPad's song player the same tab follows the song** (ADR 0386, `SongTabPanel.swift`). `SongTab.drawn(from:hiding:)` builds it from the song less any loop or marker whose delete is
 waiting out its Undo, and `SongTabLayout.fitting(_:width:)` breaks a row that holds more characters than the column
 at its bar lines, in halves, where the map's scrolls sideways. `SongTabColumn`, a `Layout`, shares the column by the
 pure `SongPlayerLayout.sideColumn`: it asks the loops' list for its natural height (a scroll view asked with no
@@ -3101,6 +3100,9 @@ true (ADR 0150 §118-121).
   - `PracticeLinkMessage` is `nil` when the address would pass 1,800 characters: the send screens then say it goes as a file.
   - `PracticeReceiveHost.arrive(_:)` is where a tapped file and a tapped link part, and `present(_:)` is where they meet
     again. `-openPracticeLink <address>` opens one at launch in a Debug build.
+  - **Two addresses open the app** (ADR 0411): `www.`, which every link is written with (`PracticeLink.site`), and `open.`, which
+    only the page's *Open in Red Moon* button uses, because a phone won't open an app from a link to the site it's already on.
+    Both are in the entitlement, declared in `project.yml`. Nothing reads which one a link came by.
 - **Reading one back is the first file-in path** (ADR 0188 S2, `ReceivedRoutineBuilder.swift`,
   `SchemaVersionGate.swift`, `RoutineReceiveHost.swift`). Two doors, one path behind them.
   - **`SchemaVersionGate` is `schemaVersion`'s first reader.** Written into every file since ADR

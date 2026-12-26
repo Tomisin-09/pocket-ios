@@ -79,7 +79,9 @@ class ManualShotCase: UITestCase {
     @discardableResult
     func launchForShoot(hour: Int = ManualShotCase.defaultShotHour,
                         seeding extra: [String] = []) -> XCUIApplication {
-        launchApp(extraArguments: Self.shootArguments
+        // An iPad's pictures are taken on its side (ADR 0413 D6), and it's turned before the app opens.
+        if UIDevice.current.userInterfaceIdiom == .pad { XCUIDevice.shared.orientation = .landscapeLeft }
+        return launchApp(extraArguments: Self.shootArguments
                   + [UITestHooks.shotHourArgument, String(hour)]
                   + moonArguments(besides: extra) + extra)
     }
@@ -365,13 +367,13 @@ class ManualShotCase: UITestCase {
         // else drawn over it: the system document picker is `com.apple.DocumentManagerUICore`, a
         // separate process, and an app-scoped screenshot of it comes back as a clean picture of the
         // library with no picker in it — the wrong-subject failure, arriving through the camera
-        // rather than through a missed tap. `XCUIScreen.main.screenshot()` takes the display.
-        //
+        // rather than through a missed tap. `XCUIScreen.main.screenshot()` takes the display. An iPad's always do: on
+        // its side, `app.screenshot()` is the right size with the right of the screen cut off (ADR 0413 D6).
         // Not the default, because the display shot also carries the simulator's own status bar
         // rather than the app's view of it, and ninety-odd figures are better off with the narrower
         // one they have always used.
-        let shot = XCTAttachment(screenshot: wholeDisplay ? XCUIScreen.main.screenshot()
-                                                          : app.screenshot())
+        let whole = wholeDisplay || UIDevice.current.userInterfaceIdiom == .pad
+        let shot = XCTAttachment(screenshot: whole ? XCUIScreen.main.screenshot() : app.screenshot())
         shot.name = slug.replacingOccurrences(of: "/", with: "-") + moonSuffix
         shot.lifetime = .keepAlways
         add(shot)

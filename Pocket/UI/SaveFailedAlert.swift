@@ -24,6 +24,6 @@ extension View {
 /// The alert's words, in one place for the tests and the manual.
 enum SaveFailedAlert {
     static let title = "Couldn’t save"
-    static let message = "It’s still here, but it isn’t saved yet. If your iPhone is nearly full, freeing up "
+    static let message = "It’s still here, but it isn’t saved yet. If this device is nearly full, freeing up "
         + "some space should fix it."
 }

@@ -18,6 +18,32 @@ final class IPadSupportTests: XCTestCase {
         return try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
     }
 
+    /// The App Store's build is for the iPad from 1.7, and so is what's inside it (ADR 0413 D1). An extension left at the
+    /// iPhone's isn't there on an iPad at all: no Red Moon in the share sheet, or no widgets.
+    func testTheAppAndItsExtensionsAreForBoth() throws {
+        XCTAssertEqual(try builtInfoPlist()["UIDeviceFamily"] as? [Int], [1, 2], "the app")
+        let plugIns = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let extensions = try FileManager.default.contentsOfDirectory(at: plugIns, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "appex" }
+        XCTAssertEqual(Set(extensions.map(\.lastPathComponent)), ["PocketShare.appex", "PocketWidgets.appex"])
+        for url in extensions {
+            let data = try Data(contentsOf: url.appendingPathComponent("Info.plist"))
+            let plist = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+            XCTAssertEqual(plist?["UIDeviceFamily"] as? [Int], [1, 2], url.lastPathComponent)
+        }
+    }
+
+    /// An iPad reads an icon list of its own, which the build writes only for an app that's for the iPad. A moon left out
+    /// of it can still be picked there, and the Home Screen's icon doesn't change.
+    func testEveryMoonsIconIsOfferedOnBoth() throws {
+        let plist = try builtInfoPlist(), moons = Set(MoonTheme.allCases.compactMap(\.alternateIconName))
+        for key in ["CFBundleIcons", "CFBundleIcons~ipad"] {
+            let icons = try XCTUnwrap(plist[key] as? [String: Any], key)
+            let alternates = try XCTUnwrap(icons["CFBundleAlternateIcons"] as? [String: Any], key)
+            XCTAssertEqual(Set(alternates.keys), moons, key)
+        }
+    }
+
     private let allFour: Set<String> = [
         "UIInterfaceOrientationPortrait", "UIInterfaceOrientationPortraitUpsideDown",
         "UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"

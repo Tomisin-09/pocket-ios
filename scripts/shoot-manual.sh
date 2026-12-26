@@ -11,11 +11,17 @@
 #
 #   ./scripts/shoot-manual.sh                       # iPhone 17, ~/Documents/…/seed-audio
 #   POCKET_SIM="iPhone 17 Pro" ./scripts/shoot-manual.sh
+#   POCKET_SIM=<a simulator's id> …                 # when two have the same name, on two versions of iOS
 #   POCKET_SEED_AUDIO=/path/to/masters ./scripts/shoot-manual.sh
 #   POCKET_SHOOT_ONLY=ManualToolkitShots ./scripts/shoot-manual.sh    # one class while writing it
 #   POCKET_SHOOT_ONLY=ManualExerciseShots/testConfigure ./scripts/shoot-manual.sh   # one test
 #   POCKET_SHOOT_KEEP_RUNS=20 ./scripts/shoot-manual.sh               # keep more logs than the last 5
 #   POCKET_SHOOT_PREPARE=1 ./scripts/shoot-manual.sh                  # stage the device, then stop
+#
+# The App Store's iPad pictures (ADR 0413 D6), on a 13-inch and in a folder of their own:
+#
+#   POCKET_SIM=<a 13-inch iPad's id> POCKET_SHOT_OUT=build/shots-ipad POCKET_SHOOT_ONLY=IPadAppStoreShots \
+#     ./scripts/shoot-manual.sh
 #
 # The accessibility audit (ADR 0213) — two passes, both wanting their own output directory so the
 # manual's figure set is never in reach:
@@ -44,6 +50,11 @@
 set -euo pipefail
 
 SIM_NAME="${POCKET_SIM:-iPhone 17}"
+# `simctl` takes a name or an id for a device; `xcodebuild` wants to be told which it was given.
+case "$SIM_NAME" in
+    ????????-????-????-????-????????????) DESTINATION="platform=iOS Simulator,id=$SIM_NAME" ;;
+    *) DESTINATION="platform=iOS Simulator,name=$SIM_NAME" ;;
+esac
 
 # The shoot has its own plan over its own **target**, `PocketShootUITests`. `PocketAll` — what CI
 # runs — contains `PocketUITests` and therefore cannot reach these classes at all.
@@ -207,7 +218,7 @@ say() { printf '\n\033[1m▸ %s\033[0m\n' "$1"; }
 say "Building for testing"
 xcodebuild build-for-testing \
     -scheme Pocket \
-    -destination "platform=iOS Simulator,name=$SIM_NAME" \
+    -destination "$DESTINATION" \
     -testPlan "$TEST_PLAN" \
     -derivedDataPath "$DERIVED" \
     -enableCodeCoverage NO \
@@ -257,9 +268,10 @@ xcrun simctl bootstatus "$SIM_NAME" -b
 say "Forcing dark appearance and a clean status bar"
 xcrun simctl ui "$SIM_NAME" appearance dark
 # 09:41, full bars, no carrier noise — the same status bar the App Store shots carry, so a hand-shot
-# device figure and a driven one differ only in the clock.
+# device figure and a driven one differ only in the clock. An iPad's says the date as well, which only a
+# whole ISO date sets; a phone reads the time out of it.
 xcrun simctl status_bar "$SIM_NAME" override \
-    --time "09:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+    --time "${POCKET_SHOT_TIME:-09:41}" --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 
 # The Dynamic Type sweep (ADR 0213), staged here beside the appearance because it is the same kind
@@ -506,7 +518,7 @@ done
 [ -n "${POCKET_SHOOT_MOON:-}" ] && export TEST_RUNNER_POCKET_SHOOT_MOON="$POCKET_SHOOT_MOON"
 xcodebuild test-without-building \
     -scheme Pocket \
-    -destination "platform=iOS Simulator,name=$SIM_NAME" \
+    -destination "$DESTINATION" \
     -testPlan "$TEST_PLAN" \
     "${ONLY_TESTING[@]}" \
     -derivedDataPath "$DERIVED" \

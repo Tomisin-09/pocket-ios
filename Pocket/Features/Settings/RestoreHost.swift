@@ -87,7 +87,7 @@ private struct RestoreHost: ViewModifier {
         }
     }
 
-    static let notSavedMessage = "Nothing was added. If your iPhone is nearly full, freeing up some space "
+    static let notSavedMessage = "Nothing was added. If this device is nearly full, freeing up some space "
         + "and restoring again should fix it."
 
     /// `pending` is deliberately **not** cleared here. The sheet dismisses itself, and

@@ -78,7 +78,7 @@ struct SampleAuditionView: View {
         } header: {
             Text("Recordings")
         } footer: {
-            Text("AirDrop the files to this phone, where they land in Files ▸ Downloads, then add them "
+            Text("AirDrop the files to this device, where they land in Files ▸ Downloads, then add them "
                  + "here. They're copied in, so the originals can go. Name files as the brief does "
                  + "(kick_m_1, g3_m) and they group by drum or note.")
         }
