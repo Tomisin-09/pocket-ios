@@ -110,9 +110,11 @@ clean at that speed, tap it. The command moves there, and so does the loop's war
 where its ramp starts. A message at the bottom says what the command was, and **Undo** puts it all
 back. When the slider sits on the command, the line reads **At command** instead.
 
-Nothing sets the command for you: it moves only when you tap. A backing track has no line, since you
-play along to it rather than practise it. A finished ramp offers the same button, for the step you
-pick (below).
+Nothing sets the command for you: it moves only when you tap. A finished ramp offers the same button,
+for the step you pick (below).
+
+A backing track has the line too. Its command is the speed **Improvise** opens it at, and the song's
+own speed leaves it out.
 
 ### Ramping the speed automatically
 

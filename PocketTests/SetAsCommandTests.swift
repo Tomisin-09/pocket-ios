@@ -1,3 +1,4 @@
+import SwiftData
 import XCTest
 @testable import Pocket
 
@@ -38,6 +39,28 @@ final class SetAsCommandTests: XCTestCase {
         XCTAssertFalse(line.isAtCommand)
         XCTAssertEqual(line.move, .raise)
         XCTAssertEqual(line.setDetail(loopName: "Verse riff"), "Verse riff · first command")
+    }
+
+    /// Any armed loop has the line, a backing track too (D14), and its tap sets the command there. The song's own
+    /// speed still leaves a backing track out (D1).
+    @MainActor
+    func testABackingTrackHasTheLineAndTheSongsSpeedLeavesItOut() throws {
+        let song = Song.sample()
+        song.loops.forEach { $0.commandTempo = nil }
+        let bed = try XCTUnwrap(song.loopsByStart.first)
+        bed.isBackingTrack = true
+        // The model's signature needs a context. Nothing is inserted into it.
+        let container = try ModelContainer(for: Song.self, Loop.self, Marker.self, JournalEntry.self,
+                                           configurations: .init(isStoredInMemoryOnly: true))
+        let model = WaveformPracticeModel(song: song, context: container.mainContext)
+        XCTAssertNil(model.commandLine, "a line with no loop armed")
+
+        model.activeLoopID = bed.uid
+        model.speed = 0.9
+        XCTAssertEqual(model.commandLine?.setLabel, "Set 90% as command", "no line on a backing track")
+        model.setCommandToPlayingSpeed()
+        XCTAssertEqual(bed.commandTempo ?? 0, 0.9, accuracy: 1e-9, "the tap didn't set a backing track's command")
+        XCTAssertNil(song.speedReading, "a backing track's command became the song's speed")
     }
 
     func testTheMoveFollowsTheDirection() {

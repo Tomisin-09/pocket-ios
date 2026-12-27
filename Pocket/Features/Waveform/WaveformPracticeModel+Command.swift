@@ -4,10 +4,11 @@ import Foundation
 
 extension WaveformPracticeModel {
 
-    /// The speed bar's command line: there only while a loop is armed. Not for a backing track either,
-    /// which is played along to rather than practised (ADR 0135), as `SongSpeed` leaves it out.
+    /// The speed bar's command line: there while a loop is armed, a backing track too. *Edit loop* sets a
+    /// command on one and its row shows it, so the player does as well (ADR 0359 D14). `SongSpeed` still
+    /// leaves it out: a bed slowed down to solo over isn't the song's slowest part.
     var commandLine: LoopCommandLine? {
-        guard let loop = activeLoop, !loop.isBackingTrack else { return nil }
+        guard let loop = activeLoop else { return nil }
         return LoopCommandLine(commandTempo: loop.commandTempo, playingSpeed: speed)
     }
 
