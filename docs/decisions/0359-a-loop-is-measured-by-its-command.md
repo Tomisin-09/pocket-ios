@@ -10,7 +10,7 @@
   a drill's Done card keeps its rating (D5), and the ratings already given simply stop showing (D2).
   Built on `pocket-535-command-not-mastery` in three slices (below). Details settled during the build
   are marked **Decided in the build**, for review.
-- **Date:** 2026-12-12
+- **Date:** 2026-12-12. D14 was added on 2026-12-27.
 - **Amends:** ADR 0036 (a loop's `mastery`, and the song's average of it, stop being a measure;
   `commandTempo` is the one, D1, D2) · ADR 0039 (the loop row keeps its command badge and loses its
   dots, D1) · ADR 0250 D8 (the song's speed line stands alone on the title strip, D1), D9 (Song
@@ -90,8 +90,9 @@ and still portrait only (0042). With no loop armed there is no line, since the w
 command of its own.
 
 **Decided in the build:** a backing track gets no line either. It is played along to rather than
-practised (0135), which is why the song's speed already leaves it out. The capsule is drawn at the
-preset pills' size, so the bar is as tall as the canvas showed, but it answers a tap over 44 pt.
+practised (0135), which is why the song's speed already leaves it out. (**Reversed by D14:** it has
+the line.) The capsule is drawn at the preset pills' size, so the bar is as tall as the canvas
+showed, but it answers a tap over 44 pt.
 
 ### D4. *Set as command* writes what the Done card writes, with Undo
 
@@ -221,6 +222,22 @@ Mastery ⓘ it quoted has gone; it still quotes rather than restates (0145 D5). 
 *Mastery* section with no quote: it is the Done card's question, and it is kept on an exercise. The
 songs page and the loop sheet's reference, which slice 2 left describing dots and a Mastery row,
 follow too.
+
+### D14. A backing track has the line too (Tomisin, 2026-12-27)
+
+D3's build note kept the line off a backing track. In use that read as a missing feature: the one
+loop on Tomisin's iPad had just been marked as a backing track, so the song player there seemed to
+have no way to set a command, while the iPhone's had. Asked whether to show it there too: *"Yes, show
+it on backing tracks too"*.
+
+A command already means something on a backing track. It is the speed the song player and *Improvise*
+open it at (0089, 0135), *Put it together* asks for it (0232), and *Edit loop* and a finished ramp set
+it. The speed bar was the one place that hid it. So the line shows while any loop is armed, and its tap
+writes what D4 says, with the same Undo.
+
+**What stays:** the song's speed leaves a backing track out (`SongSpeed`). A bed slowed down to solo
+over says nothing about how fast the song can be played. The planner (D11) and *Mastered* (D12) read
+every loop's measured command, a backing track's included, as they already did.
 
 ## What this leaves alone
 

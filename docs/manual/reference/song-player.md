@@ -24,7 +24,7 @@ A song raised or lowered in [Edit song](home-and-library.md#edit-song) says so u
 - **The command line** — under the slider while a loop is running. `Command` on the left, with the
   loop's command tempo, or *—* before it has one. On the right, a capsule naming the playing speed,
   such as **Set 92% as command**, which makes that speed the loop's command, with an undo. When the
-  playing speed and the command agree it reads `At command`. A backing track has no line. See
+  playing speed and the command agree it reads `At command`. A backing track has the line too. See
   [setting a loop's command tempo](../looping.md#setting-a-loops-command-tempo).
 - **`Reset`**, and the shortcuts beside it, return it to full speed or jump to a fixed fraction.
 - **The BPM readout** shows the song's tempo, captioned `BPM`. It reads *Tempo not set* until you

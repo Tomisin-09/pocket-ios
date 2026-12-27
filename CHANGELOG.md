@@ -254,9 +254,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   under the speed slider shows its command tempo, the fastest speed you play it cleanly, and a button
   names the speed you're playing at: **Set 92% as command**. Tap it when the loop sounds clean, and
   the command moves there, with the loop's warm-up; **Undo** puts both back. When the speed and the
-  command agree, the line reads **At command**. A ramp that has played out asks *Which was the
-  fastest step you played cleanly?*, and sets the step you pick the same way. Nothing is picked for
-  you. Before, a command was set in the loop's edit sheet or on a drill's Done card.
+  command agree, the line reads **At command**. A backing track has the line too, and the song's own
+  speed still leaves it out. A ramp that has played out asks *Which was the fastest step you played
+  cleanly?*, and sets the step you pick the same way. Nothing is picked for you. Before, a command was
+  set in the loop's edit sheet or on a drill's Done card.
 - **Chords on keys at the metronome** (ADR 0358). The band has a **Chords** tile: a piano plays a
   chord a bar, in time with the click, under the drone. Its page shows the loop as bars, up to 64;
   tap a bar to choose its chord (a root, ♭ or ♯, and one of 23 types, the common ones first), or
