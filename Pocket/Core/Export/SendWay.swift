@@ -8,7 +8,7 @@ enum SendWay: Hashable, CaseIterable, Sendable {
     var symbol: String { self == .link ? "link" : "doc" }
 
     /// What is being sent, for the line under the choice.
-    enum What: Sendable { case routine, song, chord, progression, tab }
+    enum What: Sendable { case routine, song, chord, progression, tab, preset }
 
     /// How it will go: as chosen, or as a file when it's too long for a link.
     static func used(chosen: SendWay, fitsInALink: Bool) -> SendWay { fitsInALink ? chosen : .file }
@@ -18,26 +18,38 @@ enum SendWay: Hashable, CaseIterable, Sendable {
         guard fitsInALink else {
             return tooBig(what) + (fitsWithoutSongs ? " Without its songs it would fit." : "")
         }
-        switch (chosen, what) {
-        case (.link, .routine):
-            return "The routine is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
-        case (.link, .song):
-            return "The loops and markers are packed inside the link itself. Nothing is uploaded, and Red Moon "
-                + "keeps no copy."
-        case (.file, .routine):
-            return "A Red Moon file, for AirDrop, Mail and Files. Use it for a routine too big for a link."
-        case (.file, .song):
-            return "A Red Moon file, for AirDrop, Mail and Files. Use it for a song too big for a link."
-        case (.link, .chord):
-            return "The chord is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
-        case (.link, .progression):
-            return "The progression is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
-        case (.link, .tab):
-            return "The tab is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
-        case (.file, .tab):
-            return "A Red Moon file, for AirDrop, Mail and Files. Use it for a tab too big for a link."
-        case (.file, .chord), (.file, .progression):
-            return "A Red Moon file, for AirDrop, Mail and Files."
+        return chosen == .link ? asALink(what) : asAFile(what)
+    }
+
+    private static func asALink(_ what: What) -> String {
+        switch what {
+        case .routine:
+            "The routine is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case .song:
+            "The loops and markers are packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case .chord:
+            "The chord is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case .progression:
+            "The progression is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case .tab:
+            "The tab is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        case .preset:
+            "The preset is packed inside the link itself. Nothing is uploaded, and Red Moon keeps no copy."
+        }
+    }
+
+    private static func asAFile(_ what: What) -> String {
+        switch what {
+        case .routine:
+            "A Red Moon file, for AirDrop, Mail and Files. Use it for a routine too big for a link."
+        case .song:
+            "A Red Moon file, for AirDrop, Mail and Files. Use it for a song too big for a link."
+        case .tab:
+            "A Red Moon file, for AirDrop, Mail and Files. Use it for a tab too big for a link."
+        case .preset:
+            "A Red Moon file, for AirDrop, Mail and Files. Use it for a preset too big for a link."
+        case .chord, .progression:
+            "A Red Moon file, for AirDrop, Mail and Files."
         }
     }
 
@@ -48,6 +60,7 @@ enum SendWay: Hashable, CaseIterable, Sendable {
         case .chord: "This chord is too big for a link, so it goes as a file."
         case .progression: "This progression is too big for a link, so it goes as a file."
         case .tab: "This tab is too big for a link, so it goes as a file."
+        case .preset: "This preset is too big for a link, so it goes as a file."
         }
     }
 }

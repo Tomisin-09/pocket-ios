@@ -7,7 +7,8 @@ it.
 It is the one place in Red Moon where the click can deliberately stop clicking.
 
 Reach it from the **Metronome** card on Home. It takes the whole screen; the **‹** at the top left
-brings you back.
+brings you back. It opens as you left it: at the tempo and time signature you last played, with the
+band as it was, and stopped.
 
 <!-- shot: metronome/screen | role: screen
      | alt: The metronome screen with the beat dots, the BPM readout and marking over the tempo tape, the Ramp and Drone tiles under The band, and TAP beside the Start button
@@ -388,7 +389,7 @@ The **🔖** at the top right opens **Presets**: the settings you've saved, and 
 the one on screen. Whichever you use, it keeps the tempo from the moment you tapped the bookmark, so a
 ramp can carry on climbing while you type a name.
 
-**Save as a preset** asks for a name, up to 24 characters, and then loads the preset. A preset keeps
+**Save as a preset** needs Red Moon's plan. It asks for a name, up to 24 characters, and then loads the preset. A preset keeps
 the tempo, the meter with its beat row and grouping, the subdivision and the swing. It also keeps the
 band: whether each part plays, its settings and its level, the click's included. It doesn't keep the
 click's sound, the ramp or click withdrawal. In the list, each preset says what it plays: *96 BPM ·
@@ -403,17 +404,35 @@ would replace bars on the Chords page that no preset holds, it asks first: **Rep
 With a preset loaded, its name sits under the meter, with **✕** to take it off. Change anything it
 keeps and an **Update** button appears, saying what it will write: *Update: 90 → 98 BPM, drone,
 chords*. It names a part when its switch or its settings change, and says *mix* when only a level
-does. Nothing is saved to the preset until you tap it.
+does. Nothing is saved to the preset until you tap it, and that needs the plan too.
 
-Each preset's **⋯** has **Make exercise…**, **Rename** and **Delete**, and swiping it left also
+Each preset's **⋯** has **Make exercise…**, **Send this preset…**, **Rename** and **Delete**, and swiping it left also
 renames or deletes.
 
 **A preset is not an exercise.** It has no command tempo, ramp or history, and time with one loaded is
 **Metronome** time like any other. **Make exercise…** copies it into [Practice](exercises.md) as a new
 drill, with its name filled in, and keeps the preset. The drill clicks as the preset does, its
-subdivision and swing included, and plays the preset's band, all but the chords, which an exercise
-can't play yet. Changing one afterwards doesn't change the other. Making an exercise needs Red Moon's plan; presets themselves are free, and an
+subdivision and swing included, and plays the preset's band, its chords as a loop of the drill's own.
+Changing one afterwards doesn't change the other. Making an exercise needs the plan.
+
+**The presets you have are yours, plan or not.** They load, and can be renamed and deleted, without it, and an
 [exported copy](reference/settings.md#restore) carries them.
+
+### Sending a preset
+
+**Send this preset…**, in a preset's **⋯**, shows what goes and the name it goes under, your artist name if you've set one. Choose
+**Link** or **File** at the top, and **Send…** opens the share sheet. [A link or a file](routines.md#a-link-or-a-file) says how the
+two differ. Sending one needs the plan, as saving one does.
+
+On the other phone it opens as **Add this preset?**, with the tempo, the bar and each part that plays. If they are in the middle of
+something in Red Moon, it comes up once they have closed that.
+
+- **Play it** opens the Metronome and starts it there. It's free, with or without the plan. If it would replace bars on the Chords page
+  that none of their presets holds, it asks first.
+- **Add** keeps it with their own presets, which needs the plan. It keeps its name, beside one with the same name if they have one. If
+  they have that very preset already, it says so, and there's nothing to add.
+
+One made in a newer Red Moon that theirs can't read says so, rather than playing with parts missing.
 
 ### Keeping the tempo you found as another kind of drill
 

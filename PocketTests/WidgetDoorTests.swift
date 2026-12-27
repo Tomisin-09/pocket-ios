@@ -114,6 +114,25 @@ final class WidgetDoorTests: XCTestCase {
         XCTAssertNil(root.takeClickRequest())
     }
 
+    /// A preset somebody sent (ADR 0415 D5) goes to the Metronome that's up. Otherwise Home's own opens for it, in place of
+    /// what was on screen.
+    func testASentPresetIsPlayedOnTheMetronome() async throws {
+        let preset = MetronomePresetSetting(bpm: 72, signature: .standard, beats: BeatState.defaults(for: .standard),
+                                            grouping: TimeSignature.standard.defaultGrouping)
+        let root = RootNavigation()
+        root.path = [.metronome]
+        root.play(preset)
+        XCTAssertEqual(root.takeClickRequest(), .preset(preset))
+        XCTAssertEqual(root.path, [.metronome], "the one that's up stays")
+
+        root.path = [.toolkit]
+        root.play(preset)
+        for _ in 0..<40 where !root.isShowingMetronome { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(root.isShowingMetronome)
+        XCTAssertFalse(root.path.contains(.toolkit), "it opened over what was there")
+        XCTAssertEqual(root.takeClickRequest(), .preset(preset))
+    }
+
     func testTheMetronomeIsShowingAsACoverOrAsAPlace() {
         let root = RootNavigation()
         XCTAssertFalse(root.isShowingMetronome)

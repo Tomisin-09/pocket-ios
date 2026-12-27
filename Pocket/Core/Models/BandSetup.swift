@@ -38,6 +38,16 @@ struct BandSetup: Equatable, Sendable {
         return alone
     }
 
+    /// As it's received from somebody else (ADR 0415 D4). A metronome keeps its click's level between visits and never the
+    /// switch (0353 D7), so a click sent turned right down would leave the player's own silent from then on, and saying it's
+    /// on. It comes as a click that's off.
+    var asReceived: BandSetup {
+        guard clickLevel <= 0 else { return self }
+        var band = self
+        (band.clickOn, band.clickLevel) = (false, 1)
+        return band
+    }
+
     /// The band as an exercise keeps and plays it (ADR 0368, 0369): the click on unless another part plays
     /// in its meter (0368 D5, 0369 D7, 0389 D3), so an exercise never keeps silence. Its drone follows the drill,
     /// never the chords (0368 D4, 0369 D1), so it is kept saying so: read back, it keeps its own key, which the

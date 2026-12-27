@@ -37,6 +37,8 @@ private struct PracticeReceiveHost: ViewModifier {
     @State private var readingAudio = false
     /// What to say once what landed is saved. Kept through a save that fails, so **Try again** says it too.
     @State private var onceSaved: (() -> Void)?
+    /// A metronome preset to play once its preview has closed (ADR 0415 D5).
+    @State private var toPlay: MetronomePresetSetting?
     /// Which of these is up. They wait for what's open to close, and for one another.
     @State private var shown: WaitsItsTurn.Kind?
     private var wanted: [WaitsItsTurn.Kind] {
@@ -62,7 +64,7 @@ private struct PracticeReceiveHost: ViewModifier {
             #endif
             .overlay { if readingAudio { ImportProgressOverlay(progress: SongImportProgress(completed: 0, total: 1)) } }
             .modifier(WaitsItsTurn(wanted: wanted, shown: $shown))
-            .sheet(item: shown == .preview ? $pending : .constant(nil)) { preview($0) }
+            .sheet(item: shown == .preview ? $pending : .constant(nil), onDismiss: playIfAsked) { preview($0) }
             .saveFailedAlert(isPresented: shown == .saveFailed ? $saveFailed : .constant(false), retry: saveWhatLanded)
             .alert("Couldn’t open that file", isPresented: presenting($failure, as: .failure)) {
                 Button("OK", role: .cancel) {}
@@ -88,7 +90,8 @@ private struct PracticeReceiveHost: ViewModifier {
 
     /// What arrived, before any of it is written.
     ///
-    /// None of it waits for the plan: what somebody sent is read and kept without it, whatever it is (ADR 0393 D1, 0399).
+    /// None of it waits for the plan: what somebody sent is read and kept without it (ADR 0393 D1, 0399). All but a
+    /// metronome preset, which is played without it and kept with it, by the preview's own **Add** (ADR 0415 D5).
     @ViewBuilder private func preview(_ arrival: PendingReceive) -> some View {
         switch arrival.practice {
         case let .routine(received):
@@ -108,7 +111,8 @@ private struct PracticeReceiveHost: ViewModifier {
             }
         case let .toolkit(received):
             let landing = arrival.toolkit ?? ToolkitLanding(name: received.displayName)
-            ReceivedToolkitPreviewSheet(received: received, landing: landing) { add(received, as: landing.name) }
+            ReceivedToolkitPreviewSheet(received: received, landing: landing, onPlay: { toPlay = $0 },
+                                        onAdd: { add(received, as: landing.name) })
         }
     }
 
@@ -125,6 +129,11 @@ private struct PracticeReceiveHost: ViewModifier {
         if let unit = landed.unit {
             Button("Open") { NotificationRouter.shared.open(unit) }
         }
+    }
+
+    private func playIfAsked() {
+        defer { toPlay = nil }
+        if let toPlay { root?.play(toPlay) }
     }
 
     /// Offer what arrived, whichever door it came through.
@@ -318,7 +327,7 @@ private extension PracticeReceiveHost {
         if !ReceivedSongBuilder.takeBack(added, in: context) { saveFailed = true }
     }
 
-    /// Land a chord, a progression or a tab under the name the preview showed (ADR 0394). One row. Free, as the Toolkit is.
+    /// Land a chord, a progression, a tab or a metronome preset under the name the preview showed (ADR 0394). One row.
     private func add(_ received: ReceivedToolkitItem, as name: String) {
         context.insert(ReceivedToolkitBuilder.landed(received, named: name))
         save {

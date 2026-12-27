@@ -55,7 +55,7 @@ struct CarryTempoSheet: View {
             case .none:
                 chooser
             case .metronome:
-                // Opens already on this tempo (ADR 0170) rather than the free-play default — the
+                // Opens already on this tempo (ADR 0170) rather than the one it last played — the
                 // whole point of the route. Its own back chevron dismisses this sheet.
                 MetronomeView(initialBPM: bpm)
             case .exercise:

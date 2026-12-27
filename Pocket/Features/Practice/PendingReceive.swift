@@ -19,7 +19,7 @@ struct PendingReceive: Identifiable {
     let ownSongs: [OwnSong]
     /// What a routine will hold once it's added (ADR 0393 D2). Empty for anything else.
     let contents: ReceivedRoutineContents
-    /// What **Add** will do with a chord, a progression or a tab (ADR 0394 D5). `nil` for anything else.
+    /// What **Add** will do with a chord, a progression, a tab or a metronome preset (ADR 0394 D5). `nil` for anything else.
     let toolkit: ToolkitLanding?
 
     @MainActor

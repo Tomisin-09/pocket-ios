@@ -2,8 +2,8 @@
 import Foundation
 import SwiftData
 
-/// A sent chord, progression or tab to receive, for the UI tests of the receive door (ADR 0394): *Toolkit chord*,
-/// *Toolkit changes* and *Toolkit riff*, sent by *Tester*.
+/// A sent chord, progression, tab or metronome preset to receive, for the UI tests of the receive door (ADR 0394, 0415):
+/// *Toolkit chord*, *Toolkit changes*, *Toolkit riff* and *Toolkit preset*, sent by *Tester*.
 ///
 /// Written by the code that writes a real one (`SharedToolkitBuilder`, then `ExportStaging.write`, as the send screen
 /// does) and opened by the host as a tapped file is, so what a test drives from the preview onward is the real path. A
@@ -13,9 +13,10 @@ enum ReceivedToolkitSeed {
     static let chordName = "Toolkit chord"
     static let progressionName = "Toolkit changes"
     static let tabName = "Toolkit riff"
+    static let presetName = "Toolkit preset"
     static let sender = "Tester"
 
-    /// The file to open at launch, when the launch asks for one: `-receiveToolkit chord`, `progression` or `tab`.
+    /// The file to open at launch, when the launch asks for one: `-receiveToolkit chord`, `progression`, `tab` or `preset`.
     @MainActor
     static func fileIfAsked() -> URL? { file(after: UITestHooks.receiveToolkitArgument) }
 
@@ -64,9 +65,22 @@ enum ReceivedToolkitSeed {
                                             tuningLabel: "Guitar · Standard")
             let tab = WrittenTab(title: tabName, tabData: payload.encoded)
             return SharedToolkitBuilder.item(tab, appVersion: "UI test")
+        case .preset:
+            return SharedToolkitBuilder.item(MetronomePreset(name: presetName, setting: preset), appVersion: "UI test")
         case .routine, .exercise, .song:
             return nil
         }
+    }
+
+    /// 72 in 6/8 with a drone and chords of its own, which nothing in the seeded library or on a new metronome has.
+    static var preset: MetronomePresetSetting {
+        let meter = TimeSignature.presets.first { $0.name == "6/8" } ?? .standard
+        var band = BandSetup()
+        band.drone.isOn = true
+        band.chords.isOn = true
+        band.chords.loop.fill(from: [ProgressionStep(0, .minor), ProgressionStep(8), ProgressionStep(3)], tonic: 4)
+        return MetronomePresetSetting(bpm: 72, signature: meter, beats: BeatState.defaults(for: meter),
+                                      grouping: meter.defaultGrouping, band: band)
     }
 
     /// Take what an earlier test added back out, on a UI-test launch that didn't ask for one, so the next test finds
@@ -79,10 +93,12 @@ enum ReceivedToolkitSeed {
         let progressions = ((try? context.fetch(FetchDescriptor<SavedProgression>())) ?? [])
             .filter { $0.name.hasPrefix(progressionName) }
         let tabs = ((try? context.fetch(FetchDescriptor<WrittenTab>())) ?? []).filter { $0.title.hasPrefix(tabName) }
-        guard !chords.isEmpty || !progressions.isEmpty || !tabs.isEmpty else { return }
+        let presets = ((try? context.fetch(FetchDescriptor<MetronomePreset>())) ?? []).filter { $0.name == presetName }
+        guard !(chords.isEmpty && progressions.isEmpty && tabs.isEmpty && presets.isEmpty) else { return }
         chords.forEach(context.delete)
         progressions.forEach(context.delete)
         tabs.forEach(context.delete)
+        presets.forEach(context.delete)
         context.saveOrLog()
     }
 }

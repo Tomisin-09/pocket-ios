@@ -69,6 +69,9 @@ struct PocketApp: App {
             // And the moon theme (ADR 0311) and the icon choice (ADR 0314): the manual's figures are
             // Blood Moon's, and so is the suite.
             AppSettings.resetMoonTheme()
+            // And what the Metronome last played, which is how it opens (ADR 0415 D2): a test that plays it in 7/8
+            // would open every later test's Metronome in 7/8, and the manual's.
+            LastPlayedClick.forget()
             // The Oracle's cadence is the same trap with a longer fuse (ADR 0187 D15). Its gate is
             // driven by a stored date, so the *second* run of a suite finds the week already spent
             // and the screen showing a persisted reading instead of the button. A test written

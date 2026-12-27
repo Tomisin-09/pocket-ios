@@ -86,9 +86,8 @@ final class LoneClick {
 
     /// As the Metronome last played (ADR 0396 D4), over the band as it was left.
     private func start() {
-        let engine = StandaloneMetronomeEngine(band: .metronome)
+        let engine = StandaloneMetronomeEngine.asLastPlayed(in: defaults)
         engine.allowsClickWithdrawal = true     // it's the Metronome's click, its silent bars and all
-        if let last = LastPlayedClick.kept(in: defaults) { engine.load(last) }
         engine.start()
         guard engine.isPlaying else { return }  // iOS can refuse, and the button goes back
         engine.nowPlaying.givesWay { [weak self] in self?.end(givingWay: true) }

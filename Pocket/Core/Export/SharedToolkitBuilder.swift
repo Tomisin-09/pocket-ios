@@ -1,7 +1,7 @@
 import Foundation
 
-/// Builds what goes out when a chord, a progression or a tab is sent (ADR 0394 D1): the record a backup writes, with
-/// the two things in it that are the sender's own, its id and its dates, replaced. Who it's from is left for the send
+/// Builds what goes out when a chord, a progression, a tab or a metronome preset is sent (ADR 0394 D1, 0415 D3): the
+/// record a backup writes, with the two things in it that are the sender's own, its id and its dates, replaced. Who it's from is left for the send
 /// screen, which shows the name before it goes (ADR 0236 D7).
 @MainActor
 enum SharedToolkitBuilder {
@@ -37,6 +37,17 @@ enum SharedToolkitBuilder {
         payload.writtenTabs = [record]
         let title = tab.title.trimmingCharacters(in: .whitespacesAndNewlines)
         return SentToolkitItem(name: title, content: .tab(tab.payload), payload: payload)
+    }
+
+    /// Written again from what it plays, so one an older build kept goes in the shape this build reads one in, and
+    /// anything in it from a later build, which the other phone couldn't read either, stays behind.
+    static func item(_ preset: MetronomePreset, appVersion: String = thisVersion, now: Date = .now) -> SentToolkitItem {
+        let setting = preset.setting
+        var record = ArchiveBuilder.metronomePresetRecord(MetronomePreset(name: preset.name, setting: setting))
+        record.createdAt = now
+        var payload = empty(.preset, appVersion, now)
+        payload.metronomePresets = [record]
+        return SentToolkitItem(name: record.name, content: .preset(setting), payload: payload)
     }
 
     private static func empty(_ kind: SharedPracticeKind, _ appVersion: String, _ now: Date) -> SharedPractice {

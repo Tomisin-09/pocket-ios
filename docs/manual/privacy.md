@@ -78,10 +78,10 @@ sent with its songs (theirs doesn't either), a tab, a
 [month's recap picture](journal-and-practice-log.md#a-month-in-full), or your [practice log as a
 spreadsheet](journal-and-practice-log.md#the-log-as-a-spreadsheet) can leave the same way, each from its own screen: the file is made on your device and handed to the share
 sheet, and nothing is uploaded. A song or a routine you **send** carries your artist name, if you've
-set one, so the person who opens it knows who it's from, and so does a chord, a progression or a tab. Each
+set one, so the person who opens it knows who it's from, and so does a chord, a progression, a tab or a Metronome preset. Each
 send screen shows the name before anything is sent.
 
-A routine, an exercise, a song's loops, a chord, a progression or a tab can go as a **link** too. It's
+A routine, an exercise, a song's loops, a chord, a progression, a tab or a Metronome preset can go as a **link** too. It's
 packed inside the address itself, after a `#`, which a browser never sends to a website. So nothing is
 uploaded, and Red Moon keeps no copy, even when somebody opens the link without the app. Anyone who has
 the link can read what's in it: whoever it's forwarded to, and the chat service that carried it.

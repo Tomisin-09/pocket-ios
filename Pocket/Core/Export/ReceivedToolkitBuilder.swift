@@ -1,22 +1,24 @@
 import Foundation
 import SwiftData
 
-/// Reads a chord, a progression or a tab somebody sent (ADR 0394 D3), and works out where it lands.
+/// Reads a chord, a progression or a tab somebody sent (ADR 0394 D3), or a metronome preset (`+Preset`, ADR 0415), and
+/// works out where it lands.
 ///
 /// **What lands is what was sent, or nothing does.** A drill whose content can't be read falls back to the plain
-/// metronome. These three *are* their content, so there's nothing to fall back to: a chord quality this build doesn't
+/// metronome. These *are* their content, so there's nothing to fall back to: a chord quality this build doesn't
 /// know would play as major, and a note it doesn't know would be drawn as an unnamed one. Those say *made by a newer
 /// version*. A number that's only out of range is held, as ADR 0356 D2 has it.
 @MainActor
 enum ReceivedToolkitBuilder {
     private typealias Limits = ReceivedPracticeLimits
 
-    /// A checked file whose kind is one of the three.
+    /// A checked file whose kind is one of the four.
     static func received(_ payload: SharedPractice) -> Result<ReceivedToolkitItem, ReceiveFailure> {
         switch payload.kind {
         case .chord: chord(payload)
         case .progression: progression(payload)
         case .tab: tab(payload)
+        case .preset: preset(payload)
         default: .failure(.unsupportedKind)
         }
     }
@@ -110,8 +112,8 @@ enum ReceivedToolkitBuilder {
         return written > version
     }
 
-    private static func checked(_ content: ToolkitContent, named name: String,
-                                from payload: SharedPractice) -> Result<ReceivedToolkitItem, ReceiveFailure> {
+    static func checked(_ content: ToolkitContent, named name: String,
+                        from payload: SharedPractice) -> Result<ReceivedToolkitItem, ReceiveFailure> {
         if let refusal = content.refusal { return .failure(refusal) }
         return .success(ReceivedToolkitItem(content: content, name: name, senderName: payload.senderName,
                                             appVersion: payload.appVersion, exportedAt: payload.exportedAt))
@@ -123,20 +125,21 @@ enum ReceivedToolkitBuilder {
     ///
     /// A progression and a tab are named as a song is (ADR 0236 D5): *Chorus idea - Ade copy* beside one you have. A
     /// chord keeps its own name, since that name is the chord's and is drawn over it wherever it's used; My chords
-    /// already holds two shapes under one name. Only the very same name is a clash there: Cm7 isn't CM7.
+    /// already holds two shapes under one name. Only the very same name is a clash there: Cm7 isn't CM7. A metronome preset
+    /// keeps its name too: it has to fit on the metronome's screen, and *Slow shuffle - Ade copy* doesn't.
     static func landing(_ item: ReceivedToolkitItem, among shelf: [ToolkitShelfItem]) -> ToolkitLanding {
         let wanted = item.displayName
         let name = SongCopyName.title(for: wanted, sender: item.senderName, existing: shelf.map(\.name))
         let isHere = shelf.contains {
             $0.content.isSame(as: item.content) && SongCopyName.isCopy($0.name, of: wanted, sender: item.senderName)
         }
-        guard item.content.kind == .chord else {
+        guard item.content.kind == .chord || item.content.kind == .preset else {
             return ToolkitLanding(name: name, clashes: name != wanted, isHere: isHere)
         }
         return ToolkitLanding(name: wanted, clashes: shelf.contains { $0.name == wanted }, isHere: isHere)
     }
 
-    /// What My chords, My progressions or My tabs holds.
+    /// What My chords, My progressions, My tabs or the metronome's Presets holds.
     static func shelf(for kind: SharedPracticeKind, in context: ModelContext) -> [ToolkitShelfItem] {
         switch kind {
         case .chord:
@@ -148,6 +151,9 @@ enum ReceivedToolkitBuilder {
         case .tab:
             let mine = (try? context.fetch(FetchDescriptor<WrittenTab>())) ?? []
             return mine.map { ToolkitShelfItem(name: $0.displayTitle, content: .tab($0.payload)) }
+        case .preset:
+            let mine = (try? context.fetch(FetchDescriptor<MetronomePreset>())) ?? []
+            return mine.map { ToolkitShelfItem(name: $0.name, content: .preset($0.setting)) }
         case .routine, .exercise, .song:
             return []
         }
@@ -168,6 +174,10 @@ enum ReceivedToolkitBuilder {
         case let .tab(payload):
             let title = item.name.isEmpty && name == item.content.untitled ? "" : name
             return WrittenTab(title: title, createdAt: now, changedAt: now, tabData: payload.encoded)
+        case let .preset(setting):
+            let preset = MetronomePreset(name: name, setting: setting)
+            preset.createdAt = now
+            return preset
         }
     }
 }

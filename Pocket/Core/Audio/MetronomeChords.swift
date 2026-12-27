@@ -31,6 +31,9 @@ final class MetronomeChords {
     /// The recorded notes of the sound playing are in memory.
     var isLoaded: Bool { loaded.contains(settings.loop.sound) }
 
+    /// Whether they're on their way (`bandIsGettingReady`).
+    var isLoading: Bool { !loading.isEmpty }
+
     /// The drill's chords, while the band can follow them.
     var drillLoop: ChordLoop? { drillHarmony.followed }
 

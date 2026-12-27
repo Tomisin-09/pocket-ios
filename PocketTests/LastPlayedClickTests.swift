@@ -1,7 +1,7 @@
 import XCTest
 @testable import Pocket
 
-/// What the Metronome last played, kept for its widget (ADR 0396 D4).
+/// What the Metronome last played, kept for its widget (ADR 0396 D4) and for the next time it opens (ADR 0415 D2).
 @MainActor
 final class LastPlayedClickTests: XCTestCase {
 
@@ -41,6 +41,32 @@ final class LastPlayedClickTests: XCTestCase {
             bpm: 152, signature: three, beats: BeatState.defaults(for: three), grouping: three.defaultGrouping))
         let said = WidgetSnapshot.LastClick(played)
         XCTAssertEqual(said, WidgetSnapshot.LastClick(bpm: 152, marking: "Allegro", meter: "3/4"))
+    }
+
+    /// From Home it opens on what it last played, stopped, with the band as it was left. A song's tempo carried here
+    /// comes in 4/4, whatever that was.
+    func testTheMetronomeOpensAsItLastPlayedUnlessASongBroughtATempo() throws {
+        let defaults = try makeDefaults()
+        let first = MetronomeView.engine(at: nil, lastPlayed: defaults)
+        XCTAssertEqual(first.bpm, 90)
+        XCTAssertEqual(first.timeSignature.name, "4/4")
+
+        let seven = try XCTUnwrap(TimeSignature.presets.first { $0.name == "7/8" })
+        let played = MetronomePresetSetting(
+            bpm: 133, signature: seven, beats: [.accent, .ghost, .beat, .off, .accent, .beat, .beat],
+            grouping: [2, 2, 3], subdivision: .eighths, swing: .light)
+        LastPlayedClick(played).keep(in: defaults)
+        let opened = MetronomeView.engine(at: nil, lastPlayed: defaults)
+        XCTAssertEqual(opened.presetSetting.over(nil), played)
+        XCTAssertEqual(opened.bandSetup, first.bandSetup)
+        XCTAssertEqual(opened.transport, .stopped)
+
+        let carried = MetronomeView.engine(at: 96, lastPlayed: defaults)
+        XCTAssertEqual(carried.bpm, 96)
+        XCTAssertEqual(carried.timeSignature.name, "4/4")
+
+        LastPlayedClick.forget(in: defaults)
+        XCTAssertEqual(MetronomeView.engine(at: nil, lastPlayed: defaults).bpm, 90)
     }
 
     func testSomethingUnreadableIsNothing() throws {

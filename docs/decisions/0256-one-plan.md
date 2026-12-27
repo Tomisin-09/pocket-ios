@@ -31,6 +31,8 @@
   **ADR 0346** (2026-12-08) — **D11**: the metronome's presets are free, for good. *Save as
   exercise* and *Make exercise* stay on the plan. D8 stands. (ADR 0345, which would have moved Basic
   drills used as presets to the free side, was superseded before it was merged.)
+  **ADR 0415** (2026-12-26) — **D11**: that exception goes, before anything was sold. Saving a metronome
+  preset is the plan, under a door of its own; the Metronome, and loading what you have, stay free. D8 stands.
 - **Supersedes:** ADR 0237 — **D1** (the app is free, with no in-app purchase) and **D7** (Settings
   loses its plan row): Red Moon has one plan again (D1 here), and Settings shows it (D10). **D3**'s
   promise that nothing free may ever move behind a price is replaced, before anyone held the free
@@ -118,6 +120,9 @@ lifetime?", and not *Own it*, because Red Moon sells control, not ownership.
 > keeps is free; a feature that practises is the plan*. What follows is the line as it was drawn.
 >
 > **Added by 0346 (2026-12-08):** metronome presets are free too.
+>
+> **Amended by 0415 (2026-12-26):** saving, updating or sending a preset is the plan. The Metronome is free with everything
+> on it, and a preset you've saved still loads.
 
 **Free, for good:**
 

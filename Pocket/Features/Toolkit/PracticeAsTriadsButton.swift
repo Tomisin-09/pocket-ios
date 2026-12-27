@@ -59,7 +59,6 @@ struct PracticeAsTriadsMenuItem: View {
             Label(PracticeAsTriadsButton.title,
                   systemImage: plan.showsPlanLocks ? "lock.fill" : PracticeAsTriadsButton.systemImage)
         }
-        .accessibilityLabel(PracticeAsTriadsButton.accessibilityLabel)
-        .planLockedValue(plan.showsPlanLocks)
+        .planLockedRow(PracticeAsTriadsButton.accessibilityLabel, locked: plan.showsPlanLocks)
     }
 }

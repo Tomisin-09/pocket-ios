@@ -1,6 +1,6 @@
 # Privacy Policy — Red Moon Practice
 
-_Last updated: 24 December 2026_
+_Last updated: 27 December 2026_
 
 Red Moon Practice ("the app") is a guitar and bass practice tool, free to download with one optional
 paid plan, published by **Deco
@@ -56,19 +56,19 @@ You can take things out of the app as files: a backup of everything (Settings �
 Your data ▸ Export), a single recording, a song's audio, a song's loops and markers
 for someone else's copy of Red Moon (without the song's audio, which never goes with
 it), an exercise, a routine with the loops and markers of the songs it plays, a chord,
-a progression, a tab (for someone else's copy of Red Moon, or as text or a PDF), a
+a progression, a metronome preset, a tab (for someone else's copy of Red Moon, or as text or a PDF), a
 picture of a month's practice, or your practice log as a spreadsheet. Each file is made on your device and handed to the system share sheet,
 and you choose where it goes: AirDrop, Messages, Mail, Files, Photos or another app. The app does not upload it, we keep no copy of it, and the app never
 learns where it went.
 
-An exercise, a routine, a song's loops and markers, a chord, a progression or a tab
-can also go as a **link**. What you're sending is packed into the link itself, after
+An exercise, a routine, a song's loops and markers, a chord, a progression, a tab or a
+metronome preset can also go as a **link**. What you're sending is packed into the link itself, after
 its `#` sign, and a browser doesn't send that part to a website. So nothing is
 uploaded, and if somebody opens one without Red Moon, the page draws it on their own
 device and neither we nor our host ever receive what's in it. Anyone who has the link
 can read it: whoever it's forwarded to, and the service that carried it.
 
-**A song, a routine, a chord, a progression or a tab you send carries your artist
+**A song, a routine, a chord, a progression, a tab or a metronome preset you send carries your artist
 name**, if you have set one, so the person who opens it knows who it is from. The send screen shows
 the name before anything is sent. Nothing else from your profile goes with it, and
 with no artist name set, no name is sent.

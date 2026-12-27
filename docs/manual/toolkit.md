@@ -195,7 +195,7 @@ it keeps the notes in order, with the bar lines the lengths make.
 
 ## Sending what you've made
 
-A chord, a progression or a tab can go to anyone with Red Moon, and it's free at both ends. **Send this
+A chord, a progression or a tab can go to anyone with Red Moon, free at both ends. **Send this
 chord**, **Send this progression** or **Send this tab** shows what goes and the name it goes under, your
 artist name if you've set one. Choose **Link** or **File** at the top, and **Send…** opens the share
 sheet. [A link or a file](routines.md#a-link-or-a-file) says how the two differ.
@@ -210,7 +210,9 @@ closed that. A chord or a progression has **Hear**. **Add** makes a copy of thei
 - If they have that very one already, it says so, and there's nothing to add.
 
 One made in a newer Red Moon that theirs can't read says so, rather than opening with parts missing. A
-song's tab, from **Map the song**, can be exported but not sent.
+song's tab, from **Map the song**, can be exported but not sent. A Metronome preset goes the same way, from
+[its own menu](metronome.md#sending-a-preset): sending one and keeping one come with the plan, and anyone can
+play one.
 
 ## References
 

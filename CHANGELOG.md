@@ -74,6 +74,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
   **PDF**. They see it drawn before they add it, can hear a chord or a progression, and get their own copy to keep. If they
   have it already, Red Moon says so and adds nothing.
+- **Send a metronome preset** (ADR 0415), as a link or a file, from its **⋯** in Presets. They see its tempo, its bar and what plays,
+  and **Play it** starts it on their own Metronome, whether they have the plan or not. Sending one is part of the plan, and so is
+  keeping one you were sent. If playing it would go over chords of your own that no preset has, Red Moon asks first.
 - **Puzzles** (ADRs 0378, 0379, 0404). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
   short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
@@ -304,7 +307,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   end of a run and move the command tempo there, and the note now shows the move beside the tempo you
   played at: *96 → 102 BPM · 16ths* for a drill, *90% → 85%* for a loop. The note's editor lists it as
   **Moved command to**. Older notes are unchanged, and your exported copy carries the move.
-- **Metronome presets** (ADRs 0346, 0364). The metronome's bookmark now opens **Presets**: save
+- **Metronome presets** (ADRs 0346, 0364, 0415). The metronome's bookmark now opens **Presets**: save
   what's on the metronome under a name of up to 24 characters, and load it back with a tap. A preset
   keeps the tempo, the meter with its beat row and grouping, the subdivision and the swing, and the
   band: whether each part plays, its settings and its level, the click's included. The list says what
@@ -313,8 +316,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   holds, it asks first. With a preset loaded its name sits under the meter, and when you change
   anything it keeps an **Update** button says what it will change: *Update: 90 → 98 BPM, drone,
   chords*. **Make exercise…** on a preset copies its tempo and meter into Practice (part of Red Moon's
-  plan). Presets are free, and your exported copy carries them. *Save as exercise…* is on the same
-  sheet.
+  plan). Saving a preset and updating one are part of the plan too. Without it, the ones you have still
+  load, and can be renamed and deleted, and your exported copy carries them. The Metronome is free, with
+  its grooves, chords and drone. *Save as exercise…* is on the same sheet.
 - **The Done screen can set the warm-up and the reach** (ADR 0333). Switch on *Change the command
   tempo* after a run and it now shows three rows, **Warm-up**, **Command** and **Reach**, each with
   where it was and where it's going. The warm-up and reach move with command as you step it, the same
@@ -399,6 +403,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   with the sound coming out of the speaker, and the song drops to about half as loud while it records, as the metronome's
   drone and chords do, so it doesn't bury your playing. It comes back up when the take ends. In headphones nothing changes, and
   if they go in or come out halfway through a take, the level follows.
+- **The Metronome opens as you last played it** (ADR 0415, amending 0396 D4): at the same tempo and time signature, with the same
+  beats, subdivision and swing. It used to open at 90 in 4/4 every time, though the band stayed as you left it and the widget
+  already brought the tempo back. A tempo you carry over from a song still wins. Free.
 - **Edit shape's rows are all one size** (ADR 0414). Scale, Arpeggio, Root, Layout and Sequence were a size larger than Rhythm
   and Repeats, and in a different typeface.
 - **Paying once will be £14.99 after the founding window, not £9.99** (ADR 0410). The first 30 days on sale are still £0.99 a
@@ -668,6 +675,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **A bass arpeggio no longer offers Octaves** (ADR 0414). It always plays its two octaves, whatever the row said.
 - **Names on the tempo ruler don't run into each other** (ADR 0414). *Larghetto*, a few steps before *Adagio*, is left off it.
   The line under the number still says it.
+- **VoiceOver says which rows of a menu need the plan** (ADR 0415): *Make exercise…* in a preset's **⋯**, and *Practice this
+  progression as triads* where you touch and hold a progression. They drew a lock and didn't say it.
 - **A progression someone sends you lines its chords up along the top** (ADR 0414), where one held for two bars stood higher.
 - **Your first reminder rings** (ADR 0409). Switching on **Remind me** for the first time brings up iOS's question about
   notifications, and iOS had thrown the reminder away before you could answer. So nothing rang, even after **Allow**, until

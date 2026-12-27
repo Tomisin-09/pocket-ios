@@ -43,6 +43,13 @@ struct MetronomeView: View {
     @State var loadedPreset: MetronomePreset?
     /// Whether an *Update* failed to save (ADR 0318).
     @State var updateFailed = false
+    /// An *Update* tapped without the plan: the wall is up, and this is what it would write (ADR 0415 D1).
+    @State var updateWaiting: PresetUpdate?
+    /// A preset somebody sent, waiting on *Replace your chords?* (ADR 0415 D5).
+    @State var sentWaiting: MetronomePresetSetting?
+    /// Counts the sent presets put on the click and the ones begun, so each starts once (`startOnceReady`).
+    @State var sentPlays = (asked: 0, begun: 0)
+    @Environment(PlanStore.self) var plan: PlanStore?
     /// The local profile (ADR 0113 S2), read for the same reason the exercise library reads it: a
     /// drill saved from here should open on the instrument you actually play.
     @Query private var profiles: [Profile]
@@ -74,11 +81,11 @@ struct MetronomeView: View {
     private let tapResetGap: TimeInterval = 2.0
 
     /// `initialBPM` opens the screen already on a tempo the player arrived with — the song player's
-    /// tempo-carry gateway (ADR 0170). `nil` (the Home hub's route, and every preview) keeps the
-    /// free-play default.
+    /// tempo-carry gateway (ADR 0170). `nil` (the Home hub's route, and every preview) opens it as it was
+    /// last played (ADR 0415 D2).
     ///
     /// Seeded here, before the first body pass, rather than in `onAppear`: the readout, the marking
-    /// and the slider all read `engine.bpm` while the body runs, so a later write would show 90 for
+    /// and the tape all read `engine.bpm` while the body runs, so a later write would show 90 for
     /// a frame and then jump. Through `setBPM` rather than a seeding initialiser so the carried
     /// tempo meets the **same clamp** every other way in meets — a song at 1.5× can read past 300.
     /// Its two side effects are both `transport`-guarded and this engine is `.stopped`: there is no
@@ -88,11 +95,11 @@ struct MetronomeView: View {
         _engine = MadeOnce(wrappedValue: Self.engine(at: initialBPM))
     }
 
-    private static func engine(at bpm: Int?) -> StandaloneMetronomeEngine {
+    static func engine(at bpm: Int?, lastPlayed defaults: UserDefaults = .standard) -> StandaloneMetronomeEngine {
         // A click started outside Red Moon, going with no screen: this is its screen now, and it never stops (ADR 0405 D5).
-        if bpm == nil, let going = LoneClick.shared.handOver() { return going }
+        guard let bpm else { return LoneClick.shared.handOver() ?? .asLastPlayed(in: defaults) }
         let engine = StandaloneMetronomeEngine(band: .metronome)
-        if let bpm { engine.setBPM(bpm) }
+        engine.setBPM(bpm)
         return engine
     }
 
@@ -114,6 +121,7 @@ struct MetronomeView: View {
         // A widget or a Control Center button that opened this, or found it open (ADR 0396 D4).
         .onAppear(perform: startOnArrival)
         .onChange(of: root?.clickRequest) { startOnArrival() }
+        .task(id: sentPlays.asked) { await startOnceReady() }
         .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onDisappear { endSession(); LoneClick.shared.closed(engine) }
         // The take ends when the player leaves the app; the click plays on, as it always has.
@@ -145,6 +153,8 @@ struct MetronomeView: View {
                                  loadedUID: loadedPreset?.uid, onLoad: load,
                                  onDelete: unloadIfLoaded)
         }
+        .planWall(.presets, for: $updateWaiting, then: write)
+        .replaceChordsAlert(for: $sentWaiting, then: play)
         .saveFailedAlert(isPresented: $updateFailed) { updateFailed = !modelContext.saveOrLog() }
     }
 

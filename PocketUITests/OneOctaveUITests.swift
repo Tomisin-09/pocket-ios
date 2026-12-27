@@ -57,7 +57,7 @@ final class OneOctaveUITests: UITestCase {
 
         // The rows on both sides of where it would be are built, so it isn't only waiting to be scrolled to.
         let upAndBack = app.switches["Up and back"]
-        XCTAssertTrue(upAndBack.waitForExistence(timeout: Self.uiTimeout), "Advanced didn't open")
+        XCTAssertTrue(findByScrolling(upAndBack, in: app), "Advanced didn't open")
         XCTAssertTrue(scrollIntoReach(upAndBack, in: app), "Up and back not reachable by scrolling")
         XCTAssertTrue(app.buttons["Arpeggio rhythm"].exists, "Rhythm has scrolled away, so this proves nothing")
         XCTAssertFalse(app.segmentedControls["editor.octaves"].exists, "a bass arpeggio is asked for its octaves")

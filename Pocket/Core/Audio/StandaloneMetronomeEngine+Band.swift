@@ -42,6 +42,18 @@ extension StandaloneMetronomeEngine {
                                 drums: groove?.stretchSchedule())
     }
 
+    /// Whether a part that's on is still getting its sound: the chords' and the drums' recordings, or the drone's loop. A play
+    /// begun now would leave it out of the first bar, or have the drone in the key before (ADR 0415 D5).
+    var bandIsGettingReady: Bool {
+        chords?.isLoading == true || groove.map { $0.settings.isOn && !$0.isLoaded } == true
+            || drone.map { $0.settings.isOn && !$0.isReady } == true
+    }
+
+    /// Returns once every part that's on has its sound. Five seconds is far more than that needs, and then it returns as it is.
+    func waitForTheBand() async {
+        for _ in 0..<100 where bandIsGettingReady { try? await Task.sleep(for: .milliseconds(50)) }
+    }
+
     /// Pause or stop: the drone fades, the chords are damped and the drums stop ringing.
     func fadeOutBand() {
         drone?.fadeOut()

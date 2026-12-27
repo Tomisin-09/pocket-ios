@@ -47,6 +47,56 @@ struct MetronomePresetSetting: Equatable {
     }
 }
 
+/// A preset to be looked at away from a metronome, as one somebody sent is (ADR 0415 D3).
+extension MetronomePresetSetting {
+
+    /// One part of the band that plays, in the words its tile has.
+    struct Part: Equatable, Identifiable {
+        let name: String
+        let value: String
+        var id: String { name }
+    }
+
+    /// Whether this build has its meter and its groove. One that hasn't would count a bar the metronome can't be set to,
+    /// or keep the groove by its name and rest (ADR 0389 D1).
+    var isAllThisBuilds: Bool {
+        guard TimeSignature.presets.contains(signature) else { return false }
+        guard let groove = band?.groove.groove else { return true }
+        return DrumGroove.all.contains { $0.id == groove }
+    }
+
+    /// As it's received (`BandSetup.asReceived`).
+    var asReceived: MetronomePresetSetting {
+        MetronomePresetSetting(bpm: bpm, signature: signature, beats: beats, grouping: grouping,
+                               subdivision: subdivision, swing: swing, band: band?.asReceived)
+    }
+
+    /// The bar, as the metronome's own control names it.
+    var feel: ClickFeel {
+        var feel = ClickFeel(signature: signature)
+        feel.load(signature, beats: beats, grouping: grouping, subdivision: subdivision, swing: swing)
+        return feel
+    }
+
+    /// The bar in words, with what's been changed from the meter's own: *7/8 · 2+2+3 · ♫ · Swing light*.
+    var bar: String { ([signature.name] + feel.summaryParts).joined(separator: " · ") }
+
+    /// The parts that play, in the Mix page's order, with what each one plays. The click is there only when it's off,
+    /// since a click is what a metronome is. A groove with none in this meter doesn't play, so it isn't there.
+    var parts: [Part] {
+        guard let band else { return [] }
+        var parts: [Part] = []
+        if !band.clickOn { parts.append(Part(name: "Click", value: "Off")) }
+        if band.drone.isOn { parts.append(Part(name: "Drone", value: band.drone.summary)) }
+        if band.chords.isOn { parts.append(Part(name: "Chords", value: band.chords.loop.summary)) }
+        let groove = DrumGroove.named(band.groove.groove)
+        if band.groove.isOn, groove.fits(beatsPerBar: signature.beats) {
+            parts.append(Part(name: "Groove", value: groove.title))
+        }
+        return parts
+    }
+}
+
 /// What *Update* would write to the loaded preset (ADR 0346 D4, ADR 0364 D7), and how the button says it.
 struct MetronomePresetChange: Equatable {
     /// The tempo as it stands and as it would be written, or `nil` when it hasn't moved.

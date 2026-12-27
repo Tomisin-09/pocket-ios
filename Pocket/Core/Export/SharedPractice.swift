@@ -32,6 +32,9 @@ enum SharedPracticeKind: String, Codable, Sendable, CaseIterable {
 
     /// One tab the player wrote in My tabs (ADR 0394). Never a song's tab.
     case tab
+
+    /// One of the metronome's presets (ADR 0415): a tempo, a bar, its feel and its band.
+    case preset
 }
 
 /// The payload of a shared practice file (ADR 0188).
@@ -118,6 +121,9 @@ struct SharedPractice: Codable, Equatable, Sendable {
     var savedProgressions: [SavedProgressionRecord]?
     var writtenTabs: [WrittenTabRecord]?
 
+    /// The metronome preset of a share of that kind, the same way (ADR 0415 D3).
+    var metronomePresets: [MetronomePresetRecord]?
+
     /// The typed payload kind, or `nil` if this file names one this build does not know.
     var kind: SharedPracticeKind? { SharedPracticeKind(rawValue: kindRaw) }
 
@@ -137,6 +143,7 @@ struct SharedPractice: Codable, Equatable, Sendable {
         case savedChords
         case savedProgressions
         case writtenTabs
+        case metronomePresets
     }
 }
 

@@ -19,6 +19,7 @@
   the click is going is written as it changes. The Tuner's button, the song's widget and everything else here stand.
 - **Amended by:** ADR 0413 (2026-12-25) — **D6**: two widgets are smaller than an iPhone SE's, an iPad mini's and a small
   iPhone's with Display Zoom on. The test draws every face at those too, and no word may be cut there.
+- **Amended by:** ADR 0415 (2026-12-26) — **D4**: Home's tile opens the Metronome as it was last played too, not at 90.
 - **Relates to:** 0193 (Home's *Jump back in*, whose words these use), 0256 (what's free), 0264 (the App Group, and the
   first extension), 0311 (the moon theme), 0346 (what a preset keeps), 0353 (the Metronome opens clicking), 0359 (a song's
   speed), 0387 (what a tapped reminder does when something is open), 0388 (an engine is made when it's needed)

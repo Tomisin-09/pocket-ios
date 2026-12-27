@@ -37,6 +37,7 @@ struct PracticeLinkMessage: Equatable, Sendable {
         case .chord: name = practice.savedChords?.first?.name
         case .progression: name = practice.savedProgressions?.first?.name
         case .tab: name = practice.writtenTabs?.first?.title
+        case .preset: name = practice.metronomePresets?.first?.name
         }
         let kept = (name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         return kept.count <= longestName ? kept : kept.prefix(longestName - 1) + "…"
@@ -50,6 +51,7 @@ struct PracticeLinkMessage: Equatable, Sendable {
         case .chord: return "Untitled chord"
         case .progression: return "Untitled progression"
         case .tab: return "Untitled tab"
+        case .preset: return "Untitled preset"
         }
     }
 
@@ -74,6 +76,8 @@ struct PracticeLinkMessage: Equatable, Sendable {
             return "a chord progression for Red Moon."
         case .tab:
             return "a tab for Red Moon."
+        case .preset:
+            return "a metronome preset for Red Moon."
         }
     }
 
