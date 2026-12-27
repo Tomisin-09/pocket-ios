@@ -1,20 +1,21 @@
 import XCTest
 
-/// **Metronome presets are free** (ADR 0346): save one, move the tempo, load it back, *Update*, rename and delete
-/// it, without the plan and without meeting the wall. The two doors into Practice still meet it. What a
-/// preset stores is `MetronomePresetTests`.
+/// **Metronome presets** (ADR 0346, ADR 0415): on the plan, save one, move the tempo, load it back, *Update* it.
+/// Without it, what you have still loads, is renamed and is deleted, and a save meets the wall. What a preset
+/// stores is `MetronomePresetTests`.
 final class MetronomePresetUITests: UITestCase {
 
     @MainActor
-    func testAPresetSavesLoadsUpdatesAndDeletesWithoutThePlan() {
-        let app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree])
-        let wall = app.staticTexts[UITestHooks.planWallHeadline]
+    func testAPresetSavesLoadsAndUpdatesOnThePlanAndIsYoursWithoutIt() {
+        var app = launchApp()
         openMetronome(in: app)
         // The simulator keeps its store between runs, so the name is this run's own.
         let name = "Preset \(Int(Date().timeIntervalSince1970) % 100_000)"
 
         openPresets(in: app)
-        app.buttons["Save as a preset"].tap()
+        let save = app.buttons["Save as a preset"]
+        XCTAssertNotEqual(save.value as? String, Self.locked, "a save is locked on the plan")
+        save.tap()
         let field = app.alerts.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
         field.typeText(name)
@@ -26,7 +27,7 @@ final class MetronomePresetUITests: UITestCase {
 
         let chip = app.staticTexts["Preset \(name)"]
         XCTAssertTrue(chip.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not loaded")
-        let update = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Update preset:")).firstMatch
+        let update = update(in: app)
         XCTAssertFalse(update.waitForExistence(timeout: 1), "nothing has changed, so there is nothing to update")
 
         app.buttons["Increase tempo"].tap()
@@ -44,9 +45,33 @@ final class MetronomePresetUITests: UITestCase {
 
         openPresets(in: app)
         XCTAssertTrue(row.label.contains("91 BPM"), "the preset still reads its old tempo: \(row.label)")
+        app.terminate()
 
-        checkBothDoorsIntoPracticeMeetTheWall(in: app, preset: name)
+        app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree])
+        checkItIsTheirsWithoutThePlan(name, in: app)
+    }
 
+    /// The same preset with the plan off: it loads, and its *Update* and every other save meet the wall. Then it's
+    /// renamed and deleted, which nothing asks about.
+    @MainActor
+    private func checkItIsTheirsWithoutThePlan(_ name: String, in app: XCUIApplication) {
+        openMetronome(in: app)
+        openPresets(in: app)
+        checkEverySaveMeetsTheWall(in: app, preset: name)
+
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
+        row.tap()
+        XCTAssertTrue(app.staticTexts["Preset \(name)"].waitForExistence(timeout: Self.uiTimeout), "it didn't load")
+        let update = update(in: app)
+        XCTAssertFalse(update.waitForExistence(timeout: 1), "loaded, it has something to update")
+        app.buttons["Increase tempo"].tap()
+        XCTAssertTrue(update.waitForExistence(timeout: Self.uiTimeout), "no Update after moving the tempo")
+        XCTAssertEqual(update.value as? String, Self.locked, "Update draws no lock")
+        meetsTheWall(in: app) { update.tap() }
+        XCTAssertTrue(update.exists, "Not now wrote over the preset")
+
+        openPresets(in: app)
+        XCTAssertTrue(row.label.contains("91 BPM"), "the preset was written over: \(row.label)")
         row.swipeLeft()
         app.buttons["Rename"].tap()
         let renameField = app.alerts.textFields["Name"]
@@ -62,23 +87,43 @@ final class MetronomePresetUITests: UITestCase {
         XCTAssertTrue(renamed.waitForNonExistence(timeout: Self.uiTimeout), "the preset is still listed")
         app.navigationBars["Presets"].buttons["Done"].tap()
         XCTAssertFalse(app.staticTexts["Preset \(name) two"].exists, "a deleted preset stayed on the click")
-        XCTAssertFalse(wall.exists, "the wall stayed up")
     }
 
-    /// *Save as exercise* and a preset's *Make exercise* run the template picker, which is on the plan.
+    /// A new preset (ADR 0415 D1), and the two ways into Practice, which run the template picker.
     @MainActor
-    private func checkBothDoorsIntoPracticeMeetTheWall(in app: XCUIApplication, preset name: String) {
-        let wall = app.staticTexts[UITestHooks.planWallHeadline]
-        app.buttons["Save as exercise…"].tap()
-        XCTAssertTrue(wall.waitForExistence(timeout: Self.uiTimeout), "Save as exercise opened without the plan")
-        app.buttons["Not now"].tap()
-        XCTAssertTrue(wall.waitForNonExistence(timeout: Self.uiTimeout))
+    private func checkEverySaveMeetsTheWall(in app: XCUIApplication, preset name: String) {
+        let save = app.buttons["Save as a preset"]
+        XCTAssertEqual(save.value as? String, Self.locked, "Save as a preset draws no lock")
+        meetsTheWall(in: app, saying: "Metronome presets are part of the plan.") { save.tap() }
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "Not now went on to a name")
+
+        let exercise = app.buttons["Save as exercise…"]
+        XCTAssertEqual(exercise.value as? String, Self.locked, "Save as exercise draws no lock")
+        meetsTheWall(in: app) { exercise.tap() }
 
         app.buttons["Options for \(name)"].tap()
-        app.buttons["Make exercise…"].tap()
-        XCTAssertTrue(wall.waitForExistence(timeout: Self.uiTimeout), "Make exercise opened without the plan")
+        meetsTheWall(in: app) { app.buttons["Make exercise…"].tap() }
+    }
+
+    /// Whatever `act` taps opens the wall, and *Not now* closes it.
+    @MainActor
+    private func meetsTheWall(in app: XCUIApplication, saying words: String? = nil, file: StaticString = #filePath,
+                              line: UInt = #line, when act: () -> Void) {
+        let wall = app.staticTexts[UITestHooks.planWallHeadline]
+        act()
+        XCTAssertTrue(wall.waitForExistence(timeout: Self.uiTimeout), "it opened without the plan", file: file,
+                      line: line)
+        if let words { XCTAssertEqual(wall.label, words, file: file, line: line) }
         app.buttons["Not now"].tap()
-        XCTAssertTrue(wall.waitForNonExistence(timeout: Self.uiTimeout))
+        XCTAssertTrue(wall.waitForNonExistence(timeout: Self.uiTimeout), "the wall stayed up", file: file, line: line)
+    }
+
+    /// What VoiceOver hears a gated button say (`planLockedValue`).
+    private static let locked = "Needs the plan"
+
+    @MainActor
+    private func update(in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Update preset:")).firstMatch
     }
 
     /// **A preset keeps the band** (ADR 0364 D1, D4, D7, D8): saved with the drone and the drums on, the
@@ -86,7 +131,7 @@ final class MetronomePresetUITests: UITestCase {
     /// shows them on again. Deletes its preset and leaves both off, as an earlier run found them.
     @MainActor
     func testAPresetKeepsTheBand() {
-        let app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree])
+        let app = launchApp()
         openMetronome(in: app)
         let drone = app.switches["Drone"]
         let groove = app.switches["Groove"]
@@ -166,7 +211,7 @@ final class MetronomePresetUITests: UITestCase {
     /// The field stops at 24 characters, so nothing is cut off behind the player's back (ADR 0346 D2).
     @MainActor
     func testAPresetNameStopsAtTheLimit() {
-        let app = launchApp(extraArguments: [UITestHooks.planArgument, UITestHooks.planFree])
+        let app = launchApp()
         openMetronome(in: app)
         openPresets(in: app)
         app.buttons["Save as a preset"].tap()

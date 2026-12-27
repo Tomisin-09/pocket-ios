@@ -1,8 +1,15 @@
 import SwiftData
 import SwiftUI
 
+/// An *Update*, as it was tapped (ADR 0346 D4): the preset, and the setting that goes over it.
+struct PresetUpdate: Identifiable {
+    let id = UUID()
+    let preset: MetronomePreset
+    let setting: MetronomePresetSetting
+}
+
 /// The metronome with a preset on it (ADR 0346, ADR 0364): loading one, the chip that names it, and
-/// *Update*.
+/// *Update*, which needs the plan (ADR 0415 D1).
 extension MetronomeView {
 
     /// Everything a preset keeps, as the metronome stands right now: the tempo, the bar, the subdivision,
@@ -80,20 +87,30 @@ extension MetronomeView {
     /// discovery.
     private func updateButton(_ preset: MetronomePreset, change: MetronomePresetChange) -> some View {
         Button {
-            preset.write(screenSetting)
-            updateFailed = !modelContext.saveOrLog()
-            haptic(.medium)
+            let update = PresetUpdate(preset: preset, setting: screenSetting)
+            if plan.planIsOn { write(update) } else { updateWaiting = update }
         } label: {
-            Text("Update: \(change.summary)")
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .frame(minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
+            HStack(spacing: 8) {
+                Text("Update: \(change.summary)")
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .multilineTextAlignment(.center)
+                if plan.showsPlanLocks { PlanLockBadge() }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Update preset: \(change.spokenSummary)")
+        .planLockedValue(plan.showsPlanLocks)
+    }
+
+    /// Write an *Update* over its preset, at once with the plan and as the wall closes without it.
+    func write(_ update: PresetUpdate) {
+        update.preset.write(update.setting)
+        updateFailed = !modelContext.saveOrLog()
+        haptic(.medium)
     }
 }

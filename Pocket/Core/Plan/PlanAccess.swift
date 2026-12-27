@@ -77,13 +77,13 @@ enum PlanAccess: String, Equatable, Sendable {
 /// A screen behind the plan (ADR 0256 D2, as amended by ADR 0263). The case names the wall's title, so
 /// a player who tapped *Active listening* reads that at the top, not a generic "Upgrade".
 ///
-/// **Only the gated side is listed**: practising, the moon themes and their icons, and every puzzle but one
-/// (ADR 0379 D7). A feature that plays or keeps is free (0263 D2), so the Journal, the Practice log and the
-/// whole Toolkit have no door; and Name the note is free for good (ADR 0378 D9), so it has none either.
-/// A free screen has no gate. The themes and their icons are the two doors that aren't practising
+/// **Only the gated side is listed**: practising, the moon themes and their icons, every puzzle but one
+/// (ADR 0379 D7), and saving a metronome preset (ADR 0415 D1). A feature that plays or keeps is free (0263 D2), so the
+/// Journal, the Practice log and the whole Toolkit have no door; and Name the note is free for good (ADR 0378 D9),
+/// so it has none either. A free screen has no gate. The themes and their icons aren't practising
 /// (ADR 0312 D1, ADR 0314 D3): they change how the app looks, not what it keeps, and Blood Moon, the
-/// brand, stays free. `PlanAccessTests` pins this list exactly, so adding or removing a door is a deliberate
-/// edit there too.
+/// brand, stays free. Presets keep, and are the one exception to that half of the rule. `PlanAccessTests` pins this
+/// list exactly, so adding or removing a door is a deliberate edit there too.
 enum PlanDoor: String, CaseIterable, Sendable {
     case practice
     case todaysSession
@@ -103,6 +103,9 @@ enum PlanDoor: String, CaseIterable, Sendable {
     /// One of the puzzles on the plan (ADR 0378 D9, ADR 0379 D7). The Puzzles list is open to everyone, with
     /// Name the note free inside, and the wall waits behind a tap on any other, titled with it.
     case quizzes
+    /// Saving a metronome preset, or writing over one (ADR 0415 D1). The Metronome is free, and Presets is open to
+    /// everyone: what's in it loads, is renamed and is deleted without the plan. The wall waits behind a save.
+    case presets
 
     /// The wall's navigation title: the name the player tapped, as the app spells it there.
     var title: String {
@@ -119,6 +122,7 @@ enum PlanDoor: String, CaseIterable, Sendable {
         case .theme: "Theme"
         case .appIcon: "App Icon"
         case .quizzes: "Puzzles"
+        case .presets: "Presets"
         }
     }
 }
@@ -203,14 +207,15 @@ enum PlanCountdown {
 /// any storefront.
 enum PlanWallCopy {
     /// The wall's headline. A returning player reads that nothing has gone (D4), whatever they
-    /// tapped. Otherwise it names what they tapped: practising, a theme (ADR 0312 D1) or an icon
-    /// (ADR 0314 D3).
+    /// tapped. Otherwise it names what they tapped: practising, a theme (ADR 0312 D1), an icon
+    /// (ADR 0314 D3), a puzzle or a preset (ADR 0415 D1).
     static func headline(returning: Bool, door: PlanDoor = .practice) -> String {
         if returning { return "Everything you made is still here." }
         switch door {
         case .theme: return "The moon themes are part of the plan."
         case .appIcon: return "The moon icons are part of the plan."
         case .quizzes: return "The puzzles are part of the plan."
+        case .presets: return "Metronome presets are part of the plan."
         default: return "Practising is part of the plan."
         }
     }
@@ -231,18 +236,23 @@ enum PlanWallCopy {
             return "Name the note is free for good. The other thirteen puzzles come with the plan, along with "
                 + "drills, routines, Today's session and the loop trainer."
         }
-        // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them). Settings ▸ Your plan and
-        // Help & FAQs say the same.
+        if door == .presets {
+            return "The Metronome is free for good, with its grooves, chords and drone, and it opens as you last "
+                + "played it. Saving presets comes with the plan, along with drills, routines, Today's session and "
+                + "the loop trainer."
+        }
+        // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them and the presets as ADR 0415 does).
+        // Settings ▸ Your plan and Help & FAQs say the same.
         return "Your songs, loops, Journal and Toolkit are free for good, and so is Name the note. The plan is "
             + "for practising: drills, routines, Today's session, the loop trainer and the other thirteen "
-            + "puzzles. It brings the moon themes too."
+            + "puzzles. It brings the moon themes and metronome presets too."
     }
 
     /// The free line again, as *Your plan* in Settings says it to a player without the plan (D10).
     static let withoutThePlan =
         "Your songs and loops, the Metronome, your Journal, the Toolkit and Name the note are free for "
             + "good. The plan is for practising: drills, routines, Today's session, the loop trainer and "
-            + "the other thirteen puzzles."
+            + "the other thirteen puzzles. It brings the moon themes and metronome presets too."
 
     /// The promise's first line (D8), in the player's own currency.
     static func promise(monthly: String, payOnce: String) -> String {

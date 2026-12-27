@@ -773,6 +773,10 @@ Full Screen Apps*, on the simulator, should take it away. That hasn't been tried
 - **Description, new, after *Make it yours*.** Proposed: *"**On iPhone and iPad** • On an iPad, your loops, notes and tab sit beside
   the song, and a routine's blocks beside the one you're playing • One plan covers both"*. It leaves out syncing, because there is
   none (ADR 0382 D6), and Help & FAQs says so.
+- **Description, One plan** (ADR 0415): *"And the other seven moons."* Proposed: *"It also saves Metronome presets, and brings the
+  other seven moons."* The Metronome stays on the free list, with its grooves, chords and drone.
+- **App Review notes, One plan** (ADR 0415), after *Every practising screen leads to it until the plan is bought*. Proposed: *"So does
+  **Save as a preset**, behind the Metronome's bookmark."*
 - **App Review notes**, a line of their own: *"**iPad:** the app runs in a window of any size, one window at a time. On an iPad the
   plan screen is behind **Practice** in the sidebar too."*
 

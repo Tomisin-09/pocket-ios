@@ -18,7 +18,8 @@ private struct ExerciseDraftRequest: Identifiable {
 }
 
 /// **Presets** (ADR 0346 D5): the two ways of saving what's on the click, and the presets to load
-/// back onto it. Everything here is free except the two doors into Practice, which gate themselves.
+/// back onto it. Loading one, renaming it and deleting it are free. Saving one needs the plan (ADR 0415 D1), as the
+/// two doors into Practice do, which gate themselves.
 struct MetronomePresetSheet: View {
     let snapshot: MetronomeSnapshot
     let defaultInstrument: Instrument
@@ -30,9 +31,12 @@ struct MetronomePresetSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var plan: PlanStore?
     @Query(sort: \MetronomePreset.createdAt, order: .reverse) private var presets: [MetronomePreset]
 
     @State private var namingNew = false
+    /// *Save as a preset* tapped without the plan: the wall is up (ADR 0415 D1).
+    @State private var saveWaiting: MetronomeSnapshot?
     @State private var makingExercise: ExerciseDraftRequest?
     @State private var renaming: MetronomePreset?
     @State private var deleting: MetronomePreset?
@@ -61,6 +65,7 @@ struct MetronomePresetSheet: View {
         }
         // The template picker (ADR 0261), behind the plan: `NewExerciseSheet` gates itself.
         .sheet(item: $makingExercise) { exerciseSheet($0) }
+        .planWall(.presets, for: $saveWaiting) { _ in nameNew() }
         .alert("Save as a preset", isPresented: $namingNew) {
             nameField
             Button("Save", action: savePreset)
@@ -100,14 +105,11 @@ struct MetronomePresetSheet: View {
 
     private var saveSection: some View {
         Section {
-            Button {
-                typedName = ""
-                namingNew = true
-            } label: {
-                Label("Save as a preset", systemImage: "bookmark")
+            planButton("Save as a preset", systemImage: "bookmark") {
+                if plan.planIsOn { nameNew() } else { saveWaiting = snapshot }
             }
-            Button { makingExercise = ExerciseDraftRequest(setting: snapshot.setting) } label: {
-                Label("Save as exercise…", systemImage: "plus.square.on.square")
+            planButton("Save as exercise…", systemImage: "plus.square.on.square") {
+                makingExercise = ExerciseDraftRequest(setting: snapshot.setting)
             }
         } footer: {
             Text("A preset keeps the tempo, the bar and the band.")
@@ -116,6 +118,17 @@ struct MetronomePresetSheet: View {
         .font(.futura(.body))
         .tint(PocketColor.metronome)
         .foregroundStyle(PocketColor.textPrimary)
+    }
+
+    /// A row that needs the plan, with its lock while the plan is off.
+    private func planButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Label(title, systemImage: systemImage)
+                if plan.showsPlanLocks { PlanLockBadge() }
+            }
+        }
+        .planLockedValue(plan.showsPlanLocks)
     }
 
     @ViewBuilder
@@ -177,8 +190,10 @@ struct MetronomePresetSheet: View {
             Button {
                 makingExercise = ExerciseDraftRequest(setting: preset.setting, name: preset.name)
             } label: {
-                Label("Make exercise…", systemImage: "plus.square.on.square")
+                // A menu draws one glyph, so without the plan the lock stands in for it.
+                Label("Make exercise…", systemImage: plan.showsPlanLocks ? "lock.fill" : "plus.square.on.square")
             }
+            .planLockedValue(plan.showsPlanLocks)
             Button { startRenaming(preset) } label: { Label("Rename", systemImage: "pencil") }
             Button(role: .destructive) { deleting = preset } label: { Label("Delete", systemImage: "trash") }
         } label: {
@@ -226,6 +241,12 @@ struct MetronomePresetSheet: View {
     // MARK: - Writes
 
     private var committedName: String { MetronomePreset.committedName(typedName) }
+
+    /// Ask for a new preset's name.
+    private func nameNew() {
+        typedName = ""
+        namingNew = true
+    }
 
     /// Keep what was on screen at the tap, then put it on the click as the loaded preset.
     private func savePreset() {

@@ -242,18 +242,18 @@ extension FAQEntry {
               area: .tab),
 
         // MARK: Your plan (ADR 0256; the free line as ADR 0263 moved it, with the quizzes as ADR 0378 D9
-        // has them). No price is written here: the prices are the storefront's, and the wall and
-        // Settings ▸ Your plan state them in the player's own currency.
+        // has them and the presets as ADR 0415 D1 does). No price is written here: the prices are the
+        // storefront's, and the wall and Settings ▸ Your plan state them in the player's own currency.
         .init(question: "What's free, and what is the plan for?",
               answer: "Your songs are free for good: import them, play them, slow them down, and keep "
-                + "your loops and markers. So are the Metronome, your Journal and Practice log, "
-                + "everything in the Toolkit (My chords, My progressions, My tabs, the Tuner, the "
-                + "Glossary and this help) and the Name the note puzzle. You can also read and keep any "
-                + "routine or exercise you’re sent. The plan is for practising: "
+                + "your loops and markers. So are the Metronome with its grooves, chords and drone, your "
+                + "Journal and Practice log, everything in the Toolkit (My chords, My progressions, My "
+                + "tabs, the Tuner, the Glossary and this help) and the Name the note puzzle. You can also "
+                + "read and keep any routine or exercise you’re sent. The plan is for practising: "
                 + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
-                + "Watch it on the neck and the other thirteen puzzles. It "
-                + "also brings the moon themes: Blood Moon is free, and the other seven come with the "
-                + "plan. Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
+                + "Watch it on the neck and the other thirteen puzzles. It also saves Metronome presets, "
+                + "and brings the moon themes: Blood Moon is free, and the other seven come with the plan. "
+                + "Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
                 + "and the plan's screen says how long it lasts.",
               area: .plan),
         // ADR 0274: the price is a lock, not a freeze. ADR 0320: the answer names no founding price,
@@ -271,7 +271,7 @@ extension FAQEntry {
               answer: "Nothing you made is deleted. Your songs, loops and markers, your Journal, the "
                 + "Toolkit and Name the note stay open, and the practice screens and the other puzzles "
                 + "wait behind the plan, just as you left them. Routines and exercises you were sent "
-                + "still open to read. "
+                + "still open to read, and Metronome presets you saved still load. "
                 + "Settings ▸ Your data can always export everything, plan or not.",
               area: .plan),
         .init(question: "I paid once, but my monthly plan is still renewing",

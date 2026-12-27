@@ -84,6 +84,7 @@
 │ Monetization — one plan (ADR 0256, 0277, 0280): `…plan.monthly2` (£0.99, auto-renewing, group *Red Moon*, a free week
 │              as its intro offer) or `…plan.payonce` (£4.99, non-consumable), the founding prices for the first 30 days
 │              on sale, then £2.99 and £14.99 (ADR 0280, 0319, 0410); neither family-shareable (ADR 0259). Playing and keeping are free, the Journal and the Toolkit included (ADR 0263); practising is the plan.
+│              The moon themes and saving a metronome preset are on it too (ADR 0312, 0415).
 │              `PlanStore` (Core/Plan, StoreKit 2) reads `currentEntitlements`, listens to `Transaction.updates`
 │              and refreshes on every return to the foreground (a plain expiry mints no transaction). Pure
 │              rules in `PlanAccess`. Gated screens wrap their own bodies in `PlanGated` (Features/Plan), so
@@ -351,7 +352,9 @@ back on through `StandaloneMetronomeEngine.load(_:)` (`+Preset`): the ramp stops
 subdivision and the swing land as one `ClickFeel.load` (the subdivision first, so a saved row with
 every beat off isn't refilled), then the tempo, then each part as its page would change it, the
 chords from their first bar and before the drone, which holds their key while it follows them. A
-preset with no band loads as the click alone. **The bar is one value** (ADR 0326): `ClickFeel`
+preset with no band loads as the click alone. What the Metronome last played (`LastPlayedClick`) goes back on
+the same way, over the band as it was left, whenever it opens from Home (`asLastPlayed`, ADR 0415 D2) and
+when a button outside Red Moon starts the click (ADR 0405). **The bar is one value** (ADR 0326): `ClickFeel`
 (`Core/Models/`, pure) holds the meter, the beat row, its grouping, the subdivision and the
 swing, with the rules that keep them consistent (`BeatPattern` fills the row; a new grouping
 refills it; swing needs pairs). The engine writes it only through `changeFeel(_:)`, which

@@ -86,6 +86,37 @@ struct PlanGated<Content: View>: View {
     }
 }
 
+extension View {
+    /// **The wall in front of something to do**, on a screen that's open to everyone (ADR 0415 D1): up while `asked` holds
+    /// what was asked for. With the plan it closes and does it; *Not now* does nothing. The caller asks only while the
+    /// plan is off.
+    func planWall<Asked: Identifiable>(_ door: PlanDoor, for asked: Binding<Asked?>,
+                                       then act: @escaping (Asked) -> Void) -> some View {
+        modifier(PlanWallBeforeActing(door: door, asked: asked, act: act))
+    }
+}
+
+private struct PlanWallBeforeActing<Asked: Identifiable>: ViewModifier {
+    let door: PlanDoor
+    @Binding var asked: Asked?
+    let act: (Asked) -> Void
+    /// What to do once the wall has gone. Not as it goes: iOS drops an alert or a sheet raised while one is closing, and
+    /// what's done here can raise either.
+    @State private var due: Asked?
+
+    func body(content: Content) -> some View {
+        content.sheet(item: $asked, onDismiss: goOn) { wanted in
+            PlanGated(door, presentation: .modal) { ThemeArrives { due = wanted } }
+        }
+    }
+
+    private func goOn() {
+        guard let wanted = due else { return }
+        due = nil
+        act(wanted)
+    }
+}
+
 /// Apple's subscription management (D5), presented from a view of its own.
 ///
 /// The group id arrives after launch, read off a transaction or the monthly product. Choosing the

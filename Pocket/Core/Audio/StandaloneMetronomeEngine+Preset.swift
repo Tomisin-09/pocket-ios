@@ -40,6 +40,14 @@ extension StandaloneMetronomeEngine {
     /// Bring back what last played (ADR 0396 D4), over the band as it was left.
     func load(_ last: LastPlayedClick) { load(last.setting.over(bandSetup)) }
 
+    /// A Metronome as it was last played: how it opens (ADR 0415 D2), and what a button outside Red Moon starts
+    /// (ADR 0405). At 90 in 4/4 where none has played yet.
+    static func asLastPlayed(in defaults: UserDefaults = .standard) -> StandaloneMetronomeEngine {
+        let engine = StandaloneMetronomeEngine(band: .metronome)
+        if let last = LastPlayedClick.kept(in: defaults) { engine.load(last) }
+        return engine
+    }
+
     /// The chords before the drone, so the drone lands on what the preset has with the chords already in
     /// their key. A drone that follows them holds that key whatever the band says, as `joinBandKey` keeps
     /// it (ADR 0358 D5).

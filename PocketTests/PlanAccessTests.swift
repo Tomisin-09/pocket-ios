@@ -108,17 +108,17 @@ final class PlanAccessTests: XCTestCase {
 
     // MARK: - D2: the free line (as ADR 0263 moved it)
 
-    /// The gated side, exactly: practising and nothing else (0263 D2), the themes and their icons, and seven
-    /// of the eight quizzes (ADR 0378 D9). A door added here, or taken away, is a change to the free line,
-    /// and 0256 D8 makes taking one away permanent.
+    /// The gated side, exactly: practising and nothing else (0263 D2), the themes and their icons, all but one of the
+    /// puzzles (ADR 0378 D9), and a metronome preset's save (ADR 0415 D1). A door added here, or taken away, is a
+    /// change to the free line, and 0256 D8 makes taking one away permanent.
     func testOnlyPractisingIsBehindThePlan() {
         XCTAssertEqual(PlanDoor.allCases, [.practice, .todaysSession, .loopTrainer, .earTraining,
                                            .watchOnNeck, .improvise, .drill, .newDrill, .routine, .theme,
-                                           .appIcon, .quizzes])
+                                           .appIcon, .quizzes, .presets])
     }
 
-    /// The themes are the one door that isn't practising (ADR 0312 D1), so their wall says so, and
-    /// says Blood Moon stays free. A returning player still reads that nothing has gone (D4).
+    /// The themes aren't practising (ADR 0312 D1), so their wall says so, and says Blood Moon stays free. A returning
+    /// player still reads that nothing has gone (D4).
     func testTheThemeWallNamesTheThemesAndKeepsBloodMoonFree() {
         XCTAssertEqual(PlanDoor.theme.title, "Theme")
         XCTAssertEqual(PlanWallCopy.headline(returning: false, door: .theme), "The moon themes are part of the plan.")

@@ -38,7 +38,7 @@ final class WidgetTapUITests: UITestCase {
             .matching(NSPredicate(format: "label BEGINSWITH %@", "\(bpm) beats per minute")).firstMatch
     }
 
-    /// Set to 93, played and left: the widget brings back 93, clicking, where Home's tile would open at 90, stopped.
+    /// Set to 93, played and left: the widget brings back 93, clicking, and Home's tile opens at 93, stopped (ADR 0415 D2).
     @MainActor
     func testTheMetronomesWidgetStartsTheClickItLastPlayed() {
         let app = launch(tapping: "metronome")
@@ -58,6 +58,11 @@ final class WidgetTapUITests: UITestCase {
         tapWidget(in: app)
         XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "the click isn't going")
         XCTAssertTrue(plays(93, in: app).exists, "it isn't at the tempo last played")
+
+        app.buttons["Back"].tap()
+        XCTAssertTrue(home.waitForExistence(timeout: Self.uiTimeout), "Back didn't go Home")
+        openMetronome(in: app)
+        XCTAssertTrue(plays(93, in: app).exists, "Home's tile didn't open it as it was last played")
     }
 
     /// Over a sheet with something typed in it, on another of Home's places. The sheet has to be gone before the

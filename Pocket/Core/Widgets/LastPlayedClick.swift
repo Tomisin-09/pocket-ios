@@ -2,7 +2,7 @@ import Foundation
 
 /// **What the Metronome last played** (ADR 0396 D4), so a widget can say it and its ▶ can bring it back: the
 /// tempo, the bar and the feel, kept as a preset keeps them (`MetronomePreset`), without being one. The Metronome
-/// still opens fresh from Home.
+/// opens on it too (ADR 0415 D2).
 ///
 /// Not the band. Its pages save every change as it's made, playing or not, so the band is always as it was left, and one
 /// kept from the last time the click played could write older chords over newer ones.
@@ -42,6 +42,11 @@ struct LastPlayedClick: Codable, Equatable {
     func keep(in defaults: UserDefaults = .standard) {
         guard let data = try? JSONEncoder().encode(self) else { return }
         defaults.set(data, forKey: AppSettings.Key.lastPlayedClick)
+    }
+
+    /// For a UI test's launch: what one test played would be how the next one's Metronome opens.
+    static func forget(in defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: AppSettings.Key.lastPlayedClick)
     }
 }
 

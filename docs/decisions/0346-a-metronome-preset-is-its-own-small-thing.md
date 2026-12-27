@@ -22,6 +22,8 @@
   swing as well as its name, tempo and meter. The rest of D4 stands.
 - **Amended by:** ADR 0368 (2026-12-14) — D4's *Make exercise…* fills in the preset's band too, the
   chords excepted until an exercise can play them. The rest of D4 stands.
+- **Amended by:** ADR 0415 (2026-12-26) — **D6**: saving a preset and updating one need the plan. Loading, renaming and deleting
+  one are free, as are backups, and there's still no limit on how many.
 - **Leaves unchanged:** 0242. Metronome time is logged as *Metronome*, with no unit, preset or not.
 - **Schema:** one new model, `MetronomePreset`. Additive, so no migration.
 
