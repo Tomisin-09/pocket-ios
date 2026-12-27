@@ -120,6 +120,9 @@ lifetime?", and not *Own it*, because Red Moon sells control, not ownership.
 > keeps is free; a feature that practises is the plan*. What follows is the line as it was drawn.
 >
 > **Added by 0346 (2026-12-08):** metronome presets are free too.
+>
+> **Amended by 0415 (2026-12-26):** saving, updating or sending a preset is the plan. The Metronome is free with everything
+> on it, and a preset you've saved still loads.
 
 **Free, for good:**
 

@@ -149,7 +149,7 @@ final class PlanAccessTests: XCTestCase {
     /// The wall's sentence names the free side as it now stands, and leaves the Journal off the plan's.
     func testTheWallSaysTheJournalAndToolkitAreFree() {
         let first = PlanWallCopy.explanation(returning: false)
-        XCTAssertTrue(first.contains("Journal and Toolkit are free for good"), first)
+        XCTAssertTrue(first.contains("Journal, Metronome and Toolkit are free for good"), first)
         XCTAssertFalse(PlanWallCopy.explanation(returning: true).contains("Journal"),
                        "A returning player was told their Journal waits behind the plan")
     }

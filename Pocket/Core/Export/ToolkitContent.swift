@@ -1,17 +1,20 @@
 import Foundation
 
-/// A chord, a progression or a tab on its way from one player to another (ADR 0394). One value for the three, so
-/// there's one way to send them, one preview and one way in.
+/// A chord, a progression or a tab on its way from one player to another (ADR 0394), or a metronome preset (ADR 0415).
+/// One value for them all, so there's one way to send them, one preview and one way in.
 enum ToolkitContent: Equatable, Sendable {
     case chord(ChordVoicing)
     case progression(SavedProgressionPayload)
     case tab(WrittenTabPayload)
+    /// The Metronome's, not the Toolkit's: it comes the same way because it's sent, seen and kept the same way.
+    case preset(MetronomePresetSetting)
 
     var kind: SharedPracticeKind {
         switch self {
         case .chord: .chord
         case .progression: .progression
         case .tab: .tab
+        case .preset: .preset
         }
     }
 
@@ -21,15 +24,17 @@ enum ToolkitContent: Equatable, Sendable {
         case .chord: .chord
         case .progression: .progression
         case .tab: .tab
+        case .preset: .preset
         }
     }
 
-    /// Where it's kept, by the Toolkit's own name for it.
+    /// Where it's kept, by the app's own name for it.
     var shelf: String {
         switch self {
         case .chord: ToolkitSection.myChords.info.title
         case .progression: ToolkitSection.myProgressions.info.title
         case .tab: ToolkitSection.myTabs.info.title
+        case .preset: "Presets, on the Metronome"
         }
     }
 
@@ -39,6 +44,7 @@ enum ToolkitContent: Equatable, Sendable {
         case .chord: "Untitled chord"
         case .progression: "Untitled progression"
         case .tab: WrittenTab.untitled
+        case .preset: "Untitled preset"
         }
     }
 
@@ -57,6 +63,8 @@ enum ToolkitContent: Equatable, Sendable {
             guard payload.labels.contains(where: { $0 != nil }) else { return .incomplete(.tab) }
             guard payload.labels.count <= Limits.mostTabNotes else { return .tooLarge }
             return Self.isANeck(payload.openMidi?.count ?? 0) ? nil : .newer
+        case let .preset(setting):
+            return setting.isAllThisBuilds ? nil : .newer
         }
     }
 
@@ -72,6 +80,7 @@ enum ToolkitContent: Equatable, Sendable {
         case let (.chord(mine), .chord(theirs)): mine == theirs
         case let (.progression(mine), .progression(theirs)): mine.steps == theirs.steps && mine.key == theirs.key
         case let (.tab(mine), .tab(theirs)): mine.content == theirs.content && mine.openMidi == theirs.openMidi
+        case let (.preset(mine), .preset(theirs)): mine == theirs
         default: false
         }
     }

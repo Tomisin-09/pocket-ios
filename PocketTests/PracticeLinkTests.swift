@@ -42,6 +42,19 @@ final class PracticeLinkTests: XCTestCase {
         XCTAssertEqual(received.routine.items.last?.songSourceID, received.songs.first?.record.sourceID)
     }
 
+    func testAPresetSentEarlierStillOpens() throws {
+        let contents = try read(PracticeLinkFixture.preset).get()
+        guard case let .toolkit(received) = try ReceivedPracticeBuilder.evaluate(data: contents).get(),
+              case let .preset(setting) = received.content else { return XCTFail("it held something else") }
+        XCTAssertEqual(received.name, "Slow shuffle")
+        XCTAssertEqual(received.senderName, "Ade")
+        XCTAssertEqual(setting.bpm, 96)
+        XCTAssertEqual(setting.bar, "4/4 · Custom · ♫ · Swing medium")
+        XCTAssertEqual(setting.parts.map(\.name), ["Click", "Drone", "Chords", "Groove"])
+        XCTAssertEqual(setting.parts.last?.value, "Rock")
+        XCTAssertEqual(setting.band?.chords.loop.summary, "Am–B♭–G7 · Push")
+    }
+
     // MARK: - There and back
 
     func testEachKindComesBackAsItWent() throws {
@@ -151,8 +164,8 @@ final class PracticeLinkTests: XCTestCase {
 
     /// Each says *link*, and what to do about it where there's something to do.
     func testNoneOfTheRefusalsCallsItAFile() {
-        let every: [ReceiveFailure] = [.corrupt, .tooLarge, .futureVersion(message: "x"), .unsupportedKind,
-                                       .incomplete(.routine), .incomplete(.exercise), .incomplete(.song)]
+        let every: [ReceiveFailure] = [.corrupt, .tooLarge, .futureVersion(message: "x"), .unsupportedKind]
+            + SharedPracticeKind.allCases.map(ReceiveFailure.incomplete)
         for reason in every {
             let said = reason.linkMessage
             XCTAssertTrue(said.hasPrefix("Part of this link") || said.hasPrefix("This link"), said)

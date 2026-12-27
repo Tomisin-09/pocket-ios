@@ -16,14 +16,20 @@ final class MetronomePresetLoadTests: XCTestCase {
     ]
 
     private func keepingTheBand(_ body: () throws -> Void) rethrows {
-        let defaults = UserDefaults.standard
-        let kept = Self.bandKeys.map { ($0, defaults.object(forKey: $0)) }
-        defer {
-            for (key, value) in kept {
-                if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
-            }
-        }
+        let kept = bandAsItIs
+        defer { putBack(kept) }
         try body()
+    }
+
+    private var bandAsItIs: [(key: String, value: Any?)] {
+        Self.bandKeys.map { ($0, UserDefaults.standard.object(forKey: $0)) }
+    }
+
+    private func putBack(_ kept: [(key: String, value: Any?)]) {
+        let defaults = UserDefaults.standard
+        for (key, value) in kept {
+            if let value { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
     }
 
     /// A band with every part moved off its starting value.
@@ -115,6 +121,55 @@ final class MetronomePresetLoadTests: XCTestCase {
             XCTAssertEqual(engine.drone?.settings.sound, .reed, "and the rest as the preset has it")
         }
     }
+
+    // MARK: - What a preset somebody sent waits for before it starts (ADR 0415 D5)
+
+    /// Each part that's on, by itself. One that's off isn't waited for.
+    func testTheBandSaysWhenEachPartIsReady() async throws {
+        let kept = bandAsItIs
+        defer { putBack(kept) }
+        let click = BandSetup.clickAlone(over: unusualBand())
+        StandaloneMetronomeEngine(band: .metronome).load(try setting(click))     // so each below opens with nothing on
+        let parts: [(name: String, turnOn: (inout BandSetup) -> Void)] = [
+            ("drone", { $0.drone.isOn = true }), ("chords", { $0.chords.isOn = true }),
+            ("groove", { $0.groove.isOn = true })]
+        for part in parts {
+            var band = click
+            part.turnOn(&band)
+            let engine = StandaloneMetronomeEngine(band: .metronome)
+            XCTAssertFalse(engine.bandIsGettingReady, "nothing's on")
+            engine.load(try setting(band))
+            XCTAssertTrue(engine.bandIsGettingReady, "the \(part.name) was only just turned on")
+            await untilReady(engine)
+            XCTAssertFalse(engine.bandIsGettingReady, "the \(part.name) never came")
+            engine.load(try setting(click))
+        }
+    }
+
+    /// A drone in one key that's given another has a loop, and it's the wrong one.
+    func testADroneInAnotherKeyIsWaitedFor() async throws {
+        let kept = bandAsItIs
+        defer { putBack(kept) }
+        var band = BandSetup.clickAlone(over: unusualBand())
+        band.drone.isOn = true
+        let engine = StandaloneMetronomeEngine(band: .metronome)
+        engine.load(try setting(band))
+        await untilReady(engine)
+        XCTAssertFalse(engine.bandIsGettingReady)
+
+        band.drone.pitchClass = 9
+        engine.load(try setting(band))
+        XCTAssertTrue(engine.bandIsGettingReady)
+        await untilReady(engine)
+        XCTAssertFalse(engine.bandIsGettingReady)
+    }
+
+    /// The wait a sent preset starts after. Three of them, since a busy machine can be longer over a drone than one allows.
+    private func untilReady(_ engine: StandaloneMetronomeEngine) async {
+        for _ in 0..<3 { await engine.waitForTheBand() }
+    }
+
+    // MARK: - The ramp
 
     /// The ramp stops so it doesn't climb away from what was just loaded; still armed, its next Start
     /// climbs from the preset's tempo (ADR 0346 D3).

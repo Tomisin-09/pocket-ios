@@ -45,6 +45,10 @@ struct MetronomeView: View {
     @State var updateFailed = false
     /// An *Update* tapped without the plan: the wall is up, and this is what it would write (ADR 0415 D1).
     @State var updateWaiting: PresetUpdate?
+    /// A preset somebody sent, waiting on *Replace your chords?* (ADR 0415 D5).
+    @State var sentWaiting: MetronomePresetSetting?
+    /// Counts the sent presets put on the click and the ones begun, so each starts once (`startOnceReady`).
+    @State var sentPlays = (asked: 0, begun: 0)
     @Environment(PlanStore.self) var plan: PlanStore?
     /// The local profile (ADR 0113 S2), read for the same reason the exercise library reads it: a
     /// drill saved from here should open on the instrument you actually play.
@@ -117,6 +121,7 @@ struct MetronomeView: View {
         // A widget or a Control Center button that opened this, or found it open (ADR 0396 D4).
         .onAppear(perform: startOnArrival)
         .onChange(of: root?.clickRequest) { startOnArrival() }
+        .task(id: sentPlays.asked) { await startOnceReady() }
         .onChange(of: bandDuck) { _, duck in engine.setBandDuck(duck) }
         .onDisappear { endSession(); LoneClick.shared.closed(engine) }
         // The take ends when the player leaves the app; the click plays on, as it always has.
@@ -149,6 +154,7 @@ struct MetronomeView: View {
                                  onDelete: unloadIfLoaded)
         }
         .planWall(.presets, for: $updateWaiting, then: write)
+        .replaceChordsAlert(for: $sentWaiting, then: play)
         .saveFailedAlert(isPresented: $updateFailed) { updateFailed = !modelContext.saveOrLog() }
     }
 

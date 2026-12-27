@@ -103,8 +103,9 @@ enum PlanDoor: String, CaseIterable, Sendable {
     /// One of the puzzles on the plan (ADR 0378 D9, ADR 0379 D7). The Puzzles list is open to everyone, with
     /// Name the note free inside, and the wall waits behind a tap on any other, titled with it.
     case quizzes
-    /// Saving a metronome preset, or writing over one (ADR 0415 D1). The Metronome is free, and Presets is open to
-    /// everyone: what's in it loads, is renamed and is deleted without the plan. The wall waits behind a save.
+    /// Saving a metronome preset or writing over one, sending one, or keeping one somebody sent (ADR 0415 D1, D3, D5). The
+    /// Metronome is free, and Presets is open to everyone: what's in it loads, is renamed and is deleted without the plan. The
+    /// wall waits behind the tap.
     case presets
 
     /// The wall's navigation title: the name the player tapped, as the app spells it there.
@@ -221,6 +222,10 @@ enum PlanWallCopy {
     }
 
     static func explanation(returning: Bool, door: PlanDoor = .practice) -> String {
+        if returning, door == .presets {
+            return "Your presets are just as you left them, and they still load. Saving, updating or sending one "
+                + "comes with the plan, along with your drills and routines."
+        }
         if returning {
             return "Your drills and routines are just as you left them. They open again with the plan."
         }
@@ -238,13 +243,13 @@ enum PlanWallCopy {
         }
         if door == .presets {
             return "The Metronome is free for good, with its grooves, chords and drone, and it opens as you last "
-                + "played it. Saving presets comes with the plan, along with drills, routines, Today's session and "
-                + "the loop trainer."
+                + "played it. Saving a preset or sending one comes with the plan, along with drills, routines, "
+                + "Today's session and the loop trainer."
         }
         // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them and the presets as ADR 0415 does).
         // Settings ▸ Your plan and Help & FAQs say the same.
-        return "Your songs, loops, Journal and Toolkit are free for good, and so is Name the note. The plan is "
-            + "for practising: drills, routines, Today's session, the loop trainer and the other thirteen "
+        return "Your songs, loops, Journal, Metronome and Toolkit are free for good, and so is Name the note. The "
+            + "plan is for practising: drills, routines, Today's session, the loop trainer and the other thirteen "
             + "puzzles. It brings the moon themes and metronome presets too."
     }
 

@@ -84,6 +84,8 @@ Futura scales with Dynamic Type, so the smallest phone is the tightest case.
   its editor and in the preview of one you're sent.
 - **A take's screen breaks its *Moments* heading mid-word** (*Mome/nts*) beside *Add note here* (added 2026-12-24, from ADR
   0397's shots, on a 375-point phone).
+- **The Metronome's main button loses its word** to *St…* and *Pa…*, between *TAP* and the record button (added 2026-12-27, from ADR
+  0415's shots). It still says *Start* and *Pause* to VoiceOver.
 
 ADR 0368's shots found two more, on the band sheet the metronome and an exercise share, and its
 branch fixed both: Mix cut its two lines short to keep the faders' room, and the part names under the
@@ -471,7 +473,8 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
      Groove, the drone following the drill's key. Chords follow in an ADR of their own (0368 D1).
    - **While a drill runs:** the exercise shows only the current chord, as *Watch it on the neck*
      does, in ADR 0308 D7's colours.
-8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today.
+8. **Free.** Drone, grooves and chords are free; saving settings stays the Pro limit it is today. **Built: ADR 0415**, after
+   ADR 0346 had made presets free for two weeks, before anything was sold.
 9. **Withdrawal thins only the click and drums**; the chords and drone play on. The count-in is the
    click and drums, with the chords and drone coming in on bar 1 (confirmed by Tomisin, 2026-11-30).
    **Built:** the drone and the chords wait out the count-in in ADR 0360 D1; the drums play it, and
@@ -506,7 +509,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 
 - **Turn the backing down only when sound comes out of the speaker.** With headphones in, the mic
   can't hear it.
-- **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro.
+- **The metronome remembers its last setup for everyone**, free users included. Named saving stays Pro. **Built: ADR 0415 D1, D2.**
 - **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
 - **Sounds:**
   - **Decided: lossless for drums (ADR 0361 D8).** 26 hits as Apple Lossless are 0.94 MB, 0.17 MB

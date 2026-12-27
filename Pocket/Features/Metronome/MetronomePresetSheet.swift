@@ -18,8 +18,8 @@ private struct ExerciseDraftRequest: Identifiable {
 }
 
 /// **Presets** (ADR 0346 D5): the two ways of saving what's on the click, and the presets to load
-/// back onto it. Loading one, renaming it and deleting it are free. Saving one needs the plan (ADR 0415 D1), as the
-/// two doors into Practice do, which gate themselves.
+/// back onto it. Loading one, renaming it and deleting it are free. Saving one and sending one need the plan (ADR 0415
+/// D1, D3), as the two doors into Practice do, which gate themselves.
 struct MetronomePresetSheet: View {
     let snapshot: MetronomeSnapshot
     let defaultInstrument: Instrument
@@ -37,6 +37,9 @@ struct MetronomePresetSheet: View {
     @State private var namingNew = false
     /// *Save as a preset* tapped without the plan: the wall is up (ADR 0415 D1).
     @State private var saveWaiting: MetronomeSnapshot?
+    /// The preset on its way to somebody, and the same while the wall is up in front of it (ADR 0415 D3).
+    @State private var sending: SentToolkitItem?
+    @State private var sendWaiting: SentToolkitItem?
     @State private var makingExercise: ExerciseDraftRequest?
     @State private var renaming: MetronomePreset?
     @State private var deleting: MetronomePreset?
@@ -66,6 +69,8 @@ struct MetronomePresetSheet: View {
         // The template picker (ADR 0261), behind the plan: `NewExerciseSheet` gates itself.
         .sheet(item: $makingExercise) { exerciseSheet($0) }
         .planWall(.presets, for: $saveWaiting) { _ in nameNew() }
+        .sheet(item: $sending) { SendToolkitSheet(item: $0) }
+        .planWall(.presets, for: $sendWaiting) { sending = $0 }
         .alert("Save as a preset", isPresented: $namingNew) {
             nameField
             Button("Save", action: savePreset)
@@ -84,12 +89,7 @@ struct MetronomePresetSheet: View {
             Button("Delete", role: .destructive, action: delete)
             Button("Cancel", role: .cancel) {}
         }
-        .alert("Replace your chords?", isPresented: presenting($replacing)) {
-            Button("Replace", role: .destructive) { if let replacing { load(replacing) } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The bars on the metronome aren't in a preset.")
-        }
+        .replaceChordsAlert(for: $replacing, then: load)
         .saveFailedAlert(isPresented: $saveFailed) { saveFailed = !context.saveOrLog() }
     }
 
@@ -184,16 +184,20 @@ struct MetronomePresetSheet: View {
     }
 
     /// A visible way to everything a preset can do, *Make exercise…* above all, which a swipe
-    /// would hide.
+    /// would hide. A menu draws one glyph a row, so without the plan the lock stands in for it.
     private func rowMenu(_ preset: MetronomePreset) -> some View {
         Menu {
             Button {
                 makingExercise = ExerciseDraftRequest(setting: preset.setting, name: preset.name)
             } label: {
-                // A menu draws one glyph, so without the plan the lock stands in for it.
                 Label("Make exercise…", systemImage: plan.showsPlanLocks ? "lock.fill" : "plus.square.on.square")
             }
-            .planLockedValue(plan.showsPlanLocks)
+            .planLockedRow("Make exercise…", locked: plan.showsPlanLocks)
+            Button { send(preset) } label: {
+                Label("Send this preset…", systemImage: plan.showsPlanLocks ? "lock.fill" : "square.and.arrow.up")
+            }
+            .disabled(!ToolkitContent.preset(preset.setting).canBeSent)
+            .planLockedRow("Send this preset…", locked: plan.showsPlanLocks)
             Button { startRenaming(preset) } label: { Label("Rename", systemImage: "pencil") }
             Button(role: .destructive) { deleting = preset } label: { Label("Delete", systemImage: "trash") }
         } label: {
@@ -255,6 +259,11 @@ struct MetronomePresetSheet: View {
         saveFailed = !context.saveOrLog()
         onLoad(preset)
         haptic(.medium)
+    }
+
+    private func send(_ preset: MetronomePreset) {
+        let item = SharedToolkitBuilder.item(preset)
+        if plan.planIsOn { sending = item } else { sendWaiting = item }
     }
 
     private func startRenaming(_ preset: MetronomePreset) {

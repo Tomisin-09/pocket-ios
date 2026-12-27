@@ -21,6 +21,7 @@ extension ReceivedPracticeLimits {
         held.savedChords = payload.savedChords?.prefix(1).map(chord)
         held.savedProgressions = payload.savedProgressions?.prefix(1).map(progression)
         held.writtenTabs = payload.writtenTabs?.prefix(1).map(tab)
+        held.metronomePresets = payload.metronomePresets?.prefix(1).map(preset)
         return held
     }
 
@@ -176,6 +177,18 @@ extension ReceivedPracticeLimits {
         var tab = record
         tab.title = name(record.title)
         return tab
+    }
+
+    /// A metronome preset's tempo and bar, as a drill's are held, and its name to the length one is given here. Its band is
+    /// read, or refused, by `ReceivedToolkitBuilder.preset`, and so is its note value: made a 4, one this build hasn't got
+    /// would open as a meter nobody sent.
+    static func preset(_ record: MetronomePresetRecord) -> MetronomePresetRecord {
+        var preset = record
+        preset.name = MetronomePreset.committedName(line(record.name))
+        preset.bpm = held(record.bpm, tempo)
+        preset.beatsPerBar = held(record.beatsPerBar, beatsPerBar)
+        preset.accentBeats = Array(Set(record.accentBeats.filter { (0..<preset.beatsPerBar).contains($0) })).sorted()
+        return preset
     }
 
     /// A tab's own words: what its sections are called, and the end of a chord's name.

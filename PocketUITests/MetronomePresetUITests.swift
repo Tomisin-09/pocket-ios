@@ -67,6 +67,7 @@ final class MetronomePresetUITests: UITestCase {
         app.buttons["Increase tempo"].tap()
         XCTAssertTrue(update.waitForExistence(timeout: Self.uiTimeout), "no Update after moving the tempo")
         XCTAssertEqual(update.value as? String, Self.locked, "Update draws no lock")
+        snapshot("presets-update-without-the-plan", in: app)
         meetsTheWall(in: app) { update.tap() }
         XCTAssertTrue(update.exists, "Not now wrote over the preset")
 
@@ -89,11 +90,12 @@ final class MetronomePresetUITests: UITestCase {
         XCTAssertFalse(app.staticTexts["Preset \(name) two"].exists, "a deleted preset stayed on the click")
     }
 
-    /// A new preset (ADR 0415 D1), and the two ways into Practice, which run the template picker.
+    /// A new preset (ADR 0415 D1), the two ways into Practice, which run the template picker, and sending one (D3).
     @MainActor
     private func checkEverySaveMeetsTheWall(in app: XCUIApplication, preset name: String) {
         let save = app.buttons["Save as a preset"]
         XCTAssertEqual(save.value as? String, Self.locked, "Save as a preset draws no lock")
+        snapshot("presets-without-the-plan", in: app)
         meetsTheWall(in: app, saying: "Metronome presets are part of the plan.") { save.tap() }
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1), "Not now went on to a name")
 
@@ -101,8 +103,17 @@ final class MetronomePresetUITests: UITestCase {
         XCTAssertEqual(exercise.value as? String, Self.locked, "Save as exercise draws no lock")
         meetsTheWall(in: app) { exercise.tap() }
 
+        // A menu's row says it in its label (`planLockedRow`).
+        let make = app.buttons["Make exercise…, needs the plan"]
+        let send = app.buttons["Send this preset…, needs the plan"]
         app.buttons["Options for \(name)"].tap()
-        meetsTheWall(in: app) { app.buttons["Make exercise…"].tap() }
+        XCTAssertTrue(make.waitForExistence(timeout: Self.uiTimeout), "no Make exercise, or it doesn't say it's locked")
+        meetsTheWall(in: app) { make.tap() }
+        app.buttons["Options for \(name)"].tap()
+        XCTAssertTrue(send.waitForExistence(timeout: Self.uiTimeout), "no Send, or it doesn't say it's locked")
+        snapshot("presets-options-without-the-plan", in: app)
+        meetsTheWall(in: app, saying: "Metronome presets are part of the plan.") { send.tap() }
+        XCTAssertFalse(app.navigationBars["Send this preset"].waitForExistence(timeout: 1), "Not now went on to it")
     }
 
     /// Whatever `act` taps opens the wall, and *Not now* closes it.
@@ -113,7 +124,10 @@ final class MetronomePresetUITests: UITestCase {
         act()
         XCTAssertTrue(wall.waitForExistence(timeout: Self.uiTimeout), "it opened without the plan", file: file,
                       line: line)
-        if let words { XCTAssertEqual(wall.label, words, file: file, line: line) }
+        if let words {
+            XCTAssertEqual(wall.label, words, file: file, line: line)
+            snapshot("presets-wall", in: app)
+        }
         app.buttons["Not now"].tap()
         XCTAssertTrue(wall.waitForNonExistence(timeout: Self.uiTimeout), "the wall stayed up", file: file, line: line)
     }
@@ -218,7 +232,8 @@ final class MetronomePresetUITests: UITestCase {
         let field = app.alerts.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
         field.typeText("abcdefghijklmnopqrstuvwxyz0123")
-        XCTAssertEqual(field.value as? String, "abcdefghijklmnopqrstuvwx")
+        // A letter past the limit is in the box for an instant before it goes, and a read can land in that instant.
+        XCTAssertTrue(waitForValue("abcdefghijklmnopqrstuvwx", on: field), "it reads \(field.value ?? "nothing")")
         app.alerts.buttons["Cancel"].tap()
     }
 

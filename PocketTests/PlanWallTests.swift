@@ -8,9 +8,9 @@ import XCTest
 @MainActor
 final class PlanWallTests: XCTestCase {
 
-    private struct Wanted: Identifiable { let id: String }
+    fileprivate struct Wanted: Identifiable { let id: String }
 
-    @Observable @MainActor private final class Screen {
+    @Observable @MainActor fileprivate final class Screen {
         var asked: Wanted?
         var done: [String] = []
         var isNaming = false
@@ -54,6 +54,16 @@ final class PlanWallTests: XCTestCase {
         XCTAssertEqual(screen.done, ["save"])
         XCTAssertTrue(overIt is UIAlertController, "the name was never asked for: \(String(describing: overIt))")
         XCTAssertNil(screen.asked)
+
+        screen.isNaming = false
+        try await settle { overIt == nil }
+        plan.pretend(.none)                         // it can end with the screen still up
+        screen.asked = Wanted(id: "later")
+        try await settle { overIt != nil }
+        XCTAssertNotNil(overIt, "no wall came up")
+        screen.asked = nil
+        try await settle { overIt == nil }
+        XCTAssertEqual(screen.done, ["save"], "Not now did what was bought before, again")
     }
 
     func testNotNowDoesNothingThenOrLater() async throws {
@@ -87,6 +97,10 @@ final class PlanWallTests: XCTestCase {
             XCTAssertTrue(explanation.contains(free), "\(free): \(explanation)")
         }
         XCTAssertEqual(PlanWallCopy.headline(returning: true, door: .presets), "Everything you made is still here.")
+        XCTAssertEqual(PlanWallCopy.explanation(returning: true, door: .presets),
+                       "Your presets are just as you left them, and they still load. Saving, updating or sending one "
+                           + "comes with the plan, along with your drills and routines.",
+                       "a player who's stopped paying tapped a preset's lock, and reads about it")
     }
 
     /// The free line names presets wherever it's said, and *What happens if I stop paying?* says what's saved still loads.

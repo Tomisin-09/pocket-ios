@@ -33,6 +33,11 @@ extension SharedPractice {
             (tab.uid, tab.createdAt, tab.changedAt) = (ids.short(record.uid), link.exportedAt, link.exportedAt)
             return tab
         }
+        link.metronomePresets = metronomePresets?.map { record in
+            var preset = record
+            (preset.uid, preset.createdAt) = (ids.short(record.uid), link.exportedAt)
+            return preset
+        }
         return link
     }
 }

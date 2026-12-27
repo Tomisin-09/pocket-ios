@@ -25,7 +25,8 @@
         "IPadSidebarUITests",
         "IPadSongPlayerUITests",
         "IPadSongTabUITests",
-        "IPadWidgetUITests"
+        "IPadWidgetUITests",
+        "PresetSendUITests\/testWithoutThePlanOnePlaysAndIsntKept()"
       ],
       "target": {
         "containerPath": "container:Pocket.xcodeproj",

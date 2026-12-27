@@ -16,6 +16,8 @@
   stand. · ADR 0353 — this is its slice 3. D7's *a preset saves the whole band* is built, and the
   click's switch goes in a preset too (D2 here), while D7's rule that a visit always opens clicking
   stands.
+- **Amended by:** ADR 0415 (2026-12-26) — Consequences: presets don't stay free. Saving, updating or sending one is part of the
+  plan; loading one isn't, and the band stays free on the metronome.
 - **Amended by:** ADR 0365 (2026-12-13) — D6: *Save as exercise…* and *Make exercise…* now carry the
   subdivision and the swing with the tempo and the bar, since an exercise's click plays them. The band
   still stays behind, as D6 says, until an exercise has rows of its own for it.

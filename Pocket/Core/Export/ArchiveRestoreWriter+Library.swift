@@ -293,14 +293,19 @@ extension ArchiveRestoreWriter {
         var seen = Set<UUID>()
         for record in records where !existing.metronomePresetUIDs.contains(record.uid) {
             guard seen.insert(record.uid).inserted else { continue }
-            let preset = MetronomePreset(uid: record.uid, name: record.name, createdAt: record.createdAt)
-            preset.bpm = record.bpm
-            preset.beatsPerBar = record.beatsPerBar
-            preset.noteValue = record.noteValue
-            preset.accentBeats = record.accentBeats
-            preset.metronomeSetupPayload = templateData(record.metronomeSetup)
-            landing.metronomePresets.append(preset)
+            landing.metronomePresets.append(metronomePreset(from: record))
         }
+    }
+
+    /// One preset from its record, **uninserted**: read the same way from a backup and from somebody else (ADR 0415 D4).
+    static func metronomePreset(from record: MetronomePresetRecord) -> MetronomePreset {
+        let preset = MetronomePreset(uid: record.uid, name: record.name, createdAt: record.createdAt)
+        preset.bpm = record.bpm
+        preset.beatsPerBar = record.beatsPerBar
+        preset.noteValue = record.noteValue
+        preset.accentBeats = record.accentBeats
+        preset.metronomeSetupPayload = templateData(record.metronomeSetup)
+        return preset
     }
 
     /// Written tabs (ADR 0235 D8), on the saved progressions' rule: the notes are the whole of the row, so

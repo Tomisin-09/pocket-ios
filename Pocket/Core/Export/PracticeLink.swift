@@ -81,6 +81,7 @@ extension SharedPracticeKind {
         case .chord: return "c"
         case .progression: return "p"
         case .tab: return "t"
+        case .preset: return "m"
         }
     }
 }
@@ -103,6 +104,7 @@ extension ReceiveFailure {
             case .chord: return "This link says it holds a chord, but the chord is missing."
             case .progression: return "This link says it holds a progression, but the progression is missing."
             case .tab: return "This link says it holds a tab, but the tab is missing."
+            case .preset: return "This link says it holds a metronome preset, but the preset is missing."
             }
         case .tooLarge:
             return "This link is too long to be one from Red Moon."

@@ -406,7 +406,7 @@ keeps and an **Update** button appears, saying what it will write: *Update: 90 �
 chords*. It names a part when its switch or its settings change, and says *mix* when only a level
 does. Nothing is saved to the preset until you tap it, and that needs the plan too.
 
-Each preset's **⋯** has **Make exercise…**, **Rename** and **Delete**, and swiping it left also
+Each preset's **⋯** has **Make exercise…**, **Send this preset…**, **Rename** and **Delete**, and swiping it left also
 renames or deletes.
 
 **A preset is not an exercise.** It has no command tempo, ramp or history, and time with one loaded is
@@ -417,6 +417,22 @@ Changing one afterwards doesn't change the other. Making an exercise needs the p
 
 **The presets you have are yours, plan or not.** They load, and can be renamed and deleted, without it, and an
 [exported copy](reference/settings.md#restore) carries them.
+
+### Sending a preset
+
+**Send this preset…**, in a preset's **⋯**, shows what goes and the name it goes under, your artist name if you've set one. Choose
+**Link** or **File** at the top, and **Send…** opens the share sheet. [A link or a file](routines.md#a-link-or-a-file) says how the
+two differ. Sending one needs the plan, as saving one does.
+
+On the other phone it opens as **Add this preset?**, with the tempo, the bar and each part that plays. If they are in the middle of
+something in Red Moon, it comes up once they have closed that.
+
+- **Play it** opens the Metronome and starts it there. It's free, with or without the plan. If it would replace bars on the Chords page
+  that none of their presets holds, it asks first.
+- **Add** keeps it with their own presets, which needs the plan. It keeps its name, beside one with the same name if they have one. If
+  they have that very preset already, it says so, and there's nothing to add.
+
+One made in a newer Red Moon that theirs can't read says so, rather than playing with parts missing.
 
 ### Keeping the tempo you found as another kind of drill
 

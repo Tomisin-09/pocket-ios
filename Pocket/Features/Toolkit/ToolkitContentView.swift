@@ -1,11 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// A chord, a progression or a tab, drawn to be looked at before it's kept (ADR 0394 D4). The screens that keep each
-/// one draw it their own way; this is the one way for something that isn't in a library.
+/// A chord, a progression, a tab or a metronome preset, drawn to be looked at before it's kept (ADR 0394 D4, 0415 D3).
+/// The screens that keep each one draw it their own way; this is the one way for something that isn't in a library.
 struct ToolkitContentView: View {
     let content: ToolkitContent
     let name: String
+    /// *Play it*, on a preset's (ADR 0415 D5).
+    var onPlay: (MetronomePresetSetting) -> Void = { _ in }
 
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
@@ -15,8 +17,14 @@ struct ToolkitContentView: View {
         case let .chord(voicing): SentChordCard(voicing: voicing, name: name)
         case let .progression(payload): SentProgressionCard(payload: payload, name: name, spelling: spelling)
         case let .tab(payload): SentTabCard(payload: payload, name: name, spelling: spelling)
+        case let .preset(setting): SentPresetCard(setting: setting, name: name) { onPlay(setting) }
         }
     }
+}
+
+extension ToolkitContent {
+    /// A preset is the Metronome's, and the rest are the Toolkit's.
+    var tint: Color { kind == .preset ? PocketColor.metronome : PocketColor.toolkit }
 }
 
 /// This can come up with anything playing. A click with no screen is ended here, not paused: a pause ends it a moment later,

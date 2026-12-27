@@ -12,6 +12,9 @@
   drill's content is.
 - **Amends:** ADR 0392 — **D2**: three more addresses, `/c`, `/p` and `/t`, and the words both ends know are remade with one of
   each in them. No release has sent a link, so nothing that was sent stops opening.
+- **Amended by:** ADR 0415 (2026-12-26) — a metronome preset goes and arrives the same way. **D1**: a fourth kind in the file. **D2**: it
+  has no version number, so it's checked by writing it again. **D4**: sending one and keeping one need the plan, and playing one is
+  free. **D5**: it keeps its own name, as a chord does.
 - **Relates to:** 0095 (the same chord twice), 0188 (what lands is a copy), 0205 (the records a backup writes), 0218 (a
   progression is written in a key), 0236 (naming a copy, and the artist name), 0263 (the Toolkit is free), 0391 (older files
   still open)

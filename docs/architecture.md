@@ -3181,6 +3181,10 @@ true (ADR 0150 §118-121).
   - **Held where it's decoded** (`DrillContentLimits+Toolkit`): `WrittenTabPayload.decoded`, `SavedProgressionPayload.decoded`,
     `SavedChord.voicing` and `TabMeter.init`. The meter's is in the `init` because that's where a huge one overflowed.
   - `ToolkitContent.refusal` is read at both ends: the button isn't offered for what the other phone would turn away.
+  - **A metronome preset goes the same way** (ADR 0415 D3 to D5), in `metronomePresets`. It has no version number, so
+    `ReceivedToolkitBuilder.preset` reads it, writes it again and refuses it if anything the file says doesn't come back out.
+    **Whatever is added to a preset goes in its setup payload**, where an older build sees it; a new field on the record beside it
+    would be dropped without a word. *Play it* reaches the Metronome through `RootNavigation.play`, as a widget's tap does.
 - **A single drill is the file's second payload** (ADR 0209, `ReceivedPracticeBuilder.swift`,
   `ExerciseDetailSheet+Share.swift`, `ReceivedExercisePreviewSheet.swift`). Same file type, same
   records, **same `schemaVersion`** — the version describes record shapes, none of which changed, and

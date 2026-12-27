@@ -90,9 +90,13 @@ plays on under it until `Done`. Five pages:
 Opened from the bookmark, and titled `Presets`. `Save as a preset` asks for a name.
 `Save as exercise…` opens the New exercise sheet on its template step. The footer under them says
 `A preset keeps the tempo, the bar and the band.` Under *Your presets*, newest first, each says its
-tempo, its meter and the parts it plays, and has a ⋯ menu (`Make exercise…` · `Rename` · `Delete`);
-the loaded one is ticked. Tap to load. When loading would replace bars that no preset holds, it asks
+tempo, its meter and the parts it plays, and has a ⋯ menu (`Make exercise…` · `Send this preset…` ·
+`Rename` · `Delete`); the loaded one is ticked. Tap to load. When loading would replace bars that no preset holds, it asks
 `Replace your chords?` first, with `Replace` and `Cancel`. Swipe left for `Rename` and `Delete`.
+`Send this preset` says what goes and who it's `Sent as`, with `Send…` in the toolbar. One that arrives opens on
+`Add this preset?`: its tempo, its bar and each part that plays, `Play it`, `Goes in`, and `Add` to keep it.
+Without the plan `Save as a preset`, `Save as exercise…`, `Make exercise…`, `Send this preset…` and `Add` have a lock,
+and open the plan's page. So does the loaded preset's *Update*, on the Metronome.
 
 ### The Time & feel sheet
 

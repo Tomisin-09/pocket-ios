@@ -1,8 +1,8 @@
 import SwiftData
 import SwiftUI
 
-/// **Send this chord**, **Send this progression** or **Send this tab** (ADR 0394 D4): what goes to another Red Moon,
-/// and who it's from, shown before anything is sent (ADR 0236 D7). *Send…*, in the bar, opens the share sheet.
+/// **Send this chord**, **Send this progression**, **Send this tab** or **Send this preset** (ADR 0394 D4, 0415 D3): what
+/// goes to another Red Moon, and who it's from, shown before anything is sent (ADR 0236 D7). *Send…*, in the bar, opens the share sheet.
 ///
 /// Presented from the root of the screen it was asked for on, never from a row or a menu: a sheet raised there loses
 /// its write on iOS 18.
@@ -46,7 +46,7 @@ struct SendToolkitSheet: View {
 
                 Section {
                 } footer: {
-                    note(ToolkitCopy.whatHappens(way))
+                    note(ToolkitCopy.whatHappens(way, item.content.kind))
                 }
             }
             .scrollContentBackground(.hidden)
@@ -71,7 +71,7 @@ struct SendToolkitSheet: View {
                 Text(failure ?? "")
             }
         }
-        .tint(PocketColor.toolkit)
+        .tint(item.content.tint)
         .onAppear { link = PracticeLinkMessage(payload) }
     }
 

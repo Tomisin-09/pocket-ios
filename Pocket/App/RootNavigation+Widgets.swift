@@ -2,8 +2,21 @@ import SwiftUI
 
 /// What a widget's tap needs to know about what's open (ADR 0396 D4).
 extension RootNavigation {
-    /// The click a widget or a Control Center button asked for.
-    enum ClickRequest { case asLastPlayed, asItStands }
+    /// The click a widget or a Control Center button asked for, or a preset somebody sent (ADR 0415 D5).
+    enum ClickRequest: Equatable { case asLastPlayed, asItStands, preset(MetronomePresetSetting) }
+
+    /// Play a preset somebody sent, on the Metronome that's up, or on Home's own in place of whatever is open, as a widget
+    /// opens it. Leaving asks first when something would be lost.
+    func play(_ preset: MetronomePresetSetting) {
+        if isShowingMetronome { return startClick(.preset(preset)) }
+        leaveFromOutside { [self] in
+            show(.home)
+            onceHomeIsClear { [self] in
+                startClick(.preset(preset))
+                openMetronome()
+            }
+        }
+    }
 
     /// What a widget's tap comes to: its place opens, the click starts in the Metronome that's up, the song on screen
     /// comes forward, or nothing.

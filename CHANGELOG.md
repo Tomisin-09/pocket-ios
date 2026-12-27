@@ -74,6 +74,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
   **PDF**. They see it drawn before they add it, can hear a chord or a progression, and get their own copy to keep. If they
   have it already, Red Moon says so and adds nothing.
+- **Send a metronome preset** (ADR 0415), as a link or a file, from its **⋯** in Presets. They see its tempo, its bar and what plays,
+  and **Play it** starts it on their own Metronome, whether they have the plan or not. Sending one is part of the plan, and so is
+  keeping one you were sent. If playing it would go over chords of your own that no preset has, Red Moon asks first.
 - **Puzzles** (ADRs 0378, 0379, 0404). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
   short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
@@ -672,6 +675,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **A bass arpeggio no longer offers Octaves** (ADR 0414). It always plays its two octaves, whatever the row said.
 - **Names on the tempo ruler don't run into each other** (ADR 0414). *Larghetto*, a few steps before *Adagio*, is left off it.
   The line under the number still says it.
+- **VoiceOver says which rows of a menu need the plan** (ADR 0415): *Make exercise…* in a preset's **⋯**, and *Practice this
+  progression as triads* where you touch and hold a progression. They drew a lock and didn't say it.
 - **A progression someone sends you lines its chords up along the top** (ADR 0414), where one held for two bars stood higher.
 - **Your first reminder rings** (ADR 0409). Switching on **Remind me** for the first time brings up iOS's question about
   notifications, and iOS had thrown the reminder away before you could answer. So nothing rang, even after **Allow**, until

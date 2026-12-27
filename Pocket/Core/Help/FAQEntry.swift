@@ -249,10 +249,11 @@ extension FAQEntry {
                 + "your loops and markers. So are the Metronome with its grooves, chords and drone, your "
                 + "Journal and Practice log, everything in the Toolkit (My chords, My progressions, My "
                 + "tabs, the Tuner, the Glossary and this help) and the Name the note puzzle. You can also "
-                + "read and keep any routine or exercise you’re sent. The plan is for practising: "
+                + "read and keep any routine or exercise you’re sent, and play any Metronome preset. "
+                + "The plan is for practising: "
                 + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
-                + "Watch it on the neck and the other thirteen puzzles. It also saves Metronome presets, "
-                + "and brings the moon themes: Blood Moon is free, and the other seven come with the plan. "
+                + "Watch it on the neck and the other thirteen puzzles. It also saves and sends Metronome "
+                + "presets, and brings the moon themes: Blood Moon is free, and the other seven come with the plan. "
                 + "Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
                 + "and the plan's screen says how long it lasts.",
               area: .plan),
@@ -269,7 +270,7 @@ extension FAQEntry {
               area: .plan),
         .init(question: "What happens if I stop paying?",
               answer: "Nothing you made is deleted. Your songs, loops and markers, your Journal, the "
-                + "Toolkit and Name the note stay open, and the practice screens and the other puzzles "
+                + "Metronome, the Toolkit and Name the note stay open, and the practice screens and the other puzzles "
                 + "wait behind the plan, just as you left them. Routines and exercises you were sent "
                 + "still open to read, and Metronome presets you saved still load. "
                 + "Settings ▸ Your data can always export everything, plan or not.",

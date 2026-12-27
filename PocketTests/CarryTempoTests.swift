@@ -100,23 +100,13 @@ final class CarryTempoTests: XCTestCase {
 
     // MARK: - What the metronome does with it
 
-    /// What `MetronomeView.init(initialBPM:)` does, in the one line that carries the behaviour: a
-    /// fresh engine, seeded before the first body pass. Reproduced here rather than reached through
-    /// the view because a `View`'s `init` isn't callable from a test without a host.
-    private func seededEngine(at bpm: Int?) -> StandaloneMetronomeEngine {
-        let engine = StandaloneMetronomeEngine()
-        if let bpm { engine.setBPM(bpm) }
-        return engine
-    }
+    /// The engine the metronome opens on with a carried tempo. With none it opens as it last played
+    /// (`LastPlayedClickTests`).
+    private func seededEngine(at bpm: Int) -> StandaloneMetronomeEngine { MetronomeView.engine(at: bpm) }
 
     func testTheMetronomeOpensOnTheCarriedTempo() {
         XCTAssertEqual(seededEngine(at: 132).bpm, 132,
-                       "the screen opens on the carried tempo, not on free play's 90")
-    }
-
-    func testNoCarriedTempoLeavesFreePlayUnchanged() {
-        XCTAssertEqual(seededEngine(at: nil).bpm, StandaloneMetronomeEngine.defaultBPM,
-                       "the Home hub's route is untouched by the new seam")
+                       "the screen opens on the carried tempo, not on free play's")
     }
 
     /// The carried tempo is the first number to reach the metronome from **outside its own

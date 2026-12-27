@@ -5,6 +5,7 @@
   practice kept on a server. They marked the calls put to them *Fine*. Built on `pocket-589-a-practice-in-a-link`, **on in Debug
   builds only** (D8): whether links go on in 1.7 isn't decided.
 - **Date:** 2026-12-24
+- **Amended by:** ADR 0415 (2026-12-26) — **D2**: a seventh address, `/m`, for a metronome preset.
 - **Amended by:** ADR 0411 (2026-12-25) — *Not decided here* and *Consequences*: the app answers at `open.` too, so the page has a
   button that opens it.
 - **Amended by:** ADR 0408 (2026-12-25, Proposed) — **D8**: sending is on in every build, and the switch is gone.

@@ -137,7 +137,8 @@ struct SubscriptionManagement: View {
 
 /// The small lock a gated door draws while the plan is off (D3: locked, not hidden). VoiceOver
 /// hears it as the door's **value**, never its label: the labels are the UI tests' contract
-/// (ADR 0102 §1), and the tests run on the plan, where no lock is drawn.
+/// (ADR 0102 §1), and the tests run on the plan, where no lock is drawn. A menu's row is the one
+/// exception (`planLockedRow`).
 struct PlanLockBadge: View {
     var body: some View {
         Image(systemName: "lock.fill")
@@ -151,5 +152,10 @@ extension View {
     /// Says a door is locked to VoiceOver, as a value, and only while it is (`PlanLockBadge`).
     func planLockedValue(_ locked: Bool) -> some View {
         accessibilityValue(locked ? "Needs the plan" : "")
+    }
+
+    /// The same on a row of a menu. iOS hands VoiceOver a menu row's label and drops its value, so the words go there.
+    func planLockedRow(_ label: String, locked: Bool) -> some View {
+        accessibilityLabel(locked ? "\(label), needs the plan" : label)
     }
 }
