@@ -17,6 +17,11 @@ extension StandaloneMetronomeEngine {
                          grouping: feel.grouping, swing: feel.swing.ratio)
     }
 
+    /// The beats the count-in under way plays, counted from the play stretch's first. `nil` with none.
+    var countInBeats: Range<Int>? {
+        automatorCountingIn ? countInStartBeat..<(countInStartBeat + max(1, countInTarget)) : nil
+    }
+
     /// Hand the scheduler the grid and flags as they stand. Idempotent, and called on every
     /// main-thread tick as well as by each setter, so a setting changed anywhere (Settings' withdrawal
     /// tier, a ramp starting, a count-in ending) reaches the click within one tick, as it did when the
@@ -25,7 +30,7 @@ extension StandaloneMetronomeEngine {
         let grid = clickGrid
         let withdrawal = activeWithdrawal
         let countingIn = automatorCountingIn
-        let countInBeats = countingIn ? countInStartBeat..<(countInStartBeat + max(1, countInTarget)) : nil
+        let countInBeats = countInBeats
         let playing = transport == .playing
         scheduler.withTimeline { timeline in
             timeline.setGrid(grid, playing: playing)

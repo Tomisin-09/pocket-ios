@@ -5,6 +5,19 @@ import Foundation
 /// ceiling. The arithmetic is in the pure `MetronomeStage` and `MetronomeStageWords`.
 extension StandaloneMetronomeEngine {
 
+    /// The stage before a play stretch's first beat. A stretch counts its beats from 0, so a count-in paused part-way begins
+    /// again, and the drill begins where it ends.
+    func beginStage() {
+        if automatorCountingIn { countInStartBeat = 0 }
+        stage = MetronomeStage(originBeat: countInBeats?.upperBound ?? 0)
+    }
+
+    /// The beat of a run's drill being heard, from 0. `nil` through the count-in, and while nothing plays.
+    var drillBeat: Int? {
+        let beat = currentBeat - stage.originBeat
+        return beat >= 0 ? beat : nil
+    }
+
     /// One tick's reading (D8), published only when it changes: once a bar, as the chords' downbeat is heard.
     func hearStage(_ hearing: MetronomeScheduler.Hearing) {
         var next = stage

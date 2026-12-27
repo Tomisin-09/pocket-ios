@@ -14,10 +14,16 @@ struct MetronomeStage: Equatable, Sendable {
     private(set) var originBar = 0
     /// A count-in was sounding at the last reading.
     private(set) var countingIn = false
+    /// The beat a run's drill begins on, counted from the play's first: that one, or the one a count-in counts in to. Known as
+    /// the play begins, as it is to the band (`MetronomeTimeline.countInBeats`), so a main thread held up when it comes
+    /// round can't start the board late.
+    let originBeat: Int
     /// The chords' downbeat being heard; `nil` before their first (D8).
     private(set) var chord: ChordSchedule.Downbeat?
     /// The tempo a finished ramp left the click playing at, while it plays on there (D7).
     private(set) var reachedBPM: Int?
+
+    init(originBeat: Int = 0) { self.originBeat = originBeat }
 
     /// One reading: what is heard, and whether a count-in is sounding. The bar a count-in ends in becomes
     /// the title's bar 1.

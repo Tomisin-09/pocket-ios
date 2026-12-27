@@ -134,16 +134,18 @@ final class StandaloneMetronomeEngine {
     let bandHost: BandHost
     /// The drone, on a host that plays the band (ADR 0353 D6, 0368); `nil` on every other.
     let drone: MetronomeDrone?
-    /// The chords, on the metronome alone (ADR 0358): an exercise's wait for a slice of their own (0368 D1).
+    /// The chords (ADR 0358, 0369), on a host that plays the band; `nil` on every other.
     let chords: MetronomeChords?
     /// The drums (ADR 0361), on a host that plays the band; `nil` on every other.
     let groove: MetronomeGroove?
+    /// The drill's own notes (ADR 0416), on an exercise's run; `nil` on every other.
+    let notes: MetronomeNotes?
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
     /// The click turned off on the Mix page, leaving the band (D5). The metronome opens clicking; an
     /// exercise keeps it, and turns it off only while another part plays (ADR 0368 D5, 0369 D7).
     var clickMuted = false
-    /// What the drone and the chords are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
+    /// What the pitched parts are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1
     let nowPlaying = NowPlayingController()
     /// What the lock screen calls it: *Metronome*, or the exercise it plays for (ADR 0402). Set through `+Driver`.
@@ -190,6 +192,7 @@ final class StandaloneMetronomeEngine {
                             defaults: host.defaults)
         }
         groove = host == .none ? nil : MetronomeGroove(sampleRate: rate, scheduler: scheduler, defaults: host.defaults)
+        notes = host == .exercise ? MetronomeNotes(sampleRate: rate, scheduler: scheduler) : nil
         clickVoice.attach(to: engine)
         attachBand()
         if host == .metronome {
@@ -288,7 +291,7 @@ final class StandaloneMetronomeEngine {
         beatInBar = -1
         tickInBeat = 0
         heardDrillBar = nil
-        stage = MetronomeStage()
+        beginStage()
     }
 
     /// Engage the ramp: capture the **current tempo as the floor** and reset the bar/second
@@ -335,7 +338,7 @@ final class StandaloneMetronomeEngine {
         let clamped = min(Self.bpmRange.upperBound, max(Self.bpmRange.lowerBound, value))
         guard clamped != bpm else { return false }
         bpm = clamped
-        scheduler.withTimeline { $0.setTempo(clamped) }
+        scheduler.setTempo(clamped)
         return true
     }
 

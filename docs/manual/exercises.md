@@ -148,15 +148,15 @@ exactly in bars.
 
 **Backing** is what plays under the drill, in one row under Practice Settings. Its line names what
 you'll hear: the meter and anything you've changed from it, as the metronome's control does, then the
-drone, the chords and the drums if they play, as in *4/4 · ♫ · Swing light · Drone A · Am–Dm–Am–Em ·
-Rock*. Chords that follow the drill read *The drill's chords*. With the click turned off under another
-part, the line starts *Click off*.
+drone, the chords, the drums and the drill's own notes if they play, as in *4/4 · ♫ · Swing light · Drone A ·
+Am–Dm–Am–Em · Rock*. Chords that follow the drill read *The drill's chords*, and its notes *The drill's notes*.
+With the click turned off under another part, the line starts *Click off*.
 
 Tap it for **Backing**, the metronome's [band sheet](metronome.md#the-band) set for this drill. It
-opens on **Click**, and has five pages:
+opens on **Click**, and has five pages, or six on a drill the guitar can play note by note:
 
-- **Mix**: a fader and a power button for the click, the drone, the chords and the drums. The click
-  can go off only while the drone, the chords or the drums play, so a drill is never saved silent: with
+- **Mix**: a fader and a power button for the click and each other part. The click
+  can go off only while another part plays, so a drill is never saved silent: with
   nothing else playing, its button is dimmed. Drums that rest don't count: if only they were playing, changing the
   drill to a meter their groove isn't in brings the click back on.
 - **Click**: the metronome's **Time & feel**, set for this drill. Its beat row is at the top, where
@@ -181,6 +181,11 @@ opens on **Click**, and has five pages:
   the blues, starts on minor chords, *Am–Dm–Am–Em* in A; every other starts on *A–E–F♯m–D*.
 - **Groove**: the drums, as on [the metronome](metronome.md#groove). Under them, turn the click down
   on **Mix**, or pick **Downbeat** on the **Click** page.
+- **Notes**: **Play the drill's notes** plays each one on a guitar as the board lights it, at the run's tempo and
+  faster as the run speeds up, so you can play along. It's off until you turn it on. A scale, an arpeggio, triads, a
+  picking run and a drill you drew have it. Chord and strumming drills don't, since their chords have a page, and nor
+  does the bass. With the click in swung eighths or sixteenths the notes swing with it, unless the drill has triplets
+  in it. To hear a drill once before you start, use [**Hear**](#hearing-it) on its card.
 
 The subdivision belongs to the click, not to the drill. A drill played in sixteenths still clicks
 once a beat until you choose otherwise, and giving its click eighths leaves the notes it plays and
@@ -190,8 +195,8 @@ A strum drill whose click plays its pattern — **Strumming click follows the pa
 on unless you turn it off — says *Plays the strum pattern* on the row instead, and its **Click** page
 keeps only the time signature, since the pattern sets the beats.
 
-The drone comes in on bar 1, after the count-in, and the drums play the count-in with the click. The
-drill's band is its own: changing it here leaves the metronome's alone.
+The drone, the chords and the drill's notes come in on bar 1, after the count-in, and the drums play the count-in
+with the click. The drill's band is its own: changing it here leaves the metronome's alone.
 
 The row isn't there when the drill is a block in a routine. The sheet says so under its pages: *In a
 routine this plays as saved. Change it here.*

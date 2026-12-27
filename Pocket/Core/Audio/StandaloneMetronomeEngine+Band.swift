@@ -12,9 +12,9 @@ extension StandaloneMetronomeEngine {
         /// The free-play metronome: the drone, the chords and the drums, and the click's level, kept in app
         /// settings so it opens as it was left (ADR 0353 D7).
         case metronome
-        /// An exercise's run (ADR 0368, 0369): the drone, the chords and the drums. Its band is the exercise's own,
-        /// put on the engine by `setBand(of:)` and written back by the run screen on *Save changes* or Start; nothing
-        /// is kept in app settings (D6).
+        /// An exercise's run (ADR 0368, 0369, 0416): the drone, the chords, the drums and the drill's own notes. Its band
+        /// is the exercise's own, put on the engine by `setBand(of:)` and written back by the run screen on *Save changes*
+        /// or Start; nothing is kept in app settings (D6).
         case exercise
 
         /// The app settings its parts read and keep: the metronome's alone.
@@ -26,6 +26,7 @@ extension StandaloneMetronomeEngine {
         drone?.attach(to: engine)
         chords?.attach(to: engine)
         groove?.attach(to: engine)
+        notes?.attach(to: engine)
         joinBandKey()
         guard bandHost == .exercise else { return }
         // The click goes off only while another part plays (ADR 0368 D5, 0369 D7): turning the last of
@@ -34,12 +35,13 @@ extension StandaloneMetronomeEngine {
         drone?.changed = keep
         chords?.changed = keep
         groove?.changed = keep
+        notes?.changed = keep
     }
 
     /// The band as a play stretch begins.
     func bandSchedules() -> MetronomeScheduler.Band {
         MetronomeScheduler.Band(drone: drone?.stretchSchedule(), chords: chords?.stretchSchedule(),
-                                drums: groove?.stretchSchedule())
+                                drums: groove?.stretchSchedule(), notes: notes?.stretchSchedule())
     }
 
     /// Whether a part that's on is still getting its sound: the chords' and the drums' recordings, or the drone's loop. A play
@@ -54,11 +56,12 @@ extension StandaloneMetronomeEngine {
         for _ in 0..<100 where bandIsGettingReady { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
-    /// Pause or stop: the drone fades, the chords are damped and the drums stop ringing.
+    /// Pause or stop: the drone fades, the chords and the drill's notes are damped, and the drums stop ringing.
     func fadeOutBand() {
         drone?.fadeOut()
         chords?.fadeOut()
         groove?.fadeOut()
+        notes?.fadeOut()
     }
 
     /// Set the click's level in the mix, 0 to 1. The metronome keeps it in app settings; an exercise's
@@ -72,8 +75,8 @@ extension StandaloneMetronomeEngine {
     }
 
     /// Turn the click off or back on, keeping its level. The metronome doesn't keep it between visits: a
-    /// metronome that opened silent would look broken. On an exercise it goes off only while the drone or
-    /// the drums play (`clickCanGoOff`, ADR 0368 D5).
+    /// metronome that opened silent would look broken. On an exercise it goes off only while another part
+    /// plays (`clickCanGoOff`, ADR 0368 D5).
     func setClickMuted(_ muted: Bool) {
         guard !muted || clickCanGoOff else { return }
         clickMuted = muted
@@ -93,13 +96,13 @@ extension StandaloneMetronomeEngine {
         setClickMuted(false)
     }
 
-    /// Whether the click may be turned off: always on the metronome, and on an exercise only while the drone, the
-    /// chords or the drums play, so an exercise never plays, or keeps, silence (ADR 0368 D5, 0369 D7). Drums that
-    /// rest in the exercise's meter don't count (ADR 0389 D3).
+    /// Whether the click may be turned off: always on the metronome, and on an exercise only while another part plays,
+    /// so an exercise never plays, or keeps, silence (ADR 0368 D5, 0369 D7, 0416 D5). Drums that rest in the exercise's
+    /// meter don't count (ADR 0389 D3), nor do notes with no drill to play.
     var clickCanGoOff: Bool {
         guard bandHost == .exercise else { return true }
         let drums = groove.map { $0.settings.isOn && $0.fits(beatsPerBar: timeSignature.beats) } ?? false
-        return drone?.settings.isOn == true || chords?.settings.isOn == true || drums
+        return drone?.settings.isOn == true || chords?.settings.isOn == true || drums || notes?.plays == true
     }
 
     /// The click's sound was changed while the band sheet is open: heard from the next click queued,
@@ -115,7 +118,7 @@ extension StandaloneMetronomeEngine {
     /// little more. A Start inside the wait keeps the engine running; the session's lease is released
     /// either way, since Start took one of its own. `leavingSession` gives the lease up and leaves the session on.
     func halt(leavingSession: Bool) {
-        let band = [drone?.mayBeSounding, chords?.mayBeSounding, groove?.mayBeSounding]
+        let band = [drone?.mayBeSounding, chords?.mayBeSounding, groove?.mayBeSounding, notes?.mayBeSounding]
         let letGo = {
             if leavingSession { AudioPlumbing.leaveSession() } else { AudioPlumbing.releaseSession(label: "metronome") }
         }
@@ -134,8 +137,8 @@ extension StandaloneMetronomeEngine {
 
     // MARK: - A take through a speaker (ADR 0360 D2)
 
-    /// Turn the drone and the chords down by `gain` (`BandDuck`), or back up with 1. The drums keep
-    /// their level, as the click does (ADR 0361 D5). Stopped or paused,
+    /// Turn the drone, the chords and the drill's notes down by `gain` (`BandDuck`), or back up with 1. The
+    /// drums keep their level, as the click does (ADR 0361 D5). Stopped or paused,
     /// it's kept for the next play: a take begins before anything sounds, and one ending at Stop would
     /// otherwise lift the drone's fade-out half-way through. Playing, it moves there over `BandDuck.seconds`
     /// (a take ends when the player leaves the app, and the band plays on).
@@ -159,6 +162,7 @@ extension StandaloneMetronomeEngine {
     private func setBandLevels(_ duck: Float) {
         drone?.duck = duck
         chords?.duck = duck
+        notes?.duck = duck
     }
 
     // MARK: - The band's key (ADR 0353 D5, 0358 D5)

@@ -18,6 +18,8 @@
   chords stay behind until their slice* ends (D8). · ADR 0367 — its *Not decided here* on backing
   chords: while the band plays a loop of the drill's own, holds step by the drill and the chords
   together, unless *Keep in step with the chords* is off (D4).
+- **Amended by:** ADR 0416 (2026-12-26) — D9: after a pause the board, the strumming lane and the chord strip start again with the
+  chords. They used to stand still for the count-in's length first. The drill's own notes can play beside its chords.
 - **Relates to:** 0358 and 0362 (the band's chords, on the keys and the guitar) · 0372 (chords counted
   in beats) · 0371 (the line while a run plays) · 0308 D7 (a chord's colour by its degree) · 0313 (a
   triads run names its chords) · 0065 (the chord and strum-and-chords drills) · 0353 D5 (the band

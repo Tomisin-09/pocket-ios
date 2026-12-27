@@ -53,6 +53,11 @@ struct BandMixPage: View {
                 MixFader(name: "Groove", level: groove.settings.level, isOn: groove.settings.isOn, tint: tint,
                          set: { level in groove.change { $0.level = level } },
                          toggle: { groove.change { $0.isOn.toggle() } })
+                if let notes = engine.notes, notes.line != nil {
+                    MixFader(name: "Notes", level: notes.settings.level, isOn: notes.settings.isOn, tint: tint,
+                             set: { level in notes.change { $0.level = level } },
+                             toggle: { notes.change { $0.isOn.toggle() } })
+                }
             }
             Spacer(minLength: 0)
         }
@@ -83,9 +88,13 @@ private struct MixFader: View {
 
     var body: some View {
         VStack(spacing: 6) {
+            // Shrinks rather than breaking in two, as the name under the fader does: with a fifth fader the columns are
+            // narrower than *100%* at the largest text sizes.
             Text("\(percent)%")
                 .font(.pocketMono(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
             GeometryReader { space in fader(height: space.size.height) }
                 .frame(width: 44)
                 .frame(minHeight: Self.shortest, maxHeight: Self.longest)
@@ -157,6 +166,6 @@ extension StandaloneMetronomeEngine {
         if clickCanGoOff { return nil }
         return groove?.settings.isOn == true
             ? "The drums are resting, so the click stays on."
-            : "The click turns off while the drone, the chords or the drums play."
+            : "The click turns off while another part plays."
     }
 }

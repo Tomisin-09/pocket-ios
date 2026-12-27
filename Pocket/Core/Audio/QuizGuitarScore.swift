@@ -62,7 +62,7 @@ struct QuizGuitarScore: Sendable {
     struct Note: Equatable, Sendable {
         let string: Int
         let midi: Int
-        let start: Int64
+        var start: Int64
         /// Where its damping begins: where the hand lets it go (`ringSeconds(midi:)`), or sooner where it's
         /// stopped. `Int64.max` would ring until stopped.
         var end: Int64 = .max
@@ -171,14 +171,18 @@ extension QuizGuitarScore: PlayedNotes {
         letGo(before: reach.rendered)
     }
 
-    /// Each note from the recorded note nearest it, with the medium pick, brought to a note's loudness.
     func voices(bank: GuitarBank?, engineRate: Double) -> [NoteRenderer.Note] {
+        Self.voices(notes, bank: bank, engineRate: engineRate)
+    }
+
+    /// Each note from the recorded note nearest it, with the medium pick, brought to a note's loudness.
+    static func voices(_ notes: [Note], bank: GuitarBank?, engineRate: Double) -> [NoteRenderer.Note] {
         guard let bank else { return [] }
         return notes.compactMap { note in
             bank.note(midi: note.midi, hard: false, engineRate: engineRate).map { recorded in
                 NoteRenderer.Note(samples: recorded.sample.samples, frames: recorded.sample.frames,
                                   rate: recorded.rate, start: note.start, end: note.end,
-                                  gain: note.share * Self.level(recording: recorded.sample.midi), damp: note.damp)
+                                  gain: note.share * level(recording: recorded.sample.midi), damp: note.damp)
             }
         }
     }

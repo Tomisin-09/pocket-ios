@@ -120,6 +120,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   exercise's strums each chord in turn and lights the one you're hearing. It stops when you tap it again, start the
   drill or open anything over it, and it's there in a routine until you press Start. Bass drills and strumming patterns
   don't have it.
+- **An exercise can play its own notes while you play it** (ADR 0416). An exercise's **Backing** gains a **Notes** page.
+  Turn on **Play the drill's notes** and a scale, an arpeggio, triads, a picking run or a drill you drew is played on the
+  recorded guitar as the board lights it, from the first beat after the count-in, at the run's tempo. It swings with the
+  click, and has its own fader on **Mix**. It can play with the drill's chords, and turns down while you record a take
+  through the speaker. Off until you turn it on, and kept with the exercise. Not on the bass yet.
 - **Hear is back in the exercise editors, on the recorded guitar** (ADR 0381). Over the board in Scales,
   Arpeggios, Triads, the warm-up and picking runs and *Draw your own*, **Hear** plays one pass of the drill
   on the guitar the band and the puzzles play, at the pace the board walks (60 BPM, 30 for a broken triad),
@@ -672,6 +677,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **At the largest text sizes, an exercise card's title and buttons no longer break in the middle of a word**, and the tempo
   ruler's names and numbers no longer run over its marks (ADR 0414).
 - **Update is in reach while you type a song's notes** (ADR 0414). The keyboard's ✓ lay over half of it and took the tap.
+- **After a pause, the board keeps up with the click** (ADR 0416). Press **Resume** and the board, the strumming arrows or
+  the chord strip stood still for as long as the count-in had been, then ran that far behind the click for the rest of
+  the run. Now they start again with it.
+- **On Backing's and the Metronome's Mix, the percentages stay on one line at the largest text sizes** (ADR 0416).
+- **Under a swung click the board swings too** (ADR 0416). A drill in eighths or sixteenths lights each note where the
+  click puts it. It used to walk straight.
 - **A bass arpeggio no longer offers Octaves** (ADR 0414). It always plays its two octaves, whatever the row said.
 - **Names on the tempo ruler don't run into each other** (ADR 0414). *Larghetto*, a few steps before *Adagio*, is left off it.
   The line under the number still says it.

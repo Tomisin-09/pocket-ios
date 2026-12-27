@@ -2,15 +2,16 @@ import SwiftUI
 
 /// **The band** (ADR 0353 D5): one sheet with a page per part. Mix, Click, Drone, Chords (ADR 0358) and
 /// Groove (ADR 0361) on the metronome. On an exercise it is **Backing** (ADR 0368 D2, D3), the sheet of
-/// the screen's one Backing row: Mix, Click, Drone and Groove, tinted for Practice and opening on Click,
-/// whose page there is the click's Time & feel rather than its sound. No Chords until their slice.
+/// the screen's one Backing row: the same pages (ADR 0369 D3), tinted for Practice and opening on Click,
+/// whose page there is the click's Time & feel rather than its sound, and last the drill's own Notes
+/// (ADR 0416), where the recorded guitar can play them.
 ///
 /// Full height (ADR 0358 D8, after the phone): the Chords page needs the room. On the metronome the click
 /// plays on underneath while a part is changed; Done brings the screen back.
 struct MetronomeBandSheet: View {
 
     enum Page: String, CaseIterable, Identifiable {
-        case mix, click, drone, chords, groove
+        case mix, click, drone, chords, groove, notes
 
         var id: String { rawValue }
 
@@ -21,6 +22,7 @@ struct MetronomeBandSheet: View {
             case .drone: "Drone"
             case .chords: "Chords"
             case .groove: "Groove"
+            case .notes: "Notes"
             }
         }
     }
@@ -48,8 +50,17 @@ struct MetronomeBandSheet: View {
 
     private var onExercise: Bool { engine.bandHost == .exercise }
 
-    /// The pages this band has: every part's, on the metronome and on an exercise (ADR 0368 D3, 0369 D3).
-    private var pages: [Page] { chords == nil ? [.mix, .click, .drone, .groove] : Page.allCases }
+    /// The pages this band has: every part's, on the metronome and on an exercise (ADR 0368 D3, 0369 D3), and the
+    /// drill's notes where there are some to play (ADR 0416 D1).
+    private var pages: [Page] {
+        Page.allCases.filter { page in
+            switch page {
+            case .mix, .click, .drone, .groove: true
+            case .chords: chords != nil
+            case .notes: engine.notes?.line != nil
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -82,6 +93,7 @@ struct MetronomeBandSheet: View {
                 case .drone: BandDronePage(engine: engine, drone: drone)
                 case .chords: if let chords { BandChordsPage(engine: engine, chords: chords) }
                 case .groove: BandGroovePage(engine: engine, groove: groove)
+                case .notes: if let notes = engine.notes { BandNotesPage(engine: engine, notes: notes) }
                 }
             }
             .environment(\.bandTint, engine.bandHost.tint)

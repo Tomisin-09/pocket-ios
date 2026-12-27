@@ -10,7 +10,7 @@ extension StandaloneMetronomeEngine {
     var bandSetup: BandSetup? {
         guard let drone, let groove else { return nil }
         return BandSetup(clickOn: !clickMuted, clickLevel: clickLevel, drone: drone.settings,
-                         chords: chords?.settings, groove: groove.settings)
+                         chords: chords?.settings, groove: groove.settings, notes: notes?.settings ?? NotesSettings())
     }
 
     /// Everything a preset keeps, as the metronome stands: what a save writes, and what *Update* compares
