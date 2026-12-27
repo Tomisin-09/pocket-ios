@@ -142,16 +142,22 @@ struct MetronomeTimeline: Sendable {
     }
 
     /// Change the tempo without moving the click being heard: the last queued tick keeps its sample
-    /// and the next one lands a new interval after it, so the bar carries on (ADR 0047).
-    mutating func setTempo(_ bpm: Int) {
+    /// and the next one lands a new interval after it, so the bar carries on (ADR 0047). Says what moved, for
+    /// notes already placed between the clicks to come; `nil` with nothing queued yet.
+    @discardableResult
+    mutating func setTempo(_ bpm: Int) -> Retiming? {
         let bpm = max(1, bpm)
-        guard bpm != current.bpm else { return }
+        guard bpm != current.bpm else { return nil }
         let old = current.framesPerTick(sampleRate: sampleRate)
         current.bpm = bpm
-        guard let origin = current.origin, current.scheduledThrough >= 0 else { return }
-        current.origin = MetronomeGrid.reanchoredOrigin(
-            origin: origin, scheduledThrough: current.scheduledThrough,
-            oldSubInterval: old, newSubInterval: current.framesPerTick(sampleRate: sampleRate))
+        let last = current.scheduledThrough
+        guard let origin = current.origin, last >= 0 else { return nil }
+        let new = current.framesPerTick(sampleRate: sampleRate)
+        current.origin = MetronomeGrid.reanchoredOrigin(origin: origin, scheduledThrough: last,
+                                                        oldSubInterval: old, newSubInterval: new)
+        let anchor = origin + MetronomeGrid.frames(last, interval: old)
+        let swung = Int64((current.grid.swingDelay(forTick: last) * old).rounded())
+        return Retiming(anchor: anchor, queuedThrough: anchor + swung, ratio: new / old)
     }
 
     /// Hand over the grid the engine's settings describe. While stopped or paused it applies now.

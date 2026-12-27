@@ -160,8 +160,8 @@ struct StrumChordsPreview: View {
 /// universal underlay (T1).
 ///
 /// **Every surface is shown *throughout* the count-in** — it sits static (fully plotted, nothing lit)
-/// until the first post-count-in downbeat, then engages. Each surface anchors its own walk/change to
-/// the count-in *clearing* rather than to when it appears (`FretboardView`, `StrummingLaneView`,
+/// until the first post-count-in downbeat, then engages. Each surface counts from that beat
+/// (`MetronomeStage.originBeat`) rather than from when it appears (`FretboardView`, `StrummingLaneView`,
 /// `ChordChangeView`, `StrumChordsView` all do this), so there is no swap mid-count: the surface never
 /// disappears during the count and pops back when the music starts. Because nothing swaps, the branch
 /// is a plain conditional — no `ZStack`/`.transition` cross-dissolve needed (the previous strum/chord

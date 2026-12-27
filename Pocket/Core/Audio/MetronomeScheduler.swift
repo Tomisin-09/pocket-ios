@@ -14,11 +14,10 @@ import AVFoundation
 /// flags into it from the main thread. `AVAudioPlayerNode.scheduleBuffer` and the node's render time
 /// are safe to call from any thread; nothing here touches the engine graph.
 ///
-/// **The drone, the chords and the drums ride the same fill** (ADR 0353 D6, 0358 D7, 0361, 0362). Each fill hands
-/// the drone the downbeats the timeline passed, and the chords and the drums every beat, under the same
-/// lock, so none of them can come in on a bar the click doesn't share. All three are rendered on the
-/// audio thread (`DroneRenderer`, and a `NoteRenderer` each for the chords and the drums); this only says
-/// what they play and when.
+/// **The drone, the chords, the drums and a drill's notes ride the same fill** (ADR 0353 D6, 0358 D7, 0361, 0362,
+/// 0416). Each fill hands the drone the downbeats the timeline passed, and the others every beat, under the same
+/// lock, so none of them can come in on a bar the click doesn't share. All are rendered on the audio thread
+/// (`DroneRenderer`, and a `NoteRenderer` each for the others); this only says what they play and when.
 final class MetronomeScheduler: @unchecked Sendable {
 
     /// How far ahead clicks are queued while the phone is awake. A change reaches the ear within this.
@@ -43,7 +42,7 @@ final class MetronomeScheduler: @unchecked Sendable {
     /// kept until the audio thread has moved past them, even after the next has begun.
     private var droneFeed = DroneFeed()
     /// Guarded by `lock`: add to an engine sample to get the click's. Measured once a play stretch, and
-    /// shared by the drone, the chords and the drums, whose nodes run on the same engine clock.
+    /// shared by the whole band, whose nodes run on the same engine clock.
     private var droneOffset: Int64?
     /// Guarded by `lock`. Set once, by a host that plays the band.
     private var chordsRenderer: NoteRenderer?
@@ -53,6 +52,10 @@ final class MetronomeScheduler: @unchecked Sendable {
     private var drumsRenderer: NoteRenderer?
     /// Guarded by `lock`. Lives as long as the scheduler, as the drone's does.
     private var drumsFeed = DrumsFeed()
+    /// Guarded by `lock`. Set once, by an exercise's run (ADR 0416).
+    private var notesRenderer: NoteRenderer?
+    /// Guarded by `lock`. Lives as long as the scheduler, as the drone's does.
+    private var notesFeed = DrillNotesFeed()
     /// Guarded by `lock`: the look-ahead of the latest fill, for the readings.
     private var latestHorizon: Int64 = 0
     /// The furthest any fill has looked this play: the Debug readout's, so a pass with the screen off can
@@ -76,6 +79,17 @@ final class MetronomeScheduler: @unchecked Sendable {
         return body(&timeline)
     }
 
+    /// Change the tempo. A drill's notes are placed a beat at a time, so those of the beat it changes in move with the
+    /// clicks they fall on (ADR 0416 D7).
+    func setTempo(_ bpm: Int) {
+        withTimeline { timeline in
+            guard let change = timeline.setTempo(bpm), let voice, let notesRenderer else { return }
+            notesFeed.update(renderer: notesRenderer, render: voice.renderSampleTime() ?? 0) { schedule, reach in
+                schedule.retime(change, reach: reach)
+            }
+        }
+    }
+
     /// Give the scheduler the drone's renderer. Once, before the first start.
     func attachDrone(_ renderer: DroneRenderer) {
         withTimeline { _ in droneRenderer = renderer }
@@ -91,11 +105,17 @@ final class MetronomeScheduler: @unchecked Sendable {
         withTimeline { _ in drumsRenderer = renderer }
     }
 
+    /// Give the scheduler the drill's notes' renderer. Once, before the first start.
+    func attachNotes(_ renderer: NoteRenderer) {
+        withTimeline { _ in notesRenderer = renderer }
+    }
+
     /// This play stretch's band, for a host that plays it.
     struct Band {
         var drone: DroneSchedule?
         var chords: (schedule: ChordSchedule, bank: ChordsBank?)?
         var drums: (schedule: DrumSchedule, bank: DrumBank?)?
+        var notes: (schedule: DrillNotesSchedule, bank: GuitarBank?)?
     }
 
     /// Begin filling `voice` from a fresh play stretch, with `band` as this stretch's if the band plays.
@@ -118,6 +138,9 @@ final class MetronomeScheduler: @unchecked Sendable {
             if let drums = band.drums, let drumsRenderer {
                 drumsFeed.begin(drums.schedule, bank: drums.bank, renderer: drumsRenderer)
             }
+            if let notes = band.notes, let notesRenderer {
+                notesFeed.begin(notes.schedule, bank: notes.bank, renderer: notesRenderer)
+            }
         }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now(), repeating: Self.interval, leeway: .milliseconds(2))
@@ -137,6 +160,7 @@ final class MetronomeScheduler: @unchecked Sendable {
             droneFeed.end()
             chordsFeed.end()
             drumsFeed.end()
+            notesFeed.end()
         }
         queue.sync {}
     }
@@ -188,6 +212,22 @@ final class MetronomeScheduler: @unchecked Sendable {
         withTimeline { _ in
             guard let voice, let drumsRenderer else { return }
             drumsFeed.setBank(bank, renderer: drumsRenderer, render: voice.renderSampleTime() ?? 0)
+        }
+    }
+
+    /// Change this stretch's notes, given how far the audio thread has rendered. Does nothing while stopped.
+    func updateNotes(_ body: (inout DrillNotesSchedule, DrillNotesSchedule.Reach) -> Void) {
+        withTimeline { _ in
+            guard let voice, let notesRenderer else { return }
+            notesFeed.update(renderer: notesRenderer, render: voice.renderSampleTime() ?? 0, body)
+        }
+    }
+
+    /// The recorded guitar has loaded: hand it to this stretch's notes. Does nothing while stopped.
+    func setNotesBank(_ bank: GuitarBank) {
+        withTimeline { _ in
+            guard let voice, let notesRenderer else { return }
+            notesFeed.setBank(bank, renderer: notesRenderer, render: voice.renderSampleTime() ?? 0)
         }
     }
 
@@ -271,7 +311,8 @@ final class MetronomeScheduler: @unchecked Sendable {
         guard let voice, let render = voice.renderSampleTime() else { return }
         let chordsSlice = chordsFeed.schedule == nil ? 0 : chordsRenderer?.withShared { $0.latestSlice } ?? 0
         let drumsSlice = drumsFeed.schedule == nil ? 0 : drumsRenderer?.withShared { $0.latestSlice } ?? 0
-        let slice = max(chordsSlice, drumsSlice)
+        let notesSlice = notesFeed.schedule == nil ? 0 : notesRenderer?.withShared { $0.latestSlice } ?? 0
+        let slice = max(chordsSlice, drumsSlice, notesSlice)
         #if DEBUG
         let locked = DispatchTime.now().uptimeNanoseconds
         var clicked = locked
@@ -297,7 +338,13 @@ final class MetronomeScheduler: @unchecked Sendable {
         #if DEBUG
         clicked = DispatchTime.now().uptimeNanoseconds
         #endif
-        guard droneFeed.schedule != nil || chordsFeed.schedule != nil || drumsFeed.schedule != nil else { return }
+        fillBand(fill, render: render, voice: voice)
+    }
+
+    /// Hand each part that's playing the beats this fill passed. Called under `lock`.
+    private func fillBand(_ fill: MetronomeTimeline.Fill, render: Int64, voice: ClickVoice.Handle) {
+        guard droneFeed.schedule != nil || chordsFeed.schedule != nil || drumsFeed.schedule != nil
+                || notesFeed.schedule != nil else { return }
         if droneOffset == nil { droneOffset = DroneFeed.offset(of: voice) }
         if let droneRenderer, droneFeed.schedule != nil {
             droneFeed.fill(renderer: droneRenderer, render: render, offset: droneOffset,
@@ -308,6 +355,9 @@ final class MetronomeScheduler: @unchecked Sendable {
         }
         if let drumsRenderer, drumsFeed.schedule != nil {
             drumsFeed.fill(renderer: drumsRenderer, render: render, offset: droneOffset, beats: fill.beats)
+        }
+        if let notesRenderer, notesFeed.schedule != nil {
+            notesFeed.fill(renderer: notesRenderer, render: render, offset: droneOffset, beats: fill.beats)
         }
     }
 }

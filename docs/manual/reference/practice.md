@@ -162,12 +162,14 @@ Opened by tapping a drill.
   you have overridden the reach or the back off. While `Backing` plays chords of the drill's own, a
   `Keep in step with the chords` switch sits under the rows, with a line saying what the holds go by.
 - **`Backing`** is what plays under the drill, with one row naming the meter, what differs from it,
-  and the drone, the chords and the drums that play. The row opens the band sheet for the drill, on
-  `Click`, with the pages `Mix`, `Click`, `Drone`, `Chords` and `Groove`. `Click` is `Time & feel`:
+  and the drone, the chords, the drums and the drill's own notes that play. The row opens the band sheet
+  for the drill, on `Click`, with the pages `Mix`, `Click`, `Drone`, `Chords` and `Groove`, and `Notes`
+  where the recorded guitar can play the drill. `Click` is `Time & feel`:
   the beat row (`Tap a beat to change it`), then `Time signature`, `Grouping`, `Subdivision`,
   `Pattern` and `Swing`, without the metronome's `Click withdrawal`. On a strum drill whose click
   plays its pattern, the row says `Plays the strum pattern`. `Drone` has `Follow the drill's key` on
   a drill that marks one; `Chords` has `Follow the drill's chords` on a drill with chords of its own.
+  `Notes` is one switch, `Play the drill's notes`.
   Under the row: `In a routine this plays as saved. Change it here.`
   The section is left out when the drill is a block in a routine.
 - **The staircase** shows the tempo plan as steps, lighting the open row's phase, with the run's

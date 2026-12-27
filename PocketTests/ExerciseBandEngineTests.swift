@@ -115,7 +115,7 @@ final class ExerciseBandEngineTests: XCTestCase {
     func testTheMixPageSaysWhyTheClickStaysOn() throws {
         let engine = StandaloneMetronomeEngine(band: .exercise)
         engine.setBand(of: scaleInC())
-        XCTAssertEqual(engine.clickStaysOnLine, "The click turns off while the drone, the chords or the drums play.")
+        XCTAssertEqual(engine.clickStaysOnLine, "The click turns off while another part plays.")
         try XCTUnwrap(engine.groove).change { $0.isOn = true }
         XCTAssertNil(engine.clickStaysOnLine, "the drums play in 4/4, so the button works")
         engine.setTimeSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))

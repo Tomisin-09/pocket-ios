@@ -4,7 +4,7 @@ import Foundation
 /// the click's switch and level included. Kept in a preset's setup payload (`MetronomeSetup.band`, ADR
 /// 0325 D7) and put back on the metronome when the preset loads. The click's sound and click withdrawal
 /// are not part of it, and nor is the ramp (D1). An exercise keeps its band the same way (`forExercise`, ADR
-/// 0368, 0369).
+/// 0368, 0369), with its drill's own notes beside the rest (ADR 0416), which a preset has none of.
 ///
 /// Pure, so what it keeps, how it reads back and how it compares are tested without audio.
 struct BandSetup: Equatable, Sendable {
@@ -17,14 +17,17 @@ struct BandSetup: Equatable, Sendable {
     var drone: DroneSettings
     var chords: ChordsSettings
     var groove: GrooveSettings
+    var notes: NotesSettings
 
     init(clickOn: Bool = true, clickLevel: Float = 1, drone: DroneSettings = DroneSettings(),
-         chords: ChordsSettings? = nil, groove: GrooveSettings = GrooveSettings()) {
+         chords: ChordsSettings? = nil, groove: GrooveSettings = GrooveSettings(),
+         notes: NotesSettings = NotesSettings()) {
         self.clickOn = clickOn
         self.clickLevel = clickLevel
         self.drone = drone
         self.chords = chords ?? ChordsSettings(droneKey: drone.pitchClass)
         self.groove = groove
+        self.notes = notes
     }
 
     /// What a preset with no band in it loads as (D4): the click alone. The click on and every other part
@@ -35,6 +38,7 @@ struct BandSetup: Equatable, Sendable {
         alone.drone.isOn = false
         alone.chords.isOn = false
         alone.groove.isOn = false
+        alone.notes.isOn = false
         return alone
     }
 
@@ -52,9 +56,12 @@ struct BandSetup: Equatable, Sendable {
     /// in its meter (0368 D5, 0369 D7, 0389 D3), so an exercise never keeps silence. Its drone follows the drill,
     /// never the chords (0368 D4, 0369 D1), so it is kept saying so: read back, it keeps its own key, which the
     /// metronome's rule for a drone that follows the chords would otherwise move to theirs.
-    func forExercise(beatsPerBar: Int) -> BandSetup {
+    ///
+    /// `hasNotes`: whether the guitar can play the drill's notes. Working that out lays the drill out, so it's asked
+    /// only where nothing else would be playing.
+    func forExercise(beatsPerBar: Int, hasNotes: @autoclosure () -> Bool = true) -> BandSetup {
         var kept = self
-        if !clickCanGoOff(beatsPerBar: beatsPerBar) { kept.clickOn = true }
+        if !clickOn, !clickCanGoOff(beatsPerBar: beatsPerBar, hasNotes: hasNotes()) { kept.clickOn = true }
         kept.drone.followsChords = false
         return kept
     }
@@ -62,16 +69,18 @@ struct BandSetup: Equatable, Sendable {
     /// The band every exercise starts with (ADR 0368 D6): the click alone at full.
     static let exerciseStart = BandSetup().forExercise(beatsPerBar: TimeSignature.standard.beats)
 
-    /// Whether the click may be off on an exercise of `beatsPerBar` (ADR 0368 D5, 0369 D7): only while the drone,
-    /// the chords or the drums play. Drums whose groove isn't in this meter rest, so they don't count (ADR 0389 D3).
-    func clickCanGoOff(beatsPerBar: Int) -> Bool {
+    /// Whether the click may be off on an exercise of `beatsPerBar` (ADR 0368 D5, 0369 D7, 0416 D5): only while the
+    /// drone, the chords, the drums or the drill's notes play. Drums whose groove isn't in this meter rest, so they
+    /// don't count (ADR 0389 D3), and nor do notes the drill hasn't got: one moved to the bass.
+    func clickCanGoOff(beatsPerBar: Int, hasNotes: @autoclosure () -> Bool = true) -> Bool {
         drone.isOn || chords.isOn
             || (groove.isOn && DrumGroove.named(groove.groove).fits(beatsPerBar: beatsPerBar))
+            || (notes.isOn && hasNotes())
     }
 
     /// The parts by name, in the Mix page's order, for the words a preset is described in (D7, D8).
     enum Part: CaseIterable {
-        case click, drone, chords, groove
+        case click, drone, chords, groove, notes
 
         var name: String {
             switch self {
@@ -79,6 +88,7 @@ struct BandSetup: Equatable, Sendable {
             case .drone: "drone"
             case .chords: "chords"
             case .groove: "groove"
+            case .notes: "notes"
             }
         }
     }
@@ -92,6 +102,7 @@ struct BandSetup: Equatable, Sendable {
             case .drone: drone.withLevel(0) != other.drone.withLevel(0)
             case .chords: chords.withLevel(0) != other.chords.withLevel(0)
             case .groove: groove.withLevel(0) != other.groove.withLevel(0)
+            case .notes: notes.isOn != other.notes.isOn
             }
         }
     }
@@ -99,7 +110,7 @@ struct BandSetup: Equatable, Sendable {
     /// Whether any part's level differs: the Mix page's faders.
     func levelsDiffer(from other: BandSetup) -> Bool {
         clickLevel != other.clickLevel || drone.level != other.drone.level || chords.level != other.chords.level
-            || groove.level != other.groove.level
+            || groove.level != other.groove.level || notes.level != other.notes.level
     }
 }
 
@@ -130,7 +141,7 @@ private extension GrooveSettings {
 // MARK: - Kept in a payload
 
 extension BandSetup: Codable {
-    fileprivate enum PartKeys: String, CodingKey { case click, drone, chords, groove }
+    fileprivate enum PartKeys: String, CodingKey { case click, drone, chords, groove, notes }
     fileprivate enum FieldKeys: String, CodingKey {
         /// Stored as `on`: the switch.
         case isOn = "on"
@@ -149,6 +160,7 @@ extension BandSetup: Codable {
         let droneFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .drone)
         let chordFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .chords)
         let grooveFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .groove)
+        let noteFields = try? parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .notes)
 
         var drone = DroneSettings()
         drone.isOn = droneFields?.flag(.isOn) ?? drone.isOn
@@ -175,8 +187,12 @@ extension BandSetup: Codable {
         groove.level = grooveFields?.level(.level) ?? groove.level
         groove.groove = grooveFields?.choice(DrumGroove.Name.self, .name) ?? groove.groove
 
+        var notes = NotesSettings()
+        notes.isOn = noteFields?.flag(.isOn) ?? notes.isOn
+        notes.level = noteFields?.level(.level) ?? notes.level
+
         self.init(clickOn: click?.flag(.isOn) ?? true, clickLevel: click?.level(.level) ?? 1, drone: drone,
-                  chords: chords, groove: groove)
+                  chords: chords, groove: groove, notes: notes)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -212,6 +228,13 @@ extension BandSetup: Codable {
         try grooveFields.encode(groove.isOn, forKey: .isOn)
         try grooveFields.encode(groove.level, forKey: .level)
         try grooveFields.encode(groove.groove.rawValue, forKey: .name)
+
+        // Left out while nobody has touched them, so a preset, and an exercise that never turned them on, keep none.
+        if notes != NotesSettings() {
+            var noteFields = parts.nestedContainer(keyedBy: FieldKeys.self, forKey: .notes)
+            try noteFields.encode(notes.isOn, forKey: .isOn)
+            try noteFields.encode(notes.level, forKey: .level)
+        }
     }
 }
 

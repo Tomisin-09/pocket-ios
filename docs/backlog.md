@@ -54,6 +54,17 @@ that test with eight `yes > /dev/null` burners going, then `xcrun simctl spawn <
 "Pocket" AND subsystem == "com.apple.UIKit" AND category == "ObservationTracking"'`. On a Mac short of memory eight burners
 stop the app launching at all: four are enough to slow it. Then Instruments on the phone, before calling it a device problem.
 
+## At a tempo step, the drums' off-beats and a strum keep the old tempo for a beat (found 2026-12-27, from ADR 0416's review)
+
+A beat's drum hits and strums are placed together, as the beat comes into the look-ahead, at the tempo of that moment
+(`MetronomeTimeline.Beat.andSample`, `framesPerBeat`). The trainer steps a moment after it hears a downbeat, and the click takes
+the new tempo at once. So in that one beat a hit on the *and*, or a strum there, falls where the old tempo had it: 53 ms late from
+85 to 100, 36 ms early from 106 to 94. It's been so since the band came, and nobody has said they hear it.
+
+A drill's own notes move with the click (0416 D7), so with those on, the drums and the notes part for that beat. The same
+`MetronomeTimeline.Retiming` would move `DrumSchedule`'s hits and `ChordSchedule`'s strikes, each still to come and where the one
+before is let go.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -602,23 +613,6 @@ the drone instrument, dates, fee and credit.
   suitable section. It gets its own ADR.
 - **Takes with the backing mixed in.** That needs an input tap plus latency compensation, which was
   turned down for 1.4.
-
-## An exercise plays its own notes while it runs (agreed 2026-12-26, for right after 1.7)
-
-Tomisin: *"Should we also consider adding the hear feature into exercises for example hearing the notes in a scale
-exercise?"* Hear plays a drill once, at the board's pace, before you start (ADR 0414 D3). This is the notes under the run
-itself: a scale, an arpeggio or triads played on the recorded guitar at the run's tempo, as the ramp climbs.
-
-What was agreed: a **part under Backing**, beside *The drill's chords* (ADR 0369), off until it's turned on, kept with the
-exercise. It isn't Hear left running, since Hear has an engine and a clock of its own and would drift from the click.
-
-- **What it's built on:** the band's own path. `NotesFeed<Schedule>` places notes on the click's timeline, and the drill's
-  slots are already in beats. The drill's chords were 792 lines of app code across 43 files (ADR 0368's branch), so this is about
-  that size.
-- **To settle first:** what it does over a drill's chords, both at once; whether it plays the count-in (the band waits it out,
-  ADR 0360 D1); whether a take turns it down (it should, as the chords do); and how short a note is worth picking at a fast
-  tempo.
-- **Guitar only**, until there are bass recordings.
 
 ## iPhone Duo, iPad and sync (raised 2026-11-28; the iPad is in 1.7, ADR 0413)
 

@@ -14,6 +14,8 @@ final class ExerciseBandUITests: UITestCase {
     private static let droneInA = "drone in A"
     /// In the row's value whatever plays: the click's words come first.
     private static let click = "Time signature"
+    /// In the row's value while the drill's own notes play.
+    private static let itsNotes = "the drill's notes"
 
     @MainActor
     func testAnExercisesBandIsSetFromItsBackingRowAndKept() throws {
@@ -40,7 +42,7 @@ final class ExerciseBandUITests: UITestCase {
         app.segmentedControls.buttons["Mix"].tap()
         XCTAssertTrue(power("Click", in: app).waitForExistence(timeout: Self.uiTimeout), "no Mix page")
         XCTAssertFalse(power("Click", in: app).isEnabled, "the click can go off with nothing else playing")
-        XCTAssertTrue(app.staticTexts["The click turns off while the drone, the chords or the drums play."].exists)
+        XCTAssertTrue(app.staticTexts["The click turns off while another part plays."].exists)
         snapshot("exercise-band-mix", in: app)
 
         power("Drone", in: app).tap()
@@ -123,6 +125,38 @@ final class ExerciseBandUITests: UITestCase {
         snapshot("exercise-band-chords-own", in: app)
         sheet.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+    }
+
+    /// A drill's own notes are the last of its Backing's pages (ADR 0416 D1): on, the row says so, they have a fader, the
+    /// drill runs with them, and *Save changes* keeps them. A chord drill has no such page.
+    @MainActor
+    func testAScalesOwnNotesPlayUnderItsRun() throws {
+        let app = launchApp()
+        try openExercisesFromHome(in: app)
+        let backing = openPentatonic(in: app)
+        setNotes(on: true, in: app)
+        XCTAssertTrue(waitForValue(containing: Self.itsNotes, on: backing),
+                      "the row doesn't say the drill's notes play: \(backing.value ?? "")")
+        snapshot("exercise-backing-notes", in: app)
+
+        let start = app.buttons["Start training routine"]
+        let stop = app.buttons["Stop and reset"]
+        XCTAssertTrue(tap(start, until: stop, in: app), "the drill didn't start")
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: Self.uiTimeout), "the drill isn't playing")
+        XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
+
+        app.navigationBars["A Minor Pentatonic"].buttons.element(boundBy: 0).tap()
+        let reopened = openPentatonic(in: app)
+        XCTAssertTrue(waitForValue(containing: Self.itsNotes, on: reopened),
+                      "the notes weren't kept: \(reopened.value ?? "")")
+        setNotes(on: false, in: app)
+        XCTAssertFalse((reopened.value as? String ?? "").contains(Self.itsNotes), "they didn't turn off")
+
+        app.navigationBars["A Minor Pentatonic"].buttons.element(boundBy: 0).tap()
+        let chords = openDrill("Pop Changes — G · D · Em · C", in: app)
+        XCTAssertTrue(tap(chords, until: app.navigationBars["Backing"], in: app), "the Backing sheet didn't open")
+        XCTAssertTrue(app.segmentedControls.buttons["Groove"].exists)
+        XCTAssertFalse(app.segmentedControls.buttons["Notes"].exists, "a chord drill has notes of its own")
     }
 
     /// While the drill plays with chords, a card above the tempo says the chord heard and the next, each with
@@ -209,6 +243,26 @@ final class ExerciseBandUITests: UITestCase {
         let power = app.switches["Play chords"]
         let flipped = chordsOn ? turnOn(power, in: app) : turnOff(power, in: app)
         XCTAssertTrue(flipped, "Play chords didn't turn \(chordsOn ? "on" : "off")")
+        sheet.buttons["Done"].tap()
+        XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
+        if app.buttons["Save changes to this exercise"].waitForExistence(timeout: 2) { saveChanges(in: app) }
+    }
+
+    /// Open the Backing sheet, set *Play the drill's notes* on its Notes page, look at their fader on Mix, and close it;
+    /// then save the edit.
+    @MainActor
+    private func setNotes(on notesOn: Bool, in app: XCUIApplication) {
+        let sheet = app.navigationBars["Backing"]
+        XCTAssertTrue(tap(app.buttons["Backing"], until: sheet, in: app), "the Backing sheet didn't open")
+        app.segmentedControls.buttons["Notes"].tap()
+        let play = app.switches["Play the drill's notes"]
+        XCTAssertTrue(notesOn ? turnOn(play, in: app) : turnOff(play, in: app),
+                      "Play the drill's notes didn't turn \(notesOn ? "on" : "off")")
+        if notesOn { snapshot("exercise-band-notes", in: app) }
+        app.segmentedControls.buttons["Mix"].tap()
+        XCTAssertTrue(waitForValue(containing: notesOn ? "On" : "Off", on: power("Notes", in: app)),
+                      "Mix has no fader for them")
+        if notesOn { snapshot("exercise-band-mix-notes", in: app) }
         sheet.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: sheet), "the Backing sheet didn't close")
         if app.buttons["Save changes to this exercise"].waitForExistence(timeout: 2) { saveChanges(in: app) }

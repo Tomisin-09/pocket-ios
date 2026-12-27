@@ -25,6 +25,8 @@
   stored per note stay deferred. T4's value blob stands, at version 1.
 - **Amended by:** ADR 0403 (The scale boxes are the published ones, 2026-12-25) — build 2's five boxes: the G shape's 7th is on
   the G string and the A shape has its top 4th, in every scale and arpeggio drawn from them. The generator stands.
+- **Amended by:** ADR 0416 (An exercise can play its own notes, 2026-12-26) — build 2's walk still starts on the first beat after
+  the count-in, and after a pause it starts again on the first beat, with the click. Under a swung click it swings.
 - **Amended by:** ADR 0378 (Quizzes, 2026-12-18) — **T3**: the reserved `flashcard` kind is
   taken up as the quiz surface, with no metronome, for a saved quiz, and build item 4 is no longer
   deferred. The other kinds and rules stand.

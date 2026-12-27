@@ -1,7 +1,8 @@
 import Foundation
 
 /// A schedule of recorded notes the metronome plays on its beats: the chords' (`ChordSchedule`, ADR 0358,
-/// 0362) and the drums' (`DrumSchedule`, ADR 0361). Pure; `NotesFeed` runs it against a `NoteRenderer`.
+/// 0362), the drums' (`DrumSchedule`, ADR 0361) and a drill's own (`DrillNotesSchedule`, ADR 0416). Pure;
+/// `NotesFeed` runs it against a `NoteRenderer`.
 protocol PlayedNotes: Sendable {
     /// The recordings the notes are read from, kept alive while the audio thread may read them.
     associatedtype Bank: AnyObject & Sendable
@@ -17,9 +18,10 @@ protocol PlayedNotes: Sendable {
     func voices(bank: Bank?, engineRate: Double) -> [NoteRenderer.Note]
 }
 
-/// The chords' feed (ADR 0358 D7, ADR 0362) and the drums' (ADR 0361).
+/// The chords' feed (ADR 0358 D7, ADR 0362), the drums' (ADR 0361) and a drill's notes' (ADR 0416).
 typealias ChordsFeed = NotesFeed<ChordSchedule>
 typealias DrumsFeed = NotesFeed<DrumSchedule>
+typealias DrillNotesFeed = NotesFeed<DrillNotesSchedule>
 
 /// What the metronome's scheduler does for a part played from recordings at each fill and each change
 /// (ADR 0358 D7), as `DroneFeed` does for the drone, apart from its thread and the click node, so a test

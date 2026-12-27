@@ -188,7 +188,7 @@ struct GuitarPhrase: Equatable, Sendable {
     }
 
     /// Where a drawn note sounds: on its fret, or where its bend lands.
-    private static func landing(_ note: FretNote) -> NeckSpot {
+    static func landing(_ note: FretNote) -> NeckSpot {
         let fretted = note.fretted
         return NeckSpot(string: note.string, fret: fretted.fret + (fretted.releases ? 0 : fretted.bend))
     }
@@ -199,10 +199,18 @@ struct GuitarPhrase: Equatable, Sendable {
                      lifts: lifts)
     }
 
-    /// Spots picked as a down-strum crosses them, the lowest string first, sharing a lone note's power.
+    /// `spots` in the order a down-strum crosses them, the lowest string first, without any the guitar hasn't got.
+    static func crossed(_ spots: [NeckSpot]) -> [NeckSpot] {
+        spots.filter { midi($0) != nil }.sorted { $0.string > $1.string }
+    }
+
+    /// Each of `count` strings picked together: its share of a lone note's level, so between them they carry its power.
+    static func share(of count: Int) -> Float { Float((1 / Double(max(1, count))).squareRoot()) }
+
+    /// Spots picked as a down-strum crosses them, sharing a lone note's power.
     private static func strum(_ spots: [NeckSpot]) -> GuitarPhrase {
-        let crossed = spots.filter { midi($0) != nil }.sorted { $0.string > $1.string }
-        let share = Float((1 / Double(max(1, crossed.count))).squareRoot())
+        let crossed = crossed(spots)
+        let share = share(of: crossed.count)
         return GuitarPhrase(picks: crossed.enumerated().map { order, spot in
             Pick(spot: spot, time: Double(order) * GuitarStrumming.downGap, share: share)
         })

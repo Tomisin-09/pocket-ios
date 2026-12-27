@@ -23,6 +23,8 @@ struct ExerciseBackingSection: View {
     var droneKey = DroneSettings().pitchClass
     /// What the chords play: the drill's, or the loop playing (ADR 0369 D6). `nil` reads the band's loop.
     var chords: BackingWords.ChordsHeard?
+    /// Whether the drill's own notes play (ADR 0416): turned on, and the recorded guitar can play them.
+    var playsNotes = false
     /// In the card beside the drill, on an iPad on its side (`RunSettingRow`).
     var inCard = false
     let onOpen: () -> Void
@@ -30,12 +32,14 @@ struct ExerciseBackingSection: View {
     var body: some View {
         RunSettingRow(title: "Backing",
                       detail: BackingWords.line(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                                band: band, droneKey: droneKey, chords: chords),
+                                                band: band, droneKey: droneKey, chords: chords,
+                                                playsNotes: playsNotes),
                       inCard: inCard, onOpen: onOpen)
             .accessibilityLabel("Backing")
             .accessibilityValue(BackingWords.spoken(click, clickOn: clickOn, playsStrumPattern: playsStrumPattern,
-                                                    band: band, droneKey: droneKey, chords: chords))
-            .accessibilityHint("Sets this exercise's click, drone, chords and drums")
+                                                    band: band, droneKey: droneKey, chords: chords,
+                                                    playsNotes: playsNotes))
+            .accessibilityHint("Sets this exercise's click, and what plays with it")
     }
 }
 
@@ -49,26 +53,28 @@ enum BackingWords {
 
     /// The row's line. First the click as Time & feel words it: the meter and whatever differs from it
     /// (*4/4 · ♫ · Swing light*), or on a strum drill whose click plays its pattern, the meter and that.
-    /// Then what else plays, by what it plays: *4/4 · Drone A · Rock*. *Click off* comes first while the
-    /// drone, the chords or the drums play without it (ADR 0368 D5). A part that's off isn't named.
+    /// Then what else plays, by what it plays: *4/4 · Drone A · Rock*. *Click off* comes first while another
+    /// part plays without it (ADR 0368 D5). A part that's off isn't named.
     static func line(_ click: ClickFeel, clickOn: Bool = true, playsStrumPattern: Bool,
                      band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass,
-                     chords: ChordsHeard? = nil) -> String {
+                     chords: ChordsHeard? = nil, playsNotes: Bool = false) -> String {
         let feel = playsStrumPattern ? ["Plays the strum pattern"] : click.summaryParts
         let parts = (clickOn ? [] : ["Click off"]) + [click.signature.name] + feel
             + bandParts(band, droneKey: droneKey, chords: chords ?? .loop(band.chords.loop), meter: click.signature)
+            + (playsNotes ? ["The drill's notes"] : [])
         return parts.joined(separator: " · ")
     }
 
     /// The row's value for VoiceOver: the same, in words.
     static func spoken(_ click: ClickFeel, clickOn: Bool = true, playsStrumPattern: Bool,
                        band: BandSetup = BandSetup(), droneKey: Int = DroneSettings().pitchClass,
-                       chords: ChordsHeard? = nil) -> String {
+                       chords: ChordsHeard? = nil, playsNotes: Bool = false) -> String {
         let feel = playsStrumPattern ? "Time signature \(click.signature.name), plays the strum pattern"
                                      : click.spokenSummary
         let parts = (clickOn ? [] : ["Click off"]) + [feel]
             + bandSpokenParts(band, droneKey: droneKey, chords: chords ?? .loop(band.chords.loop),
                               meter: click.signature)
+            + (playsNotes ? ["the drill's notes"] : [])
         return parts.joined(separator: ", ")
     }
 
@@ -124,7 +130,7 @@ extension ExerciseRunView {
                                playsStrumPattern: runStrumPattern != nil, band: engine.exerciseBand,
                                droneKey: engine.drone?.playedKey ?? DroneSettings().pitchClass,
                                chords: engine.chords.map { $0.followsDrillChords ? .drills : .loop($0.playedLoop) },
-                               inCard: inCard,
+                               playsNotes: engine.notes?.plays == true, inCard: inCard,
                                onOpen: {
                                    takePlayback.stop()   // its pages play what they set
                                    showingBacking = true

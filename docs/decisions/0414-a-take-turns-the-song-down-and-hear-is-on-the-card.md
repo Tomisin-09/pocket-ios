@@ -14,6 +14,7 @@
   up-and-back run ends on the note it started from (D2 here). **D3**: a chord exercise has Hear, which strums its chords in turn.
 - **Amends:** ADR 0353 — **D2**: a marking's name is left off the tempo ruler where it would run into the next one's (D5 here).
 - **Amends:** ADR 0255 — the time limits of its two jobs (D6 here).
+- **Amended by:** ADR 0416 (2026-12-26) — the first item of *Not decided here*, a drill playing its own notes while it runs, is there.
 - **Relates to:**
   - 0069: a take is the microphone alone, and how clean it is depends on the route.
   - 0077: *Edit shape* sits in the card's header. 0382 D4: the card in two panes, whose height Hear doesn't change.
@@ -129,7 +130,7 @@ day.
 ## Not decided here
 
 - **An exercise playing its own notes while it runs**, a part under Backing beside *The drill's chords*, off until it's turned on.
-  Agreed on 2026-12-26, on a branch of its own; in `docs/backlog.md`.
+  Agreed on 2026-12-26 for right after 1.7, and moved into it that evening: ADR 0416.
 - **Hear for the bass**, which waits for bass recordings (0381 D7).
 
 ## Verification

@@ -1,12 +1,12 @@
 import Foundation
 
-/// **An exercise's band** (ADR 0368): the click's switch and level, the drone and the drums, kept in the
+/// **An exercise's band** (ADR 0368): the click's switch and level and every part's settings, kept in the
 /// setup payload's `band` key as a preset keeps a band (D10, ADR 0364 D9). Read and written only here.
 extension Exercise {
 
     /// The band it plays: as stored, or the band every exercise starts with, the click alone at full
     /// (D6). Read as an exercise keeps it (`BandSetup.forExercise`): the click on unless another part plays.
-    var band: BandSetup { metronomeSetup?.band?.forExercise(beatsPerBar: beatsPerBar) ?? .exerciseStart }
+    var band: BandSetup { metronomeSetup?.band.map(asKept) ?? .exerciseStart }
 
     /// Store a band (D10), as an exercise keeps it: the click on unless another part plays (D5, ADR 0369
     /// D7). Left out while it's the band a new exercise starts with, so an exercise nobody gave a band
@@ -16,11 +16,15 @@ extension Exercise {
     /// later build kept, with parts this build doesn't play on an exercise, would otherwise lose them to
     /// a run that changed nothing.
     func setBand(_ band: BandSetup) {
-        let kept = band.forExercise(beatsPerBar: beatsPerBar)
+        let kept = asKept(band)
         guard kept != self.band else { return }
         var setup = metronomeSetup ?? MetronomeSetup()
         setup.band = kept == .exerciseStart ? nil : kept
         metronomeSetupPayload = MetronomeSetup.payload(setup, over: metronomeSetupPayload)
+    }
+
+    private func asKept(_ band: BandSetup) -> BandSetup {
+        band.forExercise(beatsPerBar: beatsPerBar, hasNotes: fretboardDrill.flatMap(DrillLine.init) != nil)
     }
 
     /// The key the drill marks, which its drone follows (D4): a scale or arpeggio run's root, a triad

@@ -92,7 +92,7 @@ metronome says the click it was played to, like *96 BPM · 4/4*.
 
 The take is the microphone only. Through headphones that's just your playing. Through the speaker, what
 you're playing to is in it as well, so it turns down while the take records, to about half as loud: a
-loop's song, or an exercise's drone and chords. The click and the drums stay as they are.
+loop's song, or an exercise's drone, chords and notes. The click and the drums stay as they are.
 
 A take carries on if the screen goes to sleep, you lock the phone or you switch to another app, with
 the phone's recording indicator lit, until you stop it in Red Moon. A call coming in ends it: what you

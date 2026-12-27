@@ -80,6 +80,52 @@ final class ExerciseBandTests: XCTestCase {
         XCTAssertTrue(band.forExercise(beatsPerBar: 4).clickOn, "an exercise kept silence")
     }
 
+    /// The drill's own notes (ADR 0416) are kept beside the rest, only once they've been changed, and a level left out
+    /// or out of range is held.
+    func testTheDrillsNotesAreKeptOnceTheyreChanged() throws {
+        let exercise = scale()
+        exercise.setBand(playing())
+        XCTAssertNil(try storedBand(exercise)["notes"], "notes nobody turned on were stored")
+
+        var band = playing()
+        band.notes = NotesSettings(isOn: true, level: 0.5)
+        exercise.setBand(band)
+        let kept = try XCTUnwrap(try storedBand(exercise)["notes"] as? [String: Any], "no notes were stored")
+        XCTAssertEqual(kept["on"] as? Bool, true)
+        XCTAssertEqual(kept["level"] as? Double, 0.5)
+        XCTAssertEqual(exercise.band.notes, band.notes)
+
+        let read = { (json: String) in try JSONDecoder().decode(BandSetup.self, from: Data(json.utf8)).notes }
+        XCTAssertEqual(try read(#"{"notes":{"on":true}}"#), NotesSettings(isOn: true))
+        XCTAssertEqual(try read(#"{"notes":{"on":true,"level":7}}"#), NotesSettings(isOn: true, level: 1))
+        XCTAssertEqual(try read(#"{"notes":"loud"}"#), NotesSettings())
+    }
+
+    /// Notes the drill has count as a part playing (ADR 0416 D5), and notes it hasn't don't: on the bass there are
+    /// none, so an exercise kept with them alone would be silent.
+    func testTheClickCanBeKeptOffUnderTheDrillsNotesWhereItHasThem() {
+        var band = BandSetup(clickOn: false)
+        band.notes.isOn = true
+        let guitar = scale()
+        guitar.setBand(band)
+        XCTAssertFalse(guitar.band.clickOn, "the drill's notes play, so the click may be off")
+
+        guitar.instrument = .bass
+        guitar.setFretboardContent(.scale(.eMinorPentatonicBass))
+        XCTAssertTrue(guitar.band.clickOn, "moved to the bass, it plays nothing")
+        XCTAssertTrue(guitar.band.notes.isOn, "and it forgot the switch")
+
+        let picking = Exercise(name: "Chords", template: .chords)
+        picking.setBand(band)
+        XCTAssertTrue(picking.band.clickOn, "a chord drill has no notes of its own")
+    }
+
+    private func scale() -> Exercise {
+        let exercise = Exercise(name: "A minor pentatonic", template: .scales)
+        exercise.setFretboardContent(.scale(.aMinorPentatonic))
+        return exercise
+    }
+
     /// Drums that rest aren't playing (ADR 0389 D3): in a meter their groove isn't in, the click is kept on.
     func testAnExerciseNeverKeepsSilenceWhereItsDrumsRest() {
         var band = BandSetup(clickOn: false)
@@ -257,6 +303,19 @@ final class ExerciseBandTests: XCTestCase {
                                           chords: .drills).contains("drone in A, the drill's chords, Rock groove"))
         band.chords.isOn = false
         XCTAssertEqual(line(band), "4/4 · Drone A · Rock", "chords that are off were named")
+    }
+
+    /// The drill's own notes come last, as their page does (ADR 0416 D1).
+    func testTheBackingRowSaysTheDrillsNotesPlay() {
+        var band = BandSetup()
+        band.chords.isOn = true
+        band.groove.isOn = true
+        XCTAssertEqual(BackingWords.line(ClickFeel(), playsStrumPattern: false, band: band, droneKey: 9,
+                                         chords: .drills, playsNotes: true),
+                       "4/4 · The drill's chords · Rock · The drill's notes")
+        XCTAssertTrue(BackingWords.spoken(ClickFeel(), playsStrumPattern: false, band: band, droneKey: 9,
+                                          playsNotes: true).hasSuffix("Rock groove, the drill's notes"))
+        XCTAssertFalse(line(band).contains("notes"), "notes that are off were named")
     }
 
     /// The click goes off only under the drone or the drums (D5), and the row says so first.

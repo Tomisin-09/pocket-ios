@@ -1,14 +1,13 @@
 import SwiftUI
 
 /// The **live strum-and-chords surface** (ADR 0065): the chord-changing view stacked over the
-/// strumming lane, both driven off **one shared beat origin** — pinned the instant `automatorCountdown`
-/// clears, i.e. the first musical downbeat (the exact anchor `ChordChangeView` captures, reused here
-/// so a chord's hold and the strum pattern's wrap both measure from the same zero rather than the
-/// engine's absolute `currentBeat`, which counts through the count-in). The surface is shown
-/// *throughout* the count-in, sitting static until that origin is anchored, so it doesn't disappear
-/// during the count and pop back in when the music starts.
+/// strumming lane, both counted from **one first beat**, the first musical downbeat
+/// (`MetronomeStage.originBeat`), so a chord's hold and the strum pattern's wrap measure from the same zero
+/// rather than the engine's absolute `currentBeat`, which counts through the count-in. The surface is shown
+/// *throughout* the count-in, sitting static until that beat, so it doesn't disappear during the count and
+/// pop back in when the music starts.
 ///
-/// The two surfaces stay **independent** past that shared anchor: the chord progression advances on
+/// The two surfaces stay **independent** past that shared beat: the chord progression advances on
 /// its own `lengthInBeats`, the strum pattern wraps on its own — there is no reset that restarts the
 /// groove on a chord change. That would need impure, stateful bookkeeping neither pure timing model
 /// carries today; instead a sheet whose groove length divides evenly into its per-chord hold (like
@@ -23,22 +22,16 @@ struct StrumChordsView: View {
     let sheet: StrumChordSheet
     var tint: Color = PocketColor.practice
 
-    /// The engine beat at which this surface began (the first post-count-in downbeat), captured once
-    /// — shared by both the chord and strum timing below.
-    @State private var originBeat: Int?
-    /// Wall-clock moment `engine.currentBeat` last advanced — the anchor the strum lane's sub-beat
-    /// fraction is measured from (the chord surface only needs whole-beat granularity).
-    @State private var beatOnset = Date.now
-    /// The beat index that onset belongs to, so a re-render mid-beat keeps the same anchor.
-    @State private var anchoredBeat = -1
+    /// Where the run has got to, for the strum lane, which moves within a beat. The chords go by whole beats,
+    /// counted from the same first downbeat.
+    @State private var walk = RunWalk()
     @AppStorage(AppSettings.Key.exerciseAnimates) private var animates = AppSettings.exerciseAnimatesDefault
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.runShapeSize) private var size
 
-    /// The active chord index, measured from the anchored origin, or `nil` before it's anchored.
+    /// The active chord index, or `nil` before the first downbeat and while nothing plays.
     private var activeChordIndex: Int? {
-        guard let origin = originBeat else { return nil }
-        return sheet.chordProgression.activeIndex(atBeat: Double(engine.currentBeat - origin))
+        engine.drillBeat.flatMap { sheet.chordProgression.activeIndex(atBeat: Double($0)) }
     }
 
     var body: some View {
@@ -47,32 +40,11 @@ struct StrumChordsView: View {
                             tint: tint)
             strumSurface
         }
-        .onChange(of: engine.currentBeat) { _, newValue in
-            anchoredBeat = newValue
-            beatOnset = .now
-        }
-        .onChange(of: engine.automatorCountdown) { _, countdown in
-            // The count-in just cleared → this beat is the first musical downbeat; anchor both surfaces.
-            if countdown == nil { anchorToDownbeat() }
-        }
-        .onAppear {
-            // No count-in (or already cleared before this appeared) → anchor now; else wait, above.
-            if engine.automatorCountdown == nil { anchorToDownbeat() }
-        }
+        .onChange(of: engine.currentBeat, initial: true) { _, beat in walk.hear(beat) }
         .accessibilityElement(children: .contain)
     }
 
-    /// Pin the shared origin to the beat the count-in clears (or on appear when there is none), so the
-    /// chord hold and strum wrap both measure from the first musical downbeat. Idempotent.
-    private func anchorToDownbeat() {
-        guard originBeat == nil else { return }
-        let beat = max(0, engine.currentBeat)
-        originBeat = beat
-        anchoredBeat = beat
-        beatOnset = .now
-    }
-
-    // MARK: - Strum surface (borrows `StrummingLaneView`'s sub-beat interpolation, same origin)
+    // MARK: - Strum surface
 
     @ViewBuilder
     private var strumSurface: some View {
@@ -87,16 +59,9 @@ struct StrumChordsView: View {
         }
     }
 
-    /// The continuous beat position at `now` relative to the shared origin, then the strum pattern's
-    /// active slot for it. `nil` before the origin is anchored — `activeSlotIndex` handles the rest.
+    /// The strum pattern's slot sounding at `now`, where the run has got to.
     private func activeSlot(at now: Date) -> Int? {
-        guard let origin = originBeat else { return nil }
-        let secondsPerBeat = 60.0 / Double(max(1, engine.bpm))
-        let fraction = engine.isPlaying
-            ? min(1, max(0, now.timeIntervalSince(beatOnset) / secondsPerBeat))
-            : 0
-        let beatPosition = Double(anchoredBeat - origin) + fraction
-        return sheet.strumPattern.activeSlotIndex(atBeat: beatPosition)
+        walk.position(at: now, in: engine).flatMap(sheet.strumPattern.activeSlotIndex(atBeat:))
     }
 }
 
