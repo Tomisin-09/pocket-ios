@@ -1,20 +1,21 @@
 import SwiftUI
 
-/// The card a drill's shape stands in before a run: its name, **Edit shape** where the shape can be edited, and
-/// the shape. The header carries the edit action so it sits with the board rather than taking a full-width button
-/// under it (ADR 0077): it's passed on an exercise's own screen, and `nil` in a routine, where an exercise is
-/// tempo-only.
+/// The card a drill's shape stands in before a run: its name, **Hear** and **Edit shape**, and the shape. The header
+/// carries both so they sit with the board rather than taking a full-width button under it (ADR 0077). Edit shape is
+/// passed on an exercise's own screen, and `nil` in a routine, where an exercise is tempo-only. Hear is passed in both
+/// (ADR 0414 D3), and `nil` where a drill is only looked at.
 ///
 /// In two panes on an iPad the card is larger, and stays while the run plays (`RunShapeCardFrame`).
 struct TemplatePreviewCard<Content: View>: View {
     let title: String
     var editShape: (() -> Void)?
+    var hear: ShapeCardHear?
     @ViewBuilder let content: Content
     @Environment(\.runShapeSize) private var size
 
     var body: some View {
         VStack(spacing: size.isInPanes ? RunShapeCardStyle.titleSpacing : 8) {
-            ShapeCardTitle(title: title, editShape: editShape)
+            ShapeCardTitle(title: title, editShape: editShape, hear: hear)
             content
         }
         .padding(size.isInPanes ? RunPanes.cardPadding : 14)
@@ -31,37 +32,82 @@ enum RunShapeCardStyle {
     static let titleSpacing = RunPanes.cardTitle - titleRow
 }
 
-/// The card's name, and **Edit shape** beside it.
+/// What a card's **Hear** plays (ADR 0414 D3): one pass of a drill, or a progression's chords in turn.
+struct ShapeCardHear {
+    let player: HearPlayer
+    /// What it plays, for VoiceOver, after *Hear*: "the run", "the chords".
+    let what: String
+    let hint: String
+    var isEnabled = true
+    /// Tap to play, tap to stop.
+    let toggle: @MainActor () -> Void
+}
+
+/// The card's name, and **Hear** and **Edit shape** beside it. Where they don't fit on one line, at the largest text
+/// sizes, the buttons go under the name, and under each other: beside it, all three broke in the middle of a word.
 private struct ShapeCardTitle: View {
     let title: String
     var editShape: (() -> Void)?
+    var hear: ShapeCardHear?
     @Environment(\.runShapeSize) private var size
 
     /// A step up in two panes, which is read from further away.
     private var font: Font { .futura(size.isInPanes ? .footnote : .caption, weight: .semibold) }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(font)
-                .foregroundStyle(PocketColor.textSecondary)
-            Spacer(minLength: 8)
-            if let editShape {
-                Button {
-                    editShape()
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "slider.horizontal.3")
-                        Text("Edit shape")
+        Group {
+            if hear == nil, editShape == nil {
+                name.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                LabeledControlRow(spacing: 8, stacksWhenTight: true) {
+                    name
+                } control: {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 16) { buttons }
+                        VStack(alignment: .leading, spacing: 8) { buttons }
                     }
-                    .font(font)
-                    .foregroundStyle(PocketColor.practice)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Edit the shape of this exercise")
             }
         }
         .frame(minHeight: size.isInPanes ? RunShapeCardStyle.titleRow : nil)
+    }
+
+    private var name: some View {
+        Text(title)
+            .font(font)
+            .foregroundStyle(PocketColor.textSecondary)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if let hear {
+            let isPlaying = hear.player.isPlaying
+            button(isPlaying ? "Stop" : "Hear", icon: isPlaying ? "stop.fill" : "speaker.wave.2.fill",
+                   action: hear.toggle)
+                .disabled(!hear.isEnabled)
+                .opacity(hear.isEnabled ? 1 : 0.35)
+                .accessibilityLabel(isPlaying ? "Stop" : "Hear \(hear.what)")
+                .accessibilityHint(isPlaying ? "Stops \(hear.what)" : hear.hint)
+                // Edit shape's sheet leaves this screen in the accessibility tree, with a Hear of its own over it.
+                .accessibilityIdentifier("shapeCard.hear")
+        }
+        if let editShape {
+            button("Edit shape", icon: "slider.horizontal.3") { editShape() }
+                .accessibilityLabel("Edit the shape of this exercise")
+        }
+    }
+
+    /// One look for both, and more to tap than the words: they're as small as the card's name.
+    private func button(_ words: String, icon: String, action: @escaping @MainActor () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                Text(words)
+            }
+            .font(font)
+            .foregroundStyle(PocketColor.practice)
+            .contentShape(Rectangle().inset(by: -8))
+        }
+        .buttonStyle(.plain)
     }
 }
 

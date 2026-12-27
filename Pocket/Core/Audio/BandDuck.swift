@@ -7,6 +7,8 @@ import Foundation
 /// bury the playing, so they turn down 10 dB, about half as loud to the ear, and are still there to play
 /// against. Through headphones the microphone can't hear them, so nothing changes.
 ///
+/// A song's audio turns down the same way under a take on a loop (ADR 0414 D1).
+///
 /// Pure, so the rule is tested without a session.
 enum BandDuck {
 
@@ -26,4 +28,10 @@ enum BandDuck {
     static let steps = 10
     /// How long it takes.
     static let seconds = 0.3
+}
+
+extension RecordingController {
+    /// What plays under this controller's take is multiplied by: turned down while it records through a
+    /// speaker, else 1.
+    var backingGain: Float { BandDuck.gain(recording: isRecording, route: route) }
 }

@@ -99,8 +99,7 @@ extension LoopRunView {
         // If a take is armed, begin capture **before** playback starts, so the session flips to
         // `.playAndRecord` with no audio in flight (no mid-play glitch — device feedback 2026-07-17).
         // The count-in has already run, so the take is the playing only, not the lead-in.
-        recorder.beginArmedTake()
-        model.start(ramp: routine)
+        LoopTransport.start(model, ramp: routine, recorder: recorder)
         haptic(.medium)
     }
 

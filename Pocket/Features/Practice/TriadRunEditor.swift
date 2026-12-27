@@ -157,7 +157,7 @@ struct TriadRunEditor: View {
     }
 
     private var progressionMenu: some View {
-        Menu {
+        EditorMenu(value: run.playedProgression?.name ?? "", tint: tint, isAnyLength: true) {
             Section("Built in") {
                 ForEach(ProgressionTemplate.catalog) { template in
                     progressionButton(name: template.displayTitle, detail: template.detail, steps: template.steps)
@@ -171,15 +171,6 @@ struct TriadRunEditor: View {
                     }
                 }
             }
-        } label: {
-            HStack(spacing: 4) {
-                Text(run.playedProgression?.name ?? "")
-                    .lineLimit(1)
-                Image(systemName: "chevron.up.chevron.down")
-                    .imageScale(.small)
-            }
-            .font(.futura(.subheadline))
-            .foregroundStyle(tint)
         }
         .accessibilityLabel("Progression")
         .accessibilityValue(run.playedProgression?.name ?? "")

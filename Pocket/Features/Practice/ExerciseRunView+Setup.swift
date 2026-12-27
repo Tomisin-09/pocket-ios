@@ -13,9 +13,9 @@ extension ExerciseRunView {
                 if let pattern = exercise.strumPattern {
                     StrumPatternPreview(pattern: pattern, editShape: editShapeAction)
                 } else if let drill = exercise.fretboardDrill {
-                    FretboardExercisePreview(drill: drill, editShape: editShapeAction)
+                    FretboardExercisePreview(drill: drill, editShape: editShapeAction, player: hear)
                 } else if let progression = exercise.chordProgression {
-                    ChordProgressionPreview(progression: progression, editShape: editShapeAction)
+                    ChordProgressionPreview(progression: progression, editShape: editShapeAction, player: hear)
                 } else if let sheet = exercise.strumChordSheet {
                     StrumChordsPreview(sheet: sheet, editShape: editShapeAction)
                 }

@@ -57,6 +57,50 @@ final class RunShapeCardTests: XCTestCase {
               before: StrumChordsPreview(sheet: sheet, editShape: {}), "Strum & chords")
     }
 
+    /// **Hear** beside Edit shape (ADR 0414 D3) takes no height of its own, in two panes or on a phone.
+    func testHearLeavesTheCardAsTallAsItWas() {
+        let player = HearPlayer()
+        let progression = StrumChordSheet.popGroove.chordProgression
+        XCTAssertEqual(height(FretboardExercisePreview(drill: .spiderWalk, editShape: {}, player: player)),
+                       height(FretboardExercisePreview(drill: .spiderWalk, editShape: {})), accuracy: 0.5)
+        XCTAssertEqual(height(ChordProgressionPreview(progression: progression, editShape: {}, player: player)),
+                       height(ChordProgressionPreview(progression: progression, editShape: {})), accuracy: 0.5)
+        let phone = CGSize(width: 354, height: 2000)
+        XCTAssertEqual(
+            UIHostingController(rootView: FretboardExercisePreview(drill: .spiderWalk, editShape: {}, player: player))
+                .sizeThatFits(in: phone).height,
+            UIHostingController(rootView: FretboardExercisePreview(drill: .spiderWalk, editShape: {}))
+                .sizeThatFits(in: phone).height, accuracy: 0.5)
+    }
+
+    /// At every text size each card keeps to the width it's given, down to the smallest phone's, and so does a strumming
+    /// pattern of any length: a card wider than the phone pushed the whole run off both its sides (ADR 0414 D5).
+    func testNoCardIsWiderThanTheScreenAtAnyTextSize() {
+        let sheet = StrumChordSheet.popGroove
+        let player = HearPlayer()
+        // The finest resolution in 4/4, 6/8 and 12/8.
+        let dense = [4, 6, 12].map { StrumPattern.folk.resized(slotsPerBeat: 4, beatsPerBar: $0) }
+        for screen in [320, 375, 402] as [CGFloat] {
+            let width = screen - 2 * RunPanes.margin
+            for typeSize in DynamicTypeSize.allCases {
+                func check(_ card: some View, _ what: String, line: UInt = #line) {
+                    let host = UIHostingController(rootView: card.environment(\.dynamicTypeSize, typeSize))
+                    let size = host.sizeThatFits(in: CGSize(width: width, height: 4000))
+                    // Within a point: a row of cells is rounded up to whole pixels one by one.
+                    XCTAssertLessThanOrEqual(size.width, width + 1, "\(what), \(typeSize), \(screen)", line: line)
+                }
+                check(FretboardExercisePreview(drill: .spiderWalk, editShape: {}, player: player), "Fretboard")
+                check(StrumPatternPreview(pattern: .folk, editShape: {}), "Strum pattern")
+                for pattern in dense {
+                    check(StrumPatternPreview(pattern: pattern, editShape: {}), "\(pattern.slotCount) strokes")
+                }
+                check(ChordProgressionPreview(progression: sheet.chordProgression, editShape: {}, player: player),
+                      "Chord progression")
+                check(StrumChordsPreview(sheet: sheet, editShape: {}), "Strum & chords")
+            }
+        }
+    }
+
     /// Under the band's chord card the shape's card has no title and no line, and the two together are what
     /// `RunPanes` leaves room for.
     func testTheChordCardIsAsTallAsCounted() throws {

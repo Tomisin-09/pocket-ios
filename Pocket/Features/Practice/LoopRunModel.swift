@@ -27,7 +27,7 @@ final class LoopRunModel {
     }
 
     private let region: Region
-    private let engine = PracticeAudioEngine()
+    let engine = PracticeAudioEngine()      // internal so a test can read it
 
     private(set) var transport: Transport = .stopped
     /// Completed loop passes this run — the ramp's interval clock (one pass = one step). Read from
@@ -336,9 +336,13 @@ final class LoopRunModel {
         pushNowPlaying()
     }
 
+    /// Turn the song down under a take, or back up (ADR 0414 D1).
+    func setSongDuck(_ gain: Float) { engine.setSongDuck(gain) }
+
     /// End the run: stop the audio, release the session, and reset to setup.
     func stop() {
         engine.stop()
+        engine.setSongDuck(1)           // a take never outlives the audio it's played over
         transport = .stopped
         elapsedReps = 0
         ramp = nil

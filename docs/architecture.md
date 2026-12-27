@@ -466,7 +466,13 @@ the WAV against the cut's provenance and the encoded length against the WAV's. W
 through a speaker, `BandDuck` (pure) turns the drone and the chords down 10 dB (`duck` on
 `MetronomeDrone` and `MetronomeChords`, multiplying each one's level); the engine keeps the value in
 `bandDuck` and applies it as each play stretch begins, so a take ending at Stop doesn't lift the
-drone's fade-out (ADR 0360 D2).
+drone's fade-out (ADR 0360 D2). Every host reads the rule from the controller recording the take
+(`RecordingController.backingGain`). **A loop's song reads it too** (ADR 0414 D1): `PracticeAudioEngine` has a
+mixer of the song's own, `songLevel`, between the time stretch and the main mixer, because the main mixer carries
+the in-song click and Apple doesn't promise a player node's volume through an effect. `setSongDuck` moves it at
+once while stopped and over `BandDuck.seconds` while playing. `LoopTransport.toggle` and
+`LoopRunView.commitAndStart` set it before the song sounds, and an `onChange` of `backingGain` lifts it when a
+take ends and the loop plays on.
 
 **The bar the screen shows is the bar heard** (ADR 0363 D8). `ChordSchedule.bar` moves on as the fill
 passes a downbeat, which is up to the look-ahead (768 ms asleep) before it sounds, so nothing on screen
@@ -555,14 +561,20 @@ opened on the first tap rather than as its screen appears, so an editor that's o
 the session from the player's music. It reports `startedAt`, from `QuizGuitar.heard(_:)`, when the placed
 phrase starts to be heard, and the board's walk starts there. It closes, for good, when its screen goes or
 the app reaches the background (`closesWhenUnseen`) and when an `AudioInterruptionObserver` reports a cut
-(ADR 0323); it claims no lock screen (amending ADR 0303 D1). Two surfaces hold one:
+(ADR 0323); it claims no lock screen (amending ADR 0303 D1). Three surfaces hold one:
 - the exercise editors' bar, `FretboardDisplayOptionsBar`, outside the two layouts `LabeledControlRow`
   measures, with `FretboardHearButton` inside reading it. It plays `GuitarPhrase.drill(_:bpm:)`: each slot
   picked on its beat and **held** (`Pick.held`: the score sets no ring time, so a lift or the string struck
   again ends it) for as long as it's written; a lift as the next string is picked, at a rest and at the
   pass's end; ties held on; bends at their landing fret; Together slots strummed. The guitar's neck only,
   by `FretboardDrill.editorOpenMidi`. `hearsAlong` keeps the walk's token and the sound together: Watch or a
-  changed drill stops the sound, and a stop clears the walk it started;
+  changed drill stops the sound, and a stop clears the walk it started. One pass is `FretboardDrill.onePass`
+  (ADR 0414 D2): the run's cycle and then its `homeSlots`, transient like `chords`, which each recipe's expansion
+  works out as the slots it would add if it rested (0367 D2);
+- the exercise run screen, whose player its card reads (`ShapeCardHear`, drawn beside *Edit shape* by
+  `ShapeCardTitle`, ADR 0414 D3). A chord exercise's plays `GuitarPhrase.shapes`, its diagrams strummed in turn, and
+  lights each from `startedAt`. `hearTakesTurns` stops it for a sheet over the card and for the last take played
+  back in the right pane, and `commitAndStart` before the take arms;
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 

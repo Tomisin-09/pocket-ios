@@ -31,6 +31,24 @@ final class MetronomeBandTests: XCTestCase {
         }
     }
 
+    /// A name is left out where it would run into the next (ADR 0414 D5). At the usual size that's *Larghetto* alone,
+    /// 47 points of it in the 48 before *Adagio*.
+    func testANameIsLeftOutWhereItWouldRunIntoTheNext() throws {
+        let starts = TempoMarking.starts
+        let usual = UITraitCollection(preferredContentSizeCategory: .large)
+        let size = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: usual).pointSize
+        let font = try XCTUnwrap(UIFont(name: "Futura-Medium", size: size))
+        let leftOut = starts.indices.filter { index in
+            let width = NSString(string: starts[index].marking.name).size(withAttributes: [.font: font]).width
+            let next = index + 1 < starts.count ? starts[index + 1].from : nil
+            return !TempoTape.nameFits(width: width, from: starts[index].from, next: next)
+        }
+        XCTAssertEqual(leftOut.map { starts[$0].marking }, [.larghetto])
+        XCTAssertTrue(TempoTape.nameFits(width: 500, from: 200, next: nil), "nothing after the last to run into")
+        XCTAssertTrue(TempoTape.nameFits(width: 74, from: 60, next: 70))
+        XCTAssertFalse(TempoTape.nameFits(width: 75, from: 60, next: 70), "no room between the two")
+    }
+
     // MARK: - The Ramp tile (D3, D4)
 
     func testTheRampTileSaysItsStepIntervalAndLimit() {

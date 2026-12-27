@@ -54,25 +54,6 @@ that test with eight `yes > /dev/null` burners going, then `xcrun simctl spawn <
 "Pocket" AND subsystem == "com.apple.UIKit" AND category == "ObservationTracking"'`. On a Mac short of memory eight burners
 stop the app launching at all: four are enough to slow it. Then Instruments on the phone, before calling it a device problem.
 
-## The keyboard's ✓ covers *Update* on a song's notes (found 2026-12-23, on main)
-
-While you type a song's notes in *Song details*, *Cancel* and *Update* sit just above the keyboard, and the
-floating ✓ (ADR 0223 D1) lies over the right half of *Update*. A tap there only puts the keyboard away, so it
-takes a second one to save. Seen on the iPhone 17 at the usual text size; it has been like this since the ✓ came
-in. `scrollsIntoViewWhenFocused` lifts the field clear of the keyboard, but not the row under it.
-`SongNotesUITests` puts the keyboard away first. Other forms with a button beside the ✓ haven't been checked.
-
-## Two small things in how a screen lines up (found 2026-12-26, on main)
-
-Seen on the iPad's pictures. Both are on a phone too, and neither is fixed.
-
-- **A sent progression's chords don't line up.** In *Add this progression?* the chord held for *2 bars* has one more line under it, and
-  the grid centres each row, so its diagram stands higher than its neighbours'. `SentProgressionCard`'s `GridItem` wants
-  `alignment: .top`.
-- **On the tempo ruler *Larghetto* runs into *Adagio*.** They begin 6 BPM apart, 48 points, and *Larghetto* ends 0.9 points before
-  *Adagio* starts, so whenever both are in view they read as one word. At a larger text size they overlap. It's the one pair that does:
-  every other name has at least 30 points to spare. `TempoTape` could leave out a name the next one crowds.
-
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -88,9 +69,8 @@ control doesn't fit beside it. A disclosure header puts its summary under its ti
 sheet. The same shots showed five more faults, also older. Each wants a look at AX5 on the SE too:
 Futura scales with Dynamic Type, so the smallest phone is the tightest case.
 
-- **The run screen's fretboard card breaks its title mid-word** (*Fretbo/ard*, *Edit shap/e*), and the
-  string letters down its side crowd together. The editors' boards crowd their string letters the same
-  way.
+- **The string letters down the side of the run screen's fretboard crowd together**, and the editors' boards'
+  do the same. (The card's title and buttons broke mid-word too, until ADR 0414 stacked them.)
 - **The staircase's phase labels truncate** to *re… b…*.
 - **The Practice Settings row sits under the floating Start training bar** on the run screen. A UI
   test's tap on the row failed until the screen was swiped up.
@@ -620,23 +600,22 @@ the drone instrument, dates, fee and credit.
 - **Takes with the backing mixed in.** That needs an input tap plus latency compensation, which was
   turned down for 1.4.
 
-## A bass arpeggio's Octaves row does nothing (found 2026-12-04, building ADR 0338)
+## An exercise plays its own notes while it runs (agreed 2026-12-26, for right after 1.7)
 
-`ArpeggioRunEditor` shows **Octaves** on a bass drill, but `ArpeggioRun.bassSequence` plays the two-octave
-`BassNeckLayout` box whatever it says (ADR 0116 folded octaves into the box), so 1 and 2 play the same.
-ADR 0338 left it alone and kept *Which octave* off bass arpeggios for the same reason. **Options, none
-chosen:** hide Octaves on a bass arpeggio, or make it trim the box as a bass scale's does (which would
-change saved bass arpeggios set to 1). Tomisin's call.
+Tomisin: *"Should we also consider adding the hear feature into exercises for example hearing the notes in a scale
+exercise?"* Hear plays a drill once, at the board's pace, before you start (ADR 0414 D3). This is the notes under the run
+itself: a scale, an arpeggio or triads played on the recorded guitar at the run's tempo, as the ramp climbs.
 
-## A strum drill's run screen is cut off at the largest text size (found 2026-12-13, building ADR 0365)
+What was agreed: a **part under Backing**, beside *The drill's chords* (ADR 0369), off until it's turned on, kept with the
+exercise. It isn't Hear left running, since Hear has an engine and a clock of its own and would drift from the click.
 
-At the largest accessibility text size on the iPhone 17, a strum drill's run screen is wider than the
-phone and cut off on both sides. *Strum pattern*, *Practice Settings* and the Backing row each lose their
-first letters. Alternate Picking's screen, with the same sections and no strum lane, fits. So the
-likeliest cause is the lane's row of arrows, which can't shrink, setting the width. ADR 0365 didn't touch
-`StrumPatternPreview`, so it was there before. **Likely fix, not yet tried:** let the arrows shrink, or
-cap their text size as ADR 0363 capped the chord card's, then check the SE at that size. It needs a
-small branch of its own.
+- **What it's built on:** the band's own path. `NotesFeed<Schedule>` places notes on the click's timeline, and the drill's
+  slots are already in beats. The drill's chords were 792 lines of app code across 43 files (ADR 0368's branch), so this is about
+  that size.
+- **To settle first:** what it does over a drill's chords, both at once; whether it plays the count-in (the band waits it out,
+  ADR 0360 D1); whether a take turns it down (it should, as the chords do); and how short a note is worth picking at a fast
+  tempo.
+- **Guitar only**, until there are bass recordings.
 
 ## iPhone Duo, iPad and sync (raised 2026-11-28; the iPad is in 1.7, ADR 0413)
 

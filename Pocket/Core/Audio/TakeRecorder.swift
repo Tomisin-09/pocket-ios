@@ -124,3 +124,14 @@ final class TakeRecorder {
         elapsed = recorder.currentTime
     }
 }
+
+extension RecordingController {
+    /// Takes shorter than this are treated as an accidental run — discarded, file and all.
+    static let minTakeDuration: TimeInterval = 0.5
+
+    /// Whether a take of `duration` is worth keeping. The pure half of the discard rule, split out
+    /// because this is the exact line that deleted real playing when `TakeRecorder` was reporting a
+    /// duration of `0` for a take the system had stopped (device pass 2026-08-05). The fix is that
+    /// the duration is now honest; this policy is unchanged, and now pinned by a test.
+    static func keepsTake(duration: TimeInterval) -> Bool { duration >= minTakeDuration }
+}

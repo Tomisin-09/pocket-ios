@@ -14,8 +14,16 @@ enum LoopTransport {
             player.toggle()
         } else {
             recorder?.beginArmedTake()
+            player.setSongDuck(recorder?.backingGain ?? 1)      // before anything sounds (ADR 0414 D1)
             player.toggle()
         }
+    }
+
+    /// The loop trainer's Start: the same, for a run with a ramp to climb.
+    static func start(_ run: LoopRunModel, ramp: CommandRamp, recorder: RecordingController) {
+        recorder.beginArmedTake()
+        run.setSongDuck(recorder.backingGain)
+        run.start(ramp: ramp)
     }
 }
 

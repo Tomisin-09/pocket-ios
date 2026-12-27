@@ -40,4 +40,26 @@ final class OneOctaveUITests: UITestCase {
         octaves.buttons["2"].tap()
         XCTAssertTrue(which.waitForNonExistence(timeout: Self.uiTimeout), "Which octave stayed at two octaves")
     }
+
+    /// A bass arpeggio plays its two octaves whatever this said, so it isn't asked (ADR 0414 D5).
+    @MainActor
+    func testABassArpeggioHasNoOctavesToChoose() {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        let bass = app.buttons["Bass"].firstMatch
+        XCTAssertTrue(bass.waitForExistence(timeout: Self.uiTimeout), "Guitar/Bass control missing")
+        bass.tap()
+        chooseTemplate("arpeggios", in: app)
+        let advanced = app.buttons["Advanced"]
+        XCTAssertTrue(findByScrolling(advanced, in: app), "New arpeggios has no Advanced")
+        XCTAssertTrue(scrollIntoReach(advanced, in: app), "Advanced not reachable by scrolling")
+        advanced.tap()
+
+        // The rows on both sides of where it would be are built, so it isn't only waiting to be scrolled to.
+        let upAndBack = app.switches["Up and back"]
+        XCTAssertTrue(upAndBack.waitForExistence(timeout: Self.uiTimeout), "Advanced didn't open")
+        XCTAssertTrue(scrollIntoReach(upAndBack, in: app), "Up and back not reachable by scrolling")
+        XCTAssertTrue(app.buttons["Arpeggio rhythm"].exists, "Rhythm has scrolled away, so this proves nothing")
+        XCTAssertFalse(app.segmentedControls["editor.octaves"].exists, "a bass arpeggio is asked for its octaves")
+    }
 }

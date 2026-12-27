@@ -24,7 +24,8 @@ final class ContinuousLoopPlayer {
     static let maxPercent = 150
     static let step = 5
 
-    private let model: LoopRunModel
+    /// Not private: a test reads how loud the song is through it (`SongDuckTests`).
+    let model: LoopRunModel
     /// Live playback tempo as integer percent-of-original — **adjustable** while sounding (ADR 0104
     /// / 0135 B3). Slowing to internalise is the point in ear training; in improvise it's a comfort
     /// setting, which is why neither mode records it as an achievement.
@@ -99,6 +100,9 @@ final class ContinuousLoopPlayer {
 
     var canShiftDown: Bool { keyShift > KeyShift.sessionRange(song: songShift).lowerBound }
     var canShiftUp: Bool { keyShift < KeyShift.sessionRange(song: songShift).upperBound }
+
+    /// Turn the loop down while a take records it through a speaker, or back up (ADR 0414 D1).
+    func setSongDuck(_ gain: Float) { model.setSongDuck(gain) }
 
     /// Whether audio is cycling — drives the play/stop glyph.
     var isPlaying: Bool { model.isRunning }

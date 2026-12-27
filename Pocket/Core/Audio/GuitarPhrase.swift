@@ -90,9 +90,15 @@ struct GuitarPhrase: Equatable, Sendable {
     /// gives them.
     static func progression(roots chords: [(root: Int, quality: ChordGrip.Quality)],
                             every seconds: Double = chordSeconds) -> GuitarPhrase {
+        shapes(chords.map { ProgressionResolver.shape(root: $0.root, quality: $0.quality).frets }, every: seconds)
+    }
+
+    /// Shapes strummed one after another, each as it's drawn, as a chord exercise's Hear plays its chords
+    /// (ADR 0414 D3): frets high e first, `nil` where a string is left out.
+    static func shapes(_ shapes: [[Int?]], every seconds: Double = chordSeconds) -> GuitarPhrase {
         var phrase = GuitarPhrase()
-        for (index, step) in chords.enumerated() {
-            let strum = chord(root: step.root, quality: step.quality)
+        for (index, frets) in shapes.enumerated() {
+            let strum = shape(frets)
             let downbeat = Double(index) * seconds
             let sounding = Set(strum.picks.map(\.spot.string))
             let leftOut = ChordVoicing.openMidi.indices.filter { !sounding.contains($0) }
@@ -151,6 +157,7 @@ struct GuitarPhrase: Equatable, Sendable {
     /// rest and the end of the pass; picked again on its own string, it's struck again. A tie holds the note
     /// before it on, unpicked. A bend sounds where it lands, the note it's named as, since a recording can't
     /// be bent; vibrato and the joins into a note (hammer-on, pull-off, slide) are picked like any note.
+    /// An up-and-back run ends on the note it started from (`FretboardDrill.onePass`, ADR 0414 D2).
     /// Nothing for a drill on another neck than the guitar's.
     static func drill(_ drill: FretboardDrill, bpm: Int) -> GuitarPhrase {
         guard drill.editorOpenMidi == FretboardDrill.guitarOpenMidi else { return GuitarPhrase() }
@@ -158,8 +165,8 @@ struct GuitarPhrase: Equatable, Sendable {
         var phrase = GuitarPhrase()
         var ringing: [Int] = []
         var holdable: FretNote?
-        for index in drill.notes.indices {
-            let time = drill.beatOffset(ofNote: index) * beat
+        for (step, index) in drill.onePass.enumerated() {
+            let time = drill.beatOffset(ofNote: step) * beat
             let notes = drill.sounding(at: index)
             if notes.count == 1, let note = notes.first, note.tied == true,
                holdable?.string == note.string, holdable?.fret == note.fret {
@@ -175,7 +182,7 @@ struct GuitarPhrase: Equatable, Sendable {
             phrase = phrase.then((spots.count == 1 ? note(first) : strum(spots)).holding, after: time)
         }
         if !ringing.isEmpty {
-            phrase.lifts.append(Lift(strings: ringing, time: drill.lengthInBeats * beat))
+            phrase.lifts.append(Lift(strings: ringing, time: drill.onePassInBeats * beat))
         }
         return phrase
     }

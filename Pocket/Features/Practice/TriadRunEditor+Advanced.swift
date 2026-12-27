@@ -42,20 +42,12 @@ extension TriadRunEditor {
         }
     }
 
-    /// A menu around a picker, so the value reads in Futura like `RhythmRow`'s.
     var climbRow: some View {
         LabeledMenuRow(label: "Climb in") {
-            Menu {
+            EditorMenu(value: TriadRun.inversionName(run.climbInversion), tint: tint) {
                 Picker("Climb in", selection: binding(\.climbInversion)) {
                     ForEach(0..<3) { Text(TriadRun.inversionName($0)).tag($0) }
                 }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(TriadRun.inversionName(run.climbInversion))
-                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
-                }
-                .font(.futura(.subheadline))
-                .foregroundStyle(tint)
             }
             .accessibilityLabel("Climb in")
             .accessibilityValue(TriadRun.inversionName(run.climbInversion))

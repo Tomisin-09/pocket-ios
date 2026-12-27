@@ -346,8 +346,9 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
   walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. **Hear** plays one pass on a
   guitar at that pace, the board walking with it from the first note, each note held for as long as it's
-  written. It reads **Stop** while it plays, and stops for good when you leave the editor, change the
-  drill or leave the app. A bass exercise has no **Hear** yet. Each jump from one note to the next shows
+  written. With **Up and back** on, it ends on the note it started from. It reads **Stop** while it
+  plays, and stops for good when you leave the editor, change the drill or leave the app. A bass
+  exercise has no **Hear** yet. Each jump from one note to the next shows
   as a small arrow pointing the way your hand goes, left off where two notes are too close for one;
   **Arrows between notes** in **Display** turns them off, here and on the run screen.
   A **Legato** drill works out its own hammer-ons and pull-offs: the first note on each string is
@@ -382,7 +383,7 @@ A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octave
 At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
 **Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
 does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
-has the choice: a bass arpeggio always plays its two octaves.
+has the choice: a bass arpeggio always plays its two octaves, so it has no **Octaves**.
 
 Every generated run has **Repeats** under **Up and back**: in **Movement** for a picking run, and
 under **Advanced** for a scale, an arpeggio or a triads run. It says how the run comes round. **Straight on**, where a new
@@ -445,6 +446,14 @@ you can swap, re-time or move like any other. If the drill already has chords, i
 
 **Create** saves it and drops you straight onto its run screen, so making a drill and playing it are
 one move.
+
+### Hearing it
+
+Open a drill on the guitar's neck and its card has **Hear**, beside **Edit shape**. It plays what the card
+shows once through on a guitar, with the board walking along, at the pace under the board and not the
+drill's tempo. On a chord drill it strums each chord in turn and lights the one you're hearing. Tap
+**Stop** to end it early; starting the drill or opening anything over it ends it too. In a routine it's
+there until you press Start. Bass drills and strumming patterns don't have it.
 
 ### Changing it later
 

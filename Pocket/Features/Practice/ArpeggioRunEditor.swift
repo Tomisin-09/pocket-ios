@@ -78,10 +78,12 @@ struct ArpeggioRunEditor: View {
     /// is a row of the editor's `Section`, under the header in `body`.
     @ViewBuilder private var advancedRows: some View {
         RhythmRow(notesPerBeat: subdivisionBinding, accessibilityLabel: "Arpeggio rhythm", tint: tint)
-        octavesRow
-        // Which octave of the box one octave plays (ADR 0338). A bass arpeggio plays its two-octave box
-        // whatever Octaves says, so it has no octave to choose.
-        if instrument == .guitar, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
+        // A bass arpeggio plays its two-octave box whatever Octaves says (ADR 0116), so it has none to choose
+        // (ADR 0414 D5), nor which octave one plays (ADR 0338).
+        if instrument == .guitar {
+            octavesRow
+            if run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
+        }
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
@@ -106,7 +108,9 @@ struct ArpeggioRunEditor: View {
     /// The rhythm, then only what differs from the defaults — see `ScaleRunEditor.advancedSummary`.
     private var advancedSummary: [String] {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
-        if run.octaves == 1 { parts.append(playsUpperOctave ? "Upper octave" : "1 octave") }
+        if instrument == .guitar, run.octaves == 1 {
+            parts.append(playsUpperOctave ? "Upper octave" : "1 octave")
+        }
         if !run.roundTrip { parts.append("One way") }
         if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         if !playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
@@ -131,16 +135,9 @@ struct ArpeggioRunEditor: View {
     // MARK: - Menus
 
     private var qualityPicker: some View {
-        Picker("Arpeggio", selection: qualityBinding) {
-            ForEach(ArpeggioQuality.pickerSections) { section in
-                Section(section.title) {
-                    ForEach(section.items) { quality in Text(quality.displayName).tag(quality) }
-                }
-            }
+        EditorMenu(value: run.quality.displayName, tint: tint) {
+            EditorMenuGroups(groups: ArpeggioQuality.pickerSections, choice: qualityBinding, name: \.displayName)
         }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .tint(tint)
         .accessibilityLabel("Arpeggio quality, \(run.quality.displayName)")
     }
 

@@ -93,7 +93,10 @@ jobs:
     # A backstop for a hung run, not a budget. Since ADR 0255 this job runs the unit tests only (the
     # UI tests moved to `ui-tests` below), and on main's last combined run the build and unit tests
     # took about 6 minutes of its 28. Was 60 while it carried the UI tests too.
-    timeout-minutes: 30
+    # Was 30, and on 2026-12-25 a run that passed took 29 on a slow runner; the next day's slowest took
+    # 27, and most take 11 to 23. 45 leaves a slow runner room as the unit tests grow. A hung run still
+    # stops (ADR 0414 D6).
+    timeout-minutes: 45
     steps:
       - name: Docs-only change
         if: needs.scope.outputs.docs_only == 'true'
@@ -256,7 +259,10 @@ jobs:
     # the end at 120 the first time and in the S classes the second. The suite was about to reach
     # 129 tests: at the 2026-12-08 runner's pace, 1.5 times the fast one, they come to about 150
     # minutes with the build and boot, so 180 covers them.
-    timeout-minutes: 180
+    # Was 180, raised before it was hit: in the week to 2026-12-26 runs that passed took up to 149
+    # minutes, so a runner a fifth slower than that one would have ended a good run. 240 covers one 1.6
+    # times as slow (ADR 0414 D6).
+    timeout-minutes: 240
     steps:
       - name: Tree already tested
         if: env.TESTED_BY != ''

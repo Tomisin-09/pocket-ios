@@ -299,6 +299,14 @@ extension ScaleRun {
     /// One cycle of notes (the group tags dropped) — the shape most callers and tests read.
     var sequence: [FretNote] { sequenceWithGroups.notes }
 
+    /// This run as it plays when it rests, which ends on its home note (ADR 0367 D2). What one pass of a
+    /// run going straight on still owes at its end (ADR 0414 D2).
+    var homing: ScaleRun {
+        var run = self
+        if !run.repeats.rests { run.repeats = .onBeatOne }
+        return run
+    }
+
     /// Expand into the evenly-gridded `FretboardDrill` the board plays. Carries the `rootPitchClass` so
     /// the renderer lights the tonic notes wherever they fall, and the per-note **box groups** so the
     /// board can focus the box being played on an extended diagonal (ADR 0083 S2b); a box or
@@ -314,6 +322,7 @@ extension ScaleRun {
                               rootPitchClass: rootPitchClass,
                               noteGroups: groups,
                               keySpelling: keySpelling)
+            .comingHome(resting: homing.sequence.count)
             .resting(repeats, beatsPerBar: beatsPerBar)
     }
 }

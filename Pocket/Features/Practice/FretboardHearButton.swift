@@ -36,15 +36,32 @@ struct FretboardHearButton: View {
 
     /// How long one pass of `drill` lasts at the pace its board walks (`FretboardDrillPreview.bpm(for:)`).
     nonisolated static func seconds(_ drill: FretboardDrill) -> Double {
-        drill.lengthInBeats * 60 / Double(max(1, FretboardDrillPreview.bpm(for: drill)))
+        drill.onePassInBeats * 60 / Double(max(1, FretboardDrillPreview.bpm(for: drill)))
     }
 
-    private func toggle() {
+    private func toggle() { player.toggle(drill) }
+}
+
+extension HearPlayer {
+    /// Tap to play one pass of `drill` at the pace its board walks, tap to stop: every fretboard Hear's.
+    func toggle(_ drill: FretboardDrill) {
         haptic(.light)
-        if player.isPlaying {
-            player.stop()
+        if isPlaying {
+            stop()
         } else {
-            player.play(.drill(drill, bpm: FretboardDrillPreview.bpm(for: drill)), lasting: Self.seconds(drill))
+            play(.drill(drill, bpm: FretboardDrillPreview.bpm(for: drill)), lasting: FretboardHearButton.seconds(drill))
+        }
+    }
+
+    /// The same for a chord exercise (ADR 0414 D3): each chord strummed as it's drawn, one after another, and
+    /// the last left to ring.
+    func toggle(_ progression: ChordProgression) {
+        haptic(.light)
+        if isPlaying {
+            stop()
+        } else {
+            let phrase = GuitarPhrase.shapes(progression.changes.map(\.voicing.frets))
+            play(phrase, lasting: ChordHearButton.rings(phrase))
         }
     }
 }
@@ -52,26 +69,36 @@ struct FretboardHearButton: View {
 extension View {
     /// Keep Hear and the board's walk together (ADR 0381): the walk starts as the sound is heard, and stops
     /// when the sound is stopped before its end. Watch restarting the walk, or the drill changing under it,
-    /// stops the sound, so the board never walks one thing while another plays.
-    func hearsAlong(_ player: HearPlayer, drill: FretboardDrill?, playToken: Binding<Date?>) -> some View {
+    /// stops the sound, so the board never walks one thing while another plays. No player, nothing to keep.
+    func hearsAlong(_ player: HearPlayer?, drill: FretboardDrill?, playToken: Binding<Date?>) -> some View {
         modifier(HearsAlong(player: player, drill: drill, playToken: playToken))
     }
 
     /// Close `player` as this view goes, and as the app goes to the background (ADR 0381 D4): Hear never
     /// plays on unseen, and it gives the sound back to the rest of the phone.
-    func closesWhenUnseen(_ player: HearPlayer) -> some View {
+    func closesWhenUnseen(_ player: HearPlayer?) -> some View {
         modifier(ClosesWhenUnseen(player: player))
     }
 }
 
+extension View {
+    /// On an exercise's own screen, **Hear** and a take played back take turns, and Hear stops for a sheet over its
+    /// card, which it would play on unseen behind (ADR 0414 D3).
+    func hearTakesTurns(_ hear: HearPlayer, with takes: TakePlayback, isCovered: Bool) -> some View {
+        onChange(of: hear.isPlaying) { _, plays in if plays { takes.stop() } }
+            .onChange(of: takes.isPlaying) { _, plays in if plays { hear.stop() } }
+            .onChange(of: isCovered) { _, covered in if covered { hear.stop() } }
+    }
+}
+
 private struct HearsAlong: ViewModifier {
-    let player: HearPlayer
+    let player: HearPlayer?
     let drill: FretboardDrill?
     @Binding var playToken: Date?
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: player.startedAt) { started, starts in
+            .onChange(of: player?.startedAt) { started, starts in
                 if let starts {
                     playToken = starts
                 } else if playToken == started {
@@ -79,24 +106,24 @@ private struct HearsAlong: ViewModifier {
                 }
             }
             .onChange(of: playToken) { _, token in
-                if let started = player.startedAt, token != started { player.stop() }
+                if let started = player?.startedAt, token != started { player?.stop() }
             }
             .onChange(of: drill) {
-                if player.isPlaying { player.stop() }
+                if player?.isPlaying == true { player?.stop() }
             }
             .closesWhenUnseen(player)
     }
 }
 
 private struct ClosesWhenUnseen: ViewModifier {
-    let player: HearPlayer
+    let player: HearPlayer?
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background { player.close() }
+                if phase == .background { player?.close() }
             }
-            .onDisappear { player.close() }
+            .onDisappear { player?.close() }
     }
 }

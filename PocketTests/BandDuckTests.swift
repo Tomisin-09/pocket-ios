@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import Pocket
 
@@ -9,6 +10,48 @@ final class BandDuckTests: XCTestCase {
         XCTAssertEqual(BandDuck.gain(recording: true, route: .speakerBleed), BandDuck.gain)
         XCTAssertEqual(BandDuck.gain(recording: true, route: .cleanIsolated), 1, "headphones: the mic can't hear it")
         XCTAssertEqual(BandDuck.gain(recording: false, route: .speakerBleed), 1, "no take, no change")
+    }
+
+    /// A song under a take on a loop reads the same rule (ADR 0414 D1), through the controller that records it.
+    @MainActor
+    func testNothingIsTurnedDownUntilATakeRecords() {
+        for (state, gain) in [(RecordingController.State.idle, Float(1)), (.armed, 1), (.recording, BandDuck.gain)] {
+            let recorder = RecordingController(state: state, readRoute: { .speakerBleed })
+            recorder.followRoute()
+            XCTAssertEqual(recorder.backingGain, gain, "\(state)")
+        }
+    }
+
+    /// Headphones come out and go in while a take rolls: what plays under it follows. *Clean take* is said of the whole
+    /// take, so one that was ever through a speaker isn't called that again.
+    @MainActor
+    func testHeadphonesInOrOutMidTakeAreFollowed() async {
+        var route = RecordingRoute.cleanIsolated
+        let recorder = RecordingController(state: .recording, readRoute: { route })
+        recorder.followRoute()
+        XCTAssertEqual(recorder.backingGain, 1)
+        XCTAssertTrue(recorder.isCleanTake)
+
+        route = .speakerBleed
+        await changesRoute { recorder.backingGain == BandDuck.gain }
+        XCTAssertEqual(recorder.backingGain, BandDuck.gain, "headphones out, and nothing turned down")
+        XCTAssertFalse(recorder.isCleanTake)
+
+        route = .cleanIsolated
+        await changesRoute { recorder.backingGain == 1 }
+        XCTAssertEqual(recorder.backingGain, 1, "headphones in, and it stayed down")
+        XCTAssertFalse(recorder.isCleanTake, "the room was in it before")
+    }
+
+    /// Posts what the system posts when the output changes, then waits for it to be heard: it's heard on the main queue,
+    /// which may be after the post returns.
+    @MainActor
+    private func changesRoute(until done: () -> Bool) async {
+        let reason = AVAudioSession.RouteChangeReason.newDeviceAvailable.rawValue
+        NotificationCenter.default.post(name: AVAudioSession.routeChangeNotification,
+                                        object: AVAudioSession.sharedInstance(),
+                                        userInfo: [AVAudioSessionRouteChangeReasonKey: reason])
+        for _ in 0..<100 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
     func testItTurnsDownTenDecibels() {

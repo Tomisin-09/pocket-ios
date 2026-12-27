@@ -18,13 +18,20 @@ struct StrumLane: View {
     /// (`RunShapeSize.laneScale`, ADR 0382 D4).
     var scale: CGFloat = 1
 
+    /// The lane keeps to the width it's given, whatever the text size and however many strokes (ADR 0414 D5): one
+    /// wider than the screen pushed the whole run off both its sides. So past a bar of sixteenths the arrows and the
+    /// gaps draw in, and with the largest text they stop growing while there's still room between them.
+    private var crowding: CGFloat { min(1, 16 / CGFloat(max(1, pattern.slotCount))) }
+    private var largestType: DynamicTypeSize { pattern.slotCount > 8 ? .xxxLarge : .accessibility2 }
+
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 5 * crowding) {
             ForEach(Array(pattern.slots.enumerated()), id: \.offset) { index, slot in
                 if index > 0, index % pattern.slotsPerBeat == 0 { beatSeparator }
                 slotCell(slot, isActive: index == activeIndex)
             }
         }
+        .dynamicTypeSize(...largestType)
         .frame(maxWidth: .infinity)
         .frame(height: RunShapeSize.phoneLane * scale)
     }
@@ -37,20 +44,21 @@ struct StrumLane: View {
     private func slotCell(_ slot: StrumSlot, isActive: Bool) -> some View {
         VStack(spacing: 0) {
             Text(">")
-                .font(.futura(.caption2, weight: .heavy, scaledBy: scale))
+                .font(.futura(.caption2, weight: .heavy, scaledBy: scale * crowding))
                 .opacity(slot.accented ? 1 : 0)
             if slot.isStroke {
                 Image(systemName: slot.symbolName)
-                    .font(.futura(.title3, weight: slot.accented ? .heavy : .semibold, scaledBy: scale))
+                    .font(.futura(.title3, weight: slot.accented ? .heavy : .semibold, scaledBy: scale * crowding))
             } else {
                 // A rest: a small dot the hand passes through without sounding.
                 Image(systemName: slot.symbolName)
-                    .font(.system(size: 6 * scale))
+                    .font(.system(size: 6 * scale * crowding))
             }
         }
         .foregroundStyle(color(for: slot, isActive: isActive))
         .scaleEffect((isActive ? 1.35 : 1.0) * (slot.accented ? 1.15 : 1.0))
-        .frame(maxWidth: .infinity)
+        // Narrower than its arrow if it has to be: the gaps beside it are room too.
+        .frame(minWidth: 0, maxWidth: .infinity)
         .animation(.easeOut(duration: 0.07), value: isActive)
     }
 

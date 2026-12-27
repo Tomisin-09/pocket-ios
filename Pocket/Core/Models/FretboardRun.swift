@@ -264,10 +264,14 @@ extension FretboardRun {
     /// `expanded(instrument:beatsPerBar:)`; this guitar overload defaults to 4/4 for previews and tests.
     func expanded(beatsPerBar: Int = 4) -> FretboardDrill {
         let (notes, passes) = sequenceWithPasses
+        var homing = self
+        if !homing.repeats.rests { homing.repeats = .onBeatOne }
         return FretboardDrill(notesPerBeat: notesPerBeat,
                               notes: notes.map { Optional($0) },
                               stringCount: 6,
                               noteGroups: passes)
+            // The last pass comes home to its own first note, as it does before a rest (ADR 0367 D2).
+            .comingHome(from: passes.firstIndex(of: passes.last ?? 0) ?? 0, resting: homing.sequence.count)
             .resting(repeats, beatsPerBar: beatsPerBar)
     }
 

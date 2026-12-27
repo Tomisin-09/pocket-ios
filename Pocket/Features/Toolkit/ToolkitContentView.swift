@@ -65,8 +65,9 @@ private struct SentProgressionCard: View {
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: chordWidth), spacing: 12)], alignment: .leading,
-                      spacing: 16) {
+            // Along the top: a chord held for more than a bar has a line more under it.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: chordWidth), spacing: 12, alignment: .top)],
+                      alignment: .leading, spacing: 16) {
                 ForEach(Array(payload.steps.enumerated()), id: \.offset) { _, step in
                     chord(step)
                 }

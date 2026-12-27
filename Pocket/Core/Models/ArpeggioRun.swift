@@ -295,7 +295,15 @@ extension ArpeggioRun {
                        stringCount: 6,
                        rootPitchClass: rootPitchClass,
                        keySpelling: keySpelling)
+            .comingHome(resting: homing.sequence.count)
             .resting(repeats, beatsPerBar: beatsPerBar)
+    }
+
+    /// As `ScaleRun.homing`.
+    var homing: ArpeggioRun {
+        var run = self
+        if !run.repeats.rests { run.repeats = .onBeatOne }
+        return run
     }
 }
 
@@ -314,6 +322,7 @@ extension ArpeggioRun {
                               rootPitchClass: rootPitchClass,
                               openMidi: instrument.engineOpenMidi,
                               keySpelling: keySpelling)
+            .comingHome(resting: homing.bassSequence(openMidi: instrument.engineOpenMidi).count)
             .resting(repeats, beatsPerBar: beatsPerBar)
     }
 

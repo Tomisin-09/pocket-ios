@@ -34,6 +34,28 @@ final class SongNotesUITests: UITestCase {
                       "Try again didn't save the notes and close the editor")
     }
 
+    /// Typing, *Update* stands clear of the keyboard's ✓, which lay over half of it and took the tap (ADR 0414 D5).
+    @MainActor
+    func testUpdateIsInReachWithTheKeyboardUp() {
+        let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument])
+        openSeededSong(in: app)
+        let heading = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Naming test,")).firstMatch
+        XCTAssertTrue(hold(heading, opening: app.navigationBars["Song details"]), "no Song details")
+        let words = Self.newWords("Kept while typing")
+        openEditor(in: app)
+        app.typeText(" " + words)
+
+        let update = app.buttons["Update"], checkmark = app.buttons["Dismiss keyboard"].firstMatch
+        XCTAssertTrue(checkmark.waitForExistence(timeout: Self.uiTimeout), "no ✓ over the keyboard")
+        XCTAssertTrue(settled(update), "the editor is still moving")
+        XCTAssertFalse(update.frame.intersects(checkmark.frame),
+                       "Update \(update.frame) is under the ✓ \(checkmark.frame)")
+        // Near its trailing end, where the ✓ used to be.
+        update.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(notes(holding: words, in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "Update didn't keep the notes")
+    }
+
     /// *Done* with the editor open would drop what's in it (ADR 0400), so it asks, and the sheet doesn't swipe away.
     @MainActor
     func testDoneAsksWithNotesHalfWritten() {
@@ -80,15 +102,22 @@ final class SongNotesUITests: UITestCase {
 
     private static func newWords(_ words: String) -> String { "\(words) \(Int.random(in: 10_000...99_999))" }
 
-    /// Opens the notes' editor, adds `words`, and puts the keyboard away: its ✓ floats over *Update*. The pencil is
-    /// in the section's heading, which iOS 18 reads out in capitals.
+    /// Opens the notes' editor, with its keyboard up. The pencil is in the section's heading, which iOS 18 reads out in
+    /// capitals.
     @MainActor
-    private func write(_ words: String, in app: XCUIApplication) {
+    private func openEditor(in app: XCUIApplication) {
         let edit = app.buttons.matching(NSPredicate(format: "label ==[c] %@", "Edit notes")).firstMatch
-        let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(edit.waitForExistence(timeout: Self.uiTimeout), "no way to edit the notes")
         XCTAssertTrue(tap(edit, until: app.buttons["Update"], in: app), "the notes' editor didn't open")
-        XCTAssertTrue(keyboard.waitForExistence(timeout: Self.uiTimeout), "the editor opened with no keyboard")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: Self.uiTimeout),
+                      "the editor opened with no keyboard")
+    }
+
+    /// Opens the notes' editor, adds `words`, and puts the keyboard away.
+    @MainActor
+    private func write(_ words: String, in app: XCUIApplication) {
+        openEditor(in: app)
+        let keyboard = app.keyboards.firstMatch
         app.typeText(words)
         // By coordinate, for the reason `KeyboardDismissUITests.tapCheckmark` gives.
         app.buttons["Dismiss keyboard"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
