@@ -28,6 +28,15 @@ const spelling = (tonic, minor) => (FLAT_KEYS.includes((tonic + (minor ? 3 : 0))
 /** *G*, or *B♭m*. @param {number} tonic @param {boolean} minor */
 export const keyName = (tonic, minor) => spelling(tonic, minor)[tonic] + (minor ? 'm' : '')
 
+/** A chord kept by its letter, as the band's are, so its name is read and never worked out. Nothing if it can't be.
+ *  @param {Record<string, unknown>} kept @returns {string | undefined} */
+export function writtenChord({ letter, accidental = 0, quality }) {
+  const sign = accidental === -1 ? '♭' : accidental === 0 ? '' : accidental === 1 ? '♯' : undefined
+  const named = typeof letter === 'number' ? LETTERS[letter] : undefined
+  if (named === undefined || sign === undefined || typeof quality !== 'string' || !Object.hasOwn(SUFFIXES, quality)) return undefined
+  return named + sign + SUFFIXES[/** @type {keyof typeof SUFFIXES} */ (quality)]
+}
+
 /** @param {{ semitones: number, quality: string }} step @param {number} tonic @param {boolean} minor */
 export function chordName(step, tonic, minor) {
   const names = spelling(tonic, minor)

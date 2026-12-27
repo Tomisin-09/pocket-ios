@@ -46,7 +46,7 @@ if [ -n "$NAMED" ]; then
   exit 1
 fi
 
-for KIND in r e s c p t; do
+for KIND in r e s c p t m; do
   if [ ! -f "$OUT/$KIND.html" ]; then
     echo "check: /$KIND, where a practice link opens, wasn't built." >&2
     exit 1

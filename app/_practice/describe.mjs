@@ -2,7 +2,7 @@
 // the words are cut to length, and they're only ever drawn as text. Nothing is worked out that the app would work out
 // differently: a tempo here is the one a drill starts from, not the one it climbs to.
 
-import { SUFFIXES, chordName, isMinor, keyName } from './chords.mjs'
+import { SUFFIXES, chordName, isMinor, keyName, writtenChord } from './chords.mjs'
 
 /** The version of the format this page knows (`SharedPractice.currentSchemaVersion` in the app). */
 const VERSION = 1
@@ -241,7 +241,57 @@ function tab(/** @type {Record<string, unknown>} */ held) {
   }
 }
 
-const PAGES = { routine, exercise, song: songPage, chord, progression, tab }
+/** The grooves there are, and the beats of the bar each is written in. In any other bar one rests, so it isn't said. */
+/** @type {Record<string, [string, number]>} */
+const GROOVES = { rock: ['Rock', 4], jazz: ['Jazz', 4] }
+/** @type {Record<string, string>} */
+const DRONES = { organ: 'Organ', reed: 'Reed', pad: 'Pad' }
+
+/** *Am–B♭–G7*, as the app's own tile has them: one held across bars said once, and four at most. */
+function goesRound(/** @type {Record<string, unknown>} */ loop) {
+  // A bar holds a chord, a second one partway through, both, or neither.
+  const kept = records(loop.bars).flatMap((bar) => [bar.chord, record(bar.split).chord]).map(record)
+    .filter((each) => 'letter' in each || 'quality' in each)
+  const names = kept.map(writtenChord)
+  // One this page can't name is never drawn as another.
+  if (names.length === 0 || names.includes(undefined)) return undefined
+  const met = names.filter((name, at) => name !== names[at - 1])
+  return met.slice(0, 4).join('–') + (met.length > 4 ? '…' : '')
+}
+
+/** @returns {Partial<Page>} */
+function preset(/** @type {Record<string, unknown>} */ held) {
+  const saved = records(held.metronomePresets)[0]
+  const bpm = whole(saved?.bpm, 20, 400)
+  if (!saved || bpm === undefined) return {}
+  const beats = whole(saved.beatsPerBar, 1, 32), note = whole(saved.noteValue, 1, 32)
+  const band = record(record(saved.metronomeSetup).band)
+  const [click, drone, chords, groove] = [band.click, band.drone, band.chords, band.groove].map(record)
+  const loop = record(chords.loop)
+
+  /** @type {Row[]} */
+  const plays = []
+  // One turned right down arrives in Red Moon switched off (ADR 0415).
+  if (click.on === false || click.level === 0) plays.push({ title: 'Click', detail: 'Off' })
+  if (drone.on === true) {
+    const key = whole(drone.followsChords === true ? loop.key ?? drone.key : drone.key, 0, 11)
+    const sound = Object.hasOwn(DRONES, word(drone.sound)) ? DRONES[word(drone.sound)] : undefined
+    plays.push({ title: 'Drone', detail: joined([sound, key === undefined ? undefined : keyName(key, false)]) || undefined })
+  }
+  if (chords.on === true) plays.push({ title: 'Chords', detail: goesRound(loop) })
+  if (groove.on === true) {
+    const [name, written] = Object.hasOwn(GROOVES, word(groove.name)) ? GROOVES[word(groove.name)] : [undefined, beats]
+    if (written === beats) plays.push({ title: 'Groove', detail: name })
+  }
+  return {
+    label: 'A metronome preset', title: line(saved.name) || 'Metronome preset', inside: 'preset',
+    line: `${joined([`${bpm} BPM`, beats && note ? `in ${beats}/${note}` : undefined], ' ')}.`,
+    lists: plays.length > 0 ? [list(plays, 'What plays')] : [],
+    foot: 'Playing it in Red Moon is free. Keeping it comes with the plan.',
+  }
+}
+
+const PAGES = { routine, exercise, song: songPage, chord, progression, tab, preset }
 
 /**
  * @param {unknown} practice

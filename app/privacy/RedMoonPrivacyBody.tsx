@@ -8,7 +8,7 @@
  * The id on §2 is load-bearing: the shipped 1.4 app and App Store Connect link to
  * decooperations.co.uk/privacy#red-moon-practice, and that page keeps a stub with the same id.
  */
-export const RED_MOON_POLICY_UPDATED = '23 December 2026'
+export const RED_MOON_POLICY_UPDATED = '27 December 2026'
 
 export default function RedMoonPrivacyBody() {
   return (
@@ -90,10 +90,10 @@ export default function RedMoonPrivacyBody() {
             You can take things out of the app as files: a backup of everything (Settings ▸ Your data ▸
             Export), a single recording, a song’s audio, a song’s loops and markers for someone else’s copy of
             Red Moon (without the song’s audio, which never goes with it), an exercise, a routine with the loops
-            and markers of the songs it plays, a chord, a progression, or a tab (for someone else’s copy of Red
-            Moon, or as text or a PDF). Each file is made on your device and handed to the iOS share sheet, and
-            you choose where it goes: AirDrop, Messages, Mail, Files or another app. The app does not upload it,
-            we keep no copy of it, and the app never learns where it went.
+            and markers of the songs it plays, a chord, a progression, a metronome preset, or a tab (for someone
+            else’s copy of Red Moon, or as text or a PDF). Each file is made on your device and handed to the
+            iOS share sheet, and you choose where it goes: AirDrop, Messages, Mail, Files or another app. The
+            app does not upload it, we keep no copy of it, and the app never learns where it went.
           </p>
           <p>
             What you make for someone else’s copy of Red Moon can go as a <strong>link</strong> too. It is
@@ -102,7 +102,10 @@ export default function RedMoonPrivacyBody() {
             forwarded to, and the service that carried it.
           </p>
           <p>
-            <strong>A song, a routine, a chord, a progression or a tab you send carries your artist name</strong>{' '}
+            <strong>
+              A song, a routine, a chord, a progression, a tab or a metronome preset you send carries your
+              artist name
+            </strong>{' '}
             if you have set one, so the person who opens it knows who it is from. The send screen shows the name
             before anything is sent. Nothing else from your profile goes with it, and with no artist name set,
             no name is sent.

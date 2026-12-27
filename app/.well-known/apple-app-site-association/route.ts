@@ -17,6 +17,7 @@ export function GET() {
             { '/': '/c', comment: 'A chord' },
             { '/': '/p', comment: 'A progression' },
             { '/': '/t', comment: 'A tab' },
+            { '/': '/m', comment: 'A metronome preset' },
           ],
         },
       ],

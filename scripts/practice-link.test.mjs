@@ -18,6 +18,13 @@ const KEPT =
   'eCECrAk0kasf4tukLnmeL-y6fNuMxqToj8zQKqxAM6Z0xyARWRwbKCfQ8mESonOGMx0vfHVKlxl2_ui6bz3ls.WR2xro4PX9RNuvhtVvz5w30saw4DBf1' +
   '3XYyfPbHwZUUzKTimKTdsYGMz8nPILcm0mddQLdPyrXLNP4tPtzs.e786dc39'
 
+// The app's other kept link, in the same file there: a metronome preset (ADR 0415).
+const KEPT_PRESET =
+  '#1lZtNb4MwDIb_yrTzVq18Te0P2LnqdtupUgxBCzAB7U789_m1SVqWVeuOhHwYxwRkv09c476VGyvekmSbP2_TLOImaRDupiF2bts1.tJOWa8XyX1M6m-IKH' +
+  'xYvG5Z5pREHLNTardHqqfKuvN90wn4_rbJET9QLmmzuhxY2rjaQmTp55x2NgtzkMbA4Bbnjz3GP6_PAIsYC.kQn75BYP8sg36S8DsgiDnGAAwkxrZnslWJBS' +
+  'dR8-SbUJZAu01oPVkJA94vsDTMGmq-Zai4ULXxW5dpgTnfeG3SzFBF7EcbR6nFhD.1S8Zhqfr8_yI9wr4Sy8eNEZ1xrM1XV8d2ktiWPTBL3U5WhhZ8dWJFqb' +
+  'lafgO9p38o4cnmR58Rfh9Dja-W9lO8uCKwojfl6U0noig.ILZyZn6pFQ2Z-gg5ePhp48e-G-yxLB1FZcd_cpy3gJVRhnT6Bg.a9914f5a'
+
 /** An address holding `held`, packed the way the app packs one. */
 function link(held) {
   const bytes = Buffer.isBuffer(held) ? held : Buffer.from(JSON.stringify(held))
@@ -56,6 +63,16 @@ const tab = { kind: 'tab', writtenTabs: [{ title: 'Riff idea', payload: {
   version: 1, labels: [{ kind: 'fret', string: 3, fret: 5 }, null, { kind: 'muted' }], meter: { beats: 4, noteValue: 4 }, tuningLabel: 'Guitar · Standard',
 } }] }
 
+const preset = { kind: 'preset', senderName: 'Ade', metronomePresets: [{
+  uid: 'p1', name: 'Slow shuffle', bpm: 96, beatsPerBar: 4, noteValue: 4, accentBeats: [0], metronomeSetup: { subdivision: 'eighths', band: {
+    click: { on: false, level: 0.65 }, drone: { on: true, key: 2, sound: 'organ', voicing: 'rootFifth', followsChords: true },
+    chords: { on: true, level: 0.4, loop: { key: 9, rhythm: 'push', bars: [
+      { chord: { letter: 5, accidental: 0, quality: 'minor' } }, { chord: { letter: 5, accidental: 0, quality: 'minor' } },
+      { chord: { letter: 6, accidental: -1, quality: 'major' }, split: { beat: 2, chord: { letter: 4, accidental: 0, quality: 'dom7' } } }, {},
+    ] } }, groove: { on: true, level: 0.5, name: 'rock' },
+  } },
+}] }
+
 test('the words are the ones the app was built with', () => {
   assert.equal(createHash('sha256').update(words).digest('hex'), 'c7a0146e936d50563bc64f1c390183b880beca91057eade9c4da47a705b85be6')
 })
@@ -67,8 +84,17 @@ test('a link sent earlier still opens', async () => {
   assert.deepEqual(lists[0].rows, [{ title: 'Riff', detail: 'Pack test, 0:02–0:04' }, { title: 'Pack test', detail: 'Jack Trader' }])
 })
 
+test('a preset sent earlier still opens', async () => {
+  const { practice } = await read(KEPT_PRESET)
+  const { title, label, line, lists } = drawn(practice).page
+  assert.deepEqual([title, label, line], ['Slow shuffle', 'A metronome preset from Ade', '96 BPM in 4/4.'])
+  assert.deepEqual(lists[0].rows, [
+    { title: 'Click', detail: 'Off' }, { title: 'Drone', detail: 'Organ · A' }, { title: 'Chords', detail: 'Am–B♭–G7' }, { title: 'Groove', detail: 'Rock' },
+  ])
+})
+
 test('each kind comes back as it went', async () => {
-  for (const held of [night, { kind: 'exercise', exercises: [strum] }, { kind: 'song', songs: [binta] }, chord, progression, tab]) {
+  for (const held of [night, { kind: 'exercise', exercises: [strum] }, { kind: 'song', songs: [binta] }, chord, progression, tab, preset]) {
     assert.deepEqual((await read(link(held))).practice, held)
   }
 })
@@ -133,6 +159,31 @@ test('the others say what they hold', () => {
   assert.deepEqual([page(tab).title, page(tab).line], ['Riff idea', '2 notes in 4/4. Guitar · Standard.'])
 })
 
+test('a preset says its tempo, its bar and what plays', () => {
+  const { label, title, line, lists } = page(preset)
+  assert.deepEqual([label, title, line], ['A metronome preset from Ade', 'Slow shuffle', '96 BPM in 4/4.'])
+  assert.deepEqual([lists[0].heading, lists[0].rows], ['What plays', [
+    { title: 'Click', detail: 'Off' }, { title: 'Drone', detail: 'Organ · A' }, { title: 'Chords', detail: 'Am–B♭–G7' },
+    { title: 'Groove', detail: 'Rock' },
+  ]])
+  const other = (change) => {
+    const copy = structuredClone(preset)
+    change(copy.metronomePresets[0], copy.metronomePresets[0].metronomeSetup.band)
+    return page(copy)
+  }
+  const plays = (change) => Object.fromEntries(other(change).lists[0].rows.map((row) => [row.title, row.detail]))
+  const click = (on, level) => plays((_, band) => { band.click = { on, level } }).Click
+  assert.deepEqual([click(true, 0.65), click(true, 0)], [undefined, 'Off'], 'turned right down, it arrives off')
+  assert.equal(plays((_, band) => { band.drone.followsChords = false }).Drone, 'Organ · D', 'its own key')
+  assert.equal('Groove' in plays((saved) => { saved.beatsPerBar = 3 }), false, 'one written in four rests in three')
+  assert.equal(plays((_, band) => { band.groove.name = 'samba' }).Groove, undefined, 'one this page can’t name')
+  const five = ['major', 'minor', 'dom7', 'sus2', 'sus4'].map((quality) => ({ chord: { letter: 0, accidental: 1, quality } }))
+  assert.equal(plays((_, band) => { band.chords.loop.bars = five }).Chords, 'C♯–C♯m–C♯7–C♯sus2…')
+  assert.equal(plays((_, band) => { band.chords.loop.bars[0].chord.quality = 'quartal' }).Chords, undefined, 'never drawn as another')
+  // One saved before a preset kept a band, or with every part off, is the click alone.
+  assert.deepEqual(other((saved) => { delete saved.metronomeSetup }).lists, [])
+})
+
 test('a chord it can’t name is never drawn as another', () => {
   const steps = [{ semitones: 0, quality: 'major', bars: 1 }, { semitones: 5, quality: 'quartal', bars: 1 }]
   const strange = page({ kind: 'progression', savedProgressions: [{ name: 'New', payload: { tonic: 0, steps } }] })
@@ -179,7 +230,7 @@ test('nothing a stranger writes can break the page', () => {
     }
   }
   let tried = 0
-  for (const held of [night, { kind: 'exercise', exercises: [changes] }, { kind: 'song', songs: [binta] }, chord, progression, tab]) {
+  for (const held of [night, { kind: 'exercise', exercises: [changes] }, { kind: 'song', songs: [binta] }, chord, progression, tab, preset]) {
     const copy = structuredClone({ schemaVersion: 1, ...held })
     every(copy, () => {
       tried++
