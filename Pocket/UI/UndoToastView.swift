@@ -9,12 +9,16 @@ import SwiftUI
 /// waveform's loop/marker deletes (its original home) and every list row's delete via
 /// `.pocketRowActions`.
 struct UndoToastView: View {
+    /// What Undo does after a delete, in VoiceOver's words.
+    static let deletedHint = "Restores the deleted item"
+
     let message: String
     /// A second line, for a delete that keeps something (ADR 0264 D2): *"Its 2 references stay in
     /// References"*. The toast grows to two lines for it and stays one line without.
     var detail: String?
-    /// What Undo does, for VoiceOver. The song map's Undo takes back what it made (ADR 0232 D17).
-    var hint = "Restores the deleted item"
+    /// What Undo does here, for VoiceOver. No default, so every caller says its own: while a delete's words
+    /// were the default, the song player said them after a change that had deleted nothing.
+    let hint: String
     let onUndo: () -> Void
 
     var body: some View {

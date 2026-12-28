@@ -224,7 +224,7 @@ private extension TempoEstimator.Reading {
 #Preview("Undo toast") {
     ZStack {
         PocketColor.background.ignoresSafeArea()
-        UndoToastView(message: "Deleted Chorus bend", onUndo: {}).padding()
+        UndoToastView(message: "Deleted Chorus bend", hint: UndoToastView.deletedHint, onUndo: {}).padding()
     }
 }
 

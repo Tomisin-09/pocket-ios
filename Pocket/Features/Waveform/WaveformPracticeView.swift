@@ -152,7 +152,8 @@ struct WaveformPracticeView: View {
         .background(SwipeBackGuard(disabled: model.isScrubbing))
         .overlay(alignment: .bottom) {
             if let toast = model.undoToast {
-                UndoToastView(message: toast.message, detail: toast.detail, onUndo: model.performUndo)
+                UndoToastView(message: toast.message, detail: toast.detail, hint: toast.hint,
+                              onUndo: model.performUndo)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -370,7 +371,9 @@ private extension WaveformPracticeView {
                       onDelete: { model.deleteLoop(loop) },
                       onAdjustRange: { model.startRangeEdit(loop) },
                       onWiden: { start, end in model.startWidenEdit(loop, toStart: start, end: end) },
-                      onSaved: { restore in model.presentUndo("Saved changes", undo: restore) },
+                      onSaved: { restore in
+                          model.presentUndo("Saved changes", hint: "Puts the loop back as it was", undo: restore)
+                      },
                       onPracticeNow: { model.pendingPracticeLoop = loop },
                       onOpenNestedAudio: model.pauseForNestedAudio,
                       pointsAtBackingTrack: loop.uid == model.walkthroughBackingTrackLoopID)

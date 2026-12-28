@@ -60,7 +60,9 @@ extension WaveformPracticeModel {
             song.bpm = Int(bpm.rounded())
             if !before.beatTimes.isEmpty {
                 song.beatTimes = []
-                presentUndo("Back to one tempo") { [weak self] in self?.restore(before) }
+                presentUndo("Back to one tempo", hint: TempoSnapshot.undoHint) { [weak self] in
+                    self?.restore(before)
+                }
             }
         }
         if let downbeat {
@@ -191,7 +193,8 @@ extension WaveformPracticeModel {
         context.saveOrLog()
         if metronomeOn { pushMetronomeGrid() }
         haptic(.medium)
-        presentUndo("Cleared \(removed.count) correction\(removed.count == 1 ? "" : "s")") { [weak self] in
+        presentUndo("Cleared \(removed.count) correction\(removed.count == 1 ? "" : "s")",
+                    hint: "Puts back what was cleared") { [weak self] in
             guard let self else { return }
             self.song.extraDownbeatSeconds = removed
             if self.metronomeOn { self.pushMetronomeGrid() }

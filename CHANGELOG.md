@@ -682,6 +682,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **With VoiceOver, Undo in the song player says what it puts back.** After you saved changes to a loop, set its command or
+  changed the song's tempo, it said *Restores the deleted item*, though nothing had been deleted.
 - **A long strumming pattern no longer pushes the screen off its sides** (ADR 0414). Sixteenths in 6/8 did at any text size, and
   every pattern did at the largest. The arrows now draw in to fit.
 - **At the largest text sizes, an exercise card's title and buttons no longer break in the middle of a word**, and the tempo

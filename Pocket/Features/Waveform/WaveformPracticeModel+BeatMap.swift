@@ -55,7 +55,9 @@ extension WaveformPracticeModel {
         settingBPM = false
         haptic(.medium)
         if metronomeOn { pushMetronomeGrid() }
-        presentUndo("Using \(map.count) beats") { [weak self] in self?.restore(before) }
+        presentUndo("Using \(map.count) beats", hint: TempoSnapshot.undoHint) { [weak self] in
+            self?.restore(before)
+        }
         return true
     }
 
@@ -68,7 +70,7 @@ extension WaveformPracticeModel {
         context.saveOrLog()
         if metronomeOn { pushMetronomeGrid() }
         haptic(.medium)
-        presentUndo("Back to one tempo") { [weak self] in self?.restore(before) }
+        presentUndo("Back to one tempo", hint: TempoSnapshot.undoHint) { [weak self] in self?.restore(before) }
     }
 
     /// Put a snapshot back and keep the click in step with it.
@@ -80,6 +82,9 @@ extension WaveformPracticeModel {
 
 /// The song's tempo fields as they were before a change that replaces them, for its undo.
 struct TempoSnapshot {
+    /// What putting one back does, for VoiceOver.
+    static let undoHint = "Puts the tempo back as it was"
+
     let beatTimes: [TimeInterval]
     let preciseBPM: Double?
     let bpm: Int?
