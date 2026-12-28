@@ -60,8 +60,9 @@ enum QuizCopy {
             let plays = settings.whichChordPlays
             return label(settings.whichChordKinds) + (plays == .both ? "" : ", " + playsWords(plays))
         case .whichScale: return whichScalesValue(settings.whichScales)
-        case .makeTheMode: return value(settings.modesToMake, among: .toMake, "modes", settings.modeShapes)
-        case .finishTheScale: return value(settings.scalesToFinish, among: .toFinish, "scales", settings.finishShapes)
+        case .makeTheMode:
+            return value(modes: settings.modesToMake, from: settings.modeStart, settings.modeShapes)
+        case .finishTheScale: return value(scales: settings.scalesToFinish, settings.finishShapes)
         case .numbersInAKey: return label(settings.numbers) + ", " + valueWord(settings.numberKeys)
         case .fillTheGaps: return label(settings.fillChords) + ", " + valueWord(settings.hide)
         case .whichProgression: return commonProgressions

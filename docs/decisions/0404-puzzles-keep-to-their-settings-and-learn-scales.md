@@ -32,6 +32,8 @@
   screen* turns a round on its side (D7). Every other screen keeps its policy.
 - **Amended by:** ADR 0418 (2026-12-27) — **D6**: in Which scale? an organ holds the root under the scale, where the guitar plucked it.
   Since 2026-12-28 Make the mode's has one too (0418 D7). The rest stands.
+- **Amended by:** ADR 0422 (2026-12-28) — **D6**: Make the mode can start from major, Finish the scale can ask about the four modes and
+  plays over an organ, and the notes on both can be marked by interval.
 - **Relates to:** 0403 (the scale boxes the new puzzles draw) · 0382 D2 (layout follows the window's size) · 0226 D4 (the
   counted claim on landscape) · 0313 (the triads, which stay as they are) · 0094 T3 (nothing here is a score) · 0050 (the screen kept awake).
 - **Schema:** none. The settings are one stored value, and every new key reads forgivingly (Consequences).

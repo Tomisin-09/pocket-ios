@@ -39,24 +39,51 @@ extension UITestCase {
 
     /// Tap a puzzle that isn't picked to pick it, or with *Mix* on, any puzzle to tick or untick it, top to bottom.
     /// Its row is swiped clear of the bar at the foot first: a row behind the bar is on screen and in reach, but a
-    /// tap there lands on the bar. The row has to change, so a lost tap fails here rather than as a round without
-    /// the puzzle.
+    /// tap there lands on the bar. The row has to change, so a puzzle that can't be picked fails here rather than as a
+    /// round without it. The simulator now and then drops a tap, so a row that hasn't changed is tapped again, as a switch
+    /// is (`turnOn`).
     @MainActor
     func choose(_ quiz: String, in app: XCUIApplication) {
         let row = app.buttons[UITestHooks.quizRow(quiz)]
         XCTAssertTrue(findByScrolling(row, in: app), "no \(quiz) row")
-        // At the standard size the bar is the Questions pills over Start, with 8 points above the pills.
-        // Measured from Start alone, a row whose middle sat on the pills passed as clear, and its tap chose
-        // 10 questions.
+        swipeClearOfTheBar(row, in: app)
+        let wasChosen = row.isSelected
+        for _ in 0..<3 where row.isSelected == wasChosen {
+            row.tap()
+            let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasChosen)),
+                                      evaluatedWith: row)
+            _ = XCTWaiter().wait(for: [changed], timeout: 3)
+        }
+        XCTAssertNotEqual(row.isSelected, wasChosen,
+                          "a tap on \(quiz) left it \(wasChosen ? "chosen" : "as it was")")
+    }
+
+    /// A puzzle's settings, from the arrow on its row, which is swiped clear of the bar as the row is.
+    @MainActor
+    func openSettings(of quiz: String, in app: XCUIApplication) {
+        let arrow = app.buttons[UITestHooks.quizOptions(quiz)]
+        XCTAssertTrue(findByScrolling(arrow, in: app), "no \(quiz) row")
+        swipeClearOfTheBar(arrow, in: app)
+        arrow.tap()
+        XCTAssertTrue(app.buttons[UITestHooks.quizSheetDone].waitForExistence(timeout: Self.uiTimeout),
+                      "\(quiz)'s settings didn't open")
+    }
+
+    /// At the standard size the bar is the Questions pills over Start, with 8 points above the pills. Measured from
+    /// Start alone, a row whose middle sat on the pills passed as clear, and its tap chose 10 questions.
+    @MainActor
+    private func swipeClearOfTheBar(_ element: XCUIElement, in app: XCUIApplication) {
         let barTop = min(app.buttons[UITestHooks.quizLength(10)].frame.minY,
                          app.buttons[UITestHooks.quizStart].frame.minY) - 8
-        for _ in 0..<4 where row.frame.maxY > barTop { app.swipeUp() }
-        let wasChosen = row.isSelected
-        row.tap()
-        let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasChosen)),
-                                  evaluatedWith: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: Self.uiTimeout), .completed,
-                       "a tap on \(quiz) left it \(wasChosen ? "chosen" : "as it was")")
+        for _ in 0..<4 where element.frame.maxY > barTop { app.swipeUp() }
+    }
+
+    /// A note on a puzzle's neck, or its guide's, that reads exactly this after its string and fret: "A string, fret 4:
+    /// 3rd".
+    @MainActor
+    func noteOnTheNeck(_ reads: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS ' string, ' AND label ENDSWITH %@", ": \(reads)")).firstMatch
     }
 
     /// Past the moment a round lets go of taps in, a turn's being the longest (`QuizTapPause`).

@@ -8,15 +8,18 @@ struct QuizGuideView: View {
     let spelling: NoteSpelling
 
     @MadeOnce private var player: QuizGuidePlayer
-    /// Make the mode's, here because *Why it works* is about the one shown.
+    /// Make the mode's, here because *Why it works* is about the one shown, and what it starts from, as the puzzle does.
     @State private var mode = GuitarScale.dorian
+    @State private var modeStart: ModeStart
     @Environment(\.scenePhase) private var scenePhase
 
     /// `guitar` is a round's, for a guide opened over one.
-    init(quiz: Quiz, instrument: Instrument, spelling: NoteSpelling, borrowing guitar: QuizGuitar? = nil) {
+    init(quiz: Quiz, instrument: Instrument, spelling: NoteSpelling, modeStart: ModeStart = .nearest,
+         borrowing guitar: QuizGuitar? = nil) {
         self.quiz = quiz
         self.instrument = instrument
         self.spelling = spelling
+        _modeStart = State(initialValue: modeStart)
         _player = MadeOnce(wrappedValue: QuizGuidePlayer(borrowing: guitar))
     }
 
@@ -70,7 +73,7 @@ struct QuizGuideView: View {
         case .whichChord: WhichChordGuide(player: player, spelling: spelling)
         case .whichScale: WhichScaleGuide(player: player)
         case .makeTheMode:
-            MakeTheModeGuide(player: player, instrument: instrument, spelling: spelling, mode: $mode)
+            MakeTheModeGuide(player: player, instrument: instrument, spelling: spelling, mode: $mode, start: $modeStart)
         case .finishTheScale: FinishTheScaleGuide(player: player, instrument: instrument, spelling: spelling)
         case .numbersInAKey: NumbersGuide(player: player, instrument: instrument, spelling: spelling)
         case .fillTheGaps: FillTheGapsGuide(player: player)
@@ -106,6 +109,7 @@ struct QuizGuideSheet: View {
     let quiz: Quiz
     let instrument: Instrument
     let spelling: NoteSpelling
+    let modeStart: ModeStart
     let guitar: QuizGuitar
 
     @Environment(\.dismiss) private var dismiss
@@ -113,7 +117,8 @@ struct QuizGuideSheet: View {
     var body: some View {
         QuizGuideGate(quiz: quiz, presentation: .modal) {
             NavigationStack {
-                QuizGuideView(quiz: quiz, instrument: instrument, spelling: spelling, borrowing: guitar)
+                QuizGuideView(quiz: quiz, instrument: instrument, spelling: spelling, modeStart: modeStart,
+                              borrowing: guitar)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button(QuizCopy.done) { dismiss() }

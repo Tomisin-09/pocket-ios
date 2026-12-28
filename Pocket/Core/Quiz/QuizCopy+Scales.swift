@@ -26,10 +26,11 @@ extension QuizCopy {
     /// "Natural Minor with the 6th a fret higher."; `nil` for major and natural minor themselves.
     static func differsLine(_ scale: GuitarScale) -> String? {
         let start = MakeTheModeQuestion.start(of: scale)
-        let changes = zip(ScaleDegree.of(start), ScaleDegree.of(scale)).filter { $0 != $1 }
-        guard scale.intervals.count == start.intervals.count, let first = changes.first else { return nil }
-        let moved = list(changes.map { "the \(ordinal($0.0.number))" })
-        return "\(start.displayName) with \(moved) a fret \(first.1.shift > first.0.shift ? "higher" : "lower")."
+        guard scale.intervals.count == start.intervals.count else { return nil }
+        let changes = MakeTheModeQuestion.changes(from: start, to: scale)
+        guard let first = changes.first else { return nil }
+        let moved = list(changes.map { "the \(ordinal($0.from.number))" })
+        return "\(start.displayName) with \(moved) a fret \(first.shift > 0 ? "higher" : "lower")."
     }
 
     /// Under the answer: "Tap a scale to hear it on A."
@@ -48,25 +49,35 @@ extension QuizCopy {
         "Make it \(scaleName(question.mode, question, preference: preference))"
     }
 
+    /// "This is A Natural Minor. Tap the note that changes.", or from major, "Tap the three notes that change."
     static func sub(_ question: MakeTheModeQuestion, preference: NoteSpelling) -> String {
-        "This is \(scaleName(question.scale, question, preference: preference)). Tap the note that changes."
+        let count = question.changes.count
+        let toTap = count == 1 ? "the note that changes" : "the \(word(count)) notes that change"
+        return "This is \(scaleName(question.scale, question, preference: preference)). Tap \(toTap)."
     }
 
     static let anyPlaceWillDo = "Any place that note is will do"
 
-    /// "The 6th", or "It's the 6th".
+    /// "The 6th", or "It's the 6th". From major, "The 3rd, 6th and 7th".
     static func headline(_ question: MakeTheModeQuestion, right: Bool) -> String {
-        (right ? "The " : "It's the ") + ordinal(question.change.from.number)
+        (right ? "The " : "It's the ") + degreesThatMove(question)
     }
 
-    /// "F goes up a fret to F♯, and Natural Minor becomes Dorian."
+    /// "6th", "3rd, 6th and 7th".
+    private static func degreesThatMove(_ question: MakeTheModeQuestion) -> String {
+        list(question.changes.map { ordinal($0.from.number) })
+    }
+
+    /// "F goes up a fret to F♯, and Natural Minor becomes Dorian.", or where several move, "C♯, F♯ and G♯ each go down a
+    /// fret, and Major becomes Natural Minor."
     static func changeLine(_ question: MakeTheModeQuestion, preference: NoteSpelling) -> String {
-        let change = question.change
-        let from = noteName(change.from, question, preference: preference)
-        let to = noteName(change.to, question, preference: preference)
-        let way = change.to.shift > change.from.shift ? "up" : "down"
-        return "\(from) goes \(way) a fret to \(to), and \(question.scale.displayName) becomes "
-            + "\(question.mode.displayName)."
+        let changes = question.changes
+        guard let first = changes.first else { return "" }
+        let name = { noteName($0, question, preference: preference) }
+        let way = first.shift > 0 ? "up" : "down"
+        let moves = changes.count == 1 ? "\(name(first.from)) goes \(way) a fret to \(name(first.to))"
+            : "\(list(changes.map { name($0.from) })) each go \(way) a fret"
+        return "\(moves), and \(question.scale.displayName) becomes \(question.mode.displayName)."
     }
 
     /// "Hear it plays A Natural Minor, then A Dorian."
@@ -114,12 +125,41 @@ extension QuizCopy {
     /// A spot's note as the scale spells it, or, where it isn't one of the scale's, with sharps or flats as the scale's
     /// key has them (ADR 0123).
     static func noteName(_ spot: NeckSpot, _ question: FinishTheScaleQuestion, preference: NoteSpelling) -> String {
-        let spelling = ScaleSpelling.plain(root: question.root, for: [question.scale], preference: preference)
-        guard let spelling, let degree = question.shape.degree(of: spot, on: question.neck) else {
-            return (NoteSpelling.forScale(question.scale, root: question.root) ?? preference)
-                .name(pitchClass: (question.neck.midi(spot) ?? 0) % 12)
+        noteName(spot, in: question.shape, on: question.neck, preference: preference)
+    }
+
+    static func noteName(_ spot: NeckSpot, in shape: ScaleShape, on neck: QuizNeck,
+                         preference: NoteSpelling) -> String {
+        let spelling = ScaleSpelling.plain(root: shape.root, for: [shape.scale], preference: preference)
+        guard let spelling, let degree = shape.degree(of: spot, on: neck) else {
+            return (NoteSpelling.forScale(shape.scale, root: shape.root) ?? preference)
+                .name(pitchClass: (neck.midi(spot) ?? 0) % 12)
         }
         return spelling.name(degree)
+    }
+
+    // MARK: - Labels
+
+    /// What a spot is to the root, as the scale has it: "♭3", and "♯4" in Lydian. A fret that isn't in the scale has the
+    /// mark any neck in the app would give it.
+    static func mark(_ spot: NeckSpot, in shape: ScaleShape, on neck: QuizNeck) -> String {
+        shape.degree(of: spot, on: neck)?.mark ?? degree(((neck.midi(spot) ?? 0) - shape.root) % 12)
+    }
+
+    /// A mark as VoiceOver says it: "root", "♭3rd", "5th".
+    static func spoken(mark: String) -> String {
+        let number = mark.drop { "♭♯".contains($0) }
+        return String(mark.prefix(mark.count - number.count)) + ordinal(Int(number) ?? 1)
+    }
+
+    /// *Labels*, in the words the exercises have for it.
+    static let labelsHeading = "Labels"
+
+    static func segment(_ labels: NeckLabels) -> (text: String, spoken: String) {
+        switch labels {
+        case .note: ("Note", "Each note's name")
+        case .interval: ("Interval", "What each note is to the root")
+        }
     }
 
     // MARK: - Rows and sheets
@@ -127,8 +167,25 @@ extension QuizCopy {
     static let scalesHeading = "Scales"
     static let modesHeading = "Modes"
     static let shapesHeading = "Shapes"
+    static let startHeading = "Start from"
     /// Under Which scale?'s chips: with one, there'd be nothing to tell apart.
     static let twoAtLeast = "Two at least, so there's something to tell apart."
+
+    /// *Start from*: the segment, and what VoiceOver says for it.
+    static func segment(_ start: ModeStart) -> (text: String, spoken: String) {
+        switch start {
+        case .nearest: ("Nearest scale", "The scale nearest each mode")
+        case .major: ("Major", "Major, for every mode")
+        }
+    }
+
+    /// Under it, what that asks.
+    static func startLine(_ start: ModeStart) -> String {
+        switch start {
+        case .nearest: "Major or Natural Minor, whichever is one note away."
+        case .major: "One to four notes change. Tap each of them."
+        }
+    }
 
     /// *Shapes*: the segment, and what VoiceOver says for it.
     static func segment(_ shapes: ScaleShapes) -> (text: String, spoken: String) {
@@ -145,21 +202,31 @@ extension QuizCopy {
     /// Which scale?'s value: up to four by name ("Major, minor, Dorian and Mixolydian"), or how many.
     static func whichScalesValue(_ set: ScaleSet) -> String {
         if set == .toHear { return "Major and all its modes" }
-        guard set.scales.count <= 4 else { return "\(set.scales.count) scales" }
+        guard set.scales.count <= 4 else { return "\(capitalised(word(set.scales.count))) scales" }
         return capitalised(list(set.scales.map(shortScale)))
     }
 
-    /// The two on the neck: "Four modes, most common shape", "Dorian and Lydian, all five shapes".
-    static func value(_ set: ScaleSet, among all: ScaleSet, _ noun: String, _ shapes: ScaleShapes) -> String {
-        "\(these(set, among: all, noun)), \(valueWord(shapes))"
+    /// Make the mode's: "Four modes, most common shape", "Dorian and Lydian from Major, all five shapes".
+    static func value(modes: ScaleSet, from start: ModeStart, _ shapes: ScaleShapes) -> String {
+        "\(these(modes, "modes"))\(start == .major ? " from Major" : ""), \(valueWord(shapes))"
+    }
+
+    /// Finish the scale's: "Four scales, most common shape".
+    static func value(scales: ScaleSet, _ shapes: ScaleShapes) -> String {
+        "\(these(scales, "scales")), \(valueWord(shapes))"
     }
 
     /// The pair of pentatonics by name was a line too long for a row on the smallest phones.
-    private static func these(_ set: ScaleSet, among all: ScaleSet, _ noun: String) -> String {
-        if set == all { return "Four \(noun)" }
+    private static func these(_ set: ScaleSet, _ noun: String) -> String {
         if set == ScaleSet([.minorPentatonic, .majorPentatonic]) { return "Both pentatonics" }
-        if set.scales.count > 2 { return "\(set.scales.count) \(noun)" }
+        if set.scales.count > 2 { return "\(capitalised(word(set.scales.count))) \(noun)" }
         return capitalised(list(set.scales.map(shortScale)))
+    }
+
+    /// A small count in words, as in "Three notes are missing".
+    static func word(_ count: Int) -> String {
+        let words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+        return words.indices.contains(count) ? words[count] : "\(count)"
     }
 
     /// A scale inside a row's value: "minor", "Dorian", "minor pentatonic".
@@ -188,8 +255,8 @@ extension QuizCopy {
             let root = ScaleSpelling.rootName(asked.root, for: asked.scale, preference: preference)
             return ("\(root) \(asked.scale.displayName)", "\(group) · by ear")
         case .makeTheMode(let asked):
-            return ("\(scaleName(asked.mode, asked, preference: preference)) · the "
-                        + ordinal(asked.change.from.number), "\(group) · from \(asked.scale.displayName)")
+            return ("\(scaleName(asked.mode, asked, preference: preference)) · the \(degreesThatMove(asked))",
+                    "\(group) · from \(asked.scale.displayName)")
         case .finishTheScale(let asked):
             var names: [String] = []
             for spot in asked.missing {

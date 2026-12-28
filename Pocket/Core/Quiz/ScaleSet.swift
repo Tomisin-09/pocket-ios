@@ -17,10 +17,14 @@ struct ScaleSet: Equatable, Hashable, Sendable {
     /// Which scale? asks about major and its modes, two of them at least, and starts on the four met first.
     static let toHear = ScaleSet(checked: [.major, .naturalMinor, .dorian, .phrygian, .lydian, .mixolydian, .locrian])
     static let firstToHear = ScaleSet(checked: [.major, .naturalMinor, .dorian, .mixolydian])
-    /// Make the mode's: the four that are one note away from major or natural minor.
+    /// Make the mode's: the four that are one note away from major or natural minor, and all it makes from major,
+    /// natural minor among them (ADR 0422 D1).
     static let toMake = ScaleSet(checked: [.dorian, .phrygian, .lydian, .mixolydian])
-    /// Finish the scale's: major, natural minor and their pentatonics.
-    static let toFinish = ScaleSet(checked: [.minorPentatonic, .majorPentatonic, .major, .naturalMinor])
+    static let toMakeFromMajor = ScaleSet(checked: [.naturalMinor] + toMake.scales)
+    /// Finish the scale's: major, natural minor and their pentatonics, which it starts on, and the four modes (ADR 0422
+    /// D3).
+    static let firstToFinish = ScaleSet(checked: [.minorPentatonic, .majorPentatonic, .major, .naturalMinor])
+    static let toFinish = ScaleSet(checked: firstToFinish.scales + toMake.scales)
 
     func contains(_ scale: GuitarScale) -> Bool { scales.contains(scale) }
 
@@ -53,6 +57,25 @@ extension ScaleSet: Codable {
         var container = encoder.singleValueContainer()
         try container.encode(scales.map(\.rawValue))
     }
+}
+
+/// What Make the mode starts from (ADR 0422 D1): for each mode the scale it's nearest to, a note away, or major for all
+/// of them.
+enum ModeStart: String, CaseIterable, Codable, Sendable {
+    case nearest, major
+
+    /// What it can make. From the nearest scale, natural minor is what two of them start as.
+    var offers: ScaleSet { self == .nearest ? .toMake : .toMakeFromMajor }
+
+    func scale(for mode: GuitarScale) -> GuitarScale {
+        self == .nearest ? MakeTheModeQuestion.start(of: mode) : .major
+    }
+}
+
+/// What the notes on a scale puzzle's neck are marked with (ADR 0422 D5): their names, or what each is to the root. The
+/// words are the ones an exercise's *Labels* use (`FretLabelMode`).
+enum NeckLabels: String, CaseIterable, Codable, Sendable {
+    case note, interval
 }
 
 /// Which of a scale's five shapes a puzzle draws (ADR 0404 D6): the one learned first, from the root on the low

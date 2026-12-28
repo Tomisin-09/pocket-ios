@@ -38,11 +38,17 @@ final class QuizGuidePlayer {
         }
     }
 
+    /// Stop what's playing, and stay ready for what's tapped next.
+    func hush() {
+        lighting?.cancel()
+        lit = nil
+        guitar.stop()
+    }
+
     /// The guide has gone, or Red Moon has left the screen (ADR 0378 D6). Its own guitar gives the sound back until
     /// something else is tapped. A round's only stops: the round closes it, and rests it, itself.
     func rest() {
-        lighting?.cancel()
-        lit = nil
-        if isBorrowed { guitar.stop() } else { guitar.rest() }
+        hush()
+        if !isBorrowed { guitar.rest() }
     }
 }

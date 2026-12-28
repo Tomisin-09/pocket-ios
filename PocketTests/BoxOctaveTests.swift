@@ -3,7 +3,8 @@ import XCTest
 
 /// **Which octave a one-octave box plays** (ADR 0338): **Lower**, as every one-octave run did before, or
 /// **Upper**, the box's top octave measured down from its highest note. Scales and arpeggios, guitar and
-/// bass scales; a bass arpeggio plays its two-octave box whatever Octaves says. Pure, SwiftUI-free.
+/// bass scales; a bass arpeggio plays its two-octave box whatever Octaves says. These are runs over the **whole shape**,
+/// as every run was; one that goes root to root is `RootToRootTests`'. Pure, SwiftUI-free.
 final class BoxOctaveTests: XCTestCase {
 
     private func pitches(_ notes: [FretNote]) -> [Int] { notes.map(CAGEDShape.midi) }
@@ -33,7 +34,7 @@ final class BoxOctaveTests: XCTestCase {
             for position in 1...scale.positionCount {
                 for root in [0, 4, 9] {
                     let run = ScaleRun(scale: scale, rootPitchClass: root, position: position, octaves: 1,
-                                       roundTrip: false, oneOctave: .upper)
+                                       roundTrip: false, oneOctave: .upper, rootToRoot: .never)
                     XCTAssertTrue(run.playsUpperOctave)
                     assertIsTheTopOctave(run.ascendingNotes, of: run.boxNotes, "\(scale) pos \(position) root \(root)")
                 }
@@ -47,6 +48,7 @@ final class BoxOctaveTests: XCTestCase {
         var run = ScaleRun.aMinorPentatonic
         run.octaves = 1
         run.roundTrip = false
+        run.rootToRoot = .never
         run.oneOctaveRaw = BoxOctave.upper.rawValue
         let frets = run.ascendingNotes.map { [$0.string, $0.fret] }
         XCTAssertEqual(frets, [[2, 5], [2, 7], [1, 5], [1, 8], [0, 5], [0, 8]])
@@ -59,9 +61,9 @@ final class BoxOctaveTests: XCTestCase {
             for position in 1...scale.positionCount {
                 for fromRoot in [true, false] {
                     let unchosen = ScaleRun(scale: scale, rootPitchClass: 9, position: position, octaves: 1,
-                                            startsFromLowestRoot: fromRoot)
+                                            startsFromLowestRoot: fromRoot, rootToRoot: .never)
                     let lower = ScaleRun(scale: scale, rootPitchClass: 9, position: position, octaves: 1,
-                                         startsFromLowestRoot: fromRoot, oneOctave: .lower)
+                                         startsFromLowestRoot: fromRoot, oneOctave: .lower, rootToRoot: .never)
                     XCTAssertEqual(unchosen, lower)
                     XCTAssertFalse(lower.playsUpperOctave)
                     let start = fromRoot ? CAGEDShape.startingAtLowestRoot(lower.boxNotes, root: 9) : lower.boxNotes
@@ -76,8 +78,8 @@ final class BoxOctaveTests: XCTestCase {
     /// Two octaves play the whole box, so the choice waits there for the next time Octaves is 1.
     func testTwoOctavesPlayTheWholeBoxWhicheverIsChosen() {
         for scale in [GuitarScale.minorPentatonic, .major, .blues] {
-            let lower = ScaleRun(scale: scale, rootPitchClass: 7, octaves: 2)
-            let upper = ScaleRun(scale: scale, rootPitchClass: 7, octaves: 2, oneOctave: .upper)
+            let lower = ScaleRun(scale: scale, rootPitchClass: 7, octaves: 2, rootToRoot: .never)
+            let upper = ScaleRun(scale: scale, rootPitchClass: 7, octaves: 2, oneOctave: .upper, rootToRoot: .never)
             XCTAssertEqual(upper.sequence, lower.sequence)
             XCTAssertFalse(upper.playsUpperOctave)
             XCTAssertEqual(upper.oneOctave, .upper, "kept for when Octaves goes back to 1")
@@ -89,7 +91,7 @@ final class BoxOctaveTests: XCTestCase {
     func testUpperIgnoresTheLowestRootStart() {
         for position in 1...5 {
             let fromRoot = ScaleRun(scale: .major, rootPitchClass: 2, position: position, octaves: 1,
-                                    startsFromLowestRoot: true, oneOctave: .upper)
+                                    startsFromLowestRoot: true, oneOctave: .upper, rootToRoot: .never)
             var fromLowest = fromRoot
             fromLowest.startsFromLowestRoot = false
             XCTAssertEqual(fromRoot.ascendingNotes, fromLowest.ascendingNotes)
@@ -157,7 +159,7 @@ final class BoxOctaveTests: XCTestCase {
         for quality in ArpeggioQuality.allCases {
             for position in 1...5 {
                 let run = ArpeggioRun(quality: quality, rootPitchClass: 9, position: position, octaves: 1,
-                                      roundTrip: false, oneOctave: .upper)
+                                      roundTrip: false, oneOctave: .upper, rootToRoot: .never)
                 XCTAssertTrue(run.playsUpperOctave)
                 XCTAssertFalse(run.appliesLowestRootStart)
                 assertIsTheTopOctave(run.ascendingNotes, of: run.boxNotes, "\(quality) pos \(position)")

@@ -135,7 +135,7 @@ struct NewPuzzlesForm: View {
     /// What it works on, from its puzzles, by name (D3). Rows built in a function, not inline in the `Section`:
     /// the shape that once segfaulted the routine editor.
     @ViewBuilder private var worksOn: some View {
-        let skills = QuizExerciseContent.skills(for: ticks)
+        let skills = QuizExerciseContent.skills(for: ticks, settings: settings)
         if !skills.isEmpty {
             Section {
                 ForEach(skills, id: \.self) { worksOnRow($0) }

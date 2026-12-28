@@ -47,7 +47,8 @@ struct QuizSettingsSheet: View {
             }
             .navigationDestination(isPresented: $showsGuide) {
                 QuizGuideGate(quiz: quiz, presentation: .pushed) {
-                    QuizGuideView(quiz: quiz, instrument: instrument, spelling: spelling)
+                    QuizGuideView(quiz: quiz, instrument: instrument, spelling: spelling,
+                                  modeStart: settings.modeStart)
                 }
             }
         }
@@ -87,11 +88,14 @@ struct QuizSettingsSheet: View {
         case .whichScale:
             scales(\.whichScales, of: .toHear, heading: QuizCopy.scalesHeading, fewest: QuizSettings.fewestToTellApart)
         case .makeTheMode:
-            scales(\.modesToMake, of: .toMake, heading: QuizCopy.modesHeading)
+            startsFrom
+            scales(\.modesToMake, of: settings.modeStart.offers, heading: QuizCopy.modesHeading)
             shapes(\.modeShapes)
+            labels(\.modeLabels)
         case .finishTheScale:
             scales(\.scalesToFinish, of: .toFinish, heading: QuizCopy.scalesHeading)
             shapes(\.finishShapes)
+            labels(\.finishLabels)
         case .numbersInAKey:
             QuizSheetHeading(text: QuizCopy.numbersHeading)
             list(NumberSet.allCases, chosen: settings.numbers, label: QuizCopy.label) { $0.numbers = $1 }
@@ -184,10 +188,14 @@ struct QuizSettingsSheet: View {
     }
 
     /// Why a tap on one of the last two leaves it on.
-    private var twoAtLeast: some View {
-        Text(QuizCopy.twoAtLeast)
+    private var twoAtLeast: some View { note(QuizCopy.twoAtLeast) }
+
+    /// A line under a choice.
+    private func note(_ text: String) -> some View {
+        Text(text)
             .font(.futura(.footnote))
             .foregroundStyle(PocketColor.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4)
             .padding(.top, 2)
     }
@@ -199,6 +207,21 @@ struct QuizSettingsSheet: View {
             update { $0[keyPath: path] = scales }
         }
         if fewest > 1 { twoAtLeast }
+    }
+
+    /// *Start from*: the scale nearest each mode, or major for them all (ADR 0422 D1).
+    @ViewBuilder private var startsFrom: some View {
+        heading(QuizCopy.startHeading)
+        segments(ModeStart.allCases, chosen: settings.modeStart, words: QuizCopy.segment) { $0.makeModes(from: $1) }
+        note(QuizCopy.startLine(settings.modeStart))
+    }
+
+    /// *Labels*: the notes' names, or their intervals (ADR 0422 D5).
+    @ViewBuilder private func labels(_ path: WritableKeyPath<QuizSettings, NeckLabels>) -> some View {
+        heading(QuizCopy.labelsHeading)
+        segments(NeckLabels.allCases, chosen: settings[keyPath: path], words: QuizCopy.segment) {
+            $0[keyPath: path] = $1
+        }
     }
 
     /// *Shapes*: each scale's most common, or all five (ADR 0404 D6).

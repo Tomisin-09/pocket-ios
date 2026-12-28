@@ -71,7 +71,8 @@ struct QuizRoundView: View {
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
         .keepAwakeDuringPractice()   // a question can take a while to work out (ADR 0050)
         .sheet(item: $guide) { quiz in
-            QuizGuideSheet(quiz: quiz, instrument: model.instrument, spelling: model.spelling, guitar: model.guitar)
+            QuizGuideSheet(quiz: quiz, instrument: model.instrument, spelling: model.spelling,
+                           modeStart: model.settings.modeStart, guitar: model.guitar)
         }
     }
 

@@ -207,8 +207,8 @@ enum QuizMaker {
         case .whichScale:
             .whichScale(.make(scales: settings.whichScales, asked: asked.whichScale, using: &generator))
         case .makeTheMode:
-            .makeTheMode(.make(modes: settings.modesToMake, shapes: settings.modeShapes, on: instrument,
-                               asked: asked.makeTheMode, using: &generator))
+            .makeTheMode(.make(modes: settings.modesToMake, from: settings.modeStart, shapes: settings.modeShapes,
+                               on: instrument, asked: asked.makeTheMode, using: &generator))
         case .finishTheScale:
             .finishTheScale(.make(scales: settings.scalesToFinish, shapes: settings.finishShapes, on: instrument,
                                   asked: asked.finishTheScale, using: &generator))

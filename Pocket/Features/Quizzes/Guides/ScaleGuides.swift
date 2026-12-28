@@ -58,33 +58,46 @@ private struct QuizGuideDegree: View {
     }
 }
 
-/// Make the mode's guide (ADR 0418): a scale's shape, and the note that moves to make a mode of it. Picking a mode plays
-/// the scale and then the mode over an organ that holds their root, and the note moves as the mode is heard.
+/// Make the mode's guide (ADR 0418): a scale's shape, and what moves to make a mode of it. Picking a mode plays the scale
+/// and then the mode over an organ that holds their root, and the notes move as the mode is heard. It starts from what the
+/// puzzle does, and shows the other start too (ADR 0422 D1).
 struct MakeTheModeGuide: View {
     let player: QuizGuidePlayer
     let instrument: Instrument
     let spelling: NoteSpelling
     /// The page's, whose *Why it works* names the major scale the mode shares its notes with.
     @Binding var mode: GuitarScale
+    @Binding var start: ModeStart
+    @State private var labels = NeckLabels.interval
     @State private var hasMoved = true
 
     var body: some View {
-        let shown = QuizGuideShapes.mode(mode, instrument: instrument)
+        let shown = question(mode)
+        QuizGuideLabel(text: QuizCopy.startHeading)
+        QuizSegments(options: ModeStart.allCases.map { each in
+                         let words = QuizCopy.segment(each)
+                         return .init(value: each, text: words.text, spoken: words.spoken)
+                     },
+                     selection: start, identifier: { UITestHooks.quizGuideChoice("start.\($0.rawValue)") },
+                     choose: startFrom)
         QuizGuideGrid(columns: 2) {
-            ForEach(ScaleSet.toMake.scales, id: \.self) { each in
+            ForEach(start.offers.scales, id: \.self) { each in
                 QuizGuideChoice(name: "scale.\(each.rawValue)", isChosen: each == mode, spoken: each.displayName) {
                     mode = each
                     hasMoved = false
                     // The second lasts, or the page could see it come and go at once, and the note would never move.
-                    player.play(QuizGuideShapes.mode(each, instrument: instrument).sound,
-                                steps: [0, QuizSound.modeStarts], last: 1)
+                    player.play(question(each).sound, steps: [0, QuizSound.modeStarts], last: 1)
                 } label: {
                     QuizGuideWords(name: each.displayName, isChosen: each == mode)
                 }
             }
         }
+        .padding(.top, 4)
         QuizGuideNeck(neck: shown.neck, frets: QuizGuideShapes.modeFrets(on: instrument), dots: dots(shown))
-        QuizGuideCaption(caption: QuizCopy.caption(shown, hasMoved: hasMoved, preference: spelling))
+        QuizGuideCaption(caption: QuizCopy.caption(shown, hasMoved: hasMoved, preference: spelling),
+                         others: start.offers.scales.map {
+                             QuizCopy.caption(question($0), hasMoved: true, preference: spelling)
+                         })
         QuizSegments(options: [false, true].map { side in
                          let name = (side ? shown.mode : shown.scale).displayName
                          return .init(value: side, text: name, spoken: "Hear \(name)", plays: true)
@@ -95,38 +108,70 @@ struct MakeTheModeGuide: View {
                          player.play(QuizSound.scaleOverADrone(side ? shown.mode : shown.scale, root: shown.root))
                      })
         .onChange(of: player.lit) { _, lit in if lit == 1 { hasMoved = true } }
+        QuizGuideLabels(chosen: $labels)
+    }
+
+    private func question(_ mode: GuitarScale) -> MakeTheModeQuestion {
+        QuizGuideShapes.mode(mode, from: start, instrument: instrument)
+    }
+
+    /// The other start, on the same mode where it makes that one. What was playing was the last one's.
+    private func startFrom(_ new: ModeStart) {
+        guard new != start else { return }
+        player.hush()
+        start = new
+        hasMoved = true
+        if !new.offers.contains(mode), let first = new.offers.scales.first { mode = first }
     }
 
     private func dots(_ shown: MakeTheModeQuestion) -> [NeckSpot: QuizNeckView.Dot] {
         var dots: [NeckSpot: QuizNeckView.Dot] = [:]
-        let change = shown.change
-        let from = QuizCopy.noteName(change.from, shown, preference: spelling)
-        let to = QuizCopy.noteName(change.to, shown, preference: spelling)
+        let name = { (degree: ScaleDegree) in QuizCopy.noteName(degree, shown, preference: spelling) }
+        let text = { (degree: ScaleDegree) in labels == .interval ? degree.mark : name(degree) }
+        let says = { (degree: ScaleDegree) in labels == .interval ? QuizCopy.spoken(mark: degree.mark) : name(degree) }
         for spot in shown.notes {
             guard let degree = shown.shape.degree(of: spot, on: shown.neck) else { continue }
-            let name = QuizCopy.noteName(degree, shown, preference: spelling), isRoot = degree.number == 1
-            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: degree.mark,
-                               spoken: isRoot ? "\(name), the root" : name)
+            let isRoot = degree.number == 1
+            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: text(degree),
+                               spoken: isRoot && labels == .note ? "\(says(degree)), the root" : says(degree))
         }
-        for place in shown.places {
+        for (place, change) in shown.moves {
+            let from = says(change.from)
             guard hasMoved else {
-                dots[place] = .init(style: .focus, text: change.from.mark, spoken: "\(from), which moves")
+                dots[place] = .init(style: .focus, text: text(change.from), spoken: "\(from), which moves")
                 continue
             }
-            dots[place] = .init(style: .left, text: change.from.mark, spoken: "\(from), where it was")
-            dots[shown.moved(place)] = .init(style: .answer, text: change.to.mark, spoken: "\(to), where it goes")
+            dots[place] = .init(style: .left, text: text(change.from), spoken: "\(from), where it was")
+            dots[NeckSpot(string: place.string, fret: place.fret + change.shift)] =
+                .init(style: .answer, text: text(change.to), spoken: "\(says(change.to)), where it goes")
         }
         return dots
     }
 }
 
-/// Finish the scale's guide (ADR 0418): four scales, each in its most common shape, heard from the bottom to the top as
-/// its notes light.
+/// *Labels* under a guide's neck: what each note is to the root, or its name (ADR 0422 D5).
+private struct QuizGuideLabels: View {
+    @Binding var chosen: NeckLabels
+
+    var body: some View {
+        QuizGuideLabel(text: QuizCopy.labelsHeading)
+        QuizSegments(options: NeckLabels.allCases.map { each in
+                         let words = QuizCopy.segment(each)
+                         return .init(value: each, text: words.text, spoken: words.spoken)
+                     },
+                     selection: chosen, identifier: { UITestHooks.quizGuideChoice("labels.\($0.rawValue)") },
+                     choose: { chosen = $0 })
+    }
+}
+
+/// Finish the scale's guide (ADR 0418): each of its scales in its most common shape, heard from the bottom to the top over
+/// an organ that holds its root, as its notes light.
 struct FinishTheScaleGuide: View {
     let player: QuizGuidePlayer
     let instrument: Instrument
     let spelling: NoteSpelling
     @State private var scale = GuitarScale.naturalMinor
+    @State private var labels = NeckLabels.interval
 
     var body: some View {
         let neck = QuizNeck.of(instrument), shape = QuizGuideShapes.shape(scale)
@@ -137,9 +182,9 @@ struct FinishTheScaleGuide: View {
                 QuizGuideChoice(name: "scale.\(each.rawValue)", isChosen: isChosen, alignment: .leading, height: 54,
                                 spoken: "\(each.displayName), \(steps)") {
                     scale = each
-                    let notes = GuitarPhrase.line(QuizGuideShapes.shape(each).notes(on: neck).map(neck.played),
-                                                  every: QuizSound.shapeGap)
-                    player.play(notes, steps: notes.picks.map(\.time), last: 0.4)
+                    let phrase = QuizSound.shape(QuizGuideShapes.shape(each).notes(on: neck),
+                                                 root: QuizGuideShapes.root, on: neck)
+                    player.play(phrase, steps: phrase.picks.map(\.time), last: 0.4)
                 } label: {
                     QuizGuideWords(name: each.displayName, line: steps, isChosen: isChosen, alignment: .leading)
                 }
@@ -147,6 +192,7 @@ struct FinishTheScaleGuide: View {
         }
         QuizGuideNeck(neck: neck, frets: QuizGuideShapes.shapeFrets(on: neck), dots: dots(shape, on: neck))
         QuizGuideCaption(caption: QuizCopy.caption(shape, on: neck, preference: spelling))
+        QuizGuideLabels(chosen: $labels)
     }
 
     private func dots(_ shape: ScaleShape, on neck: QuizNeck) -> [NeckSpot: QuizNeckView.Dot] {
@@ -154,8 +200,12 @@ struct FinishTheScaleGuide: View {
         for (place, spot) in shape.notes(on: neck).enumerated() {
             guard let degree = shape.degree(of: spot, on: neck) else { continue }
             let isRoot = degree.number == 1, isLit = player.lit == place
-            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: degree.mark,
-                               ring: isLit ? (isRoot ? .note : .focus) : nil, spoken: isRoot ? "the root" : degree.mark)
+            let name = QuizCopy.noteName(spot, in: shape, on: neck, preference: spelling)
+            let text = labels == .interval ? degree.mark : name
+            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: text,
+                               ring: isLit ? (isRoot ? .note : .focus) : nil,
+                               spoken: labels == .interval ? QuizCopy.spoken(mark: text)
+                                   : isRoot ? "\(name), the root" : name)
         }
         return dots
     }

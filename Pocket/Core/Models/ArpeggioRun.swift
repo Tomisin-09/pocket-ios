@@ -114,7 +114,7 @@ enum ArpeggioQuality: String, CaseIterable, Identifiable, Codable {
 /// tones, so every shape is a real CAGED arpeggio box, correct by construction. Optionally runs **up
 /// and back**. Stored as the recipe inside the versioned `FretboardContent` payload (T4); the
 /// generation is pure and unit-tested (T5).
-struct ArpeggioRun: Codable, Equatable {
+struct ArpeggioRun: Codable, Equatable, BoxRun {
     /// The schema version this build writes (T4).
     static let currentVersion = 1
 
@@ -143,6 +143,8 @@ struct ArpeggioRun: Codable, Equatable {
     /// **How the run comes round** (ADR 0367 D1), String-backed (ADR 0036) and read through `repeats`.
     /// Absent unless the run rests, so a run that goes straight on encodes as it always did (D9).
     private(set) var repeatsRaw: String?
+    /// **Whether it goes root to root** (ADR 0421). Mirrors `ScaleRun.rootToRootRaw`: absent for one that never does.
+    private(set) var rootToRootRaw: String?
 
     /// The decoded quality — unknown raw falls back to the minor seventh.
     var quality: ArpeggioQuality { ArpeggioQuality(storage: qualityRaw) }
@@ -161,6 +163,12 @@ struct ArpeggioRun: Codable, Equatable {
         set { repeatsRaw = newValue.storage }
     }
 
+    /// Root to root, over the whole box, or as the box decides (ADR 0421).
+    var rootToRoot: RootToRoot {
+        get { RootToRoot(storage: rootToRootRaw) }
+        set { rootToRootRaw = newValue.storage }
+    }
+
     init(quality: ArpeggioQuality,
          rootPitchClass: Int,
          position: Int = 1,
@@ -170,10 +178,12 @@ struct ArpeggioRun: Codable, Equatable {
          startsFromLowestRoot: Bool = true,
          oneOctave: BoxOctave = .lower,
          repeats: RunRepeats = .straightOn,
+         rootToRoot: RootToRoot = .whereItHoldsTwo,
          version: Int = ArpeggioRun.currentVersion) {
         self.version = version
         self.oneOctaveRaw = oneOctave.rawValue
         self.repeatsRaw = repeats.storage
+        self.rootToRootRaw = rootToRoot.storage
         self.qualityRaw = quality.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         self.position = min(max(1, position), CAGEDShape.allCases.count)
@@ -187,6 +197,7 @@ struct ArpeggioRun: Codable, Equatable {
         case version, qualityRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat
         case startsFromLowestRoot, oneOctaveRaw
         case repeatsRaw = "repeats"
+        case rootToRootRaw = "rootToRoot"
     }
 
     /// Custom decode so `startsFromLowestRoot` defaults when absent (T4 — decode-time default, no store
@@ -204,6 +215,7 @@ struct ArpeggioRun: Codable, Equatable {
         oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
         // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
         repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
+        rootToRootRaw = (try? container.decodeIfPresent(String.self, forKey: .rootToRootRaw)) ?? nil
     }
 }
 
@@ -265,17 +277,21 @@ extension ArpeggioRun {
     /// The ascending run: the full box for two octaves, or its lower octave for one — begun on the box's
     /// lowest root when the run asks for it. Aligned *before* the octave trim, so a one-octave run spans a
     /// true root-to-root octave instead of a partial one above a dropped low chord tone. **The upper
-    /// octave** (ADR 0338) is measured down from the box's highest note, so it doesn't align.
+    /// octave** (ADR 0338) is measured down from the box's highest note, so it doesn't align, unless the run
+    /// goes root to root and that note is a root (ADR 0421).
     var ascendingNotes: [FretNote] {
-        let placed = appliesLowestRootStart
-            ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
+        let placed = playsRootToRoot ? CAGEDShape.rootToRoot(boxNotes, root: rootPitchClass)
+            : appliesLowestRootStart ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
             : boxNotes
         return CAGEDShape.trimmed(placed, toOctaves: octaves, keeping: oneOctave)
     }
 
     /// Whether the run begins on the box's lowest root: asked for, and not under Upper, which the editor
-    /// hides the toggle for (ADR 0338).
-    var appliesLowestRootStart: Bool { startsFromLowestRoot && !playsUpperOctave }
+    /// hides the toggle for (ADR 0338), nor root to root, which starts there anyway (ADR 0421).
+    var appliesLowestRootStart: Bool { startsFromLowestRoot && !playsUpperOctave && !playsRootToRoot }
+
+    /// An arpeggio is always on its box: it has no other layout.
+    var isOnItsBox: Bool { true }
 
     /// One cycle of notes: the ascending run, then (when `roundTrip`) a descent that omits the shared
     /// peak and start so a looping cycle never double-hits a note. A run that rests keeps the start, so it
@@ -304,75 +320,6 @@ extension ArpeggioRun {
         var run = self
         if !run.repeats.rests { run.repeats = .onBeatOne }
         return run
-    }
-}
-
-// MARK: - Bass generation + instrument-aware accessors (ADR 0116 Slice 3)
-
-extension ArpeggioRun {
-    /// The rendered drill for a given **instrument** (ADR 0116) — guitar routes to `expanded(beatsPerBar:)`
-    /// above; bass lays a 2-octave `BassNeckLayout` box of the chord tones on the four strings. The stored
-    /// recipe is unchanged — instrument comes from the owning `Exercise`. Either way a run that rests ends
-    /// in rest slots to the bar line of `beatsPerBar`, the exercise's bar (ADR 0367 D1).
-    func expanded(instrument: Instrument, beatsPerBar: Int) -> FretboardDrill {
-        guard instrument != .guitar else { return expanded(beatsPerBar: beatsPerBar) }
-        return FretboardDrill(notesPerBeat: notesPerBeat,
-                              notes: bassSequence(openMidi: instrument.engineOpenMidi).map { Optional($0) },
-                              stringCount: instrument.stringCount,
-                              rootPitchClass: rootPitchClass,
-                              openMidi: instrument.engineOpenMidi,
-                              keySpelling: keySpelling)
-            .comingHome(resting: homing.bassSequence(openMidi: instrument.engineOpenMidi).count)
-            .resting(repeats, beatsPerBar: beatsPerBar)
-    }
-
-    /// The line under the editor's Repeats row (ADR 0367 D8): what the rest comes to on `instrument` in a
-    /// bar of `beatsPerBar`. `nil` going straight on.
-    func repeatsLine(instrument: Instrument, beatsPerBar: Int) -> String? {
-        let slots = instrument == .guitar ? sequence.count : bassSequence(openMidi: instrument.engineOpenMidi).count
-        return repeats.line(afterSlots: slots, notesPerBeat: notesPerBeat, beatsPerBar: beatsPerBar)
-    }
-
-    /// The bass 2-octave chord-tone box for this run's quality + key on `openMidi` — the same
-    /// `BassNeckLayout.box` the scales use, filtered to the chord tones instead of a scale (an arpeggio is
-    /// just a smaller tone set).
-    func bassBoxNotes(openMidi: [Int]) -> [FretNote] {
-        BassNeckLayout.box(offsets: quality.degrees.sorted(),
-                           root: rootPitchClass, openMidi: openMidi)
-    }
-
-    /// One played cycle on bass — the box, then (when `roundTrip`) an up-and-back descent omitting the
-    /// shared peak/start (mirrors the guitar `sequence`), keeping the start when the run rests (ADR 0367
-    /// D2). Bass arpeggios are box-only; `octaves` is folded into the box's two-octave span.
-    func bassSequence(openMidi: [Int]) -> [FretNote] {
-        let ascent = bassBoxNotes(openMidi: openMidi)
-        guard roundTrip else { return ascent }
-        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
-    }
-
-    /// How many neck positions the editor offers for `instrument` — the five CAGED boxes, or bass's single
-    /// canonical box (ADR 0116).
-    func positionCount(for instrument: Instrument) -> Int {
-        instrument == .guitar ? positionCount : BassNeckLayout.positionCount
-    }
-
-    /// The position label for `instrument` — the guitar box's root anchor, or the bass box's.
-    func positionLabel(for instrument: Instrument) -> String {
-        guard instrument != .guitar else { return positionLabel }
-        let openMidi = instrument.engineOpenMidi
-        return BassNeckLayout.rootAnchor(in: bassBoxNotes(openMidi: openMidi),
-                                         root: rootPitchClass, openMidi: openMidi)
-    }
-
-    /// Whether the current position is the flagship box for `instrument` — the single bass box always is.
-    func isMostCommon(for instrument: Instrument) -> Bool {
-        instrument == .guitar ? isMostCommon : true
-    }
-
-    /// The lowest fretted fret of the run for `instrument` — shown as "from fret N".
-    func anchorFret(for instrument: Instrument) -> Int {
-        guard instrument != .guitar else { return anchorFret }
-        return bassBoxNotes(openMidi: instrument.engineOpenMidi).map(\.fret).filter { $0 > 0 }.min() ?? 1
     }
 }
 

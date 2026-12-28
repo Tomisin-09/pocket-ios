@@ -73,16 +73,17 @@ final class QuizScaleCopyTests: XCTestCase {
     func testTheRowsSayWhichScalesAndWhichShapes() throws {
         XCTAssertEqual(QuizCopy.whichScalesValue(.firstToHear), "Major, minor, Dorian and Mixolydian")
         XCTAssertEqual(QuizCopy.whichScalesValue(.toHear), "Major and all its modes")
-        XCTAssertEqual(QuizCopy.whichScalesValue(try XCTUnwrap(ScaleSet.toHear.flipping(.locrian))), "6 scales")
+        XCTAssertEqual(QuizCopy.whichScalesValue(try XCTUnwrap(ScaleSet.toHear.flipping(.locrian))), "Six scales")
         let two = try XCTUnwrap(ScaleSet([.dorian, .lydian]))
-        XCTAssertEqual(QuizCopy.value(two, among: .toMake, "modes", .allFive), "Dorian and Lydian, all five shapes")
-        XCTAssertEqual(QuizCopy.value(.toMake, among: .toMake, "modes", .mostCommon), "Four modes, most common shape")
-        XCTAssertEqual(QuizCopy.value(try XCTUnwrap(ScaleSet([.minorPentatonic])), among: .toFinish, "scales",
-                                      .mostCommon), "Minor pentatonic, most common shape")
-        XCTAssertEqual(QuizCopy.value(try XCTUnwrap(ScaleSet.toFinish.flipping(.major)), among: .toFinish, "scales",
-                                      .mostCommon), "3 scales, most common shape")
-        XCTAssertEqual(QuizCopy.value(try XCTUnwrap(ScaleSet([.minorPentatonic, .majorPentatonic])), among: .toFinish,
-                                      "scales", .mostCommon), "Both pentatonics, most common shape")
+        XCTAssertEqual(QuizCopy.value(modes: two, from: .nearest, .allFive), "Dorian and Lydian, all five shapes")
+        XCTAssertEqual(QuizCopy.value(modes: .toMake, from: .nearest, .mostCommon), "Four modes, most common shape")
+        func finishes(_ scales: [GuitarScale]) throws -> String {
+            QuizCopy.value(scales: try XCTUnwrap(ScaleSet(scales)), .mostCommon)
+        }
+        XCTAssertEqual(try finishes([.minorPentatonic]), "Minor pentatonic, most common shape")
+        XCTAssertEqual(try finishes([.minorPentatonic, .naturalMinor, .dorian]), "Three scales, most common shape")
+        XCTAssertEqual(try finishes([.minorPentatonic, .majorPentatonic]), "Both pentatonics, most common shape")
+        XCTAssertEqual(try finishes(ScaleSet.toFinish.scales), "Eight scales, most common shape")
         XCTAssertEqual(ScaleShapes.allCases.map { QuizCopy.segment($0).text }, ["Most common", "All five"])
     }
 

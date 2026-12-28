@@ -35,21 +35,26 @@ enum QuizGuideShapes {
     }
 
     /// A mode on A, made from its scale's most common shape.
-    static func mode(_ mode: GuitarScale, instrument: Instrument) -> MakeTheModeQuestion {
+    static func mode(_ mode: GuitarScale, from start: ModeStart = .nearest,
+                     instrument: Instrument) -> MakeTheModeQuestion {
         MakeTheModeQuestion(root: root, mode: mode,
-                            position: ScaleShape.mostCommon(MakeTheModeQuestion.start(of: mode), root: root).position,
-                            instrument: instrument)
+                            position: ScaleShape.mostCommon(start.scale(for: mode), root: root).position,
+                            instrument: instrument, from: start)
     }
+
+    /// The modes with a flat or more, from major: each has the last one's changes and one of its own.
+    static let addingUpFromMajor: [GuitarScale] = [.mixolydian, .dorian, .naturalMinor, .phrygian]
 
     /// A scale's whole shape on A, the one learned first.
     static func shape(_ scale: GuitarScale) -> ScaleShape { .mostCommon(scale, root: root) }
 
-    /// The frets Make the mode's guide shows: the same for all four modes, so the neck stays put as one is picked after
-    /// another.
+    /// The frets Make the mode's guide shows: the same for all it can show, so the neck stays put as one mode is picked
+    /// after another.
     static func modeFrets(on instrument: Instrument) -> ClosedRange<Int> {
-        frets(holding: ScaleSet.toMake.scales.map { mode($0, instrument: instrument) }.flatMap { question in
-            question.notes + question.places.map(question.moved)
-        })
+        let shown = ModeStart.allCases.flatMap { start in
+            start.offers.scales.map { mode($0, from: start, instrument: instrument) }
+        }
+        return frets(holding: shown.flatMap { $0.notes + $0.movedPlaces })
     }
 
     /// Finish the scale's, the same way.
@@ -76,8 +81,9 @@ enum QuizGuideShapes {
     /// Which scale?'s seven, by the third they have.
     static let majorThird: [GuitarScale] = [.major, .lydian, .mixolydian]
     static let minorThird: [GuitarScale] = [.naturalMinor, .dorian, .phrygian, .locrian]
-    /// Finish the scale's four, each scale over its pentatonic.
-    static let toFinish: [GuitarScale] = [.major, .naturalMinor, .majorPentatonic, .minorPentatonic]
+    /// Finish the scale's eight in two columns, by the third they have: each scale over its pentatonic, then the modes.
+    static let toFinish: [GuitarScale] = [.major, .naturalMinor, .majorPentatonic, .minorPentatonic,
+                                          .lydian, .dorian, .mixolydian, .phrygian]
 }
 
 /// Two notes' guide: one interval from the 5th fret of a string, everywhere the puzzle could ask for it.

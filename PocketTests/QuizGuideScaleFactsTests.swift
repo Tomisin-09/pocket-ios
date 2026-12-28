@@ -36,10 +36,11 @@ final class QuizGuideScaleFactsTests: XCTestCase {
         func notes(_ scale: GuitarScale, _ root: Int) -> Set<Int> { Set(scale.intervals.map { ($0 + root) % 12 }) }
         XCTAssertEqual(notes(.dorian, 2), notes(.major, 0))
         XCTAssertEqual(notes(.mixolydian, 7), notes(.major, 0))
-        let same = ScaleSet.toMake.scales.map { mode in
-            QuizGuide.sameNotes(as: QuizGuideShapes.mode(mode, instrument: .guitar), preference: .sharps)
+        let modes = ModeStart.major.offers.scales
+        let same = modes.map { mode in
+            QuizGuide.sameNotes(as: QuizGuideShapes.mode(mode, from: .major, instrument: .guitar), preference: .sharps)
         }
-        for (mode, major) in zip(ScaleSet.toMake.scales, ["G", "F", "E", "D"]) {
+        for (mode, major) in zip(modes, ["C", "G", "F", "E", "D"]) {
             let words = "A \(mode.displayName) has the same notes as \(major) major. Make A the home note instead of "
                 + "\(major), and it's \(mode.displayName)."
             XCTAssertTrue(same.contains(words), "\(words)\n\(same)")
@@ -54,20 +55,44 @@ final class QuizGuideScaleFactsTests: XCTestCase {
         XCTAssertEqual(table.map(\.value), ["Natural Minor, 6th up", "Natural Minor, 2nd down", "Major, 4th up",
                                             "Major, 7th down"])
         says(["The 2nd is the first note after a root, and the 7th is the last one before it"], .makeTheMode)
-        XCTAssertEqual(MakeTheModeQuestion.change(to: .phrygian).from.number, 2)
-        XCTAssertEqual(MakeTheModeQuestion.change(to: .mixolydian).from.number, 7)
+        XCTAssertEqual(MakeTheModeQuestion.changes(from: .naturalMinor, to: .phrygian).map(\.from.number), [2])
+        XCTAssertEqual(MakeTheModeQuestion.changes(from: .major, to: .mixolydian).map(\.from.number), [7])
     }
 
-    /// Over every shape and key Make the mode can ask.
+    /// The four with a flat, each with the last one's changes and one of its own, and Lydian, whose one change goes up.
+    func testFromMajorTheModesAddUpAsTheTableSays() throws {
+        let tip = try XCTUnwrap(QuizGuide.of(.makeTheMode).tips.first { $0.title == "From Major, add them up" })
+        XCTAssertEqual(tip.table.map(\.name), ["Mixolydian", "Dorian", "Natural Minor", "Phrygian"])
+        XCTAssertEqual(tip.table.map(\.value), ["7th down", "and the 3rd", "and the 6th", "and the 2nd"])
+        XCTAssertEqual(tip.text, "Each takes the changes of the one before it, and adds one more.")
+        XCTAssertEqual(tip.more, "Lydian goes the other way. Only its 4th moves, and it goes up.")
+        func changes(_ mode: GuitarScale) -> [ScaleChange] { MakeTheModeQuestion.changes(from: .major, to: mode) }
+        var last: [ScaleChange] = []
+        for mode in QuizGuideShapes.addingUpFromMajor {
+            let now = changes(mode)
+            XCTAssertTrue(now.allSatisfy { $0.shift == -1 }, "\(mode): each goes down a fret")
+            XCTAssertTrue(last.allSatisfy(now.contains), "\(mode) drops one of the last one's")
+            XCTAssertEqual(now.count, last.count + 1, "\(mode)")
+            last = now
+        }
+        XCTAssertEqual(changes(.lydian).map { [$0.from.number, $0.shift] }, [[4, 1]])
+        XCTAssertEqual(Set(QuizGuideShapes.addingUpFromMajor + [.lydian]), Set(ModeStart.major.offers.scales),
+                       "all it makes from major")
+    }
+
+    /// Over every shape and key Make the mode can ask, from either start.
     func testAModesNoteIsInTheShapeAsOftenAsTheGuideSays() {
         says(["The note is in the shape two or three times, and any of them is right"], .makeTheMode)
         says(["The note can be in the shape twice, and either one is right"], .makeTheMode, on: .bass)
         for instrument in instruments {
-            let asked = ScaleSet.toMake.scales.flatMap { mode in
-                ScaleShapes.allCases.flatMap { MakeTheModeQuestion.questions(mode, $0, on: instrument) }
+            let asked = ModeStart.allCases.flatMap { start in
+                start.offers.scales.flatMap { MakeTheModeQuestion.questions($0, from: start, .allFive, on: instrument) }
             }
-            XCTAssertGreaterThan(asked.count, 150)
-            XCTAssertEqual(Set(asked.map(\.places.count)), instrument == .guitar ? [2, 3] : [1, 2], "\(instrument)")
+            XCTAssertGreaterThan(asked.count, 250)
+            let times = asked.flatMap { question in
+                question.changes.map { change in question.moves.values.filter { $0 == change }.count }
+            }
+            XCTAssertEqual(Set(times), instrument == .guitar ? [2, 3] : [1, 2], "\(instrument)")
         }
     }
 
@@ -76,8 +101,8 @@ final class QuizGuideScaleFactsTests: XCTestCase {
         says(["The low E and high E strings always have the same frets"], .finishTheScale)
         XCTAssertFalse(QuizGuide.of(.finishTheScale, on: .bass).tips.contains { $0.text.contains("high E") })
         for instrument in instruments {
-            says(["A pentatonic shape has two notes on every string. Major and natural minor have two or three"],
-                 .finishTheScale, on: instrument)
+            says(["A pentatonic shape has two notes on every string. The others have two or three"], .finishTheScale,
+                 on: instrument)
             let neck = QuizNeck.of(instrument)
             var seen = 0
             for scale in ScaleSet.toFinish.scales {
@@ -97,6 +122,19 @@ final class QuizGuideScaleFactsTests: XCTestCase {
         XCTAssertEqual(Set(QuizGuideShapes.toFinish), Set(ScaleSet.toFinish.scales), "the guide shows all it can ask")
     }
 
+    /// `QuizModesToFinishTests` holds the puzzle to it: every place it's at is one of the three.
+    func testAModesOwnNoteIsNamed() {
+        for instrument in instruments {
+            says(["It's always one of the three: the 6th in Dorian, the ♭2nd in Phrygian, the ♯4th in Lydian and the "
+                  + "♭7th in Mixolydian."], .finishTheScale, on: instrument)
+        }
+        for mode in ScaleSet.toMake.scales {
+            let plain = Set(MakeTheModeQuestion.start(of: mode).intervals)
+            let own = FinishTheScaleQuestion.own(mode).map(\.semitones)
+            XCTAssertEqual(own, mode.intervals.filter { !plain.contains($0) }, mode.displayName)
+        }
+    }
+
     func testWhatAPentatonicLeavesOut() {
         says(["Major loses its 4th and 7th, and natural minor its 2nd and ♭6th", "every pair that's one fret apart"],
              .finishTheScale)
@@ -106,12 +144,14 @@ final class QuizGuideScaleFactsTests: XCTestCase {
         for scale in [GuitarScale.majorPentatonic, .minorPentatonic] {
             XCTAssertFalse(QuizCopy.steps(of: scale).split(separator: " ").contains("1"), scale.displayName)
         }
-        XCTAssertEqual(QuizGuideShapes.toFinish.map(QuizCopy.steps), ["2 2 1 2 2 2 1", "2 1 2 2 1 2 2", "2 2 3 2 3",
-                                                                      "3 2 2 3 2"])
+        XCTAssertEqual(QuizGuideShapes.toFinish.map(QuizCopy.steps), [
+            "2 2 1 2 2 2 1", "2 1 2 2 1 2 2", "2 2 3 2 3", "3 2 2 3 2",
+            "2 2 2 1 2 2 1", "2 1 2 2 2 1 2", "2 2 1 2 2 1 2", "1 2 2 2 1 2 2"
+        ])
     }
 
     /// "Its most common shape, with the root on the low E string."
-    func testTheFourShapesHaveTheirRootOnTheLowestString() {
+    func testTheShapesHaveTheirRootOnTheLowestString() {
         for instrument in instruments {
             let neck = QuizNeck.of(instrument)
             for scale in QuizGuideShapes.toFinish {

@@ -9,6 +9,9 @@
   bass, an optional key on the run. The calls this ADR added while building it are marked *proposed
   here*. Built on `pocket-510-upper-octave-triad-preview`.
 - **Date:** 2026-12-04
+- **Amended by:** ADR 0421 (2026-12-28) — **D2**, **D3**: a run can go root to root, Upper with it, which D3 turned down. A box that holds
+  one octave from root to root then has no Lower or Upper to choose. A run over the whole shape still plays as D2 says, and so does every
+  run saved before.
 - **Relates to:** 0065 (build 2: the generated scale and arpeggio runs, and Octaves, 1 or 2) · 0083 S4
   (only the box layout has octaves) · 0116 (bass: a scale's two-octave box, and an arpeggio's box that
   ignores Octaves) · 0091 (the position label names the box, unchanged here, D4) · 0334 (the suggested

@@ -13,10 +13,7 @@ extension QuizRoundModel {
             settle(asked.isRight(tapped: spot))
         case .twoNotes(let asked): play(.note(asked.neck.played(spot)))
         case .findTheNote(let asked): find(spot, in: asked)
-        case .makeTheMode(let asked) where !isAnswered && asked.answers(spot):
-            tapped = spot
-            settle(asked.isRight(spot))
-        case .makeTheMode(let asked): play(.note(asked.neck.played(spot)))
+        case .makeTheMode(let asked): make(spot, in: asked)
         case .finishTheScale(let asked): finish(spot, in: asked)
         case .triads(let asked): play(.note(asked.neck.played(spot)))
         case .chordTones, .chordTonesByEar, .whichChord: play(.note(spot))
@@ -50,6 +47,34 @@ extension QuizRoundModel {
         look(at: spot, for: asked.places, isStray: !asked.places.contains(spot))
     }
 
+    // MARK: - Make the mode
+
+    /// Where several notes move, whether this one has been found, at any of its places.
+    func hasFound(_ change: ScaleChange, among moves: [NeckSpot: ScaleChange]) -> Bool {
+        found.contains { moves[$0] == change }
+    }
+
+    /// A fret tapped. One that isn't in the shape only plays. Where one note moves, any other answers. Where several do
+    /// (ADR 0422 D2), one that moves is found, and is heard where it was and then where it goes, and one that stays is
+    /// struck. The last one found answers, right where none was struck.
+    private func make(_ spot: NeckSpot, in asked: MakeTheModeQuestion) {
+        let note = GuitarPhrase.note(asked.neck.played(spot))
+        guard !isAnswered, asked.answers(spot) else { return play(note) }
+        guard asked.findsEach else {
+            tapped = spot
+            return settle(asked.isRight(spot))
+        }
+        let moves = asked.moves
+        guard let change = moves[spot] else {
+            if !strays.contains(spot) { strays.append(spot) }
+            return play(note)
+        }
+        guard !hasFound(change, among: moves) else { return play(note) }
+        found.append(spot)
+        if found.count == asked.changes.count { return settle(strays.isEmpty) }
+        play(asked.sound(moving: spot))
+    }
+
     // MARK: - Finish the scale
 
     /// A fret tapped plays its note. A missing note is found, a fret that isn't in the scale is struck, and any
@@ -73,12 +98,13 @@ extension QuizRoundModel {
         }
     }
 
-    /// *Show the rest* gives up: every place plays, or the whole scale.
+    /// *Show the rest* gives up: every place plays, or the whole scale, or the scale and then the mode.
     func showTheRest() {
         guard takesTaps, !isAnswered, let question else { return }
         switch question {
         case .findTheNote(let asked) where asked.isEveryPlace: settle(false, nextIsClear: false)
         case .finishTheScale: settle(false, nextIsClear: false)
+        case .makeTheMode(let asked) where asked.findsEach: settle(false, nextIsClear: false)
         default: break
         }
     }

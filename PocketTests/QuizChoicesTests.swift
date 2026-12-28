@@ -132,11 +132,11 @@ final class QuizChoicesTests: XCTestCase {
     /// Two things at least to tell apart, by ear: one alone reads as where the puzzle starts.
     func testWhatsToldApartByEarIsNeverOneAlone() {
         let one = QuizChoices.settings(from: #"{"whichChordKinds":["sus2"],"whichScales":["lydian"],"#
-            + #""modesToMake":["lydian"],"scalesToFinish":["dorian"]}"#)
+            + #""modesToMake":["lydian"],"scalesToFinish":["locrian"]}"#)
         XCTAssertEqual(one.whichChordKinds, QuizSettings().whichChordKinds)
         XCTAssertEqual(one.whichScales, QuizSettings().whichScales)
         XCTAssertEqual(one.modesToMake.scales, [.lydian], "one mode alone is something to ask")
-        XCTAssertEqual(one.scalesToFinish, QuizSettings().scalesToFinish, "Dorian isn't one it finishes")
+        XCTAssertEqual(one.scalesToFinish, QuizSettings().scalesToFinish, "Locrian isn't one it finishes")
         let two = QuizChoices.settings(from: #"{"whichChordKinds":["sus2","sus4"],"whichScales":["lydian","major"]}"#)
         XCTAssertEqual(two.whichChordKinds, .suspended)
         XCTAssertEqual(two.whichScales.scales, [.major, .lydian])

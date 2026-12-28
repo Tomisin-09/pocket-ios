@@ -155,9 +155,17 @@ extension QuizCopy {
 
     /// What makes a mode of the scale it's nearest to: "Natural Minor, 6th up".
     static func howToMake(_ mode: GuitarScale) -> String {
-        let change = MakeTheModeQuestion.change(to: mode)
-        let way = change.to.shift > change.from.shift ? "up" : "down"
-        return "\(MakeTheModeQuestion.start(of: mode).displayName), \(ordinal(change.from.number)) \(way)"
+        let start = MakeTheModeQuestion.start(of: mode), changes = MakeTheModeQuestion.changes(from: start, to: mode)
+        let moves = changes.map { "\(ordinal($0.from.number)) \($0.shift > 0 ? "up" : "down")" }
+        return "\(start.displayName), \(list(moves))"
+    }
+
+    /// From major, in order, what each mode changes on top of the one before it: "7th down", then "and the 3rd".
+    static func addedFromMajor(_ mode: GuitarScale, after last: GuitarScale?) -> String {
+        let before = last.map { MakeTheModeQuestion.changes(from: .major, to: $0) } ?? []
+        let added = MakeTheModeQuestion.changes(from: .major, to: mode).filter { !before.contains($0) }
+        let names = list(added.map { ordinal($0.from.number) })
+        return before.isEmpty ? "\(names) down" : "and the \(names)"
     }
 
     /// "A Dorian", or before the note has moved, "A Natural Minor", over what changes.

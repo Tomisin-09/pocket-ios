@@ -5,6 +5,8 @@
 - **Relates to:** ADR 0065 (CAGED-box scale/arpeggio generation), ADR 0083 (position-shifting runs +
   CAGED-shape position labels — the labelling this ADR revises for the box layout), ADR 0085 (12-scale
   catalog: modes + bebop). Touches `CAGEDShape`, `ScaleRun`, `ArpeggioRun`, and their editors.
+- **Amended by:** ADR 0421 — **D3**: where two boxes share the low-E root, the flagship is the one that goes on up the string from
+  it, so it's the same box in every key. Lydian's and the minor arpeggio's weren't. The rest stands.
 
 ## Context
 

@@ -46,6 +46,48 @@ final class QuizGuideUITests: UITestCase {
         XCTAssertTrue(app.buttons[UITestHooks.quizRow("nameTheNote")].isSelected, "reading a guide picked its puzzle")
     }
 
+    /// Make the mode's guide opens on what the puzzle starts from (ADR 0422 D1), shows the other start too, and leaves the
+    /// puzzle's own as it was.
+    @MainActor
+    func testMakeTheModesGuideStartsWhereThePuzzleDoes() {
+        let app = launchApp()
+        openQuizzes(app)
+        openSettings(of: "makeTheMode", in: app)
+        let major = app.buttons["Major, for every mode"].firstMatch
+        XCTAssertTrue(major.waitForExistence(timeout: Self.uiTimeout), "Make the mode has no Start from")
+        major.tap()
+        app.buttons[UITestHooks.quizGuideInSettings].tap()
+        let caption = app.descendants(matching: .any)[UITestHooks.quizGuideCaption].firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: Self.uiTimeout), "the guide didn't open")
+        XCTAssertTrue(reads(caption).contains("C♯ and G♯ each go down a fret, and Major becomes Dorian."),
+                      "it reads '\(caption.label)'")
+
+        let fromMajor = app.buttons[UITestHooks.quizGuideChoice("start.major")]
+        let fromNearest = app.buttons[UITestHooks.quizGuideChoice("start.nearest")]
+        let minor = app.buttons[UITestHooks.quizGuideChoice("scale.naturalMinor")]
+        XCTAssertTrue(findByScrolling(minor, in: app), "from Major it doesn't make natural minor")
+        XCTAssertTrue(fromMajor.isSelected)
+        minor.tap()
+        XCTAssertTrue(waitForLabel(caption, toBegin: "A Major"), "it reads '\(caption.label)'")
+        XCTAssertTrue(waitForLabel(caption, toBegin: "A Natural Minor"), "the notes never moved")
+        fromNearest.tap()
+        XCTAssertTrue(waitForLabel(caption, toBegin: "A Dorian"), "it reads '\(caption.label)'")
+        XCTAssertTrue(reads(caption).contains("F goes up a fret to F♯"), caption.label)
+        XCTAssertFalse(minor.exists, "natural minor is what it starts as")
+
+        // VoiceOver reads the neck by its Labels.
+        XCTAssertTrue(noteOnTheNeck("6th, where it goes", in: app).exists, "it isn't marked by interval")
+        let names = app.buttons[UITestHooks.quizGuideChoice("labels.note")]
+        XCTAssertTrue(findByScrolling(names, in: app), "the guide has no Labels")
+        names.tap()
+        XCTAssertTrue(noteOnTheNeck("F♯, where it goes", in: app).waitForExistence(timeout: Self.uiTimeout),
+                      "it isn't marked by name")
+
+        app.navigationBars["Make the mode"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.buttons[UITestHooks.quizSheetDone].waitForExistence(timeout: Self.uiTimeout))
+        XCTAssertTrue(major.isSelected, "the guide changed what the puzzle starts from")
+    }
+
     /// Name the note's, from an answer and without the plan. The round waits under it: *Done* comes back to the same
     /// answer, and *Next* goes on from there.
     @MainActor

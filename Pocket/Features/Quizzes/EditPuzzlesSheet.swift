@@ -102,7 +102,7 @@ struct EditPuzzlesSheet: View {
     /// (D3). With none ticked, what Done is waiting for.
     private var worksOn: some View {
         let vocabulary = SkillVocabulary()
-        let names = QuizExerciseContent.skills(for: ticks).map { vocabulary.name($0) }
+        let names = QuizExerciseContent.skills(for: ticks, settings: settings).map { vocabulary.name($0) }
         let label = Text(QuizCopy.worksOn).foregroundStyle(PocketColor.textSecondary)
         return Group {
             if names.isEmpty {

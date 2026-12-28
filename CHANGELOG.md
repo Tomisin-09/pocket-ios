@@ -79,10 +79,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   keeping one you were sent. If playing it would go over chords of your own that no preset has, Red Moon asks first.
 - **Every puzzle has a guide** (ADR 0418). Tap the **ⓘ** in a puzzle's settings, or on an answer. It has ways to work the
   answer out, something to tap and hear, then the theory. Hear the gap's plays all twelve intervals up, down or together, Two
-  notes' shows any interval on the neck from any string, and Which scale?'s plays all seven scales from the same root.
+  notes' shows any interval on the neck from any string, Which scale?'s plays all seven scales from the same root, and Make the mode's
+  shows what moves on the way from major to each mode.
   They follow your instrument, so a bass gets a bass's neck and its own tips. Name the note's is free, and the others come with their
   puzzles on the plan.
-- **Puzzles** (ADRs 0378, 0379, 0404, 0417, 0418). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
+- **Puzzles** (ADRs 0378, 0379, 0404, 0417, 0418, 0422). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
   short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
   *Scales*: **Which scale?**, **Make the mode** and **Finish the scale**.
@@ -102,7 +103,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
   plays the chord, then that note. Once you've answered Hear the gap, each button plays its interval, so
-  you can compare them by ear. In Which scale? and Make the mode the scales climb over an organ that holds their root.
+  you can compare them by ear. In the three scale puzzles an organ holds the root under the scale.
+  Make the mode starts from the scale each mode is nearest to, where one note changes, or from **Major** for every mode, where you find
+  each note that changes, up to four of them. Finish the scale asks about major, natural minor, their pentatonics and four modes, and a
+  mode's own note is always one of the three missing. Both can mark the neck by **Interval** in place of note names.
   In Name the note and Find the note, the answer shows a way to the
   place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
   string. Turn on **Slow answers come back** and a right answer that took a while comes back in a later
@@ -130,6 +134,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   second did, so a G and B barred at 9 hammer to 11 and 10. **¼** under **Bend** is the small blues curl, written *7b¼*. **Slide
   off** is a note you leave by sliding away, **Down** the neck or **Up** it, written *7\\* or *7/*. The neck and the running board
   draw both. (Draw your own has one note at a time, so it has the last two.)
+- **Scales and arpeggios can go root to root** (ADR 0421). **Edit shape**'s **Advanced** has a **Root to root** switch: the run goes from
+  the shape's lowest root up to its highest and back, rather than over the whole shape, which turns round on whatever note its last string
+  ends on. A natural minor in its most common shape goes A to A, where it turned round on C and sounded like C major coming down. **Lower**
+  and **Upper** go root to root too. A new exercise has it on in the shapes that hold two octaves that way, a scale's most common one
+  among them, and off in the rest, where it would leave out half the notes. Exercises you've already made play as they did. Guitar only: a
+  bass box runs root to root already.
 - **Hear an exercise before you play it** (ADR 0414). An exercise on the guitar's neck has **Hear** on its card, beside
   **Edit shape**: it plays the drill once through on the recorded guitar, with the board walking along. A chord
   exercise's strums each chord in turn and lights the one you're hearing. It stops when you tap it again, start the
@@ -690,6 +700,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ### Fixed
 - **One string hammered out of a chord that's still ringing can be joined to it** (ADR 0420). Tapped as two notes, the second only
   said that the first was on another string. If you placed the ringing string again, one link takes it out: **Take G9 out**.
+- **Most common marks the same shape in every key** (ADR 0421). For a Lydian scale and a plain minor arpeggio it was on a less usual one
+  in nine of the twelve, and a new exercise opened there. Exercises you've already made keep their shape.
 - **A bend let down on one string of a double stop writes its r on that string alone** (ADR 0296). The tab put one on the string
   you'd only held as well, as if you'd bent that too. Tabs you've already written are put right.
 - **Into it and Bend stay on the screen at the larger text sizes**, in Name the notes, My tabs and Draw your own. They ran off the

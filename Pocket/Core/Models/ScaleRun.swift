@@ -10,7 +10,7 @@ import Foundation
 /// Stored as the recipe (not the expanded notes) inside the versioned `FretboardContent` payload
 /// (T4). The generation is pure and unit-tested — every note is verified to belong to the scale, to
 /// ascend, and to sit inside a single hand box (T5).
-struct ScaleRun: Codable, Equatable {
+struct ScaleRun: Codable, Equatable, BoxRun {
     /// The schema version this build writes (T4).
     static let currentVersion = 1
 
@@ -51,6 +51,9 @@ struct ScaleRun: Codable, Equatable {
     /// **How the run comes round** (ADR 0367 D1), String-backed (ADR 0036) and read through `repeats`.
     /// Absent unless the run rests, so a run that goes straight on encodes as it always did (D9).
     private(set) var repeatsRaw: String?
+    /// **Whether it goes root to root** (ADR 0421), String-backed (ADR 0036) and read through `rootToRoot`. Absent for
+    /// one that never does, as is every run saved before the choice existed. Box-only, like `octaves`.
+    private(set) var rootToRootRaw: String?
 
     /// The decoded scale — unknown raw falls back to the minor pentatonic.
     var scale: GuitarScale { GuitarScale(storage: scaleRaw) }
@@ -78,6 +81,12 @@ struct ScaleRun: Codable, Equatable {
         set { repeatsRaw = newValue.storage }
     }
 
+    /// Root to root, over the whole box, or as the box decides (ADR 0421).
+    var rootToRoot: RootToRoot {
+        get { RootToRoot(storage: rootToRootRaw) }
+        set { rootToRootRaw = newValue.storage }
+    }
+
     init(scale: GuitarScale,
          rootPitchClass: Int,
          position: Int = 1,
@@ -89,10 +98,12 @@ struct ScaleRun: Codable, Equatable {
          startsFromLowestRoot: Bool = true,
          oneOctave: BoxOctave = .lower,
          repeats: RunRepeats = .straightOn,
+         rootToRoot: RootToRoot = .whereItHoldsTwo,
          version: Int = ScaleRun.currentVersion) {
         self.version = version
         self.oneOctaveRaw = oneOctave.rawValue
         self.repeatsRaw = repeats.storage
+        self.rootToRootRaw = rootToRoot.storage
         self.scaleRaw = scale.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         let resolvedLayout = scale.supports(layout) ? layout : .box
@@ -109,6 +120,7 @@ struct ScaleRun: Codable, Equatable {
         case version, scaleRaw, rootPitchClass, position, octaves, roundTrip, notesPerBeat, layoutRaw
         case sequenceRaw, startsFromLowestRoot, oneOctaveRaw
         case repeatsRaw = "repeats"
+        case rootToRootRaw = "rootToRoot"
     }
 
     /// Custom decode so the ADR 0083 `layoutRaw` defaults when absent (T4 — decode-time default, no
@@ -130,6 +142,7 @@ struct ScaleRun: Codable, Equatable {
         oneOctaveRaw = try container.decodeIfPresent(String.self, forKey: .oneOctaveRaw) ?? BoxOctave.lower.rawValue
         // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
         repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
+        rootToRootRaw = (try? container.decodeIfPresent(String.self, forKey: .rootToRootRaw)) ?? nil
         let decodedLayout = decodedScale.supports(ScaleLayout(storage: decodedRaw))
             ? ScaleLayout(storage: decodedRaw) : .box
         position = min(max(1, try container.decode(Int.self, forKey: .position)),
@@ -232,23 +245,29 @@ extension ScaleRun {
         return notes
     }
 
+    var isOnItsBox: Bool { layout == .box }
+
+    /// Whether *Start from the lowest root note* changes where the run begins. **Box-only**, like `octaves`:
+    /// the diagonal and 3-notes-per-string layouts are defined by their string-by-string fingering, so
+    /// starting one part-way through would break the pattern being taught. **Nor under Upper** (ADR 0338):
+    /// the upper octave is measured down from the box's top, so where the box starts plays no part in it.
+    /// **Nor root to root** (ADR 0421), which starts there anyway. The editor hides the toggle for all three.
+    var appliesLowestRootStart: Bool {
+        startsFromLowestRoot && isOnItsBox && !playsUpperOctave && !playsRootToRoot
+    }
+
     /// The ascending run for the current **layout** (S4), paired with an optional per-note **group**
     /// index the renderer focuses (box index for `.extended`, `nil` otherwise). Correct by construction
     /// — every note belongs to the scale and the run climbs strictly, in every layout.
-    /// **Box-only**, like `octaves`: the diagonal and 3-notes-per-string layouts are defined by their
-    /// string-by-string fingering, so starting one part-way through would break the pattern being taught.
-    /// The editor hides the toggle for them on the same condition. **Nor under Upper** (ADR 0338): the
-    /// upper octave is measured down from the box's top, so where the box starts plays no part in it.
-    var appliesLowestRootStart: Bool { startsFromLowestRoot && layout == .box && !playsUpperOctave }
-
     var ascendingLayout: (notes: [FretNote], groups: [Int]?) {
         switch layout {
         case .box:
             // Align *before* the octave trim, so a one-octave run measures its octave from the root it
             // starts on rather than keeping a partial octave above a dropped low note. The upper octave
-            // is measured from the box's top, so it doesn't align (ADR 0338).
-            let placed = appliesLowestRootStart
-                ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
+            // is measured from the box's top, so it doesn't align (ADR 0338), unless the run goes root to
+            // root and its top is a root's (ADR 0421).
+            let placed = playsRootToRoot ? CAGEDShape.rootToRoot(boxNotes, root: rootPitchClass)
+                : appliesLowestRootStart ? CAGEDShape.startingAtLowestRoot(boxNotes, root: rootPitchClass)
                 : boxNotes
             return (CAGEDShape.trimmed(placed, toOctaves: octaves, keeping: oneOctave), nil)
         case .threePerString:

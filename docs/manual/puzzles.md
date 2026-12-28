@@ -25,7 +25,7 @@ Fourteen puzzles, in four groups:
 | | **Chord tones by ear** | The chord plays, then one of its notes: which chord tone? |
 | | **Which chord?** | A chord plays: major, minor, or which seventh or sus? |
 | **Scales** | **Which scale?** | A scale climbs over an organ that holds its root: which scale or mode is it? |
-| | **Make the mode** | A scale's shape: which one note changes to make a mode of it? |
+| | **Make the mode** | A scale's shape: which note changes to make a mode of it, or from major, which notes? |
 | | **Finish the scale** | A scale's shape with three notes missing: where do they go? |
 | **Progressions** | **Numbers in a key** | A key and a number: which chord? Or a chord: which number? |
 | | **Fill the gaps** | A progression plays with chords hidden: name them |
@@ -53,8 +53,8 @@ opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves y
 | **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once |
 | **Which chord?** | Which **Kinds**, two at least, and **How it plays**: **Strummed**, **Picked** or **Both** |
 | **Which scale?** | Which **Scales**, two at least: **Major**, **Natural Minor**, **Dorian**, **Phrygian**, **Lydian**, **Mixolydian** and **Locrian** |
-| **Make the mode** | Which **Modes**, and whether it draws each scale's **Most common** shape or **All five** |
-| **Finish the scale** | Which **Scales**, major, natural minor and their pentatonics, and which **Shapes**, as above |
+| **Make the mode** | What to **Start from**: the **Nearest scale**, major or natural minor, where one note changes, or **Major** for every mode, where up to four do. Then which **Modes**, whether it draws each scale's **Most common** shape or **All five**, and **Labels**: each **Note**'s name, or its **Interval** from the root |
+| **Finish the scale** | Which **Scales**: major, natural minor, their pentatonics, **Dorian**, **Phrygian**, **Lydian** and **Mixolydian**. Which **Shapes** and **Labels**, as above |
 | **Numbers in a key** | Which **Numbers**: **I, IV and V**, **Add the vi** or **All six**; which **Keys**: **Common keys** or **All twelve**; and what to **Ask for**: **Both ways**, **The chord** or **The number** |
 | **Fill the gaps** | Which **Chords**, and how many to **Hide**: **None**, **1**, **2**, **3** or **All** |
 | **Which progression?** | Nothing to set: it asks about **Common progressions** |
@@ -184,11 +184,14 @@ In **Hear the gap**, once you've answered, each button plays its interval from t
 hear a 4th beside a 5th.
 
 In **Make the mode**, tap the note that changes anywhere it is in the shape. The answer moves it, shows the
-notes as numbers, and plays the scale and then the mode.
+notes as numbers, and plays the scale and then the mode. Started from **Major**, up to four notes change, and
+the question says how many. Tap them one at a time: each one moves as you find it, and *Found 1 of 3* counts
+them. A note that stays the same is struck through. As in **Every place**, **Show the rest** counts as a miss.
 
 In **Finish the scale**, *Found 1 of 3* counts the notes you've put back. Every fret plays, so you can listen
-for what's missing, and one that isn't in the scale is struck through. As in **Every place**, **Show the
-rest** counts as a miss.
+for what's missing, and one that isn't in the scale is struck through. When the scale is a mode, the note
+that sets it apart is always one of the three: the 6th in Dorian, the 2nd in Phrygian. **Show the rest**
+counts as a miss here too.
 
 In **Numbers in a key**, once you've answered, each number's button plays the key's I and then its
 chord. The answer shows the key's six chords, and a tap on one plays it.
