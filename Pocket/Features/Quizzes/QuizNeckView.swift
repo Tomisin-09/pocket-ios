@@ -21,6 +21,8 @@ struct QuizNeckView: View {
         var ring: QuizDotStyle?
         /// Struck through: the fret tapped, when it wasn't the answer.
         var struck = false
+        /// A chord's own, for its root in a key (ADR 0418), over the style's.
+        var colour: Color?
         var spoken: String
     }
 
@@ -36,6 +38,8 @@ struct QuizNeckView: View {
     let frets: ClosedRange<Int>
     let metrics: Metrics
     var dots: [NeckSpot: Dot] = [:]
+    /// Lines from a note to the same one an octave up, in Find the note's guide (ADR 0418).
+    var octaves: [GuideNote.Octave] = []
     var muted: Set<Int> = []
     /// Where the answer can be. Nothing is lit where that's everything shown.
     var light: QuizNeckLight?
@@ -107,6 +111,8 @@ struct QuizNeckView: View {
                     cell(spot)
                         .frame(width: frame.width, height: frame.height)
                         .position(x: frame.midX, y: frame.midY)
+                        // Over the ring of a note beside it, which on a narrow neck would cover its name.
+                        .zIndex(dots[spot].map { $0.ring == nil } == true ? 1 : 0)
                 }
             }
         }

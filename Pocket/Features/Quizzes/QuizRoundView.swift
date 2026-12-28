@@ -19,6 +19,8 @@ struct QuizRoundView: View {
 
     @AppStorage(AppSettings.Key.quizFullScreen) private var isFullScreen = AppSettings.quizFullScreenDefault
     @State private var layout = WindowLayout.phone
+    /// The puzzle whose guide is open over its answer (ADR 0418 D2).
+    @State private var guide: Quiz?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -30,11 +32,14 @@ struct QuizRoundView: View {
             if model.progress.isOver {
                 QuizEndView(model: model,
                             anotherRound: anotherRound.map { next in meant { model.restart(with: next()) } },
+                            tryMissed: anotherRound == nil || model.progress.missed.isEmpty
+                                ? nil : meant { model.tryMissed() },
                             doneTitle: doneTitle, done: meant(done ?? { dismiss() }),
                             save: save.map { save in meant { save(); dismiss() } })
             } else {
                 if !isShort { bar }
                 page.id(model.progress.index)
+                    .environment(\.quizGuideOpener, guideOpener)
             }
         }
         // On a short window the bar shares its row with the question, and it's beneath the page, so the bubble over a
@@ -65,6 +70,9 @@ struct QuizRoundView: View {
         .asksPuzzles(!model.progress.isOver)
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
         .keepAwakeDuringPractice()   // a question can take a while to work out (ADR 0050)
+        .sheet(item: $guide) { quiz in
+            QuizGuideSheet(quiz: quiz, instrument: model.instrument, spelling: model.spelling, guitar: model.guitar)
+        }
     }
 
     private var bar: some View {
@@ -76,6 +84,16 @@ struct QuizRoundView: View {
                          model.turns()
                      },
                      close: meant { dismiss() })
+    }
+
+    /// An answer's ⓘ (ADR 0418 D2): the round goes quiet, and its guide opens over it.
+    private var guideOpener: QuizGuideOpener? {
+        (model.question?.quiz).map { quiz in
+            QuizGuideOpener(quiz: quiz, open: meant {
+                model.hush()
+                guide = quiz
+            })
+        }
     }
 
     /// A button's action, unless its tap was meant for what was there a moment before (`QuizTapPause`).

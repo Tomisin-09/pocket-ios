@@ -135,7 +135,7 @@ final class QuizNeckUITests: UITestCase {
     /// and a swipe that starts on the neck scrolls the page and answers nothing. A tap still answers.
     @MainActor
     func testASwipeFromTheNeckScrollsAPageTooTallToShow() {
-        // Ticked as it launches: at this size a row can be taller than the list, and a tap on its middle lands on the bar.
+        // Picked as it launches: at this size a row can be taller than the list, and a tap on its middle lands on the bar.
         let app = launchApp(extraArguments: ["-UIPreferredContentSizeCategoryName",
                                              "UICTContentSizeCategoryAccessibilityXXXL", "-quizTicks", "makeTheMode"])
         openQuizzes(app)
@@ -159,8 +159,7 @@ final class QuizNeckUITests: UITestCase {
     @MainActor
     private func startFindTheNote(_ app: XCUIApplication) throws -> String {
         openQuizzes(app)
-        toggle("nameTheNote", in: app)
-        toggle("findTheNote", in: app)
+        choose("findTheNote", in: app)
         XCTAssertTrue(waitForLabel("Start · 10 questions", on: lengthTen(app)), "Find the note isn't alone")
         startRound(app)
         let hint = app.staticTexts[UITestHooks.quizHint]

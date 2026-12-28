@@ -1,6 +1,6 @@
 import XCTest
 
-/// What the tests that play a round of puzzles share: opening the list, ticking it, and answering.
+/// What the tests that play a round of puzzles share: opening the list, picking on it, and answering.
 extension UITestCase {
     @MainActor
     func openQuizzes(_ app: XCUIApplication) {
@@ -26,11 +26,23 @@ extension UITestCase {
         return start
     }
 
-    /// Tick or untick a puzzle, top to bottom. Its row is swiped clear of the bar at the foot first: a row
-    /// behind the bar is on screen and in reach, but a tap there lands on the bar. The row's own tick has to
-    /// change, so a lost tap fails here rather than as a round without the puzzle.
+    /// Turn *Mix* on or off (ADR 0417 D1), and wait for it to say so.
     @MainActor
-    func toggle(_ quiz: String, in app: XCUIApplication) {
+    func turnMix(_ isOn: Bool, in app: XCUIApplication) {
+        let mix = app.descendants(matching: .any)[UITestHooks.quizMix].firstMatch, state = isOn ? "On" : "Off"
+        XCTAssertTrue(mix.waitForExistence(timeout: Self.uiTimeout), "the list has no Mix")
+        XCTAssertNotEqual(mix.value as? String, state, "Mix was \(state) already")
+        mix.tap()
+        let turned = expectation(for: NSPredicate(format: "value == %@", state), evaluatedWith: mix)
+        XCTAssertEqual(XCTWaiter().wait(for: [turned], timeout: Self.uiTimeout), .completed, "Mix isn't \(state)")
+    }
+
+    /// Tap a puzzle that isn't picked to pick it, or with *Mix* on, any puzzle to tick or untick it, top to bottom.
+    /// Its row is swiped clear of the bar at the foot first: a row behind the bar is on screen and in reach, but a
+    /// tap there lands on the bar. The row has to change, so a lost tap fails here rather than as a round without
+    /// the puzzle.
+    @MainActor
+    func choose(_ quiz: String, in app: XCUIApplication) {
         let row = app.buttons[UITestHooks.quizRow(quiz)]
         XCTAssertTrue(findByScrolling(row, in: app), "no \(quiz) row")
         // At the standard size the bar is the Questions pills over Start, with 8 points above the pills.
@@ -39,12 +51,12 @@ extension UITestCase {
         let barTop = min(app.buttons[UITestHooks.quizLength(10)].frame.minY,
                          app.buttons[UITestHooks.quizStart].frame.minY) - 8
         for _ in 0..<4 where row.frame.maxY > barTop { app.swipeUp() }
-        let wasTicked = row.isSelected
+        let wasChosen = row.isSelected
         row.tap()
-        let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasTicked)),
+        let changed = expectation(for: NSPredicate(format: "isSelected == %@", NSNumber(value: !wasChosen)),
                                   evaluatedWith: row)
         XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: Self.uiTimeout), .completed,
-                       "\(quiz) didn't \(wasTicked ? "untick" : "tick")")
+                       "a tap on \(quiz) left it \(wasChosen ? "chosen" : "as it was")")
     }
 
     /// Past the moment a round lets go of taps in, a turn's being the longest (`QuizTapPause`).

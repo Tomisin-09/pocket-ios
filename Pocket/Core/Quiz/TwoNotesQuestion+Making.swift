@@ -48,18 +48,24 @@ extension TwoNotesQuestion {
         return last
     }
 
+    /// Where an interval's other note can go: on any other string, within reach of the root. The guide shows them all
+    /// (ADR 0418 D3).
+    static func places(for interval: Int, from root: NeckSpot, on neck: QuizNeck) -> [NeckSpot] {
+        guard let note = neck.midi(root) else { return [] }
+        return neck.strings.filter { $0 != root.string }
+            .compactMap { neck.spot(of: note + interval, on: $0) }
+            .filter { abs($0.fret - root.fret) <= reach }
+    }
+
     /// *Which interval?* or *Put*: an interval picked (or, for *Put*, the same note where it's picked too) on
     /// another string within reach of the root. *Which interval?* asks only where each of its four answers can be
     /// played to the 12th fret, so *Hear yours* stays inside the recording whichever is picked (D6).
     private static func place(_ ask: Ask, from root: NeckSpot, _ picked: Picked, _ instrument: Instrument,
                               _ generator: inout some RandomNumberGenerator) -> TwoNotesQuestion? {
-        let neck = QuizNeck.of(instrument)
         let pool = ask == .put ? picked.forPut : picked.intervals.semitones
-        guard let rootNote = neck.midi(root), let interval = pool.randomElement(using: &generator) else { return nil }
-        let targets = neck.strings.filter { $0 != root.string }
-            .compactMap { neck.spot(of: rootNote + interval, on: $0) }
-            .filter { abs($0.fret - root.fret) <= reach }
-        guard let target = targets.randomElement(using: &generator) else { return nil }
+        guard let interval = pool.randomElement(using: &generator),
+              let target = places(for: interval, from: root, on: .of(instrument)).randomElement(using: &generator)
+        else { return nil }
         let choices = ask == .whichInterval ? picked.intervals.choices(around: interval, using: &generator) : []
         let made = TwoNotesQuestion(ask: ask, root: root, interval: interval, from: nil, target: target,
                                     choices: choices, instrument: instrument)

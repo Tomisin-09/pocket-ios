@@ -61,6 +61,13 @@ struct QuizNeck: Equatable, Sendable {
         return Self.frets.contains(spot.fret) ? spot : nil
     }
 
+    /// Every place a pitch class is, from the open strings to the 12th fret: low string first, each from the nut.
+    func places(of pitchClass: Int) -> [NeckSpot] {
+        strings.reversed().flatMap { string in
+            Self.frets.map { NeckSpot(string: string, fret: $0) }.filter { (midi($0) ?? -1) % 12 == pitchClass }
+        }
+    }
+
     /// Where a note goes beside `other`: on another string, as near its fret as it can be, then on the
     /// higher string.
     func spot(of midi: Int, beside other: NeckSpot) -> NeckSpot? {

@@ -6,13 +6,14 @@ import XCTest
 /// rather than expect one.
 final class SavePuzzlesUITests: UITestCase {
 
-    /// Saved from the list: New puzzles opens named from the ticks, *Change puzzles* ticks another and the name
+    /// Saved from the list, two mixed: New puzzles opens named from them, *Change puzzles* ticks another and the name
     /// follows, and Create opens the new exercise.
     @MainActor
     func testSavingFromTheListNamesItFromItsPuzzles() {
         let app = launchApp()
         openQuizzes(app)
-        toggle("findTheNote", in: app)
+        turnMix(true, in: app)
+        choose("findTheNote", in: app)
         keep(app, "1 · the list, two fretboard puzzles ticked")
         app.buttons[UITestHooks.quizSaveAsExercise].tap()
 
@@ -25,11 +26,13 @@ final class SavePuzzlesUITests: UITestCase {
         keep(app, "2 · New puzzles")
 
         app.buttons[UITestHooks.newPuzzlesChange].tap()
-        let gap = app.buttons[UITestHooks.puzzleChoiceRow("hearTheGap")]
-        XCTAssertTrue(gap.waitForExistence(timeout: Self.uiTimeout), "Change puzzles didn't open the ticks")
+        // Not Two notes or Hear the gap: the simulator keeps what's saved, and `GoalSkillReachUITests` needs a library
+        // with nothing in it for intervals.
+        let third = app.buttons[UITestHooks.puzzleChoiceRow("chordTones")]
+        XCTAssertTrue(third.waitForExistence(timeout: Self.uiTimeout), "Change puzzles didn't open the ticks")
         XCTAssertTrue(app.buttons[UITestHooks.puzzleChoiceRow("findTheNote")].isSelected, "its ticks aren't shown")
         keep(app, "3 · Change puzzles")
-        gap.tap()
+        third.tap()
         app.navigationBars["Change puzzles"].buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["New puzzles"].waitForExistence(timeout: Self.uiTimeout),
                       "Back didn't return to New puzzles")
@@ -41,7 +44,7 @@ final class SavePuzzlesUITests: UITestCase {
         XCTAssertTrue(app.navigationBars[saved].waitForExistence(timeout: Self.uiTimeout),
                       "Create didn't open \(saved)")
         XCTAssertEqual(app.staticTexts[UITestHooks.savedPuzzlesRound].label, "Each round · 15 questions, mixed")
-        for quiz in ["nameTheNote", "findTheNote", "hearTheGap"] {
+        for quiz in ["nameTheNote", "findTheNote", "chordTones"] {
             XCTAssertTrue(element(UITestHooks.savedPuzzlesRow(quiz), in: app).exists, "\(quiz) isn't on it")
         }
         keep(app, "5 · the saved exercise")

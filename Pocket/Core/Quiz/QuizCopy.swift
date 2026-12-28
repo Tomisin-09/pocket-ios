@@ -35,8 +35,11 @@ enum QuizCopy {
         }
     }
 
-    /// The list's first line.
-    static let intro = "Tick one, or tick a few to mix them."
+    /// The list's first line, and with *Mix* on (ADR 0417 D1).
+    static let pickOne = "Pick one, or turn on Mix for a few."
+    static let tickToMix = "Tick a few to mix them."
+    /// The button that lets more than one be ticked.
+    static let mix = "Mix"
 
     /// What a row says under its name: the puzzle's setting (D3), on the player's neck.
     static func value(of quiz: Quiz, in settings: QuizSettings, // swiftlint:disable:this cyclomatic_complexity

@@ -43,29 +43,16 @@ struct QuizAnswerCard<Extra: View>: View {
     @Environment(\.quizIsShort) private var isShort
     @Environment(\.quizPageScrolls) private var pageScrolls
     @Environment(\.quizTallestRow) private var tallestRow
+    @Environment(\.quizGuideOpener) private var guide
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .title2) private var guideMark: CGFloat = 21
 
     /// On its side the answer lays the page out again, and so it does where the neck's strings closed up to fit it.
     private var pageMoved: Bool { isShort || pageScrolls || tallestRow != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // The mark leads the first line: at AX5 a headline wraps to three, and centred, the ✗ sat beside
-            // the middle one, apart from where the sentence starts.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: wasRight ? "checkmark" : "xmark")
-                    .font(.futura(.title3, weight: .bold))
-                    .foregroundStyle(wasRight ? PocketColor.confirmText : PocketColor.wrongMark)
-                    .accessibilityLabel(wasRight ? "Right" : "Wrong")
-                // Its whole height, as the lines below take theirs: the page's spacer takes what's left, and
-                // where a short page shared it out, AX5 cut *It's a minor 2nd* to *It's a min…*.
-                Text(headline)
-                    .font(.futura(.title2, weight: .bold))
-                    .foregroundStyle(wasRight ? PocketColor.confirmText : PocketColor.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(UITestHooks.quizHeadline)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            top
             ForEach(lines) { line in text(line) }
             extra()
             ForEach(after) { line in text(line) }
@@ -77,6 +64,62 @@ struct QuizAnswerCard<Extra: View>: View {
         // VoiceOver hears the answer as it shows: the mark's word, then the headline, which names the right
         // answer (D4).
         .onAppear { AccessibilityNotification.Announcement((wasRight ? "Right. " : "Wrong. ") + headline).post() }
+    }
+
+    /// The headline with the ⓘ in the corner. At the accessibility sizes the mark and the ⓘ have a line to themselves, and
+    /// the headline has the card's width: between them, on the SE at AX5, *It's Natural Minor* broke at *Natura*.
+    @ViewBuilder private var top: some View {
+        if typeSize.isAccessibilitySize, let guide {
+            ZStack(alignment: .topTrailing) {
+                heading(VStackLayout(alignment: .leading, spacing: 2)).frame(maxWidth: .infinity, alignment: .leading)
+                guideButton(guide)
+            }
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                // All the ⓘ leaves it, and no spacer, which would take half.
+                heading(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let guide { guideButton(guide) }
+            }
+        }
+    }
+
+    /// The mark leads the first line: at AX5 a headline wraps to three, and centred, the ✗ sat beside the middle one,
+    /// apart from where the sentence starts.
+    private func heading(_ layout: some Layout) -> some View {
+        layout {
+            Image(systemName: wasRight ? "checkmark" : "xmark")
+                .font(.futura(.title3, weight: .bold))
+                .foregroundStyle(wasRight ? PocketColor.confirmText : PocketColor.wrongMark)
+                .accessibilityLabel(wasRight ? "Right" : "Wrong")
+            // Its whole height, as the lines below take theirs: the page's spacer takes what's left, and
+            // where a short page shared it out, AX5 cut *It's a minor 2nd* to *It's a min…*.
+            Text(headline)
+                .font(.futura(.title2, weight: .bold))
+                .foregroundStyle(wasRight ? PocketColor.confirmText : PocketColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(UITestHooks.quizHeadline)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    /// The puzzle's guide (ADR 0418 D2), in the card's corner. Its 44 points reach into the card's own margin, so the card
+    /// is no taller for it.
+    private func guideButton(_ guide: QuizGuideOpener) -> some View {
+        Button(action: guide.open) {
+            Image(systemName: "info.circle")
+                .font(.system(size: min(guideMark, 34)))
+                .foregroundStyle(PocketColor.toolkit)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, -8)
+        .padding(.bottom, -10)
+        .padding(.trailing, -10)
+        .accessibilityLabel(QuizCopy.guide(to: guide.quiz))
+        .accessibilityIdentifier(UITestHooks.quizGuideOnAnswer)
     }
 
     private func text(_ line: QuizLine) -> some View {
@@ -139,6 +182,8 @@ extension QuizAnswerCard where Extra == EmptyView {
 /// *Hear it* and *Hear yours*: a play mark and the words, on the quiet surface.
 struct QuizPlayLabelButton: View {
     let title: String
+    /// Whether its words can take a second line, where there's nothing beside it to move under.
+    var wraps = false
     let action: () -> Void
 
     var body: some View {
@@ -149,15 +194,17 @@ struct QuizPlayLabelButton: View {
                 Image(systemName: "play.fill").font(.system(size: 12))
             }
             .labelStyle(.titleAndIcon)
-            .lineLimit(1)
+            .lineLimit(wraps ? nil : 1)
+            .multilineTextAlignment(.leading)
             .foregroundStyle(PocketColor.textPrimary)
             .padding(.horizontal, 12)
+            .padding(.vertical, wraps ? 6 : 0)
             .frame(minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.surfaceStandard))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .fixedSize()
+        .fixedSize(horizontal: !wraps, vertical: true)
     }
 }
 

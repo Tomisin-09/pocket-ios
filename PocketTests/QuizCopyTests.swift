@@ -70,6 +70,12 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.counter(2, of: 15), "3 / 15")
     }
 
+    func testTheMissedCanBeTriedAgainByHowManyThereAre() {
+        XCTAssertEqual(QuizCopy.tryMissed(1), "Try this one")
+        XCTAssertEqual(QuizCopy.tryMissed(2), "Try these 2")
+        XCTAssertEqual(QuizCopy.tryMissed(15), "Try these 15")
+    }
+
     /// A saved exercise's round, said where a drill's tempo would be (ADR 0380 D5), and over its puzzles.
     func testASavedRoundSaysItsLengthAndWhetherItMixes() {
         XCTAssertEqual(QuizCopy.round(quizzes: 1, length: 10), "10 questions")
@@ -174,12 +180,13 @@ final class QuizCopyTests: XCTestCase {
     func testTheGapsShapeIsSaidAlongTheStringThenAcross() {
         let third = GapQuestion(interval: 4, direction: .descending, first: 60, choices: [])
         XCTAssertEqual(QuizCopy.shapeLine(third, on: .guitar),
-                       "Same string: 4 frets up. On the D string: 1 fret back. Going down, read it from the top note.")
+                       "Same string: 4\u{00A0}frets up. On the D string: 1\u{00A0}fret back. Going down, read it "
+                       + "from the top note.")
         let octave = GapQuestion(interval: 12, direction: .ascending, first: 45, choices: [])
-        XCTAssertEqual(QuizCopy.shapeLine(octave, on: .guitar), "On the G string: 2 frets up.")
+        XCTAssertEqual(QuizCopy.shapeLine(octave, on: .guitar), "On the G string: 2\u{00A0}frets up.")
         let fourth = GapQuestion(interval: 5, direction: .together, first: 45, choices: [])
         XCTAssertEqual(QuizCopy.shapeLine(fourth, on: .guitar),
-                       "Same string: 5 frets up. On the D string: the same fret. Together, it's a double-stop.")
+                       "Same string: 5\u{00A0}frets up. On the D string: the same fret. Together, it's a double-stop.")
         XCTAssertEqual(QuizCopy.fretsApart(1), "1 fret apart.")
         XCTAssertEqual(QuizCopy.gapHeadline(12, right: false), "It's an octave")
         XCTAssertEqual(QuizCopy.playCaption(.together), "Hear it · played together")

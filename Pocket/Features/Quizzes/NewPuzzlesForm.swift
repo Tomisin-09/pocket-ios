@@ -89,7 +89,7 @@ struct NewPuzzlesForm: View {
         }
         .sheetHoldsWork(hasChanged, losing: LeaveWarning.new("exercise"))
         .sheet(item: $settingsOf) { open in
-            QuizSettingsSheet(quiz: open.quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
+            QuizSettingsSheet(quiz: open.quiz, settings: $settings, instrument: instrument, spelling: spelling) {
                 ticks.insert(open.quiz)
             }
         }

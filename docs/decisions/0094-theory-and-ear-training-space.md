@@ -16,6 +16,9 @@
   streaks, XP, levels, accuracy over time and leaderboards stay out. **T6**: the floor is no longer
   always free for quizzes: Name the note is free, and the other seven are the plan. T1, T2a, T2b, T4
   and T5 stand, and so does the rest of T6.
+- **Amended by:** ADR 0418 (Puzzle guides, 2026-12-27) — **T6**: a page may explain why in prose where it's the same
+  words for everyone, written in-house. Each puzzle has one. The coach T6 is about, AI or anything that adapts to the
+  player, stays deferred.
 
 ## Context
 

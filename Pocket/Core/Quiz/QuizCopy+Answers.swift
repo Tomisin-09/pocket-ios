@@ -140,9 +140,8 @@ extension QuizCopy {
         if let same = shape.sameString {
             sentences.append("Same string: \(frets(same.fret - shape.root.fret)) up.")
         }
-        let offset = shape.nextString.fret - shape.root.fret
-        let move = offset == 0 ? "the same fret" : (offset < 0 ? "\(frets(-offset)) back" : "\(frets(offset)) up")
-        sentences.append("On the \(string(shape.nextString.string, on: neck)) string: \(move).")
+        sentences.append("On the \(string(shape.nextString.string, on: neck)) string: "
+                            + "\(moved(shape.nextString.fret - shape.root.fret)).")
         switch question.direction {
         case .ascending: break
         case .descending: sentences.append("Going down, read it from the top note.")
@@ -151,7 +150,15 @@ extension QuizCopy {
         return sentences.joined(separator: " ")
     }
 
-    private static func frets(_ count: Int) -> String { count == 1 ? "1 fret" : "\(count) frets" }
+    static func frets(_ count: Int) -> String { "\(count)\(tie)\(count == 1 ? "fret" : "frets")" }
+
+    /// A space no line breaks at: a line ended "On the D string: 1", and the next began "fret back."
+    static let tie = "\u{00A0}"
+
+    /// From one string's fret to another's: "the same fret", "2 frets up", "1 fret back".
+    static func moved(_ offset: Int) -> String {
+        offset == 0 ? "the same fret" : (offset < 0 ? "\(frets(-offset)) back" : "\(frets(offset)) up")
+    }
 
     // MARK: - Progressions
 

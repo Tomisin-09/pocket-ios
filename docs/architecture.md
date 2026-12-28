@@ -591,6 +591,16 @@ the app reaches the background (`closesWhenUnseen`) and when an `AudioInterrupti
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 
+**An organ can hold a note under a phrase** (ADR 0418 D4), for *Which scale?* and its guide. `GuitarPhrase.drone` names the
+note and how long it's held. `QuizGuitar` has a `DroneVoice` and a `DroneFeed` beside its strings, on the same engine and
+timeline, and `DroneFeed.hold(_:from:for:renderer:)` places the drone on the sample the phrase starts on. There are no
+downbeats here, so `DroneSchedule.hold` brings a loop in where it's told and lets it go over 0.6 s at the end. The same loop
+still sounding goes on and only its end moves, so one scale after another is heard over one drone. `release` fades it over
+0.12 s, for a stop or for a phrase with no drone. A close waits for whichever fade is still going before it stops the engine
+(`QuizGuitar.organLeft`). The loop is `DroneSynth`'s Organ holding the root alone in the middle register, made off the main
+thread before the phrase is placed. The guitar keeps the last one: all that one question plays is on one root, and the next
+question's is made for it. `QuizDroneRenderTests` renders it all offline, on every root, and measures it against the notes.
+
 **The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404). `Core/Quiz` is pure and Foundation-only. It holds the
 fourteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
 The screens are slice 3's, below.
@@ -637,8 +647,10 @@ The screens are slice 3's, below.
 
 **The Quizzes on screen**, which the app calls *Puzzles* (ADR 0378, slice 3; renamed 2026-12-19, the code
 unchanged). `Features/Quizzes`, pushed from Home's tile beside Toolkit
-(D7). The list, `QuizzesView`, keeps its ticks, each quiz's settings and the length in `@AppStorage`
-through `QuizChoices`, which reads a value it can't parse as the defaults rather than failing. Start
+(D7). The list, `QuizzesView`, keeps the one quiz picked, each quiz's settings and the length in `@AppStorage`
+through `QuizChoices`, which reads a value it can't parse as the defaults rather than failing. The picking rules are
+there too, pure: what a tap, a changed setting and turning *Mix* off each leave picked (ADR 0417 D1, D3). A mix is
+`@State`, so it goes with the screen and the list opens on one quiz (D2). Start
 presents `QuizRoundView` over a `QuizRoundModel` (`@MainActor`, `@Observable`), which owns the round's
 `QuizRoundProgress`, the player's pick and a `QuizGuitar` opened for the round and closed when it goes. It rests, its
 engine stopped and the session given back, when Red Moon leaves the screen or an interruption takes the sound, and the
@@ -670,16 +682,28 @@ next `play` opens it again, as it does where iOS wouldn't start it.
   `PracticeRun`, from the first question to the start plus `QuizRoundProgress.loggedSeconds`, each
   question capped at a minute, with no unit, so no goal claims it and the goals breakdown counts it as
   Free play. It then runs `MissedQuizKeeper.keep`, which applies `MissedQuestions.after` to the store. A
-  round left early writes nothing. `QuizRoundModelTests` holds all three.
+  round left early writes nothing. `QuizRoundModelTests` holds all three. *Try these N* (0417 D5) is `tryMissed`, a
+  round made from the missed questions alone; its right answers aren't passed to the keeper, so a question got right
+  a moment after its answer was shown still comes back.
 - **`MissedQuizQuestion`** is the store's row: the quiz's raw value, the question's JSON as the engine
   encoded it, and when it was missed. A row this build can't decode stays and waits, rather than failing
   the read or being deleted. It is in `PocketStore.models`, a new entity and so a lightweight migration,
   and in the backup as the optional `missedQuizQuestions`: an archive without it restores, a restore
   skips a uid the store has, and the preview counts them on their own line.
-- **D9, the plan:** a paid quiz's tick and its sheet open `PlanGated(.quizzes, presentation: .modal,
-  title:)`, titled with the quiz; buying runs `ThemeArrives`, which ticks it and closes the sheet, as a
-  theme bought from its card applies. A stored tick on a paid quiz is kept, and
-  `QuizRound.quizzes(ticked:hasPlan:)` keeps it out of a round without the plan.
+- **D9, the plan:** a tap on a paid quiz and its sheet open `PlanGated(.quizzes, presentation: .modal,
+  title:)`, titled with the quiz; buying runs `ThemeArrives`, which picks it and closes the sheet, as a
+  theme bought from its card applies. A stored pick of a paid quiz is kept, and without the plan the list has Name the
+  note picked in its place; `QuizRound.quizzes(ticked:hasPlan:)` keeps one ticked in a mix out of a round.
+
+**A puzzle's guide** (ADR 0418). `QuizGuide.of(_:on:)` is its words, pure: tips, a heading for what's shown, and why. What's
+shown and played is `QuizGuideShapes` and the small types beside it (`GuideInterval`, `GuideNote`, `GuideKey`, `GuideMove`,
+`GuideProgression`), each built from the puzzle's own question, shape or sound, so a guide can't drift from what's asked.
+- **`QuizGuideView`** is one page for all fourteen, with a view for what each shows. `QuizSettingsSheet` pushes it.
+  `QuizRoundView` puts a `QuizGuideOpener` in the environment, which `QuizAnswerCard` reads, and presents `QuizGuideSheet` from
+  its root, having hushed the round (`QuizRoundModel.hush`).
+- **`QuizGuidePlayer`** plays a phrase and lights its steps from `QuizGuitar.heard(_:)`, as the round lights a progression. Over
+  a round it borrows the round's guitar, and only ever stops it. From the settings it makes one at rest (`QuizGuitar(atRest:)`),
+  which takes the sound with the first tap and gives it back as the guide goes. The page holds it with `@MadeOnce` (0388).
 
 **A saved round of puzzles** (ADR 0380). A Puzzles exercise is an `Exercise` with `ExerciseTemplate.quiz`,
 on 0065 T3's `flashcard` kind, and its round (`QuizExerciseContent`) is the template's payload: no new

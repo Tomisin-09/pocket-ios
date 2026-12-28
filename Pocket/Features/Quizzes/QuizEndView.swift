@@ -7,6 +7,8 @@ import SwiftUI
 struct QuizEndView: View {
     let model: QuizRoundModel
     let anotherRound: (() -> Void)?
+    /// *Try these 4*, beside *Another round*: only the questions missed. `nil` with none (ADR 0417 D5).
+    var tryMissed: (() -> Void)?
     var doneTitle = QuizCopy.done
     let done: () -> Void
     /// *Save as exercise*, under *Another round* (ADR 0380 D2), on a round from the list only.
@@ -60,9 +62,10 @@ struct QuizEndView: View {
 
     @ViewBuilder private var results: some View {
         if progress.missed.isEmpty {
-            Text(QuizCopy.noneMissed)
+            Text(model.isRetry ? QuizCopy.noneMissedAgain : QuizCopy.noneMissed)
                 .font(.futura(.callout))
                 .foregroundStyle(PocketColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
         } else {
             missed
@@ -174,11 +177,34 @@ struct QuizEndView: View {
         .accessibilityIdentifier(UITestHooks.quizMissedRow)
     }
 
+    /// *Try these 4* beside *Another round*, and with the largest text under it, where they'd be too narrow to read.
+    @ViewBuilder private func rounds(another: @escaping () -> Void) -> some View {
+        let another = QuizWideButton(title: QuizCopy.anotherRound, action: another)
+            .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+        if let tryMissed {
+            let missed = QuizWideButton(title: QuizCopy.tryMissed(progress.missed.count), isOutlined: true,
+                                        action: tryMissed)
+                .accessibilityIdentifier(UITestHooks.quizTryMissed)
+            if typeSize.isAccessibilitySize {
+                another
+                missed
+            } else {
+                HStack(spacing: 8) {
+                    missed
+                    another
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            }
+        } else {
+            another
+        }
+    }
+
     private var buttons: some View {
         VStack(spacing: 8) {
             if let anotherRound {
-                QuizWideButton(title: QuizCopy.anotherRound, action: anotherRound)
-                    .accessibilityIdentifier(UITestHooks.quizAnotherRound)
+                rounds(another: anotherRound)
             } else {
                 QuizWideButton(title: doneTitle, action: done)
                     .accessibilityIdentifier(UITestHooks.quizDone)

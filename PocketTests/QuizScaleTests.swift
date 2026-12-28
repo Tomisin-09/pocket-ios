@@ -86,27 +86,31 @@ final class QuizScaleTests: XCTestCase {
         }
     }
 
-    /// Each of the seven, on each root it's asked on: the root held, then the scale climbing an octave over it.
-    func testAScaleClimbsAnOctaveOverItsRootInsideTheRecording() throws {
+    /// Each of the seven, on each root it's asked on: an octave climbed over an organ that holds the root (ADR 0418 D4).
+    /// It holds from before the first note until the last has rung, and as long for every scale on a root, or how long
+    /// it lasts would say which it is.
+    func testAScaleClimbsAnOctaveOverAnOrganThatHoldsItsRoot() throws {
         XCTAssertEqual(WhichScaleQuestion.roots, Array(0...11), "every key")
-        for scale in ScaleSet.toHear.scales {
-            for root in WhichScaleQuestion.roots {
+        for root in WhichScaleQuestion.roots {
+            var lengths = Set<Double>()
+            for scale in ScaleSet.toHear.scales {
                 let phrase = WhichScaleQuestion(root: root, scale: scale, scales: .toHear).sound
-                let pitches = try phrase.picks.map { try XCTUnwrap(GuitarPhrase.midi($0.spot)) }
-                XCTAssertTrue(phrase.picks.allSatisfy { QuizNeck.frets.contains($0.spot.fret) })
-                let ordered = zip(phrase.picks, pitches).sorted { $0.0.time < $1.0.time }.map { ($0.0.time, $0.1) }
-                XCTAssertEqual(ordered.count, 10, "\(scale) on \(root): the root twice, and eight notes")
-                let low = try XCTUnwrap(pitches.min())
-                XCTAssertEqual(pitches.filter { $0 == low }.count, 2)
-                XCTAssertEqual(low % 12, root)
-                let climb = ordered.map(\.1).filter { $0 != low }
-                XCTAssertEqual(climb.map { $0 - low - 12 }, scale.intervals + [12], "\(scale) on \(root)")
-                let onTheRootsString = phrase.picks.filter { $0.spot.string == 5 }
-                XCTAssertEqual(onTheRootsString.count, 2, "\(scale) on \(root): nothing cuts the root off")
+                let picks = phrase.picks.sorted { $0.time < $1.time }
+                XCTAssertTrue(picks.allSatisfy { QuizNeck.frets.contains($0.spot.fret) })
+                let climb = try picks.map { try XCTUnwrap(GuitarPhrase.midi($0.spot)) }
+                let first = try XCTUnwrap(climb.first), top = try XCTUnwrap(climb.last)
+                XCTAssertEqual(first % 12, root)
+                XCTAssertEqual(climb.map { $0 - first }, scale.intervals + [12], "\(scale) on \(root)")
+                let drone = try XCTUnwrap(phrase.drone, "\(scale) on \(root) has nothing under it")
+                XCTAssertEqual(drone.pitchClass, root, "\(scale) on \(root)")
+                XCTAssertGreaterThan(try XCTUnwrap(picks.first).time, DroneSchedule.entrySeconds, "in before the climb")
+                XCTAssertEqual(drone.seconds, phrase.lastPick + QuizGuitarScore.ringSeconds(midi: top), accuracy: 1e-9)
+                lengths.insert(drone.seconds)
             }
+            XCTAssertEqual(lengths.count, 1, "on \(root) one scale's organ outlasts another's")
         }
         XCTAssertEqual(WhichScaleQuestion(root: 9, scale: .dorian, scales: .toHear).sound(of: .major),
-                       QuizSound.scale(.major, root: 9), "a chip plays its own on the same root")
+                       QuizSound.scaleOverADrone(.major, root: 9), "a chip plays its own on the same root")
     }
 
     // MARK: - Make the mode

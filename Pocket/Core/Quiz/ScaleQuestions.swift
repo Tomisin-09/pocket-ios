@@ -1,7 +1,7 @@
 import Foundation
 
-/// Which scale? (ADR 0404 D6): a scale climbs an octave over its root, and which it is. It's asked in every key
-/// where all seven fit the recording.
+/// Which scale? (ADR 0404 D6): a scale climbs an octave over an organ that holds its root (ADR 0418 D4), and which it
+/// is. It's asked in every key where all seven fit the recording.
 struct WhichScaleQuestion: Equatable, Codable, Sendable {
     /// The root, a pitch class.
     let root: Int
@@ -17,7 +17,7 @@ struct WhichScaleQuestion: Equatable, Codable, Sendable {
     var sound: GuitarPhrase { sound(of: scale) }
 
     /// A scale's chip, once the answer shows, and *Hear yours*: that scale on the same root.
-    func sound(of pick: GuitarScale) -> GuitarPhrase { QuizSound.scale(pick, root: root) }
+    func sound(of pick: GuitarScale) -> GuitarPhrase { QuizSound.scaleOverADrone(pick, root: root) }
 
     /// The roots every one of the seven can be played from.
     static let roots: [Int] = (0...11).filter { root in

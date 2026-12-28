@@ -44,6 +44,13 @@ extension QuizNeckView {
             context.fill(Path(CGRect(x: grid.labelWidth - metrics.wireWidth, y: 0, width: metrics.wireWidth,
                                      height: grid.size.height)), with: .color(QuizNeckColor.wire))
         }
+        for octave in octaves {
+            let low = grid.frame(of: octave.low), high = grid.frame(of: octave.high)
+            var line = Path()
+            line.move(to: CGPoint(x: low.midX, y: low.midY))
+            line.addLine(to: CGPoint(x: high.midX, y: high.midY))
+            context.stroke(line, with: .color(PocketColor.toolkit.opacity(0.7)), lineWidth: 3)
+        }
     }
 
     private static let edgeWidth: CGFloat = 2.5

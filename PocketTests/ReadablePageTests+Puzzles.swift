@@ -24,4 +24,12 @@ extension ReadablePageTests {
         try await fillsTheColumn(end, "A round's end", rows: 100..<600)
         try await fillsTheColumn(end, "Another round, under it", rows: 660..<780)
     }
+
+    /// A guide is one page whichever puzzle it's for (ADR 0418). Over a round that's been turned on its side, it's as wide
+    /// as the round.
+    func testAPuzzlesGuide() async throws {
+        let guide = QuizGuideView(quiz: .twoNotes, instrument: .guitar, spelling: .sharps)
+        try await fillsTheColumn(guide, "A guide")
+        try await fillsATurnedPhone(guide, "A guide over a turned round")
+    }
 }

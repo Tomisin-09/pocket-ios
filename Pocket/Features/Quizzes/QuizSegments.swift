@@ -8,6 +8,8 @@ struct QuizSegments<Value: Hashable>: View {
         let value: Value
         let text: String
         var spoken: String?
+        /// Choosing it plays it, so a play mark comes before its words.
+        var plays = false
     }
 
     let options: [Option]
@@ -17,6 +19,8 @@ struct QuizSegments<Value: Hashable>: View {
     var isSmall = false
     var identifier: ((Value) -> String)?
     let choose: (Value) -> Void
+
+    @ScaledMetric(relativeTo: .subheadline) private var playSize: CGFloat = 10
 
     var body: some View {
         // Side by side where every pill's words fit, else one over another: at AX5 on the SE the quick picks
@@ -36,7 +40,7 @@ struct QuizSegments<Value: Hashable>: View {
                 haptic(.light)
                 choose(option.value)
             } label: {
-                Text(option.text)
+                words(option)
                     .font(monospaced ? .pocketMono(.subheadline).weight(.bold)
                                      : .futura(isSmall ? .footnote : .subheadline, weight: .bold))
                     .lineLimit(1)
@@ -53,5 +57,10 @@ struct QuizSegments<Value: Hashable>: View {
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityIdentifier(identifier?(option.value) ?? "")
         }
+    }
+
+    private func words(_ option: Option) -> Text {
+        option.plays ? Text("\(Text(Image(systemName: "play.fill")).font(.system(size: playSize)))  \(option.text)")
+            : Text(option.text)
     }
 }

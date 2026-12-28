@@ -61,6 +61,7 @@ final class QuizSoundTests: XCTestCase {
                 }) {
                     let picks = question.sound.picks.sorted { $0.time < $1.time }
                     XCTAssertEqual(picks.count, 20, "\(mode) on \(question.root): each the root twice, and eight notes")
+                    XCTAssertNil(question.sound.drone, "only Which scale? has the organ (ADR 0418 D4)")
                     for (scale, half) in [(question.scale, picks.prefix(10)), (mode, picks.suffix(10))] {
                         let notes = half.compactMap { GuitarPhrase.midi($0.spot) }
                         let low = notes.min() ?? 0

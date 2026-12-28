@@ -13,7 +13,11 @@ import Observation
 ///
 /// Open it as a quiz screen opens and close it as the screen goes. The notes, about 35 MB, stay loaded
 /// until the player itself is let go. An exercise editor's Hear plays through one too (`HearPlayer`,
-/// ADR 0381), opened on the first tap rather than as its screen opens.
+/// ADR 0381), and a guide from a puzzle's settings (`QuizGuidePlayer`, ADR 0418), each opened on the first tap rather
+/// than as its screen opens.
+///
+/// A phrase can have an organ under it, holding one note (`GuitarPhrase.drone`, ADR 0418 D4), as Which scale?'s do: the
+/// metronome's drone, rendered beside the strings on the same timeline.
 @MainActor
 @Observable
 final class QuizGuitar {
@@ -41,7 +45,11 @@ final class QuizGuitar {
         var keptSets = 0
     }
 
-    /// How long a close waits for the hand's 60 ms stop to play out before the engine stops.
+    /// The organ under a phrase, in the mix: 8 to 9 LU under the notes, so a scale stands clear of the root it's heard
+    /// against (`QuizDroneRenderTests` measures it).
+    nonisolated static let droneLevel: Float = 0.5
+    /// How long a close waits for the hand's 60 ms stop to play out before the engine stops, and longer for an organ that's
+    /// still fading (`organLeft`).
     static let closeDelay = 0.3
     /// How many times, 5 ms apart, a start waits for the audio thread's first slice.
     static let firstSliceChecks = 200
@@ -66,6 +74,11 @@ final class QuizGuitar {
     @ObservationIgnored let engine = AVAudioEngine()
     @ObservationIgnored private let voice = NoteVoice()
     @ObservationIgnored private var feed = NotesFeed<QuizGuitarScore>()
+    /// Both read by the tests, for how far it has played and what it holds.
+    @ObservationIgnored let organ = DroneVoice()
+    @ObservationIgnored private(set) var organFeed = DroneFeed()
+    /// The organ's last note, kept: all that a question of Which scale? plays is on one root, and so is all of its guide.
+    @ObservationIgnored private var organLoop: (pitchClass: Int, loop: DroneLoop)?
     @ObservationIgnored private var bank: GuitarBank?
     @ObservationIgnored private var claim = AudioSessionClaim()
     /// A phrase asked for while the notes were loading, played once they have.
@@ -76,7 +89,13 @@ final class QuizGuitar {
     @ObservationIgnored private var closing: Task<Void, Never>?
     @ObservationIgnored private var interruptions: AudioInterruptionObserver?
 
-    init() { voice.attach(to: engine) }
+    /// `atRest` opens it with the first phrase asked for, for a screen that may only be read.
+    init(atRest: Bool = false) {
+        if atRest { state = .resting }
+        voice.attach(to: engine)
+        organ.attach(to: engine)
+        organ.volume = Self.droneLevel
+    }
 
     /// Load the notes, off the main thread and only the first time, and start the engine.
     func open() async {
@@ -154,6 +173,7 @@ final class QuizGuitar {
         placing?.cancel()
         pending = nil
         feed.update(renderer: voice.renderer, render: 0) { score, reach in score.stop(at: reach.safe) }
+        organFeed.update(renderer: organ.renderer, render: 0) { drone, reach in drone.release(from: reach.safe) }
     }
 
     /// Stop, and once the stop has played out, stop the engine and give up the audio session.
@@ -172,12 +192,23 @@ final class QuizGuitar {
         stop()
         state = new
         closing?.cancel()
+        let wait = max(Self.closeDelay, organLeft)
         closing = Task { [self] in
-            try? await Task.sleep(for: .seconds(Self.closeDelay))
+            try? await Task.sleep(for: .seconds(wait))
             guard !Task.isCancelled, state == .closed || state == .resting else { return }
             engine.stop()
             claim.give(label: "quiz-guitar")
         }
+    }
+
+    /// How many seconds until an organ that's been let go has been heard to its end. A stop takes 0.12 s, but at the end of a
+    /// scale it's already on its way out, and that fade is 0.6 s. The margin is for the audio thread, which plays a slice at
+    /// a time and can be one behind.
+    private var organLeft: Double {
+        guard let end = organFeed.schedule?.layers.map(\.fades.end).max() else { return 0 }
+        let reach = organ.renderer.withShared { DroneFeed.reach($0, render: end) }
+        return Double(end - reach.rendered + reach.margin) / organ.sampleRate
+            + AVAudioSession.sharedInstance().outputLatency
     }
 
     /// Read what the audio thread and the session report.
@@ -194,6 +225,8 @@ final class QuizGuitar {
     }
 
     private func place(_ phrase: GuitarPhrase, play: Int) async {
+        let loop = await organLoop(under: phrase)
+        guard !Task.isCancelled else { return }
         if !engine.isRunning {
             guard await startEngine() else {
                 // Not for a phrase the next one cut short, and not over a close or a rest that came meanwhile.
@@ -204,15 +237,33 @@ final class QuizGuitar {
         guard !Task.isCancelled, state == .ready else { return }
         let renderer = voice.renderer
         feed.fill(renderer: renderer, render: 0, offset: 0, beats: [])
-        var lead: Int64?
+        var lead: Int64?, start: Int64 = 0
         feed.update(renderer: renderer, render: 0) { score, reach in
             score.place(phrase, at: reach.safe)
             lead = reach.margin
+            start = reach.safe
         }
+        organFeed.hold(loop, from: start, for: phrase.drone?.seconds ?? 0, renderer: organ.renderer)
         readings.lead = lead
         refreshReadings()
         let ahead = Double(lead ?? 0) / max(sampleRate, 1) + AVAudioSession.sharedInstance().outputLatency
         heard = Heard(play: play, startsAt: .now + .seconds(ahead))
+    }
+
+    /// The organ holding a phrase's drone, made off the main thread and only the first time.
+    private func organLoop(under phrase: GuitarPhrase) async -> DroneLoop? {
+        guard let pitchClass = phrase.drone?.pitchClass else { return nil }
+        if let organLoop, organLoop.pitchClass == pitchClass { return organLoop.loop }
+        let loop = await Task.detached(priority: .userInitiated) { Self.organ(holding: pitchClass) }.value
+        organLoop = (pitchClass, loop)
+        return loop
+    }
+
+    /// The root alone, in the middle register: on a scale's first note from E to B, and an octave under it from C to E♭, so
+    /// it's never over the scale. With a 5th on top, as the metronome's drone starts with, Locrian's ♭5 would clash with
+    /// the drone rather than lean on the root.
+    nonisolated static func organ(holding pitchClass: Int) -> DroneLoop {
+        DroneSynth.loop(pitchClass: pitchClass, register: .middle, voicing: .root, sound: .organ)
     }
 
     /// Start the engine and begin a timeline on it: the voice's own samples. `true` once the audio thread
@@ -225,6 +276,9 @@ final class QuizGuitar {
         let renderer = voice.renderer
         feed.begin(QuizGuitarScore(sampleRate: voice.sampleRate), bank: bank, renderer: renderer)
         feed.fill(renderer: renderer, render: 0, offset: 0, beats: [])
+        organFeed.begin(DroneSchedule(sampleRate: organ.sampleRate, loop: nil, droneOn: false),
+                        renderer: organ.renderer)
+        organFeed.fill(renderer: organ.renderer, render: 0, offset: 0, downbeats: [])
         for _ in 0..<Self.firstSliceChecks {
             if renderer.withShared({ $0.renderedThrough }) != nil { return true }
             try? await Task.sleep(for: .milliseconds(5))

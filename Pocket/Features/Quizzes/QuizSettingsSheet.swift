@@ -1,16 +1,20 @@
 import SwiftUI
 
 /// A puzzle's settings, all at once (ADR 0378 D2, D3), from the arrow on its row. Name the note and Find the note
-/// open pages of their own (ADR 0379 D1). Any change ticks the puzzle, since a player setting one up means to play
-/// it. The list keeps what's set, and a round asks nothing outside it (ADR 0404 D1).
+/// open pages of their own (ADR 0379 D1). The list is told of any change, since a player setting one up means to play
+/// it (`QuizChoices.setting`). The list keeps what's set, and a round asks nothing outside it (ADR 0404 D1).
 struct QuizSettingsSheet: View {
     let quiz: Quiz
     @Binding var settings: QuizSettings
-    /// The player's neck and spelling, for the options' strings and keys.
-    let neck: QuizNeck
+    /// The player's instrument and spelling, for the options' strings and keys, and the guide's.
+    let instrument: Instrument
     let spelling: NoteSpelling
-    let tick: () -> Void
+    let changed: () -> Void
 
+    /// Its guide, pushed from the ⓘ (ADR 0418 D2), and how tall the sheet was before it.
+    @State private var showsGuide = false
+    @State private var detent = PresentationDetent.medium
+    @State private var detentBefore = PresentationDetent.medium
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -28,6 +32,12 @@ struct QuizSettingsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .tint(PocketColor.toolkit)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { showsGuide = true } label: { Image(systemName: "info.circle") }
+                        .foregroundStyle(PocketColor.toolkit)
+                        .accessibilityLabel(QuizCopy.guide(to: quiz))
+                        .accessibilityIdentifier(UITestHooks.quizGuideInSettings)
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(QuizCopy.done) { dismiss() }
                         .font(.futura(.headline))
@@ -35,8 +45,18 @@ struct QuizSettingsSheet: View {
                         .accessibilityIdentifier(UITestHooks.quizSheetDone)
                 }
             }
+            .navigationDestination(isPresented: $showsGuide) {
+                QuizGuideGate(quiz: quiz, presentation: .pushed) {
+                    QuizGuideView(quiz: quiz, instrument: instrument, spelling: spelling)
+                }
+            }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $detent)
+        // A guide has more to it than half a screen shows.
+        .onChange(of: showsGuide) { _, shows in
+            if shows { detentBefore = detent }
+            detent = shows ? .large : detentBefore
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -94,14 +114,16 @@ struct QuizSettingsSheet: View {
         }
     }
 
+    private var neck: QuizNeck { .of(instrument) }
+
     private func update(_ change: (inout QuizSettings) -> Void) {
         var next = settings
         change(&next)
         settings = next
-        tick()
+        changed()
     }
 
-    /// One puzzle's options, kept as they're changed, each change ticking the puzzle.
+    /// One puzzle's options, kept as they're changed.
     private func binding(_ path: WritableKeyPath<QuizSettings, NoteOptions>) -> Binding<NoteOptions> {
         Binding(get: { settings[keyPath: path] }, set: { options in update { $0[keyPath: path] = options } })
     }

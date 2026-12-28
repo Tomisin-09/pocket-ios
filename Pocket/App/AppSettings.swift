@@ -127,8 +127,9 @@ enum AppSettings {
         static let drawGuideScale = "drawGuideScale"
         static let drawGuideArpeggio = "drawGuideArpeggio"
         static let drawGuideRoot = "drawGuideRoot"
-        /// What the Quizzes list remembers (ADR 0378 D3), in `AppSettings+Quizzes`: the ticks, each quiz's
-        /// setting and the round's length. Then whether a round is played full screen (ADR 0404 D7).
+        /// What the Quizzes list remembers (ADR 0378 D3), in `AppSettings+Quizzes`: the quiz picked on its own, each
+        /// quiz's setting and the round's length. Then whether a round is played full screen (ADR 0404 D7). The first
+        /// kept every tick until ADR 0417, and its name is from then.
         static let quizTicks = "quizTicks"
         static let quizSettings = "quizSettings"
         static let quizLength = "quizLength"

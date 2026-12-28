@@ -204,6 +204,7 @@ enum UITestHooks {
     /// The bar's length pills, by the number of questions, and *Start*.
     static func quizLength(_ count: Int) -> String { "quizzes.length.\(count)" }
     static let quizStart = "quizzes.start"
+    static let quizMix = "quizzes.mix"
     /// A settings sheet's *Done*, and the chips in it (ADR 0404 D4–D6): an interval's by semitones, Two notes' same
     /// note 0, and a kind's and a scale's by raw value.
     static let quizSheetDone = "quizzes.sheetDone"
@@ -255,6 +256,7 @@ enum UITestHooks {
     static let quizScore = "quiz.score"
     static let quizMissedRow = "quiz.missedRow"
     static let quizAnotherRound = "quiz.anotherRound"
+    static let quizTryMissed = "quiz.tryMissed"
     static let quizDone = "quiz.done"
     /// *Save as exercise* (ADR 0380 D2): the list's toolbar button and the end's. New puzzles' name field is
     /// `exerciseNameField`, as the drill form's is; then a puzzle's row by `Quiz.rawValue`, *Change puzzles* and

@@ -31,6 +31,8 @@ struct DroneSchedule: Sendable {
     static let crossfadeSeconds = 0.3
     /// Turned off, or stopped.
     static let exitSeconds = 0.12
+    /// Let go at the end of what it was held under (ADR 0418 D4).
+    static let letGoSeconds = 0.6
 
     /// How a fade's gain moves from 0 to 1.
     enum Curve: Sendable {
@@ -149,6 +151,27 @@ struct DroneSchedule: Sendable {
         layers.removeAll { $0.fades.inStart >= start }        // due to come in, but not yet heard
         if changed || layers.count != before { version += 1 }
     }
+
+    // MARK: - Held under a phrase (ADR 0418 D4)
+
+    /// Sounds `loop` from `start` until `end`, and then it fades: a scale over its root. There are no downbeats
+    /// here. The same loop still sounding goes on, and only its end moves, so the drone holds while one scale after
+    /// another is heard over it. Neither sample may be one the audio thread can have reached (`Reach.safe`).
+    mutating func hold(_ loop: DroneLoop, from start: Int64, until end: Int64) {
+        version += 1
+        let fade = frames(Self.letGoSeconds)
+        if let held = layers.firstIndex(where: { $0.loop.storage === loop.storage && $0.fades.outStart > start }) {
+            layers[held].fades.outStart = max(start, end)
+            layers[held].fades.outFrames = fade
+            return
+        }
+        fadeOut(from: start)
+        layers.append(Layer(loop: loop, fades: Fades(anchor: start, inStart: start, inFrames: frames(Self.entrySeconds),
+                                                     inCurve: .swell, outStart: max(start, end), outFrames: fade)))
+    }
+
+    /// Lets go of what's held: a stop, or a phrase that has no drone.
+    mutating func release(from start: Int64) { fadeOut(from: start) }
 
     // MARK: - The scheduler's fill
 

@@ -58,9 +58,7 @@ struct TriadQuestion: Equatable, Codable, Sendable {
     static func make(kinds: TriadKinds, on instrument: Instrument = .guitar, asked: [TriadQuestion],
                      using generator: inout some RandomNumberGenerator) -> TriadQuestion {
         let neck = QuizNeck.of(instrument)
-        let sets = TriadStrings.allCases.filter { set in
-            set.strings.allSatisfy { neck.spot(playedAt: NeckSpot(string: $0, fret: 0)) != nil }
-        }
+        let sets = TriadStrings.on(neck)
         var last: TriadQuestion?
         for _ in 0..<400 {
             let strings = sets.randomElement(using: &generator) ?? .adg
@@ -82,5 +80,14 @@ struct TriadQuestion: Equatable, Codable, Sendable {
         let fallback = [NeckSpot(string: 4, fret: 3), NeckSpot(string: 3, fret: 2), NeckSpot(string: 2, fret: 0)]
         return last ?? TriadQuestion(root: 0, isMinor: false, notes: fallback.compactMap(neck.spot(playedAt:)),
                                      instrument: instrument)
+    }
+}
+
+extension TriadStrings {
+    /// The sets of three strings a neck has: all of them on a guitar, and only the A, D and G on a bass (ADR 0378 D12).
+    static func on(_ neck: QuizNeck) -> [TriadStrings] {
+        allCases.filter { set in
+            set.strings.allSatisfy { neck.spot(playedAt: NeckSpot(string: $0, fret: 0)) != nil }
+        }
     }
 }

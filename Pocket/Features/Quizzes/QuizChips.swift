@@ -46,7 +46,9 @@ struct QuizChip: View {
                     Image(systemName: "play.fill")
                         .font(.system(size: 8))
                         .foregroundStyle(colour == nil ? PocketColor.textSecondary : PocketColor.chordInk)
-                        .padding(6)
+                        // Right in the corner: any lower and it touched the end of *Minor 2nd*, three to a row.
+                        .padding(.top, 4)
+                        .padding(.trailing, 5)
                         .accessibilityHidden(true)
                 }
             }

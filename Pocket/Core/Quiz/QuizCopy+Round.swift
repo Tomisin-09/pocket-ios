@@ -3,8 +3,8 @@ import Foundation
 /// The words around a round (ADR 0378 D3, D5): the list's Start button, the counter, and the end screen,
 /// which says how many were right once, lists the missed questions, and says what Red Moon keeps.
 extension QuizCopy {
-    /// The list's bar: what Start will do, from how many quizzes a round would ask and its length. A saved
-    /// exercise's Start says the same (ADR 0380 D5).
+    /// The list's bar: what Start will do, from how many quizzes a round would ask and its length. None is a mix with
+    /// nothing ticked. A saved exercise's Start says the same (ADR 0380 D5).
     static func start(quizzes count: Int, length: Int) -> String {
         count == 0 ? "Tick a puzzle to start" : "Start · " + round(quizzes: count, length: length)
     }
@@ -62,8 +62,12 @@ extension QuizCopy {
         count == 1 ? "One slow answer comes back too." : "\(count) slow answers come back too."
     }
     static let noneMissed = "None missed this round."
+    /// After *Try these 4*, where getting one right straight away doesn't stop it coming back (ADR 0417 D5).
+    static let noneMissedAgain = "None missed this time. They still come back in your next rounds."
     static let keepsMissedNotScore = "Red Moon keeps which questions you missed, not your score."
     static let anotherRound = "Another round"
+    /// Beside *Another round*: a round of only the questions missed (ADR 0417 D5).
+    static func tryMissed(_ count: Int) -> String { count == 1 ? "Try this one" : "Try these \(count)" }
     static let done = "Done"
 
     /// A missed question's row: what it was, and where.

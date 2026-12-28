@@ -77,12 +77,18 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Send a metronome preset** (ADR 0415), as a link or a file, from its **⋯** in Presets. They see its tempo, its bar and what plays,
   and **Play it** starts it on their own Metronome, whether they have the plan or not. Sending one is part of the plan, and so is
   keeping one you were sent. If playing it would go over chords of your own that no preset has, Red Moon asks first.
-- **Puzzles** (ADRs 0378, 0379, 0404). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
+- **Every puzzle has a guide** (ADR 0418). Tap the **ⓘ** in a puzzle's settings, or on an answer. It has ways to work the
+  answer out, something to tap and hear, then the theory. Hear the gap's plays all twelve intervals up, down or together, Two
+  notes' shows any interval on the neck from any string, and Which scale?'s plays all seven scales from the same root.
+  They follow your instrument, so a bass gets a bass's neck and its own tips. Name the note's is free, and the others come with their
+  puzzles on the plan.
+- **Puzzles** (ADRs 0378, 0379, 0404, 0417, 0418). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
   short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
   **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
   *Scales*: **Which scale?**, **Make the mode** and **Finish the scale**.
-  *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Tick one, or a few
-  to mix them, pick 10, 15 or 20 questions, and start. Each row says how it's set, and its arrow opens
+  *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Pick one, or turn on **Mix** and
+  tick a few, pick 10, 15 or 20 questions, and start. The list opens on one puzzle, so nothing you ticked last
+  time joins your round. Each row says how it's set, and its arrow opens
   its settings: which notes, frets and strings, which intervals, how the gap plays, which kinds of chord, sus2
   and sus4 among them, which scales and shapes, which keys, how many to hide. A round asks nothing outside them.
   Name the note and Find the note start from four presets (**Open position**,
@@ -95,7 +101,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   you got it, and the words beside it name the right answer. The right answer turns green and plays on
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
-  plays the chord, then that note. In Name the note and Find the note, the answer shows a way to the
+  plays the chord, then that note. Once you've answered Hear the gap, each button plays its interval, so
+  you can compare them by ear. In Which scale? the scale climbs over an organ that holds its root.
+  In Name the note and Find the note, the answer shows a way to the
   place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
   string. Turn on **Slow answers come back** and a right answer that took a while comes back in a later
   round; there's no clock on screen, and no score. A note rings for 2.5 s on the low E down to 1.5 s at
@@ -103,6 +111,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   octave up on the guitar. The end of a round says
   how many were right, once, and lists the ones you missed, which come back sooner in your next
   rounds, as long as your settings would still ask them: Red Moon keeps which questions you missed, not your score.
+  **Try these 4**, beside **Another round**, asks only the ones you missed, straight away.
   A finished round goes in the Practice log as **Puzzles**, at most a minute a question. **Name the note** is free;
   the other thirteen come with the plan.
 - **Saved puzzles** (ADR 0380). A round of puzzles can be kept as an exercise. **Save as exercise**, in

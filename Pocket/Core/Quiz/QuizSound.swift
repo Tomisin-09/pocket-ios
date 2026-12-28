@@ -25,11 +25,23 @@ enum QuizSound {
     static let nextScale = 3.4
     /// A whole shape, low to high: each note this long after the one below it.
     static let shapeGap = 0.22
+    /// A scale over an organ (ADR 0418 D4) starts this long after the organ begins to come in.
+    static let climbAfterDrone = 0.5
+    /// The scale to count up to in Hear the gap's guide is slow enough to sing: each note this long after the last.
+    static let countingGap = 0.42
 
     /// Two notes: the first, then the second, then the two together.
     static func twoNotes(_ first: NeckSpot, _ second: NeckSpot) -> GuitarPhrase {
         GuitarPhrase.interval(first, second)
             .then(.interval(first, second, together: true), after: 2 * GuitarPhrase.intervalGap)
+    }
+
+    /// Places on a neck one after the other, low to high: Find the note's every place.
+    static func lowToHigh(_ spots: [NeckSpot], on neck: QuizNeck) -> GuitarPhrase {
+        spots.sorted { (neck.midi($0) ?? 0) < (neck.midi($1) ?? 0) }.enumerated()
+            .reduce(GuitarPhrase()) { phrase, step in
+                phrase.then(.note(neck.played(step.element)), after: Double(step.offset) * placesGap)
+            }
     }
 
     /// A chord's notes one at a time, low string to high, then strummed together.
@@ -58,7 +70,7 @@ enum QuizSound {
         }
     }
 
-    /// A scale climbing an octave, over its root an octave below, struck twice: what Which scale? asks.
+    /// A scale climbing an octave, over its root an octave below, struck twice: how Make the mode plays each of its two.
     static func scale(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
         guard let line = climb(scale, root: root) else { return GuitarPhrase() }
         let held = GuitarPhrase.note(line.root)
@@ -72,6 +84,19 @@ enum QuizSound {
         return Self.scale(scale, root: root).then(.lettingGo(Array(0..<lowE)), after: nextScale)
             .then(Self.scale(mode, root: root), after: nextScale)
     }
+
+    /// The same climb over an organ, which holds the root until the last note is let go (ADR 0418 D4): what Which scale?
+    /// plays, and its guide.
+    static func scaleOverADrone(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
+        guard let notes = climb(scale, root: root)?.climb, let top = notes.last.flatMap(GuitarPhrase.midi) else {
+            return GuitarPhrase()
+        }
+        let phrase = GuitarPhrase().then(.line(notes, every: climbGap).at(level: 0.9), after: climbAfterDrone)
+        return phrase.over(drone: root, for: phrase.lastPick + QuizGuitarScore.ringSeconds(midi: top))
+    }
+
+    /// The major scale from E3 to E4, to count up to an interval (ADR 0418 D3).
+    static var oneToEight: GuitarPhrase { .line(climb(.major, root: 4)?.climb ?? [], every: countingGap) }
 
     /// The root on the low E string, and the eight notes that climb from an octave above it: in the scale's most
     /// common shape, or where that hasn't all eight between the nut and the 12th fret, or takes one of them on the
