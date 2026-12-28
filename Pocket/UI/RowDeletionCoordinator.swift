@@ -162,7 +162,8 @@ private struct PocketRowUndoHost: ViewModifier {
                                           isPending: { coordinator.isPending($0) }))
             .overlay(alignment: .bottom) {
                 if let toast = coordinator.toast {
-                    UndoToastView(message: toast.message, detail: toast.detail) {
+                    UndoToastView(message: toast.message, detail: toast.detail,
+                                  hint: UndoToastView.deletedHint) {
                         coordinator.undo()
                         haptic(.light)
                     }

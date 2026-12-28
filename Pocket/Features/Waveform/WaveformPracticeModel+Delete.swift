@@ -46,7 +46,7 @@ extension WaveformPracticeModel {
         // Their references stay, not filed (ADR 0264 D2), and the toast says so.
         let kept = ReferenceLibrary.keptLine(references: targets.reduce(0) { $0 + $1.references.count },
                                              plural: targets.count > 1)
-        presentUndo(message, detail: kept) { [weak self] in
+        presentUndo(message, detail: kept, hint: UndoToastView.deletedHint) { [weak self] in
             guard let self else { return }
             withAnimation(.easeOut(duration: 0.2)) { self.pendingDeletedLoopUIDs.subtract(uids) }
             if wasActive {
@@ -84,7 +84,7 @@ extension WaveformPracticeModel {
         let message = targets.count == 1
             ? "Deleted \(targets[0].label)"
             : "Deleted \(targets.count) markers"
-        presentUndo(message) { [weak self] in
+        presentUndo(message, hint: UndoToastView.deletedHint) { [weak self] in
             guard let self else { return }
             withAnimation(.easeOut(duration: 0.2)) { self.pendingDeletedMarkerUIDs.subtract(uids) }
         } commit: { [weak self] in

@@ -29,7 +29,8 @@ extension WaveformPracticeModel {
         guard let before = loop.setCommand(percent: percent) else { return }
         context.saveOrLog()
         haptic(.medium)
-        presentUndo(line.setMessage, detail: line.setDetail(loopName: loop.name)) { [weak self] in
+        presentUndo(line.setMessage, detail: line.setDetail(loopName: loop.name),
+                    hint: "Puts the command back as it was") { [weak self] in
             before.restore(to: loop)
             self?.context.saveOrLog()
         }
