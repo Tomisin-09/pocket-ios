@@ -5,11 +5,12 @@ import Foundation
 ///
 /// How a note was reached comes first, since that's what's heard first: a hammer-on, pull-off or slide from
 /// the tap before, or a lead-in inside the note (ADR 0230). A bend held on the tap before and let down on
-/// this one glides down from the bent pitch, at this tap's own time (ADR 0296 D7). A note reached plainly then shows what's done
-/// to it: a bend glides to where it lands, a released one glides there and back, a pre-bend lights at the
-/// pitch it was bent to and, let down, glides down from it (ADR 0288), vibrato shakes. Anything else pops.
-/// With Reduce Motion every one
-/// of them only fades, where the note is placed (the view decides that, not this).
+/// this one glides down from the bent pitch, at this tap's own time (ADR 0296 D7). A note reached plainly then
+/// shows what's done to it: a bend glides to where it lands, a released one glides there and back, a pre-bend
+/// lights at the pitch it was bent to and, let down, glides down from it (ADR 0288), a quarter step curls
+/// halfway to the next fret, a slide off runs along the string and out (ADR 0420), vibrato shakes. Anything
+/// else pops. With Reduce Motion every one of them only fades, where the note is placed (the view decides
+/// that, not this).
 ///
 /// Pure and SwiftUI-free (AGENTS.md), so which glow a note gets is unit-tested.
 enum HaloMotion: Equatable, Sendable {
@@ -20,6 +21,10 @@ enum HaloMotion: Equatable, Sendable {
     case bend(from: NeckSpot, to: NeckSpot)
     /// Bent and released (ADR 0288): it lights on the fret, glides up to `peak`, and comes back.
     case bendAndRelease(from: NeckSpot, peak: NeckSpot)
+    /// Curled up a quarter step (ADR 0420 D3): it lights on the fret and leans halfway to the next.
+    case curl(NeckSpot)
+    /// Slid off to no fret (ADR 0420 D4): it lights on the note, then runs along the string and goes out.
+    case slideOff(NeckSpot, down: Bool)
     /// Vibrato: it shakes on the note.
     case vibrato(NeckSpot)
     /// Hammered on or pulled off: the fret it came from flashes, then the glow snaps to the note.
@@ -33,7 +38,8 @@ enum HaloMotion: Equatable, Sendable {
     /// Where the glow ends up.
     var end: NeckSpot {
         switch self {
-        case .pop(let spot), .vibrato(let spot), .bendAndRelease(let spot, _): return spot
+        case .pop(let spot), .vibrato(let spot), .bendAndRelease(let spot, _), .curl(let spot),
+             .slideOff(let spot, _): return spot
         case .bend(_, let to), .legato(_, let to), .slide(_, let to), .slideIn(let to, _): return to
         }
     }
@@ -70,6 +76,7 @@ enum HaloMotion: Equatable, Sendable {
                 return bent(spot, shape, to: NeckSpot(string: note.string, fret: min(note.bentFret, maxFret)),
                             vibrato: note.vibrato)
             }
+            if let slideOff = note.slideOff { return .slideOff(spot, down: slideOff == .downward) }
             return note.vibrato ? .vibrato(spot) : .pop(spot)
         }
     }
@@ -83,6 +90,7 @@ enum HaloMotion: Equatable, Sendable {
         case .bendAndRelease: return .bendAndRelease(from: spot, peak: peak)
         case .preBend: return vibrato ? .vibrato(peak) : .pop(peak)
         case .preBendAndRelease: return .bend(from: peak, to: spot)
+        case .quarter: return .curl(spot)
         }
     }
 

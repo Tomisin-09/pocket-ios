@@ -202,7 +202,8 @@ extension GlossaryTerm {
         .init(term: "Bend",
               definition: "Pushing or pulling a string across the fret to raise its pitch, gliding up to "
                 + "the target note. The finger stays on its fret throughout. A half-step bend reaches the "
-                + "pitch of the next fret up, a whole step the one after that.",
+                + "pitch of the next fret up, a whole step the one after that. A quarter bend, or curl, stops "
+                + "between the frets.",
               area: .technique),
         .init(term: "Bend and release",
               definition: "A bend let back down to the fret's own pitch without picking again: one note "
@@ -247,7 +248,7 @@ extension GlossaryTerm {
         .init(term: "Slide",
               definition: "Moving a fretting finger along a string from one fret to another without "
                 + "re-picking, so the pitch runs through the frets in between. Unlike a bend, it lands "
-                + "on a different fret.",
+                + "on a different fret, unless it slides off the end of the note to nowhere in particular.",
               area: .technique),
         .init(term: "Sweep picking",
               definition: "Dragging the pick across several strings in one motion, one note per string, "

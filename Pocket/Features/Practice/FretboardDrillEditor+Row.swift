@@ -125,7 +125,7 @@ extension FretboardDrillEditor {
                 Text("\(index + 1)")
                     .font(.futura(.caption2))
                     .monospacedDigit()
-                // A bend and vibrato after the fret, as tab writes them (ADR 0336 D6): 7b9, 7b9r, 7pb9, 7~.
+                // The marks after the fret, as tab writes them (ADR 0336 D6): 7b9, 7b9r, 7pb9, 7b¼, 7~, 7\.
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     // A tied note in brackets, as tab writes one held on (ADR 0341 D4): (7).
                     Text(note.map { tied ? "(\($0.fret))" : "\($0.fret)" } ?? "–")
@@ -148,11 +148,12 @@ extension FretboardDrillEditor {
         .accessibilityIdentifier("drill.chip.\(index)")
     }
 
-    /// A bend and vibrato, short enough for a chip: `b9`, `b9r` (let down), `pb9` (pre-bent), and `~`. The
-    /// bent pitch is named as a fret, as tab names it; the chip's spoken label says it in words.
+    /// A note's marks, short enough for a chip: `b9`, `b9r` (let down), `pb9` (pre-bent), `b¼`, `~`, and `\` or `/`
+    /// slid off. The bent pitch is named as a fret, as tab names it; the chip's spoken label says it in words.
     nonisolated static func chipMarks(_ note: FrettedNote) -> String {
-        let bend = note.bend > 0 ? (note.preBent ? "pb" : "b") + "\(note.bentFret)" + (note.releases ? "r" : "") : ""
-        return bend + (note.vibrato ? "~" : "")
+        let bend = note.bend > 0 ? (note.preBent ? "pb" : "b") + "\(note.bentFret)" + (note.releases ? "r" : "")
+            : note.bendTab
+        return bend + (note.vibrato ? "~" : "") + (note.slideOff?.symbol ?? "")
     }
 
     /// A chip's box: lit in the accent while it's the one the neck acts on, ringed while the marks are on it.
@@ -200,7 +201,7 @@ extension FretboardDrillEditor {
     private func spoken(_ note: FrettedNote) -> String {
         let name = stringName(note.string)
         return (note.fret == 0 ? "\(name) open" : "\(name) fret \(note.fret)")
-            + (note.bendWords.map { ", \($0)" } ?? "") + (note.vibrato ? ", with vibrato" : "")
+            + note.marksWords.map { ", " + $0 }.joined()
     }
 
     // MARK: - The line under the row

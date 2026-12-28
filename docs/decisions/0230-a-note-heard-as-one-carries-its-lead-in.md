@@ -18,6 +18,9 @@
   two taps, now covers a bend: one held, then let down as a note of its own, is two taps, the second
   joined as a *Release*. **D3**: the four ways in stay on every note, and a fifth, *Release*, appears
   after a bent note. The rest stands.
+- **Amended by:** ADR 0420 (Strings hammered apart, a quarter bend, and a slide off, 2026-12-28) — **D6**: hammered on or pulled off,
+  the strings of a shape can each start at a fret of their own. A slide still moves the shape as one. The rest stands. A slide out to
+  nowhere (`7\`), left out here, is lifted there.
 - **Relates to:** 0225 (count what you hear: the tap is the record, and nothing is detected) · 0070
   (never grades).
 

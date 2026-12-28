@@ -62,12 +62,22 @@ final class NeckTechniquesTests: XCTestCase {
                        ["Hammer-on", "Whole bend", "Pre-bend", "Release", "Vibrato"])
     }
 
+    /// A slide off is the whole chord's, so it's said whichever note is ringed (ADR 0420 D4).
+    func testAQuarterBendAndASlideOffAreSaid() {
+        let curled = FrettedNote(string: 2, fret: 7, quarterBend: true, vibrato: true, slideOff: .downward)
+        XCTAssertEqual(summary([label(curled)], NeckCursor(active: 0)), ["¼ bend", "Vibrato", "Slide off"])
+        let chord: [PieceLabel?] = [.fretted([FrettedNote(string: 5, fret: 0),
+                                              FrettedNote(string: 2, fret: 7, slideOff: .upward)], into: nil)]
+        XCTAssertEqual(summary(chord, NeckCursor(active: 0, ringed: 5)), ["Slide off"], "the open string is ringed")
+    }
+
     func testVibratoAlone() {
         XCTAssertEqual(summary([label(note(1, 8, vibrato: true))], NeckCursor(active: 0)), ["Vibrato"])
     }
 
     func testEachBendSaysItsSize() {
-        XCTAssertEqual((1...3).map(NeckTechniques.bendWords), ["½ bend", "Whole bend", "1½ bend"])
+        XCTAssertEqual(FrettedNote.BendSize.allCases.map(NeckTechniques.bendWords),
+                       ["", "¼ bend", "½ bend", "Whole bend", "1½ bend"])
     }
 
     /// A pre-bend or a release left on a note whose bend went back to None isn't on it any more, so the row

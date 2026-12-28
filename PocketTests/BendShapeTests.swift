@@ -66,9 +66,9 @@ final class BendShapeTests: XCTestCase {
 
     func testNoneTakesTheShapeWithIt() {
         var note = bent(releases: true, preBent: true)
-        note.changeBend(to: 1)
+        note.changeBend(to: .half)
         XCTAssertEqual(note.bendShape, .preBendAndRelease, "a new size keeps the shape")
-        note.changeBend(to: 0)
+        note.changeBend(to: .unbent)
         XCTAssertEqual(note, FrettedNote(string: 2, fret: 7), "an unbent note carries no shape")
     }
 

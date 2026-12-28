@@ -9,7 +9,7 @@ import Foundation
 /// counts the rest.
 enum NeckTechniques {
     /// The techniques on the marked note, in the order the controls run: the way in, the bend, *Pre-bend*,
-    /// *Release*, *Vibrato*. Empty for a plain picked note, a rest, or the empty +.
+    /// *Release*, *Vibrato*, *Slide off*. Empty for a plain picked note, a rest, or the empty +.
     static func parts(labels: [PieceLabel?], cursor: NeckCursor) -> [String] {
         let marked = cursor.marked(count: labels.count)
         guard labels.indices.contains(marked), let notes = labels[marked]?.frettedNotes, !notes.isEmpty else {
@@ -21,11 +21,12 @@ enum NeckTechniques {
             parts.append(way.title)
         }
         if let note = NeckEditing.ringedNote(labels: labels, cursor: cursor) {
-            if note.bend > 0 { parts.append(bendWords(note.bend)) }
+            if note.bendSize != .unbent { parts.append(bendWords(note.bendSize)) }
             if note.bend > 0, note.preBent { parts.append("Pre-bend") }
             if note.bend > 0, note.releases { parts.append("Release") }
             if note.vibrato { parts.append("Vibrato") }
         }
+        if NeckEditing.slideOff(labels: labels, cursor: cursor) != nil { parts.append("Slide off") }
         return parts
     }
 
@@ -42,8 +43,19 @@ enum NeckTechniques {
         return [marked == cursor.active ? "None on this note" : "None on note \(marked + 1)"]
     }
 
-    /// A bend as the summary says it: *½ bend*, *Whole bend*, *1½ bend*.
-    static func bendWords(_ semitones: Int) -> String {
-        ["", "½ bend", "Whole bend", "1½ bend"][min(max(semitones, 0), 3)]
+    /// A bend as the summary says it: *¼ bend*, *½ bend*, *Whole bend*, *1½ bend*.
+    static func bendWords(_ size: FrettedNote.BendSize) -> String {
+        size == .unbent ? "" : bendTitle(size) + " bend"
+    }
+
+    /// What a bend button says: *None*, *¼*, *½*, *Whole*, *1½* (steps).
+    static func bendTitle(_ size: FrettedNote.BendSize) -> String {
+        switch size {
+        case .unbent: "None"
+        case .quarter: "¼"
+        case .half: "½"
+        case .whole: "Whole"
+        case .wholeAndHalf: "1½"
+        }
     }
 }

@@ -80,6 +80,10 @@ struct QuizRoundProgress: Equatable, Sendable {
     /// Questions that could be right or wrong and were answered.
     var answered: Int { answers.filter { $0 == .right || $0 == .slow || $0 == .missed }.count }
 
+    /// Every question that could be right was, slow ones too, so the end draws its big tick (ADR 0419). Not a round with
+    /// nothing to get right, nor one that isn't over.
+    var isAllRight: Bool { isOver && answered > 0 && right == answered }
+
     /// The questions missed, in the order asked.
     var missed: [QuizQuestion] {
         zip(items, answers).compactMap { $1 == .missed ? $0.question : nil }

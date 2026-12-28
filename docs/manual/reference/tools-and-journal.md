@@ -300,7 +300,7 @@ The writer: a title field (`Name this tab`); the strip, its **+** and the line u
 `Back to the end` while the **+** is in front of a note; **↶ ↷**, `Bar line` and `Section`, which opens a
 list of names, `Or type a name` and `Take the heading off`; the neck, under the instrument and tuning
 and `Names on` (or `Names off`), with `Chords`, `Into it` (and `Release` after a bent note), `Bend` (and `Pre-bend` and `Release` once a
-note is bent) and vibrato; and
+note is bent), `~ Vibrato` and `Slide off` (and `Down` and `Up` once it's on); and
 `The tab so far`. `Done` goes back.
 
 ### Sending and receiving

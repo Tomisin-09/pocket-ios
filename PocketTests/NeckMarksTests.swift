@@ -51,7 +51,8 @@ final class NeckMarksTests: XCTestCase {
         let sixths = placed(note(1, 8), note(3, 7))
         let slidUp = placed(note(1, 10), note(3, 9), into: .slide)
         XCTAssertEqual(NeckJoin.direction(into: 1, of: [sixths, slidUp]), .upward)
-        XCTAssertEqual(NeckJoin.blocker(into: 1, of: [sixths, placed(note(1, 10), note(3, 7))]), .mixedDirections)
+        XCTAssertEqual(NeckJoin.blocker(into: 1, of: [sixths, placed(note(1, 10), note(3, 7))]), .someStill,
+                       "the D is where it was: still ringing, it isn't this tap's (ADR 0420 D2)")
         XCTAssertEqual(NeckJoin.blocker(into: 1, of: [sixths, placed(note(1, 10), note(3, 5))]), .mixedDirections)
         XCTAssertEqual(NeckJoin.blocker(into: 1, of: [sixths, placed(note(1, 10), note(2, 9))]), .otherStrings)
     }

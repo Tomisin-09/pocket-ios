@@ -162,9 +162,12 @@ The writer is the same neck as Name the notes, in the Toolkit's colour.
   note fills the **+**, which moves on. Nothing plays. **Names on** over the neck shows every spot's
   note name; tap it for **Names off**, here and in Name the notes and Draw your own.
 - Turn on **Chords**, under the neck, to put a double-stop or a chord on one chip, a note per string.
-- Bends (with pre-bends and releases), vibrato, hammer-ons, pull-offs and slides go on the note you
-  just placed, behind **Techniques** under the neck. Shut, it says what's on that note, *None on note 3*
-  or *Hammer-on · Vibrato*; tap it to open **Into it**, **Bend** and **Vibrato**, as in Draw your own.
+- Bends (from a quarter step up, with pre-bends and releases), vibrato, hammer-ons, pull-offs, slides and
+  a slide off the end go on the note you just placed, behind **Techniques** under the neck. Shut, it says
+  what's on that note, *None on note 3* or *Hammer-on · Vibrato*; tap it to open **Into it**, **Bend**,
+  **Vibrato** and **Slide off**, as in Draw your own.
+- In a chord, a hammer-on or pull-off moves the string whose start you tap. **Another string too?** gives
+  the next one a start of its own.
 - **Tap a note** to change it. The line under the strip then offers **Insert before** it, after which
   each tap adds a note there, and **Take** it **out**. Tap another note, or **Back to the end**, to go
   back to writing at the end.

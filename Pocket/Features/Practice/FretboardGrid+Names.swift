@@ -39,9 +39,8 @@ extension FretboardGrid {
         let position = note.fret == 0 ? "open" : "fret \(note.fret)"
         // A tied note is held on, not played again (ADR 0341 D4).
         let how = note.tied == true ? ", held" : (note.technique.map { ", \($0.label)" } ?? "")
-        // A drawn bend and vibrato (ADR 0336 D6), said as the editors say them: "bent a whole step".
-        let marks = note.fretted
-        let shaped = (marks.bendWords.map { ", \($0)" } ?? "") + (marks.vibrato ? ", with vibrato" : "")
+        // Its drawn marks (ADR 0336 D6), said as the editors say them: "bent a whole step".
+        let shaped = note.fretted.marksWords.map { ", " + $0 }.joined()
         let isRoot = root.map { drill.pitchClass(of: note) == $0 } ?? false
         return "\(name) \(position)\(isRoot ? ", root" : "")\(how)\(shaped)"
     }

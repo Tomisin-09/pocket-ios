@@ -13,7 +13,8 @@ enum NamingControls {
 
     static func link(_ title: String, tint: Color = PocketColor.practice,
                      action: @escaping () -> Void) -> some View {
-        Button(title, action: action)
+        // On the label: a button centres its second line whatever is said outside it.
+        Button(action: action) { Text(title).multilineTextAlignment(.leading) }
             .font(.futura(.caption, weight: .semibold))
             .tint(tint)
             .buttonStyle(.borderless)
@@ -28,7 +29,8 @@ enum NamingControls {
 }
 
 /// A row of small segments where each can be off on its own, which `Picker(.segmented)` can't do: *Into it*
-/// offers only the ways in that fit.
+/// offers only the ways in that fit. Too wide for the screen, at the larger text sizes, it takes two rows, then a
+/// row each.
 struct MarkSegments: View {
     struct Option {
         let title: String
@@ -40,6 +42,20 @@ struct MarkSegments: View {
     let options: [Option]
 
     var body: some View {
+        let half = (options.count + 1) / 2
+        ViewThatFits(in: .horizontal) {
+            row(options)
+            VStack(alignment: .leading, spacing: 6) {
+                row(Array(options.prefix(half)))
+                row(Array(options.dropFirst(half)))
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(options.indices, id: \.self) { row([options[$0]]) }
+            }
+        }
+    }
+
+    private func row(_ options: [Option]) -> some View {
         HStack(spacing: 0) {
             ForEach(options.indices, id: \.self) { index in
                 let option = options[index]

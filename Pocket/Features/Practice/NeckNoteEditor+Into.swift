@@ -4,7 +4,8 @@ import SwiftUI
 // before, when the two were heard as two notes; or from a start inside this note, a **lead-in**, when they
 // were heard as one: a grace note hammered, pulled or slid from another fret, or a slide in from nowhere,
 // for one note or a shape moving as one (a double-stop slid into place). In a chord a hammer-on or
-// pull-off moves one note and the rest are held (ADR 0252 D1); *The whole chord moved?* moves them all.
+// pull-off moves one note and the rest are held (ADR 0252 D1); *Another string too?* gives one more its own start
+// (ADR 0420 D1), and *The whole chord moved?* moves them all.
 // All four ways in are always shown, so a pull-off is there to be seen before a note goes down to one; after
 // a bent note a fifth, Release, lets the bend down on this tap (ADR 0296). Split out for file length.
 extension NeckNoteEditor {
@@ -63,7 +64,7 @@ extension NeckNoteEditor {
 
     @ViewBuilder private var intoLine: some View {
         if let request = awaitingStart, let notes = labels[marked]?.frettedNotes, !notes.isEmpty {
-            hint(startPrompt(request, notes))
+            hint(leadInWords.prompt(request, notes))
             HStack(spacing: 18) {
                 if request.join == .slide {
                     link("From below") { apply(NeckEditing.slideIn(from: .below, labels: labels, cursor: cursor)) }
@@ -75,9 +76,14 @@ extension NeckNoteEditor {
             if let line = intoText { hint(line) }
             let offers = intoOffers
             if !offers.isEmpty {
-                // Side by side where they fit; one under the other at the larger text sizes.
+                // Side by side where they fit, a third under the first two; one under the other at the larger
+                // text sizes.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 18) { offerLinks(offers) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 18) { offerLinks(Array(offers.prefix(2))) }
+                        offerLinks(Array(offers.dropFirst(2)))
+                    }
                     VStack(alignment: .leading, spacing: 4) { offerLinks(offers) }
                 }
             }
@@ -87,36 +93,6 @@ extension NeckNoteEditor {
     private func offerLinks(_ offers: [Offer]) -> some View {
         ForEach(offers.indices, id: \.self) { index in
             link(offers[index].title, action: offers[index].action)
-        }
-    }
-
-    /// Where to tap for the start: on the note's own string; in a chord, on the string of the note that
-    /// moved, the rest held (0252 D1); or for a shape moving as one, on any of its strings, the others
-    /// following.
-    private func startPrompt(_ request: LeadInRequest, _ notes: [FrettedNote]) -> String {
-        guard notes.count == 1, let note = notes.first else {
-            switch (request.join, request.direction, request.together) {
-            case (.legato, .upward?, false):
-                return "Tap the fret it was hammered on from, below it, on the string of the note that moved. "
-                    + "The rest of the chord is held."
-            case (.legato, _, false):
-                return "Tap the fret it was pulled off from, above it, on the string of the note that moved. "
-                    + "The rest of the chord is held."
-            case (.legato, .upward?, true):
-                return "Tap the fret one of its notes was hammered on from, below it. The others move with it."
-            case (.legato, _, true):
-                return "Tap the fret one of its notes was pulled off from, above it. The others move with it."
-            case (.slide, _, _), (.release, _, _):
-                // A release never waits for a start (ADR 0296 D8); it's listed only so the switch is whole.
-                return "Tap the fret one of its notes slid from; the others move with it. Or it slid in from nowhere:"
-            }
-        }
-        let string = stringWords(note.string)
-        switch (request.join, request.direction) {
-        case (.legato, .upward?): return "Tap the fret it was hammered on from, below it on the \(string)."
-        case (.legato, _): return "Tap the fret it was pulled off from, above it on the \(string)."
-        case (.slide, _), (.release, _):
-            return "Tap the fret it slid from on the \(string), or it slid in from nowhere:"
         }
     }
 
@@ -130,22 +106,12 @@ extension NeckNoteEditor {
                 ? "Place the note first, or choose Release if note \(marked)’s bend comes down here."
                 : "Place the note first."
         }
-        if let moving = notes.first(where: { $0.leadIn != nil }), let leadIn = moving.leadIn {
-            if notes.count > 1, !NeckJoin.movesAsOne(notes) { return heldText(moving, leadIn) }
-            let heard = notes.count == 1 ? voice.asOneNote : "moving as one"
-            switch leadIn.from {
-            case .fret(let start) where notes.count == 1: return "Started at fret \(start), \(heard)."
-            case .fret(let start):
-                let frets = abs(start - moving.fret)
-                let side = start < moving.fret ? "lower" : "higher"
-                return "Started \(frets) fret\(frets == 1 ? "" : "s") \(side), \(heard)."
-            case .below: return "Slid in from below, \(heard)."
-            case .above: return "Slid in from above, \(heard)."
-            }
-        }
-        // The tap before, as its chip numbers it.
+        if let line = leadInWords.line(notes) { return line }
+        // The tap before, as its chip numbers it, and the notes it had on these strings: a chord can ring on while
+        // one of them is hammered (ADR 0420 D2).
         let before = "Note \(marked)"
-        let placedBefore = marked > 0 ? fretText(labels[marked - 1]?.frettedNotes ?? []) : ""
+        let notesBefore = marked > 0 ? labels[marked - 1]?.frettedNotes ?? [] : []
+        let placedBefore = fretText(notesBefore.filter { source in notes.contains { $0.string == source.string } })
         if case .fretted(_, _, .release?) = labels[marked], NeckJoin.releases(into: marked, of: labels) {
             return "Let down from \(before.lowercased()) (\(placedBefore)), \(voice.asTwoNotes)."
         }
@@ -161,9 +127,14 @@ extension NeckNoteEditor {
         case .previousUnnamed: reason = "\(before) \(voice.emptyBefore)."
         case .previousMuted: reason = "\(before) is muted, so there’s no fret to come from."
         case .previousByEar: reason = "\(before) was named by ear, so it isn’t on the neck."
+        case .previousSlidOff: reason = "\(before) slides off, so there’s no fret to come from."
         case .otherStrings:
             reason = notes.count > 1 ? "\(before) isn’t on the same strings."
-                : "\(before) (\(placedBefore)) is on another string."
+                : "\(before) (\(fretText(notesBefore))) is on another string."
+        case .someStill:
+            // *Take G9 out* is the link under it.
+            return "\(fretText(stillRinging)) \(stillRinging.count == 1 ? "hasn’t" : "haven’t") moved from "
+                + "\(before.lowercased()). Still ringing?"
         case .sameFret:
             // Bent, it may be this note's bend coming down (ADR 0296 D2), where a release join can be written.
             if parts.releaseJoins, NeckJoin.canRelease(into: marked, of: labels) {
@@ -179,39 +150,24 @@ extension NeckNoteEditor {
         return reason + (notes.count == 1 ? voice.startedElsewhere : voice.shapeStartedElsewhere)
     }
 
-    /// One note of a chord moving, the rest held (0252 D1): *B string hammered on from fret 5; the others
-    /// held.*
-    private func heldText(_ note: FrettedNote, _ leadIn: LeadIn) -> String {
-        let string = stringWords(note.string)
-        switch (leadIn.join, leadIn.from) {
-        case (.legato, .fret(let start)):
-            let how = leadIn.direction(into: note.fret) == .downward ? "pulled off" : "hammered on"
-            return "\(string) \(how) from fret \(start); the others held."
-        case (.slide, .fret(let start)), (.release, .fret(let start)):
-            return "\(string) slid from fret \(start); the others held."
-        case (_, .below): return "\(string) slid in from below; the others held."
-        case (_, .above): return "\(string) slid in from above; the others held."
-        }
-    }
-
-    /// A string as the line says it: "B string".
-    private func stringWords(_ string: Int) -> String {
-        let names = TabLine.stringNames(openMidi: tuning.openMidi)
-        return names.indices.contains(string)
-            ? names[string].trimmingCharacters(in: .whitespaces) + " string" : "same string"
-    }
-
     typealias Offer = (title: String, action: () -> Void)
 
-    /// What to do from here: move a lead-in's start, and for one note of a chord hammered or pulled, say
-    /// the whole chord moved (0252 D2); or say a join from the tap before was really heard as one note.
+    /// Where to tap and where it started, in the strings' own names (`LeadInWords`).
+    private var leadInWords: LeadInWords { LeadInWords(openMidi: tuning.openMidi, asOneNote: voice.asOneNote) }
+
+    /// The notes of a chord that are where the tap before had them, while the rest moved.
+    private var stillRinging: [FrettedNote] { NeckEditing.stillRinging(labels: labels, cursor: cursor) }
+
+    /// What to do from here: move a lead-in's start, and in a chord hammered or pulled, give one more string
+    /// its own (0420 D1), or say the whole chord moved (0252 D2); take out what was only ringing on (0420 D2); or
+    /// say a join from the tap before was really heard as one note.
     private var intoOffers: [Offer] {
         guard parts.leadIns, case .fretted(let notes, _, let into) = labels[marked], !notes.isEmpty else { return [] }
-        if let moving = notes.first(where: { $0.leadIn != nil }), let leadIn = moving.leadIn {
-            let way = leadIn.join == .legato ? leadIn.direction(into: moving.fret) : nil
-            // A shape moving as one moves again as one; one note moving picks its note again.
-            let request = LeadInRequest(join: leadIn.join, direction: way, together: NeckJoin.movesAsOne(notes))
-            var offers: [Offer] = [("Change where it started", { awaitingStart = request })]
+        if let change = LeadInRequest.change(notes) {
+            var offers: [Offer] = [("Change where it started", { awaitingStart = change })]
+            if let another = LeadInRequest.anotherString(of: notes) {
+                offers.append(("Another string too?", { awaitingStart = another }))
+            }
             if NeckJoin.movedAsOne(notes) != nil {
                 offers.append(("The whole chord moved?", {
                     apply(NeckEditing.moveTogether(labels: labels, cursor: cursor))
@@ -219,11 +175,18 @@ extension NeckNoteEditor {
             }
             return offers
         }
+        if !stillRinging.isEmpty {
+            return [(stillRinging.count == 1 ? "Take \(fretText(stillRinging)) out" : "Take them out", {
+                apply(NeckEditing.takeOutStillRinging(labels: labels, cursor: cursor))
+            })]
+        }
         // A release heard as one note is the bend's own Release and one tap fewer: taking a note out (ADR
         // 0231), not a way into this one (ADR 0296 D1).
         guard let into, into != .release, NeckJoin.symbol(into: marked, of: labels) != nil else { return [] }
-        let way = into == .legato ? NeckJoin.direction(into: marked, of: labels) : nil
-        let title = notes.count == 1 ? voice.oneNoteOffer : "Moved into place as one?"
-        return [(title, { awaitingStart = LeadInRequest(join: into, direction: way, together: true) })]
+        let request = LeadInRequest.inside(into, NeckJoin.direction(into: marked, of: labels))
+        // Slid, a shape moves as one; hammered or pulled, its strings are told one at a time (ADR 0420 D1).
+        let title = notes.count == 1 ? voice.oneNoteOffer
+            : into == .slide ? "Moved into place as one?" : voice.shapeOffer
+        return [(title, { awaitingStart = request })]
     }
 }

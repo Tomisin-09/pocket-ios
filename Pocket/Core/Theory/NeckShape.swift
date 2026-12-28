@@ -122,13 +122,11 @@ enum NeckPlacement {
             if notes.count == 1, muted.isEmpty, notes[0].string == string, notes[0].fret == fret {
                 return Outcome(label: .fretted(notes, into: into), ringed: string)
             }
-            let kept = notes[ring]
-            return Outcome(label: .fretted([FrettedNote(string: string, fret: fret, bend: kept.bend,
-                                                        releases: kept.releases, preBent: kept.preBent,
-                                                        vibrato: kept.vibrato,
-                                                        leadIn: kept.string == string ? kept.leadIn : nil)],
-                                           into: into),
-                           ringed: string)
+            var moved = notes[ring]
+            if moved.string != string { moved.leadIn = nil }
+            moved.string = string
+            moved.fret = fret
+            return Outcome(label: .fretted([moved], into: into), ringed: string)
         }
         muted.remove(string)
         let asOne = NeckJoin.movesAsOne(notes)
@@ -145,7 +143,8 @@ enum NeckPlacement {
             }
             return Outcome(label: .fretted(notes, muted: muted, into: into), ringed: string)
         }
-        notes.append(FrettedNote(string: string, fret: fret))
+        // A shape that slides off does it as one, so the note added goes with it (ADR 0420 D4).
+        notes.append(FrettedNote(string: string, fret: fret, slideOff: notes.compactMap(\.slideOff).first))
         if asOne { notes = NeckJoin.carryingLeadIn(notes, to: notes.count - 1) }
         return Outcome(label: .fretted(notes, muted: muted, into: into), ringed: string)
     }

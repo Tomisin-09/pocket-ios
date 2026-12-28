@@ -111,7 +111,7 @@ struct FretboardGrid: View {
                 inlayDots(width: width, height: height)
                 walkTrail(width: width, height: height)
                 notes(width: width, height: height)
-                bendCue(width: width, height: height)
+                marksCue(width: width, height: height)
             }
         }
     }
@@ -183,17 +183,28 @@ struct FretboardGrid: View {
     }
 
     /// The note being played's **bend and vibrato** (ADR 0336 D6), over the dots, and like the joins only on
-    /// the step being played. The ghost goes where the bend lands, when that fret is on the board.
+    /// the step being played. The ghost goes where the bend lands, when that fret is on the board. A slide off the
+    /// end (ADR 0420 D4) runs out along the string as a slide between notes runs into one, and stops at the
+    /// board's edge.
     @ViewBuilder
-    private func bendCue(width: CGFloat, height: CGFloat) -> some View {
+    private func marksCue(width: CGFloat, height: CGFloat) -> some View {
         if let activeIndex, drill.notes.indices.contains(activeIndex), let played = drill.notes[activeIndex],
-           isVisible(played), played.bentFret != nil || played.vibrato == true {
+           isVisible(played), played.fretted.hasMarks {
             let note = played.fretted
             let landing = FretNote(string: note.string, fret: note.bentFret)
             let row = rowY(note.string, in: height)
             let ghost = note.bend > 0 && isVisible(landing) ? CGPoint(x: noteX(landing.fret, in: width), y: row) : nil
-            BendCue(note: note, center: CGPoint(x: noteX(note.fret, in: width), y: row), ghost: ghost,
-                    dot: dotDiameter(isActive: true, isRoot: isRoot(played)), tint: tint)
+            let dot = dotDiameter(isActive: true, isRoot: isRoot(played))
+            let noteX = noteX(note.fret, in: width)
+            if let slideOff = note.slideOff {
+                let way: CGFloat = slideOff == .downward ? -1 : 1
+                let reach = dot / 2 + 0.7 * width / CGFloat(max(1, span))
+                SlideCue(fromX: noteX + way * dot / 2, toX: min(max(noteX + way * reach, 2), width - 2), midY: row,
+                         scale: size.scale)
+                    .stroke(tint.opacity(0.95), style: cueStroke)
+                    .allowsHitTesting(false)
+            }
+            BendCue(note: note, center: CGPoint(x: noteX, y: row), ghost: ghost, dot: dot, tint: tint)
         }
     }
 

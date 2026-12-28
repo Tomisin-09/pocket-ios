@@ -125,7 +125,10 @@ final class FAQEntryTests: XCTestCase {
             (FrettedNote(string: 2, fret: 5, bend: 2, releases: true), "5b7r5"),
             (FrettedNote(string: 2, fret: 5, bend: 2, preBent: true), "5pb7"),
             (FrettedNote(string: 2, fret: 5, bend: 2, releases: true, preBent: true), "5pb7r5"),
-            (FrettedNote(string: 2, fret: 7, vibrato: true), "7~")
+            (FrettedNote(string: 2, fret: 5, quarterBend: true), "5b¼"),
+            (FrettedNote(string: 2, fret: 7, vibrato: true), "7~"),
+            (FrettedNote(string: 2, fret: 7, slideOff: .upward), "7/"),
+            (FrettedNote(string: 2, fret: 7, slideOff: .downward), "7\\")
         ]
         for example in examples {
             XCTAssertEqual(TabLine.cell(example.note), example.written)

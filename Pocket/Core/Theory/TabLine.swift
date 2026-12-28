@@ -7,8 +7,8 @@ import Foundation
 ///     G|----------7b9--|
 ///
 /// A column per tap, in order, with no durations: the timing lives in the dots. Since ADR 0227 D5 the
-/// marks are written the usual way: `7b9` a bend, `7~` vibrato, and a join between two columns as `h`,
-/// `p`, `/` or `\`. A note heard as one with its lead-in keeps the join inside its column (`11h13`, and
+/// marks are written the usual way: `7b9` a bend, `7~` vibrato, `7\` slid off, and a join between two columns
+/// as `h`, `p`, `/` or `\`. A note heard as one with its lead-in keeps the join inside its column (`11h13`, and
 /// `/13` for a slide in from nowhere), so the tab reads the same however it was counted. A shape stacks
 /// in one column, and a string struck dead is an `x` in it (ADR 0262). It is always **drawn from the
 /// piece**, never stored, so it can't be edited apart from it.
@@ -71,9 +71,10 @@ enum TabLine {
     }
 
     /// A note as tab writes it: any lead-in (`11h`, `/`), the fret, then the bend (`b9`, and `r7` for a
-    /// release, or `pb9` for a pre-bend, ADR 0288), then `~` for vibrato.
+    /// release, or `pb9` for a pre-bend, ADR 0288; `b¼` for a quarter step), then `~` for vibrato, and last a
+    /// slide off the end (`7\`, `7/`, ADR 0420), which the dashes after it keep apart from a slide to the next.
     static func cell(_ note: FrettedNote) -> String {
-        leadIn(note) + "\(note.fret)" + note.bendTab + (note.vibrato ? "~" : "")
+        leadIn(note) + "\(note.fret)" + note.bendTab + (note.vibrato ? "~" : "") + (note.slideOff?.symbol ?? "")
     }
 
     /// A lead-in as tab writes it before the fret: its start and the join's mark (`11h`, `13p`, `11/`), or

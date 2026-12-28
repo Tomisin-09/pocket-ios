@@ -3,7 +3,8 @@ import SwiftUI
 /// A round's end (ADR 0378 D5): how many were right, once, and nowhere after; the questions missed, each to
 /// hear again; that they come back sooner, as slow answers do where the player asked (ADR 0379 D3); and that
 /// Red Moon keeps which were missed, not the score. In a routine a block is one round, so there's no other: Done,
-/// alone, takes the wide button (ADR 0380 D5).
+/// alone, takes the wide button (ADR 0380 D5). A round with every answer right has a big tick where the missed ones
+/// would be (ADR 0419).
 struct QuizEndView: View {
     let model: QuizRoundModel
     let anotherRound: (() -> Void)?
@@ -16,11 +17,18 @@ struct QuizEndView: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.quizIsShort) private var isShort
+    /// The tick is drawn once, as the end shows. Held here, so turning the screen doesn't draw it again.
+    @State private var tickIsDrawn = false
 
     private var progress: QuizRoundProgress { model.progress }
 
     var body: some View {
-        if isShort { sideways } else { upright }
+        Group {
+            if isShort { sideways } else { upright }
+        }
+        .onAppear {
+            if progress.isAllRight { tickIsDrawn = true }   // nothing buzzes (ADR 0378 D4)
+        }
     }
 
     /// Full screen (ADR 0404 D7): the count and the buttons beside the questions missed, each side scrolling on its
@@ -61,6 +69,11 @@ struct QuizEndView: View {
     }
 
     @ViewBuilder private var results: some View {
+        if progress.isAllRight {
+            QuizAllRightTick(isDrawn: tickIsDrawn)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
+        }
         if progress.missed.isEmpty {
             Text(model.isRetry ? QuizCopy.noneMissedAgain : QuizCopy.noneMissed)
                 .font(.futura(.callout))
@@ -230,6 +243,44 @@ struct QuizEndView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier(UITestHooks.quizDone)
+            }
+        }
+    }
+}
+
+/// Every answer right (ADR 0419): a big ring and tick in a right answer's green, the ring drawn round and then the tick. With
+/// Reduce Motion it's there at once. Nothing for VoiceOver, which reads the count and *None missed* beside it.
+struct QuizAllRightTick: View {
+    let isDrawn: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    static let size: CGFloat = 148
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(PocketColor.confirm.opacity(0.14))
+            Circle()
+                .trim(from: 0, to: isDrawn ? 1 : 0)
+                .stroke(PocketColor.confirm, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.45), value: isDrawn)
+            Tick()
+                .trim(from: 0, to: isDrawn ? 1 : 0)
+                .stroke(PocketColor.confirm, style: StrokeStyle(lineWidth: 12, lineCap: .round, lineJoin: .round))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.25).delay(0.4), value: isDrawn)
+        }
+        .frame(width: Self.size, height: Self.size)
+        .accessibilityHidden(true)
+    }
+
+    private struct Tick: Shape {
+        func path(in rect: CGRect) -> Path {
+            Path { path in
+                path.move(to: CGPoint(x: rect.minX + rect.width * 0.29, y: rect.minY + rect.height * 0.53))
+                path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.44, y: rect.minY + rect.height * 0.67))
+                path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.72, y: rect.minY + rect.height * 0.36))
             }
         }
     }

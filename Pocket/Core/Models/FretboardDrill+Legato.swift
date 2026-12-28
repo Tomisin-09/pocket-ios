@@ -19,7 +19,8 @@ extension FretboardDrill {
     /// Copies `self` and replaces only `notes`, so the transient render fields — `noteGroups` (pass focus),
     /// `openMidi`, `keySpelling` — survive; rebuilding the drill through `init` would drop them.
     func withLegatoJoins() -> FretboardDrill {
-        let labels: [PieceLabel?] = notes.map { slot in slot.map { .fretted(string: $0.string, fret: $0.fret) } }
+        // With their marks, since a note that slides off is left with no fret to hammer from (ADR 0420 D4).
+        let labels: [PieceLabel?] = notes.map { slot in slot.map { .fretted([$0.fretted], into: nil) } }
         var joined = self
         joined.notes = notes.indices.map { index in
             guard var note = notes[index], note.technique == nil else { return notes[index] }

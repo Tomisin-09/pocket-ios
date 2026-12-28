@@ -62,6 +62,20 @@ final class SharedToolkitTests: XCTestCase {
         }
     }
 
+    /// A quarter bend, a slide off, and two strings hammered from frets of their own (ADR 0420).
+    func testATabsNewestMarksArrive() throws {
+        let hammered = [(2, 11), (1, 10)].map { string, fret in
+            FrettedNote(string: string, fret: fret, leadIn: LeadIn(from: .fret(9), join: .legato))
+        }
+        let labels: [PieceLabel?] = [.fretted(hammered, into: nil),
+                                     .fretted([FrettedNote(string: 2, fret: 7, quarterBend: true)], into: nil),
+                                     .fretted([FrettedNote(string: 2, fret: 9, slideOff: .downward)], into: nil)]
+        let payload = WrittenTabPayload(content: TabContent(labels: labels), openMidi: FretboardDrill.guitarOpenMidi,
+                                        tuningLabel: "Guitar · Standard")
+        let sent = SharedToolkitBuilder.item(WrittenTab(title: "Curl", tabData: payload.encoded), appVersion: "1.7")
+        XCTAssertEqual(try item(sent).content, .tab(payload))
+    }
+
     func testABassChordComesBackABassChord() throws {
         let bass = ChordVoicing("E", frets: [2, 2, 0, nil])
         let landed = try item(SharedToolkitBuilder.item(SavedChord(bass), appVersion: "1.8"))
@@ -126,6 +140,7 @@ final class SharedToolkitTests: XCTestCase {
                       #"{"labels":[{"kind":"fret","string":0,"fret":3,"bend":4}],\#(strings)}"#,
                       #"{"labels":[{"kind":"fret","string":0,"fret":3,"release":9}],\#(strings)}"#,
                       #"{"labels":[{"kind":"fret","string":0,"fret":3,"into":"tap"}],\#(strings)}"#,
+                      #"{"labels":[{"kind":"fret","string":0,"fret":3,"slideOff":"sideways"}],\#(strings)}"#,
                       #"{"labels":[{"kind":"fret","string":0,"fret":3,"leadIn":{"from":2,"join":"tap"}}],\#(strings)}"#,
                       #"{"labels":[\#(note)],"openMidi":[64,59,55,50,45]}"#,
                       #"{"labels":[\#(note)]}"#] {

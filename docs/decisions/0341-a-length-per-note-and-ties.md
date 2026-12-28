@@ -27,6 +27,8 @@
   length with its rhythm under the strings. Its plain text stays in order and evenly spaced, takes its bar
   lines from the lengths, and says it can't show how long each note lasts. MusicXML, Guitar Pro and MIDI
   stay out (not decided here); a tab on *None* exports as before.
+- **Amended by:** ADR 0420 (Strings hammered apart, a quarter bend, and a slide off, 2026-12-28) — **D4**, **D9**: a note that slid off
+  has nothing left to hold on, so *Tie* isn't offered on the note after it. The rest stands.
 - **Relates to:** 0121 (the note rate a command tempo is bound to: here the fastest note's, D6) · 0332 (the
   reach step sized by note speed, which reads that rate) · 0340 (its *Techniques* row stays last of the
   editing rows) · 0253 (no Hear in the editors, D8) · 0189 D4 (why a tie isn't a `FretTechnique` case) ·

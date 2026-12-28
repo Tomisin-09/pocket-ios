@@ -112,6 +112,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   how many were right, once, and lists the ones you missed, which come back sooner in your next
   rounds, as long as your settings would still ask them: Red Moon keeps which questions you missed, not your score.
   **Try these 4**, beside **Another round**, asks only the ones you missed, straight away.
+  Get every one right and the round ends on a big green tick (ADR 0419).
   A finished round goes in the Practice log as **Puzzles**, at most a minute a question. **Name the note** is free;
   the other thirteen come with the plan.
 - **Saved puzzles** (ADR 0380). A round of puzzles can be kept as an exercise. **Save as exercise**, in
@@ -124,6 +125,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it too: an **Away from your instrument** session can hold it beside your loops, a generated block takes
   as many rounds as fill its time, and a goal with note names or intervals offers **New Puzzles
   exercise**. A shared one shows its puzzles before it lands, and a backup brings it back whole.
+- **More of how a note was played can be marked** (ADR 0420), in Name the notes, My tabs and Draw your own. **Two strings hammered or
+  pulled at once** can each start at a fret of their own: tap where the first started, then **Another string too?** and where the
+  second did, so a G and B barred at 9 hammer to 11 and 10. **¼** under **Bend** is the small blues curl, written *7b¼*. **Slide
+  off** is a note you leave by sliding away, **Down** the neck or **Up** it, written *7\\* or *7/*. The neck and the running board
+  draw both. (Draw your own has one note at a time, so it has the last two.)
 - **Hear an exercise before you play it** (ADR 0414). An exercise on the guitar's neck has **Hear** on its card, beside
   **Edit shape**: it plays the drill once through on the recorded guitar, with the board walking along. A chord
   exercise's strums each chord in turn and lights the one you're hearing. It stops when you tap it again, start the
@@ -682,6 +688,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **One string hammered out of a chord that's still ringing can be joined to it** (ADR 0420). Tapped as two notes, the second only
+  said it wasn't on the same strings. If you placed the ringing string again, one link takes it out: **Take G9 out**.
+- **Into it and Bend stay on the screen at the larger text sizes**, in Name the notes, My tabs and Draw your own. They ran off the
+  side, and now they take more rows.
 - **With VoiceOver, Undo in the song player says what it puts back.** After you saved changes to a loop, set its command or
   changed the song's tempo, it said *Restores the deleted item*, though nothing had been deleted.
 - **A long strumming pattern no longer pushes the screen off its sides** (ADR 0414). Sixteenths in 6/8 did at any text size, and
