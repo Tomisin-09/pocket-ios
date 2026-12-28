@@ -89,6 +89,18 @@ enum NeckJoin {
         return direction(into: index, of: labels)?.symbol(for: into)
     }
 
+    /// The join into tap `index` as a tab writes it, string by string: on all of the tap's notes, since every one of them
+    /// moved, and for a release only on those whose bend comes down. The rest of the shape is held (ADR 0296 D4). Empty
+    /// when it has none.
+    static func tabMarks(into index: Int, of labels: [PieceLabel?]) -> [Int: String] {
+        guard let mark = symbol(into: index, of: labels), case .fretted(let notes, _, let into)? = labels[index] else {
+            return [:]
+        }
+        let bent = (labels[index - 1]?.frettedNotes ?? []).filter(\.isHeldBent).map(\.string)
+        let joined = notes.map(\.string).filter { into != .release || bent.contains($0) }
+        return Dictionary(joined.map { ($0, mark) }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// The mark a release writes: `10b11r10` across two columns, as a release inside one tap writes it.
     static let releaseMark = "r"
 
@@ -113,7 +125,7 @@ enum NeckJoin {
             previous.contains { $0.string == note.string && $0.fret == note.fret }
         }
         let unbent = current.allSatisfy { $0.bend == 0 && !$0.quarterBend && $0.leadIn == nil }
-        return samePlaces && unbent && previous.contains { $0.bend > 0 && !$0.releases && $0.slideOff == nil }
+        return samePlaces && unbent && previous.contains(where: \.isHeldBent)
     }
 
     /// Whether *Release* is offered on tap `index` (ADR 0296 D2): the tap before has a bent note on the

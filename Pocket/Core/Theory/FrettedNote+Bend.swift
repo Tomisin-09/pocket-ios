@@ -69,6 +69,10 @@ extension FrettedNote {
     /// it's the note's own.
     var bentFret: Int { fret + bend }
 
+    /// Whether the note is still bent when the next comes: bent, never let down, and not slid off. It's what a release on
+    /// the next tap lets down (ADR 0296 D4).
+    var isHeldBent: Bool { bend > 0 && !releases && slideOff == nil }
+
     /// Set the bend's size. *None* takes its release and pre-bend with it, so a note with no bend never
     /// carries either, and two unbent notes on one fret are always equal. So does a quarter step, which is
     /// only ever curled up.

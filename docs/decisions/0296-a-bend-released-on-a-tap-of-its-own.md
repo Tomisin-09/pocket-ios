@@ -70,7 +70,9 @@ said how long a note lasts. That is the tab Name the notes shows and *Copy* give
 with its columns spaced (*The tab so far*, a piece's drawing, an exported tab), the mark goes in front of
 the note it leads into, `10b11 r10`, as it writes a hammer-on `5 h7`. The strip in Name the notes puts
 `r` between the two chips, and a song's map writes `r10` at the release's own time, where the hold
-shows.
+shows. **In a shape the `r` is on the strings whose bend comes down, and no others,** since the rest are held (D4).
+Until 2026-12-28 a tab wrote it on every string of the shape, which said a note had been bent that never was. Fixed on
+`pocket-624-a-tick-for-a-clean-round`, on Tomisin's word.
 
 **D7. On the neck and in the glow.** On the release tap the neck draws the bend coming down: the dashed
 ghost where the bend was, and an arc from it to the note with the arrowhead at the note, the drawing a
@@ -111,6 +113,7 @@ pitch other than the fret (a bend to 12 let down to 11), bending again without p
   after a bend. `NeckJoin.releases(into:of:)` is the one rule for when it fits (D4), and
   `NeckJoin.fits(_:into:of:)` gives every reader the same answer for every join: the tab, the strip, the
   staff, a song's map, the glow and the tidy step. `NeckEditing.release(at:of:)` places the note (D3).
+  `NeckJoin.tabMarks(into:of:)` is the one rule for which strings a join is written on (D6).
 - `HaloMotion` glides a release tap down from the bent pitch, and `NeckMarksLayer` draws it (D7).
 - The ⓘ beside *Into it* gains a paragraph for each voice. Help & FAQs' two answers about bends now say
   to keep both taps and choose *Release*.

@@ -31,7 +31,7 @@
   other thirteen are the plan. · ADR 0380 — **D4**: the skills the three new puzzles serve when saved (D6). · ADR 0042 — *Full
   screen* turns a round on its side (D7). Every other screen keeps its policy.
 - **Amended by:** ADR 0418 (2026-12-27) — **D6**: in Which scale? an organ holds the root under the scale, where the guitar plucked it.
-  Make the mode still plucks its root. The rest stands.
+  Since 2026-12-28 Make the mode's has one too (0418 D7). The rest stands.
 - **Relates to:** 0403 (the scale boxes the new puzzles draw) · 0382 D2 (layout follows the window's size) · 0226 D4 (the
   counted claim on landscape) · 0313 (the triads, which stay as they are) · 0094 T3 (nothing here is a score) · 0050 (the screen kept awake).
 - **Schema:** none. The settings are one stored value, and every new key reads forgivingly (Consequences).

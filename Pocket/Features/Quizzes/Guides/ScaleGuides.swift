@@ -59,7 +59,7 @@ private struct QuizGuideDegree: View {
 }
 
 /// Make the mode's guide (ADR 0418): a scale's shape, and the note that moves to make a mode of it. Picking a mode plays
-/// the scale and then the mode, and the note moves as the mode is heard.
+/// the scale and then the mode over an organ that holds their root, and the note moves as the mode is heard.
 struct MakeTheModeGuide: View {
     let player: QuizGuidePlayer
     let instrument: Instrument
@@ -77,7 +77,7 @@ struct MakeTheModeGuide: View {
                     hasMoved = false
                     // The second lasts, or the page could see it come and go at once, and the note would never move.
                     player.play(QuizGuideShapes.mode(each, instrument: instrument).sound,
-                                steps: [0, QuizSound.nextScale], last: 1)
+                                steps: [0, QuizSound.modeStarts], last: 1)
                 } label: {
                     QuizGuideWords(name: each.displayName, isChosen: each == mode)
                 }
@@ -92,7 +92,7 @@ struct MakeTheModeGuide: View {
                      selection: hasMoved, identifier: { UITestHooks.quizGuideChoice($0 ? "mode" : "from") },
                      choose: { side in
                          hasMoved = side
-                         player.play(QuizSound.scale(side ? shown.mode : shown.scale, root: shown.root))
+                         player.play(QuizSound.scaleOverADrone(side ? shown.mode : shown.scale, root: shown.root))
                      })
         .onChange(of: player.lit) { _, lit in if lit == 1 { hasMoved = true } }
     }

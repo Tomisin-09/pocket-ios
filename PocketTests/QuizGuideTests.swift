@@ -227,9 +227,10 @@ final class QuizGuideTests: XCTestCase {
     /// Make the mode's note moves as the mode is heard, on the second of the two steps its guide lights.
     func testTheModeBeginsWhereItsGuideMovesTheNote() {
         for mode in ScaleSet.toMake.scales {
-            let sound = QuizGuideShapes.mode(mode, instrument: .guitar).sound
-            let second = sound.picks.map(\.time).filter { $0 >= QuizSound.nextScale }.min()
-            XCTAssertEqual(second ?? 0, QuizSound.nextScale, accuracy: 1e-9)
+            let shown = QuizGuideShapes.mode(mode, instrument: .guitar)
+            let eight = QuizSound.scaleOverADrone(shown.scale, root: shown.root).picks.count
+            XCTAssertEqual(shown.sound.picks[eight].time, QuizSound.modeStarts, accuracy: 1e-9, mode.displayName)
+            XCTAssertEqual(shown.sound.drone?.pitchClass, shown.root, "\(mode.displayName) has no organ under it")
         }
     }
 

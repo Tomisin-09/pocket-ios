@@ -56,6 +56,47 @@ final class BendReleaseJoinTests: XCTestCase {
                        [.bend(from: spot(1, 11), to: spot(1, 10)), .pop(spot(2, 9))])
     }
 
+    /// Two strings on one tap, one of them bent and then let down: the *r* is on that string, in each of the three places
+    /// a tab is drawn. The other was only held.
+    func testAHeldStringHasNoRelease() throws {
+        let before: PieceLabel = .fretted([FrettedNote(string: 0, fret: 7), FrettedNote(string: 1, fret: 7, bend: 2)],
+                                          into: nil)
+        let after: PieceLabel = .fretted([FrettedNote(string: 0, fret: 7), FrettedNote(string: 1, fret: 7)],
+                                         into: .release)
+        XCTAssertEqual(NeckJoin.symbol(into: 1, of: [before, after]), "r", "between two chips it's written once")
+        try assertDrawn([before, after], "e|-7---7--|", "B|-7b9r7--|", cells: ["7", "r7"])
+    }
+
+    func testEveryStringWhoseBendComesDownHasItsRelease() throws {
+        let both = [0, 1].map { FrettedNote(string: $0, fret: 7, bend: 2) }
+        let down: PieceLabel = .fretted([0, 1].map { FrettedNote(string: $0, fret: 7) }, into: .release)
+        try assertDrawn([.fretted(both, into: nil), down], "e|-7b9r7--|", "B|-7b9r7--|", cells: ["r7", "r7"])
+        // Let down on its own tap, the top string has nothing left to release.
+        var one = both
+        one[0].releases = true
+        try assertDrawn([.fretted(one, into: nil), down], "e|-7b9r7-7--|", "B|-7b9--r7--|", cells: ["7", "r7"])
+    }
+
+    /// Any other join moves every note of its tap, so it's on every string.
+    func testAHammerOnIsOnEveryString() throws {
+        let from: PieceLabel = .fretted([0, 1].map { FrettedNote(string: $0, fret: 7) }, into: nil)
+        let onto: PieceLabel = .fretted([0, 1].map { FrettedNote(string: $0, fret: 9) }, into: .legato)
+        try assertDrawn([from, onto], "e|-7h9--|", "B|-7h9--|", cells: ["h9", "h9"])
+    }
+
+    /// `labels` as text, and the second of them as the drawn tab and a song's Tab view write it, thinnest string first.
+    private func assertDrawn(_ labels: [PieceLabel?], _ top: String, _ second: String, cells: [String],
+                             file: StaticString = #filePath, line: UInt = #line) throws {
+        let tab = try XCTUnwrap(TabLine.render(labels, openMidi: guitar), file: file, line: line)
+        XCTAssertEqual(Array(tab.components(separatedBy: "\n").prefix(2)), [top, second], file: file, line: line)
+        let taps = labels.enumerated().map { PieceTranscription.Tap(seconds: Double($0.offset), label: $0.element) }
+        let piece = PieceTranscription(taps: taps, openMidi: guitar)
+        XCTAssertEqual(PieceStaff.columns(of: piece, spelling: .sharps).last?.cells.map(\.text), cells,
+                       "the drawn tab", file: file, line: line)
+        XCTAssertEqual(SongTabLayout.cells(labels.count - 1, of: piece)?.map(\.text), cells,
+                       "a song's Tab view", file: file, line: line)
+    }
+
     // MARK: - Offered after a bend (D2)
 
     func testReleaseIsOfferedOnlyAfterABentNote() {

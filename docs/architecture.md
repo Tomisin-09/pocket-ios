@@ -591,7 +591,7 @@ the app reaches the background (`closesWhenUnseen`) and when an `AudioInterrupti
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 
-**An organ can hold a note under a phrase** (ADR 0418 D4), for *Which scale?* and its guide. `GuitarPhrase.drone` names the
+**An organ can hold a note under a phrase** (ADR 0418 D4 and D7), for *Which scale?*, *Make the mode* and their guides. `GuitarPhrase.drone` names the
 note and how long it's held. `QuizGuitar` has a `DroneVoice` and a `DroneFeed` beside its strings, on the same engine and
 timeline, and `DroneFeed.hold(_:from:for:renderer:)` places the drone on the sample the phrase starts on. There are no
 downbeats here, so `DroneSchedule.hold` brings a loop in where it's told and lets it go over 0.6 s at the end. The same loop

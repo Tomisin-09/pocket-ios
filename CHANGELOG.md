@@ -102,7 +102,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the recorded guitar, and a wrong pick stays, grey and struck through. Nothing buzzes. **Hear it** and
   **Hear yours** play the answer and your pick, and in Triads and the chord-tone puzzles each note's tile
   plays the chord, then that note. Once you've answered Hear the gap, each button plays its interval, so
-  you can compare them by ear. In Which scale? the scale climbs over an organ that holds its root.
+  you can compare them by ear. In Which scale? and Make the mode the scales climb over an organ that holds their root.
   In Name the note and Find the note, the answer shows a way to the
   place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
   string. Turn on **Slow answers come back** and a right answer that took a while comes back in a later
@@ -689,7 +689,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 
 ### Fixed
 - **One string hammered out of a chord that's still ringing can be joined to it** (ADR 0420). Tapped as two notes, the second only
-  said it wasn't on the same strings. If you placed the ringing string again, one link takes it out: **Take G9 out**.
+  said that the first was on another string. If you placed the ringing string again, one link takes it out: **Take G9 out**.
+- **A bend let down on one string of a double stop writes its r on that string alone** (ADR 0296). The tab put one on the string
+  you'd only held as well, as if you'd bent that too. Tabs you've already written are put right.
 - **Into it and Bend stay on the screen at the larger text sizes**, in Name the notes, My tabs and Draw your own. They ran off the
   side, and now they take more rows.
 - **With VoiceOver, Undo in the song player says what it puts back.** After you saved changes to a loop, set its command or

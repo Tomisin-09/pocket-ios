@@ -17,11 +17,11 @@ import Foundation
 enum TabLine {
 
     /// One column: the notes one tap placed, the strings it struck dead (ADR 0262), and the join written
-    /// into it from the column before.
+    /// into it from the column before, on each string it's on.
     struct Column: Equatable {
         let notes: [FrettedNote]
         var muted: Set<Int> = []
-        let join: String?
+        let joins: [Int: String]
     }
 
     /// The columns of a pass: its answers on the neck in tap order, with any join that fits. Taps named by
@@ -34,7 +34,7 @@ enum TabLine {
             }
             let muted = (labels[index]?.mutedStrings ?? []).filter { openMidi.indices.contains($0) }
             guard !notes.isEmpty || !muted.isEmpty else { return nil }
-            return Column(notes: notes, muted: muted, join: NeckJoin.symbol(into: index, of: labels))
+            return Column(notes: notes, muted: muted, joins: NeckJoin.tabMarks(into: index, of: labels))
         }
     }
 
@@ -56,12 +56,8 @@ enum TabLine {
             for string in lines.indices {
                 if position > 0 {
                     // A join takes the place of the two dashes between columns, on the strings it joins:
-                    // the notes', never a muted string's `x`.
-                    if let join = column.join {
-                        lines[string] += column.notes.contains { $0.string == string } ? join : "-"
-                    } else {
-                        lines[string] += "--"
-                    }
+                    // never a muted string's `x`, nor a note held while another's bend came down.
+                    lines[string] += column.joins.isEmpty ? "--" : column.joins[string] ?? "-"
                 }
                 let text = cells[string] ?? ""
                 lines[string] += text + String(repeating: "-", count: width - text.count)
