@@ -15,8 +15,7 @@ final class QuizScaleUITests: UITestCase {
         let major = app.buttons["Major, for every mode"]
         XCTAssertTrue(major.waitForExistence(timeout: Self.uiTimeout), "Make the mode has no Start from")
         XCTAssertFalse(app.buttons[UITestHooks.quizScalePick("naturalMinor")].exists, "it's one of the nearest scales")
-        major.tap()
-        XCTAssertTrue(major.isSelected)
+        XCTAssertTrue(pick(major), "a tap on Major didn't pick it")
         for mode in ["dorian", "phrygian", "lydian", "mixolydian"] {
             let chip = app.buttons[UITestHooks.quizScalePick(mode)]
             XCTAssertTrue(scrollIntoView(chip, in: app), "no \(mode) chip")

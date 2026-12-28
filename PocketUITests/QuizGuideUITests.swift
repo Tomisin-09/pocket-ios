@@ -29,8 +29,7 @@ final class QuizGuideUITests: UITestCase {
 
         let string = app.buttons[UITestHooks.quizGuideChoice("string.4")]
         for _ in 0..<3 where !string.isHittable { app.swipeDown() }
-        string.tap()
-        XCTAssertTrue(string.isSelected)
+        XCTAssertTrue(pick(string), "a tap on the string didn't pick it")
         XCTAssertTrue(waitForLabel(caption, toBegin: "5th"))
         XCTAssertTrue(reads(caption).contains("On the D string: 2 frets up."), caption.label)
 
@@ -55,7 +54,7 @@ final class QuizGuideUITests: UITestCase {
         openSettings(of: "makeTheMode", in: app)
         let major = app.buttons["Major, for every mode"].firstMatch
         XCTAssertTrue(major.waitForExistence(timeout: Self.uiTimeout), "Make the mode has no Start from")
-        major.tap()
+        XCTAssertTrue(pick(major), "a tap on Major didn't pick it")
         app.buttons[UITestHooks.quizGuideInSettings].tap()
         let caption = app.descendants(matching: .any)[UITestHooks.quizGuideCaption].firstMatch
         XCTAssertTrue(caption.waitForExistence(timeout: Self.uiTimeout), "the guide didn't open")
@@ -70,7 +69,7 @@ final class QuizGuideUITests: UITestCase {
         minor.tap()
         XCTAssertTrue(waitForLabel(caption, toBegin: "A Major"), "it reads '\(caption.label)'")
         XCTAssertTrue(waitForLabel(caption, toBegin: "A Natural Minor"), "the notes never moved")
-        fromNearest.tap()
+        XCTAssertTrue(pick(fromNearest), "a tap on Nearest scale didn't pick it")
         XCTAssertTrue(waitForLabel(caption, toBegin: "A Dorian"), "it reads '\(caption.label)'")
         XCTAssertTrue(reads(caption).contains("F goes up a fret to F♯"), caption.label)
         XCTAssertFalse(minor.exists, "natural minor is what it starts as")
@@ -79,7 +78,7 @@ final class QuizGuideUITests: UITestCase {
         XCTAssertTrue(noteOnTheNeck("6th, where it goes", in: app).exists, "it isn't marked by interval")
         let names = app.buttons[UITestHooks.quizGuideChoice("labels.note")]
         XCTAssertTrue(findByScrolling(names, in: app), "the guide has no Labels")
-        names.tap()
+        XCTAssertTrue(pick(names), "a tap on Note didn't pick it")
         XCTAssertTrue(noteOnTheNeck("F♯, where it goes", in: app).waitForExistence(timeout: Self.uiTimeout),
                       "it isn't marked by name")
 

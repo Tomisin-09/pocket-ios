@@ -68,7 +68,7 @@ final class GestureHintUITests: UITestCase {
         XCTAssertEqual(toggle.value as? String, "1", "the tips aren't on by default")
         XCTAssertFalse(app.buttons["Show the tips again"].isEnabled, "nothing has been put away to bring back")
         attach(app, named: "settings-song-player-hold-tips")
-        flip(toggle, to: "0")
+        XCTAssertTrue(turnOff(toggle, in: app), "Show hold tips didn't turn off")
 
         app.navigationBars["Song player"].buttons.firstMatch.tap()
         app.navigationBars["Settings"].buttons.firstMatch.tap()
@@ -92,7 +92,7 @@ final class GestureHintUITests: UITestCase {
         }
         XCTAssertTrue(again.waitForExistence(timeout: Self.uiTimeout), "Show hold tips isn't in the sheet")
         XCTAssertTrue(scrollIntoView(again, in: app), "Show hold tips isn't in reach in the sheet")
-        flip(again, to: "1")
+        XCTAssertTrue(turnOn(again, in: app), "Show hold tips didn't turn on")
         sheet.buttons["Done"].tap()
         XCTAssertTrue(waitForDisappearance(of: sheet), "Done didn't close the sheet")
         XCTAssertTrue(tip.waitForExistence(timeout: Self.uiTimeout), "turned back on, the tip didn't show")
@@ -112,16 +112,6 @@ final class GestureHintUITests: UITestCase {
     @MainActor
     private func showHoldTips(in app: XCUIApplication) -> XCUIElement {
         app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Show hold tips")).firstMatch
-    }
-
-    /// Tap the switch itself, at the row's trailing end: the middle of the row is its label and ⓘ.
-    @MainActor
-    private func flip(_ toggle: XCUIElement, to value: String, file: StaticString = #filePath, line: UInt = #line) {
-        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        let flipped = NSPredicate(format: "value == %@", value)
-        let wait = XCTNSPredicateExpectation(predicate: flipped, object: toggle)
-        XCTAssertEqual(XCTWaiter().wait(for: [wait], timeout: Self.uiTimeout), .completed,
-                       "Show hold tips didn't turn \(value == "1" ? "on" : "off")", file: file, line: line)
     }
 
     /// Launched for the tips, then the seeded song, idle.

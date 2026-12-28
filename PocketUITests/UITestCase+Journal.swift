@@ -1,7 +1,7 @@
 import XCTest
 
 /// Getting to the Journal and through its ＋ menu, shared by `JournalNewMenuUITests` and
-/// `SaveFailedUITests`.
+/// `SaveFailedUITests`, and picking something with a tap that's tried again, shared by anyone.
 extension UITestCase {
     /// Tap a menu item until `revealed` appears — re-tapping **only while the item is still on
     /// screen**, i.e. while the menu is still open and nothing ran. Once the item has gone, the menu
@@ -15,6 +15,18 @@ extension UITestCase {
             guard item.exists else { return false }
         }
         return false
+    }
+
+    /// Tap something a tap picks, a segment or a chip, until it says it's picked, as `turnOn` does a switch. Now and
+    /// then one tap does nothing: the simulator drops it, or the app gets to it after the finger has lifted.
+    @MainActor
+    func pick(_ choice: XCUIElement) -> Bool {
+        for _ in 0..<3 where !choice.isSelected {
+            choice.tap()
+            let picked = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: choice)
+            _ = XCTWaiter().wait(for: [picked], timeout: 3)
+        }
+        return choice.isSelected
     }
 
     /// Home → Journal.

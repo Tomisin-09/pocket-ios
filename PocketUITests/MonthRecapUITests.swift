@@ -44,8 +44,7 @@ final class MonthRecapUITests: UITestCase {
         XCTAssertTrue(switcher.buttons["Tempos"].isSelected, "the recap doesn't open on Tempos")
         // The grid's key is the Month picture's alone; absent here, so finding it below means something.
         XCTAssertFalse(app.staticTexts["Less"].exists, "a grid key is on screen before Month is chosen")
-        switcher.buttons["Month"].tap()
-        XCTAssertTrue(switcher.buttons["Month"].isSelected, "Month didn't take")
+        XCTAssertTrue(pick(switcher.buttons["Month"]), "Month didn't take")
         XCTAssertTrue(app.staticTexts["Less"].waitForExistence(timeout: Self.uiTimeout),
                       "the Month picture shows no grid key")
 
