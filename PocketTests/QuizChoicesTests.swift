@@ -2,17 +2,50 @@ import XCTest
 @testable import Pocket
 
 /// What the Puzzles list remembers (ADR 0378 D3), read back forgivingly: a value from a later build costs
-/// that one setting, never the rest, and a setting from an earlier one reads as what it was (ADR 0379).
+/// that one setting, never the rest, and a setting from an earlier one reads as what it was (ADR 0379). Then how
+/// puzzles are picked, one at a time or mixed (ADR 0417).
 final class QuizChoicesTests: XCTestCase {
 
-    func testTicksAreKeptInTheListsOrderAndReadBack() {
-        let ticked: Set<Quiz> = [.whichProgression, .nameTheNote, .chordTones, .numbersInAKey, .findTheNote]
-        XCTAssertEqual(QuizChoices.stored(ticked), "nameTheNote,findTheNote,chordTones,numbersInAKey,whichProgression")
-        XCTAssertEqual(QuizChoices.ticks(from: QuizChoices.stored(ticked)), ticked)
-        XCTAssertEqual(QuizChoices.ticks(from: ""), [], "an empty value is nothing ticked")
-        XCTAssertEqual(QuizChoices.ticks(from: "nameTheNote,someLaterQuiz"), [.nameTheNote])
-        XCTAssertEqual(QuizChoices.ticks(from: QuizChoices.startingTicksStored), [.nameTheNote])
+    /// ADR 0417 D2: one puzzle is kept. Every tick was before, so several read as the first of them in the list.
+    func testThePuzzlePickedIsReadBackAndOldTicksReadAsTheFirstOfThem() {
+        for quiz in Quiz.allCases { XCTAssertEqual(QuizChoices.picked(from: quiz.rawValue), quiz) }
+        XCTAssertEqual(QuizChoices.picked(from: "nameTheNote,hearTheGap"), .nameTheNote)
+        XCTAssertEqual(QuizChoices.picked(from: "whichProgression,triads,twoNotes"), .twoNotes,
+                       "the list's order, whatever order they're in")
+        XCTAssertEqual(QuizChoices.picked(from: "someLaterQuiz,triads"), .triads)
+        for nothing in ["", "someLaterQuiz", ",", "nameTheNote "] {
+            XCTAssertEqual(QuizChoices.picked(from: nothing), .nameTheNote, "it starts where the list does: \(nothing)")
+        }
+        XCTAssertTrue(QuizChoices.startingQuiz.isFree, "so a round can start for everyone")
     }
+
+    // MARK: - Picking (ADR 0417 D1, D3)
+
+    func testATapPicksOnePuzzleAndWithMixOnTicksOrUnticksIt() {
+        for quiz in Quiz.allCases {
+            XCTAssertEqual(QuizChoices.tapping(quiz, in: [.nameTheNote], mixes: false), [quiz])
+            XCTAssertEqual(QuizChoices.tapping(quiz, in: [quiz], mixes: false), [quiz], "one is always picked")
+        }
+        XCTAssertEqual(QuizChoices.tapping(.twoNotes, in: [.nameTheNote], mixes: true), [.nameTheNote, .twoNotes])
+        XCTAssertEqual(QuizChoices.tapping(.twoNotes, in: [.nameTheNote, .twoNotes], mixes: true), [.nameTheNote])
+        XCTAssertEqual(QuizChoices.tapping(.twoNotes, in: [.twoNotes], mixes: true), [], "a mix can have none ticked")
+    }
+
+    func testAChangedSettingPicksItsPuzzleAndLeavesAMixAsItIs() {
+        XCTAssertEqual(QuizChoices.setting(.triads, in: [.nameTheNote], mixes: false), [.triads])
+        for mix in [[.nameTheNote, .twoNotes], [.triads], []] as [Set<Quiz>] {
+            XCTAssertEqual(QuizChoices.setting(.triads, in: mix, mixes: true), mix)
+        }
+    }
+
+    func testMixGoingOffLeavesThePuzzlePickedBeforeItOrTheFirstTicked() {
+        XCTAssertEqual(QuizChoices.leaving([.nameTheNote, .triads, .hearTheGap], before: .triads), .triads)
+        XCTAssertEqual(QuizChoices.leaving([.hearTheGap, .triads], before: .nameTheNote), .triads,
+                       "the first in the list still ticked")
+        XCTAssertEqual(QuizChoices.leaving([], before: .hearTheGap), .hearTheGap, "none ticked, so it's as it was")
+    }
+
+    // MARK: - Settings and length
 
     func testEverySettingIsKeptAndReadBack() throws {
         var settings = QuizSettings()

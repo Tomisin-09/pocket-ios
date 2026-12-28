@@ -32,8 +32,15 @@ struct GuitarPhrase: Equatable, Sendable {
         let time: Double
     }
 
+    /// An organ holding one note under the phrase (ADR 0418 D4), from its start until `seconds` into it, when it fades.
+    struct Drone: Equatable, Sendable {
+        let pitchClass: Int
+        let seconds: Double
+    }
+
     private(set) var picks: [Pick] = []
     private(set) var lifts: [Lift] = []
+    private(set) var drone: Drone?
 
     /// One note, then the other this long after it: an interval one after the other, as the mockup played it.
     static let intervalGap = 0.8
@@ -121,6 +128,13 @@ struct GuitarPhrase: Equatable, Sendable {
         return joined
     }
 
+    /// The same over an organ holding `pitchClass` for `seconds`. A phrase joined on by `then` leaves it as it is.
+    func over(drone pitchClass: Int, for seconds: Double) -> GuitarPhrase {
+        var held = self
+        held.drone = Drone(pitchClass: pitchClass, seconds: seconds)
+        return held
+    }
+
     // MARK: - A scale, as the scale puzzles play it (ADR 0404)
 
     /// Notes one after another, `gap` apart, each letting go as the next is picked, so a scale climbs as a line
@@ -140,7 +154,7 @@ struct GuitarPhrase: Equatable, Sendable {
     /// The same, each pick at `level` of what it was: a root held under a scale, softer than the scale over it.
     func at(level: Float) -> GuitarPhrase {
         GuitarPhrase(picks: picks.map { Pick(spot: $0.spot, time: $0.time, share: $0.share * level, held: $0.held) },
-                     lifts: lifts)
+                     lifts: lifts, drone: drone)
     }
 
     /// Nothing picked, these strings let go.
@@ -196,7 +210,7 @@ struct GuitarPhrase: Equatable, Sendable {
     /// The same, every pick held until a lift stops it.
     private var holding: GuitarPhrase {
         GuitarPhrase(picks: picks.map { Pick(spot: $0.spot, time: $0.time, share: $0.share, held: true) },
-                     lifts: lifts)
+                     lifts: lifts, drone: drone)
     }
 
     /// `spots` in the order a down-strum crosses them, the lowest string first, without any the guitar hasn't got.

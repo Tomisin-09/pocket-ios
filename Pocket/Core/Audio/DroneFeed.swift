@@ -64,6 +64,18 @@ struct DroneFeed {
         schedule = current
     }
 
+    /// The drone of a phrase that's just been placed at `start` (ADR 0418 D4): `loop` under it for `seconds`, or whatever
+    /// was held let go where the phrase has none. The puzzles' guitar has no downbeats and no scheduler, so each phrase
+    /// does its own fill.
+    mutating func hold(_ loop: DroneLoop?, from start: Int64, for seconds: Double, renderer: DroneRenderer) {
+        fill(renderer: renderer, render: 0, offset: 0, downbeats: [])
+        update(renderer: renderer, render: 0) { drone, reach in
+            let from = max(start, reach.safe)
+            guard let loop else { return drone.release(from: from) }
+            drone.hold(loop, from: from, until: max(from, start + Int64((seconds * drone.sampleRate).rounded())))
+        }
+    }
+
     static func reach(_ shared: DroneRenderer.Shared, render: Int64) -> DroneSchedule.Reach {
         let slice = Int64(max(shared.latestSlice, smallestSlice))
         return DroneSchedule.Reach(rendered: shared.renderedThrough ?? render, margin: slice + marginPadding)

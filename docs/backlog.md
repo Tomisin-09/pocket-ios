@@ -335,7 +335,9 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   presets), the way to a place from a landmark rather than counting from the nut, opt-in *Slow answers
   come back* (no clock, no score; Tomisin's speed bonus would be a score), and three more puzzles on the
   plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
-  whether the eight earlier puzzles' choices play after the answer (ADR 0378, Open). The
+  whether the earlier puzzles' choices play after the answer (ADR 0378, Open): Hear the gap's do, by **ADR 0417**
+  (2026-12-27), and the notes' names, Two notes' intervals and Which progression?'s four don't. Every puzzle has a
+  guide since **ADR 0418** (2026-12-27), and Which scale? climbs over an organ, in the puzzle and in its guide. The
   full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
   site's lines are owed with the release. **Slice 4, save as exercise, built** on `pocket-559-save-puzzles-as-exercise` (2026-12-19) and decided by **ADR 0380**: New puzzles, *Edit puzzles*, rounds as runs, a block that waits for its Start, away sessions, the planner's rounds and the goal fix. Open there: 12 s a question, the away outline's *listening work*, and the block Done screen's *How clean did that feel?*. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
   strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no

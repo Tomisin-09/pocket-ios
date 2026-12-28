@@ -1,23 +1,41 @@
 import Foundation
 
-/// What the Puzzles list remembers (ADR 0378 D3): the ticked puzzles, each puzzle's setting and the round's
-/// length, kept as three stored values. Every reading is forgiving: a value this build doesn't know, from a
-/// later one, falls back to where the list starts, never to an error.
+/// What the Puzzles list remembers (ADR 0378 D3, ADR 0417 D2): the puzzle picked on its own, each puzzle's setting
+/// and the round's length, kept as three stored values. Every reading is forgiving: a value this build doesn't
+/// know, from a later one, falls back to where the list starts, never to an error.
 enum QuizChoices {
-    /// Name the note is ticked to start: it's the free one, so a round can start for everyone (D9).
-    static let startingTicks: Set<Quiz> = [.nameTheNote]
+    /// Name the note is picked to start: it's the free one, so a round can start for everyone (D9).
+    static let startingQuiz = Quiz.nameTheNote
 
-    /// The ticks as stored: raw values in the list's order, a comma between.
-    static func stored(_ ticks: Set<Quiz>) -> String {
-        Quiz.allCases.filter(ticks.contains).map(\.rawValue).joined(separator: ",")
+    /// The puzzle picked on its own, read back from its raw value. Before ADR 0417 every tick was kept, with commas
+    /// between, so several read as the first of them in the list. A name this build doesn't know is dropped, and
+    /// with none left the list starts where it did the first time.
+    static func picked(from stored: String) -> Quiz {
+        let kept = stored.split(separator: ",").compactMap { Quiz(rawValue: String($0)) }
+        return Quiz.allCases.first(where: kept.contains) ?? startingQuiz
     }
 
-    static let startingTicksStored = stored(startingTicks)
+    // MARK: Picking (ADR 0417 D1, D3)
 
-    /// The ticks read back. An empty value is nothing ticked; a name this build doesn't know is dropped.
-    static func ticks(from stored: String) -> Set<Quiz> {
-        Set(stored.split(separator: ",").compactMap { Quiz(rawValue: String($0)) })
+    /// The puzzles picked once `quiz` is tapped. With *Mix* on, its tick goes on or off. With it off, `quiz` takes the
+    /// place of the one picked before.
+    static func tapping(_ quiz: Quiz, in picked: Set<Quiz>, mixes: Bool) -> Set<Quiz> {
+        mixes ? picked.symmetricDifference([quiz]) : [quiz]
     }
+
+    /// The puzzles picked once one of `quiz`'s settings changes. A player setting one up means to play it, so with *Mix*
+    /// off it's picked. A mix is only what was ticked, so it stays as it is.
+    static func setting(_ quiz: Quiz, in picked: Set<Quiz>, mixes: Bool) -> Set<Quiz> {
+        mixes ? picked : [quiz]
+    }
+
+    /// The one puzzle left when *Mix* goes off: the one picked before it went on, or, where that has been unticked, the
+    /// first in the list still ticked.
+    static func leaving(_ mix: Set<Quiz>, before one: Quiz) -> Quiz {
+        mix.contains(one) ? one : Quiz.allCases.first(where: mix.contains) ?? one
+    }
+
+    // MARK: Settings and length
 
     /// The settings as stored: JSON, so a quiz's new setting is one more key.
     static func stored(_ settings: QuizSettings) -> String {

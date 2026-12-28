@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Which scale? (ADR 0404 D6): a scale climbs over its root as it's asked, and which it is. The answer gives its
-/// degrees, and what sets a mode apart from major or natural minor; then each scale's chip plays that scale on the
-/// same root. On a short window the play button stays, since the answer isn't under it, and the degrees say the root,
-/// in place of the line about the chips.
+/// Which scale? (ADR 0404 D6): a scale climbs over an organ holding its root as it's asked (ADR 0418 D4), and which it
+/// is. The answer gives its degrees, and what sets a mode apart from major or natural minor; then each scale's chip
+/// plays that scale on the same root. On a short window the play button stays, since the answer isn't under it, and the
+/// degrees say the root, in place of the line about the chips.
 struct WhichScalePage: View {
     let model: QuizRoundModel
     let question: WhichScaleQuestion

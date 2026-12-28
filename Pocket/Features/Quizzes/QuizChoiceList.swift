@@ -1,14 +1,17 @@
 import SwiftUI
 
-/// **The puzzles to tick** (ADR 0378 D3, ADR 0379): all of them in their groups, each with its tick, its
-/// picture, its name and its setting as the value line, and the arrow to its settings. The Puzzles list is this
-/// with Start below it (`QuizzesView`), and a saved round's puzzles are chosen on it too (ADR 0380 D2, D3), so
-/// both read the same. Without the plan all but Name the note draw the lock, a stored tick on one isn't shown, and a
-/// tap on one opens the wall, titled with the puzzle (D9). Its one sheet hangs at its root, never on a row (the
-/// iOS 18 row-sheet trap).
+/// **The puzzles to pick from** (ADR 0378 D3, ADR 0379): all of them in their groups, each with its picture, its
+/// name and its setting as the value line, and the arrow to its settings. The Puzzles list is this with Start below
+/// it (`QuizzesView`), and a saved round's puzzles are chosen on it too (ADR 0380 D2, D3), so both read the same. A
+/// tap picks one alone, or where they mix, ticks it (ADR 0417 D1). Without the plan all but Name the note draw the
+/// lock, a stored pick of one isn't shown, and a tap on one opens the wall, titled with the puzzle (D9). Its one
+/// sheet hangs at its root, never on a row (the iOS 18 row-sheet trap).
 struct QuizChoiceList<Foot: View>: View {
     let intro: String
     @Binding var ticks: Set<Quiz>
+    /// Whether each row has a tick, and more than one can be on: always for a saved round's puzzles, and on the Puzzles
+    /// list only while *Mix* is.
+    var mixes = true
     @Binding var settings: QuizSettings
     /// The player's neck and spelling, for the value lines and the settings' strings and keys.
     let instrument: Instrument
@@ -20,10 +23,11 @@ struct QuizChoiceList<Foot: View>: View {
     @Environment(PlanStore.self) private var plan: PlanStore?
     @State private var sheet: QuizChoiceSheet?
 
-    init(intro: String, ticks: Binding<Set<Quiz>>, settings: Binding<QuizSettings>, instrument: Instrument,
-         spelling: NoteSpelling, place: QuizRowPlace = .list, @ViewBuilder foot: () -> Foot) {
+    init(intro: String, ticks: Binding<Set<Quiz>>, mixes: Bool = true, settings: Binding<QuizSettings>,
+         instrument: Instrument, spelling: NoteSpelling, place: QuizRowPlace = .list, @ViewBuilder foot: () -> Foot) {
         self.intro = intro
         self.place = place
+        self.mixes = mixes
         _ticks = ticks
         _settings = settings
         self.instrument = instrument
@@ -66,8 +70,8 @@ struct QuizChoiceList<Foot: View>: View {
         let locked = isLocked(quiz)
         let value = QuizCopy.value(of: quiz, in: settings, on: instrument, preference: spelling)
         return QuizRow(quiz: quiz, value: value,
-                       isTicked: !locked && ticks.contains(quiz), isLocked: locked,
-                       toggle: { toggle(quiz) }, options: { openSheet(quiz) }, place: place)
+                       isTicked: !locked && ticks.contains(quiz), isLocked: locked, showsTick: mixes,
+                       choose: { choose(quiz) }, options: { openSheet(quiz) }, place: place)
     }
 
     /// Locked while StoreKit says the plan is off, and never before it has said, and never Name the note.
@@ -75,13 +79,20 @@ struct QuizChoiceList<Foot: View>: View {
 
     private func isOpen(_ quiz: Quiz) -> Bool { quiz.isFree || plan.planIsOn }
 
-    private func toggle(_ quiz: Quiz) {
+    private func choose(_ quiz: Quiz) {
         guard isOpen(quiz) else {
             sheet = .wall(quiz)
             return
         }
+        let next = QuizChoices.tapping(quiz, in: ticks, mixes: mixes)
+        guard next != ticks else { return }    // the one that's picked already
         haptic(.light)
-        if ticks.contains(quiz) { ticks.remove(quiz) } else { ticks.insert(quiz) }
+        ticks = next
+    }
+
+    /// Bought at its wall, the puzzle tapped is picked, or ticked where they mix.
+    private func bought(_ quiz: Quiz) {
+        if !ticks.contains(quiz) { ticks = QuizChoices.tapping(quiz, in: ticks, mixes: mixes) }
     }
 
     private func openSheet(_ quiz: Quiz) {
@@ -89,23 +100,23 @@ struct QuizChoiceList<Foot: View>: View {
     }
 
     /// A puzzle's sheet is gated like any screen (D9): all but Name the note's sit behind the plan, and the wall,
-    /// once the plan is bought there, ticks the puzzle tapped and closes, so the player stays where they were.
+    /// once the plan is bought there, picks the puzzle tapped and closes, so the player stays where they were.
     @ViewBuilder private func sheetContent(_ sheet: QuizChoiceSheet) -> some View {
         switch sheet {
         case .settings(let quiz) where quiz.isFree:
-            QuizSettingsSheet(quiz: quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
-                ticks.insert(quiz)
-            }
+            settingsSheet(quiz)
         case .settings(let quiz):
-            PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {
-                QuizSettingsSheet(quiz: quiz, settings: $settings, neck: .of(instrument), spelling: spelling) {
-                    ticks.insert(quiz)
-                }
-            }
+            PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) { settingsSheet(quiz) }
         case .wall(let quiz):
             PlanGated(.quizzes, presentation: .modal, title: QuizCopy.name(quiz)) {
-                ThemeArrives { ticks.insert(quiz) }
+                ThemeArrives { bought(quiz) }
             }
+        }
+    }
+
+    private func settingsSheet(_ quiz: Quiz) -> some View {
+        QuizSettingsSheet(quiz: quiz, settings: $settings, instrument: instrument, spelling: spelling) {
+            ticks = QuizChoices.setting(quiz, in: ticks, mixes: mixes)
         }
     }
 }

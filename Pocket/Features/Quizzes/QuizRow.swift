@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// A quiz on the list (ADR 0378 D3): a tick, a small picture of it, its name, and its setting as the value
-/// line (0258). The arrow opens its settings. A puzzle on the plan draws the lock where the arrow was,
-/// and reads *Needs the plan* (D9); its tick and lock both open the wall.
+/// A quiz on the list (ADR 0378 D3): a small picture of it, its name, and its setting as the value line (0258),
+/// lit when it's picked, with a tick before them where more than one can be (ADR 0417 D1). The arrow opens its
+/// settings. A puzzle on the plan draws the lock where the arrow was, and reads *Needs the plan* (D9); a tap on it and
+/// on its lock both open the wall.
 struct QuizRow: View {
     let quiz: Quiz
     let value: String
     let isTicked: Bool
     let isLocked: Bool
-    let toggle: () -> Void
+    let showsTick: Bool
+    let choose: () -> Void
     let options: () -> Void
     /// The list's, or a saved round's (ADR 0380 D2, D3), told apart for UI tests only.
     var place: QuizRowPlace = .list
@@ -17,9 +19,9 @@ struct QuizRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Button(action: toggle) {
+            Button(action: choose) {
                 HStack(spacing: 10) {
-                    tick
+                    if showsTick { tick }
                     // At the accessibility sizes the words take the room: the picture stays 52 points while they
                     // grow, and on the SE at AX5 it left them *Name the n…*.
                     if !typeSize.isAccessibilitySize { QuizPicture(quiz: quiz) }

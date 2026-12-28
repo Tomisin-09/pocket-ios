@@ -68,6 +68,13 @@ enum QuizRound {
         return Array(spread(items, after: opening, using: &generator).prefix(length))
     }
 
+    /// *Try these 4* (ADR 0417 D5): only the questions just missed, each asked as it was, in a new order and spread as a
+    /// round's are. None is marked as from an earlier round, since they all are.
+    static func again(_ missed: [QuizQuestion], using generator: inout some RandomNumberGenerator) -> [Item] {
+        spread(missed.map { Item(question: $0, isBack: true) }, using: &generator)
+            .map { Item(question: $0.question, isBack: false) }
+    }
+
     /// Each quiz's share of a round: as even as the length allows, any one-more shares going to quizzes at
     /// random, so none is always the one with more.
     static func shares(of length: Int, among quizzes: [Quiz],

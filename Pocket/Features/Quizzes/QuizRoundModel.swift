@@ -45,6 +45,8 @@ final class QuizRoundModel {
 
     /// Whether the end has been logged and the missed questions kept, so it happens once.
     private(set) var isKept = false
+    /// Whether this is *Try these 4*: the questions the round before it missed (ADR 0417 D5).
+    private(set) var isRetry = false
 
     @ObservationIgnored private var tapPause: QuizTapPause
     /// Whether *Next* has come up clear of the finger: a chip or a fret stays where it was, and *Check* and *Show the
@@ -148,9 +150,11 @@ final class QuizRoundModel {
 
     /// Name the note, *Which interval?*, Hear the gap and Which progression?: the answer tapped. Name the
     /// note's right answer is slow at `date` where the player asked for slow answers to come back (ADR 0379
-    /// D3).
+    /// D3). Hear the gap answered, the interval tapped plays as the one asked did (ADR 0417 D4).
     func choose(_ value: Int, at date: Date = .now) {
-        guard takesAnswers, let question else { return }
+        guard takesTaps, let question else { return }
+        if isAnswered, case .hearTheGap(let asked) = question { play(asked.sound(ofPick: value)) }
+        guard !isAnswered else { return }
         let right: Bool
         switch question {
         case .nameTheNote(let asked): right = asked.isRight(value)
@@ -281,10 +285,18 @@ final class QuizRoundModel {
         }
     }
 
+    /// *Try these 4* (ADR 0417 D5): a round of only the questions this one missed.
+    func tryMissed(at date: Date = .now) {
+        guard progress.isOver, !progress.missed.isEmpty else { return }
+        var generator = SystemRandomNumberGenerator()
+        restart(with: QuizRound.again(progress.missed, using: &generator), isRetry: true, at: date)
+    }
+
     /// Another round, from the same list, kept from here.
-    func restart(with items: [QuizRound.Item], at date: Date = .now) {
+    func restart(with items: [QuizRound.Item], isRetry: Bool = false, at date: Date = .now) {
         guitar.stop()
         progress = QuizRoundProgress(items: items, startedAt: date)
+        self.isRetry = isRetry
         isKept = false
         resetQuestion()
         begin(at: date)
@@ -306,7 +318,9 @@ final class QuizRoundModel {
         // At the end, not at Start as a drill's is: a round left early logs nothing (ADR 0378 D10), so it
         // hasn't been practised either. The keeper's save below carries it.
         run?.exercise.markPracticed(ended)
-        MissedQuizKeeper.keep(progress.outcomes, at: ended, in: context)
+        // Got right straight after seeing the answer, a question still comes back, as the end before this one said.
+        let kept = isRetry ? progress.outcomes.filter(\.comesBack) : progress.outcomes
+        MissedQuizKeeper.keep(kept, at: ended, in: context)
     }
 
     /// Nothing picked yet on what shows now: a question, or the end.
@@ -354,6 +368,12 @@ extension QuizRoundModel {
         }
     }
 
+    /// Quiet, with no chord lit: a guide is opening over the answer (ADR 0418 D2), and plays through this guitar.
+    func hush() {
+        stopLighting()
+        guitar.stop()
+    }
+
     private func stopLighting() {
         lighting = nil
         lightTask?.cancel()
@@ -368,13 +388,6 @@ extension QuizRoundModel {
         default: nil
         }
     }
-}
-
-/// A round played as a run of a saved Puzzles exercise (ADR 0380 D5): the exercise its end logs to and marks
-/// practised, and the routine it's playing in, if any, for the log's attribution (ADR 0117).
-struct QuizExerciseRun {
-    let exercise: Exercise
-    var routineUID: UUID?
 }
 
 extension QuizTapPause {

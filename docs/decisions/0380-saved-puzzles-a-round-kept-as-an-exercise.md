@@ -13,6 +13,9 @@
   (`ear.relative-pitch`, `scale.modes`), Make the mode (`scale.modes`) and Finish the scale
   (`scale.major-minor`, `scale.pentatonic`). A saved round keeps to its own settings, its missed questions
   included. The rest stands.
+- **Amended by:** ADR 0417 (2026-12-27) — **D3**: a setting changed in *Edit puzzles*, or in *Change puzzles* on the form (D2),
+  leaves the ticks as they are, where it ticked its puzzle. Both still tick as many as you like. The Puzzles list itself now picks
+  one at a time unless *Mix* is on. The rest stands.
 - **Amends:** ADR 0378 — **D8**: its list of the skills a saved round serves gains Find the note, Which
   chord? and Numbers in a key, the three puzzles 0379 added (D4 here). The rest of D8 is built as it stands.
 - **Amends:** ADR 0379 — **Open**: *Which skills the three serve when saved* is decided here (D4), as its

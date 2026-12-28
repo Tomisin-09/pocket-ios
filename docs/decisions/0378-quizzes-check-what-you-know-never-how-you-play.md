@@ -60,6 +60,14 @@
   progression? **D4**: the neck shows the frets set, lights where the answer can be, and is pressed, slid along and let go; a round can go full screen.
   **D5**: a missed question waits while the settings wouldn't ask it, and comes back as they'd ask it. One got right
   later in the same round still comes back. The rest of this ADR stands.
+- **Amended by:** ADR 0417 (2026-12-27) — **D3**: a tap picks one puzzle in place of the last, and rows have ticks only while
+  *Mix* is on. The list remembers the one picked on its own, not every tick, and opens on it. **D5**: the end has *Try these 4*, a
+  round of the questions missed, and one got right there still comes back. **D9**: buying at a puzzle's wall picks it. **Open**:
+  *Every choice playing after the answer* is decided for Hear the gap, whose intervals play. The rest stands.
+- **Amended by:** ADR 0418 (2026-12-27) — **What stays out**: *No supporting pages* goes. Every puzzle has a guide, tips and then the
+  theory, from an ⓘ in its settings and on its answers. The fretboard page stays dropped. **D6**: Which scale? climbs over the
+  metronome's organ, in the puzzle and in its guide. Everything else is still the recorded guitar. **D9**: Name the note's guide is
+  free with it. The rest stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,
@@ -362,7 +370,7 @@ quizzes on bass, the guitar's neck for everyone, or this.
 - No song names on progressions. 0218 D1 names a progression by its numerals, *never after a song*.
   Tomisin's idea of song examples to tap and hear would need that changed first, and this ADR doesn't
   change it.
-- No supporting pages. The fretboard page was mocked, then dropped (Status).
+- No supporting pages. The fretboard page was mocked, then dropped (Status). **Since 2026-12-27** each puzzle has a guide (0418).
 - No AI explanations (0092).
 
 ## Open

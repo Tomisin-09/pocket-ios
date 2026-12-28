@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Hear the gap (ADR 0378 D2): two notes play, and which interval they are. The answer shows how far apart
 /// they are, and the shape from a root on the A string, on the player's own neck (D12): small in the answer's card,
-/// or, on a short window, where the play button was.
+/// or, on a short window, where the play button was. Each interval's chip then plays it from the same first note, to
+/// compare by ear (ADR 0417 D4).
 struct HearTheGapPage: View {
     let model: QuizRoundModel
     let question: GapQuestion
@@ -42,7 +43,7 @@ struct HearTheGapPage: View {
                 ForEach(question.choices, id: \.self) { interval in
                     QuizChip(top: QuizCopy.capitalised(QuizCopy.interval(interval)), height: fewChoices ? 56 : 44,
                              mark: .of(interval, answered: model.isAnswered, right: question.interval,
-                                       picked: model.pick)) {
+                                       picked: model.pick), plays: model.isAnswered) {
                         model.choose(interval)
                     }
                     .accessibilityIdentifier(UITestHooks.quizChip(interval))

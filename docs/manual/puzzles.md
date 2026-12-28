@@ -7,8 +7,8 @@ play: nothing here listens to you, and nothing you play is judged.
 Reach it from **Puzzles** on Home, beside **Toolkit**.
 
 <!-- shot: puzzles/list | role: screen
-     | alt: The Puzzles list in its four groups, Name the note ticked, with Questions and Start at the foot
-     | state: Home ▸ Puzzles after a launch, Name the note ticked, 15 questions -->
+     | alt: The Puzzles list in its four groups, Name the note picked, with Mix at the top and Questions and Start at the foot
+     | state: Home ▸ Puzzles after a launch, Name the note picked, 15 questions -->
 
 ## The list
 
@@ -24,7 +24,7 @@ Fourteen puzzles, in four groups:
 | | **Chord tones** | A chord shape with one note ringed: which chord tone? |
 | | **Chord tones by ear** | The chord plays, then one of its notes: which chord tone? |
 | | **Which chord?** | A chord plays: major, minor, or which seventh or sus? |
-| **Scales** | **Which scale?** | A scale climbs over its root: which scale or mode is it? |
+| **Scales** | **Which scale?** | A scale climbs over an organ that holds its root: which scale or mode is it? |
 | | **Make the mode** | A scale's shape: which one note changes to make a mode of it? |
 | | **Finish the scale** | A scale's shape with three notes missing: where do they go? |
 | **Progressions** | **Numbers in a key** | A key and a number: which chord? Or a chord: which number? |
@@ -33,12 +33,16 @@ Fourteen puzzles, in four groups:
 
 Toolkit ▸ Glossary has *Interval*, *Triad*, *Inversion* and *Mode*.
 
-**Tick** a puzzle to put it in your round. Tick a few and their questions are mixed, and the button
-at the foot says so: **Start · 15 questions, mixed**. **Questions** sets how long a round is, **10**,
-**15** or **20**. The list keeps your ticks, each puzzle's settings and the length for next time.
+Tap a puzzle to pick it, in place of the one before. **Questions** sets how long a round is, **10**, **15** or
+**20**. The list keeps the puzzle you picked, each puzzle's settings and the length for next time.
+
+For more than one, turn on **Mix**, at the top. Tick the puzzles you want and their questions are mixed, and the
+button at the foot says so: **Start · 15 questions, mixed**. Turn **Mix** off and you're back to one. It's off
+again whenever you come back to Puzzles, so nothing you ticked last time joins your round. To keep a mix,
+[save it as an exercise](#keeping-a-round-as-an-exercise).
 
 The line under a puzzle's name is how it's set, *Naturals, frets 0 to 5*. The arrow at the end of the row
-opens its settings, and changing one ticks the puzzle:
+opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves your ticks as they are:
 
 | Puzzle | You choose |
 |---|---|
@@ -65,6 +69,24 @@ has three.
 
 **A round only asks what you've set.** That goes for the questions you missed before, too: one that your
 settings wouldn't ask now waits until they would.
+
+### Guides
+
+Every puzzle has one. Tap the **ⓘ** at the top left of its settings, or the one on an answer, and **Done** or the
+back arrow returns you to where you were. A guide has three parts:
+
+- **How to work it out**: two to four ways to get to the answer.
+- **Something to try**: tap an interval, a note, a chord or a scale to hear it, and see it on the neck. **Hear the
+  gap**'s plays all twelve intervals up, down or together. **Two notes**' shows an interval from any string,
+  everywhere it's in reach, and **Name the note**'s and **Find the note**'s show any of the twelve notes everywhere it is.
+  **Which scale?**'s plays all seven scales from the same root.
+- **Why it works**: the theory behind it.
+
+Nothing in a guide is asked or counted. **Name the note**'s is free, and the others come with their puzzles.
+
+<!-- shot: puzzles/guide | role: screen
+     | alt: Two notes' guide, a major 6th above a root on the low E string shown on the neck, with the twelve intervals to tap
+     | state: Home ▸ Puzzles, the arrow on Two notes, its ⓘ, scrolled to See every interval -->
 
 ### Notes, frets and strings
 
@@ -136,7 +158,8 @@ A green **✓** beside the answer means you got it. A red **✗** means you didn
 name the right answer. On the neck or the buttons, the right answer turns green, and a wrong pick stays
 where it is, grey and struck through, labelled with what it was. Nothing buzzes. Each answer shows
 why: the notes on the neck, the shape, or the chords' names in the key. **Hear it** plays the answer,
-**Hear yours** plays your pick, and **Next** moves on, or **See the round** after the last question. A
+**Hear yours** plays your pick, the **ⓘ** opens the puzzle's [guide](#guides), and **Next** moves on, or **See the round**
+after the last question. A
 question marked **From an earlier round** is one that's back because you missed it, or took a while over it with
 **Slow answers come back** on.
 
@@ -157,6 +180,9 @@ faded tile is a note the shape leaves out, and it doesn't play. A sus chord's an
 does. In **Which chord?**, each kind's button plays that kind on the same root, so you can hear them side by
 side, and in **Which scale?** each scale's button does the same.
 
+In **Hear the gap**, once you've answered, each button plays its interval from the same first note, so you can
+hear a 4th beside a 5th.
+
 In **Make the mode**, tap the note that changes anywhere it is in the shape. The answer moves it, shows the
 notes as numbers, and plays the scale and then the mode.
 
@@ -174,11 +200,14 @@ and it keeps nothing.
 
 The end says how many you got right, once. Under it are the ones you missed, up to five of them, each with
 a play button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
-how many slow answers come back too. **Another round** asks a new round from the same puzzles, and
-**Done** goes back to the list.
+how many slow answers come back too.
+
+**Try these 4**, or however many you missed, asks only those again, straight away. One you get right there still
+comes back later, since you've only just seen its answer. **Another round** asks a new round from the same
+puzzles, and **Done** goes back to the list.
 
 <!-- shot: puzzles/end | role: screen
-     | alt: The end of a round, saying how many were right, with the missed questions listed and Another round
+     | alt: The end of a round, saying how many were right, with the missed questions listed, Try these 2 and Another round
      | state: a Name the note round of 10 finished, two questions missed -->
 
 Red Moon keeps which questions you missed, not your score. The missed ones are in your backup with
@@ -203,16 +232,16 @@ makes an exercise, so it needs the plan, as **New exercise** does.
 
 <!-- shot: puzzles/new-puzzles | role: screen
      | alt: New puzzles, named Two notes, with its puzzle, Change puzzles, Questions and Works on
-     | state: Home ▸ Puzzles, Two notes ticked alone, Save as exercise -->
+     | state: Home ▸ Puzzles, Two notes picked, Save as exercise -->
 
 ### Playing it
 
 It opens on its own screen: how many questions each round asks, its puzzles with their settings, what it
 works on, and **Start**. Its rounds are the list's rounds, and one that reaches its end counts as
 practising the exercise: it goes in your log against it, and the questions you missed come back as they
-do from the list. At the end, **Another round** asks again, and **Done** goes on to the exercise's Done
-screen, where you rate how it went and can leave a note. There is no tempo, and the rating is yours:
-Red Moon never marks a round.
+do from the list. At the end, **Another round** and **Try these 4** ask again, as they do there, and
+**Done** goes on to the exercise's Done screen, where you rate how it went and can leave a note. There is no
+tempo, and the rating is yours: Red Moon never marks a round.
 
 ### Changing its puzzles
 

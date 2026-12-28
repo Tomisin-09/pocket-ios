@@ -42,9 +42,9 @@ final class GoalSkillReachUITests: UITestCase {
     }
 
     /// ADR 0380 D6: under a knowledge skill that nothing reaches, the fix is a saved round of puzzles, not a
-    /// freeform block. *Intervals*, in *Learn the fretboard*, reaches nothing here: the saved-puzzles tests save
-    /// Name the note and Find the note, whose skill is note names, and nothing else states it. Its fix opens New
-    /// puzzles on Two notes, and Cancel leaves the store as it found it.
+    /// freeform block. *Intervals*, in *Learn the fretboard*, reaches nothing here: none of the puzzles the
+    /// saved-puzzles tests keep is for intervals, and nothing else states it. Its fix opens New puzzles on Two
+    /// notes, and Cancel leaves the store as it found it.
     @MainActor
     func testANoteNamesGoalsIntervalsOfferNewPuzzlesOnTwoNotes() {
         let app = launchApp()

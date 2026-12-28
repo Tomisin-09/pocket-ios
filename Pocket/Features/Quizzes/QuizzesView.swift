@@ -2,12 +2,13 @@ import SwiftData
 import SwiftUI
 
 /// **Puzzles** (ADR 0378 D3, ADR 0379, ADR 0404), from Home's Learn section: the puzzles in their four groups.
-/// Tick one, or a few to mix them, pick how many questions, and start. The list remembers the ticks, each
-/// puzzle's settings and the length. Name the note is free; without the plan the others draw the lock, a stored
-/// tick on one is kept but never reaches a round, and its tick and lock open the wall, titled with the puzzle
-/// (D9). *Save as exercise*, here or at a round's end, keeps the round as a Puzzles exercise (ADR 0380 D2).
+/// Pick one, or turn on *Mix* and tick a few, pick how many questions, and start (ADR 0417 D1). The list remembers
+/// the puzzle picked on its own, each puzzle's settings and the length, and never a mix: it opens on one puzzle, so
+/// one ticked last time is never in a round by surprise. Name the note is free; without the plan the others draw the
+/// lock, a stored pick of one is kept but never reaches a round, and a tap on one opens the wall, titled with the
+/// puzzle (D9). *Save as exercise*, here or at a round's end, keeps the round as a Puzzles exercise (ADR 0380 D2).
 struct QuizzesView: View {
-    @AppStorage(AppSettings.Key.quizTicks) private var ticksRaw = AppSettings.quizTicksDefault
+    @AppStorage(AppSettings.Key.quizTicks) private var pickedRaw = AppSettings.quizTicksDefault
     @AppStorage(AppSettings.Key.quizSettings) private var settingsRaw = AppSettings.quizSettingsDefault
     @AppStorage(AppSettings.Key.quizLength) private var storedLength = AppSettings.quizLengthDefault
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
@@ -15,7 +16,10 @@ struct QuizzesView: View {
     @Environment(PlanStore.self) private var plan: PlanStore?
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The puzzles ticked while *Mix* is on, and `nil` while it's off. It goes with the screen (ADR 0417 D2).
+    @State private var mix: Set<Quiz>?
     @State private var round: QuizRoundModel?
     /// *Save as exercise* (ADR 0380 D2): what the New puzzles form opens on, and whether it's up. From a round's
     /// end it waits for the round to close, since a sheet can't rise from a cover that's going.
@@ -23,17 +27,24 @@ struct QuizzesView: View {
     @State private var saving = false
     @State private var savesWhenRoundCloses = false
 
-    private var ticks: Set<Quiz> { QuizChoices.ticks(from: ticksRaw) }
+    /// The puzzle picked on its own. Where that one needs a plan there isn't, it's the free one, and the one picked is
+    /// still kept for when there is.
+    private var one: Quiz {
+        let kept = QuizChoices.picked(from: pickedRaw)
+        return kept.isFree || !plan.showsPlanLocks ? kept : QuizChoices.startingQuiz
+    }
+    private var picked: Set<Quiz> { mix ?? [one] }
     private var settings: QuizSettings { QuizChoices.settings(from: settingsRaw) }
     private var length: Int { QuizChoices.length(from: storedLength) }
-    /// The quizzes a round would ask from now: the ticked ones, and without the plan only the free one.
-    private var running: [Quiz] { QuizRound.quizzes(ticked: ticks, hasPlan: plan.planIsOn) }
+    /// The quizzes a round would ask from now: the picked ones, and without the plan only the free one. Until the App
+    /// Store has said whether there's a plan they're all asked, as a round from the widget is (ADR 0407 D4).
+    private var running: [Quiz] { QuizRound.quizzes(ticked: picked, hasPlan: !plan.showsPlanLocks) }
     private var instrument: Instrument { profiles.first?.preferredInstrument ?? .guitar }
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
 
     var body: some View {
-        QuizChoiceList(intro: QuizCopy.intro, ticks: ticksBinding, settings: settingsBinding,
-                       instrument: instrument, spelling: spelling) {
+        QuizChoiceList(intro: mix == nil ? QuizCopy.pickOne : QuizCopy.tickToMix, ticks: pickedBinding,
+                       mixes: mix != nil, settings: settingsBinding, instrument: instrument, spelling: spelling) {
             if typeSize.isAccessibilitySize {
                 lengthPicker
                     .padding(.horizontal, 4)
@@ -44,26 +55,50 @@ struct QuizzesView: View {
         .navigationTitle("Puzzles")
         .navigationBarTitleDisplayMode(.inline)
         .tint(PocketColor.toolkit)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { beginSaving() } label: { Image(systemName: "plus.square.on.square") }
-                    .disabled(running.isEmpty)
-                    .accessibilityLabel(QuizCopy.saveAsExercise)
-                    .accessibilityIdentifier(UITestHooks.quizSaveAsExercise)
-            }
-        }
+        .toolbar { toolbar }
         .fullScreenCover(item: $round, onDismiss: saveIfAsked) { model in
-            QuizRoundView(model: model, anotherRound: { items() }, save: { savesWhenRoundCloses = true })
+            // The same puzzles again. If the App Store has said since that there's no plan, a round of the plan's is the last.
+            let another = WidgetRound.another(of: model.quizzes, in: context, hasPlan: !plan.showsPlanLocks)
+            QuizRoundView(model: model, anotherRound: another,
+                          save: another == nil ? nil : { savesWhenRoundCloses = true })
         }
         .newExerciseFlow(isPresented: $saving, seed: saveSeed)
     }
 
-    private var ticksBinding: Binding<Set<Quiz>> {
-        Binding(get: { ticks }, set: { ticksRaw = QuizChoices.stored($0) })
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) { QuizMixButton(isOn: mix != nil, turn: turnMix) }
+        // iOS 26 puts buttons side by side in one piece of glass, and *Mix* is filled while the other isn't. Its spacer is
+        // in that SDK only, so `#if compiler` keeps it from CI's Xcode 16 (`HomeView+Places` has the same).
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
+        #endif
+        ToolbarItem(placement: .topBarTrailing) {
+            Button { beginSaving() } label: { Image(systemName: "plus.square.on.square") }
+                .disabled(running.isEmpty)
+                .accessibilityLabel(QuizCopy.saveAsExercise)
+                .accessibilityIdentifier(UITestHooks.quizSaveAsExercise)
+        }
+    }
+
+    private var pickedBinding: Binding<Set<Quiz>> {
+        Binding(get: { picked }, set: { new in
+            if mix != nil { mix = new } else if let quiz = new.first { pickedRaw = quiz.rawValue }
+        })
     }
 
     private var settingsBinding: Binding<QuizSettings> {
         Binding(get: { settings }, set: { settingsRaw = QuizChoices.stored($0) })
+    }
+
+    /// *Mix* goes on with the picked puzzle ticked, and off with one puzzle picked (ADR 0417 D1). The rows make room for
+    /// their ticks.
+    private func turnMix() {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+            guard let ticked = mix else { return mix = [one] }
+            let left = QuizChoices.leaving(ticked, before: one)
+            if left != one { pickedRaw = left.rawValue }
+            mix = nil
+        }
     }
 
     // MARK: - Saving (ADR 0380 D2)
@@ -122,6 +157,38 @@ struct QuizzesView: View {
         return QuizRound.make(quizzes: running, settings: settings, length: length,
                               missed: MissedQuizKeeper.kept(in: context), on: instrument, using: &generator)
     }
+}
+
+/// *Mix*, in the list's toolbar (ADR 0417 D1): a button that stays on, filled while it is, as *Start* is. Off, it's the
+/// colour of the button beside it, which is the system's to choose.
+private struct QuizMixButton: View {
+    let isOn: Bool
+    let turn: () -> Void
+
+    var body: some View {
+        Group {
+            if isOn {
+                button.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(PocketColor.toolkitCTA)
+            } else {
+                button
+            }
+        }
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityHint("Lets you tick more than one puzzle.")
+        .accessibilityIdentifier(UITestHooks.quizMix)
+    }
+
+    private var button: some View {
+        Button {
+            haptic(.light)
+            turn()
+        } label: {
+            if isOn { word.foregroundStyle(PocketColor.background) } else { word }
+        }
+    }
+
+    private var word: Text { Text(QuizCopy.mix).font(.futura(.headline)) }
 }
 
 extension QuizRoundModel: Identifiable {}

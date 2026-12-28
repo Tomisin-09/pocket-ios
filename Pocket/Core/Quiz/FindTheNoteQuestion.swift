@@ -22,12 +22,7 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
 
     /// Every place on the neck's first twelve frets the note is at, low string first: the rings the answer
     /// shows around the one found.
-    var everywhere: [NeckSpot] {
-        neck.strings.reversed().flatMap { string in
-            QuizNeck.frets.map { NeckSpot(string: string, fret: $0) }
-                .filter { (neck.midi($0) ?? -1) % 12 == pitchClass }
-        }
-    }
+    var everywhere: [NeckSpot] { neck.places(of: pitchClass) }
 
     /// The other places the answer's neck shows the note at, between the frets it shows. Each is circled, the one
     /// the way to the answer starts from among them.
@@ -58,10 +53,7 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
     /// What *Hear it* plays: one string's place, or every place one after the other, low to high.
     var sound: GuitarPhrase {
         if let spot { return .note(neck.played(spot)) }
-        return places.sorted { (neck.midi($0) ?? 0) < (neck.midi($1) ?? 0) }.enumerated()
-            .reduce(GuitarPhrase()) { phrase, step in
-                phrase.then(.note(neck.played(step.element)), after: Double(step.offset) * QuizSound.placesGap)
-            }
+        return QuizSound.lowToHigh(places, on: neck)
     }
 
     /// A note the options ask, never the one just asked while there's another. One string: at a place on a

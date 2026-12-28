@@ -9,13 +9,14 @@ struct QuizNeckDot: View {
     let size: CGFloat
     var textSize: CGFloat?
 
-    /// The gap between a dot and its ring, and the ring's width.
-    static let ringGap: CGFloat = 3
-    static func ringWidth(_ ring: QuizDotStyle) -> CGFloat { ring == .focus ? 3 : 2 }
+    /// The gap between a dot and its ring, and the ring's width: less for a small dot, or on a whole neck the ring
+    /// reaches the note a fret away.
+    static func ringGap(_ size: CGFloat) -> CGFloat { size > 20 ? 3 : 2 }
+    static func ringWidth(_ ring: QuizDotStyle, size: CGFloat) -> CGFloat { ring == .focus && size > 20 ? 3 : 2 }
 
     /// How far a dot reaches from its centre, its ring included: what a fret marker keeps clear of.
     static func reach(of dot: QuizNeckView.Dot, size: CGFloat) -> CGFloat {
-        size / 2 + (dot.ring.map { ringGap + ringWidth($0) } ?? 0)
+        size / 2 + (dot.ring.map { ringGap(size) + ringWidth($0, size: size) } ?? 0)
     }
 
     var body: some View {
@@ -47,14 +48,12 @@ struct QuizNeckDot: View {
 
     @ViewBuilder private var ring: some View {
         if let style = dot.ring {
-            let width = Self.ringWidth(style)
-            let outer = size + 2 * (Self.ringGap + width)
+            let width = Self.ringWidth(style, size: size)
+            let reach = Self.ringGap(size) + width, outer = size + 2 * reach
             ZStack {
-                RoundedRectangle(cornerRadius: dot.square ? corner(size) + Self.ringGap + width : outer / 2,
-                                 style: .continuous)
+                RoundedRectangle(cornerRadius: dot.square ? corner(size) + reach : outer / 2, style: .continuous)
                     .fill(PocketColor.background)
-                RoundedRectangle(cornerRadius: dot.square ? corner(size) + Self.ringGap + width : outer / 2,
-                                 style: .continuous)
+                RoundedRectangle(cornerRadius: dot.square ? corner(size) + reach : outer / 2, style: .continuous)
                     .strokeBorder(colour(of: style), lineWidth: width)
             }
             .frame(width: outer, height: outer)
@@ -69,7 +68,8 @@ struct QuizNeckDot: View {
     }
 
     private var fill: Color {
-        switch dot.style {
+        if let colour = dot.colour { return colour }
+        return switch dot.style {
         case .landmark, .another, .left: .clear
         case .pick: PocketColor.ink.opacity(0.29)
         default: colour(of: dot.style)
@@ -77,7 +77,8 @@ struct QuizNeckDot: View {
     }
 
     private var border: Color {
-        switch dot.style {
+        if let colour = dot.colour { return colour }
+        return switch dot.style {
         case .landmark: PocketColor.toolkit
         case .another: PocketColor.ink
         case .pick, .left: PocketColor.ink.opacity(0.43)
@@ -86,7 +87,8 @@ struct QuizNeckDot: View {
     }
 
     private var ink: Color {
-        switch dot.style {
+        if dot.colour != nil { return PocketColor.chordInk }
+        return switch dot.style {
         case .landmark: PocketColor.toolkit
         case .another: PocketColor.textPrimary
         case .pick: PocketColor.textPrimary

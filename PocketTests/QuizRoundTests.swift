@@ -114,6 +114,26 @@ final class QuizRoundTests: XCTestCase {
         }
     }
 
+    /// ADR 0417 D5: *Try these 5* asks what was missed and nothing else, each of them once, in an order of its own.
+    func testTryingTheMissedAgainAsksEachOfThemOnce() {
+        let missed = [note(1), note(2), note(3), gap(3), gap(4)]
+        var orders = Set<[Int]>()
+        for seed in UInt64(0)..<40 {
+            var generator = SeededGenerator(seed: seed)
+            let items = QuizRound.again(missed, using: &generator)
+            let order = items.compactMap { item in missed.firstIndex(of: item.question) }
+            XCTAssertEqual(order.sorted(), Array(missed.indices))
+            XCTAssertEqual(items.count, missed.count)
+            XCTAssertFalse(items.contains(where: \.isBack), "they all are, so none says it's from an earlier round")
+            XCTAssertFalse(zip(items, items.dropFirst()).contains { $0.question.quiz == $1.question.quiz })
+            orders.insert(order)
+        }
+        XCTAssertGreaterThan(orders.count, 5, "not always as they were missed")
+        var generator = SeededGenerator(seed: 1)
+        XCTAssertEqual(QuizRound.again([gap(3)], using: &generator).map(\.question), [gap(3)])
+        XCTAssertEqual(QuizRound.again([], using: &generator), [])
+    }
+
     func testTheSpreadNeverRepeatsAQuizWhileAnotherHasQuestionsLeft() {
         let items = [note(1), note(2), note(3), gap(3)].map { QuizRound.Item(question: $0, isBack: false) }
         var generator = SeededGenerator(seed: 5)

@@ -61,8 +61,9 @@ extension View {
             .frame(maxWidth: .infinity)
     }
 
-    /// `readableWidth()`, leaving a phone on its side the width it has. For what the song player can open: a phone turns
-    /// there and nowhere else (ADR 0042), and what opens lines up with the player's panels (ADR 0382 D4).
+    /// `readableWidth()`, leaving a phone on its side the width it has. For what the song player or a round of puzzles can
+    /// open: a phone turns there and nowhere else (ADRs 0042, 0404 D7), and what opens lines up with what's under it (ADR
+    /// 0382 D4).
     func readableWidthExceptTurnedPhone() -> some View {
         modifier(ReadableWidthExceptTurnedPhone())
     }

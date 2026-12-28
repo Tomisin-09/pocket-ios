@@ -132,7 +132,9 @@ final class QuizRangeTests: XCTestCase {
     /// neck can ask, in the most common shape and all five, on both necks.
     func testEveryScaleAndShapeTheScalePuzzlesPlay() {
         for scale in ScaleSet.toHear.scales {
-            for root in 0..<12 { assertInside(QuizSound.scale(scale, root: root), "\(scale) on \(root)") }
+            for root in 0..<12 {
+                assertInside(WhichScaleQuestion(root: root, scale: scale, scales: .toHear).sound, "\(scale) on \(root)")
+            }
         }
         var count = 0
         for instrument in [Instrument.guitar, .bass] {

@@ -28,6 +28,8 @@
   neck out to a note near the frets shown. **D5**: Which chord? asks about sus2 and sus4 too, and draws the kind before the
   chord, each as likely, so one kind's chords can come again before another's have all been asked. **D7**: the other
   thirteen puzzles are the plan. The options (D1), the ways (D2), the rest of the slow answers (D3) and what's left stand.
+- **Amended by:** ADR 0417 (2026-12-27) — **Open**: *The eight earlier puzzles' choices playing after the answer* is decided for
+  Hear the gap: its intervals play. The rest are still open.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when

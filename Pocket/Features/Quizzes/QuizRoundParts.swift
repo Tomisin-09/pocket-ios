@@ -103,23 +103,39 @@ struct QuizFoundRow: View {
     }
 }
 
-/// A full-width filled button: *Check*, and *Next* where nothing is answered.
+/// A full-width filled button: *Check*, and *Next* where nothing is answered. Outlined, it's the one beside a filled
+/// one: *Try these 4*.
 struct QuizWideButton: View {
     let title: String
     var isEnabled = true
+    var isOutlined = false
     let action: () -> Void
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 14, style: .continuous) }
 
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.futura(.headline))
-                .foregroundStyle(isEnabled ? PocketColor.background : PocketColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(ink)
+                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(isEnabled ? PocketColor.toolkitCTA : PocketColor.surfaceStandard))
+                .background(shape.fill(fill))
+                .overlay { if isOutlined { shape.strokeBorder(PocketColor.toolkit, lineWidth: 2) } }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
+    }
+
+    private var ink: Color {
+        if isOutlined { return PocketColor.toolkit }
+        return isEnabled ? PocketColor.background : PocketColor.textSecondary
+    }
+
+    private var fill: Color {
+        if isOutlined { return .clear }
+        return isEnabled ? PocketColor.toolkitCTA : PocketColor.surfaceStandard
     }
 }
