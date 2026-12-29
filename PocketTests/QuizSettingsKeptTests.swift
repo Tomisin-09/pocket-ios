@@ -41,7 +41,9 @@ final class QuizSettingsKeptTests: XCTestCase {
         wide.chordTonesByEarKinds = .all
         wide.whichChordKinds = .all
         wide.whichScales = .toHear
+        wide.makeModes(from: .major)
         wide.modeShapes = .allFive
+        wide.scalesToFinish = .toFinish
         wide.finishShapes = .allFive
         wide.numbers = .allSix
         wide.numberKeys = .all
@@ -133,6 +135,8 @@ final class QuizSettingsKeptTests: XCTestCase {
             asked.scales == settings.whichScales && settings.whichScales.contains(asked.scale)
         case .makeTheMode(let asked):
             settings.modesToMake.contains(asked.mode) && isShape(settings.modeShapes, asked.shape)
+                && asked.scale == (settings.modeStart == .major || asked.mode.degrees.contains(4) ? .major
+                                                                                                 : .naturalMinor)
         case .finishTheScale(let asked):
             settings.scalesToFinish.contains(asked.scale) && isShape(settings.finishShapes, asked.shape)
         default: false

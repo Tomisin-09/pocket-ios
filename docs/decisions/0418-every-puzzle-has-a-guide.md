@@ -26,6 +26,8 @@
 - **Amends:** ADR 0094 — **T6**: a page may say why something works, in prose, where it's the same words for everyone and written by us.
   What stays deferred is the coach: AI, or anything that adapts to the player. A guide does neither.
 - **Amends:** ADR 0417 — **Not decided here**: the guides are decided.
+- **Amended by:** ADR 0422 (2026-12-28) — **D4**, **D7**: Finish the scale and its guide have the organ too. **D3**: Make the mode's guide can
+  start from major, Finish the scale's has the modes, and both can label a neck by note or interval.
 - **Relates to:** 0092 (no AI here) · 0352 D5 and 0353 D5 (the metronome's drone, which D4 borrows) · 0378 D6 (the puzzles' guitar) ·
   0381 (Hear plays through it too, opened by the first tap) · 0388 (a view never makes an audio engine every time it's drawn) · 0413
   D10 (a big sheet is a page on the iPad)

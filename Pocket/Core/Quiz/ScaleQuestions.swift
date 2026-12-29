@@ -37,35 +37,74 @@ struct WhichScaleQuestion: Equatable, Codable, Sendable {
     }
 }
 
-/// Make the mode (ADR 0404 D6): a scale the player knows, drawn as its shape, and the one note that moves a fret
-/// to make a mode of it. Any place that note is in the shape is right.
+/// A note one scale has and another has a fret higher or lower: natural minor's ♭6, which is a 6 in Dorian.
+struct ScaleChange: Equatable, Hashable, Sendable {
+    let from: ScaleDegree
+    let to: ScaleDegree
+
+    /// The frets it moves: 1 is up one.
+    var shift: Int { to.shift - from.shift }
+}
+
+/// Make the mode (ADR 0404 D6): a scale the player knows, drawn as its shape, and what moves a fret to make a mode of
+/// it. That's one note from the scale nearest the mode, and up to four from major (ADR 0422 D1). Any place a note is in
+/// the shape is right.
 struct MakeTheModeQuestion: Equatable, Codable, Sendable {
     let root: Int
-    /// What it becomes: Dorian, Phrygian, Lydian or Mixolydian.
+    /// What it becomes: Dorian, Phrygian, Lydian or Mixolydian, or from major, natural minor.
     let mode: GuitarScale
     /// Which of the five shapes it's drawn in.
     let position: Int
     var instrument: Instrument = .guitar
+    /// Major, where it starts from that and natural minor is nearer. Nothing where it starts from the nearest, as one
+    /// kept from before there was a choice does.
+    var startsAs: GuitarScale?
 
     var neck: QuizNeck { .of(instrument) }
 
     /// What it starts as: major, or natural minor.
-    var scale: GuitarScale { Self.start(of: mode) }
+    var scale: GuitarScale { startsAs ?? Self.start(of: mode) }
 
     var shape: ScaleShape { ScaleShape(root: root, scale: scale, position: position) }
 
     /// The shape's notes, low to high.
     var notes: [NeckSpot] { shape.notes(on: neck) }
 
-    /// The degree that moves, as the scale has it and as the mode does.
-    var change: (from: ScaleDegree, to: ScaleDegree) { Self.change(to: mode) }
+    /// The notes that move, low to high.
+    var changes: [ScaleChange] { Self.changes(from: scale, to: mode) }
 
-    /// The places the note that moves is at.
-    var places: [NeckSpot] { notes.filter { shape.degree(of: $0, on: neck) == change.from } }
+    /// Whether more than one moves, so a tap finds a note and doesn't answer (ADR 0422 D2).
+    var findsEach: Bool { changes.count > 1 }
+
+    /// Each place in the shape a note moves from, and how it does.
+    var moves: [NeckSpot: ScaleChange] {
+        let shape = shape, neck = neck, changes = changes
+        let moving = shape.notes(on: neck).compactMap { spot -> (NeckSpot, ScaleChange)? in
+            let degree = shape.degree(of: spot, on: neck)
+            return changes.first { $0.from == degree }.map { (spot, $0) }
+        }
+        return Dictionary(moving) { first, _ in first }
+    }
+
+    /// The places the notes that move are at, low to high.
+    var places: [NeckSpot] {
+        let moves = moves
+        return notes.filter { moves[$0] != nil }
+    }
+
+    /// The places they move to.
+    var movedPlaces: [NeckSpot] {
+        moves.map { spot, change in NeckSpot(string: spot.string, fret: spot.fret + change.shift) }
+    }
 
     /// Where a place moves to.
     func moved(_ spot: NeckSpot) -> NeckSpot {
-        NeckSpot(string: spot.string, fret: spot.fret + change.to.shift - change.from.shift)
+        NeckSpot(string: spot.string, fret: spot.fret + (moves[spot]?.shift ?? 0))
+    }
+
+    /// A note that moves, where it was and then where it goes.
+    func sound(moving spot: NeckSpot) -> GuitarPhrase {
+        GuitarPhrase.note(neck.played(spot)).then(.note(neck.played(moved(spot))), after: QuizSound.noteMoves)
     }
 
     /// Whether a tap answers: only a note of the shape can move.
@@ -79,34 +118,45 @@ struct MakeTheModeQuestion: Equatable, Codable, Sendable {
     /// Major for a mode with a major 3rd, natural minor for the others.
     static func start(of mode: GuitarScale) -> GuitarScale { mode.degrees.contains(4) ? .major : .naturalMinor }
 
-    /// The one degree a mode has that the scale it's made from doesn't.
-    static func change(to mode: GuitarScale) -> (from: ScaleDegree, to: ScaleDegree) {
-        let pairs = zip(ScaleDegree.of(start(of: mode)), ScaleDegree.of(mode))
-        let root = ScaleDegree(number: 1, shift: 0)
-        return pairs.first { $0 != $1 }.map { (from: $0, to: $1) } ?? (from: root, to: root)
+    /// The degrees a scale and a mode of seven notes each have a fret apart.
+    static func changes(from scale: GuitarScale, to mode: GuitarScale) -> [ScaleChange] {
+        zip(ScaleDegree.of(scale), ScaleDegree.of(mode)).filter { $0 != $1 }.map { ScaleChange(from: $0, to: $1) }
     }
 
     /// A mode of those picked, never the one just asked while there's another, in a shape and key the round hasn't
-    /// had it in while there's one, where the note that moves stays between the nut and the 12th fret.
-    static func make(modes: ScaleSet, shapes: ScaleShapes, on instrument: Instrument = .guitar,
-                     asked: [MakeTheModeQuestion],
+    /// had it in while there's one, where the notes that move stay between the nut and the 12th fret.
+    static func make(modes: ScaleSet, from start: ModeStart = .nearest, shapes: ScaleShapes,
+                     on instrument: Instrument = .guitar, asked: [MakeTheModeQuestion],
                      using generator: inout some RandomNumberGenerator) -> MakeTheModeQuestion {
         let others = modes.scales.filter { $0 != asked.last?.mode }
         let mode = (others.isEmpty ? modes.scales : others).randomElement(using: &generator) ?? .dorian
-        let pool = questions(mode, shapes, on: instrument)
+        let pool = questions(mode, from: start, shapes, on: instrument)
         let fresh = pool.filter { !asked.contains($0) }
         return (fresh.isEmpty ? pool.filter { $0 != asked.last } : fresh).randomElement(using: &generator)
-            ?? pool.first ?? MakeTheModeQuestion(root: 9, mode: mode, position: 5, instrument: instrument)
+            ?? pool.first ?? MakeTheModeQuestion(root: 9, mode: mode, position: 5, instrument: instrument, from: start)
     }
 
     /// Every question the settings allow about a mode.
-    static func questions(_ mode: GuitarScale, _ shapes: ScaleShapes, on instrument: Instrument)
-        -> [MakeTheModeQuestion] {
-        ScaleShape.drawable(start(of: mode), shapes, with: mode, on: .of(instrument))
-            .map { MakeTheModeQuestion(root: $0.root, mode: mode, position: $0.position, instrument: instrument) }
-            .filter { made in
-                !made.places.isEmpty && made.places.allSatisfy { QuizNeck.frets.contains(made.moved($0).fret) }
-            }
+    static func questions(_ mode: GuitarScale, from start: ModeStart = .nearest, _ shapes: ScaleShapes,
+                          on instrument: Instrument) -> [MakeTheModeQuestion] {
+        ScaleShape.drawable(start.scale(for: mode), shapes, with: mode, on: .of(instrument)).map { shape in
+            MakeTheModeQuestion(root: shape.root, mode: mode, position: shape.position, instrument: instrument,
+                                from: start)
+        }
+        .filter { made in
+            Set(made.moves.values) == Set(made.changes)
+                && made.movedPlaces.allSatisfy { QuizNeck.frets.contains($0.fret) }
+        }
+    }
+}
+
+extension MakeTheModeQuestion {
+    /// From what the player has set. Lydian and Mixolydian are nearest to major, so they're the same question either
+    /// way, and one missed from one start comes back from the other.
+    init(root: Int, mode: GuitarScale, position: Int, instrument: Instrument = .guitar, from start: ModeStart) {
+        let scale = start.scale(for: mode)
+        self.init(root: root, mode: mode, position: position, instrument: instrument,
+                  startsAs: scale == Self.start(of: mode) ? nil : scale)
     }
 }
 
@@ -136,11 +186,18 @@ struct FinishTheScaleQuestion: Equatable, Codable, Sendable {
     /// Whether a fret's note is one of the scale's.
     func isInTheScale(_ spot: NeckSpot) -> Bool { shape.degree(of: spot, on: neck) != nil }
 
-    /// What *Hear it* plays: the finished shape, low to high.
-    var sound: GuitarPhrase { GuitarPhrase.line(notes.map(neck.played), every: QuizSound.shapeGap) }
+    /// What *Hear it* plays: the finished shape, low to high, over an organ that holds its root (ADR 0422 D4).
+    var sound: GuitarPhrase { QuizSound.shape(notes, root: root, on: neck) }
+
+    /// What a mode has that major or natural minor hasn't. It's what makes it that mode, so it's always left out, in
+    /// every place the shape has it: with one still there, the answer would be on the neck (ADR 0422 D3).
+    static func own(_ scale: GuitarScale) -> Set<ScaleDegree> {
+        guard ScaleSet.toMake.contains(scale) else { return [] }
+        return Set(MakeTheModeQuestion.changes(from: MakeTheModeQuestion.start(of: scale), to: scale).map(\.to))
+    }
 
     /// A scale of those picked, never the one just asked while there's another, in a shape and key the round hasn't
-    /// had it in while there's one, three of its notes left out at random.
+    /// had it in while there's one, three of its notes left out at random, a mode's own first.
     static func make(scales: ScaleSet, shapes: ScaleShapes, on instrument: Instrument = .guitar,
                      asked: [FinishTheScaleQuestion],
                      using generator: inout some RandomNumberGenerator) -> FinishTheScaleQuestion {
@@ -151,9 +208,10 @@ struct FinishTheScaleQuestion: Equatable, Codable, Sendable {
         let fresh = pool.filter { shape in !asked.contains { $0.shape == shape } }
         let shape = (fresh.isEmpty ? pool.filter { $0 != asked.last?.shape } : fresh).randomElement(using: &generator)
             ?? pool.first ?? .mostCommon(scale, root: 9)
-        let notes = shape.notes(on: neck)
-        let left = Set(notes.filter { shape.degree(of: $0, on: neck)?.number != 1 }.shuffled(using: &generator)
-            .prefix(howManyMissing))
+        let notes = shape.notes(on: neck), own = own(scale)
+        let isOwn = { (spot: NeckSpot) in shape.degree(of: spot, on: neck).map(own.contains) ?? false }
+        let any = notes.filter { shape.degree(of: $0, on: neck)?.number != 1 }.shuffled(using: &generator)
+        let left = Set((any.filter(isOwn) + any.filter { !isOwn($0) }).prefix(howManyMissing))
         return FinishTheScaleQuestion(root: shape.root, scale: scale, position: shape.position,
                                       missing: notes.filter(left.contains), instrument: instrument)
     }

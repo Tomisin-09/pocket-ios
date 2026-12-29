@@ -51,7 +51,8 @@ struct WhichScalePage: View {
 }
 
 /// Make the mode (ADR 0404 D6): a scale's shape with its notes named, and the player taps the one that moves to make
-/// a mode of it. The answer turns the names into degrees and moves that note, everywhere the shape has it.
+/// a mode of it. The answer turns the names into degrees and moves that note, everywhere the shape has it. From major
+/// up to four move (ADR 0422 D2), each as it's found.
 struct MakeTheModePage: View {
     let model: QuizRoundModel
     let question: MakeTheModeQuestion
@@ -59,10 +60,11 @@ struct MakeTheModePage: View {
 
     @Environment(\.modelContext) private var context
 
-    /// The shape's own frets, and with the answer those its note moves to.
+    /// The shape's own frets, and those its notes move to: with the answer, or from the start where they move one at a
+    /// time, since a neck that grew would put another fret under the finger.
     private var frets: ClosedRange<Int> {
-        let shown = question.notes + (model.isAnswered ? question.places.map(question.moved) : [])
-        return .spanning(shown.map(\.fret))
+        let showsMoves = model.isAnswered || question.findsEach
+        return .spanning((question.notes + (showsMoves ? question.movedPlaces : [])).map(\.fret))
     }
 
     var body: some View {
@@ -86,6 +88,8 @@ struct MakeTheModePage: View {
                                next: { model.next(in: context, pageMoved: $0) })
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
+            } else if question.findsEach {
+                QuizFoundRow(found: model.found.count, total: question.changes.count) { model.showTheRest() }
             } else {
                 QuizHint(text: QuizCopy.anyPlaceWillDo)
             }
@@ -94,29 +98,46 @@ struct MakeTheModePage: View {
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {
         var dots: [NeckSpot: QuizNeckView.Dot] = [:]
+        let moves = question.moves
         for spot in question.notes {
             guard let degree = question.shape.degree(of: spot, on: question.neck) else { continue }
-            let name = QuizCopy.noteName(degree, question, preference: model.spelling)
             let isRoot = degree.number == 1
-            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot,
-                               text: model.isAnswered ? degree.mark : name,
-                               spoken: isRoot ? "\(name), the root" : name)
+            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: text(degree),
+                               spoken: isRoot && !showsIntervals ? "\(spoken(degree)), the root" : spoken(degree))
         }
-        guard model.isAnswered else { return dots }
-        let change = question.change
-        let from = QuizCopy.noteName(change.from, question, preference: model.spelling)
-        let to = QuizCopy.noteName(change.to, question, preference: model.spelling)
-        if let tapped = model.tapped, !model.wasRight, var mine = dots[tapped] {
-            mine.style = .pick
-            mine.struck = true
-            mine.spoken = "\(mine.spoken), yours"
-            dots[tapped] = mine
-        }
-        for place in question.places {
-            dots[place] = .init(style: .left, text: change.from.mark, spoken: "\(from), where it was")
-            dots[question.moved(place)] = .init(style: .answer, text: change.to.mark, spoken: "\(to), where it goes")
+        if model.isAnswered, let tapped = model.tapped, !model.wasRight { strike(tapped, "yours", in: &dots) }
+        for tap in model.strays { strike(tap, "doesn't change", in: &dots) }
+        for (place, change) in moves {
+            let isFound = model.hasFound(change, among: moves)
+            guard isFound || model.isAnswered else { continue }
+            dots[place] = .init(style: .left, text: text(change.from), spoken: "\(spoken(change.from)), where it was")
+            // One that wasn't found is outlined, as a place in Finish the scale is.
+            let to = NeckSpot(string: place.string, fret: place.fret + change.shift)
+            dots[to] = .init(style: isFound || !question.findsEach ? .answer : .another, text: text(change.to),
+                             spoken: "\(spoken(change.to)), where it goes")
         }
         return dots
+    }
+
+    private func strike(_ spot: NeckSpot, _ why: String, in dots: inout [NeckSpot: QuizNeckView.Dot]) {
+        guard var dot = dots[spot] else { return }
+        dot.style = .pick
+        dot.struck = true
+        dot.spoken = "\(dot.spoken), \(why)"
+        dots[spot] = dot
+    }
+
+    private var showsIntervals: Bool { model.settings.modeLabels == .interval }
+
+    /// A note by its name, or by what it is to the root, as the answer shows it either way.
+    private func text(_ degree: ScaleDegree) -> String {
+        showsIntervals || model.isAnswered ? degree.mark
+            : QuizCopy.noteName(degree, question, preference: model.spelling)
+    }
+
+    private func spoken(_ degree: ScaleDegree) -> String {
+        showsIntervals ? QuizCopy.spoken(mark: degree.mark)
+            : QuizCopy.noteName(degree, question, preference: model.spelling)
     }
 }
 
@@ -156,21 +177,31 @@ struct FinishTheScalePage: View {
         var dots: [NeckSpot: QuizNeckView.Dot] = [:]
         for spot in question.given {
             let isRoot = question.shape.degree(of: spot, on: question.neck)?.number == 1
-            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: name(spot),
-                               spoken: isRoot ? "\(name(spot)), the root" : name(spot))
+            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot, text: text(spot),
+                               spoken: isRoot && !showsIntervals ? "\(spoken(spot)), the root" : spoken(spot))
         }
         for spot in question.missing {
             if model.found.contains(spot) {
-                dots[spot] = .init(style: .answer, text: name(spot), spoken: "\(name(spot)), found")
+                dots[spot] = .init(style: .answer, text: text(spot), spoken: "\(spoken(spot)), found")
             } else if model.isAnswered {
-                dots[spot] = .init(style: .another, text: name(spot), spoken: "\(name(spot)), not found")
+                dots[spot] = .init(style: .another, text: text(spot), spoken: "\(spoken(spot)), not found")
             }
         }
-        for tap in model.strays { dots[tap] = .stray(name(tap), spoken: "not in the scale") }
+        for tap in model.strays { dots[tap] = .stray(text(tap), spoken: "\(spoken(tap)), not in the scale") }
         return dots
     }
 
-    private func name(_ spot: NeckSpot) -> String { QuizCopy.noteName(spot, question, preference: model.spelling) }
+    private var showsIntervals: Bool { model.settings.finishLabels == .interval }
+
+    /// A fret by its note, or by what it is to the root (ADR 0422 D5).
+    private func text(_ spot: NeckSpot) -> String {
+        showsIntervals ? QuizCopy.mark(spot, in: question.shape, on: question.neck)
+            : QuizCopy.noteName(spot, question, preference: model.spelling)
+    }
+
+    private func spoken(_ spot: NeckSpot) -> String {
+        showsIntervals ? QuizCopy.spoken(mark: text(spot)) : text(spot)
+    }
 }
 
 private extension QuizNeckView.Metrics {

@@ -385,11 +385,20 @@ plays each chord a note at a time, and **Together** lights all three at once and
 time. It also holds the rhythm, **Up and back**, **Repeats** and, when the key's seven climbs the
 neck, **Climb in**: the inversion it climbs in.
 
-A generated **Box**, for Scales or Arpeggios, plays two octaves or one: **Octaves**, under **Advanced**.
-At one, **Which octave** chooses the box's **Lower** octave, up from where the run starts, or its
-**Upper**, the top of the box, down an octave from its highest note. Upper starts wherever that octave
-does, so **Start from the lowest root note** steps aside while it's chosen. On a bass drill only a scale
-has the choice: a bass arpeggio always plays its two octaves, so it has no **Octaves**.
+A generated **Box**, for Scales or Arpeggios, can go **Root to root**, under **Advanced**: from the shape's
+lowest root up to its highest and back. Off, it plays the whole shape, and turns round on whatever note the
+last string ends on. The line under the switch says where the run goes, *Two octaves, A up to A and back.*
+A new exercise has it on in the shapes that hold two octaves from root to root, each scale's most common one
+among them, and off in the others, where it would leave out half the notes. Turn it on or off yourself and
+it stays that way as you change shape. An exercise made before the switch was there plays its whole shape,
+as it did.
+
+**Octaves** is two or one. At one, **Which octave** chooses between the **Lower** and the **Upper**. Root to
+root, each goes from one root to the next, and a shape that holds a single octave that way has neither
+choice. Over the whole shape, **Lower** goes up from where the run starts, and **Upper** is the top of the
+shape, down an octave from its highest note, so **Start from the lowest root note** steps aside while it's
+chosen. On a bass drill the boxes run from root to root already, so there's no switch. A bass scale has
+**Octaves**, and a bass arpeggio always plays its two.
 
 Every generated run has **Repeats** under **Up and back**: in **Movement** for a picking run, and
 under **Advanced** for a scale, an arpeggio or a triads run. It says how the run comes round. **Straight on**, where a new

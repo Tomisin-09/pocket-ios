@@ -27,6 +27,8 @@ enum QuizSound {
     static let climbAfterDrone = 0.5
     /// Make the mode: when the mode's first note is picked, which is when its guide moves the note.
     static let modeStarts = climbAfterDrone + nextScale
+    /// The same from major, a note found: where it goes, this long after where it was (ADR 0422 D2).
+    static let noteMoves = 0.35
     /// The scale to count up to in Hear the gap's guide is slow enough to sing: each note this long after the last.
     static let countingGap = 0.42
 
@@ -73,10 +75,18 @@ enum QuizSound {
     /// A scale climbing an octave over an organ, which holds the root until the last note is let go (ADR 0418 D4): what
     /// Which scale? plays, and its guide.
     static func scaleOverADrone(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
-        guard let notes = climb(scale, root: root), let top = notes.last.flatMap(GuitarPhrase.midi) else {
-            return GuitarPhrase()
-        }
-        let phrase = GuitarPhrase().then(.line(notes, every: climbGap).at(level: 0.9), after: climbAfterDrone)
+        overADrone(climb(scale, root: root) ?? [], every: climbGap, root: root)
+    }
+
+    /// A whole shape from the bottom to the top, over the same organ: what Finish the scale plays, and its guide (ADR
+    /// 0422 D4).
+    static func shape(_ notes: [NeckSpot], root: Int, on neck: QuizNeck) -> GuitarPhrase {
+        overADrone(notes.map(neck.played), every: shapeGap, root: root)
+    }
+
+    private static func overADrone(_ notes: [NeckSpot], every gap: Double, root: Int) -> GuitarPhrase {
+        guard let top = notes.last.flatMap(GuitarPhrase.midi) else { return GuitarPhrase() }
+        let phrase = GuitarPhrase().then(.line(notes, every: gap).at(level: 0.9), after: climbAfterDrone)
         return phrase.over(drone: root, for: phrase.lastPick + QuizGuitarScore.ringSeconds(midi: top))
     }
 

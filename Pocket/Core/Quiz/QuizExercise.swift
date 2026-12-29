@@ -27,11 +27,15 @@ struct QuizExerciseContent: Equatable, Sendable {
     var ordered: [Quiz] { Quiz.allCases.filter(quizzes.contains) }
 
     /// What it works on (0378 D8): every skill its puzzles serve, in catalogue order.
-    var skills: [String] { Self.skills(for: quizzes) }
+    var skills: [String] { Self.skills(for: quizzes, settings: settings) }
 
-    static func skills(for quizzes: Set<Quiz>) -> [String] {
+    static func skills(for quizzes: Set<Quiz>, settings: QuizSettings) -> [String] {
         var ids: Set<String> = []
         for quiz in quizzes { ids.formUnion(quiz.skills) }
+        // Finish the scale works on modes too once it has one to finish (ADR 0422 D3).
+        if quizzes.contains(.finishTheScale), settings.scalesToFinish.kept(from: .toMake) != nil {
+            ids.formUnion(Quiz.makeTheMode.skills)
+        }
         return SkillAssociation.catalogueOrdered(ids)
     }
 }

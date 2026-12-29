@@ -154,11 +154,12 @@ final class QuizGuideTests: XCTestCase {
         XCTAssertEqual(QuizGuideShapes.shapeFrets(on: .guitar), 4...8)
         for instrument in instruments {
             let frets = QuizGuideShapes.modeFrets(on: instrument), neck = QuizNeck.of(instrument)
-            for mode in ScaleSet.toMake.scales {
-                let shown = QuizGuideShapes.mode(mode, instrument: instrument)
-                XCTAssertFalse(shown.places.isEmpty, "\(instrument) \(mode)")
-                let spots = shown.notes + shown.places.map(shown.moved)
-                XCTAssertTrue(spots.allSatisfy { frets.contains($0.fret) }, "\(instrument) \(mode)")
+            for (start, mode) in ModeStart.allCases.flatMap({ start in start.offers.scales.map { (start, $0) } }) {
+                let shown = QuizGuideShapes.mode(mode, from: start, instrument: instrument)
+                let name = "\(instrument) \(mode) from \(start)"
+                XCTAssertEqual(shown.scale, start.scale(for: mode), name)
+                XCTAssertEqual(Set(shown.moves.values), Set(shown.changes), "\(name): one that moves isn't shown")
+                XCTAssertTrue((shown.notes + shown.movedPlaces).allSatisfy { frets.contains($0.fret) }, name)
             }
             for scale in QuizGuideShapes.toFinish {
                 XCTAssertTrue(QuizGuideShapes.shape(scale).notes(on: neck).allSatisfy {
@@ -226,8 +227,8 @@ final class QuizGuideTests: XCTestCase {
 
     /// Make the mode's note moves as the mode is heard, on the second of the two steps its guide lights.
     func testTheModeBeginsWhereItsGuideMovesTheNote() {
-        for mode in ScaleSet.toMake.scales {
-            let shown = QuizGuideShapes.mode(mode, instrument: .guitar)
+        for (start, mode) in ModeStart.allCases.flatMap({ start in start.offers.scales.map { (start, $0) } }) {
+            let shown = QuizGuideShapes.mode(mode, from: start, instrument: .guitar)
             let eight = QuizSound.scaleOverADrone(shown.scale, root: shown.root).picks.count
             XCTAssertEqual(shown.sound.picks[eight].time, QuizSound.modeStarts, accuracy: 1e-9, mode.displayName)
             XCTAssertEqual(shown.sound.drone?.pitchClass, shown.root, "\(mode.displayName) has no organ under it")

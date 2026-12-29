@@ -29,7 +29,10 @@ final class QuizMissedComeBackTests: XCTestCase {
         case .whichChord(let asked): return settings.whichChordKinds.qualities.contains(asked.quality)
         case .whichScale(let asked): return settings.whichScales.scales.contains(asked.scale)
         case .makeTheMode(let asked):
-            return settings.modesToMake.scales.contains(asked.mode) && isDrawn(asked.shape, settings.modeShapes)
+            let start: GuitarScale = settings.modeStart == .major || asked.mode.degrees.contains(4) ? .major
+                : .naturalMinor
+            return settings.modesToMake.scales.contains(asked.mode) && asked.scale == start
+                && isDrawn(asked.shape, settings.modeShapes)
         case .finishTheScale(let asked):
             return settings.scalesToFinish.scales.contains(asked.scale) && isDrawn(asked.shape, settings.finishShapes)
         case .numbersInAKey(let asked):

@@ -93,7 +93,7 @@ final class ScaleRunTests: XCTestCase {
     /// G-shape of the relative C major) — proof the five boxes cover the shapes players know.
     func testMinorPentatonicPositionFiveIsTheClassicFifthFretBox() {
         let run = ScaleRun(scale: .minorPentatonic, rootPitchClass: 9,
-                           position: 5, octaves: 2, roundTrip: false)
+                           position: 5, octaves: 2, roundTrip: false, rootToRoot: .never)
         XCTAssertEqual(run.ascendingNotes, [
             FretNote(string: 5, fret: 5), FretNote(string: 5, fret: 8),
             FretNote(string: 4, fret: 5), FretNote(string: 4, fret: 7),

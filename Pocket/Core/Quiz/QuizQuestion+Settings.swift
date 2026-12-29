@@ -28,7 +28,7 @@ extension QuizQuestion {
         case .whichScale(let question):
             question.within(settings.whichScales).map(QuizQuestion.whichScale)
         case .makeTheMode(let question):
-            question.isIn(settings.modesToMake, settings.modeShapes) ? self : nil
+            question.isIn(settings.modesToMake, from: settings.modeStart, settings.modeShapes) ? self : nil
         case .finishTheScale(let question):
             question.isIn(settings.scalesToFinish, settings.finishShapes) ? self : nil
         case .numbersInAKey(let question):
@@ -170,8 +170,8 @@ extension WhichScaleQuestion {
 }
 
 extension MakeTheModeQuestion {
-    func isIn(_ modes: ScaleSet, _ shapes: ScaleShapes) -> Bool {
-        modes.contains(mode) && Self.questions(mode, shapes, on: instrument).contains(self)
+    func isIn(_ modes: ScaleSet, from start: ModeStart = .nearest, _ shapes: ScaleShapes) -> Bool {
+        modes.contains(mode) && Self.questions(mode, from: start, shapes, on: instrument).contains(self)
     }
 }
 

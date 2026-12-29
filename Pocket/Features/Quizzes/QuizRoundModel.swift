@@ -33,8 +33,8 @@ final class QuizRoundModel {
     /// The fret tapped as the answer: Two notes, Find the note on one string, Make the mode. The taps on the neck are
     /// `QuizRoundModel+Neck`'s, and only it writes these three.
     var tapped: NeckSpot?
-    /// Find the note's every place and Finish the scale: the places found, and the frets tapped that aren't one
-    /// (ADR 0379 D4).
+    /// Find the note's every place, Finish the scale and Make the mode from major: what's found, a place for each, and the
+    /// frets tapped that aren't one (ADR 0379 D4).
     var found: [NeckSpot] = []
     var strays: [NeckSpot] = []
     /// Fill the gaps: the chips put in the gaps, by place, and the gap a chip goes in next.

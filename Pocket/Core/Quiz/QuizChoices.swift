@@ -62,7 +62,8 @@ extension QuizSettings: Codable {
     private enum CodingKeys: String, CodingKey {
         case nameTheNote, findTheNote, twoNotesIntervals, twoNotesSameNote, triadKinds, gapIntervals, gapPlays,
              chordToneKinds, chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake,
-             modeShapes, scalesToFinish, finishShapes, numbers, numberKeys, numbersAsk, fillChords, hide
+             modeStart, modeShapes, modeLabels, scalesToFinish, finishShapes, finishLabels, numbers, numberKeys,
+             numbersAsk, fillChords, hide
         /// Name the note's one setting before ADR 0379: read, never written.
         case noteRange
     }
@@ -88,12 +89,16 @@ extension QuizSettings: Codable {
         // The scale puzzles' (ADR 0404 D6): only scales each can ask about, and two at least to tell apart by ear.
         let heard: ScaleSet? = container.forgiving(.whichScales)
         whichScales = heard?.kept(from: .toHear, atLeast: Self.fewestToTellApart) ?? whichScales
+        // What it can make depends on what it starts from (ADR 0422 D1).
+        modeStart = container.forgiving(.modeStart) ?? modeStart
         let made: ScaleSet? = container.forgiving(.modesToMake)
-        modesToMake = made?.kept(from: .toMake) ?? modesToMake
+        modesToMake = made?.kept(from: modeStart.offers) ?? modeStart.offers
         modeShapes = container.forgiving(.modeShapes) ?? modeShapes
+        modeLabels = container.forgiving(.modeLabels) ?? modeLabels
         let finished: ScaleSet? = container.forgiving(.scalesToFinish)
         scalesToFinish = finished?.kept(from: .toFinish) ?? scalesToFinish
         finishShapes = container.forgiving(.finishShapes) ?? finishShapes
+        finishLabels = container.forgiving(.finishLabels) ?? finishLabels
         numbers = container.forgiving(.numbers) ?? numbers
         numberKeys = container.forgiving(.numberKeys) ?? numberKeys
         numbersAsk = container.forgiving(.numbersAsk) ?? numbersAsk
@@ -116,9 +121,12 @@ extension QuizSettings: Codable {
         try container.encode(whichChordPlays, forKey: .whichChordPlays)
         try container.encode(whichScales, forKey: .whichScales)
         try container.encode(modesToMake, forKey: .modesToMake)
+        try container.encode(modeStart, forKey: .modeStart)
         try container.encode(modeShapes, forKey: .modeShapes)
+        try container.encode(modeLabels, forKey: .modeLabels)
         try container.encode(scalesToFinish, forKey: .scalesToFinish)
         try container.encode(finishShapes, forKey: .finishShapes)
+        try container.encode(finishLabels, forKey: .finishLabels)
         try container.encode(numbers, forKey: .numbers)
         try container.encode(numberKeys, forKey: .numberKeys)
         try container.encode(numbersAsk, forKey: .numbersAsk)

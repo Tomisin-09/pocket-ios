@@ -337,7 +337,8 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
   whether the earlier puzzles' choices play after the answer (ADR 0378, Open): Hear the gap's do, by **ADR 0417**
   (2026-12-27), and the notes' names, Two notes' intervals and Which progression?'s four don't. Every puzzle has a
-  guide since **ADR 0418** (2026-12-27), and Which scale? and Make the mode climb over an organ, in the puzzles and in their guides. The
+  guide since **ADR 0418** (2026-12-27), and the three scale puzzles play over an organ, in the puzzles and in their guides. Since
+  **ADR 0422** (2026-12-28) Make the mode can start from major, Finish the scale has four modes, and both can mark a neck by interval. The
   full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
   site's lines are owed with the release. **Slice 4, save as exercise, built** on `pocket-559-save-puzzles-as-exercise` (2026-12-19) and decided by **ADR 0380**: New puzzles, *Edit puzzles*, rounds as runs, a block that waits for its Start, away sessions, the planner's rounds and the goal fix. Open there: 12 s a question, the away outline's *listening work*, and the block Done screen's *How clean did that feel?*. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
   strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no
@@ -1232,10 +1233,10 @@ is needed.
 **What's in them today:**
 - **Scales** (`ScaleRunEditor`). The main face has the preview, title, Scale, Root, Layout (guitar
   only, when there is more than one) and Position (when there is more than one). Advanced has Rhythm,
-  Octaves (layouts that use octaves), Sequence, Up and back, and "Start from the lowest root note"
-  (box only).
+  Root to root (a guitar's box, ADR 0421), Octaves (layouts that use octaves), Sequence, Up and back, and
+  "Start from the lowest root note" (a guitar's box over its whole shape).
 - **Arpeggios** (`ArpeggioRunEditor`). The main face has the preview, title, Arpeggio, Root and
-  Position. Advanced has Rhythm, Octaves, Up and back and "Start from the lowest root note".
+  Position. Advanced has Rhythm, Root to root, Octaves, Up and back and "Start from the lowest root note".
   Arpeggios have no Sequence.
 
 **Decided: the structural move is 0293's D1.**

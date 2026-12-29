@@ -31,10 +31,13 @@ final class QuizExerciseEditTests: XCTestCase {
         settings.chordToneKinds = .suspended
         settings.twoNotesSameNote = false
         settings.whichScales = .toHear
-        settings.modesToMake = ScaleSet([.lydian]) ?? settings.modesToMake
+        settings.modeStart = .major
+        settings.modesToMake = ScaleSet([.naturalMinor, .lydian]) ?? settings.modesToMake
         settings.modeShapes = .allFive
+        settings.modeLabels = .interval
         settings.scalesToFinish = ScaleSet([.minorPentatonic, .major]) ?? settings.scalesToFinish
         settings.finishShapes = .allFive
+        settings.finishLabels = .interval
         settings.fillChords = FillChords.allCases.last ?? settings.fillChords
         settings.hide = .one
         return settings

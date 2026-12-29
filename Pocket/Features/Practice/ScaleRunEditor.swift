@@ -33,10 +33,11 @@ struct ScaleRunEditor: View {
     @AppStorage(AppSettings.Key.accidentalPreference)
     private var accidentalRaw = NoteSpelling.default.rawValue
 
+    private var accidentals: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
+
     /// How a candidate root reads if it were chosen: spelled by the key it would make.
     private func rootName(pitchClass: Int) -> String {
-        let preference = NoteSpelling(rawValue: accidentalRaw) ?? .default
-        return (NoteSpelling.forScale(run.scale, root: pitchClass) ?? preference).name(pitchClass: pitchClass)
+        (NoteSpelling.forScale(run.scale, root: pitchClass) ?? accidentals).name(pitchClass: pitchClass)
     }
     /// A one-shot "watch it" request (ADR 0065) — set by the options bar's Watch, read by the preview
     /// below.
@@ -84,9 +85,13 @@ struct ScaleRunEditor: View {
     /// editor's `Section`, under the header in `body`.
     @ViewBuilder private var advancedRows: some View {
         RhythmRow(notesPerBeat: subdivisionBinding, accessibilityLabel: "Scale rhythm", tint: tint)
-        if run.layout.usesOctaves { octavesRow }
+        // From the shape's lowest root to its highest (ADR 0421), as a bass box already goes.
+        if instrument == .guitar, run.layout == .box {
+            RootToRootRow(isOn: rootToRootBinding, line: run.rootToRootLine(preference: accidentals), tint: tint)
+        }
+        if hasOctaves { octavesRow }
         // Which octave of the box one octave plays (ADR 0338).
-        if run.layout.usesOctaves, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
+        if hasOctaves, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
         sequenceRow
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
@@ -95,8 +100,16 @@ struct ScaleRunEditor: View {
                    line: run.repeatsLine(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint)
         // Box-only: the diagonal and 3-notes-per-string patterns are defined by their string-by-string
         // fingering, so starting one part-way through would break the pattern being taught. Nor under
-        // Upper, which is measured from the box's top (ADR 0338).
-        if run.layout == .box, !run.playsUpperOctave { lowestRootToggle }
+        // Upper, which is measured from the box's top (ADR 0338), or where the run starts there anyway.
+        if choosesItsStart { lowestRootToggle }
+    }
+
+    /// Guitar only: a bass box is generated its own way, and has its two octaves whatever this is (ADR 0116).
+    private var hasOctaves: Bool { instrument == .guitar ? run.hasOctavesToChoose : run.layout.usesOctaves }
+
+    /// Whether *Start from the lowest root note* changes anything. Root to root starts there, and so does a bass box.
+    private var choosesItsStart: Bool {
+        instrument == .guitar && run.layout == .box && !run.playsUpperOctave && !run.playsRootToRoot
     }
 
     private var lowestRootToggle: some View {
@@ -116,13 +129,14 @@ struct ScaleRunEditor: View {
     /// `EditorDisclosureHeader` spells out the first couple and counts the rest, so this can grow safely.
     private var advancedSummary: [String] {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
-        if run.layout.usesOctaves, run.octaves == 1 {
+        if instrument == .guitar, let ends = run.rootToRootSummary { parts.append(ends) }
+        if hasOctaves, run.octaves == 1 {
             parts.append(run.oneOctave == .upper ? "Upper octave" : "1 octave")
         }
         if run.sequencePattern != .straight { parts.append(run.sequencePattern.displayName) }
         if !run.roundTrip { parts.append("One way") }
         if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
-        if run.layout == .box, !run.playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
+        if choosesItsStart, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
 
@@ -246,7 +260,13 @@ struct ScaleRunEditor: View {
                  sequence: sequence ?? run.sequencePattern,
                  startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
                  oneOctave: oneOctave ?? run.oneOctave,
-                 repeats: run.repeats)   // ADR 0367: no edit here changes how the run comes round
+                 // No edit here changes how the run comes round (ADR 0367), or whether it goes root to root (0421).
+                 repeats: run.repeats,
+                 rootToRoot: run.rootToRoot)
+    }
+
+    private var rootToRootBinding: Binding<Bool> {
+        Binding(get: { run.playsRootToRoot }, set: { run.rootToRoot = $0 ? .always : .never; haptic(.light) })
     }
 
     private var lowestRootBinding: Binding<Bool> {

@@ -31,10 +31,11 @@ struct ArpeggioRunEditor: View {
     @AppStorage(AppSettings.Key.accidentalPreference)
     private var accidentalRaw = NoteSpelling.default.rawValue
 
+    private var accidentals: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
+
     /// How a candidate root reads if it were chosen: spelled by the key it would make.
     private func rootName(pitchClass: Int) -> String {
-        let preference = NoteSpelling(rawValue: accidentalRaw) ?? .default
-        return (NoteSpelling.forArpeggio(run.quality, root: pitchClass) ?? preference).name(pitchClass: pitchClass)
+        (NoteSpelling.forArpeggio(run.quality, root: pitchClass) ?? accidentals).name(pitchClass: pitchClass)
     }
     /// A one-shot "watch it" request (ADR 0065) — set by the options bar's Watch, read by the preview
     /// below.
@@ -81,17 +82,23 @@ struct ArpeggioRunEditor: View {
         // A bass arpeggio plays its two-octave box whatever Octaves says (ADR 0116), so it has none to choose
         // (ADR 0414 D5), nor which octave one plays (ADR 0338).
         if instrument == .guitar {
-            octavesRow
-            if run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
+            RootToRootRow(isOn: rootToRootBinding, line: run.rootToRootLine(preference: accidentals), tint: tint)
+            if run.hasOctavesToChoose {
+                octavesRow
+                if run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
+            }
         }
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
         RepeatsRow(repeats: repeatsBinding,
                    line: run.repeatsLine(instrument: instrument, beatsPerBar: beatsPerBar), tint: tint)
-        // Not under Upper, which is measured from the box's top (ADR 0338).
-        if !playsUpperOctave { lowestRootToggle }
+        // Not under Upper, which is measured from the box's top (ADR 0338), or where the run starts there anyway.
+        if choosesItsStart { lowestRootToggle }
     }
+
+    /// As `ScaleRunEditor`'s: not root to root, nor on a bass, which both start there.
+    private var choosesItsStart: Bool { instrument == .guitar && !run.playsUpperOctave && !run.playsRootToRoot }
 
     private var lowestRootToggle: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -108,12 +115,15 @@ struct ArpeggioRunEditor: View {
     /// The rhythm, then only what differs from the defaults — see `ScaleRunEditor.advancedSummary`.
     private var advancedSummary: [String] {
         var parts = [FretboardSubdivisions.label(forPerBeat: run.notesPerBeat)]
-        if instrument == .guitar, run.octaves == 1 {
-            parts.append(playsUpperOctave ? "Upper octave" : "1 octave")
+        if instrument == .guitar {
+            if let ends = run.rootToRootSummary { parts.append(ends) }
+            if run.hasOctavesToChoose, run.octaves == 1 {
+                parts.append(run.playsUpperOctave ? "Upper octave" : "1 octave")
+            }
         }
         if !run.roundTrip { parts.append("One way") }
         if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
-        if !playsUpperOctave, !run.startsFromLowestRoot { parts.append("From lowest note") }
+        if choosesItsStart, !run.startsFromLowestRoot { parts.append("From lowest note") }
         return parts
     }
 
@@ -189,7 +199,13 @@ struct ArpeggioRunEditor: View {
                     notesPerBeat: notesPerBeat ?? run.notesPerBeat,
                     startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
                     oneOctave: oneOctave ?? run.oneOctave,
-                    repeats: run.repeats)   // ADR 0367: no edit here changes how the run comes round
+                    // As in `ScaleRunEditor`: no edit here changes these two.
+                    repeats: run.repeats,
+                    rootToRoot: run.rootToRoot)
+    }
+
+    private var rootToRootBinding: Binding<Bool> {
+        Binding(get: { run.playsRootToRoot }, set: { run.rootToRoot = $0 ? .always : .never; haptic(.light) })
     }
 
     private var lowestRootBinding: Binding<Bool> {
@@ -212,9 +228,6 @@ struct ArpeggioRunEditor: View {
     private var oneOctaveBinding: Binding<BoxOctave> {
         Binding(get: { run.oneOctave }, set: { run = rebuilt(oneOctave: $0) })
     }
-
-    /// Whether the board plays the box's upper octave: only a guitar arpeggio does (ADR 0338).
-    private var playsUpperOctave: Bool { instrument == .guitar && run.playsUpperOctave }
 
     private var roundTripBinding: Binding<Bool> {
         Binding(get: { run.roundTrip }, set: { run = rebuilt(roundTrip: $0) })

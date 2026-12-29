@@ -107,28 +107,33 @@ extension CAGEDShape {
     /// The **flagship box** for a scale/arpeggio in a key (ADR 0091): the root-position 6th-string box a
     /// player learns first — the famous 5th-fret box for the minor pentatonic, which is the G-shape /
     /// position 5 here, *not* position 1. Defined as the box whose ascending run **begins on the tonic
-    /// on the low E (6th) string**, tie-broken to the lowest starting fret. A box can *pass through* a
+    /// on the low E (6th) string**, at its lowest fret. A box can *pass through* a
     /// low-E root without starting there (position 4's A-shape tops out on the root at fret 5 but opens
     /// on the ♭7 below it), so "begins on" — the first note played — is what picks the shape a player
     /// recognises. Falls back to the lowest low-E root, then position 1, for scales whose 6th-string box
-    /// doesn't open on the tonic. Drives the default and the "Most common" badge.
+    /// doesn't open on the tonic. Two boxes can have that root at one fret: Lydian's, and the minor arpeggio's. The one
+    /// that goes on up the string from it has it, as major's does, so it's the same box in every key (ADR 0421 D7).
+    /// Drives the default and the "Most common" badge.
     static func flagshipPosition(root: Int, source: BoxSource, degrees: Set<Int>) -> Int {
-        let lowE = 5
-        var opensOnRoot: (fret: Int, position: Int)?
-        var lowestLowERoot: (fret: Int, position: Int)?
-        for position in 1...allCases.count {
+        let isLowERoot = { (note: FretNote) in note.string == 5 && degree(of: note, root: root) == 0 }
+        let rooted = (1...allCases.count).compactMap { position -> RootedBox? in
             // `filteredBox` returns the box ascending by pitch, so `first` is the note the run opens on.
             let box = filteredBox(position: position, root: root, source: source, degrees: degrees)
-            if let start = box.first, start.string == lowE, degree(of: start, root: root) == 0,
-               start.fret < (opensOnRoot?.fret ?? Int.max) {
-                opensOnRoot = (start.fret, position)
-            }
-            if let fret = box.filter({ $0.string == lowE && degree(of: $0, root: root) == 0 })
-                .map(\.fret).min(), fret < (lowestLowERoot?.fret ?? Int.max) {
-                lowestLowERoot = (fret, position)
-            }
+            guard let first = box.first, let start = box.map(\.fret).min(),
+                  let fret = box.filter(isLowERoot).map(\.fret).min() else { return nil }
+            return RootedBox(position: position, root: fret, start: start, opensOnIt: isLowERoot(first))
         }
-        return opensOnRoot?.position ?? lowestLowERoot?.position ?? 1
+        let opening = rooted.filter(\.opensOnIt)
+        return (opening.isEmpty ? rooted : opening)
+            .min { ($0.root, -$0.start) < ($1.root, -$1.start) }?.position ?? 1
+    }
+
+    /// A box with a root on the low E string: the fret that's at, and the box's own lowest.
+    private struct RootedBox {
+        let position: Int
+        let root: Int
+        let start: Int
+        let opensOnIt: Bool
     }
 
     /// A **plain-language anchor** for a box (ADR 0091): where its lowest root note sits, e.g.
@@ -186,6 +191,21 @@ extension CAGEDShape {
     static func startingAtLowestRoot(_ notes: [FretNote], root: Int) -> [FretNote] {
         guard let start = notes.firstIndex(where: { degree(of: $0, root: root) == 0 }) else { return notes }
         return Array(notes[start...])
+    }
+
+    /// Keep a run from its lowest root to its highest (ADR 0421). `notes` ascend, and one with fewer than two roots is
+    /// returned untouched: there'd be nowhere to turn round.
+    static func rootToRoot(_ notes: [FretNote], root: Int) -> [FretNote] {
+        let roots = notes.indices.filter { degree(of: notes[$0], root: root) == 0 }
+        guard let first = roots.first, let last = roots.last, first < last else { return notes }
+        return Array(notes[first...last])
+    }
+
+    /// How many octaves a box holds from its lowest root to its highest: two in two of a scale's five boxes, the most
+    /// common one always among them, and one in the other three.
+    static func octavesRootToRoot(in notes: [FretNote], root: Int) -> Int {
+        let roots = notes.filter { degree(of: $0, root: root) == 0 }.map(midi)
+        return ((roots.max() ?? 0) - (roots.min() ?? 0)) / 12
     }
 
     /// The `position` major box in the key of `majorRoot`, placed on the neck — the box every family

@@ -23,8 +23,12 @@ struct QuizSettings: Equatable, Sendable {
     var whichScales: ScaleSet = .firstToHear
     var modesToMake: ScaleSet = .toMake
     var modeShapes: ScaleShapes = .mostCommon
-    var scalesToFinish: ScaleSet = .toFinish
+    var scalesToFinish: ScaleSet = .firstToFinish
     var finishShapes: ScaleShapes = .mostCommon
+    /// What Make the mode starts from, and what the notes on those two necks are marked with (ADR 0422 D1, D5).
+    var modeStart: ModeStart = .nearest
+    var modeLabels: NeckLabels = .note
+    var finishLabels: NeckLabels = .note
     /// Numbers in a key (ADR 0379 D6): I, IV, V and vi in the common keys to start, asked both ways.
     var numbers: NumberSet = .addTheSix
     var numberKeys: NumberKeys = .common
@@ -35,6 +39,14 @@ struct QuizSettings: Equatable, Sendable {
     /// How many kinds of chord Which chord? needs, and scales Which scale?: with one there'd be nothing to tell
     /// apart.
     static let fewestToTellApart = 2
+
+    /// Make the mode from `start`. The modes picked stay picked, where it can make them. All of them stays all of them,
+    /// so natural minor joins from major and leaves again.
+    mutating func makeModes(from start: ModeStart) {
+        let wasAll = modesToMake == modeStart.offers
+        modeStart = start
+        modesToMake = (wasAll ? nil : modesToMake.kept(from: start.offers)) ?? start.offers
+    }
 }
 
 /// The intervals a quiz asks about, in semitones: any of the twelve from the minor 2nd (1) to the octave

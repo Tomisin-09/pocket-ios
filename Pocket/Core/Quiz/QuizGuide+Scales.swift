@@ -31,17 +31,23 @@ extension QuizGuide {
                     table: ScaleSet.toMake.scales.map { mode in
                         Row(name: mode.displayName, value: QuizCopy.howToMake(mode))
                     }),
+                Tip(title: "From Major, add them up",
+                    text: "Each takes the changes of the one before it, and adds one more.",
+                    table: QuizGuideShapes.addingUpFromMajor.enumerated().map { place, mode in
+                        let last = place == 0 ? nil : QuizGuideShapes.addingUpFromMajor[place - 1]
+                        return Row(name: mode.displayName, value: QuizCopy.addedFromMajor(mode, after: last))
+                    },
+                    more: "Lydian goes the other way. Only its 4th moves, and it goes up."),
                 Tip(title: "Count up from the square",
-                    text: "The square is the root, so it's 1. Follow the scale up to the number that changes."),
-                Tip(title: "Two are next to the root",
-                    text: "The 2nd is the first note after a root, and the 7th is the last one before it."),
+                    text: "The square is the root, so it's 1. Follow the scale up to the number that changes. The 2nd "
+                        + "is the first note after a root, and the 7th is the last one before it."),
                 Tip(title: "Any place will do",
                     text: hasTheOddStep(neck)
                         ? "The note is in the shape two or three times, and any of them is right."
                         : "The note can be in the shape twice, and either one is right.")
             ],
-            heading: "See the note move",
-            why: ["The root stays the same, so moving one note is enough to change how all the others sound."])
+            heading: "See what moves",
+            why: ["The root stays the same, so moving even one note changes how all the others sound."])
     }
 
     /// The rest of why, about the mode the guide shows: "A Dorian has the same notes as G major. Make A the home note
@@ -62,8 +68,10 @@ extension QuizGuide {
         return QuizGuide(
             tips: (hasTheOddStep(neck) ? [twins] : []) + [
                 Tip(title: "Count what's on each string",
-                    text: "A pentatonic shape has two notes on every string. Major and natural minor have two or "
-                        + "three."),
+                    text: "A pentatonic shape has two notes on every string. The others have two or three."),
+                Tip(title: "With a mode, start with its own note",
+                    text: "It's always one of the three: the \(ownNotes). It's what tells the mode from plain major or "
+                        + "minor."),
                 Tip(title: "Follow the steps",
                     text: "Climb from the square and count the frets between notes. A jump that's too big has a note "
                         + "missing.")
@@ -75,5 +83,13 @@ extension QuizGuide {
                 "A pentatonic leaves two notes out. Major loses its 4th and 7th, and natural minor its 2nd and ♭6th. "
                     + "That takes away every pair that's one fret apart."
             ])
+    }
+
+    /// "6th in Dorian, the ♭2nd in Phrygian, the ♯4th in Lydian and the ♭7th in Mixolydian".
+    private static var ownNotes: String {
+        String(QuizCopy.list(ScaleSet.toMake.scales.map { mode in
+            let own = FinishTheScaleQuestion.own(mode).map { QuizCopy.spoken(mark: $0.mark) }
+            return "the \(QuizCopy.list(own)) in \(mode.displayName)"
+        }).dropFirst("the ".count))
     }
 }

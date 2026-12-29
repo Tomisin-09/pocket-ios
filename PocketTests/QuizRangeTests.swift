@@ -139,10 +139,14 @@ final class QuizRangeTests: XCTestCase {
         var count = 0
         for instrument in [Instrument.guitar, .bass] {
             for drawn in ScaleShapes.allCases {
-                for question in ScaleSet.toMake.scales.flatMap({
-                    MakeTheModeQuestion.questions($0, drawn, on: instrument)
+                let starts = ModeStart.allCases.flatMap { start in start.offers.scales.map { (start, $0) } }
+                for question in starts.flatMap({
+                    MakeTheModeQuestion.questions($1, from: $0, drawn, on: instrument)
                 }) {
                     assertInside(question.sound, "\(question)")
+                    for place in question.places {
+                        assertInside(question.sound(moving: place), "\(question) at \(place)")
+                    }
                     count += 1
                 }
                 for shape in ScaleSet.toFinish.scales.flatMap({

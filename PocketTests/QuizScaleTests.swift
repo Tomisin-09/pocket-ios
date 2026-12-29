@@ -117,8 +117,9 @@ final class QuizScaleTests: XCTestCase {
 
     func testEachModeIsOneNoteFromTheScaleItStartsAs() {
         func change(_ mode: GuitarScale) -> String {
-            let change = MakeTheModeQuestion.change(to: mode)
-            return "\(MakeTheModeQuestion.start(of: mode)): \(change.from.mark) to \(change.to.mark)"
+            let start = MakeTheModeQuestion.start(of: mode)
+            let changes = MakeTheModeQuestion.changes(from: start, to: mode)
+            return "\(start): \(changes.map { "\($0.from.mark) to \($0.to.mark)" }.joined(separator: ", "))"
         }
         XCTAssertEqual(change(.dorian), "naturalMinor: ♭6 to 6")
         XCTAssertEqual(change(.phrygian), "naturalMinor: 2 to ♭2")
@@ -173,13 +174,14 @@ final class QuizScaleTests: XCTestCase {
         XCTAssertFalse(question.answers(spot(1, 7)), "a fret that isn't in the shape only plays")
     }
 
-    /// The scale, then the mode, on every root it's asked on, over one organ that holds their root from before the first note
-    /// until the last has rung (ADR 0418 D7). Neither has its root plucked under it, and nothing of the scale rings on into
-    /// the mode.
+    /// The scale, then the mode, from either start and on every root it's asked on, over one organ that holds their root from
+    /// before the first note until the last has rung (ADR 0418 D7). Neither has its root plucked under it, and nothing of
+    /// the scale rings on into the mode.
     func testMakeTheModePlaysTheScaleThenTheModeOverAnOrgan() throws {
-        for mode in ScaleSet.toMake.scales {
+        for (start, mode) in ModeStart.allCases.flatMap({ start in start.offers.scales.map { (start, $0) } }) {
             for root in 0...11 {
-                let question = MakeTheModeQuestion(root: root, mode: mode, position: 1), name = "\(mode) on \(root)"
+                let question = MakeTheModeQuestion(root: root, mode: mode, position: 1, from: start)
+                let name = "\(mode) on \(root), from \(question.scale)"
                 let sound = question.sound
                 let starts = [(question.scale, 0.5), (mode, 3.9)]
                 for (place, (scale, start)) in starts.enumerated() {
@@ -274,13 +276,12 @@ final class QuizScaleTests: XCTestCase {
         }
     }
 
-    func testTheFinishedShapePlaysLowToHighAsALine() {
+    func testTheFinishedShapePlaysLowToHigh() {
         let shape = ScaleShape.mostCommon(.minorPentatonic, root: 9)
         let question = FinishTheScaleQuestion(root: 9, scale: .minorPentatonic, position: shape.position,
                                               missing: [spot(4, 7), spot(2, 5), spot(0, 8)])
         XCTAssertEqual(question.notes.count, 12, "A minor pentatonic at the 5th fret, two a string")
         XCTAssertEqual(question.sound.picks.map(\.spot), question.notes)
-        XCTAssertEqual(question.sound.picks.map(\.time), (0..<12).map { Double($0) * 0.22 })
         XCTAssertFalse(question.isInTheScale(spot(5, 6)))
         XCTAssertTrue(question.isInTheScale(spot(3, 10)), "a C the shape has on the next string")
     }
@@ -298,7 +299,7 @@ extension QuizScaleTests {
         XCTAssertNil(try XCTUnwrap(ScaleSet([.lydian])).flipping(.lydian))
         XCTAssertEqual(ScaleSet.toHear.kept(from: .toMake)?.scales, [.dorian, .phrygian, .lydian, .mixolydian])
         XCTAssertNil(ScaleSet([.lydian])?.kept(from: .toHear, atLeast: 2))
-        XCTAssertNil(ScaleSet([.lydian])?.kept(from: .toFinish))
+        XCTAssertNil(ScaleSet([.locrian])?.kept(from: .toFinish))
         let read = try JSONDecoder().decode(ScaleSet.self, from: Data(#"["lydian","aLaterScale","major"]"#.utf8))
         XCTAssertEqual(read.scales, [.major, .lydian])
         XCTAssertThrowsError(try JSONDecoder().decode(ScaleSet.self, from: Data(#"["aLaterScale"]"#.utf8)))
@@ -309,14 +310,16 @@ extension QuizScaleTests {
         let questions: [QuizQuestion] = [Instrument.guitar, .bass].flatMap { instrument in
             [.whichScale(.make(scales: .toHear, asked: [], using: &generator)),
              .makeTheMode(.make(modes: .toMake, shapes: .allFive, on: instrument, asked: [], using: &generator)),
+             .makeTheMode(.make(modes: .toMakeFromMajor, from: .major, shapes: .allFive, on: instrument, asked: [],
+                                using: &generator)),
              .finishTheScale(.make(scales: .toFinish, shapes: .allFive, on: instrument, asked: [],
                                    using: &generator))]
         }
         let read = try JSONDecoder().decode([QuizQuestion].self, from: JSONEncoder().encode(questions))
         XCTAssertEqual(read, questions)
-        XCTAssertEqual(read.map(\.quiz), [.whichScale, .makeTheMode, .finishTheScale, .whichScale, .makeTheMode,
-                                          .finishTheScale])
-        XCTAssertEqual(read.map(\.instrument), [nil, .guitar, .guitar, nil, .bass, .bass])
+        XCTAssertEqual(read.map(\.quiz), [.whichScale, .makeTheMode, .makeTheMode, .finishTheScale, .whichScale,
+                                          .makeTheMode, .makeTheMode, .finishTheScale])
+        XCTAssertEqual(read.map(\.instrument), [nil, .guitar, .guitar, .guitar, nil, .bass, .bass, .bass])
         XCTAssertEqual(read.map(\.sound), questions.map(\.sound))
     }
 
