@@ -150,15 +150,7 @@ struct WaveformPracticeView: View {
         // Stop a playhead scrub near the left edge from popping back to the library
         // (ADR 0030): suppress the interactive swipe-back while a finger is on the waveform.
         .background(SwipeBackGuard(disabled: model.isScrubbing))
-        .overlay(alignment: .bottom) {
-            if let toast = model.undoToast {
-                UndoToastView(message: toast.message, detail: toast.detail, hint: toast.hint,
-                              onUndo: model.performUndo)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
+        .modifier(PlayerUndoMessage(model: model))
         .sheet(item: $model.editingLoop, onDismiss: {
             model.launchPendingPractice()
             model.walkthroughLoopEditClosed()   // a row hint, taken (ADR 0220 D4, ADR 0249 D3)

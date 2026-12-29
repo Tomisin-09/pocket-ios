@@ -13,9 +13,10 @@
   The second drew all fourteen. Thirteen came back *Like this*, and one changed. Which scale?: *"I like it but I think the scales should
   be played over an organ drone (middle register) instead of a note"*. On 2026-12-28 I asked whether the puzzle itself should have the
   organ too: *"yeah the which scale puzzle should also use the organ"* (D4). The calls marked **mine** were made while building, for
-  Tomisin to confirm or overturn. Built on `pocket-622-one-puzzle-unless-mixing`, after ADR 0417. **D7 was added on 2026-12-28**, after
-  Tomisin had played it: *"I realised that make the mode puzzle uses a note as a reference instead of a drone in the info sheet and
-  puzzle, could we fix this too?"* Built on `pocket-624-a-tick-for-a-clean-round`.
+  Tomisin to confirm or overturn. **They kept every one they were asked about, on 2026-12-29.** Built on
+  `pocket-622-one-puzzle-unless-mixing`, after ADR 0417. **D7 was added on 2026-12-28**, after Tomisin had played it: *"I realised that
+  make the mode puzzle uses a note as a reference instead of a drone in the info sheet and puzzle, could we fix this too?"* Built on
+  `pocket-624-a-tick-for-a-clean-round`.
 - **Date:** 2026-12-27
 - **Amends:** ADR 0378 — **What stays out**: *No supporting pages* goes. The fretboard page that line was about stays dropped. A guide
   belongs to one puzzle and is reached from it. **D6**: two puzzles have a sound that isn't the recorded guitar's. Which scale? climbs
@@ -156,4 +157,5 @@ It was the one scale puzzle still plucking its root, and a plucked root dies awa
   ⓘ on the SE's screen, on its side and at the largest text size. On the SE each was compared with the same answer without the ⓘ: nothing
   else on the page moves. In the running app, twelve were opened from their settings and tapped, on an iPhone and on an 11-inch iPad, and
   Name the note's was opened over an answer on both, and with the phone on its side.
-- **By hand, Tomisin's:** a guide with VoiceOver, and the organ under the scales by ear.
+- **Tried by Tomisin, 2026-12-29, all working:** the guides, one opened in the middle of a round, and the organ under *Which scale?* and
+  under Make the mode by ear. A guide with VoiceOver is for the accessibility review (`docs/backlog.md`).

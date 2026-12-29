@@ -70,17 +70,20 @@ extension StandaloneMetronomeEngine {
         let level = min(1, max(0, level))
         guard level != clickLevel else { return }
         clickLevel = level
-        if !clickMuted { clickVoice.volume = level }
+        clickVoice.volume = level
         bandHost.defaults?.set(level, forKey: AppSettings.Key.clickLevel)
     }
 
     /// Turn the click off or back on, keeping its level. The metronome doesn't keep it between visits: a
     /// metronome that opened silent would look broken. On an exercise it goes off only while another part
     /// plays (`clickCanGoOff`, ADR 0368 D5).
+    ///
+    /// Off, it isn't queued, but for a count-in (`MetronomeTimeline.clickIsOff`, ADR 0423). Its voice was turned down
+    /// instead, and one more click could be heard: iOS fades a change of volume across the next sound
+    /// (`docs/audio-gotchas.md`).
     func setClickMuted(_ muted: Bool) {
         guard !muted || clickCanGoOff else { return }
         clickMuted = muted
-        clickVoice.volume = muted ? 0 : clickLevel
     }
 
     /// The meter changed: the lock screen says so, and an exercise's click comes back if its drums rest in the new

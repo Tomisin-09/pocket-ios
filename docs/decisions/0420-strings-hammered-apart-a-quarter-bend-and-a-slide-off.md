@@ -3,7 +3,8 @@
 - **Status:** Accepted 2026-12-28, from Tomisin that day: *"double stop hammer ons/pull offs, e.g. barring the the G and B string on
   the 9th fret and hammering/pulling off on the 10th fret B string and 11th fret G string"*. They asked what else could be better about
   marking techniques, and to the four things put to them said *"yes, build them all on the same branch"*. The calls marked **mine**
-  were made while building, for Tomisin to confirm or overturn. Built on `pocket-624-a-tick-for-a-clean-round`.
+  were made while building, for Tomisin to confirm or overturn. **They kept every one they were asked about, on 2026-12-29.** Built on
+  `pocket-624-a-tick-for-a-clean-round`.
 - **Date:** 2026-12-28
 - **Amends:** ADR 0227 — **D5**: a tap can be joined to one before it that holds more strings (D2 here), and a bend gains a fifth size, a
   quarter step (D3). **D9**: a note gains two optional keys, `quarterBend` and `slideOff` (D5). **D10**: a slide out to nowhere (`7\`) is
@@ -125,4 +126,6 @@ side of the screen. They now take as many rows as they need, with the name over 
   was saved, and *¼* is as wide as a digit in the tab's font.
 - What an older build reads (D5) was asked and not assumed: `main`'s own reader was given the JSON this writes, for an answer on the neck
   and for a drill's note.
-- By hand, still owed: the lick by ear, and VoiceOver on *Another string too?* and *Slide off*.
+- **Tried by Tomisin, 2026-12-29, all working:** their double stop on one tap and back again, the lick by ear on a real loop, a string out
+  of a ringing chord, the quarter bend, the slide off, both on a running board, and the *r* on one string alone. VoiceOver on *Another
+  string too?* and *Slide off* is for the accessibility review (`docs/backlog.md`).

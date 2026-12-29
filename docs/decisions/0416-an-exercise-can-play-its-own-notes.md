@@ -3,8 +3,10 @@
 - **Status:** Accepted 2026-12-26, from Tomisin that day, finishing 1.7: *"Should we also consider adding the hear feature into
   exercises for example hearing the notes in a scale exercise?"* Offered a part under Backing, off until it's turned on, they took it
   for right after 1.7, and that evening moved it in: *"lets make notes in a run part of the plan, I'm feeling ambitious"*. The calls
-  marked **mine** were made while building, for Tomisin to confirm or overturn. Built on `pocket-620-notes-in-a-run`.
+  marked **mine** were made while building, for Tomisin to confirm or overturn. **They kept every one they were asked about, on
+  2026-12-29.** Built on `pocket-620-notes-in-a-run`.
 - **Date:** 2026-12-26
+- **Amended by:** ADR 0423 (2026-12-29) — the last item of *Not decided here* is settled: the click counts you in whatever its switch says.
 - **Amends:** ADR 0368 — **D3**: Backing has a *Notes* page, last, and Mix a fader for it, where the recorded guitar can play the drill
   (D1 here). **D5**: the click can go off under the notes too (D5 here). **D12**: the Mix page's line is *The click turns off while
   another part plays.*
@@ -99,7 +101,8 @@ click takes the new tempo at once, so the rest of that beat's notes would have k
 - **The drums' off-beats and a strum on the *and* still keep the old tempo for that one beat**, as they have since 0358 and 0361. The
   same change would move them (`docs/backlog.md`).
 - **With the click off, the count-in is silent** unless the drums play it, as it already is under the drone or the chords alone (0368
-  D5). The number still counts on screen. Whether the click should count you in whatever the switch says is Tomisin's.
+  D5). The number still counts on screen. Whether the click should count you in whatever the switch says is Tomisin's. **It does, since
+  ADR 0423.**
 
 ## Verification
 
@@ -123,3 +126,6 @@ click takes the new tempo at once, so the rest of that beat's notes would have k
 - Each was seen failing with what it tests taken out.
 - Filmed on a simulator, a scale, a chord change and a strum pattern through *Pause* and *Resume*: each starts again on the click's first
   beat. The page and the fader were looked at on a 375-point phone, a 402-point one, an iPad mini, and at the largest text size.
+- **Tried by Tomisin, 2026-12-29, all working:** the notes coming in after the count-in and speeding up with the run, how loud they are
+  against the chords, a swing, and *Pause* then *Resume*. Asked whether the click should count in with its switch off, they said yes: ADR
+  0423.

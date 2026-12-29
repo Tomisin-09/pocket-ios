@@ -4,7 +4,8 @@ import SwiftUI
 /// parts against each other; the phone's volume sets the whole band.
 ///
 /// On an exercise (ADR 0368 D5, 0369 D7) the click goes off only while another part plays: with nothing
-/// else playing, its power button is dimmed and a line under the first says why (`clickStaysOnLine`).
+/// else playing, its power button is dimmed and a line under the first says why. Turned off, it still counts
+/// you in, and the line says that (`clickLine`).
 ///
 /// At the accessibility text sizes the page scrolls, with the faders at their shortest: the lines are read
 /// whole there, rather than cut short to leave the faders their room.
@@ -32,7 +33,7 @@ struct BandMixPage: View {
         VStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Set each part against the others. The volume buttons set the whole band.")
-                if let line = engine.clickStaysOnLine { Text(line) }
+                if !engine.clickLines.isEmpty { clickLine }
             }
             .font(.futura(.footnote))
             .foregroundStyle(PocketColor.textSecondary)
@@ -65,6 +66,17 @@ struct BandMixPage: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 24)
+    }
+}
+
+private extension BandMixPage {
+    /// The line about the click, in a place that's kept while there's nothing to say. A line that came as a power button was
+    /// tapped moved the button down, and the next tap there could land on the fader above it.
+    var clickLine: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(engine.clickLines, id: \.self) { Text($0).hidden().accessibilityHidden(true) }
+            if let line = engine.clickLine { Text(line) }
+        }
     }
 }
 
@@ -160,12 +172,32 @@ private struct MixFader: View {
 }
 
 extension StandaloneMetronomeEngine {
+    private static let clickCountsInLine = "The click still counts you in."
+    private static let clickNeedsAnotherLine = "The click turns off while another part plays."
+    private static let drumsRestLine = "The drums are resting, so the click stays on."
+
+    /// The Mix page's line about the click: that it still counts you in while it's turned off (ADR 0423 D3), or why it can't
+    /// be. `nil` with nothing to say.
+    var clickLine: String? {
+        guard clickMuted else { return clickStaysOnLine }
+        return clickHasACountIn ? Self.clickCountsInLine : nil
+    }
+
+    /// Every line it may come to say here, so that the page can keep a place for the longest of them.
+    var clickLines: [String] {
+        (clickHasACountIn ? [Self.clickCountsInLine] : [])
+            + (bandHost == .exercise ? [Self.clickNeedsAnotherLine, Self.drumsRestLine] : [])
+    }
+
+    /// The metronome counts in to a ramp and nothing else.
+    private var clickHasACountIn: Bool {
+        AppSettings.countInEnabled && (bandHost == .exercise || automatorEnabled)
+    }
+
     /// Why the click's button on the Mix page does nothing, or `nil` where it works. Drums that are switched on but
     /// rest in this meter don't count as playing (ADR 0389 D3), and their own button is lit, so the line says so.
     var clickStaysOnLine: String? {
         if clickCanGoOff { return nil }
-        return groove?.settings.isOn == true
-            ? "The drums are resting, so the click stays on."
-            : "The click turns off while another part plays."
+        return groove?.settings.isOn == true ? Self.drumsRestLine : Self.clickNeedsAnotherLine
     }
 }

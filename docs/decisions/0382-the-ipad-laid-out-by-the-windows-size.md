@@ -565,16 +565,16 @@ amendment to this ADR. The step can't be undone. The change that switches it on 
 - Questions the second canvas raised, for the slice that builds each screen:
   - **The Metronome as a sidebar destination** (slice 5). On the phone it is a full-screen cover, and
     closing it ends the session. As a sidebar row it has no Back, and picking another row would remove
-    it and stop the click. Built that way on 2026-12-23, for Tomisin to confirm (D3).
+    it and stop the click. Built that way on 2026-12-23 (D3), and kept by Tomisin on 2026-12-29.
   - **The toolbar at Wide column** (slice 2). Settled 2026-12-21: the sidebar button and **+** (D3).
   - **The band's Ramp tile at Sidebar width** (slice 5). With the automator on the right (D4), the tile
-    that opens it as a sheet repeats it. Built without it on 2026-12-23, for Tomisin to confirm (D4).
-  - **A 13-inch iPad upright** (raised by slice 3, 2026-12-22, not decided). At 1032 pt it is past D4's
+    that opens it as a sheet repeats it. Built without it on 2026-12-23 (D4), and kept by Tomisin on 2026-12-29.
+  - **A 13-inch iPad upright** (raised by slice 3, 2026-12-22; **settled 2026-12-29: it keeps its columns**). At 1032 pt it is past D4's
     900 pt, so the player has columns, and the left column leaves about 640 pt empty above the transport:
     a 560 pt waveform in a column 1300 pt tall. Stacked, it would get a 300 pt waveform across the width
     and the list below. Columns only when the player is also wider than it is tall would do that; every
-    other full-screen iPad gets the same answer either way. Built as D4 says until Tomisin decides.
+    other full-screen iPad gets the same answer either way. Built as D4 says, and Tomisin kept it.
     Since 2026-12-22 that height holds markers and snags, under the transport (D4), so it is no longer
-    empty; the stacked alternative stays unbuilt unless Tomisin wants it.
+    empty.
   - **A run on its side, in two columns** (raised by Tomisin's check of slice 4 on the iPad). Settled the same
     day, 2026-12-22: two panes (D4).

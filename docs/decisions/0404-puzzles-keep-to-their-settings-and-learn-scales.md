@@ -186,4 +186,4 @@ and a string 24 high. Apple asks for 44 for a tap.
 - **Tried by Tomisin on their iPhone, 2026-12-25, all working:** pressing and sliding on the neck, *Full screen* with the rotation
   lock on, a round keeping to what was set, what's lit, the sus chords and the three scale puzzles by ear, a round saved before
   this, another app's music, and a real phone call.
-- **Not checked:** VoiceOver by hand.
+- **Not checked:** VoiceOver by hand, which is for the accessibility review (`docs/backlog.md`).

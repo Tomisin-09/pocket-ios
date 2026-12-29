@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-07-29
+- **Amended by:** ADR 0424 (2026-12-29) — §4: the undo window also closes on leaving the app, as it does on the lists, and with
+  VoiceOver on it stays open until the toast is used, closed or covered.
 - **Amends:** **ADR 0019** (the loop/marker undo toast now defers the delete instead of rebuilding a
   snapshot), **ADR 0023** (the loop's identity colour, until now drawn only on the waveform, minimap
   and transport strip, is now carried by the loop **row**) and **ADR 0028** (the row hold opens the

@@ -1,12 +1,13 @@
 # ADR 0414 — A take turns the song down, and Hear is on the exercise's card
 
 - **Status:** Accepted 2026-12-26, from Tomisin's calls that day, finishing 1.7: *"When recording a take on any of the practce
-  features especially in active listening could we lower the level of the backing, like we do with the metronome backing? For
-  the hear feature, first is it possible to make it more prominent, next to the the edit shape toggle? So the user doesn't have
-  to go into edit shape to hear it? Also, when up and back is selected, the hear should end on the note it started from In edit
-  shape, some of the options have different font sizes. Let's make them the same size."* They chose *Hear* beside *Edit shape* at
-  the same size, and took all four of the small fixes in D5 and both of D6's limits. The calls marked **mine** were made while
-  building, for Tomisin to confirm or overturn. Built on `pocket-617-takes-hear-and-editor-type`.
+  features especially in active listening could we lower the level of the backing, like we do with the metronome backing? For the
+  hear feature, first is it possible to make it more prominent, next to the the edit shape toggle? So the user doesn't have to go
+  into edit shape to hear it? Also, when up and back is selected, the hear should end on the note it started from In edit shape,
+  some of the options have different font sizes. Let's make them the same size."* They chose *Hear* beside *Edit shape* at the
+  same size, and took all four of the small fixes in D5 and both of D6's limits. The calls marked **mine** were made while
+  building, for Tomisin to confirm or overturn. **They kept every one they were asked about, on 2026-12-29.** Built on
+  `pocket-617-takes-hear-and-editor-type`.
 - **Date:** 2026-12-26
 - **Amends:** ADR 0360 — **D2**: a song under a take on a loop turns down too, by the same rule and as far (D1 here). The drone
   and the chords are as they were.
@@ -150,5 +151,5 @@ day.
 - `MetronomeBandTests`: the ruler leaves off *Larghetto* and nothing else.
 - **Not covered by a test:** the loop trainer following headphones mid-run, one line like the two loop screens'; and that Hear stops
   *before* a take's microphone opens. Start takes the card away, which stops Hear too.
-- **By ear, Tomisin's:** a take over a song on the speaker and in headphones, and with the headphones pulled out halfway, on the
-  iPhone and the iPad; Hear on a scale and on a chord exercise; up and back.
+- **Tried by Tomisin, 2026-12-29, all working:** a take over a song out loud, in headphones, and with the headphones pulled out halfway;
+  Hear on the card, up and back, on a chord exercise, on Triads, high up the neck and on a chord of theirs; and one size in *Edit shape*.

@@ -87,4 +87,4 @@ shows the frets round the notes, with the markers numbered underneath, because n
 - **Tried by Tomisin on their iPhone, 2026-12-25, all working:** answers and **Next** with Red Moon closed; another puzzle picked in
   **Edit Widget**, and two widgets asking two; going on with a question in Red Moon; and a look at it in light, dark, tinted
   and clear.
-- **Still to see:** an answer giving way after an hour. The build had been on their phone for less than an hour when they answered.
+- **Seen by Tomisin, 2026-12-29:** an answer gives way to a new question after an hour, which the first answers came too soon to show.

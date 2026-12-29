@@ -158,7 +158,7 @@ opens on **Click**, and has five pages, or six on a drill the guitar can play no
 - **Mix**: a fader and a power button for the click and each other part. The click
   can go off only while another part plays, so a drill is never saved silent: with
   nothing else playing, its button is dimmed. Drums that rest don't count: if only they were playing, changing the
-  drill to a meter their groove isn't in brings the click back on.
+  drill to a meter their groove isn't in brings the click back on. A click that's off still counts you in, and Mix says so.
 - **Click**: the metronome's **Time & feel**, set for this drill. Its beat row is at the top, where
   tapping a beat changes how it sounds, then **Time signature**, **Grouping**, **Subdivision**,
   **Pattern** and **Swing**, which work as they do on [the metronome](metronome.md#time--feel). The
@@ -196,7 +196,8 @@ on unless you turn it off — says *Plays the strum pattern* on the row instead,
 keeps only the time signature, since the pattern sets the beats.
 
 The drone, the chords and the drill's notes come in on bar 1, after the count-in, and the drums play the count-in
-with the click. The drill's band is its own: changing it here leaves the metronome's alone.
+with the click, which counts you in even when it's turned off. The drill's band is its own: changing it here leaves the
+metronome's alone.
 
 The row isn't there when the drill is a block in a routine. The sheet says so under its pages: *In a
 routine this plays as saved. Change it here.*

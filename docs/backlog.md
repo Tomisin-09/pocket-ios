@@ -1656,6 +1656,37 @@ which is the screen where a mislabelled control costs the most.
 Cheap relative to building it: the shoot harness already drives every screen and can dump the
 accessibility tree, so the audit is mostly reading what it produces.
 
+### A review is coming, and this is its list (Tomisin, 2026-12-29)
+
+*"Once this is done, I'll schedule an accessibility review of the app, it's long overdue."* They marked seven checks
+of 1.7 as waiting for it, since they can't judge VoiceOver yet. Nothing was found wrong with any of the seven.
+
+**With VoiceOver, from their page:**
+
+- *Make the mode* from Major: it says which note moved, where it was and where it went (ADR 0422).
+- *Another string too?* and *Slide off* in the note's techniques, with *selected* while *Slide off* is on (ADR 0420).
+- *Mix* on the Puzzles list, on or off, and everything there is to tap in a guide (ADRs 0417, 0418).
+- *Undo* in the song player says *Puts the command back as it was*. Since then the message is read out and waits (ADR 0424).
+- The neck in *Find the note*: *A string, fret 3*, and a double tap answers (ADR 0404).
+- A round of puzzles, *Then and now* and *Add this routine?*, each at the largest text size as well.
+- *Count the new part*: counting notes in without looking (ADR 0376).
+
+**With VoiceOver, still open in the ADRs:** an exercise's Backing (0368), *Name the notes* and its Repeat (0373),
+*Count the notes* (0374), Versions (0375), the song's tab beside the player (0386), *Hear* and *Stop* (0381).
+
+**What goes by itself.** Undo waits only for VoiceOver. With Switch Control, Voice Control or Full Keyboard Access it's
+still gone after four seconds (ADR 0424). *Take saved* (3 s) and *Saved* on a song's notes (2 s) say nothing aloud, though
+what each stands for stays on the screen after it.
+
+**At the largest text size, seen while building 0423:** on the Mix page the power symbols outgrow their circles, and the columns stand at
+slightly different heights, because *100%* shrinks to fit and its fader moves up. It can all still be read.
+
+**What a simulator can do for it.** VoiceOver runs in the iOS simulator (found 2026-12-29). Turned on there, the app is told
+what was said and whether it was cut short, and a test inside the app can read each element's label, hint and actions, and run
+them. ADR 0424 was checked that way. So a pass over every screen needs no phone: what's unlabelled, what's read out, what an
+action does. What it's like to use does need one, with a person who knows VoiceOver: the order things come in, how much there
+is to get past, and whether a screen makes sense by ear.
+
 > **The guess above was right, and the count in it was already stale — it is 166 of 613 for any
 > `.accessibility*` modifier.** `POCKET_SHOOT_AX=1` on the shoot plus `scripts/ax-audit.py` is
 > exactly the "mostly reading what it produces" this describes. **Pass A is built and Passes B and

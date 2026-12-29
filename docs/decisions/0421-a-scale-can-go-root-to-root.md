@@ -1,12 +1,12 @@
 # ADR 0421 — A scale can go root to root
 
-- **Status:** Accepted 2026-12-28, from Tomisin that day: *"with the A natural minor scale, the upper octave starts and ends on the
-  minor 3rd (C) which technically makes this a C major scale. I also realised if you select both octaves, when the scale is going down
-  notes, it makes it sound like a C major scale since it starts from the minor 3rd. I know it's generally played like this in practice
-  but i feel like any scale whether it's a lower octave or upper octave or it's a returning pattern, should generally start from the
-  root... should we provide that option i.e. starting and ending on a root, what are your suggestions?"* I suggested D1 to D3 and D5, and
-  they said *"build all four ideas"*. The calls marked **mine** were made while building, for Tomisin to confirm or overturn. Built on
-  `pocket-625-root-to-root-and-the-modes`, with ADR 0422.
+- **Status:** Accepted 2026-12-28, from Tomisin that day: *"with the A natural minor scale, the upper octave starts and ends on the minor
+  3rd (C) which technically makes this a C major scale. I also realised if you select both octaves, when the scale is going down notes,
+  it makes it sound like a C major scale since it starts from the minor 3rd. I know it's generally played like this in practice but i
+  feel like any scale whether it's a lower octave or upper octave or it's a returning pattern, should generally start from the root...
+  should we provide that option i.e. starting and ending on a root, what are your suggestions?"* I suggested D1 to D3 and D5, and they
+  said *"build all four ideas"*. The calls marked **mine** were made while building, for Tomisin to confirm or overturn. **They kept
+  every one they were asked about, on 2026-12-29.** Built on `pocket-625-root-to-root-and-the-modes`, with ADR 0422.
 - **Date:** 2026-12-28
 - **Amends:** ADR 0338 — **D2**: root to root, Upper goes from root to root too, not down from the box's highest note. **D3**: the
   alternative it turned down is built. What it found against it, that most boxes hold one octave from root to root, is answered by such a
@@ -106,4 +106,5 @@ Found while adding Lydian to Finish the scale (0422 D3), where its most common s
 - `BoxOctaveTests` (0338) still holds what a whole shape's Lower and Upper are.
 - `OneOctaveUITests`: a new scale and a new arpeggio open with it on and say so, a shape with one octave opens with it off, and turned on
   there it takes Octaves away. A bass arpeggio isn't asked.
-- **Owed, by ear:** A natural minor up and back, whole shape and root to root.
+- **Tried by Tomisin, 2026-12-29, all working:** A natural minor up and back, root to root and as the whole shape; its upper octave; a
+  shape that holds one octave; an arpeggio; and a scale made before this, which plays as it did.

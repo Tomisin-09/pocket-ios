@@ -38,16 +38,7 @@ final class ExerciseBandUITests: UITestCase {
         XCTAssertTrue(app.staticTexts["In a routine this plays as saved. Change it here."].exists,
                       "the sheet doesn't say a routine plays it as saved")
 
-        // Mix: alone, the click can't go off.
-        app.segmentedControls.buttons["Mix"].tap()
-        XCTAssertTrue(power("Click", in: app).waitForExistence(timeout: Self.uiTimeout), "no Mix page")
-        XCTAssertFalse(power("Click", in: app).isEnabled, "the click can go off with nothing else playing")
-        XCTAssertTrue(app.staticTexts["The click turns off while another part plays."].exists)
-        snapshot("exercise-band-mix", in: app)
-
-        power("Drone", in: app).tap()
-        XCTAssertTrue(waitForValue(containing: "On", on: power("Drone", in: app)), "the drone didn't turn on")
-        XCTAssertTrue(power("Click", in: app).isEnabled, "under the drone the click still can't go off")
+        checkMix(in: app)
 
         // The drone's page: it follows the drill, whose key is A, and says so.
         app.segmentedControls.buttons["Drone"].tap()
@@ -187,6 +178,34 @@ final class ExerciseBandUITests: UITestCase {
         XCTAssertTrue(tap(stop, until: start, in: app), "Stop didn't stop")
         XCTAssertTrue(waitForDisappearance(of: card), "stopped, the card stays")
         setChords(on: false, in: app)
+    }
+
+    /// Mix, from nothing but the click: the drone on, the click off, and the click back on, leaving the drone playing. Whatever
+    /// the page's line says, or nothing, it all stays put, or the next tap would land on a fader.
+    @MainActor
+    private func checkMix(in app: XCUIApplication) {
+        // Mix: alone, the click can't go off.
+        app.segmentedControls.buttons["Mix"].tap()
+        XCTAssertTrue(power("Click", in: app).waitForExistence(timeout: Self.uiTimeout), "no Mix page")
+        XCTAssertFalse(power("Click", in: app).isEnabled, "the click can go off with nothing else playing")
+        XCTAssertTrue(app.staticTexts["The click turns off while another part plays."].exists)
+        snapshot("exercise-band-mix", in: app)
+        let place = power("Click", in: app).frame.minY
+
+        power("Drone", in: app).tap()
+        XCTAssertTrue(waitForValue(containing: "On", on: power("Drone", in: app)), "the drone didn't turn on")
+        XCTAssertTrue(power("Click", in: app).isEnabled, "under the drone the click still can't go off")
+        XCTAssertEqual(power("Click", in: app).frame.minY, place, accuracy: 1, "turning the drone on moved the page")
+        XCTAssertFalse(app.staticTexts["The click still counts you in."].exists, "it's said while the click is on")
+        snapshot("exercise-band-mix-drone", in: app)
+        // Off, it still counts you in, and the page says so (ADR 0423 D3).
+        power("Click", in: app).tap()
+        XCTAssertTrue(app.staticTexts["The click still counts you in."].waitForExistence(timeout: Self.uiTimeout),
+                      "a click that's off doesn't say it counts in")
+        XCTAssertEqual(power("Click", in: app).frame.minY, place, accuracy: 1, "turning the click off moved the page")
+        snapshot("exercise-band-mix-click-off", in: app)
+        power("Click", in: app).tap()
+        XCTAssertTrue(waitForValue(containing: "On", on: power("Click", in: app)), "the click didn't come back on")
     }
 
     /// From the Exercises library, A Minor Pentatonic's run screen. Returns its Backing row.

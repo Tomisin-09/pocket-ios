@@ -432,8 +432,9 @@ stages it on create and pushes its run screen once the create sheet is gone. **E
 Favourite → Delete*, swipe leading to favourite and trailing to delete, with a **Deleted X · Undo**
 toast on every delete. The delete is **deferred**, not snapshot-restored: a screen-scoped
 `RowDeletionCoordinator` (installed by `.pocketRowUndoHost()`, reached through the `\.rowDeletion`
-environment seam) hides the row and only calls `context.delete` when the window closes — on timer
-expiry, a second delete, screen disappearance or backgrounding — so Undo destroys nothing and a
+environment seam) hides the row and only calls `context.delete` when the window closes — its time being up
+(four seconds, or with VoiceOver on once it's used, closed or covered: `UndoMessageClock`, ADR 0424), a second
+delete, screen disappearance or backgrounding — so Undo destroys nothing and a
 song's cascade (loops, markers, journal) is never rebuilt by hand. The coordinator is **owned by the
 screen** (`@State`) and passed into `.pocketRowUndoHost(_:)`, because a modifier applied inside a
 view's `body` publishes its environment to that view's *descendants* only — the screen has to read

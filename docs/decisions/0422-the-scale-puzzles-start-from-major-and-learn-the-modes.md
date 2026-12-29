@@ -5,8 +5,8 @@
   example. Maybe we could also provide the option to show interval names as well as note names... what are your thoughts?"* Then: *"would
   it make sense to also do the inverse i.e. make the mode from minor? I think it's more natural to think of modes from the point of view of
   a major scale so it's not necessarily a request more a thought?"* I suggested D1 to D3 and D5, without a minor start, and they said
-  *"build all four ideas"*. The calls marked **mine** were made while building, for Tomisin to confirm or overturn. Built on
-  `pocket-625-root-to-root-and-the-modes`, with ADR 0421.
+  *"build all four ideas"*. The calls marked **mine** were made while building, for Tomisin to confirm or overturn. **They kept every one
+  they were asked about, on 2026-12-29.** Built on `pocket-625-root-to-root-and-the-modes`, with ADR 0421.
 - **Date:** 2026-12-28
 - **Amends:** ADR 0404 — **D6**: Make the mode can start from major, where up to four notes move (D1, D2 here). Finish the scale can ask
   about the four modes, and plays over an organ (D3, D4). The notes on both necks can be marked by interval (D5).
@@ -108,4 +108,6 @@ these questions.
 - `QuizGuideScaleFactsTests`: both guides' new words, each against what the puzzles ask.
 - `QuizScaleUITests`, `QuizGuideUITests`: set to Major and Interval on the sheet, a round is answered on the neck, and the guide opens on the
   same start.
-- **Owed, by ear:** a note found from major, and Finish the scale's organ.
+- **Tried by Tomisin, 2026-12-29, all working:** a mode made from major, a note that doesn't change, a mode to finish, intervals on the
+  neck, and the organ in both puzzles and their guides. What VoiceOver says as a note moves is for the accessibility review
+  (`docs/backlog.md`).

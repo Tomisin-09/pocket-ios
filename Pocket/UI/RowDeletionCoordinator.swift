@@ -30,9 +30,9 @@ struct PocketRowDelete {
 /// toast runs, and `context.delete` only happens when the window closes. Undo is then genuinely
 /// free — nothing was ever destroyed.
 ///
-/// The window closes on whichever comes first: the timer expiring, a **second** delete (only the
-/// latest is undoable, matching the waveform), leaving the screen, or the app leaving the
-/// foreground. Nothing is ever lost by a missed commit — the worst case is a deletion that didn't
+/// The window closes on whichever comes first: its time being up (`UndoMessageClock`, which holds it open
+/// for VoiceOver), a **second** delete (only the latest is undoable, matching the waveform), leaving the
+/// screen, or the app leaving the foreground. Nothing is ever lost by a missed commit — the worst case is a deletion that didn't
 /// happen, which the user can repeat.
 @MainActor
 @Observable
@@ -63,6 +63,7 @@ final class RowDeletionCoordinator {
         UITestRuntime.isActive ? .seconds(120) : .seconds(4)
     }
 
+    let clock = UndoMessageClock()
     private var commits: [AnyHashable: () -> Void] = [:]
     private var expiry: Task<Void, Never>?
 
@@ -72,12 +73,10 @@ final class RowDeletionCoordinator {
         commitPending()
         pending.insert(deletion.id)
         commits[deletion.id] = deletion.perform
-        withAnimation(.easeOut(duration: 0.2)) {
-            toast = Toast(message: "Deleted \(deletion.name)", detail: deletion.detail)
-        }
-        expiry = Task { [weak self] in
-            try? await Task.sleep(for: Self.window)
-            guard !Task.isCancelled else { return }
+        let message = "Deleted \(deletion.name)"
+        withAnimation(.easeOut(duration: 0.2)) { toast = Toast(message: message, detail: deletion.detail) }
+        expiry = Task { [weak self, clock] in
+            guard await clock.timeIsUp(for: message, detail: deletion.detail, after: Self.window) else { return }
             self?.commitPending()
         }
     }
@@ -94,8 +93,8 @@ final class RowDeletionCoordinator {
         withAnimation(.easeOut(duration: 0.2)) { toast = nil }
     }
 
-    /// Close the window now and perform every pending delete — the timer expiring, a second
-    /// delete, leaving the screen, or backgrounding. Idempotent.
+    /// Close the window now and perform every pending delete — its time being up, VoiceOver's *Close
+    /// message*, a second delete, leaving the screen, or backgrounding. Idempotent.
     func commitPending() {
         expiry?.cancel()
         expiry = nil
@@ -162,8 +161,8 @@ private struct PocketRowUndoHost: ViewModifier {
                                           isPending: { coordinator.isPending($0) }))
             .overlay(alignment: .bottom) {
                 if let toast = coordinator.toast {
-                    UndoToastView(message: toast.message, detail: toast.detail,
-                                  hint: UndoToastView.deletedHint) {
+                    UndoToastView(message: toast.message, detail: toast.detail, hint: UndoToastView.deletedHint,
+                                  clock: coordinator.clock, onClose: coordinator.commitPending) {
                         coordinator.undo()
                         haptic(.light)
                     }

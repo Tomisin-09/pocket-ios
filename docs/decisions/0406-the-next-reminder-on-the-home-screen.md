@@ -89,5 +89,4 @@ over it they come up at once, as they did. A widget's tap works while something 
   are in the library, and a chord can be opened again from where it came.
 - **Tried by Tomisin on their iPhone, 2026-12-25, all working:** the widget as its reminder goes off, Start with Red Moon closed,
   notifications off, a song shared while a routine plays, and a look at it in light, dark, tinted and clear.
-- **Still to see:** that it moves on an hour after the reminder with Red Moon closed, since iOS decides when a widget is drawn.
-  The build had been on their phone for less than an hour when they answered.
+- **Seen by Tomisin, 2026-12-29:** it moves on once an hour has gone by, which the first answers came too soon to show.

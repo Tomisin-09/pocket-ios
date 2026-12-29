@@ -7,6 +7,8 @@
   journal entries and takes. The delete hides the row and destroys the object only when the undo
   window closes — on expiry, on a later delete, or on leaving the screen — so Undo returns the same
   object. A multi-row delete shares one toast. Instant, auto-named loop creation is untouched by 0125.
+- **Amended by:** ADR 0424 (2026-12-29) — with VoiceOver on, the toast is read out and stays until it's used, closed or covered,
+  rather than going after ~4s. Without it, nothing changes.
 
 ## Context
 

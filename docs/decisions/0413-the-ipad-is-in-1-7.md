@@ -2,8 +2,8 @@
 
 - **Status:** Accepted 2026-12-25. Tomisin: *"i'd want ipad in the 1.7 release, i don't think the work needed to get it ready should
   hold us back, especially since we're still waiting for the grooves"*. That is the go 0382's D9 asks for. Built on
-  `pocket-615-ipad-in-1-7`. **D8 lists what's owed before the release build**, and D7 and the calls under *Still Tomisin's* are
-  recommendations until they answer.
+  `pocket-615-ipad-in-1-7`. **D8 lists what's owed before the release build.** D7 and the calls under *Still Tomisin's* were
+  recommendations until they answered, on 2026-12-29: D7 is done, and they kept the calls.
 - **Date:** 2026-12-25. D10 was added on 2026-12-26, the day it merged (#574).
 - **Amends:** ADR 0382 — **D7** and **D9**: the iPad is on in every configuration, for the app and for both extensions, and D9's list
   is taken up here. **D8**: `iPad smoke` runs on `main` too. Its status goes from *Proposed* to *Accepted*. D1 to D6 stand.
@@ -59,16 +59,17 @@ the iPhone's.
 [unless](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-apple-vision-pro)
 its availability in App Store Connect says otherwise. That was so for the iPhone app as well. Red Moon has been tried on neither,
 and 1.7 is the first version on sale, so an app that misbehaves there would be reviewed for it. *My recommendation, for Tomisin:
-nobody else can set it.* It can be switched on later without an update.
+nobody else can set it.* **They turned both off on 2026-12-29.** Either can be switched on later without an update.
 
 **D8. Before the release build, in this order:**
 
 1. **On an iPad, by hand** (Tomisin's 11-inch): sound out of its speakers and with headphones, a take, the click from a widget and
-   from Control Center, a practice link, and the keyboard over a note.
+   from Control Center, a practice link, and the keyboard over a note. **Done by Tomisin, 2026-12-29, all working**, and with them:
+   the band, turning it as a loop plays, another app beside it, the widgets in each size, and saving a lesson from Safari.
 2. **The plan on both**: bought on one device with a sandbox account, and there on the other, first by itself and then by
    *Restore purchases*.
 3. **Main's two UI jobs green** (D2).
-4. **The pictures** (D6), and App Store Connect set for D7.
+4. **The pictures** (D6). App Store Connect was set for D7 on 2026-12-29.
 5. **The website says iPad on the day 1.7 is on sale**, not before: it describes only the app in the App Store.
 
 **D9. A round of puzzles stands in the readable column.** 0382's D4 gave Puzzles 0105's cap, and slice 6 put it on the list and the
@@ -86,7 +87,8 @@ upright and on its side. `IPadSheetUITests` goes in through *Edit loop* now.
 
 ## Still Tomisin's
 
-0382 left five calls marked as mine. None of them holds the build, and each is built one way already.
+0382 left five calls marked as mine. None of them holds the build, and each is built one way already. **Tomisin kept all five, and D9's
+column, on 2026-12-29.**
 
 | Call | As built | Recommendation |
 |---|---|---|
@@ -94,7 +96,7 @@ upright and on its side. `IPadSheetUITests` goes in through *Edit loop* now.
 | The band's tiles (D4) | *Click*, where the canvas drew *Ramp* | Keep it. The ramp's settings are open beside it |
 | *Start ramp* (D4) | At the top of the ramp's settings | Keep it. At the foot it's below the fold on an 11-inch |
 | Which sheets take a page (D4) | The ones you choose, build or practise in | Keep it |
-| A 13-inch iPad upright | Two columns | See *Not decided here* |
+| A 13-inch iPad upright | Two columns | Keep it: the loops stay in sight beside the song |
 
 ## Alternatives considered
 
@@ -113,5 +115,5 @@ upright and on its side. `IPadSheetUITests` goes in through *Edit loop* now.
 - Each merge runs one more macOS job.
 - A person with both devices will ask for sync. The answer in the app is D4's.
 
-**Not decided here:** sync, more than one window, extra large widgets, and whether a 13-inch iPad upright should have one column
-(0382's open question).
+**Not decided here:** sync, more than one window, and extra large widgets. Whether a 13-inch iPad upright should have one column
+(0382's open question) was, on 2026-12-29: it keeps two.

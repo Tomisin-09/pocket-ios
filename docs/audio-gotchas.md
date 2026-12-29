@@ -92,6 +92,10 @@ that paid for it.
 - [ ] **A sample library's notes aren't one level.** Meta Steel Guitar's medium notes run from G2's
       −15.3 to E5's −32.6 LUFS, the high notes the quietest. A strum hides that, but a note played
       alone doesn't, so measure every recording before playing one alone. → ADR 0378 D6
+- [ ] **A player node's volume isn't a switch.** Set to 0 while nothing sounds, it isn't taken in until the next sound,
+      which then fades from the old volume over its first 20 ms or so: 0.45, 0.39, 0.34 … 0.02 of a tone at 0.5, on iOS
+      26.5 and 18.5. A click is loudest at its start, so one turned off that way is heard once more, a sixth
+      quieter. To silence what's queued, don't queue it. → ADR 0423 D2, `MetronomeTimeline.clickIsOff`
 - [ ] **Measure a short phrase by its loudest 400 ms, not its integrated loudness.** Integrated
       loudness averages every gated block, so two notes read 4 LU over the second alone only because
       they have two attacks. The loudest moment is what's heard as a level jumping. → ADR 0378 D6

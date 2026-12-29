@@ -138,4 +138,5 @@ so a new line playing redraws two lines and not the whole tab.
 - One thing reaches the iPhone: the map's Tab view at text sizes above the default, where strings, chords and
   bar numbers now keep apart (D5).
 - The tab is built again each time a loop, a piece or a marker changes, not while the song plays.
-- **Not checked:** VoiceOver by hand, and a real resized window on an iPad.
+- **Tried by Tomisin on their iPad, 2026-12-29, and working:** a song open with another app beside it, and the window made narrower.
+- **Not checked:** VoiceOver by hand, which is for the accessibility review (`docs/backlog.md`).

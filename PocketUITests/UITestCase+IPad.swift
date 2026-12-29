@@ -6,8 +6,8 @@ extension UITestCase {
     /// Skips on an iPhone. On an iPad, turns it before the app opens, and stands it up again when the test is over.
     @MainActor func onIPad(_ orientation: UIDeviceOrientation = .landscapeLeft) throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the iPad's own screens")
-        XCUIDevice.shared.orientation = orientation
-        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        turnWithNothingOpen(orientation)
+        addTeardownBlock { @MainActor in turnWithNothingOpen(.portrait) }
     }
 
     /// Turns the iPad with the app open, and gives the window it turned to. The window itself is waited for: its
@@ -27,4 +27,12 @@ extension UITestCase {
         shot.lifetime = .keepAlways
         add(shot)
     }
+}
+
+/// An app closed while the iPad is still turning is opened again by iPadOS, to finish the turn. The next test's launch closed the
+/// last one's copy just then, and now and then XCTest took hold of the one iPadOS had opened and failed the test. So Red Moon is
+/// closed first, before a test's turn and before the turn back.
+@MainActor private func turnWithNothingOpen(_ orientation: UIDeviceOrientation) {
+    XCUIApplication().terminate()
+    XCUIDevice.shared.orientation = orientation
 }

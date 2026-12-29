@@ -374,7 +374,7 @@ with **Step 1/5** underneath — so you can see the shape of the climb you have 
 adjust it. Once it runs, the current plateau lights up and the step count walks along. If you have a
 count-in turned on in Settings, it counts you in first so you can settle before the climb starts.
 The drone and the chords wait for it too, and come in with the climb; the drums play it with the
-click.
+click, which counts you in even when it's turned off.
 
 While it climbs, the line under the tempo says what it does next: *Counting in · 3* down to the first
 bar, then the next step, *+2 in 3 bars, to 120* (*+2 in 12 sec, to 120* by time, and with **No limit**

@@ -116,6 +116,8 @@ struct MetronomeTimeline: Sendable {
     /// The beats a count-in plays, counted from the play stretch's first, as `Heard.beat` counts them:
     /// the drone and the chords don't come in on one (ADR 0360 D1). `nil` with no count-in.
     var countInBeats: Range<Int>?
+    /// The click is turned off: none of it is queued but a count-in's beats (ADR 0423).
+    var clickIsOff = false
 
     init(sampleRate: Double, bpm: Int, grid: ClickGrid) {
         self.sampleRate = sampleRate
@@ -247,12 +249,23 @@ struct MetronomeTimeline: Sendable {
             if next % max(1, current.grid.ticksPerBeat) == 0 {
                 fill.beats.append(beat(atTick: next, sample: sample, origin: origin, perTick: perTick))
             }
-            if let level {
+            if let level, isClicked(next) {
                 fill.clicks.append(Event(sampleTime: sample, level: level))
             }
             current.scheduledThrough = next
         }
         return fill
+    }
+
+    /// Whether a tick that sounds is queued, or `clickIsOff` keeps it back.
+    private func isClicked(_ tick: Int) -> Bool {
+        !clickIsOff || countInBeats?.contains(current.firstBeat + tick / max(1, current.grid.ticksPerBeat)) == true
+    }
+
+    /// The first beat of the play stretch still to be filled.
+    var nextBeat: Int {
+        let perBeat = max(1, current.grid.ticksPerBeat)
+        return current.firstBeat + (current.scheduledThrough + perBeat) / perBeat
     }
 
     private func beat(atTick tick: Int, sample: Int64, origin: Int64, perTick: Double) -> Beat {

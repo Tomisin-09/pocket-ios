@@ -131,7 +131,9 @@ a **block inside a routine** it is **Record** — marking that block to capture 
 — and on a **take** it is naming. See [Recording a block](routines.md#recording-a-block).
 
 Deleting is not final straight away. A toast appears with an **Undo**, and the row only really goes
-when the toast does.
+when the toast does, after about four seconds. With VoiceOver on, the toast is read out and stays until you use
+**Undo**, close it with its *Close message* action or a two-finger scrub, or open something else. So does every other
+message with an **Undo** in it.
 
 **Swiping a sheet down** closes it, except while it holds work you haven't saved: notes you've placed, a
 chord or progression you've built, words you've written, or fields you've changed. Then it stays put, and
