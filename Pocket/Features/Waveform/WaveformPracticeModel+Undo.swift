@@ -33,15 +33,15 @@ extension WaveformPracticeModel {
             undoToast = UndoToast(message: message, detail: detail, hint: hint, undo: undo, commit: commit)
         }
         outgoing?.commit?()
-        undoDismiss = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4))
-            guard !Task.isCancelled else { return }
-            self?.expireUndo()
+        undoDismiss = Task { [weak self, undoClock] in
+            guard await undoClock.timeIsUp(for: message, detail: detail, after: .seconds(4)) else { return }
+            self?.closeUndo()
         }
     }
 
-    /// The window closed untouched — the delete stands.
-    private func expireUndo() {
+    /// The window closed untouched, its time up or closed from VoiceOver — the delete stands.
+    func closeUndo() {
+        undoDismiss?.cancel()
         let toast = undoToast
         withAnimation(.easeOut(duration: 0.2)) { undoToast = nil }
         toast?.commit?()
@@ -59,7 +59,7 @@ extension WaveformPracticeModel {
         haptic(.light)
     }
 
-    /// Leaving the screen with a delete still deferred — finalise it rather than carry a
+    /// Leaving the screen, or Red Moon, with a delete still deferred — finalise it rather than carry a
     /// half-deleted list into the next visit. Nothing is ever *lost* by a missed commit
     /// (the worst case is a delete that didn't happen), so this is a tidy-up, not a
     /// correctness requirement.
@@ -68,5 +68,28 @@ extension WaveformPracticeModel {
         let toast = undoToast
         undoToast = nil
         toast?.commit?()
+    }
+}
+
+/// The message over the song player, and what closes it besides its time. Kept out of that screen's body for its length.
+struct PlayerUndoMessage: ViewModifier {
+    let model: WaveformPracticeModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let toast = model.undoToast {
+                    UndoToastView(message: toast.message, detail: toast.detail, hint: toast.hint,
+                                  clock: model.undoClock, onClose: model.closeUndo, onUndo: model.performUndo)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            // As the lists do: held open for VoiceOver, a delete could wait here until the app was closed, and never happen.
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { model.commitDeferredDeletes() }
+            }
     }
 }

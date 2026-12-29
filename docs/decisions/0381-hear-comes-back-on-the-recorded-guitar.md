@@ -170,9 +170,9 @@ notes, we'll leave for now"*. Hear for the bass waits for bass recordings.
   walks), so it reads **Hear** and **Display**. Figures of the five editors go on the reshoot list.
 - The manual's *New exercise* page says what Hear plays, and the chord pages that Hear strums a guitar.
 - The bank is 2.8 MB in the app (2.6 before) and about 35 MB in memory while something plays it (33).
-- Owed, on the phone by ear: a scale and a drawn run (the letting-go, a long note, a tie), a Triads run both
-  ways, a run up the high e past the 12th fret, a saved chord and the custom chord sheet; and that a call,
-  locking the phone and leaving the editor each stop a run. VoiceOver reads *Hear the run* and *Stop*.
+- **Heard by Tomisin, 2026-12-29, all working:** a drawn run with a long note and two tied, a scale, a Triads run both ways, a scale high
+  up the neck, and one of their chords; and leaving the screen stops it. Still owed on the phone: that a call and locking it each stop a
+  run, and VoiceOver on *Hear the run* and *Stop*, which is for the accessibility review (`docs/backlog.md`).
 
 ## Verification
 

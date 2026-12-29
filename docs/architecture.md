@@ -331,7 +331,9 @@ through a `ClickVoice.Handle`, and the decision of what each tick sounds as is t
 `MetronomeTimeline`, a value behind a lock that the main thread writes tempo, grid and flags
 into. Nothing queued is ever flushed to apply an edit, since a node can only cancel all it
 holds: a tempo change splices at the last queued tick (`MetronomeGrid`, ADR 0047), and a
-meter or subdivision change starts a new grid segment at the next downbeat. The engine's
+meter or subdivision change starts a new grid segment at the next downbeat. A click that's
+turned off isn't queued, but for a count-in's beats (`clickIsOff`, ADR 0423); its node stays at
+its fader's level, since iOS takes in a change of volume only as the next sound starts. The engine's
 own 20 ms main-thread timer (common run-loop modes) drives only the session clock, the
 ramp, the count-in and the lit dot. How each beat sounds is the engine's `beatStates`
 (`BeatState`: accent, beat, ghost, off), kept apart from the meter and stored on an
@@ -1921,8 +1923,10 @@ libraries all adopt it, and every parameter is optional so a list declines what 
 (`LoopLibraryView` passes no delete — a loop belongs to its song). Delete routes through the
 `\.rowDeletion` environment seam into a screen-scoped `RowDeletionCoordinator`, installed by
 `.pocketRowUndoHost()`: the row is **hidden and the delete deferred** behind a 4-second
-`UndoToastView`, committing when the timer expires, a second delete arrives, the screen disappears or
-the app backgrounds. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
+`UndoToastView`, committing when its time is up, a second delete arrives, the screen disappears or
+the app backgrounds. `UndoMessageClock` says when its time is up, here, in the song player and on the song map
+(ADR 0424): with VoiceOver on it has the message read out, and holds it until it's used, closed or something is
+presented over it. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
 it to autosave: the window often closes as the app leaves the foreground, and a closed app had brought
 the row back on its next launch. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
 0019) and deliberately so — restoring an `Exercise` or `Song` would have to rebuild routine-block

@@ -90,3 +90,4 @@ app skips: they put one or two on another string.
   looked at, in dark and light: A natural minor, A harmonic minor and E natural minor in position 5, A Mixolydian in 4.
 - No picture has to be retaken. The manual's pictures of an exercise are of *Alternate Picking* and a warm-up, which have no neck,
   and the App Store's one with a neck is an A minor 7 arpeggio, which didn't change.
+- **Played by Tomisin, 2026-12-29, and right:** harmonic minor, melodic minor and the diminished scale, each in a few positions.

@@ -541,7 +541,8 @@ toolbar (▶ audition · state label · Y/N). **Y** creates the loop **instantly
 auto-named ("Loop 3") and made active, no naming sheet (or commits a range edit);
 rename it later from its row. **N** discards. You leave edit mode via Y/N, not by
 switching modes. Deleting a loop or marker raises a **"Deleted X · Undo"** toast at
-the bottom of the cockpit (auto-dismiss ~4s) to reverse an accidental delete (ADR 0019).
+the bottom of the cockpit (auto-dismiss ~4s) to reverse an accidental delete (ADR 0019). With VoiceOver on it is read
+out and stays until it's used, closed or covered (ADR 0424).
 
 **Interaction (ADR 0005 rounds 4–5):** one rule for touch — **tap = seek, drag =
 scrub, hold-drag = select a loop, pinch = zoom** (the "Navigate" default). A still

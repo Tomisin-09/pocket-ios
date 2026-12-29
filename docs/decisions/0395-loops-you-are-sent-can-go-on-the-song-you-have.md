@@ -77,6 +77,7 @@ All four are in `docs/backlog.md`.
 
 - A student with the recording can play a teacher's loops straight away.
 - **Add this song?** shows only for a song you don't have, or have under a name this can't recognise.
-- **Check they line up** pauses whatever was playing underneath, and nothing it plays is logged as practice.
+- **Check they line up** pauses whatever was playing underneath, and nothing it plays is logged as practice. **Tried by ear by
+  Tomisin, 2026-12-29, and working**, with loops from another recording.
 - **Open**, on the *Added* message, pauses it too, whatever landed. Until this, a recording shared while a song played opened
   over that song and left it sounding, with no control for it on screen (0273 D3).

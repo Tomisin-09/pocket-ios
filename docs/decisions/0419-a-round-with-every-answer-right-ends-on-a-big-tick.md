@@ -2,7 +2,8 @@
 
 - **Status:** Accepted 2026-12-28, from Tomisin that day: *"if someone gets all the questions right in the puzzle, could we add like
   a big circular tick or something along those lines to mark that achievement?"* The calls marked **mine** were made while building,
-  for Tomisin to confirm or overturn. Built on `pocket-624-a-tick-for-a-clean-round`.
+  for Tomisin to confirm or overturn. **D2's was put to them on 2026-12-29 and came back unmarked, so it stands as built.** Built on
+  `pocket-624-a-tick-for-a-clean-round`.
 - **Date:** 2026-12-28
 - **Amends:** ADR 0378 — **D5**: the end of a round with every answer right has a big tick where the missed ones would be (D1 here).
   What's kept is unchanged: the missed questions, and nothing about a round without any (D3 here).
@@ -49,3 +50,4 @@ No count of rounds like this, no badge, nothing in the Practice log or on Home. 
 - `QuizRoundProgressTests`: every answer right, slow ones and ones only heard among them; not with one missed, not with all of them only
   heard, not before the end.
 - `ReadablePageTests`: the green is on the end with every answer right, and none of it with one missed.
+- **Tried by Tomisin, 2026-12-29, and working:** a round of ten, all right.

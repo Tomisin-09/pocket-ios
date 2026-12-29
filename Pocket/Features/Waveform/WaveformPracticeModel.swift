@@ -287,6 +287,7 @@ final class WaveformPracticeModel {
     /// on. Internal (not `private`) so the `+Actions` extension in its own file can
     /// manage it; `@ObservationIgnored` so the timer handle isn't observed.
     @ObservationIgnored var undoDismiss: Task<Void, Never>?
+    let undoClock = UndoMessageClock()
 
     /// Read-only BPM display: round(songBPM × speed) — brief §4.1 speed bar.
     /// `nil` when the song has no known tempo (see ADR 0004); the speed

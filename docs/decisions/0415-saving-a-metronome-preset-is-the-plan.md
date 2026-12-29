@@ -4,7 +4,8 @@
   save presets or exercises come as part of the paid planned... Maybe even make metronome presets shareable once they're on the
   plan? I was considering making chords and grooves part of the paid plan, but I won't, let me give something back to the
   community."* Offered four ways to do it, they chose saving and sending on the plan, in 1.7. The calls marked **mine** were made
-  while building, for Tomisin to confirm or overturn. Built on `pocket-618-presets-on-the-plan`.
+  while building, for Tomisin to confirm or overturn. **Four were put to them on 2026-12-29 and came back unmarked, so they stand
+  as built.** Built on `pocket-618-presets-on-the-plan`.
 - **Date:** 2026-12-26
 - **Amends:** ADR 0346 — **D6**: saving a preset and updating one need the plan (D1 here), and one can go in a practice file (D3
   here). Loading, renaming, deleting, backups and no limit on how many stand.
@@ -126,3 +127,5 @@ What was played stays on the Metronome until you change it, as anything you set 
 - `PresetSendUITests`: on the plan one is added once and sent on. Without it **Add** meets the plan's page, **Play it** plays it and
   asks before it goes over your chords, and nothing is kept. With no chords to lose it doesn't ask, and starts as the Metronome opens.
   The first build loaded one and never started it: only the way through the question had been tried.
+- **Tried by Tomisin, 2026-12-29, both working:** the Metronome as it was left, and a preset sent in a link and played on their other
+  device.

@@ -271,4 +271,5 @@ build (below); before that, rendered by the app's own renderer from the shipped 
     in the moment the phone fell asleep (0358 D7). Then, with Photos in front, one more, 20 ms late
     (Not decided here).
 - **Lint** (`--strict`) and `scripts/check-manual.py` pass.
-- **Not yet:** Reggae's 9 dB and the 8 s ring at a slow tempo, each listened for on the phone.
+- **Heard by Tomisin, 2026-12-29, and right:** at 60 BPM a chord struck once a bar rings until the next one, and Reggae is about as loud
+  as Folk.

@@ -95,7 +95,8 @@ final class ExerciseBandEngineTests: XCTestCase {
         XCTAssertTrue(engine.clickMuted, "under the drums the click may be off")
         engine.setTimeSignature(try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" }))
         XCTAssertFalse(engine.clickMuted, "the exercise went silent")
-        XCTAssertEqual(engine.clickVoice.volume, engine.clickLevel, "and the click is heard again")
+        engine.syncTimeline()
+        XCTAssertFalse(engine.scheduler.withTimeline { $0.clickIsOff }, "and the click isn't heard")
         engine.setClickMuted(true)
         XCTAssertFalse(engine.clickMuted, "it went off with nothing playing")
     }
@@ -136,7 +137,8 @@ final class ExerciseBandEngineTests: XCTestCase {
         XCTAssertTrue(engine.clickMuted, "under the drone the click may go off")
         drone.change { $0.isOn = false }
         XCTAssertFalse(engine.clickMuted, "turning the drone off left the run silent")
-        XCTAssertEqual(engine.clickVoice.volume, engine.clickLevel, "and the click is heard again")
+        engine.syncTimeline()
+        XCTAssertFalse(engine.scheduler.withTimeline { $0.clickIsOff }, "and the click isn't heard")
     }
 
     /// The metronome's click may go off alone, as it always could: the rule is an exercise's.

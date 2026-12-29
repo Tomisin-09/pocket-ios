@@ -5,7 +5,8 @@
   puzzles. is it possible to trigger multi puzzle selection by tapping an icon"*. They also asked what else could be better, and
   answered a page to try the ideas on (*Puzzle guides mock-up*, private). D1 to D5 are from it, with the word *Mix* and opening on
   one puzzle chosen from two each, and *"All of it in 1.7"*. The calls marked **mine** were made while building, for Tomisin to
-  confirm or overturn. Built on `pocket-622-one-puzzle-unless-mixing`.
+  confirm or overturn. **They kept every one they were asked about, on 2026-12-29.** Built on
+  `pocket-622-one-puzzle-unless-mixing`.
 - **Date:** 2026-12-27
 - **Amends:** ADR 0378 — **D3**: a tap picks one puzzle, and rows have ticks only while *Mix* is on (D1 here). The list remembers one
   puzzle, not every tick (D2). **D5**: the end has *Try these 4*, and a question got right there isn't done with yet (D5 here).
@@ -114,4 +115,5 @@ one*, and with none missed it isn't there.
   ways up, and an answered Hear the gap. Going to another place in its sidebar and back turned *Mix* off too. On iOS 18.5 only the *Mix*
   button by itself, not the whole app. And, with the App Store's answer held back for 20 s and then no plan, a round of Chord tones
   finished with only *Done* at its end. `WidgetRoundTests` holds the rule the two share.
-- **By hand, Tomisin's:** *Mix* with VoiceOver, and the intervals compared by ear.
+- **Tried by Tomisin, 2026-12-29, all working:** one puzzle until *Mix* is on, the intervals compared by ear, and *Try these 4*. *Mix*
+  with VoiceOver is for the accessibility review (`docs/backlog.md`).

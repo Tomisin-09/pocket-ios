@@ -58,6 +58,7 @@ struct SongMapView: View {
     @State var watchingSpan: WatchSpan?
     /// What the map just made, which Undo takes back (D17), until the player does something else.
     @State var made: Made?
+    @State var madeClock = UndoMessageClock()
     /// Picking (ADR 0308 D1), to watch or put together (D11): the pieces picked, or `nil` when not picking.
     @State var selection: Set<UUID>?
     /// The command tempos Put it together is asking for (D11).
@@ -205,9 +206,8 @@ struct SongMapView: View {
             withAnimation(.easeOut(duration: 0.4)) { highlighted = [] }
         }
         .task(id: made?.id) {
-            guard made != nil else { return }
-            do { try await Task.sleep(for: .seconds(6)) } catch { return }
-            withAnimation(.easeOut(duration: 0.2)) { made = nil }
+            guard let made, await madeClock.timeIsUp(for: made.message, after: .seconds(6)) else { return }
+            closeMade()
         }
     }
 

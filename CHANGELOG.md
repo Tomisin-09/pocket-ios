@@ -215,7 +215,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   with a root) the drone follows it: **Follow the drill's key** is on, and moving the drill to another
   key in **Edit shape** takes the drone with it. Turned off, or on a drill with no key, the drone keeps
   a key of its own. **Mix** sets the click against the drone and the drums, and the click can go off
-  only while one of them plays. If only the drums do, a meter they rest in brings it back on (ADR 0389). As on the metronome, the drone comes in after the count-in, the drums
+  only while one of them plays. If only the drums do, a meter they rest in brings it back on (ADR 0389). A click that's off still
+  counts you in (ADR 0423). As on the metronome, the drone comes in after the count-in, the drums
   play the count-in, and recording a take through the speaker turns the drone down. The changes wait
   for **Save changes** or Start, and the drill then plays its band wherever it runs, a routine's block
   included. An exercise's band is its own: changing it leaves the metronome's alone. **Save as
@@ -308,7 +309,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **The band sheet** (ADR 0353, 0358). One full-height sheet sets up the band: **Mix** has a fader
   and a power button for each part, **Click** chooses
   the click's sound (the same setting as in Settings), and **Drone** sets the drone. The metronome
-  opens as you left it, except that the click is never muted when you come back.
+  opens as you left it, except that the click is never muted when you come back. Turned off, the click still counts you in
+  to a ramp (ADR 0423).
 - **Export as spreadsheet** (ADR 0351). The Practice log has a **⋯** button at the top right with
   **Export spreadsheet…**, which makes a CSV file of everything you've logged: one row for each
   drill, loop or song you played, with the date and time, the minutes, the kind, its name, the song
@@ -706,8 +708,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   you'd only held as well, as if you'd bent that too. Tabs you've already written are put right.
 - **Into it and Bend stay on the screen at the larger text sizes**, in Name the notes, My tabs and Draw your own. They ran off the
   side, and now they take more rows.
+- **With VoiceOver, you can get to Undo** (ADR 0424). The message at the bottom of the screen is read out as it comes up, in the lists,
+  the song player and the song map, and it says where **Undo** is. It stays until you use it, close it with **Close message** or a
+  two-finger scrub, or open something over it. It used to go after a few seconds without a word.
 - **With VoiceOver, Undo in the song player says what it puts back.** After you saved changes to a loop, set its command or
   changed the song's tempo, it said *Restores the deleted item*, though nothing had been deleted.
+- **A loop deleted in the song player stays deleted** (ADR 0424). Leave Red Moon while **Undo** was still up, have iOS close the app
+  before you were back, and the loop was there again.
 - **A long strumming pattern no longer pushes the screen off its sides** (ADR 0414). Sixteenths in 6/8 did at any text size, and
   every pattern did at the largest. The arrows now draw in to fit.
 - **At the largest text sizes, an exercise card's title and buttons no longer break in the middle of a word**, and the tempo
@@ -894,6 +901,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **The iPad's tests close Red Moon before they turn the iPad** (`turnWithNothingOpen`). Five of them needed a second try in four
+  runs from 26 to 29 December, each as it opened the app. The launch closed the last test's copy while the iPad was still turning,
+  and iPadOS opened Red Moon again to finish the turn. Ten rounds of that on a simulator opened eighteen copies, and now open ten.
 - **The iPad is on in every build** (ADR 0413). `TARGETED_DEVICE_FAMILY` is `1,2` for the app and both extensions, so the
   entries below that say *Debug builds only* are in the release too. `IPadSupportTests` reads all three. `iPad smoke` runs
   on `main` as well as on pull requests, and `scripts/main-ui-green.sh` wants it and `UI tests` green. Seven sentences that

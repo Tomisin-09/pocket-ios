@@ -76,6 +76,11 @@ extension StandaloneMetronomeEngine {
         // the first count-in beat. Without this the count-in ended a beat early, engaging on the
         // last beat of the bar instead of the downbeat (ADR 0052).
         countInStartBeat = (wasStopped ? -1 : currentBeat) + 1
+        // With the click off that beat may have been filled already, without it: count in from one that can still
+        // sound, and say so now rather than on the next tick (ADR 0423 D2).
+        if !wasStopped, clickMuted {
+            countInStartBeat = max(countInStartBeat, scheduler.withTimeline { $0.nextBeat })
+        }
         // Count-in length is configurable in whole bars (Settings V1, ADR 0050).
         countInTarget = max(1, timeSignature.beats * AppSettings.countInBars)
         // Count-in is opt-out — off ⇒ engage the climb immediately.
@@ -83,7 +88,7 @@ extension StandaloneMetronomeEngine {
         automatorRunning = true
         // Started after the flags are set: the scheduler fills its first look-ahead the moment it
         // starts, on its own thread, so it must already know it's counting in (ADR 0325).
-        if wasStopped { start() }
+        if wasStopped { start() } else { syncTimeline() }
         pushNowPlaying()
     }
 

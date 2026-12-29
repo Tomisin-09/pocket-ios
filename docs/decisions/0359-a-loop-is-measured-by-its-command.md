@@ -239,6 +239,9 @@ writes what D4 says, with the same Undo.
 over says nothing about how fast the song can be played. The planner (D11) and *Mastered* (D12) read
 every loop's measured command, a backing track's included, as they already did.
 
+**Tried by Tomisin, 2026-12-29, and working:** the line on a backing track slowed down, its button, and *Improvise* opening it at
+that speed.
+
 ## What this leaves alone
 
 - **Exercises:** the rating, its dots, the stamp, the set-aside, the planner's term and the Done card.

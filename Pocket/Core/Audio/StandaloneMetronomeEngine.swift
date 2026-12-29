@@ -142,8 +142,8 @@ final class StandaloneMetronomeEngine {
     let notes: MetronomeNotes?
     /// The click's level in the mix (ADR 0353 D5). Written through `setClickLevel` in `+Band`.
     var clickLevel: Float = 1
-    /// The click turned off on the Mix page, leaving the band (D5). The metronome opens clicking; an
-    /// exercise keeps it, and turns it off only while another part plays (ADR 0368 D5, 0369 D7).
+    /// The click turned off on the Mix page, leaving the band (D5), but for a count-in (ADR 0423). The metronome opens
+    /// clicking; an exercise keeps it, and turns it off only while another part plays (ADR 0368 D5, 0369 D7).
     var clickMuted = false
     /// What the pitched parts are turned down by, from the next play stretch (`+Band`, ADR 0360 D2).
     var bandDuck: Float = 1

@@ -13,6 +13,7 @@
   the click comes back.
 - **Amended by:** ADR 0416 (2026-12-26) — D3: Backing has a *Notes* page and a fader for it, where the recorded guitar can play
   the drill. D5: the click can go off under them too. D12: the Mix page's line is *The click turns off while another part plays.*
+- **Amended by:** ADR 0423 (2026-12-29) — D5: a click that's off still counts you in. The switch, and what's kept, are as they were.
 - **Amends:** ADR 0365 — D2's open question, what Backing becomes when a second row joins it, is
   answered: one row, Backing, opening the band sheet (D2); D3's Time & feel for an exercise becomes
   that sheet's Click page (D3); and D5's *the band still stays behind* ends for the click's mix, the

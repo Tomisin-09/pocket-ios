@@ -31,12 +31,14 @@ extension StandaloneMetronomeEngine {
         let withdrawal = activeWithdrawal
         let countingIn = automatorCountingIn
         let countInBeats = countInBeats
+        let clickIsOff = clickMuted
         let playing = transport == .playing
         scheduler.withTimeline { timeline in
             timeline.setGrid(grid, playing: playing)
             timeline.withdrawal = withdrawal
             timeline.countingIn = countingIn
             timeline.countInBeats = countInBeats
+            timeline.clickIsOff = clickIsOff
         }
     }
 

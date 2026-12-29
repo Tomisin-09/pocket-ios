@@ -59,4 +59,5 @@ as long as links are about. Anything else a link should carry goes in before tha
   like any other, since that screen shows it (0392, amending 0236 D7).
 - **A build from before this opens a link in the browser**, on the page, which says to get the app. No such version is on sale.
 - **Nothing on a Mac says whether a tapped link opens the app.** Step 3 does, and on 2026-12-25 it said yes.
-- **Still to try, and nothing waits for it:** a link near the limit of 1,800 characters, Mail, and reading one on a second device.
+- **Tried by Tomisin, 2026-12-29, both working:** a link in Mail, and one sent from their iPhone and opened on their iPad.
+- **Still to try, and nothing waits for it:** a link near the limit of 1,800 characters.
