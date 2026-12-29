@@ -171,19 +171,18 @@ struct TabContent: Equatable, Sendable {
 extension TabContent: RhythmicRowContent {
     /// Whether the note at `index` can be held on from the one before: both sound, on the same strings at the
     /// same frets, so a chord can be held as a note can. A join needs another fret, so a tie and a join
-    /// never meet (`NeckJoin.Blocker.sameFret`).
+    /// never meet (`NeckJoin.Blocker.sameFret`). A note that slid off isn't held on (ADR 0420 D4).
     static func canTie(_ index: Int, of labels: [PieceLabel?]) -> Bool {
-        guard index > 0, labels.indices.contains(index) else { return false }
+        guard index > 0, labels.indices.contains(index), labels[index - 1]?.slidesOff == false else { return false }
         let places = Self.places(labels[index])
         return !places.isEmpty && places == Self.places(labels[index - 1])
     }
 
     /// `label`'s notes at their strings and frets alone, the marks and ✕s left behind: what *Tie* at the +
-    /// holds on. `nil` for a rest or a ✕ alone.
+    /// holds on. `nil` for a rest, a ✕ alone or what slid off.
     static func held(_ label: PieceLabel?) -> PieceLabel? {
-        let notes = label?.frettedNotes ?? []
-        guard !notes.isEmpty else { return nil }
-        return .fretted(notes.map { FrettedNote(string: $0.string, fret: $0.fret) }, into: nil)
+        guard let label, !label.frettedNotes.isEmpty, !label.slidesOff else { return nil }
+        return .fretted(label.frettedNotes.map { FrettedNote(string: $0.string, fret: $0.fret) }, into: nil)
     }
 
     func withAllLengths(_ twelfths: Int) -> TabContent {

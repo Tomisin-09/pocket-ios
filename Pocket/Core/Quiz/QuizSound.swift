@@ -17,16 +17,16 @@ enum QuizSound {
     /// …and, picked then strummed, the strum this long after the last string picked.
     static let strumAfterPicks = 0.35
 
-    /// A scale over its root (ADR 0404 D6): the root's second strike, the climb's start, each note this long after
-    /// the one below it, and the next scale's start.
-    static let rootAgain = 1.2
-    static let climbAfterRoot = 0.35
+    /// A scale over its root (ADR 0404 D6): each note this long after the one below it, and the next scale this long after
+    /// the last, first note to first note.
     static let climbGap = 0.3
     static let nextScale = 3.4
     /// A whole shape, low to high: each note this long after the one below it.
     static let shapeGap = 0.22
     /// A scale over an organ (ADR 0418 D4) starts this long after the organ begins to come in.
     static let climbAfterDrone = 0.5
+    /// Make the mode: when the mode's first note is picked, which is when its guide moves the note.
+    static let modeStarts = climbAfterDrone + nextScale
     /// The scale to count up to in Hear the gap's guide is slow enough to sing: each note this long after the last.
     static let countingGap = 0.42
 
@@ -70,39 +70,34 @@ enum QuizSound {
         }
     }
 
-    /// A scale climbing an octave, over its root an octave below, struck twice: how Make the mode plays each of its two.
-    static func scale(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
-        guard let line = climb(scale, root: root) else { return GuitarPhrase() }
-        let held = GuitarPhrase.note(line.root)
-        return held.then(held, after: rootAgain).at(level: 0.75)
-            .then(GuitarPhrase.line(line.climb, every: climbGap).at(level: 0.9), after: climbAfterRoot)
-    }
-
-    /// A scale, then a mode on the same root: what Make the mode plays.
-    static func scale(_ scale: GuitarScale, thenMode mode: GuitarScale, root: Int) -> GuitarPhrase {
-        let lowE = ChordVoicing.openMidi.count - 1
-        return Self.scale(scale, root: root).then(.lettingGo(Array(0..<lowE)), after: nextScale)
-            .then(Self.scale(mode, root: root), after: nextScale)
-    }
-
-    /// The same climb over an organ, which holds the root until the last note is let go (ADR 0418 D4): what Which scale?
-    /// plays, and its guide.
+    /// A scale climbing an octave over an organ, which holds the root until the last note is let go (ADR 0418 D4): what
+    /// Which scale? plays, and its guide.
     static func scaleOverADrone(_ scale: GuitarScale, root: Int) -> GuitarPhrase {
-        guard let notes = climb(scale, root: root)?.climb, let top = notes.last.flatMap(GuitarPhrase.midi) else {
+        guard let notes = climb(scale, root: root), let top = notes.last.flatMap(GuitarPhrase.midi) else {
             return GuitarPhrase()
         }
         let phrase = GuitarPhrase().then(.line(notes, every: climbGap).at(level: 0.9), after: climbAfterDrone)
         return phrase.over(drone: root, for: phrase.lastPick + QuizGuitarScore.ringSeconds(midi: top))
     }
 
-    /// The major scale from E3 to E4, to count up to an interval (ADR 0418 D3).
-    static var oneToEight: GuitarPhrase { .line(climb(.major, root: 4)?.climb ?? [], every: countingGap) }
+    /// A scale, then a mode on the same root, over one organ that holds on from the first to the second (ADR 0418 D7): what
+    /// Make the mode plays. The scale's last note rings until the mode's first.
+    static func scale(_ scale: GuitarScale, thenMode mode: GuitarScale, root: Int) -> GuitarPhrase {
+        let first = scaleOverADrone(scale, root: root), second = scaleOverADrone(mode, root: root)
+        guard let opens = second.picks.first?.spot, let held = second.drone else { return first }
+        let others = ChordVoicing.openMidi.indices.filter { $0 != opens.string }
+        return first.then(.lettingGo(others), after: modeStarts).then(second, after: nextScale)
+            .over(drone: root, for: nextScale + held.seconds)
+    }
 
-    /// The root on the low E string, and the eight notes that climb from an octave above it: in the scale's most
-    /// common shape, or where that hasn't all eight between the nut and the 12th fret, or takes one of them on the
-    /// low E string and cuts off the root it climbs over, the first of its others that will do. `nil` where none
-    /// will, which is nowhere for major and its modes.
-    static func climb(_ scale: GuitarScale, root: Int) -> (root: NeckSpot, climb: [NeckSpot])? {
+    /// The major scale from E3 to E4, to count up to an interval (ADR 0418 D3).
+    static var oneToEight: GuitarPhrase { .line(climb(.major, root: 4) ?? [], every: countingGap) }
+
+    /// The eight notes that climb from an octave above the root's lowest place on the low E string: in the scale's most
+    /// common shape, or where that hasn't all eight between the nut and the 12th fret, or takes one of them on the low E
+    /// string (which the root was plucked on, before the organ held it), the first of its others that will do. `nil`
+    /// where none will, which is nowhere for major and its modes.
+    static func climb(_ scale: GuitarScale, root: Int) -> [NeckSpot]? {
         let neck = QuizNeck.guitar
         let low = NeckSpot(string: neck.strings.upperBound - 1, fret: (root - neck.openMidi[5] % 12 + 12) % 12)
         guard let bottom = neck.midi(low) else { return nil }
@@ -113,7 +108,7 @@ enum QuizSound {
                 neck.midi(spot).map { (bottom + 12...bottom + 24).contains($0) } ?? false
             }
             if climb.count == scale.intervals.count + 1, !climb.contains(where: { $0.string == low.string }) {
-                return (low, climb)
+                return climb
             }
         }
         return nil

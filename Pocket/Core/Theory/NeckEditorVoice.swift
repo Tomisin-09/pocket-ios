@@ -13,6 +13,8 @@ struct NeckEditorVoice: Equatable, Sendable {
     let asTwoNotes: String
     /// The offer to move a join from the note before inside this note, for one note.
     let oneNoteOffer: String
+    /// The same for a chord hammered on or pulled off, whose strings are told one at a time (ADR 0420 D1).
+    let shapeOffer: String
     /// Said after why a note can't join the one before, for one note.
     let startedElsewhere: String
     /// The same, for a shape: one of its notes, or all of them, can start elsewhere (ADR 0252 D1).
@@ -30,6 +32,7 @@ struct NeckEditorVoice: Equatable, Sendable {
         asOneNote: "heard as one note",
         asTwoNotes: "heard as two notes",
         oneNoteOffer: "Heard as one note?",
+        shapeOffer: "Heard as one?",
         startedElsewhere: " Heard as one note that started elsewhere? Pick how.",
         shapeStartedElsewhere: " Did any of its notes start elsewhere? Pick how.",
         intoInfo: NamingInfo.into,
@@ -40,6 +43,7 @@ struct NeckEditorVoice: Equatable, Sendable {
         asOneNote: "as one note",
         asTwoNotes: "as two notes",
         oneNoteOffer: "Write it as one note?",
+        shapeOffer: "Write it as one?",
         startedElsewhere: " One note that starts elsewhere? Pick how.",
         shapeStartedElsewhere: " Do any of its notes start elsewhere? Pick how.",
         intoInfo: WritingInfo.into,
@@ -52,6 +56,7 @@ struct NeckEditorVoice: Equatable, Sendable {
         asOneNote: "as one note",
         asTwoNotes: "as two notes",
         oneNoteOffer: "",
+        shapeOffer: "",
         startedElsewhere: "",
         shapeStartedElsewhere: "",
         intoInfo: DrawingInfo.into,
@@ -61,7 +66,7 @@ struct NeckEditorVoice: Equatable, Sendable {
 
 /// What each owner's neck offers under it (ADR 0336 D1). Name the notes and the tab writer offer all of it;
 /// Draw your own plays one note a slot, so it leaves out *Chords*, the ✕s and lead-ins inside a note, and a
-/// release join; its notes carry *Bend* and *Vibrato* (D6).
+/// release join; its notes carry *Bend* and *Vibrato* (D6), and *Slide off* (ADR 0420 D4).
 struct NeckEditorParts: Equatable, Sendable {
     /// *Chords*, more than one note a tap.
     var chords = true
@@ -69,7 +74,7 @@ struct NeckEditorParts: Equatable, Sendable {
     var mutes = true
     /// A start inside a note, heard or written as one: a grace note, a slide from nowhere.
     var leadIns = true
-    /// *Bend* and *Vibrato*, with a bend's *Pre-bend* and *Release* (ADR 0288).
+    /// *Bend*, *Vibrato* and *Slide off*, with a bend's *Pre-bend* and *Release* (ADR 0288).
     var bends = true
     /// *Into it*'s *Release*: a bend held on the tap before, let down on this one (ADR 0296).
     var releaseJoins = true
@@ -112,7 +117,8 @@ enum WritingInfo {
     static let chords =
         "One tap can hold more than one note: a double-stop, a triad or a whole chord, one note per "
         + "string, as in My chords. Turn Chords on, then tap the other strings. Tap a note twice to take it "
-        + "out. Bend and vibrato go on the ringed note, and the neck names what you placed.\n\nThe ✕ beside "
+        + "out. Bend and vibrato go on the ringed note, a slide off on the whole chord, and the neck names "
+        + "what you placed.\n\nThe ✕ beside "
         + "each string is a muted note: struck, with no pitch, as tab writes x. With Chords on, ✕s go into "
         + "the chord. (In My chords, ✕ means a string isn't played; here an unplayed string just has "
         + "nothing on it.)"
@@ -123,17 +129,20 @@ enum WritingInfo {
         + "comes from; a slide can also come in From below or From above.\n\nA bend held, then let down "
         + "as a note of its own? Choose Release on that note: it goes where the bend was. Let straight back "
         + "down, it's one note: turn on Release under Bend.\n\nIn a chord, a hammer-on or "
-        + "pull-off moves the note on the string you tap, and the rest of the chord is held. If the whole "
-        + "chord moves, say so under it. A slide moves the whole chord. The tab reads the same either way."
+        + "pull-off moves the note on the string you tap, and the rest is held. If another string moves too, "
+        + "say so under it, then tap where that one starts. If the whole chord moves together, say that "
+        + "instead. A slide moves the whole chord.\n\nTo hammer one string out of a chord that's still "
+        + "ringing, write only that string as the next note. The tab reads the same either way."
 }
 
-/// What the ⓘ beside *Chords* and *Into it* say (ADR 0227 D4, D5; ADR 0230, 0252, 0296), kept together so the two
+/// What the ⓘ beside *Chords* and *Into it* say (ADR 0227 D4, D5; 0230, 0252, 0296, 0420), kept together so the two
 /// read as one voice.
 enum NamingInfo {
     static let chords =
         "One tap can hold more than one note: a double-stop, a triad or a whole chord, one note per "
         + "string, as in My chords. Turn Chords on, then tap the other strings. Tap a note twice to take it "
-        + "out. Bend and vibrato go on the ringed note, and the neck names what you placed. A chord you "
+        + "out. Bend and vibrato go on the ringed note, a slide off on the whole chord, and the neck names "
+        + "what you placed. A chord you "
         + "heard but didn't play is named on By ear.\n\nThe ✕ beside each string is a muted note: struck, "
         + "with no pitch, as tab writes x. With Chords on, ✕s go into the chord, and a click you heard but "
         + "can't place is Muted on By ear. (In My chords, ✕ means a string isn't played; here an unplayed "
@@ -145,7 +154,9 @@ enum NamingInfo {
         + "it came from; a slide can also come in From below or From above.\n\nA bend held, then let down? "
         + "Tapped twice, choose Release on the second: it goes where the bend was. Let straight back down, "
         + "it's one note: turn on Release under Bend.\n\nIn a chord, a hammer-on or "
-        + "pull-off moves the note on the string you tap, and the rest of the chord is held. If the whole "
-        + "chord moved, say so under it. A slide moves the whole chord. The tab reads the same however you "
-        + "tapped it."
+        + "pull-off moves the note on the string you tap, and the rest is held. If another string moved too, "
+        + "say so under it, then tap where that one started. If the whole chord moved together, say that "
+        + "instead. A slide moves the whole chord.\n\nOne string hammered out of a chord that was still "
+        + "ringing, heard as two? On the second tap, place only that string. The tab reads the same however "
+        + "you tapped it."
 }

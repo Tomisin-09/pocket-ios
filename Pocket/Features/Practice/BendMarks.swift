@@ -44,6 +44,23 @@ struct BendMarks {
         }
     }
 
+    /// A quarter-step bend (ADR 0420 D3): a short curl up off the note's shoulder with ¼ beside its tip. It has
+    /// no ghost, since it lands on no fret. `lift` starts it clear of the note's number, as a bend's arc.
+    func drawQuarter(at note: CGPoint, lift: CGFloat = 0, in context: GraphicsContext) {
+        let ink = GraphicsContext.Shading.color(accent)
+        let radius = metrics.radius
+        let start = CGPoint(x: note.x + radius * 0.5 - lift / 2, y: note.y - radius * 0.9 - lift)
+        let tip = CGPoint(x: note.x + radius * 1.4, y: note.y - radius * 1.9 - lift / 2)
+        let control = CGPoint(x: tip.x, y: start.y)
+        var curl = Path()
+        curl.move(to: start)
+        curl.addQuadCurve(to: tip, control: control)
+        context.stroke(curl, with: ink, style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
+        context.fill(Self.arrowhead(at: CGPoint(x: tip.x, y: tip.y - 2), from: control), with: ink)
+        context.draw(Text("¼").font(.system(size: radius * 0.8, weight: .bold)).foregroundStyle(accent),
+                     at: CGPoint(x: tip.x + radius * 0.75, y: note.y - radius * 1.4 - lift / 2))
+    }
+
     /// Vibrato's wave: four small humps from `left`, just above a note whose centre is at `noteY`.
     func drawVibrato(from left: CGFloat, noteY: CGFloat, in context: GraphicsContext) {
         let line = StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round)
@@ -59,8 +76,9 @@ struct BendMarks {
     }
 
     /// Where vibrato's wave starts, from the centre of the note it's over. Clear of the arc: right of a held
-    /// bend's arrowhead, left of a released one's. Over an unbent note it's centred, unless the note carries
-    /// its number, top right, which the wave's end ran into until 1.5: then it sits left, ending short of it.
+    /// bend's arrowhead, left of a released one's and of a quarter step's curl. Over an unbent note it's centred,
+    /// unless the note carries its number, top right, which the wave's end ran into until 1.5: then it sits
+    /// left, ending short of it.
     static func vibratoOffset(held: Bool, bent: Bool, numbered: Bool) -> CGFloat {
         if held { return 3 }
         if bent { return -21 }

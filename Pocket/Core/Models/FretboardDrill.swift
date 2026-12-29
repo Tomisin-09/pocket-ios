@@ -47,6 +47,11 @@ struct FretNote: Codable, Equatable, Hashable {
     var release: Int?
     var preBend: Bool?
     var vibrato: Bool?
+    /// A quarter-step bend, `true` or absent, and a slide off the end, `down` or `up` (ADR 0420 D5): optional and
+    /// written only when set, like the four above. A string and not a `SlideOff`, since a value a build doesn't
+    /// know would fail the whole drill's decode.
+    var quarterBend: Bool?
+    var slideOff: String?
     /// **Held on from the note before**, not sounded again (ADR 0341 D4): a tie, drawn as `(7)` with an arc.
     /// Only on a note at the same string and fret as the slot before it. `true` or absent, like `vibrato`, so
     /// an untied note encodes as before and an older build ignores it and picks the note again.

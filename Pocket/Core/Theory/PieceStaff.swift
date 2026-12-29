@@ -85,12 +85,15 @@ enum PieceStaff {
     /// say above them.
     static func column(_ label: PieceLabel, at index: Int, of notes: PieceNotes, spelling: NoteSpelling) -> Column {
         let openMidi = notes.openMidi ?? []
-        let join = NeckJoin.symbol(into: index, of: notes.labels) ?? ""
+        let joins = NeckJoin.tabMarks(into: index, of: notes.labels)
         // A note held on from the one before in brackets, as tab writes it (ADR 0341 D9): (7).
         let tied = notes.isTied(index)
         let fretted = label.frettedNotes
             .filter { openMidi.indices.contains($0.string) && $0.fret >= 0 }
-            .map { Cell(string: $0.string, text: tied ? "(\(TabLine.cell($0)))" : join + TabLine.cell($0)) }
+            .map { note in
+                let cell = TabLine.cell(note)
+                return Cell(string: note.string, text: tied ? "(\(cell))" : (joins[note.string] ?? "") + cell)
+            }
         // A muted string is an `x` on its line, and a join never lands on one (ADR 0262 D4).
         let muted = label.mutedStrings.filter { openMidi.indices.contains($0) }
             .map { Cell(string: $0, text: PieceLabel.mutedTab) }

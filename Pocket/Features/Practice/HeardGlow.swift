@@ -2,9 +2,10 @@ import SwiftUI
 
 /// The glow on the neck while the strip plays the loop or a phrase (ADR 0227 D2), moving **the way each note
 /// was played** (ADR 0234 D5, `HaloMotion`): a picked note pops, a bend glides to where it lands (and back,
-/// when it's released, ADR 0288), vibrato shakes, a hammer-on or pull-off lights where it started and snaps across, a slide travels along the
-/// string. It sits under the dots, in the board's coordinates (`FretNeckBoard.beneath`), and stays lit while
-/// the note is heard, fading as the next takes over. With Reduce Motion it only fades in, where the note is.
+/// when it's released, ADR 0288), vibrato shakes, a hammer-on or pull-off lights where it started and snaps across,
+/// a slide travels along the string, and one that slides off runs out along it (ADR 0420 D4). It sits under the
+/// dots, in the board's coordinates (`FretNeckBoard.beneath`), and stays lit while the note is heard, unless it
+/// slid off, fading as the next takes over. With Reduce Motion it only fades in, where the note is.
 /// Name the notes' neck never scrolls to follow it, so the board can't move under a finger that's naming
 /// (0227 D2). *Watch it on the neck* draws it too, and there, where nothing is placed, the board follows the
 /// heard note when it leaves the frets in view (ADR 0254 D5).
@@ -79,7 +80,8 @@ private struct HeardGlow: View {
         case .bend(let from, _), .legato(let from, _), .slide(let from, _): return point(from).x
         case .slideIn(let to, let fromBelow):
             return point(to).x + (fromBelow ? -1.4 : 1.4) * NeckGeometry.pitch
-        case .pop(let spot), .vibrato(let spot), .bendAndRelease(let spot, _): return point(spot).x
+        case .pop(let spot), .vibrato(let spot), .bendAndRelease(let spot, _), .curl(let spot),
+             .slideOff(let spot, _): return point(spot).x
         }
     }
 
@@ -107,6 +109,14 @@ private struct HeardGlow: View {
             LinearKeyframe(startX, duration: 0.16)
             CubicKeyframe(point(peak).x, duration: 0.32)
             CubicKeyframe(end, duration: 0.32)
+        case (_, .curl):
+            // A quarter step is half of the way to the next fret, where the ear puts it.
+            LinearKeyframe(startX, duration: 0.16)
+            CubicKeyframe(end + NeckGeometry.pitch / 2, duration: 0.4)
+        case (_, .slideOff(_, let down)):
+            // The note is heard first, then the hand leaves it.
+            LinearKeyframe(end, duration: 0.3)
+            CubicKeyframe(end + (down ? -1.4 : 1.4) * NeckGeometry.pitch, duration: 0.34)
         case (_, .vibrato):
             // Side to side along the string, as a finger rocks it, then still.
             LinearKeyframe(end, duration: 0.12)
@@ -148,6 +158,10 @@ private struct HeardGlow: View {
             LinearKeyframe(1, duration: 0.16)
         case (_, .legato), (_, .slide):
             LinearKeyframe(1, duration: 0.14)
+        case (_, .slideOff):
+            LinearKeyframe(1, duration: 0.12)
+            LinearKeyframe(1, duration: 0.24)
+            LinearKeyframe(0, duration: 0.28)
         default:
             LinearKeyframe(1, duration: 0.12)
         }

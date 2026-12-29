@@ -72,4 +72,23 @@ final class QuizRoundProgressTests: XCTestCase {
         progress.answer(right: true, at: at(10), slowComesBack: true)
         XCTAssertEqual(progress.currentAnswer, .slow, "the second's from when it showed")
     }
+
+    /// Every answer right draws the end's tick (ADR 0419): slow ones are right, one heard has nothing to get right, and a
+    /// round of only those, or one that isn't over, has none.
+    func testEveryAnswerRightIsForTheEndsTick() {
+        func isAllRight(_ answers: [QuizRoundProgress.Answer], ends: Bool = true) -> Bool {
+            var progress = QuizRoundProgress(items: items(answers.count), startedAt: start)
+            for (offset, answer) in answers.enumerated() {
+                progress.answer(answer)
+                if ends || offset < answers.count - 1 { progress.next(at: at(Double(offset + 1))) }
+            }
+            return progress.isAllRight
+        }
+        XCTAssertTrue(isAllRight([.right, .right, .right]))
+        XCTAssertTrue(isAllRight([.right, .slow]), "a slow answer is right, though it comes back")
+        XCTAssertTrue(isAllRight([.heard, .right]), "nothing to get right in the one heard")
+        XCTAssertFalse(isAllRight([.right, .missed, .right]), "one missed is enough")
+        XCTAssertFalse(isAllRight([.heard, .heard]), "a round only heard has nothing to be right about")
+        XCTAssertFalse(isAllRight([.right, .right], ends: false), "the last answer isn't the end")
+    }
 }

@@ -94,6 +94,19 @@ final class QuizDroneRenderTests: XCTestCase {
         XCTAssertEqual(rig.held[(end + frames(DroneSchedule.letGoSeconds) + 1)...].max(), 0)
     }
 
+    /// Make the mode's scale and then its mode (ADR 0418 D7): one organ under both, with no dip between them.
+    func testItHoldsUnderAScaleAndThenItsMode() throws {
+        var rig = Rig(bank: nil)
+        let both = QuizSound.scale(.naturalMinor, thenMode: .dorian, root: 9)
+        let start = rig.play(both, over: steady), end = start + frames(try XCTUnwrap(both.drone).seconds)
+        rig.render(to: end + frames(1))
+        let held = rig.held[start + frames(DroneSchedule.entrySeconds)..<end]
+        XCTAssertGreaterThan(held.count, frames(both.lastPick), "it's over before the mode is")
+        XCTAssertEqual(held.min() ?? 0, 1, accuracy: 1e-3, "it dipped")
+        XCTAssertEqual(held.max() ?? 0, 1, accuracy: 1e-3, "two at once")
+        XCTAssertEqual(rig.held[(end + frames(DroneSchedule.letGoSeconds) + 1)...].max(), 0)
+    }
+
     /// Tapped as it fades, it comes back in, on what's left of the last one.
     func testItComesBackAsItFades() throws {
         var rig = Rig(bank: nil)

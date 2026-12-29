@@ -73,7 +73,7 @@ struct MakeTheModeQuestion: Equatable, Codable, Sendable {
 
     func isRight(_ tap: NeckSpot) -> Bool { places.contains(tap) }
 
-    /// What *Hear it* plays: the scale, then the mode, on the same root.
+    /// What *Hear it* plays: the scale, then the mode, over an organ that holds their root (ADR 0418 D7).
     var sound: GuitarPhrase { QuizSound.scale(scale, thenMode: mode, root: root) }
 
     /// Major for a mode with a major 3rd, natural minor for the others.

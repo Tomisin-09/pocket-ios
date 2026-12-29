@@ -291,8 +291,8 @@ speed can be slowed down here, and a tapped note plays at that speed too. To hea
 the play button at the start of the strip plays the whole
 loop at that speed, ringing each note as it goes by; on Fret & string, where you placed each
 note also lights up on the neck as it plays, moving the way you played it: a bend glides up to where it
-lands, and back down if you released it, a pre-bend lights where it's heard, vibrato shakes, a hammer-on or pull-off lights where it started and snaps across, and a slide
-travels along the string. With Reduce Motion each only fades in. Tap a note to stop and hear it.
+lands, and back down if you released it, a pre-bend lights where it's heard, vibrato shakes, a hammer-on or pull-off lights where it started and snaps across, a slide
+travels along the string, and a slide off runs along it and goes out. With Reduce Motion each only fades in. Tap a note to stop and hear it.
 
 `Repeat`, the loop arrow after − and +, plays the note you're naming the way tapping it does, again and
 again, with a gap as long as what it played, 1.4 seconds at least, for you to play it back in. Name a
@@ -330,23 +330,30 @@ own string, *Move them up 1*; a note that would fall off the neck is named there
 again. `Leave them` keeps them as they are. Under the neck, `Into it` says how you got to the note: `Picked`,
 `Hammer-on`, `Pull-off` or `Slide`, and after a bent note, `Release`. A quick hammer-on or slide can sound like one note or two, so it
 goes however you tapped it. If you heard two notes and tapped twice, the join comes from the note
-before when it's on the same string, and the line under the choices names it. If you heard one note
-and tapped once, pick how it started and tap the fret it started on (the frets it can't have come from
+before when it's on the same string, and the line under the choices names it. The note before can be a
+chord: if one string was hammered while the rest rang on, place only that string on the second tap. Place
+one that was still ringing and the line says so, with a link that takes it out, *Take G9 out*. If you heard
+one note and tapped once, pick how it started and tap the fret it started on (the frets it can't have come from
 fade out); a slide can also come in from nowhere, `From below` or `From above`. In a chord, a hammer-on
 or pull-off moves one note: tap the fret it started on, on that note's string, and the rest of the chord
 is held, so a B string hammered from the barre writes *5h7* while the other strings ring. The start is
-always the fret you tap, whether that's the barre or the middle finger of an m7. If the whole chord moved,
-`The whole chord moved?` under it moves every note as many frets. A slide moves the whole chord: tap
-where one of its notes started and the rest follow. `Heard as one note?` moves a join from the note
-before into the note. `Bend` and `~ Vibrato` mark the note itself. Once a note is bent, `Pre-bend`
+always the fret you tap, whether that's the barre or the middle finger of an m7. If a second string moved
+with it, `Another string too?` waits for where that one started, so a G and B barred at 9 can hammer to 11
+and 10. If the whole chord moved the same distance, `The whole chord moved?` moves every note as many
+frets. A slide moves the whole chord: tap where one of its notes started and the rest follow.
+`Heard as one note?` moves a join from the note before into the note. On a chord it's `Heard as one?`, and
+asks for one string at a time.
+`Bend`, `~ Vibrato` and `Slide off` mark the note itself. Once a note is bent, `Pre-bend`
 and `Release` say how: `Pre-bend` if you pushed the string before you picked it, `Release` if you let it
 back down before the next note, and both for a pre-bend let down. A bend held and then let down as a
 note of its own is two taps: on the second, `Release` under `Into it` puts it where the bend was, and
 the line under the choices names the bent note it comes down from. A bend changes the note, so a bent
 note reads as the note it reaches, as a note with a quick start does, and a released bend as the fret
-it comes back to. The marks go into the tab the usual way, the same however you tapped them: *7b9*,
-*7b9r7*, *7pb9*, *7~*, *5h7*, *8/10*, */10*, and a bend released on its own tap writes *7b9r7* across
-the two. Turn on
+it comes back to. A `¼` bend is a small curl that stops short of the next fret, so the note keeps its own
+name. `Slide off` is for a note you leave by sliding away to nowhere, `Down` the neck or `Up` it. In a chord
+every fretted string goes, and the next note can't be joined to it. The marks go into the tab the usual way,
+the same however you tapped them: *7b9*, *7b9r7*, *7pb9*, *7b¼*, *7~*, *5h7*, *8/10*, */10*, *7/* and *7\\*,
+and a bend released on its own tap writes *7b9r7* across the two. Turn on
 `Chords` to place more than one note: one per string, as in My chords, so a double-stop, a triad and a
 full chord are the same taps. The neck names what you placed, a chord such as *Am/C* or, for two notes
 that aren't one, the interval between them. A **muted note**, struck with no pitch, is the ✕ beside each

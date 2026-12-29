@@ -9,7 +9,7 @@ typealias DrillDraft = NoteRowDraft<DrillContent>
 /// reads them, a rest as `nil`, each slot's length and whether it's tied (ADR 0341), and how many go to a
 /// beat. One note a slot, since a drill plays one at a time (0065 T4): the shared editor's chords, ✕s and
 /// lead-ins have nowhere to go in a `FretNote`, so the rules here keep them out. A bend and vibrato do (D6,
-/// `FretNote+Marks`).
+/// `FretNote+Marks`), and so does a slide off the end (ADR 0420 D4).
 ///
 /// It's the editor's side of a `FretboardDrill`. `init(drill:legato:beatsPerBar:)` reads one in and
 /// `FretboardDrill.drawn(_:legato:beatsPerBar:)` writes one back. Pure and SwiftUI-free.
@@ -58,16 +58,18 @@ struct DrillContent: RhythmicRowContent {
 
     /// Whether the note at `index` can be held on from the slot before (ADR 0341 D4): both are notes, on the
     /// same string and fret. Such a note can never have a join into it, since a join needs another fret
-    /// (`NeckJoin.Blocker.sameFret`), so a tie and *Into it* never meet.
+    /// (`NeckJoin.Blocker.sameFret`), so a tie and *Into it* never meet. One that slid off isn't held on.
     static func canTie(_ index: Int, of labels: [PieceLabel?]) -> Bool {
         guard index > 0, labels.indices.contains(index),
               let note = labels[index]?.singleNote, let before = labels[index - 1]?.singleNote else { return false }
-        return note.string == before.string && note.fret == before.fret
+        return note.string == before.string && note.fret == before.fret && before.slideOff == nil
     }
 
-    /// The note `label` is, as a plain note at its string and fret: what *Tie* at the + holds on.
+    /// The note `label` is, as a plain note at its string and fret: what *Tie* at the + holds on. `nil` for a rest,
+    /// or one that slid off.
     static func held(_ label: PieceLabel?) -> PieceLabel? {
-        label?.singleNote.map { .fretted(string: $0.string, fret: $0.fret) }
+        guard let note = label?.singleNote, note.slideOff == nil else { return nil }
+        return .fretted(string: note.string, fret: note.fret)
     }
 
     /// Every slot at `twelfths`, and the rate with it, so an empty drawing starts at that rate.

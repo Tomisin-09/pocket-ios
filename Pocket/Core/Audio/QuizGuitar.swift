@@ -16,8 +16,8 @@ import Observation
 /// ADR 0381), and a guide from a puzzle's settings (`QuizGuidePlayer`, ADR 0418), each opened on the first tap rather
 /// than as its screen opens.
 ///
-/// A phrase can have an organ under it, holding one note (`GuitarPhrase.drone`, ADR 0418 D4), as Which scale?'s do: the
-/// metronome's drone, rendered beside the strings on the same timeline.
+/// A phrase can have an organ under it, holding one note (`GuitarPhrase.drone`, ADR 0418 D4 and D7), as Which scale?'s and
+/// Make the mode's do: the metronome's drone, rendered beside the strings on the same timeline.
 @MainActor
 @Observable
 final class QuizGuitar {

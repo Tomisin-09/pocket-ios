@@ -11,6 +11,7 @@ final class NeckEditorVoiceTests: XCTestCase {
         XCTAssertEqual(naming.asOneNote, "heard as one note")
         XCTAssertEqual(naming.asTwoNotes, "heard as two notes")
         XCTAssertEqual(naming.oneNoteOffer, "Heard as one note?")
+        XCTAssertEqual(naming.shapeOffer, "Heard as one?", "a chord hammered on, whose strings are told one at a time")
         XCTAssertEqual(naming.startedElsewhere, " Heard as one note that started elsewhere? Pick how.")
         XCTAssertEqual(naming.shapeStartedElsewhere, " Did any of its notes start elsewhere? Pick how.")
         XCTAssertEqual(naming.intoInfo, NamingInfo.into)
@@ -26,7 +27,7 @@ final class NeckEditorVoiceTests: XCTestCase {
 
     func testTheWriterNeverTalksAboutHearing() {
         let writing = NeckEditorVoice.writing
-        let said = [writing.asOneNote, writing.asTwoNotes, writing.oneNoteOffer,
+        let said = [writing.asOneNote, writing.asTwoNotes, writing.oneNoteOffer, writing.shapeOffer,
                     writing.startedElsewhere, writing.shapeStartedElsewhere, writing.intoInfo, writing.chordsInfo]
         for line in said {
             XCTAssertFalse(line.localizedCaseInsensitiveContains("heard"), line)

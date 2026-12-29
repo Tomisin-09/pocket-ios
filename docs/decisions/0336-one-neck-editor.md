@@ -28,6 +28,9 @@
   one editor drawn in two pieces for it. **D2**'s ↶ ↷ become the writer's bordered buttons. The guide moves
   onto the neck's row, with its key and scale on one sheet. **D7**'s inlays are left out beside a dot. The
   rest stands.
+- **Amended by:** ADR 0420 (Strings hammered apart, a quarter bend, and a slide off, 2026-12-28) — **D6**: a drill's note can also hold a
+  quarter bend and a slide off, as two more optional keys, drawn on the board while the note is played. The payload stays at version 1.
+  The rest stands.
 - **Relates to:** 0107 (the guide, kept exactly as it is) · 0234 D3, D4 (the numbered notes either side,
   reused) · 0230 (Into it, reused without its lead-ins) · 0231 (*Take note N out*, the writer's form of
   it reused) · 0288 (bend releases and pre-bends, slice 2) · 0293 (the stutter: D8 removes Draw your

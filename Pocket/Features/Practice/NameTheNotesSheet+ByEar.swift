@@ -96,9 +96,10 @@ extension NameTheNotesSheet {
     }
 
     /// ", G7 bent a whole step" when the placed note sounds bent, so the read name isn't a surprise. A
-    /// released bend lands back on its fret and is named by it (ADR 0288), so it has nothing to explain.
+    /// released bend lands back on its fret and is named by it (ADR 0288), so it has nothing to explain, and nor
+    /// has a quarter step, which reaches no other note.
     private func bentFrom(_ label: PieceLabel?) -> String {
-        guard let note = label?.singleNote, !note.releases, let words = note.bendWords else { return "" }
+        guard let note = label?.singleNote, note.bend > 0, !note.releases, let words = note.bendWords else { return "" }
         return ", \(fretText([FrettedNote(string: note.string, fret: note.fret)])) \(words)"
     }
 

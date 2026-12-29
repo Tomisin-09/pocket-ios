@@ -17,6 +17,10 @@
   and the rest of D6 stand.
 - **Amends:** ADR 0235 — **D3**: the writer's neck loses its *Where do you play it?* title too, since the
   neck is shared. The writer's ↶ ↷ stay where they were, above the neck. The rest of D3 stands.
+- **Amended by:** ADR 0420 (Strings hammered apart, a quarter bend, and a slide off, 2026-12-28) — **D1**: one tap still moves one
+  string, and *Another string too?* gives one more its own start, any distance. **D2**: *Moved into place as one?* is a slide's alone; a
+  hammered or pulled shape is told string by string (*Heard as one?*). *The whole chord moved?* stands, and so does D3. Two of the
+  parked pieces below are built there.
 - **Relates to:** 0227 D10 (joins between a single note and a shape stay out) · 0251 (the Legato drill
   works its joins out from the same rule, which this leaves alone) · 0225 (the tap is what was heard;
   nothing is detected) · 0070 (never grades)
@@ -89,7 +93,8 @@ again the way the note moved: one note picks its note again, a shape moving as o
 In `docs/backlog.md`, each with its reason:
 
 - **Several notes, each with its own start** (keep tapping, then Done). It's the most complicated piece
-  of the first mockup, and one note covers the cases Tomisin plays.
+  of the first mockup, and one note covers the cases Tomisin plays. *(Built 2026-12-28, ADR 0420 D1, without
+  the mode: one more tap for each string after the first.)*
 - **Trill.** Most of its cost is a new stored key, a tab mark, a drawing, a glow and a gesture, and the
   first mockup's frets were wrong. A chord trill can be written today as a hammer-on, then pull-offs and
   hammer-ons on single notes.
@@ -97,12 +102,15 @@ In `docs/backlog.md`, each with its reason:
   that was stored; nothing makes one.
 - **Working out the start from the barre.** It gets the minor-to-major hammer and the m7's middle
   finger wrong.
-- **Joins from a chord to a single note** were already out (0227 D10) and stay out.
+- **Joins from a chord to a single note** were already out (0227 D10) and stay out. *(Lifted 2026-12-28, ADR
+  0420 D2.)*
 
 ## Consequences
 
 - **A pull-off inside a chord now works both ways it's heard.** Heard as two (the usual): tap 1 is the
-  chord, tap 2 is the B alone, then *Pull-off*, which joins from the tap before. That already worked.
+  chord, tap 2 is the B alone, then *Pull-off*, which joins from the tap before. *(Corrected 2026-12-28: this
+  said it already worked. It didn't: the rule wanted the same strings on both taps, as the line above it
+  about 0227 D10 says. It does since ADR 0420 D2.)*
   Heard as one: the shape with the B where it lands, then *Pull-off*, then tap where it started.
 - **Older data reads as it did.** A shape whose notes all move as one is unchanged. Before this, a shape
   with one note's start and the rest without was tidied away, every start with it, so none was stored.

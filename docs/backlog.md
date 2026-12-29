@@ -337,7 +337,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   plan: Find the note, Which chord? and Numbers in a key, built on `pocket-558-new-puzzles`. Still open:
   whether the earlier puzzles' choices play after the answer (ADR 0378, Open): Hear the gap's do, by **ADR 0417**
   (2026-12-27), and the notes' names, Two notes' intervals and Which progression?'s four don't. Every puzzle has a
-  guide since **ADR 0418** (2026-12-27), and Which scale? climbs over an organ, in the puzzle and in its guide. The
+  guide since **ADR 0418** (2026-12-27), and Which scale? and Make the mode climb over an organ, in the puzzles and in their guides. The
   full UI suite runs on the branch before it merges, and the listing's *Nobody is marking you* and the
   site's lines are owed with the release. **Slice 4, save as exercise, built** on `pocket-559-save-puzzles-as-exercise` (2026-12-19) and decided by **ADR 0380**: New puzzles, *Edit puzzles*, rounds as runs, a block that waits for its Start, away sessions, the planner's rounds and the goal fix. Open there: 12 s a question, the away outline's *listening work*, and the block Done screen's *How clean did that feel?*. **Bass, decided 2026-12-19 (ADR 0378 D12, Tomisin's pick):** a bass player sees four
   strings and hears them on the guitar's bottom four at the same fret, an octave above a bass, so no
@@ -1393,9 +1393,9 @@ ADR 0252 lets a hammer-on or pull-off in a chord move one note, the one on the s
 rest held, and *The whole chord moved?* moves them all. Tomisin asked for *"back to basics, cheapest
 but most effective"* after a first mockup that did more. Parked, **not decided against**:
 
-- **Several notes, each with its own start** (keep tapping, then Done). The most complicated part of
-  the first mockup; one note covers the chords Tomisin plays. The rule already allows several moving
-  notes that share a join and a direction (`NeckJoin.leadInsFit`); only the gesture is missing.
+- ~~**Several notes, each with its own start** (keep tapping, then Done).~~ **DONE 2026-12-28** (`pocket-624`,
+  ADR 0420 D1): *Another string too?*, one more tap for each string after the first. The rule needed changing as
+  well as the gesture: it wanted strings that all moved to move the same number of frets.
 - **Trill.** Most of the cost is a new stored key, a tab mark, a drawing, a glow and a gesture. The
   first mockup's frets were wrong too: a chord trill runs between the barre and the chord note. Until
   then, write it as a hammer-on, then pull-offs and hammer-ons on single notes.
@@ -1404,7 +1404,16 @@ but most effective"* after a first mockup that did more. Parked, **not decided a
 - **Working out a start from the barre** instead of tapping it. It gets the minor-to-major hammer (a D
   shape barred at 5, its B going 6→7) and the m7's middle finger (Dm7 from the A string, B 6h8 / 8p6)
   wrong. Don't propose it without an answer for both.
-- **Joins from a chord to a single note** were already out under 0227 D10.
+- ~~**Joins from a chord to a single note** were already out under 0227 D10.~~ **DONE 2026-12-28** (ADR 0420 D2):
+  one string hammered, pulled or slid out of a chord that's still ringing. From one note into a chord stays out.
+
+## Technique marks still not there (noted 2026-12-28, ADR 0420)
+
+Put to Tomisin with the ones built that day, and not picked up or turned down:
+
+- **A hammer-on from nowhere**, a note tapped on by the fretting hand and never picked (`h7`).
+- **A slide into the first note in Draw your own.** Its notes have no start inside them (0336 D5), so it needs a field.
+- **Chords in Draw your own.** Its slots hold one note.
 
 ## The Legato template needs a review (parked 2026-10-04, ADR 0251)
 

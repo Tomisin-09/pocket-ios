@@ -23,12 +23,18 @@ enum JoinDirection: Equatable, Sendable {
 enum NeckJoin {
 
     /// Why the tap at `index` can't be joined to the one before, for the line under *Into it*, or `nil`
-    /// when it can. A join is valid only when the tap before is on the neck, on the same strings, with
-    /// every note moving the same way. A dead note has no fret to come from or go to (ADR 0262 D2): muted
-    /// strings beside notes ride along, and the join reads only the notes.
+    /// when it can. A join is valid only when the tap before is on the neck and had a note on each of this
+    /// tap's strings, every one of them moving the same way. The tap before can hold more: a chord rings on
+    /// while one of its strings is hammered (ADR 0420 D2). A dead note has no fret to come from or go to (ADR
+    /// 0262 D2): muted strings beside notes ride along, and the join reads only the notes.
     enum Blocker: Equatable {
         case notPlaced, muted, first, previousUnnamed, previousMuted, previousByEar, otherStrings, sameFret,
              mixedDirections
+        /// Some of its notes are where the tap before had them and the rest moved: still ringing, they aren't
+        /// this tap's, and played again it isn't a join.
+        case someStill
+        /// The tap before slid off to no fret, so there's none to come from (ADR 0420 D4).
+        case previousSlidOff
     }
 
     /// The way the notes moved from tap `index - 1` into tap `index`, when a join could go there.
@@ -56,17 +62,21 @@ enum NeckJoin {
         guard index > 0 else { return .blocked(.first) }
         guard let before = labels[index - 1] else { return .blocked(.previousUnnamed) }
         guard !before.isMuted else { return .blocked(.previousMuted) }
-        let previous = before.frettedNotes
-        guard !previous.isEmpty else { return .blocked(.previousByEar) }
-        guard previous.count == current.count, Set(previous.map(\.string)) == Set(current.map(\.string)) else {
-            return .blocked(.otherStrings)
-        }
-        let moves = current.map { note in
-            (note.fret - (previous.first { $0.string == note.string }?.fret ?? note.fret)).signum()
-        }
-        if moves.allSatisfy({ $0 == 0 }) { return .blocked(.sameFret) }
-        guard Set(moves).count == 1 else { return .blocked(.mixedDirections) }
-        return .joinable(moves[0] > 0 ? .upward : .downward)
+        guard !before.frettedNotes.isEmpty else { return .blocked(.previousByEar) }
+        return moved(current, from: before.frettedNotes)
+    }
+
+    /// Whether `current`'s notes each come from the one `previous` has on its string, all the same way.
+    private static func moved(_ current: [FrettedNote], from previous: [FrettedNote]) -> Outcome {
+        let sources = current.compactMap { note in previous.first { $0.string == note.string } }
+        guard sources.count == current.count else { return .blocked(.otherStrings) }
+        guard sources.allSatisfy({ $0.slideOff == nil }) else { return .blocked(.previousSlidOff) }
+        let moves = zip(current, sources).map { ($0.fret - $1.fret).signum() }
+        let ways = Set(moves).subtracting([0])
+        guard let way = ways.first else { return .blocked(.sameFret) }
+        guard ways.count == 1 else { return .blocked(.mixedDirections) }
+        guard !moves.contains(0) else { return .blocked(.someStill) }
+        return .joinable(way > 0 ? .upward : .downward)
     }
 
     /// The join into tap `index` as written (`h`, `p`, `/`, `\`, `r`), or `nil` when it has none or one
@@ -77,6 +87,18 @@ enum NeckJoin {
               !notes.contains(where: { $0.leadIn != nil }) else { return nil }
         if into == .release { return releases(into: index, of: labels) ? releaseMark : nil }
         return direction(into: index, of: labels)?.symbol(for: into)
+    }
+
+    /// The join into tap `index` as a tab writes it, string by string: on all of the tap's notes, since every one of them
+    /// moved, and for a release only on those whose bend comes down. The rest of the shape is held (ADR 0296 D4). Empty
+    /// when it has none.
+    static func tabMarks(into index: Int, of labels: [PieceLabel?]) -> [Int: String] {
+        guard let mark = symbol(into: index, of: labels), case .fretted(let notes, _, let into)? = labels[index] else {
+            return [:]
+        }
+        let bent = (labels[index - 1]?.frettedNotes ?? []).filter(\.isHeldBent).map(\.string)
+        let joined = notes.map(\.string).filter { into != .release || bent.contains($0) }
+        return Dictionary(joined.map { ($0, mark) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// The mark a release writes: `10b11r10` across two columns, as a release inside one tap writes it.
@@ -93,7 +115,8 @@ enum NeckJoin {
 
     /// Whether tap `index` can be where a bend held on the tap before comes back down (ADR 0296 D4): the
     /// tap before is on the neck, on the same strings and frets, with a note bent and held (a pre-bend
-    /// counts); this tap's notes are unbent and have no lead-in. In a shape the other notes are held.
+    /// counts, and one that slid off doesn't); this tap's notes are unbent and have no lead-in. In a shape
+    /// the other notes are held.
     static func releases(into index: Int, of labels: [PieceLabel?]) -> Bool {
         guard index > 0, labels.indices.contains(index), let current = labels[index]?.frettedNotes,
               !current.isEmpty, let previous = labels[index - 1]?.frettedNotes, !previous.isEmpty,
@@ -101,8 +124,8 @@ enum NeckJoin {
         let samePlaces = current.allSatisfy { note in
             previous.contains { $0.string == note.string && $0.fret == note.fret }
         }
-        let unbent = current.allSatisfy { $0.bend == 0 && $0.leadIn == nil }
-        return samePlaces && unbent && previous.contains { $0.bend > 0 && !$0.releases }
+        let unbent = current.allSatisfy { $0.bend == 0 && !$0.quarterBend && $0.leadIn == nil }
+        return samePlaces && unbent && previous.contains(where: \.isHeldBent)
     }
 
     /// Whether *Release* is offered on tap `index` (ADR 0296 D2): the tap before has a bent note on the
@@ -115,10 +138,11 @@ enum NeckJoin {
     /// The answers with every join that no longer fits dropped: when the note before moves, the join
     /// into this one can stop making sense, and it goes rather than claim a hammer-on that isn't one.
     /// Lead-ins go when they can't be played (`leadInsFit`). A note with a lead-in has no join from the
-    /// tap before as well; it was heard as one.
+    /// tap before as well; it was heard as one. A slide off an open string goes too: no finger is on it.
     static func tidied(_ labels: [PieceLabel?]) -> [PieceLabel?] {
         labels.indices.map { index in
             guard case .fretted(var notes, let muted, var into) = labels[index] else { return labels[index] }
+            for position in notes.indices where !notes[position].canSlideOff { notes[position].slideOff = nil }
             if notes.contains(where: { $0.leadIn != nil }), !leadInsFit(notes) {
                 for position in notes.indices { notes[position].leadIn = nil }
             }
@@ -136,15 +160,16 @@ extension NeckJoin {
 
     /// Whether a tap's lead-ins can be played. At least one note has one. The notes that move share one
     /// join and one direction, and each can be played into its fret; **the rest are held**, the way a
-    /// finger hammers inside a chord (ADR 0252 D1). When every note moves, they move the same number of
-    /// frets: a shape moving as one (0230 D6), the way a hand slides a double-stop.
+    /// finger hammers inside a chord (ADR 0252 D1). Hammered or pulled, each string can start at a fret of
+    /// its own, as a barred double-stop does (ADR 0420 D1). A slide where every note moves goes the same
+    /// number of frets: a shape moving as one (0230 D6), the way a hand slides it.
     static func leadInsFit(_ notes: [FrettedNote]) -> Bool {
         let moving = notes.filter { $0.leadIn != nil }
         guard let first = moving.first?.leadIn, let way = first.direction(into: moving[0].fret) else { return false }
         let shared = moving.allSatisfy { note in
             note.leadIn?.join == first.join && note.leadIn?.direction(into: note.fret) == way
         }
-        return shared && (moving.count < notes.count || movesAsOne(notes))
+        return shared && (first.join == .legato || moving.count < notes.count || movesAsOne(notes))
     }
 
     /// Whether every note has a lead-in, with the same join, from the same side and the same number of
@@ -157,14 +182,17 @@ extension NeckJoin {
 
     /// The notes with a start tapped at `string`, `fret` given to the note on that string alone, the rest
     /// held (ADR 0252 D1): the string tapped picks the note. `nil` when the tap isn't on their strings, or
-    /// the start can't be played (its own fret, off the neck). Any other note's start goes.
-    static func start(string: Int, fret: Int, of notes: [FrettedNote], join: Join) -> [FrettedNote]? {
+    /// the start can't be played (its own fret, off the neck). Any other note's start goes, unless it's
+    /// `keepingOthers` (ADR 0420 D1).
+    static func start(string: Int, fret: Int, of notes: [FrettedNote], join: Join,
+                      keepingOthers: Bool = false) -> [FrettedNote]? {
         guard let moving = notes.firstIndex(where: { $0.string == string }),
               LeadIn(from: .fret(fret), join: join).direction(into: notes[moving].fret) != nil else { return nil }
         var started = notes
-        for position in started.indices {
-            started[position].leadIn = position == moving ? LeadIn(from: .fret(fret), join: join) : nil
+        if !keepingOthers {
+            for position in started.indices { started[position].leadIn = nil }
         }
+        started[moving].leadIn = LeadIn(from: .fret(fret), join: join)
         return started
     }
 
@@ -255,11 +283,15 @@ struct LeadInRequest: Equatable, Sendable {
     /// the string tapped while the rest are held (ADR 0252 D1). A slide always moves them all: a hand
     /// slides the shape, a finger hammers.
     let together: Bool
+    /// The strings a tap can say the start of, the starts on the others kept (ADR 0420 D1): those with none,
+    /// for *Another string too?*, or those with one, to change it. `nil` takes any string, which moves alone.
+    let among: Set<Int>?
 
-    init(join: Join, direction: JoinDirection?, together: Bool = false) {
+    init(join: Join, direction: JoinDirection?, together: Bool = false, among: Set<Int>? = nil) {
         self.join = join
         self.direction = direction
         self.together = together || join == .slide
+        self.among = among
     }
 
     /// The choice it was asked for, lit while the neck waits.
@@ -337,8 +369,9 @@ extension NeckJoin {
     /// shape, every note moves as many frets and stays on the neck (`starts`); otherwise only the note on
     /// that string moves and the rest are held (`start`, 0252 D1), so another note can't dim the fret.
     static func started(string: Int, fret: Int, of notes: [FrettedNote], for request: LeadInRequest) -> [FrettedNote]? {
+        guard request.among?.contains(string) ?? true else { return nil }
         let started = request.together ? starts(string: string, fret: fret, of: notes, join: request.join)
-            : start(string: string, fret: fret, of: notes, join: request.join)
+            : start(string: string, fret: fret, of: notes, join: request.join, keepingOthers: request.among != nil)
         guard let started else { return nil }
         let fromTheSide = request.direction == nil || started.allSatisfy { note in
             note.leadIn.map { $0.direction(into: note.fret) == request.direction } ?? true

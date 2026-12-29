@@ -115,6 +115,53 @@ enum NeckEditing {
         return labels
     }
 
+    /// The way the marked note slides off, or `nil`: a shape's one way, whichever note is ringed.
+    static func slideOff(labels: [PieceLabel?], cursor: NeckCursor) -> SlideOff? {
+        let marked = cursor.marked(count: labels.count)
+        guard labels.indices.contains(marked) else { return nil }
+        return labels[marked]?.frettedNotes.compactMap(\.slideOff).first
+    }
+
+    /// Slide the marked note off, `way`, or take that off with `nil` (ADR 0420 D4). A hand slides the shape, so
+    /// in a chord every note with a finger on it goes, not the ringed one alone.
+    static func slideOff(_ way: SlideOff?, labels: [PieceLabel?], cursor: NeckCursor) -> [PieceLabel?] {
+        let marked = cursor.marked(count: labels.count)
+        guard labels.indices.contains(marked), case .fretted(var notes, let muted, let into) = labels[marked] else {
+            return labels
+        }
+        for position in notes.indices { notes[position].slideOff = notes[position].canSlideOff ? way : nil }
+        var labels = labels
+        labels[marked] = .fretted(notes, muted: muted, into: into)
+        return labels
+    }
+
+    /// The marked tap's notes that are where the tap before had them while the rest moved: a chord still ringing,
+    /// not this tap's (ADR 0420 D2). Empty unless that's what stops a join.
+    static func stillRinging(labels: [PieceLabel?], cursor: NeckCursor) -> [FrettedNote] {
+        let marked = cursor.marked(count: labels.count)
+        guard NeckJoin.blocker(into: marked, of: labels) == .someStill else { return [] }
+        let before = labels[marked - 1]?.frettedNotes ?? []
+        return (labels[marked]?.frettedNotes ?? []).filter { note in
+            before.contains { $0.string == note.string && $0.fret == note.fret }
+        }
+    }
+
+    /// *Take G9 out* (ADR 0420 D2): leave the marked tap only the notes that moved, so they can join from the tap
+    /// before. No change when none is still ringing.
+    static func takeOutStillRinging(labels: [PieceLabel?], cursor: NeckCursor) -> Edit {
+        let still = Set(stillRinging(labels: labels, cursor: cursor).map(\.string))
+        let marked = cursor.marked(count: labels.count)
+        guard !still.isEmpty, case .fretted(let notes, let muted, let into)? = labels[marked] else {
+            return Edit(labels: labels, cursor: cursor)
+        }
+        let moved = notes.filter { !still.contains($0.string) }
+        var labels = labels
+        var cursor = cursor
+        labels[marked] = .fretted(moved, muted: muted, into: into)
+        if !moved.contains(where: { $0.string == cursor.ringed }) { cursor.ringed = moved.last?.string }
+        return Edit(labels: labels, cursor: cursor)
+    }
+
     // MARK: - Into it (ADR 0230)
 
     /// Join from the tap before when it fits, else ask the neck for where the note started. Tapping the
@@ -157,7 +204,7 @@ enum NeckEditing {
     /// *Release* (ADR 0296 D3): the bend on the tap before comes down on tap `index`, which goes where the
     /// bend was, on the same strings and frets, unbent, whatever it held. Vibrato already on one of those
     /// notes stays. A bend that had its own release keeps the bend and loses the release, which is now
-    /// this tap's. No change when the tap before isn't bent.
+    /// this tap's, and one that slid off no longer does. No change when the tap before isn't bent.
     static func release(at index: Int, of labels: [PieceLabel?]) -> [PieceLabel?] {
         guard NeckJoin.canRelease(into: index, of: labels),
               case .fretted(var bent, let muted, let into)? = labels[index - 1] else { return labels }
@@ -166,7 +213,10 @@ enum NeckEditing {
             let shaking = current.contains { $0.string == note.string && $0.fret == note.fret && $0.vibrato }
             return FrettedNote(string: note.string, fret: note.fret, vibrato: shaking)
         }
-        for position in bent.indices { bent[position].releases = false }
+        for position in bent.indices {
+            bent[position].releases = false
+            bent[position].slideOff = nil
+        }
         var labels = labels
         labels[index - 1] = .fretted(bent, muted: muted, into: into)
         labels[index] = .fretted(landed, into: .release)
@@ -175,9 +225,9 @@ enum NeckEditing {
 
     /// A tap on the neck while *Into it* waits for a start: where the lead-in began, when it can be. In a
     /// shape, a hammer-on or pull-off moves the note on the string tapped and the rest are held (ADR 0252
-    /// D1), one tap and done; a slide, or a request to move the shape, moves every other note as many
-    /// frets. A tap on one of the tap's own notes gives up; any other is left alone, since the dimmed dots
-    /// say where to tap.
+    /// D1), one tap and done; asked for one string more, it keeps the starts there (0420 D1); a slide, or a
+    /// request to move the shape, moves every other note as many frets. A tap on one of the tap's own notes
+    /// gives up; any other is left alone, since the dimmed dots say where to tap.
     static func takeStart(string: Int, fret: Int, for request: LeadInRequest, labels: [PieceLabel?],
                           cursor: NeckCursor) -> Edit {
         let marked = cursor.marked(count: labels.count)

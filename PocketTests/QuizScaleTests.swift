@@ -171,10 +171,39 @@ final class QuizScaleTests: XCTestCase {
         XCTAssertTrue(question.isRight(spot(4, 8)))
         XCTAssertFalse(question.isRight(spot(5, 5)), "the root")
         XCTAssertFalse(question.answers(spot(1, 7)), "a fret that isn't in the shape only plays")
-        let picks = question.sound.picks
-        XCTAssertEqual(picks.count, 20, "the scale, then the mode")
-        XCTAssertEqual(QuizSound.nextScale, 3.4)
-        XCTAssertEqual(picks.filter { $0.time < 3.4 }.count, 10)
+    }
+
+    /// The scale, then the mode, on every root it's asked on, over one organ that holds their root from before the first note
+    /// until the last has rung (ADR 0418 D7). Neither has its root plucked under it, and nothing of the scale rings on into
+    /// the mode.
+    func testMakeTheModePlaysTheScaleThenTheModeOverAnOrgan() throws {
+        for mode in ScaleSet.toMake.scales {
+            for root in 0...11 {
+                let question = MakeTheModeQuestion(root: root, mode: mode, position: 1), name = "\(mode) on \(root)"
+                let sound = question.sound
+                let starts = [(question.scale, 0.5), (mode, 3.9)]
+                for (place, (scale, start)) in starts.enumerated() {
+                    let alone = QuizSound.scaleOverADrone(scale, root: root).picks
+                    let heard = sound.picks.dropFirst(place * 8).prefix(8)
+                    XCTAssertEqual(heard.map(\.spot), alone.map(\.spot), "\(name): as Which scale? plays \(scale)")
+                    XCTAssertEqual(heard.map(\.share), alone.map(\.share), name)
+                    for (step, pick) in heard.enumerated() {
+                        XCTAssertEqual(pick.time, start + 0.3 * Double(step), accuracy: 1e-9, name)
+                    }
+                }
+                XCTAssertEqual(sound.picks.count, 16, "\(name): eight notes and eight, and no root under them")
+                let organ = try XCTUnwrap(sound.drone, name)
+                XCTAssertEqual(organ.pitchClass, root, name)
+                let last = try XCTUnwrap(sound.picks.last)
+                let rings = QuizGuitarScore.ringSeconds(midi: try XCTUnwrap(GuitarPhrase.midi(last.spot)))
+                XCTAssertEqual(organ.seconds, last.time + rings, accuracy: 1e-9, "\(name): until the last has rung")
+                let top = sound.picks[7].spot.string, opens = sound.picks[8].spot.string
+                XCTAssertNotEqual(top, opens, name)
+                XCTAssertTrue(sound.lifts.contains { abs($0.time - 3.9) < 1e-9 && $0.strings.contains(top) },
+                              "\(name): the scale's last note rings on under the mode")
+                XCTAssertFalse(sound.lifts.contains { abs($0.time - 3.9) < 1e-9 && $0.strings.contains(opens) }, name)
+            }
+        }
     }
 
     func testMakeTheModeAsksThosePickedInTheShapesPickedNeverTheSameTwiceRunning() {

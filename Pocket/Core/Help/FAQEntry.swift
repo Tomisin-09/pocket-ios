@@ -203,15 +203,17 @@ extension FAQEntry {
 
         // MARK: Naming notes & tabs
         // Name the notes and My tabs share one neck editor (ADR 0235 D3), so these answer both. Tap counts
-        // follow ADR 0230 D1 (heard as one, one tap); bend shapes follow ADR 0288, and a bend let down on a
-        // tap of its own, Release under Into it, ADR 0296. The controls are quoted
-        // as they read: *Into it*, *Bend*, *Release*, *Pre-bend*, *Take note … out*. Every tab example in
+        // follow ADR 0230 D1 (heard as one, one tap), and a chord's strings ADR 0420 D1; bend shapes follow ADR
+        // 0288, and a bend let down on a tap of its own, Release under Into it, ADR 0296. The controls are quoted
+        // as they read: *Into it*, *Another string too?*, *Bend*, *Release*, *Pre-bend*, *Take note … out*. Every tab example in
         // the letters answer is pinned to what `TabLine.cell` writes (`FAQEntryTests`).
         .init(question: "Do I tap a hammer-on, slide or bend once or twice?",
               answer: "Tap what you hear. A quick hammer-on, pull-off or slide can sound like one note "
                 + "or two. Heard as two, tap twice, and pick the move under Into it on the second: it "
                 + "joins from the note before. Heard as one, tap once, pick the move, then tap the fret "
-                + "it started on. The tab writes it the same either way.\n\nA bend works the same way. "
+                + "it started on. The tab writes it the same either way.\n\nTwo strings hammered or pulled "
+                + "together work like that too. Heard as one, tap where the first string started, then "
+                + "choose Another string too? and tap where the second did.\n\nA bend works the same way. "
                 + "Tap once where the string was picked, and choose its size under Bend, with Pre-bend "
                 + "on if the string was pushed before it was picked. Let straight back down, it's still "
                 + "one note: turn on Release. Held, then let down as a note of its own, tap that too, "
@@ -231,9 +233,10 @@ extension FAQEntry {
                 + "is played:\n\n"
                 + "h · hammer-on: 5h7\n"
                 + "p · pull-off: 7p5\n"
-                + "/ · slide up: 5/7, or /7 slid in from below\n"
-                + "\\ · slide down: 7\\5, or \\5 slid in from above\n"
+                + "/ · slide up: 5/7, /7 slid in from below, or 7/ slid off up the neck\n"
+                + "\\ · slide down: 7\\5, \\5 slid in from above, or 7\\ slid off down the neck\n"
                 + "b · bend: 5b7 is fret 5 bent up to fret 7's pitch, a whole step\n"
+                + "b¼ · quarter bend, a small curl that stops short of the next fret: 5b¼\n"
                 + "r · release, back down to the fret: 5b7r5\n"
                 + "pb · pre-bend, bent before it's picked: 5pb7, or 5pb7r5 let down\n"
                 + "~ · vibrato: 7~\n"

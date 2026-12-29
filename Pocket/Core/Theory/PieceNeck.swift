@@ -97,9 +97,7 @@ enum PieceNeck {
         default:
             break
         }
-        if let bend = note.bendWords { words.append(bend) }
-        if note.vibrato { words.append("with vibrato") }
-        return words.joined(separator: ", ")
+        return (words + note.marksWords).joined(separator: ", ")
     }
 
     /// A dead note in words, never "multiplication x" (ADR 0262 D4): *"A string, muted"*, *"Muted, 3

@@ -50,8 +50,9 @@ final class QuizSoundTests: XCTestCase {
                        GuitarPhrase.progression([LoopChord(letter: 4), LoopChord(letter: 1)]))
     }
 
-    /// Everything Make the mode can ask, on both necks: the scale is heard, and then the mode, on the same root. The
-    /// common shape of E Dorian or D Mixolydian hasn't the whole octave by the 12th fret, so those climb in another.
+    /// Everything Make the mode can ask, on both necks: the scale climbs and then the mode does, from the same root, over
+    /// one organ that holds it (ADR 0418 D7). The common shape of E Dorian or D Mixolydian hasn't the whole octave by the
+    /// 12th fret, so those climb in another.
     func testEveryModeQuestionPlaysTheScaleAndThenTheMode() {
         var roots = Set<Int>()
         for instrument in [Instrument.guitar, .bass] {
@@ -60,16 +61,14 @@ final class QuizSoundTests: XCTestCase {
                     MakeTheModeQuestion.questions(mode, $0, on: instrument)
                 }) {
                     let picks = question.sound.picks.sorted { $0.time < $1.time }
-                    XCTAssertEqual(picks.count, 20, "\(mode) on \(question.root): each the root twice, and eight notes")
-                    XCTAssertNil(question.sound.drone, "only Which scale? has the organ (ADR 0418 D4)")
-                    for (scale, half) in [(question.scale, picks.prefix(10)), (mode, picks.suffix(10))] {
+                    XCTAssertEqual(picks.count, 16, "\(mode) on \(question.root): eight notes each")
+                    XCTAssertEqual(question.sound.drone?.pitchClass, question.root, "\(mode): the organ holds the root")
+                    for (scale, half) in [(question.scale, picks.prefix(8)), (mode, picks.suffix(8))] {
                         let notes = half.compactMap { GuitarPhrase.midi($0.spot) }
-                        let low = notes.min() ?? 0
+                        let low = notes.first ?? 0
                         XCTAssertEqual(low % 12, question.root)
-                        XCTAssertEqual(notes.filter { $0 != low }.map { $0 - low - 12 }, scale.intervals + [12],
+                        XCTAssertEqual(notes.map { $0 - low }, scale.intervals + [12],
                                        "\(scale) on \(question.root) isn't what's heard")
-                        XCTAssertEqual(half.filter { $0.spot.string == 5 }.count, 2,
-                                       "\(scale) on \(question.root): a note of the climb cuts the root off")
                     }
                     roots.insert(question.root)
                 }

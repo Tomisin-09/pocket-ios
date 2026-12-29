@@ -13,14 +13,16 @@
   The second drew all fourteen. Thirteen came back *Like this*, and one changed. Which scale?: *"I like it but I think the scales should
   be played over an organ drone (middle register) instead of a note"*. On 2026-12-28 I asked whether the puzzle itself should have the
   organ too: *"yeah the which scale puzzle should also use the organ"* (D4). The calls marked **mine** were made while building, for
-  Tomisin to confirm or overturn. Built on `pocket-622-one-puzzle-unless-mixing`, after ADR 0417.
+  Tomisin to confirm or overturn. Built on `pocket-622-one-puzzle-unless-mixing`, after ADR 0417. **D7 was added on 2026-12-28**, after
+  Tomisin had played it: *"I realised that make the mode puzzle uses a note as a reference instead of a drone in the info sheet and
+  puzzle, could we fix this too?"* Built on `pocket-624-a-tick-for-a-clean-round`.
 - **Date:** 2026-12-27
 - **Amends:** ADR 0378 — **What stays out**: *No supporting pages* goes. The fretboard page that line was about stays dropped. A guide
-  belongs to one puzzle and is reached from it. **D6**: one puzzle has a sound that isn't the recorded guitar's. Which scale? climbs
-  over the metronome's organ (D4 here). **D9**: Name the note's guide is free with it, and the other thirteen are the plan with theirs
+  belongs to one puzzle and is reached from it. **D6**: two puzzles have a sound that isn't the recorded guitar's. Which scale? climbs
+  over the metronome's organ (D4 here), and so do Make the mode's two scales (D7 here). **D9**: Name the note's guide is free with it, and the other thirteen are the plan with theirs
   (D5 here).
-- **Amends:** ADR 0404 — **D6**: in Which scale? an organ holds the root under the scale, where the guitar plucked it twice (D4 here).
-  Make the mode still plucks its root.
+- **Amends:** ADR 0404 — **D6**: in Which scale? and Make the mode an organ holds the root under the scale, where the guitar plucked it
+  twice (D4 and D7 here).
 - **Amends:** ADR 0094 — **T6**: a page may say why something works, in prose, where it's the same words for everyone and written by us.
   What stays deferred is the coach: AI, or anything that adapts to the player. A guide does neither.
 - **Amends:** ADR 0417 — **Not decided here**: the guides are decided.
@@ -87,9 +89,18 @@ A guide goes with its puzzle: Name the note's is free, and the other thirteen ar
 Tips say things like *a 5th is two frets up* and *any of them is right*, and a player will act on them. Each one is tested against every
 question its puzzle can ask, on a guitar and on a bass. A tip that's true most of the time says *usually* or isn't there.
 
+### D7 — Make the mode has the organ too, in the puzzle and in its guide (2026-12-28)
+
+It was the one scale puzzle still plucking its root, and a plucked root dies away under the notes it's there to be heard against.
+
+- **One organ under both.** It comes in before the scale and holds on until the mode's last note has rung, so the root never stops
+  between them and only the note that moves is different.
+- **The timing is as it was:** the mode starts 3.4 s after the scale, first note to first note. The organ needs no second lead-in.
+- **The guide moves its note as the mode's first note is picked.** Its two buttons, for the scale alone and the mode alone, have the organ
+  as well.
+
 ## Not decided here
 
-- **An organ under Make the mode.** Its scale and its mode still climb over a plucked root, in the puzzle and in its guide.
 - **The other puzzles' choices after the answer** (0378, Open; 0417).
 
 ## Alternatives not taken
@@ -105,7 +116,8 @@ question its puzzle can ask, on a guitar and on a bass. A tip that's true most o
 
 - `QuizGuide` holds the words, pure, and `QuizGuideShapes` what's shown and played, from the puzzles' own types. A puzzle whose shapes or
   answers change fails `QuizGuideFactsTests` where its guide no longer tells the truth.
-- `QuizGuitar` can hold one note of the metronome's drone under a phrase (`GuitarPhrase.drone`). `DroneSchedule` gains `hold` and
+- `QuizGuitar` can hold one note of the metronome's drone under a phrase (`GuitarPhrase.drone`). Nothing plucks a scale's root any more, so
+  `QuizSound` has one way to play a scale over its root, and Make the mode's is two of them (D7). `DroneSchedule` gains `hold` and
   `release`, for a drone with no downbeats to come in on.
 - The settings sheet has a button at its top left, so the manual's picture of it needs taking again, with one of a guide.
 
@@ -122,7 +134,9 @@ question its puzzle can ask, on a guitar and on a bass. A tip that's true most o
   below the notes, and the loudest moment is −7.5 dBFS. The tests keep measuring eighteen of the 84: the seven on A, and one on each of
   the other roots.
 - `QuizScaleTests`, `QuizScaleModelTests`: the puzzle's scale climbs over an organ on its own root, for as long whichever scale it is.
-  In a round the organ goes on under the answer, and the next question's is on that question's root.
+  In a round the organ goes on under the answer, and the next question's is on that question's root. Make the mode's two scales are the
+  ones Which scale? plays, on every root, over one organ that lasts until the mode's last note has rung (D7), and `QuizDroneRenderTests`
+  hears no dip between them.
 - `QuizGuidePlayerTests`: a guide that's only read never takes the sound. What's lit follows what's heard, and goes out when it ends or
   is stopped. A round's guitar is stopped and left open. Leave as the organ fades and it's heard to its end.
 - `QuizRoundModelTests`: opening a guide quiets the round and puts out what was lit.

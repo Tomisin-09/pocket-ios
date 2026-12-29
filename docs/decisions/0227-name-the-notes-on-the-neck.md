@@ -63,6 +63,10 @@
   quality can follow in either order, and the player moves on. *A progression needs a second tap only
   when the kind changes* is withdrawn. The kind still stays selected, *Muted* still moves on, and a kind
   tap still never does.
+- **Amended by:** ADR 0420 (Strings hammered apart, a quarter bend, and a slide off, 2026-12-28) — **D5**: a tap can be joined to one
+  before it that holds more strings, and a bend can be a quarter step (`7b¼`). **D9**: two more optional keys, `quarterBend` and
+  `slideOff`. **D10**: a slide out to nowhere (`7\`, `7/`) is lifted, and so is a join from a shape to one of its own strings. A join
+  from a single note into a shape stays out, with the rest of D10.
 - **Relates to:** 0094 T2b (the call-and-response this takes out of Name the notes) · 0097 (Hear, the
   synth withdrawn here, and D4.3, the route back) · 0093 (the chord namer that names a shape) · 0095
   (My chords, whose one-note-per-string rule the Chords switch follows) · 0065 (exercise templates, whose scales editor
@@ -261,8 +265,9 @@ Each tap has **one** answer. The two sheets give it at two levels of detail, and
 - **Never detected, never suggested.** Every fret, mark and name is the player's.
 - **Marks with no note at one end**: slides from or to nowhere (`/7`, `7\`), bend releases (`7b9r7`)
   and pre-bends. *(Amended by 0230: a slide into a note from nowhere, `/7`, is lifted. The rest stays
-  out.)*
-- **Joins between a single note and a shape**, or between shapes on different strings.
+  out. Bend releases and pre-bends lifted by 0288, a slide out to nowhere by 0420.)*
+- **Joins between a single note and a shape**, or between shapes on different strings. *(Amended by 0420: one
+  string of a shape can be joined from it. Into a shape, from fewer strings, stays out.)*
 - **Harmonics, tapping, palm muting, rakes.** The Journal text still carries them.
 - **A scale shape behind the neck.** Shown before the answer, it's a hint.
 

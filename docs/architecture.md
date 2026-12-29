@@ -591,7 +591,7 @@ the app reaches the background (`closesWhenUnseen`) and when an `AudioInterrupti
 - `ChordHearButton`, which strums a guitar voicing (`GuitarPhrase.shape`) and sounds a bass one through
   `ToneEngine`.
 
-**An organ can hold a note under a phrase** (ADR 0418 D4), for *Which scale?* and its guide. `GuitarPhrase.drone` names the
+**An organ can hold a note under a phrase** (ADR 0418 D4 and D7), for *Which scale?*, *Make the mode* and their guides. `GuitarPhrase.drone` names the
 note and how long it's held. `QuizGuitar` has a `DroneVoice` and a `DroneFeed` beside its strings, on the same engine and
 timeline, and `DroneFeed.hold(_:from:for:renderer:)` places the drone on the sample the phrase starts on. There are no
 downbeats here, so `DroneSchedule.hold` brings a loop in where it's told and lets it go over 0.6 s at the end. The same loop
@@ -1195,8 +1195,8 @@ root. The pieces, from the audio up:
   the same state, with no clock of its own, and never scrolls to follow (*Watch it on the neck*'s does,
   below). Since ADR 0234 D5 the glow
   moves the way the note was played: the pure `HaloMotion` (`Core/Theory`) reads the note and the one
-  before it (a lead-in or join first, then a bend by its shape, ADR 0288, then vibrato, else a pop; a
-  release from the tap before, ADR 0296, glides down from the bent pitch), and
+  before it (a lead-in or join first, then a bend by its shape, ADR 0288, then a slide off, ADR 0420, then
+  vibrato, else a pop; a release from the tap before, ADR 0296, glides down from the bent pitch), and
   `HeardGlows` animates
   it with `keyframeAnimator` in `FretNeckBoard`'s `beneath` slot, under the dots; Reduce Motion fades
   only.
@@ -1245,9 +1245,10 @@ root. The pieces, from the audio up:
     board and its guide (`NeckGuide`, marked on the empty spots). Its row is `FretboardDrillEditor+Row`,
     its rules the pure `DrillDraft` = `NoteRowDraft<DrillContent>`; a drawn join is stored in
     `FretNote.technique`, and in a Legato drill one the automatic rule would make is left to the rule.
-    A drawn bend and vibrato are optional `FretNote` keys (`FretNote+Marks`, read through `fretted`); the
-    walking board draws them on the note being played (`BendCue`), with the painter the editors' neck
-    uses (`BendMarks`), and plots one dot per string and fret (`plottedPositions` keys by `position`).
+    A drawn bend, vibrato and slide off are optional `FretNote` keys (`FretNote+Marks`, read through `fretted`);
+    the walking board draws them on the note being played (`BendCue`, and `SlideCue` for the slide off), with
+    the painter the editors' neck uses (`BendMarks`), and plots one dot per string and fret
+    (`plottedPositions` keys by `position`).
   - Since slice 3 the editor asks `FretNeckBoard` for its `.guitar` look: `NeckWood`, a `Canvas` under
     the rows in the board's coordinates (opaque board from the nut, wires, inlays, strings by thickness),
     and spots on it drawn by `NeckSpotDot`'s `surface` (`.wood`: a bare name on a patch of wood, a dot on
@@ -1337,12 +1338,17 @@ root. The pieces, from the audio up:
   kind decodes as an unnamed tap. Notes on the neck are `FrettedNote`s (highest-first string, fret, and
   since ADR 0227 D9 an optional `bend` and `vibrato`, and since ADR 0230 an optional `leadIn`: a start
   fret or from below/above, and its join, for a note heard as one, on every note of a shape moving as
-  one, and since ADR 0288 a bend's shape: a released bend's size under `release` instead of `bend`, so an
+  one or, hammered or pulled, on each string from a fret of its own (ADR 0420), and since ADR 0288 a
+  bend's shape: a released bend's size under `release` instead of `bend`, so an
   older build reads it as the fret it lands on, and an optional `preBend`; `FrettedNote+Bend` reads the
-  two as one `BendShape` for the tab, the words, the glow and the drawing) with an optional `into` join; one
+  two as one `BendShape` for the tab, the words, the glow and the drawing; since ADR 0420 a `quarterBend`,
+  which isn't a size of `bend`, and a `slideOff`, `down` or `up`, both of which an older build drops) with an
+  optional `into` join; one
   note is written as 0225's `fret` kind with the marks as optional keys, so an older build keeps the fret and drops the
   marks, and two or more as a `shape`, which an older build reads as unnamed. `NeckJoin` holds the join
-  rule (same strings, every note moving one way; the direction picks h/p or / \ and is never stored).
+  rule (each note from one on its own string in the tap before, which can hold more, since a chord rings on
+  while one string is hammered, ADR 0420 D2; every note moving one way; the direction picks h/p or / \ and is
+  never stored). What *Into it* says about a start is the pure `LeadInWords`.
   Since ADR 0296 `into` can also be `release`, a bend held on the tap before let down on this one, which
   fits on the same strings and frets instead (`NeckJoin.releases`); `NeckJoin.fits` answers for every
   join, and an older build reads `release` as no join (`PieceLabel.join(in:)`).

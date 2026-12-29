@@ -59,7 +59,7 @@ extension NoteRowDraft where Content: RhythmicRowContent {
     }
 
     /// Whether *Tie* can act (ADR 0341 D4): on a picked note that's tied already or could be (`canTie`); at
-    /// the +, when there's a note just before it to hold on.
+    /// the +, when there's a note just before it to hold on, one that didn't slide off (ADR 0420 D4).
     var canTie: Bool {
         if let note = selected { return content.ties[note] || Content.canTie(note, of: content.labels) }
         return slot > 0 && Content.held(content.labels[slot - 1]) != nil

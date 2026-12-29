@@ -66,8 +66,10 @@
   *Every choice playing after the answer* is decided for Hear the gap, whose intervals play. The rest stands.
 - **Amended by:** ADR 0418 (2026-12-27) — **What stays out**: *No supporting pages* goes. Every puzzle has a guide, tips and then the
   theory, from an ⓘ in its settings and on its answers. The fretboard page stays dropped. **D6**: Which scale? climbs over the
-  metronome's organ, in the puzzle and in its guide. Everything else is still the recorded guitar. **D9**: Name the note's guide is
+  metronome's organ, in the puzzle and in its guide, and since 2026-12-28 so does Make the mode. Everything else is still the recorded guitar. **D9**: Name the note's guide is
   free with it. The rest stands.
+- **Amended by:** ADR 0419 (2026-12-28) — **D5**: the end of a round with every answer right has a big tick where the missed ones would
+  be. Nothing more is kept. The rest stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

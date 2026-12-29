@@ -97,8 +97,10 @@ enum ReceivedToolkitBuilder {
         return (note["notes"]?.items ?? [note]).allSatisfy { one in
             let sizes = [one["bend"], one["release"]].map { $0 ?? .null }
             let leadIn = one["leadIn"] ?? .null
+            let slideOff = one["slideOff"] ?? .null
             return sizes.allSatisfy { $0 == .null || FrettedNote.bends.map(JSONValue.integer).contains($0) }
                 && (leadIn == .null || reads(leadIn, as: LeadIn.self))
+                && (slideOff == .null || SlideOff(rawValue: slideOff.word ?? "") != nil)
         }
     }
 

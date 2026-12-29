@@ -202,6 +202,8 @@ The end says how many you got right, once. Under it are the ones you missed, up 
 a play button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
 how many slow answers come back too.
 
+Get every one right and there's a big green tick in their place.
+
 **Try these 4**, or however many you missed, asks only those again, straight away. One you get right there still
 comes back later, since you've only just seen its answer. **Another round** asks a new round from the same
 puzzles, and **Done** goes back to the list.

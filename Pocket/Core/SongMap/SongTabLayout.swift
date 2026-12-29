@@ -177,8 +177,10 @@ enum SongTabLayout {
         }
         let muted = (labels[index]?.mutedStrings ?? []).filter { openMidi.indices.contains($0) }
         guard !notes.isEmpty || !muted.isEmpty else { return nil }
-        let join = NeckJoin.symbol(into: index, of: labels) ?? ""
-        let fretted = notes.map { SongTab.FretCell(string: $0.string, text: join + TabLine.cell($0)) }
+        let joins = NeckJoin.tabMarks(into: index, of: labels)
+        let fretted = notes.map {
+            SongTab.FretCell(string: $0.string, text: (joins[$0.string] ?? "") + TabLine.cell($0))
+        }
         let dead = muted.map { SongTab.FretCell(string: $0, text: PieceLabel.mutedTab) }
         return (fretted + dead).sorted { $0.string < $1.string }
     }
