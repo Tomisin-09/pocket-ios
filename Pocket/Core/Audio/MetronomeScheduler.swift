@@ -354,7 +354,9 @@ final class MetronomeScheduler: @unchecked Sendable {
             chordsFeed.fill(renderer: chordsRenderer, render: render, offset: droneOffset, beats: fill.beats)
         }
         if let drumsRenderer, drumsFeed.schedule != nil {
-            drumsFeed.fill(renderer: drumsRenderer, render: render, offset: droneOffset, beats: fill.beats)
+            // After the chords, whose bar a fill waits for (ADR 0426 D3).
+            let beats = chordsFeed.schedule?.marking(fill.beats) ?? fill.beats
+            drumsFeed.fill(renderer: drumsRenderer, render: render, offset: droneOffset, beats: beats)
         }
         if let notesRenderer, notesFeed.schedule != nil {
             notesFeed.fill(renderer: notesRenderer, render: render, offset: droneOffset, beats: fill.beats)

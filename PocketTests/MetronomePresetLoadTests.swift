@@ -12,7 +12,8 @@ final class MetronomePresetLoadTests: XCTestCase {
         AppSettings.Key.clickLevel, AppSettings.Key.droneOn, AppSettings.Key.droneKey, AppSettings.Key.droneSound,
         AppSettings.Key.droneVoicing, AppSettings.Key.droneRegister, AppSettings.Key.droneLevel,
         AppSettings.Key.droneFollowsChords, AppSettings.Key.chordsOn, AppSettings.Key.chordsLevel,
-        AppSettings.Key.chordsLoop, AppSettings.Key.grooveOn, AppSettings.Key.grooveLevel, AppSettings.Key.groove
+        AppSettings.Key.chordsLoop, AppSettings.Key.grooveOn, AppSettings.Key.grooveLevel, AppSettings.Key.groove,
+        AppSettings.Key.grooveFills
     ]
 
     private func keepingTheBand(_ body: () throws -> Void) rethrows {
@@ -48,7 +49,7 @@ final class MetronomePresetLoadTests: XCTestCase {
         chords.loop.setChord(nil, atBar: 2)
         chords.loop.sound = .guitar
         return BandSetup(clickOn: false, clickLevel: 0.6, drone: drone, chords: chords,
-                         groove: GrooveSettings(isOn: true, level: 0.7, groove: .jazz))
+                         groove: GrooveSettings(isOn: true, level: 0.7, groove: .jazz, fills: true))
     }
 
     private func setting(_ band: BandSetup?) throws -> MetronomePresetSetting {

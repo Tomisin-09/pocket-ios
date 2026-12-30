@@ -1,7 +1,7 @@
 import Foundation
 
-/// The drums as the player set them (ADR 0361 D9): on or off, the level, and the groove. App settings,
-/// like the chords', so the metronome opens as it was left. Pure.
+/// The drums as the player set them (ADR 0361 D9): on or off, the level, the groove, and whether it plays its fill. App
+/// settings, like the chords', so the metronome opens as it was left. Pure.
 struct GrooveSettings: Equatable, Sendable {
 
     /// Off until the player turns it on.
@@ -9,6 +9,9 @@ struct GrooveSettings: Equatable, Sendable {
     /// Its level in the mix, 0 to 1.
     var level: Float = Self.defaultLevel
     var groove: DrumGroove.Name = .rock
+    /// Whether a groove that has a fill plays it (ADR 0426 D4). One switch for them all, kept while the groove picked
+    /// has none.
+    var fills = false
 
     static let defaultLevel: Float = 0.8
 
@@ -22,6 +25,7 @@ struct GrooveSettings: Equatable, Sendable {
         if let raw = defaults.string(forKey: AppSettings.Key.groove), let groove = DrumGroove.Name(rawValue: raw) {
             settings.groove = groove
         }
+        settings.fills = defaults.bool(forKey: AppSettings.Key.grooveFills)
         return settings
     }
 
@@ -29,5 +33,6 @@ struct GrooveSettings: Equatable, Sendable {
         defaults.set(isOn, forKey: AppSettings.Key.grooveOn)
         defaults.set(level, forKey: AppSettings.Key.grooveLevel)
         defaults.set(groove.rawValue, forKey: AppSettings.Key.groove)
+        defaults.set(fills, forKey: AppSettings.Key.grooveFills)
     }
 }

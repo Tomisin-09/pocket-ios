@@ -1,17 +1,21 @@
+import os
 import XCTest
 @testable import Pocket
 
 /// The drums on the audio thread (ADR 0361): hits placed by the real timeline, feed and schedule reach the
 /// output on their samples; the shipped hits load as they were cut, each sounding from its start; and the
-/// two grooves, played from them, are about as loud as each other, as D7's trims mean them to be.
+/// grooves, played from them, are about as loud as each other, as their trims mean them to be (D7, ADR 0425 D8).
 final class DrumRenderTests: XCTestCase {
 
-    private let rate = 44_100.0
+    private static let rate = 44_100.0
 
-    /// Play `groove` at `bpm` for `frames` frames through the whole path: the timeline filled every
+    /// Play `groove` in its own meter at `bpm` for `frames` frames through the whole path: the timeline filled every
     /// 441 frames with a 100 ms look-ahead, as the scheduler does, and the renderer asked for 441 at a time.
-    private func play(_ groove: DrumGroove, bank: DrumBank, bpm: Int, frames: Int) -> (out: [Float], feed: DrumsFeed) {
-        var timeline = MetronomeTimeline(sampleRate: rate, bpm: bpm, grid: .standard)
+    private static func play(_ groove: DrumGroove, bank: DrumBank, bpm: Int, frames: Int)
+        -> (out: [Float], feed: DrumsFeed) {
+        let grid = ClickGrid(ticksPerBeat: 1,
+                             beatLevels: [.accent] + Array(repeating: .beat, count: groove.beatsPerBar - 1))
+        var timeline = MetronomeTimeline(sampleRate: rate, bpm: bpm, grid: grid)
         let renderer = NoteRenderer()
         var feed = DrumsFeed()
         feed.begin(DrumSchedule(sampleRate: rate, groove: groove, isOn: true, ready: true), bank: bank,
@@ -43,10 +47,10 @@ final class DrumRenderTests: XCTestCase {
     /// and kick land on its sample, the *and*'s hi-hat on its own, and beat 2's hi-hat and snare on theirs.
     func testHitsLandOnTheirSamples() {
         let held = Array(repeating: Float(0.5), count: 1_000)
-        let bank = DrumBank.make(Dictionary(uniqueKeysWithValues: DrumGroove.rock.sounds.map { ($0, [held]) }),
-                                 sampleRate: rate)
-        let (out, feed) = play(.rock, bank: bank, bpm: 120, frames: 30_000)
-        let one = 0.5 * DrumGroove.rock.gain
+        let bank = DrumBank.make(Dictionary(uniqueKeysWithValues: DrumGroove.plainRock.sounds.map { ($0, [held]) }),
+                                 sampleRate: Self.rate)
+        let (out, feed) = Self.play(.plainRock, bank: bank, bpm: 120, frames: 30_000)
+        let one = 0.5 * DrumGroove.plainRock.gain
         XCTAssertEqual(out[2_645], 0, "silent before the first downbeat")
         XCTAssertEqual(out[2_646], 2 * one, accuracy: 1e-6, "the hi-hat and the kick on their sample")
         XCTAssertEqual(out[2_646 + 997], 2 * one, accuracy: 1e-6)
@@ -61,19 +65,20 @@ final class DrumRenderTests: XCTestCase {
 
     // MARK: - The shipped hits
 
-    /// The 26 hits load from the app, each the length its provenance says it was cut to and sounding from
-    /// within 4 ms of its first sample, as the cut trimmed it: lossless, so nothing comes before (D8).
+    /// The 66 hits load from the app, each the length its provenance says it was cut to and sounding from
+    /// within 4 ms of its first sample, as the cut trimmed it: lossless, so nothing comes before (D8). Every
+    /// sound has takes to alternate.
     func testTheShippedHitsLoadAsTheyWereCut() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "drums-provenance", withExtension: "json"))
         let provenance = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
         let files = try XCTUnwrap(provenance?["files"] as? [[String: Any]])
-        XCTAssertEqual(files.count, 26)
+        XCTAssertEqual(files.count, 66)
         let bank = try XCTUnwrap(DrumBank.load())
         XCTAssertEqual(Set(bank.takes.keys), DrumGroove.allSounds)
         for (sound, takes) in bank.takes {
             let shipped = files.filter { ($0["file"] as? String)?.hasPrefix(sound.fileStem + "_") == true }
             XCTAssertEqual(takes.count, shipped.count, sound.fileStem)
-            XCTAssertGreaterThanOrEqual(takes.count, 2, "\(sound.fileStem) has takes to alternate")
+            XCTAssertGreaterThanOrEqual(takes.count, 2, sound.fileStem)
             for (index, take) in takes.enumerated() {
                 let name = "\(DrumBank.resourceName(sound, take: index + 1)).\(DrumBank.fileExtension)"
                 let entry = files.first { $0["file"] as? String == name }
@@ -81,32 +86,65 @@ final class DrumRenderTests: XCTestCase {
                 XCTAssertEqual(take.sampleRate, 44_100, name)
                 let samples = UnsafeBufferPointer(start: take.samples, count: take.frames)
                 let peak = samples.reduce(Float(0)) { max($0, abs($1)) }
-                XCTAssertGreaterThan(peak, 0.01, "\(name) has sound")
-                let onset = samples.firstIndex { abs($0) >= peak * Float(pow(10.0, -24.0 / 20)) } ?? .max
+                XCTAssertGreaterThan(peak, 0.003, "\(name) has sound")
+                // Less one step of the cut's 16 bits: the soft shaker peaks at 120 of them, so they decide where it begins.
+                let onset = samples.firstIndex { abs($0) >= peak * Float(pow(10.0, -24.0 / 20)) - 1 / 32_768 } ?? .max
                 XCTAssertLessThanOrEqual(onset, 176, "\(name) sounds within 4 ms of its start")
             }
         }
     }
 
-    /// Eight bars of each groove at 120 BPM, played from the shipped hits: about −30.5 LUFS each, within a
-    /// decibel of each other, the drums alone peaking under −4 dBFS (D7), and no hit left out.
-    func testTheTwoGroovesAreAboutAsLoudAsEachOther() throws {
-        let bank = try XCTUnwrap(DrumBank.load())
-        var loudness: [DrumGroove.Name: Double] = [:]
-        for groove in DrumGroove.all {
-            let (out, feed) = play(groove, bank: bank, bpm: 120, frames: Int(17 * rate))
-            loudness[groove.id] = Self.loudness(out, rate: rate)
+    /// What eight seconds of a groove measure, played from the shipped hits.
+    private struct Measured: Sendable {
+        var loudness = 0.0, peak = 0.0
+        var placed = 0, missed = 0
+    }
+
+    /// Eight seconds of each, with the beat you tap at 120 a minute: a dotted quarter in 12/8 and 6/8, so the metronome's
+    /// eighths at 360. Side by side, as there are nineteen.
+    private static func measure(_ grooves: [DrumGroove], bank: DrumBank) -> [Measured] {
+        let found = OSAllocatedUnfairLock(initialState: [Measured](repeating: Measured(), count: grooves.count))
+        DispatchQueue.concurrentPerform(iterations: grooves.count) { index in
+            let groove = grooves[index]
+            let (out, feed) = play(groove, bank: bank, bpm: groove.beatsPerBar % 6 == 0 ? 360 : 120,
+                                   frames: Int(8.5 * rate))
             let peak = out.reduce(Float(0)) { max($0, abs($1)) }
-            XCTAssertLessThan(20 * log10(peak), -4, "\(groove.title) peaks under −4 dBFS")
-            XCTAssertEqual(feed.schedule?.missedHits, 0, groove.title)
-            XCTAssertGreaterThanOrEqual(feed.schedule?.placedHits ?? 0, 8 * groove.hits.count,
-                                        "\(groove.title): eight bars")
+            let measured = Measured(loudness: loudness(out, rate: rate), peak: Double(20 * log10(peak)),
+                                    placed: feed.schedule?.placedHits ?? 0, missed: feed.schedule?.missedHits ?? -1)
+            found.withLock { $0[index] = measured }
         }
-        let rock = try XCTUnwrap(loudness[.rock])
-        let jazz = try XCTUnwrap(loudness[.jazz])
-        XCTAssertEqual(rock, -30.5, accuracy: 1, "rock")
-        XCTAssertEqual(jazz, -30.5, accuracy: 1, "jazz")
-        XCTAssertEqual(rock, jazz, accuracy: 1, "within a decibel of each other")
+        return found.withLock { $0 }
+    }
+
+    /// About −30.5 LUFS each, within a decibel or so of each other, the drums alone peaking under −4 dBFS (D7, ADR 0425
+    /// D8), and no hit left out.
+    func testTheGroovesAreAboutAsLoudAsEachOther() throws {
+        let bank = try XCTUnwrap(DrumBank.load())
+        let grooves = DrumGroove.all
+        XCTAssertEqual(grooves.count, 19)
+        for (groove, measured) in zip(grooves, Self.measure(grooves, bank: bank)) {
+            XCTAssertEqual(measured.loudness, -30.5, accuracy: 1.2, groove.title)
+            XCTAssertLessThan(measured.peak, -4, "\(groove.title) peaks under −4 dBFS")
+            XCTAssertEqual(measured.missed, 0, groove.title)
+            let barSeconds = Double(groove.beatsPerBar) / (groove.beatsPerBar % 6 == 0 ? 6 : 2)
+            XCTAssertGreaterThanOrEqual(measured.placed, Int(8 / barSeconds) / groove.bars * groove.hits.count,
+                                        "\(groove.title): eight seconds")
+        }
+    }
+
+    /// A fill is one bar in eight and may stand out, but not by more than a decibel and a half over that ceiling (ADR
+    /// 0425 D8): the click, the chords and the drone play on top of it.
+    func testAFillKeepsRoomForTheRestOfTheBand() throws {
+        let bank = try XCTUnwrap(DrumBank.load())
+        let fills = DrumGroove.all.filter(\.hasFill).map { groove in
+            DrumGroove(id: groove.id, title: groove.title, detail: "", beatsPerBar: groove.beatsPerBar,
+                       hits: groove.fill, trimDecibels: groove.trimDecibels, swing: groove.swing)
+        }
+        XCTAssertEqual(fills.count, 3)
+        for (fill, measured) in zip(fills, Self.measure(fills, bank: bank)) {
+            XCTAssertLessThan(measured.peak, -2.5, "\(fill.title)'s fill")
+            XCTAssertEqual(measured.loudness, -30.5, accuracy: 3.5, "\(fill.title)'s fill")
+        }
     }
 
     // MARK: - BS.1770 loudness

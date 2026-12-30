@@ -76,4 +76,5 @@ way, and are kept a place too.
 - `ExerciseBandUITests`: the line on Mix with the click off, the power buttons staying where they are as it comes and goes, and the click
   back on.
 - Each was seen failing with what it tests taken out.
-- **By ear, Tomisin's:** an exercise with the drone on and the click off, and the same with the drums on.
+- **By ear, Tomisin's:** an exercise with the drone on and the click off, and the same with the drums on. **Both sounded right,
+  2026-12-29.**

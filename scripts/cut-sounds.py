@@ -232,6 +232,9 @@ def kit(sources):
         "ride": (virtuosity(sources, "ride", "ride", None), 2),
         "ride_bell": (virtuosity(sources, "ride", "bell", None), 2),
         "crash": (virtuosity(sources, "crash", "crash", None), 2),
+        # The producer's fills and grooves play a high tom and a low one (ADR 0425 D3).
+        "tom_high": (virtuosity(sources, "htom", "center", None), 2),
+        "tom_low": (virtuosity(sources, "ltom", "center", None), 2),
     }
 
 
@@ -472,11 +475,11 @@ def guitar(sources):
 
 NAME_RULES = {   # the brief's forms, as SampleName reads them
     "drums": re.compile(r"^(kick|kick_jazz|snare|xstick|hat_closed|hat_open|hat_foot|ride|ride_bell|crash|clap"
-                        r"|shaker)_[smh]_[1-9]$"),
+                        r"|shaker|tom_high|tom_low)_[smh]_[1-9]$"),
     "keys": re.compile(r"^keys_([a-g](b|s)?[0-9])_[smh]$"),
     "guitar": re.compile(r"^[a-g](b|s)?[0-9]_[smh]$"),
 }
-EXPECTED = {"drums": 9 * 3 * 2 + 3 * 4 + 3 * 2 + 3 * 4,   # nine pieces at 2 takes, the closed hat at 4, clap, shaker
+EXPECTED = {"drums": 11 * 3 * 2 + 3 * 4 + 3 * 2 + 3 * 4,   # eleven pieces at 2 takes, the closed hat at 4, clap, shaker
             "keys": 17 * 3, "guitar": len(GUITAR_NOTES) * 3 + len(GUITAR_ALONE)}
 
 

@@ -250,10 +250,10 @@ final class MetronomeChordsUITests: UITestCase {
         snapshot("chords-tile", in: app)
     }
 
-    /// **Settings ▸ Help & About ▸ Sound credits** lists the keys' library (ADR 0358 D9), the guitar's
-    /// (ADR 0362 D5) and the drums' two (ADR 0361 D10).
+    /// **Settings ▸ Help & About ▸ Sound credits** lists who wrote the grooves (ADR 0425 D7), then the keys' library
+    /// (ADR 0358 D9), the guitar's (ADR 0362 D5) and the drums' three (ADR 0361 D10, ADR 0425 D7).
     @MainActor
-    func testSoundCreditsListTheKeysTheGuitarAndTheDrums() {
+    func testSoundCreditsListTheGroovesTheKeysTheGuitarAndTheDrums() {
         let app = launchApp()
         let gear = app.buttons["Settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: Self.uiTimeout), "no Settings on Home")
@@ -263,14 +263,14 @@ final class MetronomeChordsUITests: UITestCase {
         XCTAssertTrue(scrollIntoView(about, in: app), "no Help & About row")
         XCTAssertTrue(tap(about, until: app.buttons["Sound credits"], in: app), "no Sound credits in Help & About")
         XCTAssertTrue(tap(app.buttons["Sound credits"], until: app.navigationBars["Sound credits"], in: app))
-        let piano = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Meta Piano"))
-            .firstMatch
-        XCTAssertTrue(piano.waitForExistence(timeout: Self.uiTimeout), "the keys' library isn't credited")
-        for library in ["Meta Steel Guitar", "Virtuosity Drums", "Big Rusty Drums"] {
-            let credit = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", library))
+        // Top to bottom, as the page has them.
+        for name in ["AB Composer", "Meta Piano", "Meta Steel Guitar", "Virtuosity Drums", "Big Rusty Drums",
+                     "Versilian Community Sample Library"] {
+            let credit = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", name))
                 .firstMatch
-            XCTAssertTrue(credit.exists, "\(library) isn't credited")
+            XCTAssertTrue(findByScrolling(credit, in: app), "\(name) isn't credited")
+            if name == "AB Composer" { snapshot("sound-credits", in: app) }
         }
-        snapshot("sound-credits", in: app)
+        snapshot("sound-credits-end", in: app)
     }
 }

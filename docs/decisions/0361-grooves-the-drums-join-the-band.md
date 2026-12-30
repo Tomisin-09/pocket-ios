@@ -13,6 +13,10 @@
 - **Amended by:** ADR 0390 (2026-12-24, Proposed) — D1: a groove can have sixteenths and be two bars long. D2: a groove can
   have a swing of its own, heard where the click plays none of its notes, and a 12/8 groove plays in 4/4 too. Rock and Jazz
   play note for note as they did, and the rest stands.
+- **Amended by:** ADR 0425 (2026-12-29) — D1: the producer's Rock takes over the name, and Jazz is one of nineteen. D7: the
+  trims, with three grooves a little under the rest. D8: 66 hits ship. D10: who wrote the grooves is credited too. How they
+  play, and when, stands.
+- **Amended by:** ADR 0426 (2026-12-29) — D1: a groove can have a fill. D9: the Groove page has a switch for it, off to start.
 - **Relates to:** 0353 (the band: its Groove tile and page join D3 and D5) · 0357 (the CC0 kit and the
   cut it ships from) · 0358 (the keys' renderer and voice, which the drums now share, and Sound credits)
   · 0360 (the count-in and the take, whose *Not decided here* left the drums to this ADR) · 0132 (click

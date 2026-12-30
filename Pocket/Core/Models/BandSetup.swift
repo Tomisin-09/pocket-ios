@@ -101,7 +101,7 @@ struct BandSetup: Equatable, Sendable {
             case .click: clickOn != other.clickOn
             case .drone: drone.withLevel(0) != other.drone.withLevel(0)
             case .chords: chords.withLevel(0) != other.chords.withLevel(0)
-            case .groove: groove.withLevel(0) != other.groove.withLevel(0)
+            case .groove: groove.asPlayed != other.groove.asPlayed
             case .notes: notes.isOn != other.notes.isOn
             }
         }
@@ -131,9 +131,11 @@ private extension ChordsSettings {
 }
 
 private extension GrooveSettings {
-    func withLevel(_ level: Float) -> GrooveSettings {
+    /// Without its level, and without Fills on a groove that has none: nobody can hear that, or see it on the page.
+    var asPlayed: GrooveSettings {
         var copy = self
-        copy.level = level
+        copy.level = 0
+        copy.fills = fills && DrumGroove.named(groove).hasFill
         return copy
     }
 }
@@ -145,7 +147,7 @@ extension BandSetup: Codable {
     fileprivate enum FieldKeys: String, CodingKey {
         /// Stored as `on`: the switch.
         case isOn = "on"
-        case level, key, sound, voicing, register, followsChords, followsDrill, keepsInStep, loop, name
+        case level, key, sound, voicing, register, followsChords, followsDrill, keepsInStep, loop, name, fills
     }
 
     /// Read part by part and field by field. One that's missing, unreadable or out of range falls back to
@@ -186,6 +188,7 @@ extension BandSetup: Codable {
         groove.isOn = grooveFields?.flag(.isOn) ?? groove.isOn
         groove.level = grooveFields?.level(.level) ?? groove.level
         groove.groove = grooveFields?.choice(DrumGroove.Name.self, .name) ?? groove.groove
+        groove.fills = grooveFields?.flag(.fills) ?? groove.fills
 
         var notes = NotesSettings()
         notes.isOn = noteFields?.flag(.isOn) ?? notes.isOn
@@ -228,6 +231,8 @@ extension BandSetup: Codable {
         try grooveFields.encode(groove.isOn, forKey: .isOn)
         try grooveFields.encode(groove.level, forKey: .level)
         try grooveFields.encode(groove.groove.rawValue, forKey: .name)
+        // Only when it's on (ADR 0426 D4): off is what every band reads back without it.
+        if groove.fills { try grooveFields.encode(true, forKey: .fills) }
 
         // Left out while nobody has touched them, so a preset, and an exercise that never turned them on, keep none.
         if notes != NotesSettings() {

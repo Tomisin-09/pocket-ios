@@ -723,15 +723,20 @@ away work without a flag (`Exercise.declaresAwayFromInstrument`). A goal skill o
 `SkillAssociation.Fix.savePuzzles`, which opens New puzzles on that puzzle.
 
 **The drums** (ADR 0361). A groove is data: `DrumGroove` is a table of hits, one bar or two (ADR 0390), each a bar, a
-beat, a place in it (on the beat, the *and*, `n` thirds through it, a triplet, or `n` quarters, a sixteenth) and a
-`DrumSound`, a piece at a strength as the cut names them, with a trim that makes the grooves about as loud as each other
-(Rock −5.6 dB, Jazz +10.9 dB: about −30.5 LUFS each at 120 BPM). Rock and Jazz stand in until the
-producer's grooves join them as more tables; both are 4/4. `DrumSchedule` (pure) lays the hits on the
+beat, a place in it (on the beat, the *and*, `n` thirds through it, a triplet, `n` quarters, a sixteenth, or `n` eighths, a
+thirty-second) and a `DrumSound`, a piece at a strength as the cut names them, with a trim that makes the grooves about as
+loud as each other (−30.5 LUFS at 120 BPM, their peaks under −4 dBFS: ADR 0425 D8). There are nineteen, `DrumGroove.all`:
+eighteen the producer's, and Jazz by hand. `DrumSchedule` (pure) lays the hits on the
 beats `MetronomeTimeline.Fill.beats` reports: an *and* on `Beat.andSample`, so rock's eighths swing as
 the click's do, and a triplet by `Beat.framesPerBeat`, so jazz's skip stays where it is written. A sixteenth lands on the
-click's where the click plays them, and elsewhere takes the groove's own swing (0390 D2, `DrumGroove+Feel`). The bars are
-counted from the first after a count-in, whether or not the drums are on, so a two-bar groove joins where the music is
-(0390 D4). A 12/8 groove plays in 4/4 on the beat's triplets (0390 D3).
+click's where the click plays them, and elsewhere takes the groove's own swing (0390 D2, `DrumGroove+Feel`); a thirty-second
+falls halfway between the sixteenths beside it. A 12/8 groove plays in 4/4 on the beat's triplets (0390 D3).
+`DrumPhrase` (pure) counts the bars, whether or not the drums are on, so a two-bar groove joins where the music is (0390
+D4): from the first after a count-in, a new meter's first, and where the chords begin (0425 D6). It also says where a
+fill goes (ADR 0426): every eighth bar, or the last of the chords' loop once eight have gone by. For that the scheduler
+fills the chords first and marks each downbeat with the bar of the loop it begins (`ChordSchedule.marking`, `Beat.chords`).
+A groove's `fill` is a bar of its own, played in place of one of the groove's while `GrooveSettings.fills` is on, never as
+the drums come in.
 Unlike the drone and the chords, the drums come in on the first downbeat **including** a count-in's:
 the count-in is the click and the drums. Turned on, or given a new groove, while playing, they wait
 for the next downbeat; in a meter the groove isn't written in they rest, and so does a groove this build hasn't
@@ -743,16 +748,17 @@ The hi-hat is one instrument, so a stroke stops the one before over 30 ms; off, 
 everything ringing the same way. Each sound's takes play in turn. A hit due where the audio thread
 can already have rendered is **left out and counted** (`missedHits`), never placed late. The drums
 play through a second `NoteVoice`, with a 30 ms damp, fed by `DrumsFeed` (`NotesFeed<DrumSchedule>`):
-the feed is generic over the `PlayedNotes` a schedule offers. `DrumBank` holds 26 hits of 11 sounds,
-two or four takes each, shipped as Apple Lossless CAF in `Resources/Drums/` (0.94 MB): lossless
+the feed is generic over the `PlayedNotes` a schedule offers. `DrumBank` holds 66 hits of 27 sounds,
+two or four takes each, shipped as Apple Lossless CAF in `Resources/Drums/` (1.7 MB): lossless
 because a drum's attack is most of its sound, and ALAC has no encoder priming to trim. Each file is
 traced to the cut and its library in `drums-provenance.json` by `scripts/encode-drums.py`, which
 checks each cut WAV's checksum and length and that the encoded file decodes back to it exactly.
 The producer's MIDI files become the tables in `DrumGroove+Written.swift` through `scripts/grooves-from-midi.py` and
-`scripts/grooves.json`, which refuse a file rather than guess at it; the hook and CI run its tests and check that the
-generated file is what it would write (0390 D5). The MIDI files stay out of the repo. `MetronomeGroove` (main actor) holds the player's `GrooveSettings` (app settings on the metronome,
+`scripts/grooves.json`, which is also the order the app lists them in and refuses a file rather than guess at it; the hook
+and CI run its tests and check that the generated file is what it would write (0390 D5). The MIDI files stay out of the
+repo. `MetronomeGroove` (main actor) holds the player's `GrooveSettings` (app settings on the metronome,
 the exercise's on its run, ADR 0368) and decodes the bank off the main
-thread when the drums are turned on (about 12 MB of floats, through `DecodedRecordings`, which the
+thread when the drums are turned on (about 19 MB of floats, through `DecodedRecordings`, which the
 keys share), letting it go when they're turned off. A take's duck leaves the drums at their level, as
 it leaves the click (0361 D5). Stopping waits for the longest of the drone's fade, the keys' damp and
 the drums' choke.

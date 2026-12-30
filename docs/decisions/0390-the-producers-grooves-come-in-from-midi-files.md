@@ -8,6 +8,10 @@
 - **Amends:** ADR 0361 — **D1**: a groove can have sixteenths and be two bars long. **D2**: a groove can have a swing of its
   own, heard where the click plays none of its notes, and a 12/8 groove plays in 4/4 too. **D8**'s rule, that only the hits
   the grooves use ship, stands. Rock and Jazz, their trims and the rest are unchanged.
+- **Amended by:** ADR 0425 (2026-12-29) — the files came, and all eighteen grooves are in. **D1**: a groove can have notes twice
+  as quick as a sixteenth, and there are two toms. **D5**: the manifest is the app's whole list, with Jazz in it by
+  name. **D7**: only Rock took over a stand-in. Two of its *Not decided here* are settled there. The rest stands.
+- **Amended by:** ADR 0426 (2026-12-29) — **D5**: the script reads a groove's fill from a file of its own.
 - **Builds on:** ADR 0389 (a groove keeps its name, and rests where it can't play)
 - **Relates to:** ADR 0357 (the recorded kit, and which kick is whose), ADR 0326 (the click's subdivisions and swing),
   ADR 0358 (the chords' *ands*), ADR 0356 (what a file may say)
@@ -72,8 +76,9 @@ recordings a groove needs and the app lacks.
 - **Whether the chords follow a groove's own swing.** They keep to the click's, as they do beside Jazz now (ADR 0358 D2 left
   it open). It can only be heard over a groove whose *ands* swing by themselves, and there's none yet.
 - **Chords switched on over a two-bar groove.** They begin their loop at the next downbeat, whichever of its two bars the
-  groove is on. Nothing can show it until a two-bar groove ships.
-- **Which kick the bossa nova and the jazz waltz use.** The manifest has Virtuosity's own, as ADR 0357 D4 proposed.
+  groove is on. Nothing can show it until a two-bar groove ships. *Settled by 0425 D6: the groove starts over there.*
+- **Which kick the bossa nova and the jazz waltz use.** The manifest has Virtuosity's own, as ADR 0357 D4 proposed. *Settled by
+  0425: it's Virtuosity's for both.*
 
 ## Consequences
 
@@ -81,4 +86,5 @@ recordings a groove needs and the app lacks.
 - When one does: put it in `~/Documents/redmoon-sound-sources/grooves/`, fill in its swing and detail in the manifest, run
   the script, and listen. A table that passes every check can still feel wrong, and only an ear finds that.
 - Both generated files say what they were made from, so an edit by hand fails the check.
-- The terms with the producer have to cover the patterns being published, in the app and in its public source.
+- The terms with the producer have to cover the patterns being published, in the app and in its public source. *He agreed in writing on
+  2026-12-30 to full creative use of them: 0425 D4.*

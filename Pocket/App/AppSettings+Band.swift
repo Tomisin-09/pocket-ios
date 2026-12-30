@@ -21,6 +21,8 @@ extension AppSettings.Key {
     static let grooveLevel = "metronomeGrooveLevel"
     /// The groove picked, by name (ADR 0361 D9).
     static let groove = "metronomeGroove"
+    /// Whether a groove that has a fill plays it (ADR 0426 D4).
+    static let grooveFills = "metronomeGrooveFills"
 }
 
 extension AppSettings {

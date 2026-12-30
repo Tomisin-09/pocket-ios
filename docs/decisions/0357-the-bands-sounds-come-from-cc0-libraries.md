@@ -17,6 +17,9 @@
 - **Amended by:** ADR 0381 (2026-12-20) — **D7**: B♭5 and C6 are cut too, with the medium pick alone and
   their recordings' own endings, for a note played alone above E5. The 14, their strengths and the tuning
   stand.
+- **Amended by:** ADR 0425 (2026-12-29) — **D4**: the kit has a high tom and a low one, Virtuosity's like the rest, and the
+  split of the kicks is as proposed here, bossa nova included. **D5**: there are grooves that play the clap and the
+  shaker now, and both stay as they were cut. The libraries and the rest stand.
 - **Relates to:** 0097 (D4.3 named a redistributable CC0 guitar as the only way a licence question
   could enter; this is that question, answered for 1.7's band, not for that preview) · 0353 (the
   metronome's playing view, its slice 2, waits for keys files) · 0352 (the drone, synthesised, so not

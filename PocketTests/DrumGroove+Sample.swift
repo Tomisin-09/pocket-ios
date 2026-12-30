@@ -2,7 +2,7 @@ import Foundation
 @testable import Pocket
 
 // Written by `python3 -I scripts/test_grooves_from_midi.py --write-sample` (ADR 0390 D5): what the
-// converter makes of that file's four grooves, so the Swift it writes is compiled and played.
+// converter makes of that file's five grooves, so the Swift it writes is compiled and played.
 
 extension DrumGroove {
 
@@ -55,10 +55,29 @@ extension DrumGroove {
         ]),
         trimDecibels: 0, bars: 2, swing: .light)
 
+    /// quick.mid: one bar of 4/4. Its fill is quick_fill.mid.
+    private static let sampleQuick = DrumGroove(
+        id: Name("quick"), title: "Quick",
+        detail: "A test",
+        beatsPerBar: 4,
+        hits: DrumLane.hits([
+            DrumLane(.hatClosed, per: 1, "m m m m"),
+            DrumLane(.snare, per: 1, "- h - h"),
+            DrumLane(.kick, per: 8, "ms------ -------- ---sms-- -------s")
+        ]),
+        trimDecibels: 0, bars: 1, swing: .hard,
+        fill: DrumLane.hits([
+            DrumLane(.snare, per: 2, "hm -- -- --"),
+            DrumLane(.tomHigh, per: 2, "-- hm -- --"),
+            DrumLane(.tomLow, per: 4, "---- ---- h--m ----"),
+            DrumLane(.kick, per: 1, "- - - m")
+        ]))
+
     static let sample: [DrumGroove] = [
         sampleRock,
         sampleJazz,
         sampleSlowBlues,
-        sampleAfrobeats
+        sampleAfrobeats,
+        sampleQuick
     ]
 }

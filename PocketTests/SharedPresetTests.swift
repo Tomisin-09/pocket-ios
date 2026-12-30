@@ -97,6 +97,7 @@ final class SharedPresetTests: XCTestCase {
             busy { ($0.chords.loop.sound, $0.chords.loop.guitarRhythm) = (.guitar, rhythm) }
         }
         all += DrumGroove.all.map { groove in busy { $0.groove.groove = groove.id } }
+        all.append(busy { $0.groove.fills = true })
         return all
     }
 

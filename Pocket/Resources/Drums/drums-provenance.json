@@ -1,8 +1,8 @@
 {
- "made": "2026-12-12",
+ "made": "2026-12-30",
  "by": "scripts/encode-drums.py (ADR 0361 D8)",
  "cut_by": "scripts/cut-sounds.py (ADR 0357)",
- "cut_commit": "2caa839",
+ "cut_commit": "fd7cc7a4",
  "libraries": {
   "bigrusty": {
    "title": "Big Rusty Drums",
@@ -10,6 +10,13 @@
    "version": "1.100",
    "licence": "CC0 1.0",
    "url": "https://github.com/sfzinstruments/karoryfer.big-rusty-drums"
+  },
+  "vcsl": {
+   "title": "VCSL, the Versilian Community Sample Library",
+   "by": "Versilian Studios",
+   "version": "master, 2026-01-14",
+   "licence": "CC0 1.0",
+   "url": "https://github.com/sgossner/VCSL"
   },
   "virtuosity": {
    "title": "Virtuosity Drums",
@@ -20,6 +27,98 @@
   }
  },
  "files": [
+  {
+   "file": "drum_hat_closed_h_1.caf",
+   "sha256": "e7f61eaf14e159e33bd5bb7c0add0c0b21e8e539cc7ae29c7a88c4fe8ffa7734",
+   "frames": 32333,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_closed_h_1.wav",
+    "sha256": "5b44b34fc9de8d959b7854a23863824cc0c92351aa43c628ebbaf4d9e2b6239d",
+    "cut": {
+     "file": "drums/hat_closed_h_1.wav",
+     "sha256": "5b44b34fc9de8d959b7854a23863824cc0c92351aa43c628ebbaf4d9e2b6239d",
+     "seconds": 0.733,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_closed_vl4_rr1.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 4 of 4; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_hat_closed_h_2.caf",
+   "sha256": "b74e0c8795231ca166ec85f3f2d75df102af0ecc38a03c776a3941b9ce22bd99",
+   "frames": 32327,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_closed_h_2.wav",
+    "sha256": "460c9f5bb57301c7a1d97acb7fe4848a6d03faafbc026b28247bed8329739a8e",
+    "cut": {
+     "file": "drums/hat_closed_h_2.wav",
+     "sha256": "460c9f5bb57301c7a1d97acb7fe4848a6d03faafbc026b28247bed8329739a8e",
+     "seconds": 0.733,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_closed_vl4_rr2.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 4 of 4; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_hat_closed_h_3.caf",
+   "sha256": "0365c35fecfcb1123d8f0abf65dedb6d68b680a5d8f9695f2a30a90d290194e5",
+   "frames": 31291,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_closed_h_3.wav",
+    "sha256": "a3927ad34b18b1f528a857ebd54cab79f6715e36bf81ba2f3e8b6d0c32e402be",
+    "cut": {
+     "file": "drums/hat_closed_h_3.wav",
+     "sha256": "a3927ad34b18b1f528a857ebd54cab79f6715e36bf81ba2f3e8b6d0c32e402be",
+     "seconds": 0.71,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_closed_vl4_rr3.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 4 of 4; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_hat_closed_h_4.caf",
+   "sha256": "0d180cb2115516ab5fde8d8b32bdfee65349664612462397ec095a17e5df58b2",
+   "frames": 32482,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_closed_h_4.wav",
+    "sha256": "4187389ed36535e9d0faed30f03b4a427602960a0583ba4914407b7cdc626098",
+    "cut": {
+     "file": "drums/hat_closed_h_4.wav",
+     "sha256": "4187389ed36535e9d0faed30f03b4a427602960a0583ba4914407b7cdc626098",
+     "seconds": 0.737,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_closed_vl4_rr4.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 4 of 4; set gain -1.41 dB"
+    }
+   }
+  },
   {
    "file": "drum_hat_closed_m_1.caf",
    "sha256": "06e06f149189e80a5720324af49a09179131ebda2c72c46a678c60ffa09e39c0",
@@ -205,6 +304,1068 @@
    }
   },
   {
+   "file": "drum_hat_foot_m_1.caf",
+   "sha256": "54adf4546ff3b2cf97f947f6f2cf396d4c4373b2ca34a7f7a41c7e0b9b496336",
+   "frames": 81612,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_foot_m_1.wav",
+    "sha256": "86ad7787ac964c590a8d9f8a18d5675b29e5d0ecddf914607f5f5ac5a1626231",
+    "cut": {
+     "file": "drums/hat_foot_m_1.wav",
+     "sha256": "86ad7787ac964c590a8d9f8a18d5675b29e5d0ecddf914607f5f5ac5a1626231",
+     "seconds": 1.851,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_pedal_vl2_rr1.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 2 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_hat_foot_m_2.caf",
+   "sha256": "ed3822b4be2a6f7a438a1f9bd82c1b8318bd8ae060adbc68679fa19142fc4389",
+   "frames": 76136,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/hat_foot_m_2.wav",
+    "sha256": "22af3b930ec374f95b71dbf29dfc0f6956e3056422fb226c6b9800429500f410",
+    "cut": {
+     "file": "drums/hat_foot_m_2.wav",
+     "sha256": "22af3b930ec374f95b71dbf29dfc0f6956e3056422fb226c6b9800429500f410",
+     "seconds": 1.726,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/hh/oh_hh_pedal_vl2_rr2.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 2 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_h_1.caf",
+   "sha256": "d2ee4355a3cd61c99cd77cb8ee2ebf7d821d3bee16d7a05a9e68d171c8cb32d1",
+   "frames": 327280,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_h_1.wav",
+    "sha256": "1dadf59ca4ba006d8e22a8a072713efa2b6735d864d615c0ebaccb92f1e985b0",
+    "cut": {
+     "file": "drums/ride_h_1.wav",
+     "sha256": "1dadf59ca4ba006d8e22a8a072713efa2b6735d864d615c0ebaccb92f1e985b0",
+     "seconds": 7.421,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl3_rr1.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 3 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_h_2.caf",
+   "sha256": "01389be71f8106fb8277267dd7968ac34702f6631d443bd27de52998a5c7894d",
+   "frames": 269124,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_h_2.wav",
+    "sha256": "3821ddc2282097532a071ae198023276f54c43a44a9143911488ad556ad618be",
+    "cut": {
+     "file": "drums/ride_h_2.wav",
+     "sha256": "3821ddc2282097532a071ae198023276f54c43a44a9143911488ad556ad618be",
+     "seconds": 6.103,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl3_rr2.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 3 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_m_1.caf",
+   "sha256": "6e74712307c8497e9f08867be9c5dca1f820e17a1c84f3b0a95b2c24d1075535",
+   "frames": 352800,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_m_1.wav",
+    "sha256": "f4699d824feb662762865f32899b676ce990d745fbdd144f7ea9898da7e2ba44",
+    "cut": {
+     "file": "drums/ride_m_1.wav",
+     "sha256": "f4699d824feb662762865f32899b676ce990d745fbdd144f7ea9898da7e2ba44",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl2_rr1.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 2 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_m_2.caf",
+   "sha256": "638d07d77952b7ee56e4cf61a78fd39c6c60ec8248224d08d2351094d26ad401",
+   "frames": 352800,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_m_2.wav",
+    "sha256": "2116514d8613d5aede422bb45485255e0a4b0510219e80beab72501ee0647156",
+    "cut": {
+     "file": "drums/ride_m_2.wav",
+     "sha256": "2116514d8613d5aede422bb45485255e0a4b0510219e80beab72501ee0647156",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl2_rr2.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 2 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_s_1.caf",
+   "sha256": "820ef89ee221355c53c324087f4cb74008871cc790e24f26eb92d8d8cad33320",
+   "frames": 352800,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_s_1.wav",
+    "sha256": "0a9c7cb1de0f69a6b7e60683d826b242cf24e97ff41e0a037e6b2cc69611b7cb",
+    "cut": {
+     "file": "drums/ride_s_1.wav",
+     "sha256": "0a9c7cb1de0f69a6b7e60683d826b242cf24e97ff41e0a037e6b2cc69611b7cb",
+     "seconds": 8.0,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl1_rr1.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 1 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_ride_s_2.caf",
+   "sha256": "845220eb9966153d91a3b55fc8863a962040b312bb16e613aa644285321f4665",
+   "frames": 350552,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/ride_s_2.wav",
+    "sha256": "b2761acda9df21a870c3d3ed52916edfb6abb529aa2185135a0f8ff98f83cec6",
+    "cut": {
+     "file": "drums/ride_s_2.wav",
+     "sha256": "b2761acda9df21a870c3d3ed52916edfb6abb529aa2185135a0f8ff98f83cec6",
+     "seconds": 7.949,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ride/oh_ride_ride_vl1_rr2.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 1 of 3; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_h_1.caf",
+   "sha256": "806a00bf0614b8a96709a75aa8f34b0e0c6e608a7e49468a8d57a1acfb560440",
+   "frames": 7877,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_h_1.wav",
+    "sha256": "9cb4b16838e382835a6f2348b0e40b3390f5d59e7c447f9c94ec237921f5476e",
+    "cut": {
+     "file": "drums/shaker_h_1.wav",
+     "sha256": "9cb4b16838e382835a6f2348b0e40b3390f5d59e7c447f9c94ec237921f5476e",
+     "seconds": 0.179,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav",
+       "gain_db": 15.97
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_h_2.caf",
+   "sha256": "409f4b89e876cf87d14a9121768ad9dbaf8dbfe87ad57cffbef6d83c43fca484",
+   "frames": 7999,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_h_2.wav",
+    "sha256": "fbc316bcecf795784c8792decb9693405fddb28cf2d08e838635f67661e0dbc4",
+    "cut": {
+     "file": "drums/shaker_h_2.wav",
+     "sha256": "fbc316bcecf795784c8792decb9693405fddb28cf2d08e838635f67661e0dbc4",
+     "seconds": 0.181,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav",
+       "gain_db": 10.32
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_h_3.caf",
+   "sha256": "e809feaa0e78536b54a7226ed99d5e20b60a7789d71200c86a53bcfa121bc445",
+   "frames": 5991,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_h_3.wav",
+    "sha256": "a5ea753ed0519a60dcfacbed0f69f54c81c7e21845a569eb3ed1c5bef44e0ec2",
+    "cut": {
+     "file": "drums/shaker_h_3.wav",
+     "sha256": "a5ea753ed0519a60dcfacbed0f69f54c81c7e21845a569eb3ed1c5bef44e0ec2",
+     "seconds": 0.136,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav",
+       "gain_db": 16.29
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_h_4.caf",
+   "sha256": "2fc1e33e32fa00f427eb9698af8f977181781ccbc2359c61bd149f65dbfd628a",
+   "frames": 6020,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_h_4.wav",
+    "sha256": "b8cc3eb7b7e4093c8603c6437db1393a43941c9d2726b87a8df03b6481ded724",
+    "cut": {
+     "file": "drums/shaker_h_4.wav",
+     "sha256": "b8cc3eb7b7e4093c8603c6437db1393a43941c9d2726b87a8df03b6481ded724",
+     "seconds": 0.137,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav",
+       "gain_db": 12.32
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_m_1.caf",
+   "sha256": "a6b0ab6d6953df50c1f66aea824a9a799808010bbf43ff260bfc8beb9da2c5bd",
+   "frames": 7877,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_m_1.wav",
+    "sha256": "b736c15ff7be944b00cb55d6303898ddedd2c815d79828f657344dbd07c0f440",
+    "cut": {
+     "file": "drums/shaker_m_1.wav",
+     "sha256": "b736c15ff7be944b00cb55d6303898ddedd2c815d79828f657344dbd07c0f440",
+     "seconds": 0.179,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav",
+       "gain_db": 3.44
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_m_2.caf",
+   "sha256": "af37b897c00186593198cafe5fd0af5da16ef9c37095ad27639513231190d8b2",
+   "frames": 7999,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_m_2.wav",
+    "sha256": "8130799961868b69296a9746c9396450de04b52402f425ce5a7329e602182038",
+    "cut": {
+     "file": "drums/shaker_m_2.wav",
+     "sha256": "8130799961868b69296a9746c9396450de04b52402f425ce5a7329e602182038",
+     "seconds": 0.181,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav",
+       "gain_db": -2.21
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_m_3.caf",
+   "sha256": "75f809401361c7719610371ab80365070392b4bdb6e176533283838d54313ecc",
+   "frames": 5991,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_m_3.wav",
+    "sha256": "2b95f7af4d4507eed286e23f539080937cdbb16c8cdc391360fb323b098f0ee9",
+    "cut": {
+     "file": "drums/shaker_m_3.wav",
+     "sha256": "2b95f7af4d4507eed286e23f539080937cdbb16c8cdc391360fb323b098f0ee9",
+     "seconds": 0.136,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav",
+       "gain_db": 3.76
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_m_4.caf",
+   "sha256": "fdbd335b8991202d7835586204c7ac18685ac8970c06a212aa85b51d7eaea660",
+   "frames": 6020,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_m_4.wav",
+    "sha256": "2d61f3d9dbb347a212aae31f446e1810793862b2930a45bf231b19c69b6ccb57",
+    "cut": {
+     "file": "drums/shaker_m_4.wav",
+     "sha256": "2d61f3d9dbb347a212aae31f446e1810793862b2930a45bf231b19c69b6ccb57",
+     "seconds": 0.137,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav",
+       "gain_db": -0.21
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_s_1.caf",
+   "sha256": "3ecd1ce64a57e4598b355b5ec3d6c715b59b442eab7c0d82f502264264db5a30",
+   "frames": 7877,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_s_1.wav",
+    "sha256": "ed42520722022d598bb839fe4564d322ee251f8519d241f90ef30521903c9ddc",
+    "cut": {
+     "file": "drums/shaker_s_1.wav",
+     "sha256": "ed42520722022d598bb839fe4564d322ee251f8519d241f90ef30521903c9ddc",
+     "seconds": 0.179,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr1.wav",
+       "gain_db": -12.64
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_s_2.caf",
+   "sha256": "6f7fbf6000d647d5700fcce1382d7f94777d9e24374160dbadf6a01319ff1250",
+   "frames": 7999,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_s_2.wav",
+    "sha256": "b74e31b99cb7e2fd14f0d471d52f442852e95ef1510cd2b70fa7e51a0c57142f",
+    "cut": {
+     "file": "drums/shaker_s_2.wav",
+     "sha256": "b74e31b99cb7e2fd14f0d471d52f442852e95ef1510cd2b70fa7e51a0c57142f",
+     "seconds": 0.181,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr1.wav",
+       "gain_db": -18.29
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_s_3.caf",
+   "sha256": "87f4fe41d936f36a68b78c04c610b3b83158df329ddee180f041cc82a00870e6",
+   "frames": 5991,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_s_3.wav",
+    "sha256": "a50045333a17d24fa1b51b65795852e4223af44e88ba9388962a6f8308ca51d6",
+    "cut": {
+     "file": "drums/shaker_s_3.wav",
+     "sha256": "a50045333a17d24fa1b51b65795852e4223af44e88ba9388962a6f8308ca51d6",
+     "seconds": 0.136,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Down_rr2.wav",
+       "gain_db": -12.32
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_shaker_s_4.caf",
+   "sha256": "f184d767d8cd0810f47b89f6ba7629c909363c5a0aba7cd08b305bbf0620f7f1",
+   "frames": 6020,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/shaker_s_4.wav",
+    "sha256": "62ca16f5afce8a48128bb450a4552f99a9b6c7f2a0a23a098a1f385d9f64c4c3",
+    "cut": {
+     "file": "drums/shaker_s_4.wav",
+     "sha256": "62ca16f5afce8a48128bb450a4552f99a9b6c7f2a0a23a098a1f385d9f64c4c3",
+     "seconds": 0.137,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerHighFaster_Up_rr2.wav",
+       "gain_db": -16.29
+      }
+     ],
+     "note": "one strength recorded; level matched to the closed hat's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_h_1.caf",
+   "sha256": "04efc7dc3c4aa512d3a2a6255a8583a0f7aea1584154b5bb22a65cb6fc9a2c69",
+   "frames": 32600,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_h_1.wav",
+    "sha256": "b10c30f31bd0f97a415a892548cdae060b9050dbd1a1a4cd430e9252851020aa",
+    "cut": {
+     "file": "drums/clap_h_1.wav",
+     "sha256": "b10c30f31bd0f97a415a892548cdae060b9050dbd1a1a4cd430e9252851020aa",
+     "seconds": 0.739,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr1.wav",
+       "gain_db": 1.84
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_h_2.caf",
+   "sha256": "dc29582c82930ad6cf4b51b0963a4f6db5cf2c448ab5f14ee7b55f96e6e0828a",
+   "frames": 29223,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_h_2.wav",
+    "sha256": "93e62bd5a80b490c71108b8974f25dd96bdfb099223feb05ab90dff347376adf",
+    "cut": {
+     "file": "drums/clap_h_2.wav",
+     "sha256": "93e62bd5a80b490c71108b8974f25dd96bdfb099223feb05ab90dff347376adf",
+     "seconds": 0.663,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr2.wav",
+       "gain_db": 0.82
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_m_1.caf",
+   "sha256": "11e7dde5ecd77bd1ce939879b6913cbf7fa4e34bdbb123d23602971252022793",
+   "frames": 30360,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_m_1.wav",
+    "sha256": "6a21ee984383d5dfae40535ae952bb0f028c79bec0034421b4f4302031bf7a4e",
+    "cut": {
+     "file": "drums/clap_m_1.wav",
+     "sha256": "6a21ee984383d5dfae40535ae952bb0f028c79bec0034421b4f4302031bf7a4e",
+     "seconds": 0.688,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr3.wav",
+       "gain_db": -10.1
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_m_2.caf",
+   "sha256": "f3fbce981a9a7ce45021f8e9baff9a89de9b684ca7e67e68526817e36bb72ae1",
+   "frames": 33911,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_m_2.wav",
+    "sha256": "2a222a0fd4e6f3dbacd2976c07437458442b7d477348f926e75b7c258c4fbed3",
+    "cut": {
+     "file": "drums/clap_m_2.wav",
+     "sha256": "2a222a0fd4e6f3dbacd2976c07437458442b7d477348f926e75b7c258c4fbed3",
+     "seconds": 0.769,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr4.wav",
+       "gain_db": -10.49
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_s_1.caf",
+   "sha256": "ab4c0333b3e1f971eac77443b7bf4efd87e1fc134ca8cc979da8819c13623fb7",
+   "frames": 29033,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_s_1.wav",
+    "sha256": "ef2304d01c534d69173ef0f487765b23c33d8d2d383e4244b2887016babc848e",
+    "cut": {
+     "file": "drums/clap_s_1.wav",
+     "sha256": "ef2304d01c534d69173ef0f487765b23c33d8d2d383e4244b2887016babc848e",
+     "seconds": 0.658,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr5.wav",
+       "gain_db": -21.74
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_clap_s_2.caf",
+   "sha256": "bf0e4c3b62417697355d96b4a923d32fc297a8f9bc523f4a4879d1160c8859f3",
+   "frames": 20609,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/clap_s_2.wav",
+    "sha256": "d174e4b44ba95182ee6b4c85a44d3384b9061d9f7dbd11938b59da2c70a8401b",
+    "cut": {
+     "file": "drums/clap_s_2.wav",
+     "sha256": "d174e4b44ba95182ee6b4c85a44d3384b9061d9f7dbd11938b59da2c70a8401b",
+     "seconds": 0.467,
+     "made_from": [
+      {
+       "library": "vcsl",
+       "file": "Idiophones/Struck Idiophones/Claps/Clap_rr6.wav",
+       "gain_db": -23.44
+      }
+     ],
+     "note": "one strength recorded; level matched to the snare's; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_h_1.caf",
+   "sha256": "da2a7033067bd61632ac7626447766cd4da7e2a11e0b856709580590375de9b3",
+   "frames": 33019,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_h_1.wav",
+    "sha256": "dd0f72f8cd2243ef01096607658695ca9d252ee9e41458f1613e2360f2e38a9b",
+    "cut": {
+     "file": "drums/snare_h_1.wav",
+     "sha256": "dd0f72f8cd2243ef01096607658695ca9d252ee9e41458f1613e2360f2e38a9b",
+     "seconds": 0.749,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl34.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl34.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 34 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_h_2.caf",
+   "sha256": "a9f8b3aada2160adb3442cf814913a66c80af7fca81d6863401ac23d62a8060f",
+   "frames": 34481,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_h_2.wav",
+    "sha256": "88c534631cd8fd1903b8deccc51407d9df1385557b6a9fef3323aa5e266154ec",
+    "cut": {
+     "file": "drums/snare_h_2.wav",
+     "sha256": "88c534631cd8fd1903b8deccc51407d9df1385557b6a9fef3323aa5e266154ec",
+     "seconds": 0.782,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl35.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl35.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 35 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_m_1.caf",
+   "sha256": "abbafef25bfe48951137bcaa24ab54f2f1ece86f56c1e518a4e3c333e1a1bba8",
+   "frames": 41582,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_m_1.wav",
+    "sha256": "4c2661478f0f9b122474a2f57956d4727e2cac28e2bb8782e9a37b8f33631eec",
+    "cut": {
+     "file": "drums/snare_m_1.wav",
+     "sha256": "4c2661478f0f9b122474a2f57956d4727e2cac28e2bb8782e9a37b8f33631eec",
+     "seconds": 0.943,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl20.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl20.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 20 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_m_2.caf",
+   "sha256": "4532bebb0bea1be7b56be59dbd6769423478e7bb610aed878e78152057e05d5f",
+   "frames": 46848,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_m_2.wav",
+    "sha256": "e8770e610b0c880fca24601af508a6f0030c0ef53bb4f8866102e44d857c8a33",
+    "cut": {
+     "file": "drums/snare_m_2.wav",
+     "sha256": "e8770e610b0c880fca24601af508a6f0030c0ef53bb4f8866102e44d857c8a33",
+     "seconds": 1.062,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl21.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl21.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 21 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_s_1.caf",
+   "sha256": "efb95e3241f80a7488198d74d4bc77eff9ff0617b0a99fa3795aff911639f84e",
+   "frames": 59479,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_s_1.wav",
+    "sha256": "9582f8d337cf06310ac38f2ee7ffdf6c3f1c4aa82dcd59174404b9bb7bb152a7",
+    "cut": {
+     "file": "drums/snare_s_1.wav",
+     "sha256": "9582f8d337cf06310ac38f2ee7ffdf6c3f1c4aa82dcd59174404b9bb7bb152a7",
+     "seconds": 1.349,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl6.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl6.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 6 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_snare_s_2.caf",
+   "sha256": "055ffc8b5b01851adf12ca4c2052155864709ebcd921323e95dac720a2243a46",
+   "frames": 61353,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/snare_s_2.wav",
+    "sha256": "8adb569ed20d701f6e6c92236aaa2c9adc82ee8e0a5bd20320e812558f2e805e",
+    "cut": {
+     "file": "drums/snare_s_2.wav",
+     "sha256": "8adb569ed20d701f6e6c92236aaa2c9adc82ee8e0a5bd20320e812558f2e805e",
+     "seconds": 1.391,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_center_vl7.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_center_vl7.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 7 of 36; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_xstick_h_1.caf",
+   "sha256": "77e9ac4d62d2bf0233d89c0f62daab4dae6b335fab1ce18a95d95606806957d8",
+   "frames": 99732,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/xstick_h_1.wav",
+    "sha256": "f51aa268803d3b925bfdc7b15853d88d58a7f3b7e383562fb18f4f2791751cff",
+    "cut": {
+     "file": "drums/xstick_h_1.wav",
+     "sha256": "f51aa268803d3b925bfdc7b15853d88d58a7f3b7e383562fb18f4f2791751cff",
+     "seconds": 2.261,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl15.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_crossstick_vl15.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 15 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_xstick_h_2.caf",
+   "sha256": "8a348c1ed51809fad14727e66829fc70cd939176371731f19ba20b47d8ba7072",
+   "frames": 94728,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/xstick_h_2.wav",
+    "sha256": "f65687b63d3115599650ffcd42b9f6e5f4c7f0c2b6eeb201ce7704da95e22ea9",
+    "cut": {
+     "file": "drums/xstick_h_2.wav",
+     "sha256": "f65687b63d3115599650ffcd42b9f6e5f4c7f0c2b6eeb201ce7704da95e22ea9",
+     "seconds": 2.148,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl16.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_crossstick_vl16.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 16 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_xstick_m_1.caf",
+   "sha256": "e4e0dfd89b56b35d50c38e5211e171a1306a4a2cc7ac7a9ee7490ad150a05dae",
+   "frames": 103054,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/xstick_m_1.wav",
+    "sha256": "df3796263f45a6d0ef6163f2745d26d76d417a529ed7f4f137d0d13c330db043",
+    "cut": {
+     "file": "drums/xstick_m_1.wav",
+     "sha256": "df3796263f45a6d0ef6163f2745d26d76d417a529ed7f4f137d0d13c330db043",
+     "seconds": 2.337,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl9.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_crossstick_vl9.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 9 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_xstick_m_2.caf",
+   "sha256": "e01923cf2eb2d39421832af636e06a3947f62eb19a2e25ad60fbc4bdfe7427c3",
+   "frames": 106540,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/xstick_m_2.wav",
+    "sha256": "9affe404c6899d380000df4c6314750f885f384f82c7f2de0df1bccc306ccfa0",
+    "cut": {
+     "file": "drums/xstick_m_2.wav",
+     "sha256": "9affe404c6899d380000df4c6314750f885f384f82c7f2de0df1bccc306ccfa0",
+     "seconds": 2.416,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl10.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/snare/oh_snare_crossstick_vl10.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 10 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_high_h_1.caf",
+   "sha256": "d4d9cf538949099a4d0ff90049dd624b94c3af34b8a563cd8a31e6dc544bc8f5",
+   "frames": 66911,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_high_h_1.wav",
+    "sha256": "3d28ddc4fbf33ea7f7f109a2200dc423563ecd7c4028994ed29190679de3c2e8",
+    "cut": {
+     "file": "drums/tom_high_h_1.wav",
+     "sha256": "3d28ddc4fbf33ea7f7f109a2200dc423563ecd7c4028994ed29190679de3c2e8",
+     "seconds": 1.517,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/htom/oh_htom_center_vl15.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 15 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_high_h_2.caf",
+   "sha256": "35b000d85d1e491855b2dd784b451b393cdee450ced0d7eb62ba92989bc34d27",
+   "frames": 55648,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_high_h_2.wav",
+    "sha256": "bf7b534d1891522828874c9b8aab843bf4343a8257081d2c2ca4020f1b16d9c2",
+    "cut": {
+     "file": "drums/tom_high_h_2.wav",
+     "sha256": "bf7b534d1891522828874c9b8aab843bf4343a8257081d2c2ca4020f1b16d9c2",
+     "seconds": 1.262,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/htom/oh_htom_center_vl16.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 16 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_high_m_1.caf",
+   "sha256": "3c7a5a632b3aa17fe343e4a5f08f1e797f169e01cc34cdfd5536e06864ca9cd6",
+   "frames": 60360,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_high_m_1.wav",
+    "sha256": "90af3c2986a3be15859dfa96e6a4c35b4ae83810a88287f72fe513619f0b9f76",
+    "cut": {
+     "file": "drums/tom_high_m_1.wav",
+     "sha256": "90af3c2986a3be15859dfa96e6a4c35b4ae83810a88287f72fe513619f0b9f76",
+     "seconds": 1.369,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/htom/oh_htom_center_vl9.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 9 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_high_m_2.caf",
+   "sha256": "f75860b84d9a43aec62f117eb02e7ac3b16cc624f63f6031e92a93e66bcf807c",
+   "frames": 73278,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_high_m_2.wav",
+    "sha256": "e87a4007fc719ed5ec58e43e27ce937d6dda20335cb7d51cd84bb3e387851092",
+    "cut": {
+     "file": "drums/tom_high_m_2.wav",
+     "sha256": "e87a4007fc719ed5ec58e43e27ce937d6dda20335cb7d51cd84bb3e387851092",
+     "seconds": 1.662,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/htom/oh_htom_center_vl10.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 10 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_low_m_1.caf",
+   "sha256": "d6f8ca7081d348d523b24f2e953bac44822b3b36aef53dc21ade08ed02790bb7",
+   "frames": 136757,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_low_m_1.wav",
+    "sha256": "7996ed27b8d23772f6af841d5180bb41a3c8c85529313ec6907e2100fc833708",
+    "cut": {
+     "file": "drums/tom_low_m_1.wav",
+     "sha256": "7996ed27b8d23772f6af841d5180bb41a3c8c85529313ec6907e2100fc833708",
+     "seconds": 3.101,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ltom/oh_ltom_center_vl9.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 9 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_low_m_2.caf",
+   "sha256": "d301b2b05dbc5c4d8df1d7b9d2de421f62843a32955fb8507a732dd658a6a42c",
+   "frames": 159170,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_low_m_2.wav",
+    "sha256": "45d9346bee118f2b7d571565f968e6b70bd21881be6aec1e0168fffb0eeacf7c",
+    "cut": {
+     "file": "drums/tom_low_m_2.wav",
+     "sha256": "45d9346bee118f2b7d571565f968e6b70bd21881be6aec1e0168fffb0eeacf7c",
+     "seconds": 3.609,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ltom/oh_ltom_center_vl10.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 10 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_low_s_1.caf",
+   "sha256": "7852af60528f1f0b20880e70e58e984f28adb14840de7e4334c4e99bbd874c62",
+   "frames": 125538,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_low_s_1.wav",
+    "sha256": "da00bdb469b5654ae15650da65a6c1f28bb89a76ba6cfa409178fed319756b9f",
+    "cut": {
+     "file": "drums/tom_low_s_1.wav",
+     "sha256": "da00bdb469b5654ae15650da65a6c1f28bb89a76ba6cfa409178fed319756b9f",
+     "seconds": 2.847,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ltom/oh_ltom_center_vl3.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 3 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_tom_low_s_2.caf",
+   "sha256": "443e42af9810b8f9999241b6fe7da51f418ddccc76bdf82c1e8184aeafbdc8ae",
+   "frames": 102302,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/tom_low_s_2.wav",
+    "sha256": "9df58ae8a0f4ecfed6e7ee5e5e107a077caf023b7cfc289b13eb71f4d540604c",
+    "cut": {
+     "file": "drums/tom_low_s_2.wav",
+     "sha256": "9df58ae8a0f4ecfed6e7ee5e5e107a077caf023b7cfc289b13eb71f4d540604c",
+     "seconds": 2.32,
+     "made_from": [
+      {
+       "library": "virtuosity",
+       "file": "Samples/oh/ltom/oh_ltom_center_vl4.flac",
+       "gain_db": 0.0
+      }
+     ],
+     "note": "recorded layer 4 of 16; set gain -1.41 dB"
+    }
+   }
+  },
+  {
    "file": "drum_kick_h_1.caf",
    "sha256": "8d2d110fb971a2a9c3707c6ff314c1c20f5e849c2fcd29f66037edf113b37e9e",
    "frames": 40553,
@@ -317,298 +1478,114 @@
    }
   },
   {
-   "file": "drum_snare_h_1.caf",
-   "sha256": "da2a7033067bd61632ac7626447766cd4da7e2a11e0b856709580590375de9b3",
-   "frames": 33019,
+   "file": "drum_kick_s_1.caf",
+   "sha256": "454d05994d0d6beddbc84331f11ca26652d48a6e8e6b52556db7d1fa2f29971b",
+   "frames": 54951,
    "encoded": "afconvert -f caff -d alac",
    "made_from": {
-    "file": "drums/snare_h_1.wav",
-    "sha256": "dd0f72f8cd2243ef01096607658695ca9d252ee9e41458f1613e2360f2e38a9b",
+    "file": "drums/kick_s_1.wav",
+    "sha256": "f1ca3a9e36b42a1487a955e18e42b0c82c62a81b9ca58d3d29240482a9e88f26",
     "cut": {
-     "file": "drums/snare_h_1.wav",
-     "sha256": "dd0f72f8cd2243ef01096607658695ca9d252ee9e41458f1613e2360f2e38a9b",
-     "seconds": 0.749,
+     "file": "drums/kick_s_1.wav",
+     "sha256": "f1ca3a9e36b42a1487a955e18e42b0c82c62a81b9ca58d3d29240482a9e88f26",
+     "seconds": 1.246,
+     "made_from": [
+      {
+       "library": "bigrusty",
+       "file": "Samples/kick_24/kick/kick/k_vl3_rr1.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "bigrusty",
+       "file": "Samples/kick_24/kick/oh/k_vl3_rr1.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 3 of 14; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_kick_s_2.caf",
+   "sha256": "e0e176932916233873ce22e8e13db905ca5a20352afc0be7b0b55b36d8dc2ed3",
+   "frames": 50144,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/kick_s_2.wav",
+    "sha256": "f81739d75e1cf687c16bc168b822d189232a5101d1f0fad58961b33b3cafaab7",
+    "cut": {
+     "file": "drums/kick_s_2.wav",
+     "sha256": "f81739d75e1cf687c16bc168b822d189232a5101d1f0fad58961b33b3cafaab7",
+     "seconds": 1.137,
+     "made_from": [
+      {
+       "library": "bigrusty",
+       "file": "Samples/kick_24/kick/kick/k_vl3_rr2.flac",
+       "gain_db": 0.0
+      },
+      {
+       "library": "bigrusty",
+       "file": "Samples/kick_24/kick/oh/k_vl3_rr2.flac",
+       "gain_db": -3.1
+      }
+     ],
+     "note": "recorded layer 3 of 14; set gain -1.41 dB"
+    }
+   }
+  },
+  {
+   "file": "drum_kick_jazz_m_1.caf",
+   "sha256": "97d021ed3078fec54f30b28eefa45a1a4f81c8dbfdc0d47dafad231d66b42e40",
+   "frames": 85771,
+   "encoded": "afconvert -f caff -d alac",
+   "made_from": {
+    "file": "drums/kick_jazz_m_1.wav",
+    "sha256": "9cc02fea973ec189350ceb569a4c3a48eb7582bcbeb8a890f214004dc4a9fd5b",
+    "cut": {
+     "file": "drums/kick_jazz_m_1.wav",
+     "sha256": "9cc02fea973ec189350ceb569a4c3a48eb7582bcbeb8a890f214004dc4a9fd5b",
+     "seconds": 1.945,
      "made_from": [
       {
        "library": "virtuosity",
-       "file": "Samples/snaremic/snare/snaremic_snare_center_vl34.flac",
+       "file": "Samples/kickmic/kick/kickmic_kick_snoff_vl3_rr1.flac",
        "gain_db": 0.0
       },
       {
        "library": "virtuosity",
-       "file": "Samples/oh/snare/oh_snare_center_vl34.flac",
+       "file": "Samples/oh/kick/oh_kick_snoff_vl3_rr1.flac",
        "gain_db": -3.1
       }
      ],
-     "note": "recorded layer 34 of 36; set gain -1.41 dB"
+     "note": "recorded layer 3 of 4; set gain -1.41 dB"
     }
    }
   },
   {
-   "file": "drum_snare_h_2.caf",
-   "sha256": "a9f8b3aada2160adb3442cf814913a66c80af7fca81d6863401ac23d62a8060f",
-   "frames": 34481,
+   "file": "drum_kick_jazz_m_2.caf",
+   "sha256": "e701ed1fe0e94bfc870dac78227d7e8727e26aa0062282a8ca38c722d015aeab",
+   "frames": 85818,
    "encoded": "afconvert -f caff -d alac",
    "made_from": {
-    "file": "drums/snare_h_2.wav",
-    "sha256": "88c534631cd8fd1903b8deccc51407d9df1385557b6a9fef3323aa5e266154ec",
+    "file": "drums/kick_jazz_m_2.wav",
+    "sha256": "1ba4c4c271e76d37f9674dce7bc96feea32dff9470bd522d63e5e71b7f0f4eef",
     "cut": {
-     "file": "drums/snare_h_2.wav",
-     "sha256": "88c534631cd8fd1903b8deccc51407d9df1385557b6a9fef3323aa5e266154ec",
-     "seconds": 0.782,
+     "file": "drums/kick_jazz_m_2.wav",
+     "sha256": "1ba4c4c271e76d37f9674dce7bc96feea32dff9470bd522d63e5e71b7f0f4eef",
+     "seconds": 1.946,
      "made_from": [
       {
        "library": "virtuosity",
-       "file": "Samples/snaremic/snare/snaremic_snare_center_vl35.flac",
+       "file": "Samples/kickmic/kick/kickmic_kick_snoff_vl3_rr2.flac",
        "gain_db": 0.0
       },
       {
        "library": "virtuosity",
-       "file": "Samples/oh/snare/oh_snare_center_vl35.flac",
+       "file": "Samples/oh/kick/oh_kick_snoff_vl3_rr2.flac",
        "gain_db": -3.1
       }
      ],
-     "note": "recorded layer 35 of 36; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_m_1.caf",
-   "sha256": "6e74712307c8497e9f08867be9c5dca1f820e17a1c84f3b0a95b2c24d1075535",
-   "frames": 352800,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_m_1.wav",
-    "sha256": "f4699d824feb662762865f32899b676ce990d745fbdd144f7ea9898da7e2ba44",
-    "cut": {
-     "file": "drums/ride_m_1.wav",
-     "sha256": "f4699d824feb662762865f32899b676ce990d745fbdd144f7ea9898da7e2ba44",
-     "seconds": 8.0,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl2_rr1.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 2 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_m_2.caf",
-   "sha256": "638d07d77952b7ee56e4cf61a78fd39c6c60ec8248224d08d2351094d26ad401",
-   "frames": 352800,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_m_2.wav",
-    "sha256": "2116514d8613d5aede422bb45485255e0a4b0510219e80beab72501ee0647156",
-    "cut": {
-     "file": "drums/ride_m_2.wav",
-     "sha256": "2116514d8613d5aede422bb45485255e0a4b0510219e80beab72501ee0647156",
-     "seconds": 8.0,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl2_rr2.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 2 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_h_1.caf",
-   "sha256": "d2ee4355a3cd61c99cd77cb8ee2ebf7d821d3bee16d7a05a9e68d171c8cb32d1",
-   "frames": 327280,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_h_1.wav",
-    "sha256": "1dadf59ca4ba006d8e22a8a072713efa2b6735d864d615c0ebaccb92f1e985b0",
-    "cut": {
-     "file": "drums/ride_h_1.wav",
-     "sha256": "1dadf59ca4ba006d8e22a8a072713efa2b6735d864d615c0ebaccb92f1e985b0",
-     "seconds": 7.421,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl3_rr1.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 3 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_h_2.caf",
-   "sha256": "01389be71f8106fb8277267dd7968ac34702f6631d443bd27de52998a5c7894d",
-   "frames": 269124,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_h_2.wav",
-    "sha256": "3821ddc2282097532a071ae198023276f54c43a44a9143911488ad556ad618be",
-    "cut": {
-     "file": "drums/ride_h_2.wav",
-     "sha256": "3821ddc2282097532a071ae198023276f54c43a44a9143911488ad556ad618be",
-     "seconds": 6.103,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl3_rr2.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 3 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_s_1.caf",
-   "sha256": "820ef89ee221355c53c324087f4cb74008871cc790e24f26eb92d8d8cad33320",
-   "frames": 352800,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_s_1.wav",
-    "sha256": "0a9c7cb1de0f69a6b7e60683d826b242cf24e97ff41e0a037e6b2cc69611b7cb",
-    "cut": {
-     "file": "drums/ride_s_1.wav",
-     "sha256": "0a9c7cb1de0f69a6b7e60683d826b242cf24e97ff41e0a037e6b2cc69611b7cb",
-     "seconds": 8.0,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl1_rr1.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 1 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_ride_s_2.caf",
-   "sha256": "845220eb9966153d91a3b55fc8863a962040b312bb16e613aa644285321f4665",
-   "frames": 350552,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/ride_s_2.wav",
-    "sha256": "b2761acda9df21a870c3d3ed52916edfb6abb529aa2185135a0f8ff98f83cec6",
-    "cut": {
-     "file": "drums/ride_s_2.wav",
-     "sha256": "b2761acda9df21a870c3d3ed52916edfb6abb529aa2185135a0f8ff98f83cec6",
-     "seconds": 7.949,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/ride/oh_ride_ride_vl1_rr2.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 1 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_hat_foot_m_1.caf",
-   "sha256": "54adf4546ff3b2cf97f947f6f2cf396d4c4373b2ca34a7f7a41c7e0b9b496336",
-   "frames": 81612,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/hat_foot_m_1.wav",
-    "sha256": "86ad7787ac964c590a8d9f8a18d5675b29e5d0ecddf914607f5f5ac5a1626231",
-    "cut": {
-     "file": "drums/hat_foot_m_1.wav",
-     "sha256": "86ad7787ac964c590a8d9f8a18d5675b29e5d0ecddf914607f5f5ac5a1626231",
-     "seconds": 1.851,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/hh/oh_hh_pedal_vl2_rr1.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 2 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_hat_foot_m_2.caf",
-   "sha256": "ed3822b4be2a6f7a438a1f9bd82c1b8318bd8ae060adbc68679fa19142fc4389",
-   "frames": 76136,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/hat_foot_m_2.wav",
-    "sha256": "22af3b930ec374f95b71dbf29dfc0f6956e3056422fb226c6b9800429500f410",
-    "cut": {
-     "file": "drums/hat_foot_m_2.wav",
-     "sha256": "22af3b930ec374f95b71dbf29dfc0f6956e3056422fb226c6b9800429500f410",
-     "seconds": 1.726,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/hh/oh_hh_pedal_vl2_rr2.flac",
-       "gain_db": 0.0
-      }
-     ],
-     "note": "recorded layer 2 of 3; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_xstick_m_1.caf",
-   "sha256": "e4e0dfd89b56b35d50c38e5211e171a1306a4a2cc7ac7a9ee7490ad150a05dae",
-   "frames": 103054,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/xstick_m_1.wav",
-    "sha256": "df3796263f45a6d0ef6163f2745d26d76d417a529ed7f4f137d0d13c330db043",
-    "cut": {
-     "file": "drums/xstick_m_1.wav",
-     "sha256": "df3796263f45a6d0ef6163f2745d26d76d417a529ed7f4f137d0d13c330db043",
-     "seconds": 2.337,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl9.flac",
-       "gain_db": 0.0
-      },
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/snare/oh_snare_crossstick_vl9.flac",
-       "gain_db": -3.1
-      }
-     ],
-     "note": "recorded layer 9 of 16; set gain -1.41 dB"
-    }
-   }
-  },
-  {
-   "file": "drum_xstick_m_2.caf",
-   "sha256": "e01923cf2eb2d39421832af636e06a3947f62eb19a2e25ad60fbc4bdfe7427c3",
-   "frames": 106540,
-   "encoded": "afconvert -f caff -d alac",
-   "made_from": {
-    "file": "drums/xstick_m_2.wav",
-    "sha256": "9affe404c6899d380000df4c6314750f885f384f82c7f2de0df1bccc306ccfa0",
-    "cut": {
-     "file": "drums/xstick_m_2.wav",
-     "sha256": "9affe404c6899d380000df4c6314750f885f384f82c7f2de0df1bccc306ccfa0",
-     "seconds": 2.416,
-     "made_from": [
-      {
-       "library": "virtuosity",
-       "file": "Samples/snaremic/snare/snaremic_snare_crossstick_vl10.flac",
-       "gain_db": 0.0
-      },
-      {
-       "library": "virtuosity",
-       "file": "Samples/oh/snare/oh_snare_crossstick_vl10.flac",
-       "gain_db": -3.1
-      }
-     ],
-     "note": "recorded layer 10 of 16; set gain -1.41 dB"
+     "note": "recorded layer 3 of 4; set gain -1.41 dB"
     }
    }
   },

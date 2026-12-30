@@ -81,8 +81,12 @@ plays on under it until `Done`. Five pages:
   picked written out under them. Tapping a bar opens its picker: `Split this bar` (on a split bar, a
   button for each half's chord, `Second chord on` with − and +, and `Join`), the root, `♭`,
   `♮` or `♯`, the types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
-- **`Groove`** — `Play a groove`; then under `Groove`, `Rock` or `Jazz`, each with a line saying what
-  it plays. When the groove picked can't play, because of
+- **`Groove`** — `Play a groove`; then under `Groove`, the grooves that play in this meter, each with a line
+  saying what it plays. In 4/4: `Rock`, `Funk`, `R&B`, `Boom bap`, `Lo-fi`, `Afrobeats`, `Sangotedo Rhythm`,
+  `Bossa nova`, `Jazz`, `Walking Jazz`, `Shuffle`, `Molawa's Groove`, `Lekside's Groove`, `Raven's Groove`,
+  `Deco's Groove` and `AB's Groove`. In 12/8: `Slow blues` and `Shuffle`. In 6/8: `Ballad`. In 3/4: `Jazz waltz`.
+  In a meter none of them plays in, all nineteen.
+  Under `Rock`, `Boom bap` or `Lo-fi` while it's picked, the switch `Fills`. When the groove picked can't play, because of
   the meter or because it came from a newer Red Moon, a line between them says the drums rest.
 
 ### The Presets sheet

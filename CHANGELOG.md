@@ -68,8 +68,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   Red Moon** button for once they have it. A routine too big for a link goes as a file, and the screen says so. A song's loops
   go the same way from **Send this song**, an exercise from **Exercise details**, and a chord, a progression or a tab from its
   own send screen.
-- **Drum grooves can have sixteenths, two bars and more of the kit** (ADR 0390). Nothing you can hear yet: Rock and Jazz
-  play as they did. It's what the producer's grooves need, and a script that reads their MIDI files.
+- **Nineteen grooves to play over** (ADRs 0390, 0425). AB Composer has written eighteen: rock, funk, R&B, boom bap, lo-fi,
+  Afrobeats, bossa nova, jazz, blues, a shuffle, a ballad and more. Some go round in two bars, and four have a swing of their own.
+  Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page lists the ones for the meter you're
+  in, on the metronome and on an exercise. **Rock** is his now, and a preset kept with Rock plays the new one; **Jazz** is as it
+  was. Turn the chords on over a groove of two bars and it begins again with them. Free.
+- **Fills** (ADR 0426). **Rock**, **Boom bap** and **Lo-fi** can play a fill every eighth bar, so you hear where the phrase turns
+  over. It's a switch under the groove on the **Groove** page, off to start, and a preset or an exercise keeps it. With the
+  chords on, the fill waits for their last bar and leads back to their first. Free.
 - **Send a chord, a progression or a tab** (ADR 0394), free, to anyone with Red Moon: a chord from its own screen, a
   progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
   **PDF**. They see it drawn before they add it, can hear a chord or a progression, and get their own copy to keep. If they
@@ -272,13 +278,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   keeps its own rhythm, and a change of sound is heard from the next downbeat. Every rhythm plays at
   about the same loudness, and the guitar is about as loud as the keys. In a meter other than 4/4 the
   guitar plays On 1. The Chords tile shows a guitar when it's the sound picked. Free.
-- **Grooves at the metronome** (ADR 0361). The band has a **Groove** tile: drums under the click,
-  **Rock** (the hi-hat on every eighth, the kick on 1 and 3, the snare on 2 and 4) or **Jazz** (a
-  swung ride, the hi-hat's foot on 2 and 4, a feathered kick). They come in on the first downbeat and
+- **Grooves at the metronome** (ADR 0361). The band has a **Groove** tile: drums under the click, picked
+  from a list with a line each saying what they play. They come in on the first downbeat and
   play a ramp's count-in with the click; turned on, or given a new groove, while the click runs, they
-  come in at the next downbeat. Rock's *ands* swing when the click's eighths do, and jazz always
+  come in at the next downbeat. A groove's *ands* swing when the click's eighths do, and jazz always
   swings. With click withdrawal on, the drums thin out with the click; while a take records they keep
-  their level, as the click does. Both grooves are in 4/4: in another meter the drums rest, and the
+  their level, as the click does. In a meter the groove isn't in the drums rest, and the
   tile says so. A groove from a newer Red Moon, in a backup or an exercise someone sent you, rests too: the tile says it
   needs a newer Red Moon, and the exercise keeps it (ADR 0389). **Mix** has a fader for the drums. It starts on Rock, at 80%, and off. Free.
 - **Set a loop's command tempo from the song player** (ADR 0359). While a loop is running, a line
@@ -743,6 +748,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   the chord strip stood still for as long as the count-in had been, then ran that far behind the click for the rest of
   the run. Now they start again with it.
 - **On Backing's and the Metronome's Mix, the percentages stay on one line at the largest text sizes** (ADR 0416).
+- **On *Sound credits*, the arrow beside a library no longer covers its words at the largest text sizes** (ADR 0425).
 - **Under a swung click the board swings too** (ADR 0416). A drill in eighths or sixteenths lights each note where the
   click puts it. It used to walk straight.
 - **A bass arpeggio no longer offers Octaves** (ADR 0414). It always plays its two octaves, whatever the row said.
