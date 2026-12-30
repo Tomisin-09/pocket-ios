@@ -267,7 +267,7 @@ extension FretboardDrill {
     /// drawing one translucent dot per played slot stacked their alpha until a note the sequence hit
     /// four times read as solid white while one it hit twice read as greyed out — the "dots grey out
     /// when a sequence is picked" report (device repro 2026-07-28: A minor pentatonic, box layout,
-    /// Straight vs Groups of 4). `SequencePattern.byGroup` emits each note up to four times, so the
+    /// Straight vs Groups of 4). Groups of 4 play a note up to four times on the way up, so the
     /// brightness was tracking *how often the rolling window happened to include a note*, which is not
     /// information anyone asked to see. Rests are skipped; the paired indices let the renderer keep the
     /// per-index concerns it still needs — which position is lit now, and ADR 0083 pass focus.

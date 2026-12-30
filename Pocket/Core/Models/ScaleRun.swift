@@ -10,7 +10,7 @@ import Foundation
 /// Stored as the recipe (not the expanded notes) inside the versioned `FretboardContent` payload
 /// (T4). The generation is pure and unit-tested — every note is verified to belong to the scale, to
 /// ascend, and to sit inside a single hand box (T5).
-struct ScaleRun: Codable, Equatable, BoxRun {
+struct ScaleRun: Codable, Equatable, SequencedRun {
     /// The schema version this build writes (T4).
     static let currentVersion = 1
 
@@ -34,8 +34,8 @@ struct ScaleRun: Codable, Equatable, BoxRun {
     /// (ADR 0036) — read via `layout`. Additive, decode-time-defaulting to `.box`, so every scale
     /// authored before this axis existed decodes and generates unchanged (no store migration, T4).
     var layoutRaw: String
-    /// **How the run is sequenced** (ADR 0108) — straight, or reordered into thirds/fourths/groups.
-    /// String-backed (ADR 0036) — read via `sequencePattern`. Additive, decode-time-defaulting to
+    /// **How the run is sequenced** (ADR 0108) — straight, or reordered into jumps, triads or groups.
+    /// String-backed (ADR 0036) — read via `chosenSequence`. Additive, decode-time-defaulting to
     /// `.straight`, so every scale authored before this axis existed plays unchanged.
     var sequenceRaw: String
     /// Whether the run begins on the box's **lowest root** rather than on its lowest note (2026-07-28).
@@ -65,8 +65,8 @@ struct ScaleRun: Codable, Equatable, BoxRun {
         return scale.supports(decoded) ? decoded : .box
     }
 
-    /// The decoded sequence pattern — unknown raw falls back to straight (ADR 0108).
-    var sequencePattern: SequencePattern { SequencePattern(storage: sequenceRaw) }
+    /// The decoded sequence — unknown raw falls back to straight (ADR 0108). What plays is `playedSequence`.
+    var chosenSequence: SequencePattern { SequencePattern(storage: sequenceRaw) }
 
     /// The decoded octave choice — unknown raw falls back to the lower (ADR 0338).
     var oneOctave: BoxOctave { BoxOctave(storage: oneOctaveRaw) }
@@ -205,6 +205,14 @@ extension ScaleRun {
     /// badge; only meaningful for the box layout.
     var isMostCommon: Bool { layout == .box && position == flagshipPosition }
 
+    /// This run on its most common shape, where the editor opens another scale, root or layout (ADR 0429). Off the box it's
+    /// the layout's first: three per string from the root, or the better known of the two diagonals.
+    var onItsMostCommonShape: ScaleRun {
+        var run = self
+        run.position = layout == .box ? flagshipPosition : 1
+        return run
+    }
+
     /// The extended diagonal's fingering — one of the two canonical shapes — derived from `position`
     /// (which the editor caps at 1…2 for this layout). Only meaningful when `layout == .extended`.
     var extendedShape: ExtendedPentatonicShape { ExtendedPentatonicShape(selector: position) }
@@ -283,6 +291,12 @@ extension ScaleRun {
     /// the scale, and the run climbs strictly.
     var ascendingNotes: [FretNote] { ascendingLayout.notes }
 
+    var intervals: [Int] { scale.intervals }
+
+    func notesGoingUp(on instrument: Instrument) -> [FretNote] {
+        instrument == .guitar ? ascendingNotes : bassNotesGoingUp(openMidi: instrument.engineOpenMidi)
+    }
+
     /// Thread a chromatic passing tone in one fret above each note at `afterDegree`, so a blues box reads as
     /// its pentatonic with the ♭5 added, and a bebop box as its mode with the ♯5/♮7 added, where players
     /// actually sound them: on the same string, or on the next where that would leave the box's five frets
@@ -297,22 +311,17 @@ extension ScaleRun {
         }
     }
 
-    /// One cycle of notes — the ascending run **reordered by the sequence pattern** (ADR 0108: straight,
-    /// thirds, fourths, groups), then (when `roundTrip`) a descent that omits the shared peak and start
-    /// so a looping cycle never double-hits a note — paired with the per-note **group** index (box focus
-    /// for `.extended`, S2b), mirrored across the descent so the two arrays stay index-aligned. The
-    /// sequencing is a pure permutation of the ascending notes, so `ascendingNotes` (and everything that
-    /// reads it — the box labels, anchors) is unchanged; only the *played* order here differs.
+    /// One cycle of notes — the ascending run **in the order of its sequence** (ADR 0108), then (when
+    /// `roundTrip`) the way back down — paired with the per-note **group** index (box focus for `.extended`,
+    /// S2b), in the same order so the two arrays stay index-aligned. A sequence only orders the ascending
+    /// notes, so `ascendingNotes` (and everything that reads it — the box labels, anchors) is unchanged.
     ///
-    /// A run that rests (ADR 0367 D2) keeps the start on its way down, so it comes home before the rest.
+    /// Straight, a looping run never double-hits a note: its way down leaves out the peak, and the start too
+    /// unless it rests (ADR 0367 D2). In a sequence it plays both twice (ADR 0427 D1). See `cycle(count:)`.
     var sequenceWithGroups: (notes: [FretNote], groups: [Int]?) {
-        let (ascentRaw, ascentGroupsRaw) = ascendingLayout
-        let (ascent, ascentGroups) = sequencePattern.apply(to: ascentRaw, groups: ascentGroupsRaw)
-        guard roundTrip else { return (ascent, ascentGroups) }
-        let descentRange = repeats.descentIndices(ascentCount: ascent.count)
-        let notes = ascent + descentRange.map { ascent[$0] }
-        let groups = ascentGroups.map { groups in groups + descentRange.map { groups[$0] } }
-        return (notes, groups)
+        let (goingUp, groups) = ascendingLayout
+        let order = cycle(count: goingUp.count)
+        return (order.map { goingUp[$0] }, groups.map { groups in order.map { groups[$0] } })
     }
 
     /// One cycle of notes (the group tags dropped) — the shape most callers and tests read.
@@ -371,8 +380,8 @@ extension ScaleRun {
     static let gMajorThreePerString = ScaleRun(scale: .major, rootPitchClass: 7,
                                                position: 1, layout: .threePerString)
 
-    /// The **G major scale in 3rds** (ADR 0108) — the box run reordered into melodic thirds
-    /// (1 3 2 4 3 5 …), the classic pattern drill. The flagship for the sequence axis.
+    /// The **G major scale in 3rds** (ADR 0108) — the box run in melodic thirds (1 3, 2 4, 3 5 …), the
+    /// classic pattern drill. The flagship for the sequence axis.
     static let gMajorInThirds = ScaleRun(scale: .major, rootPitchClass: 7,
                                          position: 1, octaves: 2, sequence: .thirds)
 

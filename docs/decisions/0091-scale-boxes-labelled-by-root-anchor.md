@@ -7,6 +7,8 @@
   catalog: modes + bebop). Touches `CAGEDShape`, `ScaleRun`, `ArpeggioRun`, and their editors.
 - **Amended by:** ADR 0421 — **D3**: where two boxes share the low-E root, the flagship is the one that goes on up the string from
   it, so it's the same box in every key. Lydian's and the minor arpeggio's weren't. The rest stands.
+- **Amended by:** ADR 0429 (2026-12-30) — **D3**: it isn't only where a new drill opens. Change a run's scale, root or layout, or an
+  arpeggio's chord, and in a box it goes to the flagship of that. The other two layouts open on their first shape, with no badge (D5).
 
 ## Context
 

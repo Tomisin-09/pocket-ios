@@ -275,6 +275,7 @@ struct FretboardGrid: View {
                     .overlay(rootRing(isRoot: isRoot, isActive: isActive, chord: shade))
                     .overlay(noteLabel(entry.note, isActive: isActive, isRoot: isRoot, chord: shade,
                                        root: readingRoot))
+                    .overlay { if isActive { PickedAgainDip(drill: drill, slot: activeIndex) } }
                     .background(JustLeftRing(isShown: justLeft.contains(entry.note), dotDiameter: diameter,
                                              scale: size.scale))
                     .opacity(focus)

@@ -40,9 +40,23 @@ final class SuggestedExerciseNameTests: XCTestCase {
     func testASequenceIsNamedOnlyWhenItIsNotStraight() {
         var run = ScaleRun.aMinorPentatonic
         run.sequenceRaw = SequencePattern.thirds.rawValue
-        XCTAssertEqual(Name.name(for: run, instrument: .guitar), "A minor pentatonic · fret 5 · in 3rds")
+        XCTAssertEqual(Name.name(for: run, instrument: .guitar), "A minor pentatonic · fret 5 · skip one")
         run.sequenceRaw = SequencePattern.groupsOfFour.rawValue
         XCTAssertEqual(Name.name(for: run, instrument: .guitar), "A minor pentatonic · fret 5 · groups of 4")
+        XCTAssertEqual(Name.name(for: ScaleRun.gMajorInThirds, instrument: .guitar), "G major · fret 3 · in 3rds",
+                       "a 3rd every time, so it's called one (ADR 0427 D2)")
+        let arpeggio = ArpeggioRun(quality: .minorSeventh, rootPitchClass: 9,
+                                   position: ArpeggioRun.aMinorSeventh.position, sequence: .groupsOfThree)
+        XCTAssertEqual(Name.name(for: arpeggio, instrument: .guitar), "A minor 7 arpeggio · fret 5 · groups of 3")
+    }
+
+    /// It says what the run plays. One that can't play the sequence chosen goes straight, and isn't named for it.
+    func testASequenceTheRunCantPlayIsntNamed() {
+        let pentatonic = ScaleRun(scale: .minorPentatonic, rootPitchClass: 9,
+                                  position: ScaleRun.aMinorPentatonic.position, sequence: .sixths)
+        XCTAssertEqual(Name.name(for: pentatonic, instrument: .guitar), "A minor pentatonic · fret 5")
+        let major = ScaleRun(scale: .major, rootPitchClass: 7, sequence: .sixths)
+        XCTAssertEqual(Name.name(for: major, instrument: .guitar), "G major · fret 3 · in 6ths")
     }
 
     func testTheNeckSpanningLayoutsNameTheirShape() {

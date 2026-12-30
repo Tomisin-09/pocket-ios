@@ -386,6 +386,13 @@ plays each chord a note at a time, and **Together** lights all three at once and
 time. It also holds the rhythm, **Up and back**, **Repeats** and, when the key's seven climbs the
 neck, **Climb in**: the inversion it climbs in.
 
+**Position** steps a scale or an arpeggio through its five shapes along the neck, and says where each has its
+lowest root: *Root on low E · Fret 5*. The one most players learn first is marked **Most common**, and a new
+exercise opens on it. So does a change: choose another scale, chord or root, and the run goes to the most
+common shape of that. Many scales have a **Layout** too. **3 Notes / String** opens on **Pattern 1**, which
+starts on the root, and **Extended**, a pentatonic's climb along the neck, on the better known of its two
+shapes. A bass drill has one box, and no **Position**.
+
 A generated **Box**, for Scales or Arpeggios, can go **Root to root**, under **Advanced**: from the shape's
 lowest root up to its highest and back. Off, it plays the whole shape, and turns round on whatever note the
 last string ends on. The line under the switch says where the run goes, *Two octaves, A up to A and back.*
@@ -400,6 +407,22 @@ choice. Over the whole shape, **Lower** goes up from where the run starts, and *
 shape, down an octave from its highest note, so **Start from the lowest root note** steps aside while it's
 chosen. On a bass drill the boxes run from root to root already, so there's no switch. A bass scale has
 **Octaves**, and a bass arpeggio always plays its two.
+
+**Sequence**, for a scale or an arpeggio, is the order its notes come in. **Straight** goes from each note
+to the next. The others start a group on each note in turn: **In 3rds**, **In 4ths** and **In 6ths** play the
+note and then the one that far above it, **In triads** plays the three-note chord on it, and **Groups of 3**
+and **Groups of 4** run up from it. A jump is only called a 3rd or a 4th where it is one. In a pentatonic, a
+blues or a bebop scale, and in every arpeggio, the first two are **Skip one** and **Skip two**, for the notes
+they pass over, and a diminished scale has **In 3rds** and **Skip two**. The line under the row says the
+notes the run starts with: *A D, C E, D G and so on, up and back.*
+
+You're offered the sequences the run can play. 6ths, for one, need two octaves of a seven-note scale. Change
+to a scale, a shape or an octave that can't play the one you chose, and the run goes straight until it can
+again.
+
+A sequence plays its top note twice as it turns round, then comes back the way it went. It plays its lowest
+note twice as well, as it ends and as it starts again, which keeps the groups in step with the click. On the
+board, the dot of a note played twice in a row fades for a moment and comes back.
 
 Every generated run has **Repeats** under **Up and back**: in **Movement** for a picking run, and
 under **Advanced** for a scale, an arpeggio or a triads run. It says how the run comes round. **Straight on**, where a new

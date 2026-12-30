@@ -92,7 +92,7 @@ struct ScaleRunEditor: View {
         if hasOctaves { octavesRow }
         // Which octave of the box one octave plays (ADR 0338).
         if hasOctaves, run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
-        sequenceRow
+        SequenceRow(run: run, instrument: instrument, preference: accidentals, sequence: sequenceBinding, tint: tint)
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
@@ -133,7 +133,7 @@ struct ScaleRunEditor: View {
         if hasOctaves, run.octaves == 1 {
             parts.append(run.oneOctave == .upper ? "Upper octave" : "1 octave")
         }
-        if run.sequencePattern != .straight { parts.append(run.sequencePattern.displayName) }
+        if let sequence = run.sequenceName(on: instrument) { parts.append(sequence) }
         if !run.roundTrip { parts.append("One way") }
         if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         if choosesItsStart, !run.startsFromLowestRoot { parts.append("From lowest note") }
@@ -189,21 +189,6 @@ struct ScaleRunEditor: View {
         .accessibilityLabel("Scale, \(run.scale.displayName)")
     }
 
-    /// The **sequence** picker (ADR 0108) — straight, or the run reordered into thirds / fourths /
-    /// rolling groups. Orthogonal to scale/root/box, so it's offered for every layout.
-    private var sequenceRow: some View {
-        LabeledMenuRow(label: "Sequence") {
-            EditorMenu(value: run.sequencePattern.displayName, tint: tint) {
-                Picker("Sequence", selection: sequenceBinding) {
-                    ForEach(SequencePattern.allCases) { pattern in
-                        Text(pattern.displayName).tag(pattern)
-                    }
-                }
-            }
-            .accessibilityLabel("Sequence, \(run.sequencePattern.displayName)")
-        }
-    }
-
     // MARK: - Position + octaves
 
     /// The neck position selector — the box's **root anchor** as the primary label ("root on low E ·
@@ -245,6 +230,12 @@ struct ScaleRunEditor: View {
         run = rebuilt(position: value)
     }
 
+    /// A new scale, root or layout goes to its most common shape (ADR 0429). Choosing the one it has already moves nothing.
+    private func change(to changed: ScaleRun) {
+        if changed != run { run = changed.onItsMostCommonShape }
+        haptic(.light)
+    }
+
     private func rebuilt(scale: GuitarScale? = nil, rootPitchClass: Int? = nil,
                          position: Int? = nil, octaves: Int? = nil,
                          roundTrip: Bool? = nil, notesPerBeat: Int? = nil,
@@ -257,7 +248,8 @@ struct ScaleRunEditor: View {
                  roundTrip: roundTrip ?? run.roundTrip,
                  notesPerBeat: notesPerBeat ?? run.notesPerBeat,
                  layout: layout ?? run.layout,
-                 sequence: sequence ?? run.sequencePattern,
+                 // The one chosen, not the one it can play: that comes back when the scale or octaves do (ADR 0428 D3).
+                 sequence: sequence ?? run.chosenSequence,
                  startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
                  oneOctave: oneOctave ?? run.oneOctave,
                  // No edit here changes how the run comes round (ADR 0367), or whether it goes root to root (0421).
@@ -275,19 +267,19 @@ struct ScaleRunEditor: View {
     }
 
     private var layoutBinding: Binding<ScaleLayout> {
-        Binding(get: { run.layout }, set: { run = rebuilt(layout: $0); haptic(.light) })
+        Binding(get: { run.layout }, set: { change(to: rebuilt(layout: $0)) })
     }
 
     private var sequenceBinding: Binding<SequencePattern> {
-        Binding(get: { run.sequencePattern }, set: { run = rebuilt(sequence: $0); haptic(.light) })
+        Binding(get: { run.playedSequence(on: instrument) }, set: { run = rebuilt(sequence: $0); haptic(.light) })
     }
 
     private var scaleBinding: Binding<GuitarScale> {
-        Binding(get: { run.scale }, set: { run = rebuilt(scale: $0); haptic(.light) })
+        Binding(get: { run.scale }, set: { change(to: rebuilt(scale: $0)) })
     }
 
     private var rootBinding: Binding<Int> {
-        Binding(get: { run.rootPitchClass }, set: { run = rebuilt(rootPitchClass: $0); haptic(.light) })
+        Binding(get: { run.rootPitchClass }, set: { change(to: rebuilt(rootPitchClass: $0)) })
     }
 
     private var octavesBinding: Binding<Int> {

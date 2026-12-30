@@ -169,7 +169,8 @@ final class DrillContentFuzzTests: XCTestCase {
             "version": 1, "qualityRaw": pick(ArpeggioQuality.allCases.map(\.rawValue) + ["?"]),
             "rootPitchClass": number(), "position": number(), "octaves": number(), "roundTrip": flip(),
             "notesPerBeat": number(), "startsFromLowestRoot": flip(),
-            "oneOctaveRaw": pick(BoxOctave.allCases.map(\.rawValue))
+            "oneOctaveRaw": pick(BoxOctave.allCases.map(\.rawValue)),
+            "sequence": pick(SequencePattern.allCases.map(\.rawValue) + ["?"])
         ] as [String: Any]]
     }
 

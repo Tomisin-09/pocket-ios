@@ -140,6 +140,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   and **Upper** go root to root too. A new exercise has it on in the shapes that hold two octaves that way, a scale's most common one
   among them, and off in the rest, where it would leave out half the notes. Exercises you've already made play as they did. Guitar only: a
   bass box runs root to root already.
+- **Arpeggios can be played in a sequence, and scales have two more** (ADRs 0427, 0428). **Edit shape**'s **Advanced** has **Sequence** for
+  an arpeggio now, as it has for a scale: **Skip one**, **Skip two**, **Groups of 3** and **Groups of 4**, on the guitar and the bass. Scales
+  of seven notes have **In 6ths**, each note and the 6th above it, and **In triads**, the three-note chord on each note, which the two
+  diminished have too. A line under the row says the notes: *A C E, C E G, E G A and so on, up and back.* You're only offered what the run
+  can play: 6ths need two octaves.
 - **Hear an exercise before you play it** (ADR 0414). An exercise on the guitar's neck has **Hear** on its card, beside
   **Edit shape**: it plays the drill once through on the recorded guitar, with the board walking along. A chord
   exercise's strums each chord in turn and lights the one you're hearing. It stops when you tap it again, start the
@@ -432,6 +437,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Another scale, root or layout opens on its most common shape** (ADR 0429). Change one in **Edit shape**, or while you're making an
+  exercise, and the run goes to the shape most players learn first, as a new exercise does. It used to keep the shape's number, which is
+  another shape in another scale: A minor pentatonic at the 5th fret turned into a less usual A major down at the 1st. An arpeggio does the
+  same when you change its chord or its root. The other shapes are where they were, and an exercise you've made stays on its own until you
+  change one of these.
+- **A sequence is called what it is** (ADR 0427). In a pentatonic, *In 3rds* was mostly 4ths and *In 4ths* mostly 5ths. There, and in the
+  blues and bebop scales, they're **Skip one** and **Skip two** now. The scales of seven notes keep **In 3rds** and **In 4ths**, and the two
+  diminished keep **In 3rds**. An exercise you've already made keeps its name.
+- **A note played twice in a row shows on the board** (ADR 0427). Its dot fades for a moment and comes back, where the two used to look
+  like one long note. That's in drills you've drawn as well. A tied note stays lit, since it's held.
 - **A take turns the song down** (ADR 0414, amending 0360 D2). Record a take in Active listening, Improvise or the loop trainer
   with the sound coming out of the speaker, and the song drops to about half as loud while it records, as the metronome's
   drone and chords do, so it doesn't bury your playing. It comes back up when the take ends. In headphones nothing changes, and
@@ -700,6 +715,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A sequence no longer stumbles at the top of the scale** (ADR 0427). In 3rds, in 4ths or in groups, a scale went on with bits of the
+  pattern once there weren't notes enough for it, and came back to its top note over and over before it turned round. Now it stops on its last
+  whole group, plays the top note twice as it turns, and comes back the way it went. Exercises you've already made do too. Some of them are
+  longer for it, most of all in quarters, because a run stays at each tempo until the scale has been all the way round.
 - **One string hammered out of a chord that's still ringing can be joined to it** (ADR 0420). Tapped as two notes, the second only
   said that the first was on another string. If you placed the ringing string again, one link takes it out: **Take G9 out**.
 - **Most common marks the same shape in every key** (ADR 0421). For a Lydian scale and a plain minor arpeggio it was on a less usual one

@@ -158,7 +158,7 @@ final class PracticePresetsTests: XCTestCase {
         let scale = try? XCTUnwrap(exercises.first)
         XCTAssertEqual(scale?.kind, .fretboard)
         XCTAssertEqual(scale?.fretboardContent, .scale(.gMajorInThirds))
-        XCTAssertEqual(scale?.fretboardContent?.scaleValue?.sequencePattern, .thirds)
+        XCTAssertEqual(scale?.fretboardContent?.scaleValue?.playedSequence(on: .guitar), .thirds)
         XCTAssertTrue(scale?.hasMeasuredCommand ?? false)
     }
 

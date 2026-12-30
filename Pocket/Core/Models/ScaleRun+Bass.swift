@@ -35,16 +35,17 @@ extension ScaleRun {
                            root: rootPitchClass, openMidi: openMidi)
     }
 
-    /// One played cycle on bass — the box trimmed to `octaves` (the lower or upper octave for one, ADR 0338),
-    /// reordered by the sequence pattern, then an up-and-back descent that omits the shared peak/start
-    /// (mirrors the guitar `sequenceWithGroups`, minus the box-focus groups a bass box doesn't carry). A run
-    /// that rests keeps the start, so it comes home before the rest (ADR 0367 D2).
+    /// The bass box's notes going up, trimmed to `octaves`: the lower or upper octave for one (ADR 0338).
+    func bassNotesGoingUp(openMidi: [Int]) -> [FretNote] {
+        BoxOctave.trimmed(bassBoxNotes(openMidi: openMidi), toOctaves: octaves, keeping: oneOctave,
+                          pitch: { BassNeckLayout.midi($0, openMidi: openMidi) })
+    }
+
+    /// One played cycle on bass: those notes in the order of the run's sequence, then, up and back, the way
+    /// down. Mirrors the guitar's `sequenceWithGroups`, minus the box-focus groups a bass box doesn't carry.
     func bassSequence(openMidi: [Int]) -> [FretNote] {
-        let box = BoxOctave.trimmed(bassBoxNotes(openMidi: openMidi), toOctaves: octaves, keeping: oneOctave,
-                                    pitch: { BassNeckLayout.midi($0, openMidi: openMidi) })
-        let (ascent, _) = sequencePattern.apply(to: box, groups: nil)
-        guard roundTrip else { return ascent }
-        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
+        let goingUp = bassNotesGoingUp(openMidi: openMidi)
+        return cycle(count: goingUp.count).map { goingUp[$0] }
     }
 
     /// How many neck positions the editor offers for `instrument` — the guitar layout's count, or bass's

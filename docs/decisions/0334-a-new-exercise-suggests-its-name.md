@@ -5,6 +5,9 @@
 - **Relates to:** 0091 (a box is placed by its root's fret, not a box number, which D2 follows), 0307
   (a cleared take name brings its number back, the precedent for D4) and 0313 D9 (a door that knows
   the exercise opens the form named, which D4 leaves alone).
+- **Amended by:** ADR 0427 (2026-12-29) — **D1**: a sequence is named for what it is in its scale, so the table's *A minor
+  pentatonic · fret 5 · in 3rds* is *· skip one*. ADR 0428 gives an arpeggio's name its sequence too, *· groups of 3*. The
+  rest stands, and an exercise already made keeps its name (D5).
 - **Schema:** none. The name is a plain `String` on `Exercise`, as before; only how the form fills it
   changes.
 
