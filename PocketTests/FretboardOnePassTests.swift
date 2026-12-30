@@ -28,6 +28,14 @@ final class FretboardOnePassTests: XCTestCase {
                        "\(what): the cycle itself changed", line: line)
     }
 
+    /// A run in a sequence plays its way home whether it rests or not (ADR 0427 D1), so one pass is the run itself.
+    private func assertIsHomeAlready(_ straightOn: FretboardDrill, like rested: FretboardDrill, _ what: String,
+                                     line: UInt = #line) {
+        XCTAssertEqual(played(straightOn), resting(rested), "\(what): not the notes it plays when it rests", line: line)
+        XCTAssertEqual(straightOn.onePass, Array(straightOn.notes.indices), "\(what): something was added", line: line)
+        XCTAssertNil(straightOn.homeSlots, what, line: line)
+    }
+
     // MARK: - Every up-and-back run comes home
 
     func testAScaleEndsOnTheNoteItStartedFrom() {
@@ -37,10 +45,17 @@ final class FretboardOnePassTests: XCTestCase {
                     var run = ScaleRun(scale: .major, rootPitchClass: 7, octaves: octaves, notesPerBeat: 2,
                                        layout: layout, sequence: pattern)
                     let what = "\(layout), \(pattern), \(octaves)"
-                    let straight = run.expanded(instrument: .guitar, beatsPerBar: 4)
+                    let straightOn = run.expanded(instrument: .guitar, beatsPerBar: 4)
+                    let isStraight = run.playedSequence(on: .guitar) == .straight
                     run.repeats = .onBeatOne
-                    assertComesHome(straight, like: run.expanded(instrument: .guitar, beatsPerBar: 4), what)
-                    XCTAssertEqual(played(straight).last, played(straight).first, "\(what): not the note it began on")
+                    let rested = run.expanded(instrument: .guitar, beatsPerBar: 4)
+                    if isStraight {
+                        assertComesHome(straightOn, like: rested, what)
+                    } else {
+                        assertIsHomeAlready(straightOn, like: rested, what)
+                    }
+                    let ends = played(straightOn)
+                    XCTAssertEqual(ends.last, ends.first, "\(what): not the note it began on")
                 }
             }
         }
@@ -48,11 +63,18 @@ final class FretboardOnePassTests: XCTestCase {
 
     func testAnArpeggioEndsOnTheNoteItStartedFrom() {
         for octaves in 1...2 {
-            var run = ArpeggioRun(quality: .minorSeventh, rootPitchClass: 9, octaves: octaves)
-            let straight = run.expanded(instrument: .guitar, beatsPerBar: 4)
-            run.repeats = .onBeatOne
-            assertComesHome(straight, like: run.expanded(instrument: .guitar, beatsPerBar: 4), "\(octaves)")
-            XCTAssertEqual(played(straight).last, played(straight).first)
+            for pattern in [SequencePattern.straight, .groupsOfThree] {
+                var run = ArpeggioRun(quality: .minorSeventh, rootPitchClass: 9, octaves: octaves, sequence: pattern)
+                let straightOn = run.expanded(instrument: .guitar, beatsPerBar: 4)
+                run.repeats = .onBeatOne
+                let rested = run.expanded(instrument: .guitar, beatsPerBar: 4)
+                if pattern == .straight {
+                    assertComesHome(straightOn, like: rested, "\(octaves)")
+                } else {
+                    assertIsHomeAlready(straightOn, like: rested, "\(pattern), \(octaves)")
+                }
+                XCTAssertEqual(played(straightOn).last, played(straightOn).first)
+            }
         }
     }
 
@@ -206,6 +228,19 @@ final class FretboardOnePassTests: XCTestCase {
     }
 
     // MARK: - What Hear plays
+
+    /// A sequence turns on its top note, picked twice (ADR 0427 D1), and Hear picks both.
+    func testHearPicksASequencesTopNoteTwice() {
+        let run = ScaleRun(scale: .minorPentatonic, rootPitchClass: 9, position: ScaleRun.aMinorPentatonic.position,
+                           sequence: .groupsOfFour)
+        let drill = run.expanded(instrument: .guitar, beatsPerBar: 4)
+        let spots = GuitarPhrase.drill(drill, bpm: 60).picks.map(\.spot)
+        let top = spots.count / 2
+        XCTAssertEqual(spots.count, drill.noteCount)
+        XCTAssertEqual(spots[top], spots[top - 1])
+        XCTAssertEqual(spots[top], run.ascendingNotes.last.map { NeckSpot(string: $0.string, fret: $0.fret) })
+        XCTAssertEqual(spots.last, spots.first)
+    }
 
     func testHearPicksTheNoteItEndsOnAndLetsItGoASlotLater() throws {
         let drill = ScaleRun.aMinorPentatonic.expanded(instrument: .guitar, beatsPerBar: 4)

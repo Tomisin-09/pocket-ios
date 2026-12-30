@@ -74,9 +74,9 @@ struct ArpeggioRunEditor: View {
     // MARK: - Advanced
 
     /// **Arpeggio · Root · Position stay above the fold**; everything that shapes how the box is *played*
-    /// drops into one Advanced disclosure (2026-07-28) — Rhythm, Octaves, Up-and-back and the starting
-    /// note. There is no Sequence axis on arpeggios. The collapsed summary carries the deviations. Each
-    /// is a row of the editor's `Section`, under the header in `body`.
+    /// drops into one Advanced disclosure (2026-07-28) — Rhythm, Octaves, Sequence (ADR 0428), Up-and-back
+    /// and the starting note. The collapsed summary carries the deviations. Each is a row of the editor's
+    /// `Section`, under the header in `body`.
     @ViewBuilder private var advancedRows: some View {
         RhythmRow(notesPerBeat: subdivisionBinding, accessibilityLabel: "Arpeggio rhythm", tint: tint)
         // A bass arpeggio plays its two-octave box whatever Octaves says (ADR 0116), so it has none to choose
@@ -88,6 +88,7 @@ struct ArpeggioRunEditor: View {
                 if run.octaves == 1 { OneOctaveRow(octave: oneOctaveBinding) }
             }
         }
+        SequenceRow(run: run, instrument: instrument, preference: accidentals, sequence: sequenceBinding, tint: tint)
         Toggle("Up and back", isOn: roundTripBinding)
             .font(.futura(.subheadline, weight: .semibold))
             .tint(tint)
@@ -121,6 +122,7 @@ struct ArpeggioRunEditor: View {
                 parts.append(run.playsUpperOctave ? "Upper octave" : "1 octave")
             }
         }
+        if let sequence = run.sequenceName(on: instrument) { parts.append(sequence) }
         if !run.roundTrip { parts.append("One way") }
         if let repeats = run.repeats.summaryPart { parts.append(repeats) }   // ADR 0367 D8
         if choosesItsStart, !run.startsFromLowestRoot { parts.append("From lowest note") }
@@ -189,7 +191,7 @@ struct ArpeggioRunEditor: View {
 
     private func rebuilt(quality: ArpeggioQuality? = nil, rootPitchClass: Int? = nil,
                          position: Int? = nil, octaves: Int? = nil,
-                         roundTrip: Bool? = nil, notesPerBeat: Int? = nil,
+                         roundTrip: Bool? = nil, notesPerBeat: Int? = nil, sequence: SequencePattern? = nil,
                          startsFromLowestRoot: Bool? = nil, oneOctave: BoxOctave? = nil) -> ArpeggioRun {
         ArpeggioRun(quality: quality ?? run.quality,
                     rootPitchClass: rootPitchClass ?? run.rootPitchClass,
@@ -197,11 +199,19 @@ struct ArpeggioRunEditor: View {
                     octaves: octaves ?? run.octaves,
                     roundTrip: roundTrip ?? run.roundTrip,
                     notesPerBeat: notesPerBeat ?? run.notesPerBeat,
+                    // The one chosen, as in `ScaleRunEditor`, whether or not it can play it.
+                    sequence: sequence ?? run.chosenSequence,
                     startsFromLowestRoot: startsFromLowestRoot ?? run.startsFromLowestRoot,
                     oneOctave: oneOctave ?? run.oneOctave,
                     // As in `ScaleRunEditor`: no edit here changes these two.
                     repeats: run.repeats,
                     rootToRoot: run.rootToRoot)
+    }
+
+    /// Another chord or root goes to its most common shape, as in `ScaleRunEditor` (ADR 0429).
+    private func change(to changed: ArpeggioRun) {
+        if changed != run { run = changed.onItsMostCommonShape }
+        haptic(.light)
     }
 
     private var rootToRootBinding: Binding<Bool> {
@@ -214,11 +224,11 @@ struct ArpeggioRunEditor: View {
     }
 
     private var qualityBinding: Binding<ArpeggioQuality> {
-        Binding(get: { run.quality }, set: { run = rebuilt(quality: $0); haptic(.light) })
+        Binding(get: { run.quality }, set: { change(to: rebuilt(quality: $0)) })
     }
 
     private var rootBinding: Binding<Int> {
-        Binding(get: { run.rootPitchClass }, set: { run = rebuilt(rootPitchClass: $0); haptic(.light) })
+        Binding(get: { run.rootPitchClass }, set: { change(to: rebuilt(rootPitchClass: $0)) })
     }
 
     private var octavesBinding: Binding<Int> {
@@ -227,6 +237,10 @@ struct ArpeggioRunEditor: View {
 
     private var oneOctaveBinding: Binding<BoxOctave> {
         Binding(get: { run.oneOctave }, set: { run = rebuilt(oneOctave: $0) })
+    }
+
+    private var sequenceBinding: Binding<SequencePattern> {
+        Binding(get: { run.playedSequence(on: instrument) }, set: { run = rebuilt(sequence: $0); haptic(.light) })
     }
 
     private var roundTripBinding: Binding<Bool> {

@@ -37,7 +37,10 @@ final class EditorMenuTests: XCTestCase {
             ("Scale", GuitarScale.allCases.map(\.displayName)),
             ("Arpeggio", ArpeggioQuality.allCases.map(\.displayName)),
             ("Layout", ScaleLayout.allCases.map(\.displayName)),
-            ("Sequence", SequencePattern.allCases.map(\.displayName)),
+            // Under both of the names some go by (ADR 0427 D2).
+            ("Sequence", [GuitarScale.major, .minorPentatonic].flatMap { scale in
+                SequencePattern.allCases.map { $0.name(over: scale.intervals) }
+            }),
             ("Rhythm", FretboardSubdivisions.options.map(\.label)),
             ("Climb in", (0..<3).map { TriadRun.inversionName($0) })
         ]

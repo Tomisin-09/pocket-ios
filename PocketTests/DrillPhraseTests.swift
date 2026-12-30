@@ -45,6 +45,15 @@ final class DrillPhraseTests: XCTestCase {
         XCTAssertEqual(FretboardContent.scale(scale).phraseBars(instrument: .guitar, beatsPerBar: 4), 3)
     }
 
+    /// A sequence plays its way home (ADR 0427 D1), so it's often whole bars going straight on. G major in 3rds is thirteen
+    /// pairs up and thirteen down, 52 quarters. Straight, it's 28, which is whole bars too.
+    func testASequencesPhraseIsBothWaysOfIt() {
+        let inThirds = FretboardContent.scale(.gMajorInThirds)
+        XCTAssertEqual(inThirds.drill(instrument: .guitar, beatsPerBar: 4).noteCount, 52)
+        XCTAssertEqual(inThirds.phraseBars(instrument: .guitar, beatsPerBar: 4), 13)
+        XCTAssertNil(inThirds.phraseBars(instrument: .guitar, beatsPerBar: 3), "52 beats in 3/4")
+    }
+
     /// Every resting run comes round in whole bars, whatever the recipe, rhythm or meter: its phrase is its
     /// length over the bar.
     func testEveryRestingRunHasAPhrase() {

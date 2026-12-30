@@ -5,6 +5,10 @@
 - **Builds on:** ADR 0065 (the generative scale engine — `ScaleRun` × `GuitarScale` × `CAGEDShape`),
   ADR 0083 (the `ScaleLayout` axis, which explicitly parked sequencing as "a SEPARATE orthogonal future
   axis over ALL layouts, its own later ADR").
+- **Amended by:** ADR 0427 (2026-12-29) — a pattern stops at its last complete group instead of dropping the pair off the
+  top, comes back through all of its way up, and is called *Skip one* or *Skip two* where the jumps aren't 3rds or 4ths.
+  ADR 0428 (2026-12-29) — arpeggios have the axis, and there are 6ths and triads: the first two of *Out of scope*. A run
+  is offered only the patterns that fit it, so not every pattern goes with every scale any more. The rest stands.
 
 ## Context
 

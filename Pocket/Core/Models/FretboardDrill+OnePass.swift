@@ -4,7 +4,8 @@ import Foundation
 ///
 /// An up-and-back run that goes straight on leaves its home note off the end, because the next time through
 /// starts on it (`RunRepeats.descentIndices`). Played once, nothing follows, and it stopped a note short of
-/// where it began. So one pass plays the run's cycle and then its `homeSlots`.
+/// where it began. So one pass plays the run's cycle and then its `homeSlots`. A run in a sequence comes home
+/// by itself (ADR 0427 D1), and has none.
 ///
 /// Pure, and unit-tested in `FretboardOnePassTests`. The run itself loops as it always has.
 extension FretboardDrill {

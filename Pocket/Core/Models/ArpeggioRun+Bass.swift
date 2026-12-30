@@ -34,13 +34,12 @@ extension ArpeggioRun {
                            root: rootPitchClass, openMidi: openMidi)
     }
 
-    /// One played cycle on bass — the box, then (when `roundTrip`) an up-and-back descent omitting the
-    /// shared peak/start (mirrors the guitar `sequence`), keeping the start when the run rests (ADR 0367
-    /// D2). Bass arpeggios are box-only; `octaves` is folded into the box's two-octave span.
+    /// One played cycle on bass: the box in the order of the run's sequence, then (when `roundTrip`) the way
+    /// back down (mirrors the guitar `sequence`). Bass arpeggios are box-only; `octaves` is folded into the
+    /// box's two-octave span.
     func bassSequence(openMidi: [Int]) -> [FretNote] {
-        let ascent = bassBoxNotes(openMidi: openMidi)
-        guard roundTrip else { return ascent }
-        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
+        let goingUp = bassBoxNotes(openMidi: openMidi)
+        return cycle(count: goingUp.count).map { goingUp[$0] }
     }
 
     /// How many neck positions the editor offers for `instrument` — the five CAGED boxes, or bass's single

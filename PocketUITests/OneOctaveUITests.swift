@@ -87,12 +87,14 @@ final class OneOctaveUITests: UITestCase {
         XCTAssertFalse(app.segmentedControls["editor.octaves"].exists, "a bass arpeggio is asked for its octaves")
         XCTAssertFalse(app.switches["Root to root"].exists, "a bass arpeggio is asked to go root to root")
     }
+}
 
-    // MARK: - Helpers
+// MARK: - A new exercise's Advanced, shared with `SequenceUITests`
 
+extension UITestCase {
     /// A new exercise from one of the templates, with its *Advanced* open.
     @MainActor
-    private func openAdvanced(in template: String, onBass: Bool = false) -> XCUIApplication {
+    func openAdvanced(in template: String, onBass: Bool = false) -> XCUIApplication {
         let app = launchApp()
         openNewExerciseSheet(in: app)
         if onBass {
@@ -112,7 +114,7 @@ final class OneOctaveUITests: UITestCase {
 
     /// A short drag, so the form scrolls and the sheet it's in stays where it is.
     @MainActor
-    private func drag(_ app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
+    func drag(_ app: XCUIApplication, from start: CGFloat, to end: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
             .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)),
                    withVelocity: .default, thenHoldForDuration: 0.3)

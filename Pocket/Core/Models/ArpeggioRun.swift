@@ -114,7 +114,7 @@ enum ArpeggioQuality: String, CaseIterable, Identifiable, Codable {
 /// tones, so every shape is a real CAGED arpeggio box, correct by construction. Optionally runs **up
 /// and back**. Stored as the recipe inside the versioned `FretboardContent` payload (T4); the
 /// generation is pure and unit-tested (T5).
-struct ArpeggioRun: Codable, Equatable, BoxRun {
+struct ArpeggioRun: Codable, Equatable, SequencedRun {
     /// The schema version this build writes (T4).
     static let currentVersion = 1
 
@@ -145,6 +145,9 @@ struct ArpeggioRun: Codable, Equatable, BoxRun {
     private(set) var repeatsRaw: String?
     /// **Whether it goes root to root** (ADR 0421). Mirrors `ScaleRun.rootToRootRaw`: absent for one that never does.
     private(set) var rootToRootRaw: String?
+    /// **How the run is sequenced** (ADR 0428), String-backed (ADR 0036) and read through `chosenSequence`. Absent
+    /// for one that's straight, as is every arpeggio saved before it had a sequence.
+    private(set) var sequenceRaw: String?
 
     /// The decoded quality — unknown raw falls back to the minor seventh.
     var quality: ArpeggioQuality { ArpeggioQuality(storage: qualityRaw) }
@@ -169,12 +172,16 @@ struct ArpeggioRun: Codable, Equatable, BoxRun {
         set { rootToRootRaw = newValue.storage }
     }
 
+    /// The sequence chosen. No value, or one this build doesn't know, is straight. What plays is `playedSequence`.
+    var chosenSequence: SequencePattern { SequencePattern(storage: sequenceRaw) }
+
     init(quality: ArpeggioQuality,
          rootPitchClass: Int,
          position: Int = 1,
          octaves: Int = 2,
          roundTrip: Bool = true,
          notesPerBeat: Int = 1,
+         sequence: SequencePattern = .straight,
          startsFromLowestRoot: Bool = true,
          oneOctave: BoxOctave = .lower,
          repeats: RunRepeats = .straightOn,
@@ -184,6 +191,7 @@ struct ArpeggioRun: Codable, Equatable, BoxRun {
         self.oneOctaveRaw = oneOctave.rawValue
         self.repeatsRaw = repeats.storage
         self.rootToRootRaw = rootToRoot.storage
+        self.sequenceRaw = sequence.storage
         self.qualityRaw = quality.rawValue
         self.rootPitchClass = (((rootPitchClass % 12) + 12) % 12)
         self.position = min(max(1, position), CAGEDShape.allCases.count)
@@ -198,6 +206,7 @@ struct ArpeggioRun: Codable, Equatable, BoxRun {
         case startsFromLowestRoot, oneOctaveRaw
         case repeatsRaw = "repeats"
         case rootToRootRaw = "rootToRoot"
+        case sequenceRaw = "sequence"
     }
 
     /// Custom decode so `startsFromLowestRoot` defaults when absent (T4 — decode-time default, no store
@@ -216,6 +225,7 @@ struct ArpeggioRun: Codable, Equatable, BoxRun {
         // Tolerant: a value of any kind this build can't read leaves the run going straight on (ADR 0367 D9).
         repeatsRaw = (try? container.decodeIfPresent(String.self, forKey: .repeatsRaw)) ?? nil
         rootToRootRaw = (try? container.decodeIfPresent(String.self, forKey: .rootToRootRaw)) ?? nil
+        sequenceRaw = (try? container.decodeIfPresent(String.self, forKey: .sequenceRaw)) ?? nil
     }
 }
 
@@ -263,6 +273,13 @@ extension ArpeggioRun {
 
     /// Whether the current position is the flagship **most-common** box — drives the "Most common" badge.
     var isMostCommon: Bool { position == flagshipPosition }
+
+    /// This run on its most common shape, where the editor opens another chord or root (ADR 0429).
+    var onItsMostCommonShape: ArpeggioRun {
+        var run = self
+        run.position = flagshipPosition
+        return run
+    }
 }
 
 // MARK: - Generation (pure — shared CAGED box, filtered to the chord tones)
@@ -293,13 +310,17 @@ extension ArpeggioRun {
     /// An arpeggio is always on its box: it has no other layout.
     var isOnItsBox: Bool { true }
 
-    /// One cycle of notes: the ascending run, then (when `roundTrip`) a descent that omits the shared
-    /// peak and start so a looping cycle never double-hits a note. A run that rests keeps the start, so it
-    /// comes home before the rest (ADR 0367 D2).
+    var intervals: [Int] { quality.intervals }
+
+    func notesGoingUp(on instrument: Instrument) -> [FretNote] {
+        instrument == .guitar ? ascendingNotes : bassBoxNotes(openMidi: instrument.engineOpenMidi)
+    }
+
+    /// One cycle of notes: the ascending run in the order of its sequence (ADR 0428), then (when `roundTrip`)
+    /// the way back down, as a scale's (`ScaleRun.sequenceWithGroups`).
     var sequence: [FretNote] {
-        let ascent = ascendingNotes
-        guard roundTrip else { return ascent }
-        return ascent + repeats.descentIndices(ascentCount: ascent.count).map { ascent[$0] }
+        let goingUp = ascendingNotes
+        return cycle(count: goingUp.count).map { goingUp[$0] }
     }
 
     /// Expand into the evenly-gridded `FretboardDrill` the board plays. Carries the `rootPitchClass`

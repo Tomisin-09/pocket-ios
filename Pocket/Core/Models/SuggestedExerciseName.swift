@@ -62,7 +62,7 @@ enum SuggestedExerciseName {
 
     // MARK: - Scales and arpeggios
 
-    /// `A minor pentatonic · fret 5`, `… · in 3rds`, `D Dorian · 3 per string · pattern 2`. Bass has one
+    /// `A minor pentatonic · fret 5`, `… · skip one`, `D Dorian · 3 per string · pattern 2`. Bass has one
     /// box per key and no other layout (ADR 0116), so a bass scale always reads as a box.
     static func name(for run: ScaleRun, instrument: Instrument) -> String {
         var parts = ["\(run.rootName) \(sentenceCase(run.scale.displayName))"]
@@ -77,16 +77,17 @@ enum SuggestedExerciseName {
             case .threePerString: parts += ["3 per string", "pattern \(run.position)"]
             }
         }
-        if run.sequencePattern != .straight { parts.append(lowercasedFirst(run.sequencePattern.displayName)) }
+        if let sequence = run.sequenceName(on: instrument) { parts.append(lowercasedFirst(sequence)) }
         return parts.joined(separator: separator)
     }
 
-    /// `A minor 7 arpeggio · fret 5`.
+    /// `A minor 7 arpeggio · fret 5`, `… · groups of 3`.
     static func name(for run: ArpeggioRun, instrument: Instrument) -> String {
         let notes = instrument == .guitar ? run.boxNotes : run.bassBoxNotes(openMidi: instrument.engineOpenMidi)
-        return ["\(run.rootName) \(run.quality.displayName.lowercased()) arpeggio",
-                neckPlace(notes: notes, root: run.rootPitchClass, instrument: instrument)]
-            .joined(separator: separator)
+        var parts = ["\(run.rootName) \(run.quality.displayName.lowercased()) arpeggio",
+                     neckPlace(notes: notes, root: run.rootPitchClass, instrument: instrument)]
+        if let sequence = run.sequenceName(on: instrument) { parts.append(lowercasedFirst(sequence)) }
+        return parts.joined(separator: separator)
     }
 
     /// Where a box sits, as the editor's position label says it: the fret of its lowest root, `open`

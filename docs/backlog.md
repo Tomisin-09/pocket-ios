@@ -310,7 +310,7 @@ and the Done screen's card sets the warm-up and the reach beside command. The re
   device pass, and the ADR 0293 stutter, still its own branch. Mockup:
   https://claude.ai/artifact/8LcBH6yokHifY1iyT416bR.
 - **Suggested exercise names.** **Built: ADR 0334** (12-03, on `pocket-503`). The name fills itself
-  from the options (*A minor pentatonic · fret 5 · in 3rds*) and follows them until the player types
+  from the options (*A minor pentatonic · fret 5 · skip one*) and follows them until the player types
   over it; templates with nothing to read keep a required field. Still open, with its own ADR: a key
   finder from Name the notes, offering a loop's key and never applying it, since ADR 0225 keeps every
   label the player's.
@@ -1236,8 +1236,8 @@ is needed.
   Root to root (a guitar's box, ADR 0421), Octaves (layouts that use octaves), Sequence, Up and back, and
   "Start from the lowest root note" (a guitar's box over its whole shape).
 - **Arpeggios** (`ArpeggioRunEditor`). The main face has the preview, title, Arpeggio, Root and
-  Position. Advanced has Rhythm, Root to root, Octaves, Up and back and "Start from the lowest root note".
-  Arpeggios have no Sequence.
+  Position. Advanced has Rhythm, Root to root, Octaves, Sequence (ADR 0428), Up and back and "Start from the
+  lowest root note".
 
 **Decided: the structural move is 0293's D1.**
 - Make each body a `Group` of rows with `.listRowBackground(Color.clear)` and

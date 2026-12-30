@@ -27,6 +27,9 @@
 - **Amended by:** ADR 0369 (2026-12-15, Accepted 2026-12-16) — *Not decided here*'s backing chords: while the band
   plays a loop of the drill's own, holds step by the drill and the chords together, unless *Keep in step
   with the chords* is off (0369 D4). The rest stands.
+- **Amended by:** ADR 0427 (2026-12-29) — **D2**: a scale or an arpeggio in a sequence comes home going straight on as well, its home
+  note played as it ends and again as it starts. A straight one is as D2 says. The rest stands, and D6 is why some of those runs are
+  longer than they were.
 - **Relates to:**
   - 0141 L2: a block without a ramp is never cut mid-cycle; it ends at the end of a pass.
   - 0221: a hold per phase.
