@@ -98,7 +98,9 @@ final class MetronomeBandTests: XCTestCase {
         drums.change { $0.groove = .jazz }
         XCTAssertEqual(drums.summary(meter: .standard), "Jazz")
         let waltz = try XCTUnwrap(TimeSignature.presets.first { $0.name == "3/4" })
-        XCTAssertEqual(drums.summary(meter: waltz), "None in 3/4 yet")
+        XCTAssertEqual(drums.summary(meter: waltz), "Pick one for 3/4")
+        let five = try XCTUnwrap(TimeSignature.presets.first { $0.name == "5/4" })
+        XCTAssertEqual(drums.summary(meter: five), "None in 5/4 yet")
         drums.change { $0.groove = DrumGroove.Name("samba") }
         XCTAssertEqual(drums.summary(meter: .standard), "Needs a newer Red Moon")
     }
@@ -110,13 +112,15 @@ final class MetronomeBandTests: XCTestCase {
             $0.isOn = true
             $0.groove = .jazz
             $0.level = 0.6
+            $0.fills = true
         }
         XCTAssertEqual(drums.voice.volume, 0.6, "the level is heard at once")
         let next = drums.stretchSchedule().schedule
         XCTAssertTrue(next.isOn)
         XCTAssertEqual(next.groove, .jazz)
         let store = try XCTUnwrap(UserDefaults(suiteName: "MetronomeBandTests.kept"))
-        XCTAssertEqual(GrooveSettings.load(from: store), GrooveSettings(isOn: true, level: 0.6, groove: .jazz),
+        XCTAssertEqual(GrooveSettings.load(from: store),
+                       GrooveSettings(isOn: true, level: 0.6, groove: .jazz, fills: true),
                        "and the metronome opens with it next time")
     }
 

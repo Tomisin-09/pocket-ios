@@ -164,7 +164,7 @@ final class ExerciseBandEngineTests: XCTestCase {
     func testAnExercisesBandKeepsNothingInAppSettings() throws {
         let keys = [AppSettings.Key.droneOn, AppSettings.Key.droneKey, AppSettings.Key.droneLevel,
                     AppSettings.Key.droneSound, AppSettings.Key.grooveOn, AppSettings.Key.grooveLevel,
-                    AppSettings.Key.groove, AppSettings.Key.clickLevel]
+                    AppSettings.Key.groove, AppSettings.Key.grooveFills, AppSettings.Key.clickLevel]
         let standard = UserDefaults.standard
         let stored = keys.map { standard.object(forKey: $0) }
         // Put back whatever a failure wrote, so the metronome's settings outlive this test.
@@ -177,7 +177,7 @@ final class ExerciseBandEngineTests: XCTestCase {
             $0.pitchClass = 3
             $0.sound = .pad
         }
-        engine.groove?.change { $0.level = 0.2 }
+        engine.groove?.change { ($0.level, $0.fills) = (0.2, true) }
         engine.setClickLevel(0.25)
 
         XCTAssertEqual(keys.map { standard.object(forKey: $0).map { "\($0)" } }, before,

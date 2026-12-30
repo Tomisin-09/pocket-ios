@@ -53,13 +53,26 @@ not persisted beyond what a visible, directly-relevant feature needs.
 **Triggered by:** any seeded/demo/bundled audio or musical content shipped in the
 app (not user-supplied files).
 
-**Currently NOT triggered.** ADR 0148 §7 deleted the bundled demo track, so the app
-ships **no** recorded audio at all. The one demo the app can still produce is
-`Song.sample()` — a tone *generated at runtime* by `SampleToneGenerator`, embodying
-no master recording and no composition of anyone else's. The App Store Connect
-**Content Rights** answer is therefore "no third-party content".
+**Triggered since 1.7**, whose band plays other people's recordings and patterns:
 
-Re-read this section the moment anyone proposes bundling a track again:
+- **The keys, the guitar and the drum kit** are CC0 1.0 (ADR 0357). Each file is traced to its
+  library in the `*-provenance.json` that ships beside it. Nothing is owed for them, and they're
+  credited in **Sound credits** all the same.
+- **Eighteen grooves are AB Composer's patterns** (ADR 0425). He wrote them, and agreed in writing on
+  2026-12-30 to full creative use of them for Red Moon. Keep his email and his invoice: they're the
+  proof. He didn't name the public source, whose licence lets nobody else use what's in it. He's credited
+  in **Sound credits**.
+- **None of his drum sounds are in the app.** His permission doesn't say where they came from, and a sound
+  that comes with music software or in a sample pack can be fine in a song and still not be ours to ship.
+  Every groove plays on the CC0 kit (0425 D4).
+
+So the App Store Connect **Content Rights** answer **changes with 1.7's submission**: the app does
+contain third-party content, and we have the rights to it. Up to 1.6.1 it said "no third-party
+content", which was right: ADR 0148 §7 had deleted the bundled demo track, and `Song.sample()` is a
+tone *generated at runtime* by `SampleToneGenerator`, embodying no master recording and no
+composition of anyone else's.
+
+Re-read this section the moment anyone proposes bundling anything more:
 
 - Master recordings and compositions embodied in the app must be **wholly owned
   by you or licensed fully paid-up**, with no per-play fees owed by Apple or you.

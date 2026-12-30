@@ -61,7 +61,7 @@ final class MetronomeGroove {
     /// the first downbeat after.
     func stretchSchedule() -> (schedule: DrumSchedule, bank: DrumBank?) {
         let schedule = DrumSchedule(sampleRate: voice.sampleRate, groove: groove, isOn: settings.isOn,
-                                    ready: bank != nil)
+                                    ready: bank != nil, fills: settings.fills)
         return (schedule, bank)
     }
 
@@ -82,6 +82,10 @@ final class MetronomeGroove {
         if next.groove != previous.groove {
             let groove = self.groove
             scheduler.updateDrums { schedule, _ in schedule.change(to: groove) }
+        }
+        if next.fills != previous.fills {
+            let fills = next.fills
+            scheduler.updateDrums { schedule, _ in schedule.setFills(fills) }
         }
         changed?()
     }

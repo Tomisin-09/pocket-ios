@@ -199,9 +199,9 @@ measures it, so the two figures are comparable.
 - **`Version`** — the build you are running.
 - **`Help & FAQs`** — the same screen the [Toolkit](tools-and-journal.md#help--faqs) opens, pushed
   onto this stack instead.
-- **`Sound credits`** — the library each of Red Moon's instruments was recorded from, with a link to
-  where it was published. Each was released to the public domain; none of them is connected with Red
-  Moon.
+- **`Sound credits`** — who wrote the grooves; then the library each of Red Moon's instruments was recorded
+  from, with a link to where it was published. Each library was released to the public domain; none of them
+  is connected with Red Moon.
 - **`Contact Support`** — an in-app form that posts over the internet, so it works with no Mail
   account set up.
 - **`Diagnostics`** — what iOS has reported going wrong, and whether any of it travels with a support

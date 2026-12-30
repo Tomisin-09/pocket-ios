@@ -8,7 +8,7 @@ import Foundation
 /// `scripts/grooves-from-midi.py` writes these from the producer's files.
 struct DrumLane: Equatable, Sendable {
     let piece: DrumSound.Piece
-    /// Steps to a beat: 1, 2 for eighths, 3 for triplets or 4 for sixteenths.
+    /// Steps to a beat: 1, 2 for eighths, 3 for triplets, 4 for sixteenths or 8 for thirty-seconds.
     let steps: Int
     let chart: String
 
@@ -36,8 +36,9 @@ struct DrumLane: Equatable, Sendable {
     private func place(of step: Int) -> DrumGroove.Place {
         switch (step, steps) {
         case (0, _): return .onBeat
-        case (1, 2), (2, 4): return .and
+        case (1, 2), (2, 4), (4, 8): return .and
         case (_, 3): return .thirds(step)
+        case (_, 8): return step % 2 == 0 ? .fourths(step / 2) : .eighths(step)
         default: return .fourths(step)
         }
     }

@@ -2,9 +2,10 @@
 """Write the app's drum grooves from the producer's MIDI files (ADR 0390 D5).
 
 Reads each `.mid` that `scripts/grooves.json` names, holds it to what the producer's brief says of it, and writes
-`Pocket/Core/Audio/DrumGroove+Written.swift`: a row for each drum, a character a step. A file it can't take as
-written is refused with every reason, each by bar and beat, and then nothing is written at all. The files stay
-out of this repository, which is public; the Swift names each by its sha256.
+`Pocket/Core/Audio/DrumGroove+Written.swift`: a row for each drum, a character a step, and the same again for the
+groove's fill if it has one (ADR 0426). A file it can't take as written is refused with every reason, each by bar and
+beat, and then nothing is written at all. The files stay out of this repository, which is public; the Swift names each
+by its sha256.
 
 Usage:
     python3 -I scripts/grooves-from-midi.py ~/Documents/redmoon-sound-sources/grooves   # write the tables
@@ -25,22 +26,25 @@ OUT = REPO / "Pocket" / "Core" / "Audio" / "DrumGroove+Written.swift"
 HITS = REPO / "Pocket" / "Resources" / "Drums"
 
 # The brief's General MIDI notes. A groove can name others in the manifest's "notes".
-NOTES = {36: "kick", 37: "xstick", 38: "snare", 39: "clap", 42: "hat_closed", 44: "hat_foot", 46: "hat_open",
-         51: "ride", 53: "ride_bell", 70: "shaker", 82: "shaker"}
+NOTES = {36: "kick", 37: "xstick", 38: "snare", 39: "clap", 42: "hat_closed", 44: "hat_foot", 45: "tom_low",
+         46: "hat_open", 50: "tom_high", 51: "ride", 53: "ride_bell", 70: "shaker", 82: "shaker"}
 # What General MIDI calls the notes most likely to turn up instead, for the refusal.
-OTHERS = {35: "a second kick", 40: "a second snare", 41: "a low floor tom", 43: "a high floor tom", 45: "a low tom",
-          47: "a low-mid tom", 48: "a high-mid tom", 49: "a crash", 50: "a high tom", 54: "a tambourine",
-          56: "a cowbell", 57: "a second crash", 60: "a high bongo", 61: "a low bongo", 62: "a muted high conga",
+OTHERS = {35: "a second kick", 40: "a second snare", 41: "a low floor tom", 43: "a high floor tom",
+          47: "a low-mid tom", 48: "a high-mid tom", 49: "a crash", 54: "a tambourine", 56: "a cowbell",
+          57: "a second crash", 60: "a high bongo", 61: "a low bongo", 62: "a muted high conga",
           63: "an open high conga", 64: "a low conga", 69: "a cabasa", 75: "claves"}
 # In the order the rows are written: the words a refusal uses, and the app's `DrumSound.Piece`.
 PIECES = {"hat_closed": ("the closed hi-hat", "hatClosed"), "hat_open": ("the open hi-hat", "hatOpen"),
           "hat_foot": ("the hi-hat's foot", "hatFoot"), "ride": ("the ride", "ride"),
           "ride_bell": ("the ride's bell", "rideBell"), "shaker": ("the shaker", "shaker"),
           "clap": ("the clap", "clap"), "snare": ("the snare", "snare"), "xstick": ("the cross-stick", "crossStick"),
+          "tom_high": ("the high tom", "tomHigh"), "tom_low": ("the low tom", "tomLow"),
           "kick": ("the kick", "kick"), "kick_jazz": ("the kick", "kickJazz")}
 HATS = {"hat_closed", "hat_open", "hat_foot"}
 PLACES = {(0, 1): "the beat", (1, 1): "the next beat", (1, 4): "the e", (1, 2): "the and", (3, 4): "the a",
-          (1, 3): "the second triplet", (2, 3): "the third triplet"}
+          (1, 3): "the second triplet", (2, 3): "the third triplet", (1, 8): "the thirty-second after the beat",
+          (3, 8): "the thirty-second before the and", (5, 8): "the thirty-second after the and",
+          (7, 8): "the thirty-second before the next beat"}
 SWINGS = ("straight", "light", "medium", "hard")
 START = "extension DrumGroove {"
 
@@ -152,7 +156,8 @@ def convert(entry, data):
     bars = notes[-1][0] // bar + 1
     reasons = tempo_reasons(entry, tempos) + length_reasons(notes, bar, bars, last_off, end, where)
     names = {**NOTES, **{int(note): piece for note, piece in entry.get("notes", {}).items()}}
-    steps = (1, 2, 4, 3) if value == 4 else (1, 2)
+    # Thirty-seconds only where the manifest expects them: hard swing played in by hand can land on one exactly.
+    steps = ((1, 2, 4, 3) if value == 4 else (1, 2)) + ((8,) if entry.get("finest") == 8 else ())
     hits, strayed, played = {}, [], {}
     for tick, note, velocity in notes:
         piece = names.get(note)
@@ -264,7 +269,7 @@ def rows_of(hits, beats, bars):
         mine = {key: hit[piece] for key, hit in hits.items() if piece in hit}
         thirds = any(place[1] == 3 for _, _, place in mine)
         finest = max((place[1] for _, _, place in mine if place[1] != 3), default=1)
-        wanted = [(3, {1, 3})] if thirds and finest == 1 else [(finest, {1, 2, 4})] + [(3, {3})] * thirds
+        wanted = [(3, {1, 3})] if thirds and finest == 1 else [(finest, {1, 2, 4, 8})] + [(3, {3})] * thirds
         for per, places in wanted if mine else []:
             chart = [[["-"] * per for _ in range(beats)] for _ in range(bars)]
             for (bar, beat, place), strength in mine.items():
@@ -285,35 +290,63 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def lanes(rows):
+    """Those rows as the app's `DrumLane`s."""
+    return ",\n".join(f'            DrumLane(.{PIECES[piece][1]}, per: {per}, "{chart}")' for piece, per, chart in rows)
+
+
 def tables(grooves, called="written"):
-    """The Swift the app compiles: `grooves` is [(entry, rows, bars)], in the manifest's order."""
+    """The Swift the app compiles: `grooves` is what `convert_all` gives, in the manifest's order."""
     out, names = [START, ""], []
-    for entry, rows, bars in grooves:
+    for entry, rows, bars, fill in grooves:
+        if rows is None:                          # written by hand in DrumGroove.swift: only its place is said
+            names.append(entry["by_hand"])
+            continue
         names.append(called + "".join(word.capitalize() for word in entry["name"].split("_")))
         name, title, detail = (json.dumps(entry[key], ensure_ascii=False) for key in ("name", "title", "detail"))
-        out += [f"    /// {entry['file']}: {'one bar' if bars == 1 else 'two bars'} of {entry['meter']}.",
+        filled = f" Its fill is {entry['fill']}." if fill else ""
+        out += [f"    /// {entry['file']}: {'one bar' if bars == 1 else 'two bars'} of {entry['meter']}.{filled}",
                 f"    private static let {names[-1]} = DrumGroove(",
                 f"        id: Name({name}), title: {title},",
                 f"        detail: {detail},",
                 f"        beatsPerBar: {entry['meter'].split('/')[0]},",
-                "        hits: DrumLane.hits([",
-                ",\n".join(f'            DrumLane(.{PIECES[piece][1]}, per: {per}, "{chart}")'
-                           for piece, per, chart in rows),
-                "        ]),",
-                f"        trimDecibels: {entry['trim']:g}, bars: {bars}, swing: .{entry['swing']})", ""]
+                "        hits: DrumLane.hits([", lanes(rows), "        ]),",
+                f"        trimDecibels: {entry['trim']:g}, bars: {bars}, swing: .{entry['swing']}"
+                + ("," if fill else ")")]
+        out += ["        fill: DrumLane.hits([", lanes(fill), "        ]))"] if fill else []
+        out.append("")
     listed = "\n        " + ",\n        ".join(names) + "\n    " if names else ""
     out += [f"    static let {called}: [DrumGroove] = [{listed}]", "}", ""]
     return "\n".join(out)
 
 
+def files_of(entry):
+    """The files a groove is made from: its own, and its fill's. None for one written by hand."""
+    return [entry[key] for key in ("file", "fill") if entry.get(key)]
+
+
+def convert_fill(entry, files):
+    """The rows of a groove's fill (ADR 0426): one bar, on the groove's drums and held to the same brief."""
+    if entry["fill"] not in files:
+        raise Refused(f"it's the fill of {entry['file']}, and it isn't in this folder")
+    rows, bars = convert(entry, files[entry["fill"]])
+    if bars != 1:
+        raise Refused("a fill is one bar, and this is two")
+    return rows
+
+
 def convert_all(manifest, files):
-    """[(entry, rows, bars)] for every file there is, in the manifest's order, or `Refused` with every reason."""
+    """[(entry, rows, bars, fill)] for every groove there is, in the manifest's order, or `Refused` with every reason.
+    `fill` is its fill's rows, or `None`; the rows of one written by hand are `None` too."""
     entries = json.loads(manifest)["grooves"]
-    known = [entry["file"] for entry in entries]
+    known = [name for entry in entries for name in files_of(entry)]
     reasons = [f"{name}: scripts/grooves.json has no groove with this file. It has {', '.join(known)}"
                for name in sorted(set(files) - set(known))]
     done = []
     for entry in entries:
+        if entry.get("by_hand"):
+            done.append((entry, None, 1, None))
+            continue
         if entry["file"] not in files:
             continue
         found = []
@@ -321,12 +354,17 @@ def convert_all(manifest, files):
             found.append("its detail in scripts/grooves.json is empty: a line saying what it plays")
         if entry.get("swing") not in SWINGS:
             found.append("its swing in scripts/grooves.json is the producer's word: straight, light, medium or hard")
+        rows, bars, fill = [], 1, None
         try:
             rows, bars = convert(entry, files[entry["file"]])
-            done.append((entry, rows, bars))
         except Refused as refused:
             found += refused.reasons
         reasons += [f"{entry['file']}: {reason}" for reason in found]
+        try:
+            fill = convert_fill(entry, files) if entry.get("fill") else None
+        except Refused as refused:
+            reasons += [f"{entry['fill']}: {reason}" for reason in refused.reasons]
+        done.append((entry, rows, bars, fill))
     if reasons:
         raise Refused(*reasons)
     return done
@@ -367,7 +405,7 @@ def stale(text, manifest, files=None):
 def dropped(text, manifest, files):
     """The files the tables were written from before, still in the manifest, that aren't in the folder now: a wrong
     folder would otherwise take grooves out of the app without a word."""
-    named = {entry["file"] for entry in json.loads(manifest)["grooves"]}
+    named = {name for entry in json.loads(manifest)["grooves"] for name in files_of(entry)}
     before = re.findall(r"^//   [0-9a-f]{64}  (.+\.midi?)$", text, re.MULTILINE)
     return [f"{name}: its groove was written before, and the file isn't in this folder now: put it back, or take the "
             "groove out of scripts/grooves.json" for name in before if name in named and name not in files]
@@ -381,11 +419,12 @@ def midi_files(folder):
 
 
 def show(path, manifest):
-    entry = next((one for one in json.loads(manifest)["grooves"] if one["file"] == path.name), None)
+    entry = next((one for one in json.loads(manifest)["grooves"] if path.name in files_of(one)), None)
     if entry is None:
         raise Refused(f"{path.name}: scripts/grooves.json has no groove with this file")
     rows, bars = convert(entry, path.expanduser().read_bytes())
-    print(f"{entry['title']}: {'one bar' if bars == 1 else 'two bars'} of {entry['meter']}")
+    title = entry["title"] + (", its fill" if path.name == entry.get("fill") else "")
+    print(f"{title}: {'one bar' if bars == 1 else 'two bars'} of {entry['meter']}")
     for piece, _, chart in rows:
         print(f"  {piece:10}  {chart}")
 
@@ -406,8 +445,10 @@ def write(folder, manifest):
     if missing:
         raise Refused(*missing)
     OUT.write_text(swift_file(manifest, files))
-    print(f"grooves: {len(files)} written, in {OUT.relative_to(REPO)}")
-    needed = {sound for _, rows, _ in convert_all(manifest, files) for sound in sounds(rows)}
+    made = [one for one in convert_all(manifest, files) if one[1] is not None]
+    print(f"grooves: {len(made)} written, {sum(fill is not None for *_, fill in made)} with a fill, in "
+          f"{OUT.relative_to(REPO)}")
+    needed = {sound for _, rows, _, fill in made for sound in sounds(rows + (fill or []))}
     silent = sorted(sound for sound in needed if not (HITS / f"drum_{sound}_1.caf").exists())
     if silent:
         print(f"The app has no recording of {', '.join(silent)}: add them to SOUNDS in scripts/encode-drums.py and "

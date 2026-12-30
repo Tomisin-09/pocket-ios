@@ -11,28 +11,37 @@ extension DrumGroove {
         case .and: return offbeat(in: beat)
         case .thirds(let thirds): return beat.sample + Self.frames(Double(thirds) / 3 * beat.framesPerBeat)
         case .fourths(let fourth): return sixteenth(fourth, in: beat)
+        case .eighths(let eighth): return thirtySecond(eighth, in: beat)
         }
     }
 
     /// The *and*: the click's own where it plays one, or by the groove's swing if it writes nothing smaller.
     private func offbeat(in beat: MetronomeTimeline.Beat) -> Int64 {
-        guard swing != .straight, !writesSixteenths, beat.ticksPerBeat % 2 != 0 else { return beat.andSample }
+        guard swing != .straight, !isFinerThanEighths, beat.ticksPerBeat % 2 != 0 else { return beat.andSample }
         return beat.sample + Self.frames(swing.ratio * beat.framesPerBeat)
     }
 
-    /// The *e* falls in the half before the *and*, the *a* in the half after.
+    /// The *e* falls in the half before the *and*, the *a* in the half after. 0 is the beat itself, and 4 the next.
     private func sixteenth(_ fourth: Int, in beat: MetronomeTimeline.Beat) -> Int64 {
         let half = offbeat(in: beat)
         let before = Double(half - beat.sample)
         let split = beat.ticksPerBeat % 4 == 0 ? beat.swing : swing.ratio
         switch fourth {
+        case 0: return beat.sample
         case 1: return beat.sample + Self.frames(split * before)
         case 3: return half + Self.frames(split * (beat.framesPerBeat - before))
+        case 4: return beat.sample + Self.frames(beat.framesPerBeat)
         default: return half
         }
     }
 
-    private var writesSixteenths: Bool { hits.contains { $0.place.isSixteenth } }
+    /// A thirty-second falls halfway between the sixteenths either side of it, wherever those swing to (ADR 0425 D5).
+    private func thirtySecond(_ eighth: Int, in beat: MetronomeTimeline.Beat) -> Int64 {
+        (sixteenth(eighth / 2, in: beat) + sixteenth(eighth / 2 + 1, in: beat)) / 2
+    }
+
+    /// Its own notes decide, never its fill's: they set the swing, and a fill takes its groove's (ADR 0426 D5).
+    private var isFinerThanEighths: Bool { hits.contains { $0.place.isFinerThanAnEighth } }
 
     private static func frames(_ frames: Double) -> Int64 { Int64(frames.rounded()) }
 }

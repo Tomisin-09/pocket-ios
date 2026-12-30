@@ -10,7 +10,7 @@ final class DrumScheduleTests: XCTestCase {
     private let rate = 1_000.0
     private let open = DrumSchedule.Reach(rendered: 0, margin: 0)
 
-    private func schedule(_ groove: DrumGroove = .rock, isOn: Bool = true, ready: Bool = true) -> DrumSchedule {
+    private func schedule(_ groove: DrumGroove = .plainRock, isOn: Bool = true, ready: Bool = true) -> DrumSchedule {
         DrumSchedule(sampleRate: rate, groove: groove, isOn: isOn, ready: ready)
     }
 
@@ -38,7 +38,7 @@ final class DrumScheduleTests: XCTestCase {
     // MARK: - The grooves (D1, D2)
 
     func testRockPlaysItsBar() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         drums.pass(beats: beats(bars: 0..<1), reach: open)
         XCTAssertEqual(played(drums), bar([
             "1000 hat_closed_m", "1000 kick_h", "1060 hat_closed_s",
@@ -63,14 +63,14 @@ final class DrumScheduleTests: XCTestCase {
     /// triplet does, whatever the swing.
     func testRocksAndsSwingWithTheClickAndJazzsSkipDoesnt() {
         let swung = ClickGrid(ticksPerBeat: 2, beatLevels: [.accent, .beat, .beat, .beat], swing: 0.62)
-        for (groove, place) in [(DrumGroove.rock, "hat_closed_s"), (DrumGroove.jazz, "ride_s")] {
+        for (groove, place) in [(DrumGroove.plainRock, "hat_closed_s"), (DrumGroove.jazz, "ride_s")] {
             var timeline = MetronomeTimeline(sampleRate: rate, bpm: 60, grid: swung)
             let fill = timeline.fillBars(renderSample: 0, horizonFrames: 4_000, leadFrames: 100)
             var drums = schedule(groove)
             drums.pass(beats: fill.beats, reach: open)
             let starts = drums.hits.filter { "\($0.sound.piece.rawValue)_\($0.sound.strength.rawValue)" == place }
                 .map(\.start)
-            XCTAssertEqual(starts, groove == .rock ? [720, 1_720, 2_720, 3_720] : [1_767, 3_767], groove.title)
+            XCTAssertEqual(starts, groove == .plainRock ? [720, 1_720, 2_720, 3_720] : [1_767, 3_767], groove.title)
         }
     }
 
@@ -78,14 +78,14 @@ final class DrumScheduleTests: XCTestCase {
 
     /// The count-in is the click and the drums: they play it.
     func testTheDrumsPlayTheCountIn() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         drums.pass(beats: beats(bars: 0..<2, countIn: 0..<1), reach: open)
         XCTAssertEqual(drums.hits.map(\.start).min(), 1_000, "from the count-in's first downbeat")
         XCTAssertEqual(drums.hits.count, 26, "both bars")
     }
 
     func testTurnedOnWhilePlayingTheDrumsComeInAtTheNextDownbeat() {
-        var drums = schedule(.rock, isOn: false)
+        var drums = schedule(.plainRock, isOn: false)
         let first = beats(bars: 0..<2)
         drums.pass(beats: Array(first.prefix(2)), reach: open)
         drums.setOn(true, reach: open)
@@ -95,7 +95,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testANewGrooveWaitsForTheNextDownbeat() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let two = beats(bars: 0..<2)
         drums.pass(beats: Array(two.prefix(2)), reach: open)
         drums.change(to: .jazz)
@@ -107,7 +107,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testAGroovePickedBeforeTheDrumsComeInPlaysFromTheirFirstBar() {
-        var drums = schedule(.rock, ready: false)
+        var drums = schedule(.plainRock, ready: false)
         drums.change(to: .jazz)
         drums.becomeReady()
         drums.pass(beats: beats(bars: 0..<1), reach: open)
@@ -115,7 +115,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testTheDrumsWaitForTheirHitsThenComeInAtADownbeat() {
-        var drums = schedule(.rock, ready: false)
+        var drums = schedule(.plainRock, ready: false)
         let two = beats(bars: 0..<2)
         drums.pass(beats: Array(two.prefix(2)), reach: open)
         XCTAssertTrue(drums.hits.isEmpty)
@@ -126,7 +126,7 @@ final class DrumScheduleTests: XCTestCase {
 
     /// The audio thread has rendered to 1 500: bar 2's downbeat, due at 1 480, is left out, not played late.
     func testAHitTheAudioThreadHasPassedIsLeftOutNotPlayedLate() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let two = beats(bars: 0..<2)
         drums.pass(beats: Array(two.prefix(4)), reach: open)
         drums.pass(beats: Array(two.dropFirst(4)), reach: DrumSchedule.Reach(rendered: 1_500, margin: 0))
@@ -147,7 +147,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testTurnedOffTheyStopAndTurnedBackOnTheyWaitForTheDownbeat() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let three = beats(bars: 0..<3)
         drums.pass(beats: Array(three.prefix(2)), reach: open)
         drums.setOn(false, reach: DrumSchedule.Reach(rendered: 1_130, margin: 0))
@@ -162,7 +162,7 @@ final class DrumScheduleTests: XCTestCase {
     // MARK: - Withdrawal (D4) and the meter (D2)
 
     func testWithdrawalThinsTheDrumsAsItThinsTheClick() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let levels: [ClickWithdrawal.Level] = [.full, .downbeatOnly, .silent, .full]
         drums.pass(beats: beats(bars: 0..<4) { levels[$0] }, reach: open)
         let inBar = { (bar: Int64) in drums.hits.filter { (1_000 + bar * 480..<1_480 + bar * 480).contains($0.start) } }
@@ -174,7 +174,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testTheDrumsRestInAMeterTheGrooveIsntWrittenInAndComeBackInIt() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let waltz = (0..<2).flatMap { bar in
             (0..<3).map { index in
                 let sample = Int64(1_000 + (bar * 3 + index) * 120)
@@ -197,7 +197,7 @@ final class DrumScheduleTests: XCTestCase {
     // MARK: - The sound (D7)
 
     func testOneHiHatAStrokeStopsTheOneBefore() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         drums.pass(beats: beats(bars: 0..<1), reach: open)
         let hats = drums.hits.filter(\.sound.piece.isHat).sorted { $0.start < $1.start }
         XCTAssertEqual(hats.dropLast().map(\.end), hats.dropFirst().map(\.start), "each stopped by the next")
@@ -211,7 +211,7 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testEachSoundPlaysItsTakesInTurn() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         drums.pass(beats: beats(bars: 0..<2), reach: open)
         let takes = { (sound: DrumSound) in
             drums.hits.filter { $0.sound == sound }.sorted { $0.start < $1.start }.map(\.take)
@@ -221,18 +221,18 @@ final class DrumScheduleTests: XCTestCase {
     }
 
     func testEveryHitIsStruckAtItsGroovesTrim() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         let two = beats(bars: 0..<2)
         drums.pass(beats: Array(two.prefix(4)), reach: open)
         drums.change(to: .jazz)
         drums.pass(beats: Array(two.dropFirst(4)), reach: open)
-        XCTAssertEqual(Set(drums.hits.filter { $0.start < 1_480 }.map(\.gain)), [DrumGroove.rock.gain])
+        XCTAssertEqual(Set(drums.hits.filter { $0.start < 1_480 }.map(\.gain)), [DrumGroove.plainRock.gain])
         XCTAssertEqual(Set(drums.hits.filter { $0.start >= 1_480 }.map(\.gain)), [DrumGroove.jazz.gain])
     }
 
     /// A stopped hit goes once its 30 ms have played; one that rings, once eight seconds have.
     func testHitsAreLetGoOnceTheyHaveDiedAway() {
-        var drums = schedule(.rock)
+        var drums = schedule(.plainRock)
         drums.pass(beats: beats(bars: 0..<1), reach: open)
         drums.pass(beats: [], reach: DrumSchedule.Reach(rendered: 1_090, margin: 0))
         XCTAssertFalse(drums.hits.contains { $0.start == 1_000 && $0.sound.piece == .hatClosed },

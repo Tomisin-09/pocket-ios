@@ -5,10 +5,10 @@ import Foundation
 ///
 /// The brief names every file it asks for: `kick_m_2.wav` is the second medium kick, `bb2_s.wav` the
 /// soft B♭2, `mute_up_1.wav` the first muted up-strum, `keys_fs3_h.wav` the hard F♯3 on keys. The
-/// 2026-12-05 brief added the clap and the shaker to the kit. The name is the only thing that says which
-/// note or drum a file is, so a wrong one puts a note out of tune or a hit on the wrong drum. Reading
-/// it here, and saying when a name isn't one of the brief's, is how the audition path checks that
-/// before a session's worth of files is built on it.
+/// 2026-12-05 brief added the clap and the shaker to the kit, and ADR 0425 its two toms. The name is the
+/// only thing that says which note or drum a file is, so a wrong one puts a note out of tune or a hit on
+/// the wrong drum. Reading it here, and saying when a name isn't one of the brief's, is how the audition
+/// path checks that before a session's worth of files is built on it.
 ///
 /// Pure Foundation: no audio, so the whole table is unit-tested.
 struct SampleName: Equatable, Sendable {
@@ -53,7 +53,7 @@ struct SampleName: Equatable, Sendable {
 
     /// The kit pieces in the brief's order, which is the order the audition lists them in.
     static let drumOrder = ["kick", "kick_jazz", "snare", "xstick", "hat_closed", "hat_open", "hat_foot", "ride",
-                            "ride_bell", "crash", "clap", "shaker"]
+                            "ride_bell", "crash", "clap", "shaker", "tom_high", "tom_low"]
 
     /// The kit pieces the brief asks for, by the name its files carry. The kit has two kicks (ADR 0357):
     /// `kick` for the rock side's grooves and `kick_jazz` for swing, bossa and the jazz waltz.
@@ -69,7 +69,9 @@ struct SampleName: Equatable, Sendable {
         "ride_bell": "Ride bell",
         "crash": "Crash",
         "clap": "Clap",
-        "shaker": "Shaker"
+        "shaker": "Shaker",
+        "tom_high": "Tom, high",
+        "tom_low": "Tom, low"
     ]
 
     /// The file name without its extension, lower-cased.

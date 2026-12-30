@@ -19,8 +19,8 @@ SAMPLE_FILE = HERE.parent / "PocketTests" / "DrumGroove+Sample.swift"
 SPEC = importlib.util.spec_from_file_location("grooves", HERE / "grooves-from-midi.py")
 grooves = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(grooves)
-convert, dropped, stale, swift_file, tables, Refused = (
-    grooves.convert, grooves.dropped, grooves.stale, grooves.swift_file, grooves.tables, grooves.Refused)
+convert, dropped, stale, swift_file, Refused = (
+    grooves.convert, grooves.dropped, grooves.stale, grooves.swift_file, grooves.Refused)
 
 HARD, MEDIUM, SOFT = 115, 80, 40
 
@@ -59,7 +59,7 @@ def midi(notes, meter=(4, 4), bpm=120.0, division=480, end=None, kind=1, running
 
 
 def rock(ticks=480):
-    """`DrumGroove.rock`, hit for hit."""
+    """`DrumGroove.plainRock`, the app's tests' plain beat, hit for hit."""
     out = [(beat * ticks + half, 42, SOFT if half else MEDIUM) for beat in range(4) for half in (0, ticks // 2)]
     out += [(0, 36, HARD), (2 * ticks, 36, MEDIUM), (2 * ticks + ticks // 2, 36, MEDIUM)]
     return out + [(ticks, 38, HARD), (3 * ticks, 38, HARD)]
@@ -87,6 +87,18 @@ def two_bars():
                   (360, 36, MEDIUM), (1920, 36, HARD), (2760, 36, MEDIUM)]
 
 
+def doubles():
+    """Quick pairs on the kick, a thirty-second apart, on both sides of the beat and of the *and*."""
+    out = [(beat * 480, 42, MEDIUM) for beat in range(4)] + [(480, 38, HARD), (1440, 38, HARD), (0, 36, MEDIUM)]
+    return out + [(60, 36, SOFT), (1140, 36, SOFT), (1200, 36, MEDIUM), (1260, 36, SOFT), (1860, 36, SOFT)]
+
+
+def fill():
+    """A bar round the toms."""
+    return [(0, 38, HARD), (240, 38, MEDIUM), (480, 50, HARD), (720, 50, MEDIUM), (960, 45, HARD), (1320, 45, MEDIUM),
+            (1440, 36, MEDIUM)]
+
+
 def entry(name, meter="4/4", bpm=(70, 140), kick="kick", swing="straight", **more):
     return {"file": f"{name}.mid", "name": name, "title": name.replace("_", " ").capitalize(), "detail": "A test",
             "meter": meter, "bpm": list(bpm), "kick": kick, "swing": swing, "trim": 0, **more}
@@ -94,19 +106,29 @@ def entry(name, meter="4/4", bpm=(70, 140), kick="kick", swing="straight", **mor
 
 ROCK, BLUES = entry("rock"), entry("slow_blues", "12/8", (45, 70))
 JAZZ = entry("jazz", bpm=(100, 240), kick="kick_jazz")
+QUICK = entry("quick", swing="hard", finest=8, fill="quick_fill.mid")
 ROCK_ROWS = [("hat_closed", 2, "ms ms ms ms"), ("snare", 1, "- h - h"), ("kick", 2, "h- -- mm --")]
 JAZZ_ROWS = [("hat_foot", 1, "- m - m"), ("ride", 3, "m-- h-s m-- h-s"), ("xstick", 1, "- - - m"),
              ("kick_jazz", 1, "s s s s")]
 SAMPLE = [(ROCK, midi(rock())), (JAZZ, midi(jazz())), (BLUES, midi(blues(), (12, 8), 90)),
-          (entry("afrobeats", bpm=(95, 110), swing="light"), midi(two_bars(), bpm=103))]
+          (entry("afrobeats", bpm=(95, 110), swing="light"), midi(two_bars(), bpm=103)), (QUICK, midi(doubles()))]
+FILES = {**{one["file"]: data for one, data in SAMPLE}, "quick_fill.mid": midi(fill())}
+
+
+def listing(*entries):
+    """A manifest of these entries, as `scripts/grooves.json` is read."""
+    return json.dumps({"grooves": entries}).encode()
+
+
+MANIFEST = listing(*(one for one, _ in SAMPLE))
 
 
 def sample_swift():
-    """The Swift the app's own tests compile and play: these four grooves, as the converter writes them."""
+    """The Swift the app's own tests compile and play: these five grooves, as the converter writes them."""
     head = ["import Foundation", "@testable import Pocket", "",
             "// Written by `python3 -I scripts/test_grooves_from_midi.py --write-sample` (ADR 0390 D5): what the",
-            "// converter makes of that file's four grooves, so the Swift it writes is compiled and played.", "", ""]
-    return "\n".join(head) + tables([(one, *convert(one, data)) for one, data in SAMPLE], "sample")
+            "// converter makes of that file's five grooves, so the Swift it writes is compiled and played.", "", ""]
+    return "\n".join(head) + grooves.tables(grooves.convert_all(MANIFEST, FILES), "sample")
 
 
 class Reading(unittest.TestCase):
@@ -168,6 +190,19 @@ class Shapes(unittest.TestCase):
     def test_a_note_the_manifest_names(self):
         rows, _ = convert(entry("rock", notes={"64": "clap"}), midi(rock() + [(480, 64, HARD)]))
         self.assertIn(("clap", 1, "- h - -"), rows)
+
+    def test_thirty_seconds_only_where_the_manifest_expects_them(self):
+        rows, _ = convert(QUICK, midi(doubles()))
+        self.assertEqual([row for row in rows if row[1] == 8],
+                         [("kick", 8, "ms------ -------- ---sms-- -------s")])
+        with self.assertRaises(Refused) as caught:
+            convert(ROCK, midi(doubles()))
+        self.assertEqual(len(caught.exception.reasons), 4, "the four, and not the one on the and of 3")
+
+    def test_the_toms(self):
+        rows, _ = convert(ROCK, FILES["quick_fill.mid"])
+        self.assertEqual(rows, [("snare", 2, "hm -- -- --"), ("tom_high", 2, "-- hm -- --"),
+                                ("tom_low", 4, "---- ---- h--m ----"), ("kick", 1, "- - - m")])
 
 
 class Refusing(unittest.TestCase):
@@ -244,8 +279,7 @@ class Refusing(unittest.TestCase):
 class Writing(unittest.TestCase):
 
     def setUp(self):
-        self.manifest = json.dumps({"grooves": [one for one, _ in SAMPLE]}).encode()
-        self.files = {one["file"]: data for one, data in SAMPLE}
+        self.manifest, self.files = MANIFEST, dict(FILES)
 
     def test_in_step_until_something_moves(self):
         text = swift_file(self.manifest, self.files)
@@ -268,13 +302,38 @@ class Writing(unittest.TestCase):
     def test_a_wrong_folder_cant_take_a_groove_out(self):
         text = swift_file(self.manifest, self.files)
         self.assertEqual(dropped(text, self.manifest, self.files), [])
-        self.assertEqual(len(dropped(text, self.manifest, {})), 4)
-        without_jazz = json.dumps({"grooves": [one for one, _ in SAMPLE if one is not JAZZ]}).encode()
+        self.assertEqual(len(dropped(text, self.manifest, {})), 6, "five grooves and a fill")
+        without_jazz = listing(*(one for one, _ in SAMPLE if one is not JAZZ))
         kept = {name: data for name, data in self.files.items() if name != "jazz.mid"}
         self.assertEqual(dropped(text, without_jazz, kept), [], "a groove taken out of the manifest may go")
 
+    def test_a_groove_and_its_fill(self):
+        """A fill is one bar, held to the same brief, and written beside its groove (ADR 0426)."""
+        text = swift_file(self.manifest, self.files)
+        self.assertIn("/// quick.mid: one bar of 4/4. Its fill is quick_fill.mid.", text)
+        self.assertEqual(text.count("fill: DrumLane.hits(["), 1, "only where there is one")
+        two = [(tick + 1920, note, velocity) for tick, note, velocity in rock()]
+        for data, said in ((midi(fill() + two), "quick_fill.mid: a fill is one bar, and this is two"),
+                           (midi(fill() + [(494, 36, HARD)]), "quick_fill.mid: bar 1, beat 2: the kick is 14 ticks"),
+                           (None, "quick_fill.mid: it's the fill of quick.mid, and it isn't in this folder")):
+            files = {**self.files, "quick_fill.mid": data}
+            with self.assertRaisesRegex(Refused, said):
+                swift_file(self.manifest, {name: each for name, each in files.items() if each})
+
+    def test_one_written_by_hand_keeps_its_place(self):
+        """Its place in the list is said here, its hits in DrumGroove.swift, and a file under its name is refused."""
+        by_hand = {"name": "jazz", "title": "Jazz", "by_hand": "jazz"}
+        manifest = listing(ROCK, by_hand, BLUES)
+        files = {one["file"]: self.files[one["file"]] for one in (ROCK, BLUES)}
+        text = swift_file(manifest, files)
+        self.assertIn("= [\n        writtenRock,\n        jazz,\n        writtenSlowBlues\n    ]", text)
+        self.assertNotIn('Name("jazz")', text)
+        self.assertEqual(stale(text, manifest, files), [])
+        with self.assertRaisesRegex(Refused, "jazz.mid: scripts/grooves.json has no groove with this file"):
+            swift_file(manifest, {**files, "jazz.mid": self.files["jazz.mid"]})
+
     def test_a_file_nobody_named_or_a_groove_not_filled_in(self):
-        empty = json.dumps({"grooves": [{**ROCK, "swing": None, "detail": None}]}).encode()
+        empty = listing({**ROCK, "swing": None, "detail": None})
         for files, manifest, said in (({"samba.mid": midi(rock())}, self.manifest, "samba.mid"),
                                       ({"rock.mid": midi(rock())}, empty, "swing"),
                                       ({"rock.mid": midi(rock())}, empty, "detail")):
@@ -289,15 +348,20 @@ class Writing(unittest.TestCase):
         self.assertEqual(SAMPLE_FILE.read_text(), sample_swift(), "run this file with --write-sample")
 
     def test_every_groove_in_the_manifest_can_be_written(self):
-        """The manifest itself: names no two share, meters and kicks the converter knows."""
+        """The manifest itself: names and files no two share, meters, kicks and swings the converter knows."""
         said = json.loads((HERE / "grooves.json").read_bytes())["grooves"]
-        for key in ("file", "name", "title"):
-            self.assertEqual(len({one[key] for one in said}), len(said), key)
+        files = [name for one in said for name in grooves.files_of(one)]
+        for shared in ([one["name"] for one in said], [one["title"] for one in said], files):
+            self.assertEqual(len(set(shared)), len(shared), shared)
         for one in said:
             self.assertRegex(one["name"], r"^[a-z][a-z_]{1,39}$")
+            if "by_hand" in one:
+                self.assertEqual(set(one), {"name", "title", "by_hand"}, one["name"])
+                continue
             self.assertIn(one["meter"], ("4/4", "3/4", "6/8", "12/8"), one["name"])
             self.assertIn(one["kick"], ("kick", "kick_jazz"), one["name"])
-            self.assertIn(one["swing"], (None, *grooves.SWINGS), one["name"])
+            self.assertIn(one["swing"], grooves.SWINGS, one["name"])
+            self.assertIn(one.get("finest", 8), (8,), one["name"])
             self.assertLess(one["bpm"][0], one["bpm"][1], one["name"])
 
 

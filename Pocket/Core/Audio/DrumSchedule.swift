@@ -19,7 +19,10 @@ import Foundation
 /// counted (`missedHits`): on time or not at all (D3).
 ///
 /// **A groove of two bars keeps its place** (ADR 0390 D4): the bars are counted from the play's first, or from the first
-/// after the count-in it opened with.
+/// after the count-in it opened with (`DrumPhrase`).
+///
+/// **With Fills on, a groove that has a fill plays it in place of every eighth bar** (ADR 0426), and thins in it as in any
+/// other. It never comes in on one: turned on or picked for that bar, it plays its own.
 ///
 /// Pure: the scheduler calls it from its own thread under its lock.
 struct DrumSchedule: Sendable {
@@ -54,11 +57,11 @@ struct DrumSchedule: Sendable {
     private(set) var playing = false
     private var finishing = false
     private var takes: [DrumSound: Int] = [:]
-    /// Which bar the groove is on (ADR 0390 D4).
-    private var bar = 0
-    private var lastDownbeat: MetronomeTimeline.Beat?
-    /// In the count-in the play opened with.
-    private var openingCountIn = false
+    /// Fills is on (ADR 0426).
+    private var fills: Bool
+    /// This bar is the groove's fill.
+    private var filling = false
+    private var phrase = DrumPhrase()
     private(set) var hits: [Hit] = []
     /// Moves on whenever `hits` changes, so the scheduler knows to hand the audio thread a new set.
     private(set) var version = 0
@@ -67,11 +70,12 @@ struct DrumSchedule: Sendable {
     /// Every hit placed this play, for the missed ones to be read against.
     private(set) var placedHits = 0
 
-    init(sampleRate: Double, groove: DrumGroove, isOn: Bool, ready: Bool) {
+    init(sampleRate: Double, groove: DrumGroove, isOn: Bool, ready: Bool, fills: Bool = false) {
         self.sampleRate = sampleRate
         self.groove = groove
         self.isOn = isOn
         self.ready = ready
+        self.fills = fills
         ringFrames = Int64(Self.ringSeconds * sampleRate)
     }
 
@@ -91,6 +95,9 @@ struct DrumSchedule: Sendable {
         }
         pending = newGroove == groove ? nil : newGroove
     }
+
+    /// Fills on or off: from the next bar, so one that has begun plays out.
+    mutating func setFills(_ fills: Bool) { self.fills = fills }
 
     /// The hits have loaded: drums waiting for them come in at the next downbeat.
     mutating func becomeReady() { ready = true }
@@ -129,14 +136,15 @@ struct DrumSchedule: Sendable {
 
     private mutating func take(_ beat: MetronomeTimeline.Beat, reach: Reach) {
         if beat.isDownbeat {
-            countBar(beat)
-            downbeat(beat, reach: reach)
+            phrase.count(beat, afterAFill: filling)
+            let goesOn = downbeat(beat, reach: reach)
+            filling = goesOn && fills && phrase.isAPlaceForAFill && groove.fill(beatsPerBar: beat.beatsPerBar) != nil
         }
         let groove = self.groove
-        guard playing, beat.withdrawal != .silent, let written = groove.hits(beatsPerBar: beat.beatsPerBar) else {
-            return
-        }
-        let now = bar % max(1, groove.bars)
+        guard playing, beat.withdrawal != .silent,
+              let written = filling ? groove.fill(beatsPerBar: beat.beatsPerBar)
+                                    : groove.hits(beatsPerBar: beat.beatsPerBar) else { return }
+        let now = filling ? 0 : phrase.bar % max(1, groove.bars)
         let placed = written
             .filter { $0.bar == now && $0.beat == beat.indexInBar }
             .filter { beat.withdrawal == .full || ($0.beat == 0 && $0.place == .onBeat) }
@@ -145,26 +153,16 @@ struct DrumSchedule: Sendable {
         for hit in placed { place(hit.sound, at: hit.sample, reach: reach) }
     }
 
-    /// Counts bars at every downbeat, whether or not the drums are on, so a groove turned on or changed keeps the
-    /// music's place, as the chords do. The bar after the count-in the play opened with, and the first of a new meter,
-    /// are its first. A ramp started while the click plays counts in over the music, and that moves nothing.
-    private mutating func countBar(_ beat: MetronomeTimeline.Beat) {
-        let opens = lastDownbeat == nil
-        let countInEnds = openingCountIn && !beat.countsIn
-        openingCountIn = (opens || openingCountIn) && beat.countsIn
-        bar = opens || countInEnds || lastDownbeat?.beatsPerBar != beat.beatsPerBar ? 0 : bar + 1
-        lastDownbeat = beat
-    }
-
-    /// Come in, or take a waiting groove, at a downbeat.
-    private mutating func downbeat(_ beat: MetronomeTimeline.Beat, reach: Reach) {
+    /// Come in, or take a waiting groove, at a downbeat. Returns whether the groove goes on from the bar before: only then
+    /// may this bar be its fill.
+    private mutating func downbeat(_ beat: MetronomeTimeline.Beat, reach: Reach) -> Bool {
+        let goesOn = playing && pending == nil
         if let pending {
             groove = pending
             self.pending = nil
         }
-        guard !playing else { return }
-        guard isOn, ready, !finishing, beat.sample >= reach.safe else { return }
-        playing = true
+        if isOn, ready, !finishing, beat.sample >= reach.safe { playing = true }
+        return goesOn
     }
 
     private mutating func place(_ sound: DrumSound, at sample: Int64, reach: Reach) {

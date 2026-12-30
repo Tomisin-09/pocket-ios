@@ -17,6 +17,8 @@ struct DrumSound: Hashable, Sendable {
         case rideBell = "ride_bell"
         case clap
         case shaker
+        case tomHigh = "tom_high"
+        case tomLow = "tom_low"
 
         /// The hi-hat is one instrument: a stroke of it stops the one before (ADR 0361 D7).
         var isHat: Bool { self == .hatClosed || self == .hatFoot || self == .hatOpen }
@@ -40,8 +42,8 @@ struct DrumSound: Hashable, Sendable {
     var fileStem: String { "drum_\(piece.rawValue)_\(strength.rawValue)" }
 }
 
-/// A drum groove (ADR 0361 D1): picked, not edited, and nothing but data, a table of hits in one bar or two.
-/// The producer's grooves join these as more tables (`DrumGroove+Written.swift`, ADR 0390 D5).
+/// A drum groove (ADR 0361 D1): picked, not edited, and nothing but data, a table of hits in one bar or two, and for some
+/// a fill. All but Jazz are the producer's, written from his files (`DrumGroove+Written.swift`, ADR 0390 D5, 0425).
 struct DrumGroove: Identifiable, Equatable, Sendable {
 
     /// A groove's name, as the app settings, presets and exercises store it (ADR 0389 D1). Not a closed list: a name
@@ -73,10 +75,15 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
         case thirds(Int)
         /// `n` quarters of the way through: the *e* (1) or the *a* (3) of sixteenths (ADR 0390 D1).
         case fourths(Int)
+        /// `n` eighths of the way through, for an odd `n`: a thirty-second (ADR 0425 D5).
+        case eighths(Int)
 
-        var isSixteenth: Bool {
-            if case .fourths = self { return true }
-            return false
+        /// Whether it falls between an eighth and the next, on no triplet.
+        var isFinerThanAnEighth: Bool {
+            switch self {
+            case .fourths, .eighths: true
+            case .onBeat, .and, .thirds: false
+            }
         }
     }
 
@@ -94,6 +101,12 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
             sound = DrumSound(piece, strength)
             self.bar = bar
         }
+
+        /// A hit of a 12/8 bar as it falls in 4/4, where its eighths are the triplets of four beats (ADR 0390 D3).
+        var inFour: Hit {
+            let third = beat % 3
+            return Hit(beat / 3, third == 0 ? .onBeat : .thirds(third), sound.piece, sound.strength, bar: bar)
+        }
     }
 
     let id: Name
@@ -110,19 +123,19 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     var bars = 1
     /// Its own swing, on the smallest notes it writes, heard where the click plays none of them (ADR 0390 D2).
     var swing: Swing = .straight
+    /// A bar played in place of one of its own, every eighth, while Fills is on (ADR 0426). Empty with none.
+    var fill: [Hit] = []
 
     /// The trim as a gain.
     var gain: Float { Float(pow(10, trimDecibels / 20)) }
 
-    /// Every sound the groove plays.
-    var sounds: Set<DrumSound> { Set(hits.map(\.sound)) }
+    /// Every sound the groove plays, its fill's included.
+    var sounds: Set<DrumSound> { Set((hits + fill).map(\.sound)) }
 
-    /// The producer's grooves, in `scripts/grooves.json`'s order, then each stand-in none of them replaces.
-    static let all = joined(written: written, standIns: [.rock, .jazz])
+    var hasFill: Bool { !fill.isEmpty }
 
-    static func joined(written: [DrumGroove], standIns: [DrumGroove]) -> [DrumGroove] {
-        written + standIns.filter { standIn in !written.contains { $0.id == standIn.id } }
-    }
+    /// Every groove, in the order the app lists them, which is `scripts/grooves.json`'s (ADR 0425 D1).
+    static let all = written
 
     /// The groove by its stored name. One this build hasn't got comes back empty and in no meter, so it rests
     /// wherever a groove is asked whether it fits, and keeps its name.
@@ -136,12 +149,14 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     /// stays in 12/8.
     func hits(beatsPerBar beats: Int) -> [Hit]? {
         if beats == beatsPerBar { return hits.isEmpty ? nil : hits }
-        guard beatsPerBar == 12, beats == 4, hits.allSatisfy({ $0.place == .onBeat }) else { return nil }
-        return hits.map { hit in
-            let third = hit.beat % 3
-            return Hit(hit.beat / 3, third == 0 ? .onBeat : .thirds(third), hit.sound.piece, hit.sound.strength,
-                       bar: hit.bar)
-        }
+        guard beatsPerBar == 12, beats == 4, (hits + fill).allSatisfy({ $0.place == .onBeat }) else { return nil }
+        return hits.map(\.inFour)
+    }
+
+    /// Its fill as it falls in a bar of `beats` (ADR 0426), or `nil` where it has none or rests.
+    func fill(beatsPerBar beats: Int) -> [Hit]? {
+        guard hasFill, fits(beatsPerBar: beats) else { return nil }
+        return beats == beatsPerBar ? fill : fill.map(\.inFour)
     }
 
     /// Whether it plays in a meter of `beats` a bar. One that doesn't rests.
@@ -165,18 +180,9 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     /// Every sound any groove plays: what the drums' bank loads.
     static var allSounds: Set<DrumSound> { all.reduce(into: []) { $0.formUnion($1.sounds) } }
 
-    /// The stand-in rock beat (ADR 0361 D1): the closed hi-hat on every eighth, medium on the beats and
-    /// soft on the *ands*; the kick hard on 1, medium on 3 and the *and* of 3; the snare hard on 2 and 4.
-    static let rock = DrumGroove(
-        id: .rock, title: "Rock", detail: "Hi-hat eighths, kick on 1 and 3, snare on 2 and 4", beatsPerBar: 4,
-        hits: (0..<4).flatMap { [Hit($0, .onBeat, .hatClosed, .medium), Hit($0, .and, .hatClosed, .soft)] }
-            + [Hit(0, .onBeat, .kick, .hard), Hit(2, .onBeat, .kick, .medium), Hit(2, .and, .kick, .medium),
-               Hit(1, .onBeat, .snare, .hard), Hit(3, .onBeat, .snare, .hard)],
-        trimDecibels: -5.6)
-
-    /// The stand-in jazz swing (ADR 0361 D1): the ride medium on 1 and 3, hard on 2 and 4, soft on the
-    /// triplet skip before 3 and before 1; the hi-hat's foot on 2 and 4, a cross-stick on 4; the jazz
-    /// kick feathered on every beat.
+    /// Red Moon's own jazz swing, the one groove written by hand (ADR 0361 D1), kept beside the producer's Walking Jazz
+    /// (ADR 0425 D2): the ride medium on 1 and 3, hard on 2 and 4, soft on the triplet skip before 3 and before 1; the
+    /// hi-hat's foot on 2 and 4, a cross-stick on 4; the jazz kick feathered on every beat.
     static let jazz = DrumGroove(
         id: .jazz, title: "Jazz", detail: "Swung ride, hi-hat on 2 and 4, feathered kick", beatsPerBar: 4,
         hits: [Hit(0, .onBeat, .ride, .medium), Hit(1, .onBeat, .ride, .hard), Hit(1, .thirds(2), .ride, .soft),

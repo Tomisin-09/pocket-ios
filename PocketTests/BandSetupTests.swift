@@ -23,7 +23,7 @@ final class BandSetupTests: XCTestCase {
         chords.loop.setChord(nil, atBar: 2)
         chords.loop.sound = .guitar
         chords.loop.rhythm = .charleston
-        let groove = GrooveSettings(isOn: true, level: 0.6, groove: .jazz)
+        let groove = GrooveSettings(isOn: true, level: 0.6, groove: .jazz, fills: true)
         return BandSetup(clickOn: false, clickLevel: 0.75, drone: drone, chords: chords, groove: groove)
     }
 
@@ -50,6 +50,17 @@ final class BandSetupTests: XCTestCase {
         XCTAssertEqual(band.drone, DroneSettings())
         XCTAssertEqual(band.chords, ChordsSettings(droneKey: DroneSettings().pitchClass),
                        "the starting I–V–vi–IV in the drone's key")
+    }
+
+    /// Fills is kept only when it's on (ADR 0426 D4), so a band saved before there were any reads back as it was.
+    func testFillsIsKeptOnlyWhenOn() throws {
+        var band = BandSetup()
+        XCTAssertNil((try encoded(band)["groove"] as? [String: Any])?["fills"])
+        XCTAssertFalse(try decode(#"{"groove":{"on":true,"level":0.6,"name":"rock"}}"#).groove.fills)
+        band.groove.fills = true
+        XCTAssertEqual((try encoded(band)["groove"] as? [String: Any])?["fills"] as? Bool, true)
+        XCTAssertTrue(try decode(#"{"groove":{"name":"rock","fills":true}}"#).groove.fills)
+        XCTAssertFalse(try decode(#"{"groove":{"name":"rock","fills":"often"}}"#).groove.fills, "unreadable is off")
     }
 
     /// One field a later build wrote in another shape loses that field, never its neighbours.
@@ -154,6 +165,16 @@ final class BandSetupTests: XCTestCase {
         louder.chords.level = 0.9
         XCTAssertEqual(louder.partsChanged(from: kept), [], "a level isn't a part's setting")
         XCTAssertTrue(louder.levelsDiffer(from: kept))
+
+        // Jazz has no fill, so its switch isn't on the page and nobody hears it: that isn't a change to offer.
+        var unheard = kept
+        unheard.groove.fills.toggle()
+        XCTAssertEqual(unheard.partsChanged(from: kept), [])
+        var rock = kept
+        rock.groove.groove = .rock
+        var filled = rock
+        filled.groove.fills.toggle()
+        XCTAssertEqual(filled.partsChanged(from: rock), [.groove], "Rock has one")
 
         var rewritten = kept
         rewritten.chords.loop.setChord(nil, atBar: 0)

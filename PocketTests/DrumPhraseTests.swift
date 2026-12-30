@@ -78,7 +78,7 @@ final class DrumPhraseTests: XCTestCase {
         late.pass(beats: Array(bars.dropFirst(2)), reach: open)
         XCTAssertEqual(played(late), ["1720 snare", "1960 kick"])
 
-        var changed = schedule(.rock)
+        var changed = schedule(.plainRock)
         changed.pass(beats: Array(bars.prefix(2)), reach: open)
         changed.change(to: phrase)
         changed.pass(beats: Array(bars.dropFirst(2)), reach: open)
@@ -142,6 +142,19 @@ final class DrumPhraseTests: XCTestCase {
             XCTAssertEqual(lands(groove([Hit(0, .fourths(1), .hatClosed, .soft)]), ticks: ticks), [350])
             XCTAssertEqual(lands(groove([Hit(0, .fourths(3), .hatClosed, .soft)]), ticks: ticks), [850])
         }
+    }
+
+    /// A thirty-second falls halfway between the sixteenths either side of it, wherever those have swung to (ADR 0425 D5).
+    func testThirtySecondsFallBetweenTheSixteenths() {
+        func between(_ swing: Swing, ticks: Int, click: Double = 0.5) -> [Int64] {
+            [1, 3, 5, 7].flatMap { eighth in
+                lands(groove([Hit(0, .eighths(eighth), .kick, .soft)], swing: swing), ticks: ticks, swing: click)
+            }
+        }
+        for ticks in [1, 2, 3, 4] { XCTAssertEqual(between(.straight, ticks: ticks), [225, 475, 725, 975]) }
+        XCTAssertEqual(between(.medium, ticks: 1), [250, 500, 750, 1_000], "the e at 400 and the a at 900")
+        XCTAssertEqual(between(.straight, ticks: 4, click: 0.6), [250, 500, 750, 1_000], "or the click's own")
+        XCTAssertEqual(between(.straight, ticks: 2, click: 0.62), [255, 565, 815, 1_005], "the and at 720")
     }
 
     /// Under eighths the *and* is the click's, and the sixteenths go inside each half.

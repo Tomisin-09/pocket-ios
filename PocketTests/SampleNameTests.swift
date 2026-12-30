@@ -25,7 +25,7 @@ final class SampleNameTests: XCTestCase {
     }
 
     func testEveryPieceTheBriefListsIsKnownInItsOrder() {
-        XCTAssertEqual(SampleName.drumOrder.count, 12)
+        XCTAssertEqual(SampleName.drumOrder.count, 14)
         XCTAssertEqual(Set(SampleName.drumOrder), Set(SampleName.drumPieces.keys))
         for piece in SampleName.drumOrder {
             XCTAssertEqual(SampleName(fileName: "\(piece)_h_1.wav").kind, .drum(piece), piece)
@@ -57,6 +57,15 @@ final class SampleNameTests: XCTestCase {
         XCTAssertEqual(shaker.layer, .soft)
         XCTAssertEqual(shaker.take, 3)
         XCTAssertEqual(shaker.title, "Shaker")
+    }
+
+    /// The two toms the producer's grooves and fills play (ADR 0425 D3).
+    func testTheTomsAreKitPieces() {
+        let high = SampleName(fileName: "tom_high_m_2.wav")
+        XCTAssertEqual(high.kind, .drum("tom_high"))
+        XCTAssertEqual(high.take, 2)
+        XCTAssertEqual(high.title, "Tom, high")
+        XCTAssertEqual(SampleName(fileName: "tom_low_h_1.wav").title, "Tom, low")
     }
 
     /// The brief's keys table, C2 to C6 a minor third apart: `eb` is E♭ and `fs` is F♯.

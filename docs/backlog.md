@@ -456,9 +456,11 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 
    **Built: ADR 0361** (2026-12-12), on `pocket-537-grooves`: two stand-ins, Rock and Jazz in 4/4,
    until the producer's grooves join them as more tables; any other meter shows *None in 3/4 yet*.
-   **Ready for the producer's files: ADR 0390** (2026-12-24, Proposed): sixteenths, two bars, a clap, a shaker, an open
-   hi-hat and a ride bell, a groove's own swing, 12/8 grooves in 4/4, and a script that turns their MIDI into tables. When
-   they arrive, put them in `~/Documents/redmoon-sound-sources/grooves/`, fill in `scripts/grooves.json`, run
+   **Ready for the producer's files: ADR 0390** (2026-12-24): sixteenths, two bars, a clap, a shaker, an open
+   hi-hat and a ride bell, a groove's own swing, 12/8 grooves in 4/4, and a script that turns their MIDI into tables.
+   **They came, and they're in: ADR 0425** (2026-12-29): eighteen of the producer's beside Jazz, sixteen in 4/4, two in 12/8, one
+   each in 6/8 and 3/4. Three have a fill, on a switch of its own (**ADR 0426**). Still none in 2/4, 5/4 or 7/8. To add one, put
+   its MIDI in `~/Documents/redmoon-sound-sources/grooves/`, give it a line in `scripts/grooves.json`, run
    `python3 -I scripts/grooves-from-midi.py ~/Documents/redmoon-sound-sources/grooves`, and listen.
    No click setting of their own (0361 D6, Tomisin): the Mix page's click fader and the beat row's
    *Downbeat* already do it, and the Groove page says so.
@@ -527,7 +529,7 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 - **One shared pattern format**, stored as data, for grooves, comp rhythms and strums.
 - **Sounds:**
   - **Decided: lossless for drums (ADR 0361 D8).** 26 hits as Apple Lossless are 0.94 MB, 0.17 MB
-    more than AAC, so the drums play exactly the cut Tomisin approved. The note that led here:
+    more than AAC, so the drums play exactly the cut Tomisin approved. (66 hits and 1.7 MB since ADR 0425.) The note that led here:
   - Lossless compression for drums, because AAC adds about 50 ms of silence at the start. Check that a
     converted hit lands on the beat. **Checked (ADR 0327, 2026-11-30):** a hit converted by `afconvert`
     (2 112 priming frames recorded in the file) starts at 0.0 ms once `AVAudioFile` decodes it, on the
@@ -561,7 +563,8 @@ hits with two kicks (`kick` for the rock side, `kick_jazz` for the jazz side), 5
 gentle lo-fi tone built in, and 42 guitar notes. Every source is credited in the app, which needs a
 credits screen in the change that first ships one. Still to record: the four muted strums, which the
 guitar's two muting strums wait for, or for a mute made another way (ADR 0362 D7). The
-producer's part is the groove patterns; their keys may be tested against these later. The drone is
+producer's part is the groove patterns, for which the kit gained two toms, 96 hits in all (ADR 0425); their keys may be
+tested against these later. The drone is
 synthesised (ADR 0352). What follows is the original plan.
 
 Tomisin may record drums and guitar with a collaborator. The brief above holds the list:

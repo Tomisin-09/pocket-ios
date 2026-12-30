@@ -318,9 +318,9 @@ domain, credited in **Settings ▸ Help & About ▸ Sound credits**.
 
 ### Groove
 
-The groove is a drummer under the click: a beat to play along to, picked rather than written.
-**Rock** is the hi-hat on every eighth, the kick on 1 and 3 and the snare on 2 and 4; **Jazz** is a
-swung ride, the hi-hat's foot on 2 and 4 and a feathered kick. The drums come in on the first downbeat
+The groove is a drummer under the click: a beat to play along to, picked rather than written. There
+are nineteen, from **Rock**, **Funk** and **R&B** to **Afrobeats**, **Bossa nova**, **Jazz** and a
+**Shuffle**. The drums come in on the first downbeat
 after you start, and when a ramp counts you in they play the count-in with the click, where the drone
 and the chords wait for the bar it counts in to. They keep playing with the screen locked. **Pause**
 and **■** stop them, a ringing cymbal too.
@@ -330,22 +330,33 @@ The page has:
 
 - **Play a groove**, on or off, the same as the tile's power button. Turned on while the click is
   running, the drums come in at the next downbeat.
-- **Groove**: **Rock** or **Jazz**, each with a line saying what it plays. A new groove is heard from
-  the next downbeat.
+- **Groove**: the grooves that play in the meter you're in, each with a line saying what it plays. A new
+  groove is heard from the next downbeat.
+- **Fills**, under **Rock**, **Boom bap** or **Lo-fi** while it's the one picked. Turn it on and every eighth
+  bar is a fill, so you hear where the phrase turns over. With the chords on, the fill waits for their last
+  bar, and always leads back to their first. It starts off, and it's heard from the next bar.
 
-Rock's *ands* swing when the click's eighths do: set **Subdivision** to **Eighths** and choose a
-**Swing** in **Time & feel** for a shuffle. Jazz always swings. Both grooves are in 4/4: in any other
-meter the tile says so, *None in 3/4 yet*, and so does the page, and the drums rest until the
-metronome is back in 4/4. A groove from a newer Red Moon rests as well, and the tile says it needs a newer Red Moon:
-update the app, or pick another.
+**In another meter.** Sixteen grooves play in 4/4. **Slow blues** and **Shuffle** are in 12/8, and Shuffle
+plays in 4/4 too; **Ballad** is in 6/8 and **Jazz waltz** in 3/4. Change the meter to one your groove isn't in
+and the drums rest: the tile says *Pick one for 3/4*, and the page lists the ones there are. In 2/4, 5/4 and
+7/8 it says *None in 5/4 yet*, and the page lists them all. A groove from a newer Red Moon rests as well, and
+the tile says it needs a newer Red Moon: update the app, or pick another.
+
+**Swing.** Most grooves take the click's: set **Subdivision** to **Eighths** or **Sixteenths** and choose a
+**Swing** in **Time & feel**, and the drums swing with it. **R&B**, **Boom bap**, **Lo-fi** and **Afrobeats** also
+have a swing of their own on their sixteenths, until the click plays sixteenths itself. The jazz ones and the
+shuffle always swing, whatever the click does.
+
+Some grooves go round in two bars. Turn the chords on over one, or pick a progression with **Start from**, and
+it begins again with them, so the two stay together.
 
 With click withdrawal on, the drums thin out with the click: a bar that keeps only its downbeat keeps
 only the groove's hits on beat 1, and a bar the click leaves silent is silent for the drums too. While
 a take records through the speaker they stay at their level, as the click does. For less click under
 the drums, turn the click down on **Mix**, or fill the beat row with **Downbeat** from **Time & feel**.
 
-It starts on Rock, at 80% on **Mix**, and off. The drums are recordings given to the public domain,
-credited in **Settings ▸ Help & About ▸ Sound credits**.
+It starts on Rock, at 80% on **Mix**, and off. AB Composer wrote every groove but Jazz, and the drums are
+recordings given to the public domain. Both are credited in **Settings ▸ Help & About ▸ Sound credits**.
 
 ## Climbing — the ramp
 

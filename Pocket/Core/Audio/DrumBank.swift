@@ -5,7 +5,7 @@ import Foundation
 /// `scripts/encode-drums.py`.
 ///
 /// Loaded when the groove is turned on, off the main thread, and let go when it's turned off: decoded
-/// they take about 12 MB, most of it the ride's tails. Read only through raw pointers once loaded; the
+/// they take about 19 MB, most of it the ride's tails. Read only through raw pointers once loaded; the
 /// memory is freed when the bank is, and `NotesFeed` keeps a bank alive until the audio thread has moved
 /// past every hit that points into it.
 final class DrumBank: @unchecked Sendable {
