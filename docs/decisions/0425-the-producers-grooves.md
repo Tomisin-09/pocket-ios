@@ -12,6 +12,8 @@
   decided here*, chords turned on over a two-bar groove are settled (D6 here), and so are the bossa nova's kick and the jazz waltz's.
 - **Amends:** ADR 0357 — **D4**: the kit has two toms, and its split of the kicks stands as proposed there, bossa nova included. **D5**: the
   clap and the shaker have a pattern that uses them, and stay as cut.
+- **Amended by:** ADR 0430 (2026-12-30) — D1: the page has them as tiles under five families, in this order within each. The manifest
+  gives each its family, how it feels and its tempo, and the line under each title is what VoiceOver says of its picture.
 - **Relates to:** 0389 (a groove rests where it can't play, and the page lists the ones that can) · 0364 and 0368 (a preset and an exercise
   keep the groove by name)
 - **Schema:** none.

@@ -19,10 +19,9 @@ final class MetronomePresetUITests: UITestCase {
         let field = app.alerts.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
         field.typeText(name)
-        app.alerts.buttons["Save"].tap()
-
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not listed")
+        // Tapped again while the alert is up: on iOS 27.3 it ignored one tap in 37.
+        XCTAssertTrue(tap(app.alerts.buttons["Save"], until: row, in: app), "the saved preset is not listed")
         app.navigationBars["Presets"].buttons["Done"].tap()
 
         let chip = app.staticTexts["Preset \(name)"]
@@ -162,9 +161,9 @@ final class MetronomePresetUITests: UITestCase {
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
         snapshot("presets-name-box", in: app)
         field.typeText(name)
-        app.alerts.buttons["Save"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not listed")
+        // Tapped again while the alert is up: on iOS 27.3 it ignored one tap in 37.
+        XCTAssertTrue(tap(app.alerts.buttons["Save"], until: row, in: app), "the saved preset is not listed")
         XCTAssertTrue(row.label.contains(" · drone · ") && row.label.hasSuffix(" · \(grooveName)"),
                       "the list names the drone and the groove: \(row.label)")
         snapshot("presets-list", in: app)

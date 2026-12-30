@@ -109,7 +109,7 @@ final class ExerciseBandUITests: UITestCase {
 
         XCTAssertTrue(app.switches["Play chords"].waitForExistence(timeout: Self.uiTimeout), "no Chords page")
         XCTAssertFalse(app.switches["chordsFollowDrill"].exists, "a scale offers chords it doesn't have")
-        XCTAssertTrue(app.staticTexts["4 BARS, THEN AROUND AGAIN"].exists, "the scale's loop isn't its own")
+        XCTAssertTrue(app.staticTexts["4 BARS"].exists, "the scale's loop isn't its own")
         let key = app.descendants(matching: .any)["chordsDrillKey"]
         XCTAssertTrue(findByScrolling(key, in: app), "Key isn't the drill's")
         XCTAssertTrue(key.label.contains("A, the drill's"), "Key says \(key.label)")

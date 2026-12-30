@@ -88,7 +88,9 @@ extension MetronomePresetSetting {
         var parts: [Part] = []
         if !band.clickOn { parts.append(Part(name: "Click", value: "Off")) }
         if band.drone.isOn { parts.append(Part(name: "Drone", value: band.drone.summary)) }
-        if band.chords.isOn { parts.append(Part(name: "Chords", value: band.chords.loop.summary)) }
+        if band.chords.isOn {
+            parts.append(Part(name: "Chords", value: band.chords.loop.summary(beatsPerBar: signature.beats)))
+        }
         let groove = DrumGroove.named(band.groove.groove)
         if band.groove.isOn, groove.fits(beatsPerBar: signature.beats) {
             parts.append(Part(name: "Groove", value: groove.title))

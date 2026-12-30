@@ -39,9 +39,18 @@ extension StandaloneMetronomeEngine {
         pushNowPlaying()
     }
 
+    /// Take the lock screen as a play begins, and answer its play and pause. A preview leaves it alone (ADR 0430 D4).
+    func claimLockScreen() {
+        guard bandHost != .preview else { return }
+        nowPlaying.activate(onPlay: { [weak self] in self?.resume() },
+                            onPause: { [weak self] in self?.pause() },
+                            onToggle: { [weak self] in self?.toggle() })
+        pushNowPlaying()
+    }
+
     /// Push the click's state to the lock screen / Control Center.
     func pushNowPlaying() {
-        guard transport != .stopped else { return }
+        guard transport != .stopped, bandHost != .preview else { return }
         nowPlaying.update(lockScreenState)
     }
 

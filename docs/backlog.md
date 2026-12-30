@@ -65,6 +65,33 @@ A drill's own notes move with the click (0416 D7), so with those on, the drums a
 `MetronomeTimeline.Retiming` would move `DrumSchedule`'s hits and `ChordSchedule`'s strikes, each still to come and where the one
 before is let go.
 
+## A scroll can press a button in the app's sheets (found 2026-12-30, from ADR 0430)
+
+In a sheet, iOS presses a button as the finger that scrolled the page lifts: on iOS 18 whenever the scroll began on it, and on iOS 26
+and 27 when the finger had rested there for a fifth of a second first. It's iOS's own fault, and it isn't there outside a sheet or in a
+List. ADR 0430 D5 has what was measured, and the cure on the metronome's Groove and Chords pages.
+
+**The chord library has it** (`ChordPickerSheet`, tried 2026-12-30): on 27.3 a finger that rested 0.4 s on a shape and then scrolled put that
+chord in the drill and closed the sheet, twice out of two, and on iOS 18.5 a scroll that began on a shape did it with no rest at all, three
+out of three. Twelve more sheets have a `ScrollView` of their own with buttons in it. None has been tried, and there's no reason they'd be
+spared: `AutomatorSheet`, `CountTheNotesSheet`, `FAQAnswerSheet`, `MetronomeRampSheet`, `NameTheNotesSheet`, `PieceVersionsSheet`,
+`PracticeSettingsSheet`, `QuickJournalSheet`, `QuizGuideSheet`, `QuizSettingsSheet`, `TuneSettingsSheet` and `WatchOnNeckSheet`. A page pushed
+inside a sheet could have it too.
+
+The cure is `scrollsPastItsButtons()` on the scroll view and `.buttonStyle(.plainInSheet)` for `.plain` on its buttons. Try each on the 18.5
+and 27.3 simulators first, with a slow drag that begins on a button after 0.4 s at rest: what a stray press costs is different on every one. A
+page too short to scroll proves nothing.
+
+## The unit tests crash on iOS 27.3 (found 2026-12-30)
+
+`DownbeatCorrectionTests` makes a store in memory, keeps its `mainContext` and lets the container go. iOS 27.3 stops the app at the next save
+(*ModelContext.save() called after its ModelContainer has been deallocated*), each such test takes the whole run down with it, and a run of
+the unit suite there never gets past them. iOS 18.5 and 26.5 don't mind, so CI and the usual simulator are green. `CarryTempoTests`,
+`WaveformGridStateTests`, `WaveformPracticeSpeedTests` and `WaveformSeekSnapTests` make theirs the same way.
+
+The cure is `ModelContext(container)`, which keeps the container, as about thirty other test classes do. The app isn't at risk: `PocketApp` holds its store
+for as long as it runs. It's wanted before the unit suite moves to iOS 27.
+
 ## What else breaks at the largest text size (logged 2026-12-14, from ADR 0367's shots)
 
 ADR 0367's shots at the largest text size (AX5, the iPhone 17 simulator, dark) found faults older than
@@ -471,9 +498,12 @@ probability and "human feel", polyrhythm layers, and the web app's time-feel sco
 
    **Built:** the keys in ADR 0358, merged 2026-12-12, and the guitar beside them in ADR 0362, on
    `pocket-538-guitar-chords`: the comps as down-strums and three of the app's strum patterns, in the
-   app's own chord shapes, from 13 of the cut's notes. Boom-chick and Syncopated mute, built on the
-   muted strum, wait for one that sounds right (0362 D7). Two chords in a bar: ADR 0372, on
-   `pocket-548-playing-line-and-chords`. Not built yet: the chords in *Write a progression*, and chords
+   app's own chord shapes, from 13 of the cut's notes. Syncopated mute, built on the muted strum,
+   waits for one that sounds right (0362 D7). Two chords in a bar: ADR 0372, on
+   `pocket-548-playing-line-and-chords`. **Seven more rhythms, on both sounds: ADR 0431**, on
+   `pocket-629-groove-tiles-and-listen`: Boom-chick as a bass note and a chord, with no mute in it,
+   Bossa, Stabs, the chord a note at a time (Up and down, Rolling, and Travis on the guitar), and
+   *Yours*, tapped out in eighths. Not built yet: the chords in *Write a progression*, and chords
    in the Exercises' Backing section (its drone and drums are ADR 0368).
    - **In *Write a progression*:** a bar strip shows where each chord falls, and the chord-type menu
      becomes a visible grid of all 23 types. `ProgressionStep.bars` **stays in bars** (ADR 0372 D6): it

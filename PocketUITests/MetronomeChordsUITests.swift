@@ -18,17 +18,19 @@ final class MetronomeChordsUITests: UITestCase {
         XCTAssertTrue(tap(tile, until: app.switches["Play chords"], in: app), "the Chords page did not open")
     }
 
-    /// Drag the band sheet's page until `control` is in reach. The page scrolls, so a loop an earlier run
-    /// left long (the blues' twelve bars) can put Start from and Key below the sheet's edge on a small
-    /// phone. The drag starts on the line under the strip: past twelve bars the strip scrolls itself, so
-    /// a drag begun on a bar moves the bars and not the page.
+    /// Drag the band sheet's page until `control` is in reach, up it or down: the rhythms are a screen below the bars, and a
+    /// loop an earlier run left long (the blues' twelve bars) puts more between them. The drag is down the page's margin:
+    /// past twelve bars the strip scrolls itself, so a drag begun on a bar moves the bars and not the page.
     @MainActor
     func reveal(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
-        let hint = app.staticTexts["Tap a bar to change its chord."]
-        for _ in 0..<4 where !inReach(control, in: app) {
+        let hint = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Tap a bar'")).firstMatch
+        for _ in 0..<8 where !inReach(control, in: app) {
             guard hint.exists else { break }
-            let start = hint.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -240)))
+            let window = app.windows.firstMatch, height = window.frame.height
+            let isAbove = control.exists && control.frame.midY < height / 2
+            let start = window.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: hint.frame.minX - 10, dy: height * (isAbove ? 0.45 : 0.75)))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: isAbove ? 240 : -240)))
         }
         return inReach(control, in: app)
     }
@@ -87,23 +89,32 @@ final class MetronomeChordsUITests: UITestCase {
         XCTAssertTrue(blues.label.contains("I7 – IV7 – V7"), "the blues' line: \(blues.label)")
         if scrollIntoView(blues, in: app) { snapshot("chords-start-from-blues", in: app) }
         blues.tap()
-        XCTAssertTrue(app.staticTexts["12 BARS, THEN AROUND AGAIN"].waitForExistence(timeout: Self.uiTimeout),
+        XCTAssertTrue(app.staticTexts["12 BARS"].waitForExistence(timeout: Self.uiTimeout),
                       "the blues fills twelve bars")
         XCTAssertTrue(app.buttons["Bar 1, A7"].exists)
         snapshot("chords-blues", in: app)
 
-        XCTAssertTrue(tap(app.buttons["chordsClear"], until: app.buttons["Bar 1, no chord"], in: app),
-                      "Clear empties every bar")
-        XCTAssertTrue(app.staticTexts["12 BARS, THEN AROUND AGAIN"].exists, "and keeps how many there are")
-        snapshot("chords-cleared", in: app)
-        XCTAssertTrue(tap(app.buttons["chordsUndoClear"], until: app.buttons["Bar 1, A7"], in: app),
-                      "Undo brings the bars back")
-
+        checkListen(in: app)
+        checkClear(in: app)
         checkMixDroneAndTile(in: app)
     }
 
-    /// **Sound** picks the guitar (ADR 0362 D1, D2): its rhythms are the comp rhythms and three strums, the
-    /// strum picked is marked and written out under them, and the tile says it. Ends back on the keys,
+    @MainActor
+    private func checkClear(in app: XCUIApplication) {
+        let clear = app.buttons["chordsClear"]
+        XCTAssertTrue(settled(clear) && inReach(clear, in: app), "the picker's Done should go back up to the bars")
+        XCTAssertTrue(tap(clear, until: app.buttons["Bar 1, no chord"], in: app),
+                      "Clear empties every bar")
+        XCTAssertFalse(app.buttons["bandListen"].waitForExistence(timeout: 1), "there's nothing to listen to")
+        XCTAssertFalse(app.buttons["rhythmListen"].exists, "and nothing for a rhythm to play")
+        XCTAssertTrue(app.staticTexts["12 BARS"].exists, "and keeps how many there are")
+        snapshot("chords-cleared", in: app)
+        XCTAssertTrue(tap(app.buttons["chordsUndoClear"], until: app.buttons["Bar 1, A7"], in: app),
+                      "Undo brings the bars back")
+    }
+
+    /// **Sound** picks the guitar (ADR 0362 D1, D2, 0431 D5): its rhythms are strums, picked ones and comps, the
+    /// one picked is marked and on the card, and the tile says it. Ends back on the keys,
     /// chords off, as it found them, and the keys show no strums. The switch is flipped while the page is
     /// at its top, where it is: `turnOn` and `turnOff` only scroll down. That each sound keeps its own
     /// rhythm is checked in `GuitarStrummingTests`.
@@ -120,13 +131,12 @@ final class MetronomeChordsUITests: UITestCase {
         XCTAssertTrue(guitar.isSelected, "Guitar is marked once picked")
         XCTAssertTrue(app.staticTexts["Comp"].exists, "the comp rhythms are the guitar's too")
         // The chips are in a lazy grid: one below the screen's edge isn't in the tree until the page is
-        // scrolled to it. The headings and the written strum are always there.
+        // scrolled to it. The headings and the card are always there.
         let reggae = app.buttons["Reggae"]
         XCTAssertTrue(reveal(reggae, in: app), "Reggae out of reach")
         reggae.tap()
-        let written = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Reggae: – U – U"))
-            .firstMatch
-        XCTAssertTrue(written.waitForExistence(timeout: Self.uiTimeout), "the strum is written out")
+        XCTAssertTrue(app.staticTexts["Up-strums between the beats."].waitForExistence(timeout: Self.uiTimeout),
+                      "the card doesn't say what it plays")
         XCTAssertTrue(reggae.isSelected, "Reggae is marked once picked")
         snapshot("chords-guitar", in: app)
 
@@ -162,9 +172,9 @@ final class MetronomeChordsUITests: UITestCase {
         let field = app.alerts.textFields["Name"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "no name prompt")
         field.typeText(name)
-        app.alerts.buttons["Save"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ",")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "the saved preset is not listed")
+        // Tapped again while the alert is up: on iOS 27.3 it ignored one tap in 37.
+        XCTAssertTrue(tap(app.alerts.buttons["Save"], until: row, in: app), "the saved preset is not listed")
         app.navigationBars["Presets"].buttons["Done"].tap()
 
         // Bars of the player's own, in no preset.
@@ -205,6 +215,25 @@ final class MetronomeChordsUITests: UITestCase {
         app.alerts.buttons["Delete"].tap()
         XCTAssertTrue(row.waitForNonExistence(timeout: Self.uiTimeout), "the preset is still listed")
         app.navigationBars["Presets"].buttons["Done"].tap()
+    }
+
+    /// **Listen** (ADR 0430 D4): it reads Stop while the bars are heard, a tap stops them, and one on a bar takes over from
+    /// it. The metronome stays stopped, so the button stays.
+    @MainActor
+    private func checkListen(in app: XCUIApplication) {
+        let listen = app.buttons["bandListen"]
+        XCTAssertTrue(settled(listen) && inReach(listen, in: app), "Start from should go back up to the bars")
+        XCTAssertEqual(listen.label, "Listen to the chords")
+        XCTAssertTrue(tap(listen, until: app.buttons["Stop"], in: app), "Listen didn't start")
+        snapshot("chords-listen", in: app)
+        app.buttons["Stop"].tap()
+        XCTAssertTrue(app.buttons["Listen to the chords"].waitForExistence(timeout: Self.uiTimeout), "Stop didn't stop")
+
+        XCTAssertTrue(tap(listen, until: app.buttons["Stop"], in: app), "Listen didn't start again")
+        app.buttons["Bar 5, D7"].tap()
+        XCTAssertTrue(app.buttons["Listen to the chords"].waitForExistence(timeout: Self.uiTimeout),
+                      "a bar tapped is heard in its place")
+        app.buttons["chordsPickerDone"].tap()
     }
 
     /// Key of A, then *Start from* I–V–vi–IV, whatever an earlier run left.

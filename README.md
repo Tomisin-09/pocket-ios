@@ -106,7 +106,8 @@ A note already shipped is kept when the cut file it came from is unchanged: `afc
 writes, so encoding it again would change a binary and nothing it decodes to.
 
 The producer's grooves come as MIDI files, which stay out of the repo too. `grooves-from-midi.py` reads them from
-the folder it's given, with what each one is in `scripts/grooves.json`, which is the app's list of grooves in its order, and
+the folder it's given, with what each one is in `scripts/grooves.json`, which is the app's list of grooves in its order, with
+the family, the feel and the tempo the Groove page shows (ADR 0430), and
 writes `Pocket/Core/Audio/DrumGroove+Written.swift`. It writes nothing unless every file passes, and says what is wrong with one
 by bar and beat. Don't edit what it writes: `--check`, which the pre-push hook and CI run, fails if it isn't what the
 script would make.

@@ -92,10 +92,12 @@ final class SharedPresetTests: XCTestCase {
         all += ChordGrip.Quality.allCases.map { quality in
             busy { $0.chords.loop.bars[0].chord?.quality = quality }
         }
-        all += ChordRhythm.allCases.map { rhythm in busy { $0.chords.loop.rhythm = rhythm } }
-        all += GuitarRhythm.allCases.map { rhythm in
-            busy { ($0.chords.loop.sound, $0.chords.loop.guitarRhythm) = (.guitar, rhythm) }
+        for sound in ChordSound.allCases {
+            all += ChordRhythm.shelves(for: sound).flatMap(\.rhythms).map { rhythm in
+                busy { ($0.chords.loop.sound, $0.chords.loop.picked) = (sound, rhythm) }
+            }
         }
+        all.append(busy { $0.chords.loop.own.tap(1, beatsPerBar: 4) })
         all += DrumGroove.all.map { groove in busy { $0.groove.groove = groove.id } }
         all.append(busy { $0.groove.fills = true })
         return all

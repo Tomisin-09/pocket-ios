@@ -35,16 +35,22 @@ struct MetronomeBandSheet: View {
     /// On an exercise, a strum drill whose click plays its pattern: its Click page sets only the meter
     /// (ADR 0365 D4).
     let playsStrumPattern: Bool
+    /// What an exercise's chords are heard at before Start: its tempo, which its engine takes only as a run begins.
+    let exerciseBPM: Int?
     @State private var page: Page
+    /// What a tap on the Groove and Chords pages plays before Start (ADR 0430 D4).
+    @MadeOnce private var previews = BandPreviewPlayer()
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     init(engine: StandaloneMetronomeEngine, drone: MetronomeDrone, chords: MetronomeChords?,
-         groove: MetronomeGroove, page: Page, playsStrumPattern: Bool = false) {
+         groove: MetronomeGroove, page: Page, playsStrumPattern: Bool = false, exerciseBPM: Int? = nil) {
         self.engine = engine
         self.drone = drone
         self.chords = chords
         self.groove = groove
         self.playsStrumPattern = playsStrumPattern
+        self.exerciseBPM = exerciseBPM
         _page = State(initialValue: page)
     }
 
@@ -91,8 +97,12 @@ struct MetronomeBandSheet: View {
                         BandClickPage(engine: engine)
                     }
                 case .drone: BandDronePage(engine: engine, drone: drone)
-                case .chords: if let chords { BandChordsPage(engine: engine, chords: chords) }
-                case .groove: BandGroovePage(engine: engine, groove: groove)
+                case .chords:
+                    if let chords {
+                        BandChordsPage(engine: engine, chords: chords, previews: previews,
+                                       bpm: exerciseBPM ?? engine.bpm)
+                    }
+                case .groove: BandGroovePage(engine: engine, groove: groove, previews: previews)
                 case .notes: if let notes = engine.notes { BandNotesPage(engine: engine, notes: notes) }
                 }
             }
@@ -111,6 +121,27 @@ struct MetronomeBandSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+        .onAppear(perform: getReady)
+        .onChange(of: page) { _, _ in
+            previews.stop()
+            getReady()
+        }
+        // Resumed from the lock screen, the metronome takes over.
+        .onChange(of: engine.isPlaying) { _, isPlaying in
+            if isPlaying { previews.stop() } else { getReady() }
+        }
+        .onChange(of: scenePhase) { _, phase in if phase == .background { previews.stop() } }
+        .onDisappear { $previews?.stop() }
+    }
+
+    /// The recordings the page's taps play, loaded as it opens. With the metronome playing they're heard there.
+    private func getReady() {
+        guard !engine.isPlaying else { return }
+        switch page {
+        case .groove: previews.getReady(.drums)
+        case .chords: if let chords { previews.getReady(.chords(chords.settings.loop.sound)) }
+        case .mix, .click, .drone, .notes: break
+        }
     }
 }
 

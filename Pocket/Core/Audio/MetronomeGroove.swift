@@ -23,9 +23,18 @@ final class MetronomeGroove {
     @ObservationIgnored private let defaults: UserDefaults?
     /// Told after each change: an exercise's engine keeps its click on through it (ADR 0368 D5).
     @ObservationIgnored var changed: (() -> Void)?
+    /// How many bars pass from one fill to the next, from the next play: a preview's come sooner (ADR 0430 D4).
+    @ObservationIgnored var barsToAFill = DrumPhrase.barsToAFill
+    /// How many bars it plays, from the next play, for a preview whose chords end a beat after it; `nil` plays on.
+    @ObservationIgnored var barsToPlay: Int?
+    /// Keep the recorded hits while it's off, from now on: a preview turns the drums on and off from one tap to the next, and
+    /// they take a third of a second to load (ADR 0431 D6).
+    @ObservationIgnored var staysLoaded = false {
+        didSet { if staysLoaded { load() } }
+    }
     @ObservationIgnored private var bank: DrumBank?
-    /// Counts loads and releases, so a load that finishes after the groove was turned off is dropped.
-    @ObservationIgnored private var generation = 0
+    /// The load under way, stopped if the groove is turned off before it's done.
+    @ObservationIgnored private var loading: Task<Void, Never>?
 
     private static let log = Logger(subsystem: "com.redmoon.metronome", category: "groove")
 
@@ -61,7 +70,8 @@ final class MetronomeGroove {
     /// the first downbeat after.
     func stretchSchedule() -> (schedule: DrumSchedule, bank: DrumBank?) {
         let schedule = DrumSchedule(sampleRate: voice.sampleRate, groove: groove, isOn: settings.isOn,
-                                    ready: bank != nil, fills: settings.fills)
+                                    ready: bank != nil, fills: settings.fills, barsToAFill: barsToAFill,
+                                    barsToPlay: barsToPlay)
         return (schedule, bank)
     }
 
@@ -77,7 +87,7 @@ final class MetronomeGroove {
         if next.isOn != previous.isOn {
             let isOn = next.isOn
             scheduler.updateDrums { schedule, reach in schedule.setOn(isOn, reach: reach) }
-            if isOn { load() } else { release() }
+            if isOn { load() } else if !staysLoaded { release() }
         }
         if next.groove != previous.groove {
             let groove = self.groove
@@ -99,12 +109,11 @@ final class MetronomeGroove {
     var mayBeSounding: Bool { settings.isOn }
 
     private func load() {
-        generation += 1
-        let load = generation
-        guard bank == nil else { return }
-        Task { [weak self] in
+        guard bank == nil, loading == nil else { return }
+        loading = Task { [weak self] in
             let loaded = await Task.detached(priority: .userInitiated) { DrumBank.load() }.value
-            guard let self, load == self.generation, self.settings.isOn else { return }
+            guard let self, !Task.isCancelled else { return }
+            self.loading = nil
             guard let loaded else {
                 Self.log.error("The drums' recorded hits are missing or unreadable")
                 return
@@ -118,7 +127,8 @@ final class MetronomeGroove {
     /// Let the hits go. The scheduler keeps them until the audio thread has played every hit that reads
     /// them; the memory goes when the last of those is let go.
     private func release() {
-        generation += 1
+        loading?.cancel()
+        loading = nil
         bank = nil
         isLoaded = false
     }

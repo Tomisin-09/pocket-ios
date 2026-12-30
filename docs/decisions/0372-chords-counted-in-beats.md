@@ -15,6 +15,9 @@
   strikes are placed in beats from the start of the loop. Its three costs are answered here: where each
   rhythm strikes in a split bar (D4), the meters whose bars don't halve (D2), and a second chord in the
   picker (D3).
+- **Amended by:** ADR 0431 (2026-12-30) — **D4**: a rhythm that takes its chord apart (a bass and then the chord, or a note at a
+  time) begins again on the second chord's beat, so it comes in on its own bass. The comps, the strums and the player's own
+  bar play on through a change as D4 says.
 - **Relates to:** 0362 (the guitar's comps and strums, D4 here) · 0363 D2 (the playing view's chord
   card, D5 here) · 0364 D5 (a preset's bars compared, D7 here) · 0218 (My progressions and *Start from*,
   D6 here) · 0369 (chords on an exercise, which follows a two-beat drill through this)

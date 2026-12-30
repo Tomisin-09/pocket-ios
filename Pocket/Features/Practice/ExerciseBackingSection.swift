@@ -143,7 +143,7 @@ extension ExerciseRunView {
     @ViewBuilder var backingSheet: some View {
         if let drone = engine.drone, let groove = engine.groove {
             MetronomeBandSheet(engine: engine, drone: drone, chords: engine.chords, groove: groove, page: .click,
-                               playsStrumPattern: runStrumPattern != nil)
+                               playsStrumPattern: runStrumPattern != nil, exerciseBPM: command)
         }
     }
 

@@ -46,6 +46,7 @@ PLACES = {(0, 1): "the beat", (1, 1): "the next beat", (1, 4): "the e", (1, 2): 
           (3, 8): "the thirty-second before the and", (5, 8): "the thirty-second after the and",
           (7, 8): "the thirty-second before the next beat"}
 SWINGS = ("straight", "light", "medium", "hard")
+FAMILIES = ("rockAndFunk", "rnbAndHipHop", "africanAndLatin", "jazzAndBlues", "originals")   # DrumGroove.Family's
 START = "extension DrumGroove {"
 
 
@@ -311,8 +312,9 @@ def tables(grooves, called="written"):
                 f"        detail: {detail},",
                 f"        beatsPerBar: {entry['meter'].split('/')[0]},",
                 "        hits: DrumLane.hits([", lanes(rows), "        ]),",
-                f"        trimDecibels: {entry['trim']:g}, bars: {bars}, swing: .{entry['swing']}"
-                + ("," if fill else ")")]
+                f"        trimDecibels: {entry['trim']:g}, bars: {bars}, swing: .{entry['swing']},",
+                f"        tempo: {entry['tempo']}, family: .{entry['family']}, "
+                f"feel: {json.dumps(entry['feel'], ensure_ascii=False)}" + ("," if fill else ")")]
         out += ["        fill: DrumLane.hits([", lanes(fill), "        ]))"] if fill else []
         out.append("")
     listed = "\n        " + ",\n        ".join(names) + "\n    " if names else ""
@@ -323,6 +325,27 @@ def tables(grooves, called="written"):
 def files_of(entry):
     """The files a groove is made from: its own, and its fill's. None for one written by hand."""
     return [entry[key] for key in ("file", "fill") if entry.get(key)]
+
+
+def look_reasons(entry):
+    """What `scripts/grooves.json` has to say of a groove itself, for the Groove page and how it's played (ADR 0430)."""
+    found = []
+    if not entry.get("detail"):
+        found.append("its detail in scripts/grooves.json is empty: a line saying what it plays")
+    if not entry.get("feel"):
+        found.append("its feel in scripts/grooves.json is empty: a few words on how it feels")
+    if entry.get("family") not in FAMILIES:
+        found.append(f"its family in scripts/grooves.json is one of {', '.join(FAMILIES)}")
+    if entry.get("swing") not in SWINGS:
+        found.append("its swing in scripts/grooves.json is the producer's word: straight, light, medium or hard")
+    beats, value = (int(part) for part in entry["meter"].split("/"))
+    eighths = 3 if value == 8 and beats % 3 == 0 else 1        # the brief counts dotted quarters, the metronome eighths
+    low, high = (each * eighths for each in entry["bpm"])
+    tempo = entry.get("tempo")
+    if not isinstance(tempo, int) or not low <= tempo <= high:
+        found.append(f"its tempo in scripts/grooves.json is a whole number from {low} to {high}, "
+                     f"{'eighths' if eighths == 3 else 'beats'} a minute as the metronome counts {entry['meter']}")
+    return found
 
 
 def convert_fill(entry, files):
@@ -349,11 +372,7 @@ def convert_all(manifest, files):
             continue
         if entry["file"] not in files:
             continue
-        found = []
-        if not entry.get("detail"):
-            found.append("its detail in scripts/grooves.json is empty: a line saying what it plays")
-        if entry.get("swing") not in SWINGS:
-            found.append("its swing in scripts/grooves.json is the producer's word: straight, light, medium or hard")
+        found = look_reasons(entry)
         rows, bars, fill = [], 1, None
         try:
             rows, bars = convert(entry, files[entry["file"]])

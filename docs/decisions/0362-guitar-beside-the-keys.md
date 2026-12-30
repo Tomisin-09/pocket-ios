@@ -23,6 +23,10 @@
 - **Amended by:** ADR 0381 (2026-12-20) — **D6**: G5, B♭5 and C6 ship too, with the medium pick, for a note
   played alone above E5: 29 files, 2.8 MB, about 35 MB in memory. The band's 13, with both picks, are
   unchanged.
+  ADR 0431 (2026-12-30) — **D2**: the guitar has fifteen rhythms, picked patterns and the player's own among them, some in
+  other meters, and their *ands* land with the drums. **D5**: the rhythm picked is drawn on a card, and the strums aren't
+  written out in letters. **D7**: Boom-chick is a bass note and then the chord; only Syncopated waits for the muted strum. How
+  it strums (D4) and Reggae's 9 dB stand.
 - **Relates to:** 0358 (the chords this plays: its bars, key, comp rhythms, renderer and Sound credits)
   · 0360 (the count-in the chords wait out, and the take they turn down for) · 0357 (the CC0 libraries
   and the cut) · 0218 (`ProgressionResolver`, whose shapes the guitar plays) · 0071 (the strum patterns)

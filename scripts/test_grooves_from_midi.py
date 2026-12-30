@@ -100,8 +100,10 @@ def fill():
 
 
 def entry(name, meter="4/4", bpm=(70, 140), kick="kick", swing="straight", **more):
+    tempo = sum(bpm) // 2 * (3 if meter in ("6/8", "12/8") else 1)
     return {"file": f"{name}.mid", "name": name, "title": name.replace("_", " ").capitalize(), "detail": "A test",
-            "meter": meter, "bpm": list(bpm), "kick": kick, "swing": swing, "trim": 0, **more}
+            "meter": meter, "bpm": list(bpm), "kick": kick, "swing": swing, "trim": 0, "family": "rockAndFunk",
+            "feel": "Like a test", "tempo": tempo, **more}
 
 
 ROCK, BLUES = entry("rock"), entry("slow_blues", "12/8", (45, 70))
@@ -341,6 +343,18 @@ class Writing(unittest.TestCase):
                 swift_file(manifest, files)
             self.assertIn(said, str(caught.exception))
 
+    def test_a_groove_says_how_it_feels_its_family_and_its_tempo(self):
+        """What the Groove page shows of it, and how fast it's heard there (ADR 0430)."""
+        for one, wrong, said in ((ROCK, {"feel": ""}, "its feel"), (ROCK, {"family": "disco"}, "its family"),
+                                 (ROCK, {"tempo": None}, "its tempo"), (ROCK, {"tempo": 100.5}, "a whole number"),
+                                 (ROCK, {"tempo": 141}, "from 70 to 140, beats a minute"),
+                                 (BLUES, {"tempo": 60}, "from 135 to 210, eighths a minute as the metronome counts 12/8")):
+            with self.assertRaisesRegex(Refused, said):
+                swift_file(listing({**one, **wrong}), {one["file"]: self.files[one["file"]]})
+        text = swift_file(self.manifest, self.files)
+        self.assertIn('tempo: 105, family: .rockAndFunk, feel: "Like a test")', text)
+        self.assertIn('tempo: 171, family: .rockAndFunk, feel: "Like a test")', text)
+
     def test_every_line_fits_the_apps_lint(self):
         self.assertLessEqual(max(map(len, swift_file(self.manifest, self.files).splitlines())), 120)
 
@@ -363,6 +377,7 @@ class Writing(unittest.TestCase):
             self.assertIn(one["swing"], grooves.SWINGS, one["name"])
             self.assertIn(one.get("finest", 8), (8,), one["name"])
             self.assertLess(one["bpm"][0], one["bpm"][1], one["name"])
+            self.assertEqual(grooves.look_reasons(one), [], one["name"])
 
 
 if __name__ == "__main__":

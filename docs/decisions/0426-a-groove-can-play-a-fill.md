@@ -7,6 +7,8 @@
 - **Amends:** ADR 0361 — **D1**: a groove can have a fill beside its own bars. **D9**: the Groove page has a second switch, under a groove
   that has one.
 - **Amends:** ADR 0390 — **D5**: the script reads a fill's file with its groove's.
+- **Amended by:** ADR 0430 (2026-12-30) — D4: the switch is on the picked groove's card, and what it says is behind an ⓘ beside it.
+  Turned on with the metronome stopped, it plays a bar of the groove and its fill.
 - **Relates to:** 0358 and 0369 (the chords and their loop) · 0364 and 0368 (what a preset and an exercise keep) · 0132 (click withdrawal) ·
   0070 (nothing here is judged)
 - **Schema:** none. The band kept with a preset or an exercise gains one optional word, written only when Fills is on.

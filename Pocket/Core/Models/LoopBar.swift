@@ -36,6 +36,13 @@ struct LoopBar: Equatable, Hashable, Sendable {
         return chord
     }
 
+    /// The beats of a bar of `beatsPerBar` the chord sounding on `beat` lasts: up to the split, from it, or all of them. Split
+    /// into the same chord twice, a bar is one chord.
+    func span(ofChordAtBeat beat: Int, beatsPerBar: Int) -> Range<Int> {
+        guard let split, split.beat < beatsPerBar, split.chord != chord else { return 0..<max(1, beatsPerBar) }
+        return beat < split.beat ? 0..<split.beat : split.beat..<beatsPerBar
+    }
+
     /// The bar's chords in order: one, or two when it's split.
     var chords: [LoopChord?] { split.map { [chord, $0.chord] } ?? [chord] }
 

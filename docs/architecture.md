@@ -416,7 +416,8 @@ new loop off the main thread. The engine's `BandHost` (ADR 0368) says who owns o
 screen's (`.metronome`), whose settings are app settings, and an exercise's run (`.exercise`), whose
 drone starts from the exercise, keeps nothing in app settings (its `defaults` is `nil`), builds its
 loop only once it's on, and plays in the drill's key while it follows the drill (`follow(drillKey:)`,
-`playedKey`). Its `MetronomeChords` (ADR 0369) is built the same way, with no `defaults`: it reads the
+`playedKey`). What's heard before Start has a third (`.preview`, ADR 0430, below): chords and drums, no drone. An exercise's
+`MetronomeChords` (ADR 0369) is built the same way, with no `defaults`: it reads the
 drill's chords as a `DrillHarmony` (`Exercise.drillHarmony`, a `ChordLoop` the band can follow, or why
 not) and plays them while *Follow the drill's chords* is on, never storing them (`follow(drill:drillKey:)`,
 `playedLoop`); a loop of its own plays in the drill's key and is kept in the key it was last changed in.
@@ -454,11 +455,9 @@ view's `ChordCard` counts *Now* and *Next* by it. A bar saved as one chord still
 every chord into it (`setKey`, 0358 D5), so the chords, the drone and *Start from* agree.
 `ChordSchedule` (pure) turns it into **notes**, each a MIDI number with a start and an end on the
 click's timeline. Like the drone, it comes in on the first downbeat that isn't a count-in's (ADR 0360
-D1). It strikes on the beats `MetronomeTimeline.Fill.beats` reports, every beat and its
-*and* swung as the click's eighths are, at the eighths the bar's figure names (`ChordRhythm`: On 1,
-Two-feel, Charleston, Push, and Mix, which draws a figure a bar from `SeededRandom`; any meter but 4/4
-plays On 1). Push brings each chord in on the *and* of 4 before its bar. A strike is damped where the
-next begins (0.1 s), a change is adopted at the next downbeat in the loop's place (*Start from* goes
+D1). It strikes on the beats `MetronomeTimeline.Fill.beats` reports, on a beat or a fourth of the way on, where the
+rhythm says (ADR 0431, below). Push brings each chord in on the *and* of 4 before its bar. The whole chord struck again is
+damped where the next strike begins (0.1 s), a change is adopted at the next downbeat in the loop's place (*Start from* goes
 back to bar 1), and a strike the audio thread has already passed is placed at the earliest frame it
 can still reach and counted. `KeysVoicing` chooses the notes. The keys are **rendered, as the drone
 is**: `NoteVoice` is an `AVAudioSourceNode`, and its `NoteRenderer` plays each note from the nearest of
@@ -503,13 +502,25 @@ it only when it changes, about once a bar, so the title line redraws only then. 
 reads the heard beat, for its count and its strip, so it redraws once a beat, in a view of its own as
 the dots are; the ramp's words, which read the ramp's counter, have one too.
 
+**The rhythms** (ADR 0431). `ChordRhythm` (pure) names all of them, for the keys and the guitar alike, and `shelves(for:beatsPerBar:)`
+says which a sound offers in a meter. Each plays in one of three ways:
+- **a figure** (`ChordFigure`: On 1, Two-feel, Charleston, Push, and Mix, which draws one a bar from `SeededRandom`): the whole
+  chord, struck in halves of a beat;
+- **a bar of strikes** (`ChordStrike`: a fourth of a beat, a `ChordStroke` that says what of the chord it plays, how long for and
+  whether it's loud): a `ChordPattern` (Boom-chick, Bossa, Stabs, Up and down, Rolling, Travis), a `StrumPattern` of the app's,
+  or the player's own `OwnRhythm`, kept in the loop as `{"4": [2, 0, 1, …]}`, a bar for each meter. `ChordLoop.strikes` is the
+  one place a bar of them is read;
+- **On 1**, in a meter it has no bar for.
+
+`GuitarStrumming.crossed` turns a stroke into strings and `KeysHands` turns it into notes, so a rhythm is written once. A pattern
+begins again on a split bar's second chord. Strikes between the beats fall where the groove's own hits do: `DrumSchedule.marking`
+gives each beat the places of its groove's sixteenths (`DrumGroove.offbeats`, `Beat.offbeats`) before the chords are filled, and
+with no drums they're the click's.
+
 **The guitar** (ADR 0362). The chords' second sound, picked on the page: `ChordLoop.sound` is
-`.keys` or `.guitar`, and each keeps its own rhythm (`rhythm`; `guitarRhythm`, a `GuitarRhythm`: the
-five comps, each strike a down-strum, or three of the app's `StrumPattern` presets, those with no muted
-strum: the two that mute are held back, D7). The same
-`ChordSchedule` plays both. A strum pattern plays slot by slot on the beats and *ands* the click
-reports, swung as they are, in 4/4 only; any other meter plays On 1. The hard pick plays a comp's
-strike on the bar's first place (or Push's, before it) and a strum's accented slot; the medium the
+`.keys` or `.guitar`, and each keeps its own rhythm (`rhythm`, `guitarRhythm`; `picked` is the one for the sound playing). The same
+`ChordSchedule` plays both. The hard pick plays a comp's
+strike on the bar's first place (or Push's, before it) and any loud strike; the medium the
 rest. A strum's first stroke isn't picked harder: in Down-up it stood out and the up-strum cut it
 short (D4). The
 guitar's hands are
@@ -534,8 +545,9 @@ decoded through `DecodedRecordings` like the keys', about 35 MB. Three more, G5,
 medium pick alone (`GuitarBank.mediumOnly`, ADR 0381 D6), for a note played alone up the high e: no chord
 shape reaches past F5, so the band never plays them. It makes the two muted takes as it
 loads, each medium note's first 120 ms falling away at 11 or 12 ms, though no rhythm the page offers
-plays them yet (D7). `GuitarRhythm.level` plays Reggae, all ups on three strings, 9 dB up, so every
-rhythm is about as loud. `ChordSchedule.ringSeconds` (9 s) lets a note go only once it has rung out:
+plays them yet (D7). A bar that's all up-strums, as Reggae is, plays 9 dB up (`GuitarStrumming.upsAloneGain`), and a string or
+three picked alone a little up too; on the keys a busy bar plays 2.5 dB down (`KeysHands.isBusy`). So every rhythm is about as loud
+(ADR 0431 D7). `ChordSchedule.ringSeconds` (9 s) lets a note go only once it has rung out:
 the guitar's 8 s last 8.5 s played a semitone down.
 
 **The quizzes' guitar** (ADR 0378 D6, slice 1). The quizzes have a player of their own beside the
@@ -726,7 +738,9 @@ away work without a flag (`Exercise.declaresAwayFromInstrument`). A goal skill o
 beat, a place in it (on the beat, the *and*, `n` thirds through it, a triplet, `n` quarters, a sixteenth, or `n` eighths, a
 thirty-second) and a `DrumSound`, a piece at a strength as the cut names them, with a trim that makes the grooves about as
 loud as each other (−30.5 LUFS at 120 BPM, their peaks under −4 dBFS: ADR 0425 D8). There are nineteen, `DrumGroove.all`:
-eighteen the producer's, and Jazz by hand. `DrumSchedule` (pure) lays the hits on the
+eighteen the producer's, and Jazz by hand. Each has a family, a few words on how it feels and a tempo (ADR 0430), which the
+Groove page puts on its tiles (`shelves(beatsPerBar:among:)`) and its card, over the pure `BeatPicture`: the hits of two bars,
+swung as they play, in a lane each for the cymbals, the snare and the kick. The Chords page draws its rhythms with it too. `DrumSchedule` (pure) lays the hits on the
 beats `MetronomeTimeline.Fill.beats` reports: an *and* on `Beat.andSample`, so rock's eighths swing as
 the click's do, and a triplet by `Beat.framesPerBeat`, so jazz's skip stays where it is written. A sixteenth lands on the
 click's where the click plays them, and elsewhere takes the groove's own swing (0390 D2, `DrumGroove+Feel`); a thirty-second
@@ -759,9 +773,25 @@ and CI run its tests and check that the generated file is what it would write (0
 repo. `MetronomeGroove` (main actor) holds the player's `GrooveSettings` (app settings on the metronome,
 the exercise's on its run, ADR 0368) and decodes the bank off the main
 thread when the drums are turned on (about 19 MB of floats, through `DecodedRecordings`, which the
-keys share), letting it go when they're turned off. A take's duck leaves the drums at their level, as
+keys share), letting it go when they're turned off. The engine that plays the band sheet's previews keeps it while they're off
+(`staysLoaded`, ADR 0431 D6), so a rhythm is heard with its groove at once. A take's duck leaves the drums at their level, as
 it leaves the click (0361 D5). Stopping waits for the longest of the drone's fade, the keys' damp and
 the drums' choke.
+
+**Heard before Start** (ADR 0430 D4). What's tapped on the band sheet's Chords and Groove pages is played while the metronome
+rests. `BandPreview` (pure) says what: a groove's two bars at its own tempo, or one and its fill (`DrumPhrase.barsToAFill`),
+the loop once through, a rhythm over the first two bars with a chord, or one chord left to ring. `BandPreviewPlayer` plays it on an
+engine of its own, `StandaloneMetronomeEngine(band: .preview)`, with the click muted, so it's the real drums and chords, placed as
+Start places them. That host keeps nothing in app settings, and its engine never claims the lock screen. The sheet holds the
+player with `@MadeOnce`, and it makes the engine when either page opens. The timeline queues nothing from `endBeat` on
+(`MetronomeTimeline.hasEnded(before:)`); chords have one empty bar's downbeat after their last, which damps them. The heard
+beat, `currentBeat`, goes on being counted by position past the end, which is how the player knows it's over. The drums ring on
+for three seconds before the engine stops, and a play that's cut short has 0.15 s to die away before the next begins.
+
+**A scroll never presses** (ADR 0430 D5). In a sheet, iOS presses a button as the finger that scrolled the page lifts, on iOS 18
+always and on iOS 26 and 27 once it had rested there. On those two pages that would be heard, so their buttons are `.plainInSheet` and
+their scroll views `scrollsPastItsButtons()` (`UI/PlainInSheetButtonStyle.swift`): a press that comes while a finger scrolls the
+page, or as it lifts, isn't one. A new sheet that scrolls its buttons wants both. A `List` doesn't need it.
 
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with
 `ticksPerBeat` evenly-spaced ticks: the on-beat one keeps the accent/beat level, the

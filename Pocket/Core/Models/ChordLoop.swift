@@ -38,7 +38,7 @@ struct LoopChord: Equatable, Hashable, Sendable {
 }
 
 /// The chords the metronome plays (ADR 0358 D1, D5): a loop of bars, one chord a bar or two (ADR 0372 D1),
-/// with the band's key, what plays them and how (ADR 0362 D1, D2). A chord can be empty: the chords rest.
+/// with the band's key, what plays them and how (ADR 0362 D1, D2, ADR 0431). A chord can be empty: the chords rest.
 /// The metronome's own: *Start from* copies a progression into it, and nothing here writes one back.
 /// Pure, so every control on the Chords page is tested without a screen.
 struct ChordLoop: Equatable, Sendable {
@@ -55,17 +55,48 @@ struct ChordLoop: Equatable, Sendable {
     var rhythm: ChordRhythm
     /// What plays the chords (ADR 0362 D1).
     var sound: ChordSound = .keys
-    /// How the guitar plays, kept while the keys play (ADR 0362 D2).
-    var guitarRhythm: GuitarRhythm = .default
+    /// The guitar's rhythm, kept while the keys play (ADR 0362 D2).
+    var guitarRhythm = ChordRhythm.guitarDefault
+    /// **Yours**, the player's own eighths, the same whichever sound plays them (ADR 0431 D3).
+    var own = OwnRhythm()
 
-    /// The comp rhythm playing: the keys', or the guitar's when it comps; `nil` while the guitar strums.
-    var comp: ChordRhythm? { sound == .keys ? rhythm : guitarRhythm.comp }
+    /// The rhythm picked for the sound playing.
+    var picked: ChordRhythm {
+        get { sound == .keys ? rhythm : guitarRhythm }
+        set { if sound == .keys { rhythm = newValue } else { guitarRhythm = newValue } }
+    }
 
-    /// The strum playing; `nil` unless the guitar strums.
-    var strum: StrumPattern? { sound == .guitar ? guitarRhythm.pattern : nil }
+    /// Pick a rhythm for the sound playing. **Yours** starts as the strum it's picked over, in a meter it hasn't been set in.
+    mutating func pick(_ choice: ChordRhythm, beatsPerBar beats: Int) {
+        if choice == .own, !own.isSet(beatsPerBar: beats), let strum = picked.heard(beatsPerBar: beats).strum {
+            own.set(OwnRhythm.slots(of: strum), beatsPerBar: beats)
+        }
+        picked = choice
+    }
 
-    /// The rhythm playing, by name.
-    var rhythmLabel: String { sound == .keys ? rhythm.label : guitarRhythm.label }
+    /// The bar the rhythm playing writes, in a meter of `beats`: a strum, a pattern, or the player's own (ADR 0431 D1). `nil`
+    /// for one played by a figure (`ChordFigure`), as every rhythm is in a meter it has no bar for. `bar` counts from where the
+    /// chords came in.
+    func strikes(beatsPerBar beats: Int, bar: Int = 0) -> [ChordStrike]? {
+        let written = switch picked {
+        case .own: own.strikes(beatsPerBar: beats)
+        default: picked.pattern?.strikes(beatsPerBar: beats, bar: bar)
+            ?? picked.heard(beatsPerBar: beats).strum?.strikes
+        }
+        guard var written else { return nil }
+        let gain = level(of: written, eighths: OwnRhythm.slotCount(beatsPerBar: beats))
+        for index in written.indices { written[index].gain = gain }
+        return written
+    }
+
+    /// What a bar is turned up or down by, for every rhythm to play about as loud (ADR 0362 D2, ADR 0431 D7).
+    private func level(of bar: [ChordStrike], eighths: Int) -> Float {
+        switch sound {
+        // Up-strums alone, which Reggae is, are across three strings and each 6 dB under a down-strum's.
+        case .guitar: bar.allSatisfy { $0.stroke == .strumUp } ? GuitarStrumming.upsAloneGain : 1
+        case .keys: KeysHands.isBusy(bar, eighths: eighths) ? KeysHands.busyGain : 1
+        }
+    }
 
     /// The first bars: I–V–vi–IV, in `key`.
     static func standard(key: Int, preference: NoteSpelling = .default) -> ChordLoop {
@@ -214,8 +245,11 @@ struct ChordLoop: Equatable, Sendable {
 
     static let namedOnTile = 4
 
-    /// What the Chords tile says: "A–E–F♯m–D · Two-feel", or with the guitar strumming "A–E–F♯m–D · Folk".
-    var summary: String { chordsSummary + " · " + rhythmLabel }
+    /// What the Chords tile says in a meter of `beats`: "A–E–F♯m–D · Two-feel", or with the guitar strumming
+    /// "A–E–F♯m–D · Folk".
+    func summary(beatsPerBar beats: Int) -> String {
+        chordsSummary + " · " + picked.heard(beatsPerBar: beats).label
+    }
 
     static func pitchClass(_ value: Int) -> Int { ((value % 12) + 12) % 12 }
 }
@@ -243,7 +277,7 @@ extension LoopChord: Codable {
 }
 
 extension ChordLoop: Codable {
-    private enum CodingKeys: String, CodingKey { case bars, key, rhythm, sound, guitarRhythm }
+    private enum CodingKeys: String, CodingKey { case bars, key, rhythm, sound, guitarRhythm, own }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -254,9 +288,24 @@ extension ChordLoop: Codable {
         }
         self.bars = Array(bars.prefix(Self.mostBars))
         key = Self.pitchClass(try container.decode(Int.self, forKey: .key))
-        rhythm = (try? container.decode(ChordRhythm.self, forKey: .rhythm)) ?? .default
         sound = (try? container.decode(ChordSound.self, forKey: .sound)) ?? .keys
-        guitarRhythm = (try? container.decode(GuitarRhythm.self, forKey: .guitarRhythm)) ?? .default
+        // A rhythm this build hasn't got, or that this sound isn't offered, reads as the one it starts on.
+        let kept = { (key: CodingKeys, sound: ChordSound) in
+            (try? container.decode(ChordRhythm.self, forKey: key)).flatMap { $0.isOffered(by: sound) ? $0 : nil }
+        }
+        rhythm = kept(.rhythm, .keys) ?? .default
+        guitarRhythm = kept(.guitarRhythm, .guitar) ?? .guitarDefault
+        own = (try? container.decode(OwnRhythm.self, forKey: .own)) ?? OwnRhythm()
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(bars, forKey: .bars)
+        try container.encode(key, forKey: .key)
+        try container.encode(rhythm, forKey: .rhythm)
+        try container.encode(sound, forKey: .sound)
+        try container.encode(guitarRhythm, forKey: .guitarRhythm)
+        if !own.bars.isEmpty { try container.encode(own, forKey: .own) }
     }
 }
 

@@ -1,7 +1,7 @@
 import Foundation
 
-/// When the chords sound, on the metronome's clock (ADR 0358 D2, D7; ADR 0362): every beat the timeline
-/// passes, sounding or not, and the strikes each comp rhythm, or the strokes each strum, places on it.
+/// When the chords sound, on the metronome's clock (ADR 0358 D2, D7; ADR 0362; ADR 0431): every beat the timeline
+/// passes, sounding or not, and the strikes the rhythm places on it, for the keys or the guitar to play.
 /// Like the drone's schedule, this only says what plays: `NoteRenderer` plays it on the audio thread.
 ///
 /// **The loop keeps its place.** Bar 1 plays at the first downbeat of a play, or with a count-in, at the
@@ -10,10 +10,12 @@ import Foundation
 /// sound) waits for the next downbeat; *Start from* then begins at its first bar, and a loop that
 /// has shrunk under the bar playing goes back to bar 1.
 ///
-/// **A keys strike holds until the next**, then its notes are damped over 0.1 s. The guitar's strings each
-/// sound until struck again or stopped (`GuitarHand`). An empty bar rests: what is sounding is damped at its
+/// **A strike sounds until something stops it, or for as long as its rhythm says.** What stops what is each sound's own
+/// (`KeysHands`, `GuitarHand`). An empty bar rests: what is sounding is damped at its
 /// downbeat, and nothing is pushed into it, though the next bar's chord may be (Push). Stopping, or turning
 /// Chords off, damps what is sounding from the first sample the audio thread hasn't reached.
+///
+/// **Between the beats they land with the drums** (ADR 0431 D4), or with the click's own swing while none play.
 ///
 /// **A new sound** comes in at a downbeat once its notes have loaded, and what the other left sounding is
 /// damped there.
@@ -37,7 +39,7 @@ struct ChordSchedule: Sendable {
         /// Where its damping begins: `Int64.max` until it is stopped.
         var end: Int64 = .max
         var voice: Voice = .key
-        /// Its level against the part's: an up-strum's string is 6 dB down, and Reggae's strokes 9 dB up.
+        /// Its level against a note of a whole chord: an up-strum's string is 6 dB down, one played alone 4.8 dB up.
         var gain: Float = 1
         /// How many frames it takes to die away once stopped; `nil` for the keys' 0.1 s.
         var damp: Int64?
@@ -85,15 +87,15 @@ struct ChordSchedule: Sendable {
     private let inStepWithTheDrill: Bool
     /// The drill's bar at the latest downbeat after the count-in, from 0; `nil` before the first.
     private var drillBar: Int?
-    private var fourFour = true
+    private var beatsPerBar = 4
     private var figure: ChordFigure = .onOne
     private var nextFigure: ChordFigure?
     /// This bar's chord came in on the previous bar's *and* of 4, and the next one's has.
     private var anticipated = false
     private var anticipatedNext = false
-    /// The last chord's right hand, for the next to move smoothly from (ADR 0358 D3).
-    private var upper: [Int]?
-    /// The guitar's hands: the chord held, and which take the next muted strum is (ADR 0362 D4).
+    /// Where the music is, for Bossa's two bars: counted as the drums count, so both fall the same way round.
+    private var phrase = DrumPhrase()
+    private var keys = KeysHands()
     private var guitar: GuitarHand
     private var random: SeededRandom
     private(set) var notes: [Note] = []
@@ -195,53 +197,60 @@ struct ChordSchedule: Sendable {
             downbeat(beat, reach: reach)
             downbeats.append(Downbeat(sample: beat.sample, bar: bar, loop: loop))
             if downbeats.count > Self.keptDownbeats { downbeats.removeFirst(downbeats.count - Self.keptDownbeats) }
+            var counted = beat
+            counted.chords = bar.map { MetronomeTimeline.ChordsBar(index: $0, count: loop.bars.count) }
+            phrase.count(counted, afterAFill: false)
         }
         guard let bar, chordsOn, !finishing, heard, loop.bars.indices.contains(bar) else { return }
-        let onBeat = 2 * beat.indexInBar
         // The chord of this beat: a split bar's second from its beat on (ADR 0372 D1).
         let playing = loop.bars[bar]
-        let changes = playing.split?.beat == beat.indexInBar && playing.split?.chord != playing.chord
-        if let chord = playing.chord(atBeat: beat.indexInBar) {
-            if fourFour, let pattern = loop.strum {
-                strum(chord, pattern, beat: beat, reach: reach)
-            } else {
-                var places = figure.strikes
-                if figure.anticipates, !anticipated { places.insert(0, at: 0) }   // nothing came before: on 1
-                // Every change is struck, whatever the comp (ADR 0372 D4).
-                if changes, !places.contains(onBeat) { strike(chord, at: beat.sample, hard: true, reach: reach) }
-                for eighth in places where eighth == onBeat || eighth == onBeat + 1 {
-                    // The strike that brings the bar's chord in is the guitar's harder one, as is a change's.
-                    strike(chord, at: eighth == onBeat ? beat.sample : beat.andSample,
-                           hard: (eighth == places.first && !anticipated) || (changes && eighth == onBeat),
-                           reach: reach)
-                }
-            }
-        } else if beat.isDownbeat || changes {
+        let under = playing.span(ofChordAtBeat: beat.indexInBar, beatsPerBar: beatsPerBar)
+        let written = loop.strikes(beatsPerBar: beatsPerBar, bar: phrase.bar)
+        if let chord = playing.chord(atBeat: beat.indexInBar), written?.isEmpty != true {
+            for strike in written.map({ strikes(of: $0, on: beat.indexInBar, under: under) })
+                ?? comped(on: beat.indexInBar, under: under) { play(strike, chord, on: beat, reach: reach) }
+        } else if beat.indexInBar == under.lowerBound {
             hold(until: max(beat.sample, reach.safe))           // an empty bar, or half of one: the chords rest
         }
-        if fourFour, onBeat + 1 == ChordFigure.anticipation, nextFigure?.anticipates == true,
+        if beatsPerBar == 4, ChordFigure.anticipation / 2 == beat.indexInBar, nextFigure?.anticipates == true,
            let next = nextChord(after: bar) {
-            strike(next, at: beat.andSample, hard: true, reach: reach)
+            play(ChordStrike(Double(ChordFigure.anticipation) / 2, .strumDown, loud: loop.sound == .guitar), next,
+                 on: beat, reach: reach)
             anticipatedNext = true
         }
     }
 
-    /// A strum's strokes on this beat and its *and*: an accented one with the hard pick, the rest the medium.
-    /// The bar's first is not picked harder, as a comp's is: in Down-up it stood out, and the up-strum an
-    /// eighth later cut it short (ADR 0362 D4).
-    private mutating func strum(_ chord: LoopChord, _ pattern: StrumPattern, beat: MetronomeTimeline.Beat,
-                                reach: Reach) {
-        let onBeat = 2 * beat.indexInBar
-        for slot in [onBeat, onBeat + 1] where pattern.slots.indices.contains(slot) {
-            let onAnd = slot != onBeat
-            guard let stroke = GuitarStrumming.stroke(pattern.slots[slot], onAnd: onAnd) else { continue }
-            play(stroke, chord, at: onAnd ? beat.andSample : beat.sample,
-                 hard: pattern.slots[slot].accented, reach: reach)
+    /// The strikes of a bar the rhythm writes that fall on `beat`, with its chord lasting `under`. A strum, or the player's
+    /// own, keeps its place in a split bar, and a chord it has nothing under is struck once, where it comes in. A pattern
+    /// begins again with the second chord, which is then heard on its own bass (ADR 0431 D2).
+    private func strikes(of written: [ChordStrike], on beat: Int, under: Range<Int>) -> [ChordStrike] {
+        if loop.picked.pattern != nil { return written.filter { $0.beat == beat - under.lowerBound } }
+        guard written.contains(where: { under.contains($0.beat) }) else {
+            guard beat == under.lowerBound else { return [] }
+            var alone = ChordStrike(Double(beat), .strumDown)
+            alone.gain = min(1, written.first?.gain ?? 1)       // Up-strums are turned up, and a down-strum never is.
+            return [alone]
+        }
+        return written.filter { $0.beat == beat }
+    }
+
+    /// The figure's strikes on `beat`. The one that brings the bar's chord in is the guitar's harder one, as is a change's,
+    /// and every change is struck, whatever the figure (ADR 0372 D4). The keys play them all alike.
+    private func comped(on beat: Int, under: Range<Int>) -> [ChordStrike] {
+        var places = figure.strikes(beatsPerBar: beatsPerBar)
+        if figure.anticipates, !anticipated { places.insert(0, at: 0) }   // nothing came before: on 1
+        let first = anticipated ? nil : places.first
+        let changes = beat > 0 && beat == under.lowerBound
+        if changes, !places.contains(2 * beat) { places.append(2 * beat) }
+        return places.filter { $0 / 2 == beat }.sorted().map { place in
+            ChordStrike(Double(place) / 2, .strumDown,
+                        loud: loop.sound == .guitar && (place == first || (changes && place == 2 * beat)))
         }
     }
 
     private mutating func downbeat(_ beat: MetronomeTimeline.Beat, reach: Reach) {
-        fourFour = beat.beatsPerBar == 4
+        let sameMeter = beatsPerBar == beat.beatsPerBar
+        beatsPerBar = beat.beatsPerBar
         if !beat.countsIn { drillBar = (drillBar ?? -1) + 1 }
         let wasAnticipated = anticipatedNext
         anticipatedNext = false
@@ -252,33 +261,35 @@ struct ChordSchedule: Sendable {
             adoptPending()
             bar = inStepWithTheDrill ? (drillBar ?? 0) % max(1, loop.bars.count) : 0
             heard = true
-            upper = nil
-            guitar = GuitarHand(sampleRate: sampleRate)
+            freshHands()
             anticipated = false
             figure = drawFigure()
             nextFigure = drawFigure()
             return
         }
         let restart = pendingRestart
-        let compBefore = loop.comp
-        let soundBefore = loop.sound
+        let before = loop
         adoptPending()
         bar = barAfter(current, in: loop, restart: restart, drillBar: drillBar)
-        if loop.sound != soundBefore {
+        if loop.sound != before.sound {
             hold(until: max(beat.sample, reach.safe))           // the other sound stops where this one starts
-            upper = nil
-            guitar = GuitarHand(sampleRate: sampleRate)
+            freshHands()
         }
         heard = loaded.contains(loop.sound)
         anticipated = wasAnticipated
         if wasAnticipated {
             figure = .push
-        } else if loop.comp == compBefore, let drawn = nextFigure {
-            figure = fourFour ? drawn : .onOne
+        } else if loop.picked == before.picked, sameMeter, let drawn = nextFigure {
+            figure = drawn
         } else {
             figure = drawFigure()
         }
         nextFigure = drawFigure()
+    }
+
+    private mutating func freshHands() {
+        keys = KeysHands()
+        guitar = GuitarHand(sampleRate: sampleRate)
     }
 
     private mutating func adoptPending() {
@@ -287,33 +298,19 @@ struct ChordSchedule: Sendable {
         pendingRestart = false
     }
 
-    /// The comp figure for a bar; a strum's bar, in any meter but 4/4, plays On 1.
+    /// The figure for a bar, which only a rhythm that writes none of its own plays.
     private mutating func drawFigure() -> ChordFigure {
-        loop.comp?.figure(fourFour: fourFour, random: &random) ?? .onOne
+        loop.picked.figure(beatsPerBar: beatsPerBar, random: &random)
     }
 
-    /// A comp strike: the keys' chord, or the guitar's down-strum.
-    private mutating func strike(_ chord: LoopChord, at sample: Int64, hard: Bool, reach: Reach) {
-        guard loop.sound == .keys else {
-            play(.strumDown, chord, at: sample, hard: hard, reach: reach)
-            return
-        }
-        let placed = placed(sample, reach: reach)
-        hold(until: placed)
-        let voiced = KeysVoicing.notes(root: chord.pitchClass, quality: chord.quality, after: upper)
-        upper = voiced.upper
-        for midi in [voiced.bass] + voiced.upper { notes.append(Note(midi: midi, start: placed)) }
-        version += 1
-    }
-
-    /// One stroke of the guitar's.
-    private mutating func play(_ stroke: GuitarStroke, _ chord: LoopChord, at sample: Int64, hard: Bool,
+    /// One strike by whichever sound plays them, on `beat` or as far after it as the strike says.
+    private mutating func play(_ strike: ChordStrike, _ chord: LoopChord, on beat: MetronomeTimeline.Beat,
                                reach: Reach) {
-        let placed = placed(sample, reach: reach)
-        let before = notes.count
-        guitar.play(stroke, chord, at: placed, hard: hard, notes: &notes)
-        let level = loop.guitarRhythm.level                  // Reggae's, turned up
-        for index in before..<notes.count { notes[index].gain *= level }
+        let placed = placed(beat.sample(ofFourth: strike.fourth), reach: reach)
+        switch loop.sound {
+        case .keys: keys.play(strike, chord, at: placed, framesPerBeat: beat.framesPerBeat, notes: &notes)
+        case .guitar: guitar.play(strike, chord, at: placed, framesPerBeat: beat.framesPerBeat, notes: &notes)
+        }
         version += 1
     }
 
@@ -330,25 +327,20 @@ struct ChordSchedule: Sendable {
 
     /// What is sounding holds until `sample`, then is damped: the keys over 0.1 s, a string under the hand.
     private mutating func hold(until sample: Int64) {
-        var changed = false
-        for index in notes.indices where notes[index].end == .max && notes[index].start < sample {
-            notes[index].end = sample
-            if notes[index].voice != .key { notes[index].damp = GuitarHand.frames(GuitarStrumming.handStopSeconds,
-                                                                                  sampleRate) }
-            changed = true
-        }
-        if changed { version += 1 }
-    }
-
-    private mutating func damp(from start: Int64) {
         let before = notes
-        notes.removeAll { $0.start >= start }          // due, but not yet heard
-        for index in notes.indices where notes[index].end > start {
-            notes[index].end = start
+        for index in notes.indices where notes[index].end > sample && notes[index].start < sample {
+            notes[index].end = sample
             if notes[index].voice != .key { notes[index].damp = GuitarHand.frames(GuitarStrumming.handStopSeconds,
                                                                                   sampleRate) }
         }
         if notes != before { version += 1 }
+    }
+
+    private mutating func damp(from start: Int64) {
+        let before = notes.count
+        notes.removeAll { $0.start >= start }          // due, but not yet heard
+        if notes.count != before { version += 1 }
+        hold(until: start)
     }
 }
 

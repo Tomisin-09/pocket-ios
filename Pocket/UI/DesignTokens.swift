@@ -52,6 +52,8 @@ enum PocketColor {
     /// Standard fill — cards, pills, capsules, toggle "off" states (replaces ad-hoc
     /// `white.opacity(0.06–0.10)`).
     static let surfaceStandard = ink.opacity(0.09)
+    /// What a list's row is drawn on, for a card that stands where one would (the groove's, ADR 0430 D2).
+    static let surfaceRow = Color(uiColor: .secondarySystemGroupedBackground)
     /// Emphasis fill — a selected/highlighted chip or row, one step up from `standard`.
     static let surfaceEmphasis = ink.opacity(0.18)
     /// Hairline stroke border — capsule/badge outlines (replaces ad-hoc `white.opacity(0.15)`

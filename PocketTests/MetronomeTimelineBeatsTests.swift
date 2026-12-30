@@ -65,4 +65,41 @@ final class MetronomeTimelineBeatsTests: XCTestCase {
                                 [.silent], [.silent], [.silent], [.silent]])
         XCTAssertTrue(beats(.standard).allSatisfy { $0.withdrawal == .full }, "full with no withdrawal")
     }
+
+    // MARK: - Where a preview ends (ADR 0430 D4)
+
+    /// Nothing from its last beat on, however far ahead or how often it's asked, and in time whatever the tempo does.
+    func testItEndsWhereItsToldTo() {
+        var timeline = MetronomeTimeline(sampleRate: 1_000, bpm: 60, grid: .standard)
+        timeline.endBeat = 3
+        let first = timeline.fillBars(renderSample: 0, horizonFrames: 1_500, leadFrames: 100)
+        XCTAssertEqual(first.beats.map(\.indexInBar), [0, 1])
+        timeline.setTempo(120)
+        let rest = (1...4).map {
+            timeline.fillBars(renderSample: Int64($0) * 1_500, horizonFrames: 1_500, leadFrames: 100)
+        }
+        XCTAssertEqual(rest.flatMap(\.beats).map(\.indexInBar), [2])
+        XCTAssertEqual((first.clicks + rest.flatMap(\.clicks)).count, 3)
+    }
+
+    /// Between beats, too: the last beat's eighth is played and the next beat isn't.
+    func testItsLastBeatIsWhole() {
+        var timeline = MetronomeTimeline(sampleRate: 1_000, bpm: 60,
+                                         grid: ClickGrid(ticksPerBeat: 2, beatLevels: [.accent, .beat, .beat, .beat]))
+        timeline.endBeat = 2
+        let clicks = timeline.fillBars(renderSample: 0, horizonFrames: 9_000, leadFrames: 100).clicks
+        XCTAssertEqual(clicks.map(\.sampleTime), [100, 600, 1_100, 1_600])
+    }
+
+    /// The next play has its own end, or none.
+    func testAnEndSurvivesARestartAndCanBeTakenAway() {
+        var timeline = MetronomeTimeline(sampleRate: 1_000, bpm: 60, grid: .standard)
+        timeline.endBeat = 1
+        XCTAssertEqual(timeline.fillBars(renderSample: 0, horizonFrames: 5_000, leadFrames: 100).beats.count, 1)
+        timeline.restart()
+        XCTAssertEqual(timeline.fillBars(renderSample: 0, horizonFrames: 5_000, leadFrames: 100).beats.count, 1)
+        timeline.endBeat = nil
+        timeline.restart()
+        XCTAssertEqual(timeline.fillBars(renderSample: 0, horizonFrames: 5_000, leadFrames: 100).beats.count, 5)
+    }
 }

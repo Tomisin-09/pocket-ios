@@ -21,7 +21,7 @@ struct BandMixPage: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            ScrollView { page }
+            ScrollView { page }.scrollsPastItsButtons()
         } else {
             page
         }
@@ -121,7 +121,7 @@ private struct MixFader: View {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .disabled(!canToggle)
             .opacity(canToggle ? 1 : 0.4)
             .accessibilityLabel(name)

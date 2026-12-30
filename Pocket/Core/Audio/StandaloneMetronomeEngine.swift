@@ -218,10 +218,7 @@ final class StandaloneMetronomeEngine {
         startedAt = .now
         beginPlayStretch()
         if isRampActive { engageAutomator() }
-        nowPlaying.activate(onPlay: { [weak self] in self?.resume() },
-                            onPause: { [weak self] in self?.pause() },
-                            onToggle: { [weak self] in self?.toggle() })
-        pushNowPlaying()
+        claimLockScreen()
     }
 
     /// Pause the click but keep the session: freeze the timer, silence the voice, and leave

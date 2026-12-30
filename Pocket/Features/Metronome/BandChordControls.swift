@@ -72,6 +72,7 @@ struct BandChordChip: View {
     let pick: () -> Void
     @Environment(\.bandTint) private var tint
     @Environment(\.bandCardWash) private var wash
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button {
@@ -81,14 +82,14 @@ struct BandChordChip: View {
             Text(label)
                 .font(.futura(.subheadline))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.4 : 0.8)     // *m7♭5*, four to a row
                 .foregroundStyle(isOn ? PocketColor.background : PocketColor.textPrimary)
-                .padding(.horizontal, fills ? 0 : 12)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.horizontal, fills ? 0 : typeSize.isAccessibilitySize ? 6 : 12)
+                .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 12)
                     .fill(isOn ? tint : wash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }

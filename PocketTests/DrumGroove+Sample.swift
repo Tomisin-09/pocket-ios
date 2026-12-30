@@ -16,7 +16,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- h - h"),
             DrumLane(.kick, per: 2, "h- -- mm --")
         ]),
-        trimDecibels: 0, bars: 1, swing: .straight)
+        trimDecibels: 0, bars: 1, swing: .straight,
+        tempo: 105, family: .rockAndFunk, feel: "Like a test")
 
     /// jazz.mid: one bar of 4/4.
     private static let sampleJazz = DrumGroove(
@@ -29,7 +30,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 1, "- - - m"),
             DrumLane(.kickJazz, per: 1, "s s s s")
         ]),
-        trimDecibels: 0, bars: 1, swing: .straight)
+        trimDecibels: 0, bars: 1, swing: .straight,
+        tempo: 170, family: .rockAndFunk, feel: "Like a test")
 
     /// slow_blues.mid: one bar of 12/8.
     private static let sampleSlowBlues = DrumGroove(
@@ -41,7 +43,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- - - h - - - - - h - -"),
             DrumLane(.kick, per: 1, "h - - - - - h - - - - -")
         ]),
-        trimDecibels: 0, bars: 1, swing: .straight)
+        trimDecibels: 0, bars: 1, swing: .straight,
+        tempo: 171, family: .rockAndFunk, feel: "Like a test")
 
     /// afrobeats.mid: two bars of 4/4.
     private static let sampleAfrobeats = DrumGroove(
@@ -53,7 +56,8 @@ extension DrumGroove {
             DrumLane(.clap, per: 4, "---- h--- ---- h--- | ---- h--- ---s ----"),
             DrumLane(.kick, per: 4, "h--m ---- ---- ---- | h--- ---m ---- ----")
         ]),
-        trimDecibels: 0, bars: 2, swing: .light)
+        trimDecibels: 0, bars: 2, swing: .light,
+        tempo: 102, family: .rockAndFunk, feel: "Like a test")
 
     /// quick.mid: one bar of 4/4. Its fill is quick_fill.mid.
     private static let sampleQuick = DrumGroove(
@@ -66,6 +70,7 @@ extension DrumGroove {
             DrumLane(.kick, per: 8, "ms------ -------- ---sms-- -------s")
         ]),
         trimDecibels: 0, bars: 1, swing: .hard,
+        tempo: 105, family: .rockAndFunk, feel: "Like a test",
         fill: DrumLane.hits([
             DrumLane(.snare, per: 2, "hm -- -- --"),
             DrumLane(.tomHigh, per: 2, "-- hm -- --"),

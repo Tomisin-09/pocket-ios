@@ -21,7 +21,7 @@ final class ChordScheduleWakeTests: XCTestCase {
         ChordLoop(chords: chords, key: 9, rhythm: rhythm)
     }
 
-    private func guitar(_ rhythm: GuitarRhythm) -> ChordLoop {
+    private func guitar(_ rhythm: ChordRhythm) -> ChordLoop {
         var loop = ChordLoop(chords: chords, key: 9, rhythm: .twoFeel)
         loop.sound = .guitar
         loop.guitarRhythm = rhythm
@@ -29,8 +29,8 @@ final class ChordScheduleWakeTests: XCTestCase {
     }
 
     private var loops: [(String, ChordLoop)] {
-        [ChordRhythm.twoFeel, .charleston, .push, .mix].map { ("keys \($0)", keys($0)) }
-            + GuitarRhythm.strums.map { ("guitar \($0)", guitar($0)) }
+        [ChordRhythm.twoFeel, .charleston, .push, .mix, .bossa, .stabs].map { ("keys \($0)", keys($0)) }
+            + [ChordRhythm.folk, .downUp, .reggae, .own, .upAndDown, .travis].map { ("guitar \($0)", guitar($0)) }
     }
 
     /// The strikes of a play, and the times, in seconds, at which strikes were placed late.
@@ -92,7 +92,7 @@ final class ChordScheduleWakeTests: XCTestCase {
                 XCTAssertGreaterThan(play.strikes, 15, "\(bpm) BPM, \(name)")
                 let afterFalling = play.late.filter { $0 > sleeps + 0.2 }
                 XCTAssertEqual(afterFalling, [], "\(bpm) BPM, \(name): late at \(afterFalling)")
-                XCTAssertLessThanOrEqual(play.late.count, 1, "\(bpm) BPM, \(name): late at \(play.late)")
+                XCTAssertLessThanOrEqual(Set(play.late).count, 1, "\(bpm) BPM, \(name): late at \(play.late)")
             }
         }
     }

@@ -111,7 +111,7 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
 
     let id: Name
     let title: String
-    /// What it plays, in a line, for the Groove page.
+    /// What it plays, in a line: what VoiceOver says of its picture (ADR 0430 D2).
     let detail: String
     /// The meter it's written in, by its beats as the metronome counts them: 12 in 12/8.
     let beatsPerBar: Int
@@ -123,6 +123,13 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
     var bars = 1
     /// Its own swing, on the smallest notes it writes, heard where the click plays none of them (ADR 0390 D2).
     var swing: Swing = .straight
+    /// The tempo it's heard at on *Listen* and offered at (ADR 0430 D3): the producer's own, as the metronome counts its
+    /// meter, so in eighths in 12/8 and 6/8.
+    var tempo = 120
+    /// The heading its tile goes under (ADR 0430 D1).
+    var family: Family = .originals
+    /// How it feels, in a few words, under its name on the Groove page.
+    var feel = ""
     /// A bar played in place of one of its own, every eighth, while Fills is on (ADR 0426). Empty with none.
     var fill: [Hit] = []
 
@@ -190,5 +197,5 @@ struct DrumGroove: Identifiable, Equatable, Sendable {
                Hit(1, .onBeat, .hatFoot, .medium), Hit(3, .onBeat, .hatFoot, .medium),
                Hit(3, .onBeat, .crossStick, .medium)]
             + (0..<4).map { Hit($0, .onBeat, .kickJazz, .soft) },
-        trimDecibels: 10.9)
+        trimDecibels: 10.9, tempo: 136, family: .jazzAndBlues, feel: "An easy swing on the ride")
 }
