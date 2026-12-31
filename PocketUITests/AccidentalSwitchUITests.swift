@@ -83,8 +83,9 @@ final class AccidentalSwitchUITests: UITestCase {
 
         app.segmentedControls.buttons["Build a chord"].tap()
         XCTAssertTrue(app.navigationBars["Custom chord"].waitForExistence(timeout: Self.uiTimeout), "no placer")
+        // Both of these are on the five frets that show. Below them, iOS 18's tap lands under the board instead.
         app.buttons["A fret 4"].tap()
-        app.buttons["D fret 6"].tap()
+        app.buttons["G fret 1"].tap()
         let flat = app.buttons["Name this chord D♭5"], sharp = app.buttons["Name this chord C♯5"]
         XCTAssertTrue(flat.waitForExistence(timeout: Self.uiTimeout), "the placer didn't open in flats")
         keep(app, "A custom chord, in flats")

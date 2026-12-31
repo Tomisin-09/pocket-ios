@@ -86,6 +86,9 @@ then the other: C♯ one time and D♭ the next. The answer says the other name 
   on the tuner, which has none to show until something's played. What the chord library was left on, a custom chord opens on. A Guided tuner has
   no switch. *Mix sharps and flats* is on *Find the note*'s page and never on *Name the note*'s. The custom chord and *Draw your own* were driven
   again on the smallest iPhone, at the usual text size and at two larger ones.
+- **A custom chord's board still scrolls under a finger**, now that its page scrolls too, and a scroll that begins on a fret places nothing
+  (`ChordSwapUITests`).
+- **All of these on iOS 18.5 as well as 26.5.**
 - **The names themselves:** `QuizMixedNamesTests` and `NoteSpellingTests` go through every choice of notes, frets and strings that has names to
   mix, on a guitar and a bass. `InstrumentTuningTests` holds what a Guided tuner calls a note to what it calls its strings.
 - **Fourteen faults were put in one at a time** and each failed its own check: the switch taken off each screen, shown where it shouldn't be, the
