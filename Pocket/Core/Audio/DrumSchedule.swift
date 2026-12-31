@@ -62,6 +62,8 @@ struct DrumSchedule: Sendable {
     /// This bar is the groove's fill.
     private var filling = false
     private var phrase = DrumPhrase()
+    /// The bars left to play, for a preview (ADR 0430 D4); `nil` plays on.
+    private var barsLeft: Int?
     private(set) var hits: [Hit] = []
     /// Moves on whenever `hits` changes, so the scheduler knows to hand the audio thread a new set.
     private(set) var version = 0
@@ -70,12 +72,15 @@ struct DrumSchedule: Sendable {
     /// Every hit placed this play, for the missed ones to be read against.
     private(set) var placedHits = 0
 
-    init(sampleRate: Double, groove: DrumGroove, isOn: Bool, ready: Bool, fills: Bool = false) {
+    init(sampleRate: Double, groove: DrumGroove, isOn: Bool, ready: Bool, fills: Bool = false,
+         barsToAFill: Int = DrumPhrase.barsToAFill, barsToPlay: Int? = nil) {
         self.sampleRate = sampleRate
         self.groove = groove
         self.isOn = isOn
         self.ready = ready
         self.fills = fills
+        phrase.barsToAFill = barsToAFill
+        barsLeft = barsToPlay.map { $0 + 1 }
         ringFrames = Int64(Self.ringSeconds * sampleRate)
     }
 
@@ -139,9 +144,10 @@ struct DrumSchedule: Sendable {
             phrase.count(beat, afterAFill: filling)
             let goesOn = downbeat(beat, reach: reach)
             filling = goesOn && fills && phrase.isAPlaceForAFill && groove.fill(beatsPerBar: beat.beatsPerBar) != nil
+            if playing { barsLeft = barsLeft.map { max(0, $0 - 1) } }
         }
         let groove = self.groove
-        guard playing, beat.withdrawal != .silent,
+        guard playing, barsLeft != 0, beat.withdrawal != .silent,
               let written = filling ? groove.fill(beatsPerBar: beat.beatsPerBar)
                                     : groove.hits(beatsPerBar: beat.beatsPerBar) else { return }
         let now = filling ? 0 : phrase.bar % max(1, groove.bars)
@@ -151,6 +157,11 @@ struct DrumSchedule: Sendable {
             .map { (sample: groove.sample(of: $0.place, in: beat), sound: $0.sound) }
             .sorted { $0.sample < $1.sample }
         for hit in placed { place(hit.sound, at: hit.sample, reach: reach) }
+    }
+
+    /// The groove a downbeat brings, after `heard`: one that's waiting, or the drums coming in.
+    func nextGroove(after heard: DrumGroove?) -> DrumGroove? {
+        isOn && ready && !finishing ? pending ?? groove : heard
     }
 
     /// Come in, or take a waiting groove, at a downbeat. Returns whether the groove goes on from the bar before: only then

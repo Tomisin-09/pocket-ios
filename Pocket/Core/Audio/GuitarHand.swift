@@ -4,7 +4,8 @@ import Foundation
 /// the strumming hand crosses its strings. Each string is one voice. A string struck again stops its last
 /// note over 25 ms, and so does a string left out of a down-strum or of the first stroke of a new chord. A
 /// muted strum stops every string over 60 ms, then gives each string it crosses a choked pick; its two
-/// takes alternate, downs and ups each in turn. Pure: `ChordSchedule` holds one and hands it its notes.
+/// takes alternate, downs and ups each in turn. A picked note (ADR 0431 D2) stops only its own string. Pure: `ChordSchedule`
+/// holds one and hands it its notes.
 struct GuitarHand: Sendable {
 
     let sampleRate: Double
@@ -22,9 +23,11 @@ struct GuitarHand: Sendable {
 
     init(sampleRate: Double) { self.sampleRate = sampleRate }
 
-    /// One stroke at `start`, its strings each a few milliseconds on: what it stops and what it sounds.
-    mutating func play(_ stroke: GuitarStroke, _ chord: LoopChord, at start: Int64, hard: Bool,
+    /// One strike at `start`, its strings each a few milliseconds on: what it stops and what it sounds. One with a length
+    /// ends under the hand.
+    mutating func play(_ strike: ChordStrike, _ chord: LoopChord, at start: Int64, framesPerBeat: Double,
                        notes: inout [ChordSchedule.Note]) {
+        let stroke = strike.stroke
         let newChord = chord != held
         if newChord || strings.isEmpty {
             strings = GuitarStrumming.strings(root: chord.pitchClass, quality: chord.quality)
@@ -32,11 +35,11 @@ struct GuitarHand: Sendable {
         held = chord
         let rate = sampleRate
         let reaching = { (delay: Double) in start + Int64((delay * rate).rounded()) }
+        let handStop = Self.frames(GuitarStrumming.handStopSeconds, sampleRate)
         if stroke.isMuted {
             let take = stroke == .mutedDown ? mutedDowns % 2 : mutedUps % 2
             if stroke == .mutedDown { mutedDowns += 1 } else { mutedUps += 1 }
-            Self.stop(Set(strings.indices), at: start, damp: Self.frames(GuitarStrumming.handStopSeconds, sampleRate),
-                      in: &notes)
+            Self.stop(Set(strings.indices), at: start, damp: handStop, in: &notes)
             let lasts = Self.frames(GuitarStrumming.mutedSeconds, sampleRate)
             for string in GuitarStrumming.crossed(strings, by: stroke, take: take) {
                 let sounds = reaching(string.delay)
@@ -50,12 +53,13 @@ struct GuitarHand: Sendable {
         if stroke == .strumDown || newChord {
             Self.stop(Set(strings.indices).subtracting(crossed.map(\.string)), at: start, damp: restrike, in: &notes)
         }
-        let gain = stroke == .strumUp ? GuitarStrumming.upGain : 1
+        let end = strike.end(from: start, framesPerBeat: framesPerBeat)
         for string in crossed {
             let sounds = reaching(string.delay)
             Self.stop([string.string], at: sounds, damp: restrike, in: &notes)
-            notes.append(ChordSchedule.Note(midi: string.midi, start: sounds, voice: .string(string.string, hard: hard),
-                                            gain: gain))
+            notes.append(ChordSchedule.Note(midi: string.midi, start: sounds, end: end.map { max($0, sounds) } ?? .max,
+                                            voice: .string(string.string, hard: strike.isLoud),
+                                            gain: GuitarStrumming.gain(of: stroke) * strike.gain, damp: handStop))
         }
     }
 

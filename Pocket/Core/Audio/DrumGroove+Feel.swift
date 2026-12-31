@@ -15,6 +15,16 @@ extension DrumGroove {
         }
     }
 
+    /// The three sixteenths after `beat`, for the chords over it (ADR 0431 D4): where the groove's own fall. Over one on
+    /// triplets, such as Jazz, the *and* is the last of them, where the ride skips, and the *e* and the *a* halfway either side.
+    func offbeats(in beat: MetronomeTimeline.Beat) -> [Int64] {
+        guard hits(beatsPerBar: beat.beatsPerBar)?.contains(where: { $0.place == .thirds(2) }) == true else {
+            return (1...3).map { sixteenth($0, in: beat) }
+        }
+        let skip = 2.0 / 3
+        return [skip / 2, skip, (1 + skip) / 2].map { beat.sample + Self.frames($0 * beat.framesPerBeat) }
+    }
+
     /// The *and*: the click's own where it plays one, or by the groove's swing if it writes nothing smaller.
     private func offbeat(in beat: MetronomeTimeline.Beat) -> Int64 {
         guard swing != .straight, !isFinerThanEighths, beat.ticksPerBeat % 2 != 0 else { return beat.andSample }

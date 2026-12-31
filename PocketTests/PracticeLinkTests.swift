@@ -52,7 +52,7 @@ final class PracticeLinkTests: XCTestCase {
         XCTAssertEqual(setting.bar, "4/4 · Custom · ♫ · Swing medium")
         XCTAssertEqual(setting.parts.map(\.name), ["Click", "Drone", "Chords", "Groove"])
         XCTAssertEqual(setting.parts.last?.value, "Rock")
-        XCTAssertEqual(setting.band?.chords.loop.summary, "Am–B♭–G7 · Push")
+        XCTAssertEqual(setting.band?.chords.loop.summary(beatsPerBar: 4), "Am–B♭–G7 · Push")
     }
 
     // MARK: - There and back

@@ -3,8 +3,8 @@ import Foundation
 // Written by scripts/grooves-from-midi.py (ADR 0390 D5) from scripts/grooves.json and the producer's MIDI
 // files, which aren't in this repository. Don't edit it: change those and run the script again. CI
 // compares the first two sums; `--check <folder>` compares everything.
-//   02fd4af4300d4a7ee2a47bed073cc90e46f1429c3234c8a7d6b424a794e28ebc  grooves.json
-//   84c939a7ffb43108f2278ededb4d9cf17da2776ae3abe16790d12eb6a9d9db36  the tables below
+//   8e0bb6383b400d2f10f1458c85fa788e25c35e5a087a14c5243bcdb4e42f19d6  grooves.json
+//   fba04c9d36d5e4fd19a74aef9ff39e040aa844641edc963d55c43164787fc1b1  the tables below
 //   e8c5a692f8b8bcf1d274d38a49b34b74f4023dbafbbdf0c8c66e5e14788e8c2e  ab.mid
 //   efc34eb2171dfe3fd517919ded9a0ca82e788f79d4b7fa7a7c4f389717502518  afrobeats.mid
 //   500c6c048f47f89e1e3a987211c305029a84471512b4462a30b840cadc0b7523  ballad.mid
@@ -40,6 +40,7 @@ extension DrumGroove {
             DrumLane(.kick, per: 2, "m- -- m- -- | m- -- mm --")
         ]),
         trimDecibels: -4.4, bars: 2, swing: .straight,
+        tempo: 100, family: .rockAndFunk, feel: "Straight and steady",
         fill: DrumLane.hits([
             DrumLane(.hatClosed, per: 2, "-h hh hh --"),
             DrumLane(.snare, per: 2, "h- h- hh h-"),
@@ -58,7 +59,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 4, "---- h--s -h-- h-mh | -s-- h--m -h-s h-hh"),
             DrumLane(.kick, per: 2, "m- -- -m -- | m- -- -m --")
         ]),
-        trimDecibels: -6.9, bars: 2, swing: .straight)
+        trimDecibels: -6.9, bars: 2, swing: .straight,
+        tempo: 100, family: .rockAndFunk, feel: "Busy sixteenths and ghost notes")
 
     /// rnb.mid: two bars of 4/4.
     private static let writtenRnb = DrumGroove(
@@ -70,7 +72,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 4, "---- h--s -m-- h--s | ---s h--s -m-- h--s"),
             DrumLane(.kick, per: 4, "m--- ---s m--- ---- | m--- ---s m--- ----")
         ]),
-        trimDecibels: -4.3, bars: 2, swing: .medium)
+        trimDecibels: -4.3, bars: 2, swing: .medium,
+        tempo: 95, family: .rnbAndHipHop, feel: "Laid back and swung")
 
     /// boom_bap.mid: one bar of 4/4. Its fill is boom_bap_fill.mid.
     private static let writtenBoomBap = DrumGroove(
@@ -83,6 +86,7 @@ extension DrumGroove {
             DrumLane(.kick, per: 2, "m- -- mm --")
         ]),
         trimDecibels: -4.4, bars: 1, swing: .hard,
+        tempo: 90, family: .rnbAndHipHop, feel: "Swung hard, with a heavy backbeat",
         fill: DrumLane.hits([
             DrumLane(.hatClosed, per: 2, "hm hh hm hh"),
             DrumLane(.snare, per: 2, "h- hh -- h-"),
@@ -100,6 +104,7 @@ extension DrumGroove {
             DrumLane(.kick, per: 4, "m--- ---s m--- ---s | m-m- ---s m--- ---s")
         ]),
         trimDecibels: -4.3, bars: 2, swing: .hard,
+        tempo: 70, family: .rnbAndHipHop, feel: "Slow and swung, with soft kicks",
         fill: DrumLane.hits([
             DrumLane(.hatClosed, per: 2, "mm mm mm mm"),
             DrumLane(.snare, per: 1, "- h - h"),
@@ -119,7 +124,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 4, "---h ---h --h- --h- | ---h ---h --h- --hh"),
             DrumLane(.kick, per: 4, "s--s --s- --s- -s-- | s--s --s- --s- -s--")
         ]),
-        trimDecibels: 1.2, bars: 2, swing: .light)
+        trimDecibels: 1.2, bars: 2, swing: .light,
+        tempo: 100, family: .africanAndLatin, feel: "Claps and rim clicks off the beat")
 
     /// sangotedo.mid: two bars of 4/4.
     private static let writtenSangotedo = DrumGroove(
@@ -133,7 +139,8 @@ extension DrumGroove {
             DrumLane(.tomLow, per: 4, "---- ---- ---- -s-- | ---- ---- ---- -s--"),
             DrumLane(.kick, per: 1, "h - - - | h - - -")
         ]),
-        trimDecibels: -8.4, bars: 2, swing: .straight)
+        trimDecibels: -8.4, bars: 2, swing: .straight,
+        tempo: 107, family: .africanAndLatin, feel: "Claps and toms over a straight shaker")
 
     /// bossa_nova.mid: two bars of 4/4.
     private static let writtenBossaNova = DrumGroove(
@@ -145,7 +152,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 4, "---- h--- --h- --h- | --h- ---- --h- h--m"),
             DrumLane(.kickJazz, per: 2, "s- -s s- -- | -- -s s- --")
         ]),
-        trimDecibels: 6.7, bars: 2, swing: .straight)
+        trimDecibels: 6.7, bars: 2, swing: .straight,
+        tempo: 136, family: .africanAndLatin, feel: "Light and even, with a rim click")
 
     /// walking_jazz.mid: two bars of 4/4.
     private static let writtenWalkingJazz = DrumGroove(
@@ -157,7 +165,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 3, "--- --m --- h-- | --h --- --- h--"),
             DrumLane(.kickJazz, per: 3, "m-- --- --- --- | --- --s m-- ---")
         ]),
-        trimDecibels: -4.2, bars: 2, swing: .straight)
+        trimDecibels: -4.2, bars: 2, swing: .straight,
+        tempo: 136, family: .jazzAndBlues, feel: "A walking ride, the snare answering")
 
     /// slow_blues.mid: one bar of 12/8.
     private static let writtenSlowBlues = DrumGroove(
@@ -169,7 +178,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- - - h - h - - - h - h"),
             DrumLane(.kick, per: 1, "m - m - - - m - m - m -")
         ]),
-        trimDecibels: -6.4, bars: 1, swing: .straight)
+        trimDecibels: -6.4, bars: 1, swing: .straight,
+        tempo: 180, family: .jazzAndBlues, feel: "A slow swing on the ride")
 
     /// shuffle.mid: two bars of 12/8.
     private static let writtenShuffle = DrumGroove(
@@ -181,7 +191,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- - - h - h - - - h - h | - - - h - h - - - h - h"),
             DrumLane(.kick, per: 1, "m - m - - - m - m - - - | m - m - - - m - m - m -")
         ]),
-        trimDecibels: -6.3, bars: 2, swing: .straight)
+        trimDecibels: -6.3, bars: 2, swing: .straight,
+        tempo: 360, family: .jazzAndBlues, feel: "Long and short, with a backbeat")
 
     /// molawa.mid: one bar of 4/4.
     private static let writtenMolawa = DrumGroove(
@@ -195,7 +206,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 4, "hh-- hh-- hh-- hh--"),
             DrumLane(.kick, per: 4, "--m- -m-- m--- m--m")
         ]),
-        trimDecibels: -4.7, bars: 1, swing: .straight)
+        trimDecibels: -4.7, bars: 1, swing: .straight,
+        tempo: 100, family: .originals, feel: "Rim clicks in pairs over busy hi-hats")
 
     /// lekside.mid: one bar of 4/4.
     private static let writtenLekside = DrumGroove(
@@ -207,7 +219,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- - h -"),
             DrumLane(.kick, per: 2, "m- -s -- --")
         ]),
-        trimDecibels: -2.7, bars: 1, swing: .straight)
+        trimDecibels: -2.7, bars: 1, swing: .straight,
+        tempo: 80, family: .originals, feel: "Half-time, with plenty of space")
 
     /// raven.mid: one bar of 4/4.
     private static let writtenRaven = DrumGroove(
@@ -219,7 +232,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 4, "h--- --h- ---- h--h"),
             DrumLane(.kick, per: 1, "m m m m")
         ]),
-        trimDecibels: -6.7, bars: 1, swing: .straight)
+        trimDecibels: -6.7, bars: 1, swing: .straight,
+        tempo: 80, family: .originals, feel: "A kick on every beat, the snare pushing")
 
     /// deco.mid: one bar of 4/4.
     private static let writtenDeco = DrumGroove(
@@ -233,7 +247,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 4, "---- -h-m ---- -h-h"),
             DrumLane(.kick, per: 8, "m------- -------- ---sm--- -------s")
         ]),
-        trimDecibels: -4.3, bars: 1, swing: .straight)
+        trimDecibels: -4.3, bars: 1, swing: .straight,
+        tempo: 80, family: .originals, feel: "A backbeat with quick, soft kicks")
 
     /// ab.mid: one bar of 4/4.
     private static let writtenAb = DrumGroove(
@@ -246,7 +261,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 2, "-- h- -- -h"),
             DrumLane(.kick, per: 8, "m------- ---sm--- ---sm--- --m-s--s")
         ]),
-        trimDecibels: -4.8, bars: 1, swing: .straight)
+        trimDecibels: -4.8, bars: 1, swing: .straight,
+        tempo: 80, family: .originals, feel: "Quick double kicks and a late snare")
 
     /// ballad.mid: one bar of 6/8.
     private static let writtenBallad = DrumGroove(
@@ -258,7 +274,8 @@ extension DrumGroove {
             DrumLane(.snare, per: 1, "- - - h - -"),
             DrumLane(.kick, per: 1, "m - - - - -")
         ]),
-        trimDecibels: -4.4, bars: 1, swing: .straight)
+        trimDecibels: -4.4, bars: 1, swing: .straight,
+        tempo: 214, family: .rockAndFunk, feel: "Two big, slow beats")
 
     /// jazz_waltz.mid: two bars of 3/4.
     private static let writtenJazzWaltz = DrumGroove(
@@ -270,7 +287,8 @@ extension DrumGroove {
             DrumLane(.crossStick, per: 3, "--- --h --h | --- h-- h--"),
             DrumLane(.kickJazz, per: 1, "s - - | s - -")
         ]),
-        trimDecibels: 6.3, bars: 2, swing: .straight)
+        trimDecibels: 6.3, bars: 2, swing: .straight,
+        tempo: 158, family: .jazzAndBlues, feel: "Swung in three, with a rim click")
 
     static let written: [DrumGroove] = [
         writtenRock,

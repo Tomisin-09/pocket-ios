@@ -16,6 +16,9 @@ extension StandaloneMetronomeEngine {
         /// is the exercise's own, put on the engine by `setBand(of:)` and written back by the run screen on *Save changes*
         /// or Start; nothing is kept in app settings (D6).
         case exercise
+        /// What a tap on the Groove and Chords pages plays before Start (`BandPreviewPlayer`, ADR 0430 D4): the drums or the
+        /// chords for a few bars. It keeps nothing, and never reaches the lock screen.
+        case preview
 
         /// The app settings its parts read and keep: the metronome's alone.
         var defaults: UserDefaults? { self == .metronome ? .standard : nil }

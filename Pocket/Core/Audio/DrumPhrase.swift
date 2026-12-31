@@ -7,11 +7,15 @@ import Foundation
 /// meter, and where the chords begin, so a groove's two bars fall the same way round under them (ADR 0425 D6). A ramp
 /// started while the click plays counts in over the music, and that moves nothing.
 ///
+/// The chords count the same way for a rhythm of two bars (ADR 0431 D2).
+///
 /// Pure.
 struct DrumPhrase: Equatable, Sendable {
 
     /// How many bars pass from one fill to the next: the eighth is the fill's (ADR 0426 D2).
     static let barsToAFill = 8
+    /// The same for this play: a preview's fill is its second bar (ADR 0430 D4).
+    var barsToAFill = Self.barsToAFill
 
     /// Bars since the groove's first.
     private(set) var bar = 0
@@ -23,7 +27,7 @@ struct DrumPhrase: Equatable, Sendable {
 
     /// Whether a fill goes in this bar: the eighth, or with chords their last bar once eight have gone by, so a fill
     /// always leads back to their first (ADR 0426 D3).
-    var isAPlaceForAFill: Bool { sinceFill >= Self.barsToAFill && last?.chords?.isLast != false }
+    var isAPlaceForAFill: Bool { sinceFill >= barsToAFill && last?.chords?.isLast != false }
 
     /// The next bar begins. `afterAFill`: the drums played one in the bar before, and the groove comes back on its first.
     mutating func count(_ downbeat: MetronomeTimeline.Beat, afterAFill: Bool) {

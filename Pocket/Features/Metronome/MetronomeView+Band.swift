@@ -25,7 +25,7 @@ extension MetronomeView {
         }
         if let chords = engine.chords {
             BandTile(name: "Chords", symbol: chords.settings.loop.sound == .guitar ? "guitars" : "pianokeys",
-                     value: chords.settings.loop.summary,
+                     value: chords.settings.loop.summary(beatsPerBar: engine.timeSignature.beats),
                      isOn: chords.settings.isOn,
                      open: { bandPage = .chords }, toggle: { chords.change { $0.isOn.toggle() } })
         }

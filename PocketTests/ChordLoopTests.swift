@@ -18,7 +18,7 @@ final class ChordLoopTests: XCTestCase {
         XCTAssertEqual(names(loop), ["A", "E", "F♯m", "D"])
         XCTAssertEqual(loop.key, 9)
         XCTAssertEqual(loop.rhythm, .twoFeel)
-        XCTAssertEqual(loop.summary, "A–E–F♯m–D · Two-feel")
+        XCTAssertEqual(loop.summary(beatsPerBar: 4), "A–E–F♯m–D · Two-feel")
     }
 
     // MARK: - Start from
@@ -84,7 +84,7 @@ final class ChordLoopTests: XCTestCase {
         loop.clear()
         XCTAssertEqual(names(loop), ["–", "–", "–", "–", "–", "–"])
         XCTAssertFalse(loop.hasChords)
-        XCTAssertEqual(loop.summary, "No chords · Two-feel")
+        XCTAssertEqual(loop.summary(beatsPerBar: 4), "No chords · Two-feel")
         loop.setChord(LoopChord(letter: 3), atBar: 2)
         XCTAssertTrue(loop.hasChords)
         XCTAssertEqual(loop.chordsSummary, "F")
@@ -185,27 +185,36 @@ final class ChordLoopTests: XCTestCase {
     // MARK: - Rhythms
 
     func testEachFigureStrikesWhereTheTableSays() {
-        XCTAssertEqual(ChordFigure.onOne.strikes, [0])
-        XCTAssertEqual(ChordFigure.twoFeel.strikes, [0, 4])
-        XCTAssertEqual(ChordFigure.charleston.strikes, [0, 3])
-        XCTAssertEqual(ChordFigure.push.strikes, [4])
+        XCTAssertEqual(ChordFigure.onOne.strikes(), [0])
+        XCTAssertEqual(ChordFigure.twoFeel.strikes(), [0, 4])
+        XCTAssertEqual(ChordFigure.charleston.strikes(), [0, 3])
+        XCTAssertEqual(ChordFigure.push.strikes(), [4])
         XCTAssertTrue(ChordFigure.push.anticipates)
         XCTAssertEqual(ChordFigure.anticipation, 7)
     }
 
-    func testOtherMetersPlayOnOne() {
+    func testAFigureWithNoBarInTheMeterPlaysOnOne() {
         var random = SeededRandom(seed: 1)
         for rhythm in ChordRhythm.allCases {
-            XCTAssertEqual(rhythm.figure(fourFour: false, random: &random), .onOne, "\(rhythm)")
+            XCTAssertEqual(rhythm.figure(beatsPerBar: 3, random: &random), .onOne, "\(rhythm)")
         }
-        XCTAssertEqual(ChordRhythm.charleston.figure(fourFour: true, random: &random), .charleston)
+        XCTAssertEqual(ChordRhythm.charleston.figure(beatsPerBar: 4, random: &random), .charleston)
+        XCTAssertEqual(ChordRhythm.charleston.figure(beatsPerBar: 6, random: &random), .onOne)
+    }
+
+    /// 6/8 and 12/8 divide in two as 4/4 does (ADR 0431 D2): halfway is the fourth eighth, or the seventh.
+    func testTwoFeelComesHalfwayThroughSixEightAndTwelveEight() {
+        var random = SeededRandom(seed: 1)
+        XCTAssertEqual(ChordRhythm.twoFeel.figure(beatsPerBar: 6, random: &random), .twoFeel)
+        XCTAssertEqual(ChordFigure.twoFeel.strikes(beatsPerBar: 6), [0, 6], "in halves of its beats, the eighths")
+        XCTAssertEqual(ChordFigure.twoFeel.strikes(beatsPerBar: 12), [0, 12])
     }
 
     func testMixFavoursTheSteadierTwo() {
         var random = SeededRandom(seed: 7)
         var counts: [ChordFigure: Int] = [:]
         let draws = 20_000
-        for _ in 0..<draws { counts[ChordRhythm.mix.figure(fourFour: true, random: &random), default: 0] += 1 }
+        for _ in 0..<draws { counts[ChordRhythm.mix.figure(beatsPerBar: 4, random: &random), default: 0] += 1 }
         for (figure, weight) in ChordFigure.mixWeights {
             XCTAssertEqual(Double(counts[figure] ?? 0) / Double(draws), weight, accuracy: 0.015, "\(figure)")
         }
@@ -218,8 +227,8 @@ final class ChordLoopTests: XCTestCase {
     func testTheSameSeedDrawsTheSameBars() {
         var first = SeededRandom(seed: 42)
         var second = SeededRandom(seed: 42)
-        let one = (0..<16).map { _ in ChordRhythm.mix.figure(fourFour: true, random: &first) }
-        let two = (0..<16).map { _ in ChordRhythm.mix.figure(fourFour: true, random: &second) }
+        let one = (0..<16).map { _ in ChordRhythm.mix.figure(beatsPerBar: 4, random: &first) }
+        let two = (0..<16).map { _ in ChordRhythm.mix.figure(beatsPerBar: 4, random: &second) }
         XCTAssertEqual(one, two)
         XCTAssertGreaterThan(Set(one.map { "\($0)" }).count, 1, "Mix changes figure")
     }

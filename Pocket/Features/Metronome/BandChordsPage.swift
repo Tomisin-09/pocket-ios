@@ -3,8 +3,9 @@ import SwiftUI
 
 /// **The Chords page** (ADR 0358 D1, D2, D5, D8): the loop as a strip of bars, each with its chord.
 /// Tapping a bar opens the picker under the strip. Under the bars sit Bars, *Start from* and Key, which
-/// moves the chords with it, then the sound and the rhythm (ADR 0362). Every change is heard from the
-/// next downbeat.
+/// moves the chords with it, then the sound and the rhythm (ADR 0362). Playing, every change is heard from
+/// the next downbeat. Stopped, a chord, a sound or a rhythm is heard as it's tapped, and **Listen** plays the
+/// loop once through (ADR 0430 D4).
 ///
 /// The page's panels take turns under the strip: the controls, the picker, the *Start from* list or
 /// the keys. The band sheet is full height (D8), so they have the room.
@@ -19,7 +20,11 @@ struct BandChordsPage: View {
 
     let engine: StandaloneMetronomeEngine
     let chords: MetronomeChords
+    let previews: BandPreviewPlayer
+    /// The tempo *Listen* and the rhythms are heard at: the metronome's, or an exercise's.
+    let bpm: Int
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var panel: Panel = .controls
     /// Said under the strip after *Start from* fills only the first 64 bars.
     @State private var notice: String?
@@ -36,13 +41,24 @@ struct BandChordsPage: View {
     private var following: Bool { chords.followsDrillChords }
 
     var body: some View {
+        ScrollViewReader { reader in
+            // Back from a panel, up to the bars it changed and **Listen** over them: a panel can be longer than the page.
+            page.onChange(of: panel) { _, now in
+                guard now == .controls else { return }
+                withAnimation { reader.scrollTo(Self.top, anchor: .top) }
+            }
+        }
+    }
+
+    private static let top = "chordsPage"
+
+    private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 power
                 BandChordsDrillFollow(engine: engine, chords: chords)
-                BandChordsStrip(loop: loop, selected: selectedBar, fromTheDrill: following, clear: clearBars) { bar in
-                    open(.picker(bar: bar))
-                }
+                BandChordsStrip(loop: loop, selected: selectedBar, heard: heardBar, fromTheDrill: following,
+                                clear: clearBars, tap: openPicker) { listen }
                 if let notice {
                     Text(notice)
                         .font(.futura(.footnote))
@@ -55,23 +71,52 @@ struct BandChordsPage: View {
                 switch panel {
                 case .controls: controls
                 case .picker(let bar):
-                    BandChordPicker(chords: chords, bar: bar, beatsPerBar: engine.timeSignature.beats,
-                                    move: { open(.picker(bar: $0)) }, done: { open(.controls) })
+                    BandChordPicker(engine: engine, chords: chords, previews: previews, bar: bar,
+                                    move: openPicker, done: { open(.controls) })
                 case .startFrom: startFrom
                 case .key: keys
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
+            .id(Self.top)
         }
+        .scrollsPastItsButtons()
         .onChange(of: loop.hasChords) { _, has in if has { cleared = nil } }
+        // A key, a bar more or *Start from*: what's sounding isn't these chords any more. A chord picked is heard already.
+        .onChange(of: loop.bars) { _, _ in if previews.subject != .chord { previews.stop() } }
         // The drill's chords aren't changed here (ADR 0369 D3): following them closes a panel left open.
         .onChange(of: following) { _, _ in open(.controls) }
+    }
+
+    // MARK: - Listen
+
+    /// **Listen**, for the loop once through. Playing, the metronome is what's heard.
+    @ViewBuilder private var listen: some View {
+        if !engine.isPlaying, loop.hasChords {
+            let isSounding = previews.subject == .loop
+            BandListenButton(what: "the chords", isSounding: isSounding) {
+                previews.hear(isSounding ? nil : .loop(loop, in: engine.feel, bpm: bpm), under: engine)
+            }
+        }
+    }
+
+    /// The bar being heard, from *Listen* or a tap, or with the metronome.
+    private var heardBar: Int? {
+        guard engine.isPlaying else { return previews.bar }
+        return settings.isOn ? engine.stage.loopBar?.bar : nil
+    }
+
+    /// Change a bar's chord, and hear what's in it now.
+    private func openPicker(bar: Int) {
+        open(.picker(bar: bar))
+        previews.hear(.bar(bar, of: loop, in: engine.feel), under: engine)
     }
 
     // MARK: - Clear
 
     private func clearBars() {
+        previews.stop()
         cleared = loop
         notice = nil
         chords.change { $0.loop.clear() }
@@ -112,7 +157,7 @@ struct BandChordsPage: View {
     /// controls, and that's read once.
     private var power: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 0) {
+            HStack(spacing: typeSize.isAccessibilitySize ? 10 : 0) {
                 Text("Play chords")
                     .font(.futura(.body))
                     .accessibilityHidden(true)
@@ -139,13 +184,14 @@ struct BandChordsPage: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
             if !following { loopControls }
-            BandChordsRhythm(engine: engine, chords: chords)
+            BandChordsRhythm(engine: engine, chords: chords, previews: previews, bpm: bpm)
         }
     }
 
     /// Bars, *Start from* and Key, for a loop of its own: hidden while the drill's chords play (ADR 0369 D3).
     @ViewBuilder private var loopControls: some View {
-        Text("Tap a bar to change its chord.")
+        Text(loop.bars.count == 1 ? "Tap the bar to change its chord. It goes round and round."
+             : "Tap a bar to change its chord. After the last, they go round again.")
             .font(.futura(.footnote))
             .foregroundStyle(PocketColor.textSecondary)
         row("Bars") {
@@ -154,11 +200,14 @@ struct BandChordsPage: View {
                 chords.change { $0.loop.setBarCount($0.loop.bars.count + change) }
             }
         }
-        HStack(spacing: 10) {
+        // One above the other at the largest text sizes, where *Key* broke in two and its letter was cut.
+        let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(spacing: 10))
+        pair {
             Button { open(.startFrom) } label: {
                 rowLabel("Start from") { Image(systemName: "chevron.right") }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             if let key = chords.drillKey {
                 BandChordsDrillKey(key: key)
             } else {
@@ -170,7 +219,7 @@ struct BandChordsPage: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("Key, \(DroneSettings.keyName(pitchClass: loop.key))")
             }
         }
@@ -290,7 +339,7 @@ extension BandChordsPage {
             .background(RoundedRectangle(cornerRadius: 12).fill(wash))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
     }
 
     private func row<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -312,51 +361,3 @@ extension BandChordsPage {
         .contentShape(Rectangle())
     }
 }
-
-#if DEBUG
-/// The keys' readings while they play, for a phone pass with the screen off (`docs/audio-gotchas.md`):
-/// strikes this play, how many were placed late, the slice the phone last asked for, the look-ahead
-/// that called for and the most it reached this play (with the screen off). Under them the fills
-/// (`FillProbe`): the longest wait between two, the most the render head jumped, the click's clock against
-/// the engine's, and the latest late strikes with what their fills saw. Debug builds only.
-struct BandChordsReadings: View {
-    let chords: MetronomeChords
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-            let readings = chords.readings
-            let rate = chords.voice.sampleRate
-            let milliseconds = { (frames: Int64) in Int((Double(frames) / rate * 1_000).rounded()) }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Debug · late \(readings.late) of \(readings.strikes) strikes · slice \(readings.latestSlice)"
-                     + " · look-ahead \(milliseconds(readings.horizon)) ms,"
-                     + " most \(milliseconds(readings.mostHorizon)) ms")
-                Text(Self.fills(readings.probe))
-                ForEach(Array(readings.probe.late.enumerated()), id: \.offset) { _, late in
-                    Text(Self.line(late))
-                }
-            }
-            .font(.pocketMono(.caption2))
-            .foregroundStyle(PocketColor.textSecondary)
-        }
-    }
-
-    private static func fills(_ probe: FillProbe.Readings) -> String {
-        let drift = probe.drift.map { "\($0.lowerBound) to \($0.upperBound)" } ?? "none"
-        let ahead = probe.chordsAhead.map { "\($0.lowerBound) to \($0.upperBound) ms" } ?? "none"
-        let waking = String(format: "%d ms at %.2f s", probe.longestWaitWaking,
-                            Double(probe.longestWaitWakingAfter) / 1_000)
-        return "Fills · longest wait \(probe.longestWait) ms, waking \(waking)"
-            + " · most idle \(probe.longestIdle), lock \(probe.longestLockWait), click \(probe.longestClick),"
-            + " band \(probe.longestBand) ms · jump \(probe.largestJump) ms · drift \(drift) · chords ahead \(ahead)"
-    }
-
-    private static func line(_ late: FillProbe.Late) -> String {
-        let since = late.since.map {
-            String(format: "%.2f s after %@", Double($0.milliseconds) / 1_000, $0.woke ? "waking" : "sleeping")
-        } ?? "before sleeping"
-        return "Late \(late.howLate) ms, \(since) · wait \(late.wait) ms (idle \(late.idle), lock \(late.lockWait)),"
-            + " head moved \(late.moved) ms, slice \(late.slice) ms"
-    }
-}
-#endif

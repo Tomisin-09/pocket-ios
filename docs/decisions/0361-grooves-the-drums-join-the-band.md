@@ -17,6 +17,8 @@
   trims, with three grooves a little under the rest. D8: 66 hits ship. D10: who wrote the grooves is credited too. How they
   play, and when, stands.
 - **Amended by:** ADR 0426 (2026-12-29) — D1: a groove can have a fill. D9: the Groove page has a switch for it, off to start.
+- **Amended by:** ADR 0430 (2026-12-30) — D9: the page's list, a line under each groove, is tiles by family with the one picked on a
+  card over them, its beat drawn and its tempo offered. Picking one turns the drums on, and stopped, plays two bars of it.
 - **Relates to:** 0353 (the band: its Groove tile and page join D3 and D5) · 0357 (the CC0 kit and the
   cut it ships from) · 0358 (the keys' renderer and voice, which the drums now share, and Sound credits)
   · 0360 (the count-in and the take, whose *Not decided here* left the drums to this ADR) · 0132 (click

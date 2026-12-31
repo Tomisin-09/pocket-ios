@@ -281,6 +281,8 @@ empty. The page has:
 
 - **Play chords**, on or off, the same as the tile's power button. Its **ⓘ** says when the chords
   come in: at the next downbeat, and on through a beat where the click drops out.
+- **Listen**, beside the number of bars, plays them once through at your tempo, with no click, and marks
+  the bar you're hearing. Tap it again to stop. It's there while the metronome is stopped or paused.
 - **The bars**, four to a row, each with its chord. Tap one to change it: the picker opens under the
   bars with the root (**C** to **B**), then **♭ ♮ ♯**, then the type, the twelve most played under
   **Common** and the other eleven under **More**. **No chord** empties the bar: the keys rest in it,
@@ -302,18 +304,42 @@ empty. The page has:
   key: ii–V–I in G becomes ii–V–I in A♭. It is also the note the drone holds while it follows the
   chords, and the key **Start from** writes a built-in progression in.
 - **Sound**: **Keys** or **Guitar**. A new sound comes in at the next downbeat.
-- **Rhythm**. The keys play **On 1**, **Two-feel** (beats 1 and 3), **Charleston** (1 and the *and* of
-  2), **Push** (the *and* of 4 before each bar, then 3) or **Mix**, which picks one of the four for
-  every bar, the steadier two more often. The guitar plays the same five under **Comp**, each chord a
-  down-strum, or one of three strums under **Strum**: **Folk**, **Down-up** or **Reggae**. The strum
-  picked is written out under them, with what its symbols mean: *D* is down, *U* up and *–* a rest.
-  Under **Comp** a chord's first strike is picked harder; a strum picks every stroke alike, the ups
-  softer. Each sound keeps its own rhythm. The rhythms are 4/4
-  figures: in any other meter the chords play on 1.
+- **Rhythm**, how the chords are played. The one you've picked is on a card that says what it plays and draws it, over
+  the others. Each sound keeps its own, and with the drums on it swings as the groove does.
+- **Listen**, on that card, plays two bars of your chords in the rhythm. The button beside it, **With Rock** or whichever
+  groove the rhythm suits, plays four bars with the drums, at the groove's tempo. Your own groove and tempo stay as they
+  were.
+
+The page lists the rhythms that play in your meter:
+
+| Rhythm | What it plays | Meters |
+|---|---|---|
+| **On 1** | Once a bar, left to ring | All |
+| **Two-feel** | Twice a bar | 4/4, 6/8, 12/8 |
+| **Charleston** | On 1, and on the *and* of 2 | 4/4 |
+| **Push** | Each chord an eighth early, and again on 3 | 4/4 |
+| **Mix** | One of those four for every bar, the steadier two more often | 4/4 |
+| **Boom-chick** | A bass note, then the chord | 2/4, 3/4, 4/4, 6/8, 12/8 |
+| **Bossa** | A steady bass, with short chords around it over two bars | 4/4 |
+| **Stabs** | Five short chords a bar, over the bass | 4/4 |
+| **Up and down** | The bass, then a note at a time, up the chord and back | 3/4, 4/4, 6/8, 12/8 |
+| **Rolling** | Up from the bass a note at a time, twice a bar | 4/4 |
+| **Yours** | The eighths you tap | All |
+
+The guitar has four more in 4/4: **Folk**, **Down-up** and **Reggae**, which are strummed, and **Travis**, where the thumb
+keeps the beat and the fingers answer between.
+
+**Yours** is a bar you write yourself. Its card shows the bar in eighths, *1 & 2 & 3 & 4 &*: tap one to play it, again for
+louder, and again to leave it out. On the guitar each has an arrow for the way the hand goes, down on the beat and up between.
+**Every beat**, **3-3-2** and **Off the beat** fill a bar of 4/4 to begin from, and picked over a strum it starts as that
+strum. The keys and the guitar play the same bar, and each meter keeps its own.
+
+With the metronome stopped, you hear each thing as you tap it: a bar, a chord picked for it, a sound, a
+rhythm or one of its eighths, over the first two bars that have a chord. While it plays, every change is heard from the next
+downbeat, the bars going round from where they had got to; a **Start from** begins at its first bar.
 
 It starts on I–V–vi–IV in the drone's key, on the keys, Two-feel, and off; the guitar starts on
-Folk. Every change is heard from the next downbeat, the bars going round from where they had got to;
-a **Start from** begins at its first bar. The keys and the guitar are recordings given to the public
+Folk. The keys and the guitar are recordings given to the public
 domain, credited in **Settings ▸ Help & About ▸ Sound credits**.
 
 ### Groove
@@ -330,11 +356,17 @@ The page has:
 
 - **Play a groove**, on or off, the same as the tile's power button. Turned on while the click is
   running, the drums come in at the next downbeat.
-- **Groove**: the grooves that play in the meter you're in, each with a line saying what it plays. A new
-  groove is heard from the next downbeat.
-- **Fills**, under **Rock**, **Boom bap** or **Lo-fi** while it's the one picked. Turn it on and every eighth
-  bar is a fill, so you hear where the phrase turns over. With the chords on, the fill waits for their last
-  bar, and always leads back to their first. It starts off, and it's heard from the next bar.
+- **The groove you've picked**, on a card. It says how the groove feels and draws its beat over two bars: the
+  cymbals on top, the snare under them, the kick at the bottom, and a bigger dot for a harder hit.
+- **Listen**, on the card, plays two bars of it at its own tempo, with no click. Tap it again to stop.
+- **Set to 136 BPM**, or whatever the groove's own tempo is, moves the metronome to it. Picking a groove never
+  changes your tempo by itself.
+- **Fills**, on the card with **Rock**, **Boom bap** or **Lo-fi**. Turn it on and every eighth bar is a fill, so
+  you hear where the phrase turns over. With the chords on, the fill waits for their last bar, and always
+  leads back to their first. It starts off, and it's heard from the next bar.
+- **The grooves**, as tiles with their tempos: the ones that play in the meter you're in, by family. Tap one to
+  pick it, which turns the drums on. With the metronome stopped you hear two bars of it, and a second tap
+  stops them; while it plays, the groove comes in at the next downbeat.
 
 **In another meter.** Sixteen grooves play in 4/4. **Slow blues** and **Shuffle** are in 12/8, and Shuffle
 plays in 4/4 too; **Ballad** is in 6/8 and **Jazz waltz** in 3/4. Change the meter to one your groove isn't in

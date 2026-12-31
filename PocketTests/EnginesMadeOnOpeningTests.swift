@@ -164,6 +164,17 @@ final class EnginesMadeOnOpeningTests: XCTestCase {
         try await visit("A block in your own words", makes: 0) { FreeformRunView(exercise: words) }
     }
 
+    /// What the Groove page plays before Start has an engine of its own (ADR 0430 D4). The Mix page wants none.
+    func testTheBandSheetMakesAnEngineOnlyForAPageThatPlays() async throws {
+        let click = StandaloneMetronomeEngine(band: .exercise)
+        let drone = try XCTUnwrap(click.drone), groove = try XCTUnwrap(click.groove)
+        for (page, engines) in [(MetronomeBandSheet.Page.mix, 0), (.groove, 1), (.chords, 1)] {
+            try await visit("The band's \(page.title) page", makes: engines) {
+                MetronomeBandSheet(engine: click, drone: drone, chords: click.chords, groove: groove, page: page)
+            }
+        }
+    }
+
     /// Opens `page`, draws what's behind it five times over, and closes it. Closing mustn't make one only to stop it.
     private func visit(_ name: String, makes engines: Int,
                        @ViewBuilder _ page: @escaping () -> some View) async throws {

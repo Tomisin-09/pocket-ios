@@ -70,11 +70,25 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   own send screen.
 - **Nineteen grooves to play over** (ADRs 0390, 0425). AB Composer has written eighteen: rock, funk, R&B, boom bap, lo-fi,
   Afrobeats, bossa nova, jazz, blues, a shuffle, a ballad and more. Some go round in two bars, and four have a swing of their own.
-  Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page lists the ones for the meter you're
+  Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page has the ones for the meter you're
   in, on the metronome and on an exercise. **Rock** is his now, and a preset kept with Rock plays the new one; **Jazz** is as it
   was. Turn the chords on over a groove of two bars and it begins again with them. Free.
+- **Hear a groove, or your chords, before you start** (ADR 0430). With the metronome stopped, tap a groove and you hear two bars
+  of it at its own tempo, with no click. A bar's chord, a sound and a rhythm are heard as you tap them, and **Listen** on the
+  **Chords** page plays your bars once through and marks the one you're hearing. While the metronome plays, what you pick comes in
+  there at the next downbeat, as before. On an exercise too. Free.
+- **Every groove shows its beat and its tempo** (ADR 0430). They're tiles now, in five families, each with the tempo it was
+  written for. The one you've picked is on a card over them, with how it feels and its beat drawn over two bars. **Set to 100 BPM**,
+  or whatever its tempo is, moves the metronome there. Picking a groove never changes your tempo by itself, and turns the drums
+  on. Free.
+- **More ways to play the chords, and one of your own** (ADR 0431). They can go a note at a time: **Up and down** the chord, **Rolling**
+  up from its bass, or on the guitar **Travis**, with the thumb keeping the beat. **Boom-chick** goes from the bass to the chord,
+  and **Bossa** and **Stabs** play around the beat. **Yours** is a bar you tap out in eighths, with **Every beat**, **3-3-2** and
+  **Off the beat** to begin from. The rhythm you've picked is on a card that says what it plays and draws it, and **With Rock**, or
+  whichever groove it suits, plays it with the drums before you start. With the drums on, the chords now swing as the groove
+  does. **Boom-chick** makes a waltz in 3/4, and it, **Up and down** and **Two-feel** play in 6/8 and 12/8 too. Free.
 - **Fills** (ADR 0426). **Rock**, **Boom bap** and **Lo-fi** can play a fill every eighth bar, so you hear where the phrase turns
-  over. It's a switch under the groove on the **Groove** page, off to start, and a preset or an exercise keeps it. With the
+  over. It's a switch on the groove's card on the **Groove** page, off to start, and a preset or an exercise keeps it. With the
   chords on, the fill waits for their last bar and leads back to their first. Free.
 - **Send a chord, a progression or a tab** (ADR 0394), free, to anyone with Red Moon: a chord from its own screen, a
   progression from its row's hold menu or its screen, and a tab of yours from its share menu, above **Plain text** and
@@ -270,16 +284,14 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   beside TAP.
 - **The guitar plays the chords** (ADR 0362). The Chords page has **Sound**: Keys or **Guitar**. The
   guitar strums the same bars, string by string, in the app's own chord shapes: the open shape where
-  one fits, otherwise the lowest grip. Its **Rhythm** has the keys' five comp rhythms, each strike a
-  down-strum, and three strums from the strum editor: **Folk**, **Down-up** and **Reggae**. The strum
-  picked is written out under them, with what its symbols mean (D down, U up, – a rest). In a comp
-  rhythm a chord's first strike is picked harder; a strum picks every stroke alike, the ups softer. A
+  one fits, otherwise the lowest grip. Its **Rhythm** has the keys' comps, each strike a
+  down-strum, and three strums from the strum editor: **Folk**, **Down-up** and **Reggae**. In a comp
+  a chord's first strike is picked harder; a strum picks every stroke alike, the ups softer. A
   chord rings until the next, for up to 8 seconds. Each sound
   keeps its own rhythm, and a change of sound is heard from the next downbeat. Every rhythm plays at
-  about the same loudness, and the guitar is about as loud as the keys. In a meter other than 4/4 the
-  guitar plays On 1. The Chords tile shows a guitar when it's the sound picked. Free.
+  about the same loudness, and the guitar is about as loud as the keys. The Chords tile shows a guitar when it's the sound picked. Free.
 - **Grooves at the metronome** (ADR 0361). The band has a **Groove** tile: drums under the click, picked
-  from a list with a line each saying what they play. They come in on the first downbeat and
+  rather than written. They come in on the first downbeat and
   play a ramp's count-in with the click; turned on, or given a new groove, while the click runs, they
   come in at the next downbeat. A groove's *ands* swing when the click's eighths do, and jazz always
   swings. With click withdrawal on, the drums thin out with the click; while a take records they keep

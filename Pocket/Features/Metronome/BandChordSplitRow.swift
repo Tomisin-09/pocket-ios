@@ -6,8 +6,9 @@ import SwiftUI
 struct BandChordSplitRow: View {
     let bar: LoopBar
     /// Which of the bar's chords the picker changes: 0 the first, 1 the second.
-    @Binding var part: Int
+    let part: Int
     let beatsPerBar: Int
+    let pick: (Int) -> Void
     let split: () -> Void
     let join: () -> Void
     /// Moves the second chord by a beat, −1 or +1.
@@ -19,11 +20,11 @@ struct BandChordSplitRow: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     BandChordChip(label: "\(Self.beats(from: 0, to: second.beat)) · \(name(bar.chord))",
-                                  isOn: part == 0, fills: true) { part = 0 }
+                                  isOn: part == 0, fills: true) { pick(0) }
                         .accessibilityLabel("First chord, \(Self.beats(from: 0, to: second.beat)), "
                                             + spoken(bar.chord))
                     BandChordChip(label: "\(Self.beats(from: second.beat, to: beatsPerBar)) · \(name(second.chord))",
-                                  isOn: part == 1, fills: true) { part = 1 }
+                                  isOn: part == 1, fills: true) { pick(1) }
                         .accessibilityLabel("Second chord, \(Self.beats(from: second.beat, to: beatsPerBar)), "
                                             + spoken(second.chord))
                 }
@@ -49,7 +50,6 @@ struct BandChordSplitRow: View {
         } else {
             Button {
                 split()
-                part = 1
                 haptic(.light)
             } label: {
                 Label("Split this bar", systemImage: "rectangle.split.2x1")
@@ -57,7 +57,7 @@ struct BandChordSplitRow: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .foregroundStyle(tint)
             .accessibilityHint("A second chord from halfway through the bar")
             .accessibilityIdentifier("chordsSplitBar")
@@ -79,7 +79,6 @@ struct BandChordSplitRow: View {
 
     private var joinButton: some View {
         Button("Join") {
-            part = 0
             join()
             haptic(.light)
         }

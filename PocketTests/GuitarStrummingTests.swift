@@ -1,7 +1,7 @@
 import XCTest
 @testable import Pocket
 
-/// The guitar beside the keys (ADR 0362): its rhythms (D2), the strums held back until a muted strum
+/// The guitar beside the keys (ADR 0362): its strums (D2), the one held back until a muted strum
 /// sounds right (D7), the shapes it plays (D3), the strings each stroke crosses and how far apart (D4),
 /// the sound and the guitar's rhythm kept with the loop, and the recorded notes it plays from (D6). Pure.
 final class GuitarStrummingTests: XCTestCase {
@@ -11,45 +11,46 @@ final class GuitarStrummingTests: XCTestCase {
         .maj9, .min9, .min7flat5, .dim7, .minMaj7, .min6, .dom13, .dom7flat9, .dom7sharp9, .dom7sharp5, .dom7alt
     ]
 
-    // MARK: - The rhythms (D2)
+    // MARK: - The strums (D2)
 
-    func testTheGuitarComps() {
-        XCTAssertEqual(GuitarRhythm.comps.map(\.comp), [.onOne, .twoFeel, .charleston, .push, .mix])
-        XCTAssertEqual(GuitarRhythm.comps.map(\.label), ChordRhythm.allCases.map(\.label), "named as the keys' are")
-        XCTAssertTrue(GuitarRhythm.comps.allSatisfy { $0.pattern == nil })
-        XCTAssertEqual(GuitarRhythm.default, .folk, "the guitar starts on Folk")
-    }
-
-    /// The strums offered are the app's own patterns with no muted strum, each a 4/4 bar of eighths. The
-    /// two that mute are held back (D7), and can still be played.
+    /// The strums offered are the app's own patterns with no muted strum, each a 4/4 bar of eighths. The ones that mute are
+    /// held back (D7), and *Boom-chick* is now the bass and then the chord (ADR 0431 D2).
     func testTheGuitarStrumsTheAppsPatternsThatDontMute() throws {
         let mutes = { (pattern: StrumPattern) in pattern.slots.contains { $0.direction == .mute } }
-        XCTAssertEqual(GuitarRhythm.strums.map(\.label), ["Folk", "Down-up", "Reggae"])
-        XCTAssertEqual(GuitarRhythm.strums.compactMap(\.pattern),
-                       StrumPattern.presets.map(\.pattern).filter { !mutes($0) })
-        let offered = Set(GuitarRhythm.comps + GuitarRhythm.strums)
-        let heldBack = GuitarRhythm.allCases.filter { !offered.contains($0) }
-        XCTAssertEqual(heldBack, [.boomChick, .syncopated])
-        XCTAssertTrue(heldBack.allSatisfy { $0.pattern.map(mutes) == true }, "the two held back are the two that mute")
-        for strum in GuitarRhythm.strums + heldBack {
-            let pattern = try XCTUnwrap(strum.pattern)
-            XCTAssertNil(strum.comp)
-            XCTAssertEqual(pattern.slotsPerBeat, 2, strum.label)
-            XCTAssertEqual(pattern.slots.count, 8, strum.label)
+        let offered = ChordRhythm.shelves(for: .guitar).flatMap(\.rhythms)
+        XCTAssertEqual(offered.compactMap(\.strum), StrumPattern.presets.map(\.pattern).filter { !mutes($0) })
+        XCTAssertEqual(offered.filter { $0.strum != nil }.map(\.label), ["Folk", "Down-up", "Reggae"])
+        let heldBack = ChordRhythm.allCases.filter { !$0.isOffered(by: .guitar) && !$0.isOffered(by: .keys) }
+        XCTAssertEqual(heldBack, [.syncopated])
+        XCTAssertTrue(try mutes(XCTUnwrap(ChordRhythm.syncopated.strum)), "because it mutes")
+        for strum in ChordRhythm.allCases.compactMap(\.strum) {
+            XCTAssertEqual(strum.slotsPerBeat, 2)
+            XCTAssertEqual(strum.slots.count, 8)
         }
-        XCTAssertEqual(GuitarRhythm.folk.strokes, "D – D U – U D U")
-        XCTAssertEqual(GuitarRhythm.boomChick.strokes, "D x D x D x D x")
-        XCTAssertEqual(GuitarRhythm.syncopated.strokes, "D – D x – >U D U")
-        XCTAssertNil(GuitarRhythm.twoFeel.strokes)
+        XCTAssertTrue(ChordRhythm.shelves(for: .keys).flatMap(\.rhythms).allSatisfy { $0.strum == nil },
+                      "the keys have no strings to strum")
     }
 
-    /// Under the strum written out, what its symbols mean: only the ones it uses.
-    func testAStrumSaysWhatItsOwnSymbolsMean() {
-        XCTAssertEqual(GuitarRhythm.folk.legend, "D is down, U up, – a rest")
-        XCTAssertEqual(GuitarRhythm.reggae.legend, "U is up, – a rest", "no down to begin with")
-        XCTAssertEqual(GuitarRhythm.boomChick.legend, "D is down, x a muted strum")
-        XCTAssertEqual(GuitarRhythm.syncopated.legend, "D is down, U up, – a rest, x a muted strum, > an accent")
-        XCTAssertNil(GuitarRhythm.twoFeel.legend, "a comp isn't written out")
+    /// Folk is D – D U – U D U, and Reggae the up-strums alone, turned up to sit with the rest.
+    func testAStrumsSlotsAreItsStrikes() throws {
+        let folk = try XCTUnwrap(ChordRhythm.folk.strum).strikes
+        XCTAssertEqual(folk.map(\.place), [0, 1, 1.5, 2.5, 3, 3.5])
+        XCTAssertEqual(folk.map(\.stroke), [.strumDown, .strumDown, .strumUp, .strumUp, .strumDown, .strumUp])
+        XCTAssertTrue(folk.allSatisfy { !$0.isLoud && $0.beats == nil })
+        let syncopated = try XCTUnwrap(ChordRhythm.syncopated.strum).strikes
+        XCTAssertEqual(syncopated.map(\.stroke), [.strumDown, .strumDown, .mutedUp, .strumUp, .strumDown, .strumUp])
+        XCTAssertEqual(syncopated.filter(\.isLoud).map(\.place), [2.5], "its accent")
+
+        var loop = ChordLoop(chords: [LoopChord(letter: 4)], key: 7, rhythm: .twoFeel)
+        loop.sound = .guitar
+        let gains = { (rhythm: ChordRhythm, beats: Int) -> Set<Float>? in
+            loop.guitarRhythm = rhythm
+            return loop.strikes(beatsPerBar: beats).map { Set($0.map(\.gain)) }
+        }
+        XCTAssertEqual(gains(.reggae, 4), [GuitarStrumming.upsAloneGain])
+        XCTAssertEqual(Double(GuitarStrumming.upsAloneGain), 2.818, accuracy: 0.001, "9 dB")
+        XCTAssertEqual(gains(.folk, 4), [1], "downs carry it")
+        XCTAssertNil(gains(.reggae, 3), "On 1 in 3/4, and no louder than any other")
     }
 
     // MARK: - Kept with the loop
@@ -57,20 +58,19 @@ final class GuitarStrummingTests: XCTestCase {
     func testEachSoundKeepsItsOwnRhythm() {
         var loop = ChordLoop(chords: [LoopChord(letter: 4)], key: 7, rhythm: .charleston)
         XCTAssertEqual(loop.sound, .keys, "the keys play until the guitar is chosen")
-        XCTAssertEqual(loop.comp, .charleston)
-        XCTAssertNil(loop.strum)
-        XCTAssertEqual(loop.summary, "G · Charleston")
+        XCTAssertEqual(loop.picked, .charleston)
+        XCTAssertEqual(loop.summary(beatsPerBar: 4), "G · Charleston")
 
         loop.sound = .guitar
-        XCTAssertNil(loop.comp, "the guitar strums Folk")
-        XCTAssertEqual(loop.strum, .folk)
-        XCTAssertEqual(loop.summary, "G · Folk")
+        XCTAssertEqual(loop.picked, .folk, "the guitar starts on Folk")
+        XCTAssertEqual(loop.summary(beatsPerBar: 4), "G · Folk")
+        XCTAssertEqual(loop.summary(beatsPerBar: 3), "G · On 1", "what's heard in 3/4")
 
-        loop.guitarRhythm = .push
-        XCTAssertEqual(loop.comp, .push)
-        XCTAssertNil(loop.strum)
+        loop.pick(.push, beatsPerBar: 4)
+        XCTAssertEqual(loop.guitarRhythm, .push)
+        XCTAssertNil(loop.strikes(beatsPerBar: 4), "a comp is played by its figure")
         loop.sound = .keys
-        XCTAssertEqual(loop.comp, .charleston, "back on the keys, their own rhythm")
+        XCTAssertEqual(loop.picked, .charleston, "back on the keys, their own rhythm")
     }
 
     func testTheSoundAndTheGuitarsRhythmAreKept() throws {
@@ -90,6 +90,20 @@ final class GuitarStrummingTests: XCTestCase {
         XCTAssertEqual(unknown.sound, .keys, "a sound this build doesn't know")
         XCTAssertEqual(unknown.guitarRhythm, .folk)
         XCTAssertEqual(unknown.rhythm, .push, "and the rest still reads")
+    }
+
+    /// Every rhythm either sound offers is kept, and one only the other offers reads as the sound's own first.
+    func testARhythmTheSoundIsntOfferedReadsAsItsFirst() throws {
+        for sound in ChordSound.allCases {
+            for rhythm in ChordRhythm.allCases {
+                let name = rhythm.rawValue
+                let json = #"{"bars":[null],"key":0,"rhythm":"\#(name)","guitarRhythm":"\#(name)"}"#
+                let read = try JSONDecoder().decode(ChordLoop.self, from: Data(json.utf8))
+                let kept = sound == .keys ? read.rhythm : read.guitarRhythm
+                let first: ChordRhythm = sound == .keys ? .default : .guitarDefault
+                XCTAssertEqual(kept, rhythm.isOffered(by: sound) ? rhythm : first, "\(rhythm) on \(sound)")
+            }
+        }
     }
 
     // MARK: - The shapes (D3)

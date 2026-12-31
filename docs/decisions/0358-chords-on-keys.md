@@ -33,6 +33,12 @@
   later beat. D4's three costs are answered there (where each rhythm strikes, the meters that don't
   halve, the picker). The rest of D4 stands: a held chord fills the bars after it, the same chord again
   keeps its voicing, and strikes are placed in beats from the loop's start.
+  ADR 0430 (2026-12-30) — D1: the bars' heading only counts them, and the line under them says they go
+  round. Stopped, a chord, a sound or a rhythm is heard as it's tapped, *Listen* plays the loop once
+  through, and the bar being heard is ringed. How the bars are filled, and the picker, stand.
+  ADR 0431 (2026-12-30) — D2: the keys have eleven rhythms, one the player taps out, others that go a note at a time. The
+  page lists the ones that play in the meter, and they swing with the drums. The five here, Mix's weights and Two-feel first
+  stand.
 - **Relates to:** 0218 (*Use a progression* and My progressions, which *Start from* fills the bars
   from) · 0123 (how a note is spelled, which decides how chords are named) · 0352 (the drone's renderer,
   which the keys voice follows) · 0325 (the timeline the strikes are placed on) · 0326 (swing) · 0346

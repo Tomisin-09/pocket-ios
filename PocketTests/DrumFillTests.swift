@@ -69,6 +69,27 @@ final class DrumFillTests: XCTestCase {
         XCTAssertEqual(heard(schedule(groove(bars: 2)), music(18)), "1212121F1212121F12")
     }
 
+    /// Turned on before Start, it's heard at once: a bar of the groove and its fill (ADR 0430 D4).
+    func testAPreviewsFillIsItsSecondBar() {
+        let drums = DrumSchedule(sampleRate: 1_000, groove: groove(bars: 2), isOn: true, ready: true, fills: true,
+                                 barsToAFill: 2)
+        XCTAssertEqual(heard(drums, music(5)), "1F1F1")
+    }
+
+    /// Under a rhythm they play its bars and stop, while the chords have one more beat to end on (ADR 0431 D6). What rings,
+    /// rings on.
+    func testAPreviewsDrumsPlayTheirBarsAndNoMore() {
+        let drums = { (ready: Bool) in
+            DrumSchedule(sampleRate: 1_000, groove: self.groove(), isOn: true, ready: ready, barsToPlay: 4)
+        }
+        XCTAssertEqual(heard(drums(true), music(6)), "1111--")
+        XCTAssertEqual(heard(drums(false), music(7), during: [1: { $0.becomeReady() }]), "-1111--",
+                       "from where they came in")
+        var whole = drums(true)
+        for beats in music(6) { whole.pass(beats: beats, reach: open) }
+        XCTAssertTrue(whole.hits.allSatisfy { $0.end == .max })
+    }
+
     func testItIsTheWholeBarAndNothingOfTheGrooves() {
         var drums = schedule(groove())
         drums.pass(beats: music(8).flatMap { $0 }, reach: open)

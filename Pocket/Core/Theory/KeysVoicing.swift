@@ -62,6 +62,15 @@ enum KeysVoicing {
     /// The root, between C2 and B2.
     static func bass(root: Int) -> Int { lowestBass + pitchClass(root) }
 
+    /// The chord's own fifth in the same octave, the left hand's other note (ADR 0431 D2): flat in a diminished chord, sharp in
+    /// an augmented one, and a plain fifth where the chord has none.
+    static func lowFifth(root: Int, quality: ChordGrip.Quality) -> Int {
+        bass(root: root + (quality.chordTones.first { (6...8).contains($0) } ?? 7))
+    }
+
+    /// Whether a note is the left hand's: every one of the right hand's is higher.
+    static func isLow(_ midi: Int) -> Bool { midi < lowestBass + 12 }
+
     /// The pitch classes the right hand plays, in close order: rising from the root within an octave, so
     /// a ninth sits under the third, not above the seventh. A chord of three notes or fewer plays all of
     /// them; a larger one leaves its root to the left hand, and a ninth or thirteenth leaves out its

@@ -74,20 +74,33 @@ plays on under it until `Done`. Five pages:
 - **`Drone`** — `Play a drone`; `Follow the chords' key`; `Key`, twelve buttons from C to B; `Sound`,
   `Organ`, `Reed` or `Pad`; `Voice`, `Root`, `Root + 5th` or `+ Octave`; and `Register`, `Low` or
   `Middle`.
-- **`Chords`** — `Play chords`, with an ⓘ; the bars, with `Clear` beside their count (`Undo` under
-  them after it); `Bars`, − and +; `Start from`; `Key`, twelve buttons from C to B; `SOUND`, `Keys` or
-  `Guitar`; and `RHYTHM`. For the keys that is `On 1`, `Two-feel`, `Charleston`, `Push` or `Mix`; for
-  the guitar, the same five under `Comp`, and `Folk`, `Down-up` or `Reggae` under `Strum`, the one
-  picked written out under them. Tapping a bar opens its picker: `Split this bar` (on a split bar, a
-  button for each half's chord, `Second chord on` with − and +, and `Join`), the root, `♭`,
-  `♮` or `♯`, the types under `Common` and `More`, `No chord`, and `Previous`, `Next` and `Done`.
-- **`Groove`** — `Play a groove`; then under `Groove`, the grooves that play in this meter, each with a line
-  saying what it plays. In 4/4: `Rock`, `Funk`, `R&B`, `Boom bap`, `Lo-fi`, `Afrobeats`, `Sangotedo Rhythm`,
-  `Bossa nova`, `Jazz`, `Walking Jazz`, `Shuffle`, `Molawa's Groove`, `Lekside's Groove`, `Raven's Groove`,
-  `Deco's Groove` and `AB's Groove`. In 12/8: `Slow blues` and `Shuffle`. In 6/8: `Ballad`. In 3/4: `Jazz waltz`.
-  In a meter none of them plays in, all nineteen.
-  Under `Rock`, `Boom bap` or `Lo-fi` while it's picked, the switch `Fills`. When the groove picked can't play, because of
-  the meter or because it came from a newer Red Moon, a line between them says the drums rest.
+- **`Chords`** — `Play chords`, with an ⓘ; the bars, with `Listen` beside their count while the metronome
+  isn't playing (`Stop` while they're heard), and `Clear` (`Undo` under them after it); `Bars`, − and +;
+  `Start from`; `Key`, twelve buttons from C to B; `SOUND`, `Keys` or `Guitar`; and `RHYTHM`: the
+  one picked, on a card that draws it, with `Listen` and `With` a groove while the metronome isn't playing (each
+  `Stop` while it's heard); then every rhythm the sound has in this meter. In 4/4, for the keys, `On 1`,
+  `Two-feel`, `Charleston`, `Push`, `Mix`, `Boom-chick`, `Bossa`, `Stabs` and `Yours`, and under
+  `One note at a time`, `Up and down` and `Rolling`; for the guitar, `Folk`, `Down-up`, `Reggae` and `Yours`
+  under `Strum`, `Up and down`, `Rolling` and `Travis` under `Pick`, and the keys' first eight under `Comp`. In
+  any other meter, `On 1`, `Yours`, and `Two-feel`, `Boom-chick` or `Up and down` where they have a bar. The card
+  of `Yours` has the bar in eighths, each a button, and in 4/4 `Every beat`, `3-3-2` and `Off the beat`. Tapping a
+  bar opens its picker: `Split this bar` (on a split bar, a button for each half's chord, `Second chord on` with − and +,
+  and `Join`), the root, `♭`, `♮` or `♯`, the types under `Common` and `More`, `No chord`, and `Previous`,
+  `Next` and `Done`.
+- **`Groove`** — `Play a groove`, with an ⓘ; then the groove picked, on a card with its beat drawn: `Fills`,
+  with an ⓘ, on `Rock`, `Boom bap` and `Lo-fi`; `Listen` while the metronome isn't playing (`Stop` while it's
+  heard); and `Set to` its tempo, which reads `You're at` once the metronome is there. Under it, every groove
+  that plays in this meter, each a tile with its tempo. In 4/4: under `Rock and funk`, `Rock` and `Funk`; under
+  `R&B and hip-hop`, `R&B`, `Boom bap` and `Lo-fi`; under `African and Latin`, `Afrobeats`, `Sangotedo Rhythm`
+  and `Bossa nova`; under `Jazz and blues`, `Jazz`, `Walking Jazz` and `Shuffle`; under `Originals`,
+  `Molawa's Groove`, `Lekside's Groove`, `Raven's Groove`, `Deco's Groove` and `AB's Groove`. In 12/8:
+  `Slow blues` and `Shuffle`. In 6/8: `Ballad`. In 3/4: `Jazz waltz`. In a meter none of them plays in, all
+  nineteen. When the groove picked can't play, because of the meter or because it came from a newer Red Moon,
+  a line under the switch says the drums rest.
+
+<!-- not-in-source: "Set to" — the button reads "Set to 100 BPM", the groove's own tempo put in at runtime (ADR 0430 D3) -->
+<!-- not-in-source: "You're at" — the same place reads "You're at 100 BPM" once the metronome is there (ADR 0430 D3) -->
+<!-- not-in-source: "With" — the button reads "With Rock", the groove put in at runtime (ADR 0431 D6) -->
 
 ### The Presets sheet
 

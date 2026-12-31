@@ -11,9 +11,10 @@ final class GuitarRenderTests: XCTestCase {
     /// Play `loop` at `bpm` for `seconds` through the whole path, before the Chords fader: the timeline
     /// filled every 441 frames with a 100 ms look-ahead, as the scheduler does, and the renderer asked for
     /// 441 at a time.
-    private func play(_ loop: ChordLoop, bank: ChordsBank, bpm: Int, seconds: Double) -> [Float] {
+    private func play(_ loop: ChordLoop, bank: ChordsBank, bpm: Int, seconds: Double,
+                      grid: ClickGrid = .standard) -> [Float] {
         let frames = Int(seconds * rate)
-        var timeline = MetronomeTimeline(sampleRate: rate, bpm: bpm, grid: .standard)
+        var timeline = MetronomeTimeline(sampleRate: rate, bpm: bpm, grid: grid)
         let renderer = NoteRenderer()
         var feed = ChordsFeed()
         feed.begin(ChordSchedule(sampleRate: rate, loop: loop, chordsOn: true, ready: true), bank: bank,
@@ -73,21 +74,31 @@ final class GuitarRenderTests: XCTestCase {
 
     // MARK: - How loud
 
-    /// Eight bars of I–V–vi–IV in G at 90 BPM from the shipped notes: the guitar strumming Folk, the rhythm
-    /// it starts in, is within a decibel of the keys in theirs, Two-feel, so a change of sound keeps the
-    /// band's balance; and every rhythm the guitar offers is within two, Reggae turned up to be.
-    func testTheGuitarIsAboutAsLoudAsTheKeysInEveryRhythm() throws {
+    /// Eight bars of I–V–vi–IV in G at 90 BPM from the shipped notes: every rhythm either sound offers is near the keys'
+    /// Two-feel, and the guitar strumming Folk, the rhythm it starts in, is within a decibel of it, so a change of sound or of
+    /// rhythm keeps the band's balance (ADR 0431 D7 has the numbers).
+    func testEveryRhythmIsAboutAsLoudOnBothSounds() throws {
         let keys = ChordsBank(keys: try XCTUnwrap(KeysBank.load()), guitar: nil)
         let guitar = ChordsBank(keys: nil, guitar: try XCTUnwrap(GuitarBank.load()))
         var loop = ChordLoop.standard(key: 7)
         XCTAssertEqual(loop.rhythm, .twoFeel)
-        let keysLoudness = DrumRenderTests.loudness(play(loop, bank: keys, bpm: 90, seconds: 22), rate: rate)
-        loop.sound = .guitar
-        for rhythm in GuitarRhythm.comps + GuitarRhythm.strums {
-            loop.guitarRhythm = rhythm
-            let loudness = DrumRenderTests.loudness(play(loop, bank: guitar, bpm: 90, seconds: 22), rate: rate)
-            XCTAssertEqual(loudness, keysLoudness, accuracy: rhythm == .default ? 1 : 2,
-                           "\(rhythm.label) on the guitar against the keys at \(keysLoudness) LUFS")
+        let twoFeel = DrumRenderTests.loudness(play(loop, bank: keys, bpm: 90, seconds: 22), rate: rate)
+        for sound in ChordSound.allCases {
+            loop.sound = sound
+            let louder = { () -> Double in
+                let heard = self.play(loop, bank: sound == .keys ? keys : guitar, bpm: 90, seconds: 22)
+                return DrumRenderTests.loudness(heard, rate: self.rate) - twoFeel
+            }
+            for rhythm in ChordRhythm.shelves(for: sound).flatMap(\.rhythms) {
+                loop.picked = rhythm
+                XCTAssertEqual(louder(), 0, accuracy: rhythm == .folk ? 1 : 2.3, "\(rhythm.label) on \(sound.label)")
+            }
+            loop.picked = .own
+            for start in OwnRhythm.Start.allCases {
+                loop.own.set(start.slots, beatsPerBar: 4)
+                XCTAssertEqual(louder(), 0, accuracy: 2.3, "Yours, \(start.label), on \(sound.label)")
+            }
+            loop.own = OwnRhythm()
         }
     }
 

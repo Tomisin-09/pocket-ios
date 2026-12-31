@@ -1,54 +1,92 @@
 import Foundation
 
-/// How the keys comp (ADR 0358 D2): four figures for a 4/4 bar, and Mix, which picks one of them for
-/// every bar. Two-feel is the default. Pure.
+/// How the chords are played (ADR 0358 D2, ADR 0362 D2, ADR 0431 D2). The keys and the guitar each offer their own
+/// (`shelves`) and keep the one picked. In a meter it has no bar for, a rhythm plays On 1. Pure.
 enum ChordRhythm: String, CaseIterable, Identifiable, Codable, Sendable {
+    /// The whole chord, struck where a figure says (`ChordFigure`). Mix picks one of the other four for every bar.
     case onOne, twoFeel, charleston, push, mix
+    /// The bass and then the chord, or a note at a time (`ChordPattern`).
+    case boomChick, bossa, stabs, upAndDown, rolling, travis
+    /// The guitar's strums, the app's own patterns (ADR 0071).
+    case folk, downUp, reggae
+    /// A strum with a muted stroke, which doesn't sound right yet: the guitar can play it, and no page offers it (0362 D7).
+    case syncopated
+    /// **Yours**: the player's own eighths (`OwnRhythm`).
+    case own
 
+    /// What the keys start on.
     static let `default` = ChordRhythm.twoFeel
+    /// What the guitar starts on.
+    static let guitarDefault = ChordRhythm.folk
 
     var id: String { rawValue }
 
-    var label: String {
-        switch self {
-        case .onOne: "On 1"
-        case .twoFeel: "Two-feel"
-        case .charleston: "Charleston"
-        case .push: "Push"
-        case .mix: "Mix"
-        }
-    }
-
-    /// The figure a bar plays, for every rhythm but Mix.
+    /// The figure a bar plays; `nil` for Mix, which draws one, and for a rhythm that writes its own bar.
     var figure: ChordFigure? {
         switch self {
         case .onOne: .onOne
         case .twoFeel: .twoFeel
         case .charleston: .charleston
         case .push: .push
-        case .mix: nil
+        default: nil
         }
     }
 
-    /// The figure for one bar: Mix draws one from `random`, the others always play their own. In any
-    /// meter but 4/4 every rhythm plays On 1, since the figures are 4/4 figures.
-    func figure(fourFour: Bool, random: inout SeededRandom) -> ChordFigure {
-        guard fourFour else { return .onOne }
-        return figure ?? ChordFigure.mixed(random.nextUnit())
+    var pattern: ChordPattern? {
+        switch self {
+        case .boomChick: .boomChick
+        case .bossa: .bossa
+        case .stabs: .stabs
+        case .upAndDown: .upAndDown
+        case .rolling: .rolling
+        case .travis: .travis
+        default: nil
+        }
+    }
+
+    /// The strum pattern this plays, a bar of eighths in 4/4.
+    var strum: StrumPattern? {
+        switch self {
+        case .folk: .folk
+        case .downUp: .downUpEighths
+        case .reggae: .offbeatUps
+        case .syncopated: .syncopatedMute
+        default: nil
+        }
+    }
+
+    /// Whether it has a bar in a meter of `beats`.
+    func plays(beatsPerBar beats: Int) -> Bool {
+        switch self {
+        case .onOne, .own: true
+        case .twoFeel: beats == 4 || beats == 6 || beats == 12
+        case .charleston, .push, .mix, .folk, .downUp, .reggae, .syncopated: beats == 4
+        case .boomChick, .bossa, .stabs, .upAndDown, .rolling, .travis: pattern?.strikes(beatsPerBar: beats) != nil
+        }
+    }
+
+    /// What's heard in a meter of `beats` with this one picked: itself, or On 1.
+    func heard(beatsPerBar beats: Int) -> ChordRhythm { plays(beatsPerBar: beats) ? self : .onOne }
+
+    /// The figure for one bar: Mix draws one from `random`, the others that have one play their own, and the rest, like all of
+    /// them in a meter they have no bar for, On 1.
+    func figure(beatsPerBar beats: Int, random: inout SeededRandom) -> ChordFigure {
+        guard plays(beatsPerBar: beats) else { return .onOne }
+        return self == .mix ? ChordFigure.mixed(random.nextUnit()) : figure ?? .onOne
     }
 }
 
-/// Where one bar's chord is struck, in eighths of a 4/4 bar from its downbeat: 0 is beat 1, 3 the *and*
+/// Where one bar's chord is struck, in halves of a beat from its downbeat. In 4/4 those are eighths: 0 is beat 1, 3 the *and*
 /// of 2, 4 beat 3 and 7 the *and* of 4.
 enum ChordFigure: Equatable, Sendable {
     case onOne, twoFeel, charleston, push
 
     /// The strikes of this bar's chord inside its own bar. Push's first strike comes before the bar,
     /// on the previous bar's *and* of 4 (`anticipates`), except at the start of a play.
-    var strikes: [Int] {
+    func strikes(beatsPerBar beats: Int = 4) -> [Int] {
         switch self {
         case .onOne: [0]
-        case .twoFeel: [0, 4]
+        case .twoFeel: [0, beats]
         case .charleston: [0, 3]
         case .push: [4]
         }

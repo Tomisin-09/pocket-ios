@@ -14,7 +14,7 @@ final class ChordScheduleGuitarTests: XCTestCase {
     private let dMajor = LoopChord(letter: 1)
     private let cMajor = LoopChord(letter: 0)
 
-    private func guitar(_ bars: [LoopChord?], _ rhythm: GuitarRhythm) -> ChordLoop {
+    private func guitar(_ bars: [LoopChord?], _ rhythm: ChordRhythm) -> ChordLoop {
         var loop = ChordLoop(chords: bars, key: 7, rhythm: .twoFeel)
         loop.sound = .guitar
         loop.guitarRhythm = rhythm
@@ -131,30 +131,22 @@ final class ChordScheduleGuitarTests: XCTestCase {
     }
 
     /// A muted strum stops the chord over 60 ms, then each string it crosses gives a choked pick, lasting
-    /// 120 ms. Boom-chick's mutes are on the *ands*, so they go up: the top four, high to low, 7 ms apart,
-    /// the second take 8 ms; the takes alternate.
-    func testBoomChicksMutesStopTheChordAndGoUp() throws {
-        var chords = schedule(guitar([gMajor], .boomChick))
-        chords.pass(beats: beats(bars: 0..<1), reach: open)
-        let first = try XCTUnwrap(strokes(chords)[10_000])
-        XCTAssertEqual(first.map(\.end), Array(repeating: 10_500, count: 6), "the mute on the and of 1")
-        XCTAssertEqual(first.map(\.damp), Array(repeating: 60, count: 6), "over 60 ms")
+    /// 120 ms. Syncopated's is on the *and* of 2, so it goes up: the top four, high to low, 7 ms apart, the
+    /// second take, a bar later, 8 ms.
+    func testSyncopatedsMuteStopsTheChordAndGoesUp() throws {
+        var chords = schedule(guitar([gMajor], .syncopated))
+        chords.pass(beats: beats(bars: 0..<2), reach: open)
+        let before = try XCTUnwrap(strokes(chords)[11_000])
+        XCTAssertEqual(before.map(\.end), Array(repeating: 11_500, count: 6), "the mute on the and of 2")
+        XCTAssertEqual(before.map(\.damp), Array(repeating: 60, count: 6), "over 60 ms")
         let mutes = muted(chords)
-        XCTAssertEqual(mutes.count, 16, "four mutes, four strings each")
-        XCTAssertEqual(mutes.prefix(4).map(\.start), [10_500, 10_507, 10_514, 10_521])
+        XCTAssertEqual(mutes.count, 8, "a mute a bar, four strings each")
+        XCTAssertEqual(mutes.prefix(4).map(\.start), [11_500, 11_507, 11_514, 11_521])
         XCTAssertEqual(mutes.prefix(4).map(\.voice), [0, 1, 2, 3].map { ChordSchedule.Voice.muted($0, take: 0) })
         XCTAssertEqual(mutes.prefix(4).map(\.midi), [67, 59, 55, 50])
         XCTAssertEqual(mutes[4].voice, .muted(0, take: 1), "the next mute is the other take")
-        XCTAssertEqual(mutes[5].start, 11_508, "8 ms apart")
-        XCTAssertEqual(mutes[8].voice, .muted(0, take: 0))
+        XCTAssertEqual(mutes[5].start, 15_508, "8 ms apart")
         XCTAssertTrue(mutes.allSatisfy { $0.end == $0.start + 120 && $0.damp == 1 })
-    }
-
-    /// Syncopated's mute is on the *and* of 2, so it goes up too.
-    func testSyncopatedsMuteGoesUp() {
-        var chords = schedule(guitar([gMajor], .syncopated))
-        chords.pass(beats: beats(bars: 0..<1), reach: open)
-        XCTAssertEqual(muted(chords).map(\.start), [11_500, 11_507, 11_514, 11_521])
     }
 
     /// A muted down, which a mute on a beat would play: every string the shape sounds, low to high, 8 ms
@@ -162,8 +154,8 @@ final class ChordScheduleGuitarTests: XCTestCase {
     func testAMutedDownCrossesEveryStringLowToHigh() {
         var hand = GuitarHand(sampleRate: rate)
         var notes: [ChordSchedule.Note] = []
-        hand.play(.mutedDown, gMajor, at: 1_000, hard: false, notes: &notes)
-        hand.play(.mutedDown, gMajor, at: 2_000, hard: false, notes: &notes)
+        hand.play(ChordStrike(0, .mutedDown), gMajor, at: 1_000, framesPerBeat: 1_000, notes: &notes)
+        hand.play(ChordStrike(1, .mutedDown), gMajor, at: 2_000, framesPerBeat: 1_000, notes: &notes)
         XCTAssertEqual(notes.prefix(6).map(\.start), [1_000, 1_008, 1_016, 1_024, 1_032, 1_040])
         XCTAssertEqual(notes.prefix(6).map(\.midi), [43, 47, 50, 55, 59, 67])
         XCTAssertEqual(notes[6].voice, .muted(5, take: 1))
@@ -248,15 +240,16 @@ final class ChordScheduleGuitarTests: XCTestCase {
         }
         let strings = GuitarBank.make(given(0.5), hard: given(1), sampleRate: rate)
         let bank = ChordsBank(keys: keys, guitar: strings)
-        var chords = schedule(guitar([gMajor], .boomChick))
+        var chords = schedule(guitar([gMajor], .syncopated))
         chords.pass(beats: beats(bars: 0..<1), reach: open)
         let played = chords.voices(bank: bank, engineRate: rate)
         XCTAssertEqual(played.count, chords.notes.count)
         let first = try XCTUnwrap(played.first)
         XCTAssertEqual(first.gain, GuitarBank.noteGain)
-        XCTAssertEqual(first.damp, 60)
+        XCTAssertEqual(first.damp, 25, "struck again")
+        XCTAssertEqual(played.first { $0.start == 11_000 }?.damp, 60, "stopped by the muted strum")
         XCTAssertEqual(first.samples[0], 0.5, "a strum's first, from the medium pick")
-        let mute = try XCTUnwrap(played.last)
+        let mute = try XCTUnwrap(played.first { $0.start == 11_500 })
         XCTAssertEqual(mute.gain, GuitarBank.noteGain * GuitarBank.mutedGain)
         XCTAssertEqual(mute.damp, 1)
         var comp = schedule(guitar([gMajor], .twoFeel))

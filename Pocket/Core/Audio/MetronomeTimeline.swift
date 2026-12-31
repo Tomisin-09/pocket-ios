@@ -118,6 +118,9 @@ struct MetronomeTimeline: Sendable {
     var countInBeats: Range<Int>?
     /// The click is turned off: none of it is queued but a count-in's beats (ADR 0423).
     var clickIsOff = false
+    /// Where a preview ends (ADR 0430 D4), counted as `Heard.beat` is: that beat and those after it are never passed, to
+    /// the click or to the band, so it ends in time whatever the main thread is doing. `nil` plays on.
+    var endBeat: Int?
 
     init(sampleRate: Double, bpm: Int, grid: ClickGrid) {
         self.sampleRate = sampleRate
@@ -211,7 +214,7 @@ struct MetronomeTimeline: Sendable {
             let perTick = current.framesPerTick(sampleRate: sampleRate)
             let sample = origin + MetronomeGrid.frames(next, interval: perTick)
                 + Int64((current.grid.swingDelay(forTick: next) * perTick).rounded())
-            guard sample <= renderSample + horizonFrames else { break }
+            guard sample <= renderSample + horizonFrames, !hasEnded(before: next) else { break }
             if let pending = pendingGrid, next % current.grid.ticksPerBar == 0 {
                 beginSegment(grid: pending, atTick: next, sample: sample)
                 continue
@@ -232,6 +235,10 @@ struct MetronomeTimeline: Sendable {
     /// Whether a tick that sounds is queued, or `clickIsOff` keeps it back.
     private func isClicked(_ tick: Int) -> Bool {
         !clickIsOff || countInBeats?.contains(current.firstBeat + tick / max(1, current.grid.ticksPerBeat)) == true
+    }
+
+    private func hasEnded(before tick: Int) -> Bool {
+        endBeat.map { current.firstBeat + tick / max(1, current.grid.ticksPerBeat) >= $0 } ?? false
     }
 
     /// The first beat of the play stretch still to be filled.

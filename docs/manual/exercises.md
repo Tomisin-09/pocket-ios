@@ -179,7 +179,9 @@ opens on **Click**, and has five pages, or six on a drill the guitar can play no
   as on the metronome. On a drill that marks a key, the loop plays in it, Key reads *the drill's*, and
   moving the drill in **Edit shape** takes the chords with it. A minor drill, such as a minor scale or
   the blues, starts on minor chords, *Am–Dm–Am–Em* in A; every other starts on *A–E–F♯m–D*.
+  **Listen** plays the chords once through at the drill's command tempo, before you start.
 - **Groove**: the drums, and **Fills** on a groove that has one, as on [the metronome](metronome.md#groove).
+  Tap a groove to hear it before you start. Its card says the tempo it suits, and the drill keeps its own.
   Under them, turn the click down on **Mix**, or pick **Downbeat** on the **Click** page.
 - **Notes**: **Play the drill's notes** plays each one on a guitar as the board lights it, at the run's tempo and
   faster as the run speeds up, so you can play along. It's off until you turn it on. A scale, an arpeggio, triads, a

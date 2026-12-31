@@ -44,13 +44,14 @@ final class MetronomeChords {
     /// *Keep in step with the chords* is on; `nil` otherwise.
     var barsInStep: Int? { settings.barsInStep(followingTheDrill: followsDrillChords) }
 
-    /// What plays: the drill's chords while it follows them, with the sound and the rhythm set on the
+    /// What plays: the drill's chords while it follows them, with the sound and the rhythms set on the
     /// page, or the loop of its own.
     var playedLoop: ChordLoop {
         guard followsDrillChords, var followed = drillLoop else { return ownLoop }
         followed.rhythm = settings.loop.rhythm
         followed.sound = settings.loop.sound
         followed.guitarRhythm = settings.loop.guitarRhythm
+        followed.own = settings.loop.own
         return followed
     }
 

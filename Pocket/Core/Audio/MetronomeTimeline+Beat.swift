@@ -29,8 +29,17 @@ extension MetronomeTimeline {
         /// The bar of the chords' loop that begins here, put on a downbeat for the drums by `ChordSchedule.marking`.
         /// `nil` with no chords playing.
         var chords: ChordsBar?
+        /// Where the groove playing puts the three sixteenths between this beat and the next, for the chords, put on by
+        /// `DrumSchedule.marking`. Empty with no drums playing.
+        var offbeats: [Int64] = []
 
         var isDownbeat: Bool { indexInBar == 0 }
+
+        /// Where a chord struck `fourth` fourths of the beat on goes (ADR 0431 D4): with the drums, or by the click's own
+        /// swing with none playing.
+        func sample(ofFourth fourth: Int) -> Int64 {
+            offbeats.indices.contains(fourth - 1) ? offbeats[fourth - 1] : sample(ofPart: fourth, of: 4, swung: true)
+        }
     }
 
     /// Which bar of the chords' loop a bar is: what a fill waits for (ADR 0426 D3).
@@ -55,6 +64,22 @@ extension ChordSchedule {
                   let bar = passed.bar else { return beat }
             var marked = beat
             marked.chords = MetronomeTimeline.ChordsBar(index: bar, count: passed.loop.bars.count)
+            return marked
+        }
+    }
+}
+
+extension DrumSchedule {
+
+    /// `beats`, each saying where the groove that will play on it puts the notes between the beats. The scheduler fills the
+    /// chords first, and a groove waiting to be heard comes in with the next downbeat, so it's asked beat by beat.
+    func marking(_ beats: [MetronomeTimeline.Beat]) -> [MetronomeTimeline.Beat] {
+        var heard = playing ? groove : nil
+        return beats.map { beat in
+            if beat.isDownbeat { heard = nextGroove(after: heard) }
+            guard let heard, heard.fits(beatsPerBar: beat.beatsPerBar) else { return beat }
+            var marked = beat
+            marked.offbeats = heard.offbeats(in: beat)
             return marked
         }
     }
