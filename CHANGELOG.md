@@ -71,6 +71,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Change sharps to flats where you pick names** (ADR 0433). **♯ ♭** is on a puzzle's **Notes** page, the chord picker, a custom chord,
   **Draw your own** and the Chromatic tuner. It's the choice Settings has, so changing it in one place changes it everywhere no key decides.
   **Find the note** can **Mix sharps and flats** too, and asks for C♯ one time and D♭ the next. It's free wherever the screen it's on is.
+- **Find a triad on the neck** (ADR 0434). **Triads** can ask the other way round: *Find G's 2nd inversion*, and you tap its three
+  notes on the D, G and B strings. **Ask for** sets which way, or both, and **Strings** which sets of three. Anywhere you can play it up to
+  fret 12 is right. Rounds you've saved with Triads still ask you to name it, and so does your Puzzles list if you've changed its settings
+  before.
+- **Stay in position** (ADR 0434) is a new puzzle: a progression in a key, on three strings, inside five frets, or six on the A, D and G.
+  Find each chord's triad in turn, and the last one stays on the neck in outline, so you see how little has to move. Then it plays the whole
+  thing. Pick the chords, the keys, the strings, and anywhere on the neck or one spot. On a bass it uses the A, D and G, and so does Triads.
 - **Nineteen grooves to play over** (ADRs 0390, 0425). AB Composer has written eighteen: rock, funk, R&B, boom bap, lo-fi,
   Afrobeats, bossa nova, jazz, blues, a shuffle, a ballad and more. Some go round in two bars, and four have a swing of their own.
   Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page has the ones for the meter you're
@@ -106,9 +113,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   shows what moves on the way from major to each mode.
   They follow your instrument, so a bass gets a bass's neck and its own tips. Name the note's is free, and the others come with their
   puzzles on the plan.
-- **Puzzles** (ADRs 0378, 0379, 0404, 0417, 0418, 0422). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fourteen
-  short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes** and
-  **Triads**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
+- **Puzzles** (ADRs 0378, 0379, 0404, 0417, 0418, 0422, 0434). Home's Learn section has a **Puzzles** tile beside **Toolkit**: fifteen
+  short puzzles in four groups. *Fretboard*: **Name the note**, **Find the note**, **Two notes**,
+  **Triads** and **Stay in position**. *Intervals*: **Hear the gap**, **Chord tones**, **Chord tones by ear** and **Which chord?**.
   *Scales*: **Which scale?**, **Make the mode** and **Finish the scale**.
   *Progressions*: **Numbers in a key**, **Fill the gaps** and **Which progression?**. Pick one, or turn on **Mix** and
   tick a few, pick 10, 15 or 20 questions, and start. The list opens on one puzzle, so nothing you ticked last
@@ -141,7 +148,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   **Try these 4**, beside **Another round**, asks only the ones you missed, straight away.
   Get every one right and the round ends on a big green tick (ADR 0419).
   A finished round goes in the Practice log as **Puzzles**, at most a minute a question. **Name the note** is free;
-  the other thirteen come with the plan.
+  the other fourteen come with the plan.
 - **Saved puzzles** (ADR 0380). A round of puzzles can be kept as an exercise. **Save as exercise**, in
   the Puzzles list's toolbar and under **Another round**, opens **New puzzles**: a name from its puzzles
   (*Two notes*, *Fretboard puzzles*, *Mixed puzzles*), **Change puzzles**, **Questions**, and **Works on**,
@@ -512,7 +519,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   tool you pick, so its hold menu, *Hold to change* and Settings ▸ Practice ▸ **Beside Toolkit** are gone.
   Everything it could open is still in Toolkit.
 - **What's free names the puzzles** (ADR 0378 D9). The plan's sentence, Settings ▸ Your plan and both
-  plan questions in Help & FAQs say that Name the note is free for good and the other thirteen puzzles come
+  plan questions in Help & FAQs say that Name the note is free for good and the other fourteen puzzles come
   with the plan. A puzzle's own wall is titled with the puzzle you tapped, and buying from it ticks that
   puzzle.
 - **While a run plays, one line says what the ramp does next, in place of the staircase** (ADR 0371).

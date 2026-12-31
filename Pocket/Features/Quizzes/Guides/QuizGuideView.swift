@@ -68,6 +68,7 @@ struct QuizGuideView: View {
         case .findTheNote: NoteGuide(player: player, findsIt: true, instrument: instrument, spelling: spelling)
         case .twoNotes: TwoNotesGuide(player: player, instrument: instrument)
         case .triads: TriadsGuide(player: player, instrument: instrument, spelling: spelling)
+        case .stayInPosition: StayInPositionGuide(player: player, instrument: instrument, spelling: spelling)
         case .hearTheGap: HearTheGapGuide(player: player)
         case .chordTones: ChordTonesGuide(player: player, spelling: spelling)
         case .chordTonesByEar: ChordTonesByEarGuide(player: player, spelling: spelling)
@@ -136,7 +137,7 @@ struct QuizGuideSheet: View {
 }
 
 /// How an answer opens its puzzle's guide (ADR 0418 D2): given by the round, and read by the card, so none of the
-/// fourteen pages between them has to pass it on.
+/// pages between them has to pass it on.
 struct QuizGuideOpener {
     let quiz: Quiz
     let open: () -> Void

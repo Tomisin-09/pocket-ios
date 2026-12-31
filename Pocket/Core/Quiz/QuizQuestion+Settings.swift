@@ -16,7 +16,10 @@ extension QuizQuestion {
             question.within(settings.twoNotesIntervals, sameNote: settings.twoNotesSameNote, using: &generator)
                 .map(QuizQuestion.twoNotes)
         case .triads(let question):
-            question.isMinor && settings.triadKinds == .majorOnly ? nil : self
+            question.isIn(settings.triadKinds, asks: settings.triadsAsk, strings: settings.triadStrings) ? self : nil
+        case .stayInPosition(let question):
+            question.isIn(settings.stayChords, keys: settings.stayKeys, strings: settings.stayStrings,
+                          from: settings.stayFrom) ? self : nil
         case .hearTheGap(let question):
             question.within(settings.gapIntervals, plays: settings.gapPlays).map(QuizQuestion.hearTheGap)
         case .chordTones(let question):
@@ -76,6 +79,10 @@ extension QuizQuestion {
         switch (self, last) {
         case (.findTheNote(let mine), .findTheNote(let theirs)):
             return mine.pitchClass == theirs.pitchClass ? 1 : 0
+        case (.triads(let mine), .triads(let theirs)):
+            return mine.isTheSameTriad(as: theirs) ? 1 : 0
+        case (.stayInPosition(let mine), .stayInPosition(let theirs)):
+            return mine.steps == theirs.steps ? 1 : 0
         case (.chordTones(let mine), .chordTones(let theirs)),
              (.chordTonesByEar(let mine), .chordTonesByEar(let theirs)):
             return (mine.root, mine.quality) == (theirs.root, theirs.quality) ? 1 : 0
@@ -154,6 +161,13 @@ extension TwoNotesQuestion {
             if drawn.choices.allSatisfy({ drawn.sound(ofPick: $0) != nil }) { return drawn }
         }
         return nil
+    }
+}
+
+extension TriadQuestion {
+    /// Whether these settings would ask it.
+    func isIn(_ kinds: TriadKinds, asks: TriadsAsk, strings picked: TriadStringSets) -> Bool {
+        (kinds == .majorAndMinor || !isMinor) && asks.ways.contains(asksFor) && picked.on(neck).contains(strings)
     }
 }
 

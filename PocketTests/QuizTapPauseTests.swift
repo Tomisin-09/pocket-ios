@@ -31,7 +31,9 @@ final class QuizTapPauseTests: XCTestCase {
         case .findTheNote(let asked): model.tap(asked.spot ?? asked.places[0])
         case .twoNotes(let asked) where asked.ask == .whichInterval: model.choose(asked.interval)
         case .twoNotes(let asked): model.tap(asked.target)
+        case .triads(let asked) where asked.asksFor == .find: model.tap(asked.places[0][0])
         case .triads(let asked): model.choose(asked.inversion)
+        case .stayInPosition(let asked): model.tap(asked.places(of: 0)[0][0])
         case .hearTheGap(let asked): model.choose(asked.interval)
         case .chordTones(let asked), .chordTonesByEar(let asked): model.choose(asked.tone)
         case .whichChord(let asked): model.choose(asked.quality)
@@ -47,7 +49,7 @@ final class QuizTapPauseTests: XCTestCase {
 
     /// Whether anything the player did shows: an answer, a place found or a gap filled.
     private func isTouched(_ model: QuizRoundModel) -> Bool {
-        model.isAnswered || !model.found.isEmpty || !model.fills.isEmpty
+        model.isAnswered || !model.found.isEmpty || !model.fills.isEmpty || model.stay?.found.isEmpty == false
     }
 
     /// How many phrases a tap plays. Each call to the guitar is numbered, so asking it before and after counts them.
@@ -276,5 +278,31 @@ final class QuizTapPauseTests: XCTestCase {
         XCTAssertEqual(model.strays, [spot(4, 9)])
         model.showTheRest()
         XCTAssertTrue(model.isAnswered)
+    }
+}
+
+// MARK: - Inside a question
+
+extension QuizTapPauseTests {
+    /// A chord found clears the neck for the next one (ADR 0434 D4), where the second tap of a double tap would be a note of a
+    /// chord nobody has read: here the C's own G, which the G chord has too, or its C, which the G chord doesn't.
+    func testAChordFoundLetsTheNextBeReadFirst() {
+        let loop = StayInPositionQuestion(steps: [Numeral.one, .five, .six, .four].map(\.step), tonic: 0,
+                                          isMinor: false, strings: .gbe, lowest: 3)
+        let clock = HandClock()
+        let model = round([.stayInPosition(loop)], clock)
+        clock.pass(350)
+        let chordC = loop.places(of: 0)[0]
+        for spot in chordC { model.tap(spot) }
+        XCTAssertEqual(model.stay?.shapes, [chordC], "a chord's notes can be tapped as fast as you like")
+        XCTAssertEqual(phrases(model) { model.tap(chordC[2]) }, 0, "it cut the chord off")
+        model.tap(chordC[0])
+        XCTAssertEqual(model.stay?.found, [], "it was taken for the next chord")
+        XCTAssertEqual(model.stay?.hasStruck, false)
+        clock.pass(350)
+        model.tap(chordC[2])
+        XCTAssertEqual(model.stay?.found, [chordC[2]])
+        model.tap(chordC[0])
+        XCTAssertEqual(model.stay?.hasStruck, true)
     }
 }

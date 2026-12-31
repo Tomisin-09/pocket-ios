@@ -204,8 +204,8 @@ struct FinishTheScalePage: View {
     }
 }
 
-private extension QuizNeckView.Metrics {
-    /// A scale's shape: four or five frets, so its notes are far enough apart to tap.
+extension QuizNeckView.Metrics {
+    /// A scale's shape, or a spot to find chords in: four to six frets, so its notes are far enough apart to tap.
     static let scale = QuizNeckView.Metrics(rowHeight: 46, dotSize: 30, openWidth: 44)
 }
 

@@ -48,10 +48,18 @@ enum SessionEstimate {
     /// answer. A round has no ramp, so its questions are all there is to price.
     static let secondsPerPuzzleQuestion = 12.0
 
-    /// Whole minutes for one round of `questions`, floored at 1: 10 questions are 2, 15 are 3 and 20 are 4.
-    /// A round ends when its questions do, so this is its length wherever it runs.
-    static func minutes(forQuestions questions: Int) -> Int {
-        minutes(fromSeconds: Double(max(0, questions)) * secondsPerPuzzleQuestion)
+    /// What one of a puzzle's questions costs. Stay in position's is a whole progression: nine to twelve notes to
+    /// find, and then it plays through (ADR 0434 D6).
+    static func secondsPerQuestion(of quiz: Quiz) -> Double {
+        quiz == .stayInPosition ? 30 : secondsPerPuzzleQuestion
+    }
+
+    /// One saved round, in seconds. Its puzzles share its questions evenly, and it ends when they do, so this is its
+    /// length wherever it runs. A round this build can't read is priced at the list's starting length.
+    static func seconds(forRound round: QuizExerciseContent?) -> Double {
+        guard let round else { return Double(QuizRound.startingLength) * secondsPerPuzzleQuestion }
+        let each = round.quizzes.map(secondsPerQuestion(of:)).reduce(0, +) / Double(max(1, round.quizzes.count))
+        return Double(round.length) * each
     }
 
     /// How many rounds fill a block's `minutes`: the nearest count, and at least one. A round can't be fitted

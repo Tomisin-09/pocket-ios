@@ -110,7 +110,11 @@ struct QuizRoundView: View {
             case .nameTheNote(let question): NameTheNotePage(model: model, question: question, isBack: item.isBack)
             case .findTheNote(let question): FindTheNotePage(model: model, question: question, isBack: item.isBack)
             case .twoNotes(let question): TwoNotesPage(model: model, question: question, isBack: item.isBack)
+            case .triads(let question) where question.asksFor == .find:
+                FindTheTriadPage(model: model, question: question, isBack: item.isBack)
             case .triads(let question): TriadsPage(model: model, question: question, isBack: item.isBack)
+            case .stayInPosition(let question):
+                StayInPositionPage(model: model, question: question, isBack: item.isBack)
             case .hearTheGap(let question): HearTheGapPage(model: model, question: question, isBack: item.isBack)
             case .chordTones(let question):
                 ChordTonesPage(model: model, question: question, byEar: false, isBack: item.isBack)

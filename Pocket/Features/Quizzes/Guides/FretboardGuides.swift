@@ -161,3 +161,52 @@ struct TriadsGuide: View {
         return dots
     }
 }
+
+/// Stay in position's guide (ADR 0434 D5): four chords in one spot, the one tapped lit and the one before it outlined.
+struct StayInPositionGuide: View {
+    let player: QuizGuidePlayer
+    let instrument: Instrument
+    let spelling: NoteSpelling
+    /// The second chord to start with, so there's one before it to move from.
+    @State private var place = 1
+
+    var body: some View {
+        let question = QuizGuideShapes.position(on: instrument), neck = question.neck
+        QuizGuideNeck(neck: neck, frets: question.frets, dots: dots(question),
+                      muted: Set(neck.strings).subtracting(question.light.strings))
+        QuizGuideCaption(caption: QuizCopy.caption(question, place: place, preference: spelling),
+                         others: question.steps.indices.map {
+                             QuizCopy.caption(question, place: $0, preference: spelling)
+                         })
+        QuizGuideGrid(columns: question.steps.count) {
+            ForEach(question.steps.indices, id: \.self) { index in
+                let name = QuizCopy.chord(index, of: question, preference: spelling), isChosen = index == place
+                QuizGuideChoice(name: "chord.\(index)", isChosen: isChosen,
+                                spoken: "\(question.steps[index].numeral), \(name)") {
+                    place = index
+                    if let notes = question.places(of: index).first { player.play(question.strum(notes)) }
+                } label: {
+                    QuizGuideWords(name: question.steps[index].numeral, line: name, isChosen: isChosen)
+                }
+            }
+        }
+        QuizPlayLabelButton(title: QuizCopy.hearAllFour) { player.play(question.sound) }
+            .padding(.top, 2)
+    }
+
+    private func dots(_ question: StayInPositionQuestion) -> [NeckSpot: QuizNeckView.Dot] {
+        var dots: [NeckSpot: QuizNeckView.Dot] = [:]
+        if place > 0 {
+            let before = QuizCopy.chord(place - 1, of: question, preference: spelling)
+            for spot in question.places(of: place - 1).first ?? [] {
+                dots[spot] = .init(style: .left, spoken: "from \(before)")
+            }
+        }
+        for spot in question.places(of: place).first ?? [] {
+            let tone = question.tone(of: spot, in: place) ?? .root
+            dots[spot] = .init(style: tone == .root ? .focus : .note, square: tone == .root, text: QuizCopy.mark(tone),
+                               spoken: QuizCopy.spoken(tone))
+        }
+        return dots
+    }
+}

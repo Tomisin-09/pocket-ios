@@ -32,6 +32,8 @@
   Hear the gap: its intervals play. The rest are still open.
 - **Amended by:** ADR 0433 (2026-12-31) — **D1**: the *Notes* page changes sharps to flats and back. **D4**: *Find the note* can mix
   them, and then C♯ and D♭ are two questions.
+- **Amended by:** ADR 0434 (2026-12-31) — **D7**: the other fourteen puzzles are the plan. *Triads* and *Stay in position* borrow D4's taps, its
+  count and its *Show the rest*.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when

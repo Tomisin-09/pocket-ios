@@ -2,7 +2,7 @@ import Foundation
 
 /// What the puzzles say (ADR 0378, ADR 0379): each puzzle's name and the value line its row reads (D3, 0258),
 /// the sheets' choices, and the names a round gives notes, intervals and strings. Pure, so the words are
-/// tested where they're made. A round's titles and answers are in `QuizCopy+Answers`, `+Notes` and
+/// tested where they're made. A round's titles and answers are in `QuizCopy+Answers`, `+Notes`, `+Triads` and
 /// `+Chords`, the scale puzzles' in `+Scales`, the options' words in `+Options`, the end screen's lines in
 /// `+Round`.
 enum QuizCopy {
@@ -13,6 +13,7 @@ enum QuizCopy {
         case .findTheNote: "Find the note"
         case .twoNotes: "Two notes"
         case .triads: "Triads"
+        case .stayInPosition: "Stay in position"
         case .hearTheGap: "Hear the gap"
         case .chordTones: "Chord tones"
         case .chordTonesByEar: "Chord tones by ear"
@@ -51,7 +52,8 @@ enum QuizCopy {
                          preference: preference)
         case .twoNotes:
             return intervals(settings.twoNotesIntervals, sameNote: settings.twoNotesSameNote, picks: twoNotesPicks)
-        case .triads: return label(settings.triadKinds)
+        case .triads: return value(triads: settings, on: .of(instrument))
+        case .stayInPosition: return value(stay: settings, on: .of(instrument))
         case .hearTheGap:
             return intervals(settings.gapIntervals, picks: gapPicks) + ", " + valueWord(settings.gapPlays)
         case .chordTones: return label(settings.chordToneKinds)

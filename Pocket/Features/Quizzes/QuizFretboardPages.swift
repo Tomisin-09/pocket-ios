@@ -156,7 +156,8 @@ struct TwoNotesPage: View {
 }
 
 /// Triads (D2): three notes on three strings, the chord's name above them, and which inversion it is. The
-/// answer marks each note's part, the root a square, and rings the lowest, which decides it.
+/// answer marks each note's part, the root a square, and rings the lowest, which decides it. The other way round
+/// it's `FindTheTriadPage`.
 struct TriadsPage: View {
     let model: QuizRoundModel
     let question: TriadQuestion
@@ -182,7 +183,8 @@ struct TriadsPage: View {
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
                                next: { model.next(in: context, pageMoved: $0) },
                                extra: {
-                                   QuizToneTiles(tiles: tiles, caption: QuizCopy.lowToHigh,
+                                   QuizToneTiles(tiles: question.tiles(preference: model.spelling),
+                                                 caption: QuizCopy.lowToHigh,
                                                  play: { model.hearTile($0) })
                                })
                 .padding(.horizontal, 16)
@@ -206,13 +208,6 @@ struct TriadsPage: View {
 
     private func noteName(_ tone: ChordTone) -> String {
         QuizCopy.note(of: tone, root: question.root, minor: question.isMinor, preference: model.spelling)
-    }
-
-    private var tiles: [QuizToneTiles.Tile] {
-        zip(question.tones.indices, question.tones).map { index, tone in
-            QuizToneTiles.Tile(id: index, note: noteName(tone), mark: QuizCopy.mark(tone),
-                               spoken: QuizCopy.spoken(tone), isAnswer: index == 0)
-        }
     }
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {

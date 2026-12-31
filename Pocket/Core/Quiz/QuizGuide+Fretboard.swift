@@ -112,6 +112,9 @@ extension QuizGuide {
                 Tip(title: "Or name the lowest note",
                     text: "The root at the bottom is root position, the 3rd is 1st inversion and the 5th is 2nd "
                         + "inversion."),
+                Tip(title: "Finding one?",
+                    text: "Put the root on the string its inversion has it on. The other two notes are within three "
+                        + "frets of it."),
                 shapes
             ],
             heading: "See all three",
@@ -122,4 +125,28 @@ extension QuizGuide {
                     + "they are."
             ])
     }
+
+    // MARK: - Stay in position
+
+    /// The same on a guitar and a bass: it's about three neighbouring strings, whichever they are.
+    static let stayInPosition = QuizGuide(
+        tips: [
+            Tip(title: "Go up in order",
+                text: "Find one note of the chord. The next string up has the next one: root, 3rd, 5th, then the root "
+                    + "again."),
+            Tip(title: "Keep what they share",
+                text: "The I shares one note with the IV and one with the V, and two with the vi. Look there first."),
+            Tip(title: "Look close by",
+                text: "The last chord stays on the neck as outlines. On each string, the next note is usually there or "
+                    + "within two frets."),
+            Tip(title: "A right note, but no mark?",
+                text: "It's in the chord, but not in a shape you can finish here. Look for the chord's other notes.")
+        ],
+        heading: "See how little moves",
+        why: [
+            "On three strings a chord has three shapes, one for each inversion, one after another up the neck. So "
+                + "wherever your hand is, one of them is close.",
+            "It sounds smoother too: notes two chords share can often stay where they are, and the others usually have "
+                + "only a fret or two to go."
+        ])
 }

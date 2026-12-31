@@ -19,19 +19,57 @@ struct QuizChordSlots: View {
 
     let slots: [Slot]
     let lit: Int?
+    /// One under another, each with its name beside it: next to a neck on a short window, which has the width and not the
+    /// height (ADR 0434 D4).
+    var isColumn = false
+    /// Over a neck that has closed up as far as it can: the chords are less tall too.
+    var closesUp = false
+
+    @Environment(\.quizTallestRow) private var tallestRow
+
+    private var height: CGFloat {
+        if isColumn { return 46 }
+        return closesUp && (tallestRow ?? QuizNeckView.Metrics.tallestRow) < 36 ? 48 : 64
+    }
 
     var body: some View {
+        if isColumn {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(slots) { slot in
+                    HStack(spacing: 8) {
+                        button(slot).frame(width: 58)
+                        name(slot.under ?? "").frame(width: 44, alignment: .leading)
+                    }
+                }
+            }
+        } else {
+            row
+        }
+    }
+
+    private func button(_ slot: Slot) -> some View {
+        Button(action: slot.action) { face(slot) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(slot.spoken)
+            .accessibilityIdentifier(UITestHooks.quizSlot(slot.id))
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text)
+            .font(.futura(.footnote))
+            .foregroundStyle(PocketColor.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityHidden(true)
+    }
+
+    private var row: some View {
         HStack(alignment: .top, spacing: 10) {
             ForEach(slots) { slot in
                 VStack(spacing: 4) {
-                    Button(action: slot.action) { face(slot) }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(slot.spoken)
-                        .accessibilityIdentifier(UITestHooks.quizSlot(slot.id))
+                    button(slot)
                     VStack(spacing: 2) {
-                        Text(slot.under ?? " ")
-                            .font(.futura(.footnote))
-                            .foregroundStyle(PocketColor.textPrimary)
+                        name(slot.under ?? " ")
                         if let picked = slot.picked {
                             Text(picked)
                                 .font(.futura(.footnote))
@@ -57,7 +95,7 @@ struct QuizChordSlots: View {
             .minimumScaleFactor(0.6)
             .foregroundStyle(slot.colour == nil ? PocketColor.textSecondary : PocketColor.chordInk)
             .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .frame(maxWidth: .infinity, minHeight: height)
             .background(shape.fill(slot.colour ?? Color.clear))
             .overlay { border(slot, shape) }
             .overlay {

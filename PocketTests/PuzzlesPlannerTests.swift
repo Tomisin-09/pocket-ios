@@ -32,11 +32,23 @@ final class PuzzlesPlannerTests: XCTestCase {
 
     // MARK: - Priced by its questions
 
+    /// How many minutes a round of 10, 15 and 20 questions is taken to last.
+    private func minutes(of quizzes: Set<Quiz>) -> [Int] {
+        [10, 15, 20].map { PracticePlanner.puzzlesRoundMinutes(for: puzzles(quizzes, length: $0)) }
+    }
+
     func testARoundIsPricedByItsQuestions() {
-        XCTAssertEqual(SessionEstimate.minutes(forQuestions: 10), 2)
-        XCTAssertEqual(SessionEstimate.minutes(forQuestions: 15), 3)
-        XCTAssertEqual(SessionEstimate.minutes(forQuestions: 20), 4)
-        XCTAssertEqual(SessionEstimate.minutes(forQuestions: 0), 1, "a block never reads as 0 min")
+        XCTAssertEqual(minutes(of: [.nameTheNote]), [2, 3, 4])
+        XCTAssertEqual(SessionEstimate.minutes(fromSeconds: 0), 1, "a block never reads as 0 min")
+    }
+
+    /// A question of Stay in position is a whole progression, at about 30 seconds. Mixed with another puzzle, each has
+    /// half the questions.
+    func testStayInPositionTakesLongerThanTheRest() {
+        XCTAssertEqual(minutes(of: [.stayInPosition]), [5, 8, 10])
+        XCTAssertEqual(SessionEstimate.seconds(forRound: puzzles([.stayInPosition, .triads], length: 10).quizContent),
+                       210)
+        XCTAssertEqual(Quiz.allCases.filter { SessionEstimate.secondsPerQuestion(of: $0) != 12 }, [.stayInPosition])
     }
 
     func testASavedRoundIsPricedByItsQuestionsNotARamp() {

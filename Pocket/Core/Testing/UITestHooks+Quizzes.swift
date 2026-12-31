@@ -15,6 +15,9 @@ extension UITestHooks {
     static func quizIntervalChip(_ semitones: Int) -> String { "quizzes.interval.\(semitones)" }
     static func quizKindPick(_ kind: String) -> String { "quizzes.kind.\(kind)" }
     static func quizScalePick(_ scale: String) -> String { "quizzes.scale.\(scale)" }
+    /// Triads' and Stay in position's strings, by the set's raw value, and where Stay in position asks: `any` or `one`.
+    static func quizStringsPick(_ set: String) -> String { "quizzes.strings.\(set)" }
+    static func quizSpot(_ spot: String) -> String { "quizzes.spot.\(spot)" }
     /// A tile under an answer, by its place: a chord tone, or a Triads note.
     static func quizTile(_ index: Int) -> String { "quiz.tile.\(index)" }
     /// A round: its close button, counter, *Full screen* (ADR 0404 D7), title, *From an earlier round*, big play button

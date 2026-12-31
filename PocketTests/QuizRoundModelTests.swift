@@ -76,7 +76,7 @@ final class QuizRoundModelTests: XCTestCase {
         XCTAssertTrue(MissedQuizKeeper.kept(in: context).isEmpty, "two missed, but the round never ended")
     }
 
-    /// Fourteen puzzles don't fit in ten questions, and the end says how many came up.
+    /// Fifteen puzzles don't fit in ten questions, and the end says how many came up.
     func testTheEndCountsThePuzzlesThatCameUp() {
         let model = QuizRoundModel(items: [QuizRound.Item(question: .nameTheNote(question(3)), isBack: false)],
                                    quizzes: [.nameTheNote, .triads], settings: QuizSettings(), spelling: .sharps,
@@ -185,7 +185,7 @@ final class QuizRoundModelTests: XCTestCase {
         let model = round([3], at: start), note = GuitarPhrase.note(NeckSpot(string: 0, fret: 0))
         func playChords() -> QuizGuitar.Heard {
             let before = model.guitar.play(note)
-            model.play(note, chords: 3)
+            model.play(note, chords: [0, 1, 2])
             return QuizGuitar.Heard(play: before + 1, startsAt: .now)
         }
         model.light(from: playChords())

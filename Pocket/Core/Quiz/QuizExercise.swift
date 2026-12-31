@@ -73,7 +73,7 @@ extension Quiz {
         switch self {
         case .nameTheNote, .findTheNote: ["know.notes"]
         case .twoNotes: ["know.intervals"]
-        case .triads, .chordTones: ["know.chord-construction"]
+        case .triads, .stayInPosition, .chordTones: ["know.chord-construction"]
         case .hearTheGap: ["ear.relative-pitch", "know.intervals"]
         case .chordTonesByEar, .whichChord: ["ear.relative-pitch", "know.chord-construction"]
         case .whichScale: ["ear.relative-pitch", "scale.modes"]

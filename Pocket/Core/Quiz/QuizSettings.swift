@@ -10,7 +10,16 @@ struct QuizSettings: Equatable, Sendable {
     /// Two notes: every interval to start, and the same note, which has a chip of its own (ADR 0404 D4).
     var twoNotesIntervals: IntervalSet = .all
     var twoNotesSameNote = true
+    /// Triads: which kinds, which way it asks, and on which strings (ADR 0434 D1).
     var triadKinds: TriadKinds = .majorAndMinor
+    var triadsAsk: TriadsAsk = .both
+    var triadStrings: TriadStringSets = .all
+    /// Stay in position (ADR 0434 D3): the chords of its progressions, the keys, the three strings, and the spot's lowest
+    /// fret, or `nil` for anywhere.
+    var stayChords: FillChords = .common
+    var stayKeys: NumberKeys = .common
+    var stayStrings: TriadStrings = .gbe
+    var stayFrom: Int?
     /// Hear the gap: 3rds, 5ths and the octave to start, played both ways.
     var gapIntervals: IntervalSet = .thirdsFifthsAndOctave
     var gapPlays: GapPlays = .both

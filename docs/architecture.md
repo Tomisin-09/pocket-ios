@@ -621,8 +621,8 @@ still sounding goes on and only its end moves, so one scale after another is hea
 thread before the phrase is placed. The guitar keeps the last one: all that one question plays is on one root, and the next
 question's is made for it. `QuizDroneRenderTests` renders it all offline, on every root, and measures it against the notes.
 
-**The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404, 0422). `Core/Quiz` is pure and Foundation-only. It holds the
-fourteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
+**The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404, 0422, 0434). `Core/Quiz` is pure and Foundation-only. It holds the
+fifteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
 The screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
@@ -651,6 +651,11 @@ The screens are slice 3's, below.
   what it becomes. Where one note changes a tap answers. Where several do, each is found, into the same `found` and `strays` that Find
   the note's *Every place* and Finish the scale count with. `FinishTheScaleQuestion.own(_:)` is the note that makes a mode what it is,
   left out before any other (0422 D3).
+- **A shape to find is a `ShapeHunt`** (0434): every place it can be played, the notes tapped so far, and what a tap was, found, struck or
+  the last one. *Triads* asked the other way round is one hunt over the three lit strings (`TriadQuestion.asksFor`, `places`), and Stay in
+  position is a `StayHunt`, one after another inside a spot (`StayInPositionQuestion.frets(from:on:)`, five frets, or six on A-D-G). Its shapes
+  come from `TriadShapes.fitting`, 0313's own, and it's asked only where every chord has one there. `QuizFindTriadTests` and
+  `QuizStayInPositionTests` walk every shape, key, set of strings and spot a round can ask.
 - **A round keeps to its settings** (0404 D1). `QuizQuestion.within(_:using:)` gives a kept question as the
   settings would ask it now, or `nil`, and then it waits. `isTheSame(as:)` is what makes it one question however it
   was asked, so answering it once clears it. `QuizSettingsKeptTests` draws every quiz under four sets of settings
@@ -724,7 +729,7 @@ next `play` opens it again, as it does where iOS wouldn't start it.
 **A puzzle's guide** (ADR 0418). `QuizGuide.of(_:on:)` is its words, pure: tips, a heading for what's shown, and why. What's
 shown and played is `QuizGuideShapes` and the small types beside it (`GuideInterval`, `GuideNote`, `GuideKey`, `GuideMove`,
 `GuideProgression`), each built from the puzzle's own question, shape or sound, so a guide can't drift from what's asked.
-- **`QuizGuideView`** is one page for all fourteen, with a view for what each shows. `QuizSettingsSheet` pushes it.
+- **`QuizGuideView`** is one page for all fifteen, with a view for what each shows. `QuizSettingsSheet` pushes it.
   `QuizRoundView` puts a `QuizGuideOpener` in the environment, which `QuizAnswerCard` reads, and presents `QuizGuideSheet` from
   its root, having hushed the round (`QuizRoundModel.hush`).
 - **`QuizGuidePlayer`** plays a phrase and lights its steps from `QuizGuitar.heard(_:)`, as the round lights a progression. Over
@@ -736,7 +741,7 @@ on 0065 T3's `flashcard` kind, and its round (`QuizExerciseContent`) is the temp
 model and no migration. The backup and a shared file carry it as they carry every payload, as nested JSON
 in `ExerciseRecord.template`. `setQuizContent` writes the round and its skills (`Quiz.skills`) together,
 and leaves alone a round this build reads only in part (`quizContentIsReadInPart`). The planner prices a
-round by its questions rather than a ramp (`SessionEstimate.minutes(forQuestions:)`, about 12 s each),
+round by its questions rather than a ramp (`SessionEstimate.seconds(forRound:)`, about 12 s each, and 30 for *Stay in position*),
 fills a generated block's share with rounds as reps (`rounds(toFill:roundMinutes:)`), and counts it as
 away work without a flag (`Exercise.declaresAwayFromInstrument`). A goal skill only a puzzle serves gets
 `SkillAssociation.Fix.savePuzzles`, which opens New puzzles on that puzzle.

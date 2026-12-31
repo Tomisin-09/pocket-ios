@@ -144,6 +144,7 @@ struct QuizAsked: Sendable {
     var findTheNote: [FindTheNoteQuestion] = []
     var twoNotes: [TwoNotesQuestion] = []
     var triads: [TriadQuestion] = []
+    var stayInPosition: [StayInPositionQuestion] = []
     var gap: GapQuestion?
     var chordTones: [ChordToneQuestion] = []
     var chordTonesByEar: [ChordToneQuestion] = []
@@ -162,6 +163,7 @@ struct QuizAsked: Sendable {
         case .findTheNote(let asked): findTheNote.append(asked)
         case .twoNotes(let asked): twoNotes.append(asked)
         case .triads(let asked): triads.append(asked)
+        case .stayInPosition(let asked): stayInPosition.append(asked)
         case .hearTheGap(let asked): gap = asked
         case .chordTones(let asked): chordTones.append(asked)
         case .chordTonesByEar(let asked): chordTonesByEar.append(asked)
@@ -192,7 +194,12 @@ enum QuizMaker {
             .twoNotes(.make(intervals: settings.twoNotesIntervals, sameNote: settings.twoNotesSameNote,
                             on: instrument, asked: asked.twoNotes, using: &generator))
         case .triads:
-            .triads(.make(kinds: settings.triadKinds, on: instrument, asked: asked.triads, using: &generator))
+            .triads(.make(kinds: settings.triadKinds, asks: settings.triadsAsk, strings: settings.triadStrings,
+                          on: instrument, asked: asked.triads, using: &generator))
+        case .stayInPosition:
+            .stayInPosition(.make(chords: settings.stayChords, keys: settings.stayKeys, strings: settings.stayStrings,
+                                  from: settings.stayFrom, on: instrument, asked: asked.stayInPosition,
+                                  using: &generator))
         case .hearTheGap:
             .hearTheGap(.make(intervals: settings.gapIntervals, plays: settings.gapPlays, previous: asked.gap,
                               using: &generator))

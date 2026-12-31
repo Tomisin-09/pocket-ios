@@ -29,6 +29,13 @@ enum QuizGuideShapes {
         }
     }
 
+    /// The four-chord loop in C, in the frets a hand covers from the 3rd: Stay in position's guide.
+    static func position(on instrument: Instrument) -> StayInPositionQuestion {
+        StayInPositionQuestion(steps: [Numeral.one, .five, .six, .four].map(\.step), tonic: 0, isMinor: false,
+                               strings: TriadStrings.on(.of(instrument)).first ?? .adg,
+                               lowest: StayInPositionQuestion.firstSpot, instrument: instrument)
+    }
+
     /// The strings none of them is on, to cross out. From their notes: a set's own numbers are a guitar's strings.
     static func unplayed(by triads: [TriadQuestion], on neck: QuizNeck) -> Set<Int> {
         Set(neck.strings).subtracting(triads.flatMap(\.notes).map(\.string))
