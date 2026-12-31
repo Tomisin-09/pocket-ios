@@ -61,6 +61,8 @@ struct PocketApp: App {
             // And the editors' Names switch (ADR 0336 D7): a test that turns names off would leave every
             // later test's neck, and the editors' figures, without them.
             AppSettings.resetNeckNames()
+            // And sharps or flats (ADR 0433), which a test can now change from five screens.
+            AppSettings.resetAccidentals()
             // And Draw your own's guide (ADR 0337 D6), for the same reason: it opens on the last one picked.
             AppSettings.resetDrawGuide()
             // And Repeat in Name the notes (ADR 0373 D1): a test that turns it on would leave every later

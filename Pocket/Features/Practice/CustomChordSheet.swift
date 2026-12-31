@@ -27,6 +27,7 @@ struct CustomChordSheet: View {
     var instrument: Instrument = .guitar
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Last voicing handed to `onSave`, so the button reads "Saved" until the shape changes.
     @State private var lastSaved: ChordVoicing?
@@ -77,17 +78,21 @@ struct CustomChordSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 22) {
-                titleRow
-                board
-                identifier
-                nameField
-                saveButton
-                hint
-                Spacer(minLength: 0)
+            // It scrolls once it's taller than the screen: under a chord with a name on the smallest iPhone, and with large text.
+            ScrollView {
+                VStack(spacing: 22) {
+                    titleRow
+                    board
+                    identifier
+                    nameField
+                    saveButton
+                    hint
+                }
+                .padding()
+                .readableWidthExceptTurnedPhone()
             }
-            .padding()
-            .readableWidthExceptTurnedPhone()
+            .scrollsPastItsButtons()
+            .scrollBounceBehavior(.basedOnSize)
             .navigationTitle("Custom chord")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -110,16 +115,39 @@ struct CustomChordSheet: View {
 
     // MARK: - Title + Display (the live name, plus the label toggle like the scale boards)
 
-    private var titleRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 16) {
-            Text(trimmedName.isEmpty ? "New chord" : trimmedName)
-                .font(.futura(.title2, weight: .semibold))
-                .foregroundStyle(trimmedName.isEmpty ? PocketColor.textSecondary : PocketColor.textPrimary)
-            Spacer()
-            hearButton
-            displayMenu
+    /// Text larger than usual puts what's beside the name under it: from the first size up, the three would leave *New chord*
+    /// too little room on a narrow phone (ADR 0433 D2).
+    @ViewBuilder private var titleRow: some View {
+        if typeSize >= .xLarge {
+            VStack(alignment: .leading, spacing: 8) {
+                title
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { hearButton; displayMenu; accidentals }
+                    VStack(alignment: .leading, spacing: 8) { hearButton; displayMenu; accidentals }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                title
+                Spacer(minLength: 0)
+                hearButton
+                displayMenu
+                accidentals
+            }
         }
     }
+
+    /// *New chord* keeps to one line, a little smaller on a narrow phone. A name you give it can take two.
+    private var title: some View {
+        Text(trimmedName.isEmpty ? "New chord" : trimmedName)
+            .font(.futura(.title2, weight: .semibold))
+            .foregroundStyle(trimmedName.isEmpty ? PocketColor.textSecondary : PocketColor.textPrimary)
+            .lineLimit(trimmedName.isEmpty ? 1 : 2)
+            .minimumScaleFactor(0.75)
+    }
+
+    private var accidentals: some View { AccidentalSwitch(place: .practice) }
 
     /// Sound the shape as it's being built (ADR 0097 Slice 2) — strummed on the recorded guitar (ADR 0381),
     /// a bass shape as a block chord through the shared `ToneEngine` — gated only on a *soundable* voicing
@@ -216,7 +244,7 @@ private extension CustomChordSheet {
                     .font(.futura(.subheadline, weight: .semibold))
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedInSheet)
             .tint(PocketColor.practice)
             .disabled(!canInsert || isSaved)
         }

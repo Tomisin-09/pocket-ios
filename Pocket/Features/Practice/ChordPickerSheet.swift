@@ -251,6 +251,7 @@ struct ChordPickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+                AccidentalToolbarItem(place: .practice)
             }
         }
         .tint(PocketColor.practice)

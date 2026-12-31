@@ -43,6 +43,9 @@ struct NoteOptions: Equatable, Sendable {
     var slowComesBack = false
     /// Find the note: one string's place, every place the note is, or both.
     var asksFor: AskFor = .oneString
+    /// Find the note: a note with two names is asked by one and then the other, C♯ one time and D♭ the next (ADR 0433
+    /// D4). `asksByBothNames` says whether that comes up.
+    var mixesNames = false
 
     /// The fewest frets the player's own range covers, and the frets it can reach.
     static let fewestOwnFrets = 3
@@ -72,13 +75,12 @@ struct NoteOptions: Equatable, Sendable {
         setStrings(strings)
     }
 
-    /// Whether the notes, frets and strings are a preset's; the key, the own range and the two switches
-    /// don't count.
+    /// Whether the notes, frets and strings are a preset's; the key, the own range and the switches don't count.
     func matches(_ preset: NoteOptions) -> Bool {
         notes == preset.notes && frets == preset.frets && strings == preset.strings
     }
 
-    /// A preset's notes, frets and strings, keeping the key, the own range and the two switches.
+    /// A preset's notes, frets and strings, keeping the key, the own range and the switches.
     mutating func apply(_ preset: NoteOptions) {
         notes = preset.notes
         frets = preset.frets
@@ -97,6 +99,12 @@ struct NoteOptions: Equatable, Sendable {
         case .key: Self.majorScale.map { (key + $0) % 12 }
         }
     }
+
+    /// Whether the notes asked have two names each to mix: not the naturals, which have one, nor a key's, which the key
+    /// names.
+    var hasNamesToMix: Bool { notes == .all || notes == .sharpsAndFlats }
+    /// Whether a note is asked by one of its names and then the other.
+    var asksByBothNames: Bool { mixesNames && hasNamesToMix }
 
     /// A major key's degrees, in semitones above its tonic.
     static let majorScale = [0, 2, 4, 5, 7, 9, 11]
@@ -184,7 +192,7 @@ struct NoteOptions: Equatable, Sendable {
 /// Each option decodes on its own, so a value from a later build leaves that one where it starts.
 extension NoteOptions: Codable {
     private enum CodingKeys: String, CodingKey {
-        case notes, key, frets, low, high, strings, slowComesBack, asksFor
+        case notes, key, frets, low, high, strings, slowComesBack, asksFor, mixesNames
         /// Whether Find the note asked for every place, before it could ask both ways (ADR 0404 D3). Still
         /// written, for the builds that read it.
         case everyPlace
@@ -202,6 +210,7 @@ extension NoteOptions: Codable {
         if let strings: [Int] = container.forgiving(.strings) { setStrings(Set(strings)) }
         slowComesBack = container.forgiving(.slowComesBack) ?? slowComesBack
         asksFor = container.forgiving(.asksFor) ?? (container.forgiving(.everyPlace) == true ? .everyPlace : asksFor)
+        mixesNames = container.forgiving(.mixesNames) ?? mixesNames
     }
 
     func encode(to encoder: Encoder) throws {
@@ -215,6 +224,8 @@ extension NoteOptions: Codable {
         try container.encode(slowComesBack, forKey: .slowComesBack)
         try container.encode(asksFor, forKey: .asksFor)
         try container.encode(asksFor == .everyPlace, forKey: .everyPlace)
+        // Only when it's on: a build from before it takes a key it doesn't know for a round it can't edit.
+        if mixesNames { try container.encode(mixesNames, forKey: .mixesNames) }
     }
 }
 

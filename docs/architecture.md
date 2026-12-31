@@ -25,7 +25,8 @@
 │                These styles (.plainInSheet and its three twins, or .inSheet(_:) round one of ours) ask the page
 │                first, whose scroll view has scrollsPastItsButtons(): a press while a finger scrolls it, or as it
 │                lifts, isn't one. Each does nothing without the other, and both do nothing outside a sheet. Two lint
-│                rules ask for them (ADRs 0430 D5, 0432)
+│                rules ask for them (ADRs 0430 D5, 0432) · AccidentalSwitch (♯ | ♭, the one preference of
+│                ADR 0123, changed where names are picked, ADR 0433)
 ├─────────────────────────────────────────────────────────┤
 │ Core
 │   Audio    — AVAudioEngine + TimeStretcher (the one owner of the time-effect AU, its rate and its
@@ -632,7 +633,8 @@ The screens are slice 3's, below.
   with four presets. `places(on:)` is every spot they cover; `askedPlaces(on:)` widens the frets to the
   whole neck where those hold none of the notes, so a question can always be asked. Strings are kept
   counted from the lowest, so a bass reads the same options on its four. Slice 3's one setting,
-  `NoteRange`, is only read now, as the same options, from a stored list or a kept question.
+  `NoteRange`, is only read now, as the same options, from a stored list or a kept question. With `mixesNames` on
+  (ADR 0433 D4) a Find the note question carries the way it's spelled, and `asksTheSame(as:)` takes C♯ and D♭ for two.
 - **`NeckRoute` is the way to a place** (0379 D2): from a landmark (an open string, fret 12, or a dot at
   3, 5, 7 or 9 on the low E, the A or the high E) by at most one shape and one fret. `QuizRouteTests`
   walks every place on both necks and checks each claim against the notes' MIDI.

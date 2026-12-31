@@ -133,7 +133,7 @@ final class ReadablePageTests: XCTestCase {
         try await fillsTheColumn(ReferenceSourceView(anchor: reference.uid), "A reference")
         try await fillsTheColumn(GlossaryView(), "Glossary")
         try await fillsTheColumn(FAQView(), "Help & FAQs")
-        try await fillsTheColumn(CustomChordSheet(onInsert: { _ in }), "Building a chord", scrolls: false)
+        try await fillsTheColumn(CustomChordSheet(onInsert: { _ in }), "Building a chord")
     }
 
     func testSettingsPages() async throws {

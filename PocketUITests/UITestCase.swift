@@ -382,12 +382,12 @@ class UITestCase: XCTestCase {
     }
 
     /// Tap a template row by identifier. The library behind the sheet has its own rows labelled
-    /// "Scales" and "Chords", and a label query happily matches those covered ones instead.
+    /// "Scales" and "Chords", and a label query happily matches those covered ones instead. On an SE the last few aren't
+    /// drawn until the list is scrolled.
     @MainActor
     func chooseTemplate(_ rawValue: String, in app: XCUIApplication) {
         let row = app.buttons["template.\(rawValue)"]
-        XCTAssertTrue(row.waitForExistence(timeout: Self.uiTimeout), "\(rawValue) template row missing")
-        XCTAssertTrue(scrollIntoView(row, in: app), "\(rawValue) template row not reachable by scrolling")
+        XCTAssertTrue(findByScrolling(row, in: app), "\(rawValue) template row missing, or not reachable by scrolling")
         row.tap()
     }
 }

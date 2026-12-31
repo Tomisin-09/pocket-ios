@@ -30,6 +30,8 @@
   thirteen puzzles are the plan. The options (D1), the ways (D2), the rest of the slow answers (D3) and what's left stand.
 - **Amended by:** ADR 0417 (2026-12-27) — **Open**: *The eight earlier puzzles' choices playing after the answer* is decided for
   Hear the gap: its intervals play. The rest are still open.
+- **Amended by:** ADR 0433 (2026-12-31) — **D1**: the *Notes* page changes sharps to flats and back. **D4**: *Find the note* can mix
+  them, and then C♯ and D♭ are two questions.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when

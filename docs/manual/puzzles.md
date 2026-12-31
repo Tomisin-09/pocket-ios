@@ -103,7 +103,8 @@ The small neck above them lights every place a round can ask, *24 places on the 
 the rest, each saying how it's set:
 
 - **Notes**: **Naturals**, **All twelve**, **Only sharps and flats**, or **In a key**, which shows the
-  twelve keys and the notes of the one you pick.
+  twelve keys and the notes of the one you pick. **♯ ♭** at the top changes C♯ to D♭ and back, here and
+  everywhere else no key decides.
 - **Frets**: **Open position** (0 to 5), **Up the neck** (5 to 12), **Whole neck**, **The dots**
   (3, 5, 7, 9, 12), or **Your own range**, set with **From fret** and **To fret**.
 - **Strings**: any of them, or **All six**, **Low E and A** or **Top three** with one tap.
@@ -112,7 +113,9 @@ If none of the notes are on the frets you pick, a round asks them along the whol
 the small neck says so.
 
 **Find the note** also has **Ask for**: **One string**, a note on a string it names, **Every place**,
-where you tap every place the note is, or **Both**, a mix of the two.
+where you tap every place the note is, or **Both**, a mix of the two. With **All twelve** or **Only
+sharps and flats**, its **Notes** page has **Mix sharps and flats**: a round asks for C♯ one time and D♭
+the next.
 
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
 answer that takes a while comes back in a later round. There's no clock on screen.
