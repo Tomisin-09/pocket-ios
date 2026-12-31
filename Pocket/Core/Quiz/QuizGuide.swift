@@ -46,6 +46,7 @@ struct QuizGuide: Equatable, Sendable {
         case .whichScale: return whichScale
         case .makeTheMode: return makeTheMode(on: neck)
         case .finishTheScale: return finishTheScale(on: neck)
+        case .chordsInTheScale: return chordsInTheScale
         case .numbersInAKey: return numbersInAKey(on: neck)
         case .fillTheGaps: return fillTheGaps
         case .whichProgression: return whichProgression

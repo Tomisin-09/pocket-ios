@@ -622,7 +622,7 @@ thread before the phrase is placed. The guitar keeps the last one: all that one 
 question's is made for it. `QuizDroneRenderTests` renders it all offline, on every root, and measures it against the notes.
 
 **The quizzes** (ADR 0378, slice 2; ADRs 0379, 0404, 0422, 0434). `Core/Quiz` is pure and Foundation-only. It holds the
-fifteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
+sixteen quizzes' questions and answers, how a round mixes them, and what becomes of a missed question.
 The screens are slice 3's, below.
 - **Each kind of question is a value:** what it asks, its answers and `isRight`, and its `sound`, a
   `GuitarPhrase` with the mockup's timings (`QuizSound`). Where the pick is itself a sound (Two notes,
@@ -736,7 +736,7 @@ next `play` opens it again, as it does where iOS wouldn't start it.
 **A puzzle's guide** (ADR 0418). `QuizGuide.of(_:on:)` is its words, pure: tips, a heading for what's shown, and why. What's
 shown and played is `QuizGuideShapes` and the small types beside it (`GuideInterval`, `GuideNote`, `GuideKey`, `GuideMove`,
 `GuideProgression`), each built from the puzzle's own question, shape or sound, so a guide can't drift from what's asked.
-- **`QuizGuideView`** is one page for all fifteen, with a view for what each shows. `QuizSettingsSheet` pushes it.
+- **`QuizGuideView`** is one page for all sixteen, with a view for what each shows. `QuizSettingsSheet` pushes it.
   `QuizRoundView` puts a `QuizGuideOpener` in the environment, which `QuizAnswerCard` reads, and presents `QuizGuideSheet` from
   its root, having hushed the round (`QuizRoundModel.hush`).
 - **`QuizGuidePlayer`** plays a phrase and lights its steps from `QuizGuitar.heard(_:)`, as the round lights a progression. Over

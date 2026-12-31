@@ -12,6 +12,7 @@
   Still no score, no count of tries and no history. **What stays out**: *timers* leaves that list. The rest of it stays. · ADR 0379 — **D3**: the
   slow answers' line no longer says there's no clock on screen, since a timed round has one. Slow answers are as they were. · ADR 0380 —
   **D1**: a saved round can be timed, and its content says so.
+- **Amended by:** ADR 0436 (2026-12-31) — **D1**: *Chords in the scale* can be timed as well.
 - **Relates to:** 0070 (nothing here listens to playing, or judges it: the time is how long an answer took) · 0181 D3, 0188 and 0189 (a stored
   fact, in the backup, on a new model) · 0417 D5 (*Try these 4*) · 0407 (a round from the widget)
 - **Schema:** one new model, `QuizBestTime`. Additive, so there's no migration (0189). `QuizExerciseContent` gains `timed`, written only while it's on.

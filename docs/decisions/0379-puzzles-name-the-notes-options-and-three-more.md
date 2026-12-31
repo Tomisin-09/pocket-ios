@@ -36,6 +36,7 @@
   isn't. Slow answers come back as they did, and their times still aren't kept.
 - **Amended by:** ADR 0434 (2026-12-31) — **D7**: the other fourteen puzzles are the plan. *Triads* and *Stay in position* borrow D4's taps, its
   count and its *Show the rest*.
+- **Amended by:** ADR 0436 (2026-12-31) — **D7**: the other fifteen puzzles are the plan. *Chords in the scale* asks among D6's numbers.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its
   options (D1 here), and Find the note, Which chord? and Numbers in a key join the groups (D4 to D6).
   **D4**: *No timer* now means no clock on screen. A right answer that took a while can come back, when

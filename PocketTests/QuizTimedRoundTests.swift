@@ -13,7 +13,7 @@ final class QuizTimedRoundTests: XCTestCase {
 
     func testOnlyThePuzzlesOnTheNeckCanBeTimed() {
         XCTAssertEqual(timed, [.nameTheNote, .findTheNote, .twoNotes, .triads, .stayInPosition, .chordTones,
-                               .makeTheMode, .finishTheScale])
+                               .makeTheMode, .finishTheScale, .chordsInTheScale])
         XCTAssertFalse(timed.contains(where: \.playsWhenAsked), "a round of sounds would be timed")
         for quiz in Quiz.allCases where !quiz.canBeTimed {
             XCTAssertNil(QuizTimedRound(quizzes: [quiz, .nameTheNote], settings: QuizSettings(), length: 15,
@@ -45,7 +45,10 @@ final class QuizTimedRoundTests: XCTestCase {
          (.makeTheMode, { $0.modeStart = .major }), (.makeTheMode, { $0.modesToMake = ScaleSet([.lydian]) ?? .toMake }),
          (.makeTheMode, { $0.modeShapes = .allFive }), (.makeTheMode, { $0.modeLabels = .interval }),
          (.finishTheScale, { $0.scalesToFinish = .toFinish }), (.finishTheScale, { $0.finishShapes = .allFive }),
-         (.finishTheScale, { $0.finishLabels = .interval })]
+         (.finishTheScale, { $0.finishLabels = .interval }),
+         (.chordsInTheScale, { $0.scaleChordsAsk = ScaleChordAsks([.chord]) ?? .all }),
+         (.chordsInTheScale, { $0.scaleChordNumbers = .oneFourFive }),
+         (.chordsInTheScale, { $0.scaleChordShapes = .allFive }), (.chordsInTheScale, { $0.scaleChordLabels = .off })]
     }
 
     /// The settings that are only ever a puzzle's that can't be timed.

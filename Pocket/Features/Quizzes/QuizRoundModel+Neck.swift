@@ -5,7 +5,7 @@ import Foundation
 extension QuizRoundModel {
     /// A fret tapped on the neck. In Two notes, a tap on the answer string answers *Put* or *Move*; any
     /// other tap, there or on a chord's shape, plays its note.
-    func tap(_ spot: NeckSpot) {
+    func tap(_ spot: NeckSpot) { // swiftlint:disable:this cyclomatic_complexity
         guard takesTaps, let question else { return }
         switch question {
         case .twoNotes(let asked) where !isAnswered && asked.answers(spot):
@@ -17,6 +17,7 @@ extension QuizRoundModel {
         case .finishTheScale(let asked): finish(spot, in: asked)
         case .triads(let asked): find(spot, in: asked)
         case .stayInPosition(let asked): stay(spot, in: asked)
+        case .chordsInTheScale(let asked): find(spot, in: asked)
         case .chordTones, .chordTonesByEar, .whichChord: play(.note(spot))
         case .nameTheNote, .hearTheGap, .whichScale, .numbersInAKey, .fillTheGaps, .whichProgression: break
         }
@@ -100,7 +101,7 @@ extension QuizRoundModel {
     }
 
     /// *Show the rest* gives up: every place plays, or the whole scale, or the scale and then the mode, or the triad, or the
-    /// progression.
+    /// progression, or the chord in its key.
     func showTheRest() {
         guard takesTaps, !isAnswered, let question else { return }
         switch question {
@@ -109,6 +110,7 @@ extension QuizRoundModel {
         case .makeTheMode(let asked) where asked.findsEach: settle(false, nextIsClear: false)
         case .triads(let asked) where asked.asksFor == .find: settle(false, nextIsClear: false)
         case .stayInPosition: settle(false, nextIsClear: false)
+        case .chordsInTheScale(let asked) where asked.asksFor != .number: settle(false, nextIsClear: false)
         default: break
         }
     }

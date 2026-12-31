@@ -107,7 +107,7 @@ extension QuizCopy {
             return (gapHeadline(asked.interval, right: true), "\(group) · \(capitalised(direction(asked.direction)))")
         case .chordTones(let asked), .chordTonesByEar(let asked):
             return chordToneRow(asked, group: group, byEar: question.quiz == .chordTonesByEar, preference: preference)
-        case .whichScale, .makeTheMode, .finishTheScale:
+        case .whichScale, .makeTheMode, .finishTheScale, .chordsInTheScale:
             return missedScale(question, group: group, preference: preference) ?? (name(question.quiz), group)
         case .fillTheGaps(let asked):
             return progressionRow(asked.steps, in: asked.key, group: group, preference: preference)

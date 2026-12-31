@@ -213,6 +213,17 @@ extension QuizCopy {
                        line: "Its most common shape, with the root on the \(QuizGuide.lowest(on: neck)) string.")
     }
 
+    /// What a chord takes from its scale: "4th, 6th and root".
+    static func everyOther(_ numeral: Numeral) -> String {
+        list(ChordInScaleQuestion.degrees(of: numeral).map { ordinal($0.number) })
+    }
+
+    /// Over what Chords in the scale's guide shows: "The IV, D", and what it's made of.
+    static func caption(_ question: ChordInScaleQuestion, preference: NoteSpelling) -> Caption {
+        Caption(title: capitalised(named(question, preference: preference)),
+                line: madeOf(question, preference: preference))
+    }
+
     // MARK: - Progressions
 
     /// "In G major, the IV is C", over what the neck shows.

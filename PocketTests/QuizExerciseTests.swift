@@ -109,22 +109,22 @@ final class QuizExerciseTests: XCTestCase {
         }
     }
 
-    /// 0378 D8's list, the three ADR 0380 D4 adds for 0379's puzzles, and the scales' (ADR 0404 D6).
+    /// 0378 D8's list, the three ADR 0380 D4 adds for 0379's puzzles, the scales' (ADR 0404 D6), and the two of ADRs 0434 and
+    /// 0436. Every puzzle is in it.
     func testEachPuzzleWorksOnWhatItAsks() {
-        XCTAssertEqual(Quiz.nameTheNote.skills, ["know.notes"])
-        XCTAssertEqual(Quiz.findTheNote.skills, ["know.notes"])
-        XCTAssertEqual(Quiz.twoNotes.skills, ["know.intervals"])
-        XCTAssertEqual(Quiz.triads.skills, ["know.chord-construction"])
-        XCTAssertEqual(Quiz.chordTones.skills, ["know.chord-construction"])
-        XCTAssertEqual(Set(Quiz.hearTheGap.skills), ["ear.relative-pitch", "know.intervals"])
-        XCTAssertEqual(Set(Quiz.chordTonesByEar.skills), ["ear.relative-pitch", "know.chord-construction"])
-        XCTAssertEqual(Set(Quiz.whichChord.skills), ["ear.relative-pitch", "know.chord-construction"])
-        XCTAssertEqual(Set(Quiz.whichScale.skills), ["ear.relative-pitch", "scale.modes"])
-        XCTAssertEqual(Quiz.makeTheMode.skills, ["scale.modes"])
-        XCTAssertEqual(Set(Quiz.finishTheScale.skills), ["scale.major-minor", "scale.pentatonic"])
-        XCTAssertEqual(Quiz.numbersInAKey.skills, ["scale.major-minor"])
-        XCTAssertEqual(Quiz.fillTheGaps.skills, ["ear.relative-pitch"])
-        XCTAssertEqual(Quiz.whichProgression.skills, ["ear.relative-pitch"])
+        let worksOn: [Quiz: Set<String>] = [
+            .nameTheNote: ["know.notes"], .findTheNote: ["know.notes"], .twoNotes: ["know.intervals"],
+            .triads: ["know.chord-construction"], .stayInPosition: ["know.chord-construction"],
+            .hearTheGap: ["ear.relative-pitch", "know.intervals"], .chordTones: ["know.chord-construction"],
+            .chordTonesByEar: ["ear.relative-pitch", "know.chord-construction"],
+            .whichChord: ["ear.relative-pitch", "know.chord-construction"],
+            .whichScale: ["ear.relative-pitch", "scale.modes"], .makeTheMode: ["scale.modes"],
+            .finishTheScale: ["scale.major-minor", "scale.pentatonic"],
+            .chordsInTheScale: ["scale.major-minor", "know.chord-construction"],
+            .numbersInAKey: ["scale.major-minor"], .fillTheGaps: ["ear.relative-pitch"],
+            .whichProgression: ["ear.relative-pitch"]
+        ]
+        for quiz in Quiz.allCases { XCTAssertEqual(Set(quiz.skills), worksOn[quiz], "\(quiz)") }
     }
 
     func testASavedRoundWorksOnEachSkillOnceInCatalogueOrder() {

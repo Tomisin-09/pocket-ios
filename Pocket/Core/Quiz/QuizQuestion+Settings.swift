@@ -34,6 +34,9 @@ extension QuizQuestion {
             question.isIn(settings.modesToMake, from: settings.modeStart, settings.modeShapes) ? self : nil
         case .finishTheScale(let question):
             question.isIn(settings.scalesToFinish, settings.finishShapes) ? self : nil
+        case .chordsInTheScale(let question):
+            question.within(settings.scaleChordNumbers, asks: settings.scaleChordsAsk, settings.scaleChordShapes)
+                .map(QuizQuestion.chordsInTheScale)
         case .numbersInAKey(let question):
             question.within(settings.numbers, keys: settings.numberKeys, asks: settings.numbersAsk)
                 .map(QuizQuestion.numbersInAKey)
@@ -46,7 +49,7 @@ extension QuizQuestion {
 
     /// Whether `other` asks the same thing: the place, the notes or the chord, whatever each was set to, so not
     /// the wrong answers it's offered among or how it plays.
-    func isTheSame(as other: QuizQuestion) -> Bool {
+    func isTheSame(as other: QuizQuestion) -> Bool { // swiftlint:disable:this cyclomatic_complexity
         switch (self, other) {
         case (.nameTheNote(let mine), .nameTheNote(let theirs)):
             (mine.spot, mine.instrument) == (theirs.spot, theirs.instrument)
@@ -58,12 +61,25 @@ extension QuizQuestion {
             (mine.root, mine.quality) == (theirs.root, theirs.quality)
         case (.whichScale(let mine), .whichScale(let theirs)):
             (mine.root, mine.scale) == (theirs.root, theirs.scale)
-        case (.numbersInAKey(let mine), .numbersInAKey(let theirs)):
-            (mine.key, mine.numeral, mine.asksFor) == (theirs.key, theirs.numeral, theirs.asksFor)
+        case (.chordsInTheScale(let mine), .chordsInTheScale(let theirs)):
+            (mine.place, mine.asksFor, mine.instrument) == (theirs.place, theirs.asksFor, theirs.instrument)
         case (.fillTheGaps(let mine), .fillTheGaps(let theirs)): mine.asksTheSame(as: theirs)
         case (.whichProgression(let mine), .whichProgression(let theirs)):
             (mine.steps, mine.key) == (theirs.steps, theirs.key)
+        case (.numbersInAKey(let mine), .numbersInAKey(let theirs)):
+            mine.asksFor == theirs.asksFor && isAboutTheSameNumber(as: other)
         default: self == other
+        }
+    }
+
+    /// The two that ask about a number in a key: the same number in the same one.
+    private func isAboutTheSameNumber(as other: QuizQuestion) -> Bool {
+        switch (self, other) {
+        case (.chordsInTheScale(let mine), .chordsInTheScale(let theirs)):
+            (mine.key, mine.numeral) == (theirs.key, theirs.numeral)
+        case (.numbersInAKey(let mine), .numbersInAKey(let theirs)):
+            (mine.key, mine.numeral) == (theirs.key, theirs.numeral)
+        default: false
         }
     }
 
@@ -90,8 +106,8 @@ extension QuizQuestion {
             return mine.mode == theirs.mode ? 1 : 0
         case (.finishTheScale(let mine), .finishTheScale(let theirs)):
             return mine.shape == theirs.shape ? 2 : (mine.scale == theirs.scale ? 1 : 0)
-        case (.numbersInAKey(let mine), .numbersInAKey(let theirs)):
-            return (mine.key, mine.numeral) == (theirs.key, theirs.numeral) ? 1 : 0
+        case (.chordsInTheScale, .chordsInTheScale), (.numbersInAKey, .numbersInAKey):
+            return isAboutTheSameNumber(as: last) ? 1 : 0
         case (.fillTheGaps(let mine), .fillTheGaps(let theirs)):
             return mine.steps == theirs.steps ? 1 : 0
         default:
@@ -202,6 +218,15 @@ extension FinishTheScaleQuestion {
     func isIn(_ scales: ScaleSet, _ shapes: ScaleShapes) -> Bool {
         scales.contains(scale) && ScaleShape.drawable(scale, shapes, on: neck).contains(shape)
             && missing.allSatisfy(notes.contains)
+    }
+}
+
+extension ChordInScaleQuestion {
+    /// Asked for a number, it's offered among the numbers picked now.
+    func within(_ numbers: NumberSet, asks: ScaleChordAsks, _ shapes: ScaleShapes) -> ChordInScaleQuestion? {
+        guard numbers.numerals.contains(numeral), asks.contains(asksFor),
+              Self.places(shapes, on: instrument).contains(place) else { return nil }
+        return ChordInScaleQuestion(place, asksFor: asksFor, numbers: numbers, instrument: instrument)
     }
 }
 

@@ -77,6 +77,7 @@ struct QuizGuideView: View {
         case .makeTheMode:
             MakeTheModeGuide(player: player, instrument: instrument, spelling: spelling, mode: $mode, start: $modeStart)
         case .finishTheScale: FinishTheScaleGuide(player: player, instrument: instrument, spelling: spelling)
+        case .chordsInTheScale: ChordsInTheScaleGuide(player: player, instrument: instrument, spelling: spelling)
         case .numbersInAKey: NumbersGuide(player: player, instrument: instrument, spelling: spelling)
         case .fillTheGaps: FillTheGapsGuide(player: player)
         case .whichProgression: WhichProgressionGuide(player: player, spelling: spelling)

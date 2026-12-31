@@ -163,6 +163,28 @@ final class QuizRangeTests: XCTestCase {
         XCTAssertGreaterThan(count, 600, "both puzzles, every shape")
     }
 
+    /// Chords in the scale (ADR 0436): every chord it can ask for, in every shape on both necks. Another number's, heard beside
+    /// one at the neck's end, can reach the 15th fret, which the recording has for a string alone (ADR 0381).
+    func testEveryChordInTheScaleAndEveryNumberBesideIt() {
+        var count = 0, highest = 0
+        for instrument in [Instrument.guitar, .bass] {
+            for place in ChordInScaleQuestion.places(.allFive, on: instrument) {
+                let question = ChordInScaleQuestion(place, asksFor: .number, numbers: .allSix, instrument: instrument)
+                assertInside(question.sound, "\(question)")
+                for pick in question.choices(in: .allFive) where pick != question.numeral {
+                    let picks = question.sound(of: pick).picks
+                    XCTAssertGreaterThanOrEqual(picks.count, 3, "\(question), \(pick)")
+                    XCTAssertTrue(picks.compactMap { GuitarPhrase.midi($0.spot) }.allSatisfy((40...79).contains))
+                    highest = max(highest, picks.map(\.spot.fret).max() ?? 0)
+                }
+                count += 1
+            }
+        }
+        XCTAssertEqual(count, 635 + 215)
+        XCTAssertLessThanOrEqual(highest, 15)
+        XCTAssertGreaterThanOrEqual(GuitarBank.mediumOnly.last ?? 0, 79)
+    }
+
     func testTheNeckQuizzesOnBassPlayInsideTheRecordingToo() {
         var count = 0
         for options in QuizNameTheNoteTests.optionsToTry {

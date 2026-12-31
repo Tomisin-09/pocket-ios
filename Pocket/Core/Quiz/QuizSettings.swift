@@ -38,6 +38,12 @@ struct QuizSettings: Equatable, Sendable {
     var modeStart: ModeStart = .nearest
     var modeLabels: NeckLabels = .note
     var finishLabels: NeckLabels = .note
+    /// Chords in the scale (ADR 0436): all three ways of asking to start, about all six of the key's chords, in the scale's
+    /// most common shape.
+    var scaleChordsAsk: ScaleChordAsks = .all
+    var scaleChordNumbers: NumberSet = .allSix
+    var scaleChordShapes: ScaleShapes = .mostCommon
+    var scaleChordLabels: ScaleNoteLabels = .note
     /// Numbers in a key (ADR 0379 D6): I, IV, V and vi in the common keys to start, asked both ways.
     var numbers: NumberSet = .addTheSix
     var numberKeys: NumberKeys = .common

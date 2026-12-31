@@ -97,6 +97,7 @@ struct QuizSettingsSheet: View {
             scales(\.scalesToFinish, of: .toFinish, heading: QuizCopy.scalesHeading)
             shapes(\.finishShapes)
             labels(\.finishLabels)
+        case .chordsInTheScale: chordsInTheScale
         case .numbersInAKey:
             QuizSheetHeading(text: QuizCopy.numbersHeading)
             list(NumberSet.allCases, chosen: settings.numbers, label: QuizCopy.label) { $0.numbers = $1 }
@@ -226,7 +227,7 @@ struct QuizSettingsSheet: View {
     }
 
     /// *Shapes*: each scale's most common, or all five (ADR 0404 D6).
-    @ViewBuilder private func shapes(_ path: WritableKeyPath<QuizSettings, ScaleShapes>) -> some View {
+    @ViewBuilder func shapes(_ path: WritableKeyPath<QuizSettings, ScaleShapes>) -> some View {
         heading(QuizCopy.shapesHeading)
         segments(ScaleShapes.allCases, chosen: settings[keyPath: path], words: QuizCopy.segment) {
             $0[keyPath: path] = $1

@@ -35,8 +35,8 @@ final class QuizRoundModel {
     /// The fret tapped as the answer: Two notes, Find the note on one string, Make the mode. The taps on the neck are
     /// `QuizRoundModel+Neck`'s, and only it writes these three.
     var tapped: NeckSpot?
-    /// Find the note's every place, Finish the scale, Make the mode from major and a triad to find: what's found, a place for
-    /// each, and the frets tapped that aren't one (ADR 0379 D4).
+    /// Find the note's every place, Finish the scale, Make the mode from major, a triad to find and Chords in the scale: what's
+    /// found, a place for each, and the frets tapped that aren't one (ADR 0379 D4).
     var found: [NeckSpot] = []
     var strays: [NeckSpot] = []
     /// Fill the gaps: the chips put in the gaps, by place, and the gap a chip goes in next. `QuizRoundModel+Fill`'s.
@@ -164,7 +164,7 @@ final class QuizRoundModel {
         case .findTheNote(let asked): return tapped.map { .note(asked.neck.played($0)) }
         case .whichChord(let asked): return pickedKind.map(asked.sound(of:))
         case .whichScale(let asked): return pickedScale.map(asked.sound(of:))
-        case .numbersInAKey(let asked): return pickedNumeral.map(asked.sound(of:))
+        case .numbersInAKey, .chordsInTheScale: return pickedNumeral.flatMap(question.sound(of:))
         case .nameTheNote, .triads, .stayInPosition, .chordTones, .chordTonesByEar, .makeTheMode, .finishTheScale:
             return nil
         }
@@ -205,12 +205,13 @@ final class QuizRoundModel {
         settle(asked.isRight(kind))
     }
 
-    /// Numbers in a key: the number tapped, or its chord, and once it's answered, that chord to hear in the key.
+    /// Numbers in a key, and Chords in the scale where it asks for the number: the number tapped, or its chord, and once it's
+    /// answered, that chord to hear in the key.
     func choose(_ numeral: Numeral) {
-        guard takesTaps, case .numbersInAKey(let asked) = question else { return }
-        guard !isAnswered else { return play(asked.sound(of: numeral)) }
+        guard takesTaps, let question, let sound = question.sound(of: numeral) else { return }
+        guard !isAnswered else { return play(sound) }
         pickedNumeral = numeral
-        settle(asked.isRight(numeral))
+        settle(question.isRight(numeral))
     }
 
     /// Which scale?: the scale tapped, and once it's answered, that scale to hear on the same root.

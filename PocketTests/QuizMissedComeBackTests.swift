@@ -36,6 +36,7 @@ final class QuizMissedComeBackTests: XCTestCase {
                 && isDrawn(asked.shape, settings.modeShapes)
         case .finishTheScale(let asked):
             return settings.scalesToFinish.scales.contains(asked.scale) && isDrawn(asked.shape, settings.finishShapes)
+        case .chordsInTheScale(let asked): return wouldAsk(settings, asked)
         case .numbersInAKey(let asked):
             return settings.numbers.numerals.contains(asked.numeral) && settings.numberKeys.tonics.contains(asked.key)
                 && settings.numbersAsk.ways.contains(asked.asksFor)
@@ -79,6 +80,13 @@ final class QuizMissedComeBackTests: XCTestCase {
             && (settings.stayKeys == .all || [0, 2, 4, 5, 7, 9].contains(asked.tonic))
             && asked.strings == settings.stayStrings
             && (settings.stayFrom == nil || asked.lowest == settings.stayFrom)
+    }
+
+    /// Its way of asking, its number and its shape. The numbers offered with it are the ones set now, where it asks for one.
+    private func wouldAsk(_ settings: QuizSettings, _ asked: ChordInScaleQuestion) -> Bool {
+        settings.scaleChordsAsk.ways.contains(asked.asksFor)
+            && settings.scaleChordNumbers.numerals.contains(asked.numeral)
+            && isDrawn(asked.shape, settings.scaleChordShapes)
     }
 
     private func isDrawn(_ shape: ScaleShape, _ shapes: ScaleShapes) -> Bool {
@@ -149,7 +157,7 @@ final class QuizMissedComeBackTests: XCTestCase {
                 }
             }
         }
-        XCTAssertGreaterThan(certain, 200, "of 240 rounds, all but some of Two notes'")
+        XCTAssertGreaterThan(certain, 200, "of 256 rounds, all but some of Two notes'")
         XCTAssertGreaterThan(waited, 500, "enough waited for that to mean something")
     }
 }

@@ -55,6 +55,23 @@ enum QuizGuideShapes {
     /// A scale's whole shape on A, the one learned first.
     static func shape(_ scale: GuitarScale) -> ScaleShape { .mostCommon(scale, root: root) }
 
+    /// Chords in the scale's guide: A major's six chords, all in one shape and on one set of strings. That's the most common
+    /// shape on a guitar's three highest strings. On a bass's three it hasn't them all, so it's the first shape that has.
+    static func chordsInTheScale(on instrument: Instrument) -> [ChordInScaleQuestion] {
+        let all = NumberSet.allSix.numerals, places = ChordInScaleQuestion.places(.allFive, on: instrument)
+            .filter { $0.key == root }
+        let common = ScaleShape.mostCommon(.major, root: root).position
+        let positions = [common] + Set(places.map(\.position)).subtracting([common]).sorted()
+        for position in positions {
+            for strings in TriadStrings.on(.of(instrument)) {
+                let here = places.filter { $0.position == position && $0.strings == strings }
+                guard here.count == all.count else { continue }
+                return here.map { ChordInScaleQuestion($0, asksFor: .number, numbers: .allSix, instrument: instrument) }
+            }
+        }
+        return []
+    }
+
     /// The frets Make the mode's guide shows: the same for all it can show, so the neck stays put as one mode is picked
     /// after another.
     static func modeFrets(on instrument: Instrument) -> ClosedRange<Int> {

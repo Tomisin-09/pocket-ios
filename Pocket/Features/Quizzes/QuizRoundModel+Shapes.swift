@@ -1,6 +1,7 @@
 import Foundation
 
-/// Chord shapes looked for on the neck (ADR 0434): a triad in one inversion, and a progression's chords in turn.
+/// Chord shapes looked for on the neck (ADR 0434): a triad in one inversion, and a progression's chords in turn. And a chord
+/// in its scale, or the scale around it (ADR 0436).
 extension QuizRoundModel {
     // MARK: - Triads, to find
 
@@ -23,6 +24,25 @@ extension QuizRoundModel {
         case .found:
             found.append(spot)
             if found.count == asked.notes.count { settle(strays.isEmpty) } else { play(note) }
+        }
+    }
+
+    // MARK: - Chords in the scale
+
+    /// A fret tapped plays its note. One of those looked for is found, and one that's wrong here is struck
+    /// (`ChordInScaleQuestion.look`). Off the three strings, and where the question asks for a number, it's only heard. The last
+    /// one found answers, right where none was struck, and is followed by the chord in its key.
+    func find(_ spot: NeckSpot, in asked: ChordInScaleQuestion) {
+        let note = GuitarPhrase.note(asked.neck.played(spot))
+        guard !isAnswered, asked.asksFor != .number, asked.light.contains(spot) else { return play(note) }
+        switch asked.look(at: spot, found: found) {
+        case .heard: play(note)
+        case .wrong:
+            if !strays.contains(spot) { strays.append(spot) }
+            play(note)
+        case .found:
+            found.append(spot)
+            if found.count == asked.target.count { settle(strays.isEmpty) } else { play(note) }
         }
     }
 
