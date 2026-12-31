@@ -215,7 +215,7 @@ struct QuizNeckView: View {
                 .accessibilitySortPriority(order(spot))
         } else if answering == nil, let onTap, !muted.contains(spot.string) {
             Button { onTap(spot) } label: { note(spot) }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel(spoken(spot))
                 .accessibilitySortPriority(order(spot))
         } else if dots[spot] != nil {

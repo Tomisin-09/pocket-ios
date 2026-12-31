@@ -82,6 +82,7 @@ struct BandChordSplitRow: View {
             join()
             haptic(.light)
         }
+        .buttonStyle(.borderlessInSheet)
         .font(.futura(.body, weight: .bold))
         .tint(tint)
         .frame(minWidth: 44, minHeight: 44)

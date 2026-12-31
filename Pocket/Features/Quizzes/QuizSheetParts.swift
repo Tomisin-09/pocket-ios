@@ -91,7 +91,7 @@ struct QuizCheckRow: View {
             .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(spoken ?? (value.isEmpty ? title : "\(title), \(value)"))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
@@ -146,7 +146,7 @@ struct QuizStepperRow: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(PocketColor.surfaceStandard))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!enabled)
         .accessibilityLabel(spoken)
     }

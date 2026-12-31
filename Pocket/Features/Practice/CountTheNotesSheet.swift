@@ -80,6 +80,7 @@ struct CountTheNotesSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 16)
             }
+            .scrollsPastItsButtons()
             // Pinned where the thumbs are, out of the scroll: a swipe that starts on it counts (0374 D4).
             .safeAreaInset(edge: .bottom) {
                 TapPad(words: padWords, isLive: player.isPlaying, flashToken: model.flashToken,
@@ -275,6 +276,7 @@ struct CountTheNotesSheet: View {
                     .accessibilityIdentifier("count.noNewNotes")
             }
         }
+        .buttonStyle(.borderlessInSheet)
         .font(.futura(.subheadline))
     }
 

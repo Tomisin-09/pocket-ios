@@ -321,14 +321,14 @@ extension NameTheNotesUITests {
 
     /// A spot on the neck by the start of its label: *"G string, fret 5,"*.
     @MainActor
-    private func neckSpot(_ start: String, in app: XCUIApplication) -> XCUIElement {
+    func neckSpot(_ start: String, in app: XCUIApplication) -> XCUIElement {
         let spot = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
         XCTAssertTrue(spot.waitForExistence(timeout: Self.uiTimeout), "no \(start) on the neck")
         return spot
     }
 
     @MainActor
-    private func openNameTheNotes(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
+    func openNameTheNotes(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
         let app = openActiveListening(file: file, line: line)
         let name = app.buttons["count.saved.name"]
         XCTAssertTrue(reveal(name, in: app), "no saved piece on the loop — did the seed run?", file: file, line: line)

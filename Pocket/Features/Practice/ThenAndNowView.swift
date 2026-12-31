@@ -24,6 +24,7 @@ struct ThenAndNowView: View {
                 card(pair.earlier, when: "Earlier")
                 card(pair.later, when: "Later")
                 Button("Both from the start", action: startOver)
+                    .buttonStyle(.borderlessInSheet)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.practice)
                     .frame(maxWidth: .infinity)
@@ -31,6 +32,7 @@ struct ThenAndNowView: View {
             }
             .padding(20)
         }
+        .scrollsPastItsButtons()
         .readableRows(inset: 0)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Then and now")
@@ -105,7 +107,7 @@ private struct TakeSideCard: View {
                         .font(.futura(.largeTitle))
                         .foregroundStyle(PocketColor.practice)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel(isPlaying ? "Pause \(side.name)" : "Play \(side.name)")
                 words
             }

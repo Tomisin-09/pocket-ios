@@ -269,6 +269,7 @@ struct NameTheNotesSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 24)
             }
+            .scrollsPastItsButtons()
             .navigationTitle("Name the notes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -65,6 +65,7 @@ struct PieceVersionsSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
+            .scrollsPastItsButtons()
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Versions")
             .navigationBarTitleDisplayMode(.inline)
@@ -106,13 +107,13 @@ struct PieceVersionsSheet: View {
                 Divider()
                 HStack {
                     Button("Use this version") { use(index) }
+                        .buttonStyle(.borderlessInSheet)
                         .foregroundStyle(PocketColor.textPrimary)
                         .accessibilityIdentifier("versions.use.\(version.tag)")
                     Spacer(minLength: 12)
                     deleteButton(index)
                         .accessibilityIdentifier("versions.delete.\(version.tag)")
                 }
-                .buttonStyle(.borderless)
                 .font(.futura(.subheadline))
             }
         }
@@ -168,6 +169,7 @@ struct PieceVersionsSheet: View {
             deleting = index
             confirmingDelete = true
         }
+        .buttonStyle(.borderlessInSheet)
         .confirmationDialog("Delete this version?", isPresented: confirming(index), titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete(index) }
         } message: {

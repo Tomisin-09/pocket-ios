@@ -39,7 +39,7 @@ extension ChordPickerSheet {
                 .padding(.vertical, 8)
                 .background(Capsule().fill(isSelected ? PocketColor.practice : PocketColor.surfaceStandard))
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .id(Self.tabID(tabPage))
         // The tab says "Sus & 6ths"; VoiceOver says the page's whole name.
         .accessibilityLabel(tabPage.title)
@@ -91,7 +91,7 @@ extension ChordPickerSheet {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .disabled(target == nil)
         .opacity(target == nil ? 0.3 : 1)
         .accessibilityLabel(label)
@@ -127,6 +127,7 @@ extension ChordPickerSheet {
                         .padding(16)
                 }
             }
+            .scrollsPastItsButtons()
             .onAppear { scrollToCurrent(proxy) }
             .onChange(of: root) { withAnimation { scrollToCurrent(proxy) } }
             .onChange(of: columns.count) { scrollToCurrent(proxy) }
@@ -153,6 +154,7 @@ extension ChordPickerSheet {
                 .multilineTextAlignment(.center)
             if page == .myChords && !hasSavedChords {
                 Button("Build a chord") { showCustomBuilder = true }
+                    .buttonStyle(.borderlessInSheet)
                     .font(.futura(.subheadline, weight: .semibold))
                     .padding(.top, 6)
             }
@@ -197,6 +199,7 @@ extension ChordPickerSheet {
             }
             .padding(16)
         }
+        .scrollsPastItsButtons()
     }
 
     private func searchGroupHeader(_ page: ChordPickerPage) -> some View {
@@ -220,6 +223,7 @@ extension ChordPickerSheet {
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
             Button("Build one instead") { showCustomBuilder = true }
+                .buttonStyle(.borderlessInSheet)
                 .font(.futura(.subheadline, weight: .semibold))
                 .tint(PocketColor.practice)
         }

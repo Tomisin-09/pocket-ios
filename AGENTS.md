@@ -76,7 +76,7 @@ Run these before every commit that touches app code. Do not push until all pass.
 
 1. **Lint** — `swiftlint`. Fix all errors. Suppress only with
    `// swiftlint:disable:next <rule>` on the exact line, never file-wide.
-   Four of the rules are this project's own invariants rather than style
+   Six of the rules are this project's own invariants rather than style
    (`.swiftlint.yml` → `custom_rules`). **User-facing copy says Red Moon, never
    Pocket**, and it exists because the thing it catches already shipped —
    `Pocket` is the target and bundle id, not a name the app goes by. A path or
@@ -88,6 +88,12 @@ Run these before every commit that touches app code. Do not push until all pass.
    `@MadeOnce`, and add a new type that makes one to the rule's list.
    **Copy never calls the device a phone** (ADR 0413): the app is on iPads too,
    so say *this device*, or leave the device out.
+   **In a sheet, a scroll never presses a button** (ADR 0432, two rules, one for
+   each half of the cure): an up-and-down `ScrollView` has
+   `.scrollsPastItsButtons()`, and its buttons an in-sheet style
+   (`.plainInSheet`, or `.borderlessInSheet` for one with no style). Lint sees
+   files named for a sheet; a page pushed inside one from any other file is
+   yours to remember.
    (ADR 0239 removed another, that analytics events take no free `String`.)
 2. **Build** — `xcodebuild build -scheme Pocket -destination 'generic/platform=iOS Simulator'`.
    Fix all errors and warnings. This catches breakage in files with no test

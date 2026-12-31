@@ -114,7 +114,7 @@ struct QuizAnswerCard<Extra: View>: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .padding(.top, -8)
         .padding(.bottom, -10)
         .padding(.trailing, -10)
@@ -166,7 +166,7 @@ struct QuizAnswerCard<Extra: View>: View {
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.toolkitCTA))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityIdentifier(UITestHooks.quizNext)
     }
 }
@@ -203,7 +203,7 @@ struct QuizPlayLabelButton: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.surfaceStandard))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .fixedSize(horizontal: !wraps, vertical: true)
     }
 }
@@ -254,7 +254,7 @@ struct QuizToneTiles: View {
     @ViewBuilder private func cell(_ tile: Tile) -> some View {
         if let play, !tile.isFaded {
             Button { play(tile.id) } label: { face(tile, plays: true) }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("\(tile.note), \(tile.spoken)")
                 .accessibilityHint(hint)
                 .accessibilityIdentifier(UITestHooks.quizTile(tile.id))

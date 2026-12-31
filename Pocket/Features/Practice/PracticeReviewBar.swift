@@ -63,7 +63,7 @@ private struct PracticeReviewPill: View {
             .background(Capsule().fill(PocketColor.practiceCircleWash))
             .overlay(Capsule().strokeBorder(PocketColor.practice.opacity(0.35), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(itemCount > 0 ? "\(title), \(itemCount)" : title)
     }
 }

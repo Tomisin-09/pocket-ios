@@ -130,7 +130,7 @@ private struct SentProgressionCard: View {
                   systemImage: player.isPlaying ? "stop.fill" : "speaker.wave.2.fill")
                 .font(.futura(.subheadline, weight: .semibold))
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.borderedInSheet)
         .tint(PocketColor.toolkit)
         .accessibilityLabel(player.isPlaying ? "Stop" : "Hear the progression")
         .accessibilityIdentifier("toolkit.sent.hear")

@@ -64,7 +64,7 @@ struct EntryKindChipRow: View {
                 .background(Capsule().fill(selected ? tint.opacity(0.18) : PocketColor.surfaceStandard))
                 .overlay(Capsule().stroke(selected ? tint : PocketColor.surfaceBorder, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(option.label)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }

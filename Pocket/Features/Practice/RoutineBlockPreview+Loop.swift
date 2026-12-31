@@ -107,6 +107,7 @@ struct LoopBlockPreview: View {
             .padding(24)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(loop.name.isEmpty ? "Loop" : loop.name)
         .navigationBarTitleDisplayMode(.inline)

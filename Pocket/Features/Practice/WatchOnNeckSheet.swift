@@ -114,12 +114,11 @@ struct WatchOnNeckSheet: View {
                 .padding(.bottom, 24)
                 .background { tracker }
             }
+            .scrollsPastItsButtons()
             .navigationTitle(Self.title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
         }
         .presentationDetents([.large])

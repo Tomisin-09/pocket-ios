@@ -53,7 +53,7 @@ struct QuizPickChips<Value: Hashable>: View {
             .overlay { shape.strokeBorder(isOn ? PocketColor.toolkit : Color.clear, lineWidth: 2) }
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(option.spoken ?? option.text)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .accessibilityHint(option.staysOn ? whyItStays : "")

@@ -224,7 +224,7 @@ struct AutomatorNumberField: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(label)
     }
 
@@ -300,7 +300,7 @@ struct RampStartButton: View {
                 .padding(.vertical, 11)
                 .background(Capsule().fill(PocketColor.metronome))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(engine.automatorRunning ? "Stop ramp" : "Start ramp")
     }
 }

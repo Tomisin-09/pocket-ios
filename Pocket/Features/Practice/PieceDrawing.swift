@@ -91,7 +91,7 @@ struct PieceDrawing: View {
             Text("\(title) \(Image(systemName: isOpen ? "chevron.up" : "chevron.down"))")
                 .font(.futura(.footnote, weight: .semibold))
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .tint(PocketColor.practice)
         .accessibilityIdentifier("piece.toggle")
     }

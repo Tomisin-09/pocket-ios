@@ -113,3 +113,28 @@ custom_rules:
       - doccomment
     message: "`@State` makes this, and the audio engine in it, every time the view is made. Use `@MadeOnce`, which makes it once, when the screen opens."
     severity: error
+  # In a sheet, iOS presses a button as the finger that scrolled the page lifts (ADR 0432): in the chord library, scrolling
+  # past a chord put it in the drill and closed the sheet. The cure has two halves, and each does nothing without the other:
+  # `.scrollsPastItsButtons()` on the page's scroll view, and an in-sheet style on each button (`UI/InSheetButtonStyle.swift`).
+  # These two rules hold a half each. Outside a sheet both halves do nothing, so neither needs to know where a page is shown.
+  #
+  # The page's half: in a file named for a sheet, an up-and-down scroll view has the modifier first, at its closing brace. One
+  # that scrolls sideways doesn't need it. A page pushed inside a sheet has a file of any name, and there it's for the reader.
+  sheet_scroll_presses:
+    name: "A sheet's page scrolls past its buttons"
+    included: ".*/Pocket/.*Sheet[^/]*\\.swift"
+    regex: '^( *)ScrollView \{\n(?:(?!\1\})[^\n]*\n)*\1\}(?!\n\1\.scrollsPastItsButtons\(\))'
+    message: "In a sheet, a scroll can press the button it began on. Put `.scrollsPastItsButtons()` first after this scroll view's closing brace, and give its buttons an in-sheet style: `.plainInSheet` for `.plain`, `.borderlessInSheet` for one with no style, and so on."
+    severity: error
+  # The buttons' half: in a file where one button has an in-sheet style, they all do. A button in a bar is the exception, since
+  # a bar doesn't scroll and iOS dresses its own styles there: suppress it on the line. A button with no style at all is not
+  # seen here, and a scroll presses that one too.
+  bare_style_beside_an_in_sheet_one:
+    name: "Where one button has an in-sheet style, they all do"
+    included: ".*/Pocket/.*\\.swift"
+    regex: '\.buttonStyle\(\.(?:plain|borderless|bordered|borderedProminent)\)(?:(?=[\s\S]*(?:InSheet\)|\.inSheet\())|(?<=(?:InSheet\)|\.inSheet\()[\s\S]{0,30000}))'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "Other buttons in this file have an in-sheet style, so a scroll can't press them in a sheet, and this one doesn't. Use its twin: `.plainInSheet`, `.borderlessInSheet`, `.borderedInSheet` or `.borderedProminentInSheet`."
+    severity: error

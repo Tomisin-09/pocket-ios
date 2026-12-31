@@ -39,7 +39,7 @@ struct ToggleChip<Content: View>: View {
                 .background(Capsule().fill(isOn ? tint.opacity(0.18) : PocketColor.surfaceStandard))
                 .overlay(Capsule().stroke(isOn ? tint : PocketColor.surfaceBorder, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 }

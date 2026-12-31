@@ -26,6 +26,7 @@ struct QuizSettingsSheet: View {
                 .padding(16)
                 .readableWidth()
             }
+            .scrollsPastItsButtons()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle(QuizCopy.name(quiz))

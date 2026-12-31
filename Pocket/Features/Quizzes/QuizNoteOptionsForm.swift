@@ -61,7 +61,7 @@ struct QuizNoteOptionsForm: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("\(words.name): \(words.detail)")
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
                 .accessibilityIdentifier(UITestHooks.quizPreset(index))
@@ -94,7 +94,7 @@ struct QuizNoteOptionsForm: View {
             .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("\(title), \(value)")
         .accessibilityIdentifier(UITestHooks.quizOptionsPage(page.rawValue))
     }
@@ -145,6 +145,7 @@ struct QuizNoteOptionsPage: View {
             .padding(16)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
@@ -207,7 +208,7 @@ struct QuizNoteOptionsPage: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(QuizCopy.keyName(tonic, preference: spelling))
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }

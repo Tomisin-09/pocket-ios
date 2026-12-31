@@ -21,6 +21,11 @@
 │                with the waveform
 │              · CollapsibleLibrarySection — the one collapsible grouped-list section (song / exercise /
 │                loop libraries), over the pure LibrarySectionExpansion store
+│              · InSheetButtonStyle — in a sheet, iOS presses a button as the finger that scrolled the page lifts.
+│                These styles (.plainInSheet and its three twins, or .inSheet(_:) round one of ours) ask the page
+│                first, whose scroll view has scrollsPastItsButtons(): a press while a finger scrolls it, or as it
+│                lifts, isn't one. Each does nothing without the other, and both do nothing outside a sheet. Two lint
+│                rules ask for them (ADRs 0430 D5, 0432)
 ├─────────────────────────────────────────────────────────┤
 │ Core
 │   Audio    — AVAudioEngine + TimeStretcher (the one owner of the time-effect AU, its rate and its
@@ -788,10 +793,11 @@ player with `@MadeOnce`, and it makes the engine when either page opens. The tim
 beat, `currentBeat`, goes on being counted by position past the end, which is how the player knows it's over. The drums ring on
 for three seconds before the engine stops, and a play that's cut short has 0.15 s to die away before the next begins.
 
-**A scroll never presses** (ADR 0430 D5). In a sheet, iOS presses a button as the finger that scrolled the page lifts, on iOS 18
-always and on iOS 26 and 27 once it had rested there. On those two pages that would be heard, so their buttons are `.plainInSheet` and
-their scroll views `scrollsPastItsButtons()` (`UI/PlainInSheetButtonStyle.swift`): a press that comes while a finger scrolls the
-page, or as it lifts, isn't one. A new sheet that scrolls its buttons wants both. A `List` doesn't need it.
+**A scroll never presses** (ADRs 0430 D5, 0432). In a sheet on an iPhone, iOS presses a button as the finger that scrolled the page lifts, on
+iOS 18 always and on iOS 26 and 27 once it had rested there. On those two pages that would be heard. So their buttons have an in-sheet style and
+their scroll views `scrollsPastItsButtons()` (`UI/InSheetButtonStyle.swift`), and so has every other page in a sheet, or pushed inside
+one, that scrolls its buttons. A new one wants both. A `Form` or a `List` does it on iOS 18 alone, after a rest, and is left as it is
+(`docs/backlog.md`).
 
 **subdivision** (`Subdivision` — eighths / triplets / sixteenths) fills each beat with
 `ticksPerBeat` evenly-spaced ticks: the on-beat one keeps the accent/beat level, the

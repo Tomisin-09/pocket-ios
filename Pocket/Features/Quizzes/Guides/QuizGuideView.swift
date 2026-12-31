@@ -44,6 +44,7 @@ struct QuizGuideView: View {
             // Over a round that's been turned on its side, it's as wide as the round.
             .readableWidthExceptTurnedPhone()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(QuizCopy.name(quiz))

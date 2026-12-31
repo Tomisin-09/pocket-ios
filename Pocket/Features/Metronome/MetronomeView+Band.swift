@@ -74,6 +74,7 @@ struct MetronomeRampSheet: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
             }
+            .scrollsPastItsButtons()
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
                 if engine.automatorMode != .off {

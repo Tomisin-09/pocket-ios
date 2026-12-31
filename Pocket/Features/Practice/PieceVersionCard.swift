@@ -137,7 +137,7 @@ struct PieceVersionCard<Earlier: View>: View {
     @ViewBuilder private var nameButton: some View {
         if let onName {
             Button("Name the notes", action: onName)
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedInSheet)
                 .tint(PocketColor.practice)
                 .accessibilityIdentifier("versions.name.\(version.tag)")
         }
@@ -146,7 +146,7 @@ struct PieceVersionCard<Earlier: View>: View {
     @ViewBuilder private var anotherWayButton: some View {
         if let onAnotherWay {
             Button("Play it another way", action: onAnotherWay)
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedInSheet)
                 .tint(PocketColor.textSecondary)
                 .accessibilityHint("Makes a copy of this version and opens it on the neck, to place its notes "
                                    + "somewhere else")
@@ -159,7 +159,7 @@ struct PieceVersionCard<Earlier: View>: View {
             Button(action: onWatch) {
                 Label(WatchOnNeckSheet.title, systemImage: WatchOnNeckSheet.symbol)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedInSheet)
             .tint(PocketColor.textSecondary)
             .accessibilityIdentifier("versions.watch.\(version.tag)")
         }

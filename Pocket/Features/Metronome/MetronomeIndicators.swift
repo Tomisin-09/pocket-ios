@@ -126,7 +126,7 @@ struct BeatIndicator: View {
             } label: {
                 dot.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel("Beat \(index + 1) of \(count)")
             .accessibilityValue(state.label)
             .accessibilityHint("Tap a beat to change it.")

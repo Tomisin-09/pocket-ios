@@ -32,10 +32,10 @@ extension TakeDetailView {
                 .foregroundStyle(PocketColor.textSecondary)
             HStack(spacing: 12) {
                 Button("Cancel") { cancelTrim() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedInSheet)
                 Spacer(minLength: 0)
                 Button("Trim") { confirmingTrim = true }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminentInSheet)
                     .tint(PocketColor.danger)
                     .disabled(isTrimming || TakeTrim.isNoOp(start: keep.start, end: keep.end,
                                                             duration: audioDuration))

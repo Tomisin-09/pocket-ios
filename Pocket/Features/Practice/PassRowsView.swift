@@ -25,7 +25,7 @@ struct PassRowsView: View {
                             count: pass.count, marks: marks, isSelected: pass.id == model.targetPass?.id,
                             lead: model.part?.lead)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("Pass \(pass.id), \(pass.count) \(pass.count == 1 ? "note" : "notes")")
                 .accessibilityAddTraits(pass.id == model.targetPass?.id ? .isSelected : [])
             }

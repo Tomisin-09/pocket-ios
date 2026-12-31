@@ -61,6 +61,7 @@ struct QuizChoiceList<Foot: View>: View {
             .padding(.bottom, 12)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .sheet(item: $sheet) { sheet in sheetContent(sheet) }

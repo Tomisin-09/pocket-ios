@@ -24,7 +24,7 @@ struct InfoPopoverButton: View {
                 .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("About \(subject)")
         .popover(isPresented: $showingInfo) {
             InfoExplanation(title: subject, text: info)

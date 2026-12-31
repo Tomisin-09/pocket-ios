@@ -17,7 +17,7 @@ enum NamingControls {
         Button(action: action) { Text(title).multilineTextAlignment(.leading) }
             .font(.futura(.caption, weight: .semibold))
             .tint(tint)
-            .buttonStyle(.borderless)
+            .buttonStyle(.borderlessInSheet)
             .padding(.vertical, 2)
     }
 
@@ -69,7 +69,7 @@ struct MarkSegments: View {
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(option.isOn ? PocketColor.surfaceBorder : .clear))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .disabled(!option.isEnabled)
                 .opacity(option.isEnabled ? 1 : 0.35)
                 .accessibilityAddTraits(option.isOn ? .isSelected : [])

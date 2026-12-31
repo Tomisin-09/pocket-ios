@@ -178,9 +178,9 @@ extension NameTheNotesSheet {
                     // As the name would have, had it not asked first (0227 D6).
                     if replacingAdvances { advance() }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminentInSheet)
                 Button("Keep it") { replacing = nil }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedInSheet)
             }
             .font(.futura(.subheadline))
             .tint(PocketColor.practice)

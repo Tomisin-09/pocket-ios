@@ -30,6 +30,7 @@ struct WatchChordRow: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     Button("Set the key", action: onSetKey)
+                        .buttonStyle(.borderlessInSheet)
                         .font(.futura(.footnote, weight: .semibold))
                         .accessibilityIdentifier("watch.setKey")
                 }

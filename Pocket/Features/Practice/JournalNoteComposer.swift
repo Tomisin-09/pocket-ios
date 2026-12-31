@@ -97,7 +97,7 @@ struct JournalNoteComposer: View {
         }
         // `.borderless` so the button is its own hit-target inside the Form row (matches
         // JournalSheet's composer — the default row-wide button swallows the first tap).
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .disabled(!canAdd)
     }
 

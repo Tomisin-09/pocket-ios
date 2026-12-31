@@ -50,6 +50,7 @@ struct PracticeSettingsSheet: View {
                         .padding(.horizontal, 24)
                         .padding(.bottom, 24)
                 }
+                .scrollsPastItsButtons()
                 .scrollDismissesKeyboard(.interactively)
             }
             .background(PocketColor.background.ignoresSafeArea())

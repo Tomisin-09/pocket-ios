@@ -54,7 +54,7 @@ extension NameTheNotesSheet {
                 .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(state.edge, lineWidth: state == .read ? 2 : 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityAddTraits(state == .plain ? [] : .isSelected)
     }
 }

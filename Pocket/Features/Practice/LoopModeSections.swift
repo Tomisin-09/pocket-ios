@@ -151,7 +151,7 @@ struct ContinuousLoopControls: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(player.isUnavailable)
         .accessibilityLabel(player.isPlaying ? "Stop the loop" : "Play the loop")
     }
@@ -220,7 +220,7 @@ struct LoopTempoControl: View {
                 .font(.system(size: buttonSize))
                 .foregroundStyle(enabled ? PocketColor.practice : PocketColor.surfaceBorder)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!enabled)
         .accessibilityLabel(label)
     }

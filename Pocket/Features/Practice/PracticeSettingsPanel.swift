@@ -178,7 +178,7 @@ struct PracticeSettingsPanel: View {
                 Label("Reset to auto", systemImage: "arrow.uturn.backward")
                     .font(.futura(.caption)).foregroundStyle(tint)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityHint(hint)
         }

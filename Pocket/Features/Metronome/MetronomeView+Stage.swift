@@ -27,6 +27,7 @@ extension MetronomeView {
                 .padding(.horizontal, 20)
                 .frame(maxWidth: .infinity, minHeight: space.size.height)
             }
+            .scrollsPastItsButtons()
             .scrollDismissesKeyboard(.interactively)
         }
     }

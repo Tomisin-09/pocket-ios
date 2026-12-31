@@ -23,7 +23,7 @@ struct PracticePhaseRow<Controls: View>: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Button(action: onTap) { heading }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainInSheet)
                     .disabled(!isOn)
                     .accessibilityLabel("\(phase.title), \(summary)")
                     .accessibilityHint(isOn ? (isOpen ? "Close" : "Open to adjust") : "")

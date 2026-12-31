@@ -22,7 +22,7 @@ struct FretboardHearButton: View {
             .font(.futura(.caption, weight: .semibold))
             .foregroundStyle(tint)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .disabled(!drill.notes.contains { $0 != nil })
         .accessibilityLabel(player.isPlaying ? "Stop" : "Hear the run")
         .accessibilityHint(player.isPlaying ? "Stops the run" : "Plays the notes on a guitar, with the board")

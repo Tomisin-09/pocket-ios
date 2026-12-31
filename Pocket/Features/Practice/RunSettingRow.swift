@@ -15,9 +15,9 @@ struct RunSettingRow: View {
 
     var body: some View {
         if inCard {
-            row.buttonStyle(RunCardButtonStyle())
+            row.buttonStyle(.inSheet(RunCardButtonStyle()))
         } else {
-            row.buttonStyle(.plain)
+            row.buttonStyle(.plainInSheet)
         }
     }
 

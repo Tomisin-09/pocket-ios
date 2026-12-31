@@ -52,7 +52,7 @@ struct QuizSegments<Value: Hashable>: View {
                         .fill(isSelected ? PocketColor.toolkitCircleWash : Color.clear))
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel(option.spoken ?? option.text)
             .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             .accessibilityIdentifier(identifier?(option.value) ?? "")

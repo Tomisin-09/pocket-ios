@@ -60,7 +60,7 @@ struct LoopPlayButton: View {
             .frame(width: max(diameter, 44), height: max(diameter, 44))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(isDisabled)
         .accessibilityLabel(label)
     }

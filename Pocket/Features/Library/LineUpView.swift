@@ -34,6 +34,7 @@ struct LineUpView: View {
             .padding(20)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle("Check they line up")
@@ -130,7 +131,7 @@ struct LineUpView: View {
                 .background(Capsule().fill(PocketColor.surfaceStandard))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .buttonRepeatBehavior(.enabled)
         .accessibilityValue(plan.offsetSpoken)
     }
@@ -164,7 +165,7 @@ struct LineUpView: View {
                 .background(Capsule().fill(PocketColor.library))
                 .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
         }
     }
 
@@ -222,7 +223,7 @@ struct LineUpView: View {
         .contentShape(Rectangle())
         if row.isTheirs {
             Button { tapped = row.part.uid } label: { line }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityHint("Plays this one when you tap Play")
                 .accessibilityAddTraits(row.part.uid == chosen?.uid ? .isSelected : [])
         } else {

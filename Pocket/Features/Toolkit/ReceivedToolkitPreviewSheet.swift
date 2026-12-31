@@ -47,6 +47,7 @@ struct ReceivedToolkitPreviewSheet: View {
                 .padding(20)
                 .readableWidth()
             }
+            .scrollsPastItsButtons()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
             .sheetTitle(ToolkitCopy.addTitle(kind))
