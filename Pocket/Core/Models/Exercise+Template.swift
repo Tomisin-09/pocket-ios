@@ -123,20 +123,9 @@ extension Exercise {
     /// `false` with no round, and with none this build can read, which `hasUnreadableContent` says.
     var quizContentIsReadInPart: Bool {
         guard let data = templatePayload, let content = quizContent else { return false }
-        guard let written = try? JSONEncoder().encode(content),
-              let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let rewritten = try? JSONSerialization.jsonObject(with: written) as? [String: Any] else { return true }
-        return !Self.holds(rewritten, all: stored)
-    }
-
-    /// Whether `written` has every value `stored` has, a group of settings looked into one at a time.
-    private static func holds(_ written: [String: Any], all stored: [String: Any]) -> Bool {
-        stored.allSatisfy { key, value in
-            if let group = value as? [String: Any] {
-                return (written[key] as? [String: Any]).map { holds($0, all: group) } ?? false
-            }
-            return (value as? NSObject) == (written[key] as? NSObject)
-        }
+        guard let stored = JSONValue.decoding(data),
+              let written = JSONValue.decoding(try? JSONEncoder().encode(content)) else { return true }
+        return !written.holds(stored)
     }
 
     /// Encode a saved round onto the payload, and set what the exercise works on from its puzzles: Works on

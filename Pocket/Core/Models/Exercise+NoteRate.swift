@@ -78,7 +78,7 @@ extension Exercise {
         }
         // Nor has a **Puzzles** exercise (ADR 0380 D5): it says what a round of it asks.
         if template == .quiz {
-            return quizContent.map { QuizCopy.round(quizzes: $0.quizzes.count, length: $0.length) } ?? ""
+            return quizContent.map { QuizCopy.round($0) } ?? ""
         }
         return "Command \(tempoLine)"
     }

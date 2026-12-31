@@ -78,6 +78,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Stay in position** (ADR 0434) is a new puzzle: a progression in a key, on three strings, inside five frets, or six on the A, D and G.
   Find each chord's triad in turn, and the last one stays on the neck in outline, so you see how little has to move. Then it plays the whole
   thing. Pick the chords, the keys, the strings, and anywhere on the neck or one spot. On a bass it uses the A, D and G, and so does Triads.
+- **Time a round of puzzles, against your own quickest** (ADR 0435). Tap the stopwatch after **Questions**. The clock counts up while a
+  question waits for you, and stops while you read the answer, so reading never costs you anything. Each miss adds 5 seconds. The end says your
+  time and whether it's your quickest so far at that round, which **Start** shows you next time. It's off until you turn it on, and works for
+  every puzzle but the ones by ear and **Numbers in a key**. A round you save as an exercise can be timed too. No countdown, no streaks, nobody
+  else's times: only your quickest is kept, and it's in your backup. Name the note is free to time.
 - **Nineteen grooves to play over** (ADRs 0390, 0425). AB Composer has written eighteen: rock, funk, R&B, boom bap, lo-fi,
   Afrobeats, bossa nova, jazz, blues, a shuffle, a ballad and more. Some go round in two bars, and four have a swing of their own.
   Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page has the ones for the meter you're
@@ -140,7 +145,7 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   In Name the note and Find the note, the answer shows a way to the
   place from a note you know, an open string, fret 12 or a dot, rather than counting up from the open
   string. Turn on **Slow answers come back** and a right answer that took a while comes back in a later
-  round; there's no clock on screen, and no score. A note rings for 2.5 s on the low E down to 1.5 s at
+  round. A note rings for 2.5 s on the low E down to 1.5 s at
   the top of the neck, then is let go. If you play bass, the neck puzzles show a bass's four strings, sounding an
   octave up on the guitar. The end of a round says
   how many were right, once, and lists the ones you missed, which come back sooner in your next

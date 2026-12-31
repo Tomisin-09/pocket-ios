@@ -4,7 +4,7 @@ import SwiftUI
 /// hear again; that they come back sooner, as slow answers do where the player asked (ADR 0379 D3); and that
 /// Red Moon keeps which were missed, not the score. In a routine a block is one round, so there's no other: Done,
 /// alone, takes the wide button (ADR 0380 D5). A round with every answer right has a big tick where the missed ones
-/// would be (ADR 0419).
+/// would be (ADR 0419). A timed round's time is under the count (ADR 0435 D3).
 struct QuizEndView: View {
     let model: QuizRoundModel
     let anotherRound: (() -> Void)?
@@ -39,7 +39,8 @@ struct QuizEndView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     title
                     score
-                    keepsMissedNotScore
+                    if let time = model.time { QuizTimeLine(time: time) }
+                    whatIsKept
                     buttons.padding(.top, 4)
                 }
                 .padding(20)
@@ -61,8 +62,8 @@ struct QuizEndView: View {
             .foregroundStyle(PocketColor.textSecondary)
     }
 
-    private var keepsMissedNotScore: some View {
-        Text(QuizCopy.keepsMissedNotScore)
+    private var whatIsKept: some View {
+        Text(model.time == nil ? QuizCopy.keepsMissedNotScore : QuizCopy.keepsTimeNotScore)
             .font(.futura(.subheadline))
             .foregroundStyle(PocketColor.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -97,8 +98,9 @@ struct QuizEndView: View {
             VStack(alignment: .leading, spacing: 12) {
                 title
                 score
+                if let time = model.time { QuizTimeLine(time: time) }
                 results
-                keepsMissedNotScore
+                whatIsKept
                 // At the accessibility sizes the buttons follow the words, so the missed questions get the
                 // screen: pinned, on the SE at AX5 they covered every row.
                 if typeSize.isAccessibilitySize {
@@ -245,6 +247,51 @@ struct QuizEndView: View {
                 .accessibilityIdentifier(UITestHooks.quizDone)
             }
         }
+    }
+}
+
+/// A timed round's time (ADR 0435 D3): as its clock showed it, whether it's the quickest so far or what is, and how much of it is
+/// for misses.
+struct QuizTimeLine: View {
+    let time: QuizRoundTime
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            // Beside each other where they fit, else one over the other.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    figures
+                    verdict.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    figures
+                    verdict.fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let misses = QuizCopy.missesLine(time) {
+                Text(misses)
+                    .font(.futura(.subheadline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([QuizCopy.spokenTime(time.seconds) + ".", QuizCopy.spokenVerdict(time) + ".",
+                             QuizCopy.missesLine(time)].compactMap { $0 }.joined(separator: " "))
+        .accessibilityIdentifier(UITestHooks.quizTime)
+    }
+
+    private var figures: some View {
+        Text(QuizCopy.time(time.seconds))
+            .font(.pocketMono(.title).weight(.bold))
+            .foregroundStyle(PocketColor.textPrimary)
+            .fixedSize()
+    }
+
+    private var verdict: some View {
+        Text(QuizCopy.verdict(time))
+            .font(.futura(.title3, weight: time.isQuickest ? .bold : .regular))
+            .foregroundStyle(time.isQuickest ? PocketColor.toolkit : PocketColor.textSecondary)
     }
 }
 

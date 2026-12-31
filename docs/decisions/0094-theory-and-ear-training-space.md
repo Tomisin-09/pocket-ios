@@ -19,6 +19,9 @@
 - **Amended by:** ADR 0418 (Puzzle guides, 2026-12-27) — **T6**: a page may explain why in prose where it's the same
   words for everyone, written in-house. Each puzzle has one. The coach T6 is about, AI or anything that adapts to the
   player, stays deferred.
+- **Amended by:** ADR 0435 (Timed rounds, 2026-12-31) — **T3**: a round of puzzles may be timed, where the player turns
+  it on, and the quickest it's been is kept for them to beat. Streaks, XP, levels, accuracy over time and leaderboards
+  stay out.
 
 ## Context
 

@@ -32,6 +32,8 @@
   Hear the gap: its intervals play. The rest are still open.
 - **Amended by:** ADR 0433 (2026-12-31) — **D1**: the *Notes* page changes sharps to flats and back. **D4**: *Find the note* can mix
   them, and then C♯ and D♭ are two questions.
+- **Amended by:** ADR 0435 (2026-12-31) — **D3**: there's a clock on screen in a round the player has timed, so the switch no longer says there
+  isn't. Slow answers come back as they did, and their times still aren't kept.
 - **Amended by:** ADR 0434 (2026-12-31) — **D7**: the other fourteen puzzles are the plan. *Triads* and *Stay in position* borrow D4's taps, its
   count and its *Show the rest*.
 - **Amends:** ADR 0378 — **D2**: eleven puzzles, not eight. Name the note's four settings become its

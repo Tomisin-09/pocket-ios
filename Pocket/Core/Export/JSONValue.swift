@@ -63,6 +63,15 @@ enum JSONValue: Codable, Equatable, Sendable {
         }
     }
 
+    // MARK: - Comparing
+
+    /// Whether this has every value `stored` has, an object looked into one key at a time. What was read, written out again,
+    /// holds all of what was stored where reading it lost nothing.
+    func holds(_ stored: JSONValue) -> Bool {
+        guard case .object(let mine) = self, case .object(let theirs) = stored else { return self == stored }
+        return theirs.allSatisfy { key, value in mine[key].map { $0.holds(value) } ?? false }
+    }
+
     // MARK: - Reading the app's opaque columns
 
     /// Decode a stored blob, or `nil` when there is nothing to read or it cannot be parsed.

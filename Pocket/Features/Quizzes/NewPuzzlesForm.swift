@@ -18,6 +18,7 @@ struct NewPuzzlesForm: View {
     @State private var ticks: Set<Quiz>
     @State private var settings: QuizSettings
     @State private var length: Int
+    @State private var asksForTime: Bool
     /// The library's names, read as the form opens, so a suggestion steers clear of them.
     @State private var libraryNames: [String] = []
     @State private var settingsOf: SettingsOf?
@@ -33,18 +34,22 @@ struct NewPuzzlesForm: View {
         _ticks = State(initialValue: round.quizzes)
         _settings = State(initialValue: round.settings)
         _length = State(initialValue: round.length)
-        opened = FormFields(round.quizzes, round.settings, round.length)
+        _asksForTime = State(initialValue: round.isTimed)
+        opened = FormFields(round.quizzes, round.settings, round.length, round.isTimed)
     }
 
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
     private var suggestion: String { QuizExerciseName.suggested(for: ticks, among: libraryNames) }
-    private var round: QuizExerciseContent? { QuizExerciseContent(quizzes: ticks, settings: settings, length: length) }
+    private var round: QuizExerciseContent? {
+        QuizExerciseContent(quizzes: ticks, settings: settings, length: length, isTimed: asksForTime)
+    }
+    private var canBeTimed: Bool { ticks.allSatisfy(\.canBeTimed) }
     /// What Create saves: the field, or the suggestion it shows once cleared (ADR 0334 D4).
     private var savedName: String {
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         return typed.isEmpty ? suggestion : typed
     }
-    private var hasChanged: Bool { FormFields(ticks, settings, length) != opened }
+    private var hasChanged: Bool { FormFields(ticks, settings, length, asksForTime) != opened }
 
     var body: some View {
         Form {
@@ -65,13 +70,7 @@ struct NewPuzzlesForm: View {
                 NavigationLink { choices } label: { Text(QuizCopy.changePuzzles).foregroundStyle(.tint) }
                     .accessibilityIdentifier(UITestHooks.newPuzzlesChange)
             }
-            Section(QuizCopy.questionsLabel) {
-                Picker(QuizCopy.questionsLabel, selection: $length) {
-                    ForEach(QuizRound.lengths, id: \.self) { count in Text("\(count)").tag(count) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
+            questions
             worksOn
         }
         .readableRows()
@@ -95,6 +94,24 @@ struct NewPuzzlesForm: View {
         }
         .onAppear { libraryNames = Self.libraryNames(in: context) }
         .onChange(of: suggestion) { old, new in name = SuggestedExerciseName.follow(name, from: old, to: new) }
+    }
+
+    /// How many, and whether its rounds are timed (ADR 0435 D1). Turned on, it stays so while a puzzle that can't be is in it.
+    private var questions: some View {
+        Section {
+            Picker(QuizCopy.questionsLabel, selection: $length) {
+                ForEach(QuizRound.lengths, id: \.self) { count in Text("\(count)").tag(count) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            Toggle(QuizCopy.timeTheRound, isOn: Binding(get: { asksForTime && canBeTimed }, set: { asksForTime = $0 }))
+                .disabled(!canBeTimed)
+                .accessibilityIdentifier(UITestHooks.newPuzzlesTimed)
+        } header: {
+            Text(QuizCopy.questionsLabel)
+        } footer: {
+            Text(canBeTimed ? QuizCopy.timeTheRoundDetail : QuizCopy.cantBeTimed)
+        }
     }
 
     /// A ticked puzzle and its setting, opening its settings, as its arrow does on the list.

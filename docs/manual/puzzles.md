@@ -120,7 +120,7 @@ sharps and flats**, its **Notes** page has **Mix sharps and flats**: a round ask
 the next.
 
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
-answer that takes a while comes back in a later round. There's no clock on screen.
+answer that takes a while comes back in a later round.
 
 If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**, **Stay in position**,
 **Make the mode** and **Finish the scale** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
@@ -217,6 +217,20 @@ chord. The answer shows the key's six chords, and a tap on one plays it.
 The **×** at the top ends the round. A round you leave before its end goes nowhere: it isn't logged,
 and it keeps nothing.
 
+### Timing a round
+
+Tap the stopwatch after **Questions** and Start reads *Start · 15 questions, timed*. It's off until you turn it on, and it stays on for
+your next rounds. You can time the **Fretboard** puzzles, **Chord tones**, **Make the mode** and **Finish the scale**. Puzzles by ear and
+**Numbers in a key** can't be timed: with one of those picked the stopwatch is greyed out, and it comes back when you pick something else.
+
+The clock counts up beside the question's number. It runs while a question waits for you, and stops at your answer until you tap **Next**, so
+take as long as you like to read. It stops while you're in another app too. Each miss adds 5 seconds, once, however many wrong taps it
+took, and **Show the rest** is a miss.
+
+The only time you're up against is your own. Over **Start** is *Quickest so far 1:12*, for that round: the same puzzles, set to ask the same
+things, and the same number of questions, on the same neck. Change one and there's a new time to beat. Only your quickest is kept, and
+never the slower ones.
+
 ## The end of a round
 
 The end says how many you got right, once. Under it are the ones you missed, up to five of them, each with
@@ -225,16 +239,19 @@ how many slow answers come back too.
 
 Get every one right and there's a big green tick in their place.
 
+A round you timed has its time under the count, with *Quickest so far* beside it if it is, or the one to beat if it isn't, and how much of it was
+for misses.
+
 **Try these 4**, or however many you missed, asks only those again, straight away. One you get right there still
-comes back later, since you've only just seen its answer. **Another round** asks a new round from the same
+comes back later, since you've only just seen its answer. It's never timed. **Another round** asks a new round from the same
 puzzles, and **Done** goes back to the list.
 
 <!-- shot: puzzles/end | role: screen
      | alt: The end of a round, saying how many were right, with the missed questions listed, Try these 2 and Another round
      | state: a Name the note round of 10 finished, two questions missed -->
 
-Red Moon keeps which questions you missed, not your score. The missed ones are in your backup with
-everything else (Settings ▸ Your data). A round that reaches its end goes in the
+Red Moon keeps which questions you missed, not your score. The missed ones and your quickest times are in your
+backup with everything else (Settings ▸ Your data). A round that reaches its end goes in the
 [Practice log](journal-and-practice-log.md) as **Puzzles**, with its time, at most a minute a
 question. It belongs to no goal, so a goal breakdown counts it under **Free play**.
 
@@ -249,7 +266,7 @@ it asks, ready to start from the library, a routine or today's session.
 **Save as exercise** is in the list's toolbar, and under **Another round** at the end of a round. It
 opens **New puzzles**, named by its puzzles: one puzzle's own name, *Fretboard puzzles* for one group's,
 *Mixed puzzles* for more. Change the name there, or later in Exercise details. **Change puzzles** ticks
-others, **Questions** sets 10, 15 or 20, and **Works on** shows the skills its puzzles serve, which
+others, **Questions** sets 10, 15 or 20, **Time the round** times it, and **Works on** shows the skills its puzzles serve, which
 follow the puzzles rather than being chosen. **Create** adds it to your exercises and opens it. Saving
 makes an exercise, so it needs the plan, as **New exercise** does.
 
@@ -269,7 +286,7 @@ tempo, and the rating is yours: Red Moon never marks a round.
 ### Changing its puzzles
 
 **Edit puzzles**, under its puzzles, opens the list on the exercise's round: tick or untick puzzles,
-change their settings, pick how many questions. **Works on** follows the ticks, and **Done** keeps the
+change their settings, pick how many questions, and turn the stopwatch on or off. **Works on** follows the ticks, and **Done** keeps the
 change. The name stays as it is; rename it in Exercise details. A round saved by a newer version of
 Red Moon, with puzzles or settings this one doesn't know, isn't offered **Edit puzzles**, so nothing
 this version can't see is lost.

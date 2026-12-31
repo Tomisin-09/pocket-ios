@@ -19,6 +19,8 @@
 - **Amended by:** ADR 0422 (2026-12-28) — **D4**: Finish the scale works on `scale.modes` too when one of the four modes is picked for it.
 - **Amended by:** ADR 0434 (2026-12-31) — **D6**: a question of *Stay in position* is taken to last about 30 seconds. Every other
   puzzle's is still 12, and the rest stands.
+- **Amended by:** ADR 0435 (2026-12-31) — **D1**: the round it holds can be timed, set in *New puzzles* or *Edit puzzles*, and its row and its run
+  screen say so. The rest stands.
 - **Amends:** ADR 0378 — **D8**: its list of the skills a saved round serves gains Find the note, Which
   chord? and Numbers in a key, the three puzzles 0379 added (D4 here). The rest of D8 is built as it stands.
 - **Amends:** ADR 0379 — **Open**: *Which skills the three serve when saved* is decided here (D4), as its

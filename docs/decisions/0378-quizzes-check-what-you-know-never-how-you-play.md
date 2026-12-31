@@ -72,6 +72,9 @@
   be. Nothing more is kept. The rest stands.
 - **Amended by:** ADR 0434 (2026-12-31) — **D2**: fifteen puzzles. *Triads* also asks for the shape, on the strings you pick, and *Stay in
   position* joins the Fretboard group. **D9**: the other fourteen are the plan. **D12**: both are on a bass's A, D and G. The rest stands.
+- **Amended by:** ADR 0435 (2026-12-31) — **D4**: a round can be timed, where the player turns it on: a clock that counts up, and only while a
+  question waits. **D5**: a timed round's end says its time, and the quickest is kept. There's still no score and no history. **What stays out**:
+  *timers* leaves the list. The rest stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,
@@ -203,7 +206,8 @@ for everyone. Questions about the player's own music are left open (see Open).
     leaves out stays quiet. Whether the other quizzes' choices play after the answer is open (Open).
 - **Shape is the note's role, colour is its status.** The root is a square. Green is the answer, pink
   is the root or the focus, grey is the pick or where a move started.
-- **No timer.** The player answers by tapping where a note goes; dragging is left open.
+- **No timer.** The player answers by tapping where a note goes; dragging is left open. **Since 2026-12-31** a round can be timed, where
+  they turn it on (0435).
 
 ### D5 — The end of a round, and what is kept
 
@@ -370,7 +374,7 @@ quizzes on bass, the guitar's neck for everyone, or this.
 
 - Nothing listens: no microphone, no recording, no judgement of playing (0070).
 - No streaks, XP, levels, badges, leaderboards, timers or accuracy over time (0094 T3; design brief
-  §3.5).
+  §3.5). **Since 2026-12-31** a round can be timed, against the player's own quickest (0435). The rest stays out.
 - No song names on progressions. 0218 D1 names a progression by its numerals, *never after a song*.
   Tomisin's idea of song examples to tap and hear would need that changed first, and this ADR doesn't
   change it.

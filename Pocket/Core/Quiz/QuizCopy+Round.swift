@@ -5,14 +5,16 @@ import Foundation
 extension QuizCopy {
     /// The list's bar: what Start will do, from how many quizzes a round would ask and its length. None is a mix with
     /// nothing ticked. A saved exercise's Start says the same (ADR 0380 D5).
-    static func start(quizzes count: Int, length: Int) -> String {
-        count == 0 ? "Tick a puzzle to start" : "Start · " + round(quizzes: count, length: length)
+    static func start(quizzes count: Int, length: Int, isTimed: Bool = false) -> String {
+        count == 0 ? "Tick a puzzle to start" : "Start · " + round(quizzes: count, length: length, isTimed: isTimed)
     }
 
-    /// What a round asks: "15 questions", or "15 questions, mixed" from more than one puzzle. Start says it, and
-    /// a saved exercise's caption and rows, where a drill's say its tempo (ADR 0380 D5).
-    static func round(quizzes count: Int, length: Int) -> String {
-        count > 1 ? "\(length) questions, mixed" : "\(length) questions"
+    /// What a round asks: "15 questions", "15 questions, mixed" from more than one puzzle, and "15 questions, mixed and
+    /// timed" where it's timed (ADR 0435 D1). Start says it, and a saved exercise's caption and rows, where a drill's say
+    /// its tempo (ADR 0380 D5).
+    static func round(quizzes count: Int, length: Int, isTimed: Bool = false) -> String {
+        let how = (count > 1 ? ["mixed"] : []) + (isTimed ? ["timed"] : [])
+        return how.isEmpty ? "\(length) questions" : "\(length) questions, \(how.joined(separator: " and "))"
     }
 
     static let questionsLabel = "Questions"

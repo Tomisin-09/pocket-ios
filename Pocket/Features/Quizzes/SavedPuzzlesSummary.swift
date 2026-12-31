@@ -14,7 +14,7 @@ struct SavedPuzzlesSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(QuizCopy.eachRound(quizzes: content.quizzes.count, length: content.length))
+            Text(QuizCopy.eachRound(content))
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
                 .padding(.horizontal, 4)

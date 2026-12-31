@@ -7,12 +7,15 @@ import SwiftUI
 struct QuizRoundBar: View {
     let progress: QuizRoundProgress
     let isAnswered: Bool
+    /// Where the round is timed (ADR 0435 D2).
+    var clock: QuizClock?
     /// `nil` on an iPad, whose window turns with it.
     let isFullScreen: Bool?
     let turn: () -> Void
     let close: () -> Void
 
     @Environment(\.quizIsShort) private var isShort
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// A short window's row, and what it leaves the question between the bar's ends: one button's side, and the count's
     /// with the other.
@@ -26,7 +29,7 @@ struct QuizRoundBar: View {
             if isShort, let isFullScreen {
                 turnButton(isFullScreen)
                 Spacer(minLength: 0)
-                count
+                whereItIs
                 closeButton
             } else {
                 closeButton
@@ -37,7 +40,7 @@ struct QuizRoundBar: View {
                         .progressViewStyle(QuizProgressStyle())
                         .accessibilityHidden(true)
                 }
-                count
+                whereItIs
                 if let isFullScreen { turnButton(isFullScreen) }
             }
         }
@@ -45,6 +48,26 @@ struct QuizRoundBar: View {
         .padding(.top, isShort ? 5 : 12)
         .padding(.bottom, isShort ? 5 : 6)
         .readableWidth(isShort ? .infinity : PocketLayout.readableContentWidth)
+    }
+
+    /// How far through it is, and before it the time of a timed round. On a short window, and with the largest text, there's
+    /// only room for one over the other.
+    @ViewBuilder private var whereItIs: some View {
+        if let clock {
+            if isShort || typeSize.isAccessibilitySize {
+                VStack(alignment: .trailing, spacing: 0) {
+                    QuizClockText(clock: clock, width: isShort ? Self.shortCount : nil)
+                    count
+                }
+            } else {
+                HStack(spacing: 8) {
+                    QuizClockText(clock: clock)
+                    count
+                }
+            }
+        } else {
+            count
+        }
     }
 
     /// One line at every size. The bar gives way to it, not the other way round: at AX5 on the SE it broke as *11 /*
@@ -92,6 +115,40 @@ struct QuizRoundBar: View {
     /// How much of the round is done: the questions answered, the one showing counted once it is.
     private var through: Double {
         Double(progress.index + (isAnswered ? 1 : 0)) / Double(max(1, progress.items.count))
+    }
+}
+
+/// A timed round's clock, counting up in whole seconds while a question waits, and still while its answer is read. It only
+/// says the time: no colour changes and nothing hurries (ADR 0435 D2).
+private struct QuizClockText: View {
+    let clock: QuizClock
+    /// A short window's room for it.
+    var width: CGFloat?
+
+    var body: some View {
+        if let turnsAt = clock.turnsAt {
+            TimelineView(.periodic(from: turnsAt, by: 1)) { words(at: $0.date) }
+        } else {
+            words(at: .now)
+        }
+    }
+
+    private func words(at date: Date) -> some View {
+        let seconds = clock.seconds(at: date)
+        let words = Text(QuizCopy.time(seconds))
+            .font(.pocketMono(.subheadline).weight(.bold))
+            .foregroundStyle(PocketColor.textPrimary)
+            .lineLimit(1)
+        return Group {
+            if let width {
+                words.minimumScaleFactor(0.5).frame(width: width, alignment: .trailing)
+            } else {
+                words.fixedSize().layoutPriority(1)
+            }
+        }
+        .accessibilityLabel("Time, \(QuizCopy.spokenTime(seconds))")
+        .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityIdentifier(UITestHooks.quizClock)
     }
 }
 

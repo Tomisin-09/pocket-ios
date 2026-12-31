@@ -69,6 +69,8 @@ final class QuizCopyTests: XCTestCase {
         XCTAssertEqual(QuizCopy.start(quizzes: 0, length: 15), "Tick a puzzle to start")
         XCTAssertEqual(QuizCopy.start(quizzes: 1, length: 15), "Start · 15 questions")
         XCTAssertEqual(QuizCopy.start(quizzes: 3, length: 20), "Start · 20 questions, mixed")
+        XCTAssertEqual(QuizCopy.start(quizzes: 1, length: 15, isTimed: true), "Start · 15 questions, timed")
+        XCTAssertEqual(QuizCopy.start(quizzes: 2, length: 10, isTimed: true), "Start · 10 questions, mixed and timed")
         XCTAssertEqual(QuizCopy.counter(2, of: 15), "3 / 15")
     }
 
@@ -79,11 +81,18 @@ final class QuizCopyTests: XCTestCase {
     }
 
     /// A saved exercise's round, said where a drill's tempo would be (ADR 0380 D5), and over its puzzles.
-    func testASavedRoundSaysItsLengthAndWhetherItMixes() {
-        XCTAssertEqual(QuizCopy.round(quizzes: 1, length: 10), "10 questions")
-        XCTAssertEqual(QuizCopy.round(quizzes: 2, length: 15), "15 questions, mixed")
-        XCTAssertEqual(QuizCopy.eachRound(quizzes: 2, length: 15), "Each round · 15 questions, mixed")
-        XCTAssertEqual(QuizCopy.eachRound(quizzes: 1, length: 20), "Each round · 20 questions")
+    func testASavedRoundSaysItsLengthAndWhetherItMixes() throws {
+        func saved(_ quizzes: Set<Quiz>, _ length: Int, isTimed: Bool = false) throws -> QuizExerciseContent {
+            try XCTUnwrap(QuizExerciseContent(quizzes: quizzes, settings: QuizSettings(), length: length,
+                                              isTimed: isTimed))
+        }
+        XCTAssertEqual(QuizCopy.round(try saved([.nameTheNote], 10)), "10 questions")
+        XCTAssertEqual(QuizCopy.round(try saved([.nameTheNote, .triads], 15)), "15 questions, mixed")
+        XCTAssertEqual(QuizCopy.round(try saved([.nameTheNote], 10, isTimed: true)), "10 questions, timed")
+        XCTAssertEqual(QuizCopy.eachRound(try saved([.nameTheNote, .triads], 15)), "Each round · 15 questions, mixed")
+        XCTAssertEqual(QuizCopy.eachRound(try saved([.nameTheNote], 20)), "Each round · 20 questions")
+        XCTAssertEqual(QuizCopy.eachRound(try saved([.nameTheNote, .triads], 20, isTimed: true)),
+                       "Each round · 20 questions, mixed and timed")
     }
 
     // MARK: - Names

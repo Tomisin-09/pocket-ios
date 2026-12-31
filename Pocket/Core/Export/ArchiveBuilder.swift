@@ -29,6 +29,8 @@ struct ArchiveSource {
     var metronomePresets: [MetronomePreset] = []
     /// The quiz questions the player missed (ADR 0378 D5).
     var missedQuizQuestions: [MissedQuizQuestion] = []
+    /// The quickest each timed round has been (ADR 0435 D4).
+    var quizBestTimes: [QuizBestTime] = []
     /// The tabs the player wrote on the neck (ADR 0235 D8).
     var writtenTabs: [WrittenTab] = []
     /// Every reference row. Filed ones already arrive through their owners, so the builder writes only
@@ -112,9 +114,8 @@ enum ArchiveBuilder {
             metronomePresets: source.metronomePresets
                 .sorted { ($0.createdAt, $0.uid.uuidString) < ($1.createdAt, $1.uid.uuidString) }
                 .map(metronomePresetRecord),
-            missedQuizQuestions: source.missedQuizQuestions
-                .sorted { ($0.missedAt, $0.uid.uuidString) < ($1.missedAt, $1.uid.uuidString) }
-                .map(missedQuizQuestionRecord)
+            missedQuizQuestions: missedQuizQuestionRecords(source.missedQuizQuestions),
+            quizBestTimes: quizBestTimeRecords(source.quizBestTimes)
         )
     }
 
