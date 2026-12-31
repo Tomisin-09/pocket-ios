@@ -150,6 +150,29 @@ final class ChordSwapUITests: UITestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "Swap chord C").count, 1, "it was added more than once")
     }
 
+    /// *Build a chord*'s board shows five frets of its neck and a finger scrolls to the rest, inside a page that scrolls
+    /// too when it doesn't fit (ADR 0433). A scroll that begins on a fret places nothing there, and a tap does.
+    @MainActor
+    func testTheCustomChordsBoardScrollsAndPlacesNothing() {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        chooseTemplate("chords", in: app)
+        openAdd(in: app)
+        app.segmentedControls.buttons["Build a chord"].tap()
+        let string = app.buttons["D string"], fret = app.buttons["D fret 5"]
+        XCTAssertTrue(fret.waitForExistence(timeout: Self.uiTimeout), "no board to scroll")
+        XCTAssertTrue(settled(fret))
+        for rest in [0.05, 0.4] {
+            let before = fret.frame.minY
+            scroll(from: fret, resting: rest, up: 60)
+            XCTAssertTrue(settled(fret))
+            XCTAssertLessThan(fret.frame.minY, before, "the drag didn't scroll the board")
+            XCTAssertEqual(string.value as? String, "muted", "resting \(rest) s and scrolling placed a note")
+        }
+        fret.tap()
+        XCTAssertEqual(string.value as? String, "fret 5", "a tap didn't place the note")
+    }
+
     @MainActor
     private func openAdd(in app: XCUIApplication) {
         let addChord = app.buttons["Add chord"].firstMatch
