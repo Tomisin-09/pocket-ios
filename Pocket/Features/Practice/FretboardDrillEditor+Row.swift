@@ -76,6 +76,7 @@ extension FretboardDrillEditor {
                             .accessibilityIdentifier("drill.end")
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)       // every chip as tall as the tallest
                 // Room over the chips for a tie's arc, and under them for stems, beams and a triplet's 3.
                 .padding(.top, 14)
                 .padding(.bottom, DrillRowRhythmMarks.stem + 16)
@@ -86,6 +87,8 @@ extension FretboardDrillEditor {
             .onAppear { proxy.scrollTo(litID, anchor: .center) }
             .onChange(of: draft) { withAnimation { proxy.scrollTo(litID, anchor: .center) } }
         }
+        // Past here the row would push the neck it's written on off a phone.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     /// Typed ids, so a scroll to the + can't land on a note that happens to share its number.
@@ -157,12 +160,12 @@ extension FretboardDrillEditor {
     }
 
     /// A chip's box: lit in the accent while it's the one the neck acts on, ringed while the marks are on it.
-    /// As wide as a marked note needs, 40 points at least.
+    /// As wide as a marked note needs, 40 points at least, and as tall as its lines, 52 at least.
     private func chipShape(lit: Bool, marked: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         content()
             .foregroundStyle(lit ? PocketColor.background : PocketColor.textPrimary)
             .padding(.horizontal, 4)
-            .frame(minWidth: 40, minHeight: 52, maxHeight: 52)
+            .frame(minWidth: 40, minHeight: 52, maxHeight: .infinity)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(lit ? tint : PocketColor.surfaceSubtle))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)

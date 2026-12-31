@@ -23,6 +23,9 @@ struct QuizRoundBar: View {
     static let shortLeading: CGFloat = 70
     static let shortTrailing: CGFloat = 68 + shortCount
     private static let shortCount: CGFloat = 74
+    /// What the count and the time keep clear of the question's row, whose button comes right up to them. Large text
+    /// fills the room they have.
+    fileprivate static let shortGap: CGFloat = 9
 
     var body: some View {
         HStack(spacing: 12) {
@@ -79,7 +82,8 @@ struct QuizRoundBar: View {
             .lineLimit(1)
         return Group {
             if isShort {
-                words.minimumScaleFactor(0.5).frame(width: Self.shortCount, alignment: .trailing)
+                words.minimumScaleFactor(0.5).padding(.leading, Self.shortGap)
+                    .frame(width: Self.shortCount, alignment: .trailing)
             } else {
                 words.fixedSize().frame(minWidth: 64, alignment: .trailing).layoutPriority(1)
             }
@@ -141,7 +145,8 @@ private struct QuizClockText: View {
             .lineLimit(1)
         return Group {
             if let width {
-                words.minimumScaleFactor(0.5).frame(width: width, alignment: .trailing)
+                words.minimumScaleFactor(0.5).padding(.leading, QuizRoundBar.shortGap)
+                    .frame(width: width, alignment: .trailing)
             } else {
                 words.fixedSize().layoutPriority(1)
             }

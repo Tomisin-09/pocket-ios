@@ -3,19 +3,6 @@ import WidgetKit
 import XCTest
 @testable import Pocket
 
-/// Draws each text as it is, and counts the ones that lost their end.
-@available(iOS 18.0, *)
-private struct ReadsEachText: TextRenderer {
-    final class Page: @unchecked Sendable { var texts = 0, cut = 0 }
-    let page: Page
-
-    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        page.texts += 1
-        if layout.isTruncated { page.cut += 1 }
-        for line in layout { context.draw(line) }
-    }
-}
-
 /// The widgets as they're drawn (ADR 0396 D3). A widget can't grow, so what it says has to fit an iPhone SE's, 148 points
 /// high with 16 of margin all round, and no word may be cut on the two that are smaller still.
 @MainActor

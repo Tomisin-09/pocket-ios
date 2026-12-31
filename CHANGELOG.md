@@ -752,6 +752,17 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **The tuner fits the smallest iPhone.** When you tuned up before a routine on an iPhone SE, *Listening…* ran into the title and
+  **Start practising** was nearly all off the bottom. Now the note and the needle draw in to fit. At the largest text sizes, where
+  most of its words were cut and *Listening…* was under the bar on any iPhone, it scrolls.
+- **At the largest text sizes, *Tune up first?* says all of what it has to say.** It lost its last few words.
+- **At the largest text sizes, every sharp and flat on the neck has its name**, in Draw your own, Name the notes, My tabs and Watch it
+  on the neck. They were *…*, and the strings' names stood beside the wrong strings. In the row under Draw your own's neck, each note's
+  number and string are back in its box.
+- **With larger text, the custom chord board numbers its frets properly.** From the 10th up, each lost its second digit.
+- **With larger text, the strings' names beside a playing board no longer run into each other.**
+- **At the largest text sizes, a puzzle on its side keeps Show the rest clear of the count**, and *Fretboard* is no longer broken in two
+  beside *From an earlier round*.
 - **A custom chord's page scrolls** once it's taller than the screen, as it is with larger text, and under a chord with a name on the
   smallest iPhone (ADR 0433). Before, what didn't fit was out of reach.
 - **Scrolling a sheet no longer presses the button your finger started on** (ADR 0432). On an iPhone, a scroll that began on a chord in

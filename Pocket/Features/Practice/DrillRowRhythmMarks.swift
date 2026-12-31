@@ -47,6 +47,7 @@ struct DrillRowRhythmMarks: View {
                         .italic(caption.isTriplet)
                         .foregroundStyle(PocketColor.textSecondary)
                         .fixedSize()
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)      // what the room under a stem holds
                         .position(caption.point)
                 }
             }

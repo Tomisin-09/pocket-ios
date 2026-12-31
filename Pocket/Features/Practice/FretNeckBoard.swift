@@ -12,6 +12,9 @@ enum NeckGeometry {
     /// The ✕ column pinned beside the names (ADR 0262 D2), with the space after it: what it takes from the
     /// board's width when it's shown.
     static let pinnedWidth: CGFloat = cellSize + namesSpacing
+    /// The largest text on the board. A dot, the names' column and a fret's width don't grow with it, and past this size
+    /// every sharp and flat was an ellipsis.
+    static let largestText = DynamicTypeSize.xxxLarge
 
     /// The middle of a spot in the marks' coordinates: fret across, string down, below the headroom.
     static func center(string: Int, fret: Int, headroom: CGFloat) -> CGPoint {
@@ -69,7 +72,7 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                         // A sharp or flat string (*d♯* in Half step down) broke onto two lines in the 16 pt
                         // gutter; it shrinks to fit instead, so the gutter and the board don't move.
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.5)
                         .foregroundStyle(PocketColor.textSecondary)
                         .frame(height: 30)
                 }
@@ -119,6 +122,7 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                 }
             }
         }
+        .dynamicTypeSize(...NeckGeometry.largestText)
     }
 
     /// What's under the rows, beside the names: the ruler, since the inlays are on the wood.
@@ -138,6 +142,8 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
                     .id(FretAnchor(fret: fret))
             }
         }
+        // As tall as the room under the names, whatever the text, or the names slide down beside other strings.
+        .frame(height: footerHeight)
     }
 }
 

@@ -2423,7 +2423,7 @@ Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
   and diacritic-insensitive over term **and** definition), unit-tested. Definitions state objective
   identity only — a glossary informs, never grades (ADR 0070).
 
-**Tuner** (`TunerView` + `TunerGaugeView`, ADR 0115) is a free, live-mic tuner — the Toolkit's first
+**Tuner** (`TunerView`, `TunerFace` + `TunerGaugeView`, ADR 0115) is a free, live-mic tuner — the Toolkit's first
 audio-*input* tenant (Slice 1's two were audio-free). `TunerEngine` (`Core/Audio`) is the app's **first
 live `installTap`** on the mic (the recording path writes to a file and never taps live PCM): it
 accumulates a rolling window, runs the pure autocorrelation `PitchDetector` (McLeod NSDF, octave-safe)
@@ -2433,6 +2433,8 @@ lightly-smoothed reading (`TunerSmoother` — eases cents, snaps on note change,
 view shows the note, an arc-needle cents gauge, the nearest standard-tuning string, and a `ToneEngine`
 **Hear** reference tone; it starts on appear (after mic permission) and stops on disappear / when the
 scene leaves `.active`, so the mic is never held open. It reports pitch, never grades (ADR 0070).
+`TunerView` owns the engines and the permission. `TunerFace` draws the page from plain values, so a test
+can draw it with a note no simulator can hear, and what it says over the note is the pure `TunerStatus`.
 Instrument / tuning / chromatic-mode / reference-pitch settings land in Slice 4 (Tune Settings sheet).
 
 **ADR 0195 gives the tuner a second home, inside the routine player** — a `Tune up first?` question
