@@ -12,14 +12,15 @@ Reach it from **Puzzles** on Home, beside **Toolkit**.
 
 ## The list
 
-Fourteen puzzles, in four groups:
+Fifteen puzzles, in four groups:
 
 | Group | Puzzle | It asks |
 |---|---|---|
 | **Fretboard** | **Name the note** | A dot on the neck: which note? |
 | | **Find the note** | A note: where is it on this string? Or: tap every place it is |
 | | **Two notes** | Which interval two notes make, where an interval goes on another string, or where it moves to |
-| | **Triads** | Three notes on three strings: which inversion? |
+| | **Triads** | Three notes on three strings: which inversion? Or an inversion named: where are its notes? |
+| | **Stay in position** | A progression in a key: where is each chord's triad, inside a few frets? |
 | **Intervals** | **Hear the gap** | Two notes play: which interval? |
 | | **Chord tones** | A chord shape with one note ringed: which chord tone? |
 | | **Chord tones by ear** | The chord plays, then one of its notes: which chord tone? |
@@ -48,7 +49,8 @@ opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves y
 |---|---|
 | **Name the note**, **Find the note** | Which notes, frets and strings: see [Notes, frets and strings](#notes-frets-and-strings) |
 | **Two notes** | Which **Intervals**, each on or off, **Same note** among them, or all of **3rds, 4ths, 5ths** or **Every interval** at once |
-| **Triads** | **Major and minor** or **Major only** |
+| **Triads** | What to **Ask for**: **Both ways**, **Name it** or **Find it**; **Major and minor** or **Major only**; and which **Strings**: G-B-e, D-G-B and A-D-G, one at least |
+| **Stay in position** | Which **Chords**, as in **Fill the gaps**; which **Keys**: **Common keys** or **All twelve**; which three **Strings**; and **Where**: **Anywhere**, or **One spot**, which starts at the fret you set |
 | **Hear the gap** | Which **Intervals**, each on or off, or all of **3rds, 5ths, octave** or **Every interval** at once, and **How it plays**: **Up**, **Down**, **Both** or **Together** |
 | **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once |
 | **Which chord?** | Which **Kinds**, two at least, and **How it plays**: **Strummed**, **Picked** or **Both** |
@@ -120,11 +122,11 @@ the next.
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
 answer that takes a while comes back in a later round. There's no clock on screen.
 
-If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**,
+If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**, **Stay in position**,
 **Make the mode** and **Finish the scale** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
-three**. The notes sound on the guitar, an octave above a bass.
+three**. **Triads** and **Stay in position** are always on its A, D and G. The notes sound on the guitar, an octave above a bass.
 
-**Name the note** is free. The other thirteen need the plan: without it their rows carry a lock, and
+**Name the note** is free. The other fourteen need the plan: without it their rows carry a lock, and
 tapping one shows what the plan adds.
 
 **See Help & FAQs: "What's free, and what is the plan for?"**
@@ -132,7 +134,7 @@ tapping one shows what the plan adds.
 ## A round
 
 **Start** opens the round over the whole screen, one question at a time. Answer with a tap: a note's
-name, a fret on the neck, an inversion, a chord tone, a kind of chord, a scale, a number or a chord, or a
+name, a fret on the neck, a chord's three notes, an inversion, a chord tone, a kind of chord, a scale, a number or a chord, or a
 chord for each gap and then **Check**.
 
 <!-- shot: puzzles/answer | role: screen
@@ -176,6 +178,19 @@ In **Find the note** with **Every place**, *Found 2 of 7* counts the places you'
 that isn't the note is struck through. A fret you haven't set doesn't count either way. Finding every place
 without a wrong tap gets it right. **Show the rest** shows the places you haven't found, and counts as a
 miss. The answer lists every place.
+
+When **Triads** asks you to find one, its three strings are lit from end to end. Tap its notes in any order: *Found 1 of 3* counts
+them, and a fret that isn't in the shape is struck through and marked with what it is to the chord. Wherever you can play it up to
+fret 12 is right. Two of them can be played in two places, and the answer shows both. **Show the rest** counts as a miss.
+
+In **Stay in position**, the chords sit in a row at the top, and only the three strings and the few frets you stay in are lit. Find each
+chord's three notes in turn. The chord sounds, its place in the row fills, and it stays on the neck in outline while you look for the
+next, so you can see how little has to move. A note that isn't in the chord is struck through and makes the question a miss, but you go
+on to the last chord. One that's in the chord but not in a shape you can finish there only plays. **Show the rest** shows the chords
+you haven't found, and counts as a miss.
+
+Then the whole progression plays, with a ring in the row round the chord that's on the neck. Tap a chord to see it again, with any
+fret you got wrong on the way to it. The answer says the furthest any one string had to move.
 
 In **Triads**, **Chord tones**, **Chord tones by ear** and **Which chord?**, the chord's notes sit in
 tiles under the answer. Tap a tile to hear the chord, then that note, to compare it with the others. A

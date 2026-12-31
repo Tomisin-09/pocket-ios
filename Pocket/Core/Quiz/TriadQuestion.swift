@@ -1,21 +1,28 @@
 import Foundation
 
 /// Triads (ADR 0378 D2): a major or minor triad on three strings, its name above it, and whether it's in
-/// root position or its 1st or 2nd inversion. The shapes are the triad drills' (`TriadShapes`, ADR 0313):
-/// close voicings on the G-B-e, D-G-B or A-D-G strings, to the 12th fret, the three notes within three
-/// frets of one another. A bass has only the A-D-G strings, played on the guitar's at the same frets (D12).
-struct TriadQuestion: Equatable, Codable, Sendable {
+/// root position or its 1st or 2nd inversion. Or the other way round (ADR 0434 D1): the chord and the inversion are said,
+/// and the player finds its three notes. The shapes are the triad drills' (`TriadShapes`, ADR 0313): close voicings on the
+/// G-B-e, D-G-B or A-D-G strings, to the 12th fret, the three notes within three frets of one another. A bass has only the
+/// A-D-G strings, played on the guitar's at the same frets (D12).
+struct TriadQuestion: Equatable, Sendable {
     enum Inversion: Int, CaseIterable, Codable, Sendable {
         case root, first, second
+    }
+
+    /// What a question asks for: the inversion's name, the notes showing; or the notes, the inversion named.
+    enum AsksFor: String, Codable, Sendable {
+        case name, find
     }
 
     /// The chord's root, as a pitch class.
     let root: Int
     let isMinor: Bool
-    /// The three notes, low string to high.
+    /// The three notes, low string to high. To find, they're the lowest place it can be played.
     let notes: [NeckSpot]
     /// The neck it was asked on: a bass player's has four strings (D12).
     var instrument: Instrument = .guitar
+    var asksFor: AsksFor = .name
 
     var neck: QuizNeck { .of(instrument) }
 
@@ -53,41 +60,102 @@ struct TriadQuestion: Equatable, Codable, Sendable {
         return QuizSound.chordThenNote(played, played[index])
     }
 
+    // MARK: - To find (ADR 0434 D1, D2)
+
+    /// The same question with its notes at another of its places, for an answer found there.
+    func at(_ place: [NeckSpot]) -> TriadQuestion {
+        TriadQuestion(root: root, isMinor: isMinor, notes: place, instrument: instrument, asksFor: asksFor)
+    }
+
+    /// The strings it's on.
+    var strings: TriadStrings { .of(notes, on: neck) ?? .adg }
+
+    /// Everywhere it can be found up to the 12th fret, the lowest first: this inversion on these strings, which is there
+    /// twice where the open strings have it.
+    var places: [[NeckSpot]] {
+        Self.places(root: root, isMinor: isMinor, inversion: inversion, on: strings, neck: neck)
+    }
+
+    /// Where the answer can be: any fret of its three strings.
+    var light: QuizNeckLight { QuizNeckLight(strings: Set(notes.map(\.string)), frets: Set(QuizNeck.frets)) }
+
+    /// A triad's places in one inversion on three strings, the lowest first. A few have none: they'd need the 13th fret, or a
+    /// note below the nut, and are never asked.
+    static func places(root: Int, isMinor: Bool, inversion: Inversion, on strings: TriadStrings,
+                       neck: QuizNeck) -> [[NeckSpot]] {
+        TriadShapes.all(root: root, intervals: isMinor ? [0, 3, 7] : [0, 4, 7], on: strings,
+                        maxFret: QuizNeck.frets.upperBound)
+            .filter { $0.inversion == inversion.rawValue && $0.highestFret - $0.lowestFret <= span }
+            .map { $0.notes(on: neck) }
+            .filter { $0.count == 3 }
+    }
+
+    // MARK: - Asking
+
     /// A triad the round hasn't asked yet where it can find one: a string set, root, kind and inversion at
-    /// random, and one of the shapes that has them.
-    static func make(kinds: TriadKinds, on instrument: Instrument = .guitar, asked: [TriadQuestion],
+    /// random, and one of the shapes that has them. Never the triad just asked, the other way round either, since the answer
+    /// before would be this one's.
+    static func make(kinds: TriadKinds, asks: TriadsAsk = .name, strings: TriadStringSets = .all,
+                     on instrument: Instrument = .guitar, asked: [TriadQuestion],
                      using generator: inout some RandomNumberGenerator) -> TriadQuestion {
         let neck = QuizNeck.of(instrument)
-        let sets = TriadStrings.on(neck)
+        let sets = strings.on(neck)
+        let way = nextWay(asks, after: asked, using: &generator)
         var last: TriadQuestion?
         for _ in 0..<400 {
-            let strings = sets.randomElement(using: &generator) ?? .adg
+            let set = sets.randomElement(using: &generator) ?? .adg
             let root = Int.random(in: 0...11, using: &generator)
             let minor = kinds == .majorAndMinor && Bool.random(using: &generator)
-            let inversion = Int.random(in: 0...2, using: &generator)
-            let shapes = TriadShapes.all(root: root, intervals: minor ? [0, 3, 7] : [0, 4, 7], on: strings,
-                                         maxFret: QuizNeck.frets.upperBound)
-                .filter { $0.inversion == inversion && $0.highestFret - $0.lowestFret <= span }
-            guard let shape = shapes.randomElement(using: &generator) else { continue }
-            let notes = zip(shape.strings, shape.frets)
-                .compactMap { neck.spot(playedAt: NeckSpot(string: $0, fret: $1)) }
-            guard notes.count == 3 else { continue }
-            let made = TriadQuestion(root: root, isMinor: minor, notes: notes, instrument: instrument)
+            let inversion = Inversion.allCases.randomElement(using: &generator) ?? .root
+            let places = places(root: root, isMinor: minor, inversion: inversion, on: set, neck: neck)
+            guard let notes = way == .find ? places.first : places.randomElement(using: &generator) else { continue }
+            let made = TriadQuestion(root: root, isMinor: minor, notes: notes, instrument: instrument, asksFor: way)
+            guard asked.last.map({ !made.isTheSameTriad(as: $0) }) ?? true else { continue }
             last = made
             if !asked.contains(made) { return made }
         }
         // C major in root position on the A-D-G strings, which every neck has.
         let fallback = [NeckSpot(string: 4, fret: 3), NeckSpot(string: 3, fret: 2), NeckSpot(string: 2, fret: 0)]
         return last ?? TriadQuestion(root: 0, isMinor: false, notes: fallback.compactMap(neck.spot(playedAt:)),
-                                     instrument: instrument)
+                                     instrument: instrument, asksFor: way)
+    }
+
+    /// The way a round asks next. *Both ways* takes the one it has asked less, so it's half and half, and where they're even
+    /// either.
+    private static func nextWay(_ asks: TriadsAsk, after asked: [TriadQuestion],
+                                using generator: inout some RandomNumberGenerator) -> AsksFor {
+        let counts = asks.ways.map { way in asked.filter { $0.asksFor == way }.count }
+        let ways = zip(asks.ways, counts).filter { $1 == counts.min() }.map(\.0)
+        return ways.randomElement(using: &generator) ?? .name
+    }
+
+    /// The same chord in the same inversion on the same strings, whichever way it's asked and whichever octave it's in.
+    func isTheSameTriad(as other: TriadQuestion) -> Bool {
+        (root, isMinor, inversion, strings) == (other.root, other.isMinor, other.inversion, other.strings)
+            && instrument == other.instrument
     }
 }
 
-extension TriadStrings {
-    /// The sets of three strings a neck has: all of them on a guitar, and only the A, D and G on a bass (ADR 0378 D12).
-    static func on(_ neck: QuizNeck) -> [TriadStrings] {
-        allCases.filter { set in
-            set.strings.allSatisfy { neck.spot(playedAt: NeckSpot(string: $0, fret: 0)) != nil }
-        }
+/// A question kept before there were two ways has no key for it, and names the inversion. One that still does is written as
+/// it always was, so an older build reads it too.
+extension TriadQuestion: Codable {
+    private enum CodingKeys: String, CodingKey { case root, isMinor, notes, instrument, asksFor }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(root: try container.decode(Int.self, forKey: .root),
+                  isMinor: try container.decode(Bool.self, forKey: .isMinor),
+                  notes: try container.decode([NeckSpot].self, forKey: .notes),
+                  instrument: try container.decode(Instrument.self, forKey: .instrument),
+                  asksFor: try container.decodeIfPresent(AsksFor.self, forKey: .asksFor) ?? .name)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(root, forKey: .root)
+        try container.encode(isMinor, forKey: .isMinor)
+        try container.encode(notes, forKey: .notes)
+        try container.encode(instrument, forKey: .instrument)
+        if asksFor != .name { try container.encode(asksFor, forKey: .asksFor) }
     }
 }

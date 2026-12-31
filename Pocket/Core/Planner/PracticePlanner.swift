@@ -166,10 +166,9 @@ enum PracticePlanner {
         return SessionEstimate.minutes(forRamp: exercise.ramp, beatsPerBar: exercise.beatsPerBar)
     }
 
-    /// One round of a saved Puzzles exercise, in minutes: its questions, at `SessionEstimate`'s rate. A round
-    /// this build can't read is priced at the list's starting length. `nonisolated` for `materialise`.
+    /// One round of a saved Puzzles exercise, in whole minutes, by its questions. `nonisolated` for `materialise`.
     nonisolated static func puzzlesRoundMinutes(for exercise: Exercise) -> Int {
-        SessionEstimate.minutes(forQuestions: exercise.quizContent?.length ?? QuizRound.startingLength)
+        SessionEstimate.minutes(fromSeconds: SessionEstimate.seconds(forRound: exercise.quizContent))
     }
 
     /// What a **freeform** block is worth to the session builder before anything has allotted it a

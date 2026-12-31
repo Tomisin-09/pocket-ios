@@ -151,6 +151,17 @@ struct QuizPicture: View {
             context.fill(Path(roundedRect: CGRect(x: 7, y: 27, width: 10, height: 10), cornerRadius: 2),
                          with: .color(PocketColor.toolkit))
             context.fill(dot(36, 16, 5), with: .color(PocketColor.ink))
+        case .stayInPosition:
+            // Two shapes inside one spot: the last chord's, and the one to find.
+            context.stroke(Path(roundedRect: CGRect(x: 15.5, y: 2.5, width: 29, height: 27), cornerRadius: 5),
+                           with: .color(PocketColor.toolkit), lineWidth: 1.5)
+            for (across, down) in [(24.0, 8.0), (36, 16), (36, 24)] {
+                context.fill(dot(across, down, 4.5), with: .color(PocketColor.background))
+                context.stroke(dot(across, down, 3.8), with: .color(PocketColor.ink.opacity(0.43)), lineWidth: 1.4)
+            }
+            for (across, down) in [(36.0, 8.0), (24, 16), (24, 24)] {
+                context.fill(dot(across, down, 4.5), with: .color(PocketColor.ink))
+            }
         default:
             for (across, down) in [(36.0, 32.0), (24, 24), (30, 16)] {
                 context.fill(dot(across, down, 4.5), with: .color(PocketColor.ink))

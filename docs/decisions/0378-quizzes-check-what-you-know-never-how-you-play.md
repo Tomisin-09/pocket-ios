@@ -70,6 +70,8 @@
   free with it. The rest stands.
 - **Amended by:** ADR 0419 (2026-12-28) — **D5**: the end of a round with every answer right has a big tick where the missed ones would
   be. Nothing more is kept. The rest stands.
+- **Amended by:** ADR 0434 (2026-12-31) — **D2**: fifteen puzzles. *Triads* also asks for the shape, on the strings you pick, and *Stay in
+  position* joins the Fretboard group. **D9**: the other fourteen are the plan. **D12**: both are on a bass's A, D and G. The rest stands.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

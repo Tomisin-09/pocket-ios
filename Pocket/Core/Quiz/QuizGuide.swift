@@ -38,6 +38,7 @@ struct QuizGuide: Equatable, Sendable {
         case .findTheNote: return findTheNote(on: neck)
         case .twoNotes: return twoNotes(on: neck)
         case .triads: return triads(on: neck)
+        case .stayInPosition: return stayInPosition
         case .hearTheGap: return hearTheGap
         case .chordTones: return chordTones
         case .chordTonesByEar: return chordTonesByEar

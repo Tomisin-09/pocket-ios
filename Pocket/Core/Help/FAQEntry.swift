@@ -255,7 +255,7 @@ extension FAQEntry {
                 + "read and keep any routine or exercise you’re sent, and play any Metronome preset. "
                 + "The plan is for practising: "
                 + "drills, routines, Today's session, the loop trainer, Active listening, Improvise, "
-                + "Watch it on the neck and the other thirteen puzzles. It also saves and sends Metronome "
+                + "Watch it on the neck and the other fourteen puzzles. It also saves and sends Metronome "
                 + "presets, and brings the moon themes: Blood Moon is free, and the other seven come with the plan. "
                 + "Pay monthly, or pay once. The monthly starts with a free trial if you haven't had one, "
                 + "and the plan's screen says how long it lasts.",

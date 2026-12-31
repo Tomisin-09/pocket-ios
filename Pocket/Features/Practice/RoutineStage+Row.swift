@@ -51,8 +51,7 @@ extension RoutineStage {
             case .freeform:
                 return plannedSeconds
             case .quiz:
-                let questions = exercise.quizContent?.length ?? QuizRound.startingLength
-                return Double(questions) * SessionEstimate.secondsPerPuzzleQuestion
+                return SessionEstimate.seconds(forRound: exercise.quizContent)
             default:
                 var ramp = exercise.ramp
                 if let plannedMinutes {

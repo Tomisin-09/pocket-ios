@@ -106,6 +106,7 @@ FIRST_VERSION = {
     "SavedProgressionPayload": "steps",
     "ScaleRun": "version scaleRaw rootPitchClass position octaves roundTrip notesPerBeat",
     "SessionUnitRef": "uid title kindRaw",
+    "StayInPositionQuestion": "steps tonic isMinor strings lowest instrument",
     "StrumChordSheet": "version strumPattern chordProgression",
     "StrumPattern": "version slotsPerBeat slots",
     "TabMeter": "beats noteValue",

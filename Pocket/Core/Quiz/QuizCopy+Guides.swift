@@ -85,6 +85,31 @@ extension QuizCopy {
         return Caption(title: "\(name), \(inversion)", line: "Low to high: \(list(notes)). \(place)")
     }
 
+    /// Stay in position: "G, 1st inversion", "From C, one note stays and two move, by up to 2 frets."
+    static func caption(_ question: StayInPositionQuestion, place: Int, preference: NoteSpelling) -> Caption {
+        let shapes = question.shapes(of: place), name = chord(place, of: question, preference: preference)
+        let inversion = TriadQuestion.Inversion(rawValue: shapes.first?.inversion ?? 0) ?? .root
+        let title = "\(name), \(inversion == .root ? "root position" : Self.name(inversion))"
+        guard place > 0, let before = question.places(of: place - 1).first,
+              let notes = question.places(of: place).first else {
+            return Caption(title: title, line: "Where the hand starts.")
+        }
+        return Caption(title: title, line: "From \(chord(place - 1, of: question, preference: preference)), "
+                        + moveLine(from: before, to: notes))
+    }
+
+    /// "one note stays and two move, by up to 2 frets."
+    static func moveLine(from before: [NeckSpot], to after: [NeckSpot]) -> String {
+        let moves = zip(before, after).map { abs($0.fret - $1.fret) }
+        let furthest = frets(moves.max() ?? 0)
+        switch moves.filter({ $0 == 0 }).count {
+        case 0: return "every note moves, by up to \(furthest)."
+        case 1: return "one note stays and two move, by up to \(furthest)."
+        case 2: return "two notes stay and one moves \(furthest)."
+        default: return "nothing moves."
+        }
+    }
+
     // MARK: - Chords
 
     /// "A7 is A, C♯, E and G", then where the tone tapped is: "The ♭7th is G, two frets below a root."

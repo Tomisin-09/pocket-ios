@@ -95,9 +95,12 @@ extension QuizCopy {
             return (headline(asked, right: true), "\(group) · \(from) to \(to)")
         case .triads(let asked):
             let chord = chordName(root: asked.root, minor: asked.isMinor, preference: preference)
-            let strings = list(asked.notes.map { string($0.string, on: asked.neck) })
+            let strings = list(asked.notes.map { string($0.string, on: asked.neck) }) + " strings"
             return ("\(chord) · \(headline(asked.inversion, right: true).lowercased())",
-                    "\(group) · \(strings) strings")
+                    "\(group) · \(asked.asksFor == .find ? "to find on the " : "")\(strings)")
+        case .stayInPosition(let asked):
+            return ("\(asked.steps.numerals) in \(asked.key.label(preference: preference))",
+                    "\(group) · \(letters(asked.strings)), \(fretsWords(asked.frets))")
         case .hearTheGap(let asked):
             return (gapHeadline(asked.interval, right: true), "\(group) · \(capitalised(direction(asked.direction)))")
         case .chordTones(let asked), .chordTonesByEar(let asked):

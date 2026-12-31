@@ -69,8 +69,8 @@ struct QuizSettingsSheet: View {
             QuizNoteOptionsForm(options: binding(\.findTheNote), find: true, neck: neck, spelling: spelling)
         case .twoNotes:
             twoNotesIntervals
-        case .triads:
-            list(TriadKinds.allCases, chosen: settings.triadKinds, label: QuizCopy.label) { $0.triadKinds = $1 }
+        case .triads: triads
+        case .stayInPosition: stayInPosition
         case .hearTheGap:
             intervals(\.gapIntervals, picks: QuizCopy.gapPicks)
             heading(QuizCopy.howItPlaysHeading)
@@ -119,9 +119,9 @@ struct QuizSettingsSheet: View {
         }
     }
 
-    private var neck: QuizNeck { .of(instrument) }
+    var neck: QuizNeck { .of(instrument) }
 
-    private func update(_ change: (inout QuizSettings) -> Void) {
+    func update(_ change: (inout QuizSettings) -> Void) {
         var next = settings
         change(&next)
         settings = next
@@ -133,11 +133,11 @@ struct QuizSettingsSheet: View {
         Binding(get: { settings[keyPath: path] }, set: { options in update { $0[keyPath: path] = options } })
     }
 
-    private func heading(_ text: String) -> some View { QuizSheetHeading(text: text) }
+    func heading(_ text: String) -> some View { QuizSheetHeading(text: text) }
 
     /// Choices one under another, the chosen one ticked.
-    private func list<Value: Hashable>(_ values: [Value], chosen: Value, label: @escaping (Value) -> String,
-                                       set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
+    func list<Value: Hashable>(_ values: [Value], chosen: Value, label: @escaping (Value) -> String,
+                               set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
         QuizSheetGroup {
             ForEach(Array(values.enumerated()), id: \.element) { index, value in
                 if index > 0 { QuizSheetDivider() }
@@ -147,9 +147,9 @@ struct QuizSettingsSheet: View {
     }
 
     /// Pills, one chosen: *How it plays*, *Keys*, *Ask for*.
-    private func segments<Value: Hashable>(_ values: [Value], chosen: Value,
-                                           words: @escaping (Value) -> (text: String, spoken: String),
-                                           set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
+    func segments<Value: Hashable>(_ values: [Value], chosen: Value,
+                                   words: @escaping (Value) -> (text: String, spoken: String),
+                                   set: @escaping (inout QuizSettings, Value) -> Void) -> some View {
         QuizSegments(options: values.map { value in
             let said = words(value)
             return QuizSegments<Value>.Option(value: value, text: said.text, spoken: said.spoken)
@@ -192,7 +192,7 @@ struct QuizSettingsSheet: View {
     private var twoAtLeast: some View { note(QuizCopy.twoAtLeast) }
 
     /// A line under a choice.
-    private func note(_ text: String) -> some View {
+    func note(_ text: String) -> some View {
         Text(text)
             .font(.futura(.footnote))
             .foregroundStyle(PocketColor.textSecondary)

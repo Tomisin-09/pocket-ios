@@ -86,6 +86,52 @@ extension UITestCase {
             .matching(NSPredicate(format: "label CONTAINS ' string, ' AND label ENDSWITH %@", ": \(reads)")).firstMatch
     }
 
+    /// One by how its label ends, whatever is said of it before that.
+    @MainActor
+    func noteOnTheNeck(ending reads: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS ' string, ' AND label ENDSWITH %@", reads)).firstMatch
+    }
+
+    /// A fret of a string, whatever the neck says is on it.
+    @MainActor
+    func fret(_ fret: Int, on string: String, in app: XCUIApplication) -> XCUIElement {
+        let place = "\(string) string, \(fret == 0 ? "open" : "fret \(fret)")"
+        return app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", place, "\(place):"))
+            .firstMatch
+    }
+
+    /// An answer's headline, with the word before it: "Right, Am in root position".
+    @MainActor
+    func headline(_ app: XCUIApplication) -> String {
+        app.staticTexts.matching(identifier: UITestHooks.quizHeadline).firstMatch.label
+    }
+
+    /// *Done*, and the row saying what was set. Set up, it's the puzzle picked.
+    @MainActor
+    func closeSettings(_ app: XCUIApplication, sayingOf quiz: String, _ value: String) {
+        app.buttons[UITestHooks.quizSheetDone].tap()
+        let row = app.buttons[UITestHooks.quizRow(quiz)]
+        let says = expectation(for: NSPredicate(format: "value == %@", tied(value)), evaluatedWith: row)
+        XCTAssertEqual(XCTWaiter().wait(for: [says], timeout: Self.uiTimeout), .completed,
+                       "its row says \(row.value ?? "nothing")")
+        XCTAssertTrue(row.isSelected, "setting it up didn't pick it")
+    }
+
+    /// Words as the app writes them: frets with spaces that don't break, and a set of strings with a joiner after each
+    /// hyphen.
+    func tied(_ words: String) -> String {
+        words.replacingOccurrences(of: #"(?<=[Ff]rets) (\d+) to (\d+)"#, with: "\u{a0}$1\u{a0}to\u{a0}$2",
+                                   options: .regularExpression)
+            .replacingOccurrences(of: "(?<=[A-G])-", with: "-\u{2060}", options: .regularExpression)
+    }
+
+    @MainActor
+    func startTen(_ app: XCUIApplication) {
+        XCTAssertTrue(waitForLabel("Start · 10 questions", on: lengthTen(app)), "Start didn't take the length")
+        startRound(app)
+    }
+
     /// Past the moment a round lets go of taps in, a turn's being the longest (`QuizTapPause`).
     func letThePausePass() { usleep(900_000) }
 

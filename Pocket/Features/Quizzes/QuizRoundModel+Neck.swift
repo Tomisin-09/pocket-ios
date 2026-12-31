@@ -15,7 +15,8 @@ extension QuizRoundModel {
         case .findTheNote(let asked): find(spot, in: asked)
         case .makeTheMode(let asked): make(spot, in: asked)
         case .finishTheScale(let asked): finish(spot, in: asked)
-        case .triads(let asked): play(.note(asked.neck.played(spot)))
+        case .triads(let asked): find(spot, in: asked)
+        case .stayInPosition(let asked): stay(spot, in: asked)
         case .chordTones, .chordTonesByEar, .whichChord: play(.note(spot))
         case .nameTheNote, .hearTheGap, .whichScale, .numbersInAKey, .fillTheGaps, .whichProgression: break
         }
@@ -98,13 +99,16 @@ extension QuizRoundModel {
         }
     }
 
-    /// *Show the rest* gives up: every place plays, or the whole scale, or the scale and then the mode.
+    /// *Show the rest* gives up: every place plays, or the whole scale, or the scale and then the mode, or the triad, or the
+    /// progression.
     func showTheRest() {
         guard takesTaps, !isAnswered, let question else { return }
         switch question {
         case .findTheNote(let asked) where asked.isEveryPlace: settle(false, nextIsClear: false)
         case .finishTheScale: settle(false, nextIsClear: false)
         case .makeTheMode(let asked) where asked.findsEach: settle(false, nextIsClear: false)
+        case .triads(let asked) where asked.asksFor == .find: settle(false, nextIsClear: false)
+        case .stayInPosition: settle(false, nextIsClear: false)
         default: break
         }
     }

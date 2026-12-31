@@ -20,7 +20,8 @@ final class QuizMissedComeBackTests: XCTestCase {
             let isAsked = asked.interval == 0 ? settings.twoNotesSameNote : picked.contains(asked.interval)
             guard isAsked, asked.from.map(picked.contains) != false else { return false }
             return asked.ask == .whichInterval ? nil : true
-        case .triads(let asked): return settings.triadKinds == .majorAndMinor || !asked.isMinor
+        case .triads(let asked): return wouldAsk(settings, asked)
+        case .stayInPosition(let asked): return wouldAsk(settings, asked)
         case .hearTheGap(let asked):
             return settings.gapIntervals.semitones.contains(asked.interval)
                 && settings.gapPlays.directions.contains(asked.direction)
@@ -58,6 +59,26 @@ final class QuizMissedComeBackTests: XCTestCase {
                 return isIn(options, spot, asked.neck) && asked.neck.midi(spot).map { $0 % 12 } == asked.pitchClass
             }
         }
+    }
+
+    /// The way it asks, the strings it's on and the kind of chord are all among the ones set.
+    private func wouldAsk(_ settings: QuizSettings, _ asked: TriadQuestion) -> Bool {
+        let itsWay: TriadsAsk = asked.asksFor == .find ? .find : .name
+        return [.both, itsWay].contains(settings.triadsAsk) && settings.triadStrings.sets.contains(asked.strings)
+            && (settings.triadKinds == .majorAndMinor || !asked.isMinor)
+    }
+
+    /// Its chords, its key, its strings and its spot. A common progression's sevenths are asked as their triads.
+    private func wouldAsk(_ settings: QuizSettings, _ asked: StayInPositionQuestion) -> Bool {
+        let isCommon = QuizProgressions.common.contains { template in
+            template.steps.count == asked.steps.count && zip(template.steps, asked.steps).allSatisfy {
+                $0.semitones == $1.semitones && $0.quality.triadIntervals == $1.quality.triadIntervals
+            }
+        }
+        return (settings.stayChords == .common ? isCommon : wouldAsk(settings.stayChords, asked.steps))
+            && (settings.stayKeys == .all || [0, 2, 4, 5, 7, 9].contains(asked.tonic))
+            && asked.strings == settings.stayStrings
+            && (settings.stayFrom == nil || asked.lowest == settings.stayFrom)
     }
 
     private func isDrawn(_ shape: ScaleShape, _ shapes: ScaleShapes) -> Bool {
@@ -128,7 +149,7 @@ final class QuizMissedComeBackTests: XCTestCase {
                 }
             }
         }
-        XCTAssertGreaterThan(certain, 200, "of 224 rounds, all but some of Two notes'")
+        XCTAssertGreaterThan(certain, 200, "of 240 rounds, all but some of Two notes'")
         XCTAssertGreaterThan(waited, 500, "enough waited for that to mean something")
     }
 }

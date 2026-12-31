@@ -7,6 +7,7 @@ enum QuizQuestion: Equatable, Sendable {
     case findTheNote(FindTheNoteQuestion)
     case twoNotes(TwoNotesQuestion)
     case triads(TriadQuestion)
+    case stayInPosition(StayInPositionQuestion)
     case hearTheGap(GapQuestion)
     case chordTones(ChordToneQuestion)
     case chordTonesByEar(ChordToneQuestion)
@@ -24,6 +25,7 @@ enum QuizQuestion: Equatable, Sendable {
         case .findTheNote: .findTheNote
         case .twoNotes: .twoNotes
         case .triads: .triads
+        case .stayInPosition: .stayInPosition
         case .hearTheGap: .hearTheGap
         case .chordTones: .chordTones
         case .chordTonesByEar: .chordTonesByEar
@@ -44,6 +46,7 @@ enum QuizQuestion: Equatable, Sendable {
         case .findTheNote(let question): question.instrument
         case .twoNotes(let question): question.instrument
         case .triads(let question): question.instrument
+        case .stayInPosition(let question): question.instrument
         case .makeTheMode(let question): question.instrument
         case .finishTheScale(let question): question.instrument
         case .hearTheGap, .chordTones, .chordTonesByEar, .whichChord, .whichScale, .numbersInAKey, .fillTheGaps,
@@ -59,6 +62,7 @@ enum QuizQuestion: Equatable, Sendable {
         case .findTheNote(let question): question.sound
         case .twoNotes(let question): question.sound
         case .triads(let question): question.sound
+        case .stayInPosition(let question): question.sound
         case .hearTheGap(let question): question.sound
         case .chordTones(let question), .chordTonesByEar(let question): question.sound
         case .whichChord(let question): question.sound
@@ -84,8 +88,8 @@ enum QuizQuestion: Equatable, Sendable {
             NumbersQuestion.keyChords.indices.contains(index)
                 ? question.strum(NumbersQuestion.keyChords[index]) : nil
         case .triads(let question): question.sound(ofNote: index)
-        case .nameTheNote, .findTheNote, .twoNotes, .hearTheGap, .whichScale, .makeTheMode, .finishTheScale,
-             .fillTheGaps, .whichProgression: nil
+        case .nameTheNote, .findTheNote, .twoNotes, .stayInPosition, .hearTheGap, .whichScale, .makeTheMode,
+             .finishTheScale, .fillTheGaps, .whichProgression: nil
         }
     }
 }
@@ -103,6 +107,8 @@ extension QuizQuestion: Codable {
         case .findTheNote: self = try .findTheNote(container.decode(FindTheNoteQuestion.self, forKey: .question))
         case .twoNotes: self = try .twoNotes(container.decode(TwoNotesQuestion.self, forKey: .question))
         case .triads: self = try .triads(container.decode(TriadQuestion.self, forKey: .question))
+        case .stayInPosition:
+            self = try .stayInPosition(container.decode(StayInPositionQuestion.self, forKey: .question))
         case .hearTheGap: self = try .hearTheGap(container.decode(GapQuestion.self, forKey: .question))
         case .chordTones: self = try .chordTones(container.decode(ChordToneQuestion.self, forKey: .question))
         case .chordTonesByEar:
@@ -129,6 +135,7 @@ extension QuizQuestion: Codable {
         case .findTheNote(let question): try container.encode(question, forKey: .question)
         case .twoNotes(let question): try container.encode(question, forKey: .question)
         case .triads(let question): try container.encode(question, forKey: .question)
+        case .stayInPosition(let question): try container.encode(question, forKey: .question)
         case .hearTheGap(let question): try container.encode(question, forKey: .question)
         case .chordTones(let question), .chordTonesByEar(let question):
             try container.encode(question, forKey: .question)

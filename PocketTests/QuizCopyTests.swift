@@ -19,9 +19,11 @@ final class QuizCopyTests: XCTestCase {
         let settings = QuizSettings()
         XCTAssertEqual(Quiz.allCases.map { QuizCopy.value(of: $0, in: settings) }, [
             "Naturals, frets 0 to 5", "One string, naturals, frets 0 to 5", "Every interval to the octave",
-            "Major and minor", "3rds, 5ths, octave, both ways", "Major, minor and sevenths",
-            "Major, minor and sevenths", "Major and minor", "Major, minor, Dorian and Mixolydian",
-            "Four modes, most common shape", "Four scales, most common shape", "Add the vi, common keys",
+            "Both ways, major and minor", "Common progressions, \(QuizCopy.letters(.gbe)), anywhere",
+            "3rds, 5ths, octave, both ways",
+            "Major, minor and sevenths", "Major, minor and sevenths", "Major and minor",
+            "Major, minor, Dorian and Mixolydian", "Four modes, most common shape",
+            "Four scales, most common shape", "Add the vi, common keys",
             "Common progressions, hide 3", "Common progressions"
         ])
     }

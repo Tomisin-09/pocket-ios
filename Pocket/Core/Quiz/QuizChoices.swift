@@ -60,10 +60,10 @@ enum QuizChoices {
 /// doesn't survive a missing key. Name the note's range from before ADR 0379 reads as its options.
 extension QuizSettings: Codable {
     private enum CodingKeys: String, CodingKey {
-        case nameTheNote, findTheNote, twoNotesIntervals, twoNotesSameNote, triadKinds, gapIntervals, gapPlays,
-             chordToneKinds, chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake,
-             modeStart, modeShapes, modeLabels, scalesToFinish, finishShapes, finishLabels, numbers, numberKeys,
-             numbersAsk, fillChords, hide
+        case nameTheNote, findTheNote, twoNotesIntervals, twoNotesSameNote, triadKinds, triadsAsk, triadStrings,
+             stayChords, stayKeys, stayStrings, stayFrom, gapIntervals, gapPlays, chordToneKinds,
+             chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake, modeStart, modeShapes,
+             modeLabels, scalesToFinish, finishShapes, finishLabels, numbers, numberKeys, numbersAsk, fillChords, hide
         /// Name the note's one setting before ADR 0379: read, never written.
         case noteRange
     }
@@ -79,6 +79,13 @@ extension QuizSettings: Codable {
         // outside the settings, so it's on only where every interval was.
         twoNotesSameNote = container.forgiving(.twoNotesSameNote) ?? (twoNotesIntervals == .all)
         triadKinds = container.forgiving(.triadKinds) ?? triadKinds
+        // Settings kept before it could ask both ways go on naming the inversion, as they did (ADR 0434 D1).
+        triadsAsk = container.forgiving(.triadsAsk) ?? .name
+        triadStrings = container.forgiving(.triadStrings) ?? triadStrings
+        stayChords = container.forgiving(.stayChords) ?? stayChords
+        stayKeys = container.forgiving(.stayKeys) ?? stayKeys
+        stayStrings = container.forgiving(.stayStrings) ?? stayStrings
+        stayFrom = container.forgiving(.stayFrom)
         gapIntervals = container.forgiving(.gapIntervals) ?? gapIntervals
         gapPlays = container.forgiving(.gapPlays) ?? gapPlays
         chordToneKinds = container.forgiving(.chordToneKinds) ?? chordToneKinds
@@ -113,6 +120,12 @@ extension QuizSettings: Codable {
         try container.encode(twoNotesIntervals, forKey: .twoNotesIntervals)
         try container.encode(twoNotesSameNote, forKey: .twoNotesSameNote)
         try container.encode(triadKinds, forKey: .triadKinds)
+        try container.encode(triadsAsk, forKey: .triadsAsk)
+        try container.encode(triadStrings, forKey: .triadStrings)
+        try container.encode(stayChords, forKey: .stayChords)
+        try container.encode(stayKeys, forKey: .stayKeys)
+        try container.encode(stayStrings, forKey: .stayStrings)
+        try container.encodeIfPresent(stayFrom, forKey: .stayFrom)
         try container.encode(gapIntervals, forKey: .gapIntervals)
         try container.encode(gapPlays, forKey: .gapPlays)
         try container.encode(chordToneKinds, forKey: .chordToneKinds)
