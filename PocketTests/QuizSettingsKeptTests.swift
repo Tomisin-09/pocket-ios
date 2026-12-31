@@ -65,6 +65,7 @@ final class QuizSettingsKeptTests: XCTestCase {
         other.findTheNote = NoteOptions.theDots
         other.findTheNote.asksFor = .everyPlace
         other.twoNotesIntervals = IntervalSet([7]) ?? .all
+        other.triadKinds = .minorOnly
         other.triadsAsk = .name
         other.triadStrings = TriadStringSets([.gbe, .adg]) ?? .all
         other.stayStrings = .adg
@@ -273,7 +274,9 @@ extension QuizSettingsKeptTests {
 
     /// A bass has one set of strings, so there every set is that one.
     private func allows(_ settings: QuizSettings, _ asked: TriadQuestion) -> Bool {
-        guard settings.triadKinds == .majorAndMinor || !asked.isMinor else { return false }
+        guard settings.triadKinds == .majorAndMinor || (settings.triadKinds == .minorOnly) == asked.isMinor else {
+            return false
+        }
         guard settings.triadsAsk == .both || (settings.triadsAsk == .find) == (asked.asksFor == .find) else {
             return false
         }

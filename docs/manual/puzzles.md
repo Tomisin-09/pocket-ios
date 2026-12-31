@@ -50,7 +50,7 @@ opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves y
 |---|---|
 | **Name the note**, **Find the note** | Which notes, frets and strings: see [Notes, frets and strings](#notes-frets-and-strings) |
 | **Two notes** | Which **Intervals**, each on or off, **Same note** among them, or all of **3rds, 4ths, 5ths** or **Every interval** at once |
-| **Triads** | What to **Ask for**: **Both ways**, **Name it** or **Find it**; **Major and minor** or **Major only**; and which **Strings**: G-B-e, D-G-B and A-D-G, one at least |
+| **Triads** | What to **Ask for**: **Both ways**, **Name it** or **Find it**; **Major and minor**, **Major only** or **Minor only**; and which **Strings**: G-B-e, D-G-B and A-D-G, one at least |
 | **Stay in position** | Which **Chords**, as in **Fill the gaps**; which **Keys**: **Common keys** or **All twelve**; which three **Strings**; and **Where**: **Anywhere**, or **One spot**, which starts at the fret you set |
 | **Hear the gap** | Which **Intervals**, each on or off, or all of **3rds, 5ths, octave** or **Every interval** at once, and **How it plays**: **Up**, **Down**, **Both** or **Together** |
 | **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once |

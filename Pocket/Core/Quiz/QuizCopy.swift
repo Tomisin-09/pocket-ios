@@ -81,6 +81,7 @@ enum QuizCopy {
         switch kinds {
         case .majorAndMinor: "Major and minor"
         case .majorOnly: "Major only"
+        case .minorOnly: "Minor only"
         }
     }
 

@@ -132,9 +132,18 @@ enum GapPlays: String, CaseIterable, Codable, Sendable {
     }
 }
 
-/// Which triads the Triads quiz asks about (D2).
+/// Which triads the Triads quiz asks about (D2): both kinds, or either on its own (ADR 0434 D1).
 enum TriadKinds: String, CaseIterable, Codable, Sendable {
-    case majorAndMinor, majorOnly
+    case majorAndMinor, majorOnly, minorOnly
+
+    /// Whether a question's triad is minor, for each kind it may be.
+    var minors: [Bool] {
+        switch self {
+        case .majorAndMinor: [false, true]
+        case .majorOnly: [false]
+        case .minorOnly: [true]
+        }
+    }
 }
 
 /// Which chords Fill the gaps uses (D2): the common progressions, or four chords from I, IV and V, from those
