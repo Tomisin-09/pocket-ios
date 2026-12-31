@@ -209,7 +209,8 @@ struct QuizPicture: View {
         }
     }
 
-    /// Which scale? climbs; Make the mode moves a note of a shape up a fret; Finish the scale has a place to fill.
+    /// Which scale? climbs; Make the mode moves a note of a shape up a fret; Finish the scale has a place to fill; Chords in the
+    /// scale has three of a shape's notes picked out.
     private static func drawScales(_ quiz: Quiz, in context: inout GraphicsContext) {
         let pink = GraphicsContext.Shading.color(PocketColor.toolkit)
         let ink = GraphicsContext.Shading.color(PocketColor.ink)
@@ -233,6 +234,10 @@ struct QuizPicture: View {
             context.fill(dot(24, 20, 3.5), with: .color(PocketColor.background))
             context.stroke(dot(24, 20, 3), with: ink, lineWidth: 1)
             context.fill(dot(36, 20, 4.5), with: pink)
+        } else if quiz == .chordsInTheScale {
+            for (across, down) in [(24.0, 8.0), (24, 16), (36, 24)] {
+                context.fill(dot(across, down, 5), with: pink)
+            }
         } else {
             for (across, down) in [(36.0, 24.0), (24, 16)] {
                 context.fill(dot(across, down, 4.5), with: .color(PocketColor.background))

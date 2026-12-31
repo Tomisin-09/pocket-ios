@@ -3,8 +3,8 @@ import Foundation
 /// What the puzzles say (ADR 0378, ADR 0379): each puzzle's name and the value line its row reads (D3, 0258),
 /// the sheets' choices, and the names a round gives notes, intervals and strings. Pure, so the words are
 /// tested where they're made. A round's titles and answers are in `QuizCopy+Answers`, `+Notes`, `+Triads` and
-/// `+Chords`, the scale puzzles' in `+Scales`, the options' words in `+Options`, the end screen's lines in
-/// `+Round`.
+/// `+Chords`, the scale puzzles' in `+Scales` and `+ScaleChords`, the options' words in `+Options`, the end screen's
+/// lines in `+Round`.
 enum QuizCopy {
     // swiftlint:disable:next cyclomatic_complexity
     static func name(_ quiz: Quiz) -> String {
@@ -21,6 +21,7 @@ enum QuizCopy {
         case .whichScale: "Which scale?"
         case .makeTheMode: "Make the mode"
         case .finishTheScale: "Finish the scale"
+        case .chordsInTheScale: "Chords in the scale"
         case .numbersInAKey: "Numbers in a key"
         case .fillTheGaps: "Fill the gaps"
         case .whichProgression: "Which progression?"
@@ -65,6 +66,7 @@ enum QuizCopy {
         case .makeTheMode:
             return value(modes: settings.modesToMake, from: settings.modeStart, settings.modeShapes)
         case .finishTheScale: return value(scales: settings.scalesToFinish, settings.finishShapes)
+        case .chordsInTheScale: return value(scaleChords: settings)
         case .numbersInAKey: return label(settings.numbers) + ", " + valueWord(settings.numberKeys)
         case .fillTheGaps: return label(settings.fillChords) + ", " + valueWord(settings.hide)
         case .whichProgression: return commonProgressions

@@ -6,7 +6,7 @@ extension Quiz {
     var canBeTimed: Bool {
         switch self {
         case .nameTheNote, .findTheNote, .twoNotes, .triads, .stayInPosition, .chordTones, .makeTheMode,
-             .finishTheScale:
+             .finishTheScale, .chordsInTheScale:
             true
         case .hearTheGap, .chordTonesByEar, .whichChord, .whichScale, .numbersInAKey, .fillTheGaps, .whichProgression:
             false
@@ -120,6 +120,12 @@ extension QuizSettings {
             played.scalesToFinish = scalesToFinish
             played.finishShapes = finishShapes
             played.finishLabels = finishLabels
+        }
+        if quizzes.contains(.chordsInTheScale) {
+            played.scaleChordsAsk = scaleChordsAsk
+            played.scaleChordNumbers = scaleChordNumbers
+            played.scaleChordShapes = scaleChordShapes
+            played.scaleChordLabels = scaleChordLabels
         }
     }
 }

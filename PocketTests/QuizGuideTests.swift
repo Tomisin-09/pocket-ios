@@ -22,7 +22,8 @@ final class QuizGuideTests: XCTestCase {
 
     /// A bass has four strings, all a 4th apart: nothing a guide says there is about a guitar's other two.
     func testABassGuideSaysNothingOfAGuitarsStrings() {
-        for quiz in Quiz.allCases where quiz.group == .fretboard || [.makeTheMode, .finishTheScale].contains(quiz) {
+        for quiz in Quiz.allCases
+        where quiz.group == .fretboard || [.makeTheMode, .finishTheScale, .chordsInTheScale].contains(quiz) {
             let guide = QuizGuide.of(quiz, on: .bass)
             for words in guide.tips.map(\.text) + guide.why {
                 for wrong in ["low E", "high E", "the B string", "G to B", "G and B"] {

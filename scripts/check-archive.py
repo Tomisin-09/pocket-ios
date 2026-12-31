@@ -83,6 +83,7 @@ FIRST_VERSION = {
     # What an exercise, a chord, a progression or a tab holds: kept as JSON, and nested in both files.
     "ArpeggioRun": "version qualityRaw rootPitchClass position octaves roundTrip notesPerBeat",
     "ChordChange": "voicing beats",
+    "ChordInScaleQuestion": "key position numeral strings asksFor numbers instrument",
     "ChordLoop": "bars key",
     "ChordProgression": "version changes",
     "ChordToneQuestion": "quality root frets ringed",

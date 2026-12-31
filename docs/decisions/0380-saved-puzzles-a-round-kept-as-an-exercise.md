@@ -21,6 +21,7 @@
   puzzle's is still 12, and the rest stands.
 - **Amended by:** ADR 0435 (2026-12-31) — **D1**: the round it holds can be timed, set in *New puzzles* or *Edit puzzles*, and its row and its run
   screen say so. The rest stands.
+- **Amended by:** ADR 0436 (2026-12-31) — **D4**: *Chords in the scale* works on `scale.major-minor` and `know.chord-construction`.
 - **Amends:** ADR 0378 — **D8**: its list of the skills a saved round serves gains Find the note, Which
   chord? and Numbers in a key, the three puzzles 0379 added (D4 here). The rest of D8 is built as it stands.
 - **Amends:** ADR 0379 — **Open**: *Which skills the three serve when saved* is decided here (D4), as its

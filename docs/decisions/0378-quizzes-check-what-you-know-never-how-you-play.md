@@ -75,6 +75,8 @@
 - **Amended by:** ADR 0435 (2026-12-31) — **D4**: a round can be timed, where the player turns it on: a clock that counts up, and only while a
   question waits. **D5**: a timed round's end says its time, and the quickest is kept. There's still no score and no history. **What stays out**:
   *timers* leaves the list. The rest stands.
+- **Amended by:** ADR 0436 (2026-12-31) — **D2**: sixteen puzzles, with *Chords in the scale* in the Scales group. **D9**: the other fifteen are the
+  plan.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

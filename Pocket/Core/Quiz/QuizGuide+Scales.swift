@@ -85,6 +85,34 @@ extension QuizGuide {
             ])
     }
 
+    /// The same on a guitar and a bass: a chord is in a scale the same way on both (ADR 0436 D6).
+    static let chordsInTheScale = QuizGuide(
+        tips: [
+            Tip(title: "Take every other note",
+                text: "Start on the chord's own number and skip one each time.",
+                table: NumberSet.allSix.numerals.map { numeral in
+                    Row(name: QuizCopy.numeral(numeral), value: QuizCopy.everyOther(numeral))
+                }),
+            Tip(title: "Finding one?",
+                text: "The square is 1. Count up the scale from it to the chord's number. If you run out of strings, "
+                    + "count down instead. The other two notes are on the other two strings, one on each."),
+            Tip(title: "A right note, but no mark?",
+                text: "The chord has that note on another of the three strings. Try it there."),
+            Tip(title: "Naming one?",
+                text: "Look at the squares. If one's ringed, the chord is the I, the IV or the vi. If none is, it's "
+                    + "the ii, the iii or the V."),
+            Tip(title: "Filling in the scale?",
+                text: "Every string has two or three notes of it, one or two frets apart. The chord has one of them, "
+                    + "so there's one or two left on each.")
+        ],
+        heading: "See all six",
+        why: [
+            "A key's own chords use nothing but its scale. That's what lets you land on a note of the chord as the "
+                + "chords change, without leaving the shape.",
+            "The scale's steps aren't all the same size, so three of its chords come out major, the I, IV and V, and "
+                + "three minor, the ii, iii and vi. The seventh is diminished, and this puzzle leaves it out."
+        ])
+
     /// "6th in Dorian, the ♭2nd in Phrygian, the ♯4th in Lydian and the ♭7th in Mixolydian".
     private static var ownNotes: String {
         String(QuizCopy.list(ScaleSet.toMake.scales.map { mode in

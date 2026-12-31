@@ -210,3 +210,55 @@ struct FinishTheScaleGuide: View {
         return dots
     }
 }
+
+/// Chords in the scale's guide (ADR 0436 D6): one shape of A major, and its six chords, each ringed inside it as it's tapped and
+/// heard after the I.
+struct ChordsInTheScaleGuide: View {
+    let player: QuizGuidePlayer
+    let instrument: Instrument
+    let spelling: NoteSpelling
+    @State private var numeral = Numeral.four
+    @State private var labels = NeckLabels.interval
+
+    var body: some View {
+        let chords = QuizGuideShapes.chordsInTheScale(on: instrument)
+        if let shown = chords.first(where: { $0.numeral == numeral }) ?? chords.first {
+            QuizGuideNeck(neck: shown.neck, frets: shown.frets, dots: dots(shown))
+            QuizGuideCaption(caption: QuizCopy.caption(shown, preference: spelling),
+                             others: chords.map { QuizCopy.caption($0, preference: spelling) })
+            QuizGuideGrid(columns: 3) {
+                ForEach(chords, id: \.numeral) { each in choice(each) }
+            }
+            QuizGuideLabels(chosen: $labels)
+        }
+    }
+
+    private func choice(_ each: ChordInScaleQuestion) -> some View {
+        let number = QuizCopy.numeral(each.numeral), isChosen = each.numeral == numeral
+        let chord = QuizCopy.chord(each.numeral, in: each, preference: spelling)
+        return QuizGuideChoice(name: "number.\(number)", isChosen: isChosen, height: 50,
+                               spoken: "\(number), \(chord)") {
+            numeral = each.numeral
+            player.play(each.sound)
+        } label: {
+            HStack(spacing: 8) {
+                QuizGuideNumeral(step: each.numeral.step)
+                QuizGuideWords(name: chord, isChosen: isChosen)
+            }
+        }
+    }
+
+    private func dots(_ shown: ChordInScaleQuestion) -> [NeckSpot: QuizNeckView.Dot] {
+        var dots: [NeckSpot: QuizNeckView.Dot] = [:]
+        let chord = shown.chord
+        for spot in shown.notes {
+            let isRoot = shown.shape.degree(of: spot, on: shown.neck)?.number == 1, isInChord = chord.contains(spot)
+            let marked = labels == .interval ? ScaleNoteLabels.interval : .note
+            let spoken = QuizCopy.spoken(spot, shown, marked, isAnswered: true, preference: spelling)
+            dots[spot] = .init(style: isRoot ? .focus : .note, square: isRoot,
+                               text: QuizCopy.text(spot, shown, marked, isAnswered: true, preference: spelling),
+                               ring: isInChord ? .focus : nil, spoken: isInChord ? "\(spoken), in the chord" : spoken)
+        }
+        return dots
+    }
+}

@@ -32,6 +32,8 @@ final class QuizSettingsKeptTests: XCTestCase {
         narrow.whichScales = ScaleSet([.lydian, .locrian]) ?? .toHear
         narrow.modesToMake = ScaleSet([.lydian]) ?? .toMake
         narrow.scalesToFinish = ScaleSet([.minorPentatonic]) ?? .toFinish
+        narrow.scaleChordsAsk = ScaleChordAsks([.number]) ?? .all
+        narrow.scaleChordNumbers = .oneFourFive
         narrow.numbers = .oneFourFive
         narrow.numbersAsk = .number
         narrow.fillChords = .oneFourFive
@@ -52,6 +54,7 @@ final class QuizSettingsKeptTests: XCTestCase {
         wide.modeShapes = .allFive
         wide.scalesToFinish = .toFinish
         wide.finishShapes = .allFive
+        wide.scaleChordShapes = .allFive
         wide.numbers = .allSix
         wide.numberKeys = .all
         wide.fillChords = .allSix
@@ -72,6 +75,8 @@ final class QuizSettingsKeptTests: XCTestCase {
         other.whichChordPlays = .strummed
         other.modesToMake = ScaleSet([.dorian, .phrygian]) ?? .toMake
         other.scalesToFinish = ScaleSet([.major, .naturalMinor]) ?? .toFinish
+        other.scaleChordsAsk = ScaleChordAsks([.chord, .scale]) ?? .all
+        other.scaleChordNumbers = .addTheSix
         other.numbersAsk = .chord
         other.hide = .two
         return [QuizSettings(), narrow, wide, other]
@@ -233,7 +238,7 @@ extension QuizSettingsKeptTests {
         case .whichChord(let asked):
             asked.choices == settings.whichChordKinds.qualities && asked.choices.contains(asked.quality)
                 && asked.plays == settings.whichChordPlays
-        case .whichScale, .makeTheMode, .finishTheScale: allowsScale(settings, question)
+        case .whichScale, .makeTheMode, .finishTheScale, .chordsInTheScale: allowsScale(settings, question)
         case .numbersInAKey(let asked):
             settings.numbers.numerals.contains(asked.numeral) && settings.numberKeys.tonics.contains(asked.key)
                 && settings.numbersAsk.ways.contains(asked.asksFor) && asked.numbers == settings.numbers
@@ -307,6 +312,9 @@ extension QuizSettingsKeptTests {
                                                                                                  : .naturalMinor)
         case .finishTheScale(let asked):
             settings.scalesToFinish.contains(asked.scale) && isShape(settings.finishShapes, asked.shape)
+        case .chordsInTheScale(let asked):
+            settings.scaleChordNumbers.numerals.contains(asked.numeral) && asked.numbers == settings.scaleChordNumbers
+                && settings.scaleChordsAsk.contains(asked.asksFor) && isShape(settings.scaleChordShapes, asked.shape)
         default: false
         }
     }

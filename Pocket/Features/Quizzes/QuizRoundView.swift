@@ -126,6 +126,8 @@ struct QuizRoundView: View {
             case .makeTheMode(let question): MakeTheModePage(model: model, question: question, isBack: item.isBack)
             case .finishTheScale(let question):
                 FinishTheScalePage(model: model, question: question, isBack: item.isBack)
+            case .chordsInTheScale(let question):
+                ChordsInTheScalePage(model: model, question: question, isBack: item.isBack)
             case .numbersInAKey(let question): NumbersPage(model: model, question: question, isBack: item.isBack)
             case .fillTheGaps(let question): FillTheGapsPage(model: model, question: question, isBack: item.isBack)
             case .whichProgression(let question):

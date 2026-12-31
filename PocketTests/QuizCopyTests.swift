@@ -23,7 +23,7 @@ final class QuizCopyTests: XCTestCase {
             "3rds, 5ths, octave, both ways",
             "Major, minor and sevenths", "Major, minor and sevenths", "Major and minor",
             "Major, minor, Dorian and Mixolydian", "Four modes, most common shape",
-            "Four scales, most common shape", "Add the vi, common keys",
+            "Four scales, most common shape", "All six chords, most common shape", "Add the vi, common keys",
             "Common progressions, hide 3", "Common progressions"
         ])
     }

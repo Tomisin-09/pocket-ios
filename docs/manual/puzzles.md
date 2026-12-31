@@ -12,7 +12,7 @@ Reach it from **Puzzles** on Home, beside **Toolkit**.
 
 ## The list
 
-Fifteen puzzles, in four groups:
+Sixteen puzzles, in four groups:
 
 | Group | Puzzle | It asks |
 |---|---|---|
@@ -28,6 +28,7 @@ Fifteen puzzles, in four groups:
 | **Scales** | **Which scale?** | A scale climbs over an organ that holds its root: which scale or mode is it? |
 | | **Make the mode** | A scale's shape: which note changes to make a mode of it, or from major, which notes? |
 | | **Finish the scale** | A scale's shape with three notes missing: where do they go? |
+| | **Chords in the scale** | A major scale's shape: where is the IV in it, or which chord is ringed? Or a chord: where is the scale around it? |
 | **Progressions** | **Numbers in a key** | A key and a number: which chord? Or a chord: which number? |
 | | **Fill the gaps** | A progression plays with chords hidden: name them |
 | | **Which progression?** | A progression plays: which of the four is it? |
@@ -57,6 +58,7 @@ opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves y
 | **Which scale?** | Which **Scales**, two at least: **Major**, **Natural Minor**, **Dorian**, **Phrygian**, **Lydian**, **Mixolydian** and **Locrian** |
 | **Make the mode** | What to **Start from**: the **Nearest scale**, major or natural minor, where one note changes, or **Major** for every mode, where up to four do. Then which **Modes**, whether it draws each scale's **Most common** shape or **All five**, and **Labels**: each **Note**'s name, or its **Interval** from the root |
 | **Finish the scale** | Which **Scales**: major, natural minor, their pentatonics, **Dorian**, **Phrygian**, **Lydian** and **Mixolydian**. Which **Shapes** and **Labels**, as above |
+| **Chords in the scale** | What to **Ask for**, each on or off: find the chord, name the chord or fill in the scale; which **Numbers**: **I, IV and V**, **Add the vi** or **All six**; which **Shapes**, as above; and **Labels**: **Note**, **Interval** or **Off**, where the notes are plain dots until the answer |
 | **Numbers in a key** | Which **Numbers**: **I, IV and V**, **Add the vi** or **All six**; which **Keys**: **Common keys** or **All twelve**; and what to **Ask for**: **Both ways**, **The chord** or **The number** |
 | **Fill the gaps** | Which **Chords**, and how many to **Hide**: **None**, **1**, **2**, **3** or **All** |
 | **Which progression?** | Nothing to set: it asks about **Common progressions** |
@@ -123,10 +125,11 @@ the next.
 answer that takes a while comes back in a later round.
 
 If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**, **Stay in position**,
-**Make the mode** and **Finish the scale** show a bass's four strings, and the quick picks are **All four**, **E and A** and **Top
-three**. **Triads** and **Stay in position** are always on its A, D and G. The notes sound on the guitar, an octave above a bass.
+**Make the mode**, **Finish the scale** and **Chords in the scale** show a bass's four strings, and the quick picks are **All four**, **E and
+A** and **Top three**. **Triads**, **Stay in position** and **Chords in the scale** always ask on its A, D and G. The notes sound on the guitar, an
+octave above a bass.
 
-**Name the note** is free. The other fourteen need the plan: without it their rows carry a lock, and
+**Name the note** is free. The other fifteen need the plan: without it their rows carry a lock, and
 tapping one shows what the plan adds.
 
 **See Help & FAQs: "What's free, and what is the plan for?"**
@@ -211,6 +214,18 @@ for what's missing, and one that isn't in the scale is struck through. When the 
 that sets it apart is always one of the three: the 6th in Dorian, the 2nd in Phrygian. **Show the rest**
 counts as a miss here too.
 
+**Chords in the scale** asks three ways, all of them on until you turn one off. *Find the IV, F* shows the scale: tap the chord's three
+notes on the strings that are lit, one on each. *Which chord is ringed?* puts a ring round three of its notes: say which number they are.
+*Fill in C major* shows only the chord: tap the rest of the scale on those three strings. The key's root is always a square.
+
+A fret that isn't in the chord, or in the scale when you're filling it in, is struck through and makes the question a miss, and so does
+**Show the rest**. If a note of the chord gets no mark when you tap it, the chord has that note on another of the three strings: try it there.
+Every answer shows the chord in its place in the scale, says what it's made of, and plays the key's I and then the chord. After *Which chord
+is ringed?*, each number's button plays that chord in the key.
+
+A chord that isn't whole in a shape isn't asked there. On a bass that leaves out the IV and vi with **Most common** shapes. **All five** has
+them.
+
 In **Numbers in a key**, once you've answered, each number's button plays the key's I and then its
 chord. The answer shows the key's six chords, and a tap on one plays it.
 
@@ -220,8 +235,9 @@ and it keeps nothing.
 ### Timing a round
 
 Tap the stopwatch after **Questions** and Start reads *Start · 15 questions, timed*. It's off until you turn it on, and it stays on for
-your next rounds. You can time the **Fretboard** puzzles, **Chord tones**, **Make the mode** and **Finish the scale**. Puzzles by ear and
-**Numbers in a key** can't be timed: with one of those picked the stopwatch is greyed out, and it comes back when you pick something else.
+your next rounds. You can time the **Fretboard** puzzles, **Chord tones**, **Make the mode**, **Finish the scale** and **Chords in the
+scale**. Puzzles by ear and **Numbers in a key** can't be timed: with one of those picked the stopwatch is greyed out, and it comes back
+when you pick something else.
 
 The clock counts up beside the question's number. It runs while a question waits for you, and stops at your answer until you tap **Next**, so
 take as long as you like to read. It stops while you're in another app too. Each miss adds 5 seconds, once, however many wrong taps it

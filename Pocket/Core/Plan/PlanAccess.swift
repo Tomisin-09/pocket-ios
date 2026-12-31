@@ -238,7 +238,7 @@ enum PlanWallCopy {
                 + "plan, along with their themes, drills, routines, Today's session and the loop trainer."
         }
         if door == .quizzes {
-            return "Name the note is free for good. The other fourteen puzzles come with the plan, along with "
+            return "Name the note is free for good. The other fifteen puzzles come with the plan, along with "
                 + "drills, routines, Today's session and the loop trainer."
         }
         if door == .presets {
@@ -249,7 +249,7 @@ enum PlanWallCopy {
         // The free line (ADR 0263 D4, with the quizzes as ADR 0378 D9 has them and the presets as ADR 0415 does).
         // Settings ▸ Your plan and Help & FAQs say the same.
         return "Your songs, loops, Journal, Metronome and Toolkit are free for good, and so is Name the note. The "
-            + "plan is for practising: drills, routines, Today's session, the loop trainer and the other fourteen "
+            + "plan is for practising: drills, routines, Today's session, the loop trainer and the other fifteen "
             + "puzzles. It brings the moon themes and metronome presets too."
     }
 
@@ -257,7 +257,7 @@ enum PlanWallCopy {
     static let withoutThePlan =
         "Your songs and loops, the Metronome, your Journal, the Toolkit and Name the note are free for "
             + "good. The plan is for practising: drills, routines, Today's session, the loop trainer and "
-            + "the other fourteen puzzles. It brings the moon themes and metronome presets too."
+            + "the other fifteen puzzles. It brings the moon themes and metronome presets too."
 
     /// The promise's first line (D8), in the player's own currency.
     static func promise(monthly: String, payOnce: String) -> String {

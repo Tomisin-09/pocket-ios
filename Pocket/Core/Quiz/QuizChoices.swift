@@ -63,7 +63,8 @@ extension QuizSettings: Codable {
         case nameTheNote, findTheNote, twoNotesIntervals, twoNotesSameNote, triadKinds, triadsAsk, triadStrings,
              stayChords, stayKeys, stayStrings, stayFrom, gapIntervals, gapPlays, chordToneKinds,
              chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake, modeStart, modeShapes,
-             modeLabels, scalesToFinish, finishShapes, finishLabels, numbers, numberKeys, numbersAsk, fillChords, hide
+             modeLabels, scalesToFinish, finishShapes, finishLabels, scaleChordsAsk, scaleChordNumbers,
+             scaleChordShapes, scaleChordLabels, numbers, numberKeys, numbersAsk, fillChords, hide
         /// Name the note's one setting before ADR 0379: read, never written.
         case noteRange
     }
@@ -106,6 +107,10 @@ extension QuizSettings: Codable {
         scalesToFinish = finished?.kept(from: .toFinish) ?? scalesToFinish
         finishShapes = container.forgiving(.finishShapes) ?? finishShapes
         finishLabels = container.forgiving(.finishLabels) ?? finishLabels
+        scaleChordsAsk = container.forgiving(.scaleChordsAsk) ?? scaleChordsAsk
+        scaleChordNumbers = container.forgiving(.scaleChordNumbers) ?? scaleChordNumbers
+        scaleChordShapes = container.forgiving(.scaleChordShapes) ?? scaleChordShapes
+        scaleChordLabels = container.forgiving(.scaleChordLabels) ?? scaleChordLabels
         numbers = container.forgiving(.numbers) ?? numbers
         numberKeys = container.forgiving(.numberKeys) ?? numberKeys
         numbersAsk = container.forgiving(.numbersAsk) ?? numbersAsk
@@ -140,6 +145,10 @@ extension QuizSettings: Codable {
         try container.encode(scalesToFinish, forKey: .scalesToFinish)
         try container.encode(finishShapes, forKey: .finishShapes)
         try container.encode(finishLabels, forKey: .finishLabels)
+        try container.encode(scaleChordsAsk, forKey: .scaleChordsAsk)
+        try container.encode(scaleChordNumbers, forKey: .scaleChordNumbers)
+        try container.encode(scaleChordShapes, forKey: .scaleChordShapes)
+        try container.encode(scaleChordLabels, forKey: .scaleChordLabels)
         try container.encode(numbers, forKey: .numbers)
         try container.encode(numberKeys, forKey: .numberKeys)
         try container.encode(numbersAsk, forKey: .numbersAsk)

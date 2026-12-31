@@ -33,16 +33,17 @@ final class QuizRoundTests: XCTestCase {
         MissedQuestion(question: question, missed: Date(timeIntervalSinceReferenceDate: seconds))
     }
 
-    func testTheFifteenPuzzlesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
+    func testTheSixteenPuzzlesKeepTheirNamesAndOnlyNameTheNoteIsFree() {
         XCTAssertEqual(Quiz.allCases.map(\.rawValue), ["nameTheNote", "findTheNote", "twoNotes", "triads",
                                                        "stayInPosition",
                                                        "hearTheGap", "chordTones", "chordTonesByEar", "whichChord",
                                                        "whichScale", "makeTheMode", "finishTheScale",
+                                                       "chordsInTheScale",
                                                        "numbersInAKey", "fillTheGaps", "whichProgression"],
                        "a missed question is kept under these")
         XCTAssertEqual(Quiz.allCases.map(\.group), [.fretboard, .fretboard, .fretboard, .fretboard, .fretboard,
                                                     .intervals, .intervals, .intervals, .intervals, .scales, .scales,
-                                                    .scales, .progressions, .progressions, .progressions])
+                                                    .scales, .scales, .progressions, .progressions, .progressions])
         XCTAssertEqual(Quiz.allCases.filter(\.isFree), [.nameTheNote], "the scales are on the plan too (ADR 0404 D6)")
         XCTAssertEqual(Quiz.allCases.filter(\.playsWhenAsked),
                        [.hearTheGap, .chordTonesByEar, .whichChord, .whichScale, .fillTheGaps, .whichProgression])
@@ -159,6 +160,7 @@ final class QuizRoundTests: XCTestCase {
         case .whichScale(let asked): "\(asked.root) \(asked.scale)"
         case .makeTheMode(let asked): "\(asked.root) \(asked.mode) in shape \(asked.position)"
         case .finishTheScale(let asked): "\(asked.root) \(asked.scale) in shape \(asked.position)"
+        case .chordsInTheScale(let asked): "\(asked.place), its \(asked.asksFor)"
         case .numbersInAKey(let asked): "\(asked.numeral) in \(asked.key), its \(asked.asksFor)"
         case .fillTheGaps(let asked): "\(asked.steps) in \(asked.tonic) without \(asked.hidden)"
         case .whichProgression(let asked): "\(asked.steps) in \(asked.tonic)"
@@ -174,6 +176,7 @@ final class QuizRoundTests: XCTestCase {
         case .chordTones(let asked), .chordTonesByEar(let asked): "\(asked.root) \(asked.quality)"
         case .makeTheMode(let asked): "\(asked.mode)"
         case .finishTheScale(let asked): "\(asked.scale)"
+        case .chordsInTheScale(let asked): "\(asked.numeral) in \(asked.key)"
         case .numbersInAKey(let asked): "\(asked.numeral) in \(asked.key)"
         case .fillTheGaps(let asked): "\(asked.steps)"
         default: nil
@@ -201,7 +204,7 @@ final class QuizRoundTests: XCTestCase {
     }
 
     /// The same with very little to ask, so a round runs out and starts over: F and G on the D string, one interval,
-    /// one kind of chord, two scales to hear, and one to make or finish in its most common shape.
+    /// one kind of chord, two scales to hear, one to make or finish in its most common shape, and three chords in one.
     func testAPuzzleThatRunsOutStillAsksSomethingElseNext() {
         var little = QuizSettings()
         little.nameTheNote = NoteOptions(notes: .naturals, frets: .own, strings: [2])
@@ -218,9 +221,11 @@ final class QuizRoundTests: XCTestCase {
         little.whichScales = ScaleSet([.major, .lydian]) ?? .toHear
         little.modesToMake = ScaleSet([.dorian]) ?? .toMake
         little.scalesToFinish = ScaleSet([.minorPentatonic]) ?? .toFinish
+        little.scaleChordNumbers = .oneFourFive
+        little.scaleChordsAsk = ScaleChordAsks([.chord]) ?? .all
         XCTAssertEqual(little.nameTheNote.askedPlaces(on: .guitar).count, 2)
         for quiz in [Quiz.nameTheNote, .findTheNote, .twoNotes, .triads, .stayInPosition, .hearTheGap, .chordTones,
-                     .whichScale, .makeTheMode, .finishTheScale] {
+                     .whichScale, .makeTheMode, .finishTheScale, .chordsInTheScale] {
             for seed in UInt64(0)..<6 {
                 let new = round([quiz], settings: little, length: 20, seed: seed)
                 let kept = new.prefix(3).enumerated().map { missed($1.question, at: Double($0)) }

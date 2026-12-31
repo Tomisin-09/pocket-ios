@@ -370,23 +370,23 @@ extension PlanAccessTests {
         XCTAssertEqual(PlanDoor.quizzes.title, "Puzzles")
         XCTAssertEqual(PlanWallCopy.headline(returning: false, door: .quizzes), "The puzzles are part of the plan.")
         XCTAssertEqual(PlanWallCopy.explanation(returning: false, door: .quizzes),
-                       "Name the note is free for good. The other fourteen puzzles come with the plan, along with "
+                       "Name the note is free for good. The other fifteen puzzles come with the plan, along with "
                         + "drills, routines, Today's session and the loop trainer.")
         XCTAssertEqual(PlanWallCopy.headline(returning: true, door: .quizzes), "Everything you made is still here.")
     }
 
     /// The free line names the puzzles in all three places it's said (ADR 0378 D9, the name since 2026-12-19):
-    /// the one free, the fourteen on the plan (ADR 0379 D7, ADR 0404 D6, ADR 0434 D3).
+    /// the one free, the fifteen on the plan (ADR 0379 D7, ADR 0404 D6, ADR 0434 D3, ADR 0436 D1).
     func testTheFreeLineNamesTheQuizzes() {
-        XCTAssertEqual(Quiz.allCases.filter { !$0.isFree }.count, 14, "a new puzzle changes the words below")
+        XCTAssertEqual(Quiz.allCases.filter { !$0.isFree }.count, 15, "a new puzzle changes the words below")
         for line in [PlanWallCopy.explanation(returning: false), PlanWallCopy.withoutThePlan] {
             XCTAssertTrue(line.contains("Name the note"), line)
-            XCTAssertTrue(line.contains("the other fourteen puzzles"), line)
+            XCTAssertTrue(line.contains("the other fifteen puzzles"), line)
         }
         for question in ["What's free, and what is the plan for?", "What happens if I stop paying?"] {
             let answer = FAQEntry.all.first { $0.question == question }?.answer ?? ""
             XCTAssertTrue(answer.contains("Name the note"), question)
-            XCTAssertTrue(answer.contains("other fourteen puzzles") || answer.contains("the other puzzles"), question)
+            XCTAssertTrue(answer.contains("other fifteen puzzles") || answer.contains("the other puzzles"), question)
         }
     }
 }

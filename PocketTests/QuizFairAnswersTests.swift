@@ -7,12 +7,13 @@ import XCTest
 final class QuizFairAnswersTests: XCTestCase {
 
     private func round(_ quiz: Quiz, _ settings: QuizSettings, length: Int = 20, missed: [QuizQuestion] = [],
-                       seed: UInt64) -> [QuizQuestion] {
+                       on instrument: Instrument = .guitar, seed: UInt64) -> [QuizQuestion] {
         var generator = SeededGenerator(seed: seed)
         let kept = missed.enumerated().map { place, question in
             MissedQuestion(question: question, missed: Date(timeIntervalSinceReferenceDate: Double(place)))
         }
-        return QuizRound.make(quizzes: [quiz], settings: settings, length: length, missed: kept, using: &generator)
+        return QuizRound.make(quizzes: [quiz], settings: settings, length: length, missed: kept, on: instrument,
+                              using: &generator)
             .map(\.question)
     }
 
@@ -110,6 +111,33 @@ final class QuizFairAnswersTests: XCTestCase {
             for (answer, count) in counts {
                 XCTAssertEqual(Double(count) / Double(all.count), 1 / Double(answers), accuracy: 0.035,
                                "\(quiz): \(answer)")
+            }
+        }
+    }
+
+    /// Naming a chord in the scale, each number offered is right as often as the others. On a bass in the most common shape the IV
+    /// and vi are never whole, so they were offered and could never be right.
+    func testEveryNumberOfferedInTheScaleIsRightAsOftenAsTheOthers() throws {
+        var settings = QuizSettings()
+        settings.scaleChordsAsk = try XCTUnwrap(ScaleChordAsks([.number]))
+        for instrument in [Instrument.guitar, .bass] {
+            for (shapes, numbers) in ScaleShapes.allCases.flatMap({ one in NumberSet.allCases.map { (one, $0) } }) {
+                settings.scaleChordShapes = shapes
+                settings.scaleChordNumbers = numbers
+                let all = (UInt64(0)..<75).flatMap { round(.chordsInTheScale, settings, on: instrument, seed: $0) }
+                var counts: [Numeral: Int] = [:], offers: Set<[Numeral]> = []
+                for case .chordsInTheScale(let asked) in all {
+                    counts[asked.numeral, default: 0] += 1
+                    offers.insert(asked.choices(in: shapes))
+                }
+                let offered = try XCTUnwrap(offers.first), name = "\(instrument), \(shapes), \(numbers)"
+                XCTAssertEqual(offers.count, 1, name)
+                XCTAssertEqual(counts.values.reduce(0, +), 1_500, name)
+                XCTAssertEqual(Set(counts.keys), Set(offered), name)
+                for (numeral, count) in counts {
+                    XCTAssertEqual(Double(count) / 1_500, 1 / Double(offered.count), accuracy: 0.05,
+                                   "\(name): \(QuizCopy.numeral(numeral))")
+                }
             }
         }
     }

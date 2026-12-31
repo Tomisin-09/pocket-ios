@@ -265,6 +265,7 @@ extension QuizCopy {
             }
             let were = names.count == 1 ? "was" : "were"
             return (name(asked, preference: preference), "\(group) · \(list(names)) \(were) missing")
+        case .chordsInTheScale(let asked): return missedChord(asked, group: group, preference: preference)
         default: return nil
         }
     }

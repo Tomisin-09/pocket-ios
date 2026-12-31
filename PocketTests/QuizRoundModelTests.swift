@@ -76,7 +76,7 @@ final class QuizRoundModelTests: XCTestCase {
         XCTAssertTrue(MissedQuizKeeper.kept(in: context).isEmpty, "two missed, but the round never ended")
     }
 
-    /// Fifteen puzzles don't fit in ten questions, and the end says how many came up.
+    /// Sixteen puzzles don't fit in ten questions, and the end says how many came up.
     func testTheEndCountsThePuzzlesThatCameUp() {
         let model = QuizRoundModel(items: [QuizRound.Item(question: .nameTheNote(question(3)), isBack: false)],
                                    quizzes: [.nameTheNote, .triads], settings: QuizSettings(), spelling: .sharps,

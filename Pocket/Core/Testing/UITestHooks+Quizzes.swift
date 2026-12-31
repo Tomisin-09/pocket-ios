@@ -21,6 +21,8 @@ extension UITestHooks {
     /// Triads' and Stay in position's strings, by the set's raw value, and where Stay in position asks: `any` or `one`.
     static func quizStringsPick(_ set: String) -> String { "quizzes.strings.\(set)" }
     static func quizSpot(_ spot: String) -> String { "quizzes.spot.\(spot)" }
+    /// A way Chords in the scale asks: `chord`, `number` or `scale`.
+    static func quizAskFor(_ way: String) -> String { "quizzes.askFor.\(way)" }
     /// A tile under an answer, by its place: a chord tone, or a Triads note.
     static func quizTile(_ index: Int) -> String { "quiz.tile.\(index)" }
     /// A round: its close button, counter, *Full screen* (ADR 0404 D7), title, *From an earlier round*, big play button

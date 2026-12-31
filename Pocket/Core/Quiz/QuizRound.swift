@@ -152,6 +152,7 @@ struct QuizAsked: Sendable {
     var whichScale: [WhichScaleQuestion] = []
     var makeTheMode: [MakeTheModeQuestion] = []
     var finishTheScale: [FinishTheScaleQuestion] = []
+    var chordsInTheScale: [ChordInScaleQuestion] = []
     var numbers: [NumbersQuestion] = []
     var fill: FillQuestion?
     var which: WhichQuestion?
@@ -171,6 +172,7 @@ struct QuizAsked: Sendable {
         case .whichScale(let asked): whichScale.append(asked)
         case .makeTheMode(let asked): makeTheMode.append(asked)
         case .finishTheScale(let asked): finishTheScale.append(asked)
+        case .chordsInTheScale(let asked): chordsInTheScale.append(asked)
         case .numbersInAKey(let asked): numbers.append(asked)
         case .fillTheGaps(let asked): fill = asked
         case .whichProgression(let asked): which = asked
@@ -219,6 +221,10 @@ enum QuizMaker {
         case .finishTheScale:
             .finishTheScale(.make(scales: settings.scalesToFinish, shapes: settings.finishShapes, on: instrument,
                                   asked: asked.finishTheScale, using: &generator))
+        case .chordsInTheScale:
+            .chordsInTheScale(.make(numbers: settings.scaleChordNumbers, asks: settings.scaleChordsAsk,
+                                    shapes: settings.scaleChordShapes, on: instrument,
+                                    asked: asked.chordsInTheScale, using: &generator))
         case .numbersInAKey:
             .numbersInAKey(.make(numbers: settings.numbers, keys: settings.numberKeys, asks: settings.numbersAsk,
                                  asked: asked.numbers, using: &generator))

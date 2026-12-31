@@ -40,6 +40,8 @@ final class QuizTapPauseTests: XCTestCase {
         case .whichScale(let asked): model.choose(asked.scale)
         case .makeTheMode(let asked): model.tap(asked.places[0])
         case .finishTheScale(let asked): model.tap(asked.missing[0])
+        case .chordsInTheScale(let asked) where asked.asksFor == .number: model.choose(asked.numeral)
+        case .chordsInTheScale(let asked): model.tap(asked.target[0])
         case .numbersInAKey(let asked): model.choose(asked.numeral)
         case .fillTheGaps(let asked): model.fill(with: asked.chips.chips[0])
         case .whichProgression(let asked): model.choose(asked.answer)
