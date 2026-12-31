@@ -105,7 +105,7 @@ struct TriadQuestion: Equatable, Sendable {
         for _ in 0..<400 {
             let set = sets.randomElement(using: &generator) ?? .adg
             let root = Int.random(in: 0...11, using: &generator)
-            let minor = kinds == .majorAndMinor && Bool.random(using: &generator)
+            let minor = kinds.minors.randomElement(using: &generator) ?? false
             let inversion = Inversion.allCases.randomElement(using: &generator) ?? .root
             let places = places(root: root, isMinor: minor, inversion: inversion, on: set, neck: neck)
             guard let notes = way == .find ? places.first : places.randomElement(using: &generator) else { continue }
@@ -114,9 +114,11 @@ struct TriadQuestion: Equatable, Sendable {
             last = made
             if !asked.contains(made) { return made }
         }
-        // C major in root position on the A-D-G strings, which every neck has.
-        let fallback = [NeckSpot(string: 4, fret: 3), NeckSpot(string: 3, fret: 2), NeckSpot(string: 2, fret: 0)]
-        return last ?? TriadQuestion(root: 0, isMinor: false, notes: fallback.compactMap(neck.spot(playedAt:)),
+        // C in root position on the A-D-G strings, which every neck has: major, or minor where that's all it asks about.
+        let minor = kinds == .minorOnly
+        let fallback = [NeckSpot(string: 4, fret: 3), NeckSpot(string: 3, fret: minor ? 1 : 2),
+                        NeckSpot(string: 2, fret: 0)]
+        return last ?? TriadQuestion(root: 0, isMinor: minor, notes: fallback.compactMap(neck.spot(playedAt:)),
                                      instrument: instrument, asksFor: way)
     }
 

@@ -124,16 +124,19 @@ final class QuizFindTriadTests: XCTestCase {
         }
     }
 
-    /// One way after the other, the same triad would answer itself. A hundred is more than there are, so they run out.
+    /// One way after the other, the same triad would answer itself. A hundred is more than there are, so they run out, and
+    /// it still keeps to the one kind and the one set of strings.
     func testItNeverAsksTheTriadItJustAskedEitherWay() {
         for strings in TriadStrings.allCases {
-            var generator = SeededGenerator(seed: 22), asked: [TriadQuestion] = []
-            let sets = TriadStringSets([strings]) ?? .all
-            for _ in 0..<100 {
-                asked.append(.make(kinds: .majorOnly, asks: .both, strings: sets, asked: asked, using: &generator))
+            for kinds in [TriadKinds.majorOnly, .minorOnly] {
+                var generator = SeededGenerator(seed: 22), asked: [TriadQuestion] = []
+                let sets = TriadStringSets([strings]) ?? .all
+                for _ in 0..<100 {
+                    asked.append(.make(kinds: kinds, asks: .both, strings: sets, asked: asked, using: &generator))
+                }
+                XCTAssertTrue(zip(asked, asked.dropFirst()).allSatisfy { !$0.isTheSameTriad(as: $1) })
+                XCTAssertTrue(asked.allSatisfy { $0.strings == strings && $0.isMinor == (kinds == .minorOnly) })
             }
-            XCTAssertTrue(zip(asked, asked.dropFirst()).allSatisfy { !$0.isTheSameTriad(as: $1) })
-            XCTAssertTrue(asked.allSatisfy { $0.strings == strings })
         }
     }
 
@@ -155,9 +158,12 @@ final class QuizFindTriadTests: XCTestCase {
         XCTAssertTrue(find.isIn(.majorOnly, asks: .both, strings: .all))
         XCTAssertFalse(find.isIn(.majorOnly, asks: .name, strings: .all))
         XCTAssertFalse(find.isIn(.majorOnly, asks: .find, strings: TriadStringSets([.dgb, .adg]) ?? .all))
+        XCTAssertFalse(find.isIn(.minorOnly, asks: .both, strings: .all))
         let open = [NeckSpot(string: 2, fret: 2), NeckSpot(string: 1, fret: 1), NeckSpot(string: 0, fret: 0)]
         let minor = TriadQuestion(root: 9, isMinor: true, notes: open)
         XCTAssertFalse(minor.isIn(.majorOnly, asks: .both, strings: .all))
+        XCTAssertTrue(minor.isIn(.minorOnly, asks: .both, strings: .all))
+        XCTAssertFalse(minor.isIn(.minorOnly, asks: .find, strings: .all))
         XCTAssertTrue(minor.isIn(.majorAndMinor, asks: .name, strings: .all))
     }
 
@@ -222,5 +228,7 @@ final class QuizFindTriadTests: XCTestCase {
         XCTAssertEqual(QuizCopy.value(of: .triads, in: settings),
                        "Find it, major only, \(QuizCopy.letters(.gbe)) and \(QuizCopy.letters(.dgb))")
         XCTAssertEqual(QuizCopy.value(of: .triads, in: settings, on: .bass), "Find it, major only")
+        settings.triadKinds = .minorOnly
+        XCTAssertEqual(QuizCopy.value(of: .triads, in: settings, on: .bass), "Find it, minor only")
     }
 }

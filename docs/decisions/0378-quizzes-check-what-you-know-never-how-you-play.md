@@ -70,8 +70,9 @@
   free with it. The rest stands.
 - **Amended by:** ADR 0419 (2026-12-28) — **D5**: the end of a round with every answer right has a big tick where the missed ones would
   be. Nothing more is kept. The rest stands.
-- **Amended by:** ADR 0434 (2026-12-31) — **D2**: fifteen puzzles. *Triads* also asks for the shape, on the strings you pick, and *Stay in
-  position* joins the Fretboard group. **D9**: the other fourteen are the plan. **D12**: both are on a bass's A, D and G. The rest stands.
+- **Amended by:** ADR 0434 (2026-12-31) — **D2**: fifteen puzzles. *Triads* also asks for the shape, on the strings you pick, and can ask only
+  minor chords. *Stay in position* joins the Fretboard group. **D9**: the other fourteen are the plan. **D12**: both are on a bass's A, D and
+  G. The rest stands.
 - **Amended by:** ADR 0435 (2026-12-31) — **D4**: a round can be timed, where the player turns it on: a clock that counts up, and only while a
   question waits. **D5**: a timed round's end says its time, and the quickest is kept. There's still no score and no history. **What stays out**:
   *timers* leaves the list. The rest stands.

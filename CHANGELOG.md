@@ -72,9 +72,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   **Draw your own** and the Chromatic tuner. It's the choice Settings has, so changing it in one place changes it everywhere no key decides.
   **Find the note** can **Mix sharps and flats** too, and asks for C♯ one time and D♭ the next. It's free wherever the screen it's on is.
 - **Find a triad on the neck** (ADR 0434). **Triads** can ask the other way round: *Find G's 2nd inversion*, and you tap its three
-  notes on the D, G and B strings. **Ask for** sets which way, or both, and **Strings** which sets of three. Anywhere you can play it up to
-  fret 12 is right. Rounds you've saved with Triads still ask you to name it, and so does your Puzzles list if you've changed its settings
-  before.
+  notes on the D, G and B strings. **Ask for** sets which way, or both, and **Strings** which sets of three. **Chords** can be major and
+  minor, **Major only** or **Minor only**. Anywhere you can play it up to fret 12 is right. Rounds you've saved with Triads still ask you to
+  name it, and so does your Puzzles list if you've changed its settings before.
 - **Stay in position** (ADR 0434) is a new puzzle: a progression in a key, on three strings, inside five frets, or six on the A, D and G.
   Find each chord's triad in turn, and the last one stays on the neck in outline, so you see how little has to move. Then it plays the whole
   thing. Pick the chords, the keys, the strings, and anywhere on the neck or one spot. On a bass it uses the A, D and G, and so does Triads.

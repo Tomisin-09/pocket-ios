@@ -4,9 +4,9 @@ import XCTest
 /// so a test reads what's asked and works out where the notes are for itself, from the strings' tuning and the chord's name.
 final class QuizTriadUITests: UITestCase {
 
-    /// *Find it* on one set of strings, picked on the sheet and said on the row. A fret that isn't in the shape is struck and counts
-    /// for nothing, the three that are answer, and the question's a miss. One found without a wrong tap is right, and *Show the rest*
-    /// gives the shape up.
+    /// *Find it* for minor chords on one set of strings, picked on the sheet and said on the row, and every chord asked is a minor
+    /// one. A fret that isn't in the shape is struck and counts for nothing, the three that are answer, and the question's a miss. One
+    /// found without a wrong tap is right, and *Show the rest* gives the shape up.
     @MainActor
     func testATriadIsFoundNoteByNote() throws {
         let app = launchApp()
@@ -15,18 +15,23 @@ final class QuizTriadUITests: UITestCase {
         let find = app.buttons["Find the triad on the neck"]
         XCTAssertTrue(find.waitForExistence(timeout: Self.uiTimeout), "Triads has no Ask for")
         XCTAssertTrue(pick(find), "a tap on Find it didn't pick it")
+        let minorOnly = app.buttons["Minor only"]
+        XCTAssertTrue(scrollIntoView(minorOnly, in: app), "Triads has no Minor only")
+        XCTAssertTrue(pick(minorOnly), "a tap on Minor only didn't pick it")
         for set in ["gbe", "adg"] {
             let chip = app.buttons[UITestHooks.quizStringsPick(set)]
-            XCTAssertTrue(scrollIntoView(chip, in: app), "no \(set) chip")
+            // On the smallest phones they start below the edge of the sheet, and what's there isn't in the tree yet.
+            XCTAssertTrue(findByScrolling(chip, in: app), "no \(set) chip")
             chip.tap()
         }
-        closeSettings(app, sayingOf: "triads", "Find it, major and minor, D-G-B")
+        closeSettings(app, sayingOf: "triads", "Find it, minor only, D-G-B")
         startTen(app)
 
         let found = app.staticTexts[UITestHooks.quizFound], title = app.staticTexts[UITestHooks.quizTitle]
         XCTAssertTrue(app.staticTexts["On the D, G and B strings"].exists, "it doesn't say which strings")
         XCTAssertTrue(waitForLabel("Found 0 of 3", on: found), "it counts '\(found.label)'")
         var triad = try XCTUnwrap(Triad(asked: title.label), "it asks '\(title.label)'")
+        XCTAssertTrue(triad.isMinor, "Minor only, and it asks '\(title.label)'")
         var shape = try XCTUnwrap(shapes(of: triad, on: Self.dgb, frets: 0...12).first, "no \(triad.name) to find")
         let outside = try XCTUnwrap((1...11).first { !triad.pitches.contains((Self.dgb[0].open + $0) % 12) })
         fret(outside, on: "D", in: app).tap()
@@ -39,12 +44,14 @@ final class QuizTriadUITests: UITestCase {
         next(app, after: 1)
 
         triad = try XCTUnwrap(Triad(asked: title.label), "it asks '\(title.label)'")
+        XCTAssertTrue(triad.isMinor, "Minor only, and it asks '\(title.label)'")
         shape = try XCTUnwrap(shapes(of: triad, on: Self.dgb, frets: 0...12).last)
         tap(shape, on: Self.dgb, counting: found, in: app)
         let named = String(title.label.dropFirst("Find ".count))
         XCTAssertEqual(headline(app), "Right, \(named)")
         next(app, after: 2)
 
+        XCTAssertEqual(Triad(asked: title.label)?.isMinor, true, "Minor only, and it asks '\(title.label)'")
         app.buttons[UITestHooks.quizShowTheRest].tap()
         XCTAssertTrue(app.buttons[UITestHooks.quizNext].waitForExistence(timeout: Self.uiTimeout),
                       "Show the rest didn't answer")

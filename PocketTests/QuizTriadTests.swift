@@ -8,6 +8,7 @@ final class QuizTriadTests: XCTestCase {
     func testTriadsAreCloseShapesOnTheTopThreeStringSetsWithinThreeFrets() throws {
         var generator = SeededGenerator(seed: 7)
         let sets = TriadStrings.allCases.map(\.strings)
+        let asks: [TriadKinds: Set<Bool>] = [.majorAndMinor: [false, true], .majorOnly: [false], .minorOnly: [true]]
         for kinds in TriadKinds.allCases {
             var minors = Set<Bool>(), inversions = Set<TriadQuestion.Inversion>(), stringSets = Set<[Int]>()
             for _ in 0..<400 {
@@ -24,7 +25,7 @@ final class QuizTriadTests: XCTestCase {
                 inversions.insert(made.inversion)
                 stringSets.insert(strings)
             }
-            XCTAssertEqual(minors, kinds == .majorOnly ? [false] : [false, true], "\(kinds)")
+            XCTAssertEqual(minors, asks[kinds], "\(kinds)")
             XCTAssertEqual(inversions, Set(TriadQuestion.Inversion.allCases))
             XCTAssertEqual(stringSets, Set(sets))
         }
@@ -58,6 +59,25 @@ final class QuizTriadTests: XCTestCase {
             let made = TriadQuestion.make(kinds: .majorAndMinor, asked: asked, using: &generator)
             XCTAssertFalse(asked.contains(made))
             asked.append(made)
+        }
+    }
+
+    /// With no other triad to be found it asks one it always has, and that keeps to the kinds set as well. Dice that only
+    /// ever fall one way make the same triad every time, so the question after the first has to be that one.
+    func testTheTriadItFallsBackOnIsOfAKindSet() {
+        struct StuckDice: RandomNumberGenerator {
+            mutating func next() -> UInt64 { 0x5555_5555_5555_5555 }
+        }
+        for instrument in [Instrument.guitar, .bass] {
+            for kinds in TriadKinds.allCases {
+                var dice = StuckDice()
+                let first = TriadQuestion.make(kinds: kinds, on: instrument, asked: [], using: &dice)
+                let next = TriadQuestion.make(kinds: kinds, on: instrument, asked: [first], using: &dice)
+                XCTAssertFalse(next.isTheSameTriad(as: first), "\(kinds)")
+                XCTAssertTrue(next.isIn(kinds, asks: .name, strings: .all), "\(kinds)")
+                XCTAssertEqual(next.root, 0, "a C")
+                XCTAssertEqual(next.tones, [.root, next.isMinor ? .flatThird : .third, .fifth], "\(kinds)")
+            }
         }
     }
 

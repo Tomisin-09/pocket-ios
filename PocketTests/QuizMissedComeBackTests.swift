@@ -65,8 +65,9 @@ final class QuizMissedComeBackTests: XCTestCase {
     /// The way it asks, the strings it's on and the kind of chord are all among the ones set.
     private func wouldAsk(_ settings: QuizSettings, _ asked: TriadQuestion) -> Bool {
         let itsWay: TriadsAsk = asked.asksFor == .find ? .find : .name
+        let itsKind: TriadKinds = asked.isMinor ? .minorOnly : .majorOnly
         return [.both, itsWay].contains(settings.triadsAsk) && settings.triadStrings.sets.contains(asked.strings)
-            && (settings.triadKinds == .majorAndMinor || !asked.isMinor)
+            && [.majorAndMinor, itsKind].contains(settings.triadKinds)
     }
 
     /// Its chords, its key, its strings and its spot. A common progression's sevenths are asked as their triads.

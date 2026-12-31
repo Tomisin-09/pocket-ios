@@ -183,7 +183,7 @@ extension TwoNotesQuestion {
 extension TriadQuestion {
     /// Whether these settings would ask it.
     func isIn(_ kinds: TriadKinds, asks: TriadsAsk, strings picked: TriadStringSets) -> Bool {
-        (kinds == .majorAndMinor || !isMinor) && asks.ways.contains(asksFor) && picked.on(neck).contains(strings)
+        kinds.minors.contains(isMinor) && asks.ways.contains(asksFor) && picked.on(neck).contains(strings)
     }
 }
 

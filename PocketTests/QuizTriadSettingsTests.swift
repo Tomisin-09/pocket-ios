@@ -39,6 +39,7 @@ final class QuizTriadSettingsTests: XCTestCase {
         for ask in TriadsAsk.allCases {
             for from in [nil, 0, 3, 8] as [Int?] {
                 var settings = QuizSettings()
+                settings.triadKinds = .minorOnly
                 settings.triadsAsk = ask
                 settings.triadStrings = try XCTUnwrap(TriadStringSets([.dgb, .adg]))
                 settings.stayChords = .allSix
@@ -48,6 +49,17 @@ final class QuizTriadSettingsTests: XCTestCase {
                 XCTAssertEqual(QuizChoices.settings(from: QuizChoices.stored(settings)), settings)
             }
         }
+    }
+
+    /// Each kind by the word it's kept as, in a player's list and in the rounds they've saved. One this build doesn't know
+    /// asks both.
+    func testTheKindsAreReadByTheWordsTheyreKeptAs() {
+        let words: [String: TriadKinds] = ["majorAndMinor": .majorAndMinor, "majorOnly": .majorOnly,
+                                           "minorOnly": .minorOnly, "augmentedOnly": .majorAndMinor]
+        for (word, kinds) in words {
+            XCTAssertEqual(QuizChoices.settings(from: #"{"triadKinds":"\#(word)"}"#).triadKinds, kinds, word)
+        }
+        XCTAssertEqual(Set(words.values), Set(TriadKinds.allCases))
     }
 
     func testAValueThisBuildCantReadCostsThatSettingAlone() {

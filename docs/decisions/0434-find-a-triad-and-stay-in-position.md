@@ -5,9 +5,10 @@
   the G B e strings."* I answered with a plan that has both, D1 and D3 as they're written here, and they approved it. The calls marked **mine**
   were made while building, for Tomisin to confirm or overturn. Built on `pocket-632-find-a-triad-and-stay-in-position`.
 - **Date:** 2026-12-31
-- **Amends:** ADR 0378 — **D2**: *Triads* asks for the shape as well as its name, on the strings you pick, and *Stay in position* joins the
-  Fretboard group: fifteen puzzles. **D9**: the other fourteen are the plan. **D12**: a bass has one set of three strings, its A, D and G, so
-  neither puzzle asks it which. · ADR 0379 — **D7**: the other fourteen are the plan. · ADR 0380 — **D6**: the planner takes a question of
+- **Amends:** ADR 0378 — **D2**: *Triads* asks for the shape as well as its name, on the strings you pick, and can ask only minor chords. *Stay
+  in position* joins the Fretboard group: fifteen puzzles. **D9**: the other fourteen are the plan. **D12**: a bass has one set of three strings,
+  its A, D and G, so neither puzzle asks it which. · ADR 0379 — **D7**: the other fourteen are the plan. · ADR 0380 — **D6**: the planner takes a
+  question of
   *Stay in position* to last about 30 seconds, not 12. · ADR 0404 — **D6**: fifteen puzzles in four groups. · ADR 0418 — **D3**: *Stay in
   position* has a guide, and *Triads*' has a tip for finding one. **D5**: the other fourteen's guides are the plan with them.
 - **Relates to:** 0313 (the triads on three strings, whose shapes these are) · 0378 D5 and 0404 D1 (what's missed comes back while the settings
@@ -32,6 +33,10 @@ order.
 - A note found turns green and says what it is to the chord: R, 3 or 5. A fret on those strings that isn't in the shape is struck through, marked
   the same way, so a wrong 3rd shows as the ♭3 it is. A fret on any other string only plays.
 - *Found 1 of 3* counts them, and **Show the rest** counts as a miss, as in *Every place* (0379 D4).
+- *Chords* is **Major and minor**, **Major only** or **Minor only**. The first two were there already (0378 D2). Tomisin asked for the third the
+  day this was merged: *"one more change I'd like to make is a minor only option. Right now it's major only or major and minor, I feel it would be
+  beneficial to have minor only as an option"*. Set to it a round asks no major chord, one missed before waits (0404 D1), and its quickest time is
+  its own (0435 D3). A build from before it reads it as *Major and minor*. Built on `pocket-637-triads-minor-only`.
 - **A new list starts on *Both ways*,** and so does one whose settings have never been changed, since there's nothing kept to read. Settings kept
   before this read as *Name it*, and so does a saved round, so nothing the player has set up or put in a routine starts asking something else
   (**mine**).
