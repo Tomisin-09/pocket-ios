@@ -137,12 +137,13 @@ final class ChordSwapUITests: UITestCase {
         let chord = app.buttons["Insert C, A-shape barre"], picker = app.navigationBars["Add a chord"]
         XCTAssertTrue(chord.waitForExistence(timeout: Self.uiTimeout), "no C to scroll from")
         XCTAssertTrue(settled(chord))
-        for (rest, distance) in [(0.05, CGFloat(30)), (0.4, 130)] {
+        // Up, then back down: the page is only 47 points longer than the sheet, and the first drag can use them all.
+        for (rest, distance) in [(0.05, CGFloat(30)), (0.4, -30)] {
             let before = chord.frame.minY
             scroll(from: chord, resting: rest, up: distance)
             XCTAssertFalse(picker.waitForNonExistence(timeout: 1.5),
                            "resting \(rest) s and scrolling added the chord it began on")
-            XCTAssertLessThan(chord.frame.minY, before, "the drag didn't scroll the page")
+            XCTAssertNotEqual(chord.frame.minY, before, "the drag didn't scroll the page")
         }
         chord.tap()
         XCTAssertTrue(waitForDisappearance(of: picker), "a tap didn't add the chord")
