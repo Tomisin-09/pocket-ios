@@ -11,6 +11,7 @@ extension AppSettings {
     static let quizSettingsDefault = ""
     static let quizLengthDefault = QuizRound.startingLength
     static let quizFullScreenDefault = false
+    static let quizTimedDefault = false
 
     /// Clear the list's choices, beside `resetJumpBackInPreference` and for its reason: called once at launch
     /// under `-uiTesting` and nowhere else, so a test that picks a quiz or changes a setting doesn't leave it
@@ -20,6 +21,7 @@ extension AppSettings {
         store.removeObject(forKey: Key.quizSettings)
         store.removeObject(forKey: Key.quizLength)
         store.removeObject(forKey: Key.quizFullScreen)
+        store.removeObject(forKey: Key.quizTimed)
     }
 
     /// The list's settings and length as they stand, read as the list reads them: what a round saved from

@@ -35,7 +35,7 @@ struct ReceivedExercisePreviewSheet: View {
                         // A round of puzzles has no feel and no tempo (ADR 0380 D5): it shows what it asks.
                         if let round = received.puzzles {
                             detailRow("Puzzles", QuizCopy.sharedPuzzles(round.ordered), "questionmark.app")
-                            detailRow("Each round", QuizCopy.round(quizzes: round.quizzes.count, length: round.length),
+                            detailRow("Each round", QuizCopy.round(round),
                                       "number")
                         } else {
                             detailRow("Puzzles", QuizCopy.newerVersionTitle, "questionmark.app")

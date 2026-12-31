@@ -17,6 +17,8 @@ final class QuizRoundModel {
     /// The saved Puzzles exercise this round is a run of, and the routine it's in (ADR 0380 D5). `nil` on the
     /// Puzzles list, where a round is nobody's unit.
     let run: QuizExerciseRun?
+    /// What its time is kept by, where it's timed (ADR 0435 D3).
+    let timed: QuizTimedRound?
     let guitar = QuizGuitar()
 
     private(set) var progress: QuizRoundProgress
@@ -51,6 +53,9 @@ final class QuizRoundModel {
     private(set) var isKept = false
     /// Whether this is *Try these 4*: the questions the round before it missed (ADR 0417 D5).
     private(set) var isRetry = false
+    /// A timed round's clock, and what the end says of its time. `QuizRoundModel+Clock`'s.
+    var clock: QuizClock?
+    var time: QuizRoundTime?
 
     @ObservationIgnored private var tapPause: QuizTapPause
     /// Whether *Next* has come up clear of the finger: a chip or a fret stays where it was, and *Check* and *Show the
@@ -61,15 +66,17 @@ final class QuizRoundModel {
     @ObservationIgnored private var lightTask: Task<Void, Never>?
 
     init(items: [QuizRound.Item], quizzes: [Quiz], settings: QuizSettings, spelling: NoteSpelling,
-         instrument: Instrument, run: QuizExerciseRun? = nil, startedAt: Date = .now,
-         tapPause: QuizTapPause = .inTheApp) {
+         instrument: Instrument, run: QuizExerciseRun? = nil, timed: QuizTimedRound? = nil,
+         startedAt: Date = .now, tapPause: QuizTapPause = .inTheApp) {
         self.quizzes = quizzes
         self.settings = settings
         self.spelling = spelling
         self.instrument = instrument
         self.run = run
+        self.timed = timed
         self.tapPause = tapPause
         progress = QuizRoundProgress(items: items, startedAt: startedAt)
+        startClock(at: startedAt)
         resetQuestion()
     }
 
@@ -102,7 +109,8 @@ final class QuizRoundModel {
 
     // MARK: - Asking
 
-    /// The first question's clock, and its sound where it's the question. Called once the guitar is open.
+    /// The first question's sound where it's the question, and whether its answer is slow counted from here. Called once the
+    /// guitar is open. A timed round's clock doesn't wait for that: its question can be read, and answered, before it.
     func begin(at date: Date = .now, plays: Bool = true) {
         progress.begin(at: date)
         guard plays, !isAnswered, let question, question.quiz.playsWhenAsked else { return }
@@ -234,6 +242,7 @@ final class QuizRoundModel {
     func settle(_ right: Bool, at date: Date = .now, slowComesBack: Bool = false, plays: Bool = true,
                 nextIsClear: Bool = true) {
         progress.answer(right: right, at: date, slowComesBack: slowComesBack)
+        stopClock(at: date, right: right)
         tapPause.begin()
         self.nextIsClear = nextIsClear
         if plays, let question { playAnswer(question) }
@@ -255,11 +264,9 @@ final class QuizRoundModel {
         guitar.stop()
         progress.next(at: date)
         resetQuestion()
-        if progress.isOver {
-            keep(in: context)
-        } else if let question, question.quiz.playsWhenAsked {
-            play(question.sound, chords: chords(of: question))
-        }
+        guard !progress.isOver else { return keep(in: context) }
+        clock?.start(at: date)
+        if let question, question.quiz.playsWhenAsked { play(question.sound, chords: chords(of: question)) }
     }
 
     /// *Try these 4* (ADR 0417 D5): a round of only the questions this one missed.
@@ -275,6 +282,7 @@ final class QuizRoundModel {
         progress = QuizRoundProgress(items: items, startedAt: date)
         self.isRetry = isRetry
         isKept = false
+        startClock(at: date)
         resetQuestion()
         begin(at: date)
     }
@@ -295,6 +303,7 @@ final class QuizRoundModel {
         // At the end, not at Start as a drill's is: a round left early logs nothing (ADR 0378 D10), so it
         // hasn't been practised either. The keeper's save below carries it.
         run?.exercise.markPracticed(ended)
+        keepTime(at: ended, in: context)
         // Got right straight after seeing the answer, a question still comes back, as the end before this one said.
         let kept = isRetry ? progress.outcomes.filter(\.comesBack) : progress.outcomes
         MissedQuizKeeper.keep(kept, at: ended, in: context)

@@ -14,13 +14,21 @@ struct QuizExerciseContent: Equatable, Sendable {
     var settings: QuizSettings
     /// Questions in a round: one of `QuizRound.lengths`.
     private(set) var length: Int
+    /// Whether its rounds are timed (ADR 0435 D1): never with a puzzle in it that can't be.
+    private(set) var isTimed: Bool
 
     /// `nil` with no puzzle ticked: there would be nothing to ask.
-    init?(quizzes: Set<Quiz>, settings: QuizSettings, length: Int) {
+    init?(quizzes: Set<Quiz>, settings: QuizSettings, length: Int, isTimed: Bool = false) {
         guard !quizzes.isEmpty else { return nil }
         self.quizzes = quizzes
         self.settings = settings
         self.length = QuizChoices.length(from: length)
+        self.isTimed = isTimed && quizzes.allSatisfy(\.canBeTimed)
+    }
+
+    /// The round its times are kept by, on `instrument`, where it's timed.
+    func timed(on instrument: Instrument) -> QuizTimedRound? {
+        isTimed ? QuizTimedRound(quizzes: quizzes, settings: settings, length: length, instrument: instrument) : nil
     }
 
     /// The puzzles in the list's order.
@@ -41,7 +49,7 @@ struct QuizExerciseContent: Equatable, Sendable {
 }
 
 extension QuizExerciseContent: Codable {
-    private enum CodingKeys: String, CodingKey { case version, quizzes, settings, length }
+    private enum CodingKeys: String, CodingKey { case version, quizzes, settings, length, timed }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -54,6 +62,7 @@ extension QuizExerciseContent: Codable {
         quizzes = known
         settings = container.forgiving(.settings) ?? QuizSettings()
         length = QuizChoices.length(from: container.forgiving(.length) ?? QuizRound.startingLength)
+        isTimed = (container.forgiving(.timed) ?? false) && known.allSatisfy(\.canBeTimed)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -62,6 +71,8 @@ extension QuizExerciseContent: Codable {
         try container.encode(ordered.map(\.rawValue), forKey: .quizzes)
         try container.encode(settings, forKey: .settings)
         try container.encode(length, forKey: .length)
+        // Only where it's on: a build from before it can't time a round, and leaves one that says so as it is.
+        if isTimed { try container.encode(true, forKey: .timed) }
     }
 }
 

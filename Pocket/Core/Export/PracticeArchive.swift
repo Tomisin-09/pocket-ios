@@ -96,6 +96,10 @@ struct PracticeArchive: Codable, Equatable, Sendable {
     /// The quiz questions the player missed (ADR 0378 D5). `Optional`, so an archive written before 0378
     /// still decodes.
     var missedQuizQuestions: [MissedQuizQuestionRecord]?
+
+    /// The quickest each timed round of puzzles has been (ADR 0435 D4). `Optional`, so an archive written before 0435 still
+    /// decodes.
+    var quizBestTimes: [QuizBestTimeRecord]?
 }
 
 /// A quiz question the player missed (ADR 0378 D5): which quiz, the question, and when. The question is
@@ -106,6 +110,16 @@ struct MissedQuizQuestionRecord: Codable, Equatable, Sendable {
     var quiz: String
     var missedAt: Date
     var question: JSONValue?
+}
+
+/// The quickest a timed round of puzzles has been (ADR 0435 D4): its puzzles, the round, its time and when. The round is nested
+/// as the store keeps it, for the reason a missed question is.
+struct QuizBestTimeRecord: Codable, Equatable, Sendable {
+    var uid: UUID
+    var quizzes: String
+    var seconds: Int
+    var setAt: Date
+    var round: JSONValue?
 }
 
 /// A metronome preset (ADR 0346): its name and what it puts on the click.

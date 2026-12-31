@@ -721,6 +721,13 @@ next `play` opens it again, as it does where iOS wouldn't start it.
   the read or being deleted. It is in `PocketStore.models`, a new entity and so a lightweight migration,
   and in the backup as the optional `missedQuizQuestions`: an archive without it restores, a restore
   skips a uid the store has, and the preview counts them on their own line.
+- **A timed round** (0435) has a `QuizTimedRound` and a `QuizClock`, both pure. The model starts the clock with the round and with
+  each question after it (`next`), stops it at each answer (`settle`, which also counts a miss) and whenever the scene stops being
+  active, so its time is the answering alone. The bar draws it with a `TimelineView` that ticks as its seconds turn. At the end
+  `QuizTimeKeeper.keep` writes a `QuizBestTime` where it's the quickest and deletes the one before it. A row is never changed, so
+  a restore, which goes by uid, can only add one, and the quicker counts. Rows are found by the puzzles' names joined
+  (`quizzesRaw`) before the round's JSON is decoded and compared, and one holding anything this build doesn't know is no round
+  of its. The line over Start queries them itself, so it follows a time set while its screen is up.
 - **D9, the plan:** a tap on a paid quiz and its sheet open `PlanGated(.quizzes, presentation: .modal,
   title:)`, titled with the quiz; buying runs `ThemeArrives`, which picks it and closes the sheet, as a
   theme bought from its card applies. A stored pick of a paid quiz is kept, and without the plan the list has Name the

@@ -134,6 +134,8 @@ enum AppSettings {
         static let quizSettings = "quizSettings"
         static let quizLength = "quizLength"
         static let quizFullScreen = "quizFullScreen"
+        /// Whether the list's rounds are timed (ADR 0435 D1).
+        static let quizTimed = "quizTimed"
         #if DEBUG
         /// DEBUG-only A/B for ADR 0140 §3. Never read in Release, which always compensates.
         static let compensateStretchLatency = "compensateStretchLatency"

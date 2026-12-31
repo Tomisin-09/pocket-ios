@@ -185,7 +185,9 @@ extension FAQEntry {
         .init(question: "Does Red Moon score my playing?",
               answer: "No, and it never will. Nothing here listens to you play and tells you how good "
                 + "it was. Mastery is your own call, recorded because it's useful to you later — not a "
-                + "grade the app hands down. Recordings are yours to listen back to and nobody else's.",
+                + "grade the app hands down. Recordings are yours to listen back to and nobody else's. "
+                + "Time a round of puzzles and the time is how long your answers took, with 5 seconds "
+                + "added for each miss. It says nothing about your playing, and only your quickest is kept.",
               area: .concepts),
         .init(question: "What is a ramp?",
               answer: "A ramp is a run that changes speed for you so you don't have to think about it. "

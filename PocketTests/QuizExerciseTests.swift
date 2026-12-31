@@ -67,6 +67,36 @@ final class QuizExerciseTests: XCTestCase {
         XCTAssertThrowsError(try decode(#"{"version":1}"#))
     }
 
+    // MARK: - Timed (ADR 0435 D1)
+
+    private func timed(_ quizzes: Set<Quiz>) throws -> QuizExerciseContent {
+        try XCTUnwrap(QuizExerciseContent(quizzes: quizzes, settings: QuizSettings(), length: 15, isTimed: true))
+    }
+
+    func testATimedRoundSaysSoAndOneThatIsntSaysNothing() throws {
+        let saved = try timed([.nameTheNote])
+        let data = try JSONEncoder().encode(saved)
+        XCTAssertEqual(try JSONDecoder().decode(QuizExerciseContent.self, from: data), saved)
+        XCTAssertTrue(saved.isTimed)
+        XCTAssertEqual(saved.timed(on: .bass)?.instrument, .bass)
+        XCTAssertEqual(saved.timed(on: .bass)?.quizzes, [.nameTheNote])
+
+        let plain = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(content([.nameTheNote])))
+            as? [String: Any])
+        XCTAssertEqual(Set(plain.keys), ["version", "quizzes", "settings", "length"],
+                       "a build from before it reads the whole of a round that isn't timed, and can still edit it")
+        XCTAssertNil(content([.nameTheNote]).timed(on: .guitar))
+        XCTAssertFalse(try decode(#"{"quizzes":["triads"],"length":15}"#).isTimed, "one saved before it")
+    }
+
+    /// Hear the gap's time would be the sound's, so a mix with it isn't timed, however it came to say it was.
+    func testOnlyARoundThatCanBeTimedIs() throws {
+        XCTAssertFalse(try timed([.nameTheNote, .hearTheGap]).isTimed)
+        XCTAssertFalse(try decode(#"{"quizzes":["nameTheNote","hearTheGap"],"timed":true}"#).isTimed)
+        XCTAssertTrue(try decode(#"{"quizzes":["nameTheNote","triads"],"timed":true}"#).isTimed)
+        XCTAssertFalse(try decode(#"{"quizzes":["nameTheNote"],"timed":"yes"}"#).isTimed)
+    }
+
     // MARK: - What it works on
 
     func testEverySkillAPuzzleNamesIsInTheCatalogue() {
@@ -196,6 +226,8 @@ final class QuizExerciseTests: XCTestCase {
         XCTAssertEqual(exercise.commandProgressLabel, "20 questions, mixed")
         exercise.setQuizContent(content([.findTheNote], length: 10))
         XCTAssertEqual(exercise.commandProgressLabel, "10 questions")
+        if let timed = try? timed([.findTheNote, .triads]) { exercise.setQuizContent(timed) }
+        XCTAssertEqual(exercise.commandProgressLabel, "15 questions, mixed and timed")
         exercise.templatePayload = Data(#"{"version":2,"quizzes":["sightReading"]}"#.utf8)
         XCTAssertEqual(exercise.commandProgressLabel, "", "nothing it can't read")
     }

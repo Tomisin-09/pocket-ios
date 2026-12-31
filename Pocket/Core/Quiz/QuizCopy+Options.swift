@@ -106,8 +106,7 @@ extension QuizCopy {
     static let fromFret = "From fret"
     static let toFret = "To fret"
     static let slowComesBack = "Slow answers come back"
-    static let slowComesBackDetail =
-        "A right answer that takes a while comes back in a later round. There's no clock on screen."
+    static let slowComesBackDetail = "A right answer that takes a while comes back in a later round."
 
     /// Find the note's switch under its notes (ADR 0433 D4).
     static let mixNames = "Mix sharps and flats"

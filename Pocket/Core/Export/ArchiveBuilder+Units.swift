@@ -79,9 +79,20 @@ extension ArchiveBuilder {
                               metronomeSetup: JSONValue.decoding(preset.metronomeSetupPayload))
     }
 
-    static func missedQuizQuestionRecord(_ missed: MissedQuizQuestion) -> MissedQuizQuestionRecord {
-        MissedQuizQuestionRecord(uid: missed.uid, quiz: missed.quizRaw, missedAt: missed.missedAt,
-                                 question: JSONValue.decoding(missed.questionJSON))
+    /// What the rounds of puzzles left, oldest first: the questions missed (ADR 0378 D5) and the quickest times
+    /// (ADR 0435 D4).
+    static func missedQuizQuestionRecords(_ missed: [MissedQuizQuestion]) -> [MissedQuizQuestionRecord] {
+        missed.sorted { ($0.missedAt, $0.uid.uuidString) < ($1.missedAt, $1.uid.uuidString) }.map { missed in
+            MissedQuizQuestionRecord(uid: missed.uid, quiz: missed.quizRaw, missedAt: missed.missedAt,
+                                     question: JSONValue.decoding(missed.questionJSON))
+        }
+    }
+
+    static func quizBestTimeRecords(_ times: [QuizBestTime]) -> [QuizBestTimeRecord] {
+        times.sorted { ($0.setAt, $0.uid.uuidString) < ($1.setAt, $1.uid.uuidString) }.map { time in
+            QuizBestTimeRecord(uid: time.uid, quizzes: time.quizzesRaw, seconds: time.seconds, setAt: time.setAt,
+                               round: JSONValue.decoding(time.roundJSON))
+        }
     }
 
     static func savedProgressionRecord(_ progression: SavedProgression) -> SavedProgressionRecord {

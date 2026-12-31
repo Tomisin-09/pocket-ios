@@ -19,6 +19,7 @@ struct EditPuzzlesSheet: View {
     @State private var ticks: Set<Quiz>
     @State private var settings: QuizSettings
     @State private var length: Int
+    @State private var asksForTime: Bool
     @State private var saveFailed = false
     /// The round as the sheet opened: Cancel asks first once it has changed (ADR 0343).
     private let opened: QuizExerciseContent
@@ -29,12 +30,13 @@ struct EditPuzzlesSheet: View {
         _ticks = State(initialValue: content.quizzes)
         _settings = State(initialValue: content.settings)
         _length = State(initialValue: content.length)
+        _asksForTime = State(initialValue: content.isTimed)
     }
 
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
     /// The round Done keeps: `nil` with nothing ticked, when there'd be nothing to ask.
     private var edited: QuizExerciseContent? {
-        QuizExerciseContent(quizzes: ticks, settings: settings, length: length)
+        QuizExerciseContent(quizzes: ticks, settings: settings, length: length, isTimed: asksForTime)
     }
     private var hasChanged: Bool { edited != opened }
     private var name: String { exercise.name.isEmpty ? ExerciseTemplate.quiz.displayName : exercise.name }
@@ -89,6 +91,9 @@ struct EditPuzzlesSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             worksOn
             QuizLengthPicker(length: length, identifier: { UITestHooks.editPuzzlesLength($0) },
+                             timing: QuizTimingButton(isOn: asksForTime, isOffered: ticks.allSatisfy(\.canBeTimed),
+                                                      identifier: UITestHooks.editPuzzlesTimed,
+                                                      turn: { asksForTime.toggle() }),
                              choose: { length = $0 })
             Text(QuizCopy.nameStays(name))
                 .font(.futura(.footnote))

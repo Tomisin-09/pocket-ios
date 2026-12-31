@@ -66,6 +66,7 @@ struct QuizRoundView: View {
         // Left open behind a locked phone, a running guitar keeps Red Moon running too. The next sound opens it again.
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { model.guitar.rest() }
+            if phase == .active { model.comesBack() } else { model.goesAway() }
         }
         .asksPuzzles(!model.progress.isOver)
         .onChange(of: model.guitar.heard) { _, heard in model.light(from: heard) }
@@ -77,7 +78,7 @@ struct QuizRoundView: View {
     }
 
     private var bar: some View {
-        QuizRoundBar(progress: model.progress, isAnswered: model.isAnswered,
+        QuizRoundBar(progress: model.progress, isAnswered: model.isAnswered, clock: model.clock,
                      isFullScreen: OrientationLease.onPad ? nil : isFullScreen,
                      turn: meant {
                          haptic(.light)

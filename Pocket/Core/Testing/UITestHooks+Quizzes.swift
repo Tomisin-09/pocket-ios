@@ -8,6 +8,9 @@ extension UITestHooks {
     /// The bar's length pills, by the number of questions, and *Start*.
     static func quizLength(_ count: Int) -> String { "quizzes.length.\(count)" }
     static let quizStart = "quizzes.start"
+    /// *Time the round*, beside the lengths, and the line over Start (ADR 0435): the quickest so far, or what a miss adds.
+    static let quizTimeTheRound = "quizzes.timeTheRound"
+    static let quizToBeat = "quizzes.toBeat"
     static let quizMix = "quizzes.mix"
     /// A settings sheet's *Done*, and the chips in it (ADR 0404 D4–D6): an interval's by semitones, Two notes' same
     /// note 0, and a kind's and a scale's by raw value.
@@ -24,6 +27,7 @@ extension UITestHooks {
     /// and hint.
     static let quizEndRound = "quiz.endRound"
     static let quizCounter = "quiz.counter"
+    static let quizClock = "quiz.clock"
     static let quizFullScreen = "quiz.fullScreen"
     static let quizTitle = "quiz.title"
     static let quizFromAnEarlierRound = "quiz.fromAnEarlierRound"
@@ -62,6 +66,7 @@ extension UITestHooks {
     static let quizTapPauseArgument = "-quizTapPause"
     /// The end: the count, a missed question's row, *Another round* and *Done*.
     static let quizScore = "quiz.score"
+    static let quizTime = "quiz.time"
     static let quizMissedRow = "quiz.missedRow"
     static let quizAnotherRound = "quiz.anotherRound"
     static let quizTryMissed = "quiz.tryMissed"
@@ -74,6 +79,7 @@ extension UITestHooks {
     static func newPuzzlesRow(_ rawValue: String) -> String { "newPuzzles.row.\(rawValue)" }
     static let newPuzzlesChange = "newPuzzles.change"
     static let newPuzzlesCreate = "newPuzzles.create"
+    static let newPuzzlesTimed = "newPuzzles.timed"
     /// The list's rows where a saved round's puzzles are chosen, named apart from the list's, which a sheet
     /// keeps in the tree beneath it.
     static func puzzleChoiceRow(_ rawValue: String) -> String { "puzzleChoices.row.\(rawValue)" }
@@ -88,4 +94,5 @@ extension UITestHooks {
     static let editPuzzlesDone = "editPuzzles.done"
     static let editPuzzlesWorksOn = "editPuzzles.worksOn"
     static func editPuzzlesLength(_ count: Int) -> String { "editPuzzles.length.\(count)" }
+    static let editPuzzlesTimed = "editPuzzles.timed"
 }

@@ -21,6 +21,7 @@ struct PuzzlesRunView: View {
     var routineContext: RoutineRunContext?
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
 
     @State private var round: QuizRoundModel?
@@ -35,11 +36,14 @@ struct PuzzlesRunView: View {
         Group {
             if let content = exercise.quizContent {
                 ScrollView {
-                    SavedPuzzlesSummary(content: content, instrument: exercise.instrument, spelling: spelling,
-                                        edit: canEdit ? { sheet = .edit } : nil)
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 16)
-                        .readableWidth()
+                    VStack(spacing: 16) {
+                        SavedPuzzlesSummary(content: content, instrument: exercise.instrument, spelling: spelling,
+                                            edit: canEdit ? { sheet = .edit } : nil)
+                        if typeSize.isAccessibilitySize { toBeat(content) }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 16)
+                    .readableWidth()
                 }
                 .scrollsPastItsButtons()
                 .safeAreaInset(edge: .bottom) { startBar(content) }
@@ -78,16 +82,26 @@ struct PuzzlesRunView: View {
     private var canEdit: Bool { routineContext == nil && !exercise.quizContentIsReadInPart }
 
     private func startBar(_ content: QuizExerciseContent) -> some View {
-        QuizWideButton(title: QuizCopy.start(quizzes: content.quizzes.count, length: content.length)) { start() }
-            .accessibilityIdentifier(UITestHooks.savedPuzzlesStart)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .readableWidth()
-            .frame(maxWidth: .infinity)
-            .background(PocketColor.background)
-            .overlay(alignment: .top) {
-                Rectangle().fill(PocketColor.surfaceStandard).frame(height: 1)
-            }
+        VStack(spacing: 8) {
+            if !typeSize.isAccessibilitySize { toBeat(content) }
+            QuizWideButton(title: QuizCopy.start(quizzes: content.quizzes.count, length: content.length,
+                                                 isTimed: content.isTimed)) { start() }
+                .accessibilityIdentifier(UITestHooks.savedPuzzlesStart)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .readableWidth()
+        .frame(maxWidth: .infinity)
+        .background(PocketColor.background)
+        .overlay(alignment: .top) {
+            Rectangle().fill(PocketColor.surfaceStandard).frame(height: 1)
+        }
+    }
+
+    @ViewBuilder private func toBeat(_ content: QuizExerciseContent) -> some View {
+        if let timed = content.timed(on: exercise.instrument) {
+            QuizToBeatLine(round: timed)
+        }
     }
 
     // MARK: - Rounds
@@ -100,7 +114,8 @@ struct PuzzlesRunView: View {
         finishedRound = false
         round = QuizRoundModel(items: items, quizzes: content.ordered, settings: content.settings,
                                spelling: spelling, instrument: exercise.instrument,
-                               run: QuizExerciseRun(exercise: exercise, routineUID: routineContext?.routineUID))
+                               run: QuizExerciseRun(exercise: exercise, routineUID: routineContext?.routineUID),
+                               timed: content.timed(on: exercise.instrument))
     }
 
     /// A round's questions from its puzzles, settings and length, with the missed questions that are coming back

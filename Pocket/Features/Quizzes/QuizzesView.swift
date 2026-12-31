@@ -11,6 +11,7 @@ struct QuizzesView: View {
     @AppStorage(AppSettings.Key.quizTicks) private var pickedRaw = AppSettings.quizTicksDefault
     @AppStorage(AppSettings.Key.quizSettings) private var settingsRaw = AppSettings.quizSettingsDefault
     @AppStorage(AppSettings.Key.quizLength) private var storedLength = AppSettings.quizLengthDefault
+    @AppStorage(AppSettings.Key.quizTimed) private var asksForTime = AppSettings.quizTimedDefault
     @AppStorage(AppSettings.Key.accidentalPreference) private var accidentalRaw = NoteSpelling.default.rawValue
     @Query private var profiles: [Profile]
     @Environment(PlanStore.self) private var plan: PlanStore?
@@ -39,6 +40,10 @@ struct QuizzesView: View {
     /// The quizzes a round would ask from now: the picked ones, and without the plan only the free one. Until the App
     /// Store has said whether there's a plan they're all asked, as a round from the widget is (ADR 0407 D4).
     private var running: [Quiz] { QuizRound.quizzes(ticked: picked, hasPlan: !plan.showsPlanLocks) }
+    /// The round Start would play, saved or not. `nil` with nothing ticked.
+    private var content: QuizExerciseContent? {
+        QuizExerciseContent(quizzes: Set(running), settings: settings, length: length, isTimed: asksForTime)
+    }
     private var instrument: Instrument { profiles.first?.preferredInstrument ?? .guitar }
     private var spelling: NoteSpelling { NoteSpelling(rawValue: accidentalRaw) ?? .default }
 
@@ -46,7 +51,7 @@ struct QuizzesView: View {
         QuizChoiceList(intro: mix == nil ? QuizCopy.pickOne : QuizCopy.tickToMix, ticks: pickedBinding,
                        mixes: mix != nil, settings: settingsBinding, instrument: instrument, spelling: spelling) {
             if typeSize.isAccessibilitySize {
-                lengthPicker
+                VStack(spacing: 12) { lengthPicker; toBeat }
                     .padding(.horizontal, 4)
                     .padding(.top, 16)
             }
@@ -105,9 +110,7 @@ struct QuizzesView: View {
 
     /// The New puzzles form, on what a round would ask now, on the player's neck, named from its puzzles.
     private func beginSaving() {
-        guard let content = QuizExerciseContent(quizzes: Set(running), settings: settings, length: length) else {
-            return
-        }
+        guard let content else { return }
         saveSeed = .puzzles(content, instrument: instrument, among: NewPuzzlesForm.libraryNames(in: context))
         saving = true
     }
@@ -122,8 +125,12 @@ struct QuizzesView: View {
 
     private var bar: some View {
         VStack(spacing: 8) {
-            if !typeSize.isAccessibilitySize { lengthPicker }
-            QuizWideButton(title: QuizCopy.start(quizzes: running.count, length: length),
+            if !typeSize.isAccessibilitySize {
+                lengthPicker
+                toBeat
+            }
+            QuizWideButton(title: QuizCopy.start(quizzes: running.count, length: length,
+                                                 isTimed: content?.isTimed == true),
                            isEnabled: !running.isEmpty) { start() }
                 .accessibilityIdentifier(UITestHooks.quizStart)
         }
@@ -141,14 +148,26 @@ struct QuizzesView: View {
     /// *Questions 10 · 15 · 20*: beside Start in the bar, and at the accessibility sizes at the foot of the
     /// list, so the rows keep the screen and only Start stays pinned.
     private var lengthPicker: some View {
-        QuizLengthPicker(length: length, choose: { storedLength = $0 })
+        QuizLengthPicker(length: length,
+                         timing: QuizTimingButton(isOn: asksForTime, isOffered: running.allSatisfy(\.canBeTimed),
+                                                  turn: { asksForTime.toggle() }),
+                         choose: { storedLength = $0 })
+    }
+
+    /// Under the lengths, wherever those are (ADR 0435 D3): the time to beat, or, with the stopwatch left on and greyed out, why.
+    @ViewBuilder private var toBeat: some View {
+        if let timed = content?.timed(on: instrument) {
+            QuizToBeatLine(round: timed)
+        } else if asksForTime, !running.isEmpty {
+            QuizLineOverStart(text: QuizCopy.cantBeTimed, spoken: QuizCopy.cantBeTimed)
+        }
     }
 
     private func start() {
         let items = items()
         guard !items.isEmpty else { return }
         round = QuizRoundModel(items: items, quizzes: running, settings: settings, spelling: spelling,
-                               instrument: instrument)
+                               instrument: instrument, timed: content?.timed(on: instrument))
     }
 
     /// A round from the list as it stands, with the missed questions that are coming back (D5).

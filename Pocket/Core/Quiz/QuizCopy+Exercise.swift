@@ -22,8 +22,11 @@ extension QuizCopy {
     // MARK: The saved exercise (D5)
 
     /// Over its puzzles: "Each round · 15 questions, mixed".
-    static func eachRound(quizzes count: Int, length: Int) -> String {
-        "Each round · " + round(quizzes: count, length: length)
+    static func eachRound(_ content: QuizExerciseContent) -> String { "Each round · " + round(content) }
+
+    /// What a saved round asks, as its rows say it.
+    static func round(_ content: QuizExerciseContent) -> String {
+        round(quizzes: content.quizzes.count, length: content.length, isTimed: content.isTimed)
     }
 
     static let worksOn = "Works on"
