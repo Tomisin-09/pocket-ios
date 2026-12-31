@@ -28,10 +28,21 @@ struct ChordBoardEditor: View {
     private static let doubleInlayFrets = FretboardGrid.doubleInlayFrets
 
     private let cellSize: CGFloat = 44
-    private let markerHeight: CGFloat = 30
-    private let nameHeight: CGFloat = 22
-    private let gutterWidth: CGFloat = 18
     private let columnSpacing: CGFloat = 6
+
+    /// The words round the neck grow with the text, and so does the room they stand in. It used not to, so at the largest
+    /// sizes a fret from the 10th up lost its second digit. They stop at the largest size a fret's row holds.
+    @ScaledMetric(relativeTo: .caption2) private var wordSize: CGFloat = 11
+    private static let largestText = DynamicTypeSize.accessibility3
+    private static let largestWordSize: CGFloat = 29                       // `caption2` at that size
+    private var scale: CGFloat { min(max(wordSize, 11), Self.largestWordSize) / 11 }
+
+    private var markerHeight: CGFloat { 10 + 20 * scale }
+    private var nameHeight: CGFloat { 7 + 15 * scale }
+    /// The fret numbers' column, as wide as they need. A phone with Display Zoom on has only the least of it beside the neck, and
+    /// there they shrink to fit.
+    private static let leastGutter: CGFloat = 18
+    private var gutterWidth: CGFloat { max(Self.leastGutter, 15 * scale) }
 
     /// How many strings this board edits — the bound shape's own length (ADR 0164), so the same
     /// editor serves a six-string guitar box and a four-string bass one.
@@ -66,13 +77,14 @@ struct ChordBoardEditor: View {
             .frame(height: viewportHeight)
             pinnedRow(height: nameHeight) { stringNamesRow }
         }
+        .dynamicTypeSize(...Self.largestText)
         .frame(maxWidth: .infinity)
     }
 
     /// A fixed row above/below the scroll, indented by the fret-number gutter so it aligns to the grid.
     private func pinnedRow<Content: View>(height: CGFloat, @ViewBuilder _ content: () -> Content) -> some View {
         HStack(spacing: columnSpacing) {
-            Color.clear.frame(width: gutterWidth, height: height)
+            Color.clear.frame(minWidth: Self.leastGutter, maxWidth: gutterWidth, minHeight: height, maxHeight: height)
             content()
                 .frame(width: gridWidth, height: height)
         }
@@ -85,8 +97,10 @@ struct ChordBoardEditor: View {
             ForEach(1...Self.totalFretCount, id: \.self) { fret in
                 Text("\(fret)")
                     .font(.futura(.caption2))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .foregroundStyle(PocketColor.textSecondary)
-                    .frame(width: gutterWidth, height: cellSize)
+                    .frame(minWidth: Self.leastGutter, maxWidth: gutterWidth, minHeight: cellSize, maxHeight: cellSize)
             }
         }
     }
@@ -102,9 +116,7 @@ struct ChordBoardEditor: View {
                             .font(.futura(.caption, weight: .semibold))
                             .foregroundStyle(PocketColor.textSecondary)
                         if frets[string] == 0, let label = labels[string] {
-                            Text(label)
-                                .font(.futura(.caption2, weight: .bold))
-                                .foregroundStyle(tint)
+                            soundedLabel(label).foregroundStyle(tint)
                         }
                     }
                     .frame(width: cellSize, height: markerHeight)
@@ -170,16 +182,21 @@ struct ChordBoardEditor: View {
             if let fret = frets[string], fret >= 1, fret <= Self.totalFretCount {
                 ZStack {
                     Circle().fill(tint)
-                    if let label = labels[string] {
-                        Text(label)
-                            .font(.futura(.caption2, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
+                    if let label = labels[string] { soundedLabel(label).foregroundStyle(.white) }
                 }
                 .frame(width: cellSize * 0.74, height: cellSize * 0.74)
                 .position(x: columnCenter(column), y: rowCenter(fret - 1))
             }
         }
+    }
+
+    /// A sounded string's note or degree, as large as a dot holds.
+    private func soundedLabel(_ label: String) -> some View {
+        Text(label)
+            .font(.futura(.caption2, weight: .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// Transparent tap targets over every string × fret cell, above the grid lines so the board is live.

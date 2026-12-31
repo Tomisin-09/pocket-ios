@@ -119,6 +119,9 @@ final class AccidentalSwitchUITests: UITestCase {
         let guided = openTuner(mode: "guided")
         XCTAssertFalse(guided.switches[UITestHooks.accidentalSwitch].waitForExistence(timeout: 1),
                        "Guided has a switch that changes nothing")
+        // The page keeps room for everything it can say over the note, and VoiceOver mustn't find the rest of it.
+        XCTAssertTrue(guided.staticTexts["Listening…"].exists, "it doesn't say it's listening")
+        XCTAssertFalse(guided.staticTexts["Too flat, tune up"].exists, "it says what it hasn't heard")
         guided.terminate()
         let chromatic = openTuner(mode: "chromatic")
         flip(to: "Flats", in: chromatic)

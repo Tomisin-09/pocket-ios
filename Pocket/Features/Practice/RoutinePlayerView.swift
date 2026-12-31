@@ -15,7 +15,7 @@ import SwiftUI
 struct RoutinePlayerView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) var modelContext
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
     @Environment(RootNavigation.self) private var root: RootNavigation?
     /// The routine being run — held so we can stamp `lastPracticed` when the session starts (the
     /// home hub's "recent routines" rail reads it), and so the summary screen can name the session it

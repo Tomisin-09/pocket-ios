@@ -116,11 +116,14 @@ struct QuizQuestionHeader: View {
         } else {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        Text(QuizCopy.name(quiz.group))
-                            .font(.futura(.footnote, weight: .bold))
-                            .foregroundStyle(PocketColor.toolkit)
-                        if isBack { fromAnEarlierRound }
+                    if isBack {
+                        // Under it with large text, or the two share the line and *Fretboard* is broken in half.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) { group; fromAnEarlierRound }
+                            VStack(alignment: .leading, spacing: 4) { group; fromAnEarlierRound }
+                        }
+                    } else {
+                        group
                     }
                     question
                     line
@@ -135,6 +138,12 @@ struct QuizQuestionHeader: View {
                 }
             }
         }
+    }
+
+    private var group: some View {
+        Text(QuizCopy.name(quiz.group))
+            .font(.futura(.footnote, weight: .bold))
+            .foregroundStyle(PocketColor.toolkit)
     }
 
     private var question: some View {

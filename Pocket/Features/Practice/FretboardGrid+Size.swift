@@ -14,7 +14,8 @@ extension FretboardGrid {
     /// shares the board's height exactly (see `body`).
     var fretNumberRowHeight: CGFloat { size.isInPanes ? 16 : 12 }
 
-    /// The names and numbers' style: a step up in a card, which is read from further away.
+    /// The names and numbers' style: a step up in a card, which is read from further away. A string's row and a fret's column
+    /// don't grow with the text, so past `NeckGeometry.largestText` they ran together, and stop there.
     private var labelStyle: Font.TextStyle { size.isInPanes ? .footnote : .caption2 }
 
     /// Dot size: enlarged when captions are on so a "♭7" fits, and enlarged again when lit.
@@ -33,6 +34,7 @@ extension FretboardGrid {
             ForEach(0..<stringCount, id: \.self) { row in
                 Text(Self.stringName(row, of: stringCount))
                     .font(.futura(labelStyle, weight: .semibold))
+                    .dynamicTypeSize(...NeckGeometry.largestText)
                     .foregroundStyle(PocketColor.textSecondary)
                     .position(x: Self.labelGutter / 2, y: rowY(row, in: geo.size.height))
             }
@@ -46,6 +48,7 @@ extension FretboardGrid {
             ForEach(0..<span, id: \.self) { column in
                 Text("\(lowestFret + column)")
                     .font(.futura(labelStyle))
+                    .dynamicTypeSize(...NeckGeometry.largestText)
                     .foregroundStyle(PocketColor.textSecondary.opacity(0.7))
                     .position(x: (CGFloat(column) + 0.5) / CGFloat(span) * geo.size.width,
                               y: fretNumberRowHeight / 2)

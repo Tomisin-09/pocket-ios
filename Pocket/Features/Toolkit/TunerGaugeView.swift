@@ -40,7 +40,6 @@ struct TunerGaugeView: View {
                     .offset(y: 6)
             }
         }
-        .frame(height: 150)
         .accessibilityElement()
         .accessibilityLabel("Tuning gauge")
         .accessibilityValue(isActive ? "\(Int(cents.rounded())) cents" : "listening")
@@ -73,6 +72,7 @@ struct TunerGaugeView: View {
         TunerGaugeView(cents: 0, isInTune: true, isActive: true)
         TunerGaugeView(cents: 0, isInTune: false, isActive: false)
     }
+    .frame(height: 510)
     .padding()
     .background(PocketColor.background)
     .preferredColorScheme(.dark)

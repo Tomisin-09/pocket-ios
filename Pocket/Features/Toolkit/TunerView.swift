@@ -46,9 +46,12 @@ struct TunerView: View {
     var body: some View {
         Group {
             if permission == .denied {
-                deniedState
+                TunerMicOff()
             } else {
-                tuner
+                TunerFace(reading: engine.reading, isConfirmed: engine.isConfirmed, mode: mode, tuning: tuning,
+                          referenceA: referenceA, spelling: mode.spelling(preference: accidentalPreference),
+                          isSounding: hearTask != nil, soundingString: soundingString, hear: playReference)
+                    .onChange(of: engine.confirmationID) { _, _ in confirmFeedback() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,244 +85,11 @@ struct TunerView: View {
         // pitches immediately — no need to re-install the tap (ADR 0115).
         .onChange(of: referenceA) { _, newHz in engine.referenceA = Double(newHz) }
     }
-
-    // MARK: - Tuner
-
-    private var tuner: some View {
-        VStack(spacing: 16) {
-            Spacer(minLength: 8)
-            Text(statusText)
-                .font(.futura(.title3, weight: .bold))
-                .foregroundStyle(statusColor)
-                .contentTransition(.opacity)
-                .animation(.easeOut(duration: 0.2), value: statusText)
-            noteCircle
-            // On lock-on, drive the needle to dead centre to reinforce the in-tune state (it glides
-            // there via the gauge's own animation), rather than hovering at the residual few cents.
-            TunerGaugeView(cents: isConfirmed ? 0 : (reading?.cents ?? 0),
-                           isInTune: isConfirmed || (reading?.isInTune ?? false),
-                           isActive: reading != nil)
-                .padding(.horizontal, 8)
-            endLabels
-            if isGuided {
-                stringRow
-                Text("Tap a string to hear it")
-                    .font(.futura(.caption, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .padding(.top, 2)
-            } else {
-                chromaticHearButton
-            }
-            Spacer(minLength: 8)
-            Text(footerLabel)
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-                .textCase(.uppercase)
-                .kerning(1.2)
-                .padding(.bottom, 12)
-        }
-        .padding(.horizontal, 24)
-        .readableWidth()
-        .onChange(of: engine.confirmationID) { _, _ in confirmFeedback() }
-    }
-
-    /// The big state-coloured note disc — green in tune, amber off, faint grey while listening — with a
-    /// soft halo and a little "pop" the moment the note locks in (Fender-style at-a-glance state).
-    private var noteCircle: some View {
-        ZStack {
-            Circle()
-                .fill(PocketColor.active.opacity(0.16))
-                .frame(width: 244, height: 244)
-                .opacity(reading?.isInTune == true ? 1 : 0)
-            Circle()
-                .fill(circleColor)
-                .frame(width: 200, height: 200)
-            HStack(alignment: .top, spacing: 2) {
-                // Named here, not as it was heard: the last note stays up while a reference tone plays.
-                Text(reading.map { spelling.name(pitchClass: $0.midiNote) } ?? "—")
-                    .font(.futura(size: 88, weight: .bold))
-                    .foregroundStyle(circleTextColor)
-                if let reading {
-                    Text("\(reading.octave)")
-                        .font(.futura(size: 26, weight: .medium))
-                        .foregroundStyle(circleTextColor.opacity(0.65))
-                        .padding(.top, 12)
-                }
-            }
-        }
-        .animation(.easeOut(duration: 0.2), value: reading?.isInTune)
-        .animation(.easeOut(duration: 0.15), value: reading?.midiNote)
-        .scaleEffect(isConfirmed ? 1.04 : 1)
-        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isConfirmed)
-    }
-
-    private var endLabels: some View {
-        HStack {
-            Text("♭ Flat")
-            Spacer()
-            Text("Sharp ♯")
-        }
-        .font(.futura(.caption, weight: .semibold))
-        .foregroundStyle(PocketColor.textSecondary)
-        .textCase(.uppercase)
-        .kerning(0.8)
-        .padding(.horizontal, 8)
-    }
-
-    /// The tappable open-string row (guided mode). Each circle is the string's reference note: tap it to
-    /// sound the pitch (the mic freezes while it plays so it isn't heard back). The circle nearest the
-    /// detected pitch stays highlighted as the tuning target; a sounding circle fills in the accent.
-    private var stringRow: some View {
-        HStack(spacing: 12) {
-            ForEach(Array(tuning.stringLabels.enumerated()), id: \.offset) { index, name in
-                stringButton(index: index, name: name)
-            }
-        }
-        .animation(.easeOut(duration: 0.15), value: nearestStringIndex)
-        .animation(.easeOut(duration: 0.15), value: soundingString)
-    }
-
-    private func stringButton(index: Int, name: String) -> some View {
-        let isTarget = reading != nil && index == nearestStringIndex
-        let isSounding = soundingString == index
-        // Highlight the target in green when it's in tune, else the Toolkit's colour; a sounding string
-        // always takes the Toolkit's accent.
-        let accent = reading?.isInTune == true ? PocketColor.active : PocketColor.toolkit
-        return Button {
-            playReference(midi: tuning.midiNotes[index], stringIndex: index)
-        } label: {
-            Text(name)
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(isSounding ? PocketColor.background
-                                 : (isTarget ? accent : PocketColor.textSecondary))
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(isSounding ? PocketColor.toolkit
-                                          : (isTarget ? PocketColor.surfaceStandard : .clear)))
-                .overlay(Circle().stroke(isSounding ? PocketColor.toolkit
-                                         : (isTarget ? accent : PocketColor.surfaceBorder),
-                                         lineWidth: 1.5))
-                .scaleEffect(isSounding ? 1.08 : 1)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Hear the \(name) string")
-    }
-
-    /// Chromatic mode has no string circles, so it keeps a single explicit **Hear** control that sounds
-    /// the detected note as an ear reference. Animates while playing (the "it's sounding" signal).
-    private var chromaticHearButton: some View {
-        let isSounding = hearTask != nil
-        return Button {
-            if let midi = targetMIDI { playReference(midi: midi, stringIndex: nil) }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isSounding ? "speaker.wave.3.fill" : "speaker.wave.2.fill")
-                Text(isSounding ? "Playing \(targetLabel)…" : "Hear \(targetLabel)")
-            }
-            .font(.futura(.subheadline, weight: .semibold))
-            .foregroundStyle(PocketColor.toolkit)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 11)
-            .background(Capsule().fill(PocketColor.toolkitCircleWash))
-        }
-        .buttonStyle(.plain)
-        .disabled(reading == nil)
-        .opacity(reading == nil ? 0.5 : 1)
-        .accessibilityLabel(isSounding ? "Stop reference tone" : "Hear reference tone")
-    }
-
-    // MARK: - Permission-denied
-
-    private var deniedState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "mic.slash")
-                .font(.system(size: 44))
-                .foregroundStyle(PocketColor.textSecondary)
-            Text("Microphone access is off")
-                .font(.futura(.headline, weight: .semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-            Text("The tuner listens through the mic. Turn it on in Settings to tune.")
-                .font(.futura(.subheadline))
-                .foregroundStyle(PocketColor.textSecondary)
-                .multilineTextAlignment(.center)
-            Button("Open Settings") {
-                if let url = URL(string: UIApplication.openSettingsURLString) {
-                    UIApplication.shared.open(url)
-                }
-            }
-            .font(.futura(.subheadline, weight: .semibold))
-            .foregroundStyle(PocketColor.toolkit)
-            .padding(.top, 4)
-        }
-        .padding(32)
-        .readableWidth()
-    }
-
 }
 
-// MARK: - Derived + actions
+// MARK: - Actions
 
 private extension TunerView {
-
-    var reading: TunerReading? { engine.reading }
-
-    private var nearestStringIndex: Int {
-        guard let reading else { return 0 }
-        return tuning.nearestStringIndex(toMidi: reading.midiNote)
-    }
-
-    /// What Hear sounds and what the target label names: in guided mode the nearest string's open
-    /// note; in chromatic mode the exact pitch of the detected note (its in-tune reference).
-    private var targetMIDI: Int? {
-        guard let reading else { return nil }
-        return isGuided ? tuning.midiNotes[nearestStringIndex] : reading.midiNote
-    }
-
-    /// The bottom caption: the reference pitch and, in guided mode, the tuning name (Chromatic mode
-    /// has no tuning). E.g. `"A440 · Standard"` or `"A442 · Chromatic"`.
-    private var footerLabel: String {
-        "A\(referenceA) · \(isGuided ? tuning.name : "Chromatic")"
-    }
-
-    /// The disc, the string row and *Hear* name one note one way: Guided, an open tuning is named for its own chord, always
-    /// in sharps; Chromatic, a note has no key and follows the accidental preference (ADR 0123, ADR 0433 D2).
-    var spelling: NoteSpelling { mode.spelling(preference: accidentalPreference) }
-
-    private var targetLabel: String {
-        guard let midi = targetMIDI else { return "" }
-        return "\(spelling.name(pitchClass: midi))\(midi / 12 - 1)"
-    }
-
-    private var isConfirmed: Bool { engine.isConfirmed }
-
-    /// Disc fill: green in tune, amber off, a faint neutral while listening.
-    private var circleColor: Color {
-        guard let reading else { return PocketColor.surfaceStandard }
-        return reading.isInTune ? PocketColor.active : PocketColor.marker
-    }
-
-    /// Note letter colour: fixed near-black on the bright green/amber fills (accessible in both themes,
-    /// where a token colour would flip and lose contrast); secondary grey on the faint idle disc.
-    private var circleTextColor: Color {
-        reading == nil ? PocketColor.textSecondary : Color.black
-    }
-
-    private var statusText: String {
-        guard let reading else { return "Listening…" }
-        if isConfirmed { return "You're in tune!" }
-        if reading.isInTune { return "In tune" }
-        // Guided knows the target string, so it can say which way to turn; chromatic just names the
-        // deviation (there's no target to reach).
-        if isGuided { return reading.cents < 0 ? "Too flat, tune up" : "Too sharp, tune down" }
-        return reading.cents < 0 ? "Flat" : "Sharp"
-    }
-
-    private var statusColor: Color {
-        guard let reading else { return PocketColor.textSecondary }
-        return reading.isInTune ? PocketColor.active : PocketColor.marker
-    }
-
-    // MARK: - Actions
 
     private func begin() {
         // A UI test opens the screen without the microphone: the system's prompt would outlive the test.
@@ -352,7 +122,7 @@ private extension TunerView {
     /// Sound a reference pitch and **freeze detection** while it plays, so the tone (loud and close to
     /// the mic) isn't read back as a played string. `stringIndex` lights the matching circle (guided) or
     /// is `nil` for the chromatic button. Tapping the source that's already sounding stops it.
-    private func playReference(midi: Int, stringIndex: Int?) {
+    private func playReference(_ midi: Int, stringIndex: Int?) {
         haptic(.light)
         if hearTask != nil, soundingString == stringIndex { stopReference(); return }
         hearTask?.cancel()

@@ -105,8 +105,9 @@ control doesn't fit beside it. A disclosure header puts its summary under its ti
 sheet. The same shots showed five more faults, also older. Each wants a look at AX5 on the SE too:
 Futura scales with Dynamic Type, so the smallest phone is the tightest case.
 
-- **The string letters down the side of the run screen's fretboard crowd together**, and the editors' boards'
-  do the same. (The card's title and buttons broke mid-word too, until ADR 0414 stacked them.)
+- ~~The string letters down the side of the run screen's fretboard crowd together, and the editors' boards' do the same.~~
+  Fixed 2026-12-31: they stop growing at `NeckGeometry.largestText`. (The card's title and buttons broke mid-word too, until
+  ADR 0414 stacked them.)
 - **The staircase's phase labels truncate** to *re… b…*.
 - **The Practice Settings row sits under the floating Start training bar** on the run screen. A UI
   test's tap on the row failed until the screen was swiped up.
@@ -137,8 +138,8 @@ on its branch: the player wants a pass of its own at the accessibility sizes.
 **Name the notes is wider than the screen at AX5 on the SE too,** from rows older than 0373. On By ear,
 the six-column note grid and the rows of chord qualities (*m sus4 sus2 dim*, *7 maj7 6 m6 add9*) are
 fixed buttons far wider than 375 points. On Fret & string, the *Into it* picker (*Picked Hammer-on
-Pull-off Slide*) and the Bend row beside *~ Vibrato* run off, the fret numbers break (*10* as *1* over
-*0*), and *Higher / Same / Lower* cuts to *↑ H… = S…*. Widest of all is *Tab so far*: its lines
+Pull-off Slide*) and the Bend row beside *~ Vibrato* run off, ~~the fret numbers break (*10* as *1* over
+*0*)~~ (fixed 2026-12-31, `NeckGeometry.largestText`), and *Higher / Same / Lower* cuts to *↑ H… = S…*. Widest of all is *Tab so far*: its lines
 (*e|----------------|*) can't wrap, and at AX5 they are 517 points, so the column is 586 points on a
 375-point screen and every row is cut at both edges. 0373's rows aren't the cause: measured in that
 run, the strip's controls take 298.5 points, and the caption and the banner wrap to the width given.
@@ -1378,7 +1379,7 @@ Found by reading the code while planning metronome takes, then **confirmed on th
 the same day**: with a take running, leaving Red Moon leaves the mic indicator lit. The manual's
 privacy page (`docs/manual/privacy.md`) says Red Moon releases the microphone "as soon as you leave
 the screen or send the app to the background", so **that sentence is false in 1.4**. The tuner keeps
-the promise: `TunerView.swift:75` stops on `scenePhase`. No take surface reads `scenePhase`, and
+the promise: `TunerView` stops on `scenePhase`. No take surface reads `scenePhase`, and
 nothing in the app observes `AVAudioSession.interruptionNotification`. With `UIBackgroundModes: audio`
 and a `.playAndRecord` session, the `AVAudioRecorder` carries on in the background.
 
@@ -2274,7 +2275,7 @@ only because no such file exists. Build the SF2 in Polyphone, drop it in `Pocket
 
 Every Hear surface improves at once with **no Swift changes** — `ChordHearButton` and the tuner.
 (`FretboardHearButton` was the third until ADR 0253; it came back on the recorded guitar, ADR 0381, and so
-did a guitar chord's Hear.) Check the tuner deliberately: `TunerView:375` shares the engine
+did a guitar chord's Hear.) Check the tuner deliberately: `TunerView.playReference` shares the engine
 for its reference pitch, and a nylon-guitar reference tone is a different proposition from a neutral
 one.
 

@@ -65,15 +65,35 @@ extension RoutinePlayerView {
     /// type, its capsule, and no choreography.
     var tuneUpPrompt: some View {
         VStack(spacing: 0) {
-            Spacer()
+            // In the middle of the room over the answers. At the largest text sizes it's taller than that, so it scrolls and
+            // the answers stay put: squeezed in instead, it lost the end of what it says.
+            ViewThatFits(in: .vertical) {
+                question
+                ScrollView { question.padding(.vertical, 24) }
+            }
+            .frame(maxHeight: .infinity)
 
-            Image(systemName: "tuningfork")
-                .font(.futura(.title))
-                .foregroundStyle(PocketColor.practice)
-                .frame(width: 84, height: 84)
-                .background(Circle().fill(PocketColor.practiceCircleWash))
-                .accessibilityHidden(true)
-                .padding(.bottom, 28)
+            answers
+                .padding(.horizontal, 24)
+                .padding(.bottom, 40)
+                .layoutPriority(1)          // the room they need, before the question has any
+        }
+        .frame(maxWidth: PocketLayout.readableContentWidth)   // a column on an iPad (ADR 0382 D4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var question: some View {
+        VStack(spacing: 0) {
+            // At the accessibility text sizes the words want its room.
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: "tuningfork")
+                    .font(.futura(.title))
+                    .foregroundStyle(PocketColor.practice)
+                    .frame(width: 84, height: 84)
+                    .background(Circle().fill(PocketColor.practiceCircleWash))
+                    .accessibilityHidden(true)
+                    .padding(.bottom, 28)
+            }
 
             VStack(spacing: 12) {
                 Text("Tune up first?")
@@ -85,15 +105,8 @@ extension RoutinePlayerView {
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, 32)
-
-            Spacer()
-
-            answers
-                .padding(.horizontal, 24)
-                .padding(.bottom, 40)
         }
-        .frame(maxWidth: PocketLayout.readableContentWidth)   // a column on an iPad (ADR 0382 D4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
     }
 
     /// The three answers, stacked. `Tune up` takes the capsule — the same one the routine's own
@@ -177,6 +190,9 @@ extension RoutinePlayerView {
                 Button(action: startPractising) {
                     Text("Start practising")
                         .font(.futura(.body, weight: .bold))
+                        .lineLimit(1)               // what it takes, the tuner loses
+                        .minimumScaleFactor(0.5)
+                        .padding(.horizontal, 16)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                         .background(PocketColor.practice, in: Capsule())
@@ -184,6 +200,7 @@ extension RoutinePlayerView {
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 8)
+                .background(PocketColor.background)     // with large text the tuner scrolls under it
             }
             // The offer sits outside the per-block session chrome, so it needs its own way out —
             // the same reason the Done screen carries one.

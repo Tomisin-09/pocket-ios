@@ -205,6 +205,15 @@ Elsewhere, don't reach for a literal hex in views; go through
   disclosure header puts its summary under its title at those sizes. A fixed width that holds a value
   scales with the value's text style there (`StepperValueWidth`). An ⓘ's explanation opens in a sheet
   that scrolls at those sizes, not the 260-point popover (`InfoExplanation`).
+- **Words in a place that can't grow stop at the largest size it holds.** A dot, a fret's column and a string's row stay the
+  size they are, so the necks' words stop at `NeckGeometry.largestText`, and a tuner's string circles and a chord board's dots have
+  caps of their own. Past those, every sharp and flat was *…*. Where the place can grow it does, with `@ScaledMetric`, as the column
+  of fret numbers beside a chord board does.
+- **A page built round a picture gives the picture less of a short screen, and scrolls once that isn't enough**
+  (`ViewThatFits(in: .vertical)`, the page first and the same page in a `ScrollView` after it). The tuner's note and needle shrink
+  together on an iPhone SE. At the largest text sizes it scrolls. `LargeTextFitsTests` draws each of these from the smallest text to
+  the largest, down to 320 points wide (Display Zoom), and counts the words that lost their end. A green build and a view's own height
+  can't tell you that.
 - **Navigation-bar titles** are Futura too, via a single global `UINavigationBarAppearance`
   (`NavigationBarStyle`, applied once at launch — ADR 0110), since SwiftUI's `.navigationTitle` has no
   native font hook. Only the title font changes; bar backgrounds are untouched. Screens that need a
