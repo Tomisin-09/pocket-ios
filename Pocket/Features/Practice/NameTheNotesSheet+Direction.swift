@@ -76,7 +76,7 @@ extension NameTheNotesSheet {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .padding(.vertical, -7)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.35)

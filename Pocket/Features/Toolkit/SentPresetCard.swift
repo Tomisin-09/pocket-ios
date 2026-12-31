@@ -29,7 +29,7 @@ struct SentPresetCard: View {
                 Label("Play it", systemImage: "play.fill")
                     .font(.futura(.subheadline, weight: .semibold))
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedInSheet)
             .tint(PocketColor.metronome)
             .accessibilityHint("Opens the metronome with this preset on it")
         }

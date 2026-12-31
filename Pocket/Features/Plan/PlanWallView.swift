@@ -44,6 +44,7 @@ struct PlanWallView: View {
             .padding(20)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title ?? door.title)

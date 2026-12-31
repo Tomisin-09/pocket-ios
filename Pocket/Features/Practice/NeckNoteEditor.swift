@@ -159,6 +159,7 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                     Text("\(tuning.label) \(Image(systemName: "chevron.right"))")
                         .font(.futura(.caption))
                 }
+                .buttonStyle(.borderlessInSheet)
                 .tint(accent)
                 .accessibilityLabel("Instrument and tuning, \(tuning.label)")
             }
@@ -204,7 +205,7 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                         isDimmed: dimmed, guide: guideMark, guideIsOn: guide != nil,
                         surface: fret == 0 ? .open : .wood, showsName: showsName)
         }
-        .buttonStyle(NeckSpotButtonStyle())
+        .buttonStyle(.inSheet(NeckSpotButtonStyle()))
         .accessibilityLabel("\(stringNames[string]) string, \(fret == 0 ? "open" : "fret \(fret)"), \(name)"
                             + Self.guideWords(guideMark) + Self.neighbourWords(mark, noun: noun)
                             + (dimmed ? ", dimmed" : ""))
@@ -229,7 +230,7 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                     if isHeard { Circle().fill(accent.opacity(0.42)).frame(width: 36, height: 36) }
                 }
         }
-        .buttonStyle(NeckSpotButtonStyle())
+        .buttonStyle(.inSheet(NeckSpotButtonStyle()))
         .disabled(awaitingStart != nil)
         .accessibilityLabel("\(stringNames[string]) string, muted" + Self.neighbourWords(mark, noun: noun)
                             + (dimmed ? ", dimmed" : ""))

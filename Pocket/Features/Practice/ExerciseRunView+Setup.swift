@@ -115,7 +115,7 @@ struct SaveChangesButton: View {
                 .padding(.vertical, 12)
                 .background(Capsule().fill(PocketColor.practiceCircleWash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(accessibilityLabel)
         .transition(.opacity.combined(with: .move(edge: .top)))
     }

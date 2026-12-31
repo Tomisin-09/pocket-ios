@@ -74,7 +74,7 @@ extension MetronomeView {
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel("Unload preset")
         }
         .padding(.leading, 16)
@@ -102,7 +102,7 @@ extension MetronomeView {
             .frame(minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("Update preset: \(change.spokenSummary)")
         .planLockedValue(plan.showsPlanLocks)
     }

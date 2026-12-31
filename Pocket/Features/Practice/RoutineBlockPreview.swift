@@ -112,6 +112,7 @@ struct ExerciseBlockPreview: View {
             .padding(24)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .background(PocketColor.background.ignoresSafeArea())
         // At the root, not on the card inside the `ScrollView` — the rule `ReferenceLinkEditing`
         // records, applied to the one presentation this read-only screen offers.
@@ -348,5 +349,6 @@ struct PreviewAudioButton: View {
                 .frame(maxWidth: .infinity)
                 .background(PocketColor.practice.opacity(0.14), in: Capsule())
         }
+        .buttonStyle(.borderlessInSheet)
     }
 }

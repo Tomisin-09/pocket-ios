@@ -111,6 +111,7 @@ struct AutomatorSheet: View {
                 }
                 .padding(16)
             }
+            .scrollsPastItsButtons()
             .scrollBounceBehavior(.basedOnSize)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
@@ -354,7 +355,7 @@ extension AutomatorSheet {
                 .padding(.vertical, 8)
                 .background(Capsule().fill(picked ? PocketColor.practiceCTA : PocketColor.surfaceStandard))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("\(step.percent) percent")
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
@@ -373,7 +374,7 @@ extension AutomatorSheet {
         Button(action: action) {
             Label(title, systemImage: icon).pocketRunButton
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
     }
 
     /// Neutral, as the run screens' stop is: stopping a ramp loses nothing, so it isn't red.
@@ -391,6 +392,6 @@ extension AutomatorSheet {
                 .frame(minHeight: 56)
                 .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.textSecondary.opacity(0.18)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
     }
 }

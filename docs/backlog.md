@@ -65,22 +65,20 @@ A drill's own notes move with the click (0416 D7), so with those on, the drums a
 `MetronomeTimeline.Retiming` would move `DrumSchedule`'s hits and `ChordSchedule`'s strikes, each still to come and where the one
 before is let go.
 
-## A scroll can press a button in the app's sheets (found 2026-12-30, from ADR 0430)
+## On iOS 18, a slow scroll can press a button in a sheet's form (left by ADR 0432, 2026-12-30)
 
-In a sheet, iOS presses a button as the finger that scrolled the page lifts: on iOS 18 whenever the scroll began on it, and on iOS 26
-and 27 when the finger had rested there for a fifth of a second first. It's iOS's own fault, and it isn't there outside a sheet or in a
-List. ADR 0430 D5 has what was measured, and the cure on the metronome's Groove and Chords pages.
+In a sheet, iOS presses a button as the finger that scrolled the page lifts. ADR 0432 cured the pages that have a `ScrollView` of their own.
+A `Form` or a `List` does it too, on iOS 18 alone and only once the finger has rested there: on 18.5 a `.plain` or a `.borderless` button was
+pressed after 0.4 s at rest, and not when the scroll began at once. A button with no style, which is the whole row, wasn't, and on 26.5 and
+27.3 none of them was. About forty-five files have such buttons in a form or a list, and nobody has said they've met it.
 
-**The chord library has it** (`ChordPickerSheet`, tried 2026-12-30): on 27.3 a finger that rested 0.4 s on a shape and then scrolled put that
-chord in the drill and closed the sheet, twice out of two, and on iOS 18.5 a scroll that began on a shape did it with no rest at all, three
-out of three. Twelve more sheets have a `ScrollView` of their own with buttons in it. None has been tried, and there's no reason they'd be
-spared: `AutomatorSheet`, `CountTheNotesSheet`, `FAQAnswerSheet`, `MetronomeRampSheet`, `NameTheNotesSheet`, `PieceVersionsSheet`,
-`PracticeSettingsSheet`, `QuickJournalSheet`, `QuizGuideSheet`, `QuizSettingsSheet`, `TuneSettingsSheet` and `WatchOnNeckSheet`. A page pushed
-inside a sheet could have it too.
+In a form the cure is the same: `scrollsPastItsButtons()` on the `Form`, and an in-sheet style on the button (`UI/InSheetButtonStyle.swift`).
+**In a list it isn't enough**: with both, iOS 18.5 still pressed it, because a `List` never says there that a finger is scrolling it
+(`onScrollPhaseChange` stays silent). Tried in an app made for it, four times each and more. Start with the ones that delete something or play
+a sound.
 
-The cure is `scrollsPastItsButtons()` on the scroll view and `.buttonStyle(.plainInSheet)` for `.plain` on its buttons. Try each on the 18.5
-and 27.3 simulators first, with a slow drag that begins on a button after 0.4 s at rest: what a stray press costs is different on every one. A
-page too short to scroll proves nothing.
+**The song player inside *Song details*** hasn't the cure either. You get there from a song's details, by way of one of its exercises and that
+exercise's own details. Its loops and markers take a tap rather than being buttons, so no scroll presses them: what's left is folding a panel.
 
 ## The unit tests crash on iOS 27.3 (found 2026-12-30)
 

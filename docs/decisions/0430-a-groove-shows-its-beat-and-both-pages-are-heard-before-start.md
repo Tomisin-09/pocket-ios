@@ -11,6 +11,9 @@
   it plays is no longer on the page: it's what VoiceOver says of the picture.
 - **Amends:** ADR 0426 — **D4**: *Fills* is on the picked groove's card, and what it says is behind an ⓘ beside it.
 - **Amends:** ADR 0358 — **D1**: the bars' heading counts them, and the line under them says they go round. The bar being heard is ringed.
+- **Amended by:** ADR 0432 (2026-12-30) — **D5**: every page in a sheet whose buttons scroll has the cure now, and so have nine buttons of the
+  Chords page's own that this missed. And a list isn't free of the fault, as D5 said: on iOS 18 it does it after a rest. The cure itself
+  stands, and so does what was measured on these two pages.
 - **Relates to:** 0431 (the chords' rhythms, from the same mock-up, on a card like the groove's) · 0389 (a groove rests where it can't play)
   · 0368 and 0369 (the same pages on an exercise) · 0353 (the band's sheet) · 0303 and 0405 (the lock screen, and the click with no screen)
   · 0388 (an engine is made when its screen opens)
@@ -118,7 +121,7 @@ Measured on the simulators, 2026-12-30:
 | A tap, 8 of them | pressed | pressed | pressed |
 | Held for 1.2 s and let go | pressed | pressed | pressed |
 
-The two pages' buttons are `.plainInSheet`, and their scroll views have `scrollsPastItsButtons()` (`Pocket/UI/PlainInSheetButtonStyle.swift`).
+The two pages' buttons are `.plainInSheet`, and their scroll views have `scrollsPastItsButtons()` (`Pocket/UI/InSheetButtonStyle.swift`).
 So do Mix's, which scrolls at the largest text sizes. Click, Drone and Notes are lists.
 They're iOS's own buttons still, with their dimming, their long press and their VoiceOver. Before one acts it asks the page: a press that
 comes while a finger is scrolling it, or within a tenth of a second of that finger lifting, isn't one. The page knows from iOS's own account
@@ -126,7 +129,8 @@ of its scrolling (`onScrollPhaseChange`), which iOS 17 hasn't got. By other deve
 simulator here to try it on.
 
 **The app's other sheets that scroll their buttons aren't cured here.** The one that was tried has the fault: in the chord library, a scroll
-that began on a shape put that chord in the drill and closed the sheet, at once on 18.5 and after 0.4 s at rest on 27.3 (`docs/backlog.md`).
+that began on a shape put that chord in the drill and closed the sheet, at once on 18.5 and after 0.4 s at rest on 27.3. Cured since, with the
+rest of them (0432).
 
 ## Rejected
 

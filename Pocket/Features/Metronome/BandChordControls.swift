@@ -59,7 +59,7 @@ struct BandChordStepper: View {
             .accessibilityLabel(more)
             .accessibilityValue(value)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .foregroundStyle(tint)
     }
 }

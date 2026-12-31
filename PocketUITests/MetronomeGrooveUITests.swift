@@ -110,9 +110,7 @@ final class MetronomeGrooveUITests: UITestCase {
         XCTAssertTrue(turnOff(play, in: app), "the drums didn't turn off")
         for (rest, distance) in [(0.05, CGFloat(30)), (0.4, 130)] {
             let before = tile.frame.minY
-            let finger = tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            finger.press(forDuration: rest, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -distance)),
-                         withVelocity: .slow, thenHoldForDuration: 0)
+            scroll(from: tile, resting: rest, up: distance)
             XCTAssertTrue(settled(tile))
             XCTAssertLessThan(tile.frame.minY, before, "the drag didn't scroll the page")
             XCTAssertFalse(tile.isSelected, "resting \(rest) s and scrolling picked the groove it began on")

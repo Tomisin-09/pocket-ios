@@ -17,7 +17,7 @@ extension NameTheNotesSheet {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .padding(.vertical, -7)
         .accessibilityLabel("Repeat")
         .accessibilityValue(repeats ? "On" : "Off")

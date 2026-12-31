@@ -107,7 +107,7 @@ private struct ShapeCardTitle: View {
             .foregroundStyle(PocketColor.practice)
             .contentShape(Rectangle().inset(by: -8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
     }
 }
 

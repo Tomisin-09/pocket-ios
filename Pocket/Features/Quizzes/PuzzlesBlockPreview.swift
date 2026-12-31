@@ -13,6 +13,7 @@ struct PuzzlesBlockPreview: View {
                 .padding(.bottom, exercise.quizContent == nil ? 0 : 16)
                 .readableWidth()
         }
+        .scrollsPastItsButtons()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(exercise.name.isEmpty ? ExerciseTemplate.quiz.displayName : exercise.name)

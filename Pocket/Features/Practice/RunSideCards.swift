@@ -65,7 +65,7 @@ struct RunSideHeading: View {
             .frame(minHeight: RunSideCardStyle.heading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(RunCardButtonStyle())
+        .buttonStyle(.inSheet(RunCardButtonStyle()))
         .accessibilityLabel(itemCount > 0 ? "\(title), \(itemCount)" : title)
     }
 }
@@ -138,7 +138,7 @@ struct RunTakesCard: View {
                     .frame(width: Self.playSize, height: Self.playSize)
                     .background(Circle().fill(isEnabled ? PocketColor.practice : PocketColor.surfaceStandard))
             }
-            .buttonStyle(RunCardButtonStyle())
+            .buttonStyle(.inSheet(RunCardButtonStyle()))
             .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
             VStack(alignment: .leading, spacing: 2) {
                 Text(take.displayTitle)

@@ -244,6 +244,7 @@ struct MetronomeView: View {
             }
             .padding(24)
         }
+        .scrollsPastItsButtons()       // it's in a sheet when the song player's tempo brings you here
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -312,7 +313,7 @@ struct MetronomeView: View {
                 .padding(.horizontal, 4)
                 .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCardWash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("Tap to set tempo")
     }
 
@@ -377,7 +378,7 @@ extension MetronomeView {
             .frame(minHeight: 44)
             .background(Capsule().fill(PocketColor.metronomeCardWash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("Time and feel. \(engine.feel.spokenSummary)")
     }
 }

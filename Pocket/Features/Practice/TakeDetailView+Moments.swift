@@ -56,7 +56,7 @@ extension TakeDetailView {
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.journal)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(audioDuration <= 0)
         .accessibilityIdentifier(UITestHooks.takeAddMoment)
     }
@@ -81,7 +81,7 @@ extension TakeDetailView {
                     .background(PocketColor.journal.opacity(0.12),
                                 in: RoundedRectangle(cornerRadius: 6))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel("Play from \(moment.timeLabel)")
 
             Button { edit(moment) } label: {
@@ -92,7 +92,7 @@ extension TakeDetailView {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityHint("Opens the note")
         }
         .padding(12)

@@ -78,7 +78,7 @@ struct SavedPuzzlesSummary: View {
                 .background(Capsule().fill(PocketColor.surfaceStandard))
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
         .accessibilityIdentifier(UITestHooks.editPuzzles)

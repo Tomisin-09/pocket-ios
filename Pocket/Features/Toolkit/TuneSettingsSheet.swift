@@ -32,6 +32,7 @@ struct TuneSettingsSheet: View {
                 .padding(20)
                 .readableWidth()
             }
+            .scrollsPastItsButtons()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Tune Settings")
@@ -90,7 +91,7 @@ struct TuneSettingsSheet: View {
                     } label: {
                         tuningRow(tuning)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainInSheet)
                     if index < instrument.tunings.count - 1 {
                         Divider().overlay(PocketColor.surfaceBorder)
                     }
@@ -167,7 +168,7 @@ struct TuneSettingsSheet: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(PocketColor.toolkitCircleWash))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!enabled)
         .accessibilityLabel(label)
     }
@@ -230,7 +231,7 @@ private struct RawSegmented: View {
                             .fill(isSelected ? PocketColor.toolkit : Color.clear))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
             }
         }

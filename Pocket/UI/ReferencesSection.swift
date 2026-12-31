@@ -326,7 +326,7 @@ struct ReferenceLinkRow: View {
                     .accessibilityHidden(true)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         // Red Moon, not Pocket — the internal target name must not reach a VoiceOver string either.
         .accessibilityHint(link.isAttachment
                            ? "Opens this \(link.kind.noun) in Red Moon"

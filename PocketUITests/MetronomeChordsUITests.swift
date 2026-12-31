@@ -96,6 +96,7 @@ final class MetronomeChordsUITests: UITestCase {
 
         checkListen(in: app)
         checkClear(in: app)
+        checkAScrollStepsNothing(in: app)
         checkMixDroneAndTile(in: app)
     }
 
@@ -233,7 +234,9 @@ final class MetronomeChordsUITests: UITestCase {
         app.buttons["Bar 5, D7"].tap()
         XCTAssertTrue(app.buttons["Listen to the chords"].waitForExistence(timeout: Self.uiTimeout),
                       "a bar tapped is heard in its place")
-        app.buttons["chordsPickerDone"].tap()
+        // It's below the edge of a picker that has only just opened, and a tap as it comes into view can be lost.
+        XCTAssertTrue(tap(app.buttons["chordsPickerDone"], until: app.buttons["One bar more"], in: app),
+                      "the picker stayed open")
     }
 
     /// Key of A, then *Start from* I–V–vi–IV, whatever an earlier run left.
@@ -301,5 +304,20 @@ final class MetronomeChordsUITests: UITestCase {
             if name == "AB Composer" { snapshot("sound-credits", in: app) }
         }
         snapshot("sound-credits-end", in: app)
+    }
+}
+
+extension MetronomeChordsUITests {
+
+    /// A finger that rests on + and then scrolls adds no bar (ADR 0432).
+    @MainActor
+    private func checkAScrollStepsNothing(in app: XCUIApplication) {
+        let more = app.buttons["One bar more"]
+        XCTAssertTrue(reveal(more, in: app), "Bars is not reachable under the bars")
+        let before = more.frame.minY
+        scroll(from: more, resting: 0.4, up: 80)
+        XCTAssertTrue(settled(more))
+        XCTAssertLessThan(more.frame.minY, before, "the drag didn't scroll the page")
+        XCTAssertTrue(app.staticTexts["12 BARS"].exists, "scrolling from + added a bar")
     }
 }

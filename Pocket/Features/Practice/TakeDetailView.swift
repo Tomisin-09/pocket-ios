@@ -71,6 +71,7 @@ struct TakeDetailView: View {
             }
             .padding(20)
         }
+        .scrollsPastItsButtons()
         .readableRows(inset: 0)
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(take.displayTitle)
@@ -146,7 +147,7 @@ struct TakeDetailView: View {
                     .font(.futura(.largeTitle))
                     .foregroundStyle(PocketColor.practice)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel(player.isPlaying(take.fileName) ? "Pause take" : "Play take")
             skipButton(seconds: 10, systemImage: "goforward.10", label: "Forward ten seconds")
             Spacer(minLength: 0)
@@ -161,7 +162,7 @@ struct TakeDetailView: View {
                 .font(.futura(.title2))
                 .foregroundStyle(PocketColor.textPrimary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!player.isLoaded(take.fileName))
         .accessibilityLabel(label)
     }
@@ -180,7 +181,7 @@ struct TakeDetailView: View {
                     .padding(12)
                     .background(PocketColor.surfaceSubtle, in: RoundedRectangle(cornerRadius: 10))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
         }
     }
 

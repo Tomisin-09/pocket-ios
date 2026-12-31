@@ -41,6 +41,7 @@ struct PuzzlesRunView: View {
                         .padding(.bottom, 16)
                         .readableWidth()
                 }
+                .scrollsPastItsButtons()
                 .safeAreaInset(edge: .bottom) { startBar(content) }
             } else {
                 ScrollView { SavedPuzzlesNewerVersion() }

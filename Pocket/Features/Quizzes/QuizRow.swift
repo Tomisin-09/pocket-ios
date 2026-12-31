@@ -42,7 +42,7 @@ struct QuizRow: View {
                 .frame(minHeight: 54)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel(QuizCopy.name(quiz))
             .accessibilityValue(isLocked ? "Needs the plan" : value)
             .accessibilityAddTraits(isTicked ? [.isButton, .isSelected] : .isButton)
@@ -61,7 +61,7 @@ struct QuizRow: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .padding(.trailing, 6)
             .accessibilityLabel("Options for \(QuizCopy.name(quiz))")
             .planLockedValue(isLocked)

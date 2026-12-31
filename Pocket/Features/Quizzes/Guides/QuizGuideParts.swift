@@ -130,7 +130,7 @@ struct QuizGuideChoice<Label: View>: View {
                 .overlay { shape.strokeBorder(isChosen ? PocketColor.toolkit : Color.clear, lineWidth: 2) }
                 .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
         .accessibilityHint("Plays it")
@@ -211,7 +211,7 @@ struct QuizGuidePair<Value: Hashable>: View {
                             .fill(PocketColor.surfaceStandard))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityHint("Plays it")
             }
         }

@@ -133,6 +133,7 @@ struct BandChordsPage: View {
                 chords.change { $0.loop = before }
                 cleared = nil
             }
+            .buttonStyle(.borderlessInSheet)
             .font(.futura(.body, weight: .bold))
             .tint(tint)
             .frame(minWidth: 44, minHeight: 44)
@@ -309,6 +310,7 @@ extension BandChordsPage {
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Button(action) { open(.controls) }
+                .buttonStyle(.borderlessInSheet)
                 .font(.futura(.body, weight: .bold))
                 .tint(tint)
                 .frame(minHeight: 44)

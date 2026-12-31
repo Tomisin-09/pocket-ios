@@ -732,6 +732,12 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Scrolling a sheet no longer presses the button your finger started on** (ADR 0432). On an iPhone, a scroll that began on a chord in
+  the chord library put it in the drill and closed the sheet. It's iOS that presses it: always on iOS 18, and on iOS 26 and 27 if your
+  finger had rested there first. Now nothing is pressed in the chord library, Name the notes, Count the notes, Versions, Watch it on the neck,
+  Practice Settings, a puzzle's settings, the metronome's Chords page, the metronome itself when you open it from a song, the plan's page,
+  or any other page of a sheet that has buttons to scroll past. On iOS 18 a small button in a list can still do it, if your finger rests
+  on it first.
 - **A sequence no longer stumbles at the top of the scale** (ADR 0427). In 3rds, in 4ths or in groups, a scale went on with bits of the
   pattern once there weren't notes enough for it, and came back to its top note over and over before it turned round. Now it stops on its last
   whole group, plays the top note twice as it turns, and comes back the way it went. Exercises you've already made do too. Some of them are
@@ -938,6 +944,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   everything keeps its own row.
 
 ### Internal
+- **Lint asks for both halves of what keeps a scroll from pressing** (ADR 0432). `sheet_scroll_presses`: a scroll view in a file named
+  for a sheet has `scrollsPastItsButtons()`. `bare_style_beside_an_in_sheet_one`: where one button in a file has an in-sheet style, they
+  all do. `PlainInSheetButtonStyle.swift` is `InSheetButtonStyle.swift` now, with a twin for each of iOS's looks, and
+  `InSheetButtonStyleTests` holds each to the same picture as the one it stands for.
 - **The iPad's tests close Red Moon before they turn the iPad** (`turnWithNothingOpen`). Five of them needed a second try in four
   runs from 26 to 29 December, each as it opened the app. The launch closed the last test's copy while the iPad was still turning,
   and iPadOS opened Red Moon again to finish the turn. Ten rounds of that on a simulator opened eighteen copies, and now open ten.

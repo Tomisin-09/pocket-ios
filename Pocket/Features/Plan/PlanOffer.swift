@@ -134,7 +134,7 @@ struct PlanOffer: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.practiceCTA))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(buying != nil || restoring)
         .accessibilityIdentifier("plan.buy.\(productID)")
     }
@@ -148,6 +148,7 @@ struct PlanOffer: View {
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
             Button("Try again") { Task { await plan?.loadProducts() } }
+                .buttonStyle(.borderlessInSheet)
                 .font(.futura(.subheadline, weight: .semibold))
                 .tint(PocketColor.practice)
         }
@@ -167,6 +168,7 @@ struct PlanOffer: View {
             }
             .font(.futura(.subheadline, weight: .semibold))
         }
+        .buttonStyle(.borderlessInSheet)
         .tint(PocketColor.practice)
         .disabled(buying != nil || restoring)
     }
@@ -176,6 +178,7 @@ struct PlanOffer: View {
             Link("Terms of Use", destination: AboutSection.appleStandardEULA)
             Link("Privacy Policy", destination: AboutSection.privacyPolicy)
         }
+        .buttonStyle(.borderlessInSheet)
         .font(.futura(.footnote))
         .tint(PocketColor.textSecondary)
     }

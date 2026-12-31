@@ -24,7 +24,7 @@ struct RunSidePane<Settings: View>: View {
         // the cards can need more than that, and scroll.
         ViewThatFits(in: .vertical) {
             cards(notes: .fitting)
-            ScrollView { cards(notes: .latest) }
+            ScrollView { cards(notes: .latest) }.scrollsPastItsButtons()
         }
         .frame(width: panes.sideWidth)
         .padding(.top, RunPanes.margin)
@@ -125,7 +125,7 @@ struct RunJournalCard: View {
             .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.surfaceStandard))
             .contentShape(Rectangle())
         }
-        .buttonStyle(RunCardButtonStyle())
+        .buttonStyle(.inSheet(RunCardButtonStyle()))
         .accessibilityLabel("Write a quick journal note")
     }
 
@@ -149,7 +149,7 @@ struct RunJournalCard: View {
                 ForEach(Array(entries.prefix(count).enumerated()), id: \.element.uid) { index, entry in
                     if index > 0 { RunCardDivider() }
                     Button(action: onOpen) { RunSideNote(entry: entry) }
-                        .buttonStyle(RunCardButtonStyle())
+                        .buttonStyle(.inSheet(RunCardButtonStyle()))
                 }
             }
         }

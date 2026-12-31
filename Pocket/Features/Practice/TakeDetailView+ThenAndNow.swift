@@ -48,7 +48,7 @@ extension TakeDetailView {
                 .background(PocketColor.surfaceSubtle, in: RoundedRectangle(cornerRadius: 10))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityIdentifier(UITestHooks.thenAndNowRow)
         }
     }

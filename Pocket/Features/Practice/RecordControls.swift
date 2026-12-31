@@ -81,7 +81,7 @@ struct RecordArmToggle: View {
                 .background(Circle().fill(tint.opacity(isRecording ? 0.28 : 0.15)))
                 .recordPulse(isRecording)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(disabled || (isRecording && onStopTake == nil))
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint(accessibilityHint)
@@ -198,6 +198,7 @@ struct RecordTakeToggle: View {
                 .foregroundStyle(recorder.isRecording ? Color.red : PocketColor.textSecondary)
                 .recordPulse(recorder.isRecording, style: .label)
         }
+        .buttonStyle(.borderlessInSheet)
         .accessibilityLabel(recorder.isRecording
                             ? "Recording — stop and save this take"
                             : "Record a take of this block")
@@ -300,7 +301,7 @@ struct TakeSavedNote: View {
                     .labelStyle(.trailingChevron)
                     .foregroundStyle(PocketColor.practice)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainInSheet)
             .accessibilityLabel(countText)
             .accessibilityHint("Listen back to your takes")
         } else {

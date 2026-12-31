@@ -54,6 +54,7 @@ struct QuickJournalSheet: View {
                     }
                     .padding(20)
                 }
+                .scrollsPastItsButtons()
             }
             .scrollDismissesKeyboard(.interactively)
             .background(PocketColor.background.ignoresSafeArea())

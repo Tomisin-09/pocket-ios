@@ -125,6 +125,31 @@ final class ChordSwapUITests: UITestCase {
         attachScreenshot(of: app, named: "add-remembers-open")
     }
 
+    /// A scroll that begins on a chord moves the page and adds nothing (ADR 0432). In a sheet iOS presses the button the
+    /// finger began on: on iOS 18 at once, and since iOS 26 when it had rested there first. A tap adds it, once.
+    @MainActor
+    func testAScrollThatBeginsOnAChordAddsNothing() {
+        let app = launchApp()
+        openNewExerciseSheet(in: app)
+        chooseTemplate("chords", in: app)
+        openAdd(in: app)
+        app.buttons["chordPicker.root.0"].tap()
+        let chord = app.buttons["Insert C, A-shape barre"], picker = app.navigationBars["Add a chord"]
+        XCTAssertTrue(chord.waitForExistence(timeout: Self.uiTimeout), "no C to scroll from")
+        XCTAssertTrue(settled(chord))
+        for (rest, distance) in [(0.05, CGFloat(30)), (0.4, 130)] {
+            let before = chord.frame.minY
+            scroll(from: chord, resting: rest, up: distance)
+            XCTAssertFalse(picker.waitForNonExistence(timeout: 1.5),
+                           "resting \(rest) s and scrolling added the chord it began on")
+            XCTAssertLessThan(chord.frame.minY, before, "the drag didn't scroll the page")
+        }
+        chord.tap()
+        XCTAssertTrue(waitForDisappearance(of: picker), "a tap didn't add the chord")
+        XCTAssertTrue(app.buttons["Swap chord C"].waitForExistence(timeout: Self.uiTimeout), "no C in the drill")
+        XCTAssertEqual(app.buttons.matching(identifier: "Swap chord C").count, 1, "it was added more than once")
+    }
+
     @MainActor
     private func openAdd(in app: XCUIApplication) {
         let addChord = app.buttons["Add chord"].firstMatch

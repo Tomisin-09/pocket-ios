@@ -24,10 +24,10 @@ extension NameTheNotesSheet {
                 }
                 HStack(spacing: 10) {
                     Button(refret.button) { applyRefret(refret) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminentInSheet)
                         .accessibilityIdentifier("naming.refret.move")
                     Button("Leave them") { refretDeclined = true }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.borderedInSheet)
                         .accessibilityIdentifier("naming.refret.leave")
                 }
                 .font(.futura(.subheadline))

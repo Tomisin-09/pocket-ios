@@ -119,6 +119,7 @@ extension MetronomeView {
 private struct WideMetronomeScroll: ViewModifier {
     func body(content: Content) -> some View {
         content
+            .scrollsPastItsButtons()
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
     }

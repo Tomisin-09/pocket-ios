@@ -157,6 +157,7 @@ struct ExerciseRunView: View {
             .runScreenContent(in: panes, measure: $measure, hasChart: showsStairs)
             .animation(.easeInOut(duration: 0.2), value: isDirty)
         }
+        .scrollsPastItsButtons()
         // What the screen shows between its navigation bar, or the routine's strip, and its transport: the scroll
         // view's own height. It is laid out between them, and the insets it reports are the window's, so taking
         // them off as well took the navigation bar and the transport off twice (iPadOS 26.5 and 18.5, 2026-12-22).

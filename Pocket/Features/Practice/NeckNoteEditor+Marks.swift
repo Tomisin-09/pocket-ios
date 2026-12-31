@@ -120,7 +120,7 @@ extension NeckNoteEditor {
                 .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .strokeBorder(isOn ? .clear : PocketColor.surfaceBorder))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.35)
         .accessibilityAddTraits(isOn ? .isSelected : [])

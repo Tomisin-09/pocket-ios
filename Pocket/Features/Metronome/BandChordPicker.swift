@@ -71,6 +71,7 @@ struct BandChordsStrip<Listen: View>: View {
 
     private var clearButton: some View {
         Button("Clear", action: clear)
+            .buttonStyle(.borderlessInSheet)
             .font(.futura(.subheadline, weight: .bold))
             .tint(tint)
             .frame(minWidth: 44, minHeight: 44)
@@ -258,7 +259,7 @@ struct BandChordPicker: View {
             .accessibilityLabel("Previous")
             Spacer()
             Button("Done", action: done)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminentInSheet)
                 .font(.futura(.body, weight: .bold))
                 .accessibilityIdentifier("chordsPickerDone")
             Spacer()
@@ -271,6 +272,7 @@ struct BandChordPicker: View {
             .disabled(bar >= bars.count - 1)
             .accessibilityLabel("Next")
         }
+        .buttonStyle(.borderlessInSheet)
         .font(.futura(.body))
         .tint(tint)
         .frame(minHeight: 44)

@@ -67,6 +67,7 @@ struct FreeformRunView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
             }
+            .scrollsPastItsButtons()
             .readableRows(inset: 0)
             .scrollDismissesKeyboard(.interactively)
         }
@@ -237,6 +238,7 @@ struct FreeformRunView: View {
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
+            .buttonStyle(.borderlessInSheet)
             .accessibilityLabel(isOn ? "Metronome on, turn it off" : "Metronome off, turn it on")
         }
     }

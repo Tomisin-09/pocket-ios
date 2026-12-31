@@ -44,6 +44,7 @@ struct SentExercisePage: View {
             .padding(20)
             .readableWidth()
         }
+        .scrollsPastItsButtons()
         .sentExerciseScreen(exercise)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -63,6 +64,7 @@ struct SentExercisePage: View {
     /// The only other delete is in the library, which is the plan's: without this one a drill kept could never go.
     private var deleteButton: some View {
         Button("Delete exercise", role: .destructive) { confirmingDelete = true }
+            .buttonStyle(.borderlessInSheet)
             .font(.futura(.body))
             // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.
             .confirmationDialog("Delete this exercise?", isPresented: $confirmingDelete, titleVisibility: .visible) {

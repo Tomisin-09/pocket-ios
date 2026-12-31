@@ -47,7 +47,7 @@ struct BandTile: View {
                               lineWidth: 1.5))
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("\(name) settings")
         .accessibilityValue(isOn ? value : "Off")
         .overlay(alignment: .topTrailing) { power }
@@ -67,7 +67,7 @@ struct BandTile: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .padding(2)
         .accessibilityLabel(name)
         .accessibilityValue(isOn ? "On" : "Off")

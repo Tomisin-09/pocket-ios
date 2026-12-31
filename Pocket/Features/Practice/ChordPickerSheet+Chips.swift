@@ -47,7 +47,7 @@ extension ChordPickerSheet {
                 .padding(.vertical, 7)
                 .background(Capsule().fill(isSelected ? PocketColor.practice : PocketColor.surfaceStandard))
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.borderlessInSheet)
         .id(Self.rootChipID(pitchClass))
         // "Root C", not "C": a bare letter is also a root-menu item and a string name, and a UI test
         // asking for `buttons["C"]` must not land here.
@@ -90,7 +90,7 @@ extension ChordPickerSheet {
         return Button { insert(voicing, from: page) } label: {
             chipBody(voicing: voicing, title: title, subtitle: nil, saved: saved, isCurrent: isCurrent)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel("Insert \(title)")
         .accessibilityValue(isCurrent ? "Current chord" : "")
     }
@@ -140,7 +140,7 @@ extension ChordPickerSheet {
                     chipBody(voicing: voicing, title: voicing.name, subtitle: subtitle, saved: false,
                              isCurrent: isCurrent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("Insert \(voicing.name), \(placedDescription)")
             } else {
                 Menu {
@@ -177,7 +177,7 @@ extension ChordPickerSheet {
                     chipBody(voicing: voicing, title: voicing.name, subtitle: shape.name, saved: false,
                              isCurrent: isCurrent)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("Insert \(voicing.name), \(shape.name)")
             } else {
                 bassMenuChip(shape, isCurrent: isCurrent)

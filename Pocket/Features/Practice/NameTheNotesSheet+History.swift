@@ -35,7 +35,7 @@ extension NameTheNotesSheet {
     @ViewBuilder var nextUnnamedButton: some View {
         if let gap = NamingStrip.nextUnnamed(after: active, in: labels) {
             Button("Next unnamed") { moveTo(gap) }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedInSheet)
                 .font(.futura(.subheadline))
                 .tint(PocketColor.practice)
                 .accessibilityIdentifier("naming.nextUnnamed")
@@ -56,7 +56,7 @@ extension NameTheNotesSheet {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.35)
         .accessibilityLabel(label)
