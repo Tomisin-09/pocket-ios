@@ -11,6 +11,9 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
     /// What the puzzle was set to, so the note is spelled and the places are the same when it comes back.
     let options: NoteOptions
     var instrument: Instrument = .guitar
+    /// Which of its two names it's asked by, where the options mix them (ADR 0433 D4), so it's D♭ again when it comes
+    /// back. `nil` is the player's own way, or the key's.
+    var spelling: NoteSpelling?
 
     var neck: QuizNeck { .of(instrument) }
     var isEveryPlace: Bool { spot == nil }
@@ -71,7 +74,8 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
             }
             let note = (fresh.isEmpty ? notes.filter { $0 != previous } : fresh).randomElement(using: &generator)
                 ?? notes.first ?? 0
-            return FindTheNoteQuestion(pitchClass: note, spot: nil, options: options, instrument: instrument)
+            return FindTheNoteQuestion(pitchClass: note, spot: nil, options: options, instrument: instrument,
+                                       spelling: name(for: note, options: options, asked: asked, using: &generator))
         }
         let notLast = pool.filter { pitchClass($0) != previous }
         let fresh = notLast.filter { spot in
@@ -81,8 +85,20 @@ struct FindTheNoteQuestion: Equatable, Codable, Sendable {
         let elsewhere = pool.filter { $0 != asked.last?.spot }
         let spot = [fresh, notLast, elsewhere, pool].first { !$0.isEmpty }?.randomElement(using: &generator)
             ?? NeckSpot(string: neck.strings.upperBound - 1, fret: 0)
-        return FindTheNoteQuestion(pitchClass: pitchClass(spot), spot: spot, options: options,
-                                   instrument: instrument)
+        let note = pitchClass(spot)
+        return FindTheNoteQuestion(pitchClass: note, spot: spot, options: options, instrument: instrument,
+                                   spelling: name(for: note, options: options, asked: asked, using: &generator))
+    }
+
+    /// Which name a note's asked by, where the options mix the two: the other one from the last time the round asked it,
+    /// and for a note it hasn't, the way it has asked less, so a round is half and half.
+    private static func name(for note: Int, options: NoteOptions, asked: [FindTheNoteQuestion],
+                             using generator: inout some RandomNumberGenerator) -> NoteSpelling? {
+        guard options.asksByBothNames, NoteSpelling.hasTwoNames(note) else { return nil }
+        if let last = asked.last(where: { $0.pitchClass == note && $0.spelling != nil })?.spelling { return last.other }
+        let sharps = asked.filter { $0.spelling == .sharps }.count, flats = asked.filter { $0.spelling == .flats }.count
+        guard sharps == flats else { return sharps < flats ? .sharps : .flats }
+        return Bool.random(using: &generator) ? .sharps : .flats
     }
 
     /// Whether the next question asks for every place. *Both* takes the way the round has asked less, so it's

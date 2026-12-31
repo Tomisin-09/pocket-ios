@@ -32,10 +32,17 @@ extension QuizCopy {
         keyNote(pitchClass, in: options, preference: preference) ?? preference.name(pitchClass: pitchClass)
     }
 
+    /// The note Find the note asks for, by the name it's asked by: one of its two where the options mix them (ADR 0433
+    /// D4), else the key's or the player's.
+    static func name(of question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
+        shortNote(question.pitchClass, in: question.options, preference: question.spelling ?? preference)
+    }
+
     /// A fret tapped in Find the note that wasn't the one: in a key as the key has it, whether or not it's one of the
-    /// key's notes; otherwise the player's way.
+    /// key's notes; otherwise as the note asked for is, or the player's way.
     static func strayName(_ spot: NeckSpot, _ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
         let options = question.options
+        let preference = question.spelling ?? preference
         let spelling = options.notes == .key
             ? NoteSpelling.forKey(root: options.key, preference: preference) : preference
         return shortNote((question.neck.midi(spot) ?? 0) % 12, in: options, preference: spelling)
@@ -147,7 +154,7 @@ extension QuizCopy {
     // MARK: - Find the note (ADR 0379 D4)
 
     static func findTitle(_ question: FindTheNoteQuestion, preference: NoteSpelling) -> String {
-        let name = shortNote(question.pitchClass, in: question.options, preference: preference)
+        let name = name(of: question, preference: preference)
         return question.isEveryPlace ? "Find every \(name)" : "Find \(name)"
     }
 
@@ -182,10 +189,17 @@ extension QuizCopy {
     static func findHeadline(_ question: FindTheNoteQuestion, right: Bool, preference: NoteSpelling) -> String {
         let count = question.places.count
         guard question.isEveryPlace, count > 1 else {
-            let name = shortNote(question.pitchClass, in: question.options, preference: preference)
+            let name = name(of: question, preference: preference)
             return right ? name : "Here's \(name)"
         }
         return right ? "All \(count) found" : "Here are all \(count)"
+    }
+
+    /// Under the answer where the two names are mixed: "C♯ and D♭ are the same note.", the one asked first.
+    static func otherName(_ question: FindTheNoteQuestion) -> String? {
+        guard let asked = question.spelling else { return nil }
+        let names = [asked, asked.other].map { $0.name(pitchClass: question.pitchClass) }
+        return "\(names[0]) and \(names[1]) are the same note."
     }
 
     /// How many other places the neck shows circled: "Every other G is circled." with every fret showing,
@@ -194,8 +208,7 @@ extension QuizCopy {
                        preference: NoteSpelling) -> String? {
         guard count > 0 else { return nil }
         if onEveryFret {
-            let name = shortNote(question.pitchClass, in: question.options, preference: preference)
-            return "Every other \(name) is circled."
+            return "Every other \(name(of: question, preference: preference)) is circled."
         }
         return count == 1 ? "The other one on these frets is circled."
             : "The other \(count) on these frets are circled."

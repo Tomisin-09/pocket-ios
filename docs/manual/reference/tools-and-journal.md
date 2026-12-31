@@ -286,7 +286,8 @@ by `♭ Flat` and `Sharp ♯`. The status line above reads `Listening…`, then 
 
 In guided mode a row of string circles sits underneath, captioned `Tap a string to hear it`; the one
 nearest what you are playing is the target. Chromatic mode replaces the row with a single **Hear**
-button. The bottom caption names the reference pitch and the tuning.
+button, and has **♯ ♭** beside `Tune settings`, to name notes in sharps or in flats; guided names them
+as the tuning does. The bottom caption names the reference pitch and the tuning.
 
 `Tune settings` in the toolbar opens `Instrument`, `Mode`, `Tuning`, `Reference pitch` and
 `Success chime`.

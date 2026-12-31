@@ -68,6 +68,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   Red Moon** button for once they have it. A routine too big for a link goes as a file, and the screen says so. A song's loops
   go the same way from **Send this song**, an exercise from **Exercise details**, and a chord, a progression or a tab from its
   own send screen.
+- **Change sharps to flats where you pick names** (ADR 0433). **♯ ♭** is on a puzzle's **Notes** page, the chord picker, a custom chord,
+  **Draw your own** and the Chromatic tuner. It's the choice Settings has, so changing it in one place changes it everywhere no key decides.
+  **Find the note** can **Mix sharps and flats** too, and asks for C♯ one time and D♭ the next. It's free wherever the screen it's on is.
 - **Nineteen grooves to play over** (ADRs 0390, 0425). AB Composer has written eighteen: rock, funk, R&B, boom bap, lo-fi,
   Afrobeats, bossa nova, jazz, blues, a shuffle, a ballad and more. Some go round in two bars, and four have a swing of their own.
   Sixteen play in 4/4, two in 12/8, and there's one each in 6/8 and 3/4: the **Groove** page has the ones for the meter you're
@@ -732,6 +735,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **A custom chord's page scrolls** once it's taller than the screen, as it is with larger text, and under a chord with a name on the
+  smallest iPhone (ADR 0433). Before, what didn't fit was out of reach.
 - **Scrolling a sheet no longer presses the button your finger started on** (ADR 0432). On an iPhone, a scroll that began on a chord in
   the chord library put it in the drill and closed the sheet. It's iOS that presses it: always on iOS 18, and on iOS 26 and 27 if your
   finger had rested there first. Now nothing is pressed in the chord library, Name the notes, Count the notes, Versions, Watch it on the neck,

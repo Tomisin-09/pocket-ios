@@ -47,9 +47,7 @@ extension QuizQuestion {
         switch (self, other) {
         case (.nameTheNote(let mine), .nameTheNote(let theirs)):
             (mine.spot, mine.instrument) == (theirs.spot, theirs.instrument)
-        case (.findTheNote(let mine), .findTheNote(let theirs)):
-            (mine.pitchClass, mine.spot?.string, mine.instrument)
-                == (theirs.pitchClass, theirs.spot?.string, theirs.instrument)
+        case (.findTheNote(let mine), .findTheNote(let theirs)): mine.asksTheSame(as: theirs)
         case (.twoNotes(let mine), .twoNotes(let theirs)): mine.asksTheSame(as: theirs)
         case (.hearTheGap(let mine), .hearTheGap(let theirs)):
             (mine.interval, mine.direction, mine.first) == (theirs.interval, theirs.direction, theirs.first)
@@ -115,17 +113,28 @@ extension NameTheNoteQuestion {
 }
 
 extension FindTheNoteQuestion {
-    /// One string's comes back where the options ask the note on that string, which may be an octave along it.
+    /// One string's comes back where the options ask the note on that string, which may be an octave along it. It's asked
+    /// by the name it was missed by while the options mix the two, and the player's own way once they don't.
     func within(_ options: NoteOptions) -> FindTheNoteQuestion? {
         guard options.asksFor != (isEveryPlace ? .oneString : .everyPlace) else { return nil }
         let asked = options.askedPlaces(on: neck).filter { neck.midi($0).map { $0 % 12 } == pitchClass }
+        let spelling = options.asksByBothNames ? spelling : nil
         guard let spot else {
             return asked.isEmpty ? nil
-                : FindTheNoteQuestion(pitchClass: pitchClass, spot: nil, options: options, instrument: instrument)
+                : FindTheNoteQuestion(pitchClass: pitchClass, spot: nil, options: options, instrument: instrument,
+                                      spelling: spelling)
         }
         let onTheString = asked.filter { $0.string == spot.string }
         guard let place = onTheString.contains(spot) ? spot : onTheString.first else { return nil }
-        return FindTheNoteQuestion(pitchClass: pitchClass, spot: place, options: options, instrument: instrument)
+        return FindTheNoteQuestion(pitchClass: pitchClass, spot: place, options: options, instrument: instrument,
+                                   spelling: spelling)
+    }
+
+    /// The same note on the same string. Asked by both of its names it's two questions (ADR 0433 D4), since finding C♯
+    /// doesn't say you know D♭; asked the player's own way, it's the same as either.
+    func asksTheSame(as other: FindTheNoteQuestion) -> Bool {
+        (pitchClass, spot?.string, instrument) == (other.pitchClass, other.spot?.string, other.instrument)
+            && (spelling == nil || other.spelling == nil || spelling == other.spelling)
     }
 }
 

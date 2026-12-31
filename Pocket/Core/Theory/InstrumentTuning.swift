@@ -90,6 +90,10 @@ enum TunerMode: String, CaseIterable, Identifiable {
         }
     }
 
+    /// How this mode names a note it hears. Guided tunes your strings, so as it names them: a tuning is written in sharps
+    /// (ADR 0123), whatever the player chose. Chromatic has no key and no tuning to go by, so it takes their choice.
+    func spelling(preference: NoteSpelling) -> NoteSpelling { self == .guided ? .default : preference }
+
     /// One-line explanation for the settings sheet.
     var blurb: String {
         switch self {

@@ -13,12 +13,13 @@ extension QuizCopy {
         return askForValue(options.asksFor) + ", " + lowerFirst(text)
     }
 
-    /// "Naturals", "All twelve", "Sharps and flats", "In E♭ major".
+    /// "Naturals", "All twelve", "Sharps and flats", "In E♭ major"; and where a note is asked by both its names, "All
+    /// twelve, ♯ and ♭ mixed".
     static func notesWords(_ options: NoteOptions, preference: NoteSpelling) -> String {
         switch options.notes {
         case .naturals: "Naturals"
-        case .all: "All twelve"
-        case .sharpsAndFlats: "Sharps and flats"
+        case .all: options.asksByBothNames ? "All twelve, ♯ and ♭ mixed" : "All twelve"
+        case .sharpsAndFlats: options.asksByBothNames ? "Sharps and flats, mixed" : "Sharps and flats"
         case .key: "In \(keyName(options.key, preference: preference))"
         }
     }
@@ -107,6 +108,10 @@ extension QuizCopy {
     static let slowComesBack = "Slow answers come back"
     static let slowComesBackDetail =
         "A right answer that takes a while comes back in a later round. There's no clock on screen."
+
+    /// Find the note's switch under its notes (ADR 0433 D4).
+    static let mixNames = "Mix sharps and flats"
+    static let mixNamesDetail = "Asks for C♯ one time and D♭ the next."
 
     /// Find the note's *Ask for*: the segment, and what VoiceOver says for it.
     static func askFor(_ asksFor: NoteOptions.AskFor) -> (text: String, spoken: String) {

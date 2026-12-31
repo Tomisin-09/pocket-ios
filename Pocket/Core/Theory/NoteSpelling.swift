@@ -10,7 +10,7 @@ import Foundation
 /// where there is genuinely nothing to spell against: the tuner, a custom chord, a rootless drill, a
 /// bare root menu — plus the two places a key *is* known but leaves the question open (see
 /// `forKey(root:relativeMajorSemitones:preference:)`). It is deliberately **not** a global override.
-enum NoteSpelling: String, CaseIterable, Identifiable {
+enum NoteSpelling: String, CaseIterable, Codable, Identifiable, Sendable {
     case sharps
     case flats
 
@@ -19,13 +19,15 @@ enum NoteSpelling: String, CaseIterable, Identifiable {
     /// The default when nothing is stored — the sharp fretboard the app shipped with.
     static let `default` = NoteSpelling.sharps
 
+    /// The sign itself, as `AccidentalSwitch` draws it, and its name as VoiceOver says it.
+    var glyph: String { self == .flats ? "♭" : "♯" }
+    var spoken: String { self == .flats ? "Flats" : "Sharps" }
+
     /// Settings label, glyph included so the choice is legible without reading the note names.
-    var label: String {
-        switch self {
-        case .sharps: return "Sharps (♯)"
-        case .flats: return "Flats (♭)"
-        }
-    }
+    var label: String { self == .flats ? "Flats (♭)" : "Sharps (♯)" }
+
+    /// The one it isn't, which is what a tap on `AccidentalSwitch` changes to.
+    var other: NoteSpelling { self == .flats ? .sharps : .flats }
 
     private static let sharpNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
     private static let flatNames = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"]
@@ -35,6 +37,11 @@ enum NoteSpelling: String, CaseIterable, Identifiable {
     func name(pitchClass: Int) -> String {
         let index = (((pitchClass % 12) + 12) % 12)
         return self == .flats ? Self.flatNames[index] : Self.sharpNames[index]
+    }
+
+    /// Whether a pitch class has both names, as the five between the naturals do.
+    static func hasTwoNames(_ pitchClass: Int) -> Bool {
+        sharps.name(pitchClass: pitchClass) != flats.name(pitchClass: pitchClass)
     }
 }
 

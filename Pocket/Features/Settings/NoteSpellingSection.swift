@@ -7,7 +7,8 @@ import SwiftUI
 ///
 /// Its own section so the footer isn't buried under neighbouring rows. Hosted by
 /// `AppearanceSettingsView` since ADR 0162 — accidentals are *how a note is written*, so they group
-/// with what you see rather than with the tuner that consumes them.
+/// with what you see rather than with the tuner that consumes them. `AccidentalSwitch` changes the same
+/// setting on the screens where names are picked (ADR 0433).
 struct NoteSpellingSection: View {
     @AppStorage(AppSettings.Key.accidentalPreference)
     private var accidentalRaw = NoteSpelling.default.rawValue
@@ -30,7 +31,7 @@ struct NoteSpellingSection: View {
         } footer: {
             Text("Used where the music doesn't say — the tuner, custom chords, a drill with no key. "
                  + "Scales, arpeggios and songs always spell by their own key, so F major reads B♭ "
-                 + "either way.")
+                 + "either way. Where you pick names, ♯ ♭ changes this too.")
         }
     }
 }

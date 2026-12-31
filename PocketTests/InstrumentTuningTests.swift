@@ -76,6 +76,19 @@ final class InstrumentTuningTests: XCTestCase {
         XCTAssertEqual(bass["Drop D"], "DADG")
     }
 
+    /// Guided, a note it hears is named as the string it's for: half a step down the lowest is D♯ on both, though the player
+    /// chose flats. Chromatic names it as they chose (ADR 0433 D2).
+    func testGuidedNamesANoteAsItNamesItsStrings() {
+        for preference in NoteSpelling.allCases {
+            let spelling = TunerMode.guided.spelling(preference: preference)
+            for tuning in Instrument.allCases.flatMap(\.tunings) {
+                XCTAssertEqual(tuning.midiNotes.map { spelling.name(pitchClass: $0) }, tuning.noteNames,
+                               "\(tuning.name), \(preference)")
+            }
+            XCTAssertEqual(TunerMode.chromatic.spelling(preference: preference), preference)
+        }
+    }
+
     // MARK: guided-mode nearest string
 
     func testNearestStringPicksTheRightOpenString() {

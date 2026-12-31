@@ -150,9 +150,9 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
 
     /// The instrument on the left; *Names* and the owner's on the right. The question over it went (0252 D3):
     /// the row says what the strings are, and the neck under it is where you place.
-    private func instrumentRow(showsNames: Binding<Bool>) -> some View {
-        HStack(spacing: 8) {
-            if let onInstrument {
+    @ViewBuilder private func instrumentRow(showsNames: Binding<Bool>) -> some View {
+        if let onInstrument {
+            HStack(spacing: 8) {
                 Button {
                     onInstrument()
                 } label: {
@@ -162,11 +162,30 @@ struct NeckNoteEditor<Leading: View, Trailing: View>: View {
                 .buttonStyle(.borderlessInSheet)
                 .tint(accent)
                 .accessibilityLabel("Instrument and tuning, \(tuning.label)")
+                leading
+                Spacer(minLength: 8)
+                NeckNamesPill(isOn: showsNames)
+                trailing
             }
-            leading
-            Spacer(minLength: 8)
-            NeckNamesPill(isOn: showsNames)
-            trailing
+        } else {
+            // Draw your own's *Guide* says a key and a scale. Where that leaves no room for the rest, they go under it,
+            // and its name is whole (ADR 0433 D2).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    leading
+                    Spacer(minLength: 8)
+                    NeckNamesPill(isOn: showsNames)
+                    trailing
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    leading
+                    HStack(spacing: 8) {
+                        Spacer(minLength: 0)
+                        NeckNamesPill(isOn: showsNames)
+                        trailing
+                    }
+                }
+            }
         }
     }
 

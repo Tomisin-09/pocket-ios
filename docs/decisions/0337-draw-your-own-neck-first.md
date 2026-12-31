@@ -22,6 +22,8 @@
 - **Amended by:** ADR 0341 (A length per note, and ties, 2026-12-05) — **D5**'s order: the subdivision,
   now *Length*, moves from under the marks to between the row and ↶ ↷, under the notes it changes. The rest
   of D5 stands.
+- **Amended by:** ADR 0433 (2026-12-31) — **D2**: ♯ | ♭ is on the neck's top row after *Names*, and a guide whose name leaves no room for
+  the two has the row to itself, with them under it. One pill and one sheet stand.
 - **Relates to:** 0293 D1 (the preview stays alone in its row; only its place moves) · 0297 (the chord
   picker's row of root chips, which the guide's keys copy) · the shared picker surfaces (a list in a sheet
   rather than a long menu) · 0235 (the writer, whose ↶ ↷ are now shared) · 0252 D3 (Name the notes' smaller

@@ -350,7 +350,8 @@ The second step is titled for what you picked — **New warm-up**, **New scales*
   **Hear** plays a bend where it lands, as the note it's named, and a ¼ bend as its own fret: a recording
   can't be bent. Tap **Guide**,
   beside **Names**, to pick a key and a scale or arpeggio on one sheet: its notes are marked across the
-  neck, roots ringed, and the next drawing opens on the guide you last picked. Either way
+  neck, roots ringed, and the next drawing opens on the guide you last picked. **♯ ♭** names the neck in
+  sharps or in flats. Either way
   the board walks it through, above the editor when you generate and at the bottom when you draw, or,
   with **Animate exercises** off, **Watch** walks it once. The line under the board says how fast it
   walks: 60 BPM, or 30 for a broken triad, whatever the exercise's tempo. **Hear** plays one pass on a
@@ -451,7 +452,8 @@ and says so.
 The picker has a **Root** row above the chords. Choose a root and every movable shape is drawn as the
 chord it makes there, *Cm7* at its real fret, so one tap puts that chord in. Your chords and the open
 shapes narrow to that root. **Any** shows everything, and a shape then asks for its root when you tap
-it. **Add chord** opens on **Any**. Swapping opens on the root of the chord you're changing and on its
+it. **♯ ♭** at the top names the roots in sharps or in flats, and a chord you build too. **Add chord**
+opens on **Any**. Swapping opens on the root of the chord you're changing and on its
 page, with its shape marked: another shape at the same root is one tap, and the same shape somewhere
 else is two, the root and then the marked shape.
 

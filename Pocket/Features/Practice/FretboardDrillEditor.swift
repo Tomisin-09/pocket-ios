@@ -153,7 +153,8 @@ struct FretboardDrillEditor: View {
                        onPlace: { string, fret in
                            change { $0.adding(length: lengthInHand) { $0.place(string: string, fret: fret) } }
                        },
-                       onMute: { _ in }, onInstrument: nil, leading: guideSlot, trailing: EmptyView(),
+                       onMute: { _ in }, onInstrument: nil, leading: guideSlot,
+                       trailing: AccidentalSwitch(place: .practice),
                        parts: .drawing, maxFret: Self.maxFret, guide: guide, piece: piece)
             .environment(\.neckAccent, tint)
     }

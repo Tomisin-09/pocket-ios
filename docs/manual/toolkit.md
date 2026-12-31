@@ -63,7 +63,8 @@ The **slider** control in the toolbar opens everything the tuner can be changed 
   so a guitar tuning can never linger on a bass.
 - **Mode** — **Guided** *tunes to your selected tuning and names the string you're nearest*;
   **Chromatic** *names any note with no target — for odd or experimental tunings*. Chromatic has no
-  string circles, so it carries a single **Hear** button for the note it detected instead.
+  string circles, so it carries a single **Hear** button for the note it detected instead. **♯ ♭**, beside
+  the slider, says whether that's C♯ or D♭.
 - **Tuning** — guitar offers Standard, Drop D, Half step down, Full step down, Open G, Open D, Open
   E, DADGAD and Drop C; bass offers Standard, Drop D and Half step down. The row shows each tuning's
   strings underneath its name. Chromatic mode hides this, having no target to tune to.

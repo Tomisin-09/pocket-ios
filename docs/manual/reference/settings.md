@@ -66,7 +66,9 @@ Every one of these is optional, and none of it leaves the device.
 - **`System`, `Light` or `Dark`**, under the theme and the icon, footnoted *System follows your device*.
 - **`Motion` ▸ `Animate exercises`** — *A moving highlight walks the exercise in time — the notes on the fretboard, the strokes on the strum lane. Always off when your device has Reduce Motion on.*
 - **`Note names`** — `Sharps (♯)` or `Flats (♭)`, used where the music does not settle it for itself.
-  Where a key is known, the key wins.
+  Where a key is known, the key wins. **♯ ♭** changes the same setting on the screens where you pick names:
+  a puzzle's **Notes** page, the chord picker, a custom chord, **Draw your own**, and the tuner while it's
+  **Chromatic**.
 
 ## `Sound & feel`
 

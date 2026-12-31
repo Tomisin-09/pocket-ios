@@ -305,6 +305,7 @@ targets:
       # blames the wrong assertion. Strings only; the file deliberately holds no app types.
       - path: Pocket/Core/Testing/UITestHooks.swift
       - path: Pocket/Core/Testing/UITestHooks+Guides.swift
+      - path: Pocket/Core/Testing/UITestHooks+Quizzes.swift
       # A link that was sent once and must open for ever (ADR 0392 D2): the unit tests read it, and a UI test taps it.
       - path: PocketTests/PracticeLinkFixture.swift
     settings:
@@ -338,6 +339,7 @@ targets:
       - path: PocketUITests/UITestCase+ScrollingBack.swift
       - path: Pocket/Core/Testing/UITestHooks.swift
       - path: Pocket/Core/Testing/UITestHooks+Guides.swift
+      - path: Pocket/Core/Testing/UITestHooks+Quizzes.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: "YES"

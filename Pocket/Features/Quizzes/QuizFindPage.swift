@@ -11,9 +11,7 @@ struct FindTheNotePage: View {
 
     @Environment(\.modelContext) private var context
 
-    private var name: String {
-        QuizCopy.shortNote(question.pitchClass, in: question.options, preference: model.spelling)
-    }
+    private var name: String { QuizCopy.name(of: question, preference: model.spelling) }
 
     private var route: NeckRoute? { model.findAnswer(question).flatMap { NeckRoute(to: $0, on: question.neck) } }
 
@@ -51,14 +49,15 @@ struct FindTheNotePage: View {
 
     private var lines: [QuizLine] {
         let neck = question.neck
+        let otherName = QuizCopy.otherName(question).map { [QuizLine(text: $0, tone: .secondary)] } ?? []
         guard let answer = model.findAnswer(question), !question.isEveryPlace else {
-            return [QuizLine(text: QuizCopy.placesLine(question.places, on: neck)),
-                    QuizLine(text: QuizCopy.octaveLine(on: neck), tone: .secondary)]
+            return [QuizLine(text: QuizCopy.placesLine(question.places, on: neck))] + otherName
+                + [QuizLine(text: QuizCopy.octaveLine(on: neck), tone: .secondary)]
         }
         let others = QuizCopy.others(question.others(than: answer, within: frets).count, question,
                                      onEveryFret: frets == QuizNeck.frets, preference: model.spelling)
-        return [QuizLine(text: QuizCopy.whereLine(answer, on: neck)),
-                QuizLine(text: QuizCopy.routeLine(to: answer, on: neck), tone: .secondary)]
+        return [QuizLine(text: QuizCopy.whereLine(answer, on: neck))] + otherName
+            + [QuizLine(text: QuizCopy.routeLine(to: answer, on: neck), tone: .secondary)]
             + (others.map { [QuizLine(text: $0, tone: .secondary)] } ?? [])
     }
 

@@ -30,8 +30,8 @@ struct TunerView: View {
     @AppStorage(AppSettings.Key.tunerTuning) private var tuningName = Instrument.default.standardTuning.name
     @AppStorage(AppSettings.Key.tunerReferenceA) private var referenceA = AppSettings.tunerReferenceDefault
     @AppStorage(AppSettings.Key.tunerChimeEnabled) private var chimeEnabled = true
-    /// The rootless-surface accidental preference (ADR 0123) — observed here so the chromatic target
-    /// caption redraws the moment it changes in Settings.
+    /// The rootless-surface accidental preference (ADR 0123) — observed here so the big note and the chromatic
+    /// target caption redraw the moment it changes, with ♯ | ♭ in the bar or in Settings.
     @AppStorage(AppSettings.Key.accidentalPreference)
     private var accidentalRaw = NoteSpelling.default.rawValue
 
@@ -57,6 +57,8 @@ struct TunerView: View {
         .navigationBarTitleDisplayMode(.inline)
         .tint(PocketColor.toolkit)
         .toolbar {
+            // Guided names every note by the tuning, so there's nothing for it to change there (ADR 0433 D2).
+            if !isGuided, permission != .denied { AccidentalToolbarItem() }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     haptic(.light)
@@ -133,7 +135,8 @@ struct TunerView: View {
                 .fill(circleColor)
                 .frame(width: 200, height: 200)
             HStack(alignment: .top, spacing: 2) {
-                Text(reading?.noteName ?? "—")
+                // Named here, not as it was heard: the last note stays up while a reference tone plays.
+                Text(reading.map { spelling.name(pitchClass: $0.midiNote) } ?? "—")
                     .font(.futura(size: 88, weight: .bold))
                     .foregroundStyle(circleTextColor)
                 if let reading {
@@ -278,12 +281,12 @@ private extension TunerView {
         "A\(referenceA) · \(isGuided ? tuning.name : "Chromatic")"
     }
 
+    /// The disc, the string row and *Hear* name one note one way: Guided, an open tuning is named for its own chord, always
+    /// in sharps; Chromatic, a note has no key and follows the accidental preference (ADR 0123, ADR 0433 D2).
+    var spelling: NoteSpelling { mode.spelling(preference: accidentalPreference) }
+
     private var targetLabel: String {
         guard let midi = targetMIDI else { return "" }
-        // In guided mode the target is an open string, whose name comes from the tuning (always sharp
-        // — an open tuning is named for its own chord); in chromatic mode it's the detected note, which
-        // has no key and so follows the accidental preference like the big readout (ADR 0123).
-        let spelling = isGuided ? NoteSpelling.default : accidentalPreference
         return "\(spelling.name(pitchClass: midi))\(midi / 12 - 1)"
     }
 
@@ -319,7 +322,8 @@ private extension TunerView {
     // MARK: - Actions
 
     private func begin() {
-        guard !isPreview else { return }
+        // A UI test opens the screen without the microphone: the system's prompt would outlive the test.
+        guard !isPreview, !UITestRuntime.isActive else { return }
         engine.referenceA = Double(referenceA)   // apply the saved calibration before we start mapping
         switch MicPermission.status {
         case .granted:

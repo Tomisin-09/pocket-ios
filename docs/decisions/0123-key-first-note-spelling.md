@@ -6,6 +6,9 @@
   `GuitarScale.noteName`, ADR 0091 (root-anchor labels), ADR 0093 N6 (the namer's sharp spelling) and
   ADR 0115 (the tuner's). Consistent with ADR 0086 (chord surfaces carry no key) — that ADR is
   precisely why chord surfaces fall to the preference here.
+- **Amended by:** ADR 0433 (2026-12-31) — the preference isn't only in Settings: a switch on five screens changes it where names are picked.
+  The tuner's readout takes it only while it's Chromatic: Guided names a note as it names the strings, by the tuning. The rest of what it
+  decides, and what a key decides, stand.
 - **Number note:** 0120 is reserved for the analytics/privacy ADR in `docs/backlog.md` Slice 8.
 
 ## Context

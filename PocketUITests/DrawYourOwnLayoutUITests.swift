@@ -41,7 +41,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
                       "the pill says “\(guide.value as? String ?? "")”, not the key and scale picked")
         attach(app, named: "Draw your own, guide on")
 
-        checkTheLongestGuideFitsBesideNames(guide, in: app)
+        checkTheLongestGuideIsWhole(guide, in: app)
         checkTheGuideIsKeptForTheNextDrawing(in: app)
         checkANotePlacedLightsUndoAndTheMarks(in: app)
     }
@@ -200,23 +200,27 @@ final class DrawYourOwnLayoutUITests: UITestCase {
     /// starts on the neck's spots is a tap and never scrolls. It scrolls on until the element is well above the
     /// home indicator: iOS 18 calls a sliver there hittable and keeps the tap (*Eighth* was picked and stayed at
     /// Quarter, 2026-12-24), and a row just under the fold is in the tree but not in a screenshot.
+    ///
+    /// The page coasts on as the finger lifts. `gently`, it goes a shorter way and stops where it's put, for when what's
+    /// above has to stay on screen too.
     @MainActor
-    private func scrollDown(to element: XCUIElement, in app: XCUIApplication) -> Bool {
+    private func scrollDown(to element: XCUIElement, gently: Bool = false, in app: XCUIApplication) -> Bool {
         let floor = app.windows.firstMatch.frame.maxY - 100
         func inReach() -> Bool { element.exists && element.isHittable && element.frame.maxY < floor }
         for _ in 0..<5 {
             if inReach() { return true }
             let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.8))
-            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.45))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: gently ? 0.68 : 0.45))
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: gently ? .slow : .default,
+                       thenHoldForDuration: gently ? 0.3 : 0)
         }
         return inReach()
     }
 
-    /// The longest title there is, *C♯ Diminished (whole–half)*, still shares the row with *Names*, short of
-    /// it, and *Names* keeps its width rather than giving way.
+    /// The longest title there is, *C♯ Diminished (whole–half)*, is whole, on a row over *Names*, and *Names* keeps its
+    /// width rather than giving way.
     @MainActor
-    private func checkTheLongestGuideFitsBesideNames(_ guide: XCUIElement, in app: XCUIApplication) {
+    private func checkTheLongestGuideIsWhole(_ guide: XCUIElement, in app: XCUIApplication) {
         guide.tap()
         let keyCSharp = app.buttons["guide.key.1"]
         XCTAssertTrue(keyCSharp.waitForExistence(timeout: Self.uiTimeout), "the guide's sheet has no key C♯")
@@ -229,7 +233,8 @@ final class DrawYourOwnLayoutUITests: UITestCase {
         XCTAssertTrue(waitForValue("C♯ Diminished (whole–half)", of: guide),
                       "the pill says “\(guide.value as? String ?? "")” for the longest guide")
         let names = app.descendants(matching: .any)["neck.names"]
-        XCTAssertLessThanOrEqual(guide.frame.maxX, names.frame.minX, "the longest guide ran into Names")
+        // With ♯ | ♭ on the row too (ADR 0433), a guide this long has a row of its own, and its name isn't cut.
+        XCTAssertLessThanOrEqual(guide.frame.maxY, names.frame.minY + 1, "the longest guide is squeezed beside Names")
         // And Names keeps its own width rather than giving way to it: squeezed, it read "Na m…".
         XCTAssertGreaterThanOrEqual(names.frame.width, 75, "Names was squeezed to \(names.frame.width) points")
         attach(app, named: "Draw your own, the longest guide")
@@ -298,7 +303,7 @@ final class DrawYourOwnLayoutUITests: UITestCase {
 
         techniques.tap()
         let vibrato = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Vibrato")).firstMatch
-        XCTAssertTrue(scrollDown(to: vibrato, in: app), "Vibrato isn't reachable by scrolling")
+        XCTAssertTrue(scrollDown(to: vibrato, gently: true, in: app), "Vibrato isn't reachable by scrolling")
         XCTAssertTrue(vibrato.isEnabled, "Vibrato is off with a note placed")
         XCTAssertGreaterThan(vibrato.frame.minY, techniques.frame.maxY, "the marks aren't under Techniques")
         attach(app, named: "Draw your own, a note placed, Techniques open")

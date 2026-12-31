@@ -26,7 +26,12 @@ struct QuizNoteOptionsForm: View {
         presets
         rows
             .padding(.top, 10)
-        if !find { slowToggle.padding(.top, 10) }
+        if !find {
+            QuizSwitchRow(title: QuizCopy.slowComesBack, detail: QuizCopy.slowComesBackDetail,
+                          isOn: $options.slowComesBack)
+                .padding(.top, 10)
+                .accessibilityIdentifier(UITestHooks.quizSlowToggle)
+        }
     }
 
     /// Two presets to a row; one at the accessibility sizes, where two cut their names short.
@@ -81,7 +86,7 @@ struct QuizNoteOptionsForm: View {
 
     private func row(_ title: String, value: String, page: QuizNoteOptionsPage.Kind) -> some View {
         NavigationLink {
-            QuizNoteOptionsPage(kind: page, options: $options, neck: neck, spelling: spelling)
+            QuizNoteOptionsPage(kind: page, options: $options, find: find, neck: neck, spelling: spelling)
         } label: {
             HStack(spacing: 8) {
                 QuizRowText(title: title, value: value)
@@ -98,29 +103,11 @@ struct QuizNoteOptionsForm: View {
         .accessibilityLabel("\(title), \(value)")
         .accessibilityIdentifier(UITestHooks.quizOptionsPage(page.rawValue))
     }
-
-    private var slowToggle: some View {
-        Toggle(isOn: $options.slowComesBack) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(QuizCopy.slowComesBack)
-                    .font(.futura(.callout))
-                    .foregroundStyle(PocketColor.textPrimary)
-                Text(QuizCopy.slowComesBackDetail)
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .tint(PocketColor.confirm)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceSubtle))
-        .accessibilityIdentifier(UITestHooks.quizSlowToggle)
-    }
 }
 
 /// One of the options' pages (ADR 0379 D1), under the small neck: which notes, and in a key which; which
-/// frets, and the player's own range; which strings.
+/// frets, and the player's own range; which strings. The notes' has ♯ | ♭ at the top, and Find the note's can ask by
+/// both names (ADR 0433).
 struct QuizNoteOptionsPage: View {
     enum Kind: String {
         case notes, frets, strings
@@ -128,6 +115,7 @@ struct QuizNoteOptionsPage: View {
 
     let kind: Kind
     @Binding var options: NoteOptions
+    let find: Bool
     let neck: QuizNeck
     let spelling: NoteSpelling
 
@@ -150,6 +138,7 @@ struct QuizNoteOptionsPage: View {
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar { if kind == .notes { AccidentalToolbarItem() } }
     }
 
     private var title: String {
@@ -171,6 +160,11 @@ struct QuizNoteOptionsPage: View {
                     options.notes = choice
                 }
             }
+        }
+        if find, options.hasNamesToMix {
+            QuizSwitchRow(title: QuizCopy.mixNames, detail: QuizCopy.mixNamesDetail, isOn: $options.mixesNames)
+                .padding(.top, 10)
+                .accessibilityIdentifier(UITestHooks.quizMixNames)
         }
         if options.notes == .key {
             QuizSheetHeading(text: QuizCopy.keyHeading)

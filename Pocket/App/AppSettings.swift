@@ -365,6 +365,11 @@ enum AppSettings {
         return NoteSpelling(rawValue: storedValue) ?? .default
     }
 
+    /// Back to sharps for a UI-test launch: a test that switches (ADR 0433) would leave every later test's names flat.
+    static func resetAccidentals(store: UserDefaults = .standard) {
+        store.removeObject(forKey: Key.accidentalPreference)
+    }
+
     /// Internal rather than private since ADR 0182's file split — `AppSettings+Tuner` reads it.
     static func bool(_ key: String, default fallback: Bool = true,
                      store: UserDefaults = .standard) -> Bool {

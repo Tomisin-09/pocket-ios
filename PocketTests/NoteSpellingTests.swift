@@ -198,4 +198,24 @@ final class NoteSpellingTests: XCTestCase {
         XCTAssertEqual(AppSettings.resolvedSpelling(storedValue: "quarter-tones"), .sharps,
                        "an unrecognised value falls back rather than crashing")
     }
+
+    // MARK: - The switch (ADR 0433)
+
+    /// What ♯ | ♭ draws and says, and Settings' two choices with the signs in them, as they were.
+    func testTheTwoSignsTheirNamesAndTheOtherOne() {
+        XCTAssertEqual(NoteSpelling.allCases.map(\.glyph), ["♯", "♭"])
+        XCTAssertEqual(NoteSpelling.allCases.map(\.spoken), ["Sharps", "Flats"])
+        XCTAssertEqual(NoteSpelling.allCases.map(\.label), ["Sharps (♯)", "Flats (♭)"])
+        for spelling in NoteSpelling.allCases {
+            XCTAssertNotEqual(spelling.other, spelling)
+            XCTAssertEqual(spelling.other.other, spelling)
+        }
+    }
+
+    func testAUITestsLaunchStartsInSharps() throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "NoteSpellingTests"))
+        store.set(NoteSpelling.flats.rawValue, forKey: AppSettings.Key.accidentalPreference)
+        AppSettings.resetAccidentals(store: store)
+        XCTAssertNil(store.object(forKey: AppSettings.Key.accidentalPreference))
+    }
 }

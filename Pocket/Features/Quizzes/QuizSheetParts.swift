@@ -97,6 +97,31 @@ struct QuizCheckRow: View {
     }
 }
 
+/// A switch on the sheet's quiet surface, with a line under it saying what it does.
+struct QuizSwitchRow: View {
+    let title: String
+    let detail: String
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.futura(.callout))
+                    .foregroundStyle(PocketColor.textPrimary)
+                Text(detail)
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .tint(PocketColor.confirm)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceSubtle))
+    }
+}
+
 /// A number set a step at a time: the player's own range of frets (ADR 0379 D1). A step that can't be taken
 /// is greyed.
 struct QuizStepperRow: View {

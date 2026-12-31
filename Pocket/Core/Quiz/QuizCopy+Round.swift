@@ -81,7 +81,7 @@ extension QuizCopy {
         case .findTheNote(let asked):
             let scope = asked.isEveryPlace ? "every place, \(fretsWords(asked.options.asAsked(on: asked.neck)))"
                 : lowerFirst(findSub(asked))
-            return (shortNote(asked.pitchClass, in: asked.options, preference: preference), "\(group) · \(scope)")
+            return (name(of: asked, preference: preference), "\(group) · \(scope)")
         case .whichChord(let asked):
             let chord = chordName(root: asked.root, quality: asked.quality, preference: preference)
             return ("\(chord) · \(kindWord(asked.quality))", "\(group) · by ear, \(playsWords(asked.plays))")
