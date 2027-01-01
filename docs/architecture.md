@@ -652,7 +652,8 @@ The screens are slice 3's, below.
   the note's *Every place* and Finish the scale count with. `FinishTheScaleQuestion.own(_:)` is the note that makes a mode what it is,
   left out before any other (0422 D3).
 - **A shape to find is a `ShapeHunt`** (0434): every place it can be played, the notes tapped so far, and what a tap was, found, struck or
-  the last one. *Triads* asked the other way round is one hunt over the three lit strings (`TriadQuestion.asksFor`, `places`), and Stay in
+  the last one. *Triads* asked the other way round is one hunt on its three strings (`TriadQuestion.asksFor`), along seven frets that have the
+  whole shape and don't say where it is (`frets`, D2), and Stay in
   position is a `StayHunt`, one after another inside a spot (`StayInPositionQuestion.frets(from:on:)`, five frets, or six on A-D-G). Its shapes
   come from `TriadShapes.fitting`, 0313's own, and it's asked only where every chord has one there. `QuizFindTriadTests` and
   `QuizStayInPositionTests` walk every shape, key, set of strings and spot a round can ask.

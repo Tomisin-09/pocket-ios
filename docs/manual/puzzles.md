@@ -182,9 +182,10 @@ that isn't the note is struck through. A fret you haven't set doesn't count eith
 without a wrong tap gets it right. **Show the rest** shows the places you haven't found, and counts as a
 miss. The answer lists every place.
 
-When **Triads** asks you to find one, its three strings are lit from end to end. Tap its notes in any order: *Found 1 of 3* counts
-them, and a fret that isn't in the shape is struck through and marked with what it is to the chord. Wherever you can play it up to
-fret 12 is right. Two of them can be played in two places, and the answer shows both. **Show the rest** counts as a miss.
+When **Triads** asks you to find one, the neck shows seven frets with its three strings lit, and the shape is somewhere on them. Tap its
+notes in any order: *Found 1 of 3* counts them, and a fret that isn't in the shape is struck through and marked with what it is to the
+chord. Two shapes can be played on open strings and up at fret 12 as well. The answer says so when it's one of those. **Show the rest**
+counts as a miss.
 
 In **Stay in position**, the chords sit in a row at the top, and only the three strings and the few frets you stay in are lit. Find each
 chord's three notes in turn. The chord sounds, its place in the row fills, and it stays on the neck in outline while you look for the

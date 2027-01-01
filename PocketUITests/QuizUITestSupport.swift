@@ -132,6 +132,17 @@ extension UITestCase {
         startRound(app)
     }
 
+    /// Wait for *Full screen* to have turned the round on its side, or back.
+    @MainActor
+    func waitForSideways(_ sideways: Bool, _ app: XCUIApplication) -> Bool {
+        for _ in 0..<40 {
+            let window = app.windows.firstMatch.frame
+            if (window.width > window.height) == sideways { return true }
+            usleep(250_000)
+        }
+        return false
+    }
+
     /// Past the moment a round lets go of taps in, a turn's being the longest (`QuizTapPause`).
     func letThePausePass() { usleep(900_000) }
 
