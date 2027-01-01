@@ -90,11 +90,12 @@ final class ManualSessionShots: ManualShotCase {
         // **`Estimated length` is not asserted.** The review screen is the routine editor, laid out
         // by ADR 0258: Name, About and Practise above the blocks, the Add row after them. The blocks
         // fill the frame from there, and the Progress section the estimate lives in is below the
-        // fold — out of the tree, not merely out of sight.
+        // fold — out of the tree, not merely out of sight. **Nor is the Add row**: a Focused session has
+        // grown long enough to push that under the fold too (2026-12-31).
         captureChromeless(app, slug: "sessions/review",
                           screen: "the generated session, under review",
                           ownedBy: ["Save"],
-                          alsoRequiring: ["Practise", "Add exercise, loop or song"])
+                          alsoRequiring: ["Practise"])
     }
 
     // MARK: - Steps

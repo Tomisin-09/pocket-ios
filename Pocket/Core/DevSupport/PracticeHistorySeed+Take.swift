@@ -48,6 +48,8 @@ extension PracticeHistorySeed {
         // A note on the seeded take, so the detail screen's note block and the row's marker glyph
         // both have something to show (ADR 0174).
         take.setNote("Second half is steadier — the first eight bars are still rushing.")
+        // Its number, which recording gives a take. Left out, it was *Take* until the app's next launch numbered it.
+        take.takeNumber = 1
         context.insert(take)
         // Two moments, so the Moments list and the strip's pins both have something to show
         // (ADR 0175). Placed inside the 47 seconds above, and far enough apart that the pins read as

@@ -56,6 +56,8 @@ extension HomeView {
         PracticeHistorySeed.seedIfNeeded(into: context)
         PracticeHistorySeed.seedGoalsIfAsked(into: context)
         PracticeHistorySeed.seedLastMonthIfAsked(into: context)
+        PracticeHistorySeed.seedArpeggioDrillIfAsked(into: context)
+        PracticeHistorySeed.seedReferenceLibraryIfAsked(into: context)
         // Put in or taken out on every UI-test launch, so the store the next test finds is known.
         NamingPieceSeed.apply(to: context)
         PhraseDrillSeed.apply(to: context)

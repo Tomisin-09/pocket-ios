@@ -258,6 +258,27 @@ final class ManualPlayerShots: ManualShotCase {
                           ownedBy: ["Snags, expanded", ScreenshotSeedText.bintaSnagLine])
     }
 
+    /// `song-player/landscape` — the player on its side, with the drawer that holds its loops and markers open (ADR 0042).
+    @MainActor
+    func testPlayerOnItsSide() {
+        let app = launchForShoot()
+        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+        openHeroSong(in: app)
+        resetSpeed(in: app)
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let menu = app.buttons["Loops and markers"]
+        XCTAssertTrue(menu.waitForExistence(timeout: Self.shootTimeout), "the player didn't turn.\n\(stepLog)")
+        awaitHittable(menu)
+        menu.tap()
+        note("turned the player on its side and opened its drawer")
+
+        captureChromeless(app, slug: "song-player/landscape", screen: "the song player on its side",
+                          ownedBy: ["Back to library", "Waveform"],
+                          alsoRequiring: ["Loops, expanded", "Play Chords", "Play Solo opener"],
+                          orBeginningWith: ["Markers,", "Snags,"])
+    }
+
     // MARK: - Navigation
 
     /// Put the speed bar back to 1.00× before a figure that names a speed or a tempo.

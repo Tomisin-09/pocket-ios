@@ -23,9 +23,6 @@ struct WaveformPracticeView: View {
     @State private var playerSize: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
-    // Landscape only: the loops/markers reference is a slide-in drawer (ADR 0042), closed by
-    // default so the waveform owns the full width; the top-bar menu button toggles it.
-    @State private var drawerOpen = false
     // Relink (ADR 0148 §6) — repairing a song whose audio can't be found, without leaving the
     // screen the player came here to use.
     @State private var relinking = false
@@ -36,7 +33,6 @@ struct WaveformPracticeView: View {
     }
 
     private var playerLayout: SongPlayerLayout { SongPlayerLayout(window: windowLayout, width: playerSize.width) }
-    private var isLandscape: Bool { playerLayout == .rail }
 
     /// A one-shot message about a relink — the failure, or the success that needs a caveat.
     struct RelinkAlert {
@@ -92,7 +88,7 @@ struct WaveformPracticeView: View {
             let layout = playerLayout
             switch layout {
             case .rail:
-                landscapeLayout(model: model)
+                SongPlayerRail(model: model, size: playerSize)
             case .phone, .stacked:
                 portraitLayout(model: model, layout: layout)
             case .columns:
@@ -145,8 +141,6 @@ struct WaveformPracticeView: View {
         // waveform + more precise A/B drag. Reverts to portrait-only on exit.
         .landscapeEnabled()
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
-        // Don't carry an open drawer across a rotation back to portrait.
-        .onChange(of: isLandscape) { _, landscape in if !landscape { drawerOpen = false } }
         // Stop a playhead scrub near the left edge from popping back to the library
         // (ADR 0030): suppress the interactive swipe-back while a finger is on the waveform.
         .background(SwipeBackGuard(disabled: model.isScrubbing))
@@ -235,14 +229,14 @@ struct WaveformPracticeView: View {
         }
     }
 
-    // MARK: - Layouts (ADR 0042, ADR 0382 D4; the iPad's columns are `PracticeColumns`)
+    // MARK: - Layouts (ADR 0042, ADR 0382 D4; a phone on its side is `SongPlayerRail`, the iPad's columns `PracticeColumns`)
 
     /// Portrait, and an iPad too narrow for columns: the cockpit (headed by the song strip) stacked over the
     /// loops/markers reference list, split by a hairline. At `.stacked` the waveform keeps its proportions,
     /// and the cockpit is sized before the list, which takes what's left.
     private func portraitLayout(model: WaveformPracticeModel, layout: SongPlayerLayout) -> some View {
         VStack(spacing: 0) {
-            PracticeCockpit(model: model, layout: layout, waveform: layout.waveform(playerSize: playerSize)) {
+            PracticeCockpit(model: model, waveform: layout.waveform(playerSize: playerSize)) {
                 SongPlayerHeader(model: model)
             }
             .padding(.horizontal, SongPlayerLayout.cockpitPadding)
@@ -254,84 +248,6 @@ struct WaveformPracticeView: View {
                 .frame(height: 1)
             PracticeReference(model: model)
         }
-    }
-
-    /// Landscape: the waveform cockpit owns the full width (headed by a compact back · title ·
-    /// menu bar); the loops/markers reference slides in as a right-edge drawer, toggled by the
-    /// menu button and closed by default so the waveform keeps the width until you need it.
-    private func landscapeLayout(model: WaveformPracticeModel) -> some View {
-        ZStack(alignment: .topTrailing) {
-            PracticeCockpit(model: model, layout: .rail, waveform: .fills) {
-                landscapeTopBar(model: model)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 20)
-            .padding(.bottom, 8)
-
-            if drawerOpen {
-                // Scrim — tap outside the drawer to dismiss it.
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                    .onTapGesture { drawerOpen = false }
-                    .transition(.opacity)
-                PracticeReference(model: model, compact: true)
-                    .frame(width: 320)
-                    .frame(maxHeight: .infinity)
-                    .background(PocketColor.background)
-                    .overlay(alignment: .leading) {
-                        Rectangle().fill(PocketColor.surfaceSubtle).frame(width: 1)
-                    }
-                    .transition(.move(edge: .trailing))
-            }
-        }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: drawerOpen)
-    }
-
-    /// Landscape top bar: a compact back chevron, the song title/artist (hold for details,
-    /// like the portrait strip), and the menu button that toggles the loops/markers drawer.
-    private func landscapeTopBar(model: WaveformPracticeModel) -> some View {
-        HStack(spacing: 14) {
-            SongPlayerBackButton()
-            SidebarRoomButton()
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text(model.song.title)
-                    .font(.futura(.headline))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(1)
-                Text(model.song.artist)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
-            }
-            .contentShape(Rectangle())
-            .onLongPressGesture(minimumDuration: 0.4) {
-                haptic(.medium)
-                model.holdTitle()
-            }
-            .gestureHintTarget(.songTitle)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint("Hold to view song details")
-            .accessibilityAction(named: "Song details") { model.holdTitle() }
-
-            Spacer(minLength: 8)
-
-            if model.song.heardShift != 0 {
-                SongShiftChip(shift: model.song.heardShift) { model.showingSongEdit = true }
-            }
-
-            Button { drawerOpen.toggle() } label: {
-                Image(systemName: "line.3.horizontal")
-                    .font(.futura(size: 17, weight: .semibold))
-                    .foregroundStyle(drawerOpen ? PocketColor.background : PocketColor.textPrimary)
-                    .frame(width: 32, height: 32)
-                    .background(Circle().fill(drawerOpen ? PocketColor.textPrimary : PocketColor.surfaceStandard))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Loops and markers")
-            .accessibilityValue(drawerOpen ? "Open" : "Closed")
-        }
-        .clearOfWindowControls()
     }
 }
 

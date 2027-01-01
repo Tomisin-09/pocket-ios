@@ -11,8 +11,9 @@ import SwiftUI
 /// explaining itself here.
 ///
 /// Placed by the layout: pinned above the reference list in portrait, directly under the transport
-/// whose Loop button beat 1 is about, and inline in the cockpit in landscape, where that list is a
-/// closed drawer. `compact` (landscape) shows only the current beat.
+/// whose Loop button beat 1 is about, and beside the waveform in landscape, where that list is a
+/// closed drawer. `compact` (landscape) shows only the current beat, and scrolls when that's taller than
+/// the waveform beside it (ADR 0437).
 ///
 /// Reads `model.starterScript`, never the playhead: the script is written only when its stage moves,
 /// so this body re-runs a handful of times a walkthrough, not at display rate (ADR 0153).
@@ -60,7 +61,7 @@ struct WalkthroughCard: View {
                 hintRow(hint)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthroughHint,
-                                                    closeLabel: hint.dismissLabel))
+                                                    closeLabel: hint.dismissLabel, scrolls: compact))
             }
         }
     }
@@ -87,18 +88,22 @@ struct WalkthroughCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(WalkthroughCardChrome())
+        .modifier(WalkthroughCardChrome(scrolls: compact))
     }
 
     // MARK: The beats (0149 amendment)
 
     private func beats(_ walkthrough: SongWalkthrough, current: SongWalkthrough.Beat) -> some View {
         VStack(alignment: .leading, spacing: compact ? 0 : 10) {
-            ForEach(compact ? [current] : SongWalkthrough.Beat.allCases) { beat in
-                if beat == current {
-                    currentRow(beat)
-                } else {
-                    otherRow(beat, done: walkthrough.completed.contains(beat))
+            if compact {
+                currentRow(current)     // not in a `ForEach`: the card's `ViewThatFits` can't have one (ADR 0437 D5)
+            } else {
+                ForEach(SongWalkthrough.Beat.allCases) { beat in
+                    if beat == current {
+                        currentRow(beat)
+                    } else {
+                        otherRow(beat, done: walkthrough.completed.contains(beat))
+                    }
                 }
             }
             if let hint = model.walkthroughHint {
@@ -108,7 +113,7 @@ struct WalkthroughCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthrough))
+        .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthrough, scrolls: compact))
     }
 
     private func currentRow(_ beat: SongWalkthrough.Beat) -> some View {
@@ -230,7 +235,7 @@ struct WalkthroughCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .modifier(WalkthroughCardChrome(wash: PocketColor.practiceCardWash,
-                                        onClose: model.dismissWalkthroughCeremony))
+                                        onClose: model.dismissWalkthroughCeremony, scrolls: compact))
     }
 }
 
@@ -280,10 +285,23 @@ private struct WalkthroughCardChrome: ViewModifier {
     var wash: Color = PocketColor.surfaceStandard
     var onClose: (() -> Void)?
     var closeLabel = "Close the guide"
+    /// Scroll what's too tall for the room it's given, with the ✕ kept where it is (`compact`).
+    var scrolls = false
 
-    func body(content: Content) -> some View {
+    @ViewBuilder func body(content: Content) -> some View {
+        if scrolls {
+            card(ViewThatFits(in: .vertical) {
+                content.padding(14)
+                ScrollView { content.padding(14) }
+            })
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        } else {
+            card(content.padding(14))
+        }
+    }
+
+    private func card(_ content: some View) -> some View {
         content
-            .padding(14)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(wash))
             .overlay(alignment: .topTrailing) {
                 if let onClose {

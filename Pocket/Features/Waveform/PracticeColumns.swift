@@ -26,7 +26,7 @@ struct PracticeColumns: View {
                 .padding(.bottom, 12)
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    PracticeCockpit(model: model, layout: .columns, waveform: waveform) { EmptyView() }
+                    PracticeCockpit(model: model, waveform: waveform) { EmptyView() }
                         .padding(.horizontal, SongPlayerLayout.cockpitPadding)
                         .padding(.bottom, listsUnder ? 0 : 12)   // under it, the lists' own top inset
                         // Sized after the lists' minimum and before the rest of their height: short of room,

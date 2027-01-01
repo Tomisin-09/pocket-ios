@@ -94,12 +94,14 @@ enum ReceivedPackSeed {
         return song
     }
 
-    /// The demo song as somebody else has it. *Low Road*, which nothing in the shoot's library is called, or for **Add these
-    /// loops?** the Slow Bend it does have: three seconds shorter, with a teacher's loops on it.
+    /// The demo song as somebody else has it. *Low Road*, which nothing in the shoot's library is, or for **Add these
+    /// loops?** the Slow Bend it does have: three seconds shorter, with a teacher's loops on it. *Low Road* has an id of its
+    /// own as well as a title: with Slow Bend's, the door says the player already has it (`SongMatch`).
     private static func shootSong(theyHave: Bool) -> Song {
         let song = Song.sample()
         guard theyHave else {
             song.title = shootRoutineSong
+            song.sourceID = "shoot-low-road"
             return song
         }
         song.duration -= 3

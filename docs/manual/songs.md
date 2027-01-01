@@ -124,7 +124,7 @@ played. They're kept against the record, so a piece named in Standard on a song 
 step down*, and reads that way if you put the song back.
 
 <!-- shot: songs/song-edit | role: screen
-     | alt: The Edit song sheet scrolled to its key picker, the Collections section and the Notes field, with Practice stats beginning below
+     | alt: The Edit song sheet scrolled to its key picker, the Pitch section and the Collections section, with Notes beginning below
      | state: seeded library, song "Slow Bend", edit sheet open, scrolled to Collections -->
 
 The song's **details** show what the app knows and what it has worked out: **Tempo**, **Speed**,
@@ -186,7 +186,7 @@ screen that says what goes and what stays before anything is sent:
 Any song can be sent this way, including one whose audio is missing, since the audio doesn't go.
 
 <!-- shot: songs/send-song | role: screen
-     | alt: Send this song for Feels, listing what goes with it and what stays with you, with Send in the top corner
+     | alt: Send this song for Feels, with Link picked over File, what goes with it and what stays with you listed, and Send in the top corner
      | state: seeded library, Feels played once, Song details ▸ Audio file ▸ Send this song… -->
 
 At the top you choose **Link**, which packs all of it inside a web address, or **File**, a small *Red

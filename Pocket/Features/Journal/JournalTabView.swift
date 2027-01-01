@@ -212,7 +212,7 @@ struct JournalTabView: View {
             if feed.sections.isEmpty { emptyState } else { list(feed) }
         }
         .navigationTitle("Journal")
-        .searchable(text: $query, prompt: "Search by song, exercise, template or date")
+        .searchable(text: $query, prompt: "Song, exercise or date")
         .toolbar {
             // ADR 0126's grammar is `ellipsis.circle` then `+`, and three bare trailing items is
             // exactly the shape it was written to stop (ADR 0155, the open toolbar question). That

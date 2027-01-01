@@ -1003,7 +1003,8 @@ takes the next free `pocket-` number when its item starts.
     tests were brought up to ADR 0258's layouts. The 25 figures that moved were looked at beside the
     old ones; three crop rects (`terms/*`) and four alt texts were corrected. Not reshot: the three
     phone figures (`reference/tuner`, `toolkit/tuner`, `song-player/landscape`, 28 Aug), and two
-    `references/library` and `references/source` figures have no shoot test yet. Built into
+    `references/library` and `references/source` figures had no shoot test then (`ManualExtraShots` takes them
+    since 2026-12-31). Built into
     `shots/figures-1.4-final/`, not yet on `uk-site`. **App Store frames: all ten still match the app**
     (the check is in the listing doc's resubmission list).
 22. `/ready-to-ship`, including `scripts/main-ui-green.sh`. **Run 2026-11-04** on 39194ef: lint, the

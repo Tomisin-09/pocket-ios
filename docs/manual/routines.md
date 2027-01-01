@@ -119,7 +119,7 @@ lengthen. Rest length is a single setting, under **Settings ▸ Routines**.
 
 <!-- shot: routines/player-block | role: screen
      | alt: A routine block in play, with the progress strip across the top marked Start and Finish and the block's own run screen beneath it
-     | state: seeded library, a routine playing, second block of four -->
+     | state: seeded library, a routine playing, its second block -->
 
 Across the top is the **progress strip**: one segment per block, marked **Start** and **Finish**, with
 **‹** to step back and **›** to skip ahead. A multi-run block shows which repeat you are on. **✕**
@@ -181,7 +181,7 @@ completion screen to carry it — the take is still saved, and you will find it 
 the drill's own takes bar.
 
 <!-- shot: routines/block-done | role: screen
-     | alt: The between-blocks screen showing Nice work, the five mastery dots, a note field with its tag chips, and the Up next card
+     | alt: The between-blocks screen showing Nice work, the five mastery dots, the tag chips and a note field, the Change the command tempo switch, and Continue
      | state: seeded library, a routine mid-session, a block just finished -->
 
 A **rest** block is a countdown with the next block named under it, and it moves on by itself.
@@ -389,7 +389,7 @@ When a block plays one of **your own loops or songs**, you choose whether the so
   person at the other end fills them in with their own material.
 
 <!-- shot: routines/send-routine | role: screen
-     | alt: Send this routine for Low Road, start to finish, with Include the songs on, a note that the audio stays, and Low Road in the Songs list
+     | alt: Send this routine for Low Road, start to finish, with Link picked over File, Include the songs on, a note that the audio stays, and Low Road in the Songs list
      | state: seeded library, the received routine Low Road, start to finish added, its share control -->
 
 Either way, the routine they receive is the same length as the one you sent.

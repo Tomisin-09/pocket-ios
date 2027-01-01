@@ -68,7 +68,7 @@ Home is the whole map. There is no tab bar — every screen in the app opens fro
 here.
 
 <!-- shot: getting-started/home | role: screen
-     | alt: The Home screen with Start today's session, the Practice and Metronome cards, and Song library, Journal and Toolkit
+     | alt: The Home screen with Start today's session, the song to jump back into, the week so far, and the Practice, Metronome, Song library and Journal cards
      | state: seeded library, Home, morning greeting -->
 
 - **Your free week ends in…** sits at the very top while the monthly plan's free week is set to
@@ -189,7 +189,7 @@ the end of it and tap **Loop** again. That span now repeats.
 <!-- shot: getting-started/loop-active | role: band
      | alt: The waveform with a loop span drawn across it and the transport showing the loop active
      | state: seeded library, Binta, a loop active and repeating
-     | crop: 0,810,1206,945 -->
+     | crop: 0,894,1206,927 -->
 
 If you would rather draw it, hold anywhere on the waveform and drag across the passage instead.
 

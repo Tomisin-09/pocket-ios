@@ -5,7 +5,7 @@
 The whole map. There is no tab bar: every screen opens from here and comes back here.
 
 <!-- shot: reference/home | role: screen
-     | alt: The Home screen with the greeting, Start today's session, Jump back in, the This week strip, and the six destination tiles in the Practice, Your stuff and Learn sections
+     | alt: The Home screen with the greeting, Start today's session, Jump back in, the This week strip, the Practice and Metronome tiles, and the Song library and Journal tiles under Your stuff
      | state: seeded library, Home, one song recently practised -->
 
 **Top bar.** A gear on the left opens [Settings](settings.md); the label is `Settings`. A green **+**
@@ -113,7 +113,7 @@ Hold a row for `Details`, `Edit` and `Delete`. There is no delete swipe here, an
 A read-only summary, with `Edit` in its toolbar.
 
 <!-- shot: reference/song-details | role: screen
-     | alt: The Song details sheet showing the title and artist with the key, tempo and length on one line and the song's speed under it, an empty About section, Practise with Map the song, and the Progress, References, Audio file and Collections rows
+     | alt: The Song details sheet showing the title and artist with the key, tempo and length on one line and the song's speed under it, an empty About section, Practise with Map the song, Exercises and Build a routine for this song, and the Progress, References and Audio file rows
      | state: seeded library, song "Feels", Details from the row hold menu -->
 
 - The title, artist, and album with its year. Under them, the key, tempo and length on one line

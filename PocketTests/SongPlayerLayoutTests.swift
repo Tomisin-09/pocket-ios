@@ -54,11 +54,12 @@ final class SongPlayerLayoutTests: XCTestCase {
         }
     }
 
-    /// What the waveform's frame resolves to: the phone's exactly 140, the rail's 120 and up, as before.
-    func testTheFramesThePhoneAlwaysHad() {
+    /// What the waveform's frame resolves to: the phone's exactly 140, as before, and the rail's whatever is left,
+    /// which was never under 120 until ADR 0437.
+    func testTheFramesAPhoneHas() {
         XCTAssertEqual(WaveformHeight.fixed(140).minimum, 140)
         XCTAssertEqual(WaveformHeight.fixed(140).maximum, 140)
-        XCTAssertEqual(WaveformHeight.fills.minimum, 120)
+        XCTAssertEqual(WaveformHeight.fills.minimum, 48)
         XCTAssertEqual(WaveformHeight.fills.maximum, .infinity)
         XCTAssertEqual(WaveformHeight.upTo(270).minimum, 140, "short of room it gives way to the phone's height")
         XCTAssertEqual(WaveformHeight.upTo(270).maximum, 270)
