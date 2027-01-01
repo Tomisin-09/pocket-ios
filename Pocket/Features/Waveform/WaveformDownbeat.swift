@@ -301,6 +301,7 @@ struct TimeBubble: View {
     var body: some View {
         Text(text)
             .font(.pocketMono(.caption2))
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // `bubbleX` keeps it off the edges by this width
             .foregroundStyle(PocketColor.textPrimary)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)

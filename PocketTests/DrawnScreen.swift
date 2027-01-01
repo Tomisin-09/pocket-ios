@@ -61,7 +61,11 @@ final class DrawnScreen {
     /// Whether what's on it is taller than it is.
     var scrolls: Bool { scrolls(window) }
 
+    /// Emptied as well as hidden. iOS holds on to the window, and with a player still in it each of its settings goes on
+    /// being watched: after a hundred of them, laying out the next one took fifteen times as long.
     func close() {
+        host.rootView = AnyView(EmptyView())
+        host.view.layoutIfNeeded()
         window.isHidden = true
         window.rootViewController = nil
     }

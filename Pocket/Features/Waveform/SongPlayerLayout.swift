@@ -12,8 +12,8 @@ import Foundation
 ///
 /// Pure (Foundation only) so the rule is unit-tested: `SongPlayerLayoutTests`.
 enum SongPlayerLayout: Equatable, Sendable {
-    /// The window is short (D2's `.short`): the phone's landscape layout, the waveform filling the height and
-    /// the loops in a drawer from the side (ADR 0042).
+    /// The window is short (D2's `.short`), or the player is (`railUnderHeight`): the phone's landscape layout, the
+    /// waveform filling the height and the loops in a drawer from the side (ADR 0042).
     case rail
     /// The phone, upright: the cockpit over the loops, a 140 pt waveform.
     case phone
@@ -29,11 +29,27 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// the sidebar hidden (1194 pt) or shown (924 pt). A starting value, to be tuned on the device.
     static let columnsFromWidth: CGFloat = 900
 
-    init(window: WindowLayout, width: CGFloat) {
+    /// Under this height of its own, a player in an iPad's window has the rail. Stacked, its rows and the first of its
+    /// loops need 538 pt while a loop's ends move, and 594 in the largest text they go to. A quarter of a 13-inch iPad is
+    /// 516 pt tall and leaves it 472, so Back was off the top there and Play near the bottom edge (ADR 0438).
+    static let railUnderHeight: CGFloat = 595
+
+    /// A player narrower than this is on a phone with its display zoomed, 320 pt wide, whose rows are made for that
+    /// (`CockpitRoom`). No iPad's window goes under 375.
+    static let zoomedUnderWidth: CGFloat = 372
+
+    init(window: WindowLayout, size: CGSize) {
+        let isShort = size.height < Self.railUnderHeight && size.width >= Self.zoomedUnderWidth
         switch window {
         case .short: self = .rail
-        case .phone: self = .phone
-        case .wideColumn, .sidebar: self = width < Self.columnsFromWidth ? .stacked : .columns
+        case .phone, .wideColumn, .sidebar:
+            if isShort {
+                self = .rail
+            } else if window == .phone {
+                self = .phone
+            } else {
+                self = size.width < Self.columnsFromWidth ? .stacked : .columns
+            }
         }
     }
 
@@ -52,8 +68,16 @@ enum SongPlayerLayout: Equatable, Sendable {
 
     // MARK: - The waveform
 
-    /// The phone's waveform height, and the least a waveform gets anywhere but the short window's rail.
+    /// The phone's waveform height, and the least an iPad's is in proportion to its width.
     static let phoneWaveformHeight: CGFloat = 140
+
+    /// What a waveform gives way to, but on the rail, when the rows round it or the first song's guide need the height
+    /// (ADR 0438). Of it, 40 pt are its marker and loop bands.
+    static let waveformMinimum: CGFloat = 96
+
+    /// The least the loops get under the rows: their panel's name and the first of them, at the standard text size. It's
+    /// what an iPhone SE has left there with a loop on, so the waveform gives nothing up for it.
+    static let loopsMinimumHeight: CGFloat = 90
 
     /// The least a waveform gets on the rail (ADR 0437). It was 120, and as the rows round it grew, Back and Play went off
     /// the screen. Its marker and loop bands take 40 pt. An iPhone 17 has 94 with a loop on and 128 without; only
@@ -91,13 +115,13 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// The waveform's height in a player of this size.
     ///
     /// At `.stacked` and `.columns` the answer is the most it takes: with less height to spare it gives up the
-    /// difference, down to the phone's 140 pt, before anything else on the screen is squeezed.
+    /// difference, down to `waveformMinimum`, before anything else on the screen is squeezed.
     func waveform(playerSize size: CGSize) -> WaveformHeight {
         switch self {
         case .rail:
             return .fills
         case .phone:
-            return .fixed(Self.phoneWaveformHeight)
+            return .between(least: Self.waveformMinimum, most: Self.phoneWaveformHeight)
         case .stacked:
             let proportional = Self.waveformHeight(forWidth: size.width - 2 * Self.cockpitPadding)
             let share = max(Self.phoneWaveformHeight, size.height * Self.stackedHeightShare)
@@ -119,8 +143,9 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// From this height of its own the player has markers and snags under the transport. In a shorter window
     /// they stay under the loops. The cockpit's rows besides the waveform measured about 300 pt (an iPad mini,
     /// 2026-12-22), and the player's header 43, so a 140 pt waveform and `listsMinimumHeight` need about 590:
-    /// the rest is for larger text. Every full-screen iPad on its side is taller; a mini is 700.
-    static let listsUnderTransportFromHeight: CGFloat = 640
+    /// the rest is for larger text, which needs 669 while the 1 is being corrected. Every full-screen iPad on its
+    /// side is taller; a mini is 700.
+    static let listsUnderTransportFromHeight: CGFloat = 670
 
     /// Whether markers and snags sit under the transport, in a player this tall. From its height and not from
     /// what the cockpit leaves, which swings by 100 pt while the window settles, on launch and on turning, and
@@ -155,19 +180,22 @@ enum SongPlayerLayout: Equatable, Sendable {
 
 /// How tall the song player's waveform is drawn (ADR 0382 D4). Pure, beside `SongPlayerLayout`.
 enum WaveformHeight: Equatable, Sendable {
-    /// Exactly this tall: the phone's 140 pt.
+    /// Exactly this tall, as in a preview.
     case fixed(CGFloat)
+    /// The phone's, upright: `most` where there's room for it, and `least` where there isn't (ADR 0438).
+    case between(least: CGFloat, most: CGFloat)
     /// The short window's rail: whatever height is left, so the transport stays at the bottom (ADR 0042).
     case fills
-    /// In proportion to its width, at most this tall, and down to the phone's height if the room runs out.
+    /// In proportion to its width, at most this tall, and down to `waveformMinimum` if the room runs out.
     case upTo(CGFloat)
 
     /// The least the waveform takes.
     var minimum: CGFloat {
         switch self {
         case .fixed(let height): height
+        case .between(let least, _): least
         case .fills: SongPlayerLayout.railWaveformMinimum
-        case .upTo: SongPlayerLayout.phoneWaveformHeight
+        case .upTo: SongPlayerLayout.waveformMinimum
         }
     }
 
@@ -181,6 +209,7 @@ enum WaveformHeight: Equatable, Sendable {
     var maximum: CGFloat {
         switch self {
         case .fixed(let height): height
+        case .between(_, let most): most
         case .fills: .infinity
         case .upTo(let height): height
         }

@@ -491,7 +491,8 @@ ones ticked, later ones dimmed — with a ✕ that ends it for good. **No Next b
 ticks on the player's action. The one ceremony (the first loop kept) takes the card's place once,
 on the Practice card wash with the moon glyph. On the starter track the transport's Loop circle carries
 a breathing ring while the song waits on a marker (still under Reduce Motion). Landscape shows the
-current beat only, beside the waveform, and the card scrolls when it's taller (ADR 0437).
+current beat only, beside the waveform, and the card scrolls when it's taller (ADR 0437). Upright it does the same where
+three don't fit: on an iPhone SE, and in larger text (ADR 0438).
 
 **Hold tips (ADR 0244).** From the opening after the walkthrough's, one hidden hold at a time is pointed
 out: the walkthrough's breathing ring (the waveform's terracotta, never hit-tested) round the control, and a tip
@@ -514,6 +515,12 @@ caption where it lives or nothing.
    the row (ADR 0013 / 0028).
 9. Markers panel (collapsible) — name + timecode; tap a row to edit
    (rename / delete).
+
+**Upright, short of room** (ADR 0438) the waveform gives way first, from 140 pt to 96, and the loops always have 90 pt,
+their name and the first row at the standard size. Text above the loops grows to xxxLarge, to xLarge with the display
+zoomed, and as far as it goes on a full-screen iPad. The loops and the markers have no limit: they scroll. A phone's guide
+stops at xxxLarge, and an iPad's where its rows do. Words go short as they do in landscape, below. While you move a loop's
+ends, its name is over its times, and only the name can be cut.
 
 In **landscape** (practice screen only, ADR 0042) the cockpit takes the full width
 — a compact back · title · ☰ top bar replaces the song strip, the speed and transport

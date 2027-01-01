@@ -68,7 +68,8 @@ final class QuizGuideUITests: UITestCase {
         XCTAssertTrue(fromMajor.isSelected)
         minor.tap()
         XCTAssertTrue(waitForLabel(caption, toBegin: "A Major"), "it reads '\(caption.label)'")
-        XCTAssertTrue(waitForLabel(caption, toBegin: "A Natural Minor"), "the notes never moved")
+        // The notes move on a clock of their own, and on a busy Mac one look at the caption can take seven seconds.
+        XCTAssertTrue(waitForLabel(caption, toBegin: "A Natural Minor", timeout: 30), "the notes never moved")
         XCTAssertTrue(pick(fromNearest), "a tap on Nearest scale didn't pick it")
         XCTAssertTrue(waitForLabel(caption, toBegin: "A Dorian"), "it reads '\(caption.label)'")
         XCTAssertTrue(reads(caption).contains("F goes up a fret to F♯"), caption.label)
@@ -149,8 +150,9 @@ final class QuizGuideUITests: UITestCase {
     }
 
     @MainActor
-    private func waitForLabel(_ element: XCUIElement, toBegin words: String) -> Bool {
+    private func waitForLabel(_ element: XCUIElement, toBegin words: String,
+                              timeout: TimeInterval = uiTimeout) -> Bool {
         let begins = expectation(for: NSPredicate(format: "label BEGINSWITH %@", words), evaluatedWith: element)
-        return XCTWaiter().wait(for: [begins], timeout: Self.uiTimeout) == .completed
+        return XCTWaiter().wait(for: [begins], timeout: timeout) == .completed
     }
 }
