@@ -1,8 +1,7 @@
 import Foundation
 
-/// Looking for a three-note shape on the neck that can be in more than one place (ADR 0434 D2): a triad in one inversion
-/// is an octave along the same strings, and a wide enough spot has two shapes of one chord. The first note tapped picks
-/// the place, and the rest are looked for there.
+/// Looking for a three-note shape on the neck (ADR 0434), which can be in more than one place: a wide enough spot has two
+/// shapes of one chord. The first note tapped picks the place, and the rest are looked for there.
 struct ShapeHunt: Equatable, Sendable {
     /// Everywhere the shape can be, each low string to high.
     let places: [[NeckSpot]]

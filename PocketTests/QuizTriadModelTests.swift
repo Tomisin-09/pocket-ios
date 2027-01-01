@@ -24,23 +24,22 @@ final class QuizTriadModelTests: XCTestCase {
 
     // MARK: - Triads, to find
 
-    /// G's 2nd inversion on the D, G and B: the open strings, or the 12th fret.
+    /// G's 2nd inversion on the D, G and B: the open strings, and it's also at the 12th fret.
     private var open: [NeckSpot] { spots([0, 0, 0], on: .dgb) }
     private var twelfth: [NeckSpot] { spots([12, 12, 12], on: .dgb) }
     private var triad: TriadQuestion { TriadQuestion(root: 7, isMinor: false, notes: open, asksFor: .find) }
 
-    func testATriadIsRightWhereverItsFoundAndInAnyOrder() {
-        XCTAssertEqual(triad.places, [open, twelfth])
-        for place in triad.places {
+    /// Asked at either of its places, it's found there.
+    func testATriadIsFoundInAnyOrder() {
+        for place in [open, twelfth] {
             for order in [place, place.reversed()] {
-                let model = round(.triads(triad))
+                let model = round(.triads(TriadQuestion(root: 7, isMinor: false, notes: place, asksFor: .find)))
                 for note in order {
                     XCTAssertFalse(model.isAnswered)
                     XCTAssertEqual(phrases(model) { model.tap(note) }, 1, "every tap is heard once")
                 }
                 XCTAssertTrue(model.isAnswered)
                 XCTAssertTrue(model.wasRight)
-                XCTAssertEqual(model.shown(triad).notes, place, "the answer is where it was found")
             }
         }
     }
@@ -66,18 +65,13 @@ final class QuizTriadModelTests: XCTestCase {
         XCTAssertTrue(model.wasRight, "answered once")
     }
 
-    /// Given up, it's finished where it was begun. With nothing found, it's in its lowest place.
-    func testShowTheRestShowsTheShapeWhereItWasBegun() {
-        let begun = round(.triads(triad))
-        begun.tap(twelfth[1])
-        begun.showTheRest()
-        XCTAssertTrue(begun.isAnswered)
-        XCTAssertFalse(begun.wasRight)
-        XCTAssertEqual(begun.found, [twelfth[1]], "what was found stays found")
-        XCTAssertEqual(begun.shown(triad).notes, twelfth)
-        let untouched = round(.triads(triad))
-        untouched.showTheRest()
-        XCTAssertEqual(untouched.shown(triad).notes, open)
+    func testShowTheRestGivesUpAndWhatWasFoundStaysFound() {
+        let model = round(.triads(triad))
+        model.tap(open[1])
+        model.showTheRest()
+        XCTAssertTrue(model.isAnswered)
+        XCTAssertFalse(model.wasRight)
+        XCTAssertEqual(model.found, [open[1]])
     }
 
     func testEachWayTakesOnlyItsOwnAnswer() {

@@ -5,18 +5,12 @@ import Foundation
 extension QuizRoundModel {
     // MARK: - Triads, to find
 
-    /// The triad where the answer shows it: where it was found, or, given up, the place begun or the lowest.
-    func shown(_ asked: TriadQuestion) -> TriadQuestion {
-        guard asked.asksFor == .find else { return asked }
-        return asked.at(ShapeHunt(places: asked.places, found: found).left.first ?? asked.notes)
-    }
-
     /// A fret tapped plays its note. One of the shape's is found, and any other fret of its three strings is struck, the
     /// chord's own notes too where they'd make another inversion. The last one found answers, right where none was struck.
     func find(_ spot: NeckSpot, in asked: TriadQuestion) {
         let note = GuitarPhrase.note(asked.neck.played(spot))
         guard !isAnswered, asked.asksFor == .find, asked.light.contains(spot) else { return play(note) }
-        switch ShapeHunt(places: asked.places, found: found).look(at: spot) {
+        switch ShapeHunt(places: [asked.notes], found: found).look(at: spot) {
         case .heard: play(note)
         case .wrong:
             if !strays.contains(spot) { strays.append(spot) }

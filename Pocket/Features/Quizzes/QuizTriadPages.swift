@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Triads the other way round (ADR 0434 D1): the chord and its inversion are named, and the player finds the three notes on
 /// the strings lit. Each note found lights green with its part in the chord, and any other fret on those strings is struck.
-/// Anywhere the shape can be played up to the 12th fret counts (D2).
+/// The neck shows seven frets with the shape somewhere on them, and the same ones with the answer (D2).
 struct FindTheTriadPage: View {
     let model: QuizRoundModel
     let question: TriadQuestion
@@ -11,16 +11,14 @@ struct FindTheTriadPage: View {
     @Environment(\.modelContext) private var context
 
     private var neck: QuizNeck { question.neck }
-    /// The shape where the answer shows it.
-    private var shown: TriadQuestion { model.shown(question) }
 
     var body: some View {
-        let light = question.light
+        let light = question.light, frets = question.frets
         QuizPage(header: QuizQuestionHeader(quiz: .triads, isBack: isBack,
                                             title: QuizCopy.findTitle(question, preference: model.spelling),
                                             sub: QuizCopy.onStrings(question.strings, neck: neck)),
                  waitsOnTheNeck: !model.isAnswered) {
-            QuizNeckView(neck: neck, frets: QuizNeck.frets, metrics: .fitted(QuizNeck.frets), dots: dots,
+            QuizNeckView(neck: neck, frets: frets, metrics: .fitted(frets), dots: dots,
                          muted: Set(neck.strings).subtracting(light.strings), light: model.isAnswered ? nil : light,
                          onTap: { model.tap($0) },
                          answering: model.isAnswered ? nil
@@ -34,7 +32,7 @@ struct FindTheTriadPage: View {
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
                                next: { model.next(in: context, pageMoved: $0) },
                                extra: {
-                                   QuizToneTiles(tiles: shown.tiles(preference: model.spelling),
+                                   QuizToneTiles(tiles: question.tiles(preference: model.spelling),
                                                  caption: QuizCopy.lowToHigh, play: { model.hearTile($0) })
                                })
                     .padding(.horizontal, 16)
@@ -46,16 +44,13 @@ struct FindTheTriadPage: View {
     }
 
     private var also: [QuizLine] {
-        QuizCopy.alsoLine(question, shown: shown.notes).map { [QuizLine(text: $0, tone: .secondary)] } ?? []
+        QuizCopy.alsoLine(question).map { [QuizLine(text: $0, tone: .secondary)] } ?? []
     }
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {
         var dots: [NeckSpot: QuizNeckView.Dot] = [:]
         if model.isAnswered {
-            for place in question.places where place != shown.notes {
-                for spot in place { dots[spot] = dot(spot, .left, "also here") }
-            }
-            for (index, spot) in shown.notes.enumerated() {
+            for (index, spot) in question.notes.enumerated() {
                 let isFound = model.found.contains(spot)
                 dots[spot] = dot(spot, isFound ? .answer : .another,
                                  (isFound ? "found" : "not found") + (index == 0 ? ", lowest" : ""))

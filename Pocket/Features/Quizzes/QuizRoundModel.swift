@@ -128,12 +128,12 @@ final class QuizRoundModel {
         }
     }
 
-    /// The answer's sound. A shape the player found plays where they found it.
+    /// The answer's sound. Stay in position's chords play where the player found them.
     private func playAnswer(_ question: QuizQuestion) {
-        switch question {
-        case .triads(let asked): play(shown(asked).sound)
-        case .stayInPosition(let asked): play(asked.sound(of: stay?.all ?? []), chords: Array(asked.steps.indices))
-        default: play(question.sound, chords: chords(of: question))
+        if case .stayInPosition(let asked) = question {
+            play(asked.sound(of: stay?.all ?? []), chords: Array(asked.steps.indices))
+        } else {
+            play(question.sound, chords: chords(of: question))
         }
     }
 
@@ -145,12 +145,8 @@ final class QuizRoundModel {
 
     /// A tile under an answer (Triads and the chord-tone quizzes): the chord, then that tile's note.
     func hearTile(_ index: Int) {
-        guard takesTaps, isAnswered, let question else { return }
-        if case .triads(let asked) = question {
-            if let phrase = shown(asked).sound(ofNote: index) { play(phrase) }
-        } else if let phrase = question.tileSound(index) {
-            play(phrase)
-        }
+        guard takesTaps, isAnswered, let phrase = question?.tileSound(index) else { return }
+        play(phrase)
     }
 
     private func yours(_ question: QuizQuestion) -> GuitarPhrase? {

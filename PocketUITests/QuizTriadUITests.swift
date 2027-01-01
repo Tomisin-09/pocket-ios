@@ -6,7 +6,8 @@ final class QuizTriadUITests: UITestCase {
 
     /// *Find it* for minor chords on one set of strings, picked on the sheet and said on the row, and every chord asked is a minor
     /// one. A fret that isn't in the shape is struck and counts for nothing, the three that are answer, and the question's a miss. One
-    /// found without a wrong tap is right, and *Show the rest* gives the shape up.
+    /// found without a wrong tap is right, and *Show the rest* gives the shape up. The neck shows seven frets, as wide as a finger and
+    /// the same ones with the answer, on its side too.
     @MainActor
     func testATriadIsFoundNoteByNote() throws {
         let app = launchApp()
@@ -30,33 +31,43 @@ final class QuizTriadUITests: UITestCase {
         let found = app.staticTexts[UITestHooks.quizFound], title = app.staticTexts[UITestHooks.quizTitle]
         XCTAssertTrue(app.staticTexts["On the D, G and B strings"].exists, "it doesn't say which strings")
         XCTAssertTrue(waitForLabel("Found 0 of 3", on: found), "it counts '\(found.label)'")
-        var triad = try XCTUnwrap(Triad(asked: title.label), "it asks '\(title.label)'")
-        XCTAssertTrue(triad.isMinor, "Minor only, and it asks '\(title.label)'")
-        var shape = try XCTUnwrap(shapes(of: triad, on: Self.dgb, frets: 0...12).first, "no \(triad.name) to find")
-        let outside = try XCTUnwrap((1...11).first { !triad.pitches.contains((Self.dgb[0].open + $0) % 12) })
+        let asked = try minorTriadAsked(app)
+        XCTAssertEqual(asked.frets.count, 7)
+        let outside = try XCTUnwrap(asked.frets.first { !asked.triad.pitches.contains((Self.dgb[0].open + $0) % 12) })
         fret(outside, on: "D", in: app).tap()
         XCTAssertTrue(noteOnTheNeck(ending: "not in the shape", in: app).waitForExistence(timeout: Self.uiTimeout),
                       "it isn't struck")
         XCTAssertEqual(found.label, "Found 0 of 3")
-        tap(shape, on: Self.dgb, counting: found, in: app)
+        tap(asked.shape, on: Self.dgb, counting: found, in: app)
         XCTAssertEqual(headline(app), "Wrong, Here's \(title.label.dropFirst("Find ".count))", "one was struck")
         XCTAssertTrue(app.buttons[UITestHooks.quizTile(2)].exists, "its notes have no tiles")
+        XCTAssertEqual(try fretsShown(app), asked.frets, "the answer shows other frets")
         next(app, after: 1)
 
-        triad = try XCTUnwrap(Triad(asked: title.label), "it asks '\(title.label)'")
-        XCTAssertTrue(triad.isMinor, "Minor only, and it asks '\(title.label)'")
-        shape = try XCTUnwrap(shapes(of: triad, on: Self.dgb, frets: 0...12).last)
-        tap(shape, on: Self.dgb, counting: found, in: app)
-        let named = String(title.label.dropFirst("Find ".count))
-        XCTAssertEqual(headline(app), "Right, \(named)")
+        try findOneOnItsSide(app)
         next(app, after: 2)
+        app.buttons[UITestHooks.quizFullScreen].tap()
+        XCTAssertTrue(waitForSideways(false, app), "the round didn't turn back")
 
-        XCTAssertEqual(Triad(asked: title.label)?.isMinor, true, "Minor only, and it asks '\(title.label)'")
+        _ = try minorTriadAsked(app)
         app.buttons[UITestHooks.quizShowTheRest].tap()
         XCTAssertTrue(app.buttons[UITestHooks.quizNext].waitForExistence(timeout: Self.uiTimeout),
                       "Show the rest didn't answer")
         XCTAssertTrue(noteOnTheNeck(ending: "not found", in: app).exists, "the shape doesn't show")
         app.buttons[UITestHooks.quizEndRound].tap()
+    }
+
+    /// One found without a wrong tap, the round turned on its side for it. The answer takes nearly half the page there, and the
+    /// neck beside it has the same frets, still wide enough for a finger.
+    @MainActor
+    private func findOneOnItsSide(_ app: XCUIApplication) throws {
+        app.buttons[UITestHooks.quizFullScreen].tap()
+        XCTAssertTrue(waitForSideways(true, app), "the round didn't turn")
+        let asked = try minorTriadAsked(app)
+        let named = app.staticTexts[UITestHooks.quizTitle].label.dropFirst("Find ".count)
+        tap(asked.shape, on: Self.dgb, counting: app.staticTexts[UITestHooks.quizFound], in: app)
+        XCTAssertEqual(headline(app), "Right, \(named)")
+        XCTAssertEqual(try fretsShown(app), asked.frets, "the answer shows other frets")
     }
 
     /// *Stay in position* in one spot, moved up a fret on the sheet and said on the row. Every chord is found in the spot its question
@@ -185,6 +196,33 @@ final class QuizTriadUITests: UITestCase {
     }
 
     // MARK: - On the screen
+
+    /// A question of *Find it* on the D, G and B: the triad, the frets shown, and its shape on them.
+    private struct Asked {
+        let triad: Triad, frets: ClosedRange<Int>, shape: [Int]
+    }
+
+    /// The question showing, which has to be for a minor chord.
+    @MainActor
+    private func minorTriadAsked(_ app: XCUIApplication) throws -> Asked {
+        let title = app.staticTexts[UITestHooks.quizTitle].label
+        let triad = try XCTUnwrap(Triad(asked: title), "it asks '\(title)'")
+        XCTAssertTrue(triad.isMinor, "Minor only, and it asks '\(title)'")
+        let frets = try fretsShown(app)
+        let shape = try XCTUnwrap(shapes(of: triad, on: Self.dgb, frets: frets).first, "no \(triad.name) on \(frets)")
+        return Asked(triad: triad, frets: frets, shape: shape)
+    }
+
+    /// The frets the neck shows, read off the D string. They share its width evenly, and each has to be as wide as a finger: Apple asks
+    /// for 44 points.
+    @MainActor
+    private func fretsShown(_ app: XCUIApplication) throws -> ClosedRange<Int> {
+        let shown = (0...12).filter { fret($0, on: "D", in: app).exists }
+        let first = try XCTUnwrap(shown.first, "the D string has no frets"), last = try XCTUnwrap(shown.last)
+        XCTAssertEqual(shown, Array(first...last), "some are missing")
+        XCTAssertGreaterThanOrEqual(fret(last, on: "D", in: app).frame.width, 44, "frets \(first)-\(last) are narrow")
+        return first...last
+    }
 
     /// The three notes of a shape, each counted as it's found, and the last one answering.
     @MainActor

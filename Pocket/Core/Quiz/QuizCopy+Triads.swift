@@ -58,9 +58,10 @@ extension QuizCopy {
         right ? capitalised(named(triad, preference: preference)) : "Here's \(named(triad, preference: preference))"
     }
 
-    /// Under an answer that's on the neck twice: "It's also at fret 12.", "It's also on the open strings."
-    static func alsoLine(_ triad: TriadQuestion, shown: [NeckSpot]) -> String? {
-        guard let other = triad.places.first(where: { $0 != shown }), let lowest = other.map(\.fret).min() else {
+    /// Under an answer that's on the neck twice, for the one that isn't shown: "It's also up at fret 12.", "It's also on the
+    /// open strings."
+    static func alsoLine(_ triad: TriadQuestion) -> String? {
+        guard let other = triad.places.first(where: { $0 != triad.notes }), let lowest = other.map(\.fret).min() else {
             return nil
         }
         let isOpen = other.allSatisfy { $0.fret == 0 }

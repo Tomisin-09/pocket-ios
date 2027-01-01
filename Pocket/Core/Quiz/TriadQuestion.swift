@@ -18,7 +18,7 @@ struct TriadQuestion: Equatable, Sendable {
     /// The chord's root, as a pitch class.
     let root: Int
     let isMinor: Bool
-    /// The three notes, low string to high. To find, they're the lowest place it can be played.
+    /// The three notes, low string to high: shown, or there to be found.
     let notes: [NeckSpot]
     /// The neck it was asked on: a bass player's has four strings (D12).
     var instrument: Instrument = .guitar
@@ -62,22 +62,27 @@ struct TriadQuestion: Equatable, Sendable {
 
     // MARK: - To find (ADR 0434 D1, D2)
 
-    /// The same question with its notes at another of its places, for an answer found there.
-    func at(_ place: [NeckSpot]) -> TriadQuestion {
-        TriadQuestion(root: root, isMinor: isMinor, notes: place, instrument: instrument, asksFor: asksFor)
-    }
-
     /// The strings it's on.
     var strings: TriadStrings { .of(notes, on: neck) ?? .adg }
 
-    /// Everywhere it can be found up to the 12th fret, the lowest first: this inversion on these strings, which is there
-    /// twice where the open strings have it.
+    /// The stretches of neck a triad is looked for on, each the seven frets other puzzles show: the middle wherever it has the
+    /// whole shape, and otherwise the end of the neck the shape's at. They're the same three whatever is asked, since a neck
+    /// centred on its shape would say where it is.
+    static let stretches = [3...9, 0...6, 6...12]
+
+    /// The frets shown to find it on, and with its answer.
+    var frets: ClosedRange<Int> {
+        Self.stretches.first { stretch in notes.allSatisfy { stretch.contains($0.fret) } } ?? QuizNeck.frets
+    }
+
+    /// Where the answer can be: any fret shown of its three strings.
+    var light: QuizNeckLight { QuizNeckLight(strings: Set(notes.map(\.string)), frets: Set(frets)) }
+
+    /// Everywhere it can be played up to the 12th fret, the lowest first: this inversion on these strings, which is there twice
+    /// where the open strings have it. No stretch shows both.
     var places: [[NeckSpot]] {
         Self.places(root: root, isMinor: isMinor, inversion: inversion, on: strings, neck: neck)
     }
-
-    /// Where the answer can be: any fret of its three strings.
-    var light: QuizNeckLight { QuizNeckLight(strings: Set(notes.map(\.string)), frets: Set(QuizNeck.frets)) }
 
     /// A triad's places in one inversion on three strings, the lowest first. A few have none: they'd need the 13th fret, or a
     /// note below the nut, and are never asked.
@@ -107,8 +112,8 @@ struct TriadQuestion: Equatable, Sendable {
             let root = Int.random(in: 0...11, using: &generator)
             let minor = kinds.minors.randomElement(using: &generator) ?? false
             let inversion = Inversion.allCases.randomElement(using: &generator) ?? .root
-            let places = places(root: root, isMinor: minor, inversion: inversion, on: set, neck: neck)
-            guard let notes = way == .find ? places.first : places.randomElement(using: &generator) else { continue }
+            guard let notes = places(root: root, isMinor: minor, inversion: inversion, on: set, neck: neck)
+                .randomElement(using: &generator) else { continue }
             let made = TriadQuestion(root: root, isMinor: minor, notes: notes, instrument: instrument, asksFor: way)
             guard asked.last.map({ !made.isTheSameTriad(as: $0) }) ?? true else { continue }
             last = made

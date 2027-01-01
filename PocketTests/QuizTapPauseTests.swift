@@ -31,7 +31,7 @@ final class QuizTapPauseTests: XCTestCase {
         case .findTheNote(let asked): model.tap(asked.spot ?? asked.places[0])
         case .twoNotes(let asked) where asked.ask == .whichInterval: model.choose(asked.interval)
         case .twoNotes(let asked): model.tap(asked.target)
-        case .triads(let asked) where asked.asksFor == .find: model.tap(asked.places[0][0])
+        case .triads(let asked) where asked.asksFor == .find: model.tap(asked.notes[0])
         case .triads(let asked): model.choose(asked.inversion)
         case .stayInPosition(let asked): model.tap(asked.places(of: 0)[0][0])
         case .hearTheGap(let asked): model.choose(asked.interval)

@@ -173,16 +173,6 @@ final class QuizNeckUITests: UITestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
     }
 
-    @MainActor
-    private func waitForSideways(_ sideways: Bool, _ app: XCUIApplication) -> Bool {
-        for _ in 0..<40 {
-            let window = app.windows.firstMatch.frame
-            if (window.width > window.height) == sideways { return true }
-            usleep(250_000)
-        }
-        return false
-    }
-
     /// A screenshot kept with the result, to look at what the test walked through.
     @MainActor
     private func keep(_ app: XCUIApplication, _ name: String) {
