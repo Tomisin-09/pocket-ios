@@ -122,7 +122,7 @@ struct WaveformView: View {
     /// component previews/call sites that don't care opt out for free.
     var onTouchBegan: () -> Void = {}
     var onTouchEnded: () -> Void = {}
-    /// How tall it's drawn: the phone's fixed 140 pt; the short window's leftover height, so the transport
+    /// How tall it's drawn: the phone's 140 pt, where there's room; the short window's leftover height, so the transport
     /// still pins to the bottom (ADR 0042); or in proportion to its width on a wider screen (ADR 0382 D4).
     /// The canvas is geometry-driven, so it adapts for free: more width is more bars at the same spacing.
     var height: WaveformHeight = .fixed(SongPlayerLayout.phoneWaveformHeight)

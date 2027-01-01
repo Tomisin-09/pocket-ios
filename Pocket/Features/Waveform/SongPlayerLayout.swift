@@ -15,7 +15,7 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// The window is short (D2's `.short`), or the player is (`railUnderHeight`): the phone's landscape layout, the
     /// waveform filling the height and the loops in a drawer from the side (ADR 0042).
     case rail
-    /// The phone, upright: the cockpit over the loops, a 140 pt waveform.
+    /// The phone, upright: the cockpit over the loops, a waveform of 140 pt or what there's room for.
     case phone
     /// Wider than a phone but under `columnsFromWidth`: the phone's stack, with a waveform kept in proportion
     /// to its width (`waveformHeight`). An 11-inch iPad upright.

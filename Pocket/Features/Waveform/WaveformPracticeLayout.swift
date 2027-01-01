@@ -160,7 +160,7 @@ private struct PracticeTimeline: View {
                          height: waveform,
                          showsMarkerLabels: markerLabelsVisible)
             // Short of room, a proportional waveform gives up height before anything else is squeezed:
-            // it is sized first, from 140 pt up to its proportion, and the rest share what's left.
+            // it is sized first, from its minimum up to its proportion, and the rest share what's left.
             .layoutPriority(waveform.isProportional ? 1 : 0)
         TimeRuler(start: model.viewport.start * model.duration,
                   end: model.viewport.end * model.duration, ticks: rulerSpaces)
