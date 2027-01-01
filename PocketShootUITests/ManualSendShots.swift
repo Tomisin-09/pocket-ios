@@ -77,8 +77,11 @@ final class ManualSendShots: ManualShotCase {
     /// `routines/receive-routine` · `routines/send-routine` — **Add this routine?** with its Songs list,
     /// then, once added, the routine's own **Send this routine** with *Include the songs* on. One test:
     /// the second is of what the first lands.
+    ///
+    /// **Its name puts it after `testReceiveSong`.** XCTest goes by name, and this one lands *Low Road*, which that
+    /// figure needs the library not to have.
     @MainActor
-    func testReceiveAndSendRoutine() {
+    func testRoutineReceivedAndSent() {
         let app = seededThenRelaunched(with: UITestHooks.receiveRoutinePackArgument)
         let preview = app.navigationBars["Add this routine?"]
         XCTAssertTrue(preview.waitForExistence(timeout: Self.shootTimeout),

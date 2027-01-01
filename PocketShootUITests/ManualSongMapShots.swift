@@ -72,8 +72,9 @@ final class ManualSongMapShots: ManualShotCase {
 
         let fret = app.segmentedControls.buttons["Fret & string"]
         tap(name, labelled: "Name the notes", revealing: fret, called: "Name the notes")
+        // It opens on the first note with no name, the sixth, and the strip keeps that one in the middle, so the first is off it.
         capture(app, slug: "reference/name-the-notes", assertingOnScreen: "Name the notes",
-                alsoRequiring: ["naming.chip.0"])
+                alsoRequiring: ["Note 6 of 8", "naming.chip.5"])
 
         let ear = app.segmentedControls.buttons["By ear"]
         ear.tap()
@@ -81,7 +82,7 @@ final class ManualSongMapShots: ManualShotCase {
         let onEar = expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: ear)
         wait(for: [onEar], timeout: Self.shootTimeout)
         capture(app, slug: "reference/name-by-ear", assertingOnScreen: "Name the notes",
-                alsoRequiring: ["naming.chip.0"])
+                alsoRequiring: ["Note 6 of 8", "naming.chip.5"])
 
         app.navigationBars["Name the notes"].buttons["Cancel"].tap()
         note("cancelled Name the notes")

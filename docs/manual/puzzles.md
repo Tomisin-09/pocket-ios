@@ -7,7 +7,7 @@ play: nothing here listens to you, and nothing you play is judged.
 Reach it from **Puzzles** on Home, beside **Toolkit**.
 
 <!-- shot: puzzles/list | role: screen
-     | alt: The Puzzles list in its four groups, Name the note picked, with Mix at the top and Questions and Start at the foot
+     | alt: The Puzzles list with Name the note picked and the Fretboard and Intervals groups in view, Mix at the top, and Questions, a stopwatch and Start at the foot
      | state: Home ▸ Puzzles after a launch, Name the note picked, 15 questions -->
 
 ## The list
@@ -88,9 +88,10 @@ back arrow returns you to where you were. A guide has three parts:
 
 Nothing in a guide is asked or counted. **Name the note**'s is free, and the others come with their puzzles.
 
-<!-- shot: puzzles/guide | role: screen
+<!-- shot: puzzles/guide | role: panel
      | alt: Two notes' guide, a major 6th above a root on the low E string shown on the neck, with the twelve intervals to tap
-     | state: Home ▸ Puzzles, the arrow on Two notes, its ⓘ, scrolled to See every interval -->
+     | state: Home ▸ Puzzles, the arrow on Two notes, its ⓘ, scrolled to See every interval
+     | crop: 0,545,1206,1790 -->
 
 ### Notes, frets and strings
 
@@ -288,7 +289,7 @@ follow the puzzles rather than being chosen. **Create** adds it to your exercise
 makes an exercise, so it needs the plan, as **New exercise** does.
 
 <!-- shot: puzzles/new-puzzles | role: screen
-     | alt: New puzzles, named Two notes, with its puzzle, Change puzzles, Questions and Works on
+     | alt: New puzzles, named Two notes, with its puzzle, Change puzzles, Questions, Time the round and Works on
      | state: Home ▸ Puzzles, Two notes picked, Save as exercise -->
 
 ### Playing it

@@ -102,7 +102,7 @@ final class ManualShotsUITests: ManualShotCase {
         // Gated on the strip's role above, not on the keep-span readout: that sits below the
         // transport and can be under the fold on a short device, which is a framing question for
         // whoever crops the figure rather than evidence the app is in the wrong state.
-        capture(app, slug: "journal/take-trim", assertingOnScreen: "Take")
+        capture(app, slug: "journal/take-trim", assertingOnScreen: "Take 1")
     }
 
     /// `journal/take-moments` — the pins on the strip and the Moments list beneath (ADR 0175).

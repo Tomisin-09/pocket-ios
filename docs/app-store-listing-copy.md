@@ -746,7 +746,7 @@ and the words are Tomisin's to settle.
 | # | Verb | Headline | Capture (test) |
 |---|---|---|---|
 | 1 | WORK IT OUT | Loop the bar you can't play. Slow it down. | `AppStoreShots.testWorkItOut` |
-| 2 | BUILD IT UP | Every drill runs against a click. | `AppStoreShots.testBuildItUpArpeggio` |
+| 2 | BUILD IT UP | Every drill runs against a click. | `IPadAppStoreShots.testBuildItUp` |
 | 3 | RUN IT | Line up the hard parts. Press play. | `IPadAppStoreShots.testRunItPlaying` |
 | 4 | BUILD IT UP | Drums and chords, in with the click. | `IPadAppStoreShots.testTheBand` |
 | 5 | KEEP IT | See the days you played. Never a score. | `IPadAppStoreShots.testKeepIt` |
@@ -754,17 +754,19 @@ and the words are Tomisin's to settle.
 
 **To shoot them**, on a 13-inch iPad simulator, by its id (`xcrun simctl list devices available`), since two can share a name:
 
-1. `POCKET_SIM=<id> POCKET_SHOT_OUT=build/shots-ipad POCKET_SHOOT_ONLY="AppStoreShots/testWorkItOut IPadAppStoreShots" ./scripts/shoot-manual.sh`
-   The pictures land in `build/shots-ipad/export/`, named in its `manifest.json`. Copy them out: the next run empties it. *No images
+1. Two runs, because Home says when something was last practised, so it's shot before anything is:
+   `POCKET_SIM=<id> POCKET_SHOT_OUT=build/shots-ipad-home POCKET_SHOOT_ONLY=IPadAppStoreShots/testHome ./scripts/shoot-manual.sh`,
+   then the same with `POCKET_SHOT_OUT=build/shots-ipad` and `POCKET_SHOOT_ONLY="AppStoreShots/testWorkItOut
+   IPadAppStoreShots/testBuildItUp IPadAppStoreShots/testRunItPlaying IPadAppStoreShots/testTheBand IPadAppStoreShots/testKeepIt"`.
+   The pictures land in each folder's `export/`, named in its `manifest.json`. Copy them out: the next run empties it. *No images
    filed* is right here, because no page of the manual has them.
-2. The same with `POCKET_SHOOT_ONLY=AppStoreShots/testBuildItUpArpeggio`, in a run of its own: it writes a drill.
-3. A `frames.json` with the captures and the words above, then `swift scripts/appstore-frames.swift frames.json <out>`. It knows an
+2. A `frames.json` with the captures and the words above, then `swift scripts/appstore-frames.swift frames.json <out>`. It knows an
    iPad's capture by its shape and writes `<out>/ipad-13/`. Non-breaking spaces (`\u00a0`) keep *Press play.*, *in with the click.*
    and *Never a score.* together. Without them each of those headlines leaves its last words alone on a line.
 
-*Tried on 2026-12-26*, on an iPad Pro 13-inch (M5) with iOS 26.5: all six come out whole, at 2752×2064. **One thing to put right first:**
-iPadOS 26 draws a small arc in the bottom right corner of each, the handle for resizing a window. *Settings ▸ Multitasking & Gestures ▸
-Full Screen Apps*, on the simulator, should take it away. That hasn't been tried.
+*Tried on 2026-12-26*, on an iPad Pro 13-inch (M5) with iOS 26.5: all six come out whole, at 2752×2064. iPadOS 26 drew
+a small arc in the bottom right corner of each, the handle for resizing a window. Since 2026-12-31 the script turns windows off on an
+iPad before it shoots, and the corner is clean.
 
 **Words that stop being true with 1.7**, in this file and in App Store Connect:
 
@@ -885,8 +887,8 @@ frames' verb and glow went with them. Shot on main at 2f4719f, the 1.4.1 (11) cu
 | 10 | YOUR METHOD | Your songs, drills and routines, in one place. | `reference/home` |
 
 **To shoot them again:**
-1. `POCKET_SIM="iPhone 17 Pro Max" POCKET_SHOT_OUT=build/shots-appstore POCKET_SHOOT_ONLY=AppStoreShots ./scripts/shoot-manual.sh`
-   for frames 1, 3 and 9. Their images land in `build/shots-appstore/export/`, named in its `manifest.json`.
+1. `POCKET_SIM="iPhone 17 Pro Max" POCKET_SHOT_OUT=build/shots-appstore POCKET_SHOOT_ONLY="AppStoreShots/testWorkItOut
+   AppStoreShots/testRunIt AppStoreShots/testKeepItLog" ./scripts/shoot-manual.sh` for frames 1, 3 and 9. Their images land in `build/shots-appstore/export/`, named in its `manifest.json`.
 2. `POCKET_SIM="iPhone 17 Pro Max" POCKET_SHOT_OUT=build/shots-appstore-manual POCKET_SHOOT_PASS="base player exercises map" ./scripts/shoot-manual.sh`
    for the rest (`filed-partial/`).
 3. Copy the ten captures into the set's `captures/`, then

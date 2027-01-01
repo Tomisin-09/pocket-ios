@@ -36,7 +36,7 @@ extension ManualShotCase {
                          maxSwipes: Int = 10,
                          file: StaticString = #filePath, line: UInt = #line) {
         _ = element.waitForExistence(timeout: Self.shootTimeout)
-        let window = app.windows.firstMatch.frame
+        let window = edges(of: app)
 
         for pass in 0...maxSwipes {
             let frame = element.exists ? element.frame : .zero
@@ -99,40 +99,6 @@ extension ManualShotCase {
             \(stepLog)
             """, file: file, line: line)
         return row
-    }
-
-    /// Is this element in the **photograph** — not merely in the accessibility tree?
-    ///
-    /// `exists` was the original check here, and it is not the same question. A scrolled-away section
-    /// stays in the tree at its true offset, so an element metres above the top of the screen reports
-    /// `exists == true` for as long as its scroll view holds it. `journal/progress` was shot that way
-    /// and passed: the run asserted `THIS WEEK`, the tree agreed, and the image that came back showed
-    /// This month and All-time with This week nowhere in it. A green run, a clean picture, the wrong
-    /// figure — which is the one failure this whole file is written against, arriving through the
-    /// assertion meant to prevent it.
-    ///
-    /// Full containment, not intersection: a section sliced by the edge of the frame is not a section
-    /// the reader can see, and half a bar chart in a manual is worse than a missing one.
-    ///
-    /// Occlusion is a separate problem this cannot see — the navigation bar is translucent and draws
-    /// over content that is legitimately inside the window. That is a matter of how a figure is
-    /// composed rather than what is asserted about it, and is handled by not scrolling a header under
-    /// the bar in the first place.
-    /// Takes a **query**, not an element, and asks whether *any* match is in the picture.
-    ///
-    /// Both halves of that matter. `element.frame` throws outright when its query matches more than
-    /// one thing — `Start`, `Done` and `Less` each match a button and the label inside it — and
-    /// `exists` does not, so the first version of this sailed through the existence gate and then
-    /// failed five tests with `Multiple matching elements found`. Taking `.firstMatch` would have
-    /// silenced that while introducing something worse: a screen showing two `More`s would be judged
-    /// on whichever the query reached first, which may be the one scrolled off the top.
-    @MainActor
-    func isInFrame(_ query: XCUIElementQuery, of app: XCUIApplication) -> Bool {
-        let window = app.windows.firstMatch.frame
-        return query.allElementsBoundByAccessibilityElement.contains { candidate in
-            let frame = candidate.frame
-            return !frame.isEmpty && window.contains(frame)
-        }
     }
 
     // MARK: - Queries

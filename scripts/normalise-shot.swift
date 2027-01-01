@@ -2,9 +2,8 @@
 //
 // Make a hand-shot device figure match the driven set (ADR 0165, Phase 5).
 //
-// Three of the manual's ninety-six figures cannot be driven — landscape, the tuner with a string
-// actually sounding, and the Red Moon Pro settings screen with a real subscription behind it. Those
-// come off a phone, and a phone's status bar carries the time it happened to be, a battery level, a
+// One of the manual's figures cannot be driven: the tuner with a string actually sounding. It
+// comes off a phone, and a phone's status bar carries the time it happened to be, a battery level, a
 // silent-mode bell and, for anything using the microphone, the orange recording dot. The driven
 // figures carry a faked 09:41 with clean indicators. Side by side in one manual they do not read as
 // one set, and the reader notices the seam long before they could say what it was.

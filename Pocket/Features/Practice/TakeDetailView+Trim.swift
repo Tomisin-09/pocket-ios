@@ -33,6 +33,7 @@ extension TakeDetailView {
             HStack(spacing: 12) {
                 Button("Cancel") { cancelTrim() }
                     .buttonStyle(.borderedInSheet)
+                    .tint(PocketColor.textSecondary)
                 Spacer(minLength: 0)
                 Button("Trim") { confirmingTrim = true }
                     .buttonStyle(.borderedProminentInSheet)

@@ -17,6 +17,26 @@
 #   POCKET_SHOOT_ONLY=ManualExerciseShots/testConfigure ./scripts/shoot-manual.sh   # one test
 #   POCKET_SHOOT_KEEP_RUNS=20 ./scripts/shoot-manual.sh               # keep more logs than the last 5
 #   POCKET_SHOOT_PREPARE=1 ./scripts/shoot-manual.sh                  # stage the device, then stop
+#   POCKET_SHOOT_AFTER_BOOT=<a command> …       # run with the simulator's id after every boot, to send its
+#                                               # sound to a silent device for instance: a shoot plays songs
+#   POCKET_BUILD_XCODE=<path> POCKET_RUN_XCODE=<path> …   # which Xcode.app does which (see BUILD_XCODE)
+#   POCKET_SHOOT_BUILT=1 …                      # shoot what the last build left, and don't build
+#
+# **Quicker: start each pass from a copy of a simulator that has settled**, not from an erased one. An erased device
+# spends its first four to six minutes on migrations and on fetching Apple's own assets, once per pass. A copy of one that
+# has done all that is ready in twenty seconds. Do it once:
+#
+#   POCKET_SIM=<its id> POCKET_SHOOT_SETTLE=1 ./scripts/shoot-manual.sh   # erase it, start it, wait till it's quiet, shut it down
+#   POCKET_SIM=<its id> POCKET_SHOOT_COPY=1 …                             # each pass gets a copy, and deletes it after
+#
+# Both halves below can copy the same one. Settle it again when the simulator's iOS changes.
+#
+# Two halves at once, each on a simulator of its own (two iPhone 17s on the same iOS, by id), and in a folder of
+# its own. The passes share nothing but the build, so start the second once the first has said *Erasing*:
+#
+#   POCKET_SIM=<one> POCKET_SHOT_OUT=build/shots/a POCKET_SHOOT_PASS="base sessions broken bare send extras" ./scripts/shoot-manual.sh
+#   POCKET_SIM=<two> POCKET_SHOT_OUT=build/shots/b POCKET_SHOOT_PASS="library player exercises routines map tabs" \
+#     POCKET_SHOOT_BUILT=1 ./scripts/shoot-manual.sh
 #
 # The App Store's iPad pictures (ADR 0413 D6), on a 13-inch and in a folder of their own:
 #
@@ -40,9 +60,9 @@
 # that fixes it — see the note at RUN_ID for the shoot this was learned on.
 #
 # `-enableCodeCoverage NO`: the plan turns coverage on, which instruments the app under test and buys
-# a shoot nothing. It is timing cost on exactly the code path the captures race against. Passed to
-# **both** xcodebuild calls on purpose — instrumentation is decided when the binary is built, so the
-# flag on `test-without-building` alone would skip gathering the data while still paying for it.
+# a shoot nothing. It is timing cost on exactly the code path the captures race against. It goes on the
+# **build**, because that's where instrumentation is decided. The run is given the build's `.xctestrun`,
+# which carries the answer with it.
 #
 # Masters may be any format `afconvert` reads; they are transcoded to WAV on the way in, because the
 # simulator's decoder fails *silently* on the `.m4a` originals and `importReal` returns early.
@@ -50,11 +70,44 @@
 set -euo pipefail
 
 SIM_NAME="${POCKET_SIM:-iPhone 17}"
-# `simctl` takes a name or an id for a device; `xcodebuild` wants to be told which it was given.
-case "$SIM_NAME" in
-    ????????-????-????-????-????????????) DESTINATION="platform=iOS Simulator,id=$SIM_NAME" ;;
-    *) DESTINATION="platform=iOS Simulator,name=$SIM_NAME" ;;
-esac
+# **Built by the Xcode the app ships with, run by one whose test runner works on this Mac.** `xcode-select`
+# may point at another Xcode, and both ways of trusting it are quiet: Xcode 27 builds the app with the iOS 27
+# SDK, so the pictures would be of an app nobody is sold (ADR 0384), and on macOS 27 Xcode 26.5's runner opens
+# the app and never runs a test ("The test runner hung before establishing connection", 2026-12-30). So the
+# build names its Xcode and the run names its own. Give either as the path to an `Xcode.app`.
+BUILD_XCODE="${POCKET_BUILD_XCODE:-/Applications/Xcode.app}"
+RUN_XCODE="${POCKET_RUN_XCODE:-}"
+if [ -z "$RUN_XCODE" ]; then
+    RUN_XCODE="$BUILD_XCODE"
+    if [ "$(sw_vers -productVersion | cut -d. -f1)" -ge 27 ] && [ -d /Applications/Xcode-27.app ]; then
+        RUN_XCODE=/Applications/Xcode-27.app
+    fi
+fi
+for xcode in "$BUILD_XCODE" "$RUN_XCODE"; do
+    [ -x "$xcode/Contents/Developer/usr/bin/xcodebuild" ] || { echo "no Xcode at $xcode" >&2; exit 1; }
+done
+
+# **The simulator's own id, whichever way it was named, and used for every step from here.** Two simulators can
+# share a name, on two versions of iOS, and `simctl` and `xcodebuild` may each pick a different one: then one is
+# erased and seeded and the other is shot. Of two with the name, this takes the one on the iOS the app is built
+# with, and refuses if that doesn't settle it.
+SDK_VERSION="$(DEVELOPER_DIR="$BUILD_XCODE/Contents/Developer" xcrun --sdk iphonesimulator --show-sdk-version)"
+SIM_FOUND="$(xcrun simctl list devices available -j | python3 -c '
+import json, sys
+wanted, version = sys.argv[1], sys.argv[2].replace(".", "-")
+found = [(runtime, d) for runtime, devices in json.load(sys.stdin)["devices"].items() for d in devices
+         if wanted in (d["name"], d["udid"])]
+if len(found) > 1:
+    found = [each for each in found if each[0].endswith("iOS-" + version)]
+print("{udid} {deviceTypeIdentifier}".format(**found[0][1]) if len(found) == 1 else "")
+' "$SIM_NAME" "$SDK_VERSION")"
+SIM_UDID="${SIM_FOUND%% *}"
+[ -n "$SIM_UDID" ] || {
+    echo "'$SIM_NAME' names no simulator here, or several and not one on iOS $SDK_VERSION. Give an id from:" >&2
+    echo "   xcrun simctl list devices available" >&2
+    exit 1
+}
+DESTINATION="platform=iOS Simulator,id=$SIM_UDID"
 
 # The shoot has its own plan over its own **target**, `PocketShootUITests`. `PocketAll` — what CI
 # runs — contains `PocketUITests` and therefore cannot reach these classes at all.
@@ -98,7 +151,7 @@ TEST_PLAN="${POCKET_SHOOT_PLAN:-PocketShoot}"
 # per figure in the shoot, since both of them wrote to the store and so bought a whole erased device
 # between them. `ManualImportShots` went with them; its notes on which process hosts the system
 # document picker are in the commit that removed it, should an import figure ever be wanted again.
-PASSES=(base library player exercises routines sessions broken bare map tabs send)
+PASSES=(base library player exercises routines sessions broken bare map tabs send extras)
 
 # The classes each pass drives. `base` is the read-only set the first shoot filed; the rest are the
 # areas that had to build their own state.
@@ -118,6 +171,9 @@ pass_classes() {
         map)       echo "ManualSongMapShots" ;;
         tabs)      echo "ManualTabShots" ;;
         send)      echo "ManualSendShots" ;;
+        # Puzzles, the References library with sources to file, three takes of one drill, and the Metronome with its
+        # chords on. Each writes something, and nothing here shows what another wrote, so they share a device.
+        extras)    echo "ManualPuzzleShots ManualExtraShots" ;;
         # `POCKET_SHOOT_ONLY`'s ad-hoc pass — whatever was asked for, on its own erased device.
         adhoc)     echo "${POCKET_SHOOT_ONLY:-}" ;;
         *)         return 1 ;;
@@ -215,27 +271,78 @@ say() { printf '\n\033[1m▸ %s\033[0m\n' "$1"; }
 # apiece for nothing. This used to sit after the erase, so that the simulator settled behind a cold
 # build — that is now `simctl bootstatus -b`'s job in `stage_device`, which blocks whether the build
 # was warm or not, and was always the honest fix for it.
-say "Building for testing"
-xcodebuild build-for-testing \
-    -scheme Pocket \
-    -destination "$DESTINATION" \
-    -testPlan "$TEST_PLAN" \
-    -derivedDataPath "$DERIVED" \
-    -enableCodeCoverage NO \
-    -quiet
+if [ -z "${POCKET_SHOOT_BUILT:-}${POCKET_SHOOT_SETTLE:-}" ]; then
+    say "Building for testing, with $BUILD_XCODE"
+    DEVELOPER_DIR="$BUILD_XCODE/Contents/Developer" xcodebuild build-for-testing \
+        -scheme Pocket \
+        -destination "$DESTINATION" \
+        -testPlan "$TEST_PLAN" \
+        -derivedDataPath "$DERIVED" \
+        -enableCodeCoverage NO \
+        -quiet
+fi
 
-APP_PATH="$DERIVED/Build/Products/Debug-iphonesimulator/Pocket.app"
-[ -d "$APP_PATH" ] || { echo "no app at $APP_PATH" >&2; exit 1; }
+if [ -z "${POCKET_SHOOT_SETTLE:-}" ]; then
+    APP_PATH="$DERIVED/Build/Products/Debug-iphonesimulator/Pocket.app"
+    [ -d "$APP_PATH" ] || { echo "no app at $APP_PATH" >&2; exit 1; }
+    # What the run is given in place of the scheme: another Xcode would look for products of its own SDK.
+    # shellcheck disable=SC2012  # the newest of this plan's own files, whose names have no spaces
+    XCTESTRUN="$(ls -t "$DERIVED/Build/Products/Pocket_${TEST_PLAN}_"*.xctestrun 2>/dev/null | head -1)"
+    [ -n "$XCTESTRUN" ] || { echo "the build left no .xctestrun for $TEST_PLAN in $DERIVED" >&2; exit 1; }
+    # Said aloud, because a run told not to build shoots whatever is there, however old. Every build writes this file again,
+    # where the app's own files keep their dates when nothing in them changed.
+    [ -z "${POCKET_SHOOT_BUILT:-}" ] || say "Not building: shooting the build of $(stat -f %Sm "$XCTESTRUN")"
+fi
+
+# **Booted isn't settled.** `bootstatus` returns with an erased device still indexing, compiling shaders and
+# drawing its widgets, and the first taps of a pass are lost to that. So wait until the simulator's own
+# processes have gone quiet: under a third of one core between them, five looks in a row. They're the children
+# of its `launchd_sim`, so another simulator's work, or a build's, doesn't count. Gives up after four minutes
+# and says so, since a busy device still takes most pictures. `POCKET_SHOOT_SETTLE` waits longer, for a longer quiet.
+wait_until_settled() { # [seconds] [looks in a row]
+    local root busy=0 quiet=0 limit="${1:-240}" looks="${2:-5}" began=$SECONDS
+    root="$(pgrep -f "launchd_sim .*/$SIM_UDID/" | head -1 || true)"
+    [ -n "$root" ] || { echo "  no launchd_sim for $SIM_UDID, so not waiting for it to settle"; return 0; }
+    # By the clock, not by counting the pauses: on a busy Mac a look takes as long as the pause after it.
+    while [ $((SECONDS - began)) -lt "$limit" ]; do
+        busy="$(ps -Ao ppid=,pcpu= | awk -v root="$root" '$1 == root { sum += $2 } END { printf "%d", sum }')"
+        if [ "$busy" -lt 33 ]; then quiet=$((quiet + 1)); else quiet=0; fi
+        [ "$quiet" -ge "$looks" ] && { echo "  settled after $((SECONDS - began))s"; return 0; }
+        sleep 3
+    done
+    echo "  ⚠️  still using ${busy}% of a core after $((SECONDS - began))s: going on, and a lost tap is likelier" >&2
+}
 
 # --- 2. a device with nothing on it -------------------------------------------------------------
 # Both seeds are idempotent by design, which is the right behaviour in the app and the wrong one
 # here: a re-run against a dirty device photographs the *previous* run's data. Every pass therefore
 # starts here, not just the first one.
-stage_device() {
-say "Erasing $SIM_NAME"
-xcrun simctl shutdown "$SIM_NAME" 2>/dev/null || true
-xcrun simctl erase "$SIM_NAME"
-xcrun simctl boot "$SIM_NAME"
+#
+# With `POCKET_SHOOT_COPY` a pass starts from a copy instead, which has nothing of the app's on it either. The copy is
+# this script's own, so it's deleted when the pass is over, or when the script is.
+SETTLED_UDID="$SIM_UDID"
+COPY=""
+drop_copy() {
+    [ -n "$COPY" ] || return 0
+    xcrun simctl shutdown "$COPY" >/dev/null 2>&1 || true
+    xcrun simctl delete "$COPY" || true
+    COPY=""
+}
+trap drop_copy EXIT
+
+start_device() {
+if [ -n "${POCKET_SHOOT_COPY:-}" ]; then
+    drop_copy
+    say "Copying $SIM_NAME"
+    COPY="$(xcrun simctl clone "$SETTLED_UDID" "Shoot copy $$")"
+    SIM_UDID="$COPY"
+    DESTINATION="platform=iOS Simulator,id=$SIM_UDID"
+else
+    say "Erasing $SIM_NAME"
+    xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
+    xcrun simctl erase "$SIM_UDID"
+fi
+xcrun simctl boot "$SIM_UDID"
 
 # **Wait for the boot to actually finish.** `simctl boot` returns as soon as the device starts coming
 # up, not when it is usable, and an erased device's first boot is heavy — asset extraction, Metal
@@ -248,7 +355,37 @@ xcrun simctl boot "$SIM_NAME"
 # reads as random and is not. `bootstatus -b` blocks until the device reports booted, so both paths
 # start from the same place.
 say "Waiting for $SIM_NAME to finish booting"
-xcrun simctl bootstatus "$SIM_NAME" -b
+xcrun simctl bootstatus "$SIM_UDID" -b
+
+# **An iPad's apps are full screen in a shoot.** iPadOS 26 opens them in windows, and draws an arc over the bottom
+# right corner of every picture: the handle that resizes one. Both settings are the ones behind *Settings ▸
+# Multitasking & Gestures*, which the home screen reads as it starts, and the erase above has just cleared them.
+if [[ "$SIM_FOUND" == *iPad* ]]; then
+    say "Turning windows off, and starting $SIM_NAME again"
+    xcrun simctl spawn "$SIM_UDID" defaults write com.apple.springboard SBMedusaMultitaskingEnabled -bool false
+    xcrun simctl spawn "$SIM_UDID" defaults write com.apple.springboard SBChamoisWindowingEnabled -bool false
+    xcrun simctl shutdown "$SIM_UDID"
+    xcrun simctl boot "$SIM_UDID"
+    xcrun simctl bootstatus "$SIM_UDID" -b
+fi
+
+if [ -n "${POCKET_SHOOT_AFTER_BOOT:-}" ]; then
+    say "After the boot: $POCKET_SHOOT_AFTER_BOOT"
+    "$POCKET_SHOOT_AFTER_BOOT" "$SIM_UDID"
+fi
+}
+
+if [ -n "${POCKET_SHOOT_SETTLE:-}" ]; then
+    start_device
+    wait_until_settled 900 10
+    xcrun simctl shutdown "$SIM_UDID"
+    say "$SIM_NAME has settled and is off. Shoot from copies of it with POCKET_SHOOT_COPY=1"
+    exit 0
+fi
+
+stage_device() {
+start_device
+wait_until_settled ${POCKET_SHOOT_COPY:+90}   # a copy has the slow part behind it
 
 # A fresh simulator boots **light**, and every other image in the manual — the beta guide's, the
 # creative brief's — is dark. One light figure in the middle of a page is the thing a reader
@@ -266,11 +403,17 @@ xcrun simctl bootstatus "$SIM_NAME" -b
 # The app now takes the hour as a launch argument (`UITestHooks.shotHourArgument`), each test names
 # the one its figure needs, and the clock in the frame agrees with the status bar by construction.
 say "Forcing dark appearance and a clean status bar"
-xcrun simctl ui "$SIM_NAME" appearance dark
+xcrun simctl ui "$SIM_UDID" appearance dark
+# **And no lesson over the keyboard.** The first keyboard an erased device opens is covered by iOS's own card, *Speed up
+# your typing by sliding your finger across the letters*, with a Continue button, and *Quick note* was photographed under
+# it. These say it's been seen. Which of the two is read depends on the iOS version, so both are set.
+for domain in com.apple.keyboard.preferences com.apple.Preferences; do
+    xcrun simctl spawn "$SIM_UDID" defaults write "$domain" DidShowContinuousPathIntroduction -bool true
+done
 # 09:41, full bars, no carrier noise — the same status bar the App Store shots carry, so a hand-shot
 # device figure and a driven one differ only in the clock. An iPad's says the date as well, which only a
 # whole ISO date sets; a phone reads the time out of it.
-xcrun simctl status_bar "$SIM_NAME" override \
+xcrun simctl status_bar "$SIM_UDID" override \
     --time "${POCKET_SHOT_TIME:-09:41}" --dataNetwork wifi --wifiMode active --wifiBars 3 \
     --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 
@@ -288,17 +431,17 @@ xcrun simctl status_bar "$SIM_NAME" override \
 # Nothing in that output says "text size"; it reads exactly like the change under test broke
 # navigation. **A device-wide setting a script raises is a setting that script owns.**
 say "Setting content size to ${POCKET_SHOOT_CONTENT_SIZE:-large}"
-xcrun simctl ui "$SIM_NAME" content_size "${POCKET_SHOOT_CONTENT_SIZE:-large}"
+xcrun simctl ui "$SIM_UDID" content_size "${POCKET_SHOOT_CONTENT_SIZE:-large}"
 if [ -n "${POCKET_SHOOT_CONTENT_SIZE:-}" ]; then
     say "This run is partial by definition — see PARTIAL above"
     # A `trap` on EXIT, so an interrupted or failed sweep restores it too. Belt and braces with the
     # unconditional set above: the trap covers the *next* command on this device, the unconditional
     # set covers the next *shoot* even when a kill skipped the trap.
-    trap 'xcrun simctl ui "$SIM_NAME" content_size large >/dev/null 2>&1 || true' EXIT
+    trap 'xcrun simctl ui "$SIM_UDID" content_size large >/dev/null 2>&1 || true; drop_copy' EXIT
 fi
 
 say "Installing"
-xcrun simctl install "$SIM_NAME" "$APP_PATH"
+xcrun simctl install "$SIM_UDID" "$APP_PATH"
 
 # Grant the microphone **before the app has ever launched**, because the alternative is a system
 # alert landing on top of a figure. `routines/block-record` turns `Record this block` on, and the
@@ -308,11 +451,11 @@ xcrun simctl install "$SIM_NAME" "$APP_PATH"
 # photographs an ungranted mic — `routines.md` describes the prompt in prose and the tuner figures
 # are already `device:` — so there is no state being faked away here, only a modal removed from a
 # frame that never wanted it.
-xcrun simctl privacy "$SIM_NAME" grant microphone "$BUNDLE_ID"
+xcrun simctl privacy "$SIM_UDID" grant microphone "$BUNDLE_ID"
 
 # --- 3. stage the seed audio --------------------------------------------------------------------
 if [ -d "$SEED_AUDIO_SRC" ]; then
-    CONTAINER="$(xcrun simctl get_app_container "$SIM_NAME" "$BUNDLE_ID" data)"
+    CONTAINER="$(xcrun simctl get_app_container "$SIM_UDID" "$BUNDLE_ID" data)"
     DEST="$CONTAINER/Documents/SeedAudio"
     mkdir -p "$DEST"
 
@@ -358,11 +501,11 @@ pass_prepare() {
     [ "$1" = "broken" ] || return 0
 
     local container store seeded=0
-    container="$(xcrun simctl get_app_container "$SIM_NAME" "$BUNDLE_ID" data)"
+    container="$(xcrun simctl get_app_container "$SIM_UDID" "$BUNDLE_ID" data)"
     store="$container/Library/Application Support/default.store"
 
     say "Seeding, then breaking '$BROKEN_SONG'"
-    xcrun simctl launch "$SIM_NAME" "$BUNDLE_ID" \
+    xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" \
         -uiTesting -seedScreenshots -seedHistory -shotHour 9 >/dev/null
 
     # Six songs is what a complete seed writes — five staged masters plus the demo song. Anything
@@ -387,7 +530,7 @@ pass_prepare() {
         exit 1
     }
 
-    xcrun simctl terminate "$SIM_NAME" "$BUNDLE_ID" >/dev/null 2>&1 || true
+    xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
 
     # The bookmark's target, and the owned copy if anything opened the song during seeding. Leaf
     # names under `Songs/` are sourceID-keyed rather than titled, so that directory is cleared
@@ -428,23 +571,23 @@ if [ -n "${POCKET_SHOOT_PREPARE:-}" ]; then
     # It also suppresses the first-run intake — which is why `getting-started/first-run` gets its own
     # launch below rather than being unshootable on a seeded device, as this script once assumed.
     say "Launching the app, seeded and unlocked"
-    xcrun simctl launch "$SIM_NAME" "$BUNDLE_ID" \
+    xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" \
         -uiTesting -seedScreenshots -seedHistory -shotHour 9 >/dev/null
     cat <<PREPARED
 
 ✅ Ready to shoot by hand. $SIM_NAME is erased, seeded, dark, and showing 09:41.
 
-   Screenshot:  xcrun simctl io "$SIM_NAME" screenshot ~/Desktop/manual-shots/<slug>.png
+   Screenshot:  xcrun simctl io "$SIM_UDID" screenshot ~/Desktop/manual-shots/<slug>.png
                 (⌘S in Simulator saves to the Desktop and is the same pixels)
 
    Every image must be 1206×2622 — do not resize the window, and do not crop by hand.
    Re-launch without losing the seed:
-                xcrun simctl launch "$SIM_NAME" $BUNDLE_ID -uiTesting -seedScreenshots \
+                xcrun simctl launch "$SIM_UDID" $BUNDLE_ID -uiTesting -seedScreenshots \
                     -seedHistory -shotHour 9
 
    For getting-started/first-run ONLY, drop -uiTesting so the intake appears:
-                xcrun simctl terminate "$SIM_NAME" $BUNDLE_ID
-                xcrun simctl launch "$SIM_NAME" $BUNDLE_ID -seedScreenshots -seedHistory -shotHour 9
+                xcrun simctl terminate "$SIM_UDID" $BUNDLE_ID
+                xcrun simctl launch "$SIM_UDID" $BUNDLE_ID -seedScreenshots -seedHistory -shotHour 9
 
    Filing: one file per slug, '/' becomes '-'  →  routines/library = routines-library.png
 PREPARED
@@ -516,13 +659,10 @@ done
 [ "${POCKET_SHOOT_AX:-}" = "1" ] && export TEST_RUNNER_POCKET_SHOOT_AX=1
 # The moon goes the same way, and fails the same way without the prefix: every image in Blood Moon.
 [ -n "${POCKET_SHOOT_MOON:-}" ] && export TEST_RUNNER_POCKET_SHOOT_MOON="$POCKET_SHOOT_MOON"
-xcodebuild test-without-building \
-    -scheme Pocket \
+DEVELOPER_DIR="$RUN_XCODE/Contents/Developer" xcodebuild test-without-building \
+    -xctestrun "$XCTESTRUN" \
     -destination "$DESTINATION" \
-    -testPlan "$TEST_PLAN" \
     "${ONLY_TESTING[@]}" \
-    -derivedDataPath "$DERIVED" \
-    -enableCodeCoverage NO \
     -resultBundlePath "$RESULT_BUNDLE" 2>&1 \
     | tee "$RUN_LOG" \
     | grep -E "Test Case .* (passed|failed)|TEST (EXECUTE )?(SUCCEEDED|FAILED)" || true
@@ -600,7 +740,8 @@ fi
 # --- 5. export ----------------------------------------------------------------------------------
 say "Exporting attachments → $OUT_DIR/export"
 rm -rf "$OUT_DIR/export"
-xcrun xcresulttool export attachments --path "$RESULT_BUNDLE" --output-path "$OUT_DIR/export" >/dev/null
+DEVELOPER_DIR="$RUN_XCODE/Contents/Developer" \
+    xcrun xcresulttool export attachments --path "$RESULT_BUNDLE" --output-path "$OUT_DIR/export" >/dev/null
 
 # The export is UUID-named and unusable as-is; this renames each capture to its slug. Separate
 # script so an old result bundle can be re-filed without re-shooting it. $FILED is chosen above the

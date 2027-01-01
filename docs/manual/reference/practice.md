@@ -89,7 +89,7 @@ sessions.* Procedure is in [Today's session](../sessions.md).
 ## `Routines`
 
 <!-- shot: reference/routines-library | role: screen
-     | alt: The Routines library with one routine row showing its block and rest counts, a second line giving how many times it has been practised and when, and a play button
+     | alt: The Routines library listing four routines, each with a play button, its blocks and rests and its length, and under the one that has been run, how many times and when
      | state: seeded library, Practice ▸ Routines, at least one routine run before -->
 
 A list of routines, each row carrying its name and what it is made of — `4 blocks · 2 rests` — with a
@@ -212,7 +212,7 @@ as on a phone.
 ## `Loops`
 
 <!-- shot: reference/loops-library | role: screen
-     | alt: The Loops library grouped by song, a measured loop showing its command tempo and the next step up, the others saying No command tempo yet, each with a Listen button
+     | alt: The Loops library grouped by song, each measured loop showing its command tempo and the next step up, the others saying No command tempo yet, each with a Listen button
      | state: seeded library, some loops measured and some not, Practice ▸ Loops -->
 
 Every loop across all your songs, in one list — the practice-side view of what the
@@ -309,7 +309,7 @@ pad: tap it once where you hear the missing note, and it goes in where you tappe
 else.
 
 <!-- shot: reference/name-the-notes | role: screen
-     | alt: Name the notes on Fret & string for the Verse riff: the strip of numbered notes, some named and one snagged, the neck with the notes before and after the current one, and Into it and Bend under it
+     | alt: Name the notes on Fret & string for the Verse riff, on note 6, the first with no name: the strip of notes with snags at 5 and 8, Higher, Same and Lower from note 5, and the neck with the three notes before it numbered
      | state: map seed, Slow Bend ▸ Verse riff ▸ Active listening ▸ Name the notes -->
 
 Then say what it was on one of two sheets (the ⓘ beside `Chords` and `Into it` explains each): `Fret & string` for where you played it, or `By ear` for what

@@ -398,7 +398,8 @@ button, 0404 D7): the cockpit + loops/markers list are
 extracted as `PracticeCockpit` / `PracticeReference`, stacked in portrait; in landscape
 the waveform cockpit takes the full width (compact speed/transport bars, flexing waveform)
 and the loops/markers list becomes a **slide-in drawer** (☰), gated to this screen by
-`OrientationGate`. The old bottom **song-info panel was removed** — its facts live
+`OrientationGate`. That layout is `SongPlayerRail` (**ADR 0437**): what can stand beside something does, and Back and
+Play are pinned, so a row added to the player can't push them off a phone on its side. The old bottom **song-info panel was removed** — its facts live
 in the song-details sheet (hold the title). The app opens to a **home hub** (`HomeView`, ADR 0044; planner review R1) — a greeting, a primary
 **Start today's session** CTA (`TodaySessionButton` → `PlannerView`, which asks *How long have you got?* and builds the session from the tapped length, ADR 0354), a "Jump back in" card
 for the most-recently-practised song, a blue **Song library** nav strip, and — below the metronome —

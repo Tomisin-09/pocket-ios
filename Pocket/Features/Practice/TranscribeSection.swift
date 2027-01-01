@@ -153,7 +153,8 @@ struct TranscribeSection: View {
                 .tint(PocketColor.practiceCTA)
                 .accessibilityIdentifier("count.saved.watch")
         } else {
-            Button(action: action) { label }
+            // On the label too: in a form, the button's tint doesn't reach the icon.
+            Button(action: action) { label.foregroundStyle(PocketColor.practice) }
                 .buttonStyle(.bordered)
                 .tint(PocketColor.practice)
                 .accessibilityIdentifier("count.saved.watch")

@@ -900,10 +900,9 @@ def check_c13():
     and never a to-do, because it means an image is being produced that no page can
     ever show.
 
-    A `device:` marker is the simulator's own admission that it cannot render the
-    state honestly (landscape is the known one), so driving one is a failure too —
-    it would produce a clean, wrong picture, which is the failure `ManualShotCase` is
-    written against.
+    A `device:` marker says the simulator cannot be in that state (the tuner, hearing a
+    real string), so driving one is a failure too — it would produce a clean, wrong
+    picture, which is the failure `ManualShotCase` is written against.
 
     Deliberately **not** recorded in `shots.md`. That file is generated and diffed by
     C12, so putting driven-state in it would make editing a Swift test fail a docs

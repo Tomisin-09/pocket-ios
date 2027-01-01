@@ -2,7 +2,7 @@
 """Cut the manual's figures from their masters (ADR 0165, Phase 5).
 
 A master is a whole 1206×2622 device frame. A *figure* is what a page actually shows: often the
-whole frame, but for thirteen of them a `crop:` rect out of one — a glyph in a toolbar, a band
+whole frame, but for some of them a `crop:` rect out of one — a glyph in a toolbar, a band
 across the middle of a run screen, one row of a library. This turns the first into the second, one
 file per marker, named by slug, and writes a manifest beside them.
 

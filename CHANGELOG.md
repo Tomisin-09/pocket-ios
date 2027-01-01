@@ -752,6 +752,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Turned on its side, the song player fits the screen** (ADR 0437). On an iPhone with a loop on, Back and Play ran off the edges, and with
+  the first song's guide up neither was there to press. Now they stay put. *Loop controls*, **Follow** and **Grid** are beside the song's
+  name, the guide stands beside the waveform, and the waveform takes the height that's left.
 - **The tuner fits the smallest iPhone.** When you tuned up before a routine on an iPhone SE, *Listening…* ran into the title and
   **Start practising** was nearly all off the bottom. Now the note and the needle draw in to fit. At the largest text sizes, where
   most of its words were cut and *Listening…* was under the bar on any iPhone, it scrolls.
@@ -975,6 +978,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **The song map's tab stays readable at larger text sizes.** Each string's name and notes printed over the
   next string's, and the chords and bar numbers over the top one. The lines now grow with your text size, so
   everything keeps its own row.
+- **The Journal's search box says what it looks for in full:** *Song, exercise or date*. It said *Search by song, exercise, template or
+  date*, and most screens cut it short. It still finds a template.
+- **A few things were in iOS's blue and are in Red Moon's colours now:** the pencil and **Update** in a song's details, a loop's
+  *Journal* row, its **Command tempo** slider and **Set**, the eye on *Watch it on the neck*, and **Cancel** while you trim a take.
 
 ### Internal
 - **Lint asks for both halves of what keeps a scroll from pressing** (ADR 0432). `sheet_scroll_presses`: a scroll view in a file named

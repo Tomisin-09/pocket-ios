@@ -223,7 +223,7 @@ One way in — hold the metronome button on the speed bar. (Holding the **BPM** 
 to open this too; it now carries the tempo out instead.)
 
 <!-- shot: reference/tempo-editor | role: screen
-     | alt: The tempo sheet on a song with a tempo: the tempo card with Half and Double, the section for the 1, and the other ways to set it
+     | alt: The tempo sheet on a song with a tempo: play and Click at the top, the tempo card with Half and Double, and the section for the 1 beginning below
      | state: seeded library, Binta, tempo editor open -->
 
 Titled `Set tempo`, it runs in the order you'd use it: find the tempo, hear it, then line up the bar.
@@ -286,7 +286,10 @@ tips' `Show hold tips` and `Show the tips again`.
 ## Landscape
 
 Turn the phone and the waveform takes the full width, with the panels moving into a drawer. The
-controls are the same ones.
+controls are the same ones. `Loop controls`, `Follow` and `Grid` are at the top, beside the song's name, and so is the bar for
+setting A and B or the 1. Where there isn't room for the words, `Loop controls` is its ⓘ and *+1 semitone* is *+1*.
+
+With larger text, the sideways player grows with it up to a point, so there's still a waveform to see.
 
 ## On an iPad
 

@@ -57,7 +57,7 @@ marker grammar in [README.md](README.md).
 | `metronome/tempo-controls` | `band` | `metronome` | Metronome open, 96 BPM |  |
 | `puzzles/answer` | `screen` | `puzzles` | a Name the note round, a question answered wrongly |  |
 | `puzzles/end` | `screen` | `puzzles` | a Name the note round of 10 finished, two questions missed |  |
-| `puzzles/guide` | `screen` | `puzzles` | Home ▸ Puzzles, the arrow on Two notes, its ⓘ, scrolled to See every interval |  |
+| `puzzles/guide` | `panel` | `puzzles` | Home ▸ Puzzles, the arrow on Two notes, its ⓘ, scrolled to See every interval |  |
 | `puzzles/list` | `screen` | `puzzles` | Home ▸ Puzzles after a launch, Name the note picked, 15 questions |  |
 | `puzzles/new-puzzles` | `screen` | `puzzles` | Home ▸ Puzzles, Two notes picked, Save as exercise |  |
 | `puzzles/settings` | `screen` | `puzzles` | Home ▸ Puzzles, the arrow on Fill the gaps tapped |  |
@@ -100,7 +100,7 @@ marker grammar in [README.md](README.md).
 | `routines/editor` | `screen` | `routines` | Practice ▸ Routines ▸ + , three blocks added |  |
 | `routines/history` | `detail` | `routines` | seeded history, Practice ▸ Routines ▸ Morning Routine, read-only |  |
 | `routines/library` | `screen` | `routines` | seeded library, Practice ▸ Routines, several routines saved |  |
-| `routines/player-block` | `screen` | `routines` | seeded library, a routine playing, second block of four |  |
+| `routines/player-block` | `screen` | `routines` | seeded library, a routine playing, its second block |  |
 | `routines/receive-routine` | `screen` | `routines` | seeded library, a routine sent with its song opened, before Add |  |
 | `routines/repeat-block` | `detail` | `routines` | routine editor, a unit block tapped, repeat set to 3 |  |
 | `routines/rest-insert` | `panel` | `routines` | routine editor, Insert rest held |  |
@@ -110,7 +110,7 @@ marker grammar in [README.md](README.md).
 | `sessions/goals` | `screen` | `sessions` | seeded library, Today's session ▸ Edit goals, two goals for today |  |
 | `sessions/planner` | `screen` | `sessions` | seeded library, Today's session, two goals for today |  |
 | `sessions/review` | `screen` | `sessions` | seeded library, Today's session, Focused tapped, result showing |  |
-| `song-player/landscape` | `band` | `looping` | seeded library, Binta, landscape, drawer open | iPhone — the simulator does not render this layout honestly |
+| `song-player/landscape` | `band` | `looping` | seeded library, Binta, landscape, drawer open |  |
 | `song-player/portrait-idle` | `screen` | `looping` | seeded library, Binta, idle at full speed, no loop active |  |
 | `songs/empty-library` | `screen` | `songs` | fresh install, Song library, no songs |  |
 | `songs/library-row` | `detail` | `songs` | seeded library, Library screen, row "Feels" |  |

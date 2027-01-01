@@ -200,6 +200,7 @@ struct SongDetailsSheet: View {
                 } else if !editingNotes {
                     Button { startNotesEditing() } label: {
                         Image(systemName: "square.and.pencil")
+                            .foregroundStyle(PocketColor.library)
                     }
                     .accessibilityLabel("Edit notes")
                 }
@@ -218,6 +219,7 @@ struct SongDetailsSheet: View {
     private var updateNotes: some View {
         Button("Update") { saveNotes() }
             .fontWeight(.semibold)
+            .tint(PocketColor.library)
             .disabled(draftComment == song.comment)
     }
 
