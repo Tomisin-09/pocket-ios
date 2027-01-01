@@ -55,6 +55,11 @@ enum SongPlayerLayout: Equatable, Sendable {
     /// The phone's waveform height, and the least a waveform gets anywhere but the short window's rail.
     static let phoneWaveformHeight: CGFloat = 140
 
+    /// The least a waveform gets on the rail (ADR 0437). It was 120, and as the rows round it grew, Back and Play went off
+    /// the screen. Its marker and loop bands take 40 pt. An iPhone 17 has 94 with a loop on and 128 without; only
+    /// a phone with its display zoomed comes near this.
+    static let railWaveformMinimum: CGFloat = 48
+
     /// Width to height, from the first canvas, which Tomisin picked as the one that looked proportional
     /// (2026-12-20): a 262 pt waveform in a 722 pt column, about 2.76 : 1.
     static let waveformAspect: CGFloat = 722.0 / 262.0
@@ -161,7 +166,7 @@ enum WaveformHeight: Equatable, Sendable {
     var minimum: CGFloat {
         switch self {
         case .fixed(let height): height
-        case .fills: 120
+        case .fills: SongPlayerLayout.railWaveformMinimum
         case .upTo: SongPlayerLayout.phoneWaveformHeight
         }
     }

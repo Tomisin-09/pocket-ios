@@ -19,6 +19,8 @@ struct ABSpanBar: View {
     let onAudition: () -> Void
     let onSave: () -> Void
     let onClear: () -> Void
+    /// Spread over a row of its own, or only as wide as what's on it (`PracticeStatusLine`).
+    var fillsTheRow = true
 
     var body: some View {
         HStack(spacing: 10) {
@@ -39,7 +41,7 @@ struct ABSpanBar: View {
                 .foregroundStyle(PocketColor.textSecondary)
                 .lineLimit(1)
 
-            Spacer()
+            if fillsTheRow { Spacer() }
 
             if isSet {
                 Button(action: onSave) {
@@ -86,79 +88,116 @@ struct DownbeatBar: View {
     var correctionCount: Int = 0
     var onMove: () -> Void = {}
     var onClearCorrections: () -> Void = {}
+    /// In the header of a phone on its side, where there's one row for all of it (`PracticeStatusLine`, ADR 0437).
+    var onOneRow = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "1.circle")
-                    .font(.futura(size: 14, weight: .semibold))
-                    .foregroundStyle(PocketColor.fine)
-                    // Decorative: the sentence beside it says the whole thing. Unhidden, VoiceOver
-                    // read the symbol's own name — "one dot circle" — ahead of the instruction.
-                    .accessibilityHidden(true)
-                Text(hasAnchor ? "Mark where the 1 has drifted to"
-                               : "Play and tap the 1 — or drag the handle")
-                    .font(.futura(.footnote, weight: .medium))
-                    .foregroundStyle(PocketColor.textSecondary)
-
-                if hasAnchor {
-                    Spacer(minLength: 4)
-                    // The rare intent, kept as plain text so it can't be mistaken for the
-                    // primary action — most returns to this bar are corrections, not do-overs.
-                    Button("Move the 1", action: onMove)
-                        .font(.futura(.caption, weight: .semibold))
-                        .foregroundStyle(PocketColor.fine)
-                        .buttonStyle(.plain)
-                        .accessibilityHint("Replaces the original 1 instead of correcting from here")
+        if onOneRow {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    prompt.minimumScaleFactor(0.85)
+                    if correctionCount > 0 { corrections.lineLimit(1).minimumScaleFactor(0.85) }
                 }
+                Spacer(minLength: 0)
+                    .layoutPriority(-1)     // the words have the width first
+                Group {
+                    if hasAnchor { moveButton }
+                    playButton
+                    captureButton
+                    decision
+                }
+                .fixedSize()
             }
-
-            if correctionCount > 0 {
-                HStack(spacing: 6) {
-                    Text("^[\(correctionCount) correction](inflect: true)")
-                        .font(.futura(.caption2, weight: .medium))
-                        .foregroundStyle(PocketColor.textSecondary)
-                    Button("Clear", action: onClearCorrections)
-                        .font(.futura(.caption2, weight: .semibold))
-                        .foregroundStyle(PocketColor.danger)
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Clear all corrections")
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    prompt
+                    if hasAnchor {
+                        Spacer(minLength: 4)
+                        moveButton
+                    }
                 }
-            }
-
-            HStack(spacing: 8) {
-                iconButton(isPlaying ? "pause.fill" : "play.fill",
-                           tint: PocketColor.textPrimary, action: onTogglePlay)
-                    .accessibilityLabel(isPlaying ? "Pause" : "Play")
-
-                Button(action: onCapture) {
-                    Label("Tap the 1", systemImage: "hand.tap.fill")
-                        .font(.futura(.footnote, weight: .semibold))
-                        .foregroundStyle(PocketColor.fine)
-                        .padding(.horizontal, 12)
-                        .frame(height: 30)
-                        .background(Capsule().fill(PocketColor.fine.opacity(0.18)))
-                        .overlay(Capsule().strokeBorder(PocketColor.fine.opacity(0.5), lineWidth: 1))
+                if correctionCount > 0 { corrections }
+                HStack(spacing: 8) {
+                    playButton
+                    captureButton
+                    Spacer()
+                    decision
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Set the 1 at the playhead")
-
-                Spacer()
-
-                HStack(spacing: 4) {
-                    iconButton("xmark", tint: PocketColor.danger, action: onCancel)
-                        .accessibilityLabel("Discard downbeat")
-                    iconButton("checkmark", tint: PocketColor.confirm, action: onConfirm)
-                        .accessibilityLabel(hasAnchor ? "Correct the 1 from here" : "Save downbeat")
-                }
-                .padding(3)
-                .background(
-                    Capsule()
-                        .fill(PocketColor.background.opacity(0.9))
-                        .overlay(Capsule().strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))
-                )
             }
         }
+    }
+
+    private var prompt: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "1.circle")
+                .font(.futura(size: 14, weight: .semibold))
+                .foregroundStyle(PocketColor.fine)
+                // Decorative: the sentence beside it says the whole thing. Unhidden, VoiceOver
+                // read the symbol's own name — "one dot circle" — ahead of the instruction.
+                .accessibilityHidden(true)
+            Text(hasAnchor ? "Mark where the 1 has drifted to"
+                           : "Play and tap the 1 — or drag the handle")
+                .font(.futura(.footnote, weight: .medium))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+    }
+
+    /// The rare intent, kept as plain text so it can't be mistaken for the
+    /// primary action — most returns to this bar are corrections, not do-overs.
+    private var moveButton: some View {
+        Button("Move the 1", action: onMove)
+            .font(.futura(.caption, weight: .semibold))
+            .foregroundStyle(PocketColor.fine)
+            .buttonStyle(.plain)
+            .accessibilityHint("Replaces the original 1 instead of correcting from here")
+    }
+
+    private var corrections: some View {
+        HStack(spacing: 6) {
+            Text("^[\(correctionCount) correction](inflect: true)")
+                .font(.futura(.caption2, weight: .medium))
+                .foregroundStyle(PocketColor.textSecondary)
+            Button("Clear", action: onClearCorrections)
+                .font(.futura(.caption2, weight: .semibold))
+                .foregroundStyle(PocketColor.danger)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear all corrections")
+        }
+    }
+
+    private var playButton: some View {
+        iconButton(isPlaying ? "pause.fill" : "play.fill", tint: PocketColor.textPrimary, action: onTogglePlay)
+            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+    }
+
+    private var captureButton: some View {
+        Button(action: onCapture) {
+            Label("Tap the 1", systemImage: "hand.tap.fill")
+                .font(.futura(.footnote, weight: .semibold))
+                .foregroundStyle(PocketColor.fine)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .background(Capsule().fill(PocketColor.fine.opacity(0.18)))
+                .overlay(Capsule().strokeBorder(PocketColor.fine.opacity(0.5), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Set the 1 at the playhead")
+    }
+
+    private var decision: some View {
+        HStack(spacing: 4) {
+            iconButton("xmark", tint: PocketColor.danger, action: onCancel)
+                .accessibilityLabel("Discard downbeat")
+            iconButton("checkmark", tint: PocketColor.confirm, action: onConfirm)
+                .accessibilityLabel(hasAnchor ? "Correct the 1 from here" : "Save downbeat")
+        }
+        .padding(3)
+        .background(
+            Capsule()
+                .fill(PocketColor.background.opacity(0.9))
+                .overlay(Capsule().strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))
+        )
     }
 
     private func iconButton(_ systemName: String, tint: Color, action: @escaping () -> Void) -> some View {

@@ -6,118 +6,81 @@ import SwiftUI
 
 /// The fixed practice cockpit (brief items 3–8): a header slot (the song strip in portrait,
 /// a compact back/title/menu bar in landscape), speed bar, the mode/AB status line, the
-/// waveform, ruler, minimap, and transport. The short window's `.rail` tightens the rhythm, slims the
-/// speed + transport bars, and lets the waveform flex to fill the leftover height so the
-/// transport always pins to the bottom (ADR 0042). At `.columns` the waveform keeps its proportions and
+/// waveform, ruler, minimap, and transport. On a phone on its side those rows are arranged for
+/// width instead (`onItsSide`). At `.columns` the waveform keeps its proportions and
 /// the transport sits straight under the overview: the spare height is `PracticeColumns`' (ADR 0382 D4).
 struct PracticeCockpit<Header: View>: View {
     @Bindable var model: WaveformPracticeModel
-    var layout: SongPlayerLayout = .phone
     var waveform: WaveformHeight = .fixed(SongPlayerLayout.phoneWaveformHeight)
+    /// What there's room for on a phone on its side (`SongPlayerRail`), and `nil` in every other layout.
+    var room: RailRoom?
     @ViewBuilder var header: () -> Header
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// P1c — hide the full-song minimap strip when the user turns it off (default on).
-    @AppStorage(AppSettings.Key.waveformMinimapVisible)
-    private var minimapVisible = AppSettings.waveformMinimapVisibleDefault
-    /// P2 — float a marker's label over the timeline as the playhead nears it (default on).
-    @AppStorage(AppSettings.Key.waveformMarkerLabels)
-    private var markerLabelsVisible = AppSettings.waveformMarkerLabelsDefault
-
-    private var landscape: Bool { layout == .rail }
 
     var body: some View {
-        // Derived once per *real* change, not once per display frame. `loops` and `markers`
-        // each sort a SwiftData relationship (`Song.loopsByStart` / `markersByTime`); the
-        // marker map allocates. None of that may sit on the playhead's path, so the playhead
-        // is read only inside `PlayheadWaveform` / `PlayheadMinimap` and these are handed down.
-        let loops = model.loops
-        let activeLoop = model.activeLoop
-        let markers = model.markers
-        let waveformMarkers = markers.map {
-            WaveformMarker(fraction: $0.seconds / model.duration, label: $0.label)
-        }
-        // Derived here with the markers, for the same reason (ADR 0200): reading `song.snags` walks
-        // a SwiftData relationship, which must not sit on the playhead's 120 Hz path.
-        let snagFractions = model.snagFractions
-
-        return VStack(spacing: landscape ? 8 : 16) {
-            header()                                                    // 1
-            SpeedBar(speed: $model.speed, displayedBPM: model.displayedBPM, // 3
-                     onSetBPM: model.setBPM, onCarryTempo: model.carryTempo,
-                     onUserAdjust: model.userAdjustedSpeed,
-                     metronomeOn: model.metronomeOn,
-                     canUseMetronome: model.canUseMetronome,
-                     onToggleMetronome: model.toggleMetronome,
-                     hintsMetronome: model.walkthroughHintsMetronome,
-                     repeatsSong: model.repeatsSong,
-                     canRepeat: model.canRepeatSong,
-                     onToggleRepeat: model.toggleRepeatsSong,
-                     compact: landscape,
-                     commandLine: model.commandLine,
-                     onSetCommand: model.setCommandToPlayingSpeed)
-            // 4. Mode instructions — replaced by the AB / downbeat bar while active.
-            statusLine
-            // The first-song walkthrough, landscape only (ADR 0149): portrait pins it above the
-            // reference list, which landscape folds into a closed drawer.
-            if landscape, model.walkthrough != nil {
-                WalkthroughCard(model: model, compact: true)
+        if let room {
+            onItsSide(room)
+        } else {
+            VStack(spacing: 16) {
+                header()                            // 1
+                speedBar                            // 3
+                PracticeStatusLine(model: model)    // 4
+                timeline                            // 5–7
+                transport                           // 8
             }
-            PlayheadWaveform(model: model,                               // 5
-                             loops: loops,
-                             activeLoop: activeLoop,
-                             markers: waveformMarkers,
-                             snags: snagFractions,
-                             beats: model.beatGrid,
-                             height: waveform,
-                             showsMarkerLabels: markerLabelsVisible)
-                // Short of room, a proportional waveform gives up height before anything else is squeezed:
-                // it is sized first, from 140 pt up to its proportion, and the rest share what's left.
-                .layoutPriority(waveform.isProportional ? 1 : 0)
-            TimeRuler(start: model.viewport.start * model.duration,      // 6
-                      end: model.viewport.end * model.duration)
-            if minimapVisible {
-                PlayheadMinimap(model: model,                            // 7
-                                activeLoop: activeLoop,
-                                markers: markers)
-            }
-            transport                                                   // 8
         }
     }
 
-    private var statusLine: some View {
-        ZStack {
-            if model.isSettingDownbeat {
-                DownbeatBar(isPlaying: model.engine.isPlaying,
-                            onTogglePlay: model.engine.togglePlay,
-                            onCapture: model.captureDownbeatAtPlayhead,
-                            onConfirm: model.confirmDownbeat,
-                            onCancel: model.cancelSetDownbeat,
-                            hasAnchor: model.song.downbeatSeconds != nil,
-                            correctionCount: model.song.extraDownbeatSeconds.count,
-                            onMove: model.moveDownbeat,
-                            onClearCorrections: model.clearDownbeatCorrections)
-                    .transition(.opacity)
-            } else if model.abActive && !model.isDragSelecting {
-                ABSpanBar(isPlaying: model.engine.isPlaying,
-                          isSet: model.abSpan.isSet,
-                          isEditing: model.isEditingSpan,
-                          label: model.abSpanLabel,
-                          onAudition: model.auditionABSpan,
-                          onSave: model.saveABSpan,
-                          onClear: model.clearABSpan)
-                    .transition(.opacity)
-            } else {
-                ModeDescriptionLine(gridAvailable: model.gridAvailable,
-                                    gridOn: model.song.showsGridlines,
-                                    onToggleGrid: model.toggleGridlines,
-                                    needsDownbeat: model.needsDownbeat,
-                                    onSetDownbeat: { model.beginSetDownbeat() },
-                                    onOpenPlayerSettings: { model.showingPlayerSettings = true })
-                    .transition(.opacity)
+    /// On its side a phone is short and wide (ADR 0437). The status line is in the header, beside the title, and the
+    /// first song's guide stands beside the waveform, which takes the height that's left.
+    ///
+    /// **The header and the transport are outside what can run short**, so Back and Play are on the screen whatever else
+    /// is. These rows were once all in one stack. It outgrew the screen a row at a time, and being centred lost both ends.
+    private func onItsSide(_ room: RailRoom) -> some View {
+        VStack(spacing: 8) {
+            header()
+            VStack(spacing: 8) {
+                speedBar
+                    .dynamicTypeSize(...room.largestText)
+                if !room.statusIsInHeader {
+                    PracticeStatusLine(model: model)
+                        .dynamicTypeSize(...room.largestText)
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    VStack(spacing: 8) { timeline }
+                        .dynamicTypeSize(...room.largestText)
+                    if model.walkthrough != nil {
+                        WalkthroughCard(model: model, compact: true)
+                            .frame(width: room.guideWidth)
+                    }
+                }
             }
+            .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
+            .clipped()
+            transport
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)     // the bar is as tall at any size
         }
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.abActive)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isSettingDownbeat)
+    }
+
+    private var speedBar: some View {
+        SpeedBar(speed: $model.speed, displayedBPM: model.displayedBPM,
+                 onSetBPM: model.setBPM, onCarryTempo: model.carryTempo,
+                 onUserAdjust: model.userAdjustedSpeed,
+                 metronomeOn: model.metronomeOn,
+                 canUseMetronome: model.canUseMetronome,
+                 onToggleMetronome: model.toggleMetronome,
+                 hintsMetronome: model.walkthroughHintsMetronome,
+                 repeatsSong: model.repeatsSong,
+                 canRepeat: model.canRepeatSong,
+                 onToggleRepeat: model.toggleRepeatsSong,
+                 compact: room != nil,
+                 commandLine: model.commandLine,
+                 onSetCommand: model.setCommandToPlayingSpeed)
+    }
+
+    private var timeline: some View {
+        PracticeTimeline(model: model, waveform: waveform, hasRoomForMinimap: room?.hasMinimap ?? true,
+                         hasRoomForSixTimes: (room?.hasSixTimesBesideTheGuide ?? true) || model.walkthrough == nil)
     }
 
     private var transport: some View {
@@ -134,10 +97,111 @@ struct PracticeCockpit<Header: View>: View {
                      onPunch: model.tapAB,
                      isPunchActive: model.abActive,
                      hintsLoop: model.walkthroughHintsLoop,
-                     compact: landscape)
+                     compact: room != nil)
             .opacity(model.isSettingDownbeat ? 0.35 : 1)
             .disabled(model.isSettingDownbeat)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isSettingDownbeat)
+    }
+}
+
+/// The waveform, its ruler and the minimap: three rows of whatever stack they're put in (brief items 5–7).
+private struct PracticeTimeline: View {
+    let model: WaveformPracticeModel
+    let waveform: WaveformHeight
+    let hasRoomForMinimap: Bool
+    let hasRoomForSixTimes: Bool
+    /// P1c — hide the full-song minimap strip when the user turns it off (default on).
+    @AppStorage(AppSettings.Key.waveformMinimapVisible)
+    private var minimapVisible = AppSettings.waveformMinimapVisibleDefault
+    /// P2 — float a marker's label over the timeline as the playhead nears it (default on).
+    @AppStorage(AppSettings.Key.waveformMarkerLabels)
+    private var markerLabelsVisible = AppSettings.waveformMarkerLabelsDefault
+
+    var body: some View {
+        // Derived once per *real* change, not once per display frame. `loops` and `markers`
+        // each sort a SwiftData relationship (`Song.loopsByStart` / `markersByTime`); the
+        // marker map allocates. None of that may sit on the playhead's path, so the playhead
+        // is read only inside `PlayheadWaveform` / `PlayheadMinimap` and these are handed down.
+        let loops = model.loops
+        let activeLoop = model.activeLoop
+        let markers = model.markers
+        let waveformMarkers = markers.map {
+            WaveformMarker(fraction: $0.seconds / model.duration, label: $0.label)
+        }
+        // Derived here with the markers, for the same reason (ADR 0200): reading `song.snags` walks
+        // a SwiftData relationship, which must not sit on the playhead's 120 Hz path.
+        let snagFractions = model.snagFractions
+
+        PlayheadWaveform(model: model,
+                         loops: loops,
+                         activeLoop: activeLoop,
+                         markers: waveformMarkers,
+                         snags: snagFractions,
+                         beats: model.beatGrid,
+                         height: waveform,
+                         showsMarkerLabels: markerLabelsVisible)
+            // Short of room, a proportional waveform gives up height before anything else is squeezed:
+            // it is sized first, from 140 pt up to its proportion, and the rest share what's left.
+            .layoutPriority(waveform.isProportional ? 1 : 0)
+        TimeRuler(start: model.viewport.start * model.duration,
+                  end: model.viewport.end * model.duration, ticks: hasRoomForSixTimes ? 5 : 1)
+        if minimapVisible, hasRoomForMinimap {
+            PlayheadMinimap(model: model, activeLoop: activeLoop, markers: markers)
+        }
+    }
+}
+
+/// How the gestures work, with Follow and Grid beside it; or, while a loop or the 1 is being placed, the bar that does it
+/// (brief item 4). It has a row of its own everywhere but on a phone on its side, where it's beside the title.
+struct PracticeStatusLine: View {
+    let model: WaveformPracticeModel
+    /// In the header of a phone on its side (ADR 0437), where it's on one row, and no wider than what's on it.
+    var room: RailRoom?
+    var saysLoopControls = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var largestText: DynamicTypeSize { room?.largestText ?? .accessibility5 }
+
+    var body: some View {
+        ZStack {
+            if model.isSettingDownbeat {
+                DownbeatBar(isPlaying: model.engine.isPlaying,
+                            onTogglePlay: model.engine.togglePlay,
+                            onCapture: model.captureDownbeatAtPlayhead,
+                            onConfirm: model.confirmDownbeat,
+                            onCancel: model.cancelSetDownbeat,
+                            hasAnchor: model.song.downbeatSeconds != nil,
+                            correctionCount: model.song.extraDownbeatSeconds.count,
+                            onMove: model.moveDownbeat,
+                            onClearCorrections: model.clearDownbeatCorrections,
+                            onOneRow: room != nil)
+                    .dynamicTypeSize(...(room?.largestTextForTheOne ?? .accessibility5))
+                    .transition(.opacity)
+            } else if model.abActive && !model.isDragSelecting {
+                ABSpanBar(isPlaying: model.engine.isPlaying,
+                          isSet: model.abSpan.isSet,
+                          isEditing: model.isEditingSpan,
+                          label: model.abSpanLabel,
+                          onAudition: model.auditionABSpan,
+                          onSave: model.saveABSpan,
+                          onClear: model.clearABSpan,
+                          fillsTheRow: room == nil)
+                    .dynamicTypeSize(...largestText)
+                    .transition(.opacity)
+            } else {
+                ModeDescriptionLine(gridAvailable: model.gridAvailable,
+                                    gridOn: model.song.showsGridlines,
+                                    onToggleGrid: model.toggleGridlines,
+                                    needsDownbeat: model.needsDownbeat,
+                                    onSetDownbeat: { model.beginSetDownbeat() },
+                                    onOpenPlayerSettings: { model.showingPlayerSettings = true },
+                                    fillsTheRow: room == nil, saysLoopControls: saysLoopControls,
+                                    largestText: largestText)
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.abActive)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isSettingDownbeat)
     }
 }
 

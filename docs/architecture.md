@@ -2183,7 +2183,7 @@ is shared as `PracticeMarkersPanel` / `PracticeSnagsPanel`. The other column is 
 loops, and **the song's tab** under them (ADR 0386, below). The pure `SongPlayerLayout` picks among the four from the
 window's `WindowLayout` and the player's own size, which the sidebar narrows when it stands beside
 it, and sets the waveform's height (`WaveformHeight`): the phone's fixed 140 pt, the rail's leftover
-height, or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
+height (48 pt at the least), or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
 the column is short. **Only a view that draws a moving playhead may read one**
 (ADR 0153): the per-frame dependency on `engine.currentTime` is confined to three leaves in
 `WaveformPlayheadViews.swift` — `PlayheadWatcher` (page-mode + the throttled lock-screen push,
@@ -2222,7 +2222,12 @@ is gated to this screen, and to a round of puzzles with *Full screen* on (ADR 04
 widens through a counted claim, `OrientationLease`, and narrows when the last claim goes) — ADR
 0042, the lease ADR 0226 D4. On an iPad the gate allows all four orientations and stands aside (ADR
 0382 D5). The side rail itself follows the window's size, `WindowLayout.short` (as
-`SongPlayerLayout.rail`), not `verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). Each loop has a per-loop **automator**
+`SongPlayerLayout.rail`), not `verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). It's
+`SongPlayerRail` (ADR 0437), which hands `PracticeCockpit` a `RailRoom`: what there's room for, from the player's size and its
+text. With one, the cockpit puts the first song's guide beside the waveform, and keeps the header and the transport outside the
+part that can run short. Under 440 pt tall, which is every phone on its side, `PracticeStatusLine` is in the header. An iPad's
+short window has the height for that row and can be too narrow for the header: 375 pt. `SongPlayerRailTests` measures it at every
+iPhone's size and in an iPad's smallest window, so a row added to the player fails there before it pushes anything off a screen. Each loop has a per-loop **automator**
 (speed trainer, ADR 0013): the engine publishes `loopIteration` (loop wraps counted
 in *source* frames, so it's stable across rate changes), the view feeds it to
 `WaveformPracticeModel.automatorAdvance`, which sets `speed` from the pure

@@ -106,6 +106,11 @@ struct ModeDescriptionLine: View {
     /// four settings it opens describe this screen, and two of them already have controls in this very
     /// row, so the row that explains the screen's gestures is also where you adjust the screen itself.
     var onOpenPlayerSettings: () -> Void = {}
+    /// Spread over a row of its own, or only as wide as what's on it, beside the title of a phone on its side (ADR 0437).
+    var fillsTheRow = true
+    /// The words, and not just their ⓘ.
+    var saysLoopControls = true
+    var largestText = DynamicTypeSize.accessibility5
     @State private var showingInfo = false
     /// What pinch-zoom anchors to (ADR 0098) — off (the default) holds the spot under your fingers,
     /// on re-centres the window on the playhead. The setting already existed in Settings; this is the
@@ -122,9 +127,10 @@ struct ModeDescriptionLine: View {
             // idiom. Idle-only comes free: this whole line is replaced by the A/B strip while a span
             // is live and by the downbeat bar while placing the 1, so there is no mid-gesture state
             // to guard against.
-            Label("Loop controls", systemImage: "info.circle")
+            loopControls
                 .font(.futura(.footnote, weight: .medium))
                 .foregroundStyle(PocketColor.textSecondary)
+                .dynamicTypeSize(...largestText)
                 .contentShape(Rectangle())
                 .onTapGesture { showingInfo = true }
                 .onLongPressGesture(minimumDuration: 0.4) {
@@ -140,7 +146,8 @@ struct ModeDescriptionLine: View {
                 .accessibilityHint("How the gestures work. Hold for the song player's settings")
                 // VoiceOver can't long-press, so surface the hold's action explicitly.
                 .accessibilityAction(named: Text("Player settings"), onOpenPlayerSettings)
-            Spacer()
+                .padding(.trailing, fillsTheRow ? 0 : 6)
+            if fillsTheRow { Spacer() }
             // **Both toggles are chips, in the speed bar's `active` green.** Follow needs the state
             // cue on its own merits — its effect only shows on the *next* pinch, so a tinted label
             // read as a dead button (v2 close-out N1). Grid doesn't; it's a chip because the two sit
@@ -157,12 +164,14 @@ struct ModeDescriptionLine: View {
                                                     : "Zoom stays where you pinch")
             .accessibilityHint("Changes what pinch-to-zoom anchors to")
             .padding(.trailing, gridAvailable || needsDownbeat ? 8 : 0)
+            .dynamicTypeSize(...largestText)
             if gridAvailable {
                 ToggleChip(isOn: gridOn, tint: PocketColor.active, action: onToggleGrid) {
                     Label("Grid", systemImage: "grid")
                         .font(.futura(.footnote, weight: .medium))
                 }
                 .accessibilityLabel(gridOn ? "Hide gridlines" : "Show gridlines")
+                .dynamicTypeSize(...largestText)
                 .transition(.opacity)
             } else if needsDownbeat {
                 // The tempo is known but the phase isn't, so there's nothing to draw yet. Say so, and
@@ -180,9 +189,17 @@ struct ModeDescriptionLine: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Set the 1")
                 .accessibilityHint("The tempo is set — place the downbeat to get gridlines")
+                .dynamicTypeSize(...largestText)
                 .transition(.opacity)
             }
         }
+        // As a whole: a row with just enough room offers each part an equal share, and that cut *Follow* short.
+        .fixedSize(horizontal: !fillsTheRow, vertical: false)
+    }
+
+    @ViewBuilder private var loopControls: some View {
+        let label = Label("Loop controls", systemImage: "info.circle")
+        if saysLoopControls { label } else { label.labelStyle(.iconOnly) }
     }
 }
 
@@ -246,7 +263,9 @@ struct TimeRuler: View {
     /// pinch-zoomed, so the axis labels match what's on screen.
     let start: TimeInterval
     let end: TimeInterval
-    private let ticks = 5
+    /// The spaces between the times. Told, and not chosen with a `ViewThatFits`: a `ForEach` in one of those stops the
+    /// app (ADR 0437 D5).
+    var ticks = 5
 
     var body: some View {
         HStack {
