@@ -238,7 +238,8 @@ is open: a paused song, or the screen left open with nothing playing, adds nothi
 ## Landscape
 
 Turn the phone and the waveform takes the full width, with the loops and markers moving into a
-drawer at the side. The same gestures apply; there is simply more waveform to be precise on.
+drawer at the side. The same gestures apply; there is simply more waveform to be precise on. `Loop controls`, `Follow` and
+`Grid` move up beside the song's name.
 
 <!-- shot: song-player/landscape | role: band
      | alt: The player in landscape, the waveform across the left and the loops drawer open down the right

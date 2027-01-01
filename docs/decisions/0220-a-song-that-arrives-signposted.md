@@ -24,6 +24,8 @@
 - **Amended by:** ADR 0249 (2026-10-03) — D6's "starter track only" no longer covers every hint. A
   third hint, *Change it later*, points at the kept loop's row on every song after the ceremony. The
   click and backing-track hints stay the starter track's, and nothing still shows during the ceremony.
+- **Amended by:** ADR 0437 (2027-01-01) — in landscape the card is **beside** the waveform, and scrolls when it's taller. Above
+  it, as *Step 2 as built* has it, it put Back, Play, Marker and Loop off the screen. It still shows only the current beat there.
 
 ---
 
@@ -242,7 +244,8 @@ itself on a screen the player has just opened, possibly somewhere quiet, is not 
 **The hint that points at Loop is a ring on the button**, breathing unless Reduce Motion is on, and
 drawn outside the button so it cannot take the tap it asks for. VoiceOver announces the card's
 instruction at each pause. In landscape the card shows only the current beat, inline in the
-cockpit, because the reference list it sits above in portrait is a closed drawer there.
+cockpit, because the reference list it sits above in portrait is a closed drawer there. (Since ADR
+0437 it's beside the waveform: inline, it was too tall for the screen.)
 
 **Each beat's single link (0149 §6) opens one Help answer.** Two were written for it: *Why loop one
 part of a song?* and *What happens to a loop I save?*; *Slow it down* points at the existing pitch

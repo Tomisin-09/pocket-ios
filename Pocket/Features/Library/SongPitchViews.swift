@@ -70,13 +70,15 @@ struct SongPitchSection: View {
 /// tap on a hold's release too, which would open both sheets.
 struct SongShiftChip: View {
     let shift: Int
+    /// The number alone, where the row has no room for *semitones*.
+    var isShort = false
     let onTap: () -> Void
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: shift > 0 ? "arrow.up" : "arrow.down")
                 .font(.system(size: 9, weight: .bold))
-            Text(KeyShift.chipLabel(shift))
+            Text(isShort ? KeyShift.stepperValue(shift) : KeyShift.chipLabel(shift))
                 .font(.pocketMono(.caption2))
                 .lineLimit(1)
         }

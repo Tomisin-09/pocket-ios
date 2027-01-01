@@ -286,7 +286,10 @@ tips' `Show hold tips` and `Show the tips again`.
 ## Landscape
 
 Turn the phone and the waveform takes the full width, with the panels moving into a drawer. The
-controls are the same ones.
+controls are the same ones. `Loop controls`, `Follow` and `Grid` are at the top, beside the song's name, and so is the bar for
+setting A and B or the 1. Where there isn't room for the words, `Loop controls` is its ⓘ and *+1 semitone* is *+1*.
+
+With larger text, the sideways player grows with it up to a point, so there's still a waveform to see.
 
 ## On an iPad
 

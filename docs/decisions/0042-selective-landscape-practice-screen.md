@@ -17,6 +17,9 @@
   button. It's a second landscape screen, asked for and not offered by turning the phone: while it's on, the
   iPhone's screen is held on its side. The practice screen still turns either way, and every other screen stays
   upright.
+- **Amended by:** ADR 0437 (2027-01-01) — the rows had outgrown a phone on its side, and Back and Play ran off it. The line
+  with *Follow* and *Grid* is in the header now, beside the song's name, and the header and the transport are pinned. The
+  waveform still takes what's left. The policy, the drawer and the slim bars stand.
 
 ## Context
 

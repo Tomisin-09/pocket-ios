@@ -752,6 +752,9 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   it: D, then m7. A single note, or Muted, still moves on by itself.
 
 ### Fixed
+- **Turned on its side, the song player fits the screen** (ADR 0437). On an iPhone with a loop on, Back and Play ran off the edges, and with
+  the first song's guide up neither was there to press. Now they stay put. *Loop controls*, **Follow** and **Grid** are beside the song's
+  name, the guide stands beside the waveform, and the waveform takes the height that's left.
 - **The tuner fits the smallest iPhone.** When you tuned up before a routine on an iPhone SE, *Listening…* ran into the title and
   **Start practising** was nearly all off the bottom. Now the note and the needle draw in to fit. At the largest text sizes, where
   most of its words were cut and *Listening…* was under the bar on any iPhone, it scrolls.
