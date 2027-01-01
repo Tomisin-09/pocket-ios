@@ -232,7 +232,7 @@ Every chord, scale, interval and technique word the app uses, defined in plain l
 into **Chords**, **Scales & modes**, **Intervals & pitch**, **Technique** and **General**.
 
 <!-- shot: toolkit/glossary | role: screen
-     | alt: The Glossary grouped into areas with a search field at the top, each row a term and its definition
+     | alt: The Glossary with its first area, Chords, each row a term and its definition, and the search field at the bottom
      | state: Toolkit ▸ Glossary, no search -->
 
 **Search terms** filters live, and empty sections drop out as you type, so a search only shows areas

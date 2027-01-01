@@ -139,7 +139,7 @@ the whole set once.**
    the filing step, and sixty tests written blind against guessed labels means one bad label files
    nothing after a nine-minute run. Images from these runs are throwaway — they prove the drive
    works, not the set.
-3. **Review.** One full run, one erased device per pass, then open all 103. `md5` the filed directory first:
+3. **Review.** One full run, one erased device per pass, then open every one. `md5` the filed directory first:
    two identical images is the signature of a missed tap.
 
 ### What the audit found, and what is still open
@@ -228,7 +228,7 @@ GitHub, so the repo copy still reads as prose, and the port turns it into an ima
   for this manual (see below); where a frame has to come across, downscale it — resampling 1320 down
   to 1206 lands within two pixels of the master, and going the other way softens the type. C10
   validates the format when a marker carries one.
-- **`device:`** marks a shot the simulator cannot produce honestly. Landscape is the known one.
+- **`device:`** marks a shot the simulator cannot produce. The tuner hearing a real string is the only one.
 
 ## Capturing the states — what the simulator can and cannot do
 
@@ -242,8 +242,9 @@ simulator (1206×2622)**. What that walk settled, so Phase 5 does not rediscover
   check the count before shooting.
 - **The import picker is a separate process.** `app.screenshot()` returns a clean picture of Home
   with no picker in it. Capture that state with `XCUIScreen.main.screenshot()`.
-- **Landscape needs a real device.** The one state on this list the simulator does not render
-  honestly; markers for it carry a `device:` field.
+- **A phone on its side is photographed the same way,** with `XCUIScreen.main.screenshot()`.
+  `app.screenshot()` comes back the right size with most of the screen cut off, which is why this file
+  used to say the simulator couldn't render landscape and a real phone had to.
 - **Rows below the fold do not exist.** SwiftUI has not built them, so they cannot be found or
   scrolled to by element — scroll first, then query. Under the default **↑ Title** grouping only
   the first four songs are on screen.
@@ -314,7 +315,7 @@ missed tap produces a clean screenshot of the previous screen and the run still 
 ./scripts/file-shots.py shots/export shots/filed     # run for you by shoot-manual.sh
 ```
 
-It renames each capture to its slug, reports how many of the 96 are still unshot, and warns when a
+It renames each capture to its slug, reports how many of the manual's figures are still unshot, and warns when a
 slug was shot twice (a retried test is not a clean run) or when a capture's slug is not a marker in
 any page. **What counts as a figure comes from `shots.md`, not from the filename** — XCTest files
 some of its own diagnostics under the same `name_retry_uuid` convention, and filtering on the shape
@@ -349,7 +350,7 @@ wrong, and its first version did — 98 figures of 101, and 1 device figure of 4
 ## Cutting the figures
 
 A master is a whole device frame. A **figure** is what a page shows — often the same frame, but for
-eighteen of them a `crop:` rect out of one.
+some of them a `crop:` rect out of one.
 
 ```sh
 ./scripts/build-figures.py             # → shots/figures/ + MANIFEST.json

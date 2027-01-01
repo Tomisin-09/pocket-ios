@@ -337,6 +337,7 @@ targets:
       # CI doesn't build this target, so a file split out of `UITestCase.swift` has to be added here by hand.
       - path: PocketUITests/UITestCase.swift
       - path: PocketUITests/UITestCase+ScrollingBack.swift
+      - path: PocketUITests/QuizUITestSupport.swift
       - path: Pocket/Core/Testing/UITestHooks.swift
       - path: Pocket/Core/Testing/UITestHooks+Guides.swift
       - path: Pocket/Core/Testing/UITestHooks+Quizzes.swift

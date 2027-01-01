@@ -223,7 +223,7 @@ One way in — hold the metronome button on the speed bar. (Holding the **BPM** 
 to open this too; it now carries the tempo out instead.)
 
 <!-- shot: reference/tempo-editor | role: screen
-     | alt: The tempo sheet on a song with a tempo: the tempo card with Half and Double, the section for the 1, and the other ways to set it
+     | alt: The tempo sheet on a song with a tempo: play and Click at the top, the tempo card with Half and Double, and the section for the 1 beginning below
      | state: seeded library, Binta, tempo editor open -->
 
 Titled `Set tempo`, it runs in the order you'd use it: find the tempo, hear it, then line up the bar.

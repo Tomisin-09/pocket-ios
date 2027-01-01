@@ -11,7 +11,7 @@ brings you back. It opens as you left it: at the tempo and time signature you la
 band as it was, and stopped.
 
 <!-- shot: metronome/screen | role: screen
-     | alt: The metronome screen with the beat dots, the BPM readout and marking over the tempo tape, the Ramp and Drone tiles under The band, and TAP beside the Start button
+     | alt: The metronome screen with the beat dots, the BPM readout and marking over the tempo tape, the Ramp, Drone, Chords and Groove tiles under The band, and TAP beside the Start button
      | state: Metronome open, 96 BPM, 4/4, stopped -->
 
 ## Starting and stopping
@@ -156,7 +156,7 @@ The control under the beat dots names the time signature and anything you've cha
 bar is in one sheet, **Time & feel**.
 
 <!-- shot: metronome/settings-sheet | role: screen
-     | alt: The top of the Time & feel sheet: the seven Time signature presets as chips with the chosen one's music beside the heading, then the Subdivision and Pattern chips
+     | alt: The top of the Time & feel sheet: the seven Time signature presets as chips with the chosen one's music beside the heading, then the Subdivision, Pattern and Swing chips
      | state: Metronome open, meter control tapped, scrolled to the top -->
 
 **Time signature.** Seven. The one chosen names the music it belongs to beside the heading:

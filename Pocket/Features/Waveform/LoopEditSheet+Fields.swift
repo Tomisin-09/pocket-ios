@@ -22,6 +22,7 @@ extension LoopEditSheet {
                     .foregroundStyle(PocketColor.textSecondary)
             } label: {
                 Label("Journal", systemImage: "book.closed")
+                    .foregroundStyle(PocketColor.journal)
             }
         }
         .accessibilityLabel(loop.journal.isEmpty
@@ -230,9 +231,11 @@ extension LoopEditSheet {
                 }
                 Slider(value: Binding(get: { value }, set: { commandTempo = $0 }),
                        in: 0.25...1.5, step: 0.05)
+                    .tint(PocketColor.practice)
             } else {
                 LabeledContent {
                     Button("Set") { commandTempo = min(max(loop.speed, 0.25), 1.5) }
+                        .foregroundStyle(PocketColor.practice)
                 } label: {
                     FieldInfoLabel(title: "Command tempo", info: PracticeFieldInfo.commandTempo)
                 }

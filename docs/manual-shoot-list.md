@@ -5,7 +5,7 @@ What is left to photograph for `docs/manual/`, and how the rest is taken.
 **This file used to be a hand-shooting sheet — nine sessions, 68 figures, a table per screen. It is
 not that any more.** The shoot is driven: `scripts/shoot-manual.sh` erases a simulator, drives the
 app through each documented state with XCUITest, and files each capture under its slug. What remains
-by hand is six figures that need a real phone.
+by hand is the tuner, which needs a real phone.
 
 The `<!-- shot: -->` markers in the pages stay the source of truth, `docs/manual/shots.md` stays the
 generated index, and **`./scripts/shoot-progress.py` is the live count** — it reads the images on
@@ -21,9 +21,18 @@ POCKET_SHOOT_PASS=player ./scripts/shoot-manual.sh         # one area, while wri
 POCKET_SHOOT_PASS="routines sessions" ./scripts/shoot-manual.sh
 ```
 
-**One simulator, nothing else running.** On this 8-core, 8 GB Mac a second simulator beside the shoot
+**One simulator, nothing else running.** On the 8-core, 8 GB Mac this began on, a second simulator beside the shoot
 drove the load average past 100: taps were lost, accessibility queries timed out, and five passes
 took two hours. Alone, all eleven took 57 minutes (2026-10-03).
+
+**Two on the M1 Air with 16 GB** that replaced it (2026-12-30): run the set in two halves, each on a simulator and in a
+folder of its own, with `POCKET_SHOOT_BUILT=1` so neither builds under the other (the script's header has the two
+commands). **Not three.** On 2026-12-31 a third took the load past 900, and one simulator never finished starting.
+
+**Quicker still: shoot on copies of a simulator that has settled.** An erased one spends its first four to six minutes
+on migrations and downloads of Apple's (nine on a 13-inch iPad), and every pass erases. Settle one once with
+`POCKET_SHOOT_SETTLE=1`, then pass `POCKET_SHOOT_COPY=1`: each pass starts from a copy of it, ready in about twenty
+seconds, and deletes the copy after.
 
 **A pass is one erased device**, staged, driven, and filed. The shoot is several of them in order
 rather than one long run, because most of the manual's second half *writes to the store*: a finished
@@ -36,7 +45,7 @@ order XCTest chooses and nothing here controls.
 |---|---|---|
 | `base` | `ManualShotsUITests` · `ManualSettingsShots` · `ManualToolkitShots` · `ManualMetronomeShots` · `ManualReferenceShots` · `ManualPracticeShots` | the read-only set |
 | `library` | `ManualLibraryShots` | library, sort, filter, song details/edit |
-| `player` | `ManualPlayerShots` · `ManualLoopSheetShots` | the song player, its sheets and its Snags panel, all on Binta (its real waveform, markers, two loops, three snags) |
+| `player` | `ManualPlayerShots` · `ManualLoopSheetShots` | the song player, upright and on its side, its sheets and its Snags panel, all on Binta (its real waveform, markers, two loops, three snags) |
 | `exercises` | `ManualExerciseShots` | drills, runs, the freeform block |
 | `routines` | `ManualRoutineShots` | the editor and a play-through |
 | `sessions` | `ManualSessionShots` | the planner and goal authoring |
@@ -45,6 +54,7 @@ order XCTest chooses and nothing here controls.
 | `map` | `ManualSongMapShots` | Slow Bend laid out for the song map (`-seedSongMap`): the map and its tab, the saved piece, Name the notes, Watch it on the neck, the Journal's Pieces |
 | `tabs` | `ManualTabShots` | a tab written in My tabs, then read |
 | `send` | `ManualSendShots` | a song and a routine sent and received (the routine is added, so its song can go) |
+| `extras` | `ManualPuzzleShots` · `ManualExtraShots` | the puzzles, the References library and a source, *Then and now*, and the Metronome with its chords playing |
 
 Passes settle cross-area ordering by construction — the exercises library is shot on a device where
 the `sessions` pass has never saved a goal. What a pass still owes is ordering *inside* itself: a figure whose
@@ -68,20 +78,23 @@ and the shoot still exits non-zero.
 **After a reshoot, the site holds the only copy of the current figures that's sure to last.** `shots/`
 is gitignored, so its masters and `shots/figures/` exist only in the checkout that shot them. The
 2026-10-03 reshoot ran in a worktree; when that worktree was removed, the 106 published figures
-survived only as `uk-site`'s `public/redmoon/manual/*.png`, and the main checkout's `shots/figures/` was
-a September set. `export-manual.py --figures` publishes whatever `shots/figures/` holds, so a partial
+survived only as the `site` branch's `public/redmoon/manual/*.png`, and the main checkout's `shots/figures/`
+was a September set. `export-manual.py --figures` publishes whatever `shots/figures/` holds, so a partial
 republish from there would have put September images back over current ones. Before a partial
 republish, restore the live set first:
 
 ```sh
 mv shots/figures shots/figures-old && mkdir shots/figures
-cd SITE && for f in $(git ls-tree --name-only origin/uk-site public/redmoon/manual/ | grep '\.png$'); do
-  git show "origin/uk-site:$f" > "POCKET/shots/figures/${f:t}"; done
+cd SITE && for f in $(git ls-tree --name-only origin/site public/redmoon/manual/ | grep '\.png$'); do
+  git show "origin/site:$f" > "POCKET/shots/figures/${f:t}"; done
 ```
 
 They're already 640px wide, so the export copies them byte for byte. Then build the re-shot figures into
 a scratch folder (`build-figures.py --out`), because building into `shots/figures/` rebuilds every
 figure from whatever `filed/` holds, and copy across only the slugs that were shot.
+
+**Keep a copy of the originals before the checkout goes.** 1.7's are in `~/Documents/Red Moon Screenshots 2/manual-2026-12-31/`,
+beside the App Store's sets: `masters/` as they were taken, `figures/` as they were built.
 
 ---
 
@@ -112,12 +125,15 @@ Were it ever wanted back: put two or three audio files somewhere the Files picke
 device or a simulator that has used Files, open **Song library ▸ Import a song**, select more than
 one, and catch the overlay. Larger files hold it on screen longer.
 
-### On a real phone — 2 photographs, 3 markers, marked DEVICE
+### On a real phone — 1 photograph, 2 markers, marked DEVICE
 
 | Photograph | Serves | Why hardware |
 |---|---|---|
 | The tuner, listening | `toolkit/tuner` + `reference/tuner` | Needs a microphone hearing a real string |
-| The player in landscape | `song-player/landscape` | The simulator does not render this layout honestly |
+
+The player in landscape was the other one until 2026-12-31, on the belief that the simulator couldn't
+draw it. It can: `app.screenshot()` of a turned phone cuts off most of the screen, and a picture of the
+whole display doesn't. The `player` pass takes it now.
 
 There were three more — the paywall, the trial countdown row and Settings ▸ Red Moon Pro, each an
 entitlement no launch argument could fake. They went with the paywall (ADR 0237), and so did the
@@ -132,32 +148,15 @@ measured against, and it is why that geometry was chosen: it is also the iPhone 
 every crop taken against it. `shoot-progress.py --verify` is what catches it — run it before you put
 the phone down, not after.
 
-#### One sitting
+#### Taking it
 
-**The tuner and landscape.** These need the seeded library, so add `-seedScreenshots` to the
-scheme's arguments and run from Xcode on the device.
+Toolkit ▸ Tuner, in the dark appearance, with the phone's text at its default size. Allow the
+microphone, play a string and let it ring. The frame wants the disc naming the note, the cents needle,
+the flat/sharp end labels, the string circles and the reference-pitch caption. Taking a screenshot while
+holding a guitar is the actual difficulty: turn on **Settings ▸ Accessibility ▸ Touch ▸ Back Tap ▸
+Double Tap ▸ Screenshot** and knock the back of the phone instead of reaching for two buttons.
 
-`ScreenshotSeed.seedIfNeeded` only fires on an empty library, which the first-run set still is (ADR
-0112 ships seven exercises and one routine and **no song**). On a phone there is no `Documents/SeedAudio`
-for it to import from, so you get **Slow Bend**, the tone-generator demo, and **Binta** from the app's
-bundle, dressed as in the simulator: its two markers, *Chords* and *Solo opener*, and three snags. Binta
-is what `song-player/landscape` asks for, as every other player figure is shot on it.
-
-- **The tuner.** Toolkit ▸ Tuner, allow the microphone, play a string and let it ring. The frame
-  wants the disc naming the note, the cents needle, the flat/sharp end labels, the string circles and
-  the reference-pitch caption. Taking a screenshot while holding a guitar is the actual difficulty:
-  turn on **Settings ▸ Accessibility ▸ Touch ▸ Back Tap ▸ Double Tap ▸ Screenshot** and knock the
-  back of the phone instead of reaching for two buttons.
-- **Landscape.** The **seeded** Binta in the player, rotation lock **off**, turn the phone, open the
-  drawer. Not one of your own: the manual names no artist anywhere in its prose and every seeded song
-  is by the invented *Jack Trader*, so a figure taken on a personal library would put a real artist's
-  name into the documentation, in the largest type on the screen, and nothing in the toolchain checks
-  for it. Landscape also carries **no status bar**, so this is the one photograph that needs no
-  normalising.
-  This is the one figure whose master is **2622×1206**, and `--verify` knows: it reads the marker's
-  `state`, so a figure whose state says *landscape* is checked against the transposed master. A
-  portrait frame filed under that slug is still a complaint, and so is a turned frame under any
-  other.
+It shows nothing of your own library, so any install will do.
 
 #### Then normalise, or the seam shows
 

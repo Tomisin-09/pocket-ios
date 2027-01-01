@@ -91,8 +91,10 @@ enum PracticeHistorySeed {
         let existing = (try? context.fetchCount(FetchDescriptor<PracticeRun>())) ?? 0
         guard existing == 0 else { return }
 
-        let loops = (try? context.fetch(FetchDescriptor<Loop>())) ?? []
-        let exercises = (try? context.fetch(FetchDescriptor<Exercise>())) ?? []
+        let loops = ((try? context.fetch(FetchDescriptor<Loop>())) ?? [])
+            .sorted { (place(of: $0.song), $0.start) < (place(of: $1.song), $1.start) }
+        let exercises = ((try? context.fetch(FetchDescriptor<Exercise>())) ?? [])
+            .sorted { place(of: $0) < place(of: $1) }
         // Pinned by name for the same reason `seedReferences` pins its exercise: an unsorted
         // `FetchDescriptor` returns store order, and a figure whose subject can move is a figure
         // that goes wrong without anything failing.
@@ -124,6 +126,24 @@ enum PracticeHistorySeed {
     }
 
     // `-seedLastMonth` is in PracticeHistorySeed+LastMonth.swift.
+
+    /// Where a song comes in whatever this seed writes: our own two first, then the rest by title.
+    ///
+    /// A plain fetch comes back in the store's order, and that isn't the same twice. Home's *Jump back in* named three
+    /// songs on eight devices (2026-11-25), and on what were to be the App Store's pictures Home and the Journal each had
+    /// the title of somebody else's song in them (2026-12-31).
+    private static func place(of song: Song?) -> String {
+        switch song?.title {
+        case "Slow Bend": "0"
+        case StarterTrack.title: "1"
+        default: "2" + (song?.title ?? "")
+        }
+    }
+
+    /// A drill's, likewise: *Alternate Picking* first, because the first note on a drill is about the picking hand.
+    private static func place(of drill: Exercise) -> String {
+        drill.name == "Alternate Picking" ? "" : drill.name
+    }
 
     // MARK: - The chords behind My chords
 
@@ -187,8 +207,9 @@ enum PracticeHistorySeed {
         // No figure loses anything: a shoot's library is `ScreenshotSeed`'s, whose *Binta* is an import
         // with an id of its own, not the starter track.
         let songs = ((try? context.fetch(FetchDescriptor<Song>())) ?? []).filter { !$0.isStarterTrack }
-        // Newest first by index, so the resume card is stable across runs rather than whichever
-        // song the fetch happened to return first.
+            .sorted { place(of: $0) < place(of: $1) }
+        // Its riff is measured at the speed it's practised at, so the card says *slowest 75%* and not a dash.
+        songs.first { $0.title == "Slow Bend" }?.loops.first { $0.name == "Verse riff" }?.commandTempo = 0.75
         for (index, song) in songs.enumerated() {
             song.lastPracticed = calendarDay(daysAgo: index)
             song.lastPracticedSpeed = index == 0 ? 0.75 : nil

@@ -8,7 +8,7 @@ Reach the journal from **Journal** on Home. The practice log is on Home too — 
 strip, the three numbers under your last session.
 
 <!-- shot: journal/timeline | role: screen
-     | alt: The Journal timeline with the All / Notes / Takes filter across the top and day sections beneath, mixing written notes and recorded takes
+     | alt: The Journal timeline with the All / Notes / Takes / Pieces filter across the top and day sections beneath, mixing written notes and recorded takes
      | state: seeded library, Journal, several notes and one take across two days -->
 
 ## Writing a note

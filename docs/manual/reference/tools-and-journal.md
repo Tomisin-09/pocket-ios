@@ -6,7 +6,7 @@ Reached from the `Metronome` card on Home, and it takes the whole screen. Proced
 [the metronome](../metronome.md).
 
 <!-- shot: reference/metronome | role: screen
-     | alt: The metronome screen with the beat dots, the BPM readout over the tempo tape, the Ramp and Drone tiles under The band, and TAP, Start and record at the bottom
+     | alt: The metronome screen with the beat dots, the BPM readout over the tempo tape, the Ramp, Drone, Chords and Groove tiles under The band, and TAP, Start and record at the bottom
      | state: Metronome open, stopped -->
 
 **Top bar.** A back chevron on the left. The title in the middle. On the right, the 🔖
@@ -120,7 +120,7 @@ and open the plan's page. So does the loaded preset's *Update*, on the Metronome
 Opened from the meter control, and titled `Time & feel`. Every option is a chip, four to a row.
 
 <!-- shot: reference/metronome-settings | role: screen
-     | alt: The top of the Time & feel sheet, showing the seven Time signature chips, the Subdivision chips and the Pattern chips; Swing and Click withdrawal follow below the fold
+     | alt: The top of the Time & feel sheet, showing the seven Time signature chips, then the Subdivision, Pattern and Swing chips, with Click withdrawal beginning beneath them
      | state: Metronome open, meter control tapped, scrolled to the top -->
 
 - **`Time signature`** — seven presets; the chosen one's music is named beside the heading.
@@ -155,7 +155,7 @@ Reached from `Journal` on Home.
 
 **Top bar.** `Journal options` — the ⋯ — then the ＋, `Add to Journal`, which holds `Write a note`
 and `Record a take`. Underneath, a search field prompting
-`Search by song, exercise, template or date`.
+`Song, exercise or date`.
 
 **`Journal options`** holds a `Sort` picker of `Newest first` / `Oldest first`.
 

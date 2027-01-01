@@ -92,7 +92,7 @@ fretboard, a chord progression — it is drawn at the top. Under that sit **Prac
 you have already written and recorded against this drill.
 
 <!-- shot: exercises/run-setup | role: screen
-     | alt: An exercise run screen before starting, showing the Practice Settings row and its summary, the staircase, the Journal and Takes bar and Start training
+     | alt: An exercise run screen before starting, showing the Practice Settings and Backing rows with their summaries, the staircase, the Journal and Takes bar and Start training
      | state: seeded library, Exercises, "Alternate Picking" opened, stopped -->
 
 **Practice Settings** sums up in one line the phases the run will play. Tap it to shape them: a sheet
@@ -144,7 +144,7 @@ exactly in bars.
 <!-- shot: exercises/staircase | role: band
      | alt: The training staircase with its warm-up steps, the wide command plateau labelled 90 BPM, the reach step and the back-off step
      | state: seeded library, an exercise run screen, staircase visible
-     | crop: 0,615,1206,430 -->
+     | crop: 0,790,1206,425 -->
 
 **Backing** is what plays under the drill, in one row under Practice Settings. Its line names what
 you'll hear: the meter and anything you've changed from it, as the metronome's control does, then the
@@ -227,7 +227,7 @@ moves away, rose where it wants to go home. During the count-in the card waits w
 next.
 
 <!-- shot: exercises/run-live | role: screen
-     | alt: An exercise running: the animated fretboard, and under it the live BPM, the line saying what the ramp does next and the row of step marks
+     | alt: An exercise running: the beat dots, the live BPM, the line saying what the ramp does next and the row of step marks, with Stop and Pause at the bottom
      | state: seeded library, an exercise run screen, running past the count-in -->
 
 The transport gives you **Pause** / **Resume** and a **stop** that ends the run and clears the ramp.

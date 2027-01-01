@@ -77,7 +77,7 @@ top, tap where it starts on the waveform.
 <!-- shot: looping/loop-active | role: band
      | alt: The transport in its active form with the loop's name above the controls and the loop's colour strip on the right
      | state: seeded library, Binta, loop "Chords" active and repeating
-     | crop: 0,1500,1206,220 -->
+     | crop: 0,1590,1206,224 -->
 
 ## Slowing it down
 
@@ -164,7 +164,7 @@ your **last few taps** rather than everything you have tapped, so on a song that
 tapping through the section you actually care about and the number will settle on it.
 
 <!-- shot: looping/tempo-editor | role: screen
-     | alt: The tempo editor on a song with a tempo: the tempo with Half and Double, beats in a bar, which beat is the 1, and the other ways to set it
+     | alt: The tempo editor on a song with a tempo: play and Click at the top, then the tempo with its beats in a bar, where the 1 is, and Half and Double
      | state: seeded library, Binta, tempo editor open -->
 
 **The 1.** **Set the 1** on the status line tells the app where the bar starts. Play along and tap
@@ -242,8 +242,7 @@ drawer at the side. The same gestures apply; there is simply more waveform to be
 
 <!-- shot: song-player/landscape | role: band
      | alt: The player in landscape, the waveform across the left and the loops drawer open down the right
-     | state: seeded library, Binta, landscape, drawer open
-     | device: iPhone — the simulator does not render this layout honestly -->
+     | state: seeded library, Binta, landscape, drawer open -->
 
 ## Next
 

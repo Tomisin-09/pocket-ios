@@ -139,21 +139,42 @@ final class AppStoreShots: ManualShotCase {
         tap(app.navigationBars["New arpeggios"].buttons["Create"], labelled: "Create",
             revealing: app.buttons["Exercise details"], called: "the new drill's run screen")
 
-        tap(app.buttons["Start training routine"], labelled: "Start training",
-            revealing: app.buttons["Stop and reset"], called: "the running transport")
-        let countingIn = app.staticTexts["Counting in"]
-        if countingIn.exists {
-            note("counting in — waiting for it to finish")
-            XCTAssertTrue(waitForDisappearance(of: countingIn, timeout: Self.shootTimeout), """
-                the count-in never finished, so this would have been shot mid-count.
-                \(stepLog)
-                """)
-        }
-
+        startPastTheCountIn(in: app)
         capture(app, slug: "appstore/build-it-up-arpeggio",
                 assertingOnScreen: "A Minor 7 Arpeggio",
                 alsoRequiring: ["Stop and reset", "Pause"],
                 orBeginningWith: ["BPM ·"])
+    }
+
+    /// **The same drill with a band**, which 1.7 brings to every exercise: the chord playing and the one after it stand over
+    /// the neck (ADR 0369 D5). A run draws no staircase now (ADR 0371), so without them half the screen is empty again. The
+    /// drill is put in with its chords and drums on (`-seedArpeggioBand`).
+    @MainActor
+    func testBuildItUpWithTheBand() {
+        let app = launchForShoot(seeding: ["-seedArpeggioDrill", "-seedArpeggioBand"])
+        openExercises(in: app)
+        revealRow(labelStartingWith: "A Minor 7 Arpeggio", in: app)
+        tapRow(labelStartingWith: "A Minor 7 Arpeggio", in: app,
+               arrivingAt: app.buttons["Exercise details"], called: "the drill")
+        startPastTheCountIn(in: app)
+        capture(app, slug: "appstore/build-it-up-band",
+                assertingOnScreen: "A Minor 7 Arpeggio",
+                alsoRequiring: ["Stop and reset", "Pause", "Run chord card"],
+                orBeginningWith: ["BPM ·"])
+    }
+
+    /// Starts the drill that's open, and waits for its count-in to be over.
+    @MainActor
+    private func startPastTheCountIn(in app: XCUIApplication) {
+        tap(app.buttons["Start training routine"], labelled: "Start training",
+            revealing: app.buttons["Stop and reset"], called: "the running transport")
+        let countingIn = app.staticTexts["Counting in"]
+        guard countingIn.exists else { return }
+        note("counting in — waiting for it to finish")
+        XCTAssertTrue(waitForDisappearance(of: countingIn, timeout: Self.shootTimeout), """
+            the count-in never finished, so this would have been shot mid-count.
+            \(stepLog)
+            """)
     }
 
     /// Home in each of the eight moons (ADRs 0311, 0312), for the site's theme picker and the
@@ -166,10 +187,13 @@ final class AppStoreShots: ManualShotCase {
     /// hung the unit-test host before). `moonTheme` is `AppSettings.Key.moonTheme`; the raw values are
     /// `MoonTheme`'s cases, which this target can't see. A wrong key or name shoots Blood Moon under
     /// that moon's name, which is why the eight are looked at before they're used.
+    ///
+    /// **In a run of its own**: `requireNothingJustPractised` says why.
     @MainActor
     func testHomeInEachMoon() {
         for moon in ["blood", "blue", "jade", "corn", "silver", "pink", "harvest", "cold"] {
             let app = launchForShoot(seeding: ["-moonTheme", moon])
+            requireNothingJustPractised(in: app)
             capture(app, slug: "appstore/home-\(moon)",
                     assertingOnScreen: "Red Moon",
                     alsoRequiring: ["JUMP BACK IN", "Good morning"])

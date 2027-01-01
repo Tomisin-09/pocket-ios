@@ -241,7 +241,7 @@ class ManualShotCase: UITestCase {
             let target = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label == %@ OR identifier == %@", marker, marker))
             let arrived = target.firstMatch.waitForExistence(timeout: Self.shootTimeout)
-                && isInFrame(target, of: app)
+                && comesIntoFrame(target, of: app)
             note(arrived ? "arrived at '\(name)' via '\(marker)' for \(slug)"
                          : "MISSED '\(marker)' for \(slug)")
             XCTAssertTrue(arrived, """
@@ -283,18 +283,19 @@ class ManualShotCase: UITestCase {
     func diagnosis(for wanted: String, in app: XCUIApplication) -> String {
         var inFrame: [String] = []
         var offscreen: [String] = []
-        let window = app.windows.firstMatch.frame
+        let window = edges(of: app)
 
-        for candidate in app.descendants(matching: .any).allElementsBoundByAccessibilityElement {
-            let label = candidate.label
-            guard !label.isEmpty else { continue }
-            let frame = candidate.frame
-            if !frame.isEmpty && window.contains(frame) {
-                inFrame.append(label)
+        // One picture of the tree, not a question to each element in turn: a line that changes while a drill plays was gone
+        // by the time it was asked for its label, and the test stopped there without saying what it had been looking for.
+        var waiting: [XCUIElementSnapshot] = (try? app.snapshot()).map { [$0] } ?? []
+        while let candidate = waiting.popLast(), inFrame.count + offscreen.count < Self.diagnosisScanCap {
+            waiting.append(contentsOf: candidate.children.reversed())
+            guard !candidate.label.isEmpty else { continue }
+            if !candidate.frame.isEmpty && window.contains(candidate.frame) {
+                inFrame.append(candidate.label)
             } else {
-                offscreen.append(label)
+                offscreen.append("\(candidate.label) \(candidate.frame.integral)")
             }
-            if inFrame.count + offscreen.count >= Self.diagnosisScanCap { break }
         }
         let truncated = inFrame.count + offscreen.count >= Self.diagnosisScanCap
 
@@ -340,7 +341,7 @@ class ManualShotCase: UITestCase {
             let target = app.descendants(matching: .any)
                 .matching(NSPredicate(format: "label == %@ OR identifier == %@", needed, needed))
             let present = target.firstMatch.waitForExistence(timeout: Self.shootTimeout)
-                && isInFrame(target, of: app)
+                && comesIntoFrame(target, of: app)
             note(present ? "state '\(needed)' in frame" : "state '\(needed)' NOT IN FRAME")
             XCTAssertTrue(present, """
                 on '\(title)' but '\(needed)' was not in the frame, so \(slug) would have been shot \
@@ -353,7 +354,7 @@ class ManualShotCase: UITestCase {
         for prefix in prefixes {
             let target = elements(in: app, labelStartingWith: prefix)
             let present = target.firstMatch.waitForExistence(timeout: Self.shootTimeout)
-                && isInFrame(target, of: app)
+                && comesIntoFrame(target, of: app)
             note(present ? "state '\(prefix)…' in frame" : "state '\(prefix)…' NOT IN FRAME")
             XCTAssertTrue(present, """
                 on '\(title)' but nothing in the frame had a label beginning '\(prefix)', so \(slug) \
@@ -363,38 +364,7 @@ class ManualShotCase: UITestCase {
                 """, file: file, line: line)
         }
 
-        // `app.screenshot()` photographs **this app**, and two figures in the manual are of something
-        // else drawn over it: the system document picker is `com.apple.DocumentManagerUICore`, a
-        // separate process, and an app-scoped screenshot of it comes back as a clean picture of the
-        // library with no picker in it — the wrong-subject failure, arriving through the camera
-        // rather than through a missed tap. `XCUIScreen.main.screenshot()` takes the display. An iPad's always do: on
-        // its side, `app.screenshot()` is the right size with the right of the screen cut off (ADR 0413 D6).
-        // Not the default, because the display shot also carries the simulator's own status bar
-        // rather than the app's view of it, and ninety-odd figures are better off with the narrower
-        // one they have always used.
-        let whole = wholeDisplay || UIDevice.current.userInterfaceIdiom == .pad
-        let shot = XCTAttachment(screenshot: whole ? XCUIScreen.main.screenshot() : app.screenshot())
-        shot.name = slug.replacingOccurrences(of: "/", with: "-") + moonSuffix
-        shot.lifetime = .keepAlways
-        add(shot)
-
-        // The context, stored beside the image. An image whose recorded screen is missing or
-        // surprising is the one to open first when auditing the set.
-        let serves = shared.isEmpty ? "" : "also serves: \(shared.joined(separator: ", "))\n"
-        let context = XCTAttachment(string: "slug: \(slug)\n\(serves)screen: \(title)\nsteps:\n\(stepLog)")
-        context.name = "\(shot.name ?? slug).context"
-        context.lifetime = .keepAlways
-        add(context)
-
-        // The accessibility tree, when the audit is switched on (ADR 0213). Third artefact, same
-        // states, no extra navigation — see `ManualShotCase+Accessibility.swift` for why it rides
-        // here rather than owning a walk of its own, and for what it cannot see.
-        if Self.accessibilityAuditIsOn {
-            let tree = XCTAttachment(string: accessibilityDump(of: app, slug: slug, screen: title))
-            tree.name = "\(shot.name ?? slug).ax"
-            tree.lifetime = .keepAlways
-            add(tree)
-        }
+        keep(photograph(app, wholeDisplay: wholeDisplay), of: app, slug: slug, screen: title, shared: shared)
     }
 
 }

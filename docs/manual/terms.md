@@ -7,7 +7,7 @@ different question that only an exercise keeps the answer to. Mixing them up is 
 make the numbers useless to you.
 
 Most of them carry a small **ⓘ**
-<!-- shot: terms/info-button | role: glyph | alt: | crop: 282,776,76,94 -->
+<!-- shot: terms/info-button | role: glyph | alt: | crop: 494,1074,76,94 -->
 next to their label. Tap it and the definition appears in a popover. The definitions below are quoted
 from the app word for word — if the two ever differ, the app is right and this page is stale.
 
@@ -31,7 +31,7 @@ cleanly at the tempo the record is at.
 <!-- shot: terms/command-tempo-info | role: detail
      | alt: The Command tempo row in the loop edit sheet with its ⓘ popover open
      | state: seeded library, Binta, loop "Chords" edit sheet, ⓘ tapped on Command tempo
-     | crop: 60,712,1080,578 -->
+     | crop: 60,1984,1080,581 -->
 
 It is the one number a loop is measured by. A song's speed is read off it, the sessions Red Moon
 builds favour the loops furthest from full speed, and the Practice log counts a loop as mastered
