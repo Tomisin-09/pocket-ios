@@ -25,6 +25,8 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **A plainer font, if you'd rather** (ADR 0440). **Plain font**, in **Settings** under **Appearance**, writes everything in the font iOS uses
+  in place of Red Moon's own. The widgets and **Save to Red Moon** change with it.
 - **Red Moon on the iPad** (ADRs 0382, 0413). A sidebar holds every place in the app, beside what you're doing when the iPad is on its
   side and a tap away when it's upright. The song player has your loops, markers and snags in view with a bigger waveform, and the
   song's tab follows along under the loops. An exercise has your notes and takes beside it, and a routine its blocks. The Metronome
@@ -488,6 +490,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   *Save changes* and a block's *×3* are on a darker ground, and a loop's play button is as bright on every row.
 - **Increase Contrast works** (ADR 0440). Turn it on in iOS, under Settings, Accessibility, Display & Text Size, and words get stronger
   still, with clearer outlines, frets and strings, and bar lines. The app used to ignore it.
+- **Bold Text works** (ADR 0440). Turn it on in the same place in iOS and every word in the app is heavier. It used to reach only the numbers.
+- **Large text keeps its words whole** (ADR 0440). Home's tiles go one to a row once a name would break (*Metron / ome*, at 235% on an iPhone
+  SE), and so do this week's numbers. **Start today's session** lets go of its symbols before it breaks a word. In Settings, and in the
+  details of a song, a loop or an exercise, a row's value goes under its title and isn't cut. Labels wider than the screen wrap.
+- **The small print in lists is easier to read in light mode** (ADR 0440): the titles and notes of each section, and the values on the right.
 - **Another scale, root or layout opens on its most common shape** (ADR 0429). Change one in **Edit shape**, or while you're making an
   exercise, and the run goes to the shape most players learn first, as a new exercise does. It used to keep the shape's number, which is
   another shape in another scale: A minor pentatonic at the 5th fret turned into a less usual A major down at the 1st. An arpeggio does the

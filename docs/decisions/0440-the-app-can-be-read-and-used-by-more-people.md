@@ -3,13 +3,16 @@
 - **Status:** Accepted 2027-01-02. Tomisin asked for an accessibility audit as the last work before 1.7 (*"if this is the last thing we
   might as well do everything we can to finish on a high"*), and answered the plan's five questions on 2027-01-02. It's built in steps, one
   branch each: `docs/plans/accessibility-for-1-7.md` has them, and this record gains a decision as each lands. **D1 to D4**, the colours,
-  are on `pocket-645-colours-you-can-read`. The calls marked **mine** are for Tomisin to confirm or overturn.
+  are on `pocket-645-colours-you-can-read`, and **D5 to D7**, the text, on `pocket-646-text-that-fits`. The calls marked **mine** are for
+  Tomisin to confirm or overturn.
 - **Date:** 2027-01-02
 - **Amends:** ADR 0062 — a word has to reach 4.5 : 1 on everything it's written on, and not only on the page (D1), and the system's green, red
   and orange no longer draw words (D2). · ADR 0292 — **D2**: light-mode Terracotta darkens again, from `#B0391B` to `#993117`. · ADR 0311 —
   **D4**: each family's light text value, and Pink's and Cold's dark ones. · ADR 0312 — **D5**: the same for Pink. · ADR 0081 — the Metronome's plum, in both
   looks. · ADR 0187 — **D16**: the same for the crimson, in light. · ADR 0373 — **D5**: the confirm green's light value. · ADR 0023 — a marker's
-  purple is the app's own value, no longer the system's.
+  purple is the app's own value, no longer the system's. · ADR 0061 — Futura is the font until the player says otherwise, and heavier while
+  Bold Text is on (D5). · ADR 0110 — the titles' font is set again when that changes, on the bars already up (D5). · ADR 0197 — Home's tiles are two
+  to a row until a name has a word that half the width would break (D7).
 - **Relates to:** 0213 (the accessibility walk, and what it left) · 0308 D7 (the chords' colours, which stand) · 0197 D9 (the washes, which stand)
 - **Schema:** none.
 
@@ -93,16 +96,52 @@ With the setting on in iOS, which the app ignored until now, words go to **7 : 1
 or more, and the played bars and the bar lines are drawn stronger. It's the same colour a shade further on, and it changes what's on screen at once.
 The tuner's disc stays as bright as it was: iOS darkens its own green and orange with this on, and the letter on them is black.
 
+### D5 — Bold Text, and a plainer font
+
+- **The app follows iOS's Bold Text.** iOS thickens its own font and no other, so to Futura it did nothing. With it on, every word is
+  Futura-Bold, about 18% wider, and a heading is no heavier than the words under it: Futura has nothing above Bold.
+- ***Plain font*** in Settings, under Appearance, draws every word in Apple's own font, at the sizes Futura has. Futura's round letters are alike
+  (*a* and *o*, *I*, *l* and *1*), and some readers find them hard to tell apart. Off until it's turned on. Headings are semibold, and with Bold Text
+  on everything is one step heavier.
+- It's one switch for the app, the widgets and the share sheet. A tab's PDF and the logo keep what they have.
+- One object holds the choice, `TextFace`, and `Font.futura` asks it every time. SwiftUI draws again whatever asked, so a screen that's up changes
+  with the switch and no caller knows of it.
+- A segmented control's labels stop growing at 14 points in bold, where they go on to 17 in medium: the same width, so none is cut that wasn't.
+
+### D6 — What iOS draws in its own grey
+
+A form's section titles and notes, and a row's value, take the app's grey, from 3.1 to 3.5 : 1 up to 7. No style reaches only those: one set on the list
+reaches the rows as well. So the app has a `Section` and a `LabeledContent` of its own, by SwiftUI's names, and every list has them without asking.
+
+What an empty field says stays iOS's (**mine**): any darker and it reads as something already typed. It gets darker with Increase Contrast.
+
+### D7 — No word is broken
+
+Tomisin's rule: where a word doesn't fit, its row goes to **one column**, and a word is never shrunk to fit.
+
+- **It's measured, not set by a text size.** `WholeWords` is a text that says how wide its longest word is, and `EvenRow` how wide its widest is for
+  all of them, so a `ViewThatFits` gives way at the size where a word would break on that screen, in that font.
+- **Home's map goes together**: two to a row, then one to a row with the symbol beside the name, then the name alone. This week's three numbers go
+  one to a row by themselves, and *Start today's session* lets go of its symbols before it breaks a word.
+- **A row's value goes under its title** at the accessibility text sizes, where the two don't fit side by side, and isn't cut. A hub's symbol is written into
+  the title's line there, as iOS's own Settings has it, so a long name has the whole row.
+- **A chip wider than its row wraps** in the row's width. It ran off the screen.
+
 ## Rejected
 
 - **Changing the page or the cards instead.** One change would have reached every word, and every picture and every screen with it.
 - **Darkening the system's green everywhere.** A wash or a playhead in the darker green looks switched off.
-- **An in-app switch for contrast.** iOS has one, and it's where somebody who needs it has already turned it on.
+- **An in-app switch for contrast.** iOS has one, and it's where somebody who needs it has already turned it on. The same goes for an in-app Bold
+  Text. iOS has no switch for an app's font, which is why *Plain font* is here.
+- **A font made for dyslexia.** The studies don't find that one is read faster or better than a plain one, and it would be a third font to fit
+  every screen to.
+- **Making each word smaller until it fits**, which ninety-odd places already do. It takes back the size somebody asked for.
 
 ## Consequences
 
 - Any new colour for words goes in `ReadableColourTests`, which asks each for 4.5 : 1 in thirty-two looks.
 - In light mode the brand's terracotta is a little further from the logo's `#C24A2C`, which the design brief already keeps apart.
 - The printed tab keeps `#B0391B` (0311 D2): it's a fixed value on white paper, 6.09 : 1.
-- **What iOS draws in its own grey isn't reached by this:** a form's section titles and notes and a row's value are 3.1 to 3.5 : 1 on the light
-  page, and what an empty field says is fainter still. The next step looks at them, with the text.
+- **A font has to be asked for where it's drawn.** One kept in a `static let` stays as it was when the setting changes, and so does one drawn in a
+  `Canvas` until something else redraws it.
+- A test that names `Section` or `LabeledContent` has to say whose: both SwiftUI's and the app's are in reach there.

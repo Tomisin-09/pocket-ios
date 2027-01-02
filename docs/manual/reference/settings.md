@@ -18,7 +18,7 @@ right**, so most questions are answered without opening anything.
 | `You` | Your name, and what you play |
 | `Your plan` | Which way you pay, restoring a purchase, and managing the monthly |
 | `Cancel your monthly plan` | Appears only after paying once while the monthly still renews, and opens Apple's subscriptions |
-| `Appearance` | The moon theme, light or dark, motion, and how notes are spelled |
+| `Appearance` | The moon theme, light or dark, the font, motion, and how notes are spelled |
 | `Sound & feel` | Haptics, and which click the metronome plays |
 | `Practice` | Count-in, screen, the strumming click, reminders, and what Home offers you |
 | `Routines` | How a routine moves from block to block |
@@ -64,6 +64,10 @@ Every one of these is optional, and none of it leaves the device.
   applies at once. Blood Moon's icon and `Matches theme` are free; an icon with a lock needs the plan,
   and tapping it says so. iOS confirms each change of icon with a message of its own.
 - **`System`, `Light` or `Dark`**, under the theme and the icon, footnoted *System follows your device*.
+- **`Text` ▸ `Plain font`** — writes everything in the font iOS uses in place of Red Moon's own, here, in the widgets and when you save
+  something to Red Moon from another app. Off until you turn it on. Red Moon also follows two settings of your device's, both in iOS's
+  Settings under Accessibility, Display & Text Size: **Bold Text**, which makes the words heavier in either font, and **Increase Contrast**.
+  The size of the words is your device's too, from the smallest to the largest it has.
 - **`Motion` ▸ `Animate exercises`** — *A moving highlight walks the exercise in time — the notes on the fretboard, the strokes on the strum lane. Always off when your device has Reduce Motion on.*
 - **`Note names`** — `Sharps (♯)` or `Flats (♭)`, used where the music does not settle it for itself.
   Where a key is known, the key wins. **♯ ♭** changes the same setting on the screens where you pick names:

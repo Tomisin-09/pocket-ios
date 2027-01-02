@@ -311,10 +311,11 @@ enum PocketColor {
 /// Typography (ADR 0061): **Futura** for all prose/UI text (it echoes the "Red Moon"
 /// wordmark), **monospace** for time values and BPM (kept for numeric alignment).
 /// Everything routes through these two tokens — do not call `.font(.headline)` etc.
-/// directly, so the family is swappable from one place.
+/// directly, so the family is swappable from one place: `TextFace` is where it's swapped,
+/// for *Plain font* and for iOS's Bold Text (ADR 0440 D5).
 extension Font {
     /// Monospace numerals — tempo, BPM, timecodes. Alignment matters, so this stays
-    /// system monospaced (Futura has no monospaced face).
+    /// system monospaced (Futura has no monospaced face). Bold Text reaches it by itself.
     static func pocketMono(_ style: Font.TextStyle) -> Font {
         .system(style, design: .monospaced)
     }
@@ -327,16 +328,14 @@ extension Font {
     /// `scaledBy` draws the style larger where the screen has the room (a run in two panes on an iPad, ADR
     /// 0382 D4), and it still follows the text size.
     static func futura(_ style: Font.TextStyle, weight: Font.Weight? = nil, scaledBy factor: CGFloat = 1) -> Font {
-        let bold: Bool
-        if let weight { bold = Self.isBold(weight) } else { bold = (style == .headline) }
-        return .custom(bold ? "Futura-Bold" : "Futura-Medium",
-                       size: Self.uiSize(style) * factor, relativeTo: style)
+        TextFace.shared.choice.font(size: Self.uiSize(style) * factor, relativeTo: style,
+                                    isBold: weight.map(Self.isBold) ?? (style == .headline))
     }
 
-    /// Fixed-size Futura, for the handful of `.system(size:)` call sites that need an
-    /// exact point size rather than a text style.
+    /// Futura at an exact size at the standard text size, for the handful of call sites that need one
+    /// rather than a text style. It still follows the text size.
     static func futura(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .custom(Self.isBold(weight) ? "Futura-Bold" : "Futura-Medium", size: size)
+        TextFace.shared.choice.font(size: size, isBold: Self.isBold(weight))
     }
 
     private static func isBold(_ weight: Font.Weight) -> Bool {

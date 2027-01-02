@@ -41,28 +41,31 @@ extension HomeView {
     /// With the sidebar's width the three sit side by side (ADR 0382 D3, and Tomisin's call on 2026-12-21 to
     /// keep the tiles though the sidebar lists the same places). Six tiles in one row leave each about 100 pt,
     /// which *Metronome* fits at the default text size and no larger, so above it they stack there too.
+    ///
+    /// Stacked, they're two to a row until a name has a word that half the width would break (ADR 0440 D7).
     var homeMap: some View {
         let sideBySide = root.sidebar.layout == .sidebar && typeSize <= .large
         let sections = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))
                                   : AnyLayout(VStackLayout(alignment: .leading, spacing: 20))
-        return sections {
-            HomeSection(title: "Practice") {
-                HomeTileRow {
-                    practiceTile
-                    metronomeTile
+        return HomeTilesThatFit(sixAcross: sideBySide) {
+            sections {
+                HomeSection(title: "Practice") {
+                    HomeTileRow {
+                        practiceTile
+                        metronomeTile
+                    }
                 }
-            }
-            HomeSection(title: "Your stuff") {
-                HomeTileRow {
-                    songLibraryTile
-                    journalTile
+                HomeSection(title: "Your stuff") {
+                    HomeTileRow {
+                        songLibraryTile
+                        journalTile
+                    }
                 }
-            }
-            HomeSection(title: "Learn") {
-                HomeTileRow { learnRow }
+                HomeSection(title: "Learn") {
+                    HomeTileRow { learnRow }
+                }
             }
         }
-        .environment(\.homeTilesAreNarrow, sideBySide)
     }
 
     // MARK: - Practice
@@ -229,7 +232,8 @@ extension HomeView {
 /// read as the Learn section's two doors.
 #Preview("Home map") {
     ScrollView {
-        VStack(alignment: .leading, spacing: 20) {
+        HomeTilesThatFit {
+          VStack(alignment: .leading, spacing: 20) {
             HomeSection(title: "Practice") {
                 HomeTileRow {
                     HomeTile(door: .practice)
@@ -248,6 +252,7 @@ extension HomeView {
                     HomeTile(door: .puzzles)
                 }
             }
+          }
         }
         .padding(20)
     }

@@ -111,7 +111,8 @@ extension ShareOwnerSnapshot {
     init(context: ModelContext, standing: PlanStanding, appearance: AppearancePreference,
          theme: MoonTheme = .standard) {
         let all = ReferenceOwners.all(in: context)
-        self.init(standing: standing, appearance: appearance, theme: theme, places: all.map(\.destination),
+        self.init(standing: standing, appearance: appearance, theme: theme, words: TextFace.shared.choice,
+                  places: all.map(\.destination),
                   fullOfFiles: Set(all.filter { !$0.owner.canAddAttachment }.map(\.destination.id)))
     }
 }

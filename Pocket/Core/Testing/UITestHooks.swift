@@ -207,6 +207,8 @@ enum UITestHooks {
     static func themeCard(_ rawValue: String) -> String { "settings.theme.\(rawValue)" }
     /// Settings ▸ Appearance's App Icon row (ADR 0314). Its value is the icon's name, which changes.
     static let appIconRow = "settings.appearance.appIcon"
+    /// Settings ▸ Appearance's *Plain font* (ADR 0440 D5).
+    static let plainFontSwitch = "settings.appearance.plainFont"
     /// A choice on the App Icon screen, by `AppIconChoice.rawValue` (`matchesTheme`, `blood`, …).
     static func appIconOption(_ rawValue: String) -> String { "settings.appIcon.\(rawValue)" }
 

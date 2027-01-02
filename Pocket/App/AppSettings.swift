@@ -51,6 +51,8 @@ enum AppSettings {
         /// The App Icon the player keeps (ADR 0314). Absent means it matches the theme
         /// (`AppIconChoice.standard`).
         static let appIcon = "appIcon"
+        /// Apple's own font in place of Futura (ADR 0440 D5). Absent means Futura.
+        static let plainFont = "plainFont"
         static let exerciseAnimates = "exerciseAnimates"
         static let fretboardShowsMoves = "fretboardShowsMoves"
         static let strumClickFollowsPattern = "strumClickFollowsPattern"

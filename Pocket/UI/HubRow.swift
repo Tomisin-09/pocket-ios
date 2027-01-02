@@ -10,22 +10,32 @@ import SwiftUI
 ///
 /// The value is usually words (`init(icon:title:value:)`). Where the fact is better shown than said —
 /// a loop's colour, a drill's mastery dots — it is a view.
+///
+/// **At the accessibility text sizes the icon is written into the title's line**, as iOS's own Settings does (ADR 0440 D7).
+/// In a column of its own it took a third of a small iPhone's row, and what was left broke *Routines* in two.
 struct HubRow<Value: View>: View {
     let icon: String
     let title: String
     @ViewBuilder let value: () -> Value
     /// Grey, unless the screen says otherwise: Settings wears the theme (ADR 0316).
     @Environment(\.hubRowIconColor) private var iconColor
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         LabeledContent {
             value()
         } label: {
-            Label {
-                Text(title).foregroundStyle(PocketColor.textPrimary)
-            } icon: {
-                Image(systemName: icon)
-                    .foregroundStyle(iconColor)
+            if textSize.isAccessibilitySize {
+                let symbol = Text(Image(systemName: icon)).foregroundStyle(iconColor)
+                Text("\(symbol) \(Text(title).foregroundStyle(PocketColor.textPrimary))")
+                    .accessibilityLabel(title)
+            } else {
+                Label {
+                    Text(title).foregroundStyle(PocketColor.textPrimary)
+                } icon: {
+                    Image(systemName: icon)
+                        .foregroundStyle(iconColor)
+                }
             }
         }
     }
@@ -37,7 +47,8 @@ extension HubRow where Value == HubRowText {
     }
 }
 
-/// A hub row's value in words: secondary, one line, or nothing at all.
+/// A hub row's value in words: secondary, one line, or nothing at all. At the accessibility text sizes it's under the title
+/// where the two don't fit (`LabeledContent`), and has the lines it needs.
 struct HubRowText: View {
     let text: String?
 
@@ -45,7 +56,7 @@ struct HubRowText: View {
         if let text {
             Text(text)
                 .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
+                .lineLimitUntilLarge(1)
         }
     }
 }

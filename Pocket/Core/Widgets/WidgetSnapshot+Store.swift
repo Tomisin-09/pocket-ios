@@ -9,7 +9,7 @@ extension WidgetSnapshot {
 
     @MainActor
     init(context: ModelContext, theme: MoonTheme, defaults: UserDefaults = .standard) {
-        self.init(theme: theme, song: Self.lastSong(in: context),
+        self.init(theme: theme, words: TextFace.shared.choice, song: Self.lastSong(in: context),
                   click: LastPlayedClick.kept(in: defaults).map(LastClick.init) ?? LastClick(),
                   tuner: TunerSetting(defaults: defaults))
     }

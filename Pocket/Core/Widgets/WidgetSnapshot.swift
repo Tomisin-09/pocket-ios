@@ -14,6 +14,8 @@ struct WidgetSnapshot: WidgetFile, Codable, Equatable, Sendable {
 
     /// The moon theme the app draws in (ADR 0311).
     var theme = MoonTheme.standard
+    /// How the app's words were set when it was left (ADR 0440 D5). `nil` in a file from before they could be changed.
+    var words: TextFace.Choice?
     /// `nil` until a song has been practised.
     var song: LastSong?
     var click = LastClick()

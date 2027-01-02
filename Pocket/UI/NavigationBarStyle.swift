@@ -11,22 +11,24 @@ import UIKit
 /// The two screens that hand-roll a `.principal` toolbar item in Futura — Home's wordmark and
 /// `MetronomeView`'s header — supply their own centre view, so they're unaffected.
 ///
-/// **Reversibility:** this whole file plus its one call site
-/// (`AppDelegate.application(_:didFinishLaunchingWithOptions:)`) is the entire footprint — delete both
+/// **Called again when the words change** (ADR 0440 D5): a proxy only reaches a bar made after it, so the
+/// bars already up are dressed too.
+///
+/// **Reversibility:** this whole file plus its call site (`TextFaces.use`) is the entire footprint — delete both
 /// to revert. Large titles are gated on a single line (`largeTitleTextAttributes`) so they can be
 /// dropped alone if they read wrong at 34pt.
 enum NavigationBarStyle {
-    /// Install the Futura title appearance on the shared `UINavigationBar` proxy. Call once, early, at
-    /// launch — before any navigation bar is created.
+    /// Install the title appearance on the shared `UINavigationBar` proxy, and on any bar already on screen.
+    /// First called early at launch, before there is one.
     @MainActor
     static func apply() {
         let ink = UIColor(named: "Ink") ?? .label
         // Futura-Bold at the title / large-title anchor sizes, `UIFontMetrics`-scaled so Dynamic Type
         // still grows them. Sizes mirror `Font.uiSizes` (.headline 17, .largeTitle 34) in DesignTokens.
         let titleAttributes: [NSAttributedString.Key: Any] =
-            [.font: scaledFutura(size: 17, textStyle: .headline), .foregroundColor: ink]
+            [.font: scaledFont(size: 17, textStyle: .headline), .foregroundColor: ink]
         let largeTitleAttributes: [NSAttributedString.Key: Any] =
-            [.font: scaledFutura(size: 34, textStyle: .largeTitle), .foregroundColor: ink]
+            [.font: scaledFont(size: 34, textStyle: .largeTitle), .foregroundColor: ink]
 
         // The material bar shown when content scrolls under it — keep the system default background,
         // change only the title font.
@@ -41,19 +43,28 @@ enum NavigationBarStyle {
         scrollEdge.titleTextAttributes = titleAttributes
         scrollEdge.largeTitleTextAttributes = largeTitleAttributes
 
-        let bar = UINavigationBar.appearance()
-        bar.standardAppearance = standard
-        bar.compactAppearance = standard
-        bar.scrollEdgeAppearance = scrollEdge
-        bar.compactScrollEdgeAppearance = scrollEdge
+        for bar in [UINavigationBar.appearance()] + UIApplication.shared.allOnScreen(UINavigationBar.self) {
+            bar.standardAppearance = standard
+            bar.compactAppearance = standard
+            bar.scrollEdgeAppearance = scrollEdge
+            bar.compactScrollEdgeAppearance = scrollEdge
+        }
     }
 
-    /// Futura-Bold at `size`, scaled for `textStyle` via `UIFontMetrics` so Dynamic Type still grows
-    /// it. Falls back to the system bold font if Futura is unavailable (matching `Font.futura`).
+    /// The bold font at `size`, scaled for `textStyle` via `UIFontMetrics` so Dynamic Type still grows it.
     @MainActor
-    private static func scaledFutura(size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
-        let base = UIFont(name: "Futura-Bold", size: size) ?? .systemFont(ofSize: size, weight: .bold)
-        return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: base)
+    private static func scaledFont(size: CGFloat, textStyle: UIFont.TextStyle) -> UIFont {
+        UIFontMetrics(forTextStyle: textStyle).scaledFont(for: TextFace.shared.choice.uiFont(size: size, isBold: true))
+    }
+}
+
+extension UIApplication {
+    /// Every view of a kind in the app's windows now, for a style that a proxy would only give to the next one made.
+    func allOnScreen<Kind: UIView>(_ kind: Kind.Type) -> [Kind] {
+        func found(in view: UIView) -> [Kind] {
+            (view as? Kind).map { [$0] } ?? view.subviews.flatMap(found)
+        }
+        return connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).flatMap(found)
     }
 }
 

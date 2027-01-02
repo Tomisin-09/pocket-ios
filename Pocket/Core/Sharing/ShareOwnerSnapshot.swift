@@ -6,7 +6,7 @@ import Foundation
 ///
 /// It holds only what its reader renders (0183 D1, 0186 D9): a place's key, kind, name, parent and
 /// when it was last practised, which places hold as many files as they may, the plan standing, the
-/// appearance and the theme. No notes, no history, no tempos.
+/// appearance, the theme and the font. No notes, no history, no tempos.
 ///
 /// **A stale snapshot is safe.** The drain decides again against the store when it files a save
 /// (`ShareInboxPlan`), so a place deleted since, a place that has filled up, or a plan that has changed
@@ -21,6 +21,8 @@ struct ShareOwnerSnapshot: Codable, Equatable, Sendable {
     /// The moon theme the app draws in (ADR 0311, 0312), so the extension draws in it too. Optional so
     /// a snapshot written before themes still decodes; `nil` draws Blood Moon.
     var theme: MoonTheme?
+    /// How the app's words are set (ADR 0440 D5), so the extension's are too. Optional for the same reason.
+    var words: TextFace.Choice?
     /// Every place, unsorted: `ReferenceDestinationPicker` orders them.
     var places: [ReferenceDestination]
     /// The places that hold `ReferenceAttachmentStore.maxPerOwner` files already, by

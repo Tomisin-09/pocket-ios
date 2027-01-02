@@ -18,6 +18,16 @@ struct RedMoonWidgets: WidgetBundle {
     }
 }
 
+extension WidgetSnapshot {
+    /// The file the app last wrote, with the words set as it had them (ADR 0440 D5): every widget is drawn here, in this
+    /// process, straight after one of them is asked for.
+    static func kept() -> WidgetSnapshot? {
+        let snapshot = folder().flatMap(read(from:))
+        TextFace.shared.use(snapshot?.words ?? TextFace.Choice())
+        return snapshot
+    }
+}
+
 struct SnapshotEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
@@ -30,14 +40,12 @@ struct SnapshotProvider: TimelineProvider {
     /// When what's drawn changes by itself: with the day, unless a widget says otherwise.
     var changes: @Sendable (WidgetSnapshot, Date) -> [Date] = { _, now in WidgetDay.changes(from: now) }
 
-    private var kept: WidgetSnapshot? { WidgetSnapshot.folder().flatMap(WidgetSnapshot.read(from:)) }
-
     func placeholder(in context: Context) -> SnapshotEntry { SnapshotEntry(date: .now, snapshot: .example) }
 
     /// In the gallery, somebody who hasn't practised a song or set a reminder yet sees what one would look like. The lock is
     /// theirs, not the example's.
     func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
-        var snapshot = kept ?? WidgetSnapshot()
+        var snapshot = WidgetSnapshot.kept() ?? WidgetSnapshot()
         if context.isPreview {
             if snapshot.song == nil { snapshot.song = WidgetSnapshot.example.song }
             if snapshot.reminders?.routines.isEmpty != false {
@@ -48,7 +56,7 @@ struct SnapshotProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
-        let snapshot = kept ?? WidgetSnapshot()
+        let snapshot = WidgetSnapshot.kept() ?? WidgetSnapshot()
         let entries = changes(snapshot, .now).map { SnapshotEntry(date: $0, snapshot: snapshot) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }

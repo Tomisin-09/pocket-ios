@@ -207,6 +207,14 @@ Elsewhere, don't reach for a literal hex in views; go through
   **Bold**; the helper maps semibold/bold/heavy → Futura-Bold and `.headline` → Bold to
   keep emphasis. Do **not** call `.font(.headline)` / `.system(...)` directly — route
   everything through `futura`/`pocketMono` so the family stays swappable from one place.
+- **The font is the player's to change** (ADR 0440 D5). `TextFace` holds the choice, and `Font.futura` asks it: *Plain font* draws every word in
+  Apple's own at Futura's sizes, and with iOS's Bold Text on every word is Futura-Bold, about 18% wider. So a width that holds a word in
+  Futura-Medium isn't measured until it has been tried in all four.
+- **No word is broken or shrunk to fit: its row goes to one column** (ADR 0440 D7). `WholeWords` is a text that says how wide its longest word
+  is and `EvenRow` a row that says what its widest needs, so a `ViewThatFits` round them gives way at the size where a word would break, and
+  not before. `LabeledContent` puts a value under its title at the accessibility text sizes.
+- **Lists use the app's own `Section` and `LabeledContent`** (ADR 0440 D6), by SwiftUI's names: iOS's grey for titles, notes and values is
+  3.1 : 1 on the cream. SwiftUI's are `SwiftUI.Section` and `SwiftUI.LabeledContent`.
 - Respect **Dynamic Type** — `futura` is built with `relativeTo:` so styles still scale;
   don't hard-code point sizes where a text style fits.
 - **A row that sets a name beside its control puts the control under the name at the accessibility
@@ -227,14 +235,14 @@ Elsewhere, don't reach for a literal hex in views; go through
   the largest, down to 320 points wide (Display Zoom), and counts the words that lost their end. A green build and a view's own height
   can't tell you that.
 - **Navigation-bar titles** are Futura too, via a single global `UINavigationBarAppearance`
-  (`NavigationBarStyle`, applied once at launch — ADR 0110), since SwiftUI's `.navigationTitle` has no
+  (`NavigationBarStyle`, applied at launch and when the font changes — ADR 0110), since SwiftUI's `.navigationTitle` has no
   native font hook. Only the title font changes; bar backgrounds are untouched. Screens that need a
   custom centre (Home wordmark, Metronome header) still use a `.principal` toolbar item.
 - **Segmented controls** are Futura-Medium the same way, via `UISegmentedControl.appearance()`
   (`SegmentedControlStyle`, applied at launch beside the bar style), because SwiftUI ignores `.font`
   on a segmented `Picker`. Medium in both states, since Bold would change a label's width as the
   selection moves. 13 pt, scaled with Dynamic Type up to 17 pt so a five-segment control doesn't
-  truncate. Until 2026-11-15 every segmented control drew in the system font.
+  truncate, and up to 14 with Bold Text on, which is as wide. Until 2026-11-15 every segmented control drew in the system font.
 - **Segments the app draws itself**, for what a system one can't do: a picture beside the word, or one
   choice greyed while the other stays. They are `QuizSegments`, `MarkSegments` and, on the send screens,
   **Link | File** (`SendWaySection`, ADR 0392): a `surfaceStandard` track, the chosen one on

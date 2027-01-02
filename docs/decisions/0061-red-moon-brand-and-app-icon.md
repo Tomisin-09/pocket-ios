@@ -5,6 +5,8 @@
 - **Amended by:** ADR 0292 (2026-11-08) — the mark, the wordmark and the App Icon are the **blood moon**
   artwork, not the slate-teal described below, and each brand imageset is one universal image rather
   than a light/dark pair. The display name, Futura and the internal *Pocket* names stand.
+- **Amended by:** ADR 0440 (2027-01-02) — **D5**: Futura is the font until the player turns on *Plain font*, which is Apple's own, and it's
+  Futura-Bold throughout while iOS's Bold Text is on. Everything still goes through `Font.futura`.
 
 ## Context
 

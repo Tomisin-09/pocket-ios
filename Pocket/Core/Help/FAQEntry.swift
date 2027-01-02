@@ -89,6 +89,12 @@ extension FAQEntry {
                 + "are shown as a waveform you can see the shape of. Nothing in Red Moon requires "
                 + "standard notation, and the Glossary in the Toolkit explains any term you meet.",
               area: .gettingStarted),
+        .init(question: "Can I make the words easier to read?",
+              answer: "Yes. Red Moon follows what you choose in iOS, in Settings ▸ Accessibility ▸ Display & Text "
+                + "Size: Larger Text, Bold Text and Increase Contrast. If its lettering is hard to read, turn on "
+                + "Plain font in Settings ▸ Appearance here, and the app uses the lettering the rest of your "
+                + "device does.",
+              area: .gettingStarted),
         .init(question: "How do I get help or report a bug?",
               answer: "Settings ▸ About ▸ Contact Support writes to us from inside the app — your "
                 + "email, your message, and the version and device you're on, which the form shows "

@@ -17,6 +17,8 @@
 - **Amended by:** ADR 0257 D4 (2026-10-17) — the recent-routines rail below the map is gone. Its job
   passed to the Routines shelf on the Practice hub. Jump back in is Home's only "carry on" card. The
   map, its sections and the labels-as-contract rule all stand.
+- **Amended by:** ADR 0440 (2027-01-02) — **D7**: two to a row until a name has a word that half the width would break, *Metronome* at 235% on an
+  iPhone SE. Then the whole map goes one to a row, the symbol beside the name.
 - **Relates to:** **reverses ADR 0102**'s rejection of a tile grid, on the stated grounds that it
   was decided at four cards. Keeps everything else 0102 established — the three titled sections, and
   §1's rule that a destination's accessibility label is the UI-test contract. Spends the height on

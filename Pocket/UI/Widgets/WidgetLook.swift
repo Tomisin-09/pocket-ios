@@ -69,11 +69,13 @@ struct WidgetNothingYet: View {
                 }
             }
             .widgetAccentable()
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
             Text(words)
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textPrimary)
                 .minimumScaleFactor(0.7)
+                // In bold they take a line more, and there isn't room for larger ones too (ADR 0440 D5).
+                .dynamicTypeSize(...(TextFace.shared.choice.isBold ? WidgetLook.standardText : .accessibility5))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)

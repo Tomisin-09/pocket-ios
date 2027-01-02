@@ -46,116 +46,6 @@ struct HomeSection<Content: View>: View {
     }
 }
 
-/// One home **map tile** (ADR 0197) — the shared chrome behind the six destinations: an accent glyph
-/// in a washed circle over a centred title, on a washed rounded card, two to a row.
-///
-/// It replaces `HomeNavCard`, the full-width strip the same six rode on until Home stopped fitting
-/// on a screen. The strip carried a subtitle and a chevron; the tile carries neither, and that is
-/// the trade ADR 0197 makes deliberately — six lines of description that were true on day one and
-/// re-read every day since, exchanged for the height they occupied. A hue and a glyph are a **map**,
-/// learned once; a sentence is prose, read again each time.
-///
-/// **The accessibility label does not move with the subtitle.** ADR 0102 §1 makes the labels the
-/// UI-test contract, and five suites plus the shoot harness match on them; more to the point, a
-/// control that has stopped *showing* its description has not stopped *having* one, and VoiceOver is
-/// where the description still belongs. So the owning `NavigationLink`/`Button` in `HomeView+Map`
-/// keeps its label byte-for-byte, and this view carries no label of its own.
-struct HomeTile: View {
-    let icon: String
-    let title: String
-    let tint: Color
-    let cardWash: Color
-    let circleWash: Color
-    /// One line under the title, drawn on the **Song library** tile alone and only while the library
-    /// is empty (`HomeView.librarySubtitle`). The map states no descriptions — but a fresh install
-    /// has no songs, and the strip's count line was the only thing on Home that said so. Losing the
-    /// nudge with the subtitles would have been a silent regression in the one state that needs it,
-    /// so the exception is the instruction, not the description: it goes as soon as it is followed.
-    var caption: String?
-    /// Whether the door opens onto the plan's wall (ADR 0256 D3: locked, not hidden). A corner lock
-    /// rather than a changed glyph or a dimmed tile, so the map reads the same either way.
-    var locked = false
-    @Environment(\.homeTilesAreNarrow) private var narrow
-
-    init(icon: String, title: String, tint: Color, cardWash: Color, circleWash: Color,
-         caption: String? = nil, locked: Bool = false) {
-        self.icon = icon
-        self.title = title
-        self.tint = tint
-        self.cardWash = cardWash
-        self.circleWash = circleWash
-        self.caption = caption
-        self.locked = locked
-    }
-
-    /// One of Home's destinations, in the look the sidebar draws it in too (`HomeDoor`).
-    init(door: HomeDoor, caption: String? = nil, locked: Bool = false) {
-        self.init(icon: door.icon, title: door.title, tint: door.tint, cardWash: door.cardWash,
-                  circleWash: door.circleWash, caption: caption, locked: locked)
-    }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.futura(.title2))
-                .foregroundStyle(tint)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(circleWash))
-            VStack(spacing: 3) {
-                Text(title)
-                    .font(.futura(narrow ? .footnote : .subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(2)
-                if let caption {
-                    Text(caption)
-                        .font(.futura(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(2)
-                }
-            }
-            .multilineTextAlignment(.center)
-        }
-        // `maxHeight: .infinity` is what makes a row of two even: an `HStack`'s children take the
-        // height of the tallest, so a title that wraps lifts the tile beside it rather than leaving
-        // a step in the grid. ⚠ The example this comment used to give was wrong: "Red Moon Oracle"
-        // does **not** wrap at tile width — measured on an iPhone 17 at default Dynamic Type, the
-        // Learn row is exactly as tall as the single-line Practice row (311px, ADR 0211). The real
-        // wrapping case is larger Dynamic Type, and the `Song library` caption, which does add a
-        // line and does lift the Journal beside it.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, 16)
-        .padding(.horizontal, narrow ? 4 : 10)
-        .background(RoundedRectangle(cornerRadius: 16).fill(cardWash))
-        .overlay(alignment: .topTrailing) {
-            if locked { PlanLockBadge().padding(10) }
-        }
-    }
-}
-
-private struct HomeTilesAreNarrowKey: EnvironmentKey {
-    static let defaultValue = false
-}
-
-extension EnvironmentValues {
-    /// Six tiles share a row, on an iPad with room for the sidebar (ADR 0382 D3), about 100 pt each. Their
-    /// names go one text step down with less space either side, or *Metronome* breaks in the middle.
-    var homeTilesAreNarrow: Bool {
-        get { self[HomeTilesAreNarrowKey.self] }
-        set { self[HomeTilesAreNarrowKey.self] = newValue }
-    }
-}
-
-/// One row of the map: two tiles, evenly split, at the spacing the strips used between themselves.
-/// A `HomeSection` holds exactly one of these today; it is a row rather than a `LazyVGrid` because
-/// six destinations in three named pairs is a layout, not a collection.
-struct HomeTileRow<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        HStack(spacing: 10) { content }
-    }
-}
-
 /// The "Jump back in" card: the unit you last practised — a song, a routine, an exercise or a loop,
 /// per the player's preference (ADR 0193, 0267) — with when you last touched it and a trailing
 /// readout. Resumes it on tap; a song resumes at its last-practiced tempo (ADR 0044), a loop in the
@@ -208,10 +98,11 @@ struct JumpBackInCard: View {
     /// whose plan has lapsed (ADR 0256 D3, D4). A song never is.
     var locked = false
 
-    /// A readout in words, the song's speed or the loop's command (ADR 0359 D9), when the card has one.
-    private var words: (text: String, spoken: String)? {
-        if case .progress(let text, let spoken) = content.trailing { return (text, spoken) }
-        return nil
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// Whether the readout is words, the song's speed or the loop's command (ADR 0359 D9), and so can be wide.
+    private var saysItsProgress: Bool {
+        if case .progress = content.trailing { true } else { false }
     }
 
     var body: some View {
@@ -223,19 +114,20 @@ struct JumpBackInCard: View {
                     .foregroundStyle(PocketColor.textSecondary)
                 if locked { PlanLockBadge() }
             }
-            if let words {
+            if saysItsProgress || textSize.isAccessibilitySize {
                 // Beside the details where it fits; where it would squeeze the title or cut the mode
                 // off a loop's second line (large text, a small phone, a long name), on a line of its
-                // own under them. The dots it replaced were narrow enough never to need this.
+                // own under them. The dots it replaced were narrow enough not to need this until the
+                // largest text, where a routine's blocks and a drill's dots go under as well.
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 12) {
                         details
                         Spacer(minLength: 8)
-                        progressText(words.text, spoken: words.spoken)
+                        readout
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         details
-                        progressText(words.text, spoken: words.spoken)
+                        readout
                     }
                 }
             } else {
@@ -251,18 +143,22 @@ struct JumpBackInCard: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.surfaceStandard))
     }
 
+    /// A name on one line, or on as many as it needs at the accessibility text sizes, where one said only how it starts
+    /// (ADR 0440 D7).
+    private var lines: Int? { textSize.isAccessibilitySize ? nil : 1 }
+
     /// The title, the second line and when it was last practised.
     private var details: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(content.title)
                 .font(.futura(.title3, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
-                .lineLimit(1)
+                .lineLimit(lines)
             if let subtitle = content.subtitle, !subtitle.isEmpty {
                 Text(subtitle)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(lines)
             }
             if let practiced = content.practiced {
                 Text("Last practised \(Self.relative(practiced))")
@@ -272,7 +168,8 @@ struct JumpBackInCard: View {
         }
     }
 
-    /// The readout beside the details on a card without words: an exercise's dots, a routine's blocks.
+    /// The readout beside the details, or under them: a song's or a loop's progress in words, an exercise's dots, a
+    /// routine's blocks.
     @ViewBuilder private var readout: some View {
         switch content.trailing {
         case .mastery(let mastery):
@@ -281,7 +178,9 @@ struct JumpBackInCard: View {
             Text("\(count) block\(count == 1 ? "" : "s")")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
-        case .progress, .none:
+        case .progress(let text, let spoken):
+            progressText(text, spoken: spoken)
+        case .none:
             EmptyView()
         }
     }
