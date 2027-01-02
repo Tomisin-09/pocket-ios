@@ -8,7 +8,7 @@
  * The id on §2 is load-bearing: the shipped 1.4 app and App Store Connect link to
  * decooperations.co.uk/privacy#red-moon-practice, and that page keeps a stub with the same id.
  */
-export const RED_MOON_POLICY_UPDATED = '27 December 2026'
+export const RED_MOON_POLICY_UPDATED = '2 January 2027'
 
 export default function RedMoonPrivacyBody() {
   return (
@@ -21,7 +21,7 @@ export default function RedMoonPrivacyBody() {
         <section className="privacy-section">
           <h2>1. Who we are</h2>
           <p>
-            Red Moon Practice Studio (“the app”) is a guitar and bass practice app for iPhone, made by{' '}
+            Red Moon Practice Studio (“the app”) is a guitar and bass practice app for iPhone and iPad, made by{' '}
             <strong>Deco Operations Ltd</strong>, a company registered in England and Wales (company number{' '}
             <strong>17032490</strong>) with its registered office in London, United Kingdom. We are registered
             with the Information Commissioner’s Office (ICO registration number <strong>ZC112793</strong>).
@@ -65,16 +65,16 @@ export default function RedMoonPrivacyBody() {
             <li>
               <strong>Your audio files</strong>: the app practises against audio files you choose from your
               device or iCloud Drive, and only ones you explicitly pick. When you add a song, Red Moon keeps
-              its <strong>own copy</strong> inside the app’s storage on your phone, so the song still plays if
-              you later move, rename or delete the original, and so it comes back with your phone if you
+              its <strong>own copy</strong> inside the app’s storage on your device, so the song still plays if
+              you later move, rename or delete the original, and so it comes back with your device if you
               restore from a backup. Your original file is never moved or altered. The copy stays on your
               device and is included in your own device backup. It is never uploaded to us, and it leaves your
-              phone only if you export or send the song yourself.
+              device only if you export or send the song yourself.
             </li>
             <li>
               <strong>Your recordings</strong>: practice takes you choose to record with the microphone are
-              saved on your device. They are not uploaded, and leave your phone only if you export one
-              yourself.
+              saved on your device. They are not uploaded, and leave your device only if you
+              export one yourself.
             </li>
             <li>
               <strong>App settings</strong>: preferences such as tempo defaults are kept on your device in the
@@ -122,7 +122,7 @@ export default function RedMoonPrivacyBody() {
             Apple separately gives developers anonymous, aggregated figures about their apps: how many devices
             opened the app on a given day, how many sessions there were, how many people kept using it after
             installing, and how often it crashed. Apple collects these only from people who have turned on{' '}
-            <strong>Share With App Developers</strong>{' '}in the iPhone’s Settings ▸ Privacy &amp; Security ▸
+            <strong>Share With App Developers</strong>{' '}in their device’s Settings ▸ Privacy &amp; Security ▸
             Analytics &amp; Improvements, under{' '}
             <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer">
               Apple’s privacy policy

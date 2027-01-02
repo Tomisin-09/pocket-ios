@@ -8,7 +8,9 @@ export type Moon = {
   id: string
   /** The short name under its swatch. The full name is "<name> Moon". */
   name: string
-  home: StaticImageData
+  /** Home in this moon, on each device. */
+  iphone: StaticImageData
+  ipad: StaticImageData
   icon: StaticImageData
 }
 
@@ -21,7 +23,10 @@ const mark = (moon: string) => (moon === BLOOD ? '/redmoon/mark.svg' : `/redmoon
 
 /**
  * The app's eight moon themes (pocket-ios ADRs 0311, 0312, 0314), tried in one section of the page. Picking one swaps
- * its phone to Home in that moon and the icon beside it, and the section's own accents follow (`data-moon`, globals.css).
+ * its iPad and its iPhone to Home in that moon and the icon between them, and the section's own accents follow
+ * (`data-moon`, globals.css). The two change together here because one tap shows both, not because the app does it: each
+ * device keeps its own moon, so the words never say that one follows the other.
+ *
  * The rest of the page stays Blood Moon, so every other screen is shot once and not eight times (Tomisin, 2026-12-25;
  * from 2026-11-25 until then the whole page followed the pick). Nothing is stored: a reload is Blood Moon again, like a
  * fresh install.
@@ -72,23 +77,24 @@ export default function MoonPicker({ moons, children }: { moons: Moon[]; childre
             </button>
           ))}
         </div>
-        <p className="rm-moons-note">Blood Moon is free. The other seven come with the plan.</p>
       </div>
 
       <div className="rm-moons-media reveal">
-        <div className="rm-phone">
-          <div className="rm-phone-body">
-            <div className="rm-moons-stack">
-              {moons.map((m, i) => (
-                <Image
-                  key={m.id}
-                  src={m.home}
-                  alt={`Red Moon’s home screen in ${m.name} Moon.`}
-                  aria-hidden={i !== current}
-                  data-on={i === current ? '' : undefined}
-                  sizes="(max-width: 820px) 72vw, 340px"
-                />
-              ))}
+        <div className="rm-moons-ipad">
+          <div className="rm-pad">
+            <div className="rm-pad-body">
+              <div className="rm-moons-stack">
+                {moons.map((m, i) => (
+                  <Image
+                    key={m.id}
+                    src={m.ipad}
+                    alt={`Red Moon’s home screen on an iPad, in ${m.name} Moon.`}
+                    aria-hidden={i !== current}
+                    data-on={i === current ? '' : undefined}
+                    sizes="(max-width: 900px) 84vw, 760px"
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -97,7 +103,26 @@ export default function MoonPicker({ moons, children }: { moons: Moon[]; childre
             <Image key={m.id} src={m.icon} alt="" data-on={i === current ? '' : undefined} sizes="88px" />
           ))}
         </div>
+        <div className="rm-moons-iphone">
+          <div className="rm-phone">
+            <div className="rm-phone-body">
+              <div className="rm-moons-stack">
+                {moons.map((m, i) => (
+                  <Image
+                    key={m.id}
+                    src={m.iphone}
+                    alt={`The same screen on an iPhone, in ${m.name} Moon.`}
+                    aria-hidden={i !== current}
+                    data-on={i === current ? '' : undefined}
+                    sizes="(max-width: 900px) 26vw, 220px"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+      <p className="rm-moons-note">Blood Moon is free. The other seven come with the plan.</p>
     </section>
   )
 }

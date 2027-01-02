@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/support' },
   title: 'Support — Red Moon Practice Studio',
   description:
-    'Help and support for Red Moon Practice Studio, a practice studio for guitar and bass players on iPhone. Contact support@decooperations.co.uk.',
+    'Help and support for Red Moon Practice Studio, a practice studio for guitar and bass players on iPhone and iPad. Contact support@decooperations.co.uk.',
 }
 
 const SUPPORT_EMAIL = 'support@decooperations.co.uk'
@@ -25,8 +25,8 @@ export default function RedMoonSupportPage() {
           <section className="privacy-section">
             <h2>Get in touch</h2>
             <p>
-              Red Moon is a practice studio for guitar and bass players on iPhone, made by Deco Operations
-              Ltd in London.
+              Red Moon is a practice studio for guitar and bass players on iPhone and iPad, made by Deco
+              Operations Ltd in London.
               If something isn&rsquo;t working, you&rsquo;ve found a bug, or you have an idea for the app,
               we&rsquo;d genuinely like to hear from you.
             </p>
@@ -62,7 +62,7 @@ export default function RedMoonSupportPage() {
             <p>
               The metronome works on its own as a click and tempo trainer. Tap in a tempo, or switch on the
               automator to raise the BPM automatically — by a set amount every few bars, or over time — so you
-              can build speed hands-free.
+              can build speed hands-free. A groove, your own chords or a drone can play along with the click.
             </p>
 
             <h3>Exercises, routines, and today&rsquo;s session</h3>
@@ -72,14 +72,24 @@ export default function RedMoonSupportPage() {
               session for you from your goals and recent practice, so you can start without planning anything.
             </p>
 
+            <h3>The puzzles</h3>
+            <p>
+              Sixteen short puzzles on the notes of the neck, intervals, scales and chords, under Learn on
+              Home. You answer with a tap, and Red Moon says which answer is right and plays it. They check
+              what you know, never how you play: nothing in them listens to you. Name the note is free for
+              good, and the other fifteen come with the plan.
+            </p>
+
             <h3>What&rsquo;s free, and what is the plan for?</h3>
             <p>
               Your songs are free for good: import them, play them, slow them down, and keep your loops and
-              markers. So are the Metronome, your <strong>Journal</strong>{' '}and Practice log, and
-              everything in the <strong>Toolkit</strong>: the tuner, your chords, progressions and tabs, and
-              the glossary. The plan is for practising: drills, routines, Today&rsquo;s session, the loop
-              trainer, Active listening, Improvise and Watch it on the neck. Blood Moon is free too; the
-              other seven moons, and their icons, come with the plan.
+              markers. So are the Metronome, with its grooves, chords and drone, your{' '}
+              <strong>Journal</strong>{' '}and Practice log, everything in the <strong>Toolkit</strong>{' '}(the
+              tuner, your chords, progressions and tabs, and the glossary), and the puzzle Name the note. The
+              plan is for practising: drills, routines, Today’s session, the loop trainer, Active
+              listening, Improvise, Watch it on the neck and the other fifteen puzzles. It also saves and sends
+              Metronome presets. Blood Moon is free too; the other seven moons, and their icons, come with the
+              plan.
             </p>
             <p>
               <strong>£0.99 a month, or £4.99 once.</strong>{' '}That&rsquo;s the founding price, and
@@ -114,11 +124,11 @@ export default function RedMoonSupportPage() {
               refund of the month that overlapped. Apple decides refunds.
             </p>
 
-            <h3>A new phone, or a reinstall</h3>
+            <h3>A new iPhone or iPad, or a reinstall</h3>
             <p>
               The plan belongs to your Apple Account, so it comes back when you sign in with the same one.
               If it doesn&rsquo;t show, Restore purchases on the plan&rsquo;s screen asks Apple again.
-              What you made in the app stays on the phone you made it on: Settings &#9656; Your data
+              What you made in the app stays on the device you made it on: Settings ▸ Your data
               &#9656; Export saves a copy, and Restore from a copy, on the same screen, brings it back on
               the new one.
             </p>
@@ -136,31 +146,40 @@ export default function RedMoonSupportPage() {
               model the form shows you before it sends &mdash; plus, only if you switch it on in
               Settings &#9656; Help &amp; About &#9656; Diagnostics, a one-line summary of any crashes.
               Apple separately gives us anonymous totals, such as how many devices opened the app, from
-              people who have turned on Share With App Developers on their iPhone; the app plays no part
+              people who have turned on Share With App Developers on their device; the app plays no part
               in that. If you buy the plan, Apple takes the payment: we never see your card details or
               your Apple Account, and the app tells us nothing about it. See the{' '}
               <Link href="/privacy#red-moon-practice">privacy note</Link> for the full detail.
             </p>
 
+            <h3>Can I use it on my iPhone and my iPad?</h3>
+            <p>
+              Yes, and one plan covers both. They’re two separate studios, though: what you do on one
+              doesn’t reach the other, and each keeps its own Journal, minutes and week. To take what you
+              have across, open Settings ▸ Your data on the first, prepare a copy and send it over, with
+              AirDrop say. On the second, Settings ▸ Your data ▸ Restore from a copy adds
+              everything but your songs’ audio, so open each song there and choose Find the file.
+            </p>
+
             <h3>Do my songs sync to my other devices?</h3>
             <p>
               Not at the moment. Your songs, loops, exercises, routines and journal entries are stored on the
-              iPhone you created them on, and there is no cross-device sync — so nothing you make is visible
+              device you made them on, and there is no cross-device sync — so nothing you make is visible
               to us, and nothing follows you to a second device. If you delete the app, that content goes with
               it. Sync is something we may add later; if we do, it will use your own private iCloud storage.
             </p>
 
             <h3>What do I need to run it?</h3>
             <p>
-              An iPhone with iOS 17 or later. Add your own audio files to get the most out of the looping
-              and slow-down tools; the metronome and exercises work on their own.
+              An iPhone with iOS 17 or later, or an iPad with iPadOS 17 or later. Add your own audio files to get
+              the most out of the looping and slow-down tools; the metronome and exercises work on their own.
             </p>
 
             <h3>Requests, bugs, and feedback</h3>
             <p>
               Missing a feature, or hit something that doesn&rsquo;t behave? Email{' '}
               <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with a short description — and, for a bug,
-              your iPhone model and iOS version if you can. It all helps.
+              which iPhone or iPad it’s on, and its iOS or iPadOS version, if you can. It all helps.
             </p>
           </section>
 

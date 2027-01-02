@@ -31,7 +31,9 @@ The decision is ADR 0306 on `main`. Read `README.md` for the layout.
   drifted from the app four times, always understating what is sent. The canonical policy is
   `docs/privacy-policy.md` on `main`. Diff in both directions, because the canonical has been wrong too.
 - **Describe the app that is in the App Store**, not the one on `main`. A page about a feature waits
-  for the release that ships it.
+  for the release that ships it. *Until the app is first on sale there's none there to describe, so the
+  site may describe the version that will be: Tomisin's word on 2027-01-02, for 1.7's iPad and puzzles,
+  over ADR 0413 D8 item 5 on `main`. From that day the rule holds.*
 - **There is no iCloud sync.** Practice content stays on the device that made it. Picking a file
   *from* iCloud Drive is a file picker. The site promised sync in three places once.
 - **Red Moon, never Pocket.** `Pocket` is the app's internal target name. `check.sh` fails on it.

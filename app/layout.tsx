@@ -40,7 +40,7 @@ const jost = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.redmoonpracticestudio.co.uk'),
   title: 'Red Moon Practice Studio',
-  description: 'Red Moon is a practice studio for guitar and bass players, for iPhone.',
+  description: 'Red Moon is a practice studio for guitar and bass players, for iPhone and iPad.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

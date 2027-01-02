@@ -113,16 +113,18 @@ Red Moon's pages take the app's Blood Moon values (pocket-ios ADR 0292) as `--rm
 The landing page and the story are dark (`.rm-dark`); support, privacy and the manual are cream.
 
 The site is Blood Moon everywhere but one section: *Pick your moon* on the landing page. A pick there recolours that
-section's accents, its phone and its icon, and nothing else (`app/_components/MoonPicker.tsx`; the colours are on
+section's accents, its iPad, its iPhone and its icon, and nothing else (`app/_components/MoonPicker.tsx`; the colours are on
 `.rm-moons[data-moon]` in `app/globals.css`). It's never stored, so a reload is Blood Moon again. The landing page's
-screens are in `app/_media/shots/blood/<screen>.png`, and only Home is in the other seven moons too
-(`app/_media/shots/<moon>/home.png`), listed in `app/_media/shots.ts` (a missing one fails the build). So a screen that
-changes is one picture to take again. How to shoot them is in pocket-ios's `docs/app-store-listing-copy.md` (*The site's
+screens are in `app/_media/shots/blood/<screen>.png`, and only Home is in the other seven moons too, on an iPhone and on an
+iPad (`app/_media/shots/<moon>/home.png` and `ipad-home.png`), listed in `app/_media/shots.ts` (a missing one fails the
+build). An iPhone's screen is 900 px wide and an iPad's, on its side, 1600 or 2000. **An iPad's capture can carry a tag that
+turns it** (`eXIf` orientation 8): rotate the pixels and drop the tag, or browsers show it sideways. A screen that changes is
+one picture to take again, and Home is sixteen. How to shoot them is in pocket-ios's `docs/app-store-listing-copy.md` (*The site's
 landing screens*). From 2026-11-25 to 2026-12-25 the whole page followed the pick, and every screen was shot eight times.
 
 `.rm-page` re-points the shared `--accent` and `--stone-*` tokens, so the prose classes
-(`.privacy-*`, `.section-*`) take Red Moon's colours. The nav, footer, store button and phone frame
-are shared, in `app/_components/brand.tsx`. The logo SVGs in `public/redmoon/` are the app's
+(`.privacy-*`, `.section-*`) take Red Moon's colours. The nav, footer, store button and device
+frames are shared, in `app/_components/brand.tsx`. The logo SVGs in `public/redmoon/` are the app's
 (`scripts/derive-brand-svgs.py` on `main`): copy them, don't edit them.
 
 ## After a merge
