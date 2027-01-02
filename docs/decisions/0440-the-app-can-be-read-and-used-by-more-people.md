@@ -112,6 +112,8 @@ The tuner's disc stays as bright as it was: iOS darkens its own green and orange
 
 A form's section titles and notes, and a row's value, take the app's grey, from 3.1 to 3.5 : 1 up to 7. No style reaches only those: one set on the list
 reaches the rows as well. So the app has a `Section` and a `LabeledContent` of its own, by SwiftUI's names, and every list has them without asking.
+VoiceOver says a name and its value together, *Size, 1.4 MB*, as it does in iOS's own lists. A name that explains itself with an ⓘ is still its own, so
+that the button can be found.
 
 What an empty field says stays iOS's (**mine**): any darker and it reads as something already typed. It gets darker with Increase Contrast.
 

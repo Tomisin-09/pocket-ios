@@ -28,9 +28,10 @@ struct JournalTakeRow: View {
             // two row types read as siblings in one feed (ADR 0100).
             JournalKindRail(tint: PocketColor.journal)
             if textSize.isAccessibilitySize {
-                // What it's a take of starts under the button: beside it, *12 entries* ran off the screen (ADR 0440 D7).
+                // Only the name stands beside the button. What's under it has the whole row: *12 entries* ran off the screen, and
+                // *12:00 PM* was cut (ADR 0440 D7).
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .top, spacing: 10) { playButton; openButton }
+                    openButton.overlay(alignment: .topLeading) { playButton.accessibilitySortPriority(1) }
                     context
                 }
             } else {
@@ -42,13 +43,15 @@ struct JournalTakeRow: View {
     }
 
     private var playButton: some View {
-        Button(action: onToggle) {
-            Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                .font(.futura(.title))
-                .foregroundStyle(PocketColor.journal)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
+        Button(action: onToggle) { playSymbol }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
+    }
+
+    private var playSymbol: some View {
+        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+            .font(.futura(.title))
+            .foregroundStyle(PocketColor.journal)
     }
 
     private var openButton: some View {
@@ -78,7 +81,10 @@ struct JournalTakeRow: View {
     @ViewBuilder private var heading: some View {
         if textSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 3) {
-                name.multilineTextAlignment(.leading)
+                HStack(alignment: .top, spacing: 10) {
+                    playSymbol.hidden()     // the button's own room, which stands over this
+                    name.multilineTextAlignment(.leading)
+                }
                 LineEnds {
                     HStack(spacing: 8) { length }
                 } trailing: {

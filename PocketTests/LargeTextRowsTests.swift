@@ -33,6 +33,16 @@ final class LargeTextRowsTests: XCTestCase {
         }
     }
 
+    /// The same in the Takes sheet, with its day beside its time. GitHub's simulator has a 12-hour clock: *12:00 PM* is half as wide again.
+    func testATakeInItsSheetSaysItsNameItsLengthAndItsDay() throws {
+        for name in ["Take 1", "Slower, with the other pick"] {
+            let take = take(named: name, pinned: false)
+            let row = TakeRow(take: take, isPlaying: false, onToggle: {}, onOpen: {})
+            let day = take.createdAt.formatted(date: .abbreviated, time: .shortened)
+            try assertWholeInLargeText(row, says: [name + "  ", "0:47", day], name)
+        }
+    }
+
     func testAnEntrySaysItsKindItsTimeAndWhatItIsAbout() throws {
         for kind in EntryKind.allCases {
             let entry = JournalEntry(text: "Keep the picking hand quiet", kind: kind, masteryAtEntry: nil,
