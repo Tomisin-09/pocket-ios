@@ -320,15 +320,18 @@ extension ManualShotCase {
                               in app: XCUIApplication,
                               maxSwipes: Int) -> Bool {
         let window = app.windows.firstMatch.frame
-        func inReach() -> Bool {
+        func inReach(atTheEnd: Bool = false) -> Bool {
             card.exists && card.isHittable && card.frame.minY >= window.minY
-                && card.frame.maxY <= window.maxY - 40
+                && card.frame.maxY <= window.maxY - (atTheEnd ? 0 : 40)
         }
         for _ in 0...maxSwipes {
             if inReach() { return true }
+            let before = card.exists ? card.frame : .null
             app.swipeUp(velocity: .slow)
+            // Home's last row comes no higher than its end, 28 points off the edge of an iPhone with a Home button.
+            if card.exists, card.frame == before, inReach(atTheEnd: true) { return true }
         }
-        return inReach()
+        return inReach(atTheEnd: true)
     }
 
     /// Wait for a row, scroll it into reach, tap it, and log all three — the shape every navigation
@@ -347,7 +350,12 @@ extension ManualShotCase {
                 called arrivalName: String = "the destination",
                 file: StaticString = #filePath, line: UInt = #line) {
         let row = element(in: app, labelStartingWith: prefix)
-        let found = row.waitForExistence(timeout: Self.shootTimeout)
+        var found = row.waitForExistence(timeout: Self.shootTimeout)
+        // Below the fold a list hasn't built it, and an iPhone SE's fold is higher than the phone's these were written on.
+        for _ in 0..<6 where !found {
+            app.swipeUp(velocity: .slow)
+            found = row.exists
+        }
         note(found ? "found row '\(prefix)'" : "MISSED row '\(prefix)'")
         XCTAssertTrue(found, "no row whose label begins '\(prefix)'.\n\(stepLog)",
                       file: file, line: line)

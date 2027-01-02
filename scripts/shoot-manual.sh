@@ -50,7 +50,15 @@
 #   POCKET_SHOOT_MOON="blood jade" POCKET_SHOT_OUT=build/shots-moons POCKET_SHOOT_ONLY=… \
 #     ./scripts/shoot-manual.sh                    # each test once per moon, on one seeded device
 #   POCKET_SHOOT_CONTENT_SIZE=accessibility-extra-extra-extra-large \
-#     POCKET_SHOT_OUT=shots-ax ./scripts/shoot-manual.sh                   # the Dynamic Type sweep
+#     POCKET_SHOT_OUT=shots-ax ./scripts/shoot-manual.sh                   # the whole shoot at that size
+#   POCKET_SHOOT_TEXT_SIZES="accessibility-extra-large accessibility-extra-extra-extra-large" \
+#     POCKET_SHOOT_APPLES_AUDIT=1 POCKET_SHOT_OUT=build/large-text ./scripts/shoot-manual.sh   # the one to use
+#
+# **The last one walks the app at the usual size and changes it at each screen**, so no tap is ever made at large text, where
+# a row can be six screens down: walked at one large size, with `POCKET_SHOOT_CONTENT_SIZE`, all eight passes failed in
+# September. Each page is photographed from top to bottom (`ManualShotCase+LargeText`), into `$OUT_DIR/large-text`, and a pass
+# that fails still files what it took. `POCKET_SHOOT_APPLES_AUDIT` adds what Apple's own accessibility audit says of each
+# screen, at the first size.
 #
 # then `./scripts/ax-audit.py shots-ax/filed-partial`. A content-size run is forced partial whatever
 # it drove — see PARTIAL below for why that is not a convenience.
@@ -213,6 +221,19 @@ PARTIAL=""
 # arriving through the front door instead. Pair it with `POCKET_SHOT_OUT` so the two sets cannot
 # even share a parent.
 [ -n "${POCKET_SHOOT_CONTENT_SIZE:-}" ] && PARTIAL="1"
+
+# Pictures at large text beside the manual's own. Partial as well, since a failed pass files what it has. The names are checked
+# here, because a wrong one would only be refused in the middle of a test.
+TEXT_SIZES="${POCKET_SHOOT_TEXT_SIZES:-}"
+for size in $TEXT_SIZES; do
+    case "$size" in
+        extra-large|extra-extra-large|extra-extra-extra-large) ;;
+        accessibility-medium|accessibility-large|accessibility-extra-large) ;;
+        accessibility-extra-extra-large|accessibility-extra-extra-extra-large) ;;
+        *) echo "POCKET_SHOOT_TEXT_SIZES: '$size' is not one of simctl's sizes over the usual one" >&2; exit 1 ;;
+    esac
+done
+[ -n "$TEXT_SIZES" ] && PARTIAL="1"
 
 # **A moon run is partial too, for the same reason.** `POCKET_SHOOT_MOON="blood jade …"` runs each test
 # once per moon on the one seeded device (`ManualShotCase+Moon`): right for the site, whose landing
@@ -497,6 +518,21 @@ fi
 # about a cold device's decode speed, and getting it wrong produces a green run and a wrong figure.
 BROKEN_SONG="I'd Rather Go Blind (Cover)"
 
+# A test can't change the text size of the device it runs on, so it prints `TEXT-SIZE <simctl's name>` and waits. This reads
+# the run's log as it's written and does it.
+follow_text_size() { # <log>
+    local asked=0 now size
+    while :; do
+        now="$(grep -c 'TEXT-SIZE ' "$1" 2>/dev/null || true)"
+        if [ "${now:-0}" -gt "$asked" ]; then
+            asked="$now"
+            size="$(grep -o 'TEXT-SIZE [a-z-]*' "$1" | tail -1 | cut -d' ' -f2)"
+            xcrun simctl ui "$SIM_UDID" content_size "$size" || true
+        fi
+        sleep 0.2
+    done
+}
+
 pass_prepare() {
     [ "$1" = "broken" ] || return 0
 
@@ -615,6 +651,17 @@ prune_runs() {
     done <<<"$stale"
 }
 
+# What a run took at large text, out of its result bundle by name, whether or not every test passed: a screen that can't be
+# reached is one picture missing and not a pass.
+file_large_text() {
+    local pages
+    say "Filing the pages at large text → $OUT_DIR/large-text"
+    pages="$(mktemp -d)"
+    DEVELOPER_DIR="$RUN_XCODE/Contents/Developer" \
+        xcrun xcresulttool export attachments --path "$RESULT_BUNDLE" --output-path "$pages" >/dev/null || return 0
+    ./scripts/file-shots.py --large-text "$pages" "$OUT_DIR/large-text" || true
+}
+
 # One pass: the device has already been staged by `stage_device`, so this drives the pass's classes,
 # reads the verdict out of the log, and files what came back.
 #
@@ -659,6 +706,14 @@ done
 [ "${POCKET_SHOOT_AX:-}" = "1" ] && export TEST_RUNNER_POCKET_SHOOT_AX=1
 # The moon goes the same way, and fails the same way without the prefix: every image in Blood Moon.
 [ -n "${POCKET_SHOOT_MOON:-}" ] && export TEST_RUNNER_POCKET_SHOOT_MOON="$POCKET_SHOOT_MOON"
+local follower=""
+if [ -n "$TEXT_SIZES" ]; then
+    export TEST_RUNNER_POCKET_SHOOT_TEXT_SIZES="$TEXT_SIZES"
+    [ "${POCKET_SHOOT_APPLES_AUDIT:-}" = "1" ] && export TEST_RUNNER_POCKET_SHOOT_APPLES_AUDIT=1
+    : > "$RUN_LOG"
+    follow_text_size "$RUN_LOG" &
+    follower=$!
+fi
 DEVELOPER_DIR="$RUN_XCODE/Contents/Developer" xcodebuild test-without-building \
     -xctestrun "$XCTESTRUN" \
     -destination "$DESTINATION" \
@@ -666,6 +721,12 @@ DEVELOPER_DIR="$RUN_XCODE/Contents/Developer" xcodebuild test-without-building \
     -resultBundlePath "$RESULT_BUNDLE" 2>&1 \
     | tee "$RUN_LOG" \
     | grep -E "Test Case .* (passed|failed)|TEST (EXECUTE )?(SUCCEEDED|FAILED)" || true
+if [ -n "$follower" ]; then
+    kill "$follower" 2>/dev/null || true
+    wait "$follower" 2>/dev/null || true
+    xcrun simctl ui "$SIM_UDID" content_size large || true
+    file_large_text
+fi
 
 # `2>&1` **before** the pipe, and it is load-bearing: xcodebuild prints the failing verdict on
 # **stderr** and the succeeding one on stdout. Without it a failed shoot tees a log with no verdict

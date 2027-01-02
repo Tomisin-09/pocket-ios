@@ -1762,9 +1762,10 @@ before the report was worth reading, and the narrowing is the interesting part:
   D6's width twin); **chord names truncate** (`Fmaj7 (no bar…`, which loses the distinguishing part);
   and **chord cards clip** their grid once the name takes three lines.
 
-  **Owed before Pass C can be re-run usefully:** raise the scroll budget when
-  `POCKET_SHOOT_CONTENT_SIZE` is set. Ten swipes is tuned for ~6 rows a screen; at AX-XXXL it is
-  about two, so a reachable row reads as absent and the pass files nothing.
+  ~~**Owed before Pass C can be re-run usefully:** raise the scroll budget when
+  `POCKET_SHOOT_CONTENT_SIZE` is set.~~ **No longer needed (2027-01-02):** `POCKET_SHOOT_TEXT_SIZES` walks to each screen at the
+  usual size and makes the text large only there, so no tap looks for a row at AX-XXXL. Ten swipes was tuned for ~6 rows a screen,
+  and at that size it is about two, so a reachable row read as absent and the pass filed nothing.
 
   ⚠️ **The sweep left the simulator at `accessibility-extra-extra-extra-large`, and the next
   `PocketAll` run failed 10 UI tests because of it** — *"Exercises library row missing"*, *"Practice

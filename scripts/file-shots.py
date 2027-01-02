@@ -22,6 +22,7 @@ a marker in any page, i.e. a figure nothing will ever place.
 
     ./scripts/file-shots.py shots/export shots/filed
     ./scripts/file-shots.py --keep shots/export shots/filed   # add to the set, don't clear it
+    ./scripts/file-shots.py --large-text shots/export shots/large-text   # only the pages at large text
 
 **`--keep` is for the second pass onwards, and only that.** The shoot drives several passes, each
 against its own erased device (see `shoot-manual.sh`), and each files what it shot into the same
@@ -70,8 +71,31 @@ def parse(name):
     return None
 
 
+# `journal-timeline@235-2`, a page of a screen at large text: its picture, and what's on it. `journal-timeline@235` is what
+# Apple's audit says of the screen (`ManualShotCase+LargeText`).
+LARGE_TEXT = re.compile(r"^[a-z0-9-]+@\d+(-\d+)?$")
+
+
+def file_large_text(export, filed):
+    """A run's pages at large text, by their own names. Added to what's there: every pass has its own screens."""
+    filed.mkdir(parents=True, exist_ok=True)
+    pages = 0
+    for test in json.loads((export / "manifest.json").read_text()):
+        for att in test.get("attachments", []):
+            parsed = parse(att.get("suggestedHumanReadableName") or "")
+            source = export / att["exportedFileName"]
+            if parsed is None or not LARGE_TEXT.match(parsed[0]) or not source.exists():
+                continue
+            suffix = {".places": ".json", ".apple": ".apple.json"}.get(parsed[2], parsed[2])
+            shutil.copy2(source, filed / (parsed[0] + suffix))
+            pages += suffix == ".png"
+    print(f"\n  {pages} page(s) at large text filed into {filed}")
+
+
 def main():
     args = sys.argv[1:]
+    if args[:1] == ["--large-text"] and len(args) == 3:
+        return file_large_text(Path(args[1]), Path(args[2]))
     keep = "--keep" in args
     args = [a for a in args if a != "--keep"]
     if len(args) != 2:

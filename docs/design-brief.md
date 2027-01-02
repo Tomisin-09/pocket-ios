@@ -54,8 +54,8 @@ tool. Animations should feel like a musical phrase, not a form submission.
   support, VoiceOver labels, and "Reduce Motion" alternatives for the musical
   animations. **Half of that now has a mechanism** (ADR 0213): `POCKET_SHOOT_AX=1` on the shoot
   plus `scripts/ax-audit.py` finds a control with no label, a label that is an SF Symbol name, a
-  target under 44pt, and two controls sharing a name — and `POCKET_SHOOT_CONTENT_SIZE` drives the
-  same screens at an accessibility text size. The other half cannot be mechanised: VoiceOver's
+  target under 44pt, and two controls sharing a name — and `POCKET_SHOOT_TEXT_SIZES` photographs the
+  same screens, each down to its end, at the large text sizes it's given. The other half cannot be mechanised: VoiceOver's
   focus order, its swipe order and whether a label *reads* like a sentence need a person with the
   phone. A green audit is "no absences", not "accessible".
 

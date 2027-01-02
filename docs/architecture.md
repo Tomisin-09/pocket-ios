@@ -3783,6 +3783,9 @@ No analytics event: ADR 0214 D7's `review_requested` went with analytics (ADR 02
   so a clean report is not evidence the app is usable, and the device pass stays a step.
   `POCKET_SHOOT_CONTENT_SIZE` drives the same states at an accessibility text size, and forces a
   partial run whatever it drove — those images are correct for the sweep and wrong for every figure
-  in the manual.
+  in the manual. **For the screens at large text use `POCKET_SHOOT_TEXT_SIZES`** (`ManualShotCase+LargeText`): the way to a
+  screen is walked at the usual size, and there the test asks for each large one by printing `TEXT-SIZE …`, which the script
+  reads in the run's own log and passes to `simctl`, since a test can't change the device it runs on. Each screen is
+  photographed down to its end, with a list of what's on it beside each picture.
 - Audio behaviour is validated on device/simulator, not unit-tested. (No MusicKit
   behaviour exists to validate — see the audio-source note above.)

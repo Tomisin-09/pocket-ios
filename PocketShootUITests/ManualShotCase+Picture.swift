@@ -47,6 +47,7 @@ extension ManualShotCase {
             tree.lifetime = .keepAlways
             add(tree)
         }
+        photographAtLargeText(app, slug: slug, screen: title)
     }
 
     /// A phone on its side, turned the way it's read. The display's picture comes back as the phone was held, with a tag that

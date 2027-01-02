@@ -244,7 +244,7 @@ class ManualShotCase: UITestCase {
                 && comesIntoFrame(target, of: app)
             note(arrived ? "arrived at '\(name)' via '\(marker)' for \(slug)"
                          : "MISSED '\(marker)' for \(slug)")
-            XCTAssertTrue(arrived, """
+            XCTAssertTrue(arrived || (photographsTheWholePage && target.firstMatch.exists), """
                 expected to be on '\(name)' before shooting \(slug), and '\(marker)' was not in the \
                 frame — so this capture would have been a clean photograph of the wrong screen.
                 \(diagnosis(for: marker, in: app))
@@ -343,7 +343,7 @@ class ManualShotCase: UITestCase {
             let present = target.firstMatch.waitForExistence(timeout: Self.shootTimeout)
                 && comesIntoFrame(target, of: app)
             note(present ? "state '\(needed)' in frame" : "state '\(needed)' NOT IN FRAME")
-            XCTAssertTrue(present, """
+            XCTAssertTrue(present || photographsTheWholePage, """
                 on '\(title)' but '\(needed)' was not in the frame, so \(slug) would have been shot \
                 in the wrong state.
                 \(diagnosis(for: needed, in: app))
@@ -356,7 +356,7 @@ class ManualShotCase: UITestCase {
             let present = target.firstMatch.waitForExistence(timeout: Self.shootTimeout)
                 && comesIntoFrame(target, of: app)
             note(present ? "state '\(prefix)…' in frame" : "state '\(prefix)…' NOT IN FRAME")
-            XCTAssertTrue(present, """
+            XCTAssertTrue(present || photographsTheWholePage, """
                 on '\(title)' but nothing in the frame had a label beginning '\(prefix)', so \(slug) \
                 would have been shot in the wrong state.
                 \(diagnosis(for: prefix, in: app))

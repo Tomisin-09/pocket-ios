@@ -34,6 +34,22 @@ on migrations and downloads of Apple's (nine on a 13-inch iPad), and every pass 
 `POCKET_SHOOT_SETTLE=1`, then pass `POCKET_SHOOT_COPY=1`: each pass starts from a copy of it, ready in about twenty
 seconds, and deletes the copy after.
 
+### At large text
+
+```sh
+POCKET_SHOOT_TEXT_SIZES="accessibility-extra-large accessibility-extra-extra-extra-large" ./scripts/shoot-manual.sh
+```
+
+Every picture in the set, and with it the same screen at each size named, from the top of the page to the bottom, into
+`large-text/` in the run's folder. `journal-timeline@235-2.png` is the second page at 235%, and the `.json` beside it says what's
+on it and where: that's what shows a button under a bar, or a line wider than the screen. The sizes are `simctl`'s names. With
+`POCKET_SHOOT_APPLES_AUDIT=1` the first size has Apple's own audit as well (`.apple.json`).
+
+**The text only grows once a screen is open**, and shrinks again before the test goes on, so a tap is never looking for a row six
+screens down. The sweep in September was walked at the largest size and filed nothing. The pages are filed even when a pass
+fails, because a screen that can't be reached is no reason to lose the rest. A run like this is partial, whatever it
+drove: nothing in it is for the manual.
+
 **A pass is one erased device**, staged, driven, and filed. The shoot is several of them in order
 rather than one long run, because most of the manual's second half *writes to the store*: a finished
 run logs practice history, a saved goal changes the planner, a seventh drill changes a library every
