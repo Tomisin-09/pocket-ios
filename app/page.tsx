@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 // phone of black (frame 02, 11-24: `AppStoreShots.testBuildItUpArpeggio` on main, the drill made through
 // New exercise as a player makes it). The Journal is the manual's `journal/timeline`.
 //
-// Every screen is in Blood Moon, from one shoot of the 1.6 cut on the Pro Max, 2026-11-25 (`_media/shots.ts`). The other
+// Every screen is in Blood Moon, shot for 1.7 on the Pro Max, 2026-12-31 and 2027-01-01 (`_media/shots.ts`). The other
 // seven moons are in *Pick your moon* and nowhere else.
 type Shot = { kicker: string; title: string; shot: StaticImageData; alt: string }
 
@@ -40,14 +40,14 @@ const CHAPTERS: Array<Shot & { line: string }> = [
     title: 'Loop the bar you can’t play. Slow it down.',
     line: 'Bring in songs you own. Slow them down and the pitch stays true.',
     shot: SHOTS['song-player'],
-    alt: 'The song player looping a bar at 0.75× speed, with two saved loops under the waveform.',
+    alt: 'The song player looping four bars at 0.75× speed, with two saved loops under the waveform.',
   },
   {
     kicker: 'Build it up',
     title: 'Every drill runs against a click.',
     line: 'Tap in a tempo and let the automator raise it, by bars or by time.',
     shot: SHOTS.drill,
-    alt: 'An A minor 7 arpeggio drill running at 42 BPM, the note being played lit on the neck above a tempo staircase climbing toward 50.',
+    alt: 'An A minor 7 arpeggio drill running at 42 BPM, warming up toward 55, with the note being played lit on the neck.',
   },
   {
     kicker: 'Run it',
@@ -61,7 +61,7 @@ const CHAPTERS: Array<Shot & { line: string }> = [
     title: 'Pick up where you left off.',
     line: 'Your notes and takes go in the Journal, so your practice adds up instead of starting over.',
     shot: SHOTS.journal,
-    alt: 'The Journal, newest first: a breakthrough, a take and a struggle, each against the loop it’s about, then a goal for a warm-up exercise.',
+    alt: 'The Journal, newest first: a breakthrough, a take and a struggle, each against the loop it’s about, then a goal for a picking exercise.',
   },
 ]
 
@@ -70,19 +70,19 @@ const MORE: Shot[] = [
     kicker: 'Run it',
     title: 'Today’s session, shaped by your goals.',
     shot: SHOTS.today,
-    alt: 'The Practice tab: Today’s session shaped by two goals, then routines, exercises and loops.',
+    alt: 'The Practice screen: Start today’s session, then routines, exercises and loops.',
   },
   {
     kicker: 'Keep it',
     title: 'Record a take. Note what you heard.',
     shot: SHOTS.take,
-    alt: 'A recorded take of a song’s chords, with a note and two comments pinned to moments in it.',
+    alt: 'A recorded take of a verse riff, with a note and two comments pinned to moments in it.',
   },
   {
     kicker: 'Work it out',
     title: 'Name the notes by ear. See them on the neck.',
     shot: SHOTS['by-ear'],
-    alt: 'A verse riff’s eight notes named and shown on a guitar fretboard.',
+    alt: 'A verse riff’s eight notes, the first five named and shown on a guitar fretboard.',
   },
   {
     kicker: 'Your sources',
@@ -94,7 +94,7 @@ const MORE: Shot[] = [
     kicker: 'Keep it',
     title: 'See the days you played. Never a score.',
     shot: SHOTS.log,
-    alt: 'The practice log: 80 minutes over 5 days in one week, by kind, and a month of practised days.',
+    alt: 'The practice log: 70 minutes over 5 days in one week, by kind, and a month of practised days.',
   },
 ]
 

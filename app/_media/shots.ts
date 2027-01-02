@@ -1,8 +1,8 @@
-// The landing page's screens, from one shoot of the 1.6 cut on the iPhone 17 Pro Max simulator. Every one is in Blood
-// Moon, the app as it first opens. Only Home is in the other seven too, for *Pick your moon*, with all eight from one seed
-// so it says the same thing in every moon and only its colours change (`POCKET_SHOOT_MOON` in pocket-ios
-// `scripts/shoot-manual.sh`). So a screen that changes is one picture to take again, not eight. Static imports, so a
-// missing image fails the build.
+// The landing page's screens, shot for 1.7 on the iPhone 17 Pro Max simulator: the Journal on 2027-01-01, the rest the day
+// before. Every one is in Blood Moon, the app as it first opens. Only Home is in the other seven too, for *Pick your
+// moon*, with all eight from one seed so it says the same thing in every moon and only its colours change
+// (`POCKET_SHOOT_MOON` in pocket-ios `scripts/shoot-manual.sh`). So a screen that changes is one picture to take again, not
+// eight. Static imports, so a missing image fails the build.
 import type { StaticImageData } from 'next/image'
 import home from './shots/blood/home.png'
 import songPlayer from './shots/blood/song-player.png'
