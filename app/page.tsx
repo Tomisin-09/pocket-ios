@@ -166,7 +166,7 @@ export default function RedMoonPage() {
                 <p className="rm-chapter-line">{c.line}</p>
               </div>
               <div className="rm-chapter-media reveal">
-                <Phone src={c.shot} alt={c.alt} sizes="(max-width: 820px) 72vw, 340px" />
+                <Phone src={c.shot} alt={c.alt} sizes="(max-width: 600px) 92vw, (max-width: 820px) 320px, 340px" />
               </div>
             </section>
           ))}

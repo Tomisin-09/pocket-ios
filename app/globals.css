@@ -532,6 +532,19 @@ body:has(.rm-dark) { background: var(--rm-ink); }
   .rm-chapter-line { margin-left: auto; margin-right: auto; }
   .rm-chapter-media { width: min(320px, 72vw); margin: 0 auto; }
 }
+/* On a phone, a whole phone is too small to read. So each chapter shows the top of its screen, where what the headline says
+   is, as wide as there's room for, and fades out like the hero's. The chapter then fits the screen too. */
+@media (max-width: 600px) {
+  .rm-chapter,
+  .rm-chapter:nth-child(even) { gap: 2rem; }
+  .rm-chapter-media { width: min(400px, 100%); }
+  .rm-chapter-media .rm-phone {
+    aspect-ratio: 400 / 540;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+  }
+}
 
 /* Landing: the iPad, as wide as the column, with its words over it. On a phone it goes nearly edge to edge: the picture is
    there for its two columns, and every pixel helps. */
