@@ -129,11 +129,12 @@ branch fixed both: Mix cut its two lines short to keep the faders' room, and the
 faders and the Drone page's flats (*D♭* over two lines) broke. Mix now scrolls at the accessibility
 sizes, and the names and keys shrink to fit. Seen on the iPhone 17 only; the SE is the tighter case.
 
-ADR 0373's shots at AX5 on the SE (2026-12-15) found **the song player wider than the screen.** Its
-title, the BPM, the speed chips, the Follow row and the time labels run off both edges, and a loop row
-measured 544 points wide on 375, starting at x −138.5. A UI test's tap on *Play Verse riff* failed
-there, so nothing reached from the player could be tested at that size. Older than 0373, and not fixed
-on its branch: the player wants a pass of its own at the accessibility sizes.
+~~ADR 0373's shots at AX5 on the SE (2026-12-15) found **the song player wider than the screen**, its rows off both edges
+and a loop's row 544 points wide on 375.~~ Fixed 2027-01-01 (ADR 0438, #599): the player fits at every text size, and at the
+accessibility sizes a loop's row is laid out downwards. **What's left is how large its text gets.** The loops and the markers
+grow all the way. Above them it stops at *xxxLarge* on a phone, where body text is 23 points and not 17 (135%), because past
+that the rows were wider than the screen. Going further, to the 200% Apple's Larger Text label asks for, wants a layout of its
+own there.
 
 **Name the notes is wider than the screen at AX5 on the SE too,** from rows older than 0373. On By ear,
 the six-column note grid and the rows of chord qualities (*m sus4 sus2 dim*, *7 maj7 6 m6 add9*) are
