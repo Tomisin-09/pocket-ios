@@ -321,12 +321,12 @@ empties itself when you leave.
 
 ### Jumping to a day
 
-**⋯ ▸ Jump to…** opens a date picker over the span your journal covers. Pick a day and **Jump**, and
-the timeline scrolls to it.
+**⋯ ▸ Jump to…** opens a month. A day with something in your journal has a ring round it: tap it, and
+the timeline scrolls there. The arrows go to the month before and the month after, as far as your
+journal goes.
 
-Most days have nothing written on them, so the jump lands on the **nearest day at or before** the one
-you picked — pick the 14th and, if you last played on the 11th, that is where you arrive. Picking a
-date earlier than anything you have written takes you to the start of the journal.
+A day with no ring has nothing to show you, so it can't be tapped. With the list set to show only some
+kinds, the rings are on the days that have those.
 
 Nothing is filtered by a jump: the days either side are still there to scroll through. That is the
 difference between jumping to a date and searching for one — searching for *July 2026* throws away

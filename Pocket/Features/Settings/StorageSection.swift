@@ -57,6 +57,7 @@ struct StorageSection: View {
                 Button { reclaim() } label: {
                     FieldInfoLabel(title: "Reclaim space", info: SettingsInfo.reclaimSpace)
                 }
+                .tint(PocketColor.practice)
             }
         } header: {
             Text("Storage")

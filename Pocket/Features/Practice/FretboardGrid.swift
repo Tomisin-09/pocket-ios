@@ -305,6 +305,7 @@ struct FretboardGrid: View {
     @ViewBuilder
     private func noteLabel(_ note: FretNote, isActive: Bool, isRoot: Bool, chord: Color?, root: Int?) -> some View {
         if let text = label(for: note, root: root) {
+            // swiftlint:disable:next fixed_size_words - on its dot, and grows with the neck
             Text(text)
                 .font(.system(size: 9 * size.scale, weight: .bold))
                 .minimumScaleFactor(0.6)

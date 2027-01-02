@@ -126,7 +126,7 @@ struct ChordBoardEditor: View {
                 .position(x: columnCenter(column), y: markerHeight / 2)
                 .accessibilityLabel("\(stringName(string)) string")
                 .accessibilityValue(markerAccessibility(string))
-                .accessibilityHint("Tap to toggle muted or open")
+                .accessibilityHint("Switches between muted and open")
             }
         }
     }
@@ -213,7 +213,8 @@ struct ChordBoardEditor: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(stringName(string)) fret \(fret)")
-                        .accessibilityHint(frets[string] == fret ? "Placed — tap to clear" : "Tap to place")
+                        .accessibilityHint(frets[string] == fret ? "Takes the finger off" : "Puts a finger here")
+                        .accessibilityAddTraits(frets[string] == fret ? .isSelected : [])
                     }
                 }
             }

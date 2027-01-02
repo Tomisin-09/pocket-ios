@@ -23,6 +23,13 @@ extension ExerciseRunView {
         .background(PocketColor.background.opacity(0.95))
     }
 
+    /// What the large button would do now.
+    func startOrPause() {
+        guard isRunning else { return commitAndStart() }
+        engine.toggle()
+        haptic(.medium)
+    }
+
     /// Stopped → **Start training** (commit + `run(ramp:)`). Running → pause / resume with a
     /// secondary stop that ends the run and clears the ramp.
     var transportControls: some View {
@@ -37,8 +44,8 @@ extension ExerciseRunView {
                         .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Stop and reset")
-                Button { engine.toggle(); haptic(.medium) } label: {
+                .symbolButton("Stop and reset", "stop.fill")
+                Button(action: startOrPause) {
                     Label(engine.transport == .playing ? "Pause" : "Resume",
                           systemImage: engine.transport == .playing ? "pause.fill" : "play.fill")
                         .pocketRunButton

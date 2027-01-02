@@ -94,8 +94,7 @@ struct CountTheNotesSheet: View {
                 .padding(.vertical, 8)
                 .background(.background)
             }
-            .navigationTitle(model.part == nil ? "Count the notes" : "Count the new part")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle(model.part == nil ? "Count the notes" : "Count the new part")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }

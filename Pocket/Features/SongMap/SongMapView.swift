@@ -206,7 +206,7 @@ struct SongMapView: View {
             withAnimation(.easeOut(duration: 0.4)) { highlighted = [] }
         }
         .task(id: made?.id) {
-            guard let made, await madeClock.timeIsUp(for: made.message, after: .seconds(6)) else { return }
+            guard let made, await madeClock.timeIsUp(for: made.message, after: UndoMessageClock.first) else { return }
             closeMade()
         }
     }
@@ -294,10 +294,9 @@ struct SongMapView: View {
         if SongMapInput.hasGrid(song) {
             ToggleChip(isOn: song.showsGridlines, tint: PocketColor.activeText,
                        action: { song.showsGridlines.toggle() }, content: {
-                Label("Bars", systemImage: "grid")
-                    .font(.futura(.footnote, weight: .medium))
+                SwitchChipLabel(title: "Bars", symbol: "grid", isOn: song.showsGridlines)
             })
-            .accessibilityLabel(song.showsGridlines ? "Show seconds" : "Show bars")
+            .accessibilityHint("Counts the song in bars, and not in seconds")
         }
     }
 

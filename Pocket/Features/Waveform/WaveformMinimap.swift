@@ -20,11 +20,15 @@ struct Minimap: View {
     let fineSelection: (start: Double, end: Double)?
     /// Live playhead position (0...1), driven by the audio engine.
     let playheadFraction: Double
+    /// The song's length, for VoiceOver, which says the position as a time.
+    var duration: TimeInterval = 0
     /// The detail waveform's zoom window — drawn as the viewport box when zoomed in.
     let viewport: (start: Double, end: Double)
+    /// Move the playhead a step, from VoiceOver.
+    let onSeek: (Double) -> Void
     /// Tap or drag anywhere on the minimap to move the playhead. Fired continuously
     /// (un-snapped) so the scrub tracks the finger.
-    let onSeek: (Double) -> Void
+    let onScrub: (Double) -> Void
     /// Drag *release* — lets the caller snap the final position to a nearby marker.
     let onSeekEnded: (Double) -> Void
 
@@ -35,7 +39,7 @@ struct Minimap: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
-                            onSeek(WaveformGesture.fraction(atX: value.location.x, width: geo.size.width))
+                            onScrub(WaveformGesture.fraction(atX: value.location.x, width: geo.size.width))
                         }
                         .onEnded { value in
                             onSeekEnded(WaveformGesture.fraction(atX: value.location.x, width: geo.size.width))
@@ -43,18 +47,7 @@ struct Minimap: View {
                 )
         }
         .frame(height: 28)
-        .accessibilityElement()
-        .accessibilityLabel("Song position")
-        .accessibilityValue("\(Int((playheadFraction * 100).rounded()))%")
-        .accessibilityHint("Adjust to move the playhead")
-        .accessibilityAdjustableAction { direction in
-            let step = 0.05
-            switch direction {
-            case .increment: onSeek(min(1, playheadFraction + step))
-            case .decrement: onSeek(max(0, playheadFraction - step))
-            @unknown default: break
-            }
-        }
+        .isAPlace(named: "Song position", at: playheadFraction, of: duration, move: onSeek)
     }
 
     /// The identity colour for a loop (ADR 0023) — shared via `LoopColor`, the same

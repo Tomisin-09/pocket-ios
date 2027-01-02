@@ -35,11 +35,11 @@ struct SongPitchSection: View {
                         Stepper("Raise or lower", value: $shift.animation(.easeInOut(duration: 0.15)),
                                 in: -KeyShift.reach...KeyShift.reach)
                             .labelsHidden()
-                            .accessibilityValue(KeyShift.songLine(key: key, shift: shift))
+                            .accessibilityValue(SpokenWords.said(KeyShift.songLine(key: key, shift: shift)))
                             .accessibilityIdentifier("songEdit.pitch.stepper")
                     }
                 }
-                Text(KeyShift.songLine(key: key, shift: shift))
+                Text.saying(KeyShift.songLine(key: key, shift: shift))
                     .font(.futura(.footnote))
                     .foregroundStyle(shift == 0 ? PocketColor.textSecondary : PocketColor.library)
                     .contentTransition(.numericText())

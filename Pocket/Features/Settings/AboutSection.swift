@@ -42,11 +42,7 @@ struct AboutSection: View {
             Button {
                 contactSupport()
             } label: {
-                LabeledContent("Contact Support") {
-                    Image(systemName: "envelope")
-                        .font(.footnote)
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+                LeavingRow(title: "Contact Support", symbol: "envelope")
                 // Without it only the words and the envelope take a tap, and the space between them doesn't.
                 .contentShape(Rectangle())
             }
@@ -71,12 +67,9 @@ struct AboutSection: View {
             // write-review URL always opens. Above the two legal links because those are
             // conventionally last and this is not one of them.
             Link(destination: Self.writeReview) {
-                LabeledContent("Rate Red Moon") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote)
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+                LeavingRow(title: "Rate Red Moon", symbol: "arrow.up.right")
             }
+            .tint(PocketColor.practice)
 
             // Apple's standard EULA (the licence that governs use of the app on the
             // App Store) applies by default when we ship no custom terms — see
@@ -85,19 +78,13 @@ struct AboutSection: View {
             // player should be able to read it. Swap for a hosted custom-ToS URL if/when the
             // Oracle introduces its own terms (ADR 0092).
             Link(destination: Self.privacyPolicy) {
-                LabeledContent("Privacy Policy") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote)
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+                LeavingRow(title: "Privacy Policy", symbol: "arrow.up.right")
             }
+            .tint(PocketColor.practice)
             Link(destination: Self.appleStandardEULA) {
-                LabeledContent("Terms of Use") {
-                    Image(systemName: "arrow.up.right")
-                        .font(.footnote)
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+                LeavingRow(title: "Terms of Use", symbol: "arrow.up.right")
             }
+            .tint(PocketColor.practice)
         } header: {
             Text("About")
         } footer: {
@@ -113,6 +100,7 @@ struct AboutSection: View {
                 .frame(maxWidth: 160)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, 16)
+                .accessibilityIgnoresInvertColors()
                 .accessibilityLabel("Red Moon")
         }
     }
@@ -147,6 +135,25 @@ struct AboutSection: View {
     /// holds. If a second door ever wants it, hoist both into a shared type then — not before.
     private static let writeReview =
         URL(string: "https://apps.apple.com/app/id6789618726?action=write-review")!
+}
+
+/// A row that leaves this page for a form or the web, and the symbol that says which. In large text it's written after the name.
+private struct LeavingRow: View {
+    let title: String
+    let symbol: String
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            RowTitle(title, symbol: symbol)
+        } else {
+            LabeledContent(title) {
+                Image(systemName: symbol)
+                    .font(.footnote)
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        }
+    }
 }
 
 #Preview {

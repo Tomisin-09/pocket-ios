@@ -44,6 +44,26 @@ struct ToggleChip<Content: View>: View {
     }
 }
 
+/// **What a chip that turns something on says**: its name, and its symbol, which is a tick while it's on. On and off were told
+/// apart by colour alone (ADR 0440 D9). Both symbols are always there, so the chip is as wide either way.
+struct SwitchChipLabel: View {
+    let title: String
+    let symbol: String
+    let isOn: Bool
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            ZStack {
+                Image(systemName: symbol).opacity(isOn ? 0 : 1)
+                Image(systemName: "checkmark").opacity(isOn ? 1 : 0)
+            }
+        }
+        .font(.futura(.footnote, weight: .medium))
+    }
+}
+
 extension View {
     /// A chip's ground: `wash` over the page's colour rather than over what's behind the chip. In dark mode a sheet's row is
     /// lighter than the page, and a chip's words on a see-through wash there fell under 4.5 : 1 (ADR 0440 D1).
@@ -55,12 +75,8 @@ extension View {
 #Preview("Toggle chips") {
     VStack(spacing: 16) {
         HStack(spacing: 8) {
-            ToggleChip(isOn: false) {} content: {
-                Label("Follow", systemImage: "scope").font(.futura(.footnote, weight: .medium))
-            }
-            ToggleChip(isOn: true) {} content: {
-                Label("Follow", systemImage: "scope").font(.futura(.footnote, weight: .medium))
-            }
+            ToggleChip(isOn: false) {} content: { SwitchChipLabel(title: "Follow", symbol: "scope", isOn: false) }
+            ToggleChip(isOn: true) {} content: { SwitchChipLabel(title: "Follow", symbol: "scope", isOn: true) }
         }
         // The two states are deliberately the same width — overlaying them should show no shift.
         HStack(spacing: 8) {

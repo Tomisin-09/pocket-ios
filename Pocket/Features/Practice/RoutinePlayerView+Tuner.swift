@@ -99,6 +99,7 @@ extension RoutinePlayerView {
                 Text("Tune up first?")
                     .font(.futura(.title2, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Check your strings before you start. You can always tune between blocks.")
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)

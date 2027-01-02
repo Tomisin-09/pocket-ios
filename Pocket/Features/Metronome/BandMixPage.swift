@@ -125,7 +125,7 @@ private struct MixFader: View {
             .buttonStyle(.plainInSheet)
             .disabled(!canToggle)
             .opacity(canToggle ? 1 : 0.4)
-            .accessibilityLabel(name)
+            .symbolButton(name, "power")
             .accessibilityValue(isOn ? "On" : "Off")
             .accessibilityAddTraits(.isToggle)
             // Shrinks rather than being cut short, as the band row's names do (ADR 0363 D9): at the largest

@@ -146,6 +146,7 @@ struct SidebarRoomButton: View {
                     .foregroundStyle(PocketColor.textPrimary)
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(PocketColor.surfaceStandard))
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Show sidebar")

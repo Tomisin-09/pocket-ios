@@ -123,6 +123,19 @@ custom_rules:
       - doccomment
     message: "`.borderedProminent` writes in white, too faint to read on most of the app's colours in dark mode. Use `.filled`, or `.filledInSheet` in a sheet's scroll view. In a bar, where iOS dresses its own styles, give the label `PocketColor.background` and suppress this on the line."
     severity: error
+  # Words never take a font that stays one size (ADR 0440 D7). `.system(size: 12)` does, whatever the text size is set to, and
+  # nobody who doesn't use large text sees it. `.futura` and `.pocketMono` grow, by a style or by a size of their own, and so
+  # does `.system(size:)` given a `@ScaledMetric`, which is why only a number written there is caught. Letters that are part of a
+  # picture, a neck's or a chord's, grow with the picture: they take `// swiftlint:disable:next fixed_size_words` and the reason.
+  fixed_size_words:
+    name: "Words grow with the text size"
+    included: ".*/Pocket/.*\\.swift"
+    regex: '\bText\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)(?:\s*\n\s*\.(?!font\()[^\n]*)*\s*\.font\(\s*(?:Font)?\.system\(size:\s*\d'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "`.system(size:)` with a number stays one size whatever the player's text size is. Use `.futura(_:)`, or `.pocketMono(_:)` for numbers. Letters in a picture take a line-scoped suppression that says so."
+    severity: error
   # What owns an audio engine is made when its screen opens, not each time its view is made (ADR 0388). `@State` keeps the
   # first value it's given but is given one every time, so each redraw made an engine and threw the last one away: one for
   # every song in the Library's list, and one more behind an open exercise whenever anything changed. An engine thrown away

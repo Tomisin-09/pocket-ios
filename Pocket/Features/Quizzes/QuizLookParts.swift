@@ -18,7 +18,7 @@ struct QuizLookButton: View {
                     .font(.futura(.headline))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(isFirst ? PocketColor.background : PocketColor.textPrimary)
-                    .padding(.horizontal, 8)
+                    .padding(8)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(isFirst ? PocketColor.toolkitCTA : PocketColor.surfaceStandard))

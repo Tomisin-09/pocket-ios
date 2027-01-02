@@ -125,6 +125,7 @@ struct TakesSheet: View {
             Image(systemName: "waveform")
                 .font(.futura(.largeTitle))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text("No takes yet")
                 .font(.futura(.headline))
                 .foregroundStyle(PocketColor.textPrimary)
@@ -146,64 +147,103 @@ struct TakesSheet: View {
 /// screen (ADR 0174). They are separate buttons rather than a `NavigationLink` wrapping the row,
 /// because a link that owns the whole cell swallows the play control — and playing a take from the
 /// list without leaving it is the thing this list was built to do.
-private struct TakeRow: View {
+struct TakeRow: View {
     let take: Recording
     let isPlaying: Bool
     let onToggle: () -> Void
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// In large text the name alone stands beside the play button, and the rest has the whole row, as the Journal's takes do
+    /// (ADR 0440 D7).
     var body: some View {
-        HStack(spacing: 14) {
-            Button(action: onToggle) {
-                Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.futura(.title))
-                    .foregroundStyle(PocketColor.practice)
+        Group {
+            if textSize.isAccessibilitySize {
+                openButton.overlay(alignment: .topLeading) { playButton.accessibilitySortPriority(1) }
+            } else {
+                HStack(spacing: 14) { playButton; openButton }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
-
-            Button(action: onOpen) {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        // Its name, or its number, *Take 3* (ADR 0307 D3); the date moves to the line
-                        // beneath, where a named take already had it. A list of six used to be six
-                        // timestamps.
-                        Text(take.displayTitle)
-                            .font(.futura(.subheadline))
-                            .foregroundStyle(PocketColor.textPrimary)
-                        HStack(spacing: 8) {
-                            Text(take.durationLabel)
-                            Text(take.createdAt.formatted(date: .abbreviated, time: .shortened))
-                        }
-                        .font(.pocketMono(.caption2))
-                        .foregroundStyle(PocketColor.textSecondary)
-                        // At the metronome every take has the same caption, so what tells them apart
-                        // is the click each was played to (ADR 0287).
-                        if let sitting = take.metronomeContext {
-                            Text(sitting.summary)
-                                .font(.pocketMono(.caption2))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    // The note itself stays on the take's screen — a row this dense has room to say
-                    // that one exists, and nothing more.
-                    if take.hasWriting {
-                        Image(systemName: "text.alignleft")
-                            .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                            .accessibilityLabel("Has notes")
-                    }
-                    Image(systemName: "chevron.right")
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens the take")
-            .accessibilityIdentifier(UITestHooks.takeRowOpen)
         }
         .padding(.vertical, 6)
+    }
+
+    private var playButton: some View {
+        Button(action: onToggle) { playSymbol }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
+    }
+
+    private var playSymbol: some View {
+        Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+            .font(.futura(.title))
+            .foregroundStyle(PocketColor.practice)
+            .roomToTouch()
+    }
+
+    private var openButton: some View {
+        Button(action: onOpen) {
+            Group {
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .top, spacing: 10) {
+                            playSymbol.hidden()     // the button's own room, which stands over this
+                            RowTitle(take.displayTitle)
+                                .font(.futura(.subheadline))
+                                .foregroundStyle(PocketColor.textPrimary)
+                        }
+                        LineEnds { length } trailing: { notes }
+                        madeAt
+                        sitting
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            // Its name, or its number, *Take 3* (ADR 0307 D3); the date moves to the line
+                            // beneath, where a named take already had it. A list of six used to be six
+                            // timestamps.
+                            Text(take.displayTitle)
+                                .font(.futura(.subheadline))
+                                .foregroundStyle(PocketColor.textPrimary)
+                            HStack(spacing: 8) { length; madeAt }
+                            sitting
+                        }
+                        Spacer(minLength: 0)
+                        notes
+                        Image(systemName: "chevron.right")
+                            .font(.futura(.caption))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the take")
+        .accessibilityIdentifier(UITestHooks.takeRowOpen)
+    }
+
+    private var length: some View { detail(take.durationLabel) }
+    private var madeAt: some View { detail(take.createdAt.formatted(date: .abbreviated, time: .shortened)) }
+
+    /// At the metronome every take has the same caption, so what tells them apart is the click each was played to (ADR 0287).
+    @ViewBuilder private var sitting: some View {
+        if let sitting = take.metronomeContext { detail(sitting.summary) }
+    }
+
+    /// The note itself stays on the take's screen — a row this dense has room to say that one exists, and nothing more.
+    @ViewBuilder private var notes: some View {
+        if take.hasWriting {
+            Image(systemName: "text.alignleft")
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityLabel("Has notes")
+        }
+    }
+
+    private func detail(_ words: String) -> some View {
+        Text(words).font(.pocketMono(.caption2)).foregroundStyle(PocketColor.textSecondary)
     }
 }

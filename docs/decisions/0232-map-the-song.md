@@ -15,6 +15,7 @@
   no longer drifts off the record pass by pass. *↻ ×N* counts those passes. Without bars, both stand.
 - **Amended by:** ADR 0424 (2026-12-29) — **D17**: with VoiceOver on, the map's Undo is read out and stays rather than going after six
   seconds. The rest stands.
+- **Amended by:** ADR 0440 (2027-01-02) — **D17**: the map's Undo stays ten seconds, where it had six.
 - **Amended by:** ADR 0236 — **D12**: the Export tab is no longer waiting on a legal review. A
   song's tab, and a tab written in My tabs, export as plain text or PDF (0236 D9). No hosting, no
   importing and never inside a routine file all stand; the last now because a song sent inside a

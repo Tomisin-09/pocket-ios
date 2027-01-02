@@ -21,6 +21,7 @@ struct LoopModeIdentityHeader: View {
             Text(loop.name.isEmpty ? "Untitled loop" : loop.name)
                 .font(.futura(.title2)).bold()
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             if let song = songLine {
                 Text(song)
                     .font(.futura(.subheadline))

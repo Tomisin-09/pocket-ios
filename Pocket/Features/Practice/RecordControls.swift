@@ -85,7 +85,7 @@ struct RecordArmToggle: View {
         }
         .buttonStyle(.plainInSheet)
         .disabled(disabled || (isRecording && onStopTake == nil))
-        .accessibilityLabel(accessibilityLabel)
+        .symbolButton(accessibilityLabel, "record.circle")
         .accessibilityHint(accessibilityHint)
     }
 
@@ -283,6 +283,7 @@ struct TakeSavedNote: View {
         .task(id: recorder.lastSaved) {
             guard recorder.lastSaved != nil else { return }
             haptic(.success)
+            AccessibilityNotification.say("Take saved")     // it's gone in three seconds (ADR 0440 D8)
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }
             recorder.clearSavedNote()

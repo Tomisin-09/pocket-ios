@@ -16,6 +16,8 @@ struct TakeScrubber: View {
     /// The take's envelope, or empty while it is still being extracted (drawn as a flat track).
     let samples: [Double]
     let playheadFraction: Double
+    /// The take's length, for VoiceOver, which says a place in it as a time.
+    var duration: TimeInterval = 0
     /// The keep-span while trimming, or `nil` when the strip is a plain scrubber. When set, the
     /// region outside it is dimmed and drags grab the nearest handle instead of the playhead.
     let trimSpan: (start: Double, end: Double)?
@@ -63,20 +65,39 @@ struct TakeScrubber: View {
                 )
         }
         .frame(height: 76)
-        .accessibilityElement()
-        .accessibilityLabel(trimSpan == nil ? "\(name) position" : "Trim range")
-        .accessibilityValue(momentFractions.isEmpty
-                            ? "\(Int((playheadFraction * 100).rounded()))%"
-                            : "\(Int((playheadFraction * 100).rounded()))%, "
-                              + "\(TakeMoments.noteCountPhrase(momentFractions.count)) on this take")
-        .accessibilityHint(trimSpan == nil ? "Adjust to move the playhead" : "Drag the handles to set what to keep")
-        .accessibilityAdjustableAction { direction in
-            let step = 0.05
-            let target = direction == .increment ? playheadFraction + step : playheadFraction - step
-            let clamped = min(max(target, 0), 1)
-            onSeek(clamped)
-            onSeekEnded(clamped)
+        .isAPlace(named: "\(name) position", at: playheadFraction, of: duration,
+                  and: momentFractions.isEmpty ? nil
+                                               : "\(TakeMoments.noteCountPhrase(momentFractions.count)) on this take") {
+            onSeek($0)
+            onSeekEnded($0)
         }
+        .overlay {
+            if let trimSpan {
+                GeometryReader { geo in
+                    edge(.start, at: trimSpan.start, in: geo.size)
+                    edge(.end, at: trimSpan.end, in: geo.size)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+    }
+
+    /// One edge of what a trim keeps, for VoiceOver. The handles are drawn on the strip and only a drag moves them (ADR 0440 D8),
+    /// so each is also something to land on: a swipe up or down moves it, and it can be put where the playhead is.
+    private func edge(_ handle: WaveformGesture.Handle, at fraction: Double, in size: CGSize) -> some View {
+        let seconds = fraction * duration
+        return Color.clear
+            .frame(width: 44, height: size.height)
+            .accessibilityElement()
+            .accessibilityLabel(handle == .start ? "Start of what’s kept" : "End of what’s kept")
+            .accessibilityValue(SpokenTime.saidToTheHalf(seconds))
+            .accessibilityAdjustableAction { direction in
+                guard duration > 0 else { return }
+                let moved = SpokenTime.stepped(seconds, direction, by: SpokenTime.trimStep, in: duration)
+                onMoveTrimHandle(handle, moved / duration)
+            }
+            .accessibilityAction(named: "Move to the playhead") { onMoveTrimHandle(handle, playheadFraction) }
+            .position(x: fraction * size.width, y: size.height / 2)
     }
 
     // MARK: - Gesture
@@ -219,6 +240,7 @@ struct PlayheadTakeScrubber: View {
         VStack(spacing: 6) {
             TakeScrubber(samples: samples,
                          playheadFraction: playheadFraction,
+                         duration: duration,
                          trimSpan: trimSpan,
                          momentFractions: momentFractions,
                          name: name,

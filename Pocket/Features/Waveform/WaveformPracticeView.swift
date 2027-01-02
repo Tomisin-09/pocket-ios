@@ -124,6 +124,7 @@ struct WaveformPracticeView: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isLoadingAudio)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.audioLoadFailed)
         .gestureHintLayer { model.gestureHintsCanShow }   // hold tips (ADR 0244)
+        .magicTapPlays { if !model.isLoadingAudio, !model.audioLoadFailed { model.engine.togglePlay() } }
         // Single selection: relink repairs *this* song, unlike the library's multi-select import.
         .fileImporter(isPresented: $relinking, allowedContentTypes: [.audio],
                       allowsMultipleSelection: false, onCompletion: handleRelink)

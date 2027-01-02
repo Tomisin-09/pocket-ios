@@ -67,7 +67,7 @@ Every one of these is optional, and none of it leaves the device.
 - **`Text` ▸ `Plain font`** — writes everything in the font iOS uses in place of Red Moon's own, here, in the widgets and when you save
   something to Red Moon from another app. Off until you turn it on. Red Moon also follows two settings of your device's, both in iOS's
   Settings under Accessibility, Display & Text Size: **Bold Text**, which makes the words heavier in either font, and **Increase Contrast**.
-  The size of the words is your device's too, from the smallest to the largest it has.
+  The size of the words is your device's too, from the smallest to the largest it has. See [Accessibility](../accessibility.md).
 - **`Motion` ▸ `Animate exercises`** — *A moving highlight walks the exercise in time — the notes on the fretboard, the strokes on the strum lane. Always off when your device has Reduce Motion on.*
 - **`Note names`** — `Sharps (♯)` or `Flats (♭)`, used where the music does not settle it for itself.
   Where a key is known, the key wins. **♯ ♭** changes the same setting on the screens where you pick names:
@@ -76,7 +76,14 @@ Every one of these is optional, and none of it leaves the device.
 
 ## `Sound & feel`
 
-- **`Haptics`** — *Light taps that confirm gestures like setting a loop or tapping tempo.*
+- **`Haptics`** — *Light taps that confirm gestures like setting a loop or tapping tempo.* Turn it off and the two under it stop too.
+- **`Feel each bar`** — *A tap on the first beat of every bar while a song plays. The song needs a tempo and its 1.* Off until you turn it
+  on.
+- **`Feel the song as you drag`** — *A tick as you drag along a song, for every marker, loop and bar you go over.* Off until you turn it on.
+  Zoom in far enough and you feel the beats too.
+
+An iPad has no haptics, so these three aren't there.
+
 - **`Metronome sound`** — `Click`, `Wood block`, `Rim` or `Beep`, each with a one-line description.
   Tapping one chooses it and plays a sample.
 

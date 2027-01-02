@@ -47,6 +47,7 @@ struct FolderBrowseBar: View {
                 .font(.futura(.subheadline, weight: isLast ? .semibold : .regular))
                 .foregroundStyle(isLast ? PocketColor.textPrimary : PocketColor.practice)
                 .lineLimit(1)
+                .wordsToTap(width: 0)      // as wide as the name: the next one is beside it
         }
         .buttonStyle(.plain)
         .disabled(isLast)

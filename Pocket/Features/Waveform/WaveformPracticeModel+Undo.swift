@@ -34,7 +34,7 @@ extension WaveformPracticeModel {
         }
         outgoing?.commit?()
         undoDismiss = Task { [weak self, undoClock] in
-            guard await undoClock.timeIsUp(for: message, detail: detail, after: .seconds(4)) else { return }
+            guard await undoClock.timeIsUp(for: message, detail: detail, after: UndoMessageClock.first) else { return }
             self?.closeUndo()
         }
     }
@@ -84,7 +84,7 @@ struct PlayerUndoMessage: ViewModifier {
                                   clock: model.undoClock, onClose: model.closeUndo, onUndo: model.performUndo)
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .transition(.slides(from: .bottom))
                 }
             }
             // As the lists do: held open for VoiceOver, a delete could wait here until the app was closed, and never happen.

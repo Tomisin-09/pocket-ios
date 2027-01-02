@@ -103,6 +103,7 @@ struct AppIconImage: View {
                 RoundedRectangle(cornerRadius: size * 0.224, style: .continuous)
                     .strokeBorder(PocketColor.surfaceBorder, lineWidth: 0.5)
             }
+            .accessibilityIgnoresInvertColors()
             .accessibilityHidden(true)
     }
 }

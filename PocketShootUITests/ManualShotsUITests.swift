@@ -94,7 +94,7 @@ final class ManualShotsUITests: ManualShotCase {
         // Trim mode is proven by the strip changing role, not by the menu having been tapped — a
         // swallowed tap leaves a perfectly plausible take screen, which is the failure this whole
         // harness exists against.
-        let strip = app.otherElements["Trim range"]
+        let strip = app.otherElements["End of what’s kept"]
         XCTAssertTrue(strip.waitForExistence(timeout: Self.shootTimeout),
                       "tapped Trim and the scrubber never became a trim range. \(stepLog)")
         note("the strip is a trim range")

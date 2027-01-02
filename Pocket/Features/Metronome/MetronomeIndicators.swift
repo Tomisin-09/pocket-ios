@@ -129,7 +129,7 @@ struct BeatIndicator: View {
             .buttonStyle(.plainInSheet)
             .accessibilityLabel("Beat \(index + 1) of \(count)")
             .accessibilityValue(state.label)
-            .accessibilityHint("Tap a beat to change it.")
+            .accessibilityHint("Changes how this beat sounds")
             .accessibilityAdjustableAction { direction in
                 switch direction {
                 case .increment: engine.setBeat(state.next, at: index)

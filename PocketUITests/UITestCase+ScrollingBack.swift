@@ -1,7 +1,20 @@
 import XCTest
 
-/// Scrolling the other way: down is `scrollIntoView`'s, and these bring back what went past.
 extension UITestCase {
+
+    /// Do `step` until `isDone`, or `most` times, and say whether it is. **Not** `for _ in 0..<most where !isDone`: that goes on
+    /// asking for every time it has left, and on a screen full of things one such question takes a second. Already in reach, a
+    /// control in the fretboard's editor cost forty.
+    @MainActor @discardableResult
+    func until(_ isDone: @autoclosure () -> Bool, atMost most: Int, _ step: () -> Void) -> Bool {
+        for _ in 0..<most {
+            if isDone() { return true }
+            step()
+        }
+        return isDone()
+    }
+
+    // MARK: - Scrolling the other way: down is `scrollIntoView`'s, and these bring back what went past
 
     /// Whether a swipe carried the whole of `element` past the middle, from the lower half where `frame` was.
     /// A List lets go of a row some way off screen, so a row that has gone counts too.
@@ -19,8 +32,7 @@ extension UITestCase {
     /// the top. Swiping on only took it further, and the test said the drill wasn't in the library.
     @MainActor
     func pullBack(to element: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<6 where !inReach(element, in: app) { pullDown(from: 0.5, in: app) }
-        return inReach(element, in: app)
+        until(inReach(element, in: app), atMost: 6) { pullDown(from: 0.5, in: app) }
     }
 
     /// Scroll back up until `element` is clear of `bar`. Content scrolled up slides under a floating bar,
@@ -29,8 +41,8 @@ extension UITestCase {
     /// margin, since a drag that starts on a control never scrolls.
     @MainActor
     func backUp(to element: XCUIElement, under bar: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<6 where element.frame.minY < bar.frame.maxY { pullDown(from: 0.02, in: app) }
-        return element.frame.minY >= bar.frame.maxY && inReach(element, in: app)
+        until(element.frame.minY >= bar.frame.maxY, atMost: 6) { pullDown(from: 0.02, in: app) }
+            && inReach(element, in: app)
     }
 
     /// Pull the content down by two fifths of the screen, held at the end so it stops where it's let go.

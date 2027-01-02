@@ -92,7 +92,7 @@ struct PeriodHeader: View {
         .foregroundStyle(PocketColor.textPrimary)
         .disabled(target == nil)
         .opacity(target == nil ? 0.3 : 1)
-        .accessibilityLabel(label)
+        .symbolButton(label, symbol)
     }
 }
 
@@ -175,7 +175,7 @@ struct PracticeLogDayChip: View {
         Button(action: clear) {
             HStack(spacing: 6) {
                 Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
                     .minimumScaleFactor(0.8)
                 Image(systemName: "xmark")
                     .font(.caption2.weight(.bold))

@@ -119,6 +119,8 @@ struct MonthRecapView: View {
         Label("Share this picture", systemImage: "square.and.arrow.up")
             .font(.futura(.headline))
             .foregroundStyle(PocketColor.background)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.practice))
             .contentShape(RoundedRectangle(cornerRadius: 14))

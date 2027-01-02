@@ -14,6 +14,7 @@ struct SentPresetCard: View {
                 Text(name)
                     .font(.futura(.title2, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Text("\(setting.bpm) BPM · \(setting.bar)")
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)

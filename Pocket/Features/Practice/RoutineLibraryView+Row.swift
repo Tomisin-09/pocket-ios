@@ -16,6 +16,7 @@ extension RoutineLibraryView {
                 Image(systemName: "play.circle.fill")
                     .font(.futura(.title2))
                     .foregroundStyle(PocketColor.practice)
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Play \(routine.name.isEmpty ? "routine" : routine.name)")
@@ -75,10 +76,9 @@ extension RoutineLibraryView {
 
     @ViewBuilder private func length(of routine: Routine, facts: RoutineListFacts) -> some View {
         if let minutes = facts.minutes[routine.uid], minutes > 0 {
-            Text("~\(minutes) min")
+            Text.saying("~\(minutes) min")
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
-                .accessibilityLabel("About \(minutes) minutes")
         }
     }
 

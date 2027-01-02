@@ -57,23 +57,43 @@ struct JournalMonthGrid: View {
                     }
                 }
             }
+            // A seventh of a small iPhone holds two figures up to about twice their usual size. Past that the 10th to the 31st were *…*.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .padding(.horizontal, 12)
     }
 
     // MARK: - Header
 
+    /// The month between its arrows, or over them where a word of it would be broken between the two (ADR 0440 D7).
     private var header: some View {
-        HStack(spacing: 8) {
-            stepButton(-1, systemImage: "chevron.left", label: "Previous month")
-            Spacer(minLength: 0)
-            Text(month.formatted(.dateTime.month(.wide).year()))
-                .font(.futura(.headline))
-                .foregroundStyle(PocketColor.textPrimary)
-            Spacer(minLength: 0)
-            stepButton(1, systemImage: "chevron.right", label: "Next month")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                earlier
+                name.frame(maxWidth: .infinity)
+                later
+            }
+            VStack(spacing: 8) {
+                name
+                HStack(spacing: 8) {
+                    earlier
+                    Spacer(minLength: 0)
+                    later
+                }
+            }
         }
     }
+
+    private var name: some View {
+        WholeWords(month.formatted(.dateTime.month(.wide).year()))
+            .font(.futura(.headline))
+            .foregroundStyle(PocketColor.textPrimary)
+            .multilineTextAlignment(.center)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var earlier: some View { stepButton(-1, systemImage: "chevron.left", label: "Previous month") }
+    private var later: some View { stepButton(1, systemImage: "chevron.right", label: "Next month") }
 
     /// A step that would leave the journal's own span is **disabled, not hidden** — a control that
     /// vanishes at the edge moves everything beside it, and the grid's header would jump by the
@@ -88,11 +108,12 @@ struct JournalMonthGrid: View {
                 .font(.futura(.body, weight: .semibold))
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 32, height: 32)
+                .roomToTouch()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .foregroundStyle(target == nil ? PocketColor.textSecondary.opacity(0.4) : PocketColor.journal)
         .disabled(target == nil)
-        .accessibilityLabel(label)
+        .symbolButton(label, systemImage)
     }
 
     // MARK: - Grid
@@ -127,8 +148,9 @@ struct JournalMonthGrid: View {
             if hasEntries {
                 Button { onPick(key) } label: {
                     dayLabel(number, marked: true)
+                        .contentShape(Rectangle().inset(by: -2))   // up to the next day's
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainInSheet)
                 .accessibilityLabel("\(date.formatted(.dateTime.day().month(.wide))), has entries")
             } else {
                 dayLabel(number, marked: false)
@@ -147,19 +169,33 @@ struct JournalMonthGrid: View {
         }
     }
 
-    /// `minWidth`/`minHeight` rather than a fixed square or an `aspectRatio`: the number grows with
-    /// Dynamic Type, and a cell pinned to a square clips it at the accessibility sizes.
     private func dayLabel(_ number: Int, marked: Bool) -> some View {
+        JournalDayNumber(number: number, marked: marked)
+    }
+}
+
+/// A day's number, in a ring when the day holds something.
+///
+/// `minHeight` rather than a fixed square or an `aspectRatio`: the number grows with Dynamic Type, and a cell pinned to a square clips it
+/// at the accessibility sizes. The ring grows with it from there, as far as a column allows, or its line would cross the figures.
+private struct JournalDayNumber: View {
+    let number: Int
+    let marked: Bool
+    /// What two figures need from corner to corner.
+    @ScaledMetric(relativeTo: .subheadline) private var figures: CGFloat = 21
+
+    var body: some View {
+        let ring = min(max(32, figures), 46)
         Text("\(number)")
             .font(.futura(.subheadline))
             .foregroundStyle(marked ? PocketColor.textPrimary : PocketColor.textSecondary)
-            .frame(maxWidth: .infinity, minHeight: 34)
+            .frame(maxWidth: .infinity, minHeight: max(34, ring))
             .background {
-                // The ring, and only for a marked day. Stroked, never filled — see this type's note
+                // The ring, and only for a marked day. Stroked, never filled — see `JournalMonthGrid`'s note
                 // on why that distinction is the whole argument.
                 Circle()
                     .strokeBorder(PocketColor.journal, lineWidth: 1.5)
-                    .frame(width: 32, height: 32)
+                    .frame(maxWidth: ring, maxHeight: ring)
                     .opacity(marked ? 1 : 0)
             }
     }

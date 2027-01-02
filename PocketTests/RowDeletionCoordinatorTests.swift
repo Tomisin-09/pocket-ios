@@ -113,6 +113,7 @@ final class RowDeletionCoordinatorTests: XCTestCase {
     /// The window closes on its own, so a delete the user walks away from still happens.
     func testTheWindowExpiresAndCommits() async throws {
         let coordinator = RowDeletionCoordinator()
+        coordinator.clock.longer = .zero
         let id = UUID()
         var deleted = false
         coordinator.request(PocketRowDelete(id: id, name: "Spider") { deleted = true })

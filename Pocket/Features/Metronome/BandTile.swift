@@ -71,7 +71,7 @@ struct BandTile: View {
         }
         .buttonStyle(.plainInSheet)
         .padding(2)
-        .accessibilityLabel(name)
+        .symbolButton(name, "power")
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityAddTraits(.isToggle)
     }

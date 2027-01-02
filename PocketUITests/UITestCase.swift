@@ -116,7 +116,7 @@ class UITestCase: XCTestCase {
     @MainActor
     func findByScrolling(_ element: XCUIElement, in app: XCUIApplication, maxSwipes: Int = 8) -> Bool {
         if !element.waitForExistence(timeout: 3) {
-            for _ in 0..<maxSwipes where !element.exists { app.swipeUp() }
+            until(element.exists, atMost: maxSwipes) { app.swipeUp() }
         }
         return scrollIntoView(element, in: app, maxSwipes: maxSwipes)
     }
@@ -335,13 +335,12 @@ class UITestCase: XCTestCase {
     /// `isHittable`, which on iOS 18 is true of a few points showing under the home indicator.
     @MainActor
     func scrollIntoReach(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        for _ in 0..<8 where !inReach(element, in: app) {
+        until(inReach(element, in: app), atMost: 8) {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
                 .press(forDuration: 0.05,
                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
                        withVelocity: .default, thenHoldForDuration: 0.3)
         }
-        return inReach(element, in: app)
     }
 
     /// Put the keyboard away via the app's own accessory button, so the nav bar is unobstructed and

@@ -18,6 +18,16 @@ extension LoopRunView {
         .background(PocketColor.background.opacity(0.95))
     }
 
+    /// What the large button would do now.
+    func startOrPause() {
+        if isRunning {
+            model.toggle()
+            haptic(.medium)
+        } else if !model.isLoading, !model.loadFailed {
+            startTapped()
+        }
+    }
+
     var transportControls: some View {
         HStack(spacing: 14) {
             if isRunning {
@@ -30,8 +40,8 @@ extension LoopRunView {
                         .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Stop and reset")
-                Button { model.toggle(); haptic(.medium) } label: {
+                .symbolButton("Stop and reset", "stop.fill")
+                Button(action: startOrPause) {
                     Label(model.transport == .playing ? "Pause" : "Resume",
                           systemImage: model.transport == .playing ? "pause.fill" : "play.fill")
                         .pocketRunButton

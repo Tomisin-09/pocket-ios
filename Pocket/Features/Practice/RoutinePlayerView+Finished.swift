@@ -23,9 +23,11 @@ extension RoutinePlayerView {
                     Image(systemName: player.stages.isEmpty ? "questionmark.circle" : "checkmark.circle.fill")
                         .font(.system(size: 48))
                         .foregroundStyle(PocketColor.practice)
+                        .accessibilityHidden(true)
                     Text(player.stages.isEmpty ? "Nothing to play" : "Session complete")
                         .font(.futura(.title3))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text(player.stages.isEmpty
                          ? "This routine has no playable exercises or loops yet."
                          : "Nice work. Find the music in the mistakes.")
@@ -70,6 +72,7 @@ extension RoutinePlayerView {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 5))
                         .foregroundStyle(PocketColor.practice)
+                        .accessibilityHidden(true)
                     Text(title)
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textPrimary)
@@ -114,8 +117,9 @@ extension RoutinePlayerView {
                 Label("Save as a routine", systemImage: "list.bullet.rectangle.portrait")
                     .font(.futura(.headline))
                     .foregroundStyle(PocketColor.practice)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 48)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(PocketColor.practice, lineWidth: 1.5))
                     // An outline leaves the middle empty, and an empty middle takes no tap.

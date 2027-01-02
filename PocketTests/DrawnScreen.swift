@@ -91,9 +91,11 @@ final class DrawnScreen {
         let page = ReadsEachText.Page()
         host.rootView = view(page)
         draw()
-        // A list hands its rows what's new a turn of the run loop later, and some of them weren't on the page yet.
-        RunLoop.main.run(until: .now + 0.02)
-        draw()
+        if !all(UICollectionView.self).isEmpty {
+            // A list hands its rows what's new a turn of the run loop later, and some of them weren't on the page yet.
+            RunLoop.main.run(until: .now + 0.02)
+            draw()
+        }
         return page
     }
 
@@ -120,10 +122,11 @@ final class DrawnScreen {
         return view.subviews.contains(where: scrolls)
     }
 
+    /// Laid out and drawn as at the end of a turn of the run loop, which is when each text says how it came out. A picture of the
+    /// window (`drawHierarchy`) was made here, which nobody looked at and took as long again.
     private func draw() {
-        _ = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-            window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-        }
+        window.layoutIfNeeded()
+        CATransaction.flush()
     }
 }
 
@@ -136,10 +139,11 @@ extension XCTestCase {
     }
 
     /// On an iPhone SE, at every accessibility text size or those asked for: nothing cut, nothing wider than its room, and each
-    /// of `words` there and whole. `margin` is what a list or a page leaves at each side. At the two largest sizes, 276% and 312%,
-    /// a word can be wider than the screen, and there it may be broken with a hyphen.
+    /// of `words` there and whole. `margin` is what's left at each side: 36 for a row of a form, where it was 20, a page's, and
+    /// *Strummin / g* passed. At the two largest sizes, 276% and 312%, a word can be wider than the screen, and there it may be
+    /// broken with a hyphen.
     @MainActor func assertWholeInLargeText(_ view: some View, says words: [String], _ name: String,
-                                           margin: CGFloat = 20, sizes: [DynamicTypeSize]? = nil,
+                                           margin: CGFloat = 36, sizes: [DynamicTypeSize]? = nil,
                                            file: StaticString = #filePath, line: UInt = #line) throws {
         for text in sizes ?? DynamicTypeSize.allCases.filter(\.isAccessibilitySize) {
             // In a stack, since a link out of one draws as if it were off.
@@ -150,11 +154,15 @@ extension XCTestCase {
             XCTAssertEqual(read.cut, 0, state, file: file, line: line)
             XCTAssertEqual(read.broken(saying: words, hyphens: text > .accessibility3), [], state,
                            file: file, line: line)
-            XCTAssertLessThanOrEqual(read.drawn.map(\.width).max() ?? .infinity, 375 - 2 * margin, state,
-                                     file: file, line: line)
+            let room = 375 - 2 * margin + 0.5       // what's measured is rounded to a pixel
+            XCTAssertLessThanOrEqual(read.drawn.map(\.width).max() ?? .infinity, room, state, file: file, line: line)
         }
     }
 }
+
+/// Whether to draw every size on every screen, set with `TEST_RUNNER_EVERY_TEXT_SIZE=1 xcodebuild …`. Without it the largest tests
+/// draw where a layout is tightest. GitHub stops the unit tests at a set time, and drawing everything took them past it.
+let drawsEverySize = ProcessInfo.processInfo.environment["EVERY_TEXT_SIZE"] != nil
 
 extension TextFace.Choice {
     /// The four ways the app's words can be set (ADR 0440 D5), Futura-Medium first. Bold Text's are the widest.

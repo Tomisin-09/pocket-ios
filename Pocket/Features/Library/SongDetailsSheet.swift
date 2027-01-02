@@ -72,8 +72,7 @@ struct SongDetailsSheet: View {
                 }
                 .readableRows()
             }
-            .navigationTitle("Song details")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Song details")
             // Full screen, not pushed inside this sheet: the board is wide, and on iPad a sheet is a narrow
             // card (ADR 0232 D1). At the `NavigationStack`, never on the row inside the `Form`.
             .fullScreenCover(isPresented: $mappingSong, onDismiss: {
@@ -201,6 +200,7 @@ struct SongDetailsSheet: View {
                     Button { startNotesEditing() } label: {
                         Image(systemName: "square.and.pencil")
                             .foregroundStyle(PocketColor.library)
+                            .roomToTouch()
                     }
                     .accessibilityLabel("Edit notes")
                 }
@@ -247,6 +247,7 @@ struct SongDetailsSheet: View {
         guard modelContext.saveOrLog() else { saveFailed = true; return false }
         endNotesEditing()
         withAnimation { savedPulse = true }
+        AccessibilityNotification.say("Saved")
         Task {
             try? await Task.sleep(for: .seconds(2))
             withAnimation { savedPulse = false }

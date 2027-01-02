@@ -125,6 +125,7 @@ struct FolderPickerSheet: View {
                 Image(systemName: "minus.circle")
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Remove from \(FolderPath.leaf(path))")

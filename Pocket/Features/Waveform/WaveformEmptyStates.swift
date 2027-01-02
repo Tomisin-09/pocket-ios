@@ -13,6 +13,7 @@ struct EmptyPanelMessage: View {
             Image(systemName: systemImage)
                 .font(.futura(.title2))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text(title)
                 .font(.futura(.subheadline, weight: .medium))
                 .foregroundStyle(PocketColor.textPrimary)

@@ -21,6 +21,7 @@ struct WrittenTabView: View {
                     Text(tab.displayTitle)
                         .font(.futura(.title2, weight: .semibold))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text(changedLine)
                         .font(.futura(.footnote))
                         .foregroundStyle(PocketColor.textSecondary)

@@ -170,8 +170,12 @@ final class ChordSwapUITests: UITestCase {
             XCTAssertLessThan(fret.frame.minY, before, "the drag didn't scroll the board")
             XCTAssertEqual(string.value as? String, "muted", "resting \(rest) s and scrolling placed a note")
         }
-        fret.tap()
-        XCTAssertEqual(string.value as? String, "fret 5", "a tap didn't place the note")
+        // The two drags can leave fret 5 behind the strings' own buttons, which took this tap once: the first fret below them.
+        let names = string.frame.maxY
+        let shown = (5...9).first { app.buttons["D fret \($0)"].frame.minY > names }
+        guard let shown else { return XCTFail("no fret below the strings' names") }
+        app.buttons["D fret \(shown)"].tap()
+        XCTAssertEqual(string.value as? String, "fret \(shown)", "a tap didn't place the note")
     }
 
     @MainActor

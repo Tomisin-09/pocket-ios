@@ -17,6 +17,7 @@ struct SessionUnitChips: View {
     /// session, a loop that qualifies for no run mode, or a kind this version doesn't know.
     /// Mirrors `JournalTabView.openAction(for:)`.
     var openAction: (SessionUnitRef) -> (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         if !units.isEmpty {
@@ -51,16 +52,19 @@ struct SessionUnitChips: View {
         HStack(spacing: 4) {
             Image(systemName: symbol(for: unit))
                 .font(.futura(.caption2))
-            Text(unit.title)
-                .lineLimit(1)
+            LikesOneLine { RowTitle(unit.title, symbol: nil) }      // or it would like a line for each of its words
+                .lineLimitUntilLarge(1)
         }
         .font(.futura(.caption))
         .foregroundStyle(dimmed ? PocketColor.textSecondary : PocketColor.journal)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(Capsule().fill(PocketColor.surfaceStandard))
-        .overlay(Capsule().stroke(PocketColor.surfaceBorder, lineWidth: dimmed ? 1 : 0))
+        .background(ground.fill(PocketColor.surfaceStandard))
+        .overlay(ground.stroke(PocketColor.surfaceBorder, lineWidth: dimmed ? 1 : 0))
     }
+
+    /// A pill, and a card once its words may need a second line.
+    private var ground: RoundedRectangle { RoundedRectangle(cornerRadius: textSize.isAccessibilitySize ? 16 : 999) }
 
     /// The unit's type glyph. A loop reads `repeat`, exactly as it does in
     /// `RoutinePlayerView.symbol(for:)`. An exercise reads the **generic** drill glyph rather than

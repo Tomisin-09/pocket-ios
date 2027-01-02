@@ -214,8 +214,15 @@ Elsewhere, don't reach for a literal hex in views; go through
   is and `EvenRow` a row that says what its widest needs, so a `ViewThatFits` round them gives way at the size where a word would break, and
   not before. `LabeledContent` puts a value under its title at the accessibility text sizes. The rest are in `RowsThatFit.swift`: `LineEnds` for
   two short things on a line, `RowOrColumn` for what's beside a name, `RowTitle` and `RowArrow` for a row that opens something, `EvenGrid` for
-  tiles, `NameAndInfo` for a name and its ⓘ. `lineLimitUntilLarge(_:)` is a line limit that lets go at those sizes. A word wider than the whole
-  line gets a hyphen from `WholeWords` and `RowTitle`, and from nothing else in Futura. A symbol in a fixed circle stops growing at `.xxxLarge`.
+  tiles, `NameAndInfo` for a name and its ⓘ. `lineLimitUntilLarge(_:)` is a line limit that lets go at those sizes, or grows (`then:`). A pill
+  whose words can need a second line is a card there, its corners 24: a capsule's round ends cut into them. A word wider than the whole line gets
+  a hyphen from `WholeWords` and `RowTitle`, and from nothing else in Futura. A symbol in a fixed circle stops growing at `.xxxLarge`.
+- **What's tapped is 44 points by 44, whatever it's drawn at** (ADR 0440 D8). `roomToTouch()` goes on what the button draws, inside its label, and
+  moves nothing. Where the next button is nearer, give it the width up to that one. Two arrows over one another are `MoveArrows`, half the row each.
+  A row of things to press one of, like a rating, is one adjustable control to VoiceOver (`MasteryRating`), never a row of buttons without a state.
+  A button that's only a symbol is named with `symbolButton(_:_:)`, which also shows it large while it's held, in large text.
+  A plain button that's only words has `wordsToTap()` on them: the same room, and a line under them with iOS's Button Shapes on.
+- **Nothing slides in with Reduce Motion on** (ADR 0440 D9): a transition is `.slides(from:)`, which fades there, never `.move`.
 - **Lists use the app's own `Section` and `LabeledContent`** (ADR 0440 D6), by SwiftUI's names: iOS's grey for titles, notes and values is
   3.1 : 1 on the cream. SwiftUI's are `SwiftUI.Section` and `SwiftUI.LabeledContent`.
 - Respect **Dynamic Type** — `futura` is built with `relativeTo:` so styles still scale;
@@ -289,6 +296,7 @@ Elsewhere, don't reach for a literal hex in views; go through
 - **A toggle whose effect isn't immediately visible carries its state as a filled chip**
   (`ToggleChip`): capsule fill at 18% of the space's accent over the page's colour, a 1 pt stroke in the accent, and the
   content in the accent — against `surfaceStandard` / `surfaceBorder` / `textSecondary` when off.
+  Its symbol is a tick while it's on (`SwitchChipLabel`, ADR 0440 D9): in grey the two fills are close.
   Tinted text alone is not enough signal. The waveform's **Follow** control is the case that set the
   rule: its only cue was `textPrimary` vs `textSecondary`, and because pinch-zoom anchoring doesn't
   show until your *next* pinch, a working control read as a dead one.

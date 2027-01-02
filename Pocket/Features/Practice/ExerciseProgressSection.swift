@@ -30,25 +30,19 @@ struct ExerciseProgressSection: View {
 
     var body: some View {
         Section {
-            LabeledContent("Mastery") {
+            // The dots say both the name and the rating aloud, so neither is read twice.
+            LabeledContent {
                 HStack(spacing: 10) {
                     if mastery == nil {
                         Text("Unrated")
                             .font(.futura(.subheadline))
                             .foregroundStyle(PocketColor.textSecondary)
+                            .accessibilityHidden(true)
                     }
-                    ForEach(1...5, id: \.self) { value in
-                        Circle()
-                            .fill(value <= (mastery ?? 0) ? PocketColor.mastery : PocketColor.barDefault)
-                            .frame(width: 18, height: 18)
-                            .onTapGesture {
-                                // Tap sets the value; tapping the lowest filled dot walks it down,
-                                // below 1 clears back to unrated — always a deliberate rating.
-                                mastery = (mastery == value) ? (value == 1 ? nil : value - 1) : value
-                            }
-                            .accessibilityLabel("Set mastery to \(value)")
-                    }
+                    MasteryRating(mastery: $mastery, dot: 18, spacing: 10)
                 }
+            } label: {
+                Text("Mastery").accessibilityHidden(true)
             }
             if let reading, reading.describes(mastery) {
                 Text(reading.caption)
@@ -117,7 +111,7 @@ private struct ExerciseTempoTrajectoryRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Tempo trajectory. \(tempoLine). \(footnote)")
+        .accessibilityLabel("Tempo trajectory. \(SpokenWords.said(tempoLine)). \(footnote)")
     }
 
     /// "76 → 104 BPM · 16ths" — first logged tempo to latest, with the rhythm they were measured in.

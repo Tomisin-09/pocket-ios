@@ -18,6 +18,7 @@
 - **Amended by:** ADR 0416 (2026-12-26) — the first item of *Not decided here*, a drill playing its own notes while it runs, is there.
 - **Amended by:** ADR 0427 (2026-12-29) — **D2**: a scale or an arpeggio in a sequence ends on its home note by itself, so one pass adds
   nothing to it, and going round it plays that note twice. Every other run is as D2 says.
+- **Amended by:** ADR 0440 (2027-01-02) — **D6**: the required job's limit is 60 minutes. The tests that draw screens in large text took it past 45.
 - **Relates to:**
   - 0069: a take is the microphone alone, and how clean it is depends on the route.
   - 0077: *Edit shape* sits in the card's header. 0382 D4: the card in two panes, whose height Hear doesn't change.

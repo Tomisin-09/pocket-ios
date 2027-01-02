@@ -88,8 +88,7 @@ struct SendRoutineSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("Send this routine")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Send this routine")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(sent ? "Done" : "Cancel") { dismiss() }

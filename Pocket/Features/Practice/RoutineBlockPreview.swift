@@ -318,7 +318,7 @@ struct PreviewTempoReadout: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            Text(anchors)
+            Text.saying(anchors)
                 .font(.pocketMono(.title3))
                 .foregroundStyle(PocketColor.textPrimary)
             Text(reach.map { "reach \($0) · \(unit)" } ?? unit)

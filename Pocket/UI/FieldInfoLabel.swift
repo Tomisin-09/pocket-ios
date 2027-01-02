@@ -16,6 +16,10 @@ struct FieldInfoLabel: View {
     @State private var showingInfo = false
 
     var body: some View {
+        LikesOneLine { nameAndInfo }
+    }
+
+    private var nameAndInfo: some View {
         NameAndInfo(spacing: 6) {
             RowTitle(title, symbol: nil)
         } info: {
@@ -25,6 +29,7 @@ struct FieldInfoLabel: View {
                 Image(systemName: "info.circle")
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("About \(title)")

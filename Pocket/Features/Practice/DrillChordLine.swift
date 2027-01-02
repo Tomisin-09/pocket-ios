@@ -28,6 +28,8 @@ struct DrillChordLine: View {
             ViewThatFits(in: .horizontal) {
                 line(current, startsOn: index == nil, next: next, colour: colour)
                 line(current, startsOn: index == nil, next: nil, colour: colour)
+                // In large text not even that fits a phone: each part whole, on as many lines as they take.
+                FlowLayout(spacing: 8) { parts(current, startsOn: index == nil, next: nil, colour: colour) }
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -40,29 +42,32 @@ struct DrillChordLine: View {
     }
 
     private func line(_ current: DrillChord, startsOn: Bool, next: DrillChord?, colour: Color?) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            if startsOn {
-                Text("Starts on")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            Text(current.name(spelling: spelling))
-                .font(.futura(size: 18, weight: .bold))
-                .foregroundStyle(colour ?? PocketColor.textPrimary)
-            if let numeral = current.numeral { ChordNumeralBadge(numeral: numeral) }
-            if let detail = current.detail {
-                Text(detail)
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            if let next {
-                Text("then \(title(of: next, after: current))")
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
+        HStack(alignment: .center, spacing: 8) { parts(current, startsOn: startsOn, next: next, colour: colour) }
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    @ViewBuilder private func parts(_ current: DrillChord, startsOn: Bool, next: DrillChord?,
+                                    colour: Color?) -> some View {
+        if startsOn {
+            Text("Starts on")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
         }
-        .lineLimit(1)
-        .fixedSize()
+        Text(current.name(spelling: spelling))
+            .font(.futura(size: 18, weight: .bold))
+            .foregroundStyle(colour ?? PocketColor.textPrimary)
+        if let numeral = current.numeral { ChordNumeralBadge(numeral: numeral) }
+        if let detail = current.detail {
+            Text(detail)
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+        if let next {
+            Text("then \(title(of: next, after: current))")
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
     }
 
     /// *F · IV*, or just the inversion when the next chord is this one in another shape.

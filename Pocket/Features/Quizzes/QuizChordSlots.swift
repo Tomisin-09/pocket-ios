@@ -51,6 +51,7 @@ struct QuizChordSlots: View {
         Button(action: slot.action) { face(slot) }
             .buttonStyle(.plain)
             .accessibilityLabel(slot.spoken)
+            .accessibilityAddTraits(slot.isActive ? .isSelected : [])
             .accessibilityIdentifier(UITestHooks.quizSlot(slot.id))
     }
 

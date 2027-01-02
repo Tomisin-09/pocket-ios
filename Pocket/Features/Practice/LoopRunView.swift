@@ -160,8 +160,7 @@ struct LoopRunView: View {
             .scrollBounceBehavior(panes == nil ? .automatic : .basedOnSize)
         }
         .background(PocketColor.background.ignoresSafeArea())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle(title)
         .toolbar {
             // Capture wherever the review bar's Journal isn't (ADR 0221 D7): while running, and inside
             // a routine, where there was once no way to write anything at all (ADR 0142) — unless the
@@ -176,6 +175,7 @@ struct LoopRunView: View {
         .keepsNote($note, of: .loop(loop), as: .note, when: routineContext != nil)
         .safeAreaInset(edge: .bottom) { transport }
         .runScreenSide(in: panes, measure: $measure) { sidePane(in: panes) }
+        .magicTapPlays(startOrPause)     // outside the buttons and the pane, to be heard from them too
         .reportsAside(aside, to: routineContext, openSettings: openSettings, save: saveChanges)
         .overlay { if showCountIn { RoutineCountInOverlay(onComplete: countInFinished) } }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)

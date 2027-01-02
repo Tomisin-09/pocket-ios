@@ -233,7 +233,7 @@ struct AutomatorNumberField: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plainInSheet)
-        .accessibilityLabel(label)
+        .symbolButton(label, symbol)
     }
 
     private func commit(_ raw: Int) {

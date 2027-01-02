@@ -9,6 +9,10 @@ import Foundation
 enum SettingsInfo {
     static let haptics =
         "Light taps that confirm gestures like setting a loop or tapping tempo."
+    static let hapticsEachBar =
+        "A tap on the first beat of every bar while a song plays. The song needs a tempo and its 1."
+    static let hapticsWhileDragging =
+        "A tick as you drag along a song, for every marker, loop and bar you go over."
     static let countIn =
         "A count-in before a tempo climb begins, so you can settle in before playing."
     static let keepScreenAwake =

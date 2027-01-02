@@ -265,22 +265,10 @@ private extension TriadRunEditor {
         }
     }
 
-    /// A stepper VoiceOver reads as one adjustable fret, since two bare pairs of chevrons in a row don't
-    /// say which end they move.
     func fretStepper(label: String, value: Int, canGoDown: Bool, canGoUp: Bool,
                      step: @escaping (Int) -> Void) -> some View {
-        EditorStepper(value: "\(value)", canGoDown: canGoDown, canGoUp: canGoUp, tint: tint,
+        EditorStepper(name: label, value: "\(value)", canGoDown: canGoDown, canGoUp: canGoUp, tint: tint,
                       stepDown: { step(-1) }, stepUp: { step(1) })
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(label)
-            .accessibilityValue("\(value)")
-            .accessibilityAdjustableAction { direction in
-                switch direction {
-                case .increment: if canGoUp { step(1) }
-                case .decrement: if canGoDown { step(-1) }
-                @unknown default: break
-                }
-            }
     }
 
     func setRange(low: Int, high: Int) {

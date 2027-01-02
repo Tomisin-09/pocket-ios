@@ -36,7 +36,7 @@ struct PracticeUnitRow: View {
             // Rendered conditionally rather than as an empty `Text`, which would still claim its line
             // of vertical space and leave the row looking like it lost something.
             if !progress.isEmpty {
-                Text(progress)
+                Text.saying(progress)
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.practice)
             }

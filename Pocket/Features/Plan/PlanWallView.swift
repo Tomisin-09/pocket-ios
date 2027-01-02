@@ -31,6 +31,7 @@ struct PlanWallView: View {
                     Text(PlanWallCopy.headline(returning: returning, door: door))
                         .font(.futura(.title, weight: .semibold))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier(UITestHooks.planWallHeadline)
                     Text(PlanWallCopy.explanation(returning: returning, door: door))
                         .font(.futura(.body))

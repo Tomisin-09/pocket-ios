@@ -42,6 +42,7 @@ struct LegatoCue: View {
             ZStack {
                 Arc(fromX: fromX, toX: toX, stringY: stringY, drop: Self.drop * scale, depth: Self.depth * scale)
                     .stroke(tint.opacity(0.95), style: StrokeStyle(lineWidth: 1.75 * scale, lineCap: .round))
+                // swiftlint:disable:next fixed_size_words - in its ring, and grows with the neck
                 Text(letter)
                     .font(.system(size: 8 * scale, weight: .bold, design: .monospaced))
                     .foregroundStyle(tint)

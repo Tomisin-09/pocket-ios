@@ -18,7 +18,7 @@ final class SentExerciseUITests: UITestCase {
         XCTAssertTrue(page.waitForExistence(timeout: Self.uiTimeout), "Open didn't open the exercise")
         XCTAssertFalse(wall.exists, "it met the wall")
         XCTAssertTrue(text(beginning: "Sent to you · added", in: app).exists, "nothing says it was sent")
-        XCTAssertTrue(text(beginning: "80 → ", in: app).exists, "it doesn't give the tempo it came with")
+        XCTAssertTrue(text(beginning: "80 to ", in: app).exists, "it doesn't give the tempo it came with")
         XCTAssertFalse(page.buttons["Exercise details"].exists, "its details, where it's changed, are open")
 
         // Start says what it needs, and Not now comes back here.

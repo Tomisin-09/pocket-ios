@@ -165,8 +165,7 @@ struct ExerciseRunView: View {
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(panes == nil ? .automatic : .basedOnSize)
         .background(PocketColor.background.ignoresSafeArea())
-        .navigationTitle(shownName)
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle(shownName)
         // The lock screen says which exercise the click is for (ADR 0402), and a new name as it's typed.
         .onChange(of: shownName, initial: true) { engine.nameOnLockScreen(shownName) }
         .toolbar {
@@ -189,6 +188,7 @@ struct ExerciseRunView: View {
         .linkedSongPlayer($songRoute)
         .safeAreaInset(edge: .bottom) { transport }
         .runScreenSide(in: panes, measure: $measure) { sidePane(in: panes) }
+        .magicTapPlays(startOrPause)     // outside the buttons and the pane, to be heard from them too
         .reportsAside(aside, to: routineContext, openSettings: openSettings, save: saveChanges)
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         // Arm **before** `maybeAutoStart()`, never after — see `armIfBlockRecords()`.

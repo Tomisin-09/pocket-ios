@@ -48,7 +48,7 @@ final class RowDeletionCoordinator {
     /// Rows hidden from their list while their delete is pending.
     private(set) var pending: Set<AnyHashable> = []
 
-    /// How long the undo window stays open — four seconds for a player, **stretched under
+    /// How long the undo window stays open before anything can close it early (`UndoMessageClock`) — **stretched under
     /// `-uiTesting`** (the launch flag the profile moment already reads).
     ///
     /// The UI test that covers this pins the *wiring* — Undo restores the row on the same screen —
@@ -60,7 +60,7 @@ final class RowDeletionCoordinator {
     /// harness room removes a race that was never the thing under test. The **real** duration is
     /// covered by `RowDeletionCoordinatorTests`, which runs without the flag and waits it out.
     static var window: Duration {
-        UITestRuntime.isActive ? .seconds(120) : .seconds(4)
+        UITestRuntime.isActive ? .seconds(120) : UndoMessageClock.first
     }
 
     let clock = UndoMessageClock()
@@ -169,7 +169,7 @@ private struct PocketRowUndoHost: ViewModifier {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
                     .readableWidthExceptTurnedPhone()
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.slides(from: .bottom))
                 }
             }
             // Leaving the screen (or the foreground) closes the window: a delete the user walked

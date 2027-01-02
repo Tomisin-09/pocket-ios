@@ -44,7 +44,7 @@ struct BandChordStepper: View {
                 Image(systemName: "minus").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .disabled(current <= range.lowerBound)
-            .accessibilityLabel(less)
+            .symbolButton(less, "minus")
             // The value never breaks: *beat 3* on two lines reads as two things (ADR 0372).
             Text(value)
                 .font(.pocketMono(.body))
@@ -56,7 +56,7 @@ struct BandChordStepper: View {
                 Image(systemName: "plus").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .disabled(current >= range.upperBound)
-            .accessibilityLabel(more)
+            .symbolButton(more, "plus")
             .accessibilityValue(value)
         }
         .buttonStyle(.plainInSheet)

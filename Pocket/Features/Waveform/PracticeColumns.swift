@@ -80,7 +80,7 @@ struct PracticeMarkersAndSnags: View {
                 MarkerSelectionBar(model: model)
                     .padding(.horizontal, SongPlayerLayout.cockpitPadding)
                     .padding(.top, 16)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.slides(from: .top))
             }
             ScrollView {
                 let panels = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 16))

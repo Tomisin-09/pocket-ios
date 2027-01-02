@@ -38,7 +38,7 @@ struct ABSpanBar: View {
                         .background(Capsule().fill(PocketColor.active.opacity(0.15)))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(isPlaying ? "Pause preview" : "Play preview")
+                .symbolButton(isPlaying ? "Pause preview" : "Play preview", isPlaying ? "pause.fill" : "play.fill")
             }
 
             words
@@ -66,9 +66,10 @@ struct ABSpanBar: View {
                     .foregroundStyle(PocketColor.dangerText)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(PocketColor.danger.opacity(0.15)))
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Clear loop")
+            .symbolButton("Clear loop", "xmark")
         }
     }
 
@@ -173,11 +174,14 @@ struct DownbeatBar: View {
     /// The rare intent, kept as plain text so it can't be mistaken for the
     /// primary action — most returns to this bar are corrections, not do-overs.
     private var moveButton: some View {
-        Button("Move the 1", action: onMove)
-            .font(.futura(.caption, weight: .semibold))
-            .foregroundStyle(PocketColor.fine)
-            .buttonStyle(.plain)
-            .accessibilityHint("Replaces the original 1 instead of correcting from here")
+        Button(action: onMove) {
+            Text("Move the 1")
+                .font(.futura(.caption, weight: .semibold))
+                .foregroundStyle(PocketColor.fine)
+                .wordsToTap(height: 28)     // ✗ and ✓ are just under it
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Replaces the original 1 instead of correcting from here")
     }
 
     private var corrections: some View {
@@ -185,17 +189,20 @@ struct DownbeatBar: View {
             Text("^[\(correctionCount) correction](inflect: true)")
                 .font(.futura(.caption2, weight: .medium))
                 .foregroundStyle(PocketColor.textSecondary)
-            Button("Clear", action: onClearCorrections)
-                .font(.futura(.caption2, weight: .semibold))
-                .foregroundStyle(PocketColor.dangerText)
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear all corrections")
+            Button(action: onClearCorrections) {
+                Text("Clear")
+                    .font(.futura(.caption2, weight: .semibold))
+                    .foregroundStyle(PocketColor.dangerText)
+                    .wordsToTap(height: 28)     // *Tap the 1* is just under it
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Clear all corrections")
         }
     }
 
     private var playButton: some View {
-        iconButton(isPlaying ? "pause.fill" : "play.fill", tint: PocketColor.textPrimary, action: onTogglePlay)
-            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+        iconButton(isPlaying ? "pause.fill" : "play.fill", isPlaying ? "Pause" : "Play",
+                   tint: PocketColor.textPrimary, action: onTogglePlay)
     }
 
     private var captureButton: some View {
@@ -210,14 +217,14 @@ struct DownbeatBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Set the 1 at the playhead")
+        .accessibilityInputLabels(["Tap the 1"])
     }
 
     private var decision: some View {
         HStack(spacing: 4) {
-            iconButton("xmark", tint: PocketColor.dangerText, action: onCancel)
-                .accessibilityLabel("Discard downbeat")
-            iconButton("checkmark", tint: PocketColor.confirmText, action: onConfirm)
-                .accessibilityLabel(hasAnchor ? "Correct the 1 from here" : "Save downbeat")
+            iconButton("xmark", "Discard downbeat", tint: PocketColor.dangerText, action: onCancel)
+            iconButton("checkmark", hasAnchor ? "Correct the 1 from here" : "Save downbeat",
+                       tint: PocketColor.confirmText, action: onConfirm)
         }
         .padding(3)
         .background(
@@ -227,7 +234,8 @@ struct DownbeatBar: View {
         )
     }
 
-    private func iconButton(_ systemName: String, tint: Color, action: @escaping () -> Void) -> some View {
+    private func iconButton(_ systemName: String, _ name: String, tint: Color,
+                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.futura(size: 14, weight: .heavy))
@@ -235,8 +243,10 @@ struct DownbeatBar: View {
                 .foregroundStyle(tint)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(tint.opacity(0.15)))
+                .roomToTouch(width: 34)     // ✕ and ✓ are 4 points apart
         }
         .buttonStyle(.plain)
+        .symbolButton(name, systemName)
     }
 }
 
@@ -275,6 +285,7 @@ struct ClearableTextField: View {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(PocketColor.textSecondary)
+                        .roomToTouch()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear text")

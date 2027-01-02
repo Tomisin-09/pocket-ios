@@ -81,7 +81,7 @@ struct ExerciseTemplateRow: View {
                 RowTitle(template.displayName)
                     .font(.futura(.body, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
-                Text(template.blurb)
+                RowTitle(template.blurb, symbol: nil)
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
             }

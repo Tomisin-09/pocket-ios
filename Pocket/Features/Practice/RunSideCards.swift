@@ -144,11 +144,11 @@ struct RunTakesCard: View {
                 Text(take.displayTitle)
                     .font(.futura(.body))
                     .foregroundStyle(isEnabled ? PocketColor.textPrimary : PocketColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
                 Text("\(take.durationLabel) · \(take.createdAt.formatted(date: .abbreviated, time: .shortened))")
                     .font(.pocketMono(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
                     .minimumScaleFactor(0.7)
             }
             .accessibilityElement(children: .combine)

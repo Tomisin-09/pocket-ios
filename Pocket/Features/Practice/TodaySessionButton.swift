@@ -23,8 +23,8 @@ struct TodaySessionButton: View {
             .planLockedValue(showsLock)
     }
 
-    /// The words, between the two symbols while there's room for their longest: large text lets go of the sparkles, and then
-    /// of the chevron or the lock, sooner than it breaks a word (ADR 0440 D7).
+    /// The words, between the two symbols while there's room for their longest: large text lets go of the sparkles sooner than it
+    /// breaks a word (ADR 0440 D7).
     private var label: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 14) {
@@ -37,7 +37,6 @@ struct TodaySessionButton: View {
                 words
                 wayIn
             }
-            words
         }
         .foregroundStyle(PocketColor.background)
         .padding(16)

@@ -72,8 +72,7 @@ struct FreeformRunView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .background(PocketColor.background)
-        .navigationTitle(shownName)
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle(shownName)
         .onChange(of: shownName) { $metronome?.nameOnLockScreen(shownName) }     // renamed while it clicks
         // Switched off in *Edit instructions*, or it would click on with its button gone.
         .onChange(of: exercise.playsFreeformClick) { if !exercise.playsFreeformClick { $metronome?.stop() } }

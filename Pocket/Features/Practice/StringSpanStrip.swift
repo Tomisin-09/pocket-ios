@@ -40,6 +40,7 @@ struct StringSpanStrip: View {
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.futura(.caption, weight: .semibold))
                         .foregroundStyle(tint)
+                        .roomToTouch()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Reverse direction")
@@ -54,7 +55,7 @@ struct StringSpanStrip: View {
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
                 // The lane is decorative to VoiceOver, so this line carries the whole answer.
-                .accessibilityLabel("Across: \(caption)")
+                .accessibilityLabel("Across: \(SpokenWords.said(caption))")
         }
     }
 

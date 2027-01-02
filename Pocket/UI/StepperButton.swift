@@ -45,10 +45,11 @@ struct StepperButton: View {
     var body: some View {
         Image(systemName: symbol)
             .font(glyphFont)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
             .foregroundStyle(PocketColor.textPrimary)
             .frame(width: diameter, height: diameter)
             .background(Circle().fill(fill ?? tint.opacity(0.18)))
-            .contentShape(Circle())
+            .roomToTouch()
             .opacity(isPressed ? 0.55 : 1)
             .scaleEffect(isPressed ? 0.92 : 1)
             .animation(.easeOut(duration: 0.12), value: isPressed)

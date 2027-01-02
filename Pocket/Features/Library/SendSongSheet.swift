@@ -78,8 +78,7 @@ struct SendSongSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("Send this song")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Send this song")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(sent ? "Done" : "Cancel") { dismiss() }

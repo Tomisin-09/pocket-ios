@@ -25,6 +25,7 @@ struct SettingsBrandHeader: View {
                 .frame(height: Self.wordmarkHeight)
         }
         .frame(maxWidth: .infinity)
+        .accessibilityIgnoresInvertColors()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Red Moon")
     }

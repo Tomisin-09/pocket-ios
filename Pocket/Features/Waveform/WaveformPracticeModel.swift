@@ -30,6 +30,8 @@ final class WaveformPracticeModel {
     /// True while a finger is down on the waveform (scrub / handle drag). Drives the
     /// swipe-back guard so a scrub near the left edge can't pop the screen (ADR 0030).
     var isScrubbing = false
+    /// What the drag in hand can feel, and where it last was (ADR 0441). Nothing while no finger is down or the switch is off.
+    @ObservationIgnored var dragFelt: (detents: DragDetents, last: Double?)?
     var loopsExpanded = true
     var markersExpanded = false
     /// Snags start folded (ADR 0202 D2): the panel is a way to reach and remove marks, not a list

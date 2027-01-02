@@ -27,6 +27,7 @@ extension JournalTabView {
             Image(systemName: emptyGlyph)
                 .font(.futura(.largeTitle))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text(emptyTitle)
                 .font(.futura(.headline))
                 .foregroundStyle(PocketColor.textPrimary)

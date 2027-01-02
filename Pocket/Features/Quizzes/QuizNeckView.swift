@@ -261,6 +261,7 @@ struct QuizNeckView: View {
             Color.clear.frame(width: metrics.labelWidth)
             ForEach(Array(frets), id: \.self) { fret in
                 let width = fret == 0 ? metrics.openWidth : nil
+                // swiftlint:disable:next fixed_size_words - part of the neck's picture
                 Text(number(fret))
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(PocketColor.textSecondary)

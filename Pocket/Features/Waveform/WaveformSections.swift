@@ -76,9 +76,9 @@ struct SongStrip: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Hold to view song details")
-        // VoiceOver can't long-press, so surface the same action explicitly.
-        .accessibilityAction(named: "Song details", onHoldTitle)
+        .accessibilityHint("Opens the song’s details")
+        // VoiceOver can't long-press, so its double tap does what the hold does (ADR 0440 D8).
+        .accessibilityAction(.default, onHoldTitle)
         // The combined element swallows the chip's own tap, so it gets an action too.
         .accessibilityActions {
             if song.heardShift != 0 { Button("Edit song", action: onTapShift) }
@@ -134,7 +134,7 @@ struct ModeDescriptionLine: View {
                 .font(.futura(.footnote, weight: .medium))
                 .foregroundStyle(PocketColor.textSecondary)
                 .dynamicTypeSize(...largestText)
-                .contentShape(Rectangle())
+                .roomToTouch()
                 .onTapGesture { showingInfo = true }
                 .onLongPressGesture(minimumDuration: 0.4) {
                     haptic(.medium)     // confirm the hold landed before the sheet appears
@@ -144,9 +144,10 @@ struct ModeDescriptionLine: View {
                     LoopControlsInfo().presentationCompactAdaptation(.popover)
                 }
                 .accessibilityElement(children: .ignore)
+                .contentShape(.accessibility, RoomToTouch())
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel("Loop controls")
-                .accessibilityHint("How the gestures work. Hold for the song player's settings")
+                .accessibilityHint("Says how the gestures work")
                 // VoiceOver can't long-press, so surface the hold's action explicitly.
                 .accessibilityAction(named: Text("Player settings"), onOpenPlayerSettings)
                 .padding(.trailing, fillsTheRow ? 0 : 6)
@@ -160,20 +161,17 @@ struct ModeDescriptionLine: View {
             ToggleChip(isOn: zoomFollowsPlayhead, tint: PocketColor.activeText) {
                 zoomFollowsPlayhead.toggle()
             } content: {
-                Label("Follow", systemImage: "scope")
-                    .font(.futura(.footnote, weight: .medium))
+                SwitchChipLabel(title: "Follow", symbol: "scope", isOn: zoomFollowsPlayhead)
             }
-            .accessibilityLabel(zoomFollowsPlayhead ? "Zoom follows the playhead"
-                                                    : "Zoom stays where you pinch")
-            .accessibilityHint("Changes what pinch-to-zoom anchors to")
+            .accessibilityHint(zoomFollowsPlayhead ? "Zooming in stays with the playhead"
+                                                   : "Zooming in stays where you pinch")
             .padding(.trailing, gridAvailable || needsDownbeat ? 8 : 0)
             .dynamicTypeSize(...largestText)
             if gridAvailable {
                 ToggleChip(isOn: gridOn, tint: PocketColor.activeText, action: onToggleGrid) {
-                    Label("Grid", systemImage: "grid")
-                        .font(.futura(.footnote, weight: .medium))
+                    SwitchChipLabel(title: "Grid", symbol: "grid", isOn: gridOn)
                 }
-                .accessibilityLabel(gridOn ? "Hide gridlines" : "Show gridlines")
+                .accessibilityHint("Shows the bar lines on the waveform")
                 .dynamicTypeSize(...largestText)
                 .transition(.opacity)
             } else if needsDownbeat {
@@ -188,6 +186,7 @@ struct ModeDescriptionLine: View {
                     Label("Set the 1", systemImage: "1.circle")
                         .font(.futura(.footnote, weight: .medium))
                         .foregroundStyle(PocketColor.activeText)
+                        .roomToTouch()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Set the 1")

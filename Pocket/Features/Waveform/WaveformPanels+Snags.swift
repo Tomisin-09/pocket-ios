@@ -92,6 +92,16 @@ private struct SnagRow: View {
                 haptic(.medium)     // confirm the hold landed before the sheet appears
                 onEdit()
             }
+            // One thing to VoiceOver, the part that's tapped, as a marker's row is. Its words and actions were on the row round
+            // it, which VoiceOver never stops at, so a snag was a bare *0:08* that couldn't be held (ADR 0440 D8).
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityIdentifier("snags.row")    // what a UI test holds (ADR 0238)
+            .accessibilityActions {
+                Button(line == nil ? "Add a line" : "Edit line", action: onEdit)
+                Button("Remove", action: onDelete)
+            }
             // Delete is its own target rather than the row's hold, because the hold everywhere else
             // in these panels opens a sheet — and a hold that silently deletes instead would be the
             // one destructive gesture in the app with no confirmation and no sheet.
@@ -105,13 +115,6 @@ private struct SnagRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Remove this snag")
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(accessibilityLabel)
-        .accessibilityHint("Go to this spot")
-        .accessibilityAction(named: "Go here", onSeek)
-        // VoiceOver can't long-press, so the hold is an action too.
-        .accessibilityAction(named: line == nil ? "Add a line" : "Edit line", onEdit)
-        .accessibilityAction(named: "Remove", onDelete)
     }
 
     /// The time, the loop and the speed, on one line.
@@ -126,7 +129,6 @@ private struct SnagRow: View {
             Text(timecode(snag.seconds))
                 .font(.pocketMono(.subheadline))
                 .foregroundStyle(PocketColor.textPrimary)
-                .accessibilityIdentifier("snags.time")    // what a UI test holds (ADR 0238)
             // The loop it was made under (ADR 0203 D2). `2:08` on its own is anonymous, and the
             // name is what makes a row mean something — but it is a **caption, not a grouping**: the
             // rows stay in song order, so two marks a beat apart sit together even when they were
@@ -155,7 +157,8 @@ private struct SnagRow: View {
     }
 
     private var accessibilityLabel: String {
-        let mark = loopName.map { "Snag at \(timecode(snag.seconds)), \($0)" } ?? "Snag at \(timecode(snag.seconds))"
+        let place = "Go to the snag at \(timecode(snag.seconds))"
+        let mark = loopName.map { "\(place), \($0)" } ?? place
         return line.map { "\(mark). \($0)" } ?? mark
     }
 }

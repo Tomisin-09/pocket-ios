@@ -130,7 +130,7 @@ struct TunerFace: View {
                                          : (isTarget ? accent : PocketColor.surfaceBorder),
                                          lineWidth: 1.5))
                 .scaleEffect(isSounding ? 1.08 : 1)
-                .contentShape(Circle())
+                .roomToTouch()
         }
         .buttonStyle(.plainInSheet)
         .accessibilityLabel("Hear the \(name) string")
@@ -243,6 +243,7 @@ struct TunerMicOff: View {
             Image(systemName: "mic.slash")
                 .font(.system(size: 44))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text("Microphone access is off")
                 .font(.futura(.headline, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)

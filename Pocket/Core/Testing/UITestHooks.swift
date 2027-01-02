@@ -27,6 +27,9 @@ enum UITestHooks {
     /// it has pressed play.
     static let interruptAudioNotification = "redmoon.uitest.interruptAudio"
 
+    /// The five dots a drill is rated with, which VoiceOver meets as one control (ADR 0440 D8).
+    static let masteryRating = "mastery.rating"
+
     /// `-shotHour <0…23>`: the hour Home's greeting is computed from, for the manual's shoot.
     ///
     /// Home reads the wall clock, and the shoot fakes the status bar to 09:41 — two clocks that

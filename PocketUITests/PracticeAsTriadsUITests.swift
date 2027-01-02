@@ -124,10 +124,9 @@ final class PracticeAsTriadsUITests: UITestCase {
     private func dragUntilItExists(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.8))
         let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.35))
-        for _ in 0..<8 where !element.waitForExistence(timeout: 1) {
+        return until(element.waitForExistence(timeout: 1), atMost: 8) {
             low.press(forDuration: 0.05, thenDragTo: high)
         }
-        return element.exists
     }
 
     /// Drag until `element` is drawn and wholly clear of the home indicator, to be tapped. `scrollIntoView`
@@ -144,10 +143,9 @@ final class PracticeAsTriadsUITests: UITestCase {
         }
         let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.8))
         let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.35))
-        for _ in 0..<8 where !inReach() {
+        return until(inReach(), atMost: 8) {
             low.press(forDuration: 0.05, thenDragTo: high, withVelocity: .default, thenHoldForDuration: 0.3)
         }
-        return inReach()
     }
 
     /// Kept always: a green run can't see a clipped row, and these are new screens.

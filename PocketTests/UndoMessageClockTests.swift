@@ -11,11 +11,14 @@ final class UndoMessageClockTests: XCTestCase {
     /// Says VoiceOver is on or off, and keeps what it's given to read out.
     private final class Voice {
         var isOn = true
+        var switches = false
         var said: [String] = []
 
         @MainActor
         func fill(_ clock: UndoMessageClock) {
             clock.isVoiceOverOn = { self.isOn }
+            clock.isSwitchControlOn = { self.switches }
+            clock.longer = .zero
             clock.readOut = { self.said.append($0) }
         }
     }
@@ -61,6 +64,36 @@ final class UndoMessageClockTests: XCTestCase {
         voice.isOn = false
         try await wait(until: { message.isUp })
         XCTAssertTrue(message.isUp, "VoiceOver is off, and it's still there")
+    }
+
+    /// Switch Control steps from one thing to the next on a timer, so Undo can be a long way off.
+    func testWithSwitchControlOnItStays() async throws {
+        let clock = UndoMessageClock()
+        let voice = Voice()
+        voice.isOn = false
+        voice.switches = true
+        voice.fill(clock)
+        let message = start(clock, for: .milliseconds(200))
+        try await pause(1_500)
+        XCTAssertFalse(message.isUp, "it went while Switch Control was on")
+        voice.switches = false
+        try await wait(until: { message.isUp })
+        XCTAssertTrue(message.isUp, "Switch Control is off, and it's still there")
+    }
+
+    /// Ten seconds for everyone (ADR 0440 D9): the four it had, and six more.
+    func testItStaysTenSeconds() async throws {
+        XCTAssertEqual(UndoMessageClock.first + UndoMessageClock().longer, .seconds(10))
+        let clock = UndoMessageClock()
+        let voice = Voice()
+        voice.isOn = false
+        voice.fill(clock)
+        clock.longer = .seconds(1.5)
+        let message = start(clock, for: .milliseconds(200))
+        try await pause(1_000)
+        XCTAssertFalse(message.isUp, "it went with its first time")
+        try await wait(until: { message.isUp })
+        XCTAssertTrue(message.isUp)
     }
 
     func testTakenDownItNeverSaysItsTimeIsUp() async {
@@ -115,6 +148,41 @@ final class UndoMessageClockTests: XCTestCase {
         XCTAssertEqual(voice.said.last, "Deleted Spider.", "it sent VoiceOver to an Undo it can't reach")
     }
 
+    /// iOS presents the search of a list that's being searched, and the message is still there to be used in front of it.
+    func testAListBeingSearchedDoesNotCoverItsMessage() async throws {
+        let clock = UndoMessageClock()
+        Voice().fill(clock)
+        let list = NavigationStack {
+            List { Text("Spider") }.searchable(text: .constant(""), isPresented: .constant(true))
+                .overlay(alignment: .bottom) {
+                    UndoToastView(message: "Deleted Ladder", hint: UndoToastView.deletedHint, clock: clock,
+                                  onClose: {}, onUndo: {})
+                }
+        }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: list)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func search() -> UISearchController? {
+            var all = [window.rootViewController].compactMap { $0 }
+            while let next = all.popLast() {
+                if let found = next.presentedViewController as? UISearchController { return found }
+                all += next.children
+            }
+            return nil
+        }
+        try await wait(until: { search() != nil && clock.view?.window != nil })
+        XCTAssertNotNil(search(), "nothing was being searched, so this says nothing")
+
+        let message = start(clock, for: .milliseconds(200))
+        try await pause(2_000)
+        XCTAssertFalse(message.isUp, "the search took it down")
+        search()?.present(UIViewController(), animated: false)
+        try await wait(until: { message.isUp })
+        XCTAssertTrue(message.isUp, "it stayed up under a sheet")
+    }
+
     // MARK: - The places that show one
 
     /// A list's delete waits as long as its message does, and *Close message* lets it happen.
@@ -155,7 +223,7 @@ final class UndoMessageClockTests: XCTestCase {
     func testTheSongPlayersMessageStays() async throws {
         let voice = Voice()
         let (song, model) = try playerWithADeletedLoop(heardBy: voice)
-        try await pause(6_500)      // its four seconds, and then some
+        try await pause(6_500)      // its first four seconds, and then some
         XCTAssertEqual(voice.said, ["Deleted Loop 1. Undo is at the bottom of the screen."])
         XCTAssertEqual(model.undoToast?.message, "Deleted Loop 1")
         XCTAssertEqual(song.loops.count, 1, "hidden, and still there to undo")

@@ -64,8 +64,14 @@ extension WaveformPracticeModel {
     // MARK: Waveform-touch bracket (swipe-back guard)
 
     /// A finger landed on the waveform — arm the swipe-back guard (ADR 0030).
-    func beginWaveformTouch() { isScrubbing = true }
+    func beginWaveformTouch() {
+        isScrubbing = true
+        beginFeelingDrag()
+    }
 
     /// The waveform touch ended — release the guard.
-    func endWaveformTouch() { isScrubbing = false }
+    func endWaveformTouch() {
+        isScrubbing = false
+        endFeelingDrag()
+    }
 }

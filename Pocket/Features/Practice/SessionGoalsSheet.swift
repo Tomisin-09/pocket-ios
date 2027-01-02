@@ -193,6 +193,7 @@ struct SessionGoalsSheet: View {
             .tint(PocketColor.practice)
             .disabled(!longTermHasRoom)
             .accessibilityLabel("Make \(goal.displayTitle) long-term")
+            .accessibilityInputLabels(["Make long-term"])
         }
     }
 

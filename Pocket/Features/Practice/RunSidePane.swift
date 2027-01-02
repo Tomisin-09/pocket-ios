@@ -121,12 +121,14 @@ struct RunJournalCard: View {
             }
             .font(.futura(.body))
             .padding(.horizontal, 14)
+            .padding(.vertical, 8)
             .frame(minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.surfaceStandard))
             .contentShape(Rectangle())
         }
         .buttonStyle(.inSheet(RunCardButtonStyle()))
         .accessibilityLabel("Write a quick journal note")
+        .accessibilityInputLabels(["Write a note"])
     }
 
     /// The most notes that fit whole. Nothing when not one does: a note cut through the middle says less.

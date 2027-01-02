@@ -18,8 +18,7 @@ struct SaveToRedMoonView: View {
         NavigationStack {
             content
                 .background(PocketColor.background.ignoresSafeArea())
-                .navigationTitle("Save to Red Moon")
-                .navigationBarTitleDisplayMode(.inline)
+                .sheetTitle("Save to Red Moon")
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", action: onCancel)

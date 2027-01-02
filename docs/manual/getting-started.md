@@ -211,4 +211,5 @@ part that makes tomorrow's practice start where today's stopped.
 - [Get your songs in and find them again](songs.md)
 - [The loop workflow, end to end](looping.md)
 - [Every hold, swipe and pinch](gestures.md) — the app hides a lot behind a hold
+- [Larger words, VoiceOver, and the settings your device already has](accessibility.md)
 - [The app's own words](terms.md) — what mastery and command tempo actually mean

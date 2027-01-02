@@ -152,8 +152,7 @@ struct ReferenceLinkEditor: View {
                 }
             }
             .disabled(written)
-            .navigationTitle(navigationTitle)
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle(navigationTitle)
             .tint(accent)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

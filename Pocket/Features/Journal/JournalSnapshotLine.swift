@@ -25,10 +25,12 @@ struct JournalSnapshotLine: View {
         case .exercise:
             HStack(spacing: 8) {
                 // With the move its Done screen made, when it made one (ADR 0348): `96 → 102 BPM`.
-                Text(LoopProgressFormat.bpmLabel(entry.commandBpmAtEntry, movedTo: entry.commandBpmMovedTo,
-                                                 notesPerBeat: entry.commandNotesPerBeatAtEntry))
+                let tempo = LoopProgressFormat.bpmLabel(entry.commandBpmAtEntry, movedTo: entry.commandBpmMovedTo,
+                                                        notesPerBeat: entry.commandNotesPerBeatAtEntry)
+                Text(tempo)
                     .font(.pocketMono(textStyle))
                     .foregroundStyle(PocketColor.textSecondary)
+                    .accessibilityLabel(LoopProgressFormat.spoken(tempo))
                 // An exercise entry has snapshotted its mastery since ADR 0169 and the feed has
                 // never drawn it — only the editor's Snapshot section did. Rendered **only when
                 // present**, unlike the loop branch's paired readout: ADR 0169 deliberately did not
@@ -38,6 +40,8 @@ struct JournalSnapshotLine: View {
                     MasteryReadout(mastery: entry.masteryAtEntry)
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isStaticText)
         case .loop:
             if entry.masteryAtEntry != nil || entry.commandTempoAtEntry != nil
                 || entry.commandTempoMovedTo != nil {
@@ -46,12 +50,15 @@ struct JournalSnapshotLine: View {
                         MasteryReadout(mastery: entry.masteryAtEntry)
                     }
                     // With the move its Done screen made, when it made one (ADR 0348): `85% → 90%`.
-                    Text((entry.masteryAtEntry != nil ? "· " : "")
-                         + LoopProgressFormat.percentLabel(entry.commandTempoAtEntry,
-                                                           movedTo: entry.commandTempoMovedTo))
+                    let tempo = LoopProgressFormat.percentLabel(entry.commandTempoAtEntry,
+                                                                movedTo: entry.commandTempoMovedTo)
+                    Text((entry.masteryAtEntry != nil ? "· " : "") + tempo)
                         .font(.pocketMono(textStyle))
                         .foregroundStyle(PocketColor.textSecondary)
+                        .accessibilityLabel(LoopProgressFormat.spoken(tempo))
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(.isStaticText)
             }
         case .session:
             SessionUnitChips(units: entry.practisedUnits, openAction: openUnit)

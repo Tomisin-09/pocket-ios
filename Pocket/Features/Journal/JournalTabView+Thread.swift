@@ -129,19 +129,21 @@ struct JournalReadingSpanLine: View {
     let span: JournalTimeline.ReadingSpan
 
     var body: some View {
-        HStack(spacing: 6) {
+        RowOrColumn(spacing: 6) {
             if let text = span.bpmText {
-                Text(text)
+                Text.saying(text.replacingOccurrences(of: " · ", with: "\u{A0}· "))     // no line begins with the dot
             } else {
-                reading(span.first)
-                Text("→").foregroundStyle(PocketColor.journal)
-                reading(span.latest)
+                HStack(spacing: 6) {
+                    reading(span.first)
+                    Text.saying("→").foregroundStyle(PocketColor.journal)
+                    reading(span.latest)
+                }
             }
             Text("since \(since)").foregroundStyle(PocketColor.textSecondary)
         }
         .font(.pocketMono(.caption))
         .foregroundStyle(PocketColor.textPrimary)
-        .lineLimit(1)
+        .lineLimitUntilLarge(1)
         .minimumScaleFactor(0.8)
     }
 

@@ -115,8 +115,9 @@ struct SongPlayerRail: View {
         }
         .gestureHintTarget(.songTitle)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Hold to view song details")
-        .accessibilityAction(named: "Song details") { model.holdTitle() }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Opens the song’s details")
+        .accessibilityAction { model.holdTitle() }
     }
 
     private var drawerButton: some View {
@@ -126,9 +127,10 @@ struct SongPlayerRail: View {
                 .foregroundStyle(drawerOpen ? PocketColor.background : PocketColor.textPrimary)
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(drawerOpen ? PocketColor.textPrimary : PocketColor.surfaceStandard))
+                .roomToTouch()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Loops and markers")
+        .symbolButton("Loops and markers", "line.3.horizontal")
         .accessibilityValue(drawerOpen ? "Open" : "Closed")
     }
 }

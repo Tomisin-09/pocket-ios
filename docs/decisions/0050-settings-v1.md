@@ -6,6 +6,8 @@
   scrolling `Form` of sections and becomes a hub of destinations, each a pushed screen owning one
   group of settings: the sub-screens this ADR chose a push to leave room for. Every key, default and
   reader is unchanged, and *Scope discipline* below is not relitigated (0162 D9).
+- **Amended by:** ADR 0441 (2027-01-02) — **Haptics** gains two switches under it, for a tap on each bar and a tick as you drag, and stays the
+  one that turns them all off.
 
 ## Context
 

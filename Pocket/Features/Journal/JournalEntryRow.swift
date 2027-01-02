@@ -79,6 +79,7 @@ struct JournalEntryRow: View {
                             .foregroundStyle(PocketColor.textSecondary)
                     }
                 }
+                .accessibilityElement(children: .combine)       // one thing to VoiceOver: *Breakthrough, 19:00*
                 if isLink { words } else { expandingWords }
                 if let ownerLabel {
                     JournalOwnerCaption(label: ownerLabel, onOpen: onOpenOwner, thread: thread)
@@ -167,6 +168,7 @@ struct JournalOwnerCaption: View {
                 }
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.journal)
+                .roomToTouch(height: 28)    // up to the note over it, which opens out when it's tapped
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Open \(label)")

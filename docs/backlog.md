@@ -1707,12 +1707,11 @@ of 1.7 as waiting for it, since they can't judge VoiceOver yet. Nothing was foun
 **With VoiceOver, still open in the ADRs:** an exercise's Backing (0368), *Name the notes* and its Repeat (0373),
 *Count the notes* (0374), Versions (0375), the song's tab beside the player (0386), *Hear* and *Stop* (0381).
 
-**What goes by itself.** Undo waits only for VoiceOver. With Switch Control, Voice Control or Full Keyboard Access it's
-still gone after four seconds (ADR 0424). *Take saved* (3 s) and *Saved* on a song's notes (2 s) say nothing aloud, though
-what each stands for stays on the screen after it.
+**What goes by itself: built** (ADR 0440 D9, 2027-01-02). Undo stays ten seconds for everyone, and waits for Switch Control as it does
+for VoiceOver. *Take saved* and *Saved* on a song's notes are read out.
 
-**At the largest text size, seen while building 0423:** on the Mix page the power symbols outgrow their circles, and the columns stand at
-slightly different heights, because *100%* shrinks to fit and its fader moves up. It can all still be read.
+**At the largest text size, seen while building 0423:** on the Mix page the columns stand at slightly different heights, because *100%*
+shrinks to fit and its fader moves up. It can all still be read. The power symbols outgrew their circles, and don't since 0440 D7.
 
 **The font: built** (ADR 0440 D5, 2027-01-02). Tomisin asked whether a font for accessibility was practical, and both halves went in. The app
 follows iOS's *Bold Text*, which did nothing to our Futura, and *Plain font* in Settings writes everything in Apple's own. Not Atkinson
@@ -5190,7 +5189,10 @@ Deferred deliberately: settle the full feature set first, *then* design monetiza
   lever) and the V1 free-core scope. Gating is a wrapper added later, so it does
   **not** block finishing the recording feature (slices).
 
-## Haptics — configurable section (parked, build at finishing-touches)
+## Haptics — configurable section (BUILT 2027-01-02, pocket-649, ADR 0441)
+
+Both are in, off by default, in Settings ▸ Sound & feel. Still open: the loop-wrap tap below, once the bars have been
+played with. What follows is July's plan as it was.
 
 Decided 2026-07-01. Two motion-tracking haptics are worth adding, but only as an
 opt-in that stays out of the way by default. **Build these when putting the

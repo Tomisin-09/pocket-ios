@@ -15,8 +15,8 @@ extension UITestCase {
     @MainActor func turn(_ app: XCUIApplication, _ orientation: UIDeviceOrientation) -> CGRect {
         XCUIDevice.shared.orientation = orientation
         let window = app.windows.firstMatch, isUpright = orientation.isPortrait
-        for _ in 0..<40 where (window.frame.width < window.frame.height) != isUpright { usleep(100_000) }
-        XCTAssertEqual(window.frame.width < window.frame.height, isUpright, "the iPad never turned")
+        let hasTurned = until((window.frame.width < window.frame.height) == isUpright, atMost: 40) { usleep(100_000) }
+        XCTAssertTrue(hasTurned, "the iPad never turned")
         return window.frame
     }
 

@@ -46,7 +46,7 @@ struct RestoreSection: View {
     private var action: some View {
         switch phase {
         case .idle, .done:
-            Button("Restore from a copy…", action: choose)
+            Button("Restore from a copy…", action: choose).tint(PocketColor.practice)
         case .reading, .restoring:
             HStack(spacing: 10) {
                 ProgressView()

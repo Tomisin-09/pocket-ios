@@ -27,6 +27,7 @@ struct FretboardPlayOnceButton: View {
                 }
                 .font(.futura(.caption, weight: .semibold))
                 .foregroundStyle(tint)
+                .roomToTouch()
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Watch the shape")

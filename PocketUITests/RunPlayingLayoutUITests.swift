@@ -134,13 +134,12 @@ final class RunPlayingLayoutUITests: UITestCase {
             return element.frame.maxY <= app.windows.firstMatch.frame.maxY - 40
         }
         _ = element.waitForExistence(timeout: 2)
-        for _ in 0..<12 where !inReach() {
+        return until(inReach(), atMost: 12) {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85))
                 .press(forDuration: 0.05,
                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
                        withVelocity: .default, thenHoldForDuration: 0.3)
         }
-        return inReach()
     }
 
     @MainActor

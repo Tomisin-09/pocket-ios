@@ -15,34 +15,36 @@ final class SnagLineUITests: UITestCase {
         let hint = app.staticTexts["Hold a snag to leave a line on it, for when you come back."]
         XCTAssertTrue(hint.waitForExistence(timeout: Self.uiTimeout), "no hint while no snag has a line")
 
-        let time = app.staticTexts.matching(identifier: "snags.time").firstMatch
-        XCTAssertTrue(revealInPanels(time, in: app), "the snag's row isn't in reach")
-        time.press(forDuration: 1.0)
+        // The row is one button, its line in what it says (ADR 0440 D8).
+        let snag = app.buttons.matching(identifier: "snags.row").firstMatch
+        XCTAssertTrue(revealInPanels(snag, in: app), "the snag's row isn't in reach")
+        snag.press(forDuration: 1.0)
 
         // Any type: a vertical-axis `TextField` is exposed as a text field on iOS 26 and as a text view on
         // earlier systems (`UITestHooks.routineDescriptionField`), and CI runs iOS 18.
         let field = app.descendants(matching: .any)["snag.lineField"]
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "holding the row didn't open the sheet")
         let words = "The slide into the ninth lands late"
-        XCTAssertFalse(app.staticTexts[words].exists, "the line was there before it was written")
+        let itsRow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        XCTAssertFalse(itsRow.exists, "the line was there before it was written")
         field.tap()
         field.typeText(words)
         attach(app, named: "snag-line-writing")
         app.navigationBars.buttons["Save"].tap()
 
         XCTAssertTrue(waitForDisappearance(of: field), "Save didn't close the sheet")
-        XCTAssertTrue(app.staticTexts[words].waitForExistence(timeout: Self.uiTimeout), "the line isn't under its row")
+        XCTAssertTrue(itsRow.waitForExistence(timeout: Self.uiTimeout), "the line isn't on its row")
         XCTAssertFalse(hint.exists, "the hint stays once a line shows what one is")
         attach(app, named: "snag-line-saved")
 
         // Back in, the sheet holds what was written.
-        XCTAssertTrue(revealInPanels(time, in: app), "the snag's row isn't in reach")
-        time.press(forDuration: 1.0)
+        XCTAssertTrue(revealInPanels(snag, in: app), "the snag's row isn't in reach")
+        snag.press(forDuration: 1.0)
         XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "a second hold didn't open the sheet")
         XCTAssertEqual(field.value as? String, words, "the sheet didn't open on the line")
         app.navigationBars.buttons["Cancel"].tap()
         XCTAssertTrue(waitForDisappearance(of: field), "Cancel didn't close the sheet")
-        XCTAssertTrue(app.staticTexts[words].exists, "Cancel took the line away")
+        XCTAssertTrue(itsRow.exists, "Cancel took the line away")
 
         // The marker's sheet moved into the same modifier (`PanelRowSheets`), and no test opened it before.
         let markers = app.buttons["Markers, collapsed"]

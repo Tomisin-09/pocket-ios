@@ -27,45 +27,71 @@ struct UndoToastView: View {
     let hint: String
     /// What says when its time is up, and has to know where it's drawn.
     let clock: UndoMessageClock
-    /// Take it down, keeping what was done. VoiceOver's alone, since with VoiceOver on it stays up (ADR 0424 D3).
+    /// Take it down, keeping what was done: a swipe down, or VoiceOver's action, since with VoiceOver on it stays up (ADR 0424 D3).
     let onClose: () -> Void
     let onUndo: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// A pill, and a card once its words take several lines.
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: textSize.isAccessibilitySize ? 24 : 999) }
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(message)
-                    .font(.futura(.footnote))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(1)
-                if let detail {
-                    Text(detail)
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(2)
+        Group {
+            if textSize.isAccessibilitySize {
+                // Beside *Undo* a word of the message had half the screen, and the rest was *…*.
+                VStack(alignment: .leading, spacing: 10) {
+                    words.frame(maxWidth: .infinity, alignment: .leading)
+                    undo
+                }
+            } else {
+                HStack(spacing: 12) {
+                    words
+                    Spacer(minLength: 8)
+                    undo
                 }
             }
-            Spacer(minLength: 8)
-            Button(action: onUndo) {
-                Text("Undo")
-                    .font(.futura(.footnote, weight: .semibold))
-                    .foregroundStyle(PocketColor.activeText)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(hint)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(
-            Capsule()
+            shape
                 .fill(PocketColor.background.opacity(0.92))
-                .overlay(Capsule().strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))
+                .overlay(shape.strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))
                 .shadow(color: .black.opacity(0.35), radius: 8, y: 2)
         )
         .background(UndoMessagePlace(clock: clock))
+        // Ten seconds is a while to have something over the foot of the screen, so it can be sent (ADR 0440 D9).
+        .contentShape(shape)
+        .gesture(DragGesture(minimumDistance: 12).onEnded { if $0.translation.height > 12 { onClose() } })
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Self.label(message, detail: detail))
         .accessibilityAction(named: "Close message", onClose)
         .accessibilityAction(.escape, onClose)      // the two-finger scrub
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            RowTitle(message, symbol: nil)
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textPrimary)
+                .lineLimitUntilLarge(1)
+            if let detail {
+                Text(detail)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .lineLimitUntilLarge(2)
+            }
+        }
+    }
+
+    private var undo: some View {
+        Button(action: onUndo) {
+            Text("Undo")
+                .font(.futura(.footnote, weight: .semibold))
+                .foregroundStyle(PocketColor.activeText)
+                .wordsToTap()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hint)
     }
 }

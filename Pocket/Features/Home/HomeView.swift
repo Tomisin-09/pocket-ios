@@ -241,6 +241,7 @@ struct HomeView: View {
             Text("Ready to practice?")
                 .font(.futura(.largeTitle, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
         }
         .accessibilityElement(children: .combine)
     }

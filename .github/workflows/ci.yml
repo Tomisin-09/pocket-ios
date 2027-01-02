@@ -94,9 +94,10 @@ jobs:
     # UI tests moved to `ui-tests` below), and on main's last combined run the build and unit tests
     # took about 6 minutes of its 28. Was 60 while it carried the UI tests too.
     # Was 30, and on 2026-12-25 a run that passed took 29 on a slow runner; the next day's slowest took
-    # 27, and most take 11 to 23. 45 leaves a slow runner room as the unit tests grow. A hung run still
-    # stops (ADR 0414 D6).
-    timeout-minutes: 45
+    # 27, and most take 11 to 23. Was 45, and on 2027-01-02 it stopped a run that was passing: the tests that
+    # draw each screen in large text (ADR 0440) had grown, and have been cut back since. 60 leaves a slow
+    # runner room. A hung run still stops (ADR 0414 D6).
+    timeout-minutes: 60
     steps:
       - name: Docs-only change
         if: needs.scope.outputs.docs_only == 'true'

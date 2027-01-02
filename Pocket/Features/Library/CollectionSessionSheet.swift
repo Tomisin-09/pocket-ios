@@ -89,8 +89,7 @@ struct CollectionSessionSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("Build a session")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Build a session")
             // Push (not a modal cover) so RoutineDetailView's provisional, Save-only state keeps the
             // nav back button to abandon it — matching the SongDetailsSheet / planner flow.
             .navigationDestination(isPresented: $building) {

@@ -17,19 +17,38 @@ struct LoopColorPicker: View {
     let autoColor: Color
     @Binding var choice: LoopColorChoice
 
+    /// What each of `PocketColor.loopPalette` is called, which Voice Control can be told and *Colour 3* couldn't be guessed.
+    static let names = ["Red", "Orange", "Gold", "Pink", "Violet", "Blue"]
+
+    /// One row of eight, or two of four where a form's row is narrower than that: 248 points, with the display zoomed.
     var body: some View {
-        HStack(spacing: 0) {
-            Swatch(color: autoColor, isSelected: choice == .auto,
-                   label: "Automatic colour", badge: "A") { choice = .auto }
-            ForEach(PocketColor.loopPalette.indices, id: \.self) { index in
-                Spacer(minLength: 6)
-                Swatch(color: PocketColor.loopPalette[index], isSelected: choice == .palette(index),
-                       label: "Colour \(index + 1)") { choice = .palette(index) }
-            }
-            Spacer(minLength: 6)
-            customGateway
+        ViewThatFits(in: .horizontal) {
+            row(0..<8)
+            VStack(spacing: 8) { row(0..<4); row(4..<8) }
         }
         .padding(.vertical, 4)
+    }
+
+    private func row(_ places: Range<Int>) -> some View {
+        HStack(spacing: 0) {
+            ForEach(places, id: \.self) { place in
+                if place > places.lowerBound { Spacer(minLength: 0) }
+                swatch(at: place)
+            }
+        }
+    }
+
+    @ViewBuilder private func swatch(at place: Int) -> some View {
+        switch place {
+        case 0:
+            Swatch(color: autoColor, isSelected: choice == .auto,
+                   label: "Automatic colour", badge: "A") { choice = .auto }
+        case 7:
+            customGateway
+        default:
+            Swatch(color: PocketColor.loopPalette[place - 1], isSelected: choice == .palette(place - 1),
+                   label: Self.names[place - 1]) { choice = .palette(place - 1) }
+        }
     }
 
     /// The system colour wheel, fronted by a rainbow ring so it reads as "more colours".
@@ -60,6 +79,7 @@ struct LoopColorPicker: View {
                     Circle().strokeBorder(PocketColor.textPrimary, lineWidth: 3).frame(width: 38, height: 38)
                 }
             }
+            .frame(width: 38, height: 38)
             .accessibilityLabel("Custom colour")
     }
 }
@@ -83,13 +103,14 @@ private struct Swatch: View {
                         Text(badge)
                             .font(.futura(.caption, weight: .bold))
                             .foregroundStyle(PocketColor.background)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                     }
                 }
                 .overlay {
                     Circle().strokeBorder(PocketColor.textPrimary, lineWidth: isSelected ? 3 : 0)
                 }
-                .padding(4)            // enlarge the tap target past the 30pt circle
-                .contentShape(Circle())
+                .padding(3)
+                .roomToTouch(width: 38)     // as near as they stand on an iPhone SE
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

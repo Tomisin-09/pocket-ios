@@ -113,7 +113,7 @@ extension SongMapView {
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 12)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(.slides(from: .bottom))
         }
     }
 

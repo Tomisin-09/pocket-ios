@@ -128,6 +128,7 @@ extension LoopEditSheet {
                 .foregroundStyle(PocketColor.practice)
         }
         .accessibilityLabel("Practice this loop now")
+        .accessibilityInputLabels(["Practice now"])
     }
 
     private var earTrainingButton: some View {

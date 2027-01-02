@@ -28,8 +28,10 @@ extension RoutineDetailView {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Repeat, ×\(item.effectiveReps)")
-            .accessibilityHint("Set how many times this block repeats")
+            // Its name, and then what a tap sets: every block here used to be *Repeat, ×1* (ADR 0440 D8).
+            .accessibilityLabel(RoutineBlockLine(item).spoken(sayingRepeats: false))
+            .accessibilityValue(item.effectiveReps == 1 ? "Runs once" : "Repeats \(item.effectiveReps) times")
+            .accessibilityHint("Sets how many times this block repeats")
         } else {
             let inspectable = !isEditing && !insertingRests && !item.isOrphaned
                 && (item.exercise != nil || item.loop != nil)
@@ -39,10 +41,12 @@ extension RoutineDetailView {
                     Image(systemName: "chevron.right")
                         .font(.futura(.caption, weight: .semibold))
                         .foregroundStyle(PocketColor.textSecondary)
+                        .accessibilityHidden(true)
                 }
             }
             .contentShape(Rectangle())
             .onTapGesture { if inspectable { inspect(item) } }
+            .accessibilityAddTraits(inspectable ? .isButton : [])
         }
     }
 

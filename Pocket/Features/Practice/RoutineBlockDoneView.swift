@@ -183,16 +183,17 @@ struct RoutineBlockDoneView: View {
     /// what just happened, not a third thing to fill in. Nothing here grades the take (ADR 0070) —
     /// it offers the audio and forms no opinion of it.
     private func takeRow(_ take: SavedTake) -> some View {
-        HStack(spacing: 10) {
+        LineEnds(spacing: 10) {
             Label("Take saved · \(take.durationLabel)", systemImage: "waveform")
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.practice)
-            Spacer(minLength: 8)
+        } trailing: {
             if let onPlayTake {
-                Button("Listen") { onPlayTake(); haptic(.light) }
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .tint(PocketColor.practice)
-                    .accessibilityHint("Play back what you just recorded")
+                Button { onPlayTake(); haptic(.light) } label: {
+                    Text("Listen").font(.futura(.subheadline, weight: .semibold)).roomToTouch()
+                }
+                .tint(PocketColor.practice)
+                .accessibilityHint("Play back what you just recorded")
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
@@ -210,6 +211,7 @@ struct RoutineBlockDoneView: View {
             Text("Nice work")
                 .font(.futura(.title2, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Text(title)
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
@@ -222,20 +224,8 @@ struct RoutineBlockDoneView: View {
             Text("How clean did that feel?")
                 .font(.futura(.footnote, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
-            HStack(spacing: 12) {
-                ForEach(1...5, id: \.self) { value in
-                    Circle()
-                        .fill(value <= (mastery ?? 0) ? PocketColor.mastery : PocketColor.barDefault)
-                        .frame(width: 22, height: 22)
-                        .onTapGesture {
-                            // Tap sets the value; tapping the lowest filled dot walks it down, below
-                            // 1 clears to unrated — mirrors the detail-sheet control exactly.
-                            mastery = (mastery == value) ? (value == 1 ? nil : value - 1) : value
-                            haptic(.light)
-                        }
-                        .accessibilityLabel("Set mastery to \(value)")
-                }
-            }
+                .multilineTextAlignment(.center)
+            MasteryRating(mastery: $mastery, dot: 22, spacing: 12) { haptic(.light) }
             // The invitation lives here because this is the only place the player learns that rating
             // honestly does anything for them beyond scheduling (ADR 0134 §5). Stated once, quietly. Its
             // tempo half only where there's a tempo offer: a Puzzles exercise has no tempo (ADR 0380 D5).
@@ -304,7 +294,7 @@ struct RoutineBlockDoneView: View {
             .background(PocketColor.surfaceSubtle, in: RoundedRectangle(cornerRadius: 12))
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Up next: \(next.title). \(next.detail ?? "")")
+        .accessibilityLabel("Up next: \(next.title). \(SpokenWords.said(next.detail ?? ""))")
     }
 
     private var continueBar: some View {

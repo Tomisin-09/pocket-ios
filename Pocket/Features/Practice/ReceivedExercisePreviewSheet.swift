@@ -78,8 +78,7 @@ struct ReceivedExercisePreviewSheet: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle("Add this exercise?")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Add this exercise?")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -104,10 +103,11 @@ struct ReceivedExercisePreviewSheet: View {
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textPrimary)
         } control: {
-            Text(value)
+            Text.saying(value)
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textSecondary)
         }
+        .accessibilityElement(children: .combine)
         .listRowBackground(PocketColor.background)
     }
 }

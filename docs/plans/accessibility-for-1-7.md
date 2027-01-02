@@ -18,8 +18,8 @@ every word can be read in light and dark; and the settings people already have o
 | 5 | The Library, the Journal and the Practice log | `pocket-648` | built |
 | 6 | Practice | `pocket-648`, and `pocket-647` for an exercise before and while it runs | built |
 | 7 | Everything else, the widgets and the share sheet included | `pocket-648` | built |
-| 8 | VoiceOver, Voice Control, and how large things are to touch | | |
-| 9 | Movement, the two haptics from July, the iPad, and a keyboard | | |
+| 8 | VoiceOver, Voice Control, and how large things are to touch | `pocket-650` | built |
+| 9 | Movement, the two haptics from July, the iPad, and a keyboard | `pocket-650`, with the haptics from `pocket-649` | movement and haptics built |
 | 10 | People who use these every day try it, then the release | | |
 
 ## Decided by Tomisin (2027-01-02)

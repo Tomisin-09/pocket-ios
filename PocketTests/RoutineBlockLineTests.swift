@@ -30,6 +30,19 @@ final class RoutineBlockLineTests: XCTestCase {
         return [line.title, line.detail, line.symbolName]
     }
 
+    /// Everything the row shows, and the repeats only where the editor's button doesn't say them.
+    func testVoiceOverHearsWhatTheRowShows() {
+        func line(reps: Int, take: Bool, detail: String? = "Command 80 → 96 BPM") -> RoutineBlockLine {
+            RoutineBlockLine(id: UUID(), title: "Pop Changes", detail: detail, symbolName: "", kind: .unit, reps: reps,
+                             recordsTake: take, wasNotSent: false)
+        }
+        XCTAssertEqual(line(reps: 1, take: false).spoken(), "Pop Changes. Command 80 → 96 BPM")
+        XCTAssertEqual(line(reps: 3, take: true).spoken(),
+                       "Pop Changes. Command 80 → 96 BPM. Repeats 3 times. Records a take")
+        XCTAssertEqual(line(reps: 3, take: true, detail: nil).spoken(sayingRepeats: false),
+                       "Pop Changes. Records a take")
+    }
+
     private func orphan(_ label: String?) -> RoutineItem {
         let item = RoutineItem(kind: .focused)
         item.orphanLabel = label

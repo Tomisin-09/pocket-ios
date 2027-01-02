@@ -88,9 +88,12 @@ struct WalkthroughCard: View {
                     .font(.futura(.subheadline, weight: .semibold))
                     .buttonStyle(.filled)
                     .tint(PocketColor.practiceCTA)
-                Button("Not now", action: model.dismissWalkthrough)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
+                Button(action: model.dismissWalkthrough) {
+                    Text("Not now")
+                        .font(.futura(.subheadline))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .roomToTouch()
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,6 +145,7 @@ struct WalkthroughCard: View {
                         Text(beat.helpLinkTitle + " ›")
                             .font(.futura(.footnote, weight: .medium))
                             .foregroundStyle(PocketColor.practice)
+                            .wordsToTap()
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 2)
@@ -210,11 +214,11 @@ struct WalkthroughCard: View {
                 .font(.futura(size: 11, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
                 .frame(width: 32, height: 32)
-                .contentShape(Rectangle())
+                .roomToTouch()
         }
         .buttonStyle(.plain)
         .offset(x: 10, y: -6)
-        .accessibilityLabel(hint.dismissLabel)
+        .symbolButton(hint.dismissLabel, "xmark")
     }
 
     private func hintBody(_ hint: StarterTrackHints.Hint) -> String {
@@ -322,11 +326,11 @@ private struct WalkthroughCardChrome: ViewModifier {
                             .font(.futura(size: 12, weight: .semibold))
                             .foregroundStyle(PocketColor.textSecondary)
                             .frame(width: 32, height: 32)
-                            .contentShape(Rectangle())
+                            .roomToTouch()
                     }
                     .buttonStyle(.plain)
                     .padding(4)
-                    .accessibilityLabel(closeLabel)
+                    .symbolButton(closeLabel, "xmark")
                 }
             }
     }

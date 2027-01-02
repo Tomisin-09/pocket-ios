@@ -170,16 +170,15 @@ struct WhichChordGuide: View {
         return QuizGuideChoice(name: "kind.\(kind.rawValue)", isChosen: isChosen, alignment: .leading, height: 52,
                                spoken: spoken) { hear(kind) } label: {
             VStack(alignment: .leading, spacing: 1) {
-                HStack(spacing: 10) {
+                LineEnds(spacing: 10) {
                     Text(words.name)
                         .font(.futura(.subheadline, weight: .bold))
                         .foregroundStyle(isChosen ? PocketColor.toolkit : PocketColor.textPrimary)
-                    Spacer(minLength: 0)
+                } trailing: {
                     Text(words.tones)
                         .font(.futura(.footnote))
                         .foregroundStyle(QuizGuideWords.lineColour(isChosen))
                 }
-                .lineLimit(1)
                 Text(feel)
                     .font(.futura(.footnote))
                     .foregroundStyle(QuizGuideWords.lineColour(isChosen))

@@ -53,10 +53,10 @@ struct RoutineBlockLineRow: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
-        // `children: .combine` swallows the badges' own labels, so the record state has to be said
-        // here or it is invisible to VoiceOver — the badge is the only thing telling these blocks
+        // `children: .combine` swallows the badges' own labels, so what they show has to be said
+        // here or it is invisible to VoiceOver — a badge is the only thing telling these blocks
         // apart in the list.
-        .accessibilityLabel("\(line.title). \(line.detail ?? "")\(line.recordsTake ? ". Records a take" : "")")
+        .accessibilityLabel(SpokenWords.said(line.spoken(sayingRepeats: showsRepsBadge)))
     }
 
     private var words: some View {
@@ -88,7 +88,6 @@ struct RoutineBlockLineRow: View {
                 .foregroundStyle(PocketColor.practice)
                 .padding(.horizontal, 7).padding(.vertical, 3)
                 .background(Capsule().fill(PocketColor.practiceCardWash))
-                .accessibilityLabel("Repeats \(line.reps) times")
         }
     }
 

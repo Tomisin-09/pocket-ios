@@ -78,11 +78,13 @@ final class SavePuzzlesUITests: UITestCase {
         keep(app, "8 · a saved round's end")
         done.tap()
 
-        // The rating's dots are exposed as plain elements, found by what VoiceOver says for them.
-        let rate = app.otherElements["Set mastery to 3"]
+        // The rating's five dots are one control: a tap on its middle is the third.
+        let rate = app.descendants(matching: .any)[UITestHooks.masteryRating].firstMatch
         XCTAssertTrue(rate.waitForExistence(timeout: Self.uiTimeout), "Done didn't go on to its Done screen")
         keep(app, "9 · its Done screen")
+        XCTAssertEqual(rate.value as? String, "Unrated")
         rate.tap()
+        XCTAssertEqual(rate.value as? String, "3 of 5", "a tap on the third dot didn't set it")
         app.buttons["Finish"].tap()
         XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
         XCTAssertFalse(app.staticTexts[UITestHooks.quizCounter].waitForExistence(timeout: 1), "the round came back")
@@ -128,8 +130,8 @@ final class SavePuzzlesUITests: UITestCase {
         XCTAssertTrue(done.waitForExistence(timeout: Self.uiTimeout), "the round's end isn't there to read")
         letThePausePass()
         done.doubleTap()
-        XCTAssertTrue(app.otherElements["Set mastery to 3"].waitForExistence(timeout: Self.uiTimeout),
-                      "the second tap finished it, unrated")
+        let rate = app.descendants(matching: .any)[UITestHooks.masteryRating].firstMatch
+        XCTAssertTrue(rate.waitForExistence(timeout: Self.uiTimeout), "the second tap finished it, unrated")
         letThePausePass()
         app.buttons["Finish"].tap()
         XCTAssertTrue(start.waitForExistence(timeout: Self.uiTimeout), "Finish didn't go back to the exercise")
@@ -226,7 +228,7 @@ final class SavePuzzlesUITests: UITestCase {
             finish.tap()
         }
 
-        let rate = app.otherElements["Set mastery to 3"]
+        let rate = app.descendants(matching: .any)[UITestHooks.masteryRating].firstMatch
         XCTAssertTrue(rate.waitForExistence(timeout: Self.uiTimeout), "no Done screen after the last rep")
         XCTAssertTrue(app.staticTexts["Optional — an honest low rating brings it back sooner."].exists,
                       "the Done screen offers a tempo a round hasn't got")

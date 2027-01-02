@@ -206,6 +206,7 @@ struct NeckMarksLayer: View {
         let box = CGRect(x: point.x - 6.5, y: point.y - 6.5, width: 13, height: 13)
         context.fill(Path(ellipseIn: box), with: .color(PocketColor.background))
         context.stroke(Path(ellipseIn: box), with: .color(accent), lineWidth: 1)
+        // swiftlint:disable:next fixed_size_words - drawn in the neck's own mark
         context.draw(Text(text).font(.system(size: 9, weight: .bold, design: .monospaced))
             .foregroundStyle(accent), at: point)
     }
