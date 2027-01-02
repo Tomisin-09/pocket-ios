@@ -808,6 +808,8 @@ in them were taken again on 2027-01-01, when its search hint changed (#597).
 - **First the description:** frame 8 is a puzzle that's on the plan, and *One plan* doesn't name the puzzles yet. The words are under
   *The iPad, for 1.7*, above. Everything else on the plan that the frames show is named there: drills, routines, Today's session and
   the moons (Guideline 2.3.2, as for 1.6's frame 10).
+- **Then check they still match the app.** The accessibility work planned before 1.7 may lighten the Metronome's purple in dark mode
+  (iPhone 6 and 10, iPad 4 and 6) and put a tick on *Follow* and *Grid* (1 in both sets). Shoot again whatever it changes.
 - **iPhone:** take 1.6's ten out and upload `6.3/` in filename order. That's the only size the required slot took for 1.4. `6.9/` fits
   the optional large display.
 - **iPad:** upload `ipad-13/` in filename order.
@@ -825,6 +827,9 @@ in them were taken again on 2027-01-01, when its search hint changed (#597).
 | `iphone` | iPhone 17 Pro Max | `AppStoreShots/testWorkItOut` `AppStoreShots/testBuildItUpWithTheBand` `AppStoreShots/testRunIt` `ManualShotsUITests/testJournalTimeline` `ManualSessionShots/testSessionPlanning` `AppStoreShots/testChordsInTheScale` `AppStoreShots/testKeepItLog` | |
 | `ipad-home` | the 13-inch iPad | `IPadAppStoreShots/testHome` | as Home on iPhone |
 | `ipad` | the 13-inch iPad | `AppStoreShots/testWorkItOut` `IPadAppStoreShots/testBuildItUp` `IPadAppStoreShots/testRunItPlaying` `IPadAppStoreShots/testTheBand` `IPadAppStoreShots/testKeepIt` | |
+
+Home's minutes, days and *Last practised* count from midnight on the day of the shoot. So an iPhone's Home and an iPad's that will stand
+side by side, as on the website, are shot in the same clock hour.
 
 Give each run a folder of its own. The pictures are in its `filed-partial/`, or, after a run with a failure, in the `.xcresult`
 under its `runs/` (`xcrun xcresulttool export attachments --path <it> --output-path <dir>`). *No images filed* is right here: no
