@@ -85,6 +85,7 @@ struct SongPlayerSettingsView: View {
                     AppSettings.restoreGestureHints()
                     GestureHintOpening.current.shown = nil
                 }
+                .tint(PocketColor.practice)
                 .disabled(!gestureHints || gestureHintsRetired.isEmpty)
             }
         }

@@ -63,6 +63,7 @@ struct LoopSpanSection: View {
                     } label: {
                         Label("Widen back to \(timecode(target.start * duration))–\(timecode(target.end * duration))",
                               systemImage: "arrow.left.and.right")
+                            .foregroundStyle(PocketColor.practice)
                     }
                     .accessibilityHint("Try the wider loop. Nothing is saved until you save it")
                 }

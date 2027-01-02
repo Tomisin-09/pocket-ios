@@ -18,6 +18,15 @@ import SwiftUI
 /// Draws nothing: it's attached as a background and exists only for its `onChange`.
 struct PlayheadWatcher: View {
     let model: WaveformPracticeModel
+    @AppStorage(AppSettings.Key.hapticsEachBar) private var eachBar = AppSettings.hapticsEachBarDefault
+
+    /// The bars to feel (ADR 0441) are worked out here, which doesn't read the playhead, so not on every frame.
+    var body: some View { EveryFrame(model: model, bars: eachBar ? model.barLines : []) }
+}
+
+private struct EveryFrame: View {
+    let model: WaveformPracticeModel
+    let bars: [Double]
 
     var body: some View {
         Color.clear
@@ -26,9 +35,10 @@ struct PlayheadWatcher: View {
             // Page-mode (ADR 0010): as the playhead advances, hold the window still until it
             // sweeps to ~90%, then page forward. Only re-anchors at page edges. Also refresh
             // the lock-screen clock (throttled) so a seek shows up there.
-            .onChange(of: model.playheadFraction) { _, _ in
+            .onChange(of: model.playheadFraction) { old, new in
                 model.advancePageIfNeeded()
                 model.refreshNowPlaying()
+                model.feelBar(from: old, to: new, bars: bars)
             }
     }
 }
@@ -57,6 +67,7 @@ struct PlayheadWaveform: View {
         WaveformView(amplitudes: model.amplitudes,
                      detailBars: model.detailBars,
                      playheadFraction: model.playheadFraction,
+                     duration: model.duration,
                      loop: activeLoop,
                      loops: loops,
                      markers: markers,
@@ -68,7 +79,7 @@ struct PlayheadWaveform: View {
                      abSelection: model.isDragSelecting ? nil : model.abSpan.bounds,
                      playheadLabel: timecode(model.engine.currentTime),
                      onSeek: model.seekSnapping,
-                     onScrub: model.seekToFraction,
+                     onScrub: model.scrub,
                      onMoveABHandle: model.moveABHandle,
                      onMoveABHandleEnded: model.endABHandle,
                      onSnapSuspended: { haptic(.medium) },
@@ -113,8 +124,10 @@ struct PlayheadMinimap: View {
                 markers: markers,
                 fineSelection: model.abSpan.bounds,
                 playheadFraction: model.playheadFraction,
+                duration: model.duration,
                 viewport: model.viewport,
                 onSeek: model.seekToFraction,
-                onSeekEnded: model.seekMinimapSnapping)
+                onScrub: model.scrubMinimap,
+                onSeekEnded: { model.seekMinimapSnapping($0); model.endFeelingDrag() })
     }
 }

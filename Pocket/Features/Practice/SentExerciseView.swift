@@ -86,7 +86,7 @@ struct SentExerciseContent: View {
         VStack(alignment: .leading, spacing: 22) {
             // A round's own card says how many questions it asks.
             if exercise.template != .quiz, !exercise.tempoLine.isEmpty {
-                Text(exercise.tempoLine)
+                Text.saying(exercise.tempoLine)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
             }

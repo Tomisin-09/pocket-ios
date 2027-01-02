@@ -131,9 +131,9 @@ a **block inside a routine** it is **Record** — marking that block to capture 
 — and on a **take** it is naming. See [Recording a block](routines.md#recording-a-block).
 
 Deleting is not final straight away. A toast appears with an **Undo**, and the row only really goes
-when the toast does, after about four seconds. With VoiceOver on, the toast is read out and stays until you use
-**Undo**, close it with its *Close message* action or a two-finger scrub, or open something else. So does every other
-message with an **Undo** in it.
+when the toast does, after about ten seconds. Swipe the toast down to send it sooner. VoiceOver reads it out,
+and with VoiceOver or Switch Control on it stays until you use **Undo**, close it with its *Close message* action or a
+two-finger scrub, or open something else. So does every other message with an **Undo** in it.
 
 **Swiping a sheet down** closes it, except while it holds work you haven't saved: notes you've placed, a
 chord or progression you've built, words you've written, or fields you've changed. Then it stays put, and
@@ -149,6 +149,7 @@ The waveform is the one place where dragging means several things depending on w
 - **Tap or drag anywhere** on it to move the playhead. A tap lands on the nearest marker, loop edge
   or beat; a drag ignores the beats and keeps the markers, so it lands where you lifted your finger.
   How much of that catching happens is the **Snap when seeking** setting in the player's settings.
+  To feel the markers, loops and bars go by under your finger, turn on **Feel the song as you drag** in Settings ▸ **Sound & feel**.
 - **Pinch** to zoom in and out. Whether the view stays put or follows the playhead is the **Zoom
   follows playhead** switch in the player's settings.
 - **Hold, then drag** across it to draw a loop in one gesture, instead of tapping **Loop** twice.

@@ -106,6 +106,7 @@ private struct TakeSideCard: View {
                     Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
                         .font(.futura(.largeTitle))
                         .foregroundStyle(PocketColor.practice)
+                        .roomToTouch()
                 }
                 .buttonStyle(.plainInSheet)
                 .accessibilityLabel(isPlaying ? "Pause \(side.name)" : "Play \(side.name)")

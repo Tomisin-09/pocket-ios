@@ -13,6 +13,7 @@ struct WatchSpanHeader: View {
             Text(watch.title)
                 .font(.futura(.title2)).bold()
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Text(watch.sheetLine)
                 .font(.futura(.subheadline, weight: .medium))
                 .foregroundStyle(PocketColor.textPrimary)

@@ -165,7 +165,7 @@ struct ArpeggioRunEditor: View {
                 if run.isMostCommon(for: instrument) { MostCommonBadge(tint: tint) }
                 Spacer()
             }
-            EditorStepper(value: run.positionLabel(for: instrument), width: .expanding,
+            EditorStepper(name: "Position", value: run.positionLabel(for: instrument), width: .expanding,
                           canGoDown: run.position > 1,
                           canGoUp: run.position < run.positionCount(for: instrument),
                           tint: tint,

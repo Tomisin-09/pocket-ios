@@ -193,6 +193,7 @@ private extension TempoEstimator.Reading {
                 playheadFraction: 0.35,
                 viewport: (0.25, 0.65),
                 onSeek: { _ in },
+                onScrub: { _ in },
                 onSeekEnded: { _ in }).padding()
     }
 }

@@ -136,6 +136,7 @@ struct QuizEndView: View {
     private var score: some View {
         let shown = QuizCopy.score(right: progress.right, answered: progress.answered, asked: progress.items.count)
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            // swiftlint:disable:next fixed_size_words - larger than any text size
             Text(shown.number)
                 .font(.system(size: 64, weight: .bold, design: .monospaced))
                 .foregroundStyle(PocketColor.textPrimary)

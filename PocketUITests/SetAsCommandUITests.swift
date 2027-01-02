@@ -38,8 +38,9 @@ final class SetAsCommandUITests: UITestCase {
         let offer = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Set 50% as command"))
         XCTAssertFalse(offer.firstMatch.exists, "the capsule's unseen copy is in the accessibility tree")
         attach(app, named: "set-as-command-at-command")
-        // Let it go, so the next Undo is the next toast's.
-        XCTAssertTrue(waitForDisappearance(of: toast), "the toast never left")
+        // Send it, so the next Undo is the next toast's: a swipe down, since it stays for ten seconds (ADR 0440 D9).
+        toast.swipeDown()
+        XCTAssertTrue(waitForDisappearance(of: toast), "a swipe down didn't send it")
 
         // Three-quarter speed, set it, and take it back. Undo first: the toast is on a clock.
         app.buttons["0.75×"].tap()

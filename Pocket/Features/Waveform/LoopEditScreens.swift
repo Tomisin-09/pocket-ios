@@ -22,6 +22,7 @@ struct LoopRangeScreen: View {
                 }
                 Button(action: onAdjustRange) {
                     Label("Adjust range on waveform", systemImage: "slider.horizontal.below.rectangle")
+                        .foregroundStyle(PocketColor.practice)
                 }
             }
             LoopSpanSection(loop: loop, onWiden: onWiden)

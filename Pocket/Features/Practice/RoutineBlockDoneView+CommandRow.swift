@@ -124,17 +124,17 @@ extension RoutineBlockDoneView {
         VStack(alignment: .leading, spacing: 12) {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 if let from = companions?.warmup, let shownWarmup {
-                    tempoRow(.warmup, from: from, to: shownWarmup,
-                             lower: { stepWarmup(by: -1) }, raise: { stepWarmup(by: 1) })
+                    BlockDoneTempoRow(phase: .warmup, before: from, after: shownWarmup, unit: unit,
+                                      lower: { stepWarmup(by: -1) }, raise: { stepWarmup(by: 1) })
                 }
                 if let anchors {
-                    tempoRow(.command, from: anchors.command, to: revisionValue,
-                             lower: { revisionValue = max(bounds.minValue, revisionValue - 1) },
-                             raise: { revisionValue = min(bounds.maxValue, revisionValue + 1) })
+                    BlockDoneTempoRow(phase: .command, before: anchors.command, after: revisionValue, unit: unit,
+                                      lower: { revisionValue = max(bounds.minValue, revisionValue - 1) },
+                                      raise: { revisionValue = min(bounds.maxValue, revisionValue + 1) })
                 }
                 if let from = companions?.reach, let shownReach {
-                    tempoRow(.reach, from: from, to: shownReach,
-                             lower: { stepReach(by: -1) }, raise: { stepReach(by: 1) })
+                    BlockDoneTempoRow(phase: .reach, before: from, after: shownReach, unit: unit,
+                                      lower: { stepReach(by: -1) }, raise: { stepReach(by: 1) })
                 }
             }
             if shownWarmup != nil || shownReach != nil {
@@ -143,7 +143,7 @@ extension RoutineBlockDoneView {
                     .foregroundStyle(PocketColor.textSecondary)
             }
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(.slides(from: .top))
     }
 
     /// Step the warm-up by hand, inside the bounds the chosen command allows. Read at call time, not
@@ -160,35 +160,68 @@ extension RoutineBlockDoneView {
         let range = companions.reachBounds(atCommand: revisionValue, anchors: anchors)
         reachByHand = min(range.upperBound, max(range.lowerBound, current + delta))
     }
+}
 
-    /// One row of the card: the phase's name, then `− from → to +`.
-    private func tempoRow(_ phase: RampPhase, from: Int, to: Int,
-                          lower: @escaping () -> Void, raise: @escaping () -> Void) -> some View {
-        GridRow {
-            Text(phase.title)
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            StepperButton(symbol: "minus", label: "Lower \(phase.caption)", tint: PocketColor.practice,
-                          step: lower)
-            HStack(spacing: 6) {
-                Text(unit.inline(from))
-                    .foregroundStyle(PocketColor.textSecondary)
-                Image(systemName: "arrow.right")
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary)
-                Text(unit.inline(to))
-                    .foregroundStyle(PocketColor.textPrimary)
-                    .contentTransition(.numericText())
+/// One row of the card: the phase's name, then `− from → to +`. In large text that goes under the name: beside it, it ran off a
+/// phone.
+struct BlockDoneTempoRow: View {
+    let phase: RampPhase
+    let before: Int
+    let after: Int
+    let unit: TempoUnit
+    let lower: () -> Void
+    let raise: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {      // not a row of the grid, so it has the grid's whole width
+                name
+                HStack(spacing: 12) {
+                    less
+                    tempos.minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+                    more
+                }
             }
-            .font(.pocketMono(.title3))
-            .lineLimit(1)
-            .fixedSize()
-            .gridColumnAlignment(.center)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(phase.title) \(unit.signpost(to)), from \(unit.signpost(from))")
-            StepperButton(symbol: "plus", label: "Raise \(phase.caption)", tint: PocketColor.practice,
-                          step: raise)
+        } else {
+            GridRow {
+                name
+                less
+                tempos.fixedSize().gridColumnAlignment(.center)
+                more
+            }
         }
+    }
+
+    private var name: some View {
+        Text(phase.title)
+            .font(.futura(.footnote, weight: .semibold))
+            .foregroundStyle(PocketColor.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var less: some View {
+        StepperButton(symbol: "minus", label: "Lower \(phase.caption)", tint: PocketColor.practice, step: lower)
+    }
+
+    private var more: some View {
+        StepperButton(symbol: "plus", label: "Raise \(phase.caption)", tint: PocketColor.practice, step: raise)
+    }
+
+    private var tempos: some View {
+        HStack(spacing: 6) {
+            Text(unit.inline(before))
+                .foregroundStyle(PocketColor.textSecondary)
+            Image(systemName: "arrow.right")
+                .font(.futura(.caption2))
+                .foregroundStyle(PocketColor.textSecondary)
+            Text(unit.inline(after))
+                .foregroundStyle(PocketColor.textPrimary)
+                .contentTransition(.numericText())
+        }
+        .font(.pocketMono(.title3))
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(phase.title) \(unit.signpost(after)), from \(unit.signpost(before))")
     }
 }

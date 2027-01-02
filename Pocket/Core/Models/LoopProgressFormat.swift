@@ -50,4 +50,9 @@ enum LoopProgressFormat {
         guard let notesPerBeat else { return move }
         return "\(move) · \(NoteRate(perBeat: notesPerBeat).compactLabel)"
     }
+
+    /// What VoiceOver says for any of these (ADR 0440 D8): a move in words, and a dash as what it stands for.
+    static func spoken(_ label: String) -> String {
+        label.replacingOccurrences(of: " → ", with: " to ").replacingOccurrences(of: "—", with: "not yet measured")
+    }
 }

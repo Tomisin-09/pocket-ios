@@ -65,6 +65,7 @@ struct YourPlanSettingsView: View {
             Text(access.summary)
                 .font(.futura(.title, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             Text(statusLine)
                 .font(.futura(.body))
                 .foregroundStyle(PocketColor.textSecondary)

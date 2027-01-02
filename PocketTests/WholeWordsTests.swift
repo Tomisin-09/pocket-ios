@@ -19,6 +19,15 @@ final class WholeWordsTests: XCTestCase {
                           "only from iOS 18 does a text say how it came out")
     }
 
+    /// Every screen at every size in the app's own face. The other three ways its words are set differ from that in how wide they
+    /// are, so they're drawn on the two small phones, at the ordinary size, at 235% and at the very largest.
+    private static func places(_ face: TextFace.Choice, _ asked: [DynamicTypeSize] = sizes)
+        -> [(width: CGFloat, text: DynamicTypeSize)] {
+        let isEvery = face == .init() || drawsEverySize
+        let tight = asked.filter { [.large, .accessibility3, .accessibility5].contains($0) }
+        return (isEvery ? screens : [320, 375]).flatMap { width in (isEvery ? asked : tight).map { (width, $0) } }
+    }
+
     /// Home's map as it's built there, with its six names.
     private static let map = HomeTilesThatFit {
         VStack(alignment: .leading, spacing: 20) {
@@ -40,19 +49,17 @@ final class WholeWordsTests: XCTestCase {
     func testEveryNameOnHomeIsWhole() throws {
         let doors: [HomeDoor] = [.practice, .metronome, .library, .journal, .toolkit, .puzzles]
         try TextFace.Choice.inEach { face in
-            for width in Self.screens {
-                for text in Self.sizes {
-                    let page = try read(Self.map, width: width, text), state = "\(face) at \(text) in \(width)"
-                    XCTAssertEqual(page.cut, 0, state)
-                    for door in doors {
-                        // The very largest text in the narrowest room there is: a word is wider than all of it, and hyphenated.
-                        let isTightest = width == 320 && text >= .accessibility4
-                        let hyphenated = isTightest ? WordBreaks.written(into: door.title) : door.title
-                        let drawn = page.drawn.filter { [door.title.count, hyphenated.count].contains($0.letters) }
-                        XCTAssertFalse(drawn.isEmpty, "\(door.title) isn't there, \(state)")
-                        let most = door.title.contains(" ") || isTightest ? 2 : 1
-                        XCTAssertLessThanOrEqual(drawn.map(\.lines).max() ?? 0, most, "\(door.title), \(state)")
-                    }
+            for (width, text) in Self.places(face) {
+                let page = try read(Self.map, width: width, text), state = "\(face) at \(text) in \(width)"
+                XCTAssertEqual(page.cut, 0, state)
+                for door in doors {
+                    // The very largest text in the narrowest room there is: a word is wider than all of it, and hyphenated.
+                    let isTightest = width == 320 && text >= .accessibility4
+                    let hyphenated = isTightest ? WordBreaks.written(into: door.title) : door.title
+                    let drawn = page.drawn.filter { [door.title.count, hyphenated.count].contains($0.letters) }
+                    XCTAssertFalse(drawn.isEmpty, "\(door.title) isn't there, \(state)")
+                    let most = door.title.contains(" ") || isTightest ? 2 : 1
+                    XCTAssertLessThanOrEqual(drawn.map(\.lines).max() ?? 0, most, "\(door.title), \(state)")
                 }
             }
         }
@@ -79,18 +86,16 @@ final class WholeWordsTests: XCTestCase {
     func testThisWeeksNumbersAndTheSessionButtonAreWhole() throws {
         let tiles = HomeStatTiles(minutes: 1_284, days: 6, notes: 112)
         try TextFace.Choice.inEach { face in
-            for width in Self.screens {
-                for text in Self.sizes {
-                    let state = "\(face) at \(text) in \(width)"
-                    let week = try read(tiles, width: width, text)
-                    XCTAssertEqual(week.cut, 0, state)
-                    XCTAssertEqual(week.drawn.map(\.lines).max(), 1, "one of this week's is broken, \(state)")
-                    for locked in [false, true] {
-                        let button = try read(TodaySessionButton(showsLock: locked), width: width, text)
-                        XCTAssertEqual(button.cut, 0, "the session's button, \(state)")
-                        let says = [TodaySessionButton.title, TodaySessionButton.subtitle]
-                        XCTAssertEqual(button.broken(saying: says), [], state)
-                    }
+            for (width, text) in Self.places(face) {
+                let state = "\(face) at \(text) in \(width)"
+                let week = try read(tiles, width: width, text)
+                XCTAssertEqual(week.cut, 0, state)
+                XCTAssertEqual(week.drawn.map(\.lines).max(), 1, "one of this week's is broken, \(state)")
+                for locked in [false, true] {
+                    let button = try read(TodaySessionButton(showsLock: locked), width: width, text)
+                    XCTAssertEqual(button.cut, 0, "the session's button, \(state)")
+                    let says = [TodaySessionButton.title, TodaySessionButton.subtitle]
+                    XCTAssertEqual(button.broken(saying: says), [], state)
                 }
             }
         }
@@ -101,17 +106,15 @@ final class WholeWordsTests: XCTestCase {
         let trailing: [JumpBackInCard.Trailing] = [.progress("slowest 70%", spoken: ""), .mastery(3), .blocks(14),
                                                    .none]
         try TextFace.Choice.inEach { face in
-            for width in Self.screens {
-                for text in Self.sizes where text.isAccessibilitySize {
-                    for (place, readout) in trailing.enumerated() {
-                        let card = JumpBackInCard(content: .init(title: "The Long Way Home From Nowhere in Particular",
-                                                                 subtitle: "Slow Bend · Active listening",
-                                                                 practiced: .now.addingTimeInterval(-86_400 * 12),
-                                                                 trailing: readout), locked: place == 0)
-                        let page = try read(card, width: width, text)
-                        XCTAssertGreaterThanOrEqual(page.texts, 4, "it drew too little to tell")
-                        XCTAssertEqual(page.cut, 0, "readout \(place), \(face) at \(text) in \(width)")
-                    }
+            for (width, text) in Self.places(face, Self.sizes.filter(\.isAccessibilitySize)) {
+                for (place, readout) in trailing.enumerated() {
+                    let card = JumpBackInCard(content: .init(title: "The Long Way Home From Nowhere in Particular",
+                                                             subtitle: "Slow Bend · Active listening",
+                                                             practiced: .now.addingTimeInterval(-86_400 * 12),
+                                                             trailing: readout), locked: place == 0)
+                    let page = try read(card, width: width, text)
+                    XCTAssertGreaterThanOrEqual(page.texts, 4, "it drew too little to tell")
+                    XCTAssertEqual(page.cut, 0, "readout \(place), \(face) at \(text) in \(width)")
                 }
             }
         }
@@ -129,7 +132,7 @@ final class WholeWordsTests: XCTestCase {
             ForEach(pairs, id: \.0) { title, value in HubRow(icon: "moon", title: title, value: value) }
         }
         for text in Self.sizes where text.isAccessibilitySize {
-            for width in stride(from: 320.0, through: 440, by: 10) {
+            for width in stride(from: 320.0, through: 440, by: drawsEverySize ? 10 : 30) {
                 let screen = try DrawnScreen(list, size: CGSize(width: width, height: 1_200), text: text)
                 defer { screen.close() }
                 let page = screen.read()

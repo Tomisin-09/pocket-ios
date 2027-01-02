@@ -103,6 +103,12 @@ Grep, then **read each hit in context** before flagging:
 - **Macs and Vision Pro** (ADR 0413 D7): Apple offers an iPhone or iPad app on both
   unless its availability says otherwise. Ask which way App Store Connect is set;
   nobody can read it from here.
+- **Accessibility** (ADR 0440): a screen that's new since the last release is in
+  `AccessibilityAuditUITests` or in a `LargeText…Tests` class, and somebody has looked
+  at it with the text at 235% on a 375-point iPhone, on iOS 18 **and** on iOS 26: a
+  form's rows differ. App Store Connect's accessibility labels say only what's true of
+  every common task. *Larger Text* is 235%, and *VoiceOver* and *Voice Control* need
+  somebody who uses them to have tried it.
 - **Secrets:** no API keys in the client (the Claude key lives only in the
   backend proxy). Grep for key/secret/bearer patterns.
 - **Release config:** `MARKETING_VERSION` should be a real release version

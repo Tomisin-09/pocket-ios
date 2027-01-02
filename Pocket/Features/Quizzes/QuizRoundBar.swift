@@ -113,7 +113,7 @@ struct QuizRoundBar: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(spoken)
+        .symbolButton(spoken, symbol)
     }
 
     /// How much of the round is done: the questions answered, the one showing counted once it is.

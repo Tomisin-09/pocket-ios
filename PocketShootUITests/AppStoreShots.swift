@@ -19,7 +19,7 @@ import XCTest
 final class AppStoreShots: ManualShotCase {
     /// The loop is started **before** the speed is set, because starting a loop can apply the speed
     /// the loop was saved at. The gridlines are switched off last: at App Store size the waveform reads
-    /// clearer without them (Tomisin, 2026-10-27), and requiring *Show gridlines* keeps a frame with
+    /// clearer without them (Tomisin, 2026-10-27), and asking for *Grid* switched off keeps a frame with
     /// the grid still on from passing.
     @MainActor
     func testWorkItOut() {
@@ -31,20 +31,20 @@ final class AppStoreShots: ManualShotCase {
         tap(app.buttons["0.75×"], labelled: "the 0.75× preset",
             revealing: app.buttons["Playback speed 0.75 times"], called: "the reduced speed readout")
         // The grid is a stored setting, so a moon run's later passes on the same device find it off
-        // already, with no *Hide gridlines* to tap (`ManualShotCase+Moon`, 2026-11-25).
-        let gridOff = app.buttons["Show gridlines"]
+        // already (`ManualShotCase+Moon`, 2026-11-25).
+        let gridOff = app.buttons.matching(NSPredicate(format: "label == 'Grid' AND selected == NO")).firstMatch
         if gridOff.exists {
             note("the gridlines are already off, as an earlier pass left them")
         } else {
-            tap(app.buttons["Hide gridlines"], labelled: "the Grid chip",
+            tap(app.buttons["Grid"], labelled: "the Grid chip",
                 revealing: gridOff, called: "the gridlines switched off")
         }
+        XCTAssertTrue(gridOff.exists, "the gridlines are on. \(stepLog)")
 
         captureChromeless(app, slug: "appstore/work-it-out",
                           screen: "the song player, looping and slowed",
                           ownedBy: ["Looping Chords"],
-                          alsoRequiring: ["Deactivate loop", "Playback speed 0.75 times", "Waveform",
-                                          "Show gridlines"])
+                          alsoRequiring: ["Deactivate loop", "Playback speed 0.75 times", "Waveform", "Grid"])
     }
 
     /// The routine's own screen, opened the way `ManualRoutineShots` opens *Morning Routine*. That

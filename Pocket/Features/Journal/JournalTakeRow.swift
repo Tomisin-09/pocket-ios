@@ -52,6 +52,7 @@ struct JournalTakeRow: View {
         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
             .font(.futura(.title))
             .foregroundStyle(PocketColor.journal)
+            .roomToTouch()
     }
 
     private var openButton: some View {

@@ -54,6 +54,7 @@ struct SongPlayAlongView: View {
         .navigationBarTitleDisplayMode(.inline)
         .routineSessionChrome(routineContext)
         .safeAreaInset(edge: .bottom) { transport }
+        .magicTapPlays(startOrPause)     // outside the buttons, to be heard from them too
         .overlay { if showCountIn { RoutineCountInOverlay(onComplete: countInFinished) } }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
         .onAppear(perform: wireIfNeeded)
@@ -140,7 +141,7 @@ struct SongPlayAlongView: View {
             if isRunning {
                 HStack(spacing: 14) {
                     seekButton(symbol: "gobackward.10", label: "Back 10 seconds", seconds: -10)
-                    Button { model.toggle(); haptic(.medium) } label: {
+                    Button(action: startOrPause) {
                         Label(model.transport == .playing ? "Pause" : "Resume",
                               systemImage: model.transport == .playing ? "pause.fill" : "play.fill")
                             .pocketRunButton
@@ -162,6 +163,7 @@ struct SongPlayAlongView: View {
                     .buttonStyle(.plain)
                     .disabled(model.isLoading || model.loadFailed)
                     .accessibilityLabel("Start playing along")
+                    .accessibilityInputLabels(["Play along"])
                 }
             }
         }
@@ -182,7 +184,7 @@ struct SongPlayAlongView: View {
                 .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .symbolButton(label, symbol)
     }
 
     // MARK: - Start
@@ -258,6 +260,16 @@ struct SongPlayAlongView: View {
             .disabled(!isRunning)
             .accessibilityHidden(!isRunning)
             .accessibilityLabel("Done with this song")
+        }
+    }
+
+    /// What the large button would do now.
+    private func startOrPause() {
+        if isRunning {
+            model.toggle()
+            haptic(.medium)
+        } else if !model.isLoading, !model.loadFailed {
+            startTapped()
         }
     }
 

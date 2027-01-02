@@ -83,8 +83,7 @@ struct LongTermGoalEditorView: View {
             }
             .scrollContentBackground(.hidden)
             .background(PocketColor.background.ignoresSafeArea())
-            .navigationTitle(existing == nil ? "New long-term goal" : "Edit long-term goal")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle(existing == nil ? "New long-term goal" : "Edit long-term goal")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     LeaveButton("Cancel", unsaved: goalChanged, losing: losing) { dismiss() }

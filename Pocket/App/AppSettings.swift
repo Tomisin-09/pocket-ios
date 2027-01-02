@@ -40,6 +40,9 @@ enum TempoChangeWarning: String, CaseIterable, Identifiable {
 enum AppSettings {
     enum Key {
         static let hapticsEnabled = "hapticsEnabled"
+        /// The two that follow a song (ADR 0441), in `AppSettings+Haptics`.
+        static let hapticsEachBar = "hapticsEachBar"
+        static let hapticsWhileDragging = "hapticsWhileDragging"
         static let countInEnabled = "countInEnabled"
         static let countInBars = "countInBars"
         static let tempoChangeWarning = "tempoChangeWarning"

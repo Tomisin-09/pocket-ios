@@ -28,10 +28,10 @@ struct PanelSelectionBar<Actions: View>: View {
                     .font(.futura(.title3))
                     .foregroundStyle(allSelected ? PocketColor.activeText : PocketColor.textSecondary)
                     .frame(width: 34, height: 38)
-                    .contentShape(Rectangle())
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(allSelected ? "Deselect all" : "Select all")
+            .symbolButton(allSelected ? "Deselect all" : "Select all", "checkmark.circle")
 
             Text(title)
                 .font(.futura(.subheadline, weight: .semibold))
@@ -73,11 +73,11 @@ struct PanelActionButton: View {
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(isEnabled ? tint : PocketColor.textSecondary.opacity(0.35))
                 .frame(width: 36, height: 38)
-                .contentShape(Rectangle())
+                .roomToTouch()
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityLabel(label)
+        .symbolButton(label, systemImage)
     }
 }
 

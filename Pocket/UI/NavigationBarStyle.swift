@@ -48,6 +48,8 @@ enum NavigationBarStyle {
             bar.compactAppearance = standard
             bar.scrollEdgeAppearance = scrollEdge
             bar.compactScrollEdgeAppearance = scrollEdge
+            // iOS 26 draws the buttons in the title's colour. Before it they're blue, which is 3.2 : 1 on the page in light mode (ADR 0440 D2).
+            if #unavailable(iOS 26) { bar.tintColor = ink }
         }
     }
 
@@ -65,24 +67,5 @@ extension UIApplication {
             (view as? Kind).map { [$0] } ?? view.subviews.flatMap(found)
         }
         return connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).flatMap(found)
-    }
-}
-
-extension View {
-    /// A sheet's title, between its two buttons, that gets a little smaller before it's cut short: *Add this progression?*
-    /// is wider than the room iOS 26 leaves it.
-    func sheetTitle(_ title: String) -> some View {
-        navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text(title)
-                        .font(.futura(.headline))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .dynamicTypeSize(.large)    // the bar's own title doesn't grow past this either
-                        .accessibilityAddTraits(.isHeader)
-                }
-            }
     }
 }

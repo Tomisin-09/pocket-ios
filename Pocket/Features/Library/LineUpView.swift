@@ -155,7 +155,7 @@ struct LineUpView: View {
                     } else {
                         Image(systemName: sound.isPlaying ? "stop.fill" : "play.fill").accessibilityHidden(true)
                     }
-                    Text(sound.isPlaying ? "Stop" : playLabel(chosen)).lineLimit(2)
+                    Text(sound.isPlaying ? "Stop" : playLabel(chosen)).lineLimitUntilLarge(2)
                 }
                 .font(.futura(.body, weight: .bold))
                 .foregroundStyle(PocketColor.background)

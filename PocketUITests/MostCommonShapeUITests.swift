@@ -58,9 +58,10 @@ final class MostCommonShapeUITests: UITestCase {
     /// it is goes.
     @MainActor
     private func stepAway(from badge: XCUIElement, in app: XCUIApplication) {
-        let earlier = app.collectionViews.buttons["Back"], later = app.collectionViews.buttons["Forward"]
-        XCTAssertTrue(scrollIntoReach(later, in: app), "Position not reachable by scrolling")
-        (earlier.isEnabled ? earlier : later).tap()
+        let position = editorStepper("Position", in: app)
+        XCTAssertTrue(scrollIntoReach(position, in: app), "Position not reachable by scrolling")
+        press(.back, of: position)
+        if !badge.waitForNonExistence(timeout: 2) { press(.forward, of: position) }
         XCTAssertTrue(badge.waitForNonExistence(timeout: Self.uiTimeout), "the shape beside it is the most common too")
     }
 
@@ -71,7 +72,7 @@ final class MostCommonShapeUITests: UITestCase {
         let menu = app.buttons[label], item = app.buttons[option]
         _ = menu.waitForExistence(timeout: 2)
         let clearOfTheBar = app.frame.height / 5
-        for _ in 0..<5 where !menu.exists || menu.frame.minY < clearOfTheBar { drag(app, from: 0.4, to: 0.6) }
+        until(menu.exists && menu.frame.minY >= clearOfTheBar, atMost: 5) { drag(app, from: 0.4, to: 0.6) }
         XCTAssertTrue(menu.exists, "nothing reads '\(label)'")
         XCTAssertTrue(tap(menu, until: item, in: app), "no \(option) under \(label)")
         item.tap()

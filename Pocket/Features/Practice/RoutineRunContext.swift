@@ -152,10 +152,11 @@ struct RoutineProgressStrip: View {
                                          : PocketColor.textSecondary.opacity(0.35))
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 36, height: 36)
+                .roomToTouch()
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
-        .accessibilityLabel(label)
+        .symbolButton(label, symbol)
     }
 
     /// Past blocks read as a dim wash, the current one bright, the rest barely there.

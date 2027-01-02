@@ -74,8 +74,8 @@ struct TakeDetailView: View {
         .scrollsPastItsButtons()
         .readableRows(inset: 0)
         .background(PocketColor.background.ignoresSafeArea())
-        .navigationTitle(take.displayTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .magicTapPlays(togglePlayback)
+        .sheetTitle(take.displayTitle)
         .toolbar { ToolbarItem(placement: .topBarTrailing) { actionsMenu } }
         // The player is shared with the list behind this screen, so leaving stops it rather than
         // letting a take play on under a list that shows it as stopped.
@@ -146,6 +146,7 @@ struct TakeDetailView: View {
                 Image(systemName: player.isPlaying(take.fileName) ? "pause.circle.fill" : "play.circle.fill")
                     .font(.futura(.largeTitle))
                     .foregroundStyle(PocketColor.practice)
+                    .roomToTouch()
             }
             .buttonStyle(.plainInSheet)
             .accessibilityLabel(player.isPlaying(take.fileName) ? "Pause take" : "Play take")
@@ -161,6 +162,7 @@ struct TakeDetailView: View {
             Image(systemName: systemImage)
                 .font(.futura(.title2))
                 .foregroundStyle(PocketColor.textPrimary)
+                .roomToTouch()
         }
         .buttonStyle(.plainInSheet)
         .disabled(!player.isLoaded(take.fileName))

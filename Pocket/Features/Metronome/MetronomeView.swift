@@ -108,6 +108,7 @@ struct MetronomeView: View {
             if isCover { NavigationStack { screen } } else { screen.navigationTitle("Metronome") }
         }
         .keepAwakeDuringPractice()   // Settings V1 (ADR 0050)
+        .magicTapPlays(primaryTapped)
         // The free-play metronome is the **only** host that offers click withdrawal (ADR 0132 §4, as
         // amended): opt in explicitly, so no screen inherits it by sharing the engine type.
         .onAppear { engine.allowsClickWithdrawal = true }
@@ -252,6 +253,7 @@ struct MetronomeView: View {
         Text("Tap a beat to change it")
             .font(.futura(.caption))
             .foregroundStyle(PocketColor.textSecondary)
+            .multilineTextAlignment(.center)
             .accessibilityHidden(true)   // each beat's hint says it
     }
 
@@ -357,29 +359,7 @@ extension MetronomeView {
     /// and it scrolled, clipped and wrapped; the sheet also has room for the footers, which is how click
     /// withdrawal got back its explanation.
     var meterChip: some View {
-        Button { showingSettings = true } label: {
-            HStack(spacing: 6) {
-                Text(engine.timeSignature.name)
-                    .font(.pocketMono(.body))
-                    .foregroundStyle(PocketColor.textPrimary)
-                let parts = engine.feel.summaryParts
-                if !parts.isEmpty {
-                    Text("· " + parts.joined(separator: " · "))
-                        .font(.futura(.body))
-                        .foregroundStyle(PocketColor.textPrimary)
-                }
-                Image(systemName: "chevron.down")
-                    .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .background(Capsule().fill(PocketColor.metronomeCardWash))
-        }
-        .buttonStyle(.plainInSheet)
-        .accessibilityLabel("Time and feel. \(engine.feel.spokenSummary)")
+        MeterChip(feel: engine.feel) { showingSettings = true }
     }
 }
 

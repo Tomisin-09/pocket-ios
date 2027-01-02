@@ -82,6 +82,7 @@ inside them is the order that was already there.
 |---|---|---|
 | `privacy` | Where your data lives and what leaves the device | Slice C |
 | `gestures` | Every hold, drag, pinch and swipe in one place | Slice A |
+| `accessibility` | Larger words, VoiceOver, your voice, and less movement | ADR 0440 |
 | `terms` | The app's own words for the things it measures | Slice A |
 | `shots` | Screenshot manifest — **generated** from the page markers, never hand-kept | Generated |
 

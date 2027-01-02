@@ -363,17 +363,35 @@ struct ExerciseFeelScreen: View {
     }
 }
 
-/// What kind of exercise it is, beside the word *Template*, or under it in large text.
+/// What kind of exercise it is, beside the word *Template*, or under it in large text. There its symbol goes where a word of it
+/// would be broken beside one: at 312% *Strumming* needs nearly all of an iPhone's row.
 struct ExerciseKindRow: View {
     let template: ExerciseTemplate
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        LabeledContent {
-            Label(template.displayName, systemImage: template.iconName)
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                WholeWords("Template").foregroundStyle(PocketColor.textPrimary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { symbol; WholeWords(template.displayName) }
+                    WholeWords(template.displayName)
+                }
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.practice)
-        } label: {
-            Text("Template").foregroundStyle(PocketColor.textPrimary)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            LabeledContent {
+                // Not a `Label`: as a form row's value, iOS 26 makes it 152 points tall.
+                HStack(spacing: 8) { symbol; Text(template.displayName) }
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .foregroundStyle(PocketColor.practice)
+            } label: {
+                Text("Template").foregroundStyle(PocketColor.textPrimary)
+            }
         }
     }
+
+    private var symbol: some View { Image(systemName: template.iconName) }
 }

@@ -257,4 +257,23 @@ final class LargeTextFitsTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - A song with no audio
+
+    /// From 235% its words alone are taller than a small iPhone, and both ways out are under them.
+    func testAMissingSongsNoticeScrollsOnceItsTallerThanTheScreen() throws {
+        for size in [CGSize(width: 375, height: 603), CGSize(width: 667, height: 320)] {
+            for text in Self.sizes {
+                let (page, scrolls) = try read(missingAudio, size, text), state = "\(size) at \(text)"
+                XCTAssertEqual(scrolls, height(of: missingAudio, width: size.width, text: text) > size.height, state)
+                XCTAssertEqual(page.cut, 0, state)
+                let words = ["This song's audio is missing", "Find the file", "Not now"]
+                XCTAssertEqual(page.broken(saying: words, hyphens: text > .accessibility3), [], state)
+                if text == .large { XCTAssertFalse(scrolls, state) }
+                if text == .accessibility3 { XCTAssertTrue(scrolls, state) }
+            }
+        }
+    }
+
+    private var missingAudio: some View { AudioUnavailableNotice(cause: .linkBroken, onRelink: {}, onLeave: {}) }
 }

@@ -12,6 +12,8 @@ import SwiftUI
 struct ImportProgressOverlay: View {
     let progress: SongImportProgress
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea()
@@ -23,7 +25,7 @@ struct ImportProgressOverlay: View {
                     .font(.futura(.subheadline, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .lineLimit(typeSize.isAccessibilitySize ? 5 : 2)
                 if let position = progress.position {
                     Text(position)
                         .font(.pocketMono(.caption))
@@ -32,7 +34,7 @@ struct ImportProgressOverlay: View {
                 }
             }
             .padding(24)
-            .frame(maxWidth: 280)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? 340 : 280)
             .background(PocketColor.background, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))

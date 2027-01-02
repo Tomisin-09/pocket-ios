@@ -197,7 +197,10 @@ calmer skyline; the snap/marker math still reads the raw peaks (ADR 0049). On a 
 the boundary **snaps to a nearby marker or saved-loop edge** if one is within an
 on-screen tolerance (pure `WaveformGesture.snap`, candidates sourced and tolerance
 scaled by zoom in `WaveformPracticeModel+Snap.swift`, light haptic on a catch);
-continuous scrub and the minimap stay un-snapped (ADR 0021). When a song has a **BPM
+continuous scrub and the minimap stay un-snapped (ADR 0021). Where the player has asked for
+it, a drag ticks as it goes over a marker, a loop's edge, a bar or a beat, and a playing song
+taps on each bar: the pure `SongLines` and `DragDetents` say what was crossed, and
+`WaveformPracticeModel+Feel.swift` is the haptic (ADR 0441). When a song has a **BPM
 and a downbeat anchor** (`Song.downbeatSeconds`), pure `BeatGrid` turns tempo + phase
 into per-beat song fractions (flagging bar-start downbeats, 4/4); these are drawn as a
 faint, density-aware grid behind the bars and **added to the snap candidates**, so a
@@ -1987,11 +1990,11 @@ its leading favourite swipe and its trailing delete swipe; the exercise, routine
 libraries all adopt it, and every parameter is optional so a list declines what it doesn't own
 (`LoopLibraryView` passes no delete — a loop belongs to its song). Delete routes through the
 `\.rowDeletion` environment seam into a screen-scoped `RowDeletionCoordinator`, installed by
-`.pocketRowUndoHost()`: the row is **hidden and the delete deferred** behind a 4-second
+`.pocketRowUndoHost()`: the row is **hidden and the delete deferred** behind a ten-second
 `UndoToastView`, committing when its time is up, a second delete arrives, the screen disappears or
 the app backgrounds. `UndoMessageClock` says when its time is up, here, in the song player and on the song map
-(ADR 0424): with VoiceOver on it has the message read out, and holds it until it's used, closed or something is
-presented over it. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
+(ADRs 0424, 0440): ten seconds, the last six given up if something is presented over it. With VoiceOver on it has the message read out, and
+with that or Switch Control on holds it until it's used, closed or covered. The host saves straight after each delete it commits (`saveOrLog()`), not leaving
 it to autosave: the window often closes as the app leaves the foreground, and a closed app had brought
 the row back on its next launch. That is the opposite of the waveform's delete-then-restore-from-snapshot (ADR
 0019) and deliberately so — restoring an `Exercise` or `Song` would have to rebuild routine-block

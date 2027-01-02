@@ -62,7 +62,7 @@ struct EstimatedLengthRow: View {
 
     var body: some View {
         LabeledContent("Estimated length") {
-            Text("~\(minutes) min")
+            Text.saying("~\(minutes) min")
                 .font(.futura(.body, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
         }

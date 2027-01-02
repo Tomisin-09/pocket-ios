@@ -20,9 +20,8 @@ struct InfoPopoverButton: View {
             Image(systemName: "info.circle")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
-                // A glyph this small is a hard target in a list row; the frame is the target.
                 .frame(width: 32, height: 32)
-                .contentShape(Rectangle())
+                .roomToTouch()
         }
         .buttonStyle(.plainInSheet)
         .accessibilityLabel("About \(subject)")

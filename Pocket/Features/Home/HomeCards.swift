@@ -155,7 +155,7 @@ struct JumpBackInCard: View {
                 .foregroundStyle(PocketColor.textPrimary)
                 .lineLimit(lines)
             if let subtitle = content.subtitle, !subtitle.isEmpty {
-                Text(subtitle)
+                Text.saying(subtitle)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
                     .lineLimit(lines)

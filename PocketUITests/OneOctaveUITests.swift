@@ -48,9 +48,9 @@ final class OneOctaveUITests: UITestCase {
         XCTAssertTrue(waitForLabel("Two octaves, A up to A and back.", on: line), "it reads '\(line.label)'")
 
         // Two shapes back, from the 5th to the 3rd. The shape's row is over Advanced, which may have scrolled it away.
-        let shapeBefore = app.collectionViews.buttons["Back"]
-        for _ in 0..<3 where !shapeBefore.isHittable { drag(app, from: 0.45, to: 0.65) }
-        for _ in 0..<2 { shapeBefore.tap() }
+        let position = editorStepper("Position", in: app)
+        for _ in 0..<3 where !position.isHittable { drag(app, from: 0.45, to: 0.65) }
+        for _ in 0..<2 { press(.back, of: position) }
         XCTAssertTrue(waitForLabel("A up to G and back.", on: line), "it reads '\(line.label)'")
         XCTAssertEqual(between.value as? String, "0", "half this shape would go")
         XCTAssertTrue(scrollIntoReach(octaves, in: app), "the whole shape has octaves to choose")

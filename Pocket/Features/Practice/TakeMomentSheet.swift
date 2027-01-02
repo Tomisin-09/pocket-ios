@@ -90,8 +90,7 @@ struct TakeMomentSheet: ViewModifier {
         .frame(maxHeight: .infinity, alignment: .top)
         .background(PocketColor.background.ignoresSafeArea())
         .sheetHoldsWork(momentChanged(item), losing: LeaveWarning.writing)
-        .navigationTitle(item.noteUID == nil ? "Note at \(timecode(item.time))" : "Edit note")
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle(item.noteUID == nil ? "Note at \(timecode(item.time))" : "Edit note")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 LeaveButton("Cancel", unsaved: momentChanged(item), losing: LeaveWarning.writing) { draft = nil }

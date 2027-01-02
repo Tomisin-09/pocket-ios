@@ -44,6 +44,7 @@ private struct SentChordCard: View {
                 .font(.futura(.title2, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
                 .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             ChordDiagramView(voicing: voicing, tint: PocketColor.toolkit, showsName: false)
                 .frame(width: 200)
             ChordHearButton(voicing: voicing, style: .bordered, tint: PocketColor.toolkit, onHear: quietenWhatsPlaying)
@@ -69,6 +70,7 @@ private struct SentProgressionCard: View {
                 Text(name)
                     .font(.futura(.title2, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 Text(ToolkitCopy.progression(payload, preference: spelling))
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -148,6 +150,7 @@ private struct SentTabCard: View {
             Text(name)
                 .font(.futura(.title2, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
             PieceDrawing(notes: payload.notes, spelling: spelling)
                 .environment(\.tabRowsWaitToBeSeen, true)
         }

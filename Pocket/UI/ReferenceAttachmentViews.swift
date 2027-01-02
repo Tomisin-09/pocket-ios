@@ -32,6 +32,7 @@ struct ReferenceAttachmentThumbnail: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
+                    .accessibilityIgnoresInvertColors()     // with Smart Invert on, a photo stays a photo
             } else {
                 RoundedRectangle(cornerRadius: 6)
                     .fill(PocketColor.surfaceSubtle)
@@ -175,6 +176,7 @@ struct ReferenceAttachmentViewer: View {
         VStack(spacing: 10) {
             Image(systemName: "doc.badge.exclamationmark")
                 .font(.largeTitle)
+                .accessibilityHidden(true)
             Text("This \(link.kind.noun) isn't on this device any more.")
                 .font(.futura(.footnote))
                 .multilineTextAlignment(.center)

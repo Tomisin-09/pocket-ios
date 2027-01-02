@@ -60,12 +60,14 @@ struct ArtistNamePromptSheet: View {
                     .frame(maxHeight: 140)
                     .opacity(0.9)
                     .padding(.bottom, 36)
+                    .accessibilityIgnoresInvertColors()
                     .accessibilityHidden(true)
 
                 VStack(spacing: 12) {
                     Text("Every artist earns their name.")
                         .font(.futura(.title2, weight: .semibold))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                     Text("You've put in the work. Sign your name — or spin one up.")
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textSecondary)
@@ -91,9 +93,12 @@ struct ArtistNamePromptSheet: View {
                     .opacity(isBlank ? 0.4 : 1)
                     .animation(.easeInOut(duration: 0.2), value: isBlank)
 
-                    Button("Not now") { dismiss() }
-                        .font(.futura(.subheadline))
-                        .foregroundStyle(PocketColor.textSecondary)
+                    Button { dismiss() } label: {
+                        Text("Not now")
+                            .font(.futura(.subheadline))
+                            .foregroundStyle(PocketColor.textSecondary)
+                            .roomToTouch()
+                    }
                 }
                 .padding(.horizontal, 32)
                 .padding(.bottom, 40)

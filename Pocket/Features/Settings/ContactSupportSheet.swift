@@ -97,8 +97,7 @@ struct ContactSupportSheet: View {
                     }
                 }
             }
-            .navigationTitle("Contact support")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Contact support")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     LeaveButton("Cancel", unsaved: hasMessage, losing: LeaveWarning.writing) { dismiss() }

@@ -35,13 +35,13 @@ struct RoutineSetList: View {
 
     private var blocks: some View {
         VStack(spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(player.routineName)
+            RowOrColumn(alignment: .firstTextBaseline, spacing: 24) {
+                RowTitle(player.routineName, symbol: nil)
                     .font(.futura(.title3, weight: .bold))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(2)
+                    .lineLimitUntilLarge(2)
                     .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Block \(player.progressLabel)")
                     .font(.futura(.subheadline))
                     .monospacedDigit()
@@ -100,6 +100,7 @@ struct RoutineSetList: View {
                 if !isForward { chevron }
                 Text(title)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(isOn ? PocketColor.textPrimary : PocketColor.textSecondary.opacity(0.6))
                 if isForward { chevron }
             }
@@ -115,7 +116,7 @@ struct RoutineSetList: View {
 }
 
 /// One block in the list: its number, its icon or a tick, its name and length, and what it plays.
-private struct RoutineSetListRow: View {
+struct RoutineSetListRow: View {
     let stage: RoutineStage
     let number: Int
     let isOnStage: Bool
@@ -123,6 +124,7 @@ private struct RoutineSetListRow: View {
     /// *Rep 2 of 3* on the block that's playing, when it plays more than once (ADR 0076).
     let repLabel: String
     let onTap: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private var isRest: Bool { stage.kind == .rest }
     /// The blocks still to play stand out from the ones behind and the rests between.
@@ -136,33 +138,31 @@ private struct RoutineSetListRow: View {
     var body: some View {
         let length = stage.lengthLabel()
         Button(action: onTap) {
-            HStack(spacing: 12) {
-                Text("\(number)")
-                    .font(.pocketMono(.footnote))
-                    .foregroundStyle(isOnStage ? PocketColor.textPrimary : PocketColor.textSecondary)
-                    .frame(minWidth: 18)
-                icon
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(stage.title)
-                            .font(.futura(.body, weight: isOnStage ? .bold : nil))
-                            .foregroundStyle(isQuiet ? PocketColor.textSecondary : PocketColor.textPrimary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                        if let length {
-                            Text(length)
-                                .font(.futura(.footnote))
-                                .monospacedDigit()
-                                .foregroundStyle(isOnStage ? PocketColor.textPrimary : PocketColor.textSecondary)
-                                .fixedSize()
+            Group {
+                if textSize.isAccessibilitySize {
+                    // Beside its number and its icon a name had half of the card.
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 12) {
+                            place
+                            icon
+                            Spacer(minLength: 0)
+                            time(length)
                         }
+                        name
+                        playing
                     }
-                    if let detail {
-                        Text(detail)
-                            .font(.futura(.footnote))
-                            .foregroundStyle(isOnStage ? PocketColor.practice : PocketColor.textSecondary)
-                            .lineLimit(1)
+                } else {
+                    HStack(spacing: 12) {
+                        place
+                        icon
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                name
+                                Spacer(minLength: 0)
+                                time(length)
+                            }
+                            playing
+                        }
                     }
                 }
             }
@@ -179,6 +179,40 @@ private struct RoutineSetListRow: View {
         .accessibilityValue(spoken(length: length))
         .accessibilityHint(isOnStage ? "" : "Goes to this block")
         .accessibilityAddTraits(isOnStage ? .isSelected : [])
+    }
+
+    private var place: some View {
+        Text("\(number)")
+            .font(.pocketMono(.footnote))
+            .foregroundStyle(isOnStage ? PocketColor.textPrimary : PocketColor.textSecondary)
+            .frame(minWidth: 18)
+    }
+
+    private var name: some View {
+        RowTitle(stage.title, symbol: nil)
+            .font(.futura(.body, weight: isOnStage ? .bold : nil))
+            .foregroundStyle(isQuiet ? PocketColor.textSecondary : PocketColor.textPrimary)
+            .lineLimitUntilLarge(2)
+            .multilineTextAlignment(.leading)
+    }
+
+    @ViewBuilder private func time(_ length: String?) -> some View {
+        if let length {
+            Text(length)
+                .font(.futura(.footnote))
+                .monospacedDigit()
+                .foregroundStyle(isOnStage ? PocketColor.textPrimary : PocketColor.textSecondary)
+                .fixedSize()
+        }
+    }
+
+    @ViewBuilder private var playing: some View {
+        if let detail {
+            Text(detail)
+                .font(.futura(.footnote))
+                .foregroundStyle(isOnStage ? PocketColor.practice : PocketColor.textSecondary)
+                .lineLimitUntilLarge(1)
+        }
     }
 
     private var icon: some View {

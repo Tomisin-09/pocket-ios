@@ -16,7 +16,7 @@ struct PracticeSettingsRow: View {
     var body: some View {
         RunSettingRow(title: "Practice Settings", detail: summary, inCard: inCard, onOpen: onOpen)
             .accessibilityLabel("Practice settings")
-            .accessibilityValue(summary)
+            .accessibilityValue(SpokenWords.said(summary))
             .accessibilityHint("Shapes each phase of the run")
     }
 }

@@ -4,10 +4,12 @@ import XCTest
 /// place, and either can be changed for another.
 final class ThenAndNowUITests: UITestCase {
 
-    /// How far through its take a strip's playhead is, as VoiceOver hears it.
+    /// Whether a strip's playhead is at the start of its take, as VoiceOver hears it: *0 seconds of 12 seconds*.
     @MainActor
-    private func place(_ take: String, in app: XCUIApplication) -> String? {
-        app.descendants(matching: .any)["\(take) position"].value as? String
+    private func isAtItsStart(_ take: String, in app: XCUIApplication) -> Bool {
+        let place = app.descendants(matching: .any)["\(take) position"].value as? String
+        XCTAssertEqual(place?.contains(" of "), true, "\(take)'s strip says \(place ?? "nothing")")
+        return place?.hasPrefix("0 seconds of") == true
     }
 
     @MainActor
@@ -31,11 +33,11 @@ final class ThenAndNowUITests: UITestCase {
         XCTAssertTrue(app.buttons["Play Take 1"].exists, "both are playing")
         app.buttons["Pause Take 3"].tap()
         XCTAssertTrue(app.buttons["Play Take 3"].waitForExistence(timeout: Self.uiTimeout), "it didn't pause")
-        XCTAssertNotEqual(place("Take 1", in: app), "0%", "the first lost its place")
+        XCTAssertFalse(isAtItsStart("Take 1", in: app), "the first lost its place")
 
         app.buttons["Both from the start"].tap()
-        XCTAssertEqual(place("Take 1", in: app), "0%")
-        XCTAssertEqual(place("Take 3", in: app), "0%")
+        XCTAssertTrue(isAtItsStart("Take 1", in: app))
+        XCTAssertTrue(isAtItsStart("Take 3", in: app))
 
         app.buttons["Take 1. Choose another take"].tap()
         let second = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Take 2, ")).firstMatch

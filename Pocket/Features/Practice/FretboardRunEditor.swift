@@ -97,13 +97,13 @@ struct FretboardRunEditor: View {
                 // Tinted like every other action on the editor (the Across reverse, the steppers) —
                 // they were grey here and terracotta there for the same kind of button (ADR 0293).
                 Button { reverseFingers() } label: {
-                    Image(systemName: "arrow.left.arrow.right")
+                    Image(systemName: "arrow.left.arrow.right").roomToTouch(width: 28)     // ⌫ is 29 points along
                 }
                 .buttonStyle(.borderless)
                 .disabled(run.fingers.count < 2)
                 .accessibilityLabel("Reverse the finger pattern")
                 Button { removeLastFinger() } label: {
-                    Image(systemName: "delete.left")
+                    Image(systemName: "delete.left").roomToTouch(width: 28)
                 }
                 .buttonStyle(.borderless)
                 .disabled(run.fingers.isEmpty)
@@ -145,7 +145,7 @@ struct FretboardRunEditor: View {
         LabeledControlRow {
             EditorFieldLabel("Starts on fret")
         } control: {
-            EditorStepper(value: "\(run.baseFret)",
+            EditorStepper(name: "Starts on fret", value: "\(run.baseFret)",
                           canGoDown: run.baseFret > 1, canGoUp: run.baseFret < Self.maxBaseFret,
                           tint: tint,
                           stepDown: { run.baseFret = max(1, run.baseFret - 1) },
@@ -217,7 +217,8 @@ extension FretboardRunEditor {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } control: {
-            EditorStepper(value: run.fretShiftPerPass == 0 ? "Off" : "+\(run.fretShiftPerPass)",
+            EditorStepper(name: "Shift up after each run",
+                          value: run.fretShiftPerPass == 0 ? "Off" : "+\(run.fretShiftPerPass)",
                           canGoDown: run.fretShiftPerPass > 0,
                           canGoUp: run.fretShiftPerPass < Self.maxShiftPerPass,
                           tint: tint,
@@ -231,7 +232,7 @@ extension FretboardRunEditor {
         LabeledControlRow {
             EditorFieldLabel("Passes")
         } control: {
-            EditorStepper(value: "\(run.passCount)",
+            EditorStepper(name: "Passes", value: "\(run.passCount)",
                           canGoDown: run.passCount > 1, canGoUp: run.passCount < maxPasses,
                           tint: tint,
                           stepDown: { run.passCount = max(1, run.passCount - 1) },
@@ -248,7 +249,7 @@ extension FretboardRunEditor {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } control: {
-            EditorStepper(value: run.fretShiftPerString == 0
+            EditorStepper(name: "Stagger per string", value: run.fretShiftPerString == 0
                             ? "Off" : FretboardRun.signedFrets(run.fretShiftPerString),
                           canGoDown: run.fretShiftPerString > Self.staggerRange.lowerBound,
                           canGoUp: run.fretShiftPerString < Self.staggerRange.upperBound,

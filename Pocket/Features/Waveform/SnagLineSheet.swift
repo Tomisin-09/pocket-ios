@@ -65,8 +65,7 @@ struct SnagLineSheet: View {
                     }
                 }
             }
-            .navigationTitle("Snag at \(timecode(snag.seconds))")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Snag at \(timecode(snag.seconds))")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     LeaveButton("Cancel", unsaved: lineChanged, losing: LeaveWarning.writing) { dismiss() }

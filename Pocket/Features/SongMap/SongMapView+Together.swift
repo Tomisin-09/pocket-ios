@@ -69,7 +69,7 @@ extension SongMapView {
                                onCancel: { withAnimation(.easeOut(duration: 0.2)) { self.selection = nil } })
                 .padding(.horizontal, 16)
                 .padding(.bottom, 12)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .transition(.slides(from: .bottom))
         }
     }
 

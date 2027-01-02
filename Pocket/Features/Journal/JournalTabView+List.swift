@@ -212,7 +212,7 @@ extension JournalTabView {
                             .font(.futura(.caption2, weight: .semibold))
                             .foregroundStyle(PocketColor.journal)
                     }
-                    .contentShape(Rectangle())
+                    .roomToTouch()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(dayHeader(day)). Jump to a date")

@@ -74,6 +74,7 @@ struct SavedPuzzlesSummary: View {
                 .font(.futura(.callout, weight: .bold))
                 .foregroundStyle(PocketColor.practice)
                 .padding(.horizontal, 20)
+                .padding(.vertical, 8)
                 .frame(minHeight: 44)
                 .background(Capsule().fill(PocketColor.surfaceStandard))
                 .contentShape(Capsule())

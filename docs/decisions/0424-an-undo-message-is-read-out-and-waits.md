@@ -7,6 +7,8 @@
 - **Amends:** ADR 0019 — its message goes after four seconds, but with VoiceOver on it stays until it's used, closed or covered (D2 to D4).
   ADR 0125 — a delete waits as long as its message does, and in the song player leaving Red Moon closes the window too, as it did
   everywhere else (D5). ADR 0232 — **D17**: the song map's message, up for six seconds, stays as well.
+- **Amended by:** ADR 0440 (2027-01-02) — **D2**, **D4**: it stays ten seconds for everyone, not four, and goes sooner if it's swiped down, or if
+  something opens over it after the first four. With Switch Control on it waits as it does with VoiceOver. The rest stands.
 - **Relates to:** 0213 (VoiceOver's own pass over the app, still owed) · 0318 D9 (what's done, and what's undone, is saved as it is)
 - **Schema:** none.
 
@@ -63,7 +65,7 @@ That took bad luck in four seconds, and with the message held open it wouldn't. 
 
 ## Not decided here
 
-- **Switch Control, Voice Control and Full Keyboard Access** still get four seconds. They're on the list for the accessibility review
+- **Switch Control, Voice Control and Full Keyboard Access** still get four seconds (ten since 0440, and Switch Control as long as it needs). They're on the list for the accessibility review
   (`docs/backlog.md`), with the other messages that go by themselves.
 
 ## Verification

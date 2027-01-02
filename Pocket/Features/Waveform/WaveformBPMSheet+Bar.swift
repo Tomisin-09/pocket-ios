@@ -53,8 +53,7 @@ struct TempoSheetTransport: View {
                         .foregroundStyle(PocketColor.textSecondary)
                 } else {
                     ToggleChip(isOn: clickOn, tint: PocketColor.activeText) { clickOn.toggle() } content: {
-                        Label("Click", systemImage: "metronome")
-                            .font(.futura(.footnote, weight: .medium))
+                        SwitchChipLabel(title: "Click", symbol: "metronome", isOn: clickOn)
                     }
                 }
             }

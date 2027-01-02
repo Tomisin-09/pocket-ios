@@ -336,6 +336,8 @@ extension BandChordsPage {
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 5)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
             .padding(.horizontal, 14)
             .background(RoundedRectangle(cornerRadius: 12).fill(wash))
@@ -358,6 +360,7 @@ extension BandChordsPage {
         }
         .foregroundStyle(PocketColor.textPrimary)
         .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 48)
         .background(RoundedRectangle(cornerRadius: 12).fill(wash))
         .contentShape(Rectangle())

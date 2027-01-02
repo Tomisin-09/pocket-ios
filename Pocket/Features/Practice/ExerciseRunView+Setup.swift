@@ -117,6 +117,6 @@ struct SaveChangesButton: View {
         }
         .buttonStyle(.plainInSheet)
         .accessibilityLabel(accessibilityLabel)
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .transition(.slides(from: .top))
     }
 }

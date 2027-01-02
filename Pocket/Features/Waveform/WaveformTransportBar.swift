@@ -128,7 +128,7 @@ struct TransportBar: View {
     @ViewBuilder private var rightControls: some View {
         if let loopColor {
             LoopColorStrip(color: loopColor, onDeactivate: onClearLoop)
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+                .transition(.slides(from: .trailing))
         } else if loopOnLeft {
             idleMarkerButton
         } else {
@@ -181,6 +181,7 @@ struct TransportBar: View {
             between
             TransportGlyph(icon: isPlaying ? "pause.fill" : "play.fill",
                            label: isPlaying ? "Pause" : "Play", size: glyphSize, action: onPlayPause)
+                .symbolButton(isPlaying ? "Pause" : "Play", isPlaying ? "pause.fill" : "play.fill")
             between
             skipButton(forward: true)
         }
@@ -257,7 +258,7 @@ private struct TransportControl: View {
                 }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(label)
+        .symbolButton(label, icon)
         .accessibilityAddTraits(isActive ? [.isSelected] : [])
     }
 }
@@ -286,7 +287,7 @@ private struct SnagControl: View {
                 .background(Circle().fill(PocketColor.surfaceStandard))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Snag")
+        .symbolButton("Snag", nil)      // its catch is drawn
         .accessibilityHint("Mark this spot as one that went wrong")
     }
 }
@@ -305,6 +306,7 @@ private struct TransportGlyph: View {
             Image(systemName: icon)
                 .font(.futura(size: size, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .roomToTouch()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -332,6 +334,6 @@ private struct LoopColorStrip: View {
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Deactivate loop")
+        .symbolButton("Deactivate loop", "xmark.circle.fill")
     }
 }

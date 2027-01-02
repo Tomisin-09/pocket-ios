@@ -72,7 +72,7 @@ extension MetronomeView {
                     .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Stop and reset")
+            .symbolButton("Stop and reset", "stop.fill")
         }
     }
 

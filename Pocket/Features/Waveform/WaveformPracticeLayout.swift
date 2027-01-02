@@ -259,12 +259,12 @@ struct PracticeReference: View {
                 LoopSelectionBar(model: model)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.slides(from: .top))
             } else if model.markerSelection.isActive, !loopsOnly {
                 MarkerSelectionBar(model: model)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .transition(.slides(from: .top))
             }
             ScrollView {
                 VStack(spacing: 16) {
@@ -353,8 +353,9 @@ struct SongPlayerBackButton: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(PocketColor.surfaceStandard))
+                .roomToTouch()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Back to library")
+        .symbolButton("Back to library", "chevron.left")
     }
 }

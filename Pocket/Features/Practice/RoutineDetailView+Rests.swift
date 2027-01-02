@@ -42,6 +42,7 @@ extension RoutineDetailView {
         .listRowBackground(PocketColor.background)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Insert rest")
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint("Adds a rest after the last block")
         .accessibilityAction(named: "Place rests between blocks") { beginInsertingRests() }
     }
@@ -106,6 +107,7 @@ extension RoutineDetailView {
         .listRowBackground(PocketColor.background)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(gapLabel(allowed: allowed, nextBlock: nextBlock))
+        .accessibilityAddTraits(.isButton)
     }
 
     private func gapLabel(allowed: Bool, nextBlock: RoutineItem?) -> String {

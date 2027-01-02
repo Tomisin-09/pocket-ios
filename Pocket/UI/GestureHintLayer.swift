@@ -290,7 +290,7 @@ private struct GestureHintTag: View {
                     .font(.futura(size: 11, weight: .semibold))
                     .foregroundStyle(PocketColor.background.opacity(0.85))
                     .frame(width: 32, height: 32)
-                    .contentShape(Rectangle())
+                    .roomToTouch()
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close this tip")

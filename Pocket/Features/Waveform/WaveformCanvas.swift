@@ -44,6 +44,7 @@ struct WaveformView: View {
     /// envelope (`amplitudes`, covering `[0, 1]`).
     let detailBars: WaveformDetailBars?
     let playheadFraction: Double
+    var duration: TimeInterval = 0      // for VoiceOver, which says the playhead's place as a time
     let loop: Loop?
     /// Every saved loop on the song — drawn as lane-stacked coloured lines along the
     /// bottom border so the whole loop library reads against the timeline, not just
@@ -178,9 +179,7 @@ struct WaveformView: View {
             .simultaneousGesture(magnifyGesture)
         }
         .frame(minHeight: height.minimum, maxHeight: height.maximum)
-        .accessibilityElement()
-        .accessibilityLabel("Waveform")
-        .accessibilityHint("Tap to seek, drag to scrub, hold-drag to set a loop, pinch to zoom")
+        .isAPlace(named: "Waveform", at: playheadFraction, of: duration, move: onScrub)
     }
 
     // MARK: Drawing

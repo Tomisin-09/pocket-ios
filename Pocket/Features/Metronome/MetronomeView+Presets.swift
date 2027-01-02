@@ -75,7 +75,7 @@ extension MetronomeView {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plainInSheet)
-            .accessibilityLabel("Unload preset")
+            .symbolButton("Unload preset", "xmark")
         }
         .padding(.leading, 16)
         .frame(minHeight: 44)

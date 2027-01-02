@@ -92,8 +92,7 @@ struct ExerciseDetailSheet: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle("Exercise details")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Exercise details")
             .toolbar {
                 // One or the other. With both in the corner the title has no room to centre, or to finish on a small phone.
                 if hasUnkeptDetails {

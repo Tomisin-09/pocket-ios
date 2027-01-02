@@ -24,15 +24,14 @@ final class MetronomeChordsUITests: UITestCase {
     @MainActor
     func reveal(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
         let hint = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Tap a bar'")).firstMatch
-        for _ in 0..<8 where !inReach(control, in: app) {
-            guard hint.exists else { break }
+        return until(inReach(control, in: app), atMost: 8) {
+            guard hint.exists else { return }
             let window = app.windows.firstMatch, height = window.frame.height
             let isAbove = control.exists && control.frame.midY < height / 2
             let start = window.coordinate(withNormalizedOffset: .zero)
                 .withOffset(CGVector(dx: hint.frame.minX - 10, dy: height * (isAbove ? 0.45 : 0.75)))
             start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: isAbove ? 240 : -240)))
         }
-        return inReach(control, in: app)
     }
 
     @MainActor

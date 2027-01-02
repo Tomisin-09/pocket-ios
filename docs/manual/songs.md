@@ -314,7 +314,7 @@ yours to change: changing it, or the piece it came from, leaves the other as it 
 stay the same, use **Repeats** or **Same as** instead.
 
 After you make a loop or copy a piece, **Undo** at the bottom of the map takes back what was just made,
-and only that. It goes after a few seconds, or as soon as you do something else.
+and only that. It goes after ten seconds, when you swipe it down, or as soon as you do something else.
 
 For as long as a copy is just as the map made it, its hold menu has more. **Shift a beat earlier** and
 **Shift a beat later** move every note in it by a beat, when the song has bars, with an **Undo**. **Remove

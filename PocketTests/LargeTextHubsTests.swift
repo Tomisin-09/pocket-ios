@@ -18,7 +18,9 @@ final class LargeTextHubsTests: XCTestCase {
         for (place, section) in ToolkitSection.allCases.enumerated() {
             let info = section.info, count = counts[place % counts.count]
             let row = ToolkitSectionRow(icon: info.icon, title: info.title, subtitle: info.subtitle, trailing: count)
-            try assertWholeInLargeText(row, says: [info.subtitle, count, info.title], info.title)
+            try assertWholeInLargeText(row, says: [info.subtitle, count, info.title], info.title, margin: 20)
+            // And inside the page on a phone with its display zoomed, at the very largest.
+            XCTAssertLessThanOrEqual(width(of: row, in: 280, text: .accessibility5), 280.5, info.title)
         }
     }
 

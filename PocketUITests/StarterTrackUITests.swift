@@ -36,7 +36,7 @@ final class StarterTrackUITests: UITestCase {
         // An `Other`, not a button — see `ManualPlayerShots.testCarryTempo`. Full speed on open, so
         // the readout is the stored tempo itself: 83, not 0219's 104.
         XCTAssertTrue(app.descendants(matching: .any)["83 beats per minute"].exists)
-        XCTAssertTrue(app.buttons["Hide gridlines"].exists, "Grid lines should be on when it opens")
+        XCTAssertTrue(app.buttons["Grid"].isSelected, "Grid lines should be on when it opens")
         // Still no loop: making the first one is the player's job (ADR 0219 D1, kept by 0220). Asked
         // of the panel's own empty state, and before the panel is folded away below — once it is,
         // an absent loop row would prove nothing.

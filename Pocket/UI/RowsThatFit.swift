@@ -120,6 +120,20 @@ struct NameAndInfo<Name: View, Info: View>: View {
     }
 }
 
+/// A name of measured words, for a switch's row (ADR 0440 D7). Asked how big it would like to be, `WholeWords` says as wide as its
+/// longest word, and so as tall as a line for each of them. iOS 26 makes a switch's row that tall: *Feel the song as you drag* had
+/// four empty lines under it. This says what a `Text` does, all of it on one line, and given a width it's the name it always was.
+struct LikesOneLine: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let asked = proposal.width == nil ? ProposedViewSize(width: .infinity, height: proposal.height) : proposal
+        return subviews.first?.sizeThatFits(asked) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}
+
 /// **A symbol, a title, and the line under it** in a row of a list (ADR 0440 D7). At the accessibility text sizes the symbol is written
 /// into the title's line, as a `HubRow` has it, and the line under has the whole row. A `Label` writes its words round its symbol
 /// there, so the second line began under the title and went on under the symbol.

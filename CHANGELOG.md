@@ -25,6 +25,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 ## [Unreleased]
 
 ### Added
+- **Feel the song** (ADR 0441). Two haptics, both off until you turn them on in Settings ▸ Sound & feel. **Feel each bar** taps on the
+  first beat of every bar as a song plays, so you can keep your place with your eyes on the neck; the song needs its tempo and its 1.
+  **Feel the song as you drag** ticks for each marker, loop, bar and beat you drag over. Free, and for iPhones: an iPad has no haptics,
+  and no longer shows the switch for them.
 - **A plainer font, if you'd rather** (ADR 0440). **Plain font**, in **Settings** under **Appearance**, writes everything in the font iOS uses
   in place of Red Moon's own. The widgets and **Save to Red Moon** change with it.
 - **Red Moon on the iPad** (ADRs 0382, 0413). A sidebar holds every place in the app, beside what you're doing when the iPad is on its
@@ -492,15 +496,39 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   still, with clearer outlines, frets and strings, and bar lines. The app used to ignore it.
 - **Bold Text works** (ADR 0440). Turn it on in the same place in iOS and every word in the app is heavier. It used to reach only the numbers.
 - **Large text keeps its words whole** (ADR 0440). Home's tiles go one to a row once a name would break (*Metron / ome*, at 235% on an iPhone
-  SE), and so do this week's numbers. **Start today's session** lets go of its symbols before it breaks a word. In Settings, and in the
+  SE), and so do this week's numbers. **Start today's session** lets go of its sparkles before it breaks a word. In Settings, and in the
   details of a song, a loop or an exercise, a row's value goes under its title and isn't cut. Labels wider than the screen wrap.
 - **The rest of the app at large text** (ADR 0440): the Library, Practice, the Journal, the Practice log, takes, goals, routines, references, the
   Toolkit and the Metronome's settings. Names, notes and times are whole, rows go to one column when they have to, and a ramp's tempo is no
   longer cut to *1…*. What a menu chose is under its name, where it was cut to *N…t*, and the chord picker has as few shapes to a row as their
   words need. A word too long for the whole screen has a hyphen where it's broken, as in iOS's own apps. The Journal's month and day
   used to be drawn over the entries under them, and the Library's letters over the songs.
+- **The last lines large text cut are whole** (ADR 0440): the message with **Undo**, which is a card there with **Undo** under it, a routine's list
+  beside a run on an iPad, a block's tempos once it's done, the sessions you haven't saved yet, the chords under a drill's neck, what the line-up
+  sheets say of each thing in them, and the Metronome's time and feel.
 - **Build a session** says how long each length comes to on a line of its own. In the three choices the middle one was cut, *Focused · ~2…*.
 - **A kind of exercise says its whole name** on Practice, at every text size. *Chords & Strum* was cut.
+- **Small buttons are easier to tap** (ADR 0440). An **ⓘ**, a **✕**, an arrow or a **−** and **+** now answers a finger anywhere in the space Apple
+  asks for round a button, and so do **Undo**, **Loop controls**, **Set the 1**, the headings of **Loops** and **Markers**, and a day in the Journal.
+  They're drawn the size they were. Where two sat closer than that, each has the room up to the other. With iOS's Button Shapes on, a button that's
+  only words is underlined.
+- **VoiceOver's two-finger double tap plays and pauses** (ADR 0440) from anywhere but the bar at the top of the screen: a song, a take, the
+  metronome, and an exercise, a loop or a song you're practising. It started whatever had played last, which could be another app's music.
+- **VoiceOver and Voice Control say more, and take the words you can see** (ADR 0440). *Mastery* is one control you swipe up and down on, in
+  place of five dots with no state. Each block in a routine says its own name, and so does a snag. A place in a song is said as a time, and a
+  swipe moves it by five seconds. A take can be trimmed without dragging, and the arrows in an exercise's shape say what they change. Voice
+  Control takes *Write a note*, *Practice now*, *Play along* and *Half speed* as they're written. An entry in the Journal is four things to
+  VoiceOver where it was six. An arrow is said as a word, *90 to 120*, the large words at the top of a page are a heading, and a picture that
+  only decorates isn't read.
+- **Nothing is in iOS's blue any more** (ADR 0440): it's hard to read on cream. On iOS 17 and 18 the buttons at the top of a page are the title's
+  colour, as iOS 26 has them. The last eight in Settings, **Prepare a copy** and **Privacy Policy** among them, and **Adjust range on waveform** in
+  a loop's sheet are Red Moon's terracotta.
+- **With Smart Invert on, pictures keep their own colours** (ADR 0440): a photo in a reference, the app icons, and Red Moon's moon and name.
+- **In large text, hold a small symbol to see it large** (ADR 0440), with its name, as iOS's own bars do it.
+- **Undo waits longer** (ADR 0440): ten seconds, where it was four, or six on a song's map. Swipe the message down to send it sooner. With
+  Switch Control on it waits until you've finished with it, as it does with VoiceOver.
+- **With Reduce Motion on, nothing slides in** (ADR 0440). Messages and bars fade.
+- **Follow, Grid, Bars and Click have a tick while they're on** (ADR 0440), where only their colour said so.
 - **The small print in lists is easier to read in light mode** (ADR 0440): the titles and notes of each section, and the values on the right.
 - **Another scale, root or layout opens on its most common shape** (ADR 0429). Change one in **Edit shape**, or while you're making an
   exercise, and the run goes to the shape most players learn first, as a new exercise does. It used to keep the shape's number, which is
@@ -801,6 +829,11 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **With larger text, the strings' names beside a playing board no longer run into each other.**
 - **At the largest text sizes, a puzzle on its side keeps Show the rest clear of the count**, and *Fretboard* is no longer broken in two
   beside *From an earlier round*.
+- **The Template row of an exercise is a row again on iOS 26.** It was a card 152 points tall.
+- **A sheet's title isn't cut between its buttons.** *Send this routine* was *Send this rout…* on an iPhone SE. It goes on two lines there.
+  So does the name of an exercise, a loop or a take at the top of its page, and **Save to Red Moon** in the share sheet.
+- **The calendar behind *Jump to…* in the Journal shows every day in large text.** At the largest size the 10th onwards were all *…*. The page
+  scrolls too: on an iPhone SE a month of six weeks was cut at the bottom at any size.
 - **A custom chord's page scrolls** once it's taller than the screen, as it is with larger text, and under a chord with a name on the
   smallest iPhone (ADR 0433). Before, what didn't fit was out of reach.
 - **Scrolling a sheet no longer presses the button your finger started on** (ADR 0432). On an iPhone, a scroll that began on a chord in

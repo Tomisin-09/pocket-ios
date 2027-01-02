@@ -58,8 +58,6 @@ struct SpeedBar: View {
     /// Custom numeric entry (ADR 0124) — the slider can't land on an exact 0.85× at this width.
     @State private var enteringSpeed = false
 
-    private let presets: [Double] = [0.25, 0.50, 0.75]
-
     var body: some View {
         VStack(spacing: 6) {
             // Readout + slider share one row to keep this (the heaviest fixed
@@ -95,19 +93,9 @@ struct SpeedBar: View {
             if let commandLine { commandLineRow(commandLine) }
 
             if !compact {
-                HStack(spacing: 8) {
-                    ForEach(presets, id: \.self) { value in
-                        PresetPill(label: String(format: "%.2f×", value),
-                                   isSelected: abs(speed - value) < 0.001) {
-                            onUserAdjust()
-                            speed = value
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    PresetPill(label: "Reset", isSelected: abs(speed - 1.0) < 0.001) {
-                        onUserAdjust()
-                        speed = 1.0
-                    }
+                SpeedPresets(speed: speed) { chosen in
+                    onUserAdjust()
+                    speed = chosen
                 }
             }
         }
@@ -198,6 +186,7 @@ struct SpeedBar: View {
             Text(String(format: "%.2f×", speed))
                 .font(.pocketMono(.title3))
                 .foregroundStyle(PocketColor.textPrimary)
+                .wordsToTap()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Playback speed \(String(format: "%.2f", speed)) times")
@@ -232,8 +221,10 @@ struct SpeedBar: View {
         .gestureHintTarget(.bpm)    // ADR 0244
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(bpm) beats per minute")
-        .accessibilityHint("Long press to take this tempo to the metronome or into a new exercise")
-        .accessibilityAction(named: "Carry this tempo") {
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Takes this tempo to the metronome or into a new exercise")
+        .accessibilityInputLabels(["\(bpm) BPM", "\(bpm)"])
+        .accessibilityAction {
             AppSettings.retireGestureHint(.bpm)
             onCarryTempo(bpm)
         }
@@ -263,7 +254,7 @@ private struct RepeatToggle: View {
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)
-        .accessibilityLabel("Repeat the song")
+        .symbolButton("Repeat the song", "repeat.1")
         .accessibilityValue(isOn ? "On" : "Off")
         .accessibilityHint(isEnabled ? "Plays the song again instead of stopping at the end"
                                      : "Unavailable while a loop is armed — the loop already repeats")
@@ -368,31 +359,4 @@ private struct MetronomeControl: View {
         if mode == .needsDownbeat { return PocketColor.textSecondary }
         return isOn ? PocketColor.background : PocketColor.waveformAccent
     }
-}
-
-private struct PresetPill: View {
-    let label: String
-    let isSelected: Bool
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 0) {
-                end
-                Text(label)
-                    .font(.pocketMono(.caption))
-                    .lineLimit(1)
-                    .fixedSize()
-                end
-            }
-            .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textPrimary)
-            .padding(.vertical, 4)
-            .background(
-                Capsule().fill(isSelected ? PocketColor.activeText : PocketColor.surfaceStandard)
-            )
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Ten points, and fewer before the four of them are wider than the bar (ADR 0438).
-    private var end: some View { Spacer(minLength: 6).frame(maxWidth: 10) }
 }

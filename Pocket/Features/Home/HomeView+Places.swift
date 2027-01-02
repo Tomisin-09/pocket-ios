@@ -49,6 +49,7 @@ extension HomeView {
                     .resizable()
                     .scaledToFit()
                     .frame(height: 22)
+                    .accessibilityIgnoresInvertColors()
                     .accessibilityLabel("Red Moon")
             }
         }

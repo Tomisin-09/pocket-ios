@@ -44,8 +44,7 @@ struct LoopBulkEditSheet: View {
                 }
                 tagsSection
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle(title)
             // After the first frame, not during presentation — see `tagPool`.
             .task { tagPool = LibraryPools.loopTags(in: modelContext) }
             .toolbar {

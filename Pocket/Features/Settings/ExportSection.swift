@@ -71,7 +71,7 @@ struct ExportSection: View {
     private var action: some View {
         switch phase {
         case .idle, .failed:
-            Button("Prepare a copy") { Task { await prepare() } }
+            Button("Prepare a copy") { Task { await prepare() } }.tint(PocketColor.practice)
         case .preparing:
             HStack(spacing: 10) {
                 ProgressView()
@@ -84,6 +84,7 @@ struct ExportSection: View {
                         .foregroundStyle(PocketColor.textSecondary)
                 }
             }
+            .tint(PocketColor.practice)
         }
     }
 

@@ -170,6 +170,7 @@ struct RecapPicture: View {
                 .fill(PocketColor.surfaceStandard)
                 .frame(height: 1)
             HStack(alignment: .firstTextBaseline) {
+                // swiftlint:disable:next fixed_size_words - a picture to share
                 Text(PracticeLog.HoursFigure(seconds: summary.seconds).text)
                     .font(.system(size: 18, design: .monospaced))
                     .foregroundStyle(PocketColor.textPrimary)

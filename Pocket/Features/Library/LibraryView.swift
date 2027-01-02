@@ -335,13 +335,14 @@ private struct NoMatchesState: View {
             Image(systemName: "line.3.horizontal.decrease.circle")
                 .font(.futura(size: 40))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text(collectionCount > 1 ? "No songs in these collections"
                                      : "No songs in this collection")
                 .font(.futura(.headline))
                 .foregroundStyle(PocketColor.textPrimary)
-            Button("Clear filter", action: onClear)
-                .font(.futura(.subheadline))
-                .foregroundStyle(PocketColor.activeText)
+            Button(action: onClear) {
+                Text("Clear filter").font(.futura(.subheadline)).foregroundStyle(PocketColor.activeText).roomToTouch()
+            }
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -360,6 +361,7 @@ private struct LibraryEmptyState: View {
             Image(systemName: "music.note.list")
                 .font(.futura(size: 44))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text("No songs yet")
                 .font(.futura(.title3, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
@@ -376,18 +378,19 @@ private struct LibraryEmptyState: View {
                 .background(PocketColor.active.opacity(0.18), in: .rect(cornerRadius: 12))
                 .foregroundStyle(PocketColor.activeText)
 
-                Button("Try the demo", action: onTryDemo)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .disabled(addingDemo)
-                    // Beside the label, not in it, so the button keeps its name and its place: a frame of no width on
-                    // its trailing edge, the spinner hanging out of it 8 pt along. (An alignment guide drew it on the "o".)
-                    .overlay(alignment: .trailing) {
-                        if addingDemo {
-                            ProgressView().controlSize(.small).padding(.leading, 8).fixedSize()
-                                .frame(width: 0, alignment: .leading)
-                        }
+                Button(action: onTryDemo) {
+                    Text("Try the demo").font(.futura(.subheadline)).foregroundStyle(PocketColor.textSecondary)
+                        .roomToTouch()
+                }
+                .disabled(addingDemo)
+                // Beside the label, not in it, so the button keeps its name and its place: a frame of no width on
+                // its trailing edge, the spinner hanging out of it 8 pt along. (An alignment guide drew it on the "o".)
+                .overlay(alignment: .trailing) {
+                    if addingDemo {
+                        ProgressView().controlSize(.small).padding(.leading, 8).fixedSize()
+                            .frame(width: 0, alignment: .leading)
                     }
+                }
             }
             .padding(.top, 4)
         }

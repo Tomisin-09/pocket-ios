@@ -185,10 +185,10 @@ private struct LoopRow: View {
             if !isSelecting {
                 HStack(spacing: compact ? -6 : 10) {
                     AdjustRangeButton(action: onAdjustRange)
-                        .accessibilityLabel("Adjust range for \(loop.name)")
+                        .symbolButton("Adjust range for \(loop.name)", "slider.horizontal.below.rectangle")
                     AutomatorButton(isOn: loop.automatorEnabled, action: onAutomator)
-                        .accessibilityLabel(loop.automatorEnabled
-                                            ? "Automator on for \(loop.name)" : "Set up automator for \(loop.name)")
+                        .symbolButton(loop.automatorEnabled ? "Automator on for \(loop.name)"
+                                                            : "Set up automator for \(loop.name)", nil)
                 }
             }
         }

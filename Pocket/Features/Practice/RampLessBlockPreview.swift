@@ -127,7 +127,7 @@ struct RampLessBlockLengthControl: View {
             .tint(tint)
             .accessibilityHint("Run this block with no planned length")
 
-            Text(minutes.map {
+            Text.saying(minutes.map {
                 "Runs ~\($0) min in this session, then moves on at the end of a loop — "
                 + "you can finish sooner with Done."
             } ?? "Runs until you tap Done. The session's length won't count it.")

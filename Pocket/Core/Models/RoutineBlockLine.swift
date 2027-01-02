@@ -25,6 +25,13 @@ struct RoutineBlockLine: Equatable, Identifiable {
 
     /// Whether it says how many times it runs (ADR 0076): only a block that plays, and only more than once.
     var repeats: Bool { kind == .unit && reps > 1 }
+
+    /// What VoiceOver says for its row: the name, the line under it, and what its badges show. The editor says the repeats
+    /// itself, as what its button sets.
+    func spoken(sayingRepeats: Bool = true) -> String {
+        [title, detail, sayingRepeats && repeats ? "Repeats \(reps) times" : nil, recordsTake ? "Records a take" : nil]
+            .compactMap { $0 }.joined(separator: ". ")
+    }
 }
 
 @MainActor

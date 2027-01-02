@@ -47,6 +47,7 @@ struct JournalPreviewSection: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("New journal entry")
+            .accessibilityInputLabels(["New entry"])
         }
     }
 
@@ -96,7 +97,7 @@ private struct JournalPreviewRow: View {
                 Text(entry.text)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1, then: 3)
                 Text(entry.createdAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.pocketMono(.caption2))
                     .foregroundStyle(PocketColor.textSecondary)

@@ -81,6 +81,16 @@ final class LargeTextRowsTests: XCTestCase {
 
     // MARK: - The Practice log
 
+    /// Every day of a month, and the month's name. At 312% the days from the 10th on were *…*, and the name was *Septem / ber*.
+    func testAMonthsDaysAreAllThere() throws {
+        let calendar = Calendar(identifier: .gregorian)
+        let first = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 9, day: 1)))
+        let days = (0..<30).compactMap { calendar.date(byAdding: .day, value: $0, to: first) }
+        let grid = JournalMonthGrid(daysWithEntries: Set(days), month: .constant(first), onPick: { _ in },
+                                    calendar: calendar)
+        try assertWholeInLargeText(grid, says: ["September 2026"] + (1...30).map(String.init), "September", margin: 0)
+    }
+
     func testTheLogsFiguresAreWhole() throws {
         let figures = PracticeLogFigures {
             PracticeLogFigure("106", "hours")
@@ -101,7 +111,7 @@ final class LargeTextRowsTests: XCTestCase {
         for (title, shown) in [("September", week), ("December 2026", back)] {
             let position = PracticeLogPages.Position(starts: [back, week], position: shown)
             let header = PeriodHeader(title: title, unit: "week", position: position, returnLabel: "This week") { _ in }
-            try assertWholeInLargeText(header, says: [title] + (shown == week ? [] : ["This week"]), title)
+            try assertWholeInLargeText(header, says: [title] + (shown == week ? [] : ["This week"]), title, margin: 20)
         }
     }
 
@@ -158,6 +168,17 @@ final class LargeTextRowsTests: XCTestCase {
             let page = screen.read()
             XCTAssertEqual(page.cut, 0, "\(text)")
             XCTAssertEqual(page.broken(saying: names), [], "\(text)")
+        }
+    }
+
+    /// On iOS 26 a switch's row is as tall as its name would like to be. At a line for each of its words, *Feel the song as you
+    /// drag* had four empty ones under it.
+    func testASettingsNameWouldLikeToBeOnOneLine() {
+        func likes(_ title: String, _ text: DynamicTypeSize) -> CGFloat {
+            height(of: FieldInfoLabel(title: title, info: "What it does.").fixedSize(), width: 9_999, text: text)
+        }
+        for text in DynamicTypeSize.allCases {
+            XCTAssertEqual(likes("Feel the song as you drag", text), likes("Haptics", text), accuracy: 0.5, "\(text)")
         }
     }
 

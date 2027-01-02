@@ -284,6 +284,7 @@ extension ChordPickerSheet {
         HStack(spacing: 9) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             TextField("Search chords…", text: $query)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
@@ -293,6 +294,7 @@ extension ChordPickerSheet {
                 Button { query = "" } label: {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(PocketColor.textSecondary)
+                        .roomToTouch()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")

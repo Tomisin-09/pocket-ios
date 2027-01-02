@@ -93,8 +93,7 @@ struct CustomChordSheet: View {
             }
             .scrollsPastItsButtons()
             .scrollBounceBehavior(.basedOnSize)
-            .navigationTitle("Custom chord")
-            .navigationBarTitleDisplayMode(.inline)
+            .sheetTitle("Custom chord")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     LeaveButton("Cancel", unsaved: hasUnkeptShape, losing: LeaveWarning.new("chord")) { dismiss() }
@@ -173,6 +172,7 @@ struct CustomChordSheet: View {
             }
             .font(.futura(.caption, weight: .semibold))
             .foregroundStyle(PocketColor.practice)
+            .roomToTouch()
         }
         .accessibilityLabel("Display options: labels \(labelMode.pickerLabel)")
     }

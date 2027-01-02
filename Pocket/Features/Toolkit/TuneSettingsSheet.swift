@@ -177,7 +177,7 @@ struct TuneSettingsSheet: View {
         }
         .buttonStyle(.plainInSheet)
         .disabled(!enabled)
-        .accessibilityLabel(label)
+        .symbolButton(label, symbol)
     }
 
     // MARK: - Chime

@@ -71,6 +71,7 @@ struct AddRoutineUnitRow: View {
                 .font(.futura(.title3))
                 .foregroundStyle(player?.isUnavailable == true
                                  ? PocketColor.textSecondary.opacity(0.4) : PocketColor.practice)
+                .roomToTouch()
         }
         .buttonStyle(.borderless)
         .disabled(player?.isUnavailable == true)

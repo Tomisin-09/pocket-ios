@@ -282,13 +282,13 @@ final class NameTheNotesUITests: UITestCase {
         // runs down the Form's left margin, outside every card: down the middle it starts on Count the notes'
         // tap pad, which takes it as a tap, and the Form never moves.
         let original = app.buttons["listening.key.original"]
-        for _ in 0..<8 where !inReach(original, in: app) {
+        let isInReach = until(inReach(original, in: app), atMost: 8) {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.3))
                 .press(forDuration: 0.05,
                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.8)),
                        withVelocity: .default, thenHoldForDuration: 0.3)
         }
-        XCTAssertTrue(inReach(original, in: app), "no Original key while shifted")
+        XCTAssertTrue(isInReach, "no Original key while shifted")
         original.tap()
         XCTAssertTrue(waitForLabel("G minor, as recorded", on: line), "Original key didn't go back: \(line.label)")
         XCTAssertFalse(app.descendants(matching: .any)["count.saved.hidden"].exists, "the names should be back")

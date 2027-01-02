@@ -54,4 +54,12 @@ final class LoopProgressFormatTests: XCTestCase {
                        LoopProgressFormat.bpmLabel(96, notesPerBeat: 4))
         XCTAssertEqual(LoopProgressFormat.bpmLabel(nil, movedTo: nil), "not yet measured")
     }
+
+    /// VoiceOver says *right arrow* for one and nothing at all for the other.
+    func testAMoveAndADashAreSaidInWords() {
+        XCTAssertEqual(LoopProgressFormat.spoken("85% → 90%"), "85% to 90%")
+        XCTAssertEqual(LoopProgressFormat.spoken("96 → 102 BPM · 16ths"), "96 to 102 BPM · 16ths")
+        XCTAssertEqual(LoopProgressFormat.spoken(LoopProgressFormat.percentLabel(nil)), "not yet measured")
+        XCTAssertEqual(LoopProgressFormat.spoken("75%"), "75%")
+    }
 }

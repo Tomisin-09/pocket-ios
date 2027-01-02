@@ -213,13 +213,14 @@ extension JournalTabView {
     /// actually reach.
     func jumpSheet(days: [Date]) -> some View {
         NavigationStack {
-            VStack(spacing: 0) {
+            // A month of six weeks is longer than half of a small iPhone, and any month is in large text.
+            ScrollView {
                 JournalMonthGrid(daysWithEntries: Set(days),
                                  month: $jumpMonth,
                                  onPick: { day in jump(to: day, in: days) })
-                    .padding(.top, 8)
-                Spacer(minLength: 0)
+                    .padding(.vertical, 8)
             }
+            .scrollsPastItsButtons()
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Jump to")
             .navigationBarTitleDisplayMode(.inline)
@@ -233,7 +234,7 @@ extension JournalTabView {
                 // to be confirmed because it would happily rest on a day the feed could not reach.
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 
     /// Open the jump sheet on a month the journal actually reaches.

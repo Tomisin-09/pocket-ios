@@ -25,7 +25,7 @@ struct PracticePhaseRow<Controls: View>: View {
                 Button(action: onTap) { heading }
                     .buttonStyle(.plainInSheet)
                     .disabled(!isOn)
-                    .accessibilityLabel("\(phase.title), \(summary)")
+                    .accessibilityLabel("\(phase.title), \(SpokenWords.said(summary))")
                     .accessibilityHint(isOn ? (isOpen ? "Close" : "Open to adjust") : "")
                 if let isOnBinding {
                     Toggle(phase.title, isOn: isOnBinding)

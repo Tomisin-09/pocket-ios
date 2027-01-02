@@ -197,8 +197,7 @@ struct ConfigureExerciseForm: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .readableRows()
-        .navigationTitle("New \(template.displayName.lowercased())")
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle("New \(template.displayName.lowercased())")
         .onChange(of: suggestedName) { old, new in
             name = SuggestedExerciseName.follow(name, from: old, to: new)
         }

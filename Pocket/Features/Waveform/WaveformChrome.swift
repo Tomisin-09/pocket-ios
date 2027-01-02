@@ -57,7 +57,7 @@ struct CollapsiblePanel<Content: View>: View {
                 .foregroundStyle(PocketColor.textSecondary)
                 .rotationEffect(.degrees(expanded ? 90 : 0))
         }
-        .contentShape(Rectangle())
+        .roomToTouch()
         .onTapGesture {
             withAnimation(.easeInOut(duration: 0.2)) { expanded.toggle() }
         }
@@ -75,9 +75,10 @@ struct CollapsiblePanel<Content: View>: View {
         }
         .gestureHintTarget(.panelHeader, when: hintsSelection && onBeginSelection != nil, scrolls: true)
         .accessibilityElement(children: .combine)
+        .contentShape(.accessibility, RoomToTouch())
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(title), \(expanded ? "expanded" : "collapsed")")
-        .accessibilityHint("Double-tap to \(expanded ? "collapse" : "expand")")
+        .accessibilityHint(expanded ? "Closes the list" : "Opens the list")
         // VoiceOver can't long-press, so the mode needs a spoken way in — expanding the
         // same way the hold does, or it pins a selection bar over hidden rows.
         .accessibilityAction(named: "Select") {
@@ -147,6 +148,8 @@ struct AudioUnavailableNotice: View {
     /// Leaves the practice screen, so a broken song is a detour rather than a dead end.
     let onLeave: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     /// The two endings for a song that had audio are identical on purpose — the repair and what survives
     /// it don't depend on how the audio went missing, and only the cause does. A song that never had any
     /// here isn't finding it *again* (ADR 0355 D4).
@@ -173,50 +176,61 @@ struct AudioUnavailableNotice: View {
             // interruption, and should not read as different weights of problem.
             Color.black.opacity(0.55).ignoresSafeArea()
 
-            VStack(spacing: 14) {
-                VStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.futura(.title))
-                        .foregroundStyle(PocketColor.dangerText)
-                    Text("This song's audio is missing")
-                        .font(.futura(.headline))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .multilineTextAlignment(.center)
-                    // Names the actual cause rather than only the symptom: this is a broken link,
-                    // not a corrupt song, so relinking is a real fix rather than a shrug — and which
-                    // cause it names now depends on which one is true (ADR 0182).
-                    Text(explanation)
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                        .multilineTextAlignment(.center)
-                }
-                // Combined as one label so VoiceOver reads the problem in a breath; the
-                // buttons stay separate elements, or neither way out would be reachable.
-                .accessibilityElement(children: .combine)
-
-                VStack(spacing: 10) {
-                    Button(action: onRelink) {
-                        Text("Find the file").pocketRunButton
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Choose this song's audio file again, keeping its loops")
-
-                    Button(action: onLeave) {
-                        Text("Not now")
-                            .font(.futura(.subheadline, weight: .medium))
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Leaves practice and returns to the previous screen")
-                }
+            // In large text the words alone are taller than a small iPhone, and both ways out are under them.
+            ViewThatFits(in: .vertical) {
+                notice
+                ScrollView { notice.padding(.vertical, 16) }
             }
-            .padding(24)
-            .background(noticeCard)
-            .padding(.horizontal, 32)
         }
-        // Swallow taps meant for the dead transport underneath.
+        // Swallow taps meant for the dead transport underneath, and keep VoiceOver from it too.
         .contentShape(Rectangle())
         .onTapGesture { }
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var notice: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.futura(.title))
+                    .foregroundStyle(PocketColor.dangerText)
+                Text("This song's audio is missing")
+                    .font(.futura(.headline))
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .multilineTextAlignment(.center)
+                // Names the actual cause rather than only the symptom: this is a broken link,
+                // not a corrupt song, so relinking is a real fix rather than a shrug — and which
+                // cause it names now depends on which one is true (ADR 0182).
+                Text(explanation)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            // Combined as one label so VoiceOver reads the problem in a breath; the
+            // buttons stay separate elements, or neither way out would be reachable.
+            .accessibilityElement(children: .combine)
+
+            VStack(spacing: 10) {
+                Button(action: onRelink) {
+                    Text("Find the file").pocketRunButton
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Choose this song's audio file again, keeping its loops")
+
+                Button(action: onLeave) {
+                    Text("Not now")
+                        .font(.futura(.subheadline, weight: .medium))
+                        .foregroundStyle(PocketColor.textSecondary)
+                        .wordsToTap()
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Leaves practice and returns to the previous screen")
+            }
+        }
+        .padding(typeSize.isAccessibilitySize ? 16 : 24)
+        .background(noticeCard)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? 12 : 32)
     }
 }
 

@@ -123,10 +123,17 @@ struct ToolkitSectionRow: View {
 
     private var inAColumn: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 14) {
-                symbol
-                Spacer(minLength: 8)
-                count
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 14) {
+                    symbol
+                    Spacer(minLength: 8)
+                    count
+                }
+                // At the largest text, on a phone with its display zoomed.
+                VStack(alignment: .leading, spacing: 10) {
+                    symbol
+                    count
+                }
             }
             words
         }

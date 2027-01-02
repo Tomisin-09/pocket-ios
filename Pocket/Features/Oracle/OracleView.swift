@@ -80,6 +80,7 @@ struct OracleView: View {
             Image(systemName: "moon.stars.fill")
                 .font(.futura(.largeTitle))
                 .foregroundStyle(PocketColor.oracle)
+                .accessibilityHidden(true)
             Text(OracleCopy.subtitle)
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)

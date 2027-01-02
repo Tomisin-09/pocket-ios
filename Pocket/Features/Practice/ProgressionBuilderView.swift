@@ -70,8 +70,7 @@ struct ProgressionBuilderView: View {
             }
         }
         .readableRows()
-        .navigationTitle(progression == nil ? "New progression" : "Edit progression")
-        .navigationBarTitleDisplayMode(.inline)
+        .sheetTitle(progression == nil ? "New progression" : "Edit progression")
         .toolbar {
             if showsCancel {
                 ToolbarItem(placement: .cancellationAction) {
@@ -165,9 +164,8 @@ struct ProgressionBuilderView: View {
                     in: 1...ProgressionDraft.maxBars)
                 .labelsHidden()
                 .accessibilityLabel("\(name), bars")
-            VStack(spacing: 2) {
-                nudge(index: index, by: -1, systemImage: "chevron.up", label: "Move \(name) up")
-                nudge(index: index, by: 1, systemImage: "chevron.down", label: "Move \(name) down")
+            MoveArrows(name: name, canMoveUp: index > 0, canMoveDown: index < draft.steps.count - 1) {
+                draft.move(at: index, by: $0)
             }
             Button(role: .destructive) {
                 draft.remove(at: index)
@@ -177,19 +175,6 @@ struct ProgressionBuilderView: View {
             .buttonStyle(.borderless)
             .accessibilityLabel("Remove \(name)")
         }
-    }
-
-    private func nudge(index: Int, by offset: Int, systemImage: String, label: String) -> some View {
-        Button {
-            draft.move(at: index, by: offset)
-        } label: {
-            Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
-                .frame(width: 26, height: 16)
-        }
-        .buttonStyle(.borderless)
-        .disabled(!draft.steps.indices.contains(index + offset))
-        .accessibilityLabel(label)
     }
 
     private var inKeySection: some View {

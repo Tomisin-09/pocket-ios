@@ -75,6 +75,7 @@ struct HomeSidebar: View {
             .padding(.horizontal, 10)
             .padding(.top, 6)
             .padding(.bottom, 10)
+            .accessibilityIgnoresInvertColors()
             .accessibilityHidden(true)
     }
 

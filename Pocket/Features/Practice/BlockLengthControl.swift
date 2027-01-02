@@ -45,7 +45,7 @@ struct BlockLengthControl: View {
             .accessibilityHint("Ignore the minutes this session allotted this block")
 
             if differs {
-                Text("Runs ~\(runMinutes) min in this session · your saved setting is ~\(authoredMinutes) min.")
+                Text.saying("Runs ~\(runMinutes) min in this session · your saved setting is ~\(authoredMinutes) min.")
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -173,6 +173,6 @@ struct QuizStepperRow: View {
         }
         .buttonStyle(.plainInSheet)
         .disabled(!enabled)
-        .accessibilityLabel(spoken)
+        .symbolButton(spoken, symbol)
     }
 }

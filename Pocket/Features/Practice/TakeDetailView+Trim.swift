@@ -30,6 +30,8 @@ extension TakeDetailView {
             Text("Drag the handles to set what to keep. Play to hear just that part.")
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityLabel("Move the start and the end, on the strip, to set what to keep. "
+                                    + "Play to hear just that part.")
             LineEnds(spacing: 12) {
                 Button("Cancel") { cancelTrim() }
                     .buttonStyle(.borderedInSheet)

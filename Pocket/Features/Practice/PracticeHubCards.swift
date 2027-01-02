@@ -33,6 +33,7 @@ struct ShelfHeader<Destination: View>: View {
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(linkAccessibilityLabel)
+            .accessibilityInputLabels([linkText, linkAccessibilityLabel])   // Voice Control takes what's written
         }
         .padding(.horizontal, 16)
     }
@@ -156,7 +157,7 @@ struct RoutineShelfCard<Destination: View>: View {
                         .font(.futura(.body))
                         .foregroundStyle(PocketColor.textPrimary)
                         .lineLimitUntilLarge(1)
-                    Text(summary)
+                    Text.saying(summary)
                         .font(.futura(.caption))
                         .foregroundStyle(PocketColor.practice)
                         .lineLimitUntilLarge(1)

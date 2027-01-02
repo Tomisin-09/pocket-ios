@@ -61,7 +61,10 @@ final class LargeTextLibrariesTests: XCTestCase {
     /// What kind of exercise it is, beside the word *Template* or under it. At 235% it was *Strum / ming*.
     func testAnExercisesKindIsWhole() throws {
         for kind in ExerciseTemplate.allCases {
-            try assertWholeInLargeText(ExerciseKindRow(template: kind), says: ["Template", kind.displayName], "\(kind)")
+            for margin in [36, 63.5] {      // a form's row on an iPhone SE, and on one with its display zoomed
+                try assertWholeInLargeText(ExerciseKindRow(template: kind), says: ["Template", kind.displayName],
+                                           "\(kind)", margin: margin)
+            }
         }
     }
 

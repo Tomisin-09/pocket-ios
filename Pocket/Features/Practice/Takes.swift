@@ -125,6 +125,7 @@ struct TakesSheet: View {
             Image(systemName: "waveform")
                 .font(.futura(.largeTitle))
                 .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityHidden(true)
             Text("No takes yet")
                 .font(.futura(.headline))
                 .foregroundStyle(PocketColor.textPrimary)
@@ -176,6 +177,7 @@ struct TakeRow: View {
         Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
             .font(.futura(.title))
             .foregroundStyle(PocketColor.practice)
+            .roomToTouch()
     }
 
     private var openButton: some View {
