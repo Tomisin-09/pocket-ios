@@ -204,7 +204,7 @@ struct SongTabRowView: View {
                 Image(systemName: "repeat").font(.caption2.weight(.semibold))
                 Text("×\(passes)").font(.pocketMono(.caption).weight(.semibold))
             }
-            .foregroundStyle(tint.opacity(0.8))
+            .foregroundStyle(tint)
             .fixedSize()
             .frame(height: metrics.words)
             .background { ground }

@@ -166,7 +166,7 @@ struct AddToRoutineSheet: View {
                 Image(systemName: isAdded ? "checkmark.circle.fill" : "plus.circle")
                     .font(.futura(.title3))
                     .foregroundStyle(isAdded ? PocketColor.practice
-                                             : PocketColor.textSecondary.opacity(0.55))
+                                             : PocketColor.textSecondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(displayName(routine))
                         .font(.futura(.body))

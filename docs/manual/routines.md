@@ -329,7 +329,7 @@ a row opens that reminder, so you can change its days, its time, or switch it of
 If you have turned notifications off for Red Moon, the reminder stays exactly where you set it —
 but the app stops claiming it will arrive. A note at the top of the Reminder section says so and
 offers a way through to iOS Settings, the footer reads **Not being delivered** instead of naming a
-next time, and the days and time fade. The switch itself stays live, because turning a reminder off
+next time, and the days lose their colour. The switch itself stays live, because turning a reminder off
 is the one thing you must always be able to do. Everything else works exactly as it did.
 
 It's the same if you left Red Moon while iOS was still asking about notifications, since nobody has

@@ -43,7 +43,7 @@ struct BandTile: View {
             .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 16).fill(isOn ? PocketColor.metronomeCardWash : .clear))
             .overlay(RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(isOn ? PocketColor.metronomeCardWash : PocketColor.textPrimary.opacity(0.15),
+                .strokeBorder(isOn ? PocketColor.metronomeCardWash : PocketColor.line(0.15),
                               lineWidth: 1.5))
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
@@ -63,7 +63,7 @@ struct BandTile: View {
                 .foregroundStyle(isOn ? PocketColor.background : PocketColor.textSecondary)
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(isOn ? PocketColor.metronome : .clear))
-                .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.textPrimary.opacity(0.35), lineWidth: 1.5))
+                .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.line(0.5), lineWidth: 1.5))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

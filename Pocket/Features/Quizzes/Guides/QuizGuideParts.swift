@@ -126,7 +126,7 @@ struct QuizGuideChoice<Label: View>: View {
                 .padding(.vertical, 6)
                 // As tall as the tallest in its row: C♯ has two names and C one.
                 .frame(maxWidth: .infinity, minHeight: height, maxHeight: .infinity, alignment: alignment)
-                .background(shape.fill(isChosen ? PocketColor.toolkitCircleWash : PocketColor.surfaceStandard))
+                .background(shape.fill(isChosen ? PocketColor.toolkitCardWash : PocketColor.surfaceStandard))
                 .overlay { shape.strokeBorder(isChosen ? PocketColor.toolkit : Color.clear, lineWidth: 2) }
                 .contentShape(shape)
         }

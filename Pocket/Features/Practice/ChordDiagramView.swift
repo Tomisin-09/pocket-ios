@@ -49,8 +49,8 @@ struct ChordDiagramView: View {
                 board(in: geo.size)
             }
             .aspectRatio(0.82, contentMode: .fit)
+            .opacity(isActive ? 1 : 0.55)           // the drawing steps back, and its name can still be read
         }
-        .opacity(isActive ? 1 : 0.55)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         // Which neck this chart drew, where a UI test can read it — the same seam

@@ -60,7 +60,7 @@ struct PracticePhaseRow<Controls: View>: View {
             }
             Text(summary)
                 .font(.futura(.caption2))
-                .foregroundStyle(PocketColor.textSecondary.opacity(isOn ? 1 : 0.7))
+                .foregroundStyle(PocketColor.textSecondary)
                 .multilineTextAlignment(.leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,7 +68,7 @@ struct PracticePhaseRow<Controls: View>: View {
     }
 
     private var titleColor: Color {
-        if !isOn { return PocketColor.textSecondary.opacity(0.7) }
+        if !isOn { return PocketColor.textSecondary }
         return isOpen ? tint : PocketColor.textPrimary
     }
 }

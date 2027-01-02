@@ -7,14 +7,15 @@ import SwiftUI
 /// the arm toggle, the setup hint, and the live status are styled in one place across surfaces.
 
 /// The slow **record pulse** — the one animation the take controls use, so Reduce Motion is honoured
-/// in a single place. Under Reduce Motion the control doesn't merely go static: it holds the pulse's
-/// *emphatic* end, so "recording" stays visually distinct from "armed" without any movement.
+/// in a single place. Under Reduce Motion it holds still at full strength: the ring is filled and the
+/// label says *Stop recording*, so neither needs the movement to be told from "armed".
 ///
 /// `.animation(_:value:)` with a nil-able animation rather than a bare `withAnimation`, which does not
 /// reliably cancel a `.repeatForever` — and an uncancelled repeat inside improvise's `Form` keeps the
 /// render loop awake for the rest of the screen's life.
 struct RecordPulse: ViewModifier {
-    /// What pulses: a ring scales, a text label dims (scaled type is harder to read).
+    /// What pulses: a ring scales, a text label dims (scaled type is harder to read), and only as far as it
+    /// can still be read (ADR 0440 D1).
     enum Style { case ring, label }
 
     let active: Bool
@@ -25,7 +26,7 @@ struct RecordPulse: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .opacity(style == .label && (high || (active && reduceMotion)) ? 0.6 : 1)
+            .opacity(style == .label && high ? 0.85 : 1)
             .scaleEffect(style == .ring && high ? 1.06 : 1)
             .animation(active && !reduceMotion
                        ? .easeInOut(duration: 1.1).repeatForever(autoreverses: true)
@@ -67,7 +68,7 @@ struct RecordArmToggle: View {
 
     private var isRecording: Bool { recorder.isRecording }
     private var lit: Bool { recorder.isArmed || isRecording }
-    private var tint: Color { lit ? .red : PocketColor.textSecondary }
+    private var tint: Color { lit ? PocketColor.dangerText : PocketColor.textSecondary }
 
     var body: some View {
         Button {
@@ -195,7 +196,7 @@ struct RecordTakeToggle: View {
             Label(recorder.isRecording ? "Stop recording" : "Record a take",
                   systemImage: recorder.isRecording ? "stop.circle.fill" : "record.circle")
                 .font(.futura(.footnote))
-                .foregroundStyle(recorder.isRecording ? Color.red : PocketColor.textSecondary)
+                .foregroundStyle(recorder.isRecording ? PocketColor.dangerText : PocketColor.textSecondary)
                 .recordPulse(recorder.isRecording, style: .label)
         }
         .buttonStyle(.borderlessInSheet)
@@ -337,7 +338,7 @@ struct RecordingStatusView: View {
         if recorder.isRecording {
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
-                    Circle().fill(Color.red).frame(width: 10, height: 10)
+                    Circle().fill(PocketColor.dangerText).frame(width: 10, height: 10)
                     Text(Self.takeTime(recorder.elapsed))
                         .font(.pocketMono(.headline))
                         .foregroundStyle(PocketColor.textPrimary)

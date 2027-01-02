@@ -6,6 +6,8 @@
   **metronome** now leads through **Practice**, and the metronome takes plum. Colour sets are renamed
   from feature names to hue names, each with light and dark values baked independently — this ADR's
   lesson, kept.
+- **Amended by:** ADR 0440 (2027-01-02) — D1 to D4: a word reaches 4.5 : 1 on everything it's written on, chips and tints included, and not only on the page; the system's green, red and orange
+  fill and no longer write; and Increase Contrast is followed. The canvases, the washes and the filled buttons here stand.
 
 ## Context
 

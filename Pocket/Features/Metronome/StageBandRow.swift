@@ -124,7 +124,7 @@ struct BandSwitch: View {
             .background(shape.fill(isOn ? PocketColor.metronomeCardWash : .clear))
             .overlay {
                 if !isOn {
-                    shape.strokeBorder(PocketColor.textPrimary.opacity(0.35),
+                    shape.strokeBorder(PocketColor.line(0.5),
                                        style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                 }
             }

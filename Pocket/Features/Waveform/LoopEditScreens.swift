@@ -44,7 +44,7 @@ struct LoopColourScreen: View {
             } footer: {
                 if lowContrast {
                     Label("Low contrast on the dark background", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(PocketColor.markerText)
                 }
             }
         }

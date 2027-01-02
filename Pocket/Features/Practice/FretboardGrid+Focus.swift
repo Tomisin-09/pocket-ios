@@ -50,7 +50,7 @@ struct JustLeftRing: View {
     var body: some View {
         if isShown {
             Circle()
-                .strokeBorder(PocketColor.textPrimary.opacity(0.55),
+                .strokeBorder(PocketColor.line(0.55, increased: 0.8),
                               style: StrokeStyle(lineWidth: 1.3, dash: [2.5, 2.5]))
                 .frame(width: dotDiameter + Self.clearance * scale, height: dotDiameter + Self.clearance * scale)
                 .allowsHitTesting(false)

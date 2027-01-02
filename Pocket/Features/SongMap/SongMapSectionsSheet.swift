@@ -20,7 +20,7 @@ struct SongMapSectionOffer: View {
             HStack(spacing: 20) {
                 Button("Choose sections", action: onChoose)
                     .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.active)
+                    .foregroundStyle(PocketColor.activeText)
                 Button("Not now", action: onNotNow)
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -88,7 +88,7 @@ struct SongMapSectionsSheet: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isTicked ? PocketColor.active : PocketColor.textSecondary)
+                    .foregroundStyle(isTicked ? PocketColor.activeText : PocketColor.textSecondary)
                     .imageScale(.large)
                 Text(marker.label.isEmpty ? "Marker" : marker.label)
                     .font(.futura(.body))

@@ -15,6 +15,7 @@
   offers eight themes, and the teal look returns as Blue Moon. Blood Moon stays the default for anyone
   who doesn't choose, and D3's art, D6's printed colour and D7's outside-the-app look stand: the brand
   stays red.
+- **Amended by:** ADR 0440 (2027-01-02) — D1: light-mode Terracotta, D2's `#B0391B`, darkens to `#993117`, so words read on a chip and a tint too. Everything else stands.
 
 ## Context
 

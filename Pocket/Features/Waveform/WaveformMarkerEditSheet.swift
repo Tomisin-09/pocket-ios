@@ -55,10 +55,10 @@ struct MarkerEditSheet: View {
                 }
                 if let onDelete {
                     Section {
-                        Button("Delete marker", role: .destructive) {
+                        Button(role: .destructive) {
                             onDelete()
                             dismiss()
-                        }
+                        } label: { Text("Delete marker").deleteWords() }
                     }
                 }
             }

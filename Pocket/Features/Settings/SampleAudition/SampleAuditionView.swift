@@ -43,7 +43,7 @@ struct SampleAuditionView: View {
                     ForEach(model.unreadable) { entry in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.id)
-                            Text(entry.error ?? "").font(.footnote).foregroundStyle(PocketColor.danger)
+                            Text(entry.error ?? "").font(.footnote).foregroundStyle(PocketColor.dangerText)
                         }
                     }
                 }
@@ -73,7 +73,7 @@ struct SampleAuditionView: View {
             }
             if model.loading { ProgressView() }
             if let problem = model.problem {
-                Text(problem).foregroundStyle(PocketColor.danger)
+                Text(problem).foregroundStyle(PocketColor.dangerText)
             }
         } header: {
             Text("Recordings")
@@ -115,7 +115,7 @@ struct SampleAuditionView: View {
                     ForEach(AuditionReadout.warnings(for: entry), id: \.self) { warning in
                         Label(warning, systemImage: "exclamationmark.triangle.fill")
                             .font(.footnote)
-                            .foregroundStyle(PocketColor.danger)
+                            .foregroundStyle(PocketColor.dangerText)
                     }
                 }
                 Spacer(minLength: 8)

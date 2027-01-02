@@ -168,6 +168,7 @@ struct LongTermGoalEditorView: View {
                     Button(role: .destructive) { deleteGoal() } label: {
                         Label("Delete goal", systemImage: "trash")
                             .font(.futura(.body))
+                            .deleteWords()
                     }
                     .listRowBackground(PocketColor.background)
                 } footer: {

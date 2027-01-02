@@ -8,7 +8,8 @@ extension WaveformView {
 
     /// The A/B span handles (ADR 0041): a vertical bar + a knob badged **A** / **B** at
     /// each span edge, in the active (loop) colour so the whole A/B story shares one hue.
-    /// Drawn in front of the bars (like the Fine handles) so the grab targets stay legible.
+    /// Drawn in front of the bars (like the Fine handles) so the grab targets stay legible, each on a rim of the
+    /// page's colour: the green that reads as a word is as dark as the bars it crosses (ADR 0440 D2).
     func drawABHandles(in context: GraphicsContext, region: BarRegion, atX: (Double) -> CGFloat) {
         guard let abSelection else { return }
         drawABHandle(in: context, region: region, atX: atX(abSelection.start), label: "A")
@@ -17,10 +18,12 @@ extension WaveformView {
 
     private func drawABHandle(in context: GraphicsContext, region: BarRegion,
                               atX handleX: CGFloat, label: String) {
-        let bar = CGRect(x: handleX - 1.5, y: region.top, width: 3, height: region.height)
-        context.fill(Path(bar), with: .color(PocketColor.active))
-        let knob = CGRect(x: handleX - 7, y: region.midY - 9, width: 14, height: 18)
-        context.fill(Path(roundedRect: knob, cornerRadius: 3), with: .color(PocketColor.active))
+        let bar = Path(CGRect(x: handleX - 1.5, y: region.top, width: 3, height: region.height))
+        let knob = Path(roundedRect: CGRect(x: handleX - 7, y: region.midY - 9, width: 14, height: 18), cornerRadius: 3)
+        for shape in [bar, knob] {
+            context.stroke(shape, with: .color(PocketColor.background.opacity(0.9)), lineWidth: 3)
+        }
+        for shape in [bar, knob] { context.fill(shape, with: .color(PocketColor.activeText)) }
         context.draw(Text(label).font(.pocketMono(.caption2)).foregroundStyle(PocketColor.background),
                      at: CGPoint(x: handleX, y: region.midY))
     }

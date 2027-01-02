@@ -36,11 +36,19 @@ struct ToggleChip<Content: View>: View {
                 .foregroundStyle(isOn ? tint : PocketColor.textSecondary)
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(isOn ? tint.opacity(0.18) : PocketColor.surfaceStandard))
+                .chipGround(isOn ? tint.opacity(0.18) : PocketColor.surfaceStandard)
                 .overlay(Capsule().stroke(isOn ? tint : PocketColor.surfaceBorder, lineWidth: 1))
         }
         .buttonStyle(.plainInSheet)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
+extension View {
+    /// A chip's ground: `wash` over the page's colour rather than over what's behind the chip. In dark mode a sheet's row is
+    /// lighter than the page, and a chip's words on a see-through wash there fell under 4.5 : 1 (ADR 0440 D1).
+    func chipGround(_ wash: Color) -> some View {
+        background(Capsule().fill(wash)).background(Capsule().fill(PocketColor.background))
     }
 }
 

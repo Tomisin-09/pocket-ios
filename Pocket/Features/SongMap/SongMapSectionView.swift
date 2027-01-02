@@ -258,7 +258,7 @@ struct SongMapRowView: View {
             ForEach(row.pins) { pin in
                 Button { actions.openMarker(pin.uid) } label: {
                     PinShape()
-                        .fill(PocketColor.marker)
+                        .fill(PocketColor.markerText)
                         .frame(width: 11, height: Self.pinHeight)
                         .frame(width: 28, height: Self.rulerHeight, alignment: .bottom)
                         .contentShape(Rectangle())
@@ -342,7 +342,7 @@ struct SongMapRowView: View {
                 if gap.start >= row.start - SongMapLayout.tolerance, span >= 30 {
                     Image(systemName: "plus")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
+                        .foregroundStyle(PocketColor.textSecondary)
                         .padding(.leading, 8)
                 }
             }

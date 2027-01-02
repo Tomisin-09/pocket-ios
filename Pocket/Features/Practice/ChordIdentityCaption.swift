@@ -36,7 +36,6 @@ struct ChordIdentityCaption: View {
                     .fontWeight(.semibold)
                 if let tag = candidate.inversionLabel {
                     Text("· \(tag)")
-                        .opacity(0.8)
                 }
             }
             .font(.futura(.caption))

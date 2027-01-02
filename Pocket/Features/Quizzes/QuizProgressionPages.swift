@@ -187,18 +187,20 @@ private struct QuizProgressionOption: View {
                         // Two flats among the four are wider than half a short window's answers, and on the smallest
                         // phone any four are.
                         .minimumScaleFactor(0.6)
-                        .foregroundStyle(PocketColor.chordInk)
+                        .strikethrough(isPassedOver)
+                        .foregroundStyle(isPassedOver ? PocketColor.textSecondary : PocketColor.chordInk)
                         .padding(.horizontal, isShort ? 3 : 5)
                         .frame(minWidth: isShort ? 26 : 30, minHeight: 26)
                         .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
-                            .fill(QuizProgressionLines.colour(steps[place])))
+                            .fill(isPassedOver ? PocketColor.surfaceStandard
+                                               : QuizProgressionLines.colour(steps[place])))
                 }
             }
             if let name {
                 Text(name)
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
-                    .strikethrough(mark == .wrongPick)
+                    .strikethrough(isPassedOver)
                     .multilineTextAlignment(.center)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     .minimumScaleFactor(0.7)
@@ -207,13 +209,23 @@ private struct QuizProgressionOption: View {
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, minHeight: 64)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(mark == .answer ? PocketColor.confirm.opacity(0.18) : PocketColor.surfaceStandard))
+            .fill(ground))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(mark == .answer ? PocketColor.confirm : Color.clear, lineWidth: 2)
+                .strokeBorder(mark == .answer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
         }
-        .opacity(mark == .wrongPick ? 0.45 : 1)
         .contentShape(Rectangle())
+    }
+
+    /// The wrong one you picked: its chords lose their colours, and all of it has a line through it.
+    private var isPassedOver: Bool { mark == .wrongPick }
+
+    private var ground: Color {
+        switch mark {
+        case .answer: PocketColor.confirm.opacity(0.18)
+        case .wrongPick: PocketColor.surfaceSubtle
+        default: PocketColor.surfaceStandard
+        }
     }
 }
 

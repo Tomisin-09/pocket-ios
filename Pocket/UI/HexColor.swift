@@ -28,9 +28,14 @@ enum HexColor {
     }
 
     /// sRGB components of a `Color`, via `UIColor`.
-    static func components(of color: Color) -> RGBComponents {
+    static func components(of color: Color) -> RGBComponents { RGBComponents(UIColor(color)) }
+}
+
+extension RGBComponents {
+    /// A colour's own components, without its opacity.
+    init(_ color: UIColor) {
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        return RGBComponents(red: Double(red), green: Double(green), blue: Double(blue))
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        self.init(red: Double(red), green: Double(green), blue: Double(blue))
     }
 }

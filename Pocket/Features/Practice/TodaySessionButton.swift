@@ -34,13 +34,13 @@ struct TodaySessionButton: View {
                     .foregroundStyle(PocketColor.background)
                 Text(Self.subtitle)
                     .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.background.opacity(0.85))
+                    .foregroundStyle(PocketColor.background)
             }
             Spacer(minLength: 8)
             // The chevron says "goes somewhere"; the lock says where it goes is the plan's (ADR 0256 D3).
             Image(systemName: showsLock ? "lock.fill" : "chevron.right")
                 .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.background.opacity(0.85))
+                .foregroundStyle(PocketColor.background)
         }
         .padding(16)
         .frame(maxWidth: .infinity)

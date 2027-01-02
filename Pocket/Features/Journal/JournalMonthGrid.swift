@@ -151,7 +151,7 @@ struct JournalMonthGrid: View {
     private func dayLabel(_ number: Int, marked: Bool) -> some View {
         Text("\(number)")
             .font(.futura(.subheadline))
-            .foregroundStyle(marked ? PocketColor.textPrimary : PocketColor.textSecondary.opacity(0.45))
+            .foregroundStyle(marked ? PocketColor.textPrimary : PocketColor.textSecondary)
             .frame(maxWidth: .infinity, minHeight: 34)
             .background {
                 // The ring, and only for a marked day. Stroked, never filled — see this type's note

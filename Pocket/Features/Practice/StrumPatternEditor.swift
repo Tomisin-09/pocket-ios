@@ -166,7 +166,7 @@ struct StrumPatternEditor: View {
             } else {
                 Image(systemName: slot.symbolName)
                     .font(.system(size: 6))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.5))
+                    .foregroundStyle(PocketColor.textSecondary)
             }
         }
     }

@@ -157,7 +157,7 @@ struct ModeDescriptionLine: View {
             // side by side, and a toggle next to a toggle that look like different kinds of control
             // is its own kind of wrong. The hue follows `PresetPill` in the speed bar directly above,
             // which is this screen's existing selected-chip idiom.
-            ToggleChip(isOn: zoomFollowsPlayhead, tint: PocketColor.active) {
+            ToggleChip(isOn: zoomFollowsPlayhead, tint: PocketColor.activeText) {
                 zoomFollowsPlayhead.toggle()
             } content: {
                 Label("Follow", systemImage: "scope")
@@ -169,7 +169,7 @@ struct ModeDescriptionLine: View {
             .padding(.trailing, gridAvailable || needsDownbeat ? 8 : 0)
             .dynamicTypeSize(...largestText)
             if gridAvailable {
-                ToggleChip(isOn: gridOn, tint: PocketColor.active, action: onToggleGrid) {
+                ToggleChip(isOn: gridOn, tint: PocketColor.activeText, action: onToggleGrid) {
                     Label("Grid", systemImage: "grid")
                         .font(.futura(.footnote, weight: .medium))
                 }
@@ -187,7 +187,7 @@ struct ModeDescriptionLine: View {
                 Button(action: onSetDownbeat) {
                     Label("Set the 1", systemImage: "1.circle")
                         .font(.futura(.footnote, weight: .medium))
-                        .foregroundStyle(PocketColor.active)
+                        .foregroundStyle(PocketColor.activeText)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Set the 1")
@@ -248,7 +248,7 @@ private struct LoopControlsInfo: View {
 
     private func row(_ key: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(key).font(.futura(.footnote, weight: .semibold)).foregroundStyle(PocketColor.active)
+            Text(key).font(.futura(.footnote, weight: .semibold)).foregroundStyle(PocketColor.activeText)
             Text(detail).font(.futura(.caption)).foregroundStyle(PocketColor.textSecondary)
                 // A popover sizes itself to its content's ideal width and will otherwise truncate a
                 // detail longer than the 290-pt cap to one line (which is what the Follow row did on

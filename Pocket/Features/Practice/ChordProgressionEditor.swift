@@ -146,7 +146,7 @@ struct ChordProgressionEditor: View {
             Button(role: .destructive) {
                 progression = progression.removingChange(at: index)
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "trash").deleteWords()
             }
             .buttonStyle(.borderless)
             .disabled(progression.changeCount <= 1)

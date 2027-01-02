@@ -81,7 +81,7 @@ struct QuizNeckDot: View {
         return switch dot.style {
         case .landmark: PocketColor.toolkit
         case .another: PocketColor.ink
-        case .pick, .left: PocketColor.ink.opacity(0.43)
+        case .pick, .left: PocketColor.line(0.43, increased: 0.75)
         default: colour(of: dot.style)
         }
     }
@@ -102,7 +102,7 @@ struct QuizNeckDot: View {
         case .focus, .landmark: PocketColor.toolkit
         case .answer: PocketColor.confirmText
         case .note, .another: PocketColor.ink
-        case .pick, .left: PocketColor.ink.opacity(0.43)
+        case .pick, .left: PocketColor.line(0.43, increased: 0.75)
         }
     }
 }

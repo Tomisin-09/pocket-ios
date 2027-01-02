@@ -80,9 +80,9 @@ struct TakeMomentSheet: ViewModifier {
                 Button(role: .destructive) { delete(note) } label: {
                     Label("Delete this note", systemImage: "trash")
                         .font(.futura(.subheadline))
+                        .deleteWords()
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(PocketColor.danger)
                 .padding(.top, 4)
             }
         }

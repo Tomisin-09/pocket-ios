@@ -157,14 +157,14 @@ struct SidebarButton: View {
     }
 }
 
-/// The green disc behind both **+** buttons, Home's and the sidebar's: dark plus on the live green, as the
-/// app draws every filled control.
+/// The green disc behind both **+** buttons, Home's and the sidebar's: a plus in the page's colour on the live green, as
+/// the app draws every filled control.
 struct AddSongDisc: View {
     var body: some View {
         Image(systemName: "plus")
             .font(.system(size: 17, weight: .bold))
             .foregroundStyle(PocketColor.background)
             .frame(width: 34, height: 34)
-            .background(Circle().fill(PocketColor.active))
+            .background(Circle().fill(PocketColor.activeText))
     }
 }

@@ -53,7 +53,7 @@ struct QuizTimingButton: View {
                 .foregroundStyle(isLit ? PocketColor.toolkit : PocketColor.textSecondary)
                 .frame(minWidth: 44, maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isLit ? PocketColor.toolkitCircleWash : Color.clear)
+                    .fill(isLit ? PocketColor.toolkitCardWash : Color.clear)
                     .padding(4))
                 .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(PocketColor.surfaceStandard))
                 .contentShape(Rectangle())

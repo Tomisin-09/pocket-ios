@@ -22,6 +22,7 @@
   success haptic the tuner already uses) · 0090 (sheets from the body root) · 0303 (the lock screen,
   which only the loop claims)
 - **Schema:** none. Repeat's switch is an app setting beside *Hear N notes*, never stored on the piece.
+- **Amended by:** ADR 0440 (2027-01-02) — D1: the green of *✓ All N named* (D5) darkens in light to `#1A622C`, and is now the green of every green word.
 
 ## Context
 

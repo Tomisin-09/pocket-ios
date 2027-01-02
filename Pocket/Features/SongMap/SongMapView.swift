@@ -260,7 +260,7 @@ struct SongMapView: View {
         let label = Label("Set the tempo and the 1 to see bars", systemImage: "1.circle")
             .font(.futura(.footnote, weight: .medium))
         if let onShowWaveform {
-            Button(action: onShowWaveform) { label.foregroundStyle(PocketColor.active) }
+            Button(action: onShowWaveform) { label.foregroundStyle(PocketColor.activeText) }
                 .buttonStyle(.plain)
                 .accessibilityHint("Closes the map and opens the song's waveform")
         } else {
@@ -292,7 +292,7 @@ struct SongMapView: View {
     /// a grid to show.
     @ViewBuilder private var barsChip: some View {
         if SongMapInput.hasGrid(song) {
-            ToggleChip(isOn: song.showsGridlines, tint: PocketColor.active,
+            ToggleChip(isOn: song.showsGridlines, tint: PocketColor.activeText,
                        action: { song.showsGridlines.toggle() }, content: {
                 Label("Bars", systemImage: "grid")
                     .font(.futura(.footnote, weight: .medium))

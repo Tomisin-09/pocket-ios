@@ -241,7 +241,7 @@ struct ReferenceLinkEditor: View {
         } footer: {
             if showingRejection {
                 Text(Self.rejection)
-                    .foregroundStyle(PocketColor.danger)
+                    .foregroundStyle(PocketColor.dangerText)
             } else {
                 // **Red Moon, not Pocket.** `Pocket` is the Xcode target and the bundle id; the app
                 // has never gone by it. The CHANGELOG carries a Fixed entry for this exact leak in

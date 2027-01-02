@@ -100,15 +100,18 @@ final class MoonThemeTests: XCTestCase {
         }
     }
 
-    /// D4's values, as the catalog holds them, so a colour set edited by hand can't drift from the ADR.
-    func testTheNewFamiliesHoldTheADRsValues() {
+    /// The values the ADRs give, as the catalog holds them, so a colour set edited by hand can't drift: each
+    /// family's words (ADR 0440 D1, whose light values replaced 0311 D4's), and 0311 D4's buttons.
+    func testTheFamiliesHoldTheADRsValues() {
         let table: [String: (String, String)] = [
-            "Jade": ("006F5F", "3CAC96"), "JadeCTA": ("007262", "67B9A7"),
-            "Corn": ("63660B", "9AA044"), "CornCTA": ("65690F", "A9AF67"),
-            "Silver": ("5D6269", "C5D3E1"), "SilverCTA": ("60656C", "D4DFEB"),
-            "Pink": ("9B3F85", "D37EBC"), "PinkCTA": ("9F4188", "D697C3"),
-            "Harvest": ("8E5400", "D7892A"), "HarvestCTA": ("925700", "DB9E5D"),
-            "Cold": ("2762AA", "659DE3"), "ColdCTA": ("2A65AD", "83ADE2"),
+            "Terracotta": ("993117", "E07E57"), "Teal": ("24586E", "60A8C7"), "Plum": ("523285", "A085D6"),
+            "Gold": ("6F510B", "D2A954"), "Crimson": ("972D4C", "E4738F"),
+            "Jade": ("006052", "3CAC96"), "JadeCTA": ("007262", "67B9A7"),
+            "Corn": ("545A09", "9AA044"), "CornCTA": ("65690F", "A9AF67"),
+            "Silver": ("52575D", "C5D3E1"), "SilverCTA": ("60656C", "D4DFEB"),
+            "Pink": ("873774", "D97DB9"), "PinkCTA": ("9F4188", "D697C3"),
+            "Harvest": ("7E4801", "D7892A"), "HarvestCTA": ("925700", "DB9E5D"),
+            "Cold": ("225695", "60A2E6"), "ColdCTA": ("2A65AD", "83ADE2"),
             "TealCTA": ("18698B", "799BA9")
         ]
         for (name, (light, dark)) in table {
@@ -211,17 +214,17 @@ final class MoonThemeTests: XCTestCase {
         }
     }
 
-    /// The measure is the ADR's: each theme's nearest space reproduces 0311 D5's table (Blood Moon's is the
-    /// Journal at 10.9, Cold Moon's the Metronome at 11.4).
+    /// The measure is the ADR's, and the nearest it comes to 10: Blood Moon's nearest space is the Journal, Cold Moon's
+    /// the Metronome. They were 10.9, 11.4 and 12.0 in 0311 and 0312, before ADR 0440 D2 made every word easier to read.
     func testTheMeasureIsTheADRs() {
         func nearest(_ theme: MoonTheme) -> Double {
             [theme.library, theme.metronome, theme.journal, theme.toolkit]
                 .map { Self.distance(theme.practice.text, $0.text) }.min() ?? 0
         }
-        XCTAssertEqual(nearest(.blood), 10.9, accuracy: 0.05)
-        XCTAssertEqual(nearest(.cold), 11.4, accuracy: 0.05)
-        XCTAssertEqual(Self.distance(ColorFamily.plum.text, ColorFamily.pink.text), 12.0, accuracy: 0.05,
-                       "the Metronome and the Toolkit, 0312 D5's figure")
+        XCTAssertEqual(nearest(.blood), 10.7, accuracy: 0.05)
+        XCTAssertEqual(nearest(.cold), 10.1, accuracy: 0.05)
+        XCTAssertEqual(Self.distance(ColorFamily.plum.text, ColorFamily.pink.text), 10.1, accuracy: 0.05,
+                       "the Metronome and the Toolkit")
     }
 
     // MARK: Helpers

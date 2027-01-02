@@ -50,7 +50,7 @@ struct SoundCreditsView: View {
                             credit(library.instrument, library.library, library.line)
                             Image(systemName: "arrow.up.right")
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(PocketColor.textSecondary)
                         }
                     }
                     .accessibilityHint("Opens where it was published")

@@ -23,10 +23,23 @@ final class InSheetButtonStyleTests: XCTestCase {
         try looksTheSame(button.buttonStyle(.plain), button.buttonStyle(.plainInSheet), "plain")
         try looksTheSame(button.buttonStyle(.borderless), button.buttonStyle(.borderlessInSheet), "borderless")
         try looksTheSame(button.buttonStyle(.bordered), button.buttonStyle(.borderedInSheet), "bordered")
-        try looksTheSame(button.buttonStyle(.borderedProminent), button.buttonStyle(.borderedProminentInSheet),
-                         "prominent")
+        try looksTheSame(button.buttonStyle(.filled), button.buttonStyle(.filledInSheet), "filled")
         try looksTheSame(button.buttonStyle(NeckSpotButtonStyle()), button.buttonStyle(.inSheet(NeckSpotButtonStyle())),
                          "one the app draws")
+    }
+
+    /// The app's filled button is iOS's with its words in the page's colour, where iOS's are white, and grey while it's off
+    /// (ADR 0440 D2).
+    func testTheFilledButtonIsIOSsWithTheAppsWords() throws {
+        func iOSs(words colour: Color) -> some View {
+            Button {} label: { Label("Undo clear", systemImage: "arrow.uturn.backward").foregroundStyle(colour) }
+                .buttonStyle(.borderedProminent)
+        }
+        try looksTheSame(iOSs(words: PocketColor.background), button.buttonStyle(.filled), "filled")
+        try looksTheSame(iOSs(words: PocketColor.textSecondary).disabled(true),
+                         button.buttonStyle(.filled).disabled(true), "off")
+        let white = try picture(of: button.buttonStyle(.borderedProminent))
+        XCTAssertNotEqual(white, try picture(of: button.buttonStyle(.filled)))
     }
 
     /// Most of a page's small words are buttons with no style at all, which `.borderlessInSheet` stands for as well.

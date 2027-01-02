@@ -210,7 +210,7 @@ fret you got wrong on the way to it. The answer says the furthest any one string
 
 In **Triads**, **Chord tones**, **Chord tones by ear** and **Which chord?**, the chord's notes sit in
 tiles under the answer. Tap a tile to hear the chord, then that note, to compare it with the others. A
-faded tile is a note the shape leaves out, and it doesn't play. A sus chord's answer says what its 2nd or 4th
+tile with a dashed edge is a note the shape leaves out, and it doesn't play. A sus chord's answer says what its 2nd or 4th
 does. In **Which chord?**, each kind's button plays that kind on the same root, so you can hear them side by
 side, and in **Which scale?** each scale's button does the same.
 

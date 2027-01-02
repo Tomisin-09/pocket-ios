@@ -196,7 +196,7 @@ struct RoutineBlockDoneView: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 11)
-        .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.practiceCircleWash))
+        .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.practiceCardWash))
     }
 
     // MARK: - Pieces
@@ -244,7 +244,7 @@ struct RoutineBlockDoneView: View {
                  : "Optional — an honest low rating brings the drill back sooner, and can settle it "
                    + "to a tempo you own.")
                 .font(.futura(.caption2))
-                .foregroundStyle(PocketColor.textSecondary.opacity(0.8))
+                .foregroundStyle(PocketColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
     }

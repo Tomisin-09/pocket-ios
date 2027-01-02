@@ -198,7 +198,7 @@ struct QuizQuestionHeader: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             // A capsule while it's on one line. With large text it's on two or three, and a capsule would be an egg.
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(PocketColor.toolkitCircleWash))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(PocketColor.toolkitCardWash))
             .accessibilityIdentifier(UITestHooks.quizFromAnEarlierRound)
     }
 }

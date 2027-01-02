@@ -1683,6 +1683,9 @@ while reading as a legal risk. Check the source before promoting an item like th
 
 ## Accessibility has never been walked (logged 2026-08-23) — **the mechanism is built, ADR 0213**
 
+**Being built for 1.7, in ten steps: `docs/plans/accessibility-for-1-7.md`, decided in ADR 0440** (2027-01-02). The list below is what those
+steps work from; each strikes what it settles.
+
 114 of 478 files carry an `accessibilityLabel`, so the coverage is deliberate rather than accidental
 — but there is no evidence anyone has run VoiceOver or AX-size Dynamic Type against the transport,
 which is the screen where a mislabelled control costs the most.

@@ -111,7 +111,7 @@ struct BandChordsStrip<Listen: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             Text("\(index + 1)")
                 .font(.pocketMono(.caption2))
-                .foregroundStyle(chosen ? PocketColor.background.opacity(0.8) : PocketColor.textSecondary)
+                .foregroundStyle(chosen ? PocketColor.background : PocketColor.textSecondary)
             Text(bar.name ?? "–")
                 .font(.futura(.body, weight: .bold))
                 .lineLimit(1)
@@ -259,7 +259,7 @@ struct BandChordPicker: View {
             .accessibilityLabel("Previous")
             Spacer()
             Button("Done", action: done)
-                .buttonStyle(.borderedProminentInSheet)
+                .buttonStyle(.filledInSheet)
                 .font(.futura(.body, weight: .bold))
                 .accessibilityIdentifier("chordsPickerDone")
             Spacer()

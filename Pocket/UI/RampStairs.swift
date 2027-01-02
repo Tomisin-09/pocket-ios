@@ -39,7 +39,7 @@ enum RampShape: Equatable {
 struct RampStairs: View {
     let shape: RampShape
     let steps: Int
-    var tint: Color = PocketColor.active
+    var tint: Color = PocketColor.activeText
     var currentStep: Int?
 
     var body: some View {

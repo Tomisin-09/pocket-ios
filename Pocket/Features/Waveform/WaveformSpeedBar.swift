@@ -365,7 +365,7 @@ private struct MetronomeControl: View {
     private var foreground: Color {
         // Greyed while the click can't run, but still live: the grey says "no click yet", the tap
         // offers the missing step. `needsTempo` keeps the accent, since the badge is the invitation.
-        if mode == .needsDownbeat { return PocketColor.textSecondary.opacity(0.4) }
+        if mode == .needsDownbeat { return PocketColor.textSecondary }
         return isOn ? PocketColor.background : PocketColor.waveformAccent
     }
 }
@@ -387,7 +387,7 @@ private struct PresetPill: View {
             .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textPrimary)
             .padding(.vertical, 4)
             .background(
-                Capsule().fill(isSelected ? PocketColor.active : PocketColor.surfaceStandard)
+                Capsule().fill(isSelected ? PocketColor.activeText : PocketColor.surfaceStandard)
             )
         }
         .buttonStyle(.plain)

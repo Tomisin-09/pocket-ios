@@ -167,7 +167,7 @@ private struct TapThroughProgress: View {
     var body: some View {
         VStack(spacing: 4) {
             ProgressView(value: min(engine.currentTime, duration), total: max(duration, 0.001))
-                .tint(PocketColor.active)
+                .tint(PocketColor.activeText)
             HStack {
                 Text(timecode(engine.currentTime))
                 Spacer()

@@ -59,7 +59,7 @@ struct QuizNoteOptionsForm: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(isOn ? PocketColor.toolkitCircleWash : PocketColor.surfaceSubtle))
+                        .fill(isOn ? PocketColor.toolkitCardWash : PocketColor.surfaceSubtle))
                     .overlay {
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(isOn ? PocketColor.toolkit : Color.clear, lineWidth: 2)
@@ -195,7 +195,7 @@ struct QuizNoteOptionsPage: View {
                 .foregroundStyle(isOn ? PocketColor.toolkit : PocketColor.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isOn ? PocketColor.toolkitCircleWash : PocketColor.surfaceSubtle))
+                    .fill(isOn ? PocketColor.toolkitCardWash : PocketColor.surfaceSubtle))
                 .overlay {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(isOn ? PocketColor.toolkit : Color.clear, lineWidth: 2)

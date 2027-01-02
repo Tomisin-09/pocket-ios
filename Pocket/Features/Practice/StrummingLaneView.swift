@@ -66,9 +66,9 @@ struct StrumLane: View {
     /// primary ink dimmed, rests the secondary ink — nothing literal.
     private func color(for slot: StrumSlot, isActive: Bool) -> Color {
         if slot.isStroke {
-            return isActive ? tint : PocketColor.textPrimary.opacity(0.4)
+            return isActive ? tint : PocketColor.line(0.5)
         }
-        return isActive ? tint.opacity(0.7) : PocketColor.textSecondary.opacity(0.35)
+        return isActive ? tint : PocketColor.line(0.5)
     }
 
     /// A hairline between beats so the eye groups slots into beats — the subtle surface role.

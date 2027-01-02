@@ -39,20 +39,19 @@ struct QuizChip: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(mark == .answer ? PocketColor.confirm : Color.clear, lineWidth: 2)
+                    .strokeBorder(mark == .answer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
             }
             .overlay(alignment: .topTrailing) {
                 if plays {
                     Image(systemName: "play.fill")
                         .font(.system(size: 8))
-                        .foregroundStyle(colour == nil ? PocketColor.textSecondary : PocketColor.chordInk)
+                        .foregroundStyle(isColoured ? PocketColor.chordInk : PocketColor.textSecondary)
                         // Right in the corner: any lower and it touched the end of *Minor 2nd*, three to a row.
                         .padding(.top, 4)
                         .padding(.trailing, 5)
                         .accessibilityHidden(true)
                 }
             }
-            .opacity(mark == .wrongPick ? 0.5 : 1)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -61,13 +60,18 @@ struct QuizChip: View {
         .accessibilityHint(plays ? "Plays it" : "")
     }
 
+    /// The wrong one you picked loses its colour, and steps back to grey with a line through it.
+    private var isColoured: Bool { colour != nil && mark != .wrongPick }
+
     private var fill: Color {
+        if mark == .wrongPick { return PocketColor.surfaceSubtle }
         if let colour { return colour }
         return mark == .answer ? PocketColor.confirm.opacity(0.18) : PocketColor.surfaceStandard
     }
 
     private var ink: Color {
-        if colour != nil { return PocketColor.chordInk }
+        if mark == .wrongPick { return PocketColor.textSecondary }
+        if isColoured { return PocketColor.chordInk }
         return mark == .answer ? PocketColor.confirmText : PocketColor.textPrimary
     }
 

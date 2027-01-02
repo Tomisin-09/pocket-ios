@@ -46,7 +46,7 @@ struct TabSectionNamer: View {
             }
             HStack {
                 if current != nil {
-                    Button("Take the heading off", role: .destructive, action: onRemove)
+                    Button(role: .destructive, action: onRemove) { Text("Take the heading off").deleteWords() }
                         .font(.futura(.footnote, weight: .semibold))
                 }
                 Spacer()

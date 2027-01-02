@@ -33,12 +33,11 @@ struct ReminderSection: View {
             if schedule.isOn {
                 WeekdayPicker(weekdays: $schedule.weekdays)
                     .listRowBackground(PocketColor.background)
-                    .opacity(isDeliverable ? 1 : dimmed)
+                    .saturation(isDeliverable ? 1 : 0)
                 DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)
                     .listRowBackground(PocketColor.background)
-                    .opacity(isDeliverable ? 1 : dimmed)
             }
         } header: {
             Text("Reminder")
@@ -47,17 +46,15 @@ struct ReminderSection: View {
         }
     }
 
-    /// Whether anything set here can actually arrive.
-    private var isDeliverable: Bool { practiceReminder.permission.allowsPromise }
-
-    /// How far the day and time controls fade when nothing they describe can be delivered.
+    /// Whether anything set here can actually arrive. When it can't, the days lose their colour.
     ///
     /// They stay **enabled**, not disabled, and that is the point: the control a player most needs
     /// when notifications are off is the one that switches the reminder *off*, and locking the
     /// others would be the app taking away the settings it is complaining about. Appearance says
-    /// "not live"; behaviour stays available. The toggle itself never fades, because it is the one
+    /// "not live"; behaviour stays available. Colour goes and strength doesn't, because what can
+    /// still be changed has to be read (ADR 0440 D1). The toggle keeps its own: it is the one
     /// control that still does exactly what it says.
-    private var dimmed: Double { 0.45 }
+    private var isDeliverable: Bool { practiceReminder.permission.allowsPromise }
 
     /// **Future tense, and nothing else** (ADR 0186 D7). "Next: Monday at 18:00" — what is waiting,
     /// never how long it has been, never how many were missed. D2's silence has no copy at all,
@@ -66,8 +63,8 @@ struct ReminderSection: View {
     /// **A promise is only made when it can be kept.** With notifications denied this used to print
     /// *"Next: Thursday 12:00"* and the "notifications are off" note directly beneath it — the
     /// screen naming a delivery that could not happen, and contradicting itself two lines later.
-    /// A dimmed control is a hint and a sentence is a statement, so the sentence does the work here
-    /// and the fade only agrees with it (found on device, 2026-09-02).
+    /// A grey control is a hint and a sentence is a statement, so the sentence does the work here
+    /// and the grey only agrees with it (found on device, 2026-09-02).
     @ViewBuilder
     private var footer: some View {
         VStack(alignment: .leading, spacing: 8) {

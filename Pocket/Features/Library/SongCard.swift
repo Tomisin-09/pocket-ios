@@ -98,11 +98,11 @@ struct SongCard: View {
     static func accentColor(for tier: SongSpeed.Tier) -> Color {
         switch tier {
         case .notMeasured: PocketColor.barDefault
-        case .underThreeQuarters: PocketColor.marker
+        case .underThreeQuarters: PocketColor.markerText
         // The Library's own teal, not the song player's bars: those went terracotta (ADR 0292), a
         // shade from the orange tier below, and a tier is only worth drawing if it reads apart.
         case .nearlyFull: PocketColor.library
-        case .fullSpeed: PocketColor.active
+        case .fullSpeed: PocketColor.activeText
         }
     }
 }

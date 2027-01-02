@@ -61,6 +61,7 @@
 - **Amended by:** ADR 0359 (2026-12-12) — a loop's unit context no longer carries its stored rating,
   which the app stopped showing and writing (D13). A note's recorded rating still crosses with the
   note. Every rule and guarantee stands.
+- **Amended by:** ADR 0440 (2027-01-02) — D1: D16's crimson darkens in light to `#972D4C`. The dark one stands.
 
 ---
 

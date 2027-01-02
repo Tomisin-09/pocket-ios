@@ -29,7 +29,7 @@ struct AddRoutineUnitRow: View {
                     Image(systemName: row.isAdded ? "checkmark.circle.fill" : "plus.circle")
                         .font(.futura(.title3))
                         .foregroundStyle(row.isAdded ? PocketColor.practice
-                                                     : PocketColor.textSecondary.opacity(0.55))
+                                                     : PocketColor.textSecondary)
                     PracticeUnitRow(title: row.title, context: row.context, progress: row.progress)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

@@ -20,8 +20,8 @@ struct TunerGaugeView: View {
     private var angle: Double { (max(-50, min(50, cents)) / 50) * sweep }
 
     private var needleColor: Color {
-        if !isActive { return PocketColor.textSecondary.opacity(0.35) }
-        return isInTune ? PocketColor.active : PocketColor.toolkit
+        if !isActive { return PocketColor.line(0.35) }
+        return isInTune ? PocketColor.activeText : PocketColor.toolkit
     }
 
     var body: some View {
@@ -60,7 +60,7 @@ struct TunerGaugeView: View {
             var path = Path()
             path.move(to: start)
             path.addLine(to: end)
-            let color = degrees == 0 ? PocketColor.active : PocketColor.textSecondary.opacity(0.5)
+            let color = degrees == 0 ? PocketColor.activeText : PocketColor.line(0.5, increased: 0.8)
             context.stroke(path, with: .color(color), lineWidth: isMajor ? 2.5 : 1.5)
         }
     }

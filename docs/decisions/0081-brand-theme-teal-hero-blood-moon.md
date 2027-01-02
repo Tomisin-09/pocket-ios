@@ -16,6 +16,8 @@
   Moon the default. A theme now maps every space, not only Practice and the Library, onto shared colour
   families, so the catalog grows by family, never by theme. The Metronome's plum still never moves, and
   teal returns as Blue Moon's Practice, with its button set restored.
+- **Amended by:** ADR 0440 (2027-01-02) — D1: the Metronome's plum darkens in light (`#523285`) and lightens a little in dark (`#A085D6`). Its place in every theme
+  stands.
 
 ## Context
 

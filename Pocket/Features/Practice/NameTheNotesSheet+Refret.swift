@@ -24,7 +24,7 @@ extension NameTheNotesSheet {
                 }
                 HStack(spacing: 10) {
                     Button(refret.button) { applyRefret(refret) }
-                        .buttonStyle(.borderedProminentInSheet)
+                        .buttonStyle(.filledInSheet)
                         .accessibilityIdentifier("naming.refret.move")
                     Button("Leave them") { refretDeclined = true }
                         .buttonStyle(.borderedInSheet)

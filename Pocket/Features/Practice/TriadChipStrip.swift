@@ -48,7 +48,7 @@ struct TriadChipStrip: View {
     /// The dashed rule a later pass starts after.
     private var passRule: some View {
         Rectangle()
-            .stroke(PocketColor.textSecondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            .stroke(PocketColor.line(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             .frame(width: 1, height: 36)
             .padding(.horizontal, 3)
             .accessibilityHidden(true)
@@ -88,7 +88,6 @@ struct TriadChipStrip: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
             .strokeBorder(isPlaying ? colour : PocketColor.surfaceBorder,
                           style: StrokeStyle(lineWidth: 1, dash: chip.rest == nil ? [] : [3, 3])))
-        .opacity(chip.rest == nil || isPlaying ? 1 : 0.75)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isPlaying)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(chip.spoken)

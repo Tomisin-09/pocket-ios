@@ -113,7 +113,7 @@ private struct ExerciseTempoTrajectoryRow: View {
                 .frame(height: 28)
             Text(footnote)
                 .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary.opacity(0.8))
+                .foregroundStyle(PocketColor.textSecondary)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)

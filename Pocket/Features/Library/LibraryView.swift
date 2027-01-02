@@ -74,7 +74,7 @@ struct LibraryView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if !availableCollections.isEmpty { filterMenu }
                 Button { importing = true } label: { Image(systemName: "plus") }
-                    .tint(PocketColor.active)
+                    .tint(PocketColor.activeText)
                     .accessibilityLabel("Import songs")
             }
         }
@@ -229,7 +229,7 @@ struct LibraryView: View {
                 Image(systemName: sortAscending ? "arrow.up" : "arrow.down")
                 Text(grouping.label)
             }
-            .tint(PocketColor.active)
+            .tint(PocketColor.activeText)
         }
         .accessibilityLabel("Sort by \(grouping.label), \(sortAscending ? "ascending" : "descending")")
     }
@@ -258,7 +258,7 @@ struct LibraryView: View {
             Image(systemName: selectedCollections.isEmpty
                   ? "line.3.horizontal.decrease.circle"
                   : "line.3.horizontal.decrease.circle.fill")
-                .tint(PocketColor.active)
+                .tint(PocketColor.activeText)
         }
         // Names the **relation** once more than one is ticked (ADR 0159). "Filtering by 2
         // collections" left the question a sighted user could at least answer by looking at the
@@ -341,7 +341,7 @@ private struct NoMatchesState: View {
                 .foregroundStyle(PocketColor.textPrimary)
             Button("Clear filter", action: onClear)
                 .font(.futura(.subheadline))
-                .foregroundStyle(PocketColor.active)
+                .foregroundStyle(PocketColor.activeText)
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -375,7 +375,7 @@ private struct LibraryEmptyState: View {
                         .padding(.vertical, 12)
                 }
                 .background(PocketColor.active.opacity(0.18), in: .rect(cornerRadius: 12))
-                .foregroundStyle(PocketColor.active)
+                .foregroundStyle(PocketColor.activeText)
 
                 Button("Try the demo", action: onTryDemo)
                     .font(.futura(.subheadline))

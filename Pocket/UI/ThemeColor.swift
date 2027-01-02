@@ -61,4 +61,35 @@ extension Color {
             return UIColor(named: name)?.resolvedColor(with: traits) ?? .magenta
         })
     }
+
+    /// `role`'s colour at `opacity`, and at `increased` with Increase Contrast on (ADR 0440 D4).
+    init(themed role: ThemeRole, opacity: Double, increased: Double) {
+        self = Color(themed: role).drawn(at: opacity, increased: increased)
+    }
+
+    /// This colour at `opacity`, and at `increased` with Increase Contrast on: for what is drawn faint on
+    /// purpose, and mustn't be for somebody who has asked for more.
+    func drawn(at opacity: Double, increased: Double) -> Color {
+        Color(uiColor: UIColor(self).drawn(at: opacity, increased: increased))
+    }
+
+    /// This colour as it is without Increase Contrast, for a bright fill with black words on it. In light mode the
+    /// system darkens its own green and orange when that's on: right for a word, and wrong behind one.
+    var staysBright: Color {
+        let color = UIColor(self)
+        return Color(uiColor: UIColor { traits in
+            color.resolvedColor(with: traits.modifyingTraits { $0.accessibilityContrast = .normal })
+        })
+    }
+}
+
+extension UIColor {
+    /// This colour at `opacity`, or at `increased` when the player has **Increase Contrast** on (ADR 0440 D4).
+    /// Asked each time it's drawn, as light and dark are, so turning it on redraws what's on screen.
+    func drawn(at opacity: Double, increased: Double) -> UIColor {
+        UIColor { traits in
+            self.resolvedColor(with: traits)
+                .withAlphaComponent(traits.accessibilityContrast == .high ? increased : opacity)
+        }
+    }
 }

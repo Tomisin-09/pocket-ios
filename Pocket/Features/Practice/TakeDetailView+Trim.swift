@@ -36,8 +36,8 @@ extension TakeDetailView {
                     .tint(PocketColor.textSecondary)
                 Spacer(minLength: 0)
                 Button("Trim") { confirmingTrim = true }
-                    .buttonStyle(.borderedProminentInSheet)
-                    .tint(PocketColor.danger)
+                    .buttonStyle(.filledInSheet)
+                    .tint(PocketColor.dangerText)
                     .disabled(isTrimming || TakeTrim.isNoOp(start: keep.start, end: keep.end,
                                                             duration: audioDuration))
                     // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.

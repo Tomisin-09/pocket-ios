@@ -72,7 +72,7 @@ struct TempoPills<Value: Hashable>: View {
                         .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textPrimary)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 8)
-                        .background(Capsule().fill(isSelected ? PocketColor.active : PocketColor.surfaceStandard))
+                        .background(Capsule().fill(isSelected ? PocketColor.activeText : PocketColor.surfaceStandard))
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])

@@ -54,7 +54,7 @@ struct LoopSpanSection: View {
                              ? "Show fewer"
                              : "Show all \(changes.count) changes")
                             .font(.futura(.footnote, weight: .medium))
-                            .foregroundStyle(PocketColor.active)
+                            .foregroundStyle(PocketColor.activeText)
                     }
                 }
                 if let target = widenTarget, let duration = loop.song?.duration, duration > 0 {

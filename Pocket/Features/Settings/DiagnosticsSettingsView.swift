@@ -74,7 +74,7 @@ struct DiagnosticsSettingsView: View {
 
             if !events.isEmpty {
                 Section {
-                    Button("Clear", role: .destructive) { recorder?.clear() }
+                    Button(role: .destructive) { recorder?.clear() } label: { Text("Clear").deleteWords() }
                 } footer: {
                     Text("Forgets what is listed above. It does not stop iOS collecting more.")
                 }

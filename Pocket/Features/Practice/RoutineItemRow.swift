@@ -59,14 +59,14 @@ struct RoutineBlockLineRow: View {
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.practice)
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(PocketColor.practiceCircleWash))
+                    .background(Capsule().fill(PocketColor.practiceCardWash))
             }
             if showsRepsBadge && line.repeats {
                 Text("×\(line.reps)")
                     .font(.pocketMono(.caption))
                     .foregroundStyle(PocketColor.practice)
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(PocketColor.practiceCircleWash))
+                    .background(Capsule().fill(PocketColor.practiceCardWash))
                     .accessibilityLabel("Repeats \(line.reps) times")
             }
         }

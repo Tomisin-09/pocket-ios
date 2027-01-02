@@ -54,7 +54,7 @@ extension RoutineDetailView {
             .font(.pocketMono(.subheadline))
             .foregroundStyle(PocketColor.practice)
             .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(Capsule().fill(PocketColor.practiceCircleWash))
+            .background(Capsule().fill(PocketColor.practiceCardWash))
             .overlay(Capsule().stroke(PocketColor.practice.opacity(0.35), lineWidth: 1))
     }
 

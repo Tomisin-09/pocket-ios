@@ -295,7 +295,7 @@ struct RampStartButton: View {
             Label(engine.automatorRunning ? "Stop ramp" : "Start ramp",
                   systemImage: engine.automatorRunning ? "stop.fill" : "play.fill")
                 .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(PocketColor.background)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 11)
                 .background(Capsule().fill(PocketColor.metronome))

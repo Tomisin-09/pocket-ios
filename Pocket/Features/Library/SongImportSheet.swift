@@ -85,11 +85,11 @@ struct SongImportSheet: View {
         case .waiting:
             Image(systemName: "circle.dotted").foregroundStyle(PocketColor.textSecondary)
         case .reading:
-            ProgressView().tint(PocketColor.active)
+            ProgressView().tint(PocketColor.activeText)
         case .added:
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(PocketColor.confirm)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(PocketColor.confirmText)
         case .skipped:
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(PocketColor.danger)
+            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(PocketColor.dangerText)
         }
     }
 

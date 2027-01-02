@@ -478,6 +478,16 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   accents, ghosts and silent beats you set, and its previews play them too.
 
 ### Changed
+- **Light mode is easier to read** (ADR 0440). Every word and symbol in colour is a shade darker there, so it can be read on a button, a
+  card and a list as well as on the page: each space's own colour, in all eight moon themes, and the greens, reds and oranges, which were
+  the faintest. *Undo*, *Done*, *Save as loop* and *Set the 1* are a green you can read, and the tempo sheet's chosen length and the **A**
+  and **B** handles have their letters back. Small grey words that were fainter than the rest (the days of the month, a neck's fret
+  numbers, a hint) are the same grey as the others now, in both looks.
+- **Dark mode is easier to read too** (ADR 0440). Buttons that wrote in white on a light colour write in black, as the rest already did:
+  *Add 4 chords*, *Build a chord*, My chords' *Hear*. Small grey words and the Metronome's purple are a little brighter. A chip in a sheet,
+  *Save changes* and a block's *×3* are on a darker ground, and a loop's play button is as bright on every row.
+- **Increase Contrast works** (ADR 0440). Turn it on in iOS, under Settings, Accessibility, Display & Text Size, and words get stronger
+  still, with clearer outlines, frets and strings, and bar lines. The app used to ignore it.
 - **Another scale, root or layout opens on its most common shape** (ADR 0429). Change one in **Edit shape**, or while you're making an
   exercise, and the run goes to the shape most players learn first, as a new exercise does. It used to keep the shape's number, which is
   another shape in another scale: A minor pentatonic at the 5th fret turned into a less usual A major down at the 1st. An arpeggio does the

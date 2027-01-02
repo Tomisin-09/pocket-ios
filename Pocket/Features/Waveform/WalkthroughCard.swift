@@ -86,7 +86,7 @@ struct WalkthroughCard: View {
             HStack(spacing: 16) {
                 Button("Show me", action: model.acceptWalkthrough)
                     .font(.futura(.subheadline, weight: .semibold))
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.filled)
                     .tint(PocketColor.practiceCTA)
                 Button("Not now", action: model.dismissWalkthrough)
                     .font(.futura(.subheadline))
@@ -157,7 +157,7 @@ struct WalkthroughCard: View {
             BeatBadge(beat: beat, state: done ? .done : .upcoming)
             Text(beat.title)
                 .font(.futura(.subheadline))
-                .foregroundStyle(done ? PocketColor.textSecondary : PocketColor.textSecondary.opacity(0.6))
+                .foregroundStyle(PocketColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(done ? "Done" : "Not yet")
@@ -275,7 +275,7 @@ private struct BeatBadge: View {
     private var fill: Color {
         switch state {
         case .done: return PocketColor.practice
-        case .current: return PocketColor.practiceCircleWash
+        case .current: return PocketColor.practiceCardWash
         case .upcoming: return PocketColor.surfaceStandard
         }
     }

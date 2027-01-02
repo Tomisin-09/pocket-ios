@@ -273,7 +273,7 @@ struct ProgressionPickerSheet: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.filled)
         .disabled(count == 0)
         // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.
         .confirmationDialog("Add \(selectionTitle)?", isPresented: $confirmingInsert, titleVisibility: .visible) {

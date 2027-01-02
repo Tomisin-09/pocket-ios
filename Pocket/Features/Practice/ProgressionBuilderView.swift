@@ -172,7 +172,7 @@ struct ProgressionBuilderView: View {
             Button(role: .destructive) {
                 draft.remove(at: index)
             } label: {
-                Image(systemName: "trash")
+                Image(systemName: "trash").deleteWords()
             }
             .buttonStyle(.borderless)
             .accessibilityLabel("Remove \(name)")
@@ -246,7 +246,7 @@ struct ProgressionBuilderView: View {
 
     private var deleteSection: some View {
         Section {
-            Button("Delete progression", role: .destructive) { confirmingDelete = true }
+            Button(role: .destructive) { confirmingDelete = true } label: { Text("Delete progression").deleteWords() }
                 // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.
                 .confirmationDialog("Delete this progression?", isPresented: $confirmingDelete,
                                     titleVisibility: .visible) {
