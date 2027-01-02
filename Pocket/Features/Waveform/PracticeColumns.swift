@@ -14,19 +14,25 @@ struct PracticeColumns: View {
     @Bindable var model: WaveformPracticeModel
     let playerSize: CGSize
     let waveform: WaveformHeight
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    private var rows: CockpitRoom {
+        CockpitRoom(width: SongPlayerLayout.cockpitWidth(playerWidth: playerSize.width), height: playerSize.height,
+                    text: textSize)
+    }
     private var listsUnder: Bool { SongPlayerLayout.listsUnderTransport(playerHeight: playerSize.height) }
     private var listsSideBySide: Bool { SongPlayerLayout.listsSideBySide(playerWidth: playerSize.width) }
 
     var body: some View {
         VStack(spacing: 0) {
             SongPlayerHeader(model: model)
+                .dynamicTypeSize(...rows.largestText)
                 .padding(.horizontal, SongPlayerLayout.cockpitPadding)
                 .padding(.top, 4)
                 .padding(.bottom, 12)
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
-                    PracticeCockpit(model: model, waveform: waveform) { EmptyView() }
+                    PracticeCockpit(model: model, waveform: waveform, rows: rows) { EmptyView() }
                         .padding(.horizontal, SongPlayerLayout.cockpitPadding)
                         .padding(.bottom, listsUnder ? 0 : 12)   // under it, the lists' own top inset
                         // Sized after the lists' minimum and before the rest of their height: short of room,
@@ -90,8 +96,6 @@ struct PracticeMarkersAndSnags: View {
             // A row's hold tip (ADR 0244) shows only while the row is inside what this shows.
             .gestureHintViewport()
         }
-        .opacity(model.isRangeEditing ? 0.25 : 1)
-        .disabled(model.isRangeEditing)
-        .animation(.easeOut(duration: 0.2), value: model.isRangeEditing)
+        .dimsWhileEndsMove(model)
     }
 }

@@ -47,6 +47,8 @@ struct SpeedBar: View {
     /// Compact form (landscape, ADR 0042): drops the preset-pill row to reclaim vertical
     /// space — the slider still covers the full range, presets are a portrait convenience.
     var compact: Bool = false
+    /// On a phone with its display zoomed (320 pt), where what's between the controls goes to the slider (ADR 0438).
+    var isNarrow: Bool = false
     /// The armed loop's **command line** (ADR 0359 D3): its command, and the tap that makes the speed
     /// you're playing at its command. `nil` with no loop armed, when the bar draws no line; defaulted
     /// for previews and standalone use.
@@ -62,8 +64,9 @@ struct SpeedBar: View {
         VStack(spacing: 6) {
             // Readout + slider share one row to keep this (the heaviest fixed
             // element) compact in the pinned cockpit.
-            HStack(spacing: 10) {
+            HStack(spacing: isNarrow ? 6 : 10) {
                 speedReadout
+                    .fixedSize()    // the slider is what's short: a readout given an equal share broke in two
 
                 // NOTE: brief §4.1 wants an asymmetric scale (0.25–1.0 occupies
                 // ~54% of the track). That custom track mapping is a later
@@ -73,7 +76,7 @@ struct SpeedBar: View {
                     .tint(PocketColor.waveformAccent)
                     .accessibilityLabel("Playback speed")
 
-                if let displayedBPM { bpmReadout(displayedBPM) }
+                if let displayedBPM { bpmReadout(displayedBPM).fixedSize() }
 
                 // Packed so the two circular controls read as one trailing group rather than
                 // competing with the readouts for the slider's width.
@@ -100,7 +103,7 @@ struct SpeedBar: View {
                             speed = value
                         }
                     }
-                    Spacer()
+                    Spacer(minLength: 0)
                     PresetPill(label: "Reset", isSelected: abs(speed - 1.0) < 0.001) {
                         onUserAdjust()
                         speed = 1.0
@@ -108,7 +111,7 @@ struct SpeedBar: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, isNarrow ? 10 : 14)
         .padding(.vertical, compact ? 6 : 8)
         .background(panelBackground)
     }
@@ -251,6 +254,7 @@ private struct RepeatToggle: View {
         Button(action: action) {
             Image(systemName: "repeat.1")
                 .font(.futura(size: 15, weight: .semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .foregroundStyle(foreground)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(isOn ? PocketColor.waveformAccent : PocketColor.surfaceStandard))
@@ -303,6 +307,7 @@ private struct MetronomeControl: View {
         Image(systemName: "metronome")
             .font(.futura(size: 15, weight: .semibold))
             .foregroundStyle(foreground)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
             .frame(width: 30, height: 30)
             .background(Circle().fill(isOn ? PocketColor.waveformAccent : PocketColor.surfaceStandard))
             .overlay(alignment: .topTrailing) {
@@ -371,17 +376,23 @@ private struct PresetPill: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(label)
-                .font(.pocketMono(.caption))
-                .lineLimit(1)
-                .fixedSize()
-                .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textPrimary)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
-                .background(
-                    Capsule().fill(isSelected ? PocketColor.active : PocketColor.surfaceStandard)
-                )
+            HStack(spacing: 0) {
+                end
+                Text(label)
+                    .font(.pocketMono(.caption))
+                    .lineLimit(1)
+                    .fixedSize()
+                end
+            }
+            .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textPrimary)
+            .padding(.vertical, 4)
+            .background(
+                Capsule().fill(isSelected ? PocketColor.active : PocketColor.surfaceStandard)
+            )
         }
         .buttonStyle(.plain)
     }
+
+    /// Ten points, and fewer before the four of them are wider than the bar (ADR 0438).
+    private var end: some View { Spacer(minLength: 6).frame(maxWidth: 10) }
 }

@@ -27,6 +27,9 @@
 - **Date:** 2026-12-20
 - **Amended by:** ADR 0386 (2026-12-23) — **D4**: the song's tab beside the player is built, and the column it
   shares with the loops has its rule.
+- **Amended by:** ADR 0438 (2027-01-01) — **D4**: short of height the song player's waveform gives way to 96 pt, and not
+  140, and markers and snags are under the transport from 670 pt of the player's height, and not 640. A player
+  under 595 pt tall has the rail, whatever its window. Every full-screen iPad is as it was.
 - **Amended by:** ADR 0413 (2026-12-25) — **D9**: Tomisin's go. The iPad is on in every configuration, for the app and both
   extensions, so what **D7** says about Release no longer holds. **D8**: `iPad smoke` runs on `main` too, and the release rule
   reads it. **D4**: a round of puzzles takes the readable column too. The calls marked *my call* below are listed there with a

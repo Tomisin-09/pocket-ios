@@ -759,6 +759,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Turned on its side, the song player fits the screen** (ADR 0437). On an iPhone with a loop on, Back and Play ran off the edges, and with
   the first song's guide up neither was there to press. Now they stay put. *Loop controls*, **Follow** and **Grid** are beside the song's
   name, the guide stands beside the waveform, and the waveform takes the height that's left.
+- **Upright, the song player fits the screen too** (ADR 0438). At the largest text sizes, or with the display zoomed, both of its sides were
+  off the screen. On an iPhone SE the first song's guide pushed Back off the top. Now the text above the loops grows as far as there's room
+  for it, and the guide shows a step at a time where three don't fit. A small window on an iPad fits as well. On an iPhone, *Set 85% as
+  command* is as large as it is on an iPad.
+- **You can see where a loop ends while you move it.** The loop's name was on the same line as its two times, and cut the second one off.
+  Now it's above them. On an iPhone on its side, the drawer shuts as you start, so the waveform is there to drag on.
+- ***Loop controls* says how to move a saved loop's ends**: tap the slider on its row. It still said to drag the loop's edge.
 - **The tuner fits the smallest iPhone.** When you tuned up before a routine on an iPhone SE, *Listening…* ran into the title and
   **Start practising** was nearly all off the bottom. Now the note and the needle draw in to fit. At the largest text sizes, where
   most of its words were cut and *Listening…* was under the bar on any iPhone, it scrolls.

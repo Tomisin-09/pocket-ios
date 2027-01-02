@@ -154,7 +154,8 @@ your own.
 **The first song shows you round.** The first song you bring in — *Binta*, or one of your own —
 opens with a small card under the transport and three steps on it: **Loop it**, **Slow it down**
 and **Keep it**. Each one ticks when you do it. There is no Next button, because doing the thing is
-how it moves on, and each step carries one link into Help & FAQs for the why.
+how it moves on, and each step carries one link into Help & FAQs for the why. On a small screen, or in
+larger text, the card shows one step at a time.
 
 On *Binta* the first step is guided. The playhead starts two bars before the chords come in; press
 play and it stops by itself on *Chords start*, with the Loop button ringed. Tap **Loop**. It plays

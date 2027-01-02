@@ -6,6 +6,9 @@ import XCTest
 ///
 /// `SongPlayerRailTests` asks the same of every iPhone's size, without turning one. This turns one, with the camera's end
 /// and the home indicator where they are. It leaves nothing behind: it saves no loop, and the seed puts its song back.
+///
+/// Two more need a real screen: the drawer shuts for a loop's ends, and the player stays as it is over a keyboard
+/// (ADR 0438).
 final class SongPlayerTurnedUITests: UITestCase {
 
     @MainActor
@@ -59,7 +62,66 @@ final class SongPlayerTurnedUITests: UITestCase {
         XCTAssertTrue(waitForDisappearance(of: close), "✕ did not close the guide")
     }
 
+    /// The slider that moves a loop's ends is on its row in the drawer, and its A and B are on the waveform the drawer
+    /// covers. It stayed open once, so there was nothing to drag until you shut it (ADR 0438).
+    @MainActor
+    func testMovingALoopsEndsShutsTheDrawer() {
+        let app = openTurnedPlayer()
+        app.buttons["Loops and markers"].tap()
+        let slider = app.buttons["Adjust range for Verse riff"]
+        XCTAssertTrue(slider.waitForExistence(timeout: Self.uiTimeout), "no Verse riff in the drawer")
+        XCTAssertTrue(settled(slider), "the drawer is still sliding in")    // a tap too soon lands on the *A* beside it
+        slider.tap()
+        XCTAssertTrue(waitForDisappearance(of: slider), "the drawer is still over the waveform")
+        let pause = app.buttons["Pause preview"]    // it plays as you move them, and every query would wait on that
+        XCTAssertTrue(pause.waitForExistence(timeout: Self.uiTimeout), "the slider didn't bring A and B back")
+        pause.tap()
+        assertOnTheScreen(["Back to library", "Play preview", "Save loop changes", "Clear loop", "Play", "Snag",
+                           "speed-bar-set-command"], in: app, "moving a loop's ends")
+
+        let named = NSPredicate(format: "label BEGINSWITH %@", "Verse riff, ")
+        let strip = app.descendants(matching: .any).matching(named).firstMatch
+        XCTAssertTrue(strip.waitForExistence(timeout: Self.uiTimeout), "the strip doesn't say whose ends they are")
+        let before = strip.label
+        let waveform = app.descendants(matching: .any)["Waveform"].firstMatch
+        let end = waveform.coordinate(withNormalizedOffset: CGVector(dx: Self.riffEnds, dy: 0.5))
+        end.press(forDuration: 0.05, thenDragTo: waveform.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
+        XCTAssertNotEqual(strip.label, before, "B didn't move")
+        app.buttons["Clear loop"].tap()             // and the loop is as it was
+    }
+
+    /// Typing a speed brings a keyboard up, and the player goes by its own height. Were the keyboard to take some of it, the
+    /// player would change its layout, and the field you're typing in would go with the old one (ADR 0438).
+    @MainActor
+    func testASpeedCanBeTypedEitherWayUp() {
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument])
+        openSeededSong(in: app)
+        typeASpeed("0.50", in: app, "upright")
+        turn(app)
+        typeASpeed("1.00", in: app, "on its side")
+    }
+
+    @MainActor
+    private func typeASpeed(_ speed: String, in app: XCUIApplication, _ way: String) {
+        let readout = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Playback speed ")).firstMatch
+        let loop = app.buttons["Loop"].firstMatch, was = loop.frame
+        readout.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.uiTimeout), "nowhere to type a speed, \(way)")
+        // There's none if a Mac's own keyboard is joined to the simulator.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 3)
+        XCTAssertTrue(settled(field), "the field is still moving, \(way)")
+        XCTAssertEqual(loop.frame, was, "the keyboard moved the player, \(way)")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + speed)
+        app.buttons["Set"].firstMatch.tap()
+        XCTAssertTrue(waitForLabel("Playback speed \(speed) times", on: readout), "it's \(readout.label), \(way)")
+    }
+
     // MARK: -
+
+    /// Where the seeded riff ends, as a part of the song.
+    private static let riffEnds = 0.47
 
     /// The seeded song, open, and the phone turned.
     @MainActor
@@ -68,12 +130,17 @@ final class SongPlayerTurnedUITests: UITestCase {
         addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
         let app = launchApp(extraArguments: [UITestHooks.namingPieceArgument] + extraArguments, file: file, line: line)
         openSeededSong(in: app, file: file, line: line)
+        turn(app, file: file, line: line)
+        return app
+    }
+
+    @MainActor
+    private func turn(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(app.buttons["Loops and markers"].waitForExistence(timeout: Self.uiTimeout),
                       "the song player didn't turn", file: file, line: line)
         // Until it has finished turning, everything on it is somewhere on the way.
         XCTAssertTrue(settled(app.windows.firstMatch), "the screen is still turning", file: file, line: line)
-        return app
     }
 
     @MainActor

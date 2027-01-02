@@ -17,6 +17,8 @@ func timecode(_ seconds: TimeInterval) -> String {
 
 struct SongStrip: View {
     let song: Song
+    /// *+2 semitones*, and not just *+2*.
+    var saysSemitones = true
     /// Hold the title/artist block to open the song details sheet (workstream 5).
     /// Defaulted to a no-op for previews and standalone use.
     var onHoldTitle: () -> Void = {}
@@ -59,9 +61,10 @@ struct SongStrip: View {
                     }
                     // Raised or lowered (ADR 0305 D4): never hidden, with the song's other facts.
                     if song.heardShift != 0 {
-                        SongShiftChip(shift: song.heardShift, onTap: onTapShift)
+                        SongShiftChip(shift: song.heardShift, isShort: !saysSemitones, onTap: onTapShift)
                     }
                 }
+                .fixedSize()             // the song's name is what's cut, and not these
                 .padding(.trailing, 4)   // nudge off the screen edge
             }
         }
@@ -147,7 +150,7 @@ struct ModeDescriptionLine: View {
                 // VoiceOver can't long-press, so surface the hold's action explicitly.
                 .accessibilityAction(named: Text("Player settings"), onOpenPlayerSettings)
                 .padding(.trailing, fillsTheRow ? 0 : 6)
-            if fillsTheRow { Spacer() }
+            if fillsTheRow { Spacer(minLength: 0) }
             // **Both toggles are chips, in the speed bar's `active` green.** Follow needs the state
             // cue on its own merits — its effect only shows on the *next* pinch, so a tinted label
             // read as a dead button (v2 close-out N1). Grid doesn't; it's a chip because the two sit
@@ -232,7 +235,7 @@ private struct LoopControlsInfo: View {
             row("Make a loop", "Tap Loop to set the start, play on, tap to set the end")
             row("…or draw it", "Hold and drag across the waveform")
             row("Fine-tune", "Drag the A / B handles to move the ends")
-            row("Re-edit later", "Drag a saved loop's edge on the waveform")
+            row("Re-edit later", "Tap the slider on a loop's row to move its ends")
             row("Move around", "Tap or drag to seek · pinch to zoom · skip with − / +")
             row("Change the skip", "Hold either skip button to pick 5s · 10s · 15s · 30s · 1 min")
             row("Set the tempo", "Hold the metronome to open tap-tempo or type a BPM")

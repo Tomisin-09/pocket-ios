@@ -32,7 +32,7 @@ struct WaveformPracticeView: View {
         _model = MadeOnce(wrappedValue: WaveformPracticeModel(song: song, context: context))
     }
 
-    private var playerLayout: SongPlayerLayout { SongPlayerLayout(window: windowLayout, width: playerSize.width) }
+    private var playerLayout: SongPlayerLayout { SongPlayerLayout(window: windowLayout, size: playerSize) }
 
     /// A one-shot message about a relink — the failure, or the success that needs a caveat.
     struct RelinkAlert {
@@ -90,7 +90,7 @@ struct WaveformPracticeView: View {
             case .rail:
                 SongPlayerRail(model: model, size: playerSize)
             case .phone, .stacked:
-                portraitLayout(model: model, layout: layout)
+                SongPlayerStack(model: model, layout: layout, size: playerSize)
             case .columns:
                 PracticeColumns(model: model, playerSize: playerSize,
                                 waveform: layout.waveform(playerSize: playerSize))
@@ -118,6 +118,9 @@ struct WaveformPracticeView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { playerSize = $0 }
         // The window's layout (ADR 0382 D2), from the space this screen is offered, not its content.
         .onWindowLayoutChange { windowLayout = $0 }
+        // Typing a speed, in a small window over this one, takes the keyboard's height from it. What it shows goes by its
+        // height (ADR 0438), and nothing on it is typed in.
+        .ignoresSafeArea(.keyboard)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.isLoadingAudio)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: model.audioLoadFailed)
         .gestureHintLayer { model.gestureHintsCanShow }   // hold tips (ADR 0244)
@@ -226,27 +229,6 @@ struct WaveformPracticeView: View {
         .onChange(of: model.engine.isPlaying) { _, playing in
             if playing { model.automatorAdvance(toLoopIteration: model.engine.loopIteration) }
             model.refreshNowPlaying(force: true)   // play/pause flips the lock-screen control + clock
-        }
-    }
-
-    // MARK: - Layouts (ADR 0042, ADR 0382 D4; a phone on its side is `SongPlayerRail`, the iPad's columns `PracticeColumns`)
-
-    /// Portrait, and an iPad too narrow for columns: the cockpit (headed by the song strip) stacked over the
-    /// loops/markers reference list, split by a hairline. At `.stacked` the waveform keeps its proportions,
-    /// and the cockpit is sized before the list, which takes what's left.
-    private func portraitLayout(model: WaveformPracticeModel, layout: SongPlayerLayout) -> some View {
-        VStack(spacing: 0) {
-            PracticeCockpit(model: model, waveform: layout.waveform(playerSize: playerSize)) {
-                SongPlayerHeader(model: model)
-            }
-            .padding(.horizontal, SongPlayerLayout.cockpitPadding)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
-            .layoutPriority(layout == .stacked ? 1 : 0)
-            Rectangle()
-                .fill(PocketColor.surfaceSubtle)
-                .frame(height: 1)
-            PracticeReference(model: model)
         }
     }
 }

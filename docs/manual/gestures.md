@@ -41,7 +41,7 @@ and a popover lists the nine things you can do to a loop:
 | **Make a loop** | Tap Loop to set the start, play on, tap to set the end |
 | **…or draw it** | Hold and drag across the waveform |
 | **Fine-tune** | Drag the A / B handles to move the ends |
-| **Re-edit later** | Drag a saved loop's edge on the waveform |
+| **Re-edit later** | Tap the slider on a loop's row to move its ends |
 | **Move around** | Tap or drag to seek · pinch to zoom · skip with − / + |
 | **Change the skip** | Hold either skip button to pick 5s · 10s · 15s · 30s · 1 min |
 | **Set the tempo** | Hold the metronome to open tap-tempo or type a BPM |
@@ -153,7 +153,8 @@ The waveform is the one place where dragging means several things depending on w
   follows playhead** switch in the player's settings.
 - **Hold, then drag** across it to draw a loop in one gesture, instead of tapping **Loop** twice.
 - **Drag the A or B handle** of the live loop to move either end.
-- **Drag the edge of a saved loop** to re-edit it later.
+- **Tap the slider on a saved loop's row** to bring its A and B handles back, and drag those. The edges of a saved loop don't
+  move by themselves, so a drag to seek can't change one.
 
 Because a hold-and-drag draws a loop, a plain hold on the waveform does nothing on its own — the
 gesture only commits once you move.
