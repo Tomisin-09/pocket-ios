@@ -386,6 +386,18 @@ body:has(.rm-dark) { background: var(--rm-ink); }
 .rm-store-labels { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
 .rm-store-small { font-size: .58rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #57534e; }
 .rm-store-big { font-size: 1rem; font-weight: 600; letter-spacing: .005em; }
+/* The button's place until the app is on sale: as tall, so nothing moves on the day, and only outlined, so it isn't pressed. */
+.rm-store-soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: .7rem 1.5rem;
+  border: 1px solid var(--rm-line);
+  border-radius: 100px;
+  font-family: var(--font-futura);
+  font-weight: 500;
+  color: var(--rm-moon);
+}
 
 /* Shared type on dark */
 .rm-kicker {

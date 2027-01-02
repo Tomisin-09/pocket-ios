@@ -4,9 +4,9 @@ import Link from 'next/link'
 // The pieces every Red Moon page shares: the nav, the footer, the store button and the device frames.
 // One place, so a page can't drift from the others.
 
-// TODO (availability ON): the live App Store URL. Every store button on the site reads this one
-// constant, so switching it on is a one-line change.
-export const APP_STORE_URL: string = '#'
+// TODO (availability ON): the live App Store URL. Everything that leads to the store reads this one constant, so
+// switching it on is a one-line change. Until then it's null, and where the button goes the site says *Coming soon*.
+export const APP_STORE_URL: string | null = null
 
 // Apple logo mark for the store button
 function AppleMark() {
@@ -17,7 +17,9 @@ function AppleMark() {
   )
 }
 
+/** The way to the App Store. Until the app is on sale there's nothing to press, so it's words in the button's place. */
 export function StoreButton() {
+  if (!APP_STORE_URL) return <p className="rm-store-soon">Coming soon to the App Store</p>
   return (
     <a href={APP_STORE_URL} className="rm-store-btn">
       <AppleMark />
@@ -29,10 +31,10 @@ export function StoreButton() {
   )
 }
 
-/** The store button for a page whose own address matters. Until the app is on sale `StoreButton` points at `#`, and a tap
- *  there would throw away what's after the `#` in the address: on a practice link, the practice itself. */
+/** The store button for a page somebody was sent. Until the app is on sale it goes to the landing page's plan, which says
+ *  that it's coming: somebody who has just been sent some practice may not know what Red Moon is. */
 export function GetRedMoon() {
-  if (APP_STORE_URL !== '#') return <StoreButton />
+  if (APP_STORE_URL) return <StoreButton />
   return (
     <a href="/#get" className="rm-store-btn">
       <span className="rm-store-big">Get Red Moon</span>
