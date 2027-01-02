@@ -1714,6 +1714,18 @@ what each stands for stays on the screen after it.
 **At the largest text size, seen while building 0423:** on the Mix page the power symbols outgrow their circles, and the columns stand at
 slightly different heights, because *100%* shrinks to fit and its fader moves up. It can all still be read.
 
+**The font** (Tomisin asked whether a font for accessibility was practical, and on 2027-01-02 put both of these in the review).
+Nearly every word gets its font from one helper, `Font.futura`, called about 1,500 times, so each is mostly a change in one
+place, and then a look at every screen:
+
+- **iOS's *Bold Text* does nothing to our Futura.** A line was exactly as wide with it on, where Apple's own font grew by 4% (a small
+  program on the iOS 26.5 simulator, 2027-01-01), and nothing in the app reads `legibilityWeight`. This one first: it's a setting a
+  player has already made. iOS has two upright Futuras, Medium and Bold. Medium would be drawn in Bold, what's bold already has
+  nothing heavier to go to, and a heading would then stand out by its size alone.
+- **A *Plain font* switch in Settings**, for anyone who finds Futura hard to read: Apple's font, or Atkinson Hyperlegible once its
+  licence is checked. It's for reading, and not for room: Apple's font is about as wide as Futura Medium, and 14% narrower than
+  Futura Bold in its own bold.
+
 **What a simulator can do for it.** VoiceOver runs in the iOS simulator (found 2026-12-29). Turned on there, the app is told
 what was said and whether it was cut short, and a test inside the app can read each element's label, hint and actions, and run
 them. ADR 0424 was checked that way. So a pass over every screen needs no phone: what's unlabelled, what's read out, what an
