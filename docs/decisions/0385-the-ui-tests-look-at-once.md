@@ -40,7 +40,7 @@ element tree a flake gets diagnosed from is saved by XCTest's wait when it runs 
 
 **D2. A test watches that it is really the one in use.** `PocketLaunchUITests.testAppLaunches`, which runs on
 every pull request, fails if no wait went through it. Without that, a compiler that went back to choosing
-XCTest's would leave every test passing and the suite half an hour longer.
+XCTest's would leave every test passing and the suite over 20 minutes longer.
 
 **D3. A launch keeps one second's rest.** A freshly launched Home can take a tap and do nothing, which is why
 `tap(_:until:in:)` exists. The slow waits used to put about two seconds in front of the first touch by
@@ -74,11 +74,19 @@ new file. Its pictures want a screen that has settled.
 
 ## Consequences
 
-- **CI's full run should lose about half an hour of its 94 minutes of tests:** the 34.7 minutes above, less
-  2½ for D3. That is an estimate from the log. For the two tests timed below, the same sum gives 20 s, and
-  they lost 18 on average. The first full run on this branch is the measurement.
-- **A pull request's checks hardly change.** Its smoke is 14 tests and 5 of the job's 21 minutes, so this
-  takes off about a minute and a half. The rest is starting a simulator and building.
+- **CI's full run lost 22 of its 94 minutes of tests.** The same 148 tests took 71.8 minutes on this branch
+  (run 50861998610), against 93.8 with the old waits earlier the same day (run 50701187551), and every one
+  passed first time in both. Launching the app took 14.2 of those minutes, against 12.8, and one launch took
+  36.7 s. Everything else went from 81.0 minutes to 57.6. The estimate had been about half an hour
+  (the 34.7 minutes above, less 2½ for D3), which counted every second before a first look as saved. For the
+  two tests timed below, the same sum gave 20 s, and they lost 18 on average.
+- **Compare the testing, not the job.** The whole `UI tests` job went from 103 minutes to 87, but the time
+  before its first test went from 5.5 minutes to 10.8. That is CI's machines: the same build, about 1,244
+  compile steps each time, took between 4.7 and 10.7 minutes across eight jobs on 2026-12-20 and 21.
+- **A pull request's checks hardly change.** Its smoke is 14 tests and 5 of the job's 21 minutes. On this
+  branch's own checks (run 50862044650) its tests took 4.6 minutes, against 5.2 that morning (run
+  50748715519). Without the app's launches, one of which took 43.5 s, they went from 3.56 minutes to 2.36.
+  The rest of the job is starting a simulator and building.
 - **It holds up on a slow machine.** `StarterTrackUITests`, run from one build with the old and new waits
   taking turns on a Mac with eight processes keeping it busy: the new passed 3 rounds of 3, the old 2 of 3.
   On the same Mac without them, both passed every round, in 52–56 s with the old and 32–44 s with the new.
