@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// **Settings ▸ Appearance** (ADR 0162 D2) — how the app presents itself: its moon theme, light/dark,
-/// whether the exercise highlight walks, and how notes are spelled.
+/// **Settings ▸ Appearance** (ADR 0162 D2) — how the app presents itself: its moon theme, light/dark, the
+/// font its words are in (ADR 0440 D5), whether the exercise highlight walks, and how notes are spelled.
 ///
 /// **Theme comes first** (ADR 0311 D7), as a row that says its value (ADR 0258): the theme's moon and
 /// name, opening the Theme screen. **App Icon** sits directly under it (ADR 0314 D1), saying the icon
@@ -19,6 +19,7 @@ struct AppearanceSettingsView: View {
     @AppStorage(AppSettings.Key.appearance) private var appearance = AppearancePreference.system
     @AppStorage(AppSettings.Key.exerciseAnimates) private var exerciseAnimates = AppSettings.exerciseAnimatesDefault
 
+    @AppStorage(AppSettings.Key.plainFont) private var plainFont = false
     @AppStorage(AppSettings.Key.appIcon) private var iconChoice = AppIconChoice.standard
     @Environment(PlanStore.self) private var plan: PlanStore?
 
@@ -66,6 +67,17 @@ struct AppearanceSettingsView: View {
                 .pickerStyle(.segmented)
             } footer: {
                 Text("System follows your device's Light/Dark setting.")
+            }
+
+            // Under the other two ways words can be hard to read, and above what only some screens have (ADR 0440 D5).
+            Section {
+                Toggle("Plain font", isOn: $plainFont)
+                    .accessibilityIdentifier(UITestHooks.plainFontSwitch)
+            } header: {
+                Text("Text")
+            } footer: {
+                Text("Writes everything in the font iOS uses. Bold Text, in your device's Accessibility settings, "
+                     + "makes the words heavier in either font.")
             }
 
             Section("Motion") {

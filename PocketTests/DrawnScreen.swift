@@ -7,10 +7,23 @@ import XCTest
 @available(iOS 18.0, *)
 struct ReadsEachText: TextRenderer {
     struct Drawn {
-        let letters: Int, lines: Int
+        /// How many letters each of its lines has.
+        let lengths: [Int]
         let width: CGFloat
         /// It lost its end.
         let isCut: Bool
+        var letters: Int { lengths.reduce(0, +) }
+        var lines: Int { lengths.count }
+
+        /// Whether a line of it ends inside one of `words`' words.
+        fileprivate func isBroken(as words: String) -> Bool {
+            let letters = Array(words)
+            var start = 0
+            return lengths.dropLast().contains { length in
+                start += length
+                return letters.indices.contains(start) && !letters[start - 1].isWhitespace && letters[start - 1] != "-"
+            }
+        }
     }
 
     /// Everything drawn, a text once for each time it was: twice or more on a screen.
@@ -18,12 +31,20 @@ struct ReadsEachText: TextRenderer {
         fileprivate(set) var drawn: [Drawn] = []
         var texts: Int { drawn.count }
         var cut: Int { drawn.filter(\.isCut).count }
+
+        /// Which of these were drawn with a word broken in two, or weren't drawn at all. A text says how many letters it has and
+        /// not which, so two as long as each other are told apart only if both are broken.
+        func broken(saying words: [String]) -> [String] {
+            words.filter { each in
+                let same = drawn.filter { $0.letters == each.count }
+                return same.isEmpty || same.contains { $0.isBroken(as: each) }
+            }
+        }
     }
     let page: Page
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        let letters = layout.reduce(0) { $0 + $1.reduce(0) { $0 + $1.count } }
-        page.drawn.append(Drawn(letters: letters, lines: layout.count,
+        page.drawn.append(Drawn(lengths: layout.map { $0.reduce(0) { $0 + $1.count } },
                                 width: layout.map(\.typographicBounds.width).max() ?? 0, isCut: layout.isTruncated))
         for line in layout { context.draw(line) }
     }
@@ -61,6 +82,12 @@ final class DrawnScreen {
     /// Whether what's on it is taller than it is.
     var scrolls: Bool { scrolls(window) }
 
+    /// UIKit's own views of a kind, for what SwiftUI hands over to it.
+    func all<Kind: UIView>(_ kind: Kind.Type) -> [Kind] {
+        func found(in view: UIView) -> [Kind] { (view as? Kind).map { [$0] } ?? view.subviews.flatMap(found) }
+        return found(in: window)
+    }
+
     /// Emptied as well as hidden. iOS holds on to the window, and with a player still in it each of its settings goes on
     /// being watched: after a hundred of them, laying out the next one took fifteen times as long.
     func close() {
@@ -78,6 +105,21 @@ final class DrawnScreen {
     private func draw() {
         _ = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+    }
+}
+
+extension TextFace.Choice {
+    /// The four ways the app's words can be set (ADR 0440 D5), Futura-Medium first. Bold Text's are the widest.
+    static let every: [Self] = [.init(), .init(isBold: true), .init(isPlain: true), .init(isPlain: true, isBold: true)]
+
+    /// Run `body` with the app's words set each of those ways in turn, and then put them back.
+    @MainActor static func inEach(_ body: (Self) throws -> Void) rethrows {
+        let before = TextFace.shared.choice
+        defer { TextFace.shared.use(before) }
+        for choice in every {
+            TextFace.shared.use(choice)
+            try body(choice)
         }
     }
 }

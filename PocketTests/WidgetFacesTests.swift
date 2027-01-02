@@ -20,10 +20,12 @@ final class WidgetFacesTests: XCTestCase {
 
     private func assertFits(_ face: some View, in size: CGSize, _ name: String,
                             file: StaticString = #filePath, line: UInt = #line) {
-        for text in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5] {
-            let needed = height(face, width: size.width, text: text)
-            XCTAssertGreaterThan(needed, 50, "\(name) at \(text) drew nothing", file: file, line: line)
-            XCTAssertLessThanOrEqual(needed, size.height, "\(name) at \(text)", file: file, line: line)
+        TextFace.Choice.inEach { words in
+            for text in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility5] {
+                let needed = height(face, width: size.width, text: text)
+                XCTAssertGreaterThan(needed, 50, "\(name) at \(text) drew nothing", file: file, line: line)
+                XCTAssertLessThanOrEqual(needed, size.height, "\(name) at \(text), \(words)", file: file, line: line)
+            }
         }
     }
 
@@ -77,11 +79,13 @@ final class WidgetFacesTests: XCTestCase {
         func face(isWide: Bool) -> some View {
             ReminderWidgetFace(reminders: reminders, look: look, now: noon, isWide: isWide, locale: american)
         }
-        for text in [DynamicTypeSize.xSmall, .medium, .large, .xxxLarge, .accessibility5] {
-            for (size, isWide) in [(Self.small, false), (Self.medium, true)] {
-                let page = try drawn(face(isWide: isWide), in: size, text: text)
-                XCTAssertGreaterThan(page.texts, 2, "it drew too little to tell")
-                XCTAssertEqual(page.cut, 0, "\(isWide ? "medium" : "small") at \(text)")
+        try TextFace.Choice.inEach { words in
+            for text in [DynamicTypeSize.xSmall, .medium, .large, .xxxLarge, .accessibility5] {
+                for (size, isWide) in [(Self.small, false), (Self.medium, true)] {
+                    let page = try drawn(face(isWide: isWide), in: size, text: text)
+                    XCTAssertGreaterThan(page.texts, 2, "it drew too little to tell")
+                    XCTAssertEqual(page.cut, 0, "\(isWide ? "medium" : "small") at \(text), \(words)")
+                }
             }
         }
         let narrow = try drawn(face(isWide: false), in: CGSize(width: 60, height: 116), text: .large)
@@ -111,13 +115,16 @@ final class WidgetFacesTests: XCTestCase {
     func testNothingThePuzzleSaysIsCut() throws {
         guard #available(iOS 18.0, *) else { throw XCTSkip("only from iOS 18 does a text say it was cut") }
         let look = WidgetLook(theme: .standard)
-        for (name, showing) in try longestPuzzles() {
-            for text in [DynamicTypeSize.xSmall, .large, .accessibility5] {
-                for (size, isWide) in [(Self.small, false), (Self.medium, true)] {
-                    let face = PuzzleWidgetFace(showing: showing, look: look, isWide: isWide)
-                    let page = try drawn(face, in: size, text: text)
-                    XCTAssertGreaterThan(page.texts, 1, "it drew too little to tell")
-                    XCTAssertEqual(page.cut, 0, "\(isWide ? "medium" : "small") \(name) at \(text)")
+        let puzzles = try longestPuzzles()
+        try TextFace.Choice.inEach { words in
+            for (name, showing) in puzzles {
+                for text in [DynamicTypeSize.xSmall, .large, .accessibility5] {
+                    for (size, isWide) in [(Self.small, false), (Self.medium, true)] {
+                        let face = PuzzleWidgetFace(showing: showing, look: look, isWide: isWide)
+                        let page = try drawn(face, in: size, text: text)
+                        XCTAssertGreaterThan(page.texts, 1, "it drew too little to tell")
+                        XCTAssertEqual(page.cut, 0, "\(isWide ? "medium" : "small") \(name) at \(text), \(words)")
+                    }
                 }
             }
         }
@@ -277,7 +284,11 @@ final class WidgetFacesTests: XCTestCase {
         context.draw(image, in: CGRect(origin: origin, size: size))
         return Double(pixel[3]) / 255
     }
+}
 
+// MARK: - What's said, and the colours
+
+extension WidgetFacesTests {
     /// VoiceOver hears one sentence for the card, with nothing said for what isn't there.
     func testTheSongIsReadAsOneThing() throws {
         var song = try XCTUnwrap(WidgetSnapshot.example.song)
@@ -310,20 +321,25 @@ extension WidgetFacesTests {
 
     func testNoWordIsCutOnTheSmallestWidgets() throws {
         guard #available(iOS 18.0, *) else { throw XCTSkip("only from iOS 18 does a text say it was cut") }
-        for size in [CGSize(width: 109, height: 109), CGSize(width: 260, height: 109)] {
-            for (name, face) in try everyFace(isWide: size.width > size.height) {
-                for text in [DynamicTypeSize.large, .accessibility5] {
-                    let which = "\(name), \(size.width) wide at \(text)"
-                    let page = try drawn(face, in: size, text: text)
-                    XCTAssertGreaterThan(page.texts, 0, "\(which) drew nothing")
-                    XCTAssertEqual(page.cut, 0, which)
-                    let taken = UIHostingController(rootView: face.environment(\.dynamicTypeSize, text))
-                        .sizeThatFits(in: size)
-                    XCTAssertLessThanOrEqual(taken.height, size.height + 16, which)
-                    XCTAssertLessThanOrEqual(taken.width, size.width + 16, which)
+        try TextFace.Choice.inEach { words in
+            for size in [CGSize(width: 109, height: 109), CGSize(width: 260, height: 109)] {
+                for (name, face) in try everyFace(isWide: size.width > size.height) {
+                    for text in [DynamicTypeSize.large, .accessibility5] {
+                        try assertWhole(face, in: size, text: text, "\(name), \(size.width) wide at \(text), \(words)")
+                    }
                 }
             }
         }
+    }
+
+    @available(iOS 18.0, *)
+    private func assertWhole(_ face: some View, in size: CGSize, text: DynamicTypeSize, _ which: String) throws {
+        let page = try drawn(face, in: size, text: text)
+        XCTAssertGreaterThan(page.texts, 0, "\(which) drew nothing")
+        XCTAssertEqual(page.cut, 0, which)
+        let taken = UIHostingController(rootView: face.environment(\.dynamicTypeSize, text)).sizeThatFits(in: size)
+        XCTAssertLessThanOrEqual(taken.height, size.height + 16, which)
+        XCTAssertLessThanOrEqual(taken.width, size.width + 16, which)
     }
 
     private func everyFace(isWide: Bool) throws -> [(name: String, face: AnyView)] {

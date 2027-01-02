@@ -90,12 +90,8 @@ struct HomeStatsStrip: View {
                 PracticeLogView()
             } label: {
                 HomeSection(title: "This week", chevron: true) {
-                    HStack(spacing: 10) {
-                        tile(week.minutes, "Minutes")
-                        tile(week.daysActive, "Days")
-                        tile(PracticeLog.count(journalEntries.map(\.createdAt), in: week.interval),
-                             "Notes")
-                    }
+                    HomeStatTiles(minutes: week.minutes, days: week.daysActive,
+                                  notes: PracticeLog.count(journalEntries.map(\.createdAt), in: week.interval))
                 }
             }
             .buttonStyle(.plain)
@@ -108,22 +104,67 @@ struct HomeStatsStrip: View {
         }
     }
 
+}
+
+/// The three numbers: side by side, or one to a row where large text needs the width, the word beside its number and then
+/// over it (ADR 0440 D7).
+struct HomeStatTiles: View {
+    let minutes: Int
+    let days: Int
+    let notes: Int
+
+    private enum Arrangement { case sideBySide, rows, stacked }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            EvenRow(spacing: 10) { tiles(.sideBySide) }
+            VStack(spacing: 10) { tiles(.rows) }
+            VStack(spacing: 10) { tiles(.stacked) }
+        }
+    }
+
+    @ViewBuilder private func tiles(_ arrangement: Arrangement) -> some View {
+        tile(minutes, "Minutes", arrangement)
+        tile(days, "Days", arrangement)
+        tile(notes, "Notes", arrangement)
+    }
+
     /// One stat tile — a big number over a plain-word label, on the standard surface the rest of
     /// Home's cards sit on. All three read in the primary text colour: none of them is the
     /// interesting one.
-    private func tile(_ value: Int, _ label: String) -> some View {
-        VStack(spacing: 4) {
-            Text("\(value)")
-                .font(.pocketMono(.title2).weight(.semibold))
-                .foregroundStyle(PocketColor.textPrimary)
-                .contentTransition(.numericText())
-            Text(label)
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+    private func tile(_ value: Int, _ label: String, _ arrangement: Arrangement) -> some View {
+        let number = Text("\(value)")
+            .font(.pocketMono(.title2).weight(.semibold))
+            .foregroundStyle(PocketColor.textPrimary)
+            .contentTransition(.numericText())
+            .fixedSize()                    // a row would offer it half, and 1,284 broke in two
+        let word = WholeWords(label)
+            .font(.futura(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
+        return Group {
+            switch arrangement {
+            case .sideBySide:
+                VStack(spacing: 4) {
+                    number
+                    word
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, 6)
+            case .rows:
+                HStack(spacing: 12) {
+                    word.frame(maxWidth: .infinity, alignment: .leading)
+                    number
+                }
+                .padding(.horizontal, 16)
+            case .stacked:
+                VStack(alignment: .leading, spacing: 4) {
+                    word
+                    number
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+            }
         }
-        .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.surfaceStandard))
         .accessibilityElement(children: .combine)

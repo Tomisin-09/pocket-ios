@@ -3,6 +3,9 @@ import SwiftUI
 /// A wrapping layout — lays subviews left-to-right and wraps to the next line when the
 /// current row would overflow the proposed width. Used for tag/collection chip clouds
 /// where the count is small and a horizontal scroll would hide items off-screen.
+///
+/// A chip has its one-line width, until that's wider than the row: then it has the row's and wraps (ADR 0440 D7). In large
+/// text it used to run off the screen.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 
@@ -21,7 +24,7 @@ struct FlowLayout: Layout {
         for row in rows {
             var posX = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = chipSize(subviews[index], in: bounds.width)
                 subviews[index].place(
                     at: CGPoint(x: posX, y: posY),
                     anchor: .topLeading,
@@ -31,6 +34,11 @@ struct FlowLayout: Layout {
             }
             posY += row.height + spacing
         }
+    }
+
+    private func chipSize(_ chip: LayoutSubview, in row: CGFloat) -> CGSize {
+        let oneLine = chip.sizeThatFits(.unspecified)
+        return oneLine.width <= row ? oneLine : chip.sizeThatFits(ProposedViewSize(width: row, height: nil))
     }
 
     private struct Row {
@@ -46,7 +54,7 @@ struct FlowLayout: Layout {
         var rows: [Row] = []
         var current = Row()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = chipSize(subviews[index], in: maxWidth)
             let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if needed > maxWidth, !current.indices.isEmpty {
                 rows.append(current)
@@ -79,7 +87,7 @@ struct TagChip: View {
             HStack(spacing: 4) {
                 Text(text)
                     .font(.pocketMono(.caption))
-                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
                 if style == .selected {
                     Image(systemName: "xmark")
                         .font(.futura(size: 9, weight: .semibold))
@@ -88,7 +96,8 @@ struct TagChip: View {
             .foregroundStyle(PocketColor.textPrimary)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Capsule().fill(fill))
+            // A capsule while it has one line. Round ends as tall as three would have the words outside them.
+            .background(RoundedRectangle(cornerRadius: 16).fill(fill))
         }
         .buttonStyle(.plain)
     }

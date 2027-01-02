@@ -35,6 +35,7 @@ struct MetronomeWidgetFace: View {
                 Text("BPM").font(.futura(.caption, weight: .semibold))
             }
             Text("\(click.marking) · \(click.meter)").font(.futura(.footnote))
+                .minimumScaleFactor(0.5)            // and Prestissimo loses its end in bold
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Open the metronome. \(click.bpm) beats per minute, \(click.marking), \(click.meter)")
@@ -66,6 +67,7 @@ struct TunerWidgetFace: View {
             Spacer(minLength: 4)
             Text("Tuner").font(.futura(.title3, weight: .semibold))
             Text(tuner.line).font(.futura(.footnote))
+                .minimumScaleFactor(0.5)            // or *Half step down* loses its end in bold, on a small phone
             if !tuner.strings.isEmpty { strings.padding(.top, 6) }
         }
         .foregroundStyle(PocketColor.textPrimary)

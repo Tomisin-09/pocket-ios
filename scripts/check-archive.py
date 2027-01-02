@@ -134,6 +134,7 @@ FIRST_VERSION = {
     "ReviewPromptPlan.Ask": "askedAt version",
     "ShareInboxItem": "id savedAt title note",
     "ShareOwnerSnapshot": "standing appearance places fullOfFiles",
+    "TextFace.Choice": "isPlain isBold",
     "WidgetPuzzles": "decks",
     "WidgetPuzzles.Choice": "text spoken",
     "WidgetPuzzles.Deck": "puzzle madeFrom questions",

@@ -23,29 +23,43 @@ struct TodaySessionButton: View {
             .planLockedValue(showsLock)
     }
 
+    /// The words, between the two symbols while there's room for their longest: large text lets go of the sparkles, and then
+    /// of the chevron or the lock, sooner than it breaks a word (ADR 0440 D7).
     private var label: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "sparkles")
-                .font(.futura(.title2))
-                .foregroundStyle(PocketColor.background)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Self.title)
-                    .font(.futura(.headline))
-                    .foregroundStyle(PocketColor.background)
-                Text(Self.subtitle)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.background)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.futura(.title2))
+                words
+                wayIn
             }
-            Spacer(minLength: 8)
-            // The chevron says "goes somewhere"; the lock says where it goes is the plan's (ADR 0256 D3).
-            Image(systemName: showsLock ? "lock.fill" : "chevron.right")
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.background)
+            HStack(spacing: 14) {
+                words
+                wayIn
+            }
+            words
         }
+        .foregroundStyle(PocketColor.background)
         .padding(16)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.practiceCTA))
         .contentShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            WholeWords(Self.title)
+                .font(.futura(.headline))
+            WholeWords(Self.subtitle)
+                .font(.futura(.subheadline))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The chevron says "goes somewhere"; the lock says where it goes is the plan's (ADR 0256 D3).
+    private var wayIn: some View {
+        Image(systemName: showsLock ? "lock.fill" : "chevron.right")
+            .font(.futura(.footnote, weight: .semibold))
     }
 }
 

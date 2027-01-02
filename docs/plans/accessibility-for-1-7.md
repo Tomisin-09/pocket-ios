@@ -13,9 +13,9 @@ every word can be read in light and dark; and the settings people already have o
 |---|---|---|---|
 | 1 | Pictures of every screen at 235 % and at the largest size, and Apple's own audit | `pocket-647` | going |
 | 2 | Colours, and Increase Contrast | `pocket-645` | built |
-| 3 | Text: the shared parts, Bold Text, and a *Plain font* setting | `pocket-646` | next |
+| 3 | Text: the shared parts, Bold Text, and a *Plain font* setting; and Home | `pocket-646` | built |
 | 4 | The song player and *Name the notes* at large text | `pocket-647`; the player is drawn for Tomisin first | |
-| 5 | Home, the Library, the Journal and the Practice log | | |
+| 5 | The Library, the Journal and the Practice log | | |
 | 6 | Practice | | |
 | 7 | Everything else, the widgets and the share sheet included | | |
 | 8 | VoiceOver, Voice Control, and how large things are to touch | | |

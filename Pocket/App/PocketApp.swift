@@ -71,6 +71,8 @@ struct PocketApp: App {
             // And the moon theme (ADR 0311) and the icon choice (ADR 0314): the manual's figures are
             // Blood Moon's, and so is the suite.
             AppSettings.resetMoonTheme()
+            // And Plain font (ADR 0440 D5), which would redraw every word after it.
+            AppSettings.resetPlainFont()
             // And what the Metronome last played, which is how it opens (ADR 0415 D2): a test that plays it in 7/8
             // would open every later test's Metronome in 7/8, and the manual's.
             LastPlayedClick.forget()
@@ -105,6 +107,8 @@ struct PocketApp: App {
                 // Moon while it's off, and the App Icon to match. Outside the hosts above, which
                 // draw and snapshot in it; inside `.environment(plan)`, which it reads.
                 .moonThemeHost()
+                // Plain font and iOS's Bold Text (ADR 0440 D5).
+                .textFaceHost()
                 .environment(diagnostics)
                 .environment(practiceReminder)
                 .environment(plan)

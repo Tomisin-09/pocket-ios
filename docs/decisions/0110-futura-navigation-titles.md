@@ -3,6 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-07-23 (`pocket-181-futura-nav-titles`)
 - **Builds on:** ADR 0061 (Futura as the brand UI face; all text routes through `Font.futura`).
+- **Amended by:** ADR 0440 (2027-01-02) — **D5**: the titles' font is set at launch and again whenever *Plain font* or iOS's Bold Text changes, on the
+  bars already up as well as on the proxy. Its one caller is `TextFaces.use`.
 
 ## Context
 

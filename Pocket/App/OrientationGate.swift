@@ -36,11 +36,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         // First, before any window asks which orientations it may take: on an iPad, all four.
         AppDelegate.orientationMask = OrientationLease.mask(holders: 0, onPad: OrientationLease.onPad)
-        // Install the global Futura navigation-title appearance once, before any bar is built
-        // (ADR 0110). Isolated here so the whole feature is this call plus `NavigationBarStyle`.
-        NavigationBarStyle.apply()
-        // The same for every segmented control's labels (ADR 0061), which SwiftUI gives no font hook.
-        SegmentedControlStyle.apply()
+        // What the words are set in, before anything is drawn (ADR 0440 D5): the app's own text, the
+        // navigation titles (ADR 0110), and every segmented control's labels (ADR 0061).
+        TextFaces.setAtLaunch()
         // The one way off the keyboard, on every text surface — its own window, not a toolbar that
         // each screen has to remember to attach (see `KeyboardDismissAccessory`).
         KeyboardDismissAccessory.install()

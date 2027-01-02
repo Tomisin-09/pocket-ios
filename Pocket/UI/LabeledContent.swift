@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// **The app's `LabeledContent`** (ADR 0440 D6): SwiftUI's own, with its value in the app's grey, for the reason the app's
+/// `Section` gives. A value with a colour of its own keeps it.
+///
+/// **Where the two don't fit side by side in large text, the value goes under its label** (D7): at 235% a row on a small
+/// iPhone had six letters' room for it, and cut it. Up to iOS's largest ordinary size it's the row it always was.
+struct LabeledContent<Label: View, Content: View>: View {
+    private let label: Label
+    private let content: Content
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
+        self.label = label()
+        self.content = content()
+    }
+
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                row
+                VStack(alignment: .leading, spacing: 4) {
+                    label
+                    value
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
+        SwiftUI.LabeledContent { value } label: { label }
+    }
+
+    private var value: some View {
+        content.foregroundStyle(PocketColor.textSecondary)
+    }
+}
+
+extension LabeledContent where Label == Text {
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.init(content: content, label: { Text(title) })
+    }
+
+    @_disfavoredOverload
+    init(_ title: some StringProtocol, @ViewBuilder content: () -> Content) {
+        self.init(content: content, label: { Text(title) })
+    }
+}
+
+extension LabeledContent where Label == Text, Content == Text {
+    init(_ title: LocalizedStringKey, value: some StringProtocol) {
+        self.init(content: { Text(value) }, label: { Text(title) })
+    }
+
+    @_disfavoredOverload
+    init(_ title: some StringProtocol, value: some StringProtocol) {
+        self.init(content: { Text(value) }, label: { Text(title) })
+    }
+}

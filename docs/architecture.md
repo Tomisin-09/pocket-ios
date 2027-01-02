@@ -2405,6 +2405,19 @@ sections; **Slice 1** carries the two zero-dependency tenants and is **audio-fre
 The rows come from `ToolkitSection`, pushed through `ToolkitDestination`, which sets the Toolkit's tint
 itself. The Home tile beside Toolkit opened the section the player picked (ADR 0235 D6) until it became
 Quizzes (ADR 0378 D7); `AppSettings.Key.homeTool` stays declared and unread.
+- **What the words are set in (`TextFace`, ADR 0440 D5).** One observed object holds two things: *Plain font* from Settings and iOS's
+  Bold Text. `Font.futura` asks it each time a view's body runs, so SwiftUI draws again whatever asked when either changes, and no
+  caller takes part. `textFaceHost()` at the root passes both on, and `TextFaces.use` tells UIKit's navigation bars and segmented
+  controls, which have to be told. The widgets and the share sheet run in processes of their own: the app writes the choice into the
+  two files they already read, `widgets.json` and the share's owner snapshot, and each sets its own `TextFace` before it draws. A font
+  kept in a `static let` or in `@State` stays as it was when the setting changes.
+- **Whether a word fits (`WholeWords` and `EvenRow`, `Pocket/UI/WholeWords.swift`, ADR 0440 D7).** SwiftUI breaks a word that's wider than
+  its column and says nothing of it, so neither `ViewThatFits` nor a layout can tell. Asked how wide it would like to be, `WholeWords`
+  says its longest word, and `EvenRow`, whose columns are all one width, what its widest needs for every one of them. Inside a
+  `ViewThatFits(in: .horizontal)`, a row made of them gives way to a column at the size where a word would break, on that screen and in
+  that font. Home's tiles, its three numbers and *Start today's session* use them.
+- **`Section` and `LabeledContent`** are the app's own, by SwiftUI's names (`Pocket/UI/`, ADR 0440 D6): iOS draws a form's titles, notes
+  and values in its own grey, which is too faint in light mode, and no style reaches only those. A list gets them without asking.
 - **Widgets (`Pocket/Widgets/`, `Pocket/Core/Widgets/`, `Pocket/UI/Widgets/`, ADR 0396).** A third target,
   `PocketWidgets`, embedded like `PocketShare`. The store doesn't move and the extension links no SwiftData: `WidgetHost`
   writes `WidgetSnapshot` to `Widgets/widgets.json` in the App Group when the app goes to the background, and asks

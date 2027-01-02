@@ -59,7 +59,7 @@ struct PuzzleProvider: AppIntentTimelineProvider {
     }
 
     private func entry(_ kept: Kept?, at date: Date, instead: WidgetPuzzles.Showing? = nil) -> PuzzleEntry {
-        let theme = WidgetSnapshot.folder().flatMap(WidgetSnapshot.read(from:))?.theme ?? .standard
+        let theme = WidgetSnapshot.kept()?.theme ?? .standard
         return PuzzleEntry(date: date, showing: kept.flatMap { $0.answers.showing(in: $0.deck, at: date) } ?? instead,
                            look: WidgetLook(theme: theme))
     }

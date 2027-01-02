@@ -201,7 +201,9 @@ targets:
       # The place list, and the look: tokens, Futura, and the colours, whose catalog is its own so both
       # targets include it (D10.4).
       - path: Pocket/UI/ReferencePlaceList.swift
+      - path: Pocket/UI/Section.swift
       - path: Pocket/UI/DesignTokens.swift
+      - path: Pocket/UI/TextFace.swift
       - path: Pocket/UI/ThemeColor.swift
       - path: Pocket/Core/Theme/MoonTheme.swift
       - path: Pocket/App/AppearancePreference.swift
@@ -254,6 +256,7 @@ targets:
       # How they're drawn, which the app compiles too so a test can look at one.
       - path: Pocket/UI/Widgets
       - path: Pocket/UI/DesignTokens.swift
+      - path: Pocket/UI/TextFace.swift
       - path: Pocket/UI/ThemeColor.swift
       - path: Pocket/UI/HexColor.swift
       - path: Pocket/Core/Audio/ColorContrast.swift

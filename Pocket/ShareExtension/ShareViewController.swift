@@ -11,6 +11,8 @@ final class ShareViewController: UIViewController {
         let directory = ShareContainer.directory()
         let model = ShareSaveModel(snapshot: directory.flatMap(ShareOwnerSnapshot.read(from:)))
         self.model = model
+        // The words as the app has them (ADR 0440 D5), before any are drawn.
+        TextFace.shared.use(model.snapshot?.words ?? TextFace.Choice())
 
         let host = UIHostingController(rootView: SaveToRedMoonView(
             model: model,
