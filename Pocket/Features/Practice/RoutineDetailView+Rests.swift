@@ -19,10 +19,12 @@ extension RoutineDetailView {
     /// gestures is the codebase's idiom for "a control that also needs a hold" (ADRs 0124/0125).
     var insertRestRow: some View {
         let slot = routine.orderedItems.count
-        return HStack(spacing: 10) {
-            Image(systemName: "pause.circle")
-            Text("Insert rest")
-            Spacer(minLength: 8)
+        return LineEnds {
+            HStack(spacing: 10) {
+                Image(systemName: "pause.circle")
+                Text("Insert rest")
+            }
+        } trailing: {
             if !routine.items.isEmpty {
                 // The hold is invisible otherwise — this is the only thing advertising the mode.
                 Text("Hold to place")

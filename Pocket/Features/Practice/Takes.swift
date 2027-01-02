@@ -133,8 +133,8 @@ struct TakesSheet: View {
             Text("Record while you practise to capture your playing.")
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
-                .multilineTextAlignment(.center)
         }
+        .multilineTextAlignment(.center)
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -25,8 +25,13 @@ struct MyChordsView: View {
     @State private var building = false
 
     /// Two columns of diagrams on any iPhone, which read as a library without crowding the four-fret boxes, and
-    /// four in an iPad's readable column (ADR 0382 D4).
-    private let columns = [GridItem(.adaptive(minimum: 130), spacing: 14)]
+    /// four in an iPad's readable column (ADR 0382 D4). In large text, as many as leave a name like *A♯maj7* whole
+    /// (ADR 0440 D7): one on a small iPhone at 235%.
+    private var columns: [GridItem] {
+        [GridItem(.adaptive(minimum: max(130, nameRoom + 2 * cardPadding)), spacing: 14)]
+    }
+    @ScaledMetric(relativeTo: .subheadline) private var nameRoom = 66.0
+    private let cardPadding = 14.0
 
     /// Free for good (ADR 0263 D1), so the screen carries no `PlanGated`.
     var body: some View {
@@ -61,8 +66,8 @@ struct MyChordsView: View {
                     NavigationLink {
                         MyChordDetailView(chord: saved)
                     } label: {
-                        ChordDiagramView(voicing: saved.voicing, tint: PocketColor.toolkit)
-                            .padding(14)
+                        ChordDiagramView(voicing: saved.voicing, tint: PocketColor.toolkit, widestBoard: 200)
+                            .padding(cardPadding)
                             .frame(maxWidth: .infinity)
                             .background(RoundedRectangle(cornerRadius: 16)
                                 .fill(PocketColor.toolkitCardWash))

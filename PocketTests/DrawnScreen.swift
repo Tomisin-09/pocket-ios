@@ -7,22 +7,19 @@ import XCTest
 @available(iOS 18.0, *)
 struct ReadsEachText: TextRenderer {
     struct Drawn {
-        /// How many letters each of its lines has.
-        let lengths: [Int]
+        /// Which of its letters each of its lines begins with. Letters and not the signs drawn for them: *fi* is one sign.
+        let starts: [Int]
+        /// How many letters it has, counted as `utf16` does.
+        let letters: Int
         let width: CGFloat
         /// It lost its end.
         let isCut: Bool
-        var letters: Int { lengths.reduce(0, +) }
-        var lines: Int { lengths.count }
+        var lines: Int { starts.count }
 
-        /// Whether a line of it ends inside one of `words`' words.
+        /// Whether a line of it ends inside one of `words`' words, and not at a hyphen.
         fileprivate func isBroken(as words: String) -> Bool {
-            let letters = Array(words)
-            var start = 0
-            return lengths.dropLast().contains { length in
-                start += length
-                return letters.indices.contains(start) && !letters[start - 1].isWhitespace && letters[start - 1] != "-"
-            }
+            let letters = Array(words.utf16), mayEnd = Set(" \n-\u{200B}\(WordBreaks.softHyphen)".utf16)
+            return starts.contains { $0 > 0 && letters.indices.contains($0) && !mayEnd.contains(letters[$0 - 1]) }
         }
     }
 
@@ -31,20 +28,38 @@ struct ReadsEachText: TextRenderer {
         fileprivate(set) var drawn: [Drawn] = []
         var texts: Int { drawn.count }
         var cut: Int { drawn.filter(\.isCut).count }
+        /// How many letters each text that lost its end has, which says which it was. A `Label` in a list isn't one of them: at the
+        /// accessibility sizes its words go round its symbol, and it says one letter or two of them are all there is.
+        var lettersOfWhatIsCut: [Int] { Set(drawn.filter { $0.isCut && $0.letters > 2 }.map(\.letters)).sorted() }
 
         /// Which of these were drawn with a word broken in two, or weren't drawn at all. A text says how many letters it has and
-        /// not which, so two as long as each other are told apart only if both are broken.
-        func broken(saying words: [String]) -> [String] {
+        /// not which, so two as long as each other are told apart only if both are broken. With `hyphens`, a word may be broken
+        /// where iOS would break it (`WordBreaks`).
+        func broken(saying words: [String], hyphens: Bool = false) -> [String] {
             words.filter { each in
-                let same = drawn.filter { $0.letters == each.count }
-                return same.isEmpty || same.contains { $0.isBroken(as: each) }
+                let hyphenated = WordBreaks.written(into: each)
+                let asItIs = drawn.filter { $0.letters == each.utf16.count }
+                let isHyphenated = asItIs.isEmpty && hyphens && hyphenated != each
+                let same = isHyphenated ? drawn.filter { $0.letters == hyphenated.utf16.count } : asItIs
+                return same.isEmpty || same.contains { $0.isBroken(as: isHyphenated ? hyphenated : each) }
             }
         }
     }
     let page: Page
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-        page.drawn.append(Drawn(lengths: layout.map { $0.reduce(0) { $0 + $1.count } },
+        var starts: [Int] = [], letters = 0
+        // Each paragraph counts from its own first letter, after the return that ends the one before.
+        var paragraph = 0, first: Text.Layout.CharacterIndex?
+        for line in layout {
+            let signs = line.flatMap(\.characterIndices)
+            guard let least = signs.min(), let most = signs.max() else { continue }
+            if let first, least <= first { paragraph = letters + 1 }
+            if first.map({ least <= $0 }) ?? true { first = least }
+            starts.append(paragraph + (first?.distance(to: least) ?? 0))
+            letters = paragraph + (first?.distance(to: most) ?? 0) + 1
+        }
+        page.drawn.append(Drawn(starts: starts, letters: letters,
                                 width: layout.map(\.typographicBounds.width).max() ?? 0, isCut: layout.isTruncated))
         for line in layout { context.draw(line) }
     }
@@ -76,6 +91,9 @@ final class DrawnScreen {
         let page = ReadsEachText.Page()
         host.rootView = view(page)
         draw()
+        // A list hands its rows what's new a turn of the run loop later, and some of them weren't on the page yet.
+        RunLoop.main.run(until: .now + 0.02)
+        draw()
         return page
     }
 
@@ -105,6 +123,35 @@ final class DrawnScreen {
     private func draw() {
         _ = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+extension XCTestCase {
+    func skipBeforeTextsSayHowTheyCameOut() throws {
+        let ios18 = OperatingSystemVersion(majorVersion: 18, minorVersion: 0, patchVersion: 0)
+        try XCTSkipUnless(ProcessInfo.processInfo.isOperatingSystemAtLeast(ios18),
+                          "only from iOS 18 does a text say how it came out")
+    }
+
+    /// On an iPhone SE, at every accessibility text size or those asked for: nothing cut, nothing wider than its room, and each
+    /// of `words` there and whole. `margin` is what a list or a page leaves at each side. At the two largest sizes, 276% and 312%,
+    /// a word can be wider than the screen, and there it may be broken with a hyphen.
+    @MainActor func assertWholeInLargeText(_ view: some View, says words: [String], _ name: String,
+                                           margin: CGFloat = 20, sizes: [DynamicTypeSize]? = nil,
+                                           file: StaticString = #filePath, line: UInt = #line) throws {
+        for text in sizes ?? DynamicTypeSize.allCases.filter(\.isAccessibilitySize) {
+            // In a stack, since a link out of one draws as if it were off.
+            let page = NavigationStack { ScrollView { view.padding(.horizontal, margin) } }
+            let screen = try DrawnScreen(page, size: CGSize(width: 375, height: 667), text: text)
+            defer { screen.close() }
+            let read = screen.read(), state = "\(name) at \(text)"
+            XCTAssertEqual(read.cut, 0, state, file: file, line: line)
+            XCTAssertEqual(read.broken(saying: words, hyphens: text > .accessibility3), [], state,
+                           file: file, line: line)
+            XCTAssertLessThanOrEqual(read.drawn.map(\.width).max() ?? .infinity, 375 - 2 * margin, state,
+                                     file: file, line: line)
         }
     }
 }

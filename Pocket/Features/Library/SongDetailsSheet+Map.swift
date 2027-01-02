@@ -7,17 +7,8 @@ extension SongDetailsSheet {
     var mapRow: some View {
         Button { mappingSong = true } label: {
             HStack {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Map the song")
-                        Text("Your loops laid out where they play")
-                            .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                } icon: {
-                    Image(systemName: "puzzlepiece")
-                }
-                .foregroundStyle(PocketColor.library)
+                SymbolRow(symbol: "puzzlepiece", title: "Map the song", line: "Your loops laid out where they play",
+                          tint: PocketColor.library)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))

@@ -16,8 +16,9 @@ struct FieldInfoLabel: View {
     @State private var showingInfo = false
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(title)
+        NameAndInfo(spacing: 6) {
+            RowTitle(title, symbol: nil)
+        } info: {
             Button {
                 showingInfo = true
             } label: {

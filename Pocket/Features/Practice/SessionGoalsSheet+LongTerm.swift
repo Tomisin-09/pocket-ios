@@ -59,9 +59,9 @@ extension SessionGoalsSheet {
     /// *Ranked* with the reorder button beside it. A host-owned flag rather than `EditButton` (ADR
     /// 0126), and never labelled plain *Done*: the sheet's own Done is in its toolbar.
     private var rankedHeader: some View {
-        HStack {
+        LineEnds {
             Text("Ranked")
-            Spacer()
+        } trailing: {
             Button {
                 isReordering.toggle()
                 haptic(.light)
@@ -84,7 +84,8 @@ extension SessionGoalsSheet {
                 Text("\(rank)")
                     .font(.futura(.callout, weight: .bold))
                     .foregroundStyle(PocketColor.practice)
-                    .frame(width: 20, alignment: .leading)
+                    .frame(minWidth: 20, alignment: .leading)
+                    .fixedSize()
                 VStack(alignment: .leading, spacing: 2) {
                     Text(goal.displayTitle)
                         .font(.futura(.body))

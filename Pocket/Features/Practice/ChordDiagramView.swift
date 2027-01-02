@@ -25,6 +25,12 @@ struct ChordDiagramView: View {
     /// Whether to draw the chord's name above the box. On by default (the labelled chart); the My Chords
     /// detail passes `false` because its navigation title already names the chord (ADR 0096).
     var showsName: Bool = true
+    /// The widest the box is drawn. The name keeps the whole width, which in large text it can need more than the box does.
+    var widestBoard: CGFloat = .infinity
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// The box's width to its height.
+    static let shape: CGFloat = 0.82
 
     /// How many strings this chart draws — the voicing's own length (ADR 0164): six for a guitar
     /// shape, four for a bass one. Read from the shape rather than a constant so the same diagram
@@ -48,7 +54,8 @@ struct ChordDiagramView: View {
             GeometryReader { geo in
                 board(in: geo.size)
             }
-            .aspectRatio(0.82, contentMode: .fit)
+            .aspectRatio(Self.shape, contentMode: .fit)
+            .frame(maxWidth: widestBoard)
             .opacity(isActive ? 1 : 0.55)           // the drawing steps back, and its name can still be read
         }
         .accessibilityElement(children: .ignore)
@@ -122,14 +129,24 @@ struct ChordDiagramView: View {
         }
     }
 
-    /// "5 fr." to the left of the window's top space, for a shape sitting above the nut.
+    /// "5 fr." to the left of the window's top space, for a shape sitting above the nut. At the accessibility text sizes it's as
+    /// large as the room beside the strings, and ends where they begin: at the words' own size it ran over them, or was drawn as
+    /// *…* (ADR 0440 D7).
     @ViewBuilder
     private func baseFretCaption(origin: CGPoint, height: CGFloat) -> some View {
         if !showsNut {
-            Text("\(baseFret) fr.")
-                .font(.futura(.caption2))
-                .foregroundStyle(PocketColor.textSecondary)
-                .position(x: origin.x - 14, y: origin.y + 0.5 / CGFloat(window) * height)
+            let fret = Text("\(baseFret) fr.").foregroundStyle(PocketColor.textSecondary)
+            let middle = origin.y + 0.5 / CGFloat(window) * height
+            if textSize.isAccessibilitySize {
+                fret.font(.futura(size: max(14, origin.x / 1.9)))
+                    .dynamicTypeSize(.large)        // its size is the line above
+                    .fixedSize()
+                    .frame(width: 0, alignment: .trailing)
+                    .position(x: origin.x - 6, y: middle)
+            } else {
+                fret.font(.futura(.caption2))
+                    .position(x: origin.x - 14, y: middle)
+            }
         }
     }
 

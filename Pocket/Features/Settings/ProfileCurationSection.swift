@@ -12,6 +12,7 @@ import SwiftUI
 /// intake's skippable nature. Nothing here is PII — musical preferences only.
 struct ProfileCurationSection: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var textSize
     /// The singleton profile (or `nil` before any row exists). Its properties seed the drafts.
     let profile: Profile?
 
@@ -29,13 +30,13 @@ struct ProfileCurationSection: View {
 
     var body: some View {
         Section {
-            Picker("You play", selection: $plays) {
+            MenuRow("You play", chosen: plays.displayName, selection: $plays) {
                 ForEach(PlayedInstrument.allCases) { option in
                     Text(option.displayName).tag(option)
                 }
             }
 
-            Picker("Experience", selection: $experience) {
+            MenuRow("Experience", chosen: experience?.displayName(for: plays) ?? "Not set", selection: $experience) {
                 Text("Not set").tag(ArtistExperience?.none)
                 ForEach(ArtistExperience.allCases) { option in
                     Text(option.displayName(for: plays)).tag(ArtistExperience?.some(option))
@@ -46,23 +47,23 @@ struct ProfileCurationSection: View {
                 GenreMultiSelectView(selection: $genres)
                     .onChange(of: genres) { commit() }
             } label: {
-                HStack {
-                    Text("Genres")
-                    Spacer()
-                    Text(genreSummary)
+                RowOrColumn {
+                    RowTitle("Genres", symbol: nil)
+                    Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
+                    RowTitle(genreSummary, symbol: nil)
                         .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
                 }
             }
 
-            Picker("Dream", selection: $dream) {
+            MenuRow("Dream", chosen: dream?.displayName ?? "Not set", selection: $dream) {
                 Text("Not set").tag(MusicalDream?.none)
                 ForEach(MusicalDream.allCases) { option in
                     Text(option.displayName).tag(MusicalDream?.some(option))
                 }
             }
 
-            Picker("Time most days", selection: $minutes) {
+            MenuRow("Time most days", chosen: minutes?.displayName ?? "Not set", selection: $minutes) {
                 Text("Not set").tag(PracticeMinutes?.none)
                 ForEach(PracticeMinutes.allCases) { option in
                     Text(option.displayName).tag(PracticeMinutes?.some(option))

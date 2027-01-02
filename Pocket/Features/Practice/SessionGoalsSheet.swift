@@ -167,7 +167,7 @@ struct SessionGoalsSheet: View {
     /// A today's goal: tap it to edit, or *Make long-term*. Two buttons in one row, each with its own
     /// style, so a tap on one can't fire the other; the edit button takes the whole row's width.
     private func todayRow(_ goal: Goal) -> some View {
-        HStack(spacing: 8) {
+        RowOrColumn(columnSpacing: 8) {
             Button { editingGoal = StableRef(value: goal); haptic(.light) } label: {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {

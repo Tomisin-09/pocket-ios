@@ -118,24 +118,21 @@ struct AddRoutineUnitSheet: View {
                 GroupPickList(title: "Exercises", groups: exerciseGroups,
                               allRows: allExerciseRows)
             } label: {
-                bucketRow(title: "Exercises", subtitle: "By template",
-                          icon: "metronome", count: exercises.count)
+                PickCountRow(icon: "metronome", title: "Exercises", line: "By template", count: exercises.count)
             }
             .listRowBackground(PocketColor.background)
 
             NavigationLink {
                 GroupPickList(title: "Loops", groups: loopGroups, allRows: allLoopRows)
             } label: {
-                bucketRow(title: "Loops", subtitle: "By song",
-                          icon: "repeat", count: trainerLoops.count)
+                PickCountRow(icon: "repeat", title: "Loops", line: "By song", count: trainerLoops.count)
             }
             .listRowBackground(PocketColor.background)
 
             NavigationLink {
                 UnitPickList(title: "Songs", rows: playableSongs.map(songRow))
             } label: {
-                bucketRow(title: "Songs", subtitle: "Play along",
-                          icon: "music.note", count: playableSongs.count)
+                PickCountRow(icon: "music.note", title: "Songs", line: "Play along", count: playableSongs.count)
             }
             .listRowBackground(PocketColor.background)
 
@@ -146,8 +143,8 @@ struct AddRoutineUnitSheet: View {
                 GroupPickList(title: "Active listening", groups: earLoopGroups,
                               allRows: allEarLoopRows)
             } label: {
-                bucketRow(title: "Active listening", subtitle: "Hum & sing a loop",
-                          icon: LoopRunMode.ear.symbolName, count: earLoops.count)
+                PickCountRow(icon: LoopRunMode.ear.symbolName, title: "Active listening",
+                             line: "Hum & sing a loop", count: earLoops.count)
             }
             .listRowBackground(PocketColor.background)
 
@@ -157,38 +154,11 @@ struct AddRoutineUnitSheet: View {
                 GroupPickList(title: "Improvise", groups: improviseLoopGroups,
                               allRows: allImproviseLoopRows)
             } label: {
-                bucketRow(title: "Improvise", subtitle: "Jam over a backing track",
-                          icon: LoopRunMode.improvise.symbolName, count: improviseLoops.count)
+                PickCountRow(icon: LoopRunMode.improvise.symbolName, title: "Improvise",
+                             line: "Jam over a backing track", count: improviseLoops.count)
             }
             .listRowBackground(PocketColor.background)
         }
-    }
-
-    // MARK: - Rows
-
-    /// A bucket row — icon, name, one-line description, and a count — mirroring the Practice hub
-    /// and the Apple Music Library buckets.
-    private func bucketRow(title: String, subtitle: String, icon: String, count: Int) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.futura(.title3))
-                .foregroundStyle(PocketColor.practice)
-                .frame(width: 32)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.futura(.body))
-                    .foregroundStyle(PocketColor.textPrimary)
-                Text(subtitle)
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            Spacer(minLength: 8)
-            Text("\(count)")
-                .font(.pocketMono(.body))
-                .foregroundStyle(PocketColor.textSecondary)
-        }
-        .padding(.vertical, 2)
-        .accessibilityLabel("\(title), \(count)")
     }
 
     // MARK: - Grouped data

@@ -137,13 +137,15 @@ extension JournalTabView {
                     songSections(feed.items)
                 } else {
                     ForEach(Array(feed.sections.enumerated()), id: \.element.day) { index, section in
+                        let startsMonth = startsNewMonth(at: index, in: feed.sections)
+                        let heading = sectionHeader(section.day, startsMonth: startsMonth, feed: feed)
                         Section {
+                            if !pinsHeadings { headingRow(heading) }
                             ForEach(section.entries) { item in
                                 row(item, counts: counts).listRowBackground(PocketColor.background)
                             }
                         } header: {
-                            sectionHeader(section.day, startsMonth: startsNewMonth(at: index, in: feed.sections),
-                                          feed: feed)
+                            if pinsHeadings { heading }
                         }
                         .id(section.day)
                     }
@@ -160,6 +162,20 @@ extension JournalTabView {
                 scrollTarget = nil
             }
         }
+    }
+
+    /// Whether a day's heading stays at the top as its rows go by. Not at the accessibility text sizes, where it's two or
+    /// three lines: it took a quarter of a small iPhone's list, and it has no background, so the rows were read through
+    /// it (ADR 0440 D7). There it goes up with them.
+    var pinsHeadings: Bool { !typeSize.isAccessibilitySize }
+
+    private func headingRow(_ heading: some View) -> some View {
+        heading
+            .font(.futura(.headline))
+            .foregroundStyle(PocketColor.textSecondary)
+            .accessibilityAddTraits(.isHeader)
+            .listRowBackground(PocketColor.background)
+            .listRowSeparator(.hidden, edges: .top)
     }
 
     /// Whether this section opens a month the one above it was not in. `true` for the first section,
@@ -219,9 +235,12 @@ extension JournalTabView {
                 .font(.futura(.caption2, weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(PocketColor.journal)
-            Rectangle()
-                .fill(PocketColor.surfaceStandard)
-                .frame(height: 1)
+            // At the accessibility text sizes the words have the whole line.
+            if pinsHeadings {
+                Rectangle()
+                    .fill(PocketColor.surfaceStandard)
+                    .frame(height: 1)
+            }
         }
         .padding(.top, 8)
         .accessibilityAddTraits(.isHeader)

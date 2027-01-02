@@ -25,7 +25,7 @@ struct JumpBackInSection: View {
 
     var body: some View {
         Section {
-            Picker("Jump back in", selection: selection) {
+            MenuRow("Jump back in", chosen: selection.wrappedValue.label, selection: selection) {
                 ForEach(JumpBackInPreference.allCases) { option in
                     Text(option.label).tag(option)
                 }

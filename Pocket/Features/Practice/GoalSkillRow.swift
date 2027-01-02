@@ -22,24 +22,10 @@ struct GoalSkillRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 4) {
+            NameAndInfo {
                 Button(action: onToggle) {
-                    HStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name)
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.textPrimary)
-                            if let reach {
-                                Text(GoalReach.summary(reach))
-                                    .font(.futura(.caption))
-                                    .foregroundStyle(PocketColor.textSecondary)
-                            }
-                        }
-                        Spacer(minLength: 8)
-                        Image(systemName: isKept ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(isKept ? PocketColor.practice : PocketColor.textSecondary)
-                    }
-                    .contentShape(Rectangle())
+                    SkillName(name: name, caption: reach.map(GoalReach.summary),
+                              symbol: isKept ? "checkmark.circle.fill" : "circle", isKept: isKept)
                 }
                 .buttonStyle(.plain)
                 // The label stays the skill's name — the reach is its *value* — so a test or a
@@ -47,6 +33,7 @@ struct GoalSkillRow: View {
                 .accessibilityLabel(name)
                 .accessibilityValue(reach.map(GoalReach.summary) ?? "")
                 .accessibilityAddTraits(isKept ? .isSelected : [])
+            } info: {
                 InfoPopoverButton(subject: name, info: explanation)
             }
             // Only under a skill that is kept and reaches nothing: a dropped skill schedules nothing
@@ -89,5 +76,34 @@ struct GoalSkillRow: View {
         Text(text)
             .font(.futura(.caption))
             .foregroundStyle(PocketColor.textSecondary)
+    }
+}
+
+/// A skill's name, a line about it, and whether it's kept, for the lists you tap one in. At the accessibility text sizes the mark is
+/// written after the name: in a column of its own it left *Syncopation* too little room, and broke it (ADR 0440 D7).
+struct SkillName: View {
+    let name: String
+    let caption: String?
+    let symbol: String
+    let isKept: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let tint = isKept ? PocketColor.practice : PocketColor.textSecondary
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                RowTitle(name, symbol: symbol, tint: tint)
+                    .font(.futura(.body))
+                    .foregroundStyle(PocketColor.textPrimary)
+                if let caption {
+                    RowTitle(caption, symbol: nil)
+                        .font(.futura(.caption))
+                        .foregroundStyle(PocketColor.textSecondary)
+                }
+            }
+            Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
+            if !textSize.isAccessibilitySize { Image(systemName: symbol).foregroundStyle(tint) }
+        }
+        .contentShape(Rectangle())
     }
 }

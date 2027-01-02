@@ -62,7 +62,7 @@ struct SongPlayerSettingsView: View {
             // and a menu picker rather than a fifth toggle, because it is three values over a
             // considered distinction and not an on/off — see `SeekSnapping`.
             Section {
-                Picker("Snap when seeking", selection: seekSnapping) {
+                MenuRow("Snap when seeking", chosen: seekSnapping.wrappedValue.label, selection: seekSnapping) {
                     ForEach(SeekSnapping.allCases) { option in
                         Text(option.label).tag(option)
                     }

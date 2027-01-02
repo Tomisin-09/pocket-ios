@@ -15,6 +15,7 @@ struct TuneSettingsSheet: View {
     @AppStorage(AppSettings.Key.tunerReferenceA) private var referenceA = AppSettings.tunerReferenceDefault
     @AppStorage(AppSettings.Key.tunerChimeEnabled) private var chimeEnabled = true
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
 
     private var instrument: Instrument { Instrument(rawValue: instrumentRaw) ?? .default }
     private var mode: TunerMode { TunerMode(rawValue: modeRaw) ?? .default }
@@ -104,21 +105,26 @@ struct TuneSettingsSheet: View {
         let isSelected = tuning.name == tuningName
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tuning.name)
+                RowTitle(tuning.name, symbol: isSelected ? "checkmark" : nil, tint: PocketColor.toolkit)
                     .font(.futura(.headline))
                     .foregroundStyle(PocketColor.textPrimary)
-                Text(tuning.compactLabel)
+                // A line of it ends between two notes, and not between a letter and its sharp.
+                Text(tuning.noteNames.joined(separator: "\u{200B}"))
                     .font(.pocketMono(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
                     .kerning(1)
+                    .accessibilityLabel(tuning.compactLabel)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "checkmark")
-                .font(.futura(.subheadline, weight: .bold))
-                .foregroundStyle(PocketColor.toolkit)
-                .opacity(isSelected ? 1 : 0)
-                .accessibilityHidden(!isSelected)
+            if !textSize.isAccessibilitySize {
+                Spacer(minLength: 8)
+                Image(systemName: "checkmark")
+                    .font(.futura(.subheadline, weight: .bold))
+                    .foregroundStyle(PocketColor.toolkit)
+                    .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(!isSelected)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 11)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -129,7 +135,7 @@ struct TuneSettingsSheet: View {
 
     private var referenceCard: some View {
         card(title: "Reference pitch") {
-            HStack(spacing: 16) {
+            RowOrColumn(spacing: 16, columnSpacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("A\(referenceA)")
                         .font(.pocketMono(.title2))
@@ -141,7 +147,7 @@ struct TuneSettingsSheet: View {
                         .font(.futura(.footnote))
                         .foregroundStyle(PocketColor.textSecondary)
                 }
-                Spacer()
+                if !textSize.isAccessibilitySize { Spacer() }
                 HStack(spacing: 10) {
                     stepButton(symbol: "minus", label: "Lower reference pitch",
                                enabled: referenceA > AppSettings.tunerReferenceRange.lowerBound) {
@@ -165,6 +171,7 @@ struct TuneSettingsSheet: View {
             Image(systemName: symbol)
                 .font(.futura(.title3, weight: .bold))
                 .foregroundStyle(enabled ? PocketColor.toolkit : PocketColor.surfaceBorder)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(PocketColor.toolkitCircleWash))
         }
@@ -209,35 +216,42 @@ struct TuneSettingsSheet: View {
 
 /// A Pocket-native segmented pill control over raw-string options, bound to an `@AppStorage` `String`.
 /// The selected pill fills with the Toolkit's colour; the rest read as quiet secondary labels. Used for
-/// the instrument and mode pickers so the sheet stays off the system segmented control (ADR 0115).
-private struct RawSegmented: View {
+/// the instrument and mode pickers so the sheet stays off the system segmented control (ADR 0115). One over the other
+/// where side by side would break a word (ADR 0440 D7): *Chromatic* was at 235%.
+struct RawSegmented: View {
     let options: [(value: String, label: String)]
     @Binding var selection: String
 
     var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options, id: \.value) { option in
-                let isSelected = option.value == selection
-                Button {
-                    haptic(.light)
-                    selection = option.value
-                } label: {
-                    Text(option.label)
-                        .font(.futura(.subheadline, weight: .semibold))
-                        .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textSecondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(isSelected ? PocketColor.toolkit : Color.clear))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plainInSheet)
-                .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-            }
+        ViewThatFits(in: .horizontal) {
+            EvenRow(spacing: 4) { pills }
+            VStack(spacing: 4) { pills }
         }
         .padding(4)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
             .fill(PocketColor.surfaceStandard))
+    }
+
+    private var pills: some View {
+        ForEach(options, id: \.value) { option in
+            let isSelected = option.value == selection
+            Button {
+                haptic(.light)
+                selection = option.value
+            } label: {
+                Text(option.label)
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .foregroundStyle(isSelected ? PocketColor.background : PocketColor.textSecondary)
+                    .padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(isSelected ? PocketColor.toolkit : Color.clear))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plainInSheet)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        }
     }
 }
 

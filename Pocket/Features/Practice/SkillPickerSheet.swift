@@ -154,29 +154,16 @@ struct SkillPickerSheet: View {
     private func skillRow(_ skillID: String, name: String, explanation: String) -> some View {
         let isKept = keptSkillIDs.contains(skillID)
         let isDefault = defaults.contains(skillID)
-        return HStack(spacing: 4) {
+        return NameAndInfo {
             Button { toggle(skillID) } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(name)
-                            .font(.futura(.body))
-                            .foregroundStyle(PocketColor.textPrimary)
-                        if isDefault {
-                            Text("From its type")
-                                .font(.futura(.caption))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                    }
-                    Spacer()
-                    Image(systemName: isKept ? "checkmark.circle.fill" : "plus.circle")
-                        .foregroundStyle(isKept ? PocketColor.practice : PocketColor.textSecondary)
-                }
-                .contentShape(Rectangle())
+                SkillName(name: name, caption: isDefault ? "From its type" : nil,
+                          symbol: isKept ? "checkmark.circle.fill" : "plus.circle", isKept: isKept)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(name)
             .accessibilityValue(isDefault ? "From its type" : "")
             .accessibilityAddTraits(isKept ? .isSelected : [])
+        } info: {
             InfoPopoverButton(subject: name, info: explanation)
         }
         .listRowBackground(PocketColor.background)

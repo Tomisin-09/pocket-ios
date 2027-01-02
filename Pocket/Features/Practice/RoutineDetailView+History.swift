@@ -61,15 +61,13 @@ struct EstimatedLengthRow: View {
     let minutes: Int
 
     var body: some View {
-        HStack {
-            Text("Estimated length")
-                .font(.futura(.body))
-                .foregroundStyle(PocketColor.textPrimary)
-            Spacer()
+        LabeledContent("Estimated length") {
             Text("~\(minutes) min")
                 .font(.futura(.body, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
         }
+        .font(.futura(.body))
+        .foregroundStyle(PocketColor.textPrimary)
         .listRowBackground(PocketColor.background)
     }
 }

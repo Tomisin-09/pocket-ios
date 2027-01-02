@@ -5,6 +5,8 @@ import SwiftUI
 /// artwork), the title, a metadata line (loops · markers), collection chips,
 /// and the song's speed. The colour accent follows the song's speed tier (ADR 0359 D7), so the
 /// list reads as practice state at a glance without any cover art.
+///
+/// One line for each thing it says, and at the accessibility text sizes as many as the words need (ADR 0440 D7).
 struct SongCard: View {
     let song: Song
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -23,20 +25,20 @@ struct SongCard: View {
                 Text(song.title)
                     .font(.futura(.headline))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
 
                 if !song.artist.isEmpty {
                     Text(song.artist)
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
                 }
 
                 if !metadata.isEmpty {
                     Text(metadata)
                         .font(.pocketMono(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
                 }
 
                 if !song.collections.isEmpty {
@@ -78,18 +80,19 @@ struct SongCard: View {
     }
 
     private var collectionChips: some View {
-        HStack(spacing: 6) {
+        // Side by side, and at the accessibility text sizes on as many lines as they take.
+        let row = typeSize.isAccessibilitySize ? AnyLayout(FlowLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+        return row {
             ForEach(song.collections, id: \.self) { collection in
                 Text(collection)
                     .font(.pocketMono(.caption2))
-                    .lineLimit(1)
                     .foregroundStyle(PocketColor.textSecondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(PocketColor.surfaceStandard))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.surfaceStandard))
             }
         }
-        .lineLimit(1)
+        .lineLimitUntilLarge(1)
     }
 
     /// Speed tier → accent colour (ADR 0359 D7), in the colours the mastery tiers had: not measured

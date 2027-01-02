@@ -12,7 +12,8 @@ extension LibraryView {
             ForEach(sections, id: \.title) { section in
                 CollapsibleLibrarySection(title: section.title,
                                           count: section.items.count,
-                                          isExpanded: expansion(of: section.title)) {
+                                          isExpanded: expansion(of: section.title),
+                                          isInPlainList: true) {
                     ForEach(section.items) { song in
                         NavigationLink {
                             WaveformPracticeView(song: song, context: context)

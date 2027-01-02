@@ -19,6 +19,7 @@ struct MetronomeAutomatorPanel: View {
     var startRamp: (() -> Void)?
 
     private typealias Mode = StandaloneMetronomeEngine.AutomatorMode
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(spacing: 12) {
@@ -137,19 +138,23 @@ struct MetronomeAutomatorPanel: View {
     /// parameter-count rule is for, and it was right.
     private func field(_ label: String, suffix: String,
                        _ number: AutomatorNumberField) -> some View {
-        HStack(spacing: 8) {
+        // At the accessibility text sizes the number goes under its words, and its unit is as large as they are
+        // (ADR 0440 D7): on one line *Increase by* was broken in two, and the unit shrunk to fit 34 points.
+        RowOrColumn {
             Text(label)
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
-            Spacer()
-            number
-            Text(suffix)
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .frame(width: 34, alignment: .leading)
+            if !textSize.isAccessibilitySize { Spacer() }
+            HStack(spacing: 8) {
+                number
+                Text(suffix)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .fixedSize()
+                    .frame(minWidth: 34, alignment: .leading)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -177,6 +182,8 @@ struct AutomatorNumberField: View {
 
     @State private var text = ""
     @FocusState private var focused: Bool
+    /// Three digits' worth, which grows with them: in a width of its own *116* read *1…* in large text (ADR 0440 D7).
+    @ScaledMetric(relativeTo: .title3) private var digits = 36.0
 
     var body: some View {
         // No spacing: each nudge's own 44pt touch frame carries the 6pt gap its 32pt disc used to be
@@ -196,7 +203,7 @@ struct AutomatorNumberField: View {
                 .multilineTextAlignment(.center)
                 .font(.pocketMono(.title3))
                 .foregroundStyle(PocketColor.textPrimary)
-                .frame(width: 54)
+                .frame(width: digits + 18)
                 .focused($focused)
                 .onChange(of: focused) { _, isFocused in
                     if isFocused { text = "" } else { commit(Int(text) ?? value) }
@@ -215,6 +222,7 @@ struct AutomatorNumberField: View {
             Image(systemName: symbol)
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(PocketColor.metronomeCircleWash))
                 // **Drawn at 32, touched at 44.** Three rows of these flank a number each, and a 44pt

@@ -72,6 +72,7 @@ struct FolderRow: View {
     /// "6 exercises" / "2 routines" — spelled by the library, because the same row serves both.
     let countLabel: String
     let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         Button {
@@ -82,18 +83,29 @@ struct FolderRow: View {
                 Image(systemName: itemCount > 0 ? "folder.fill" : "folder")
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.practice)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                     .frame(width: 22)
-                Text(name)
-                    .font(.futura(.body))
-                    .foregroundStyle(PocketColor.textPrimary)
-                Spacer(minLength: 8)
-                Text("\(itemCount)")
-                    .font(.pocketMono(.caption))
-                    .monospacedDigit()
-                    .foregroundStyle(PocketColor.textSecondary)
-                Image(systemName: "chevron.right")
-                    .font(.futura(.caption2, weight: .semibold))
-                    .foregroundStyle(PocketColor.textSecondary)
+                if textSize.isAccessibilitySize {
+                    // The name has the row, and how many are in it goes under it in words (ADR 0440 D7).
+                    VStack(alignment: .leading, spacing: 2) {
+                        RowTitle(name).font(.futura(.body)).foregroundStyle(PocketColor.textPrimary)
+                        Text(countLabel).font(.futura(.caption)).foregroundStyle(PocketColor.textSecondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    Text(name)
+                        .font(.futura(.body))
+                        .foregroundStyle(PocketColor.textPrimary)
+                    Spacer(minLength: 8)
+                    Text("\(itemCount)")
+                        .font(.pocketMono(.caption))
+                        .monospacedDigit()
+                        .foregroundStyle(PocketColor.textSecondary)
+                    Image(systemName: "chevron.right")
+                        .font(.futura(.caption2, weight: .semibold))
+                        .foregroundStyle(PocketColor.textSecondary)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -128,6 +140,7 @@ struct FolderInviteRow: View {
                 Image(systemName: "folder.badge.plus")
                     .font(.futura(.title3))
                     .foregroundStyle(PocketColor.practice)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                     .frame(width: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("New folder")

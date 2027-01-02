@@ -29,6 +29,7 @@ struct FolderPickerSheet: View {
     let onCreate: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var query = ""
     @State private var creating = false
     @State private var draftName = ""
@@ -114,9 +115,9 @@ struct FolderPickerSheet: View {
     }
 
     private func filedRow(_ path: String) -> some View {
-        HStack(spacing: 10) {
-            pathLabel(path)
-            Spacer(minLength: 8)
+        RowOrColumn(spacing: 10, columnSpacing: 8) {
+            FolderPathLabel(path: path)
+            Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
             Button {
                 onRemove(path)
                 haptic(.light)
@@ -137,11 +138,13 @@ struct FolderPickerSheet: View {
             haptic(.light)
         } label: {
             HStack(spacing: 10) {
-                pathLabel(path)
-                Spacer(minLength: 8)
-                Image(systemName: "plus.circle")
-                    .font(.futura(.body))
-                    .foregroundStyle(PocketColor.practice)
+                FolderPathLabel(path: path, symbol: "plus.circle")
+                Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
+                if !textSize.isAccessibilitySize {
+                    Image(systemName: "plus.circle")
+                        .font(.futura(.body))
+                        .foregroundStyle(PocketColor.practice)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -149,27 +152,58 @@ struct FolderPickerSheet: View {
         .listRowBackground(PocketColor.background)
         .accessibilityLabel("Add to \(path)")
     }
+}
 
-    /// A path drawn as a path: the parent quiet, the folder itself the thing you read. Two folders
-    /// called *Warm-ups* under different grades are different folders, so the trail has to be
-    /// visible — but it is context, not the name.
-    private func pathLabel(_ path: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: "folder")
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
-            if let parent = FolderPath.parent(path), !parent.isEmpty {
-                Text(parent + FolderPath.separator)
-                    .font(.futura(.footnote))
+/// A path drawn as a path: the parent quiet, the folder itself the thing you read. Two folders
+/// called *Warm-ups* under different grades are different folders, so the trail has to be
+/// visible — but it is context, not the name.
+///
+/// At the accessibility text sizes the trail is over the name, and each has the whole row (ADR 0440 D7): side by side they were
+/// down to *…nts/* and *Be…*.
+private struct FolderPathLabel: View {
+    let path: String
+    /// What a tap on the row does, written after the name at the accessibility text sizes.
+    var symbol: String?
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    private var trail: String? {
+        FolderPath.parent(path).flatMap { $0.isEmpty ? nil : $0 + FolderPath.separator }
+    }
+
+    var body: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) {
+                trailText
+                name
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            HStack(spacing: 4) {
+                Image(systemName: "folder")
+                    .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
+                trailText
                     .lineLimit(1)
                     .truncationMode(.head)
+                name
+                    .lineLimit(1)
             }
-            Text(FolderPath.leaf(path))
-                .font(.futura(.body))
-                .foregroundStyle(PocketColor.textPrimary)
-                .lineLimit(1)
         }
+    }
+
+    @ViewBuilder private var trailText: some View {
+        if let trail {
+            RowTitle(trail, symbol: nil)
+                .font(.futura(.footnote))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+    }
+
+    private var name: some View {
+        RowTitle(FolderPath.leaf(path), symbol: symbol, tint: PocketColor.practice)
+            .font(.futura(.body))
+            .foregroundStyle(PocketColor.textPrimary)
     }
 }
 

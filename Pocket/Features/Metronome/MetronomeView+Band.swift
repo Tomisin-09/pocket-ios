@@ -7,7 +7,7 @@ extension MetronomeView {
     var bandSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             BandHeading()
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+            EvenGrid(columns: typeSize.isAccessibilitySize ? [2, 1] : [2], spacing: 10) {
                 BandTile(name: "Ramp", symbol: "stairs", value: rampSummary,
                          isOn: engine.automatorMode != .off,
                          open: { showingRamp = true }, toggle: toggleRamp)

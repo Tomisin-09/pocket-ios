@@ -282,15 +282,21 @@ struct ReferenceLinkRow: View {
     let link: ReferenceLink
     let accent: Color
     let open: () -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// Where the tap goes: out of the app, or bigger within it.
+    private var symbol: String {
+        link.isAttachment ? "arrow.up.left.and.arrow.down.right" : "arrow.up.right.square"
+    }
 
     var body: some View {
         Button(action: open) {
-            HStack(spacing: 10) {
+            RowOrColumn(spacing: 10, columnSpacing: 8) {
                 if link.isAttachment {
                     ReferenceAttachmentThumbnail(link: link)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(link.displayTitle)
+                    RowTitle(link.displayTitle, symbol: symbol, tint: accent)
                         .font(.futura(.body))
                         .foregroundStyle(PocketColor.textPrimary)
                         .multilineTextAlignment(.leading)
@@ -304,7 +310,8 @@ struct ReferenceLinkRow: View {
                     // **What you took from it**, under the site. `lineLimit(2)` is load-bearing
                     // rather than cosmetic: this row is also used by `ReferencesCard`, which sits
                     // in `RoutineBlockPreview`'s `ScrollView`, where an uncapped note would push
-                    // the rest of the card off a dense screen.
+                    // the rest of the card off a dense screen. At the accessibility text sizes two lines
+                    // are a few words, so there it has them all (ADR 0440 D7).
                     //
                     // ⚠ **Do not move this into `.accessibilityHint`.** The row combines its
                     // children into one label, so this `Text` is already read — in full and
@@ -314,16 +321,16 @@ struct ReferenceLinkRow: View {
                         Text(note)
                             .font(.futura(.caption))
                             .foregroundStyle(PocketColor.textSecondary)
-                            .lineLimit(2)
+                            .lineLimitUntilLarge(2)
                             .multilineTextAlignment(.leading)
                     }
                 }
-                Spacer(minLength: 8)
-                // The icon says where the tap goes: out of the app, or bigger within it.
-                Image(systemName: link.isAttachment ? "arrow.up.left.and.arrow.down.right"
-                                                    : "arrow.up.right.square")
-                    .foregroundStyle(accent)
-                    .accessibilityHidden(true)
+                if !textSize.isAccessibilitySize {
+                    Spacer(minLength: 8)
+                    Image(systemName: symbol)
+                        .foregroundStyle(accent)
+                        .accessibilityHidden(true)
+                }
             }
         }
         .buttonStyle(.plainInSheet)

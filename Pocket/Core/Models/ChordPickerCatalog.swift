@@ -16,8 +16,14 @@ enum ChordPicker {
 
     /// How many chips stand in a row across a picker this wide: three on a phone, upright or on its side, and six on an
     /// iPad's page, where each family of movable shapes is one row (ADR 0382 D4).
-    static func columnCount(in width: CGFloat, turnedPhone: Bool = false) -> Int {
-        turnedPhone || width < 600 ? 3 : 6
+    ///
+    /// At the accessibility text sizes `widestWord` says how much room a chip's words need, and there are as few as leave it: a
+    /// third of a phone cut *Diminished* to *Di…* at 235% (ADR 0440 D7).
+    static func columnCount(in width: CGFloat, turnedPhone: Bool = false, widestWord: CGFloat? = nil) -> Int {
+        let usual = turnedPhone || width < 600 ? 3 : 6
+        guard let widestWord, width > 0 else { return usual }
+        // The page's margins are 16, the chips are 9 apart, and a chip's own are 8.
+        return min(usual, max(1, Int((width - 32 + 9) / (widestWord + 16 + 9))))
     }
 
     /// The player-facing subtitle for a movable Insert chip — the shape family it belongs to ("E-shape

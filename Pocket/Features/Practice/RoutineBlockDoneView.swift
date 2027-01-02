@@ -285,6 +285,7 @@ struct RoutineBlockDoneView: View {
                 Image(systemName: next.symbol)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.practice)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                     .frame(width: 34, height: 34)
                     .background(Circle().fill(PocketColor.practiceCircleWash))
                 VStack(alignment: .leading, spacing: 3) {

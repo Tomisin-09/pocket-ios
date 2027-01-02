@@ -261,7 +261,7 @@ private extension ConfigureExerciseForm {
                            info: PracticeFieldInfo.exerciseCommandTempo)
         }
         Section {
-            Picker("Time signature", selection: $signature) {
+            MenuRow("Time signature", chosen: "\(signature.name) · \(signature.context)", selection: $signature) {
                 ForEach(TimeSignature.presets) { preset in
                     Text("\(preset.name) · \(preset.context)").tag(preset)
                 }

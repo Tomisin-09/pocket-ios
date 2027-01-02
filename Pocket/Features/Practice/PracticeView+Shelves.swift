@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The hub's three library shelves (ADR 0257 D3, D5, D6): Routines, Exercises and Loops. Each is a
-/// header with **All N ›**, then one fixed-height row that swipes sideways.
+/// header with **All N ›**, then a `ShelfRow`, which swipes sideways.
 extension PracticeView {
 
     // MARK: - Routines (D3)
@@ -17,21 +17,16 @@ extension PracticeView {
                         linkAccessibilityLabel: "Routines, \(saved.count)") {
                 RoutineLibraryView()
             }
-            shelfRow {
-                HStack(alignment: .top, spacing: PracticeHubMetrics.shelfSpacing) {
-                    ForEach(shelf, id: \.uid) { routine in
-                        routineCard(routine, history: history)
-                    }
-                    NavigationLink {
-                        RoutineDetailView(container: context.container, existing: nil)
-                    } label: {
-                        DashedNewTile(title: "New routine", width: PracticeHubMetrics.newRoutineWidth,
-                                      stacked: true)
-                    }
-                    .buttonStyle(.plain)
+            ShelfRow {
+                ForEach(shelf, id: \.uid) { routine in
+                    routineCard(routine, history: history)
                 }
-                // Every card as tall as the tallest, without fixing a height Dynamic Type would break.
-                .fixedSize(horizontal: false, vertical: true)
+                NavigationLink {
+                    RoutineDetailView(container: context.container, existing: nil)
+                } label: {
+                    DashedNewTile(title: "New routine", width: PracticeHubMetrics.newRoutineWidth, stacked: true)
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -66,15 +61,10 @@ extension PracticeView {
                         linkAccessibilityLabel: "Exercises, \(exercises.count)") {
                 ExerciseLibraryView()
             }
-            shelfRow {
-                HStack(alignment: .top, spacing: PracticeHubMetrics.shelfSpacing) {
-                    ForEach(columns.indices, id: \.self) { index in
-                        VStack(spacing: PracticeHubMetrics.shelfSpacing) {
-                            ForEach(columns[index]) { exerciseShelfItem($0) }
-                        }
-                    }
+            ShelfRow {
+                ForEach(columns.indices, id: \.self) { index in
+                    ShelfColumn { ForEach(columns[index]) { exerciseShelfItem($0) } }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -85,7 +75,7 @@ extension PracticeView {
             NavigationLink { ExerciseLibraryView(category: tile.template) } label: {
                 ShelfTile(icon: tile.template.iconName, tint: PocketColor.practice,
                           wash: PocketColor.practiceCircleWash, title: tile.template.displayName,
-                          caption: "\(tile.count) drill\(tile.count == 1 ? "" : "s")")
+                          caption: "\(tile.count) drill\(tile.count == 1 ? "" : "s")", fitsItsName: true)
             }
             .buttonStyle(.plain)
         case .newExercise:
@@ -112,16 +102,14 @@ extension PracticeView {
             if groups.isEmpty {
                 loopsEmptyNote
             } else {
-                shelfRow {
-                    HStack(spacing: PracticeHubMetrics.shelfSpacing) {
-                        ForEach(groups, id: \.song.persistentModelID) { group in
-                            NavigationLink { LoopLibraryView(song: group.song) } label: {
-                                ShelfTile(icon: "music.note", tint: PocketColor.library,
-                                          wash: PocketColor.libraryCircleWash, title: group.song.title,
-                                          caption: "\(group.count) loop\(group.count == 1 ? "" : "s")")
-                            }
-                            .buttonStyle(.plain)
+                ShelfRow {
+                    ForEach(groups, id: \.song.persistentModelID) { group in
+                        NavigationLink { LoopLibraryView(song: group.song) } label: {
+                            ShelfTile(icon: "music.note", tint: PocketColor.library,
+                                      wash: PocketColor.libraryCircleWash, title: group.song.title,
+                                      caption: "\(group.count) loop\(group.count == 1 ? "" : "s")")
                         }
+                        .buttonStyle(.plain)
                     }
                 }
             }
@@ -136,6 +124,7 @@ extension PracticeView {
             Image(systemName: "music.note")
                 .font(.futura(.subheadline, weight: .semibold))
                 .foregroundStyle(PocketColor.library)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 34, height: 34)
                 .background(Circle().fill(PocketColor.libraryCircleWash))
                 .accessibilityHidden(true)
@@ -149,19 +138,6 @@ extension PracticeView {
         .padding(EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
         .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.surfaceStandard.opacity(0.6)))
         .padding(.horizontal, 16)
-    }
-
-    // MARK: - Shelf row
-
-    /// One sideways-swiping row: inset 16 pt at rest, bleeding to the screen's right edge so the next
-    /// card peeks in to say there is more. Cards snap into place.
-    func shelfRow<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            content()
-                .scrollTargetLayout()
-        }
-        .contentMargins(.horizontal, 16, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned)
     }
 }
 

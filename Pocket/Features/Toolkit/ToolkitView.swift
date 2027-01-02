@@ -87,38 +87,80 @@ struct ToolkitView: View {
 
 /// One section row on the Toolkit landing — icon + name + one-line purpose + a count/state, in the
 /// Toolkit accent. The hub's own presentational card, a level down from the home cards.
+///
+/// Where one of its words would be broken, the words have the card's whole width, under the symbol and the count (ADR 0440 D7).
+/// At 235% on an iPhone SE they had 60 points, and *Tuner* was broken in two.
 struct ToolkitSectionRow: View {
     let icon: String
     let title: String
     let subtitle: String
     let trailing: String
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// The words go under the symbol and the count where a word of them would break beside the two, and in every row at the
+    /// accessibility text sizes: one row that could do without, *Help & FAQs*, stood in a column three words tall among the rest.
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.futura(.title3))
-                .foregroundStyle(PocketColor.toolkit)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(PocketColor.toolkitCircleWash))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.futura(.headline))
-                    .foregroundStyle(PocketColor.textPrimary)
-                Text(subtitle)
-                    .font(.futura(.subheadline))
-                    .foregroundStyle(PocketColor.textSecondary)
+        Group {
+            if textSize.isAccessibilitySize {
+                inAColumn
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) {
+                        symbol
+                        words
+                        Spacer(minLength: 8)
+                        count
+                    }
+                    inAColumn
+                }
             }
-            Spacer(minLength: 8)
-            Text(trailing)
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-            Image(systemName: "chevron.right")
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 16).fill(PocketColor.toolkitCardWash))
         .accessibilityElement(children: .ignore)
+    }
+
+    private var inAColumn: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                symbol
+                Spacer(minLength: 8)
+                count
+            }
+            words
+        }
+    }
+
+    private var symbol: some View {
+        Image(systemName: icon)
+            .font(.futura(.title3))
+            .foregroundStyle(PocketColor.toolkit)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
+            .frame(width: 40, height: 40)
+            .background(Circle().fill(PocketColor.toolkitCircleWash))
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            WholeWords(title)
+                .font(.futura(.headline))
+                .foregroundStyle(PocketColor.textPrimary)
+            WholeWords(subtitle)
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+        .multilineTextAlignment(.leading)
+    }
+
+    private var count: some View {
+        HStack(spacing: 14) {
+            Text(trailing)
+            Image(systemName: "chevron.right")
+        }
+        .font(.futura(.footnote, weight: .semibold))
+        .foregroundStyle(PocketColor.textSecondary)
+        .fixedSize()
     }
 }
 

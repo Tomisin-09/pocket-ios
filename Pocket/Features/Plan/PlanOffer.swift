@@ -162,7 +162,7 @@ struct PlanOffer: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Text("Restore purchases")
+                Text("Restore purchases").multilineTextAlignment(.leading)
                 if restoring { ProgressView() }
             }
             .font(.futura(.subheadline, weight: .semibold))
@@ -173,7 +173,7 @@ struct PlanOffer: View {
     }
 
     private var legalLinks: some View {
-        HStack(spacing: 16) {
+        RowOrColumn(spacing: 16, columnSpacing: 12) {
             Link("Terms of Use", destination: AboutSection.appleStandardEULA)
             Link("Privacy Policy", destination: AboutSection.privacyPolicy)
         }

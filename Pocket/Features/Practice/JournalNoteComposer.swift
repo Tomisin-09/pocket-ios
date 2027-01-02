@@ -35,6 +35,7 @@ struct JournalNoteComposer: View {
     @Binding var draft: String
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var savedThisSession = 0
     @State private var saveFailed = false
     @FocusState private var noteFocused: Bool
@@ -70,8 +71,23 @@ struct JournalNoteComposer: View {
         }
     }
 
-    private var noteField: some View {
-        TextField(placeholder, text: $draft, axis: .vertical)
+    /// In large text what it asks is written over the field, whole: in an empty one it had three lines, and ended in *…*.
+    @ViewBuilder private var noteField: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(placeholder.trimmingCharacters(in: .whitespaces))
+                    .font(.futura(.footnote))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .accessibilityHidden(true)      // the field says it
+                field(hint: "").accessibilityLabel(placeholder)
+            }
+        } else {
+            field(hint: placeholder)
+        }
+    }
+
+    private func field(hint: String) -> some View {
+        TextField(hint, text: $draft, axis: .vertical)
             // Three lines to start, eight before it scrolls (item 5a, 2026-11-03): at two, a sentence or two
             // about how a run went filled the box before it was finished, and looked like a one-liner field.
             .lineLimit(3...8)
@@ -89,8 +105,10 @@ struct JournalNoteComposer: View {
         } label: {
             Text("Save to Journal")
                 .font(.futura(.headline))
-                .frame(maxWidth: .infinity)
-                .frame(height: 48)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .foregroundStyle(canAdd ? PocketColor.background : PocketColor.textSecondary)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(canAdd ? PocketColor.journal : PocketColor.surfaceBorder))

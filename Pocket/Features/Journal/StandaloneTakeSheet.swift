@@ -22,23 +22,15 @@ struct StandaloneTakeSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @State private var recorder = RecordingController()
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
-                Spacer(minLength: 0)
-                recordButton
-                status
-                    .frame(minHeight: 56, alignment: .top)
-                Spacer(minLength: 0)
-                // The same sentence the standalone note's composer ends on (`JournalOwner`), so the
-                // two doors on one ＋ say where things land in one voice.
-                Text(JournalOwner.standalone.destinationLine)
-                    .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-                    .multilineTextAlignment(.center)
+            // It scrolls where it doesn't fit: in large text its two sentences were cut (ADR 0440 D7).
+            ViewThatFits(in: .vertical) {
+                page
+                ScrollView { page }.scrollsPastItsButtons()
             }
-            .padding(20)
             .frame(maxWidth: .infinity)
             .background(PocketColor.background.ignoresSafeArea())
             .navigationTitle("Record a take")
@@ -50,7 +42,7 @@ struct StandaloneTakeSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents(textSize.isAccessibilitySize ? [.large] : [.medium])
         .interactiveDismissDisabled(recorder.isRecording)
         .onDisappear {
             recorder.finishIfRecording(owner: .standalone, context: modelContext)
@@ -64,6 +56,24 @@ struct StandaloneTakeSheet: View {
         .endsTakeOnInterruption {
             recorder.finishIfRecording(owner: .standalone, context: modelContext)
         }
+    }
+
+    private var page: some View {
+        VStack(spacing: 20) {
+            Spacer(minLength: 0)
+            recordButton
+            status
+                .frame(minHeight: 56, alignment: .top)
+            Spacer(minLength: 0)
+            // The same sentence the standalone note's composer ends on (`JournalOwner`), so the
+            // two doors on one ＋ say where things land in one voice.
+            Text(JournalOwner.standalone.destinationLine)
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
     }
 
     /// The one control. A `Button` is safe here — there is no hold on it (memory: *a Button + a hold
@@ -90,7 +100,7 @@ struct StandaloneTakeSheet: View {
             .background(Circle().fill(PocketColor.dangerText.opacity(recorder.isRecording ? 0.28 : 0.12)))
             .recordPulse(recorder.isRecording)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainInSheet)
         .accessibilityLabel(recorder.isRecording ? "Stop and save this take" : "Start recording")
     }
 

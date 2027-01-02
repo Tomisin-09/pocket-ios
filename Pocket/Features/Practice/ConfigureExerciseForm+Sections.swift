@@ -8,13 +8,7 @@ extension ConfigureExerciseForm {
     /// form (the important inputs are name/pattern/tempo up top) and stays a single row.
     var templateSection: some View {
         Section {
-            HStack {
-                Text("Template").foregroundStyle(PocketColor.textPrimary)
-                Spacer()
-                Image(systemName: template.iconName)
-                Text(template.displayName).font(.futura(.subheadline, weight: .semibold))
-            }
-            .foregroundStyle(PocketColor.practice)
+            ExerciseKindRow(template: template)
         } footer: {
             Text("Set for this drill and fixed after creation.")
         }

@@ -18,11 +18,13 @@ struct LabeledContent<Label: View, Content: View>: View {
     var body: some View {
         if textSize.isAccessibilitySize {
             ViewThatFits(in: .horizontal) {
-                row
+                // Each at its own width, or the first of them is offered half the line and breaks in it.
+                SwiftUI.LabeledContent { value.fixedSize() } label: { label.fixedSize() }
                 VStack(alignment: .leading, spacing: 4) {
                     label
                     value
                 }
+                .fixedSize(horizontal: false, vertical: true)      // all their lines, however a list's row is measured
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {

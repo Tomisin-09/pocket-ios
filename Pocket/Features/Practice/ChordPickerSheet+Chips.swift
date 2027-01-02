@@ -207,22 +207,8 @@ extension ChordPickerSheet {
     /// you have" — and keeps its place in the grid, so the eye finds it where the shape always sits.
     func chipBody(voicing: ChordVoicing, title: String, subtitle: String?, saved: Bool,
                   isCurrent: Bool) -> some View {
-        VStack(spacing: 6) {
-            ChordDiagramView(voicing: voicing, tint: PocketColor.practice, showsName: false)
-                .frame(height: 54)
-            Text(title)
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(saved ? PocketColor.practice : PocketColor.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            // A single reserved line keeps every chip the same height whether or not it has a subtitle.
-            Text(subtitle ?? " ")
-                .font(.futura(.caption2))
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
+        ChordChipFace(voicing: voicing, title: title, subtitle: subtitle,
+                      titleColor: saved ? PocketColor.practice : PocketColor.textPrimary, isRow: columns.count == 1)
         .padding(.vertical, 9)
         .padding(.horizontal, 8)
         .background(RoundedRectangle(cornerRadius: 13).fill(PocketColor.surfaceSubtle))
@@ -243,5 +229,58 @@ extension ChordPickerSheet {
     private func borderColor(saved: Bool, isCurrent: Bool) -> Color {
         if isCurrent { return PocketColor.practice }
         return saved ? PocketColor.practice.opacity(0.35) : PocketColor.surfaceBorder
+    }
+}
+
+/// A chip's shape and its words: the words under the shape, or beside it once a chip has the page's width to itself, in large
+/// text, so that two or three are still on the screen at once (ADR 0440 D7).
+private struct ChordChipFace: View {
+    let voicing: ChordVoicing
+    let title: String
+    let subtitle: String?
+    let titleColor: Color
+    let isRow: Bool
+    @ScaledMetric(relativeTo: .caption) private var largeBox = 54.0
+
+    var body: some View {
+        if isRow {
+            HStack(spacing: 12) {
+                // Its own width, or it takes half the row. And room before it for the fret, written to its left.
+                let height = min(largeBox, 92)
+                box(height: height)
+                    .frame(width: height * ChordDiagramView.shape)
+                    .padding(.leading, 14)
+                VStack(alignment: .leading, spacing: 4) { words }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            VStack(spacing: 6) {
+                box(height: 54)
+                words
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func box(height: CGFloat) -> some View {
+        ChordDiagramView(voicing: voicing, tint: PocketColor.practice, showsName: false)
+            .frame(height: height)
+    }
+
+    @ViewBuilder private var words: some View {
+        RowTitle(title, symbol: nil)
+            .font(.futura(.caption, weight: .semibold))
+            .foregroundStyle(titleColor)
+            .lineLimitUntilLarge(1)
+            .minimumScaleFactor(0.8)
+        // A single reserved line keeps every chip the same height whether or not it has a subtitle. A row has its shape's.
+        if !isRow || subtitle != nil {
+            RowTitle(subtitle ?? " ", symbol: nil)
+                .font(.futura(.caption2))
+                .foregroundStyle(PocketColor.textSecondary)
+                .lineLimitUntilLarge(1)
+                .minimumScaleFactor(0.8)
+        }
     }
 }

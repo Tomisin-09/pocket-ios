@@ -3,8 +3,8 @@
 - **Status:** Accepted 2027-01-02. Tomisin asked for an accessibility audit as the last work before 1.7 (*"if this is the last thing we
   might as well do everything we can to finish on a high"*), and answered the plan's five questions on 2027-01-02. It's built in steps, one
   branch each: `docs/plans/accessibility-for-1-7.md` has them, and this record gains a decision as each lands. **D1 to D4**, the colours,
-  are on `pocket-645-colours-you-can-read`, and **D5 to D7**, the text, on `pocket-646-text-that-fits`. The calls marked **mine** are for
-  Tomisin to confirm or overturn.
+  are on `pocket-645-colours-you-can-read`, and **D5 to D7**, the text, on `pocket-646-text-that-fits` and, in the rest of the app's screens, on
+  `pocket-648-rows-that-fit`. The calls marked **mine** are for Tomisin to confirm or overturn.
 - **Date:** 2027-01-02
 - **Amends:** ADR 0062 — a word has to reach 4.5 : 1 on everything it's written on, and not only on the page (D1), and the system's green, red
   and orange no longer draw words (D2). · ADR 0292 — **D2**: light-mode Terracotta darkens again, from `#B0391B` to `#993117`. · ADR 0311 —
@@ -126,6 +126,25 @@ Tomisin's rule: where a word doesn't fit, its row goes to **one column**, and a 
 - **A row's value goes under its title** at the accessibility text sizes, where the two don't fit side by side, and isn't cut. A hub's symbol is written into
   the title's line there, as iOS's own Settings has it, so a long name has the whole row.
 - **A chip wider than its row wraps** in the row's width. It ran off the screen.
+- **A row that opens something has its arrow after its title**, and a row's other end (a time, a button, a count) goes under the first once both
+  don't fit. A name or a note has the whole width at the accessibility text sizes, and as many lines as it takes: a column offers its first
+  text half of its height, and SwiftUI cuts one that's given too little, so each asks for all of its own.
+- **What a menu in a form chose is under the menu's name** there (`MenuRow`). iOS keeps the two to one line and cuts the choice, *N…t* for *Not
+  set*.
+- **Equal tiles** (a log's totals, a shape's choices, the band) go from four across to two to one, by the widest word in them. A tile for a kind of
+  exercise is as wide as its name at every size: *Chords & Strum* had 90 points of the 108 it needs, and was cut at the ordinary one. The chord
+  picker has as few shapes to a row as their words need, and a shape alone on its row has its words beside it.
+- **The fret a chord's box starts at** is as large there as the room beside the box, and ends where the strings begin.
+- **How long a built session will take has a line of its own**, at every size (**mine**). iOS's segmented control gives each choice a third of the
+  row, and *Focused · ~26m* was cut before its number.
+- **A word wider than the whole line has a hyphen**, and only then. iOS writes one in its own font and in no other: in Futura a word was broken
+  wherever the line ended, *My progression / s* at 312%. `WordBreaks` asks iOS for its own places (`CFStringGetHyphenationLocationBeforeIndex`) and
+  writes them in as soft hyphens, in words of nine letters or more, once `WholeWords` finds that the longest word won't fit by itself. Written in
+  any sooner, they'd break a word that fits whole on the next line.
+- **A symbol in a circle or a tile stops growing with it**, at the largest of the ordinary text sizes. It says nothing the words beside it don't, and it
+  was drawn over its edge and onto them.
+- **The Practice hub's shelves stand in a column** on a phone at the accessibility text sizes, one card under the other, and the Journal's month and day
+  scroll away with their entries there, and the Library's letters with their songs, where they used to be drawn over them (**mine**, both).
 
 ## Rejected
 

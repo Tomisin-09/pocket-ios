@@ -14,7 +14,12 @@ extension JournalTabView {
     /// its pieces scroll, like a day's, so the way into the map stays in reach.
     @ViewBuilder func songSections(_ items: [JournalTimeline.Item]) -> some View {
         ForEach(JournalSongPieces.group(items, order: sortOrder)) { group in
+            let heading = JournalSongPiecesHeader(song: group.song, onMap: group.song == nil ? nil : {
+                player.stop()
+                mappingFrom = StableRef(value: group.lead)
+            })
             Section {
+                if !pinsHeadings { heading.listRowBackground(PocketColor.background) }
                 ForEach(group.pieces, id: \.loop.uid) { piece in
                     // The song is the heading, so the caption is the loop alone, and the stamp is the
                     // day: there is no day heading above it any more.
@@ -24,11 +29,7 @@ extension JournalTabView {
                         .listRowBackground(PocketColor.background)
                 }
             } header: {
-                JournalSongPiecesHeader(song: group.song,
-                                        onMap: group.song == nil ? nil : {
-                                            player.stop()
-                                            mappingFrom = StableRef(value: group.lead)
-                                        })
+                if pinsHeadings { heading }
             }
         }
     }
@@ -40,24 +41,25 @@ struct JournalSongPiecesHeader: View {
     let song: Song?
     /// `nil` for pieces with no song, which have no map to open.
     let onMap: (() -> Void)?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
+        RowOrColumn(spacing: 10, columnSpacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(title)
+                RowTitle(title, symbol: nil)
                     .font(.futura(.subheadline, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(2)
+                    .lineLimitUntilLarge(2)
                 if let artist = song?.artist, !artist.isEmpty {
                     Text(artist)
                         .font(.futura(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+            if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
             if let onMap {
                 Button(action: onMap) {
                     Label("Map the song", systemImage: "puzzlepiece")
@@ -66,7 +68,7 @@ struct JournalSongPiecesHeader: View {
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
                         .background { Capsule().fill(PocketColor.surfaceStandard) }
-                        .fixedSize()
+                        .fixedSize(horizontal: !textSize.isAccessibilitySize, vertical: true)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens \(title)'s loops laid out where they play")

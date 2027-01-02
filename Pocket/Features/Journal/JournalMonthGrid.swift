@@ -86,6 +86,7 @@ struct JournalMonthGrid: View {
         } label: {
             Image(systemName: systemImage)
                 .font(.futura(.body, weight: .semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 32, height: 32)
         }
         .buttonStyle(.plain)

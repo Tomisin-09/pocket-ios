@@ -143,7 +143,7 @@ struct BeatsInABarRow: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Beats in a bar")
             if showsMore {
-                Picker("Time signature", selection: $signature) {
+                MenuRow("Time signature", chosen: signature.name, selection: $signature) {
                     ForEach(TimeSignature.presets) { Text($0.name).tag($0) }
                 }
             }
@@ -182,6 +182,7 @@ struct WhichBeatIsTheOneRow: View {
                         Text("\(number)")
                             .font(.futura(.body))
                             .foregroundStyle(number == beat ? PocketColor.background : PocketColor.textPrimary)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // its circle doesn't grow
                             .frame(width: 44, height: 44)
                             .background(Circle().fill(number == beat ? PocketColor.activeText
                                                                      : PocketColor.surfaceStandard))

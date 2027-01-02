@@ -19,11 +19,11 @@ extension TakeDetailView {
 
     var momentsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            LineEnds {
                 Text("Moments")
                     .font(.futura(.headline))
                     .foregroundStyle(PocketColor.textPrimary)
-                Spacer(minLength: 8)
+            } trailing: {
                 addMomentButton
             }
             if take.moments.isEmpty {
@@ -69,7 +69,7 @@ extension TakeDetailView {
     /// `HStack`, which is how `JournalTakeRow` splits its play glyph from its title line for exactly
     /// the same reason.
     private func momentRow(_ moment: TakeNote) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        RowOrColumn(alignment: .top, spacing: 10, columnSpacing: 6) {
             // The timecode takes you to the audio rather than opening the words, which is the more
             // useful of the two most of the time.
             Button { goTo(moment) } label: {

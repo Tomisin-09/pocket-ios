@@ -120,27 +120,9 @@ struct WhenYouPlayView: View {
     /// the same one *What you played* draws, so the two read alike.
     private func row(title: String, detail: String?, figure: String, spoken: String,
                      fraction: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.futura(.subheadline, weight: .medium))
-                        .foregroundStyle(PocketColor.textPrimary)
-                    if let detail {
-                        Text(detail)
-                            .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                }
-                Spacer(minLength: 8)
-                Text(figure)
-                    .font(.pocketMono(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
-            }
-            ProportionBar(fraction: fraction, height: 5, emphasis: 1)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([title, detail, spoken].compactMap { $0 }.joined(separator: ", "))
+        WhenYouPlayRow(title: title, detail: detail, figure: figure, fraction: fraction)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([title, detail, spoken].compactMap { $0 }.joined(separator: ", "))
     }
 
     // MARK: - Words
@@ -157,5 +139,36 @@ struct WhenYouPlayView: View {
         let gap = Int(PracticeLog.sittingGap / 60)
         return "\(count) \(count == 1 ? "sitting" : "sittings"). A sitting is practice with no gap "
             + "longer than \(gap) minutes."
+    }
+}
+
+/// A part of the day, a weekday or a length: its name, its figure at the far end, or under it in large text, and its bar.
+struct WhenYouPlayRow: View {
+    let title: String
+    let detail: String?
+    let figure: String
+    let fraction: Double
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RowOrColumn(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 1) {
+                    RowTitle(title, symbol: nil)
+                        .font(.futura(.subheadline, weight: .medium))
+                        .foregroundStyle(PocketColor.textPrimary)
+                    if let detail {
+                        Text(detail)
+                            .font(.futura(.caption))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
+                }
+                if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
+                Text(figure)
+                    .font(.pocketMono(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+            ProportionBar(fraction: fraction, height: 5, emphasis: 1)
+        }
     }
 }

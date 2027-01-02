@@ -34,6 +34,7 @@ extension PracticeView {
                 Image(systemName: "arrow.counterclockwise")
                     .font(.futura(.subheadline, weight: .semibold))
                     .foregroundStyle(PocketColor.practice)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                     .frame(width: 32, height: 32)
                     .background(Circle().fill(PocketColor.practiceCircleWash))
                 VStack(alignment: .leading, spacing: 2) {

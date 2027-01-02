@@ -70,11 +70,11 @@ struct WhatYouPlayedList: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 8) {
+        LineEnds {
             Text("What you played")
                 .font(.futura(.footnote, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
-            Spacer(minLength: 8)
+        } trailing: {
             // Says which day, and nothing more: the chip that clears it sits with the figures above
             // the chart, where the tap was (ADR 0269).
             Text(selectedDay.map { $0.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)) }
@@ -145,9 +145,10 @@ struct WhatYouPlayedList: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(PocketColor.textSecondary)
                     .rotationEffect(.degrees(isOpen == true ? 90 : 0))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                     .frame(width: 12)
                     .opacity(isOpen == nil ? 0 : 1)
-                VStack(alignment: .leading, spacing: 1) {
+                RowWithMinutes(figure: figure) {
                     Text(group.title)
                         .font(.futura(.subheadline, weight: .medium))
                         .italic(group.isUnnamed)
@@ -158,10 +159,6 @@ struct WhatYouPlayedList: View {
                             .foregroundStyle(PocketColor.textSecondary)
                     }
                 }
-                Spacer(minLength: 8)
-                Text(figure.short)
-                    .font(.pocketMono(.caption))
-                    .foregroundStyle(PocketColor.textSecondary)
             }
             ProportionBar(fraction: group.seconds / scale, height: 5, emphasis: 1)
                 .padding(.leading, 20)
@@ -174,22 +171,16 @@ struct WhatYouPlayedList: View {
             ForEach(group.items) { item in
                 let figure = PracticeLog.MinutesFigure(seconds: item.seconds)
                 VStack(alignment: .leading, spacing: 5) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(item.name)
-                                .font(.futura(.subheadline))
-                                .italic(item.isUnnamed)
-                                .foregroundStyle(item.isUnnamed ? PocketColor.textSecondary : PocketColor.textPrimary)
-                            if let detail = item.detail {
-                                Text(detail)
-                                    .font(.futura(.caption))
-                                    .foregroundStyle(PocketColor.textSecondary)
-                            }
+                    RowWithMinutes(figure: figure, alignment: .firstTextBaseline) {
+                        Text(item.name)
+                            .font(.futura(.subheadline))
+                            .italic(item.isUnnamed)
+                            .foregroundStyle(item.isUnnamed ? PocketColor.textSecondary : PocketColor.textPrimary)
+                        if let detail = item.detail {
+                            Text(detail)
+                                .font(.futura(.caption))
+                                .foregroundStyle(PocketColor.textSecondary)
                         }
-                        Spacer(minLength: 8)
-                        Text(figure.short)
-                            .font(.pocketMono(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
                     }
                     ProportionBar(fraction: item.seconds / scale, height: 3, emphasis: 0.6)
                 }
@@ -227,5 +218,24 @@ struct ProportionBar: View {
         }
         .frame(height: height)
         .accessibilityHidden(true)
+    }
+}
+
+/// What was played and for how long, at the two ends of a line. At the accessibility text sizes the minutes are under the name,
+/// which can be a song's (ADR 0440 D7).
+private struct RowWithMinutes<Name: View>: View {
+    let figure: PracticeLog.MinutesFigure
+    var alignment: VerticalAlignment = .center
+    @ViewBuilder let name: Name
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        RowOrColumn(alignment: alignment, columnSpacing: 1) {
+            VStack(alignment: .leading, spacing: 1) { name }
+            if !textSize.isAccessibilitySize { Spacer(minLength: 8) }
+            Text(figure.short)
+                .font(.pocketMono(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
     }
 }

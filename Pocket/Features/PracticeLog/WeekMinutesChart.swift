@@ -74,7 +74,9 @@ struct WeekMinutesChart: View {
             Text(day.day == peakDay ? PracticeLog.MinutesFigure(seconds: day.seconds).value : " ")
                 .font(.pocketMono(.caption2))
                 .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
+                // Whole, over its neighbours' room if it has to be: they say nothing there.
+                .fixedSize()
+                .frame(width: 0)
             ZStack(alignment: .bottom) {
                 // The full-height slot keeps every column the same height, so the baseline is a
                 // straight line whether or not a day was practised.

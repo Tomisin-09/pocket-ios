@@ -131,6 +131,7 @@ struct FretboardRunEditor: View {
         Text("\(finger)")
             .font(.futura(.subheadline, weight: .semibold))
             .foregroundStyle(PocketColor.background)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
             .frame(width: 26, height: 26)
             .background(Circle().fill(tint))
             .accessibilityLabel("Finger \(finger), fret \(run.fret(forFinger: finger))")

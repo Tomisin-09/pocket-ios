@@ -20,67 +20,110 @@ struct JournalTakeRow: View {
     let onOpen: () -> Void
     /// The count that ends the caption line when the take's unit has more than one row (ADR 0286).
     var thread: JournalThreadLink?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             // Gold, not a kind tint: a take has no `EntryKind`. Same rail, same position, so the
             // two row types read as siblings in one feed (ADR 0100).
             JournalKindRail(tint: PocketColor.journal)
-            Button(action: onToggle) {
-                Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.futura(.title))
-                    .foregroundStyle(PocketColor.journal)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
-
-            VStack(alignment: .leading, spacing: 3) {
-                Button(action: onOpen) {
-                    HStack(spacing: 8) {
-                        // `displayTitle` falls back to the generic word every take used to be stuck
-                        // with, so an unnamed take renders exactly as it always did (ADR 0069
-                        // amendment).
-                        // `.body`, matching `JournalEntryRow`'s note text: on a take the title *is*
-                        // the content line, so the two rows must set their content at one size or
-                        // takes read as a lesser kind of row.
-                        Text(take.displayTitle)
-                            .font(.futura(.body))
-                            .foregroundStyle(PocketColor.textPrimary)
-                            .lineLimit(1)
-                        Text(take.durationLabel)
-                            .font(.pocketMono(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                        if take.hasWriting {
-                            Image(systemName: "text.alignleft")
-                                .font(.futura(.caption))
-                                .foregroundStyle(PocketColor.textSecondary)
-                                .accessibilityLabel("Has notes")
-                        }
-                        Spacer(minLength: 0)
-                        // Same position and same reasoning as `JournalEntryRow`'s (ADR 0190 D3) —
-                        // one feed, so the mark must read identically on either kind of row.
-                        if take.isPinned { PinnedGlyph() }
-                        Text(take.createdAt.formatted(date: .omitted, time: .shortened))
-                            .font(.pocketMono(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                    .contentShape(Rectangle())
+            if textSize.isAccessibilitySize {
+                // What it's a take of starts under the button: beside it, *12 entries* ran off the screen (ADR 0440 D7).
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .top, spacing: 10) { playButton; openButton }
+                    context
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens the take")
-                .accessibilityIdentifier(UITestHooks.takeRowOpen)
-                if let ownerLabel {
-                    JournalOwnerCaption(label: ownerLabel, onOpen: onOpenOwner, thread: thread)
-                }
-                // The click a metronome take was played to (ADR 0287), in the line a metronome note
-                // uses for the same snapshot.
-                if let sitting = take.metronomeContext {
-                    Text(sitting.summary)
-                        .font(.pocketMono(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
+            } else {
+                playButton
+                VStack(alignment: .leading, spacing: 3) { openButton; context }
             }
         }
         .padding(.vertical, 6)
+    }
+
+    private var playButton: some View {
+        Button(action: onToggle) {
+            Image(systemName: isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                .font(.futura(.title))
+                .foregroundStyle(PocketColor.journal)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? "Pause take" : "Play take")
+    }
+
+    private var openButton: some View {
+        Button(action: onOpen) {
+            heading.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the take")
+        .accessibilityIdentifier(UITestHooks.takeRowOpen)
+    }
+
+    @ViewBuilder private var context: some View {
+        if let ownerLabel {
+            JournalOwnerCaption(label: ownerLabel, onOpen: onOpenOwner, thread: thread)
+        }
+        // The click a metronome take was played to (ADR 0287), in the line a metronome note
+        // uses for the same snapshot.
+        if let sitting = take.metronomeContext {
+            Text(sitting.summary)
+                .font(.pocketMono(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+        }
+    }
+
+    /// The name, how long it is and when it was made, on one line. At the accessibility text sizes the name has a line of its
+    /// own, or as many as it needs: sharing one, it was down to *Ta…* and *0:47* was broken in two (ADR 0440 D7).
+    @ViewBuilder private var heading: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 3) {
+                name.multilineTextAlignment(.leading)
+                LineEnds {
+                    HStack(spacing: 8) { length }
+                } trailing: {
+                    HStack(spacing: 8) { madeAt }
+                }
+            }
+        } else {
+            HStack(spacing: 8) {
+                name.lineLimit(1)
+                length
+                Spacer(minLength: 0)
+                madeAt
+            }
+        }
+    }
+
+    /// `displayTitle` falls back to the generic word every take used to be stuck with, so an unnamed take renders exactly as it
+    /// always did (ADR 0069 amendment).
+    ///
+    /// `.body`, matching `JournalEntryRow`'s note text: on a take the title *is* the content line, so the two rows must set
+    /// their content at one size or takes read as a lesser kind of row.
+    private var name: some View {
+        Text(take.displayTitle)
+            .font(.futura(.body))
+            .foregroundStyle(PocketColor.textPrimary)
+    }
+
+    @ViewBuilder private var length: some View {
+        Text(take.durationLabel)
+            .font(.pocketMono(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
+        if take.hasWriting {
+            Image(systemName: "text.alignleft")
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityLabel("Has notes")
+        }
+    }
+
+    /// Same position and same reasoning as `JournalEntryRow`'s (ADR 0190 D3): one feed, so the mark must read identically on
+    /// either kind of row.
+    @ViewBuilder private var madeAt: some View {
+        if take.isPinned { PinnedGlyph() }
+        Text(take.createdAt.formatted(date: .omitted, time: .shortened))
+            .font(.pocketMono(.caption))
+            .foregroundStyle(PocketColor.textSecondary)
     }
 }

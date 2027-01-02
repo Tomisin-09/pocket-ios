@@ -140,7 +140,7 @@ struct MonthRecapCard: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(monthName), in full")
+                RowTitle("\(monthName), in full", tint: PocketColor.practice)
                     .font(.futura(.headline))
                     .foregroundStyle(PocketColor.textPrimary)
                 Text(holds)
@@ -148,11 +148,7 @@ struct MonthRecapCard: View {
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-                .accessibilityHidden(true)
+            RowArrow(color: PocketColor.practice)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

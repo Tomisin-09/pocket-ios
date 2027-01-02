@@ -163,14 +163,16 @@ struct ReferenceSourceRow: View {
     /// ones (ADR 0275's *Site*); elsewhere *Not filed* is its section.
     var marksNotFiled = false
 
+    /// At the accessibility text sizes the picture goes over the words, which have the lines they need (ADR 0440 D7): beside it
+    /// *Strumming* was broken in two, and a title stopped after two words.
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        RowOrColumn(alignment: .top, spacing: 12, columnSpacing: 8) {
             ReferenceSourceIcon(link: source.newest, side: 32)
             VStack(alignment: .leading, spacing: 2) {
-                Text(source.displayTitle)
+                RowTitle(source.displayTitle, symbol: nil)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(2)
+                    .lineLimitUntilLarge(2)
                 // The Journal's days, as My tabs reads them.
                 Text(showsOrigin ? "\(source.origin) · \(day)" : day)
                     .font(.futura(.caption))
@@ -178,7 +180,7 @@ struct ReferenceSourceRow: View {
                 if !source.distinctPlaces.isEmpty {
                     Text(Self.placesLine(source.distinctPlaces))
                         .font(.futura(.caption))
-                        .lineLimit(2)
+                        .lineLimitUntilLarge(2)
                 } else if marksNotFiled {
                     Text("Not filed yet")
                         .font(.futura(.caption))
@@ -188,7 +190,7 @@ struct ReferenceSourceRow: View {
                     Text(note)
                         .font(.futura(.caption))
                         .foregroundStyle(PocketColor.textPrimary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1, then: 4)
                 }
             }
         }
@@ -233,6 +235,7 @@ struct ReferenceSourceIcon: View {
                     Image(systemName: "link")
                         .font(.footnote)
                         .foregroundStyle(PocketColor.toolkit)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its tile doesn't grow
                 }
                 .frame(width: side, height: side)
                 .accessibilityHidden(true)

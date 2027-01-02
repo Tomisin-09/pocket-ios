@@ -47,6 +47,7 @@ struct LabeledControlRow<Label: View, Control: View>: View {
             label
             HStack(spacing: spacing) { control }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

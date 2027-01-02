@@ -101,10 +101,10 @@ struct ReferenceSourceView: View {
     // MARK: - Sections
 
     private func header(_ source: ReferenceSource) -> some View {
-        HStack(spacing: 14) {
+        RowOrColumn(spacing: 14, columnSpacing: 10) {
             ReferenceSourceIcon(link: source.newest, side: 56)
             VStack(alignment: .leading, spacing: 3) {
-                Text(source.displayTitle)
+                RowTitle(source.displayTitle, symbol: nil)
                     .font(.futura(.title3, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
                 Text("\(source.origin) · \(WrittenTab.day(source.newest.dateAdded))")

@@ -494,6 +494,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Large text keeps its words whole** (ADR 0440). Home's tiles go one to a row once a name would break (*Metron / ome*, at 235% on an iPhone
   SE), and so do this week's numbers. **Start today's session** lets go of its symbols before it breaks a word. In Settings, and in the
   details of a song, a loop or an exercise, a row's value goes under its title and isn't cut. Labels wider than the screen wrap.
+- **The rest of the app at large text** (ADR 0440): the Library, Practice, the Journal, the Practice log, takes, goals, routines, references, the
+  Toolkit and the Metronome's settings. Names, notes and times are whole, rows go to one column when they have to, and a ramp's tempo is no
+  longer cut to *1…*. What a menu chose is under its name, where it was cut to *N…t*, and the chord picker has as few shapes to a row as their
+  words need. A word too long for the whole screen has a hyphen where it's broken, as in iOS's own apps. The Journal's month and day
+  used to be drawn over the entries under them, and the Library's letters over the songs.
+- **Build a session** says how long each length comes to on a line of its own. In the three choices the middle one was cut, *Focused · ~2…*.
+- **A kind of exercise says its whole name** on Practice, at every text size. *Chords & Strum* was cut.
 - **The small print in lists is easier to read in light mode** (ADR 0440): the titles and notes of each section, and the values on the right.
 - **Another scale, root or layout opens on its most common shape** (ADR 0429). Change one in **Edit shape**, or while you're making an
   exercise, and the run goes to the shape most players learn first, as a new exercise does. It used to keep the shape's number, which is

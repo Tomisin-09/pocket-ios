@@ -11,14 +11,16 @@ struct PracticeUnitRow: View {
     let progress: String
     /// Whether this unit is favourited (ADR 0119) — draws a small star beside the title.
     var isFavorite: Bool = false
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(title)
+                // At the accessibility text sizes the star is written after the title, which has the whole row (ADR 0440 D7).
+                RowTitle(title, symbol: nil, isFavorite: isFavorite)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)
-                if isFavorite {
+                if isFavorite, !textSize.isAccessibilitySize {
                     Image(systemName: "star.fill")
                         .font(.futura(.caption2))
                         .foregroundStyle(PocketColor.practice)

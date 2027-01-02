@@ -66,16 +66,18 @@ struct FreeformMetronomeSection: View {
                                  value: exercise.clickBPM, tint: PocketColor.practice,
                                  onStep: { setBPM(exercise.clickBPM + $0) },
                                  onType: { setBPM($0) })
-                Picker("Time signature", selection: Binding(
-                    get: { exercise.timeSignature },
-                    set: { signature in
-                        exercise.setMeter(signature)
-                        modelContext.saveOrLog()
-                    })) {
-                        ForEach(TimeSignature.presets) { preset in
-                            Text("\(preset.name) · \(preset.context)").tag(preset)
-                        }
+                MenuRow("Time signature",
+                        chosen: "\(exercise.timeSignature.name) · \(exercise.timeSignature.context)",
+                        selection: Binding(
+                            get: { exercise.timeSignature },
+                            set: { signature in
+                                exercise.setMeter(signature)
+                                modelContext.saveOrLog()
+                            })) {
+                    ForEach(TimeSignature.presets) { preset in
+                        Text("\(preset.name) · \(preset.context)").tag(preset)
                     }
+                }
             }
         } header: {
             Text("Metronome")

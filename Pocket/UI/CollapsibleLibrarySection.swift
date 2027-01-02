@@ -25,33 +25,61 @@ struct CollapsibleLibrarySection<Content: View>: View {
     /// glyph (a template); grouping by initial letter or song title has none, and inventing one would
     /// be decoration. Decorative here too — it stays out of the accessibility label below.
     var icon: String?
+    /// In a **plain** list iOS keeps a heading at the top while its rows go by, and it has no background, so they're read through
+    /// it. At the accessibility text sizes, where it's as tall as a row, it goes along with them instead (ADR 0440 D7), as the
+    /// Journal's days do.
+    var isInPlainList = false
+    @Environment(\.dynamicTypeSize) private var textSize
     @ViewBuilder let content: Content
+
+    private var goesWithItsRows: Bool { isInPlainList && textSize.isAccessibilitySize }
 
     var body: some View {
         Section {
+            if goesWithItsRows {
+                heading
+                    .font(.futura(.headline))
+                    .foregroundStyle(PocketColor.textSecondary)
+                    .accessibilityAddTraits(.isHeader)
+                    .listRowBackground(PocketColor.background)
+                    .listRowSeparator(.hidden, edges: .top)
+            }
             if isExpanded { content }
         } header: {
-            Button {
-                haptic(.light)
-                withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "chevron.right")
-                        .font(.futura(.caption2, weight: .semibold))
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                    if let icon {
-                        // A category, so it reads like the Practice hub's tile for it (ADR 0257 D5):
-                        // the Practice glyph in its wash, the name in the primary ink.
-                        Image(systemName: icon)
-                            .font(.futura(.caption, weight: .semibold))
-                            .foregroundStyle(PocketColor.practice)
-                            .frame(width: 26, height: 26)   // fixed, so titles line up whatever the glyph
-                            .background(Circle().fill(PocketColor.practiceCircleWash))
-                    }
-                    // Always the primary ink; the chevron and the count keep the header's grey. It
-                    // was `.secondary` without an icon, inside a header already secondary, so the
-                    // title came out fainter than its own count, and a library with every section
-                    // shut read as a disabled list.
+            if !goesWithItsRows { heading }
+        }
+    }
+
+    private var heading: some View {
+        Button {
+            haptic(.light)
+            withAnimation(.easeInOut(duration: 0.2)) { isExpanded.toggle() }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "chevron.right")
+                    .font(.futura(.caption2, weight: .semibold))
+                    .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                if let icon {
+                    // A category, so it reads like the Practice hub's tile for it (ADR 0257 D5):
+                    // the Practice glyph in its wash, the name in the primary ink.
+                    Image(systemName: icon)
+                        .font(.futura(.caption, weight: .semibold))
+                        .foregroundStyle(PocketColor.practice)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
+                        .frame(width: 26, height: 26)   // fixed, so titles line up whatever the glyph
+                        .background(Circle().fill(PocketColor.practiceCircleWash))
+                }
+                // Always the primary ink; the chevron and the count keep the header's grey. It
+                // was `.secondary` without an icon, inside a header already secondary, so the
+                // title came out fainter than its own count, and a library with every section
+                // shut read as a disabled list.
+                // In large text the count is written after it, and a word of it isn't broken beside one (ADR 0440 D7).
+                if textSize.isAccessibilitySize {
+                    WholeWords(title, then: Text("\(count)").font(.pocketMono(.caption))
+                        .foregroundStyle(PocketColor.textSecondary))
+                        .foregroundStyle(PocketColor.textPrimary)
+                    Spacer(minLength: 0)
+                } else {
                     Text(title)
                         .foregroundStyle(PocketColor.textPrimary)
                     Spacer(minLength: 8)
@@ -59,13 +87,13 @@ struct CollapsibleLibrarySection<Content: View>: View {
                         .font(.pocketMono(.caption))
                         .monospacedDigit()
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            // Matches the bucket rows in `AddRoutineUnitSheet`: name, then how many are in it.
-            .accessibilityLabel("\(title), \(count)")
-            .accessibilityHint(isExpanded ? "Collapses this section" : "Expands this section")
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        // Matches the bucket rows in `AddRoutineUnitSheet`: name, then how many are in it.
+        .accessibilityLabel("\(title), \(count)")
+        .accessibilityHint(isExpanded ? "Collapses this section" : "Expands this section")
     }
 }
 

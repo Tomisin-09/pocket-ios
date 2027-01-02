@@ -30,12 +30,7 @@ struct PracticeLogWeekSection: View {
                         .font(.futura(.subheadline))
                         .foregroundStyle(PocketColor.textSecondary)
                 } else {
-                    // Side by side where they fit, so tapping a bar never moves the chart under your
-                    // finger; stacked only once the text is too large for one line.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 20) { figures(week) }
-                        VStack(alignment: .leading, spacing: 10) { figures(week) }
-                    }
+                    PracticeLogFigures { figures(week) }
                 }
                 PeriodPager(starts: starts, position: $position) { start in
                     WeekMinutesChart(week: PracticeProgress.week(records: records, now: start, calendar: calendar),
@@ -165,7 +160,7 @@ struct PracticeLogMonthSection: View {
         } else {
             let day = selectedDay.map { PracticeProgress.day(records: records, containing: $0, calendar: calendar) }
             let tempos = day?.newTempos ?? month.newTempos
-            HStack(spacing: 20) {
+            PracticeLogFigures {
                 PracticeLogFigure(day?.minutesFigure ?? month.minutesFigure)
                 if day == nil {
                     PracticeLogFigure("\(month.daysActive)", month.daysActive == 1 ? "day" : "days")

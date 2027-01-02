@@ -34,22 +34,43 @@ struct JournalMonthRail: View {
     let onPickMonth: (Date) -> Void
 
     var calendar: Calendar = .current
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 8) {
-            showChip
-            // Only the months scroll. See this type's note on ADR 0190 D8 for why the chip cannot.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(months, id: \.self) { month in
-                        monthChip(month)
+        Group {
+            if textSize.isAccessibilitySize {
+                // The chip whole: beside the months while that leaves them some room, and otherwise over them (ADR 0440 D7).
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        showChip.fixedSize()
+                        monthChips.frame(minWidth: 120, idealWidth: 120, maxWidth: .infinity)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        showChip
+                        monthChips
                     }
                 }
-                .padding(.trailing, 20)
+            } else {
+                HStack(spacing: 8) {
+                    showChip
+                    monthChips
+                }
             }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 10)
+    }
+
+    /// Only the months scroll. See this type's note on ADR 0190 D8 for why the chip cannot.
+    private var monthChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(months, id: \.self) { month in
+                    monthChip(month)
+                }
+            }
+            .padding(.trailing, 20)
+        }
     }
 
     // MARK: - Show
@@ -64,7 +85,8 @@ struct JournalMonthRail: View {
                     .font(.futura(.caption2, weight: .semibold))
                 Text(showTitle)
                     .font(.futura(.caption, weight: .semibold))
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
+                    .multilineTextAlignment(.leading)
             }
             .foregroundStyle(isFiltering ? PocketColor.background : PocketColor.journal)
             .padding(.horizontal, 10)
