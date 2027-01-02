@@ -31,7 +31,7 @@ struct ChordHearButton: View {
         Group {
             switch style {
             case .prominent:
-                fullWidthButton.buttonStyle(.borderedProminentInSheet).tint(tint)
+                fullWidthButton.buttonStyle(.filledInSheet).tint(tint)
             case .bordered:
                 fullWidthButton.buttonStyle(.borderedInSheet).tint(tint)
             case .compact:

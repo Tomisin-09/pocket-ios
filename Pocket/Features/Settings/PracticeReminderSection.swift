@@ -107,7 +107,7 @@ struct PracticeReminderSection: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.name)
                     .font(.futura(.body))
-                    .foregroundStyle(PocketColor.textPrimary)
+                    .foregroundStyle(isDeliverable ? PocketColor.textPrimary : PocketColor.textSecondary)
                 Text(summary(entry) ?? "")
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -117,7 +117,6 @@ struct PracticeReminderSection: View {
                         .foregroundStyle(PocketColor.textSecondary)
                 }
             }
-            .opacity(isDeliverable ? 1 : 0.55)
             Spacer(minLength: 8)
             Image(systemName: "chevron.right")
                 .font(.futura(.footnote, weight: .semibold))
@@ -129,7 +128,7 @@ struct PracticeReminderSection: View {
 
     /// A schedule this row can state as a fact. **Only when it can actually arrive** — with
     /// notifications off, "Mon, Wed & Fri at 08:00" describes something that will not happen, so
-    /// the row says so in words rather than leaving the fade to carry it. A dim row is a hint; only
+    /// the row says so in words rather than leaving its grey to carry it. A grey row is a hint; only
     /// a sentence survives VoiceOver, and only a sentence is unambiguous at a glance.
     private var isDeliverable: Bool { practiceReminder.permission.allowsPromise }
 

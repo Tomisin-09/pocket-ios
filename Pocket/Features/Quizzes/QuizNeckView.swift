@@ -336,7 +336,7 @@ enum QuizDotStyle: Equatable {
 /// The neck's lines and markers, from the ink so they hold in both appearances.
 enum QuizNeckColor {
     static let string = PocketColor.line(0.43, increased: 0.65)
-    static let mutedString = PocketColor.line(0.18, increased: 0.4)
+    static let mutedString = PocketColor.line(0.18, increased: 0.5)
     static let wire = PocketColor.line(0.23, increased: 0.5)
     static let nut = PocketColor.line(0.54, increased: 0.8)
     static let marker = PocketColor.line(0.36)

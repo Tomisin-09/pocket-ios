@@ -8,6 +8,15 @@ struct RGBComponents: Equatable {
     let blue: Double
 }
 
+extension RGBComponents {
+    /// This colour at `opacity` over `under`, mixed as the screen mixes them.
+    func laid(over under: RGBComponents, at opacity: Double) -> RGBComponents {
+        RGBComponents(red: red * opacity + under.red * (1 - opacity),
+                      green: green * opacity + under.green * (1 - opacity),
+                      blue: blue * opacity + under.blue * (1 - opacity))
+    }
+}
+
 /// WCAG relative-luminance contrast, pure and UI-free so it can be unit-tested
 /// without a colour type. Used to warn when a custom loop colour is too low-contrast
 /// against the near-black background (ADR 0031); the warning is advisory — the colour
@@ -25,6 +34,10 @@ enum ColorContrast {
     /// Contrast ratio between two luminances (1…21).
     static func ratio(_ lumA: Double, _ lumB: Double) -> Double {
         (max(lumA, lumB) + 0.05) / (min(lumA, lumB) + 0.05)
+    }
+
+    static func ratio(_ one: RGBComponents, _ other: RGBComponents) -> Double {
+        ratio(relativeLuminance(one), relativeLuminance(other))
     }
 
     /// Whether `foreground` is legible on `background`. Defaults to WCAG's 3:1 for

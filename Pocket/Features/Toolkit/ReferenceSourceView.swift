@@ -173,7 +173,7 @@ struct ReferenceSourceView: View {
                     .foregroundStyle(PocketColor.background)
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.filled)
                 .controlSize(.large)
                 .tint(PocketColor.practice)
                 .planLockedValue(plan.showsPlanLocks)

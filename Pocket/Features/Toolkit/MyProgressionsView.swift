@@ -107,7 +107,7 @@ struct MyProgressionsView: View {
             } label: {
                 Label("New progression", systemImage: "plus")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.filled)
             .tint(PocketColor.toolkit)
         }
     }

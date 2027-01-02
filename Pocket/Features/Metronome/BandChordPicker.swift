@@ -259,7 +259,7 @@ struct BandChordPicker: View {
             .accessibilityLabel("Previous")
             Spacer()
             Button("Done", action: done)
-                .buttonStyle(.borderedProminentInSheet)
+                .buttonStyle(.filledInSheet)
                 .font(.futura(.body, weight: .bold))
                 .accessibilityIdentifier("chordsPickerDone")
             Spacer()

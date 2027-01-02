@@ -147,7 +147,7 @@ enum PocketColor {
     static let metronomeCircleWash = Color(themed: .metronomeCircleWash)
 
     /// **The chord card** on the playing metronome (ADR 0363 D9): the metronome's plum, with light words on
-    /// it. In dark mode the plum itself is too light for them (white on it is 3.83 : 1), so the card takes
+    /// it. In dark mode the plum itself is too light for them (white on it is 3.08 : 1), so the card takes
     /// the plum's deep circle wash there. `BrandColorContrastTests` holds its words to 4.5 : 1 in every look.
     static let metronomeStage = Color(themed: .metronome, dark: .metronomeCircleWash)
     /// The card's chord names.

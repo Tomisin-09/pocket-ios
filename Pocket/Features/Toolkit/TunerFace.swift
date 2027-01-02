@@ -156,7 +156,7 @@ struct TunerFace: View {
             .foregroundStyle(PocketColor.toolkit)
             .padding(.horizontal, 20)
             .padding(.vertical, 11)
-            .background(Capsule().fill(PocketColor.toolkitCircleWash))
+            .background(Capsule().fill(PocketColor.toolkitCardWash))
         }
         .buttonStyle(.plainInSheet)
         .disabled(reading == nil)

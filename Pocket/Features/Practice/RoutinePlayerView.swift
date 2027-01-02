@@ -295,7 +295,7 @@ struct RoutinePlayerView: View {
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, 20).padding(.vertical, 14)
-                .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.practiceCircleWash))
+                .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.practiceCardWash))
             }
             Spacer()
         }

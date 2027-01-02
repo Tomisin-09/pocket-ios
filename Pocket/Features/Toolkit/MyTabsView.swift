@@ -97,7 +97,7 @@ struct MyTabsView: View {
             NavigationLink { TabWriterView(tab: nil) } label: {
                 Label("Write a tab", systemImage: "plus")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.filled)
             .tint(PocketColor.toolkit)
         }
     }

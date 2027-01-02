@@ -23,7 +23,7 @@ extension NameTheNotesSheet {
                 Text("Done").fontWeight(.semibold).foregroundStyle(PocketColor.background)
             }
             // In the bar, which doesn't scroll, and where iOS dresses its own styles.
-            // swiftlint:disable:next bare_style_beside_an_in_sheet_one
+            // swiftlint:disable:next bare_style_beside_an_in_sheet_one white_words_on_a_fill
             .buttonStyle(.borderedProminent)
             .tint(PocketColor.practiceCTA)
         } else {
@@ -112,9 +112,8 @@ extension NameTheNotesSheet {
         } label: {
             Label(title, systemImage: symbol)
                 .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(unavailable ? PocketColor.textSecondary : PocketColor.background)
         }
-        .buttonStyle(.borderedProminentInSheet)
+        .buttonStyle(.filledInSheet)
         .tint(PocketColor.practiceCTA)
         .disabled(unavailable)
         .accessibilityIdentifier("naming.allNamed.action")

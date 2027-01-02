@@ -82,7 +82,7 @@ struct NamingInstrumentSheet: View {
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button("Switch to \(next.displayName.lowercased())") { switchTo(next) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.filled)
                 Button("Keep \(current.instrument.displayName.lowercased())") { pending = nil }
                     .buttonStyle(.bordered)
             }

@@ -28,7 +28,7 @@ struct WidgetNeck: View {
             let isMuted = neck.muted.contains(string), middle = grid.middle(of: string)
             let width = 1 + CGFloat(string) * 0.25
             let line = CGRect(x: Grid.letters, y: middle - width / 2, width: grid.right - Grid.letters, height: width)
-            let drawn = isMuted ? PocketColor.line(0.18, increased: 0.4) : PocketColor.line(0.43, increased: 0.65)
+            let drawn = isMuted ? PocketColor.line(0.18, increased: 0.5) : PocketColor.line(0.43, increased: 0.65)
             context.fill(Path(line), with: .color(drawn))
             let name = Text(isMuted ? "×" : letter).font(.custom("Futura-Medium", fixedSize: isMuted ? 13 : 10))
                 .foregroundStyle(PocketColor.line(isMuted ? 0.7 : 0.8, increased: 1))

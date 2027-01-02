@@ -38,8 +38,6 @@ struct MonthHeatmap: View {
     /// one on screen.
     var showsHeadingsAndKey = true
 
-    @Environment(\.colorScheme) private var colorScheme
-
     private let cellCorner = 3.0
     private let spacing = 4.0
     /// Light → dark, one hue. Opacities rather than four colour assets: `PocketColor.practice` is
@@ -130,7 +128,7 @@ struct MonthHeatmap: View {
                 // its caption. Scales down rather than spilling at the accessibility text sizes.
                 Text("\(calendar.component(.day, from: bucket.day))")
                     .font(.futura(.caption2, weight: isToday || selected ? .semibold : nil))
-                    .foregroundStyle(numberColour(shade: dimmed ? nil : shade, selected: selected))
+                    .foregroundStyle(numberColour(shade: shade, selected: selected, dimmed: dimmed))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .padding(.horizontal, 5)
@@ -159,16 +157,26 @@ struct MonthHeatmap: View {
         return toCome ? .clear : PocketColor.surfaceStandard
     }
 
-    /// The date over its own fill. The ramp runs towards the practice colour, which is light in the
-    /// dark appearance and dark in the light one, so the page's background takes over from ink one
-    /// shade earlier in the dark — the crossover that keeps every shade above 4:1 (ADR 0268). A dimmed
-    /// day is passed no shade: its fill is nearly as quiet as the neutral, so its date is drawn like
-    /// an unpractised day's (ADR 0269).
-    private func numberColour(shade: Int?, selected: Bool) -> Color {
+    /// The date over its own fill. A dimmed day is passed no shade: its fill is nearly as quiet as the neutral,
+    /// so its date is drawn like an unpractised day's (ADR 0269), in ink rather than grey to read there.
+    private func numberColour(shade: Int?, selected: Bool, dimmed: Bool) -> Color {
         if selected { return PocketColor.background }
-        guard let shade else { return PocketColor.textSecondary }
-        let crossover = colorScheme == .dark ? 2 : 3
-        return shade >= crossover ? PocketColor.background : PocketColor.textPrimary
+        if dimmed { return PocketColor.textPrimary }
+        return shade.map { Self.dateColour(onShade: rampOpacities[$0]) } ?? PocketColor.textSecondary
+    }
+
+    /// The date on a practised day: dark or light, whichever reads better on the shade (ADR 0440 D1). Where the one
+    /// takes over from the other moves with the theme and the look, so it's worked out as it's drawn.
+    static func dateColour(onShade opacity: Double) -> Color {
+        let inks = [PocketColor.textPrimary, PocketColor.chordInk].map { UIColor($0) }
+        let practice = UIColor(PocketColor.practice), page = UIColor(PocketColor.background)
+        return Color(uiColor: UIColor { traits in
+            let under = RGBComponents(page.resolvedColor(with: traits))
+            let shade = RGBComponents(practice.resolvedColor(with: traits)).laid(over: under, at: opacity)
+            return inks.map { $0.resolvedColor(with: traits) }.max {
+                ColorContrast.ratio(RGBComponents($0), shade) < ColorContrast.ratio(RGBComponents($1), shade)
+            } ?? .label
+        })
     }
 
     private func label(for bucket: PracticeLog.DayBucket) -> String {

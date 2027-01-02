@@ -146,7 +146,7 @@ struct ReferencesLibraryView: View {
                  + "exercise, song, loop or routine.")
         } actions: {
             Button { editing = .adding } label: { Label("Add a link", systemImage: "plus") }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.filled)
                 .tint(PocketColor.toolkit)
         }
     }

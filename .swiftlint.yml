@@ -105,11 +105,23 @@ custom_rules:
   fill_colour_as_words:
     name: "Words take a colour that reads"
     included: ".*/Pocket/.*\\.swift"
-    regex: '(?:foregroundStyle\([^\n]*|\btint: )PocketColor\.(?:active|confirm|danger|marker)\b|\.tint\(PocketColor\.(?:active|marker)\)|foregroundStyle\((?:[^\n]*[\s(])?(?:Color)?\.(?:red|green|orange|blue|pink|purple|yellow|teal|mint|cyan|indigo|brown|gray|secondary|tertiary)\b'
+    # Inside the call's own brackets, one pair of its own allowed: a wash on the same line after it isn't the words'.
+    regex: 'foreground(?:Style|Color)\((?:[^()\n]|\([^()\n]*\))*PocketColor\.(?:active|confirm|danger|marker)\b|\btint: (?:[^,()\n]*\? )?PocketColor\.(?:active|confirm|danger|marker)\b|\.tint\(PocketColor\.(?:active|marker)\)|foreground(?:Style|Color)\((?:(?:[^()\n]|\([^()\n]*\))*[\s(])?(?<![=!]= )(?:Color)?\.(?:red|green|orange|blue|pink|purple|yellow|teal|mint|cyan|indigo|brown|gray|secondary|tertiary)\b'
     excluded_match_kinds:
       - comment
       - doccomment
     message: "This colour is made for a fill, and as words or a symbol it's too faint to read in light mode. Use its twin: `activeText`, `confirmText`, `dangerText` or `markerText`, and `textSecondary` for the system's `.secondary`. A delete button on a page takes `.deleteWords()` on its label."
+    severity: error
+  # iOS's filled button writes in white, which on dark mode's accents is under 3 : 1 (ADR 0440). Eleven buttons did, among
+  # them *Add 4 chords* and My chords' *Hear*, and none of them names a colour, so the rule above has nothing to see.
+  white_words_on_a_fill:
+    name: "A filled button's words take the page's colour"
+    included: ".*/Pocket/.*\\.swift"
+    regex: '\.borderedProminent\b'
+    excluded_match_kinds:
+      - comment
+      - doccomment
+    message: "`.borderedProminent` writes in white, too faint to read on most of the app's colours in dark mode. Use `.filled`, or `.filledInSheet` in a sheet's scroll view. In a bar, where iOS dresses its own styles, give the label `PocketColor.background` and suppress this on the line."
     severity: error
   # What owns an audio engine is made when its screen opens, not each time its view is made (ADR 0388). `@State` keeps the
   # first value it's given but is given one every time, so each redraw made an engine and threw the last one away: one for
@@ -146,9 +158,9 @@ custom_rules:
   bare_style_beside_an_in_sheet_one:
     name: "Where one button has an in-sheet style, they all do"
     included: ".*/Pocket/.*\\.swift"
-    regex: '\.buttonStyle\(\.(?:plain|borderless|bordered|borderedProminent)\)(?:(?=[\s\S]*(?:InSheet\)|\.inSheet\())|(?<=(?:InSheet\)|\.inSheet\()[\s\S]{0,30000}))'
+    regex: '\.buttonStyle\(\.(?:plain|borderless|bordered|borderedProminent|filled)\)(?:(?=[\s\S]*(?:InSheet\)|\.inSheet\())|(?<=(?:InSheet\)|\.inSheet\()[\s\S]{0,30000}))'
     excluded_match_kinds:
       - comment
       - doccomment
-    message: "Other buttons in this file have an in-sheet style, so a scroll can't press them in a sheet, and this one doesn't. Use its twin: `.plainInSheet`, `.borderlessInSheet`, `.borderedInSheet` or `.borderedProminentInSheet`."
+    message: "Other buttons in this file have an in-sheet style, so a scroll can't press them in a sheet, and this one doesn't. Use its twin: `.plainInSheet`, `.borderlessInSheet`, `.borderedInSheet` or `.filledInSheet`."
     severity: error

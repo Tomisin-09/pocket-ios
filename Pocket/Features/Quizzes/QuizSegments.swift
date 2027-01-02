@@ -49,7 +49,7 @@ struct QuizSegments<Value: Hashable>: View {
                     .padding(.horizontal, 4)
                     .frame(maxWidth: .infinity, minHeight: 36)
                     .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(isSelected ? PocketColor.toolkitCircleWash : Color.clear))
+                        .fill(isSelected ? PocketColor.toolkitCardWash : Color.clear))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plainInSheet)

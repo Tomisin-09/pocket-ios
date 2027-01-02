@@ -187,6 +187,7 @@ private struct QuizMixButton: View {
     var body: some View {
         Group {
             if isOn {
+                // swiftlint:disable:next white_words_on_a_fill
                 button.buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(PocketColor.toolkitCTA)
             } else {
                 button

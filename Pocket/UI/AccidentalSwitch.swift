@@ -12,7 +12,7 @@ struct AccidentalSwitch: View {
         case toolkit, practice
 
         var tint: Color { self == .practice ? PocketColor.practice : PocketColor.toolkit }
-        var wash: Color { self == .practice ? PocketColor.practiceCircleWash : PocketColor.toolkitCircleWash }
+        var wash: Color { self == .practice ? PocketColor.practiceCardWash : PocketColor.toolkitCardWash }
     }
 
     var place = Place.toolkit

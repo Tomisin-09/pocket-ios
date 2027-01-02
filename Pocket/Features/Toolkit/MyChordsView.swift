@@ -85,7 +85,7 @@ struct MyChordsView: View {
             Button { building = true } label: {
                 Label("Build a chord", systemImage: "plus")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.filled)
             .tint(PocketColor.toolkit)
         }
     }
@@ -144,6 +144,7 @@ struct MyChordDetailView: View {
                         confirmingDelete = true
                     } label: {
                         Label("Delete", systemImage: "trash")
+                            .deleteWords()
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)

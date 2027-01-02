@@ -195,13 +195,13 @@ private struct LoopRow: View {
     }
 
     /// The row's leading glyph. Browsing, it's the transport control in the loop's identity
-    /// colour — **muted unless this is the armed loop**, so hue reads as identity and
-    /// saturation reads as state. Selecting, it becomes the selection circle in that same
-    /// hue, filling when chosen (ADR 0125).
+    /// colour, as strong on every row: which loop is armed is the bar's to say, since a button
+    /// drawn faint is one that can't be seen (ADR 0440 D2). Selecting, it becomes the selection
+    /// circle in that same hue, filling when chosen (ADR 0125).
     private var glyph: some View {
         Image(systemName: glyphName)
             .font(.futura(.title2))
-            .foregroundStyle(color.drawn(at: (isSelecting ? isSelected : isActive) ? 1 : 0.55, increased: 1))
+            .foregroundStyle(color)
     }
 
     private var glyphName: String {

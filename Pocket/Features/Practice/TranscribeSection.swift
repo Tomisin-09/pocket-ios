@@ -148,8 +148,8 @@ struct TranscribeSection: View {
             .fontWeight(.semibold)
             .frame(maxWidth: .infinity)
         if filled {
-            Button(action: action) { label.foregroundStyle(PocketColor.background) }
-                .buttonStyle(.borderedProminent)
+            Button(action: action) { label }
+                .buttonStyle(.filled)
                 .tint(PocketColor.practiceCTA)
                 .accessibilityIdentifier("count.saved.watch")
         } else {

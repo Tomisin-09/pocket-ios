@@ -95,6 +95,15 @@ var panelBackground: some View {
         .fill(PocketColor.surfaceStandard)
 }
 
+/// What a notice over the dimmed screen is written on. Opaque, unlike `panelBackground`: over the dim, a tint leaves the
+/// waveform showing through the words, and is too dark for them in light mode (ADR 0440 D1).
+private var noticeCard: some View {
+    RoundedRectangle(cornerRadius: 16, style: .continuous)
+        .fill(PocketColor.background)
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .strokeBorder(PocketColor.surfaceBorder, lineWidth: 1))
+}
+
 /// Shown over the practice surface while a song's audio opens (brief §5 — every
 /// state is designed). Dims the screen and absorbs touches so the half-ready
 /// controls can't be tapped, and the user sees progress instead of a frozen app.
@@ -111,7 +120,7 @@ struct AudioLoadingOverlay: View {
                     .foregroundStyle(PocketColor.textPrimary)
             }
             .padding(28)
-            .background(panelBackground)
+            .background(noticeCard)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -202,16 +211,7 @@ struct AudioUnavailableNotice: View {
                 }
             }
             .padding(24)
-            // Opaque, unlike the standard translucent `panelBackground` — over the dim, a
-            // surface tint would leave the waveform legible straight through the words.
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(PocketColor.background)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(PocketColor.surfaceBorder, lineWidth: 1)
-                    )
-            )
+            .background(noticeCard)
             .padding(.horizontal, 32)
         }
         // Swallow taps meant for the dead transport underneath.

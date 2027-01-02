@@ -84,7 +84,35 @@ final class ReadableColourTests: XCTestCase {
         }
     }
 
-    /// The symbol in a space's circle, on Home and the space's own hub: 3 : 1, what a symbol needs.
+    /// The quiet grey goes on every space's card, and on a chip or a badge in a sheet's row, which in dark mode is the
+    /// lightest thing it's written on.
+    func testTheQuietGreyReadsOnEveryCard() {
+        for look in Look.all {
+            let grey = solid(PocketColor.textSecondary, look)
+            let chip = components(PocketColor.surfaceStandard, look.traits)
+            let badge = over(chip.rgb, chip.alpha, system(.secondarySystemGroupedBackground, look.raised))
+            let cards = Self.spaces.map { ($0.name, solid($0.card, look)) }
+            for (name, ground) in cards + [("a chip on a sheet's row", badge)] {
+                XCTAssertGreaterThanOrEqual(ratio(grey, ground), 4.5, "\(name): \(look)")
+            }
+        }
+    }
+
+    /// The Practice log's month: the date on each of the four shades, and on a day stepped back while another is chosen.
+    func testEveryDateReadsOnItsShade() {
+        for look in Look.all {
+            let page = solid(PocketColor.background, look), practice = solid(PocketColor.practice, look)
+            for shade in MonthHeatmap.rampOpacities {
+                let found = ratio(solid(MonthHeatmap.dateColour(onShade: shade), look), over(practice, shade, page))
+                XCTAssertGreaterThanOrEqual(found, 4.5, "a date at \(shade): \(look)")
+            }
+            let back = over(practice, WeekMinutesChart.unchosenOpacity, page)
+            XCTAssertGreaterThanOrEqual(ratio(solid(PocketColor.textPrimary, look), back), 4.5, "stepped back: \(look)")
+        }
+    }
+
+    /// The symbol in a space's circle, on Home and the space's own hub: 3 : 1, what a symbol needs. Words go on the card's
+    /// colour instead (`testEveryWordReads`): in dark mode a circle's is too light for most of them.
     func testEverySpacesSymbolShowsInItsCircle() {
         for look in Look.all {
             for space in Self.spaces {
@@ -99,7 +127,8 @@ final class ReadableColourTests: XCTestCase {
         let fills: [(String, Color)] = [
             ("practiceCTA", PocketColor.practiceCTA), ("metronomeCTA", PocketColor.metronomeCTA),
             ("toolkitCTA", PocketColor.toolkitCTA), ("activeText", PocketColor.activeText), ("pin", PocketColor.pin),
-            ("markerText", PocketColor.markerText), ("practice", PocketColor.practice),
+            ("markerText", PocketColor.markerText), ("dangerText", PocketColor.dangerText),
+            ("practice", PocketColor.practice),
             ("metronome", PocketColor.metronome), ("toolkit", PocketColor.toolkit), ("fine", PocketColor.fine)
         ]
         for look in Look.all {
@@ -121,7 +150,8 @@ final class ReadableColourTests: XCTestCase {
         }
     }
 
-    /// A chord's name is large and bold, so 3 : 1 on the wash of itself it's written on, and its badge's words on it.
+    /// A chord's name is large and bold, so 3 : 1 on the wash of itself it's written on. Its badge's words are small: on
+    /// the colour they're `chordInk`, and where the badge is only outlined they're ink.
     func testEveryChordsColourReads() {
         for look in Look.all where look.theme == .standard {
             for degree in [1, 2, 3, 4, 5, 6, 7, nil] {
@@ -153,7 +183,9 @@ final class ReadableColourTests: XCTestCase {
     /// What's drawn faint on purpose (an outline, a fret, the bars already played) is easy to see with it on.
     func testIncreaseContrastMakesFaintLinesShow() {
         let drawn: [(String, Color)] = [
-            ("surfaceBorder", PocketColor.surfaceBorder), ("a fret's wire", PocketColor.line(0.23, increased: 0.5)),
+            ("surfaceBorder", PocketColor.surfaceBorder), ("a fret's wire", QuizNeckColor.wire),
+            ("a string", QuizNeckColor.string), ("a muted string", QuizNeckColor.mutedString),
+            ("a neck's marker", QuizNeckColor.marker),
             ("gridLine", PocketColor.gridLine), ("waveformBar", PocketColor.waveformBar),
             ("waveformBarPlayed", PocketColor.waveformBarPlayed)
         ]
@@ -167,14 +199,20 @@ final class ReadableColourTests: XCTestCase {
         }
     }
 
-    /// SwiftUI asks these colours again when Increase Contrast goes on: drawn in a window with it, a hairline is darker.
+    /// SwiftUI asks these colours again when Increase Contrast goes on, with the screen already up: a hairline darkens, and
+    /// is as it was when it goes off.
     func testTheScreenFollowsIncreaseContrast() throws {
         let page = components(PocketColor.background, UITraitCollection(userInterfaceStyle: .light)).rgb
-        XCTAssertEqual(ratio(try centre(of: .clear, increased: false), page), 1, accuracy: 0.02, "the page was drawn")
-        let plain = try centre(of: PocketColor.surfaceBorder, increased: false)
-        let strong = try centre(of: PocketColor.surfaceBorder, increased: true)
+        let window = try show(.clear)
+        defer { window.isHidden = true; window.rootViewController = nil }
+        XCTAssertEqual(ratio(try centre(of: window, increased: false), page), 1, accuracy: 0.02, "the page was drawn")
+        window.rootViewController = host(PocketColor.surfaceBorder)
+        let plain = try centre(of: window, increased: false)
+        let strong = try centre(of: window, increased: true)
+        let after = try centre(of: window, increased: false)
         XCTAssertLessThan(ratio(plain, page), 1.6, "the hairline as it's always drawn")
         XCTAssertGreaterThan(ratio(strong, page), 3, "the hairline with Increase Contrast on")
+        XCTAssertEqual(ratio(after, page), ratio(plain, page), accuracy: 0.02, "and off again")
     }
 
     // MARK: - What a word is written on
@@ -221,20 +259,25 @@ final class ReadableColourTests: XCTestCase {
                       blue: color.blue * alpha + under.blue * (1 - alpha))
     }
 
-    /// The pixel in the middle of `color` over the page, as a window in light mode draws it. The window is 200 points
-    /// across because SwiftUI draws nothing in one of 40, and the white it leaves passes for a hairline.
-    private func centre(of color: Color, increased: Bool) throws -> RGBComponents {
+    /// `color` over the page, in a window in light mode. It's 200 points across because SwiftUI draws nothing in one of 40,
+    /// and the white it leaves passes for a hairline.
+    private func show(_ color: Color) throws -> UIWindow {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         window.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
         window.overrideUserInterfaceStyle = .light
-        window.traitOverrides.accessibilityContrast = increased ? .high : .normal
-        window.rootViewController = UIHostingController(rootView: ZStack {
-            PocketColor.background
-            color
-        }.ignoresSafeArea())
+        window.rootViewController = host(color)
         window.isHidden = false
-        defer { window.isHidden = true; window.rootViewController = nil }
+        return window
+    }
+
+    private func host(_ color: Color) -> UIViewController {
+        UIHostingController(rootView: ZStack { PocketColor.background; color }.ignoresSafeArea())
+    }
+
+    /// The pixel in the middle of `window`, once it has heard whether Increase Contrast is on.
+    private func centre(of window: UIWindow, increased: Bool) throws -> RGBComponents {
+        window.traitOverrides.accessibilityContrast = increased ? .high : .normal
         window.layoutIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))     // SwiftUI hears of a trait on the next turn
         let format = UIGraphicsImageRendererFormat()

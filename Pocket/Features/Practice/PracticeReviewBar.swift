@@ -60,7 +60,7 @@ private struct PracticeReviewPill: View {
             .font(.futura(.subheadline, weight: .semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(Capsule().fill(PocketColor.practiceCircleWash))
+            .background(Capsule().fill(PocketColor.practiceCardWash))
             .overlay(Capsule().strokeBorder(PocketColor.practice.opacity(0.35), lineWidth: 1))
         }
         .buttonStyle(.plainInSheet)

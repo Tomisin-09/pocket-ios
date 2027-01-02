@@ -50,10 +50,6 @@ extension PrimitiveButtonStyle where Self == InSheetButtonStyle<BorderedButtonSt
     static var borderedInSheet: Self { Self(look: .bordered) }
 }
 
-extension PrimitiveButtonStyle where Self == InSheetButtonStyle<BorderedProminentButtonStyle> {
-    static var borderedProminentInSheet: Self { Self(look: .borderedProminent) }
-}
-
 extension PrimitiveButtonStyle {
     static func inSheet<Look: ButtonStyle>(_ look: Look) -> Self where Self == DrawnInSheetButtonStyle<Look> {
         Self(look: look)

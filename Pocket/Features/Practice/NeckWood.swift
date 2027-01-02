@@ -34,7 +34,7 @@ struct NeckWood: View {
             }
             for inlay in Self.shownInlays(stringCount: stringCount, maxFret: maxFret, headroom: headroom, dots: dots) {
                 context.fill(Path(ellipseIn: CGRect(x: inlay.x - 4.5, y: inlay.y - 4.5, width: 9, height: 9)),
-                             with: .color(PocketColor.line(0.1, increased: 0.35)))
+                             with: .color(PocketColor.line(0.1, increased: 0.5)))
             }
             let nut = CGRect(x: Self.nutX - 2, y: top - 2, width: 4, height: bottom - top + 4)
             context.fill(Path(roundedRect: nut, cornerRadius: 2), with: .color(PocketColor.line(0.82)))

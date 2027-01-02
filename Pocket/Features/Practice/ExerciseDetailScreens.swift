@@ -191,7 +191,7 @@ struct ExerciseFoldersScreen: View {
                     .font(.futura(.caption, weight: .semibold))
                     .foregroundStyle(PocketColor.practice)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(Capsule().fill(PocketColor.practice.opacity(0.16)))
+                    .chipGround(PocketColor.practice.opacity(0.16))
                     // The leaf is what you read; the trail is what tells two *Warm-ups* apart, so it
                     // belongs to the label rather than the chip.
                     .accessibilityLabel(path)

@@ -220,6 +220,7 @@ struct QuizToneTiles: View {
         /// What VoiceOver calls its part: *the root*, *the ♭3rd*.
         var spoken = ""
         var isAnswer = false
+        /// One the shape leaves out: an outline with grey words, where the others are filled.
         var isFaded = false
     }
 
@@ -267,15 +268,21 @@ struct QuizToneTiles: View {
     private func face(_ tile: Tile, plays: Bool) -> some View {
         VStack(spacing: 0) {
             Text(tile.note).font(.futura(.headline))
+                .foregroundStyle(tile.isFaded ? PocketColor.textSecondary : PocketColor.textPrimary)
             Text(tile.mark).font(.pocketMono(.caption)).foregroundStyle(PocketColor.textSecondary)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .frame(maxWidth: .infinity, minHeight: 52)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.surfaceSubtle))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(tile.isFaded ? Color.clear : PocketColor.surfaceSubtle))
         .overlay {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(tile.isAnswer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
+            let edge = RoundedRectangle(cornerRadius: 12, style: .continuous)
+            if tile.isAnswer {
+                edge.strokeBorder(PocketColor.confirmText, lineWidth: 2)
+            } else if tile.isFaded {
+                edge.strokeBorder(PocketColor.line(0.3), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
         }
         .overlay(alignment: .topTrailing) {
             if plays {
@@ -286,7 +293,6 @@ struct QuizToneTiles: View {
                     .accessibilityHidden(true)
             }
         }
-        .opacity(tile.isFaded ? 0.4 : 1)
         .contentShape(Rectangle())
     }
 }

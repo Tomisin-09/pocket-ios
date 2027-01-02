@@ -93,8 +93,8 @@ struct TabStaffView: View {
 
     private static func colour(_ line: PieceStaff.StaffLine) -> Color {
         switch line {
-        case .string: PocketColor.textSecondary.opacity(0.35)
-        case .bar: PocketColor.textSecondary.opacity(0.6)
+        case .string: PocketColor.textSecondary.drawn(at: 0.35, increased: 0.7)
+        case .bar: PocketColor.textSecondary.drawn(at: 0.6, increased: 0.9)
         case .stem: PocketColor.textSecondary
         }
     }

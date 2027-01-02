@@ -89,7 +89,7 @@ struct TempoTape: View {
             let position = centre + CGFloat(tempo - bpm) * pointsPerBPM
             let height: CGFloat = tempo % 10 == 0 ? 22 : (tempo % 5 == 0 ? 14 : 8)
             let tick = CGRect(x: position - 0.75, y: 34 - height / 2, width: 1.5, height: height)
-            context.fill(Path(tick), with: .color(tempo % 5 == 0 ? ink : ink.opacity(0.35)))
+            context.fill(Path(tick), with: .color(tempo % 5 == 0 ? ink : PocketColor.line(0.35)))
             if tempo % 10 == 0 {
                 context.draw(Text("\(tempo)").font(.pocketMono(.caption2)).foregroundStyle(PocketColor.textSecondary),
                              at: CGPoint(x: position, y: 50), anchor: .top)

@@ -86,7 +86,7 @@ struct WalkthroughCard: View {
             HStack(spacing: 16) {
                 Button("Show me", action: model.acceptWalkthrough)
                     .font(.futura(.subheadline, weight: .semibold))
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.filled)
                     .tint(PocketColor.practiceCTA)
                 Button("Not now", action: model.dismissWalkthrough)
                     .font(.futura(.subheadline))
@@ -275,7 +275,7 @@ private struct BeatBadge: View {
     private var fill: Color {
         switch state {
         case .done: return PocketColor.practice
-        case .current: return PocketColor.practiceCircleWash
+        case .current: return PocketColor.practiceCardWash
         case .upcoming: return PocketColor.surfaceStandard
         }
     }

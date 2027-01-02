@@ -76,7 +76,7 @@ Run these before every commit that touches app code. Do not push until all pass.
 
 1. **Lint** — `swiftlint`. Fix all errors. Suppress only with
    `// swiftlint:disable:next <rule>` on the exact line, never file-wide.
-   Seven of the rules are this project's own invariants rather than style
+   Eight of the rules are this project's own invariants rather than style
    (`.swiftlint.yml` → `custom_rules`). **User-facing copy says Red Moon, never
    Pocket**, and it exists because the thing it catches already shipped —
    `Pocket` is the target and bundle id, not a name the app goes by. A path or
@@ -94,9 +94,11 @@ Run these before every commit that touches app code. Do not push until all pass.
    (`.plainInSheet`, or `.borderlessInSheet` for one with no style). Lint sees
    files named for a sheet; a page pushed inside one from any other file is
    yours to remember.
-   **Words take a colour that reads** (ADR 0440): `active`, `confirm`, `danger`
-   and `marker` are for fills, and words and symbols take their `…Text` twins. A
-   delete button on a page has `.deleteWords()` on its label.
+   **Words take a colour that reads** (ADR 0440, two rules): `active`, `confirm`,
+   `danger` and `marker` are for fills, and words and symbols take their `…Text`
+   twins. A delete button on a page has `.deleteWords()` on its label. A filled
+   button is `.filled`, or `.filledInSheet` where it scrolls in a sheet: iOS's
+   `.borderedProminent` writes in white.
    (ADR 0239 removed another, that analytics events take no free `String`.)
 2. **Build** — `xcodebuild build -scheme Pocket -destination 'generic/platform=iOS Simulator'`.
    Fix all errors and warnings. This catches breakage in files with no test

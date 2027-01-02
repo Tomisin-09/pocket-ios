@@ -51,8 +51,17 @@ WCAG asks 4.5 : 1 of a word, and 3 : 1 of a symbol, or of a line that has to be 
   Toolkit and with Cold Moon's Practice, and Silver Moon's Practice with the Journal, each 10.1. Harvest Moon's Toolkit is still 8.6 from its
   orange, the one pair 0312 D5 accepts.
 - Pages, cards, circles and filled buttons keep their colours.
+- **The grey itself is a step stronger**, for the Metronome's card in light (`#494644` to `#464341`) and for a badge on a sheet's row in dark
+  (`#9B9B9B` to `#AAAAAA`).
 - Words drawn see-through to be quieter are now the ordinary grey: the days of the month without practice, a neck's fret numbers, an *off*
-  phase, *Hold to place*, and a dozen more. There's no room for a third grey that can be read.
+  phase, *Hold to place*, and a dozen more. There's no room for a third grey that can be read. What used the fade to say something says it
+  another way: the answer you got wrong in a puzzle loses its colour and has a line through it, a note a shape leaves out is an outline, and
+  a reminder that can't be delivered loses its colour.
+- **Words go on a card's colour, never on a circle's**, which is made for a symbol and in dark mode is too light for most words: *Save
+  changes*, a block's *×3*, *Take saved*, a puzzle's chosen chips.
+- **A chip is drawn on the page's colour, wherever it stands.** Its tint was see-through, so in dark mode a chip in a sheet took the lighter
+  grey of the row behind it.
+- **A date in the Practice log's month** is dark or light, whichever reads better on its square, worked out for the theme and the look.
 
 ### D2 — Colours for filling, and colours for words
 
@@ -64,8 +73,14 @@ kinds, which were the system's blue, orange, pink and purple.
   Home. Those were cream on bright green.
 - **A delete button on a page** takes `deleteWords()` on its label. The role draws system red, and wins over a colour put on the button. Menus,
   alerts and swipes keep the system's.
-- White words on an accent become the page's colour, as on every other filled control. White on dark mode's terracotta was 2.9 : 1.
+- **White words on a colour become the page's colour**, as on every other filled control. White on dark mode's terracotta was 2.9 : 1, and
+  iOS's filled button writes in white unless it's told not to: eleven did, *Add 4 chords* and My chords' *Hear* among them. They take `.filled`,
+  which is iOS's button with the app's words.
+- **The A and B handles have a rim of the page's colour**, as a loop's edges do: a green that reads as a word is as dark as the waveform's bars.
+- **A loop's play button is as strong on every row.** It was faint unless its loop was the one playing, at 2 : 1 in light. The bar at the
+  row's left says which that is, as it did.
 - Lint's `fill_colour_as_words` fails on a fill's colour in `foregroundStyle`, and on the system's own hues and `.secondary` there.
+  `white_words_on_a_fill` fails on iOS's filled button.
 
 ### D3 — What stays faint
 
@@ -74,8 +89,8 @@ each is what stands out from them. They firm up with D4.
 
 ### D4 — Increase Contrast
 
-With the setting on in iOS, which the app ignored until now, words go to **7 : 1** on the page, outlines and a neck's lines to 3 : 1 or more,
-and the played bars and the bar lines are drawn stronger. It's the same colour a shade further on, and it changes what's on screen at once.
+With the setting on in iOS, which the app ignored until now, words go to **7 : 1** on the page, outlines and the lines of a neck or a tab to 3 : 1
+or more, and the played bars and the bar lines are drawn stronger. It's the same colour a shade further on, and it changes what's on screen at once.
 The tuner's disc stays as bright as it was: iOS darkens its own green and orange with this on, and the letter on them is black.
 
 ## Rejected
@@ -89,5 +104,5 @@ The tuner's disc stays as bright as it was: iOS darkens its own green and orange
 - Any new colour for words goes in `ReadableColourTests`, which asks each for 4.5 : 1 in thirty-two looks.
 - In light mode the brand's terracotta is a little further from the logo's `#C24A2C`, which the design brief already keeps apart.
 - The printed tab keeps `#B0391B` (0311 D2): it's a fixed value on white paper, 6.09 : 1.
-- **What iOS draws in its own grey isn't reached by this:** a form's section titles and notes, a row's value, and what an empty field says. On
-  the light page they're 3.1 to 3.5 : 1. The next step takes them, with the text.
+- **What iOS draws in its own grey isn't reached by this:** a form's section titles and notes and a row's value are 3.1 to 3.5 : 1 on the light
+  page, and what an empty field says is fainter still. The next step looks at them, with the text.

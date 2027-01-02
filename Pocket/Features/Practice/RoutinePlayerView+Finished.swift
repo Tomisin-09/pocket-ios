@@ -78,7 +78,7 @@ extension RoutinePlayerView {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.practiceCircleWash))
+        .background(RoundedRectangle(cornerRadius: 12).fill(PocketColor.practiceCardWash))
     }
 
     /// **The session note** (ADR 0143). Until now every journal entry belonged to one unit, so a

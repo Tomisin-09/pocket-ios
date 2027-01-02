@@ -49,7 +49,7 @@ struct QuizPickChips<Value: Hashable>: View {
             .foregroundStyle(isOn ? PocketColor.toolkit : PocketColor.textSecondary)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: option.detail == nil ? 44 : 52)
-            .background(shape.fill(isOn ? PocketColor.toolkitCircleWash : PocketColor.surfaceSubtle))
+            .background(shape.fill(isOn ? PocketColor.toolkitCardWash : PocketColor.surfaceSubtle))
             .overlay { shape.strokeBorder(isOn ? PocketColor.toolkit : Color.clear, lineWidth: 2) }
             .contentShape(shape)
         }

@@ -63,8 +63,8 @@ struct WatchChordRow: View {
     }
 }
 
-/// A chord's numeral (ADR 0308 D6, D7): filled with its colour when it's the key's own, outlined when its
-/// root is in the key with another kind, and silver, filled, for a root outside the key.
+/// A chord's numeral (ADR 0308 D6, D7): filled with its colour when it's the key's own, outlined in it, with the numeral
+/// in ink (ADR 0440 D1), when its root is in the key with another kind, and silver, filled, for a root outside the key.
 struct ChordNumeralBadge: View {
     let numeral: ChordNumeral
     /// Larger beside a large name: the run screen's chord card (ADR 0369 D5).
@@ -74,7 +74,7 @@ struct ChordNumeralBadge: View {
         let colour = PocketColor.chord(degree: numeral.degree)
         Text(numeral.numeral)
             .font(font)
-            .foregroundStyle(numeral.isOutlined ? colour : PocketColor.chordInk)
+            .foregroundStyle(numeral.isOutlined ? PocketColor.textPrimary : PocketColor.chordInk)
             .padding(.horizontal, 7)
             .padding(.vertical, 2)
             .background {

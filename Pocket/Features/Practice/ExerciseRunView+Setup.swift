@@ -113,7 +113,7 @@ struct SaveChangesButton: View {
                 .foregroundStyle(PocketColor.practice)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
-                .background(Capsule().fill(PocketColor.practiceCircleWash))
+                .background(Capsule().fill(PocketColor.practiceCardWash))
         }
         .buttonStyle(.plainInSheet)
         .accessibilityLabel(accessibilityLabel)
