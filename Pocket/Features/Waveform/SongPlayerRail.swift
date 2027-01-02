@@ -40,6 +40,10 @@ struct SongPlayerRail: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: drawerOpen)
+        // Moving a loop's ends starts from its row in the drawer, and A and B are on the waveform it covers (ADR 0438).
+        .onChange(of: model.isRangeEditing) { _, isMoving in
+            if isMoving { drawerOpen = false }
+        }
     }
 
     // MARK: - The top bar

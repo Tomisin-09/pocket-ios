@@ -100,6 +100,9 @@ struct TransportBar: View {
         // `loop?.uid` is nil when idle and changes on activate/deactivate *and* loop-switch, so the
         // idle⇄compact morph and a colour/name change between loops both animate.
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: loop?.uid)
+        // The bar is as tall at any size. Past this the loop's name came out of the top of it and the glyphs out of the
+        // bottom (ADR 0438); on its side, where it's shorter, it always stopped here (ADR 0437 D4).
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
     // MARK: Flanking identity controls
@@ -173,13 +176,18 @@ struct TransportBar: View {
     /// One row, both states (ADR 0192) — the skip pair either side of play/pause. The armed loop
     /// changes what a skip is clamped to, not what the buttons are.
     private var transportRow: some View {
-        HStack(spacing: compact ? 32 : 40) {
+        HStack(spacing: 0) {
             skipButton(forward: false)
+            between
             TransportGlyph(icon: isPlaying ? "pause.fill" : "play.fill",
                            label: isPlaying ? "Pause" : "Play", size: glyphSize, action: onPlayPause)
+            between
             skipButton(forward: true)
         }
     }
+
+    /// They close up on a phone with its display zoomed, where Marker and Loop leave them 148 pt (ADR 0438).
+    private var between: some View { Spacer(minLength: 16).frame(maxWidth: compact ? 32 : 40) }
 
     /// A timed skip (ADR 0124). The glyph *is* the amount (`gobackward.10`), so nothing needs
     /// captioning; a context menu on the same button re-picks the increment for both sides at once.

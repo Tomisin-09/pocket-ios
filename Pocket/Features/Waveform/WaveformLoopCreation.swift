@@ -9,12 +9,16 @@ import SwiftUI
 /// transport stays live: while forming it just prompts for B; once A↔B is set it
 /// carries ▶ audition · the span times · **Save as loop** · **✕** clear. Saving
 /// promotes the ephemeral span to a real loop; ✕ drops it and plays on through.
+/// While a saved loop's ends are moved, its name is over the times, and is the one thing here that can be cut (ADR 0438).
 struct ABSpanBar: View {
     let isPlaying: Bool
     /// `false` while only A is placed (awaiting B) — hides the ▶/Save until set.
     let isSet: Bool
     /// `true` while range-editing a saved loop — Save writes back ("Save changes").
     let isEditing: Bool
+    /// The saved loop whose ends these are, and `nil` with a new span.
+    var name: String?
+    /// The span's times, or what to tap next.
     let label: String
     let onAudition: () -> Void
     let onSave: () -> Void
@@ -28,6 +32,7 @@ struct ABSpanBar: View {
                 Button(action: onAudition) {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .font(.futura(size: 14, weight: .semibold))
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its button doesn't grow
                         .foregroundStyle(PocketColor.active)
                         .frame(width: 38, height: 30)
                         .background(Capsule().fill(PocketColor.active.opacity(0.15)))
@@ -36,12 +41,8 @@ struct ABSpanBar: View {
                 .accessibilityLabel(isPlaying ? "Pause preview" : "Play preview")
             }
 
-            Text(label)
-                .font(.futura(.footnote, weight: .medium))
-                .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-
-            if fillsTheRow { Spacer() }
+            words
+                .frame(maxWidth: fillsTheRow ? .infinity : nil, alignment: .leading)
 
             if isSet {
                 Button(action: onSave) {
@@ -49,17 +50,19 @@ struct ABSpanBar: View {
                         .font(.futura(.footnote, weight: .semibold))
                         .foregroundStyle(PocketColor.confirm)
                         .padding(.horizontal, 12)
-                        .frame(height: 30)
+                        .asTallAsItsWords()
                         .background(Capsule().fill(PocketColor.confirm.opacity(0.15)))
                         .overlay(Capsule().strokeBorder(PocketColor.confirm.opacity(0.5), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
+                .fixedSize()
                 .accessibilityLabel(isEditing ? "Save loop changes" : "Save loop")
             }
 
             Button(action: onClear) {
                 Image(systemName: "xmark")
                     .font(.futura(size: 14, weight: .heavy))
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(PocketColor.danger)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(PocketColor.danger.opacity(0.15)))
@@ -67,6 +70,30 @@ struct ABSpanBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Clear loop")
         }
+    }
+
+    /// Two small lines are as tall as the chips this takes the place of, so the waveform stays where it is.
+    @ViewBuilder private var words: some View {
+        if let name {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name)
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .lineLimit(1)
+                times
+            }
+            .font(.futura(.caption, weight: .medium))
+            .accessibilityElement(children: .combine)
+        } else {
+            times.font(.futura(.footnote, weight: .medium))
+        }
+    }
+
+    private var times: some View {
+        Text(label)
+            .foregroundStyle(PocketColor.textSecondary)
+            // An hour's recording is *1:10:00 – 1:20:00*, and a zoomed display has room for half of that.
+            .lineLimit(name == nil && fillsTheRow ? 2 : 1)
+            .minimumScaleFactor(0.7)
     }
 }
 
@@ -177,7 +204,7 @@ struct DownbeatBar: View {
                 .font(.futura(.footnote, weight: .semibold))
                 .foregroundStyle(PocketColor.fine)
                 .padding(.horizontal, 12)
-                .frame(height: 30)
+                .asTallAsItsWords()
                 .background(Capsule().fill(PocketColor.fine.opacity(0.18)))
                 .overlay(Capsule().strokeBorder(PocketColor.fine.opacity(0.5), lineWidth: 1))
         }
@@ -204,11 +231,19 @@ struct DownbeatBar: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.futura(size: 14, weight: .heavy))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(tint)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(tint.opacity(0.15)))
         }
         .buttonStyle(.plain)
+    }
+}
+
+private extension View {
+    /// A pill on these two bars: as tall as the buttons beside it, and taller when its words are, at an iPad's largest text.
+    func asTallAsItsWords() -> some View {
+        padding(.vertical, 2).frame(minHeight: 30)
     }
 }
 

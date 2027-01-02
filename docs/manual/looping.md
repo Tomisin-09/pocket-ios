@@ -55,8 +55,9 @@ playing. A span you do not save is temporary — it disappears when you clear it
 Drag the **A** or **B** handle to move either end. Pinch the waveform to zoom in first if you are
 working to a beat rather than a bar — the further in you are zoomed, the finer the drag.
 
-Once a loop is saved you can still change its span: drag its edge on the waveform and save the
-change.
+Once a loop is saved you can still change its span: tap the slider on its row in the **Loops** panel.
+Its **A** and **B** handles come back on the waveform, and the loop plays as you drag them. The strip
+says the loop's name and its new times. **Save changes** keeps them, and **✕** leaves the loop as it was.
 
 ## Running a loop
 
@@ -239,7 +240,7 @@ is open: a paused song, or the screen left open with nothing playing, adds nothi
 
 Turn the phone and the waveform takes the full width, with the loops and markers moving into a
 drawer at the side. The same gestures apply; there is simply more waveform to be precise on. `Loop controls`, `Follow` and
-`Grid` move up beside the song's name.
+`Grid` move up beside the song's name. Tap the slider on a loop's row there and the drawer shuts, so its **A** and **B** are in reach.
 
 <!-- shot: song-player/landscape | role: band
      | alt: The player in landscape, the waveform across the left and the loops drawer open down the right

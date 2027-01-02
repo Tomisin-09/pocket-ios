@@ -64,7 +64,7 @@ extension QuizSettings: Codable {
              stayChords, stayKeys, stayStrings, stayFrom, gapIntervals, gapPlays, chordToneKinds,
              chordTonesByEarKinds, whichChordKinds, whichChordPlays, whichScales, modesToMake, modeStart, modeShapes,
              modeLabels, scalesToFinish, finishShapes, finishLabels, scaleChordsAsk, scaleChordNumbers,
-             scaleChordShapes, scaleChordLabels, numbers, numberKeys, numbersAsk, fillChords, hide
+             scaleChordShapes, scaleChordLabels, numbers, numberKeys, numbersAsk, fillChords, hide, looks
         /// Name the note's one setting before ADR 0379: read, never written.
         case noteRange
     }
@@ -116,6 +116,7 @@ extension QuizSettings: Codable {
         numbersAsk = container.forgiving(.numbersAsk) ?? numbersAsk
         fillChords = container.forgiving(.fillChords) ?? fillChords
         hide = container.forgiving(.hide) ?? hide
+        looks = container.forgiving(.looks) ?? looks
     }
 
     func encode(to encoder: Encoder) throws {
@@ -154,6 +155,7 @@ extension QuizSettings: Codable {
         try container.encode(numbersAsk, forKey: .numbersAsk)
         try container.encode(fillChords, forKey: .fillChords)
         try container.encode(hide, forKey: .hide)
+        if !looks.isEmpty { try container.encode(looks, forKey: .looks) }
     }
 }
 

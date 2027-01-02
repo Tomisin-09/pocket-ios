@@ -23,9 +23,7 @@ struct PracticeSideColumn: View {
                 .padding(.horizontal, Self.inset)
                 .padding(.top, 4)       // the list ends in 12 pt of its own
                 .padding(.bottom, 12)
-                .opacity(model.isRangeEditing ? 0.25 : 1)
-                .disabled(model.isRangeEditing)
-                .animation(.easeOut(duration: 0.2), value: model.isRangeEditing)
+                .dimsWhileEndsMove(model)
         }
         .frame(width: width)
     }

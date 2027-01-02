@@ -83,6 +83,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   shows, and you fill in the scale around it. Turn any of the three off, pick which chords, take each scale's most common shape or all five,
   and mark the notes by name, by interval, or not at all until the answer. Every answer shows the chord in its place in the scale, and plays
   the key's I and then the chord. On a bass it uses the A, D and G. It can be timed.
+- **Quick look: answer a puzzle from memory** (ADR 0439). **Name the note**, **Two notes**, **Triads** and **Chord tones** can show
+  their notes for 2 seconds, a second or half a second, and then take them away. Tap **Show it** when you're ready, and **Look again** as often as
+  you need: a right answer still counts, and the question comes back in a later round. It's at the end of each puzzle's settings, off until you
+  turn it on. With VoiceOver on the notes stay up.
 - **Time a round of puzzles, against your own quickest** (ADR 0435). Tap the stopwatch after **Questions**. The clock counts up while a
   question waits for you, and stops while you read the answer, so reading never costs you anything. Each miss adds 5 seconds. The end says your
   time and whether it's your quickest so far at that round, which **Start** shows you next time. It's off until you turn it on, and works for
@@ -755,6 +759,13 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
 - **Turned on its side, the song player fits the screen** (ADR 0437). On an iPhone with a loop on, Back and Play ran off the edges, and with
   the first song's guide up neither was there to press. Now they stay put. *Loop controls*, **Follow** and **Grid** are beside the song's
   name, the guide stands beside the waveform, and the waveform takes the height that's left.
+- **Upright, the song player fits the screen too** (ADR 0438). At the largest text sizes, or with the display zoomed, both of its sides were
+  off the screen. On an iPhone SE the first song's guide pushed Back off the top. Now the text above the loops grows as far as there's room
+  for it, and the guide shows a step at a time where three don't fit. A small window on an iPad fits as well. On an iPhone, *Set 85% as
+  command* is as large as it is on an iPad.
+- **You can see where a loop ends while you move it.** The loop's name was on the same line as its two times, and cut the second one off.
+  Now it's above them. On an iPhone on its side, the drawer shuts as you start, so the waveform is there to drag on.
+- ***Loop controls* says how to move a saved loop's ends**: tap the slider on its row. It still said to drag the loop's edge.
 - **The tuner fits the smallest iPhone.** When you tuned up before a routine on an iPhone SE, *Listening…* ran into the title and
   **Start practising** was nearly all off the bottom. Now the note and the needle draw in to fit. At the largest text sizes, where
   most of its words were cut and *Listening…* was under the bar on any iPhone, it scrolls.

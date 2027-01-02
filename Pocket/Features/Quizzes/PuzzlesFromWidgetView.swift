@@ -51,7 +51,7 @@ struct WidgetRound {
         let round = WidgetRound(of: [opened.quiz], in: context)
         return QuizRoundModel(items: round.items(startingWith: opened.question), quizzes: round.quizzes,
                               settings: round.settings, spelling: round.source.spelling,
-                              instrument: round.source.instrument)
+                              instrument: round.source.instrument, firstWasSeen: true)
     }
 
     /// More of the same, by the list's rule. The App Store can say there's no plan with a round of one of the plan's puzzles

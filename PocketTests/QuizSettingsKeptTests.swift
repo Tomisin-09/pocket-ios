@@ -38,6 +38,7 @@ final class QuizSettingsKeptTests: XCTestCase {
         narrow.numbersAsk = .number
         narrow.fillChords = .oneFourFive
         narrow.hide = .one
+        for quiz in QuizLooks.quizzes { narrow.looks[quiz] = .halfSecond }
 
         var wide = QuizSettings()
         wide.nameTheNote = .everything

@@ -7,6 +7,9 @@
 - **Amends:** ADR 0042 — the line with *Follow* and *Grid* is in the header beside the song's name, and the header and the transport can't be
   pushed off the screen. The waveform still takes the height that's left. The policy, the drawer and the slim bars stand.
 - **Amends:** ADR 0220 — in landscape the first song's guide is beside the waveform, not above it, and scrolls when it's taller.
+- **Amended by:** ADR 0438 (2027-01-01) — D4's *"Upright nothing stops, as before"*: upright the text stops too. Both faults under *Not fixed
+  here* are fixed. An iPad's window has this layout up to 595 pt of the player's own height, and not only under a 500 pt window. Everything
+  about a phone on its side stands.
 - **Relates to:** 0359 D3 (the command line, a row more in landscape) · 0024 and 0154 (placing the 1, and correcting it) · 0041 (A and B) ·
   0244 (the hold tips) · 0382 D2 (the same layout in an iPad's short window)
 - **Schema:** none.

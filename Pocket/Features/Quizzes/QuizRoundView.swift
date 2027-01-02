@@ -23,6 +23,7 @@ struct QuizRoundView: View {
     @State private var guide: Quiz?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     /// A phone on its side: what's asked and its answers go side by side (`QuizPage`).
     private var isShort: Bool { layout == .short }
@@ -62,7 +63,17 @@ struct QuizRoundView: View {
             // Resting by now, it was left as it opened, and nobody's there to hear it.
             model.begin(plays: model.guitar.state != .resting)
         }
-        .onDisappear { model.guitar.close() }
+        .onDisappear {
+            model.endLook()
+            model.guitar.close()
+        }
+        // As the notes reach the screen, and not in the page: that's laid out at several heights, and would start it again.
+        .onChange(of: model.looking?.stage) { _, stage in
+            if stage == .looking { model.lookHasShown() }
+        }
+        .onChange(of: isVoiceOverOn) { _, isOn in
+            if isOn { model.stopLooking() }
+        }
         // Left open behind a locked phone, a running guitar keeps Red Moon running too. The next sound opens it again.
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { model.guitar.rest() }

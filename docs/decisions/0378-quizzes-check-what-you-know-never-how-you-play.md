@@ -78,6 +78,8 @@
   *timers* leaves the list. The rest stands.
 - **Amended by:** ADR 0436 (2026-12-31) — **D2**: sixteen puzzles, with *Chords in the scale* in the Scales group. **D9**: the other fifteen are the
   plan.
+- **Amended by:** ADR 0439 (2027-01-02) — **D4**: with *Quick look* on, a question's notes show for a moment and go before it's answered. **D5**: a
+  right answer after another look comes back in a later round.
 - **Amends:** ADR 0094 — **T2c**: a quiz may ask a question and show the right answer. It asks about
   what the player knows (notes, intervals, chords, progressions), never about how they play. **T3**: a
   round may end with how many answers were right, shown once and kept nowhere. Streaks, XP, levels,

@@ -82,6 +82,7 @@ struct SongShiftChip: View {
                 .font(.pocketMono(.caption2))
                 .lineLimit(1)
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // what a chip 22 pt tall holds
         .foregroundStyle(PocketColor.library)
         .padding(.horizontal, 8)
         .frame(height: 22)

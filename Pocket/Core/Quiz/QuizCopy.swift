@@ -44,8 +44,15 @@ enum QuizCopy {
     static let mix = "Mix"
 
     /// What a row says under its name: the puzzle's setting (D3), on the player's neck.
-    static func value(of quiz: Quiz, in settings: QuizSettings, // swiftlint:disable:this cyclomatic_complexity
-                      on instrument: Instrument = .guitar, preference: NoteSpelling = .default) -> String {
+    static func value(of quiz: Quiz, in settings: QuizSettings, on instrument: Instrument = .guitar,
+                      preference: NoteSpelling = .default) -> String {
+        [asks(quiz, in: settings, on: instrument, preference: preference), lookValue(quiz, in: settings)]
+            .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// What it asks, before how it's shown.
+    private static func asks(_ quiz: Quiz, in settings: QuizSettings, // swiftlint:disable:this cyclomatic_complexity
+                             on instrument: Instrument, preference: NoteSpelling) -> String {
         switch quiz {
         case .nameTheNote, .findTheNote:
             let find = quiz == .findTheNote

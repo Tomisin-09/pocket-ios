@@ -97,8 +97,10 @@ final class QuizGuitar {
         organ.volume = Self.droneLevel
     }
 
-    /// Load the notes, off the main thread and only the first time, and start the engine.
+    /// Load the notes, off the main thread and only the first time, and start the engine. Not for a screen that went before
+    /// this could begin: its `close` has been and gone, and nothing would give the sound back after it.
     func open() async {
+        guard !Task.isCancelled else { return }
         if beginOpening() { await finishOpening() }
     }
 

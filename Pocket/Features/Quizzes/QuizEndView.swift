@@ -91,6 +91,13 @@ struct QuizEndView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier(UITestHooks.quizSlowComeBack)
         }
+        if progress.lookedAgain > 0 {
+            Text(QuizCopy.lookedAgainComeBack(progress.lookedAgain))
+                .font(.futura(.subheadline))
+                .foregroundStyle(PocketColor.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(UITestHooks.quizLookedAgain)
+        }
     }
 
     private var upright: some View {
