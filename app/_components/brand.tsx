@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from 'next/image'
 import Link from 'next/link'
 
-// The pieces every Red Moon page shares: the nav, the footer, the store button and the phone frame.
+// The pieces every Red Moon page shares: the nav, the footer, the store button and the device frames.
 // One place, so a page can't drift from the others.
 
 // TODO (availability ON): the live App Store URL. Every store button on the site reads this one
@@ -105,22 +105,23 @@ export function RedMoonFooter({ to: To = Link }: { to?: To }) {
   )
 }
 
+type Screen = { src: StaticImageData; alt: string; sizes: string; eager?: boolean }
+
 /** A screenshot in a thin phone frame. The captures are dark-appearance, on black, so on a black
  *  page the phone is the only edge: the frame is drawn, not photographed. */
-export function Phone({
-  src,
-  alt,
-  sizes,
-  eager = false,
-}: {
-  src: StaticImageData
-  alt: string
-  sizes: string
-  eager?: boolean
-}) {
+export function Phone(screen: Screen) {
+  return <Framed device="phone" {...screen} />
+}
+
+/** The same frame at an iPad's proportions, for a capture taken on its side. */
+export function Pad(screen: Screen) {
+  return <Framed device="pad" {...screen} />
+}
+
+function Framed({ device, src, alt, sizes, eager = false }: Screen & { device: 'phone' | 'pad' }) {
   return (
-    <div className="rm-phone">
-      <div className="rm-phone-body">
+    <div className={`rm-${device}`}>
+      <div className={`rm-${device}-body`}>
         <Image
           src={src}
           alt={alt}

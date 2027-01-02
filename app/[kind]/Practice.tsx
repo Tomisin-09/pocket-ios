@@ -154,7 +154,7 @@ function Ways({ at }: { at?: At }) {
     <div className="rm-link-ways">
       {at && didNotOpen(at) && (
         <p>
-          <strong>Red Moon didn’t open.</strong> It’s for iPhone, and it may not be on yours yet.
+          <strong>Red Moon didn’t open.</strong> It’s for iPhone and iPad, and it may not be on yours yet.
         </p>
       )}
       <div className="rm-link-buttons">
@@ -167,7 +167,8 @@ function Ways({ at }: { at?: At }) {
       </div>
       {at && (
         <p>
-          <strong>Getting it now?</strong> Come back to this page once it’s on your iPhone, and tap Open in Red Moon.
+          <strong>Getting it now?</strong> Come back to this page once it’s on your iPhone or iPad, and tap Open in Red
+          Moon.
         </p>
       )}
     </div>
