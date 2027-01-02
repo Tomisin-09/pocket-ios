@@ -256,8 +256,8 @@ the transport is flanked by two big **circular identity buttons** — **Marker**
 0041). The Loop button lights while a span forms and cross-fades to the active-loop colour strip. Tap **A/B** to drop A at the playhead, play along, tap
 again to close an ephemeral **A↔B span** that loops with no ✓/✗ gate; drag its labelled
 **A / B handles** to refine it in place, **Save as loop** to persist it, **✕** to clear.
-Dragging a saved loop's **edge knob** lifts it back into A/B for a range edit (**Save
-changes** writes back). **Hold-drag** the waveform is the spatial set (A pins at the
+The **slider** on a saved loop's row lifts it back into A/B for a range edit (**Save
+changes** writes back; ADR 0063 took the edge knobs off). **Hold-drag** the waveform is the spatial set (A pins at the
 playhead, the drag sets B; ADR 0005 round 5). The transport
 bar carries a **skip · pause · skip** playback cluster whose outer glyphs mean the same thing in both
 states (ADR 0192): **−N / +N second skips** (`gobackward.10`/`goforward.10`), holding either for the
@@ -399,7 +399,8 @@ extracted as `PracticeCockpit` / `PracticeReference`, stacked in portrait; in la
 the waveform cockpit takes the full width (compact speed/transport bars, flexing waveform)
 and the loops/markers list becomes a **slide-in drawer** (☰), gated to this screen by
 `OrientationGate`. That layout is `SongPlayerRail` (**ADR 0437**): what can stand beside something does, and Back and
-Play are pinned, so a row added to the player can't push them off a phone on its side. The old bottom **song-info panel was removed** — its facts live
+Play are pinned, so a row added to the player can't push them off a phone on its side. Upright it's `SongPlayerStack`
+(**ADR 0438**), where the waveform gives way first and text over the loops stops growing where its rows would leave the screen. The old bottom **song-info panel was removed** — its facts live
 in the song-details sheet (hold the title). The app opens to a **home hub** (`HomeView`, ADR 0044; planner review R1) — a greeting, a primary
 **Start today's session** CTA (`TodaySessionButton` → `PlannerView`, which asks *How long have you got?* and builds the session from the tapped length, ADR 0354), a "Jump back in" card
 for the most-recently-practised song, a blue **Song library** nav strip, and — below the metronome —

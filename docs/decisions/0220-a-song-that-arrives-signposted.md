@@ -26,6 +26,8 @@
   click and backing-track hints stay the starter track's, and nothing still shows during the ceremony.
 - **Amended by:** ADR 0437 (2027-01-01) — in landscape the card is **beside** the waveform, and scrolls when it's taller. Above
   it, as *Step 2 as built* has it, it put Back, Play, Marker and Loop off the screen. It still shows only the current beat there.
+- **Amended by:** ADR 0438 (2027-01-01) — upright too, the card shows only the current beat where its three don't fit: on an
+  iPhone SE, and in larger text. Everywhere else they're all there, as before.
 
 ---
 

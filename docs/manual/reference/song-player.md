@@ -289,7 +289,8 @@ Turn the phone and the waveform takes the full width, with the panels moving int
 controls are the same ones. `Loop controls`, `Follow` and `Grid` are at the top, beside the song's name, and so is the bar for
 setting A and B or the 1. Where there isn't room for the words, `Loop controls` is its ⓘ and *+1 semitone* is *+1*.
 
-With larger text, the sideways player grows with it up to a point, so there's still a waveform to see.
+With larger text, either way up, everything above your loops grows with it as far as there's room, so there's still a waveform to see.
+Your loops, markers and snags grow all the way.
 
 ## On an iPad
 
@@ -300,4 +301,5 @@ with `Markers` and `Snags` side by side under it. On the right are your loops, w
 it, and a tap on a row goes to that spot. Nothing is written there: that's done in [the song map](../songs.md#the-songs-tab). Before any loop has
 notes it reads `Tab`, `None`, and opened it says *Notes you work out in Active listening show here as tab.*
 
-In a narrower window, upright on an 11-inch iPad say, the player is the phone's one column, wider, and has no tab.
+In a narrower window, upright on an 11-inch iPad say, the player is the phone's one column, wider, and has no tab. In a short one,
+a quarter of the screen say, it's the phone's on its side, with the loops in the drawer.

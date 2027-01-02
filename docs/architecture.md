@@ -177,7 +177,8 @@ A/B-span set, and edge-drag are driven by the waveform **gesture engine** (pure 
 in `WaveformGesture` + the pure `ABSpan` state machine, ADR 0005 / 0041). Loop creation
 is the **A/B span**: tap the A/B control to set A then B (or hold-drag to paint it), the
 ephemeral span loops with no confirm gate, its A / B handles drag in place, "Save as loop"
-persists it, and dragging a saved loop's edge lifts it back into A/B to re-edit — the old
+persists it, and the slider on a saved loop's row lifts it back into A/B to re-edit (ADR 0063: its edge
+no longer drags) — the old
 Fine mode and capture/confirm flow are retired. The gesture engine also handles
 **pinch-to-zoom** — a **page-mode**
 viewport (owned `zoomSpan` + `viewportStart`): the window holds still while the
@@ -2178,14 +2179,18 @@ iPad's (ADR 0382 D4): a wider stack, and from 900 pt of the player's own width `
 (its own file), the cockpit beside the loops. There the transport sits straight under the overview,
 and markers and snags stand side by side under it (`PracticeMarkersAndSnags`), at least 104 pt tall,
 which the waveform gives way to; each is open while it holds something, with a fold of its own, apart
-from the list's. In a player under 640 pt tall they stay under the loops, from the player's height and
+from the list's. In a player under 670 pt tall they stay under the loops, from the player's height and
 not from what the cockpit leaves, which swings while the window settles. The panels' wiring to the model
 is shared as `PracticeMarkersPanel` / `PracticeSnagsPanel`. The other column is `PracticeSideColumn`: the
 loops, and **the song's tab** under them (ADR 0386, below). The pure `SongPlayerLayout` picks among the four from the
 window's `WindowLayout` and the player's own size, which the sidebar narrows when it stands beside
-it, and sets the waveform's height (`WaveformHeight`): the phone's fixed 140 pt, the rail's leftover
-height (48 pt at the least), or about 2.76 : 1 to its width up to 300 pt, giving way to 140 pt before anything else when
-the column is short. **Only a view that draws a moving playhead may read one**
+it, and sets the waveform's height (`WaveformHeight`): the phone's 140 pt, the rail's leftover
+height (48 pt at the least), or about 2.76 : 1 to its width up to 300 pt. But for the rail's, it gives way to 96 pt before
+anything else when the player is short. **The stacked player is `SongPlayerStack`** (ADR 0438), and `CockpitRoom` says what the
+rows over its loops have room for, from their width, the player's height and its text: how large the text gets, which words are
+short, and whether the overview strip is there. `SongPlayerUprightTests` measures it on every iPhone and in an iPad's windows, as
+`SongPlayerRailTests` does on its side. The player ignores the keyboard's safe area, since what it shows goes by its height and
+nothing on it is typed in. **Only a view that draws a moving playhead may read one**
 (ADR 0153): the per-frame dependency on `engine.currentTime` is confined to three leaves in
 `WaveformPlayheadViews.swift` — `PlayheadWatcher` (page-mode + the throttled lock-screen push,
 drawing nothing), `PlayheadWaveform` and `PlayheadMinimap` — and, on an iPad, the tab's
@@ -2223,7 +2228,8 @@ is gated to this screen, and to a round of puzzles with *Full screen* on (ADR 04
 widens through a counted claim, `OrientationLease`, and narrows when the last claim goes) — ADR
 0042, the lease ADR 0226 D4. On an iPad the gate allows all four orientations and stands aside (ADR
 0382 D5). The side rail itself follows the window's size, `WindowLayout.short` (as
-`SongPlayerLayout.rail`), not `verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). It's
+`SongPlayerLayout.rail`), not `verticalSizeClass`, which an iPad never reports compact (ADR 0382 D2). An iPad's player under
+595 pt tall has it as well (ADR 0438). It's
 `SongPlayerRail` (ADR 0437), which hands `PracticeCockpit` a `RailRoom`: what there's room for, from the player's size and its
 text. With one, the cockpit puts the first song's guide beside the waveform, and keeps the header and the transport outside the
 part that can run short. Under 440 pt tall, which is every phone on its side, `PracticeStatusLine` is in the header. An iPad's

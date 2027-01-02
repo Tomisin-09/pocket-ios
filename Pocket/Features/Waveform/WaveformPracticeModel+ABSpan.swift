@@ -19,8 +19,8 @@ extension WaveformPracticeModel {
     /// reads "Save changes" (write-back) rather than "Save as loop" (create new).
     var isEditingSpan: Bool { abEditingLoop != nil }
 
-    /// The A/B strip caption: a "set B" prompt while forming; the span's times once set,
-    /// prefixed with the loop name while range-editing a saved loop.
+    /// The A/B strip caption: a "set B" prompt while forming, and the span's times once set. The strip itself says which saved
+    /// loop's they are (ADR 0438).
     var abSpanLabel: String {
         switch abSpan {
         case .idle:
@@ -28,8 +28,7 @@ extension WaveformPracticeModel {
         case .armed:
             return "Tap Loop again to set the end"
         case .set(let start, let end):
-            let times = "\(timecode(start * duration)) – \(timecode(end * duration))"
-            return abEditingLoop.map { "\($0.name) · \(times)" } ?? times
+            return "\(timecode(start * duration)) – \(timecode(end * duration))"
         }
     }
 
@@ -115,8 +114,9 @@ extension WaveformPracticeModel {
     }
 
     /// Lift the active loop into the A/B span for a direct edge edit (ADR 0041): seed the
-    /// span with its bounds and mark it the edit target. Triggered by grabbing the loop's
-    /// edge on the waveform; the drag then refines it and Save writes the new range back.
+    /// span with its bounds and mark it the edit target. From the slider on the loop's row, or *Adjust range on
+    /// waveform* in its sheet: a saved loop's edge can't be grabbed on the waveform itself (ADR 0063). Dragging
+    /// A or B then refines it, and Save writes the new range back.
     func liftActiveLoopToSpan() {
         guard let loop = activeLoop else { return }
         abEditingLoop = loop

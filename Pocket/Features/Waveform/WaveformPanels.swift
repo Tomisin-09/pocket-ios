@@ -111,9 +111,13 @@ private struct LoopRow: View {
     /// Landscape drawer: drops the row's time range and tightens the adjust/automator
     /// pair so the panel fits a narrower drawer with room to spare (ADR 0042).
     var compact: Bool = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 10) {
+        // At the accessibility sizes the pair goes under the name, which beside them was *Ver…* (ADR 0438).
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
+                                                  : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             // Tap the play area to activate (and play / toggle) the loop; press and
             // hold it (with a haptic) to open the edit sheet — rename, range, delete
             // all live there now (ADR 0028). No pencil, no swipe: the hold is the one
@@ -225,16 +229,24 @@ private struct LoopRowProgress: View {
     /// row uncluttered — just the command-tempo badge remains (ADR 0042).
     var compact: Bool = false
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The dots go with the line: at the accessibility sizes each of these has one of its own.
+    private var isOneLine: Bool { !typeSize.isAccessibilitySize }
+
     var body: some View {
-        HStack(spacing: 6) {
+        let layout = isOneLine ? AnyLayout(HStackLayout(spacing: 6))
+                               : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        layout {
             if !compact {
                 Text("\(timecode(loop.startSeconds))–\(timecode(loop.endSeconds))")
                     .font(.pocketMono(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             if let percent = LoopProgressFormat.percent(loop.commandTempo) {
-                if !compact { Text("·").foregroundStyle(PocketColor.textSecondary) }
+                if !compact, isOneLine { Text("·").foregroundStyle(PocketColor.textSecondary) }
                 Text("\(percent)%")
                     .font(.pocketMono(.caption2).weight(.semibold))
                     .foregroundStyle(PocketColor.textPrimary)
@@ -251,7 +263,7 @@ private struct LoopRowProgress: View {
             // Kept in the compact drawer too: it is two glyphs wide and it is the row's only reason
             // to say "start here."
             if snagCount > 0 {
-                if !compact { Text("·").foregroundStyle(PocketColor.textSecondary) }
+                if !compact, isOneLine { Text("·").foregroundStyle(PocketColor.textSecondary) }
                 HStack(spacing: 3) {
                     SnagCatch()
                         .stroke(PocketColor.oracle,
@@ -281,6 +293,7 @@ private struct AdjustRangeButton: View {
         Button(action: action) {
             Image(systemName: "slider.horizontal.below.rectangle")
                 .font(.futura(.subheadline, weight: .semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .foregroundStyle(PocketColor.textSecondary)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(PocketColor.surfaceStandard))
@@ -301,6 +314,7 @@ private struct AutomatorButton: View {
         Button(action: action) {
             Text("A")
                 .font(.futura(.subheadline, weight: .bold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // as the slider's beside it
                 .foregroundStyle(isOn ? PocketColor.practice : PocketColor.textSecondary)
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(isOn ? PocketColor.practice.opacity(0.18) : PocketColor.surfaceStandard))

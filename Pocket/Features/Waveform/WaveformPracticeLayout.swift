@@ -9,11 +9,14 @@ import SwiftUI
 /// waveform, ruler, minimap, and transport. On a phone on its side those rows are arranged for
 /// width instead (`onItsSide`). At `.columns` the waveform keeps its proportions and
 /// the transport sits straight under the overview: the spare height is `PracticeColumns`' (ADR 0382 D4).
+/// In every layout the rows' text stops growing where they'd no longer fit (ADR 0437 D4, ADR 0438).
 struct PracticeCockpit<Header: View>: View {
     @Bindable var model: WaveformPracticeModel
     var waveform: WaveformHeight = .fixed(SongPlayerLayout.phoneWaveformHeight)
     /// What there's room for on a phone on its side (`SongPlayerRail`), and `nil` in every other layout.
     var room: RailRoom?
+    /// What there's room for in every other layout (`SongPlayerStack`, `PracticeColumns`).
+    var rows = CockpitRoom(width: .infinity, height: .infinity, text: .large)
     @ViewBuilder var header: () -> Header
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -21,13 +24,24 @@ struct PracticeCockpit<Header: View>: View {
         if let room {
             onItsSide(room)
         } else {
-            VStack(spacing: 16) {
-                header()                            // 1
-                speedBar                            // 3
-                PracticeStatusLine(model: model)    // 4
-                timeline                            // 5–7
-                transport                           // 8
-            }
+            stacked
+        }
+    }
+
+    /// The waveform is the one row that gives up height, where there's any to give (`WaveformHeight`).
+    private var stacked: some View {
+        VStack(spacing: rows.spacing) {
+            header()                                                                            // 1
+            speedBar                                                                            // 3
+                .dynamicTypeSize(...rows.largestText)
+                // Or *Set 85% as command* gives way first: every iPhone drew it at three quarters of its size.
+                .fixedSize(horizontal: false, vertical: true)
+            PracticeStatusLine(model: model, saysLoopControls: rows.hasRoomForWords,
+                               largestText: rows.largestText)                                   // 4
+                .fixedSize(horizontal: false, vertical: true)   // or its sentence loses a line before the waveform does
+            timeline                                                                            // 5–7
+                .dynamicTypeSize(...rows.largestText)
+            transport                                                                           // 8
         }
     }
 
@@ -50,7 +64,7 @@ struct PracticeCockpit<Header: View>: View {
                     VStack(spacing: 8) { timeline }
                         .dynamicTypeSize(...room.largestText)
                     if model.walkthrough != nil {
-                        WalkthroughCard(model: model, compact: true)
+                        WalkthroughCard(model: model, oneStep: true, scrolls: true, largestText: .xxxLarge)
                             .frame(width: room.guideWidth)
                     }
                 }
@@ -58,7 +72,6 @@ struct PracticeCockpit<Header: View>: View {
             .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
             .clipped()
             transport
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)     // the bar is as tall at any size
         }
     }
 
@@ -74,13 +87,19 @@ struct PracticeCockpit<Header: View>: View {
                  canRepeat: model.canRepeatSong,
                  onToggleRepeat: model.toggleRepeatsSong,
                  compact: room != nil,
+                 isNarrow: room == nil && rows.isNarrow,
                  commandLine: model.commandLine,
                  onSetCommand: model.setCommandToPlayingSpeed)
     }
 
     private var timeline: some View {
-        PracticeTimeline(model: model, waveform: waveform, hasRoomForMinimap: room?.hasMinimap ?? true,
-                         hasRoomForSixTimes: (room?.hasSixTimesBesideTheGuide ?? true) || model.walkthrough == nil)
+        PracticeTimeline(model: model, waveform: waveform, hasRoomForMinimap: room?.hasMinimap ?? rows.hasMinimap,
+                         rulerSpaces: rulerSpaces)
+    }
+
+    private var rulerSpaces: Int {
+        guard let room else { return rows.rulerSpaces }
+        return room.hasSixTimesBesideTheGuide || model.walkthrough == nil ? 5 : 1
     }
 
     private var transport: some View {
@@ -109,7 +128,7 @@ private struct PracticeTimeline: View {
     let model: WaveformPracticeModel
     let waveform: WaveformHeight
     let hasRoomForMinimap: Bool
-    let hasRoomForSixTimes: Bool
+    let rulerSpaces: Int
     /// P1c — hide the full-song minimap strip when the user turns it off (default on).
     @AppStorage(AppSettings.Key.waveformMinimapVisible)
     private var minimapVisible = AppSettings.waveformMinimapVisibleDefault
@@ -141,10 +160,10 @@ private struct PracticeTimeline: View {
                          height: waveform,
                          showsMarkerLabels: markerLabelsVisible)
             // Short of room, a proportional waveform gives up height before anything else is squeezed:
-            // it is sized first, from 140 pt up to its proportion, and the rest share what's left.
+            // it is sized first, from its minimum up to its proportion, and the rest share what's left.
             .layoutPriority(waveform.isProportional ? 1 : 0)
         TimeRuler(start: model.viewport.start * model.duration,
-                  end: model.viewport.end * model.duration, ticks: hasRoomForSixTimes ? 5 : 1)
+                  end: model.viewport.end * model.duration, ticks: rulerSpaces)
         if minimapVisible, hasRoomForMinimap {
             PlayheadMinimap(model: model, activeLoop: activeLoop, markers: markers)
         }
@@ -158,9 +177,11 @@ struct PracticeStatusLine: View {
     /// In the header of a phone on its side (ADR 0437), where it's on one row, and no wider than what's on it.
     var room: RailRoom?
     var saysLoopControls = true
+    /// In every other layout, the largest text it has room for.
+    var largestText = DynamicTypeSize.accessibility5
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var largestText: DynamicTypeSize { room?.largestText ?? .accessibility5 }
+    private var limit: DynamicTypeSize { room?.largestText ?? largestText }
 
     var body: some View {
         ZStack {
@@ -175,18 +196,19 @@ struct PracticeStatusLine: View {
                             onMove: model.moveDownbeat,
                             onClearCorrections: model.clearDownbeatCorrections,
                             onOneRow: room != nil)
-                    .dynamicTypeSize(...(room?.largestTextForTheOne ?? .accessibility5))
+                    .dynamicTypeSize(...(room?.largestTextForTheOne ?? largestText))
                     .transition(.opacity)
             } else if model.abActive && !model.isDragSelecting {
                 ABSpanBar(isPlaying: model.engine.isPlaying,
                           isSet: model.abSpan.isSet,
                           isEditing: model.isEditingSpan,
+                          name: model.abEditingLoop?.name,
                           label: model.abSpanLabel,
                           onAudition: model.auditionABSpan,
                           onSave: model.saveABSpan,
                           onClear: model.clearABSpan,
                           fillsTheRow: room == nil)
-                    .dynamicTypeSize(...largestText)
+                    .dynamicTypeSize(...limit)
                     .transition(.opacity)
             } else {
                 ModeDescriptionLine(gridAvailable: model.gridAvailable,
@@ -196,7 +218,7 @@ struct PracticeStatusLine: View {
                                     onSetDownbeat: { model.beginSetDownbeat() },
                                     onOpenPlayerSettings: { model.showingPlayerSettings = true },
                                     fillsTheRow: room == nil, saysLoopControls: saysLoopControls,
-                                    largestText: largestText)
+                                    largestText: limit)
                     .transition(.opacity)
             }
         }
@@ -215,13 +237,16 @@ struct PracticeReference: View {
     /// The loops alone: on an iPad's columns, with room under the transport, markers and snags are there
     /// (`PracticeMarkersAndSnags`, ADR 0382 D4).
     var loopsOnly: Bool = false
+    /// The first song's guide over them. Above a phone's loops it's the stack's own (`SongPlayerStack`, ADR 0438), and on
+    /// its side it's beside the waveform.
+    var hasGuide: Bool = true
 
     var body: some View {
         VStack(spacing: 0) {
             // The first-song walkthrough (ADR 0149), pinned outside the scroll view for the reason
             // the selection bar is: it is instructions for the controls just above, and must not
-            // scroll away from them. Portrait only — `compact` is the landscape drawer.
-            if !compact, model.walkthrough != nil {
+            // scroll away from them. Not in `compact`, which is the landscape drawer.
+            if hasGuide, !compact, model.walkthrough != nil {
                 WalkthroughCard(model: model)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
@@ -267,9 +292,7 @@ struct PracticeReference: View {
             // A row's hold tip (ADR 0244) shows only while the row is inside what this shows.
             .gestureHintViewport()
         }
-        .opacity(model.isRangeEditing ? 0.25 : 1)
-        .disabled(model.isRangeEditing)
-        .animation(.easeOut(duration: 0.2), value: model.isRangeEditing)
+        .dimsWhileEndsMove(model)
     }
 }
 
@@ -305,12 +328,13 @@ struct PracticeSnagsPanel: View {
 /// just under the status bar.
 struct SongPlayerHeader: View {
     let model: WaveformPracticeModel
+    var saysSemitones = true
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             SongPlayerBackButton()
             SidebarRoomButton()
-            SongStrip(song: model.song, onHoldTitle: model.holdTitle,
+            SongStrip(song: model.song, saysSemitones: saysSemitones, onHoldTitle: model.holdTitle,
                       onTapShift: { model.showingSongEdit = true })
         }
         .clearOfWindowControls()    // in an iPad's window, its buttons sit where Back is
@@ -326,6 +350,7 @@ struct SongPlayerBackButton: View {
             Image(systemName: "chevron.left")
                 .font(.futura(size: 16, weight: .semibold))
                 .foregroundStyle(PocketColor.textPrimary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 32, height: 32)
                 .background(Circle().fill(PocketColor.surfaceStandard))
         }

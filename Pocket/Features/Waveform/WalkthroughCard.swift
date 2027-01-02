@@ -12,14 +12,19 @@ import SwiftUI
 ///
 /// Placed by the layout: pinned above the reference list in portrait, directly under the transport
 /// whose Loop button beat 1 is about, and beside the waveform in landscape, where that list is a
-/// closed drawer. `compact` (landscape) shows only the current beat, and scrolls when that's taller than
-/// the waveform beside it (ADR 0437).
+/// closed drawer. There it shows only the current beat, and scrolls when that's taller than the waveform
+/// beside it (ADR 0437). A phone too short for the three beats upright does the same (ADR 0438).
 ///
 /// Reads `model.starterScript`, never the playhead: the script is written only when its stage moves,
 /// so this body re-runs a handful of times a walkthrough, not at display rate (ADR 0153).
 struct WalkthroughCard: View {
     let model: WaveformPracticeModel
-    var compact = false
+    /// Only the beat you're on.
+    var oneStep = false
+    /// Scroll what's too tall for the room there is.
+    var scrolls = false
+    /// The largest text it goes to. On a phone that's *xxxLarge*: larger, there'd be a line of it to read at a time.
+    var largestText = DynamicTypeSize.accessibility5
     @State private var helpEntry: FAQEntry?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -61,7 +66,8 @@ struct WalkthroughCard: View {
                 hintRow(hint)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthroughHint,
-                                                    closeLabel: hint.dismissLabel, scrolls: compact))
+                                                    closeLabel: hint.dismissLabel, scrolls: scrolls,
+                                                    largestText: largestText))
             }
         }
     }
@@ -88,32 +94,34 @@ struct WalkthroughCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(WalkthroughCardChrome(scrolls: compact))
+        .modifier(WalkthroughCardChrome(scrolls: scrolls, largestText: largestText))
     }
 
     // MARK: The beats (0149 amendment)
 
     private func beats(_ walkthrough: SongWalkthrough, current: SongWalkthrough.Beat) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 0 : 10) {
-            if compact {
-                currentRow(current)     // not in a `ForEach`: the card's `ViewThatFits` can't have one (ADR 0437 D5)
-            } else {
-                ForEach(SongWalkthrough.Beat.allCases) { beat in
-                    if beat == current {
-                        currentRow(beat)
-                    } else {
-                        otherRow(beat, done: walkthrough.completed.contains(beat))
-                    }
-                }
-            }
+        VStack(alignment: .leading, spacing: oneStep ? 0 : 10) {
+            // By name, and not in a `ForEach`: the card's `ViewThatFits` can't have one (ADR 0437 D5).
+            row(.loopIt, of: walkthrough, current: current)
+            row(.slowIt, of: walkthrough, current: current)
+            row(.keepIt, of: walkthrough, current: current)
             if let hint = model.walkthroughHint {
-                Divider().padding(.vertical, compact ? 6 : 2)
+                Divider().padding(.vertical, oneStep ? 6 : 2)
                 hintRow(hint)
                     .overlay(alignment: .topTrailing) { hintClose(hint) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthrough, scrolls: compact))
+        .modifier(WalkthroughCardChrome(onClose: model.dismissWalkthrough, scrolls: scrolls, largestText: largestText))
+    }
+
+    @ViewBuilder private func row(_ beat: SongWalkthrough.Beat, of walkthrough: SongWalkthrough,
+                                  current: SongWalkthrough.Beat) -> some View {
+        if beat == current {
+            currentRow(beat)
+        } else if !oneStep {
+            otherRow(beat, done: walkthrough.completed.contains(beat))
+        }
     }
 
     private func currentRow(_ beat: SongWalkthrough.Beat) -> some View {
@@ -235,7 +243,8 @@ struct WalkthroughCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .modifier(WalkthroughCardChrome(wash: PocketColor.practiceCardWash,
-                                        onClose: model.dismissWalkthroughCeremony, scrolls: compact))
+                                        onClose: model.dismissWalkthroughCeremony, scrolls: scrolls,
+                                        largestText: largestText))
     }
 }
 
@@ -285,19 +294,22 @@ private struct WalkthroughCardChrome: ViewModifier {
     var wash: Color = PocketColor.surfaceStandard
     var onClose: (() -> Void)?
     var closeLabel = "Close the guide"
-    /// Scroll what's too tall for the room it's given, with the ✕ kept where it is (`compact`).
+    /// Scroll what's too tall for the room it's given, with the ✕ kept where it is.
     var scrolls = false
+    var largestText = DynamicTypeSize.accessibility5
 
-    @ViewBuilder func body(content: Content) -> some View {
-        if scrolls {
-            card(ViewThatFits(in: .vertical) {
-                content.padding(14)
-                ScrollView { content.padding(14) }
-            })
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        } else {
-            card(content.padding(14))
+    func body(content: Content) -> some View {
+        Group {
+            if scrolls {
+                card(ViewThatFits(in: .vertical) {
+                    content.padding(14)
+                    ScrollView { content.padding(14) }
+                })
+            } else {
+                card(content.padding(14))
+            }
         }
+        .dynamicTypeSize(...largestText)
     }
 
     private func card(_ content: some View) -> some View {

@@ -14,14 +14,15 @@ final class SongPlayerLayoutTests: XCTestCase {
 
     private let iPhones: [(width: CGFloat, height: CGFloat)] = [
         (375, 667), (375, 812), (390, 844), (393, 852), (402, 874),
-        (414, 896), (428, 926), (430, 932), (440, 956)
+        (414, 896), (428, 926), (430, 932), (440, 956),
+        (320, 568), (320, 693)      // an SE and a 17 with the display zoomed
     ]
 
     /// The player in a full-screen window of this size, less `besideIt` (the sidebar).
     private func player(_ width: CGFloat, _ height: CGFloat, besideIt sidebar: CGFloat = 0)
         -> (layout: SongPlayerLayout, waveform: WaveformHeight) {
         let size = CGSize(width: width - sidebar, height: height - 24 - 20)
-        let layout = SongPlayerLayout(window: WindowLayout(width: width, height: height), width: size.width)
+        let layout = SongPlayerLayout(window: WindowLayout(width: width, height: height), size: size)
         return (layout, layout.waveform(playerSize: size))
     }
 
@@ -40,7 +41,7 @@ final class SongPlayerLayoutTests: XCTestCase {
         for phone in iPhones {
             let result = player(phone.width, phone.height)
             XCTAssertEqual(result.layout, .phone, "\(phone.width) × \(phone.height)")
-            XCTAssertEqual(result.waveform, .fixed(140), "\(phone.width) × \(phone.height)")
+            XCTAssertEqual(result.waveform, .between(least: 96, most: 140), "\(phone.width) × \(phone.height)")
         }
     }
 
@@ -54,14 +55,16 @@ final class SongPlayerLayoutTests: XCTestCase {
         }
     }
 
-    /// What the waveform's frame resolves to: the phone's exactly 140, as before, and the rail's whatever is left,
-    /// which was never under 120 until ADR 0437.
+    /// What the waveform's frame resolves to: the phone's 140, as before, where its rows leave room for it (ADR 0438),
+    /// and the rail's whatever is left, which was never under 120 until ADR 0437.
     func testTheFramesAPhoneHas() {
+        XCTAssertEqual(WaveformHeight.between(least: 96, most: 140).minimum, 96)
+        XCTAssertEqual(WaveformHeight.between(least: 96, most: 140).maximum, 140)
         XCTAssertEqual(WaveformHeight.fixed(140).minimum, 140)
         XCTAssertEqual(WaveformHeight.fixed(140).maximum, 140)
         XCTAssertEqual(WaveformHeight.fills.minimum, 48)
         XCTAssertEqual(WaveformHeight.fills.maximum, .infinity)
-        XCTAssertEqual(WaveformHeight.upTo(270).minimum, 140, "short of room it gives way to the phone's height")
+        XCTAssertEqual(WaveformHeight.upTo(270).minimum, 96, "short of room it gives way, as the phone's does")
         XCTAssertEqual(WaveformHeight.upTo(270).maximum, 270)
     }
 
@@ -106,11 +109,23 @@ final class SongPlayerLayoutTests: XCTestCase {
         XCTAssertEqual(player(1194, 480).layout, .rail, "a wide, short window")
     }
 
+    /// Over the window's line, which is 500 pt, and still too short for the rows and a loop under them (ADR 0438).
+    func testAShortPlayerHasTheRail() {
+        XCTAssertEqual(player(688, 516).layout, .rail, "a quarter of a 13-inch on its side")
+        XCTAssertEqual(player(834, 605).layout, .rail, "the top half of an 11-inch upright")
+        XCTAssertEqual(player(1032, 688).layout, .columns, "the top half of a 13-inch upright")
+        for (width, upright) in [(375, .phone), (834, .stacked), (1194, .columns)] as [(CGFloat, SongPlayerLayout)] {
+            XCTAssertEqual(player(width, 44 + 594).layout, .rail, "\(width) wide")
+            XCTAssertEqual(player(width, 44 + 595).layout, upright, "\(width) wide")
+        }
+        XCTAssertEqual(SongPlayerLayout(window: .phone, size: .zero), .phone, "before it has been measured")
+    }
+
     func testTheColumnsEdge() {
         let window = WindowLayout.sidebar
-        XCTAssertEqual(SongPlayerLayout(window: window, width: 899.5), .stacked)
-        XCTAssertEqual(SongPlayerLayout(window: window, width: 900), .columns)
-        XCTAssertEqual(SongPlayerLayout(window: .wideColumn, width: 950), .columns,
+        XCTAssertEqual(SongPlayerLayout(window: window, size: CGSize(width: 899.5, height: 790)), .stacked)
+        XCTAssertEqual(SongPlayerLayout(window: window, size: CGSize(width: 900, height: 790)), .columns)
+        XCTAssertEqual(SongPlayerLayout(window: .wideColumn, size: CGSize(width: 950, height: 790)), .columns,
                        "the player's width decides, not the window's band")
     }
 

@@ -491,7 +491,8 @@ ones ticked, later ones dimmed — with a ✕ that ends it for good. **No Next b
 ticks on the player's action. The one ceremony (the first loop kept) takes the card's place once,
 on the Practice card wash with the moon glyph. On the starter track the transport's Loop circle carries
 a breathing ring while the song waits on a marker (still under Reduce Motion). Landscape shows the
-current beat only, beside the waveform, and the card scrolls when it's taller (ADR 0437).
+current beat only, beside the waveform, and the card scrolls when it's taller (ADR 0437). Upright it does the same where
+three don't fit: on an iPhone SE, and in larger text (ADR 0438).
 
 **Hold tips (ADR 0244).** From the opening after the walkthrough's, one hidden hold at a time is pointed
 out: the walkthrough's breathing ring (the waveform's terracotta, never hit-tested) round the control, and a tip
@@ -514,6 +515,12 @@ caption where it lives or nothing.
    the row (ADR 0013 / 0028).
 9. Markers panel (collapsible) — name + timecode; tap a row to edit
    (rename / delete).
+
+**Upright, short of room** (ADR 0438) the waveform gives way first, from 140 pt to 96, and the loops always have 90 pt,
+their name and the first row at the standard size. Text above the loops grows to xxxLarge, to xLarge with the display
+zoomed, and as far as it goes on a full-screen iPad. The loops and the markers have no limit: they scroll. A phone's guide
+stops at xxxLarge, and an iPad's where its rows do. Words go short as they do in landscape, below. While you move a loop's
+ends, its name is over its times, and only the name can be cut.
 
 In **landscape** (practice screen only, ADR 0042) the cockpit takes the full width
 — a compact back · title · ☰ top bar replaces the song strip, the speed and transport
@@ -538,7 +545,7 @@ sidebar beside it takes 270 pt of it:
   **markers and snags stand side by side under it** (Tomisin, on the iPad, 2026-12-22: the mockup's
   transport pinned to the bottom left about 150 pt empty above it on an 11-inch). They take the rest of
   the column, at least 104 pt, a panel's name and one row. Each is open while it holds something and says
-  *None* while it doesn't, and a first marker opens it. In a window under 640 pt tall they stay under the
+  *None* while it doesn't, and a first marker opens it. In a player under 670 pt tall they stay under the
   loops.
 - **The song's tab stands under the loops** there (ADR 0386), in a panel of the same kind. The loops take their own
   height up to half the column and then scroll; the tab has the rest. The line being played is marked as a playing
@@ -548,13 +555,14 @@ sidebar beside it takes 270 pt of it:
   goes there without starting or stopping the song. Folded it says *From 2 loops*. With no notes worked out it is
   one row, *Tab · None*, which opens on where they come from.
 - **Narrower, from a 700 pt window,** it is the phone's stack, wider: an 11-inch iPad upright.
-- **A phone-sized or short window** gets the phone's player, upright or the side rail.
+- **A phone-sized or short window** gets the phone's player, upright or the side rail. An iPad's player under 595 pt
+  tall has the rail, whatever its window (ADR 0438).
 
 The waveform **keeps its proportions** (Tomisin, 2026-12-20): about 2.76 times as wide as it is tall,
-the first mockup's 262 pt for a 722 pt column, never under the phone's 140 pt and never over 300. It is
+the first mockup's 262 pt for a 722 pt column, from the phone's 140 pt up to 300. It is
 drawn as the phone draws it, at the same bar spacing, so a wider waveform has more bars, not wider ones.
 It never stretches to fill spare height. Stacked, it takes at most 30% of the height, so the list keeps
-room; in a column short of height it gives way, down to 140 pt, before anything else is squeezed, markers
+room; in a column short of height it gives way, down to 96 pt (ADR 0438), before anything else is squeezed, markers
 and snags' least height included: an iPad mini on its side gives about 9 pt.
 
 While a loop is being created or its range adjusted, the cockpit enters **edit
