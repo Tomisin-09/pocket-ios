@@ -10,7 +10,8 @@ import SwiftUI
 final class QuizRoundModel {
     /// What the round was made from, for its end screen and for another round.
     let quizzes: [Quiz]
-    let settings: QuizSettings
+    /// Quick look goes from them with VoiceOver on, which only `QuizRoundModel+Look` does.
+    var settings: QuizSettings
     let spelling: NoteSpelling
     /// The player's neck (D12). Neck questions carry their own; Hear the gap's answer shape reads this.
     let instrument: Instrument
@@ -18,10 +19,10 @@ final class QuizRoundModel {
     /// Puzzles list, where a round is nobody's unit.
     let run: QuizExerciseRun?
     /// What its time is kept by, where it's timed (ADR 0435 D3).
-    let timed: QuizTimedRound?
+    var timed: QuizTimedRound?
     let guitar = QuizGuitar()
 
-    private(set) var progress: QuizRoundProgress
+    var progress: QuizRoundProgress
 
     // MARK: The question showing, as answered so far
 
@@ -57,6 +58,12 @@ final class QuizRoundModel {
     var clock: QuizClock?
     var time: QuizRoundTime?
 
+    /// Quick look (ADR 0439): the looks at the question showing, `nil` where its notes stay. `QuizRoundModel+Look`'s.
+    var looking: QuizLooking?
+    @ObservationIgnored var lookTask: Task<Void, Never>?
+    /// The widget had the first question, so there's nothing left to look at quickly.
+    @ObservationIgnored private(set) var firstWasSeen: Bool
+
     @ObservationIgnored private var tapPause: QuizTapPause
     /// Whether *Next* has come up clear of the finger: a chip or a fret stays where it was, and *Check* and *Show the
     /// rest* were where *Next* is now.
@@ -67,7 +74,8 @@ final class QuizRoundModel {
 
     init(items: [QuizRound.Item], quizzes: [Quiz], settings: QuizSettings, spelling: NoteSpelling,
          instrument: Instrument, run: QuizExerciseRun? = nil, timed: QuizTimedRound? = nil,
-         startedAt: Date = .now, tapPause: QuizTapPause = .inTheApp) {
+         startedAt: Date = .now, tapPause: QuizTapPause = .inTheApp,
+         firstWasSeen: Bool = false, isVoiceOverOn: Bool = UIAccessibility.isVoiceOverRunning) {
         self.quizzes = quizzes
         self.settings = settings
         self.spelling = spelling
@@ -75,9 +83,11 @@ final class QuizRoundModel {
         self.run = run
         self.timed = timed
         self.tapPause = tapPause
+        self.firstWasSeen = firstWasSeen
         progress = QuizRoundProgress(items: items, startedAt: startedAt)
-        startClock(at: startedAt)
         resetQuestion()
+        startClock(at: startedAt)
+        if isVoiceOverOn { stopLooking(at: startedAt) }
     }
 
     /// The puzzles that came up. With more ticked than a round has questions, some don't.
@@ -92,7 +102,7 @@ final class QuizRoundModel {
 
     /// Whether a tap counts: for a moment after something new shows, it was meant for what was there before.
     var takesTaps: Bool { tapPause.isOver }
-    var takesAnswers: Bool { !isAnswered && takesTaps }
+    var takesAnswers: Bool { !isAnswered && takesTaps && !waitsForALook }
 
     /// What a tap brought is on its way to the screen. The pause counts from here: however long the phone took to get to it,
     /// the second tap of the double tap that brought it is still to come.
@@ -180,7 +190,7 @@ final class QuizRoundModel {
     func choose(_ value: Int, at date: Date = .now) {
         guard takesTaps, let question else { return }
         if isAnswered, case .hearTheGap(let asked) = question { play(asked.sound(ofPick: value)) }
-        guard !isAnswered else { return }
+        guard takesAnswers else { return }
         let right: Bool
         switch question {
         case .nameTheNote(let asked): right = asked.isRight(value)
@@ -238,7 +248,9 @@ final class QuizRoundModel {
     /// The answer shows: right, slow or missed kept for the end, and the answer plays.
     func settle(_ right: Bool, at date: Date = .now, slowComesBack: Bool = false, plays: Bool = true,
                 nextIsClear: Bool = true) {
-        progress.answer(right: right, at: date, slowComesBack: slowComesBack)
+        endLook()
+        progress.answer(right: right, at: date, slowComesBack: slowComesBack,
+                        lookedAgain: looking?.lookedAgain == true)
         stopClock(at: date, right: right)
         tapPause.begin()
         self.nextIsClear = nextIsClear
@@ -262,7 +274,7 @@ final class QuizRoundModel {
         progress.next(at: date)
         resetQuestion()
         guard !progress.isOver else { return keep(in: context) }
-        clock?.start(at: date)
+        if !waitsForALook { clock?.start(at: date) }
         if let question, question.quiz.playsWhenAsked { play(question.sound, chords: chords(of: question)) }
     }
 
@@ -279,8 +291,9 @@ final class QuizRoundModel {
         progress = QuizRoundProgress(items: items, startedAt: date)
         self.isRetry = isRetry
         isKept = false
-        startClock(at: date)
+        firstWasSeen = false
         resetQuestion()
+        startClock(at: date)
         begin(at: date)
     }
 
@@ -322,6 +335,7 @@ final class QuizRoundModel {
         if case .fillTheGaps(let asked) = question { activeGap = asked.hidden.first } else { activeGap = nil }
         if case .stayInPosition(let asked) = question { stay = StayHunt(asked) } else { stay = nil }
         stayShown = nil
+        startLooking()
         stopLighting()
     }
 }

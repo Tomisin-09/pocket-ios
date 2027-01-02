@@ -97,17 +97,18 @@ struct ChordTonesPage: View {
         QuizPage(header: QuizQuestionHeader(quiz: byEar ? .chordTonesByEar : .chordTones, isBack: isBack,
                                             title: QuizCopy.chordTonesTitle,
                                             chord: QuizCopy.chordName(root: question.root, quality: question.quality,
-                                                                      preference: model.spelling))) {
+                                                                      preference: model.spelling)),
+                 looks: model) {
             if byEar && !model.isAnswered {
                 QuizPlayButton(caption: QuizCopy.byEarCaption, spoken: "Hear the chord, then one of its notes") {
                     model.hearIt()
                 }
                 .quizPagePadding(top: 28, bottom: 8)
             } else {
-                QuizNeckView(neck: .guitar,
+                QuizLookedAtNeck(model: model, neck: QuizNeckView(neck: .guitar,
                              frets: question.firstFret...(question.firstFret + TwoNotesQuestion.fretsShown - 1),
                              metrics: .init(rowHeight: 32, dotSize: 26, labelWidth: 16, openWidth: 40),
-                             dots: dots, muted: muted, onTap: { model.tap($0) })
+                             dots: dots, muted: muted, onTap: { model.tap($0) }))
                     .quizPagePadding(top: 16)
             }
         } footer: {
@@ -136,10 +137,11 @@ struct ChordTonesPage: View {
         }
     }
 
-    /// What a suspended chord's 2nd or 4th does.
+    /// What a suspended chord's 2nd or 4th does, and that it comes back after another look.
     private var lines: [QuizLine] {
-        QuizCopy.suspendedLine(root: question.root, quality: question.quality, preference: model.spelling)
-            .map { [QuizLine(text: $0)] } ?? []
+        let suspended = QuizCopy.suspendedLine(root: question.root, quality: question.quality,
+                                               preference: model.spelling).map { [QuizLine(text: $0)] } ?? []
+        return suspended + (model.lookedAgain ? [QuizLine(text: QuizCopy.lookedAgain, tone: .secondary)] : [])
     }
 
     private var muted: Set<Int> {

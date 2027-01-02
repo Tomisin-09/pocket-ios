@@ -16,12 +16,14 @@ struct QuizSettingsSheet: View {
     @State private var detent = PresentationDetent.medium
     @State private var detentBefore = PresentationDetent.medium
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     content
+                    if QuizLooks.quizzes.contains(quiz) { quickLook }
                 }
                 .padding(16)
                 .readableWidth()
@@ -118,6 +120,23 @@ struct QuizSettingsSheet: View {
             list([QuizCopy.commonProgressions], chosen: QuizCopy.commonProgressions, label: { $0 },
                  set: { _, _ in })
         }
+    }
+
+    /// Quick look (ADR 0439), last in the four sheets that have it.
+    @ViewBuilder private var quickLook: some View {
+        let hasNothingToShow = quiz == .triads && settings.triadsAsk == .find
+        heading(QuizCopy.quickLook)
+        QuizSegments(options: ([nil] + QuizLook.allCases.map(Optional.some)).map { look in
+                         let words = QuizCopy.segment(look)
+                         return QuizSegments<QuizLook?>.Option(value: look, text: words.text, spoken: words.spoken)
+                     },
+                     selection: .some(settings.looks[quiz]),
+                     identifier: { UITestHooks.quizLookPick($0?.rawValue ?? "off") },
+                     choose: { look in update { $0.looks[quiz] = look } })
+            .disabled(hasNothingToShow)
+            .opacity(hasNothingToShow ? 0.5 : 1)
+        note(QuizCopy.lookLine(quiz, in: settings))
+        if isVoiceOverOn { note(QuizCopy.lookWithVoiceOver) }
     }
 
     var neck: QuizNeck { .of(instrument) }

@@ -59,6 +59,10 @@ extension UITestHooks {
     static let quizMixNames = "quizzes.mixNames"
     static let quizPlacesCaption = "quizzes.placesCaption"
     static let quizSlowComeBack = "quiz.slowComeBack"
+    /// Quick look (ADR 0439): *Show it* and *Look again*, the end's line, and a length in a sheet by its raw value, or `off`.
+    static let quizLook = "quiz.look"
+    static let quizLookedAgain = "quiz.lookedAgain"
+    static func quizLookPick(_ look: String) -> String { "quizzes.look.\(look)" }
     /// The answer's card: its headline, *Hear it*, *Hear yours* and *Next*.
     static let quizHeadline = "quiz.headline"
     static let quizHearIt = "quiz.hearIt"

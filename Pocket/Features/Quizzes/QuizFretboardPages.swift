@@ -19,8 +19,10 @@ struct NameTheNotePage: View {
     }
 
     var body: some View {
-        QuizPage(header: QuizQuestionHeader(quiz: .nameTheNote, isBack: isBack, title: QuizCopy.nameTheNoteTitle)) {
-            QuizNeckView(neck: question.neck, frets: frets, metrics: .fitted(frets, rowHeight: 38), dots: dots)
+        QuizPage(header: QuizQuestionHeader(quiz: .nameTheNote, isBack: isBack, title: QuizCopy.nameTheNoteTitle),
+                 looks: model) {
+            QuizLookedAtNeck(model: model, neck: .init(neck: question.neck, frets: frets,
+                                                       metrics: .fitted(frets, rowHeight: 38), dots: dots))
                 .quizPagePadding(top: 20)
         } footer: {
             if model.isAnswered {
@@ -51,6 +53,7 @@ struct NameTheNotePage: View {
     private var lines: [QuizLine] {
         var lines = [QuizLine(text: QuizCopy.whereLine(question)),
                      QuizLine(text: QuizCopy.routeLine(to: question.spot, on: question.neck), tone: .secondary)]
+        if model.lookedAgain { lines.append(QuizLine(text: QuizCopy.lookedAgain, tone: .secondary)) }
         if model.wasSlow { lines.append(QuizLine(text: QuizCopy.slowAnswer, tone: .secondary)) }
         return lines
     }
@@ -86,15 +89,16 @@ struct TwoNotesPage: View {
 
     var body: some View {
         QuizPage(header: QuizQuestionHeader(quiz: .twoNotes, isBack: isBack, title: QuizCopy.title(question),
-                                            sub: QuizCopy.twoNotesSub), waitsOnTheNeck: waitsOnTheNeck) {
-            QuizNeckView(neck: question.neck, frets: frets,
+                                            sub: QuizCopy.twoNotesSub), waitsOnTheNeck: waitsOnTheNeck,
+                 looks: model) {
+            QuizLookedAtNeck(model: model, neck: QuizNeckView(neck: question.neck, frets: frets,
                          metrics: .init(rowHeight: QuizNeckView.Metrics.tallestRow, dotSize: 30, openWidth: 40),
                          dots: dots, muted: Set(question.neck.strings).subtracting(question.liveStrings),
                          light: waitsOnTheNeck
                              ? QuizNeckLight(strings: [question.answerString], frets: Set(frets)) : nil,
                          onTap: { model.tap($0) },
                          answering: waitsOnTheNeck
-                             ? .init(aim: question.meant(by:), choose: { model.tap($0) }) : nil)
+                             ? .init(aim: question.meant(by:), choose: { model.tap($0) }) : nil))
                 .quizPagePadding(top: 20)
         } footer: {
             if model.isAnswered {
@@ -127,7 +131,8 @@ struct TwoNotesPage: View {
 
     /// Why the shape moves a fret, where it crosses the G and B (D4).
     private var lines: [QuizLine] {
-        question.crossesTheGBStep ? [QuizLine(text: QuizCopy.gbStepLine(question), tone: .accent)] : []
+        (question.crossesTheGBStep ? [QuizLine(text: QuizCopy.gbStepLine(question), tone: .accent)] : [])
+            + (model.lookedAgain ? [QuizLine(text: QuizCopy.lookedAgain, tone: .secondary)] : [])
     }
 
     private var dots: [NeckSpot: QuizNeckView.Dot] {
@@ -170,16 +175,21 @@ struct TriadsPage: View {
     var body: some View {
         QuizPage(header: QuizQuestionHeader(quiz: .triads, isBack: isBack, title: QuizCopy.triadsTitle,
                                             chord: QuizCopy.chordName(root: question.root, minor: question.isMinor,
-                                                                      preference: model.spelling))) {
-            QuizNeckView(neck: question.neck, frets: firstFret...(firstFret + TwoNotesQuestion.fretsShown - 1),
+                                                                      preference: model.spelling)),
+                 looks: model) {
+            QuizLookedAtNeck(model: model, neck: QuizNeckView(
+                         neck: question.neck, frets: firstFret...(firstFret + TwoNotesQuestion.fretsShown - 1),
                          metrics: .init(rowHeight: 40, dotSize: 30, openWidth: 40), dots: dots,
                          muted: Set(question.neck.strings).subtracting(question.notes.map(\.string)),
-                         onTap: { model.tap($0) })
+                         onTap: { model.tap($0) }))
                 .quizPagePadding(top: 16)
         } footer: {
             if model.isAnswered {
                 QuizAnswerCard(headline: QuizCopy.headline(question.inversion, right: model.wasRight),
-                               wasRight: model.wasRight, isLast: model.progress.isLast, hasYours: false,
+                               wasRight: model.wasRight,
+                               lines: model.lookedAgain
+                                   ? [QuizLine(text: QuizCopy.lookedAgain, tone: .secondary)] : [],
+                               isLast: model.progress.isLast, hasYours: false,
                                hearIt: { model.hearIt() }, hearYours: { model.hearYours() },
                                next: { model.next(in: context, pageMoved: $0) },
                                extra: {

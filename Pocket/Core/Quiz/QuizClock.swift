@@ -13,8 +13,8 @@ struct QuizClock: Equatable, Sendable {
     /// When it last started, while it's running.
     private(set) var runningSince: Date?
 
-    /// The round starts, and its first question shows.
-    init(startedAt date: Date) { runningSince = date }
+    /// The round starts, and its first question shows: `nil` where that waits for a look (ADR 0439).
+    init(startedAt date: Date?) { runningSince = date }
 
     var isRunning: Bool { runningSince != nil }
 

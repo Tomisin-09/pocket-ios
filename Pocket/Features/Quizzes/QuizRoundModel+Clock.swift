@@ -7,7 +7,7 @@ extension QuizRoundModel {
     /// has ended and taken a mix's other puzzles: what's left would pass for the mix.
     func startClock(at date: Date) {
         let isWhole = timed?.quizzes == Set(progress.items.map(\.question.quiz))
-        clock = isWhole && !isRetry ? QuizClock(startedAt: date) : nil
+        clock = isWhole && !isRetry ? QuizClock(startedAt: waitsForALook ? nil : date) : nil
         time = nil
     }
 
@@ -18,11 +18,14 @@ extension QuizRoundModel {
     }
 
     /// Red Moon isn't in front any more: a call, another app, the phone locked.
-    func goesAway(at date: Date = .now) { clock?.stop(at: date) }
+    func goesAway(at date: Date = .now) {
+        clock?.stop(at: date)
+        interruptLook()
+    }
 
-    /// And is again. An answer being read has stopped it already.
+    /// And is again. An answer being read has stopped it already, and a question waiting for its look hasn't started it.
     func comesBack(at date: Date = .now) {
-        if !isAnswered, !progress.isOver { clock?.start(at: date) }
+        if !isAnswered, !progress.isOver, !waitsForALook { clock?.start(at: date) }
     }
 
     /// The end: its time kept where it's the quickest, and said either way. The missed questions' save carries it.

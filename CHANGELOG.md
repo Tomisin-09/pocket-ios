@@ -83,6 +83,10 @@ ear training before it — so 1.0 and 1.1 each carry their own copy of that head
   shows, and you fill in the scale around it. Turn any of the three off, pick which chords, take each scale's most common shape or all five,
   and mark the notes by name, by interval, or not at all until the answer. Every answer shows the chord in its place in the scale, and plays
   the key's I and then the chord. On a bass it uses the A, D and G. It can be timed.
+- **Quick look: answer a puzzle from memory** (ADR 0439). **Name the note**, **Two notes**, **Triads** and **Chord tones** can show
+  their notes for 2 seconds, a second or half a second, and then take them away. Tap **Show it** when you're ready, and **Look again** as often as
+  you need: a right answer still counts, and the question comes back in a later round. It's at the end of each puzzle's settings, off until you
+  turn it on. With VoiceOver on the notes stay up.
 - **Time a round of puzzles, against your own quickest** (ADR 0435). Tap the stopwatch after **Questions**. The clock counts up while a
   question waits for you, and stops while you read the answer, so reading never costs you anything. Each miss adds 5 seconds. The end says your
   time and whether it's your quickest so far at that round, which **Start** shows you next time. It's off until you turn it on, and works for

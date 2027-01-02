@@ -50,6 +50,8 @@ struct QuizSettings: Equatable, Sendable {
     var numbersAsk: NumbersAsk = .both
     var fillChords: FillChords = .common
     var hide: Hide = .three
+    /// Quick look (ADR 0439): off in every puzzle to start.
+    var looks = QuizLooks()
 
     /// How many kinds of chord Which chord? needs, and scales Which scale?: with one there'd be nothing to tell
     /// apart.

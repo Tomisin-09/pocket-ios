@@ -729,6 +729,11 @@ next `play` opens it again, as it does where iOS wouldn't start it.
   a restore, which goes by uid, can only add one, and the quicker counts. Rows are found by the puzzles' names joined
   (`quizzesRaw`) before the round's JSON is decoded and compared, and one holding anything this build doesn't know is no round
   of its. The line over Start queries them itself, so it follows a time set while its screen is up.
+- **Quick look** (0439) is `QuizLook` (a length), `QuizLooks` (each puzzle's, in `QuizSettings`, encoded only where one is on) and
+  `QuizLooking` (one question's stages: ready, looking, covered, hidden), all pure. `QuizRoundModel+Look` waits out the times, from when
+  `QuizRoundView` sees the stage change, never from the page, which `ViewThatFits` lays out several times over. Until the first look the
+  question takes no answer and the clock stays stopped. `QuizLookedAtNeck` takes the dots and the crossed-out strings off a neck. With
+  VoiceOver on, the model drops the looks from its settings and from the `QuizTimedRound`.
 - **D9, the plan:** a tap on a paid quiz and its sheet open `PlanGated(.quizzes, presentation: .modal,
   title:)`, titled with the quiz; buying runs `ThemeArrives`, which picks it and closes the sheet, as a
   theme bought from its card applies. A stored pick of a paid quiz is kept, and without the plan the list has Name the

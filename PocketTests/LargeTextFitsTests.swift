@@ -222,4 +222,39 @@ final class LargeTextFitsTests: XCTestCase {
             }
         }
     }
+
+    // MARK: - Quick look
+
+    /// Each of its four puzzles, before a look and after one: the button's words whole, and the page no wider than the phone.
+    func testQuickLookIsWholeHoweverLargeTheText() throws {
+        var settings = QuizSettings()
+        settings.triadsAsk = .name
+        for quiz in QuizLooks.quizzes { settings.looks[quiz] = .oneSecond }
+        var generator = SeededGenerator(seed: 21)
+        for quiz in QuizLooks.quizzes {
+            let made = QuizRound.make(quizzes: [quiz], settings: settings, length: 20, missed: [], using: &generator)
+            let item = try XCTUnwrap(made.first { settings.look(for: $0.question) != nil })
+            for width in Self.phones {
+                for text in Self.sizes {
+                    for hasLooked in [false, true] {
+                        let model = QuizRoundModel(items: [item], quizzes: [quiz], settings: settings, spelling: .flats,
+                                                   instrument: .guitar, tapPause: .none, isVoiceOverOn: false)
+                        if hasLooked {
+                            model.looking?.start()
+                            model.looking?.cover()
+                            model.looking?.hide()
+                        }
+                        let words = hasLooked ? QuizCopy.lookAgain : QuizCopy.showIt
+                        let (page, _) = try read(QuizRoundView(model: model, anotherRound: nil),
+                                                 CGSize(width: width, height: 647), text)
+                        let state = "\(quiz), \(words) at \(text) in \(width)"
+                        XCTAssertEqual(page.cut, 0, state)
+                        // *Look* over *again* on the narrowest phone at the very largest: a line a word, and neither broken.
+                        let most = hasLooked ? 2 : 1
+                        XCTAssertTrue(page.drawn.contains { $0.letters == words.count && $0.lines <= most }, state)
+                    }
+                }
+            }
+        }
+    }
 }

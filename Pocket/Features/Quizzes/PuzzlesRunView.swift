@@ -100,7 +100,7 @@ struct PuzzlesRunView: View {
 
     @ViewBuilder private func toBeat(_ content: QuizExerciseContent) -> some View {
         if let timed = content.timed(on: exercise.instrument) {
-            QuizToBeatLine(round: timed)
+            QuizToBeatLine(round: timed.asPlayedNow)
         }
     }
 

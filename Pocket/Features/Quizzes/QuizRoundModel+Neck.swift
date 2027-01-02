@@ -6,7 +6,7 @@ extension QuizRoundModel {
     /// A fret tapped on the neck. In Two notes, a tap on the answer string answers *Put* or *Move*; any
     /// other tap, there or on a chord's shape, plays its note.
     func tap(_ spot: NeckSpot) { // swiftlint:disable:this cyclomatic_complexity
-        guard takesTaps, let question else { return }
+        guard takesTaps, let question, looking == nil || isAnswered else { return }
         switch question {
         case .twoNotes(let asked) where !isAnswered && asked.answers(spot):
             tapped = spot

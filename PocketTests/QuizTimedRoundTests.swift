@@ -49,7 +49,9 @@ final class QuizTimedRoundTests: XCTestCase {
          (.finishTheScale, { $0.finishLabels = .interval }),
          (.chordsInTheScale, { $0.scaleChordsAsk = ScaleChordAsks([.chord]) ?? .all }),
          (.chordsInTheScale, { $0.scaleChordNumbers = .oneFourFive }),
-         (.chordsInTheScale, { $0.scaleChordShapes = .allFive }), (.chordsInTheScale, { $0.scaleChordLabels = .off })]
+         (.chordsInTheScale, { $0.scaleChordShapes = .allFive }), (.chordsInTheScale, { $0.scaleChordLabels = .off }),
+         (.nameTheNote, { $0.looks[.nameTheNote] = .oneSecond }), (.twoNotes, { $0.looks[.twoNotes] = .halfSecond }),
+         (.triads, { $0.looks[.triads] = .twoSeconds }), (.chordTones, { $0.looks[.chordTones] = .oneSecond })]
     }
 
     /// The settings that are only ever a puzzle's that can't be timed.

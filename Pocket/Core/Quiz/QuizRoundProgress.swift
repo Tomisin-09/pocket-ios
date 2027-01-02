@@ -5,12 +5,12 @@ import Foundation
 /// questions are kept by; and the time the practice log gets. Pure, with the clock passed in, so it's tested.
 struct QuizRoundProgress: Equatable, Sendable {
     /// How a question was answered. *Slow* is right, but slower than `slowSeconds` where the player asked for
-    /// slow answers to come back (ADR 0379 D3). *Heard* is one with nothing to get right: Fill the gaps with
+    /// slow answers to come back (ADR 0379 D3). *Looked again* is right after more than one look (ADR 0439 D2). *Heard* is one with nothing to get right: Fill the gaps with
     /// nothing hidden.
     enum Answer: Equatable, Sendable {
-        case right, slow, missed, heard
+        case right, slow, lookedAgain, missed, heard
 
-        var isRight: Bool { self == .right || self == .slow }
+        var isRight: Bool { self == .right || self == .slow || self == .lookedAgain }
     }
 
     /// How long a right answer can take, from the question showing, before it comes back (ADR 0379 D3). No
@@ -26,6 +26,8 @@ struct QuizRoundProgress: Equatable, Sendable {
     private(set) var answers: [Answer?]
     /// When each question showed, up to the one showing now.
     private(set) var shown: [Date]
+    /// When the question showing now had its first look, which a slow answer is counted from (ADR 0439 D3).
+    private var lookedAt: Date?
     /// When the end screen showed; `nil` until it has.
     private(set) var endedAt: Date?
 
@@ -39,6 +41,11 @@ struct QuizRoundProgress: Equatable, Sendable {
     mutating func begin(at date: Date) {
         guard index == 0, currentAnswer == nil, !isOver else { return }
         shown = [date]
+    }
+
+    /// The question showing now has its first look: there was nothing to answer before it.
+    mutating func looks(at date: Date) {
+        if lookedAt == nil, currentAnswer == nil { lookedAt = date }
     }
 
     var current: QuizRound.Item? { endedAt == nil && items.indices.contains(index) ? items[index] : nil }
@@ -57,9 +64,10 @@ struct QuizRoundProgress: Equatable, Sendable {
 
     /// Answer right or missed at `date`. With `slowComesBack`, a right answer that took `slowSeconds` or
     /// more from the question showing is slow.
-    mutating func answer(right: Bool, at date: Date, slowComesBack: Bool = false) {
-        let took = date.timeIntervalSince(shown.last ?? date)
-        answer(!right ? .missed : (slowComesBack && took >= Self.slowSeconds ? .slow : .right))
+    mutating func answer(right: Bool, at date: Date, slowComesBack: Bool = false, lookedAgain: Bool = false) {
+        guard right, !lookedAgain else { return answer(right ? .lookedAgain : .missed) }
+        let took = date.timeIntervalSince(lookedAt ?? shown.last ?? date)
+        answer(slowComesBack && took >= Self.slowSeconds ? .slow : .right)
     }
 
     /// On to the next question, or to the end screen after the last.
@@ -70,6 +78,7 @@ struct QuizRoundProgress: Equatable, Sendable {
         } else {
             index += 1
             shown.append(date)
+            lookedAt = nil
         }
     }
 
@@ -77,8 +86,10 @@ struct QuizRoundProgress: Equatable, Sendable {
     var right: Int { answers.filter { $0?.isRight == true }.count }
     /// Right answers that come back for being slow (ADR 0379 D3).
     var slow: Int { answers.filter { $0 == .slow }.count }
+    /// Right answers that come back for another look (ADR 0439 D2).
+    var lookedAgain: Int { answers.filter { $0 == .lookedAgain }.count }
     /// Questions that could be right or wrong and were answered.
-    var answered: Int { answers.filter { $0 == .right || $0 == .slow || $0 == .missed }.count }
+    var answered: Int { answers.filter { $0?.isRight == true || $0 == .missed }.count }
 
     /// Every question that could be right was, slow ones too, so the end draws its big tick (ADR 0419). Not a round with
     /// nothing to get right, nor one that isn't over.
@@ -96,6 +107,8 @@ struct QuizRoundProgress: Equatable, Sendable {
             switch answer {
             case .right: MissedQuestions.Outcome(question: item.question, wasRight: true)
             case .slow: MissedQuestions.Outcome(question: item.question, wasRight: true, wasSlow: true)
+            case .lookedAgain:
+                MissedQuestions.Outcome(question: item.question, wasRight: true, lookedAgain: true)
             case .missed: MissedQuestions.Outcome(question: item.question, wasRight: false)
             case .heard: MissedQuestions.Outcome(question: item.question, wasRight: nil)
             case nil: nil
