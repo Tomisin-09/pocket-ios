@@ -49,11 +49,11 @@ opens its settings. Changing one picks that puzzle, or with **Mix** on, leaves y
 | Puzzle | You choose |
 |---|---|
 | **Name the note**, **Find the note** | Which notes, frets and strings: see [Notes, frets and strings](#notes-frets-and-strings) |
-| **Two notes** | Which **Intervals**, each on or off, **Same note** among them, or all of **3rds, 4ths, 5ths** or **Every interval** at once |
-| **Triads** | What to **Ask for**: **Both ways**, **Name it** or **Find it**; **Major and minor**, **Major only** or **Minor only**; and which **Strings**: G-B-e, D-G-B and A-D-G, one at least |
+| **Two notes** | Which **Intervals**, each on or off, **Same note** among them, or all of **3rds, 4ths, 5ths** or **Every interval** at once; and [**Quick look**](#quick-look) |
+| **Triads** | What to **Ask for**: **Both ways**, **Name it** or **Find it**; **Major and minor**, **Major only** or **Minor only**; and which **Strings**: G-B-e, D-G-B and A-D-G, one at least; and [**Quick look**](#quick-look) |
 | **Stay in position** | Which **Chords**, as in **Fill the gaps**; which **Keys**: **Common keys** or **All twelve**; which three **Strings**; and **Where**: **Anywhere**, or **One spot**, which starts at the fret you set |
 | **Hear the gap** | Which **Intervals**, each on or off, or all of **3rds, 5ths, octave** or **Every interval** at once, and **How it plays**: **Up**, **Down**, **Both** or **Together** |
-| **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once |
+| **Chord tones**, **Chord tones by ear** | Which **Kinds**, each on or off: major, minor, 7, maj7, m7, sus2 and sus4, or all of **Major, minor**, **Sevenths**, **Suspended** or **All** at once. **Chord tones** also has [**Quick look**](#quick-look) |
 | **Which chord?** | Which **Kinds**, two at least, and **How it plays**: **Strummed**, **Picked** or **Both** |
 | **Which scale?** | Which **Scales**, two at least: **Major**, **Natural Minor**, **Dorian**, **Phrygian**, **Lydian**, **Mixolydian** and **Locrian** |
 | **Make the mode** | What to **Start from**: the **Nearest scale**, major or natural minor, where one note changes, or **Major** for every mode, where up to four do. Then which **Modes**, whether it draws each scale's **Most common** shape or **All five**, and **Labels**: each **Note**'s name, or its **Interval** from the root |
@@ -123,7 +123,7 @@ sharps and flats**, its **Notes** page has **Mix sharps and flats**: a round ask
 the next.
 
 **Name the note** also has **Slow answers come back**, off until you turn it on. With it on, a right
-answer that takes a while comes back in a later round.
+answer that takes a while comes back in a later round. It has [**Quick look**](#quick-look) too.
 
 If you play bass (set in Settings ▸ You), **Name the note**, **Find the note**, **Two notes**, **Triads**, **Stay in position**,
 **Make the mode**, **Finish the scale** and **Chords in the scale** show a bass's four strings, and the quick picks are **All four**, **E and
@@ -161,6 +161,17 @@ scroll, a slide scrolls it instead, and a tap answers.
 as your phone. It's worth it in **Find the note** with the whole neck set. It's kept for your next rounds, and the
 same button, now at the top left, turns the round back.
 
+### Quick look
+
+**Name the note**, **Two notes**, **Triads** and **Chord tones** can show their notes for a moment and then take them away, so you
+answer from memory. Turn on **Quick look** at the end of the puzzle's settings: **2 s**, **1 s** or **½ s**. It's **Off** until you do.
+
+Each question then opens on a bare neck. Read it, and tap **Show it** when you're ready. Once the notes have gone, answer when you like,
+or tap **Look again** as often as you need. A right answer after another look still counts, and the question comes back in a later round.
+
+It's for questions that ask what you're looking at: in **Two notes**, which interval it is, and in **Triads**, which inversion. The ones you
+answer on the neck stay as they are. With VoiceOver on, the notes stay up and are read out.
+
 ### Answers
 
 A green **✓** beside the answer means you got it. A red **✗** means you didn't, and the words beside it
@@ -170,7 +181,7 @@ why: the notes on the neck, the shape, or the chords' names in the key. **Hear i
 **Hear yours** plays your pick, the **ⓘ** opens the puzzle's [guide](#guides), and **Next** moves on, or **See the round**
 after the last question. A
 question marked **From an earlier round** is one that's back because you missed it, or took a while over it with
-**Slow answers come back** on.
+**Slow answers come back** on, or needed another look.
 
 In **Name the note**, and in **Find the note** on one string, the answer shows a way to the place from a
 note you know, so you don't count up from the open string: an open string, fret 12 or a dot, then at
@@ -242,7 +253,8 @@ scale**. Puzzles by ear and **Numbers in a key** can't be timed: with one of tho
 when you pick something else.
 
 The clock counts up beside the question's number. It runs while a question waits for you, and stops at your answer until you tap **Next**, so
-take as long as you like to read. It stops while you're in another app too. Each miss adds 5 seconds, once, however many wrong taps it
+take as long as you like to read. It stops while you're in another app too. With **Quick look** on it
+waits for **Show it**, and each length of look has its own quickest time. Each miss adds 5 seconds, once, however many wrong taps it
 took, and **Show the rest** is a miss.
 
 The only time you're up against is your own. Over **Start** is *Quickest so far 1:12*, for that round: the same puzzles, set to ask the same
@@ -253,7 +265,7 @@ never the slower ones.
 
 The end says how many you got right, once. Under it are the ones you missed, up to five of them, each with
 a play button, and *These come back sooner in your next rounds.* With **Slow answers come back** on, it says
-how many slow answers come back too.
+how many slow answers come back too, and with **Quick look**, how many you looked at again.
 
 Get every one right and there's a big green tick in their place.
 

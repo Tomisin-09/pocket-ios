@@ -22,9 +22,11 @@ enum MissedQuestions {
         let question: QuizQuestion
         let wasRight: Bool?
         var wasSlow = false
+        /// Right, after more than one look (ADR 0439 D2).
+        var lookedAgain = false
 
-        /// Whether it comes back in a later round: missed, or right but slow.
-        var comesBack: Bool { wasRight == false || (wasRight == true && wasSlow) }
+        /// Whether it comes back in a later round: missed, or right but slow or after another look.
+        var comesBack: Bool { wasRight == false || (wasRight == true && (wasSlow || lookedAgain)) }
     }
 
     /// The missed questions a round brings back, given each of its quizzes' share (`QuizRound.shares`):

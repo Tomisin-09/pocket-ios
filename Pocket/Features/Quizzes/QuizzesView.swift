@@ -157,7 +157,7 @@ struct QuizzesView: View {
     /// Under the lengths, wherever those are (ADR 0435 D3): the time to beat, or, with the stopwatch left on and greyed out, why.
     @ViewBuilder private var toBeat: some View {
         if let timed = content?.timed(on: instrument) {
-            QuizToBeatLine(round: timed)
+            QuizToBeatLine(round: timed.asPlayedNow)
         } else if asksForTime, !running.isEmpty {
             QuizLineOverStart(text: QuizCopy.cantBeTimed, spoken: QuizCopy.cantBeTimed)
         }

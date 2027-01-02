@@ -12,6 +12,8 @@ struct QuizPage<Content: View, Footer: View>: View {
     let header: QuizQuestionHeader
     /// Whether a tap on the neck is the answer it's waiting for.
     var waitsOnTheNeck = false
+    /// The round, where the question can have a Quick look (ADR 0439).
+    var looks: QuizRoundModel?
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
 
@@ -31,9 +33,14 @@ struct QuizPage<Content: View, Footer: View>: View {
                         upright.environment(\.quizTallestRow, 34)
                         upright.environment(\.quizTallestRow, 28)
                     }
-                    ScrollView { upright.frame(minHeight: geometry.size.height) }
-                        .environment(\.quizTallestRow, waitsOnTheNeck ? nil : 28)
-                        .environment(\.quizPageScrolls, true)
+                    ScrollViewReader { page in
+                        ScrollView { upright.frame(minHeight: geometry.size.height) }
+                            .environment(\.quizBringsNeckIntoView) {
+                                page.scrollTo(Self.neck, anchor: .bottom)
+                            }
+                    }
+                    .environment(\.quizTallestRow, waitsOnTheNeck ? nil : 28)
+                    .environment(\.quizPageScrolls, true)
                 }
             }
         }
@@ -44,11 +51,25 @@ struct QuizPage<Content: View, Footer: View>: View {
         VStack(spacing: 0) {
             // Or the stack offers it a share of the height, and with large text its last line is cut with room to spare.
             header.fixedSize(horizontal: false, vertical: true)
-            content()
+            VStack(spacing: 0) {
+                content()
+                lookButton
+            }
+            .id(Self.neck)
             Spacer(minLength: 20)
-            footer()
+            answers
         }
         .readableWidth()
+    }
+
+    private static var neck: String { "neck" }
+
+    @ViewBuilder private var lookButton: some View {
+        if let looks { QuizLookButton(model: looks) }
+    }
+
+    private var answers: some View {
+        footer().modifier(QuizWaitsForALook(waits: looks?.waitsForALook == true))
     }
 
     private func sideways(width: CGFloat) -> some View {
@@ -66,7 +87,9 @@ struct QuizPage<Content: View, Footer: View>: View {
             } else {
                 HStack(spacing: 0) {
                     column(content)
-                    column(footer, hasTheNeck: false).frame(width: width * 0.45)
+                    // The neck has the whole height, so *Show it* is over the answers.
+                    column({ VStack(spacing: 12) { lookButton; answers } }, hasTheNeck: false)
+                        .frame(width: width * 0.45)
                 }
             }
         }

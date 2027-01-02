@@ -33,6 +33,13 @@ struct QuizTimedRound: Equatable, Sendable {
         self.instrument = instrument
     }
 
+    /// The same round with Quick look off.
+    var withoutLooks: QuizTimedRound {
+        var settings = settings
+        settings.looks = QuizLooks()
+        return QuizTimedRound(quizzes: quizzes, settings: settings, length: length, instrument: instrument) ?? self
+    }
+
     /// Its puzzles' raw values, in the alphabet's order and not the list's, which a later build can change.
     var names: [String] { quizzes.map(\.rawValue).sorted() }
     /// Them in one: what its times are found by, before the rest of the round is compared.
@@ -87,6 +94,8 @@ extension QuizSettings {
             played.twoNotesSameNote = twoNotesSameNote
         }
         if quizzes.contains(.chordTones) { played.chordToneKinds = chordToneKinds }
+        // Triads has one only where it names a shape (ADR 0439).
+        for quiz in quizzes where quiz != .triads || triadsAsk != .find { played.looks[quiz] = looks[quiz] }
         copyTriads(of: quizzes, to: &played, on: neck)
         copyScales(of: quizzes, to: &played)
         return played
