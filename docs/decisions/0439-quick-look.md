@@ -73,6 +73,8 @@ The clock, and a slow answer's four seconds, start at the first look. Each lengt
 - **On the round's own model** (`QuizLookModelTests`): nothing answered or timed before the first look, a half-second look measured, leaving
   partway, a slow answer counted from the look, VoiceOver, and the widget's question.
 - **At nine text sizes, on phones 375 and 320 points wide** (`LargeTextFitsTests`): both buttons whole in all four puzzles.
+- **A page gone before its guitar began to open** (`QuizGuitarRestTests`): it stays closed. The large-text test above draws 144 pages and closes
+  each one at once. Every one of them opened a guitar after its close had been, and kept the sound from every test that came later.
 - **Driven** (`QuizLookUITests`) on iOS 18.5 and 27.3: a question answered from memory, all four puzzles, the neck on screen during a look at the
   largest text, and a phone on its side.
 - **Not tried:** a real device, an iPad, and VoiceOver by ear.

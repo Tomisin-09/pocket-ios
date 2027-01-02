@@ -125,6 +125,18 @@ final class QuizGuitarRestTests: XCTestCase {
         XCTAssertEqual(AudioPlumbing.sessionHolders, holders, "it kept the sound for a round that's over")
     }
 
+    /// A screen that's gone before its guitar could begin to open. Its close came first, so nothing would close it after.
+    func testAScreenThatCameAndWentNeverOpensIt() async throws {
+        let holders = AudioPlumbing.sessionHolders
+        let opening = Task { await guitar.open() }
+        opening.cancel()
+        guitar.close()
+        await opening.value
+        XCTAssertEqual(guitar.state, .closed)
+        XCTAssertFalse(guitar.engine.isRunning)
+        XCTAssertEqual(AudioPlumbing.sessionHolders, holders, "it took the sound for a screen that's gone")
+    }
+
     /// The guitar hears of it on the main queue, which can be after `post` returns.
     private func beginACall() async throws {
         NotificationCenter.default.post(name: AVAudioSession.interruptionNotification,
