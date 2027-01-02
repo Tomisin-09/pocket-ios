@@ -33,8 +33,8 @@ extension JournalTabView {
             Text(emptyMessage)
                 .font(.futura(.subheadline))
                 .foregroundStyle(PocketColor.textSecondary)
-                .multilineTextAlignment(.center)
         }
+        .multilineTextAlignment(.center)
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

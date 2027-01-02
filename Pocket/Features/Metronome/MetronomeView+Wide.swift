@@ -86,7 +86,7 @@ extension MetronomeView {
                     BandMixButton { bandPage = .mix }
                 }
                 let columns = layout.bandColumns(largeText: typeSize.isAccessibilitySize)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: columns), spacing: 10) {
+                EvenGrid(columns: typeSize.isAccessibilitySize ? [columns, 1] : [columns], spacing: 10) {
                     BandTile(name: "Click", symbol: "metronome", value: "\(Int((engine.clickLevel * 100).rounded()))%",
                              isOn: !engine.clickMuted,
                              open: { bandPage = .mix }, toggle: { engine.setClickMuted(!engine.clickMuted) })

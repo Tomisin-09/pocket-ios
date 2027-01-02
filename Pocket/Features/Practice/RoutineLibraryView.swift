@@ -26,6 +26,8 @@ struct RoutineLibraryView: View {
     /// the host at the app root decodes it, previews it and writes it. See
     /// `RoutineLibraryView+Receive.swift`.
     @Environment(\.receivePracticeFile) var receivePracticeFile
+    /// A row's layout at the accessibility text sizes (`RoutineLibraryView+Row`).
+    @Environment(\.dynamicTypeSize) var textSize
     /// Per-routine practice reminders (ADR 0186 D3) — a deleted routine's pending notifications
     /// have to go with it, and nothing else on this screen knows they exist.
     @Environment(PracticeReminder.self) private var practiceReminder

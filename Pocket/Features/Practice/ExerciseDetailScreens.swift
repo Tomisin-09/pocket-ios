@@ -355,16 +355,25 @@ struct ExerciseFeelScreen: View {
     /// authoring surface (delete and recreate to change type).
     private var templateSection: some View {
         Section {
-            HStack(spacing: 8) {
-                Text("Template").foregroundStyle(PocketColor.textPrimary)
-                Spacer(minLength: 8)
-                Label(exercise.template.displayName, systemImage: exercise.template.iconName)
-                    .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.practice)
-            }
+            ExerciseKindRow(template: exercise.template)
         } footer: {
             Text("The kind of drill, set when it was created. It groups the exercise in your "
                  + "library, decides the skills it works on, and can't be changed.")
+        }
+    }
+}
+
+/// What kind of exercise it is, beside the word *Template*, or under it in large text.
+struct ExerciseKindRow: View {
+    let template: ExerciseTemplate
+
+    var body: some View {
+        LabeledContent {
+            Label(template.displayName, systemImage: template.iconName)
+                .font(.futura(.subheadline, weight: .semibold))
+                .foregroundStyle(PocketColor.practice)
+        } label: {
+            Text("Template").foregroundStyle(PocketColor.textPrimary)
         }
     }
 }

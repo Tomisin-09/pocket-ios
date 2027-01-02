@@ -15,9 +15,9 @@ every word can be read in light and dark; and the settings people already have o
 | 2 | Colours, and Increase Contrast | `pocket-645` | built |
 | 3 | Text: the shared parts, Bold Text, and a *Plain font* setting; and Home | `pocket-646` | built |
 | 4 | The song player and *Name the notes* at large text | `pocket-647`; the player is drawn for Tomisin first | |
-| 5 | The Library, the Journal and the Practice log | | |
-| 6 | Practice | | |
-| 7 | Everything else, the widgets and the share sheet included | | |
+| 5 | The Library, the Journal and the Practice log | `pocket-648` | built |
+| 6 | Practice | `pocket-648`, and `pocket-647` for an exercise before and while it runs | built |
+| 7 | Everything else, the widgets and the share sheet included | `pocket-648` | built |
 | 8 | VoiceOver, Voice Control, and how large things are to touch | | |
 | 9 | Movement, the two haptics from July, the iPad, and a keyboard | | |
 | 10 | People who use these every day try it, then the release | | |

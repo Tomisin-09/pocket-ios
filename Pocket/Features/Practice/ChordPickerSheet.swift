@@ -112,8 +112,12 @@ struct ChordPickerSheet: View {
     /// one place the height is compact, and it's as wide as an iPad's page.
     @State private var width: CGFloat = 0
     @Environment(\.verticalSizeClass) private var heightClass
+    @Environment(\.dynamicTypeSize) var textSize
+    /// *Augmented* in a chip's title, about the widest word on a page.
+    @ScaledMetric(relativeTo: .caption) private var widestWord = 76.0
     var columns: [GridItem] {
-        let count = ChordPicker.columnCount(in: width, turnedPhone: heightClass == .compact)
+        let count = ChordPicker.columnCount(in: width, turnedPhone: heightClass == .compact,
+                                            widestWord: textSize.isAccessibilitySize ? widestWord : nil)
         return Array(repeating: GridItem(.flexible(), spacing: 9), count: count)
     }
 

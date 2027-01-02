@@ -59,17 +59,18 @@ extension ChordPickerSheet {
                   label: neighbours.previous.map { "Back to \($0.title)" } ?? "First page")
             Spacer(minLength: 4)
             VStack(spacing: 2) {
-                Text(shown.title)
+                RowTitle(shown.title, symbol: nil)
                     .font(.futura(.headline, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
                     .minimumScaleFactor(0.8)
                 Text(shown.caption(in: pages, count: count(on: shown), swapping: swapped))
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
-                    .lineLimit(1)
+                    .lineLimitUntilLarge(1)
                     .minimumScaleFactor(0.8)
             }
+            .multilineTextAlignment(.center)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
@@ -151,7 +152,6 @@ extension ChordPickerSheet {
             Text(message.detail)
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
-                .multilineTextAlignment(.center)
             if page == .myChords && !hasSavedChords {
                 Button("Build a chord") { showCustomBuilder = true }
                     .buttonStyle(.borderlessInSheet)
@@ -159,6 +159,7 @@ extension ChordPickerSheet {
                     .padding(.top, 6)
             }
         }
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)
         .padding(.vertical, 44)

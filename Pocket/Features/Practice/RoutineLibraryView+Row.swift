@@ -35,14 +35,17 @@ extension RoutineLibraryView {
     /// by a fact the list does not show is a sort you cannot check, and a right-aligned column of
     /// numbers can be *scanned* — inside `8 blocks · 3 rests · ~12 min` it would have to be hunted
     /// for on every row, and ADR 0173 had already warned against growing that first caption.
+    ///
+    /// At the accessibility text sizes the length goes under the rest, and the star and the chevron after the name: between ▶
+    /// and the two of them the name had 75 points, and *Evening* was broken in two (ADR 0440 D7).
     func rowBody(for routine: Routine, facts: RoutineListFacts) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(routine.name.isEmpty ? "Untitled routine" : routine.name)
+                    RowTitle(routine.name.isEmpty ? "Untitled routine" : routine.name, isFavorite: routine.isFavorite)
                         .font(.futura(.body))
                         .foregroundStyle(PocketColor.textPrimary)
-                    if routine.isFavorite {
+                    if routine.isFavorite, !textSize.isAccessibilitySize {
                         Image(systemName: "star.fill")
                             .font(.futura(.caption2))
                             .foregroundStyle(PocketColor.practice)
@@ -57,19 +60,26 @@ extension RoutineLibraryView {
                         .font(.futura(.caption))
                         .foregroundStyle(PocketColor.textSecondary)
                 }
+                if textSize.isAccessibilitySize { length(of: routine, facts: facts) }
             }
-            Spacer(minLength: 8)
-            if let minutes = facts.minutes[routine.uid], minutes > 0 {
-                Text("~\(minutes) min")
+            Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
+            if !textSize.isAccessibilitySize {
+                length(of: routine, facts: facts)
+                Image(systemName: "chevron.right")
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
-                    .accessibilityLabel("About \(minutes) minutes")
             }
-            Image(systemName: "chevron.right")
-                .font(.futura(.caption))
-                .foregroundStyle(PocketColor.textSecondary)
         }
         .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private func length(of routine: Routine, facts: RoutineListFacts) -> some View {
+        if let minutes = facts.minutes[routine.uid], minutes > 0 {
+            Text("~\(minutes) min")
+                .font(.futura(.caption))
+                .foregroundStyle(PocketColor.textSecondary)
+                .accessibilityLabel("About \(minutes) minutes")
+        }
     }
 
     /// "Practised 11 times · 3 days ago" — what the routine has *come to*, or `nil` when it has

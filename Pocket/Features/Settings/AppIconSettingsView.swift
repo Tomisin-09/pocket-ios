@@ -16,6 +16,7 @@ struct AppIconSettingsView: View {
     /// The theme the app is drawn in, whose icon *Matches theme* shows.
     @Environment(\.moonTheme) private var drawn
     @State private var wallFor: MoonTheme?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     /// The choice the Home Screen shows, which is the stored one only while the plan allows it.
     private var current: AppIconChoice {
@@ -38,15 +39,7 @@ struct AppIconSettingsView: View {
                         .font(.futura(.subheadline, weight: .semibold))
                         .foregroundStyle(PocketColor.textSecondary)
                         .accessibilityAddTraits(.isHeader)
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: 16) {
-                        ForEach(MoonTheme.allCases) { moon in
-                            Button { choose(moon) } label: {
-                                IconTile(moon: moon, isCurrent: current == .moon(moon), isLocked: isLocked(moon))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier(UITestHooks.appIconOption(moon.rawValue))
-                        }
-                    }
+                    icons
                 }
             }
             .padding(.horizontal, 16)
@@ -58,6 +51,25 @@ struct AppIconSettingsView: View {
             PlanGated(.appIcon, presentation: .modal) {
                 ThemeArrives { chosen = .moon(moon) }
             }
+        }
+    }
+
+    /// Four to a row on an iPhone. At the accessibility text sizes, four, two or one, so that every name is whole (ADR 0440 D7).
+    @ViewBuilder private var icons: some View {
+        if textSize.isAccessibilitySize {
+            EvenGrid(spacing: 16) { tiles }
+        } else {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 16) { tiles }
+        }
+    }
+
+    private var tiles: some View {
+        ForEach(MoonTheme.allCases) { moon in
+            Button { choose(moon) } label: {
+                IconTile(moon: moon, isCurrent: current == .moon(moon), isLocked: isLocked(moon))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(UITestHooks.appIconOption(moon.rawValue))
         }
     }
 
@@ -100,12 +112,15 @@ struct AppIconImage: View {
 private struct MatchesThemeCard: View {
     let drawn: MoonTheme
     let isCurrent: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// At the accessibility text sizes the words are under the icon, and the tick is written after the name.
     var body: some View {
-        HStack(spacing: 14) {
+        RowOrColumn(spacing: 14, columnSpacing: 10) {
             AppIconImage(moon: drawn, size: 52)
             VStack(alignment: .leading, spacing: 3) {
-                Text(AppIconChoice.matchesTheme.name)
+                RowTitle(AppIconChoice.matchesTheme.name, symbol: isCurrent ? "checkmark.circle.fill" : nil,
+                         tint: PocketColor.practice)
                     .font(.futura(.headline, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
                 Text("Changes with the theme. Now \(drawn.name).")
@@ -113,14 +128,17 @@ private struct MatchesThemeCard: View {
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            if isCurrent {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.futura(.title3))
-                    .foregroundStyle(PocketColor.practice)
-                    .accessibilityHidden(true)
+            if !textSize.isAccessibilitySize {
+                Spacer(minLength: 8)
+                if isCurrent {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.futura(.title3))
+                        .foregroundStyle(PocketColor.practice)
+                        .accessibilityHidden(true)
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(PocketColor.surfaceSubtle, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
@@ -163,11 +181,11 @@ private struct IconTile: View {
                             .offset(x: 4, y: -4)
                     }
                 }
-            Text(moon.name)
+            RowTitle(moon.name, symbol: nil)
                 .font(.futura(.caption, weight: isCurrent ? .semibold : .regular))
                 .foregroundStyle(isCurrent ? PocketColor.textPrimary : PocketColor.textSecondary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .lineLimitUntilLarge(2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)

@@ -45,10 +45,11 @@ final class WholeWordsTests: XCTestCase {
                     let page = try read(Self.map, width: width, text), state = "\(face) at \(text) in \(width)"
                     XCTAssertEqual(page.cut, 0, state)
                     for door in doors {
-                        let drawn = page.drawn.filter { $0.letters == door.title.count }
-                        XCTAssertFalse(drawn.isEmpty, "\(door.title) isn't there, \(state)")
-                        // The very largest text in the narrowest room there is: iOS hyphenates it.
+                        // The very largest text in the narrowest room there is: a word is wider than all of it, and hyphenated.
                         let isTightest = width == 320 && text >= .accessibility4
+                        let hyphenated = isTightest ? WordBreaks.written(into: door.title) : door.title
+                        let drawn = page.drawn.filter { [door.title.count, hyphenated.count].contains($0.letters) }
+                        XCTAssertFalse(drawn.isEmpty, "\(door.title) isn't there, \(state)")
                         let most = door.title.contains(" ") || isTightest ? 2 : 1
                         XCTAssertLessThanOrEqual(drawn.map(\.lines).max() ?? 0, most, "\(door.title), \(state)")
                     }
@@ -118,6 +119,44 @@ final class WholeWordsTests: XCTestCase {
 
     // MARK: - The parts
 
+    /// A row's title and its value, in every width a phone's list gives them: both on a line and whole, or the value under.
+    func testARowsValueIsWholeBesideItsTitleOrUnderIt() throws {
+        // A drawn text is known only by how many letters it has, so no title and its symbol are as many as a value.
+        let pairs = [("Appearance", "Blood Moon"), ("Sound & feel", "Count-in on"), ("You", "Auto-start on"),
+                     ("Feel & skills", "3/4 · swung · 2 skills")]
+        XCTAssertTrue(Set(pairs.map { $0.0.count + 2 }).isDisjoint(with: pairs.map(\.1.count)))
+        let list = Form {
+            ForEach(pairs, id: \.0) { title, value in HubRow(icon: "moon", title: title, value: value) }
+        }
+        for text in Self.sizes where text.isAccessibilitySize {
+            for width in stride(from: 320.0, through: 440, by: 10) {
+                let screen = try DrawnScreen(list, size: CGSize(width: width, height: 1_200), text: text)
+                defer { screen.close() }
+                let page = screen.read()
+                XCTAssertEqual(page.cut, 0, "at \(text) in \(width)")
+                XCTAssertEqual(page.broken(saying: pairs.map(\.1)), [], "at \(text) in \(width)")
+            }
+        }
+    }
+
+    /// The arrow that says a row opens is never on a line by itself while the last word and it fit on one.
+    func testASymbolStaysOnTheLastWordsLine() throws {
+        let arrow = Text(Image(systemName: "chevron.right"))
+        for name in ["Alternate picking", "Right hand", "December 2026, in full"] {
+            for text in Self.sizes where text.isAccessibilitySize {
+                for width in stride(from: 260.0, through: 400, by: 20) {
+                    let screen = try DrawnScreen(WholeWords(name, then: arrow).font(.futura(.body)),
+                                                 size: CGSize(width: width, height: 600), text: text)
+                    defer { screen.close() }
+                    let drawn = screen.read().drawn.filter { $0.letters == name.utf16.count + 2 }
+                    let alone = drawn.filter { $0.starts.last == $0.letters - 1 }
+                    XCTAssertFalse(drawn.isEmpty, "\(name) in \(width) at \(text)")
+                    XCTAssertTrue(alone.isEmpty, "\(name) in \(width) at \(text)")
+                }
+            }
+        }
+    }
+
     func testAWordAsksForTheLongestOfItsWords() {
         XCTAssertEqual(WholeWords.words(in: "Add a song to  get a song"), ["Add", "a", "song", "to", "get"])
         let font = Font.futura(.body), words = "Start the metronome now"
@@ -129,6 +168,26 @@ final class WholeWordsTests: XCTestCase {
         for room in [60.0, 120, 400] {
             XCTAssertEqual(height(of: WholeWords(words).font(font), width: room, text: .large),
                            height(of: Text(words).font(font), width: room, text: .large), accuracy: 0.5)
+        }
+    }
+
+    /// A word wider than all the room there is has a hyphen where it's broken, and one that fits has none, even where a line
+    /// could have ended in the middle of it: *My progres-* fits beside *My* long before *progressions* has to be broken.
+    func testAWordIsHyphenatedOnlyWhenAWholeLineWontHoldIt() throws {
+        let title = "My progressions"
+        func words(in width: CGFloat) throws -> ReadsEachText.Page {
+            let screen = try DrawnScreen(WholeWords(title).font(.futura(.headline)),
+                                         size: CGSize(width: width, height: 600), text: .accessibility5)
+            defer { screen.close() }
+            return screen.read()
+        }
+        let word = Text("progressions").font(.futura(.headline)).fixedSize()
+        let needs = width(of: word, in: 9_999, text: .accessibility5)
+        for spare in stride(from: 2.0, through: 60, by: 4) {
+            XCTAssertEqual(try words(in: needs + spare).broken(saying: [title]), [], "\(spare) to spare")
+            let tight = try words(in: needs - spare)
+            XCTAssertEqual(tight.broken(saying: [title], hyphens: true), [], "\(spare) short")
+            XCTAssertEqual(tight.broken(saying: [title]), [title], "\(spare) short: this can't tell a hyphen from none")
         }
     }
 

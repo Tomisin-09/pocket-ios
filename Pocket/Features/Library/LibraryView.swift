@@ -366,7 +366,6 @@ private struct LibraryEmptyState: View {
             Text("Import an audio file to practice with its real waveform.")
                 .font(.futura(.footnote))
                 .foregroundStyle(PocketColor.textSecondary)
-                .multilineTextAlignment(.center)
             VStack(spacing: 10) {
                 Button(action: onImport) {
                     Label("Import a song", systemImage: "square.and.arrow.down")
@@ -392,6 +391,7 @@ private struct LibraryEmptyState: View {
             }
             .padding(.top, 4)
         }
+        .multilineTextAlignment(.center)
         .padding(40)
     }
 }

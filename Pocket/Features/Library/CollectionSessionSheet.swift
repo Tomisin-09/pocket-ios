@@ -17,6 +17,7 @@ struct CollectionSessionSheet: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
 
     @State private var length: SessionLength = .default
     @State private var order: OrderMode = .structured
@@ -53,11 +54,14 @@ struct CollectionSessionSheet: View {
 
                 Section {
                     Picker("Length", selection: $length) {
-                        ForEach(SessionLength.allCases) { length in
-                            Text(lengthLabel(length)).monospacedDigit().tag(length)
-                        }
+                        ForEach(SessionLength.allCases) { Text($0.displayName).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    if let lengthLine {
+                        Text(lengthLine)
+                            .font(.futura(.footnote))
+                            .foregroundStyle(PocketColor.textSecondary)
+                    }
                 } header: {
                     Text("Length")
                 } footer: {
@@ -114,26 +118,31 @@ struct CollectionSessionSheet: View {
         .sheetHoldsWork()       // for the session it builds, which can be named and changed before it's kept
     }
 
-    /// A Length tab's label — the preset name plus its estimated total minutes ("Quick · ~22m"), so
-    /// each tab reads as a real sitting rather than a bare word. Falls back to the plain name if the
-    /// collection can't yield an estimate (guarded against, as the sheet only shows when it can).
-    private func lengthLabel(_ length: SessionLength) -> String {
+    /// What the chosen length comes to, *About 26 minutes*, under the three names as the order's own line is under its three. In
+    /// the names it was cut: a third of a phone holds *Quick · ~10m*, and *Focused · ~2…*. `nil` if the collection can't yield an
+    /// estimate (guarded against, as the sheet only shows when it can).
+    private var lengthLine: String? {
         let minutes = CollectionSessionBuilder.estimatedMinutes(for: collection, in: songs, length: length)
-        guard minutes > 0 else { return length.displayName }
-        return "\(length.displayName) · ~\(minutes)m"
+        return minutes > 0 ? "About \(minutes) \(minutes == 1 ? "minute" : "minutes")." : nil
     }
 
     /// One tally row — an item kind, its icon, and a right-aligned count (tabular digits so the
     /// numbers line up).
     private func tallyRow(_ label: String, _ count: Int, _ icon: String) -> some View {
-        HStack {
-            Label(label, systemImage: icon)
-                .font(.futura(.body))
-                .foregroundStyle(PocketColor.textPrimary)
-            Spacer()
-            Text("\(count)")
-                .font(.futura(.body).monospacedDigit())
-                .foregroundStyle(PocketColor.textSecondary)
+        Group {
+            if textSize.isAccessibilitySize {
+                PickCountRow(icon: icon, title: label, count: count)
+            } else {
+                HStack {
+                    Label(label, systemImage: icon)
+                        .font(.futura(.body))
+                        .foregroundStyle(PocketColor.textPrimary)
+                    Spacer()
+                    Text("\(count)")
+                        .font(.futura(.body).monospacedDigit())
+                        .foregroundStyle(PocketColor.textSecondary)
+                }
+            }
         }
         .listRowBackground(PocketColor.background)
     }

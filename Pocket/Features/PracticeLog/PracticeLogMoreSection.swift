@@ -104,17 +104,22 @@ private struct MoreRow: View {
     let icon: String
     let title: String
     let value: String
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// At the accessibility text sizes the words have the whole row: beside the icon *Afternoons* was broken in two
+    /// (ADR 0440 D7). It says nothing the title doesn't.
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(PocketColor.practice)
-                .frame(width: 32, height: 32)
-                .background(Circle().fill(PocketColor.practiceCircleWash))
-                .accessibilityHidden(true)
+            if !textSize.isAccessibilitySize {
+                Image(systemName: icon)
+                    .font(.futura(.subheadline, weight: .semibold))
+                    .foregroundStyle(PocketColor.practice)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(PocketColor.practiceCircleWash))
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                RowTitle(title)
                     .font(.futura(.body, weight: .medium))
                     .foregroundStyle(PocketColor.textPrimary)
                 Text(value)
@@ -122,11 +127,7 @@ private struct MoreRow: View {
                     .foregroundStyle(PocketColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .font(.futura(.footnote, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
-                .accessibilityHidden(true)
+            RowArrow()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 11)

@@ -50,20 +50,30 @@ struct PeriodHeader: View {
     /// "This week" / "This month": the one-tap return, shown only once you've left the current period.
     let returnLabel: String
     let goTo: (Date) -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// At the accessibility text sizes the heading has a line of its own once it doesn't fit beside the buttons (ADR 0440 D7).
     var body: some View {
-        HStack(spacing: 6) {
-            PracticeLogHeading(title)
-            Spacer(minLength: 8)
-            if !position.isCurrent, let now = position.starts.last {
-                Button(returnLabel) { goTo(now) }
-                    .font(.futura(.footnote, weight: .medium))
-                    .foregroundStyle(PocketColor.practice)
-                    .buttonStyle(.plain)
+        if textSize.isAccessibilitySize {
+            LineEnds { PracticeLogHeading(title) } trailing: { HStack(spacing: 6) { buttons } }
+        } else {
+            HStack(spacing: 6) {
+                PracticeLogHeading(title)
+                Spacer(minLength: 8)
+                buttons
             }
-            step("chevron.left", label: "Earlier \(unit)", to: position.earlier)
-            step("chevron.right", label: "Later \(unit)", to: position.later)
         }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if !position.isCurrent, let now = position.starts.last {
+            Button(returnLabel) { goTo(now) }
+                .font(.futura(.footnote, weight: .medium))
+                .foregroundStyle(PocketColor.practice)
+                .buttonStyle(.plain)
+        }
+        step("chevron.left", label: "Earlier \(unit)", to: position.earlier)
+        step("chevron.right", label: "Later \(unit)", to: position.later)
     }
 
     private func step(_ symbol: String, label: String, to target: Date?) -> some View {
@@ -72,6 +82,7 @@ struct PeriodHeader: View {
         } label: {
             Image(systemName: symbol)
                 .font(.footnote.weight(.semibold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 30, height: 30)
                 .background(Circle().fill(PocketColor.surfaceStandard))
                 // A 30-point circle drawn, a 44-point target touched.
@@ -105,6 +116,19 @@ struct PracticeLogHeading: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A period's figures: side by side where they fit, so tapping a bar never moves the chart under your finger, and one under
+/// another only once the text is too large for one line.
+struct PracticeLogFigures<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 20) { content }
+            VStack(alignment: .leading, spacing: 10) { content }
+        }
     }
 }
 

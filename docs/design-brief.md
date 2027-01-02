@@ -212,7 +212,10 @@ Elsewhere, don't reach for a literal hex in views; go through
   Futura-Medium isn't measured until it has been tried in all four.
 - **No word is broken or shrunk to fit: its row goes to one column** (ADR 0440 D7). `WholeWords` is a text that says how wide its longest word
   is and `EvenRow` a row that says what its widest needs, so a `ViewThatFits` round them gives way at the size where a word would break, and
-  not before. `LabeledContent` puts a value under its title at the accessibility text sizes.
+  not before. `LabeledContent` puts a value under its title at the accessibility text sizes. The rest are in `RowsThatFit.swift`: `LineEnds` for
+  two short things on a line, `RowOrColumn` for what's beside a name, `RowTitle` and `RowArrow` for a row that opens something, `EvenGrid` for
+  tiles, `NameAndInfo` for a name and its ⓘ. `lineLimitUntilLarge(_:)` is a line limit that lets go at those sizes. A word wider than the whole
+  line gets a hyphen from `WholeWords` and `RowTitle`, and from nothing else in Futura. A symbol in a fixed circle stops growing at `.xxxLarge`.
 - **Lists use the app's own `Section` and `LabeledContent`** (ADR 0440 D6), by SwiftUI's names: iOS's grey for titles, notes and values is
   3.1 : 1 on the cream. SwiftUI's are `SwiftUI.Section` and `SwiftUI.LabeledContent`.
 - Respect **Dynamic Type** — `futura` is built with `relativeTo:` so styles still scale;

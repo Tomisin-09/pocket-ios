@@ -80,6 +80,10 @@ private struct ThemeCard: View {
     let theme: MoonTheme
     let isCurrent: Bool
     let isLocked: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    /// What's written after the name at the accessibility text sizes, where the words have the whole card.
+    private var mark: String? { isCurrent ? "checkmark.circle.fill" : isLocked ? "lock.fill" : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -89,6 +93,7 @@ private struct ThemeCard: View {
             }
             // The preview is drawn in the card's theme, whatever the app is drawn in.
             .environment(\.moonTheme, theme)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // it's a picture, and doesn't grow
             .frame(height: 96)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
@@ -99,7 +104,8 @@ private struct ThemeCard: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(theme.name)
+                    RowTitle(theme.name, symbol: mark,
+                             tint: isCurrent ? PocketColor.practice : PocketColor.textSecondary)
                         .font(.futura(.headline, weight: .semibold))
                         .foregroundStyle(PocketColor.textPrimary)
                     Text(theme.line)
@@ -107,14 +113,16 @@ private struct ThemeCard: View {
                         .foregroundStyle(PocketColor.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 8)
-                if isCurrent {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.futura(.title3))
-                        .foregroundStyle(PocketColor.practice)
-                        .accessibilityHidden(true)
-                } else if isLocked {
-                    PlanLockBadge()
+                Spacer(minLength: textSize.isAccessibilitySize ? 0 : 8)
+                if !textSize.isAccessibilitySize {
+                    if isCurrent {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.futura(.title3))
+                            .foregroundStyle(PocketColor.practice)
+                            .accessibilityHidden(true)
+                    } else if isLocked {
+                        PlanLockBadge()
+                    }
                 }
             }
         }

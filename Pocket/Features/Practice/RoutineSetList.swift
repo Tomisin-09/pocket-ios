@@ -185,6 +185,7 @@ private struct RoutineSetListRow: View {
         Image(systemName: isFinished && !isOnStage ? "checkmark" : stage.symbolName)
             .font(.futura(.subheadline, weight: .semibold))
             .foregroundStyle(isQuiet ? PocketColor.textSecondary : PocketColor.practice)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
             .frame(width: 40, height: 40)
             .background(Circle().fill(isQuiet ? PocketColor.surfaceStandard : PocketColor.practiceCircleWash))
     }

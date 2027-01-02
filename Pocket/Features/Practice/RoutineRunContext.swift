@@ -150,6 +150,7 @@ struct RoutineProgressStrip: View {
                 .font(.futura(.body, weight: .semibold))
                 .foregroundStyle(enabled ? PocketColor.practice
                                          : PocketColor.textSecondary.opacity(0.35))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 36, height: 36)
         }
         .buttonStyle(.plain)

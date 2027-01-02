@@ -62,14 +62,16 @@ struct JournalPieceRow: View {
 
     /// 🧩 *Piece* and when it last changed, laid out as a note's kind and time are.
     private var header: some View {
-        HStack(spacing: 6) {
-            Text(EntryKind.transcribed.emoji)
-                .font(.futura(.caption))
-                .accessibilityHidden(true)
-            Text("Piece")
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(KindChip.tint(for: .transcribed))
-            Spacer(minLength: 0)
+        LineEnds(spacing: 6) {
+            HStack(spacing: 6) {
+                Text(EntryKind.transcribed.emoji)
+                    .font(.futura(.caption))
+                    .accessibilityHidden(true)
+                Text("Piece")
+                    .font(.futura(.caption, weight: .semibold))
+                    .foregroundStyle(KindChip.tint(for: .transcribed))
+            }
+        } trailing: {
             Text(stamp ?? piece.date.formatted(date: .omitted, time: .shortened))
                 .font(.pocketMono(.caption))
                 .foregroundStyle(PocketColor.textSecondary)

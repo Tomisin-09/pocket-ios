@@ -83,19 +83,26 @@ private struct PassRow: View {
     /// The lead-in counting a new part (ADR 0376 D3), across the row, 0…1: shaded, with a line where the new
     /// part starts or ends.
     var lead: ClosedRange<Double>?
+    @ScaledMetric(relativeTo: .caption) private var nameWidth: CGFloat = 52
+    @ScaledMetric(relativeTo: .subheadline) private var countWidth: CGFloat = 28
+    @Environment(\.dynamicTypeSize) private var textSize
 
+    /// A name, the dots and the count on a line. At the accessibility text sizes the dots have the next line to themselves: between
+    /// the two they had a third of a small iPhone, and *Pass 12* was broken in two (ADR 0440 D7).
     var body: some View {
-        HStack(spacing: 8) {
-            Text(title)
-                .font(.futura(.caption, weight: isLive ? .bold : nil))
-                .foregroundStyle(isLive ? PocketColor.practice : PocketColor.textSecondary)
-                .frame(width: 52, alignment: .leading)
-            track
-            Text("\(count)")
-                .font(.futura(.subheadline, weight: .bold))
-                .monospacedDigit()
-                .foregroundStyle(PocketColor.textPrimary)
-                .frame(width: 28, alignment: .trailing)
+        Group {
+            if textSize.isAccessibilitySize {
+                VStack(spacing: 4) {
+                    HStack { name; Spacer(minLength: 8); notes }
+                    track
+                }
+            } else {
+                HStack(spacing: 8) {
+                    name.frame(width: nameWidth, alignment: .leading)
+                    track
+                    notes.frame(width: countWidth, alignment: .trailing)
+                }
+            }
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 6)
@@ -108,6 +115,19 @@ private struct PassRow: View {
                 .strokeBorder(isSelected ? PocketColor.surfaceBorder : .clear)
         }
         .contentShape(Rectangle())
+    }
+
+    private var name: some View {
+        Text(title)
+            .font(.futura(.caption, weight: isLive ? .bold : nil))
+            .foregroundStyle(isLive ? PocketColor.practice : PocketColor.textSecondary)
+    }
+
+    private var notes: some View {
+        Text("\(count)")
+            .font(.futura(.subheadline, weight: .bold))
+            .monospacedDigit()
+            .foregroundStyle(PocketColor.textPrimary)
     }
 
     private var track: some View {

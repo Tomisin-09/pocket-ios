@@ -121,7 +121,7 @@ struct LoopLibraryView: View {
     /// One song section's rows, with the shared row actions.
     @ViewBuilder private func rows(of section: LibrarySection<Loop>) -> some View {
         ForEach(section.items) { loop in
-            loopRow(loop)
+            LoopLibraryRow(loop: loop, name: displayName(loop)) { launch = LoopLaunch(mode: $0, loop: loop) }
                 .listRowBackground(PocketColor.background)
                 .pocketRowActions(displayName(loop),
                                   tint: PocketColor.practice,
@@ -208,85 +208,6 @@ struct LoopLibraryView: View {
             .foregroundStyle(PocketColor.textSecondary)
             .listRowBackground(PocketColor.background)
     }
-
-    /// A loop row, offering **exactly the modes that loop qualifies for** (ADR 0138 G4). Sibling
-    /// buttons rather than nested ones, each with a non-default style, so the List routes each tap
-    /// to its own target instead of firing the whole row.
-    ///
-    /// The trainer is the row body; every other qualifying mode is a trailing button. So Ear appears
-    /// on anything audible and **Improv only on a flagged backing track** (ADR 0135 B8a) — the
-    /// asymmetry is the flag's payoff, and a row that isn't a backing track shouldn't offer an
-    /// affordance that leads to a bad bed.
-    ///
-    /// Every listed loop qualifies for the trainer now (ADR 0347), so the inert branch is a guard
-    /// rather than a state a player sees: a row never offers a tap into a mode its loop can't run.
-    @ViewBuilder
-    private func loopRow(_ loop: Loop) -> some View {
-        HStack(spacing: 12) {
-            if LoopModeAccess.allows(.trainer, loop) {
-                Button {
-                    launch = LoopLaunch(mode: .trainer, loop: loop)
-                } label: {
-                    summary(loop).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                summary(loop)
-            }
-
-            ForEach(secondaryModes(for: loop)) { mode in
-                modeButton(mode, loop)
-            }
-        }
-    }
-
-    /// The modes a row offers as a **button** — everything the loop qualifies for except the trainer,
-    /// which is the row body itself.
-    private func secondaryModes(for loop: Loop) -> [LoopRunMode] {
-        LoopModeAccess.modes(for: loop).filter { $0 != .trainer }
-    }
-
-    private func modeButton(_ mode: LoopRunMode, _ loop: Loop) -> some View {
-        Button {
-            launch = LoopLaunch(mode: mode, loop: loop)
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: mode.symbolName)
-                    .font(.futura(.body))
-                Text(mode.rowLabel)
-                    .font(.futura(.caption2))
-            }
-            .foregroundStyle(PocketColor.practice)
-            .padding(.leading, 4)
-        }
-        .buttonStyle(.borderless)
-        .accessibilityLabel("\(mode.label) — \(displayName(loop))")
-    }
-
-    /// The row's unit summary. An unmeasured loop has no command to state, so it says so, rather than
-    /// showing the speed it falls back to as `Command 100% → 106%`, which would read as a measurement.
-    private func summary(_ loop: Loop) -> some View {
-        HStack {
-            PracticeUnitRow(title: displayName(loop),
-                            context: loop.song?.title,
-                            progress: loop.hasMeasuredCommand ? commandSummary(loop)
-                                                              : Self.unmeasuredSummary,
-                            isFavorite: loop.isFavorite)
-            Spacer(minLength: 0)
-        }
-    }
-
-    /// `Command 85% → 91%` — the command and the reach a run of it climbs to, or the command alone
-    /// when Reach is off, because that is what a run of it plays (ADR 0221 D6).
-    private func commandSummary(_ loop: Loop) -> String {
-        let command = "Command \(LoopCommandRamp.percent(loop.command))%"
-        guard loop.includeReach else { return command }
-        return "\(command) → \(LoopCommandRamp.percent(loop.targetSpeed))%"
-    }
-
-    /// What an unmeasured loop's row says (ADR 0347). Its run opens at the loop's own speed, and Start
-    /// or its Done screen gives it a command tempo.
-    static let unmeasuredSummary = "No command tempo yet"
 
     private func displayName(_ loop: Loop) -> String {
         loop.name.isEmpty ? "Untitled loop" : loop.name

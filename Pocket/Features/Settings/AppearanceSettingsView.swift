@@ -43,7 +43,7 @@ struct AppearanceSettingsView: View {
                                 .accessibilityHidden(true)
                             Text(theme.name)
                                 .foregroundStyle(PocketColor.textSecondary)
-                                .lineLimit(1)
+                                .lineLimitUntilLarge(1)
                         }
                     }
                 }
@@ -54,7 +54,7 @@ struct AppearanceSettingsView: View {
                             AppIconImage(moon: icon.icon(drawnTheme: theme), size: 18)
                             Text(icon.name)
                                 .foregroundStyle(PocketColor.textSecondary)
-                                .lineLimit(1)
+                                .lineLimitUntilLarge(1)
                         }
                     }
                 }

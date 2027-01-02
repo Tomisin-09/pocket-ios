@@ -122,7 +122,7 @@ struct JournalTabView: View {
     @State var openingThread: JournalTimeline.UnitRef?
     /// The window, and the text size: what decides whether the practice log stands beside the timeline.
     @Environment(RootNavigation.self) private var root: RootNavigation?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
 
     /// Whether the journal holds anything at all, **before** any filter. Gates the month rail: a
     /// fresh install should not meet a filter control before it has met an entry (ADR 0207 D6).

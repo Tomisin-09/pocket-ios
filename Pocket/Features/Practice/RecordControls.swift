@@ -78,6 +78,7 @@ struct RecordArmToggle: View {
             Image(systemName: lit ? "record.circle.fill" : "record.circle")
                 .font(.futura(.title2))
                 .foregroundStyle(tint)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // its circle doesn't grow
                 .frame(width: 56, height: 56)
                 .background(Circle().fill(tint.opacity(isRecording ? 0.28 : 0.15)))
                 .recordPulse(isRecording)

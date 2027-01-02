@@ -28,20 +28,7 @@ struct GroupPickList: View {
                     NavigationLink {
                         UnitPickList(title: allTitle, rows: allRows)
                     } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "list.bullet")
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.practice)
-                                .frame(width: 28)
-                            Text(allTitle)
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.textPrimary)
-                            Spacer(minLength: 8)
-                            Text("\(allRows.count)")
-                                .font(.pocketMono(.body))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                        .accessibilityLabel("\(allTitle), \(allRows.count)")
+                        PickCountRow(icon: "list.bullet", title: allTitle, count: allRows.count)
                     }
                     .listRowBackground(PocketColor.background)
                 }
@@ -57,20 +44,7 @@ struct GroupPickList: View {
                     NavigationLink {
                         UnitPickList(title: group.title, rows: group.rows)
                     } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: group.icon)
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.practice)
-                                .frame(width: 28)
-                            Text(group.title)
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.textPrimary)
-                            Spacer(minLength: 8)
-                            Text("\(group.rows.count)")
-                                .font(.pocketMono(.body))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                        .accessibilityLabel("\(group.title), \(group.rows.count)")
+                        PickCountRow(icon: group.icon, title: group.title, count: group.rows.count)
                     }
                     .listRowBackground(PocketColor.background)
                 }
@@ -81,6 +55,61 @@ struct GroupPickList: View {
         .background(PocketColor.background.ignoresSafeArea())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// **What a list in *Add to routine* holds, and how many**: a kind of thing, a group of them, or all of them.
+///
+/// At the accessibility text sizes the words go under the symbol and the count, as in the Toolkit's rows: between the two, and
+/// the arrow iOS adds, *Improvise* was broken before its last letter (ADR 0440 D7).
+struct PickCountRow: View {
+    let icon: String
+    let title: String
+    /// A kind's own line, *Jam over a backing track*.
+    var line: String?
+    let count: Int
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        Group {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 14) { symbol; Spacer(minLength: 8); number }
+                    words
+                }
+            } else {
+                HStack(spacing: 14) { symbol; words; Spacer(minLength: 8); number }
+            }
+        }
+        .padding(.vertical, line == nil ? 0 : 2)
+        .accessibilityLabel("\(title), \(count)")
+    }
+
+    private var symbol: some View {
+        Image(systemName: icon)
+            .font(.futura(line == nil ? .body : .title3))
+            .foregroundStyle(PocketColor.practice)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
+            .frame(width: line == nil ? 28 : 32)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            RowTitle(title, symbol: nil)
+                .font(.futura(.body))
+                .foregroundStyle(PocketColor.textPrimary)
+            if let line {
+                RowTitle(line, symbol: nil)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        }
+    }
+
+    private var number: some View {
+        Text("\(count)")
+            .font(.pocketMono(.body))
+            .foregroundStyle(PocketColor.textSecondary)
     }
 }
 

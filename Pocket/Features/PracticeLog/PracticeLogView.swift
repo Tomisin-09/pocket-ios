@@ -202,7 +202,7 @@ struct PracticeLogView: View {
     /// (`PracticeLog.Lifetime`), so this line can never print a smaller number than the month above it.
     private func lifetimeLine(_ lifetime: PracticeLog.Lifetime) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 20) {
+            PracticeLogFigures {
                 if lifetime.hours > 0 {
                     PracticeLogFigure("\(lifetime.hours)", lifetime.hours == 1 ? "hour" : "hours")
                     // Dropped at a round hour — "2 hours 0 minutes" is noise, not precision.
@@ -232,7 +232,8 @@ struct PracticeLogView: View {
             Text("What you've built")
                 .font(.futura(.footnote, weight: .semibold))
                 .foregroundStyle(PocketColor.textSecondary)
-            HStack(spacing: 10) {
+            // Four to a row, two, or one: no word of theirs is cut or made smaller to fit (ADR 0440 D7).
+            EvenGrid(columns: [4, 2, 1], spacing: 10) {
                 tile(inventory.exercises, "Exercises")
                 tile(inventory.loops, "Loops")
                 tile(inventory.fullSpeedCount, "Mastered")
@@ -250,13 +251,13 @@ struct PracticeLogView: View {
             Text("\(value)")
                 .font(.pocketMono(.title3).weight(.semibold))
                 .foregroundStyle(PocketColor.textPrimary)
-            Text(label)
+                .fixedSize()
+            WholeWords(label)
                 .font(.futura(.caption2))
                 .foregroundStyle(PocketColor.textSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
         .padding(.vertical, 12)
         .background(RoundedRectangle(cornerRadius: 10).fill(PocketColor.surfaceStandard))
         .accessibilityElement(children: .combine)

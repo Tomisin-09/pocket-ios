@@ -261,7 +261,7 @@ private struct JournalEntryEditor: View {
         KeyboardFollowingScroll {
             Form {
                 Section("Kind") {
-                    Picker("Kind", selection: $kind) {
+                    MenuRow("Kind", chosen: "\(kind.emoji)  \(kind.label)", selection: $kind) {
                         ForEach(EntryKind.pickerOrder) { option in
                             Text("\(option.emoji)  \(option.label)").tag(option)
                         }

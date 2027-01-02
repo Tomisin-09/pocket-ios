@@ -27,33 +27,59 @@ extension MetronomeView {
                             bleedNudge: "The click is in the take. Headphones record just your playing.")
     }
 
+    /// One row, until **Start** wouldn't be whole in it: then it has a row of its own over the others. Between TAP and the
+    /// arm it was down to *S…* at the largest text (ADR 0440 D7).
     var transportButtons: some View {
-        HStack(spacing: 10) {
-            tapButton
-            if engine.transport != .stopped {
-                Button { endSession(); haptic(.medium) } label: {
-                    Image(systemName: "stop.fill")
-                        .font(.futura(.title3))
-                        .foregroundStyle(PocketColor.textPrimary)
-                        .frame(width: 56, height: 56)
-                        .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Stop and reset")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                tapButton
+                stopButton
+                primaryButton
+                armButton
             }
-            Button { primaryTapped(); haptic(.medium) } label: {
-                Label(primaryLabel, systemImage: primarySymbol)
-                    .font(.futura(.headline))
-                    .foregroundStyle(PocketColor.background)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 56)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCTA))
+            VStack(spacing: 10) {
+                primaryButton
+                HStack(spacing: 10) {
+                    tapButton
+                    stopButton
+                    armButton
+                }
+            }
+        }
+    }
+
+    private var primaryButton: some View {
+        Button { primaryTapped(); haptic(.medium) } label: {
+            Label(primaryLabel, systemImage: primarySymbol)
+                .font(.futura(.headline))
+                .foregroundStyle(PocketColor.background)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(RoundedRectangle(cornerRadius: 14).fill(PocketColor.metronomeCTA))
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var stopButton: some View {
+        if engine.transport != .stopped {
+            Button { endSession(); haptic(.medium) } label: {
+                Image(systemName: "stop.fill")
+                    .font(.futura(.title3))
+                    .foregroundStyle(PocketColor.textPrimary)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // its circle doesn't grow
+                    .frame(width: 56, height: 56)
+                    .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
             }
             .buttonStyle(.plain)
-            if engine.transport == .stopped {
-                RecordArmToggle(recorder: recorder,
-                                armedHint: "A take will record when you start the click")
-            }
+            .accessibilityLabel("Stop and reset")
+        }
+    }
+
+    @ViewBuilder private var armButton: some View {
+        if engine.transport == .stopped {
+            RecordArmToggle(recorder: recorder,
+                            armedHint: "A take will record when you start the click")
         }
     }
 

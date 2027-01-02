@@ -101,17 +101,8 @@ struct CarryTempoSheet: View {
             onOpenNestedAudio()
             go(to: .metronome)
         } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("To the metronome")
-                    Text("Opens the metronome at \(bpm) BPM.")
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-            } icon: {
-                Image(systemName: "metronome")
-            }
-            .foregroundStyle(PocketColor.metronome)
+            SymbolRow(symbol: "metronome", title: "To the metronome", line: "Opens the metronome at \(bpm) BPM.",
+                      tint: PocketColor.metronome)
         }
         .accessibilityLabel("Take \(bpm) beats per minute to the metronome")
     }
@@ -120,17 +111,8 @@ struct CarryTempoSheet: View {
         Button {
             go(to: .exercise)
         } label: {
-            Label {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Into a new exercise")
-                    Text("Starts a drill at \(bpm) BPM, linked to this song.")
-                        .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.textSecondary)
-                }
-            } icon: {
-                Image(systemName: "figure.strengthtraining.functional")
-            }
-            .foregroundStyle(PocketColor.practice)
+            SymbolRow(symbol: "figure.strengthtraining.functional", title: "Into a new exercise",
+                      line: "Starts a drill at \(bpm) BPM, linked to this song.", tint: PocketColor.practice)
         }
         .accessibilityLabel("Start a new exercise at \(bpm) beats per minute")
     }

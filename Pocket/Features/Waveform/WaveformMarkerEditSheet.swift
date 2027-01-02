@@ -89,12 +89,13 @@ struct MarkerEditSheet: View {
         // A section named before it moved, or stopped starting one, reads as None rather than a blank.
         let selection = Binding<UUID?>(get: { earlierSections.contains { $0.uid == sameAs } ? sameAs : nil },
                                        set: { sameAs = $0 })
-        return Picker("Same as", selection: selection) {
+        func name(_ section: Marker) -> String {
+            "\(section.label.isEmpty ? "Section" : section.label) · \(timecode(section.seconds))"
+        }
+        let chosen = earlierSections.first { $0.uid == selection.wrappedValue }
+        return MenuRow("Same as", chosen: chosen.map(name) ?? "None", selection: selection) {
             Text("None").tag(UUID?.none)
-            ForEach(earlierSections, id: \.uid) { section in
-                Text("\(section.label.isEmpty ? "Section" : section.label) · \(timecode(section.seconds))")
-                    .tag(UUID?.some(section.uid))
-            }
+            ForEach(earlierSections, id: \.uid) { Text(name($0)).tag(UUID?.some($0.uid)) }
         }
     }
 }

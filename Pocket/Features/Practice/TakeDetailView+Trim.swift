@@ -18,11 +18,11 @@ extension TakeDetailView {
     func trimBar(_ span: (start: Double, end: Double)) -> some View {
         let keep = TakeTrim.span(from: span.start, to: span.end, duration: audioDuration)
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
+            LineEnds {
                 Label("Keeping \(timecode(keep.end - keep.start))", systemImage: "scissors")
                     .font(.futura(.subheadline))
                     .foregroundStyle(PocketColor.textPrimary)
-                Spacer(minLength: 8)
+            } trailing: {
                 Text("\(timecode(keep.start))–\(timecode(keep.end))")
                     .font(.pocketMono(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
@@ -30,11 +30,11 @@ extension TakeDetailView {
             Text("Drag the handles to set what to keep. Play to hear just that part.")
                 .font(.futura(.caption))
                 .foregroundStyle(PocketColor.textSecondary)
-            HStack(spacing: 12) {
+            LineEnds(spacing: 12) {
                 Button("Cancel") { cancelTrim() }
                     .buttonStyle(.borderedInSheet)
                     .tint(PocketColor.textSecondary)
-                Spacer(minLength: 0)
+            } trailing: {
                 Button("Trim") { confirmingTrim = true }
                     .buttonStyle(.filledInSheet)
                     .tint(PocketColor.dangerText)

@@ -185,7 +185,7 @@ final class SongPlayerUprightTests: SongPlayerTestCase {
     @available(iOS 18.0, *)
     func testTheGuidesTextGrowsWhereTheRowsDo() throws {
         let model = try player(.offered)
-        let letters = "Your first loop, in three steps".count - 1       // Futura draws *fi* as one
+        let letters = "Your first loop, in three steps".utf16.count
         for place in Self.uprightPads + Self.widths {
             let larger = try width(ofTheText: letters, by: model, on: place, text: .xxxLarge)
             let largest = try width(ofTheText: letters, by: model, on: place, text: .accessibility5)

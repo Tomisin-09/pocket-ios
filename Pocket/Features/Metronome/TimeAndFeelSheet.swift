@@ -67,10 +67,8 @@ struct TimeAndFeelForm: View {
         AppSettings.resolvedClickWithdrawal(storedValue: withdrawalRaw)
     }
 
-    /// Four chips a row, two at the accessibility sizes, so no label wraps or shrinks out of reach.
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize >= .accessibility1 ? 2 : 4)
-    }
+    /// Four chips a row. At the accessibility text sizes two, or one where two would cut a label (ADR 0440 D7).
+    private var columns: [Int] { typeSize.isAccessibilitySize ? [2, 1] : [4] }
 
     var body: some View {
         Form {
@@ -203,7 +201,7 @@ struct TimeAndFeelForm: View {
         _ title: String, detail: String? = nil, footer: Footer, @ViewBuilder chips: () -> Chips
     ) -> some View {
         Section {
-            LazyVGrid(columns: columns, spacing: 8) { chips() }
+            EvenGrid(columns: columns, spacing: 8) { chips() }
                 .padding(.vertical, 4)
                 .listRowBackground(PocketColor.background)
         } header: {
@@ -226,7 +224,7 @@ struct TimeAndFeelForm: View {
         return ToggleChip(isOn: isOn, tint: tint, horizontalPadding: 4, action: action) {
             label
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.8)
                 .frame(maxWidth: .infinity, minHeight: 32)
         }
         .disabled(!enabled)

@@ -219,16 +219,19 @@ private struct NumberRow: View {
     let label: String
     @Binding var text: String
     var keyboard: UIKeyboardType = .numberPad
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack {
-            Text(label).foregroundStyle(PocketColor.textSecondary)
-            Spacer()
+        // Under its name at the accessibility text sizes, where a year is wider than its 90 points (ADR 0440 D7).
+        RowOrColumn {
+            Text(label)
+                .foregroundStyle(PocketColor.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             TextField("—", text: $text)
                 .keyboardType(keyboard)
-                .multilineTextAlignment(.trailing)
+                .multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
                 .font(.pocketMono(.body))
-                .frame(maxWidth: 90)
+                .frame(maxWidth: textSize.isAccessibilitySize ? .infinity : 90)
         }
     }
 }

@@ -12,6 +12,7 @@ struct SongImportSheet: View {
     /// An added file's row tapped: open its song.
     let onOpen: (Int) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationStack {
@@ -59,18 +60,21 @@ struct SongImportSheet: View {
     private func rowContent(_ file: SongImportBatch.File) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             icon(file.state)
+                .font(.body)        // without one of its own it grew with the list's words
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
-                Text(file.name)
+                RowTitle(file.name, symbol: file.state == .added ? "chevron.right" : nil)
                     .font(.futura(.body))
                     .foregroundStyle(PocketColor.textPrimary)
-                    .lineLimit(2)
+                    .lineLimitUntilLarge(2)
                 Text(Self.line(file.state))
                     .font(.futura(.footnote))
                     .foregroundStyle(PocketColor.textSecondary)
             }
+            .fixedSize(horizontal: false, vertical: textSize.isAccessibilitySize)
             Spacer(minLength: 0)
-            if file.state == .added {
+            if file.state == .added, !textSize.isAccessibilitySize {
                 Image(systemName: "chevron.right")
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)

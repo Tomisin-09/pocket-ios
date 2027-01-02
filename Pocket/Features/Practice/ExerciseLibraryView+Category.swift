@@ -51,6 +51,7 @@ struct ExerciseCategoryHeader: View {
             Image(systemName: template.iconName)
                 .font(.futura(.body, weight: .semibold))
                 .foregroundStyle(PocketColor.practice)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(PocketColor.practiceCircleWash))
                 .accessibilityHidden(true)

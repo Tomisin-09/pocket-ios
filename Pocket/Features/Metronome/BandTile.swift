@@ -4,7 +4,8 @@ import SwiftUI
 /// power button. The tile opens the part's settings; the power button turns it on or off where it is.
 ///
 /// The tile says its value, so a glance answers "what will play?" without opening anything
-/// (ADR 0258's rows that say their value).
+/// (ADR 0258's rows that say their value). At the accessibility text sizes it has the lines it needs, and the tiles stand one to
+/// a row where two would cut a name (`EvenGrid`, ADR 0440 D7).
 struct BandTile: View {
     let name: String
     let symbol: String
@@ -20,6 +21,7 @@ struct BandTile: View {
                     Image(systemName: symbol)
                         .font(.futura(.footnote, weight: .bold))
                         .foregroundStyle(PocketColor.metronome)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                         .frame(width: 28, height: 28)
                         .background(Circle().fill(isOn ? PocketColor.background
                                                        : PocketColor.textPrimary.opacity(0.07)))
@@ -27,14 +29,13 @@ struct BandTile: View {
                         .font(.futura(.body))
                         .foregroundStyle(PocketColor.textPrimary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.4)   // or a large text size breaks it mid-word
                 }
                 // Two lines, not one: "+5 every 4 bars, to 110" is the whole of what the ramp will
                 // do, and cut at the comma it lost the limit.
-                Text(isOn ? value : "Off")
+                WholeWords(isOn ? value : "Off")
                     .font(.futura(.footnote))
                     .foregroundStyle(isOn ? PocketColor.textPrimary : PocketColor.textSecondary)
-                    .lineLimit(2)
+                    .lineLimitUntilLarge(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.leading, 12)
@@ -61,6 +62,7 @@ struct BandTile: View {
             Image(systemName: "power")
                 .font(.futura(.caption, weight: .bold))
                 .foregroundStyle(isOn ? PocketColor.background : PocketColor.textSecondary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                 .frame(width: 26, height: 26)
                 .background(Circle().fill(isOn ? PocketColor.metronome : .clear))
                 .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.line(0.5), lineWidth: 1.5))

@@ -18,7 +18,7 @@ struct SongProgressScreen: View {
                         .font(.futura(.body))
                         .foregroundStyle(song.speedReading == nil ? PocketColor.textSecondary
                                                                   : PocketColor.textPrimary)
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
                 }
                 // The loop that sets it (ADR 0250 D8). Its name alone: the speed is on the row above.
                 if let speed = song.speedReading {
@@ -26,7 +26,7 @@ struct SongProgressScreen: View {
                         Text(speed.loopName)
                             .font(.futura(.body))
                             .foregroundStyle(PocketColor.textPrimary)
-                            .lineLimit(1)
+                            .lineLimitUntilLarge(1)
                     }
                 }
             } footer: {

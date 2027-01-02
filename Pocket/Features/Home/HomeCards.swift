@@ -123,7 +123,7 @@ struct JumpBackInCard: View {
                     HStack(alignment: .top, spacing: 12) {
                         details
                         Spacer(minLength: 8)
-                        readout
+                        readout.fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         details

@@ -42,7 +42,7 @@ struct ExerciseTemplatePicker: View {
                 ForEach(ExerciseTemplate.creatable(for: instrument)) { template in
                     // Every creatable template is buildable now — the "Coming Soon" (Ear Training /
                     // Theory) rows were removed 2026-07-22 (ear training shipped as a loop mode, ADR 0104).
-                    Button { select(template) } label: { row(template) }
+                    Button { select(template) } label: { ExerciseTemplateRow(template: template) }
                         .listRowBackground(PocketColor.background)
                         // Identified, not label-matched: the Exercises library sits behind this sheet
                         // and has its own "Scales"/"Chords" section rows, so a label query finds the
@@ -63,25 +63,35 @@ struct ExerciseTemplatePicker: View {
         onSelect(template, instrument)
         haptic(.light)
     }
+}
 
-    private func row(_ template: ExerciseTemplate) -> some View {
+/// A kind of exercise: its symbol, its name and a line about it.
+struct ExerciseTemplateRow: View {
+    let template: ExerciseTemplate
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
         HStack(spacing: 14) {
             Image(systemName: template.iconName)
                 .font(.futura(.title3))
                 .foregroundStyle(PocketColor.practice)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
                 .frame(width: 30)
             VStack(alignment: .leading, spacing: 2) {
-                Text(template.displayName)
+                RowTitle(template.displayName)
                     .font(.futura(.body, weight: .semibold))
                     .foregroundStyle(PocketColor.textPrimary)
                 Text(template.blurb)
                     .font(.futura(.caption))
                     .foregroundStyle(PocketColor.textSecondary)
             }
+            .fixedSize(horizontal: false, vertical: textSize.isAccessibilitySize)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.futura(.caption, weight: .semibold))
-                .foregroundStyle(PocketColor.textSecondary)
+            if !textSize.isAccessibilitySize {
+                Image(systemName: "chevron.right")
+                    .font(.futura(.caption, weight: .semibold))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())

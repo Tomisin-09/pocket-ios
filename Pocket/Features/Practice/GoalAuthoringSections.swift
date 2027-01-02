@@ -25,25 +25,7 @@ struct GoalTemplatePicker: View {
             Section {
                 ForEach(templates) { candidate in
                     Button { onPick(candidate) } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: candidate.iconName)
-                                .font(.futura(.title3))
-                                .foregroundStyle(PocketColor.practice)
-                                .frame(width: 32)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(candidate.title)
-                                    .font(.futura(.body))
-                                    .foregroundStyle(PocketColor.textPrimary)
-                                Text(candidate.blurb)
-                                    .font(.futura(.caption))
-                                    .foregroundStyle(PocketColor.textSecondary)
-                            }
-                            Spacer(minLength: 8)
-                            Image(systemName: "chevron.right")
-                                .font(.futura(.caption))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                        .contentShape(Rectangle())
+                        StartingPointRow(icon: candidate.iconName, title: candidate.title, line: candidate.blurb)
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(PocketColor.background)
@@ -67,30 +49,48 @@ struct GoalTemplatePicker: View {
             // else's phrasing of the goal.
             Section {
                 Button(action: onStartBlank) {
-                    HStack(spacing: 14) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.futura(.title3))
-                            .foregroundStyle(PocketColor.practice)
-                            .frame(width: 32)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Something else")
-                                .font(.futura(.body))
-                                .foregroundStyle(PocketColor.textPrimary)
-                            Text("Name it yourself and pick the skills from the full catalogue.")
-                                .font(.futura(.caption))
-                                .foregroundStyle(PocketColor.textSecondary)
-                        }
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right")
-                            .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary)
-                    }
-                    .contentShape(Rectangle())
+                    StartingPointRow(icon: "slider.horizontal.3", title: "Something else",
+                                     line: "Name it yourself and pick the skills from the full catalogue.")
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(PocketColor.background)
             }
         }
+    }
+}
+
+/// One way to start a goal: its symbol, its name, what it's for, and the arrow. At the accessibility text sizes the words go
+/// under the symbol, as in the Toolkit's rows, and the arrow is written after the name (ADR 0440 D7).
+struct StartingPointRow: View {
+    let icon: String
+    let title: String
+    let line: String
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        RowOrColumn(spacing: 14) {
+            Image(systemName: icon)
+                .font(.futura(.title3))
+                .foregroundStyle(PocketColor.practice)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its column doesn't grow
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 2) {
+                RowTitle(title)
+                    .font(.futura(.body))
+                    .foregroundStyle(PocketColor.textPrimary)
+                RowTitle(line, symbol: nil)
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+            if !textSize.isAccessibilitySize {
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.futura(.caption))
+                    .foregroundStyle(PocketColor.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 

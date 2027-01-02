@@ -25,6 +25,7 @@ extension LoopRunView {
                     Image(systemName: "stop.fill")
                         .font(.futura(.title3))
                         .foregroundStyle(PocketColor.textPrimary)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // its circle doesn't grow
                         .frame(width: 56, height: 56)
                         .background(Circle().fill(PocketColor.textSecondary.opacity(0.18)))
                 }

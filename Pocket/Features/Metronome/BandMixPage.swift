@@ -114,6 +114,7 @@ private struct MixFader: View {
                 Image(systemName: "power")
                     .font(.futura(.caption, weight: .bold))
                     .foregroundStyle(isOn ? PocketColor.background : PocketColor.textSecondary)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its circle doesn't grow
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(isOn ? tint : .clear))
                     .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.line(0.5),

@@ -42,7 +42,8 @@ struct JournalLookbackCard: View {
                 HStack(spacing: 4) {
                     Text(footnote)
                         .font(.futura(.caption))
-                        .lineLimit(1)
+                        .lineLimitUntilLarge(1)
+                        .multilineTextAlignment(.leading)
                     Image(systemName: "chevron.forward")
                         .font(.futura(.caption2, weight: .semibold))
                 }
