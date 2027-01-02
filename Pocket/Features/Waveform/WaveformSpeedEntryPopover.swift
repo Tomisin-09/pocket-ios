@@ -35,7 +35,7 @@ struct SpeedEntryPopover: View {
             }
             Text(error ?? rangeHint)
                 .font(.futura(.caption))
-                .foregroundStyle(error == nil ? PocketColor.textSecondary : PocketColor.danger)
+                .foregroundStyle(error == nil ? PocketColor.textSecondary : PocketColor.dangerText)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: commit) {
                 Text("Set")

@@ -75,19 +75,19 @@ struct StandaloneTakeSheet: View {
         } label: {
             ZStack {
                 Circle()
-                    .strokeBorder(Color.red.opacity(0.5), lineWidth: 3)
+                    .strokeBorder(PocketColor.dangerText.opacity(0.5), lineWidth: 3)
                 if recorder.isRecording {
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.red)
+                        .fill(PocketColor.dangerText)
                         .frame(width: 30, height: 30)
                 } else {
                     Circle()
-                        .fill(Color.red)
+                        .fill(PocketColor.dangerText)
                         .padding(10)
                 }
             }
             .frame(width: 88, height: 88)
-            .background(Circle().fill(Color.red.opacity(recorder.isRecording ? 0.28 : 0.12)))
+            .background(Circle().fill(PocketColor.dangerText.opacity(recorder.isRecording ? 0.28 : 0.12)))
             .recordPulse(recorder.isRecording)
         }
         .buttonStyle(.plain)

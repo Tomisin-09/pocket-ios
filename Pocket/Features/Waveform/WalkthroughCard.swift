@@ -157,7 +157,7 @@ struct WalkthroughCard: View {
             BeatBadge(beat: beat, state: done ? .done : .upcoming)
             Text(beat.title)
                 .font(.futura(.subheadline))
-                .foregroundStyle(done ? PocketColor.textSecondary : PocketColor.textSecondary.opacity(0.6))
+                .foregroundStyle(PocketColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
         .accessibilityValue(done ? "Done" : "Not yet")

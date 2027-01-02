@@ -165,10 +165,10 @@ struct PieceVersionsSheet: View {
     /// An earlier version's **Delete**, with *Delete this version?* hung on the button itself, not the list:
     /// on iOS 26 the dialog is a popover pointing at the view it hangs from.
     private func deleteButton(_ index: Int) -> some View {
-        Button("Delete", role: .destructive) {
+        Button(role: .destructive) {
             deleting = index
             confirmingDelete = true
-        }
+        } label: { Text("Delete").deleteWords() }
         .buttonStyle(.borderlessInSheet)
         .confirmationDialog("Delete this version?", isPresented: confirming(index), titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete(index) }

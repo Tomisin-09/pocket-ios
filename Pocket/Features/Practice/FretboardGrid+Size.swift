@@ -49,7 +49,7 @@ extension FretboardGrid {
                 Text("\(lowestFret + column)")
                     .font(.futura(labelStyle))
                     .dynamicTypeSize(...NeckGeometry.largestText)
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.7))
+                    .foregroundStyle(PocketColor.textSecondary)
                     .position(x: (CGFloat(column) + 0.5) / CGFloat(span) * geo.size.width,
                               y: fretNumberRowHeight / 2)
             }

@@ -247,9 +247,9 @@ extension FretboardDrillEditor {
             Button("Rest") { change { $0.adding(length: lengthInHand) { $0.rest() } } }
                 .accessibilityIdentifier("drill.rest")
             tieButton
-            Button("Clear", role: .destructive) {
+            Button(role: .destructive) {
                 change { $0 = DrillDraft(content: DrillContent(notesPerBeat: $0.content.notesPerBeat)) }
-            }
+            } label: { Text("Clear").deleteWords() }
             .disabled(draft.isEmpty)
         }
         .font(.futura(.subheadline, weight: .semibold))

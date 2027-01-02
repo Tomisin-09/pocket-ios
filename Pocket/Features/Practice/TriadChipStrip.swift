@@ -48,7 +48,7 @@ struct TriadChipStrip: View {
     /// The dashed rule a later pass starts after.
     private var passRule: some View {
         Rectangle()
-            .stroke(PocketColor.textSecondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            .stroke(PocketColor.line(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
             .frame(width: 1, height: 36)
             .padding(.horizontal, 3)
             .accessibilityHidden(true)

@@ -195,7 +195,7 @@ struct SongDetailsSheet: View {
                 if savedPulse {
                     Label("Saved", systemImage: "checkmark.circle.fill")
                         .font(.futura(.caption))
-                        .foregroundStyle(PocketColor.active)
+                        .foregroundStyle(PocketColor.activeText)
                         .transition(.opacity)
                 } else if !editingNotes {
                     Button { startNotesEditing() } label: {

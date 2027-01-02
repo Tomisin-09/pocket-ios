@@ -12,6 +12,8 @@
   its play glyph wears the loop's hue, muted to 55% unless the loop is armed. Hue carries identity and
   saturation carries state, so the row's green leading bar stays the only "this one is playing" mark.
   A bulk colour edit was rejected because it would undo this ADR's one-hue-per-loop identity.
+- **Amended by:** ADR 0440 (2027-01-02) — D2: a waveform marker's purple is the app's own, a shade stronger than the system's in both looks, so the count on a
+  cluster reads. Loops, and colour as identity, stand.
 
 ## Context
 

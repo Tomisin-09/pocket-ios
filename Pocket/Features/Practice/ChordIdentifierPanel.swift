@@ -49,13 +49,12 @@ struct ChordIdentifierPanel: View {
                 if let tag {
                     Text(tag)
                         .font(.futura(.caption2, weight: .semibold))
-                        .opacity(0.7)
                 }
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 7)
             .background(Capsule().fill(isPrimary ? PocketColor.practice : PocketColor.practice.opacity(0.14)))
-            .foregroundStyle(isPrimary ? .white : PocketColor.practice)
+            .foregroundStyle(isPrimary ? PocketColor.background : PocketColor.practice)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Name this chord \(name)\(tag.map { ", \($0)" } ?? "")")

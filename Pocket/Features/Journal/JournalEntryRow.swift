@@ -245,17 +245,17 @@ struct KindChip: View {
     /// selector (`RoutineBlockDoneView`) so a chip reads the same everywhere.
     static func tint(for kind: EntryKind) -> Color {
         switch kind {
-        case .goal: return .blue
-        case .breakthrough: return PocketColor.active
-        case .struggle: return .orange
+        case .goal: return PocketColor.kindGoal
+        case .breakthrough: return PocketColor.activeText
+        case .struggle: return PocketColor.kindStruggle
         // 💡 **Pink, not yellow** (ADR 0207 D10). Yellow is the obvious read for a lightbulb and is
         // the one colour this palette cannot spend: `PocketColor.journal` is gold, it tints the whole
         // space and it is already 👂 Ear's. Pink is the furthest thing left from blue, green, orange,
         // grey, purple, gold and teal — and since D1 restored the kind's *word* to the row, a tint
         // that only has to be distinguishable is doing less work than it used to.
-        case .idea: return .pink
+        case .idea: return PocketColor.kindIdea
         case .note: return PocketColor.textSecondary
-        case .session: return .purple
+        case .session: return PocketColor.kindSession
         case .ear: return PocketColor.journal   // 👂 ear-training note (ADR 0104)
         case .improvise: return PocketColor.practice   // 🎸 jam note over a backing loop (ADR 0135)
         // 🧩 The study hue (ADR 0225): a transcription is the Toolkit's kind of work, done on a loop.

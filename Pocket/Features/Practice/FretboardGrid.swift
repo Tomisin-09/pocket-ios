@@ -295,9 +295,9 @@ struct FretboardGrid: View {
     /// sits on a legible chip. A note of the chord under the hand wears the chord's colour instead.
     private func fill(isActive: Bool, isRoot: Bool, chord: Color?) -> Color {
         if let chord { return isActive ? chord : chord.opacity(0.55) }
-        if isRoot { return isActive ? PocketColor.marker : PocketColor.background }
+        if isRoot { return isActive ? PocketColor.markerText : PocketColor.background }
         if isActive { return tint }
-        return PocketColor.textPrimary.opacity(labelMode == .none ? 0.22 : 0.32)
+        return labelMode == .none ? PocketColor.line(0.22) : PocketColor.textPrimary.opacity(0.32)
     }
 
     /// The note's caption (note name or interval), coloured to read on its dot. Absent in `.none`
@@ -318,7 +318,7 @@ struct FretboardGrid: View {
     private func labelColor(isActive: Bool, isRoot: Bool, chord: Color?) -> Color {
         if chord != nil { return isActive ? PocketColor.chordInk : PocketColor.textPrimary }
         if isActive { return PocketColor.background }
-        if isRoot { return PocketColor.marker }
+        if isRoot { return PocketColor.markerText }
         return PocketColor.textPrimary
     }
 
@@ -345,7 +345,7 @@ struct FretboardGrid: View {
     @ViewBuilder
     private func rootRing(isRoot: Bool, isActive: Bool, chord: Color?) -> some View {
         if isRoot {
-            Circle().strokeBorder(PocketColor.marker, lineWidth: isActive ? 2 : 1.5)
+            Circle().strokeBorder(PocketColor.markerText, lineWidth: isActive ? 2 : 1.5)
         } else if let chord, !isActive {
             Circle().strokeBorder(chord, lineWidth: 1.5)
         }

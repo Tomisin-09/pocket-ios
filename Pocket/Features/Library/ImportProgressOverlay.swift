@@ -17,7 +17,7 @@ struct ImportProgressOverlay: View {
             Color.black.opacity(0.35).ignoresSafeArea()
             VStack(spacing: 10) {
                 ProgressView()
-                    .tint(PocketColor.active)
+                    .tint(PocketColor.activeText)
                     .padding(.bottom, 4)
                 Text(progress.headline)
                     .font(.futura(.subheadline, weight: .semibold))

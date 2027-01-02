@@ -116,7 +116,7 @@ private struct MixFader: View {
                     .foregroundStyle(isOn ? PocketColor.background : PocketColor.textSecondary)
                     .frame(width: 26, height: 26)
                     .background(Circle().fill(isOn ? tint : .clear))
-                    .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.textPrimary.opacity(0.35),
+                    .overlay(Circle().strokeBorder(isOn ? .clear : PocketColor.line(0.5),
                                                    lineWidth: 1.5))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -147,7 +147,7 @@ private struct MixFader: View {
                 .frame(width: 6, height: max(6, height * CGFloat(level)))
             Circle()
                 .fill(Color.white)
-                .overlay(Circle().strokeBorder(PocketColor.textPrimary.opacity(0.15), lineWidth: 1.5))
+                .overlay(Circle().strokeBorder(PocketColor.line(0.15), lineWidth: 1.5))
                 .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
                 .frame(width: thumb, height: thumb)
                 .offset(y: -travel * CGFloat(level))

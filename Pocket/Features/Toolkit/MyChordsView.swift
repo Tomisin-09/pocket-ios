@@ -147,7 +147,7 @@ struct MyChordDetailView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .tint(PocketColor.danger)
+                    .tint(PocketColor.dangerText)
                     // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.
                     .confirmationDialog("Delete this chord?", isPresented: $confirmingDelete,
                                         titleVisibility: .visible) {

@@ -3,9 +3,9 @@ import XCTest
 @testable import Pocket
 
 /// The colours ADR 0292 moved (Practice, the Library, the song player), read from the asset catalog in
-/// both appearances, **in every moon theme** (ADR 0311 D10), and held to WCAG AA for text (4.5 : 1). The swap nearly shipped the blood-moon `#C24A2C` as light-mode Practice
-/// text on cream at 3.87 : 1, against the teal's 4.84; the light value was darkened to `#B0391B` to
-/// match the teal, and this is what keeps it there.
+/// both appearances, **in every moon theme** (ADR 0311 D10), and held to WCAG AA for text (4.5 : 1). The swap nearly
+/// shipped the blood-moon `#C24A2C` as light-mode Practice text on cream at 3.87 : 1, and this is what caught it. Every
+/// other ground a word is written on, and Increase Contrast, are in `ReadableColourTests` (ADR 0440).
 @MainActor
 final class BrandColorContrastTests: XCTestCase {
 
@@ -126,14 +126,14 @@ final class BrandColorContrastTests: XCTestCase {
 
     /// A puzzle's answer card (ADR 0378 D4) is `surfaceStandard` over the background. Its mark says right or
     /// wrong before a word is read, so the red ✗ is held to 4.5 : 1 there: system red was 2.36 : 1 in light.
-    /// The green headline, title-sized and bold, is large text, held to 3 : 1 (it's 4.04 in light).
+    /// The green headline is held to the same.
     func testTheAnswerCardsMarkAndHeadlineReadOnTheCard() {
         eachLook { scheme, theme in
             let card = ColorContrast.relativeLuminance(answerCard(scheme, theme))
             let red = ColorContrast.relativeLuminance(components(PocketColor.wrongMark, scheme, theme))
             let green = ColorContrast.relativeLuminance(components(PocketColor.confirmText, scheme, theme))
             XCTAssertGreaterThanOrEqual(ColorContrast.ratio(red, card), 4.5, "the ✗, \(theme.name), \(scheme)")
-            XCTAssertGreaterThanOrEqual(ColorContrast.ratio(green, card), 3, "the green, \(theme.name), \(scheme)")
+            XCTAssertGreaterThanOrEqual(ColorContrast.ratio(green, card), 4.5, "the green, \(theme.name), \(scheme)")
         }
     }
 

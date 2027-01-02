@@ -82,7 +82,7 @@ struct TakeMomentSheet: ViewModifier {
                         .font(.futura(.subheadline))
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(PocketColor.danger)
+                .foregroundStyle(PocketColor.dangerText)
                 .padding(.top, 4)
             }
         }

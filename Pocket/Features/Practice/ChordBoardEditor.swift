@@ -182,7 +182,7 @@ struct ChordBoardEditor: View {
             if let fret = frets[string], fret >= 1, fret <= Self.totalFretCount {
                 ZStack {
                     Circle().fill(tint)
-                    if let label = labels[string] { soundedLabel(label).foregroundStyle(.white) }
+                    if let label = labels[string] { soundedLabel(label).foregroundStyle(PocketColor.background) }
                 }
                 .frame(width: cellSize * 0.74, height: cellSize * 0.74)
                 .position(x: columnCenter(column), y: rowCenter(fret - 1))

@@ -30,20 +30,20 @@ struct NeckWood: View {
             context.fill(wood, with: .color(ink.opacity(Self.boardInk)))
             for fret in 2...max(maxFret, 2) where fret <= maxFret {
                 let wire = CGRect(x: Self.wireX(before: fret) - 1, y: top, width: 2, height: bottom - top)
-                context.fill(Path(wire), with: .color(ink.opacity(0.24)))
+                context.fill(Path(wire), with: .color(PocketColor.line(0.24)))
             }
             for inlay in Self.shownInlays(stringCount: stringCount, maxFret: maxFret, headroom: headroom, dots: dots) {
                 context.fill(Path(ellipseIn: CGRect(x: inlay.x - 4.5, y: inlay.y - 4.5, width: 9, height: 9)),
-                             with: .color(ink.opacity(0.1)))
+                             with: .color(PocketColor.line(0.1, increased: 0.35)))
             }
             let nut = CGRect(x: Self.nutX - 2, y: top - 2, width: 4, height: bottom - top + 4)
-            context.fill(Path(roundedRect: nut, cornerRadius: 2), with: .color(ink.opacity(0.82)))
+            context.fill(Path(roundedRect: nut, cornerRadius: 2), with: .color(PocketColor.line(0.82)))
             for string in 0..<stringCount {
                 let width = Self.stringWidth(string, of: stringCount)
                 let rowY = NeckGeometry.center(string: string, fret: 0, headroom: headroom).y
                 context.fill(Path(CGRect(x: Self.nutX, y: rowY - width / 2, width: size.width - Self.nutX,
                                          height: width)),
-                             with: .color(ink.opacity(0.56)))
+                             with: .color(PocketColor.line(0.56, increased: 0.75)))
             }
         }
         .allowsHitTesting(false)

@@ -79,7 +79,7 @@ struct ReferenceSourceView: View {
             actions(source)
             Section {
                 Button(role: .destructive) { confirmingDelete = true } label: {
-                    Text(ReferenceLibrary.deleteButtonTitle(places: source.distinctPlaces.count))
+                    Text(ReferenceLibrary.deleteButtonTitle(places: source.distinctPlaces.count)).deleteWords()
                 }
                 // On the button, not the list: iOS 26 draws the dialog as a popover pointing at the view
                 // it hangs from, and hung from the list it pointed at *Open link*.
@@ -161,7 +161,7 @@ struct ReferenceSourceView: View {
         if !source.isFiled {
             Section {
                 Button { startingExercise = true } label: {
-                    // White throughout, glyph and lock too: a List draws a row's label icon in the
+                    // The page's colour throughout, glyph and lock too: a List draws a row's label icon in the
                     // screen's Toolkit colour, which on the Practice fill can't be read, and the grey badge can't either.
                     HStack(spacing: 8) {
                         Label(start, systemImage: "metronome")
@@ -170,7 +170,7 @@ struct ReferenceSourceView: View {
                         }
                     }
                     .font(.futura(.headline))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(PocketColor.background)
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)

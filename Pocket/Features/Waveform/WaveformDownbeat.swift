@@ -18,9 +18,9 @@ extension WaveformView {
     private func drawABHandle(in context: GraphicsContext, region: BarRegion,
                               atX handleX: CGFloat, label: String) {
         let bar = CGRect(x: handleX - 1.5, y: region.top, width: 3, height: region.height)
-        context.fill(Path(bar), with: .color(PocketColor.active))
+        context.fill(Path(bar), with: .color(PocketColor.activeText))
         let knob = CGRect(x: handleX - 7, y: region.midY - 9, width: 14, height: 18)
-        context.fill(Path(roundedRect: knob, cornerRadius: 3), with: .color(PocketColor.active))
+        context.fill(Path(roundedRect: knob, cornerRadius: 3), with: .color(PocketColor.activeText))
         context.draw(Text(label).font(.pocketMono(.caption2)).foregroundStyle(PocketColor.background),
                      at: CGPoint(x: handleX, y: region.midY))
     }

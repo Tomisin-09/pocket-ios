@@ -26,7 +26,7 @@ struct PanelSelectionBar<Actions: View>: View {
             Button(action: onToggleAll) {
                 Image(systemName: allSelected ? "checkmark.circle.fill" : "circle")
                     .font(.futura(.title3))
-                    .foregroundStyle(allSelected ? PocketColor.active : PocketColor.textSecondary)
+                    .foregroundStyle(allSelected ? PocketColor.activeText : PocketColor.textSecondary)
                     .frame(width: 34, height: 38)
                     .contentShape(Rectangle())
             }
@@ -46,7 +46,7 @@ struct PanelSelectionBar<Actions: View>: View {
             Button(action: onDone) {
                 Text("Done")
                     .font(.futura(.subheadline, weight: .semibold))
-                    .foregroundStyle(PocketColor.active)
+                    .foregroundStyle(PocketColor.activeText)
                     .frame(height: 38)
                     .contentShape(Rectangle())
             }
@@ -94,7 +94,7 @@ struct LoopSelectionBar: View {
                           onToggleAll: seam.toggleAll,
                           onDone: seam.end) {
             PanelActionButton(systemImage: "trash", label: "Delete selected loops",
-                              isEnabled: any, tint: PocketColor.danger, action: seam.delete)
+                              isEnabled: any, tint: PocketColor.dangerText, action: seam.delete)
             // The glyph shows what the tap will *do*: a hollow star adds, a struck one
             // takes the star back off an already-favourited selection (ADR 0119).
             PanelActionButton(systemImage: model.bulkFavoriteAdds ? "star" : "star.slash",
@@ -123,7 +123,7 @@ struct MarkerSelectionBar: View {
                           onDone: seam.end) {
             PanelActionButton(systemImage: "trash", label: "Delete selected markers",
                               isEnabled: !seam.selection.isEmpty,
-                              tint: PocketColor.danger, action: seam.delete)
+                              tint: PocketColor.dangerText, action: seam.delete)
         }
     }
 }

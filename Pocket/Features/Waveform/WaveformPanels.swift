@@ -129,7 +129,7 @@ private struct LoopRow: View {
                 // glyph carries the identity colour: two coloured elements and nothing would
                 // be left saying *which loop is playing*.
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(isActive ? PocketColor.active : Color.clear)
+                    .fill(isActive ? PocketColor.activeText : Color.clear)
                     .frame(width: 3, height: 38)
                 glyph
                 VStack(alignment: .leading, spacing: 2) {
@@ -201,8 +201,7 @@ private struct LoopRow: View {
     private var glyph: some View {
         Image(systemName: glyphName)
             .font(.futura(.title2))
-            .foregroundStyle(color.opacity(isSelecting ? (isSelected ? 1 : 0.55)
-                                                       : (isActive ? 1 : 0.55)))
+            .foregroundStyle(color.drawn(at: (isSelecting ? isSelected : isActive) ? 1 : 0.55, increased: 1))
     }
 
     private var glyphName: String {

@@ -20,6 +20,8 @@
   a lapse, and the lapse rule stands: both go back to Blood Moon. Everything else in D3 stands.
 - **Relates to:** 0256 (the one plan, its doors and its wall, D2 and D3) · 0081 (the Metronome's plum
   never moves, which D5 keeps) · 0292 (the blood art the themes recolour) · 0258 (a row says its value)
+- **Amended by:** ADR 0440 (2027-01-02) — D1: Pink's text values, D5's, move: light darkens to `#873774`, and dark goes a hair to
+  `#D97DB9`. It's 10.1 from the plum now, not 12.0. Which space wears it in which theme stands.
 
 ## Context
 

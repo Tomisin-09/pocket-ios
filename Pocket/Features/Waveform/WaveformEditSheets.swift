@@ -199,10 +199,10 @@ struct LoopEditSheet: View {
                 progressSection
                 categoriesSection
                 Section {
-                    Button("Delete loop", role: .destructive) {
+                    Button(role: .destructive) {
                         onDelete()
                         dismiss()
-                    }
+                    } label: { Text("Delete loop").deleteWords() }
                 }
             }
             // The backing-track hint's pointer (ADR 0220 D4): the toggle sits below the medium

@@ -137,7 +137,7 @@ struct FretNeckBoard<Cell: View, Marks: View, Beneath: View, Pinned: View>: View
             ForEach(0...maxFret, id: \.self) { fret in
                 Text("\(fret)")
                     .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.7))
+                    .foregroundStyle(PocketColor.textSecondary)
                     .frame(width: 30)
                     .id(FretAnchor(fret: fret))
             }

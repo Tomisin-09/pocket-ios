@@ -24,6 +24,8 @@
   else stands.
 - **Amended by:** ADR 0314 (2026-11-23) — **D7**: an App Icon row sits directly under the Theme row, so
   *System / Light / Dark* is one control in the same group under both rather than directly under Theme.
+- **Amended by:** ADR 0440 (2027-01-02) — D1: D4's light text values are each about a tenth darker, and the dark ones of Pink and Cold move a hair.
+  The others, the buttons, the cards and the circles in D4's table stand, and so do every theme's map and D10's rule, with new distances.
 
 ## Context
 

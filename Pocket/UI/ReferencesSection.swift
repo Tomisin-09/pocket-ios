@@ -313,7 +313,7 @@ struct ReferenceLinkRow: View {
                     if let note = link.displayNote {
                         Text(note)
                             .font(.futura(.caption))
-                            .foregroundStyle(PocketColor.textSecondary.opacity(0.85))
+                            .foregroundStyle(PocketColor.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }

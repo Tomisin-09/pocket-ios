@@ -27,7 +27,7 @@ extension RoutineDetailView {
                 // The hold is invisible otherwise — this is the only thing advertising the mode.
                 Text("Hold to place")
                     .font(.futura(.caption))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.7))
+                    .foregroundStyle(PocketColor.textSecondary)
             }
         }
         .font(.futura(.body))
@@ -88,7 +88,7 @@ extension RoutineDetailView {
                 .frame(height: 1)
         }
         .foregroundStyle(allowed ? PocketColor.practice
-                                 : PocketColor.textSecondary.opacity(0.45))
+                                 : PocketColor.textSecondary)
         .padding(.vertical, 3)
         .contentShape(Rectangle())
         .onTapGesture {

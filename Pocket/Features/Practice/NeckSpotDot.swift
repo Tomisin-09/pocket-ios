@@ -100,8 +100,10 @@ private struct SpotStyle {
     /// Neighbours carry their note number, so the line reads in order where it crosses itself.
     let numbered: Bool
 
-    private static let fades: [Double] = [0.64, 0.38, 0.2]
+    private static let fades: [Double] = [0.44, 0.32, 0.2]
     private static let rings: [Double] = [0.95, 0.6, 0.32]
+    /// A name the guide isn't tracing: behind its shape, and still there to read and to tap.
+    private static let behind = PocketColor.textSecondary.drawn(at: 0.72, increased: 1)
 
     init(_ tier: NeckNeighbours.Tier?, accent: Color, tinted: Bool = false, onNeck: Bool = false) {
         switch tier {
@@ -111,7 +113,7 @@ private struct SpotStyle {
         case .before(let steps)?:
             let fade = Self.fades[min(max(steps, 1), 3) - 1]
             self.init(fill: accent.opacity(fade),
-                      ink: steps == 1 ? PocketColor.background : PocketColor.textPrimary,
+                      ink: PocketColor.textPrimary,
                       ring: .clear, ringWidth: 1, numbered: true)
         case .after(let steps)?:
             self.init(fill: .clear, ink: accent,
@@ -123,7 +125,7 @@ private struct SpotStyle {
         case nil where onNeck:
             self.init(fill: .clear, ink: PocketColor.textSecondary, ring: .clear, ringWidth: 1, numbered: false)
         case nil:
-            self.init(fill: PocketColor.surfaceSubtle.opacity(0.5), ink: PocketColor.textSecondary.opacity(0.55),
+            self.init(fill: PocketColor.surfaceSubtle.opacity(0.5), ink: PocketColor.textSecondary,
                       ring: PocketColor.surfaceBorder, ringWidth: 1, numbered: false)
         }
     }
@@ -133,16 +135,16 @@ private struct SpotStyle {
     init(guide: NeckGuide.Mark?, accent: Color, onNeck: Bool = false) {
         switch guide {
         case .root?:
-            self.init(fill: PocketColor.marker.opacity(0.4), ink: PocketColor.textPrimary, ring: PocketColor.marker,
+            self.init(fill: PocketColor.marker.opacity(0.4), ink: PocketColor.textPrimary, ring: PocketColor.markerText,
                       ringWidth: 1.5, numbered: false)
         case .tone?:
-            self.init(fill: accent.opacity(0.16), ink: PocketColor.textPrimary.opacity(0.8), ring: .clear,
+            self.init(fill: accent.opacity(0.16), ink: PocketColor.textPrimary, ring: .clear,
                       ringWidth: 1, numbered: false)
         case nil where onNeck:
-            self.init(fill: .clear, ink: PocketColor.textSecondary.opacity(0.45), ring: .clear, ringWidth: 1,
+            self.init(fill: .clear, ink: Self.behind, ring: .clear, ringWidth: 1,
                       numbered: false)
         case nil:
-            self.init(fill: PocketColor.surfaceSubtle.opacity(0.18), ink: PocketColor.textSecondary.opacity(0.3),
+            self.init(fill: PocketColor.surfaceSubtle.opacity(0.18), ink: Self.behind,
                       ring: PocketColor.surfaceBorder.opacity(0.5), ringWidth: 1, numbered: false)
         }
     }

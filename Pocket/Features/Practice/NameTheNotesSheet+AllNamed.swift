@@ -112,7 +112,7 @@ extension NameTheNotesSheet {
         } label: {
             Label(title, systemImage: symbol)
                 .font(.futura(.subheadline, weight: .semibold))
-                .foregroundStyle(unavailable ? AnyShapeStyle(.secondary) : AnyShapeStyle(PocketColor.background))
+                .foregroundStyle(unavailable ? PocketColor.textSecondary : PocketColor.background)
         }
         .buttonStyle(.borderedProminentInSheet)
         .tint(PocketColor.practiceCTA)

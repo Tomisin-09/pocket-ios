@@ -275,7 +275,7 @@ struct QuizToneTiles: View {
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(PocketColor.surfaceSubtle))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(tile.isAnswer ? PocketColor.confirm : Color.clear, lineWidth: 2)
+                .strokeBorder(tile.isAnswer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
         }
         .overlay(alignment: .topTrailing) {
             if plays {

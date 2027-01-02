@@ -221,7 +221,7 @@ private struct SongTabPlayingMark: View {
     var body: some View {
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 6, style: .continuous).fill(PocketColor.active.opacity(0.10))
-            RoundedRectangle(cornerRadius: 1.5).fill(PocketColor.active).frame(width: 3)
+            RoundedRectangle(cornerRadius: 1.5).fill(PocketColor.activeText).frame(width: 3)
         }
         .allowsHitTesting(false)
     }

@@ -104,7 +104,7 @@ struct SongMapCopySheet: View {
         Button(action: toggle) {
             HStack(spacing: 12) {
                 Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isTicked ? PocketColor.active : PocketColor.textSecondary)
+                    .foregroundStyle(isTicked ? PocketColor.activeText : PocketColor.textSecondary)
                     .imageScale(.large)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title ?? target.title)

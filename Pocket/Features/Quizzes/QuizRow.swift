@@ -79,7 +79,7 @@ struct QuizRow: View {
     private var tick: some View {
         ZStack {
             Circle().fill(isTicked ? PocketColor.toolkit : Color.clear)
-            Circle().strokeBorder(isTicked ? PocketColor.toolkit : PocketColor.ink.opacity(0.43), lineWidth: 2)
+            Circle().strokeBorder(isTicked ? PocketColor.toolkit : PocketColor.line(0.5), lineWidth: 2)
             if isTicked {
                 Image(systemName: "checkmark")
                     .font(.system(size: 12, weight: .heavy))
@@ -157,7 +157,7 @@ struct QuizPicture: View {
                            with: .color(PocketColor.toolkit), lineWidth: 1.5)
             for (across, down) in [(24.0, 8.0), (36, 16), (36, 24)] {
                 context.fill(dot(across, down, 4.5), with: .color(PocketColor.background))
-                context.stroke(dot(across, down, 3.8), with: .color(PocketColor.ink.opacity(0.43)), lineWidth: 1.4)
+                context.stroke(dot(across, down, 3.8), with: .color(PocketColor.line(0.43)), lineWidth: 1.4)
             }
             for (across, down) in [(36.0, 8.0), (24, 16), (24, 24)] {
                 context.fill(dot(across, down, 4.5), with: .color(PocketColor.ink))

@@ -105,7 +105,7 @@ struct AudioLoadingOverlay: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .controlSize(.large)
-                    .tint(PocketColor.active)
+                    .tint(PocketColor.activeText)
                 Text("Loading song…")
                     .font(.futura(.subheadline, weight: .medium))
                     .foregroundStyle(PocketColor.textPrimary)
@@ -168,7 +168,7 @@ struct AudioUnavailableNotice: View {
                 VStack(spacing: 8) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.futura(.title))
-                        .foregroundStyle(PocketColor.danger)
+                        .foregroundStyle(PocketColor.dangerText)
                     Text("This song's audio is missing")
                         .font(.futura(.headline))
                         .foregroundStyle(PocketColor.textPrimary)

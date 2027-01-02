@@ -109,7 +109,7 @@ struct QuizChordSlots: View {
         if slot.isActive {
             shape.strokeBorder(PocketColor.toolkit, lineWidth: 2)
         } else if slot.colour == nil {
-            shape.strokeBorder(PocketColor.ink.opacity(0.3), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
+            shape.strokeBorder(PocketColor.line(0.5), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
         }
     }
 }

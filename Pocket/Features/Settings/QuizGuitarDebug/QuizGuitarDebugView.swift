@@ -133,7 +133,7 @@ struct QuizGuitarDebugView: View {
                 Button { guitar.play(phrasing.phrase) } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(phrasing.id)
-                        Text(phrasing.detail).font(.caption).foregroundStyle(.secondary)
+                        Text(phrasing.detail).font(.caption).foregroundStyle(PocketColor.textSecondary)
                     }
                 }
             }

@@ -173,10 +173,10 @@ extension RoutineBlockDoneView {
                           step: lower)
             HStack(spacing: 6) {
                 Text(unit.inline(from))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
+                    .foregroundStyle(PocketColor.textSecondary)
                 Image(systemName: "arrow.right")
                     .font(.futura(.caption2))
-                    .foregroundStyle(PocketColor.textSecondary.opacity(0.6))
+                    .foregroundStyle(PocketColor.textSecondary)
                 Text(unit.inline(to))
                     .foregroundStyle(PocketColor.textPrimary)
                     .contentTransition(.numericText())

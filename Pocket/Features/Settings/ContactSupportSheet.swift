@@ -81,7 +81,7 @@ struct ContactSupportSheet: View {
                     // the payload is built from, so this cannot drift from what is actually sent.
                     Text(diagnostics.summary)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PocketColor.textSecondary)
                 } header: {
                     Text("Sent with your message")
                 } footer: {
@@ -93,7 +93,7 @@ struct ContactSupportSheet: View {
                     Section {
                         Text(error.playerFacingMessage)
                             .font(.footnote)
-                            .foregroundStyle(PocketColor.danger)
+                            .foregroundStyle(PocketColor.dangerText)
                     }
                 }
             }

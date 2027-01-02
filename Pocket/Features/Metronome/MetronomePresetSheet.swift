@@ -177,7 +177,7 @@ struct MetronomePresetSheet: View {
         // off the list before the answer.
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Delete") { deleting = preset }
-                .tint(.red)
+                .tint(PocketColor.danger)
             Button("Rename") { startRenaming(preset) }
                 .tint(PocketColor.metronome)
         }

@@ -39,7 +39,7 @@ struct QuizChip: View {
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(mark == .answer ? PocketColor.confirm : Color.clear, lineWidth: 2)
+                    .strokeBorder(mark == .answer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
             }
             .overlay(alignment: .topTrailing) {
                 if plays {

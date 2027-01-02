@@ -28,31 +28,32 @@ struct WidgetNeck: View {
             let isMuted = neck.muted.contains(string), middle = grid.middle(of: string)
             let width = 1 + CGFloat(string) * 0.25
             let line = CGRect(x: Grid.letters, y: middle - width / 2, width: grid.right - Grid.letters, height: width)
-            context.fill(Path(line), with: .color(PocketColor.ink.opacity(isMuted ? 0.18 : 0.43)))
+            let drawn = isMuted ? PocketColor.line(0.18, increased: 0.4) : PocketColor.line(0.43, increased: 0.65)
+            context.fill(Path(line), with: .color(drawn))
             let name = Text(isMuted ? "×" : letter).font(.custom("Futura-Medium", fixedSize: isMuted ? 13 : 10))
-                .foregroundStyle(PocketColor.ink.opacity(isMuted ? 0.5 : 0.8))
+                .foregroundStyle(PocketColor.line(isMuted ? 0.7 : 0.8, increased: 1))
             context.draw(name, at: CGPoint(x: Grid.letters / 2 - 1, y: middle))
         }
     }
 
     private func drawFrets(on grid: Grid, in context: GraphicsContext) {
-        let wire = GraphicsContext.Shading.color(PocketColor.ink.opacity(0.23))
+        let wire = GraphicsContext.Shading.color(PocketColor.line(0.23, increased: 0.5))
         if neck.first > 0 { context.fill(grid.wire(at: Grid.letters, width: 1), with: wire) }
         for fret in grid.frets {
             let edge = grid.column(of: fret).upperBound
             if fret == 0 {
-                context.fill(grid.wire(at: edge, width: 3), with: .color(PocketColor.ink.opacity(0.54)))
+                context.fill(grid.wire(at: edge, width: 3), with: .color(PocketColor.line(0.54, increased: 0.8)))
             } else {
                 context.fill(grid.wire(at: edge, width: 1), with: wire)
             }
             for string in grid.shownMarkers(at: fret) {
                 let place = grid.marker(at: fret, above: string)
                 context.fill(Path(ellipseIn: CGRect(x: place.x - 3, y: place.y - 3, width: 6, height: 6)),
-                             with: .color(PocketColor.ink.opacity(0.36)))
+                             with: .color(PocketColor.line(0.36)))
             }
             if let number = grid.number(at: fret) {
                 context.draw(Text(number.text).font(.custom("Futura-Medium", fixedSize: 10))
-                    .foregroundStyle(PocketColor.ink.opacity(0.8)), at: number.place)
+                    .foregroundStyle(PocketColor.line(0.8, increased: 1)), at: number.place)
             }
         }
     }

@@ -45,7 +45,7 @@ struct AboutSection: View {
                 LabeledContent("Contact Support") {
                     Image(systemName: "envelope")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PocketColor.textSecondary)
                 }
                 // Without it only the words and the envelope take a tap, and the space between them doesn't.
                 .contentShape(Rectangle())
@@ -74,7 +74,7 @@ struct AboutSection: View {
                 LabeledContent("Rate Red Moon") {
                     Image(systemName: "arrow.up.right")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PocketColor.textSecondary)
                 }
             }
 
@@ -88,14 +88,14 @@ struct AboutSection: View {
                 LabeledContent("Privacy Policy") {
                     Image(systemName: "arrow.up.right")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PocketColor.textSecondary)
                 }
             }
             Link(destination: Self.appleStandardEULA) {
                 LabeledContent("Terms of Use") {
                     Image(systemName: "arrow.up.right")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PocketColor.textSecondary)
                 }
             }
         } header: {

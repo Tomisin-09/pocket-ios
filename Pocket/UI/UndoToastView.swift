@@ -49,7 +49,7 @@ struct UndoToastView: View {
             Button(action: onUndo) {
                 Text("Undo")
                     .font(.futura(.footnote, weight: .semibold))
-                    .foregroundStyle(PocketColor.active)
+                    .foregroundStyle(PocketColor.activeText)
             }
             .buttonStyle(.plain)
             .accessibilityHint(hint)

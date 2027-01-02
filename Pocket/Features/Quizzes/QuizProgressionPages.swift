@@ -210,7 +210,7 @@ private struct QuizProgressionOption: View {
             .fill(mark == .answer ? PocketColor.confirm.opacity(0.18) : PocketColor.surfaceStandard))
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(mark == .answer ? PocketColor.confirm : Color.clear, lineWidth: 2)
+                .strokeBorder(mark == .answer ? PocketColor.confirmText : Color.clear, lineWidth: 2)
         }
         .opacity(mark == .wrongPick ? 0.45 : 1)
         .contentShape(Rectangle())

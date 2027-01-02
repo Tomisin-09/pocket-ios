@@ -69,7 +69,7 @@ private struct MarkerRow: View {
             if isSelecting {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.futura(.title3))
-                    .foregroundStyle(PocketColor.pin.opacity(isSelected ? 1 : 0.55))
+                    .foregroundStyle(PocketColor.pin)
             } else {
                 Circle().fill(PocketColor.pin).frame(width: 8, height: 8)
             }

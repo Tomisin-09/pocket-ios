@@ -64,7 +64,7 @@ struct TunerFace: View {
         return ZStack(alignment: .bottom) {
             ForEach(TunerStatus.allCases, id: \.self) { Text($0.words(in: mode)).hidden() }
             Text(now.words(in: mode))
-                .foregroundStyle(reading.map { $0.isInTune ? PocketColor.active : PocketColor.marker }
+                .foregroundStyle(reading.map { $0.isInTune ? PocketColor.activeText : PocketColor.markerText }
                                  ?? PocketColor.textSecondary)
                 .contentTransition(.opacity)
                 .animation(.easeOut(duration: 0.2), value: now)
@@ -112,7 +112,7 @@ struct TunerFace: View {
         let isTarget = index == target
         let isSounding = soundingString == index
         // The target is green when it's in tune, else the Toolkit's colour. A sounding string always takes the Toolkit's.
-        let accent = reading?.isInTune == true ? PocketColor.active : PocketColor.toolkit
+        let accent = reading?.isInTune == true ? PocketColor.activeText : PocketColor.toolkit
         return Button {
             hear(tuning.midiNotes[index], index)
         } label: {
@@ -200,7 +200,7 @@ private struct TunerDial: View {
                 .fill(PocketColor.active.opacity(0.16))
                 .opacity(reading?.isInTune == true ? 1 : 0)
             Circle()
-                .fill(reading.map { $0.isInTune ? PocketColor.active : PocketColor.marker }
+                .fill(reading.map { ($0.isInTune ? PocketColor.active : PocketColor.marker).staysBright }
                       ?? PocketColor.surfaceStandard)
                 .frame(width: Self.disc * scale, height: Self.disc * scale)
             HStack(alignment: .top, spacing: 2) {
@@ -211,7 +211,7 @@ private struct TunerDial: View {
                 if let reading {
                     Text("\(reading.octave)")
                         .font(.futura(size: 26 * scale, weight: .medium))
-                        .foregroundStyle(ink.opacity(0.65))
+                        .foregroundStyle(ink.drawn(at: 0.65, increased: 1))
                         .padding(.top, 12 * scale)
                 }
             }

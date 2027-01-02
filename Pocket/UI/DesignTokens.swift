@@ -14,8 +14,8 @@ import SwiftUI
 /// marker colours, the chord colours, the canvas and text, and the loop palette. Identity
 /// they never read as the same thing (ADR 0023).
 ///
-/// **Light + dark appearance (ADR 0062):** every token below except the four system
-/// dynamic colours (`active`/`danger`/`marker`/`pin`, which already adapt on their own)
+/// **Light + dark appearance (ADR 0062):** every token below except the three system
+/// dynamic colours (`active`/`danger`/`marker`, which already adapt on their own)
 /// resolves from an Asset Catalog colour set in `Colors.xcassets` (a catalog of its own, which
 /// the share extension includes too: a catalog doesn't cross a target, ADR 0264 D10) with
 /// separate "Any Appearance" (light) and "Dark" values, tuned so contrast holds up on
@@ -24,6 +24,11 @@ import SwiftUI
 /// default; `AppearancePreference` (Settings → Appearance) lets the user pin Light or
 /// Dark instead, applied once at the `PocketApp` root — no other view forces
 /// `.preferredColorScheme`.
+///
+/// **Every word reads at 4.5 : 1, and every symbol at 3 : 1** (ADR 0440), on the page, a chip, its own tint
+/// and a list's row, light and dark. So a word is never `active`, `confirm`, `danger` or `marker`, which are
+/// for fills: it is that colour's `…Text`. Lint holds that, and `ReadableColourTests` the numbers. With
+/// **Increase Contrast** on, words reach 7 : 1 on the page and lines are drawn stronger.
 ///
 /// Roles:
 /// - background        — app surface (cream / near-black)
@@ -35,6 +40,7 @@ import SwiftUI
 /// - fine              — Fine-mode precision selection
 /// - marker            — active-loop region fill base / selection (amber)
 /// - pin               — waveform markers (purple inverted triangles)
+/// - …Text             — the same colours as words and symbols
 /// - confirm / danger  — save ✓ (green) / discard·delete ✗ (red)
 /// - loopPalette       — per-loop *identity* hues (see ADR 0023)
 /// - chord(degree:)    — a chord's colour by its root's degree in the song's key (ADR 0308 D7)
@@ -58,15 +64,20 @@ enum PocketColor {
     static let surfaceEmphasis = ink.opacity(0.18)
     /// Hairline stroke border — capsule/badge outlines (replaces ad-hoc `white.opacity(0.15)`
     /// strokes).
-    static let surfaceBorder = ink.opacity(0.15)
+    static let surfaceBorder = line(0.15)
+    /// **Something drawn in ink**: an outline, a string, a fret. At `opacity`, and at `increased` or more with
+    /// Increase Contrast on (ADR 0440 D4), where a faint line isn't enough.
+    static func line(_ opacity: Double, increased: Double = 0.6) -> Color {
+        ink.drawn(at: opacity, increased: max(opacity, increased))
+    }
     /// Detail-waveform bars — the song's identity anchor, so it reads as themed chrome
     /// and the green live-state + per-loop colours pop against it (ADR 0023). Blue, then the
     /// brand teal (ADR 0062 follow-up, saturation boosted in a second one), and since ADR 0292
     /// the brand **terracotta**: the song player wears the blood moon like Practice does. Read
     /// from the `Terracotta` hue rather than a copy of its values, so the two cannot drift.
     /// Upcoming (ahead of the playhead) brighter; played recedes.
-    static let waveformBar = Color(themed: .practice).opacity(0.85)
-    static let waveformBarPlayed = Color(themed: .practice).opacity(0.4)
+    static let waveformBar = Color(themed: .practice, opacity: 0.85, increased: 1)
+    static let waveformBarPlayed = Color(themed: .practice, opacity: 0.4, increased: 0.65)
     /// Full-opacity song accent — the bars' terracotta at full strength, for the song-tempo
     /// chrome that must match them: the practice screen's speed slider and its "Set BPM"
     /// affordance, the speed bar's repeat and metronome buttons, the tempo sheet. A hue, not a
@@ -91,18 +102,21 @@ enum PocketColor {
     static let active = Color.green
     /// Confirm / save — the green ✓ of the loop-capture toolbar (same family as `active`).
     static let confirm = Color.green
-    /// The confirm green as **words**: Name the notes' *✓ All N named* (ADR 0373 D5). System green is
-    /// 2.22 : 1 on the white sheet in light, too faint for caption text, so light is that green's hue at
-    /// 28 % lightness (`#1E7133`: 6.06 : 1 on white, 4.82 : 1 on cream) and dark is system green's own
-    /// `#30D158`. `BrandColorContrastTests` holds it to 4.5 : 1.
+    /// The live green as **words and symbols**, and as the ground under words in the page's colour (ADR 0440
+    /// D2). System green is 1.76 : 1 on the cream, far too faint to read, so light is that green's hue at 24 %
+    /// lightness (`#1A622C`: 5.90 : 1 on the cream) and dark is system green's own `#30D158`.
+    static let activeText = Color("ConfirmText")
+    /// The confirm green as words: Name the notes' *✓ All N named* (ADR 0373 D5), a right answer.
     static let confirmText = Color("ConfirmText")
     /// The red ✗ that starts a wrong answer's headline in a puzzle (ADR 0378 D4, as changed on 2026-12-19).
     /// System red is 2.36 : 1 on the answer card in light, too faint, so light is that red's hue at 34 %
     /// lightness (`#AD0900`: 4.97 : 1 on the card) and dark is system red's own `#FF453A` (5.08 : 1).
-    /// `BrandColorContrastTests` holds it to 4.5 : 1 on the card.
     static let wrongMark = Color("WrongMark")
-    /// Discard / delete / destructive — the red ✗ of the loop-capture toolbar.
+    /// Discard / delete / destructive, as a **fill**: a swipe's button, the wash behind a ✗.
     static let danger = Color.red
+    /// The same red as **words and symbols** (ADR 0440 D2): *Delete loop*, an error, the ✗ of the loop-capture
+    /// toolbar. System red is 2.82 : 1 on the cream. A button that deletes takes it from `deleteWords()`.
+    static let dangerText = Color("WordRed")
     /// In-song metronome click, and the Metronome space's identity colour (ADR 0026 /
     /// 0027). The metronome is the one home feature whose hue never moved: it stayed **plum**
     /// through ADR 0081's re-hue and ADR 0292's Blood Moon swap. Sits clear of every other
@@ -224,13 +238,20 @@ enum PocketColor {
     /// the warm palette = loop identity, red = danger), so contrast comes from
     /// luminance, not hue.
     static let fine = Color("Fine")
-    /// Reserved amber accent (ADR 0023). Not currently drawn anywhere — the active-loop
-    /// region fill it originally named moved to `active` (green) and the mastery accent
-    /// that had organically become its main user moved to `mastery` (the brand hero's colour) — kept
-    /// defined as the "next" free functional hue rather than deleted outright.
+    /// Amber, as a **fill** (ADR 0023): a root's ring on a neck, the tuner's disc when the note is off. The
+    /// active-loop region it first named moved to `active`, and mastery to `mastery`.
     static let marker = Color.orange
-    /// Waveform markers (purple inverted triangles). System dynamic colour.
-    static let pin = Color.purple
+    /// That amber as **words** (ADR 0440 D2): the tuner's *Flat* and *Sharp*. System orange is 1.75 : 1 on the cream.
+    static let markerText = Color("WordOrange")
+    /// Waveform markers (purple inverted triangles, and a count on their own colour). System purple's hue, a
+    /// shade darker in light and lighter in dark, so the count reads (ADR 0440 D2).
+    static let pin = Color("WordPurple")
+    /// A Journal entry's kind, where no space's colour or state's says it: words on a wash of themselves, so
+    /// each is the system's hue made strong enough to read (ADR 0440 D2).
+    static let kindGoal = Color("WordBlue")
+    static let kindStruggle = Color("WordOrange")
+    static let kindIdea = Color("WordPink")
+    static let kindSession = Color("WordPurple")
 
     // MARK: Neutral fills
     /// Neutral "off" fill — empty mastery dots, the minimap base track.

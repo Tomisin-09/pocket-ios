@@ -146,7 +146,7 @@ struct TransportBar: View {
 
     /// The big idle **Loop** identity circle, lit while an A/B span is forming (ADR 0041).
     private var idleLoopButton: some View {
-        TransportControl(icon: "repeat", color: PocketColor.active, isActive: isPunchActive,
+        TransportControl(icon: "repeat", color: PocketColor.activeText, isActive: isPunchActive,
                          isHinted: hintsLoop,
                          label: "Loop", diameter: identityDiameter, action: onPunch)
             .transition(.opacity)

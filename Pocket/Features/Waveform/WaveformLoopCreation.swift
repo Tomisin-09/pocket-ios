@@ -33,7 +33,7 @@ struct ABSpanBar: View {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                         .font(.futura(size: 14, weight: .semibold))
                         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)   // its button doesn't grow
-                        .foregroundStyle(PocketColor.active)
+                        .foregroundStyle(PocketColor.activeText)
                         .frame(width: 38, height: 30)
                         .background(Capsule().fill(PocketColor.active.opacity(0.15)))
                 }
@@ -48,11 +48,11 @@ struct ABSpanBar: View {
                 Button(action: onSave) {
                     Text(isEditing ? "Save changes" : "Save as loop")
                         .font(.futura(.footnote, weight: .semibold))
-                        .foregroundStyle(PocketColor.confirm)
+                        .foregroundStyle(PocketColor.confirmText)
                         .padding(.horizontal, 12)
                         .asTallAsItsWords()
                         .background(Capsule().fill(PocketColor.confirm.opacity(0.15)))
-                        .overlay(Capsule().strokeBorder(PocketColor.confirm.opacity(0.5), lineWidth: 1))
+                        .overlay(Capsule().strokeBorder(PocketColor.confirmText.opacity(0.5), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
@@ -63,7 +63,7 @@ struct ABSpanBar: View {
                 Image(systemName: "xmark")
                     .font(.futura(size: 14, weight: .heavy))
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(PocketColor.danger)
+                    .foregroundStyle(PocketColor.dangerText)
                     .frame(width: 30, height: 30)
                     .background(Circle().fill(PocketColor.danger.opacity(0.15)))
             }
@@ -187,7 +187,7 @@ struct DownbeatBar: View {
                 .foregroundStyle(PocketColor.textSecondary)
             Button("Clear", action: onClearCorrections)
                 .font(.futura(.caption2, weight: .semibold))
-                .foregroundStyle(PocketColor.danger)
+                .foregroundStyle(PocketColor.dangerText)
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear all corrections")
         }
@@ -214,9 +214,9 @@ struct DownbeatBar: View {
 
     private var decision: some View {
         HStack(spacing: 4) {
-            iconButton("xmark", tint: PocketColor.danger, action: onCancel)
+            iconButton("xmark", tint: PocketColor.dangerText, action: onCancel)
                 .accessibilityLabel("Discard downbeat")
-            iconButton("checkmark", tint: PocketColor.confirm, action: onConfirm)
+            iconButton("checkmark", tint: PocketColor.confirmText, action: onConfirm)
                 .accessibilityLabel(hasAnchor ? "Correct the 1 from here" : "Save downbeat")
         }
         .padding(3)

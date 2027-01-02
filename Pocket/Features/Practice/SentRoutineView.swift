@@ -125,7 +125,7 @@ struct SentRoutineView: View {
             if typeSize.isAccessibilitySize, routine.hasPlayableBlock {
                 SentStartPanel.sentence(for: .routine).listRowBackground(PocketColor.background)
             }
-            Button("Delete routine", role: .destructive) { confirmingDelete = true }
+            Button(role: .destructive) { confirmingDelete = true } label: { Text("Delete routine").deleteWords() }
                 .font(.futura(.body))
                 .listRowBackground(PocketColor.background)
                 // On the button it asks about: on iOS 26 a dialog points at the view it hangs from.

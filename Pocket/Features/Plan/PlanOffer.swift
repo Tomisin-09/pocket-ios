@@ -122,7 +122,6 @@ struct PlanOffer: View {
                         .font(.futura(.headline))
                     Text(detail)
                         .font(.futura(.subheadline))
-                        .opacity(0.85)
                 }
                 Spacer(minLength: 8)
                 if buying == productID {

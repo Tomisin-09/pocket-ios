@@ -25,7 +25,7 @@ extension LibraryView {
                         // exercises, loops and routines), which is exactly why the shared modifier
                         // takes it as an optional.
                         .pocketRowActions(displayName(song),
-                                          tint: PocketColor.active,
+                                          tint: PocketColor.activeText,
                                           menu: menuItems(for: song),
                                           delete: deletion(for: song))
                     }

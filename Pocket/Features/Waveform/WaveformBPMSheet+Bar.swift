@@ -52,7 +52,7 @@ struct TempoSheetTransport: View {
                         .font(.futura(.footnote))
                         .foregroundStyle(PocketColor.textSecondary)
                 } else {
-                    ToggleChip(isOn: clickOn, tint: PocketColor.active) { clickOn.toggle() } content: {
+                    ToggleChip(isOn: clickOn, tint: PocketColor.activeText) { clickOn.toggle() } content: {
                         Label("Click", systemImage: "metronome")
                             .font(.futura(.footnote, weight: .medium))
                     }
@@ -183,7 +183,7 @@ struct WhichBeatIsTheOneRow: View {
                             .font(.futura(.body))
                             .foregroundStyle(number == beat ? PocketColor.background : PocketColor.textPrimary)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(number == beat ? PocketColor.active
+                            .background(Circle().fill(number == beat ? PocketColor.activeText
                                                                      : PocketColor.surfaceStandard))
                     }
                     .buttonStyle(.plain)

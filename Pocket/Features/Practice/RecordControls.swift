@@ -67,7 +67,7 @@ struct RecordArmToggle: View {
 
     private var isRecording: Bool { recorder.isRecording }
     private var lit: Bool { recorder.isArmed || isRecording }
-    private var tint: Color { lit ? .red : PocketColor.textSecondary }
+    private var tint: Color { lit ? PocketColor.dangerText : PocketColor.textSecondary }
 
     var body: some View {
         Button {
@@ -195,7 +195,7 @@ struct RecordTakeToggle: View {
             Label(recorder.isRecording ? "Stop recording" : "Record a take",
                   systemImage: recorder.isRecording ? "stop.circle.fill" : "record.circle")
                 .font(.futura(.footnote))
-                .foregroundStyle(recorder.isRecording ? Color.red : PocketColor.textSecondary)
+                .foregroundStyle(recorder.isRecording ? PocketColor.dangerText : PocketColor.textSecondary)
                 .recordPulse(recorder.isRecording, style: .label)
         }
         .buttonStyle(.borderlessInSheet)
@@ -337,7 +337,7 @@ struct RecordingStatusView: View {
         if recorder.isRecording {
             VStack(spacing: 6) {
                 HStack(spacing: 8) {
-                    Circle().fill(Color.red).frame(width: 10, height: 10)
+                    Circle().fill(PocketColor.dangerText).frame(width: 10, height: 10)
                     Text(Self.takeTime(recorder.elapsed))
                         .font(.pocketMono(.headline))
                         .foregroundStyle(PocketColor.textPrimary)
