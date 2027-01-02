@@ -14,8 +14,9 @@
 >
 > **Current, so paste from these:** Name, Subtitle, Promotional text, Keywords, Description (with
 > its *One plan* block and the EULA line), *What's New — 1.6.1*, Price / availability, App Review
-> notes, *Screenshots — 1.6*, and the **1.4 pre-submission checklist**. Every other *What's New*
-> draft, screenshot set and checklist below is history. Don't paste from it.
+> notes, *Screenshots — 1.7* (for the 1.7 version; 1.6.1's has 1.6's), and the **1.4 pre-submission
+> checklist**. Every other *What's New* draft, screenshot set and checklist below is history. Don't
+> paste from it.
 >
 > **Don't copy from this file into App Store Connect.** Its blockquotes are wrapped and marked up for
 > reading here, and App Store Connect's fields are plain text that keep every line break. Run
@@ -734,39 +735,14 @@ itself in the face the file names, and stops if that face isn't installed. Anyth
 these SVGs gets the same problem, a browser off Apple hardware included, since it has no Futura. For
 the site and anywhere else, ask the designer for an export with the text converted to outlines.
 
-## The iPad, for 1.7 (ADR 0413) — proposed, nothing pasted yet
+## The iPad, for 1.7 (ADR 0413) — the pictures are chosen, the words are proposed, nothing pasted yet
 
 App Store Connect won't take a version that runs on an iPad without at least one **13-inch** picture, and scales it for every
 other iPad ([Apple's sizes](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/),
 read 2026-12-25): 2752×2064 on its side or 2064×2752 upright, or 2732×2048 and 2048×2732. Ours are on their side.
 
-**The frames.** The captions are the iPhone's where the screen is the same one, so the two sets tell one story (ADR 0279). The order
-and the words are Tomisin's to settle.
-
-| # | Verb | Headline | Capture (test) |
-|---|---|---|---|
-| 1 | WORK IT OUT | Loop the bar you can't play. Slow it down. | `AppStoreShots.testWorkItOut` |
-| 2 | BUILD IT UP | Every drill runs against a click. | `IPadAppStoreShots.testBuildItUp` |
-| 3 | RUN IT | Line up the hard parts. Press play. | `IPadAppStoreShots.testRunItPlaying` |
-| 4 | BUILD IT UP | Drums and chords, in with the click. | `IPadAppStoreShots.testTheBand` |
-| 5 | KEEP IT | See the days you played. Never a score. | `IPadAppStoreShots.testKeepIt` |
-| 6 | YOUR STUDIO | All of it, a tap away. | `IPadAppStoreShots.testHome` |
-
-**To shoot them**, on a 13-inch iPad simulator, by its id (`xcrun simctl list devices available`), since two can share a name:
-
-1. Two runs, because Home says when something was last practised, so it's shot before anything is:
-   `POCKET_SIM=<id> POCKET_SHOT_OUT=build/shots-ipad-home POCKET_SHOOT_ONLY=IPadAppStoreShots/testHome ./scripts/shoot-manual.sh`,
-   then the same with `POCKET_SHOT_OUT=build/shots-ipad` and `POCKET_SHOOT_ONLY="AppStoreShots/testWorkItOut
-   IPadAppStoreShots/testBuildItUp IPadAppStoreShots/testRunItPlaying IPadAppStoreShots/testTheBand IPadAppStoreShots/testKeepIt"`.
-   The pictures land in each folder's `export/`, named in its `manifest.json`. Copy them out: the next run empties it. *No images
-   filed* is right here, because no page of the manual has them.
-2. A `frames.json` with the captures and the words above, then `swift scripts/appstore-frames.swift frames.json <out>`. It knows an
-   iPad's capture by its shape and writes `<out>/ipad-13/`. Non-breaking spaces (`\u00a0`) keep *Press play.*, *in with the click.*
-   and *Never a score.* together. Without them each of those headlines leaves its last words alone on a line.
-
-*Tried on 2026-12-26*, on an iPad Pro 13-inch (M5) with iOS 26.5: all six come out whole, at 2752×2064. iPadOS 26 drew
-a small arc in the bottom right corner of each, the handle for resizing a window. Since 2026-12-31 the script turns windows off on an
-iPad before it shoots, and the corner is clean.
+**The frames** are chosen and made: *Screenshots — 1.7*, below. The captions are the iPhone's where the screen is the same one, so the
+two sets tell one story (ADR 0279).
 
 **Words that stop being true with 1.7**, in this file and in App Store Connect:
 
@@ -775,8 +751,11 @@ iPad before it shoots, and the corner is clean.
 - **Description, new, after *Make it yours*.** Proposed: *"**On iPhone and iPad** • On an iPad, your loops, notes and tab sit beside
   the song, and a routine's blocks beside the one you're playing • One plan covers both"*. It leaves out syncing, because there is
   none (ADR 0382 D6), and Help & FAQs says so.
-- **Description, One plan** (ADR 0415): *"And the other seven moons."* Proposed: *"It also saves Metronome presets, and brings the
-  other seven moons."* The Metronome stays on the free list, with its grooves, chords and drone.
+- **Description, One plan** (ADRs 0378 D9 and 0415). Proposed, as the app's own plan screen has it: *"Your songs and loops, the
+  Metronome, the Journal, everything in the Toolkit and one puzzle, Name the note, are free. The plan is for practising: drills,
+  routines, Today's session, the loop trainer and the other fifteen puzzles. It also saves Metronome presets, and brings the other
+  seven moons."* **The puzzles have to be named before the pictures go up**, because the eighth shows one that's on the plan
+  (Guideline 2.3.2). The Metronome stays on the free list, with its grooves, chords and drone.
 - **App Review notes, One plan** (ADR 0415), after *Every practising screen leads to it until the plan is bought*. Proposed: *"So does
   **Save as a preset**, behind the Metronome's bookmark."*
 - **App Review notes**, a line of their own: *"**iPad:** the app runs in a window of any size, one window at a time. On an iPad the
@@ -788,7 +767,82 @@ iPad before it shoots, and the corner is clean.
 - under *iPhone and iPad Apps on Apple Silicon Mac*, untick **Make this app available**, then **Save**;
 - under *iPhone and iPad Apps on Apple Vision Pro*, untick **Make this app available on Apple Vision Pro**, then **Save**.
 
-## Screenshots — 1.6 (shot 2026-11-24; the story is ADR 0279's, four frames changed)
+## Screenshots — 1.7 (shot 2026-12-31, for iPhone and iPad)
+
+Tomisin chose the frames, their order and their words on 2027-01-02, on a private page with every version side by side. The story
+is still ADR 0279's. Against 1.6's ten, 2 has the band, 6 is the grooves and 8 is a puzzle, and *Your sources* and the take are out.
+
+**iPhone**
+
+| # | Verb | Headline | Capture (test) |
+|---|---|---|---|
+| 1 | WORK IT OUT | Loop the bar you can't play. Slow it down. | `AppStoreShots.testWorkItOut` |
+| 2 | BUILD IT UP | Drums and chords behind your drills. | `AppStoreShots.testBuildItUpWithTheBand` |
+| 3 | RUN IT | Line up the hard parts. Press play. | `AppStoreShots.testRunIt` |
+| 4 | KEEP IT | Pick up where you left off. | `ManualShotsUITests.testJournalTimeline` |
+| 5 | WORK IT OUT | Name the notes by ear. See them on the neck. | `ManualSongMapShots.testWatchOnTheNeck` |
+| 6 | BUILD IT UP | Put a groove under your practice. | `AppStoreShots.testTheGrooves` |
+| 7 | RUN IT | Today's session, shaped by your goals. | `ManualSessionShots.testSessionPlanning` |
+| 8 | LEARN THE NECK | See the chords inside the scale. | `AppStoreShots.testChordsInTheScale` |
+| 9 | KEEP IT | See the days you played. Never a score. | `AppStoreShots.testKeepItLog` |
+| 10 | MAKE IT YOURS | Pick your moon. | `AppStoreShots.testHomeInEachMoon` |
+
+**iPad**
+
+| # | Verb | Headline | Capture (test) |
+|---|---|---|---|
+| 1 | WORK IT OUT | Loop the bar you can't play. Slow it down. | `AppStoreShots.testWorkItOut` |
+| 2 | BUILD IT UP | Every drill runs against a click. | `IPadAppStoreShots.testBuildItUp` |
+| 3 | RUN IT | Line up the hard parts. Press play. | `IPadAppStoreShots.testRunItPlaying` |
+| 4 | BUILD IT UP | Drums and chords, in with the click. | `IPadAppStoreShots.testTheBand` |
+| 5 | KEEP IT | See the days you played. Never a score. | `IPadAppStoreShots.testKeepIt` |
+| 6 | YOUR STUDIO | All of it, a tap away. | `IPadAppStoreShots.testHome` |
+
+The finished set is `~/Documents/Red Moon Screenshots 2/appstore-2026-12-31/`: `6.3/`, `6.9/` and `6.5/` for iPhone, `ipad-13/` for
+iPad, with `captures/` and `frames.json` beside them. It was shot on an iPhone 17 Pro Max (the grooves on an iPhone 17) and an iPad
+Pro 13-inch (M5), with iOS 26.5, on `main` as #595 and #596 went in, and neither changes a screen in the set. The two with the Journal
+in them were taken again on 2027-01-01, when its search hint changed (#597).
+
+**To put them up**, on the 1.7 version in App Store Connect:
+
+- **First the description:** frame 8 is a puzzle that's on the plan, and *One plan* doesn't name the puzzles yet. The words are under
+  *The iPad, for 1.7*, above. Everything else on the plan that the frames show is named there: drills, routines, Today's session and
+  the moons (Guideline 2.3.2, as for 1.6's frame 10).
+- **Then check they still match the app.** The accessibility work planned before 1.7 may lighten the Metronome's purple in dark mode
+  (iPhone 6 and 10, iPad 4 and 6) and put a tick on *Follow* and *Grid* (1 in both sets). Shoot again whatever it changes.
+- **iPhone:** take 1.6's ten out and upload `6.3/` in filename order. That's the only size the required slot took for 1.4. `6.9/` fits
+  the optional large display.
+- **iPad:** upload `ipad-13/` in filename order.
+
+**To shoot them again**, from copies of two simulators that have settled (`docs/manual-shoot-list.md` says why). Once for each, by id:
+`POCKET_SIM=<id> POCKET_SHOOT_SETTLE=1 ./scripts/shoot-manual.sh`. Then a run for each row, two at a time at most:
+
+`POCKET_SIM=<id> POCKET_SHOOT_COPY=1 POCKET_SHOT_OUT=build/shots/<run> POCKET_SHOOT_ONLY="<tests>" ./scripts/shoot-manual.sh`
+
+| Run | On | Tests | Why it's on its own |
+|---|---|---|---|
+| `by-ear` | iPhone 17 Pro Max | `ManualSongMapShots/testWatchOnTheNeck` | it wants a piece nothing has touched |
+| `grooves` | a 6.3-inch iPhone | `AppStoreShots/testTheGrooves` | a Pro Max is taller, and cuts the row of Originals in half |
+| `home` | iPhone 17 Pro Max | `AppStoreShots/testHomeInEachMoon` | Home says when something was last practised, so it comes before anything is |
+| `iphone` | iPhone 17 Pro Max | `AppStoreShots/testWorkItOut` `AppStoreShots/testBuildItUpWithTheBand` `AppStoreShots/testRunIt` `ManualShotsUITests/testJournalTimeline` `ManualSessionShots/testSessionPlanning` `AppStoreShots/testChordsInTheScale` `AppStoreShots/testKeepItLog` | |
+| `ipad-home` | the 13-inch iPad | `IPadAppStoreShots/testHome` | as Home on iPhone |
+| `ipad` | the 13-inch iPad | `AppStoreShots/testWorkItOut` `IPadAppStoreShots/testBuildItUp` `IPadAppStoreShots/testRunItPlaying` `IPadAppStoreShots/testTheBand` `IPadAppStoreShots/testKeepIt` | |
+
+Home's minutes, days and *Last practised* count from midnight on the day of the shoot. So an iPhone's Home and an iPad's that will stand
+side by side, as on the website, are shot in the same clock hour.
+
+Give each run a folder of its own. The pictures are in its `filed-partial/`, or, after a run with a failure, in the `.xcresult`
+under its `runs/` (`xcrun xcresulttool export attachments --path <it> --output-path <dir>`). *No images filed* is right here: no
+page of the manual has them.
+
+Then a `frames.json` with the captures and the words above, and `swift scripts/appstore-frames.swift frames.json <out>`. It knows an
+iPad's capture by its shape and writes `<out>/ipad-13/`. Non-breaking spaces (`\u00a0`) keep *Press play.*, *in with the click.* and
+*Never a score.* together. Without them each of those headlines leaves its last words alone on a line.
+
+iPadOS 26 draws a small arc in the bottom right corner of the screen, the handle for resizing a window. The script turns windows off on
+an iPad before it shoots, so the corner is clean.
+
+## Screenshots — 1.6 (shot 2026-11-24; the story is ADR 0279's, four frames changed) — history, superseded by 1.7's
 
 Four frames change, decided by Tomisin on 2026-11-24; the other six are the same screens as 1.4.1's set
 (checked capture against capture: 03 and 05 identical, 06 one pixel, 01 a playhead second, 08 two loop
